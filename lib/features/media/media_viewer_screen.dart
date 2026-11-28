@@ -11,7 +11,7 @@ import 'package:video_player/video_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import '../../core/haptics.dart';
+import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
 
 class MediaViewerScreen extends StatefulWidget {
@@ -1668,6 +1668,30 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
           : Column(
               children: [
+                // توضيح صريح: المحرر معاينة فقط في هذه النسخة
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: ThalabTheme.foxOrange.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+                    ),
+                    child: Row(
+                      children: [
+                        const FoxMascot(size: 30, mood: FoxMood.listening, showBadge: false),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Text(
+                            'وضع المعاينة: تجربة القص والإطار هنا، والملف الأصلي لا يتغير.',
+                            style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.5),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
