@@ -10,7 +10,9 @@ import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
+import '../../core/ui_kit.dart';
 
 class QuranScreen extends StatefulWidget {
   const QuranScreen({super.key});
@@ -463,7 +465,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                         color: Colors.white.withOpacity(0.22),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.menu_book_rounded, color: Colors.white, size: 24),
+                      child: const FoxMascot(size: 44, mood: FoxMood.praying, showBadge: false),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -488,6 +490,21 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                           Text(
                             'الورد اليومي ($pagesPerDay ص) • المنجز $_completedPagesCount / 604',
                             style: const TextStyle(color: Colors.white70, fontSize: 11),
+                          ),
+                          const SizedBox(height: 8),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween(begin: 0, end: (_completedPagesCount / 604).clamp(0.0, 1.0).toDouble()),
+                              duration: const Duration(milliseconds: 900),
+                              curve: Curves.easeOutCubic,
+                              builder: (_, v, __) => LinearProgressIndicator(
+                                value: v,
+                                minHeight: 5,
+                                backgroundColor: Colors.white.withOpacity(0.25),
+                                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -566,15 +583,22 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
         final place = quran.getPlaceOfRevelation(surahNum) == 'Makkah' ? 'مكية' : 'مدنية';
         final startPage = quran.getSurahPages(surahNum).first;
 
-        return InkWell(
-          borderRadius: BorderRadius.circular(20),
+        final isMakki = quran.getPlaceOfRevelation(surahNum) == 'Makkah';
+        final accent = isMakki ? ThalabTheme.foxOrange : const Color(0xFF0F766E);
+        return FadeSlideIn(
+          delay: Duration(milliseconds: 40 + (index < 12 ? index : 12) * 30),
+          child: PressableScale(
           onTap: () => _openPage(startPage, khatmahOverride: false),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
             decoration: BoxDecoration(
-              color: _cardBg,
+              gradient: LinearGradient(
+                colors: [accent.withOpacity(0.10), _cardBg],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _borderColor),
+              border: Border.all(color: accent.withOpacity(0.28)),
             ),
             child: Row(
               children: [
@@ -583,13 +607,13 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                   height: 38,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: ThalabTheme.foxOrange.withOpacity(0.12),
+                    color: accent.withOpacity(0.14),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     '$surahNum',
-                    style: const TextStyle(
-                      color: ThalabTheme.foxOrange,
+                    style: TextStyle(
+                      color: accent,
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                     ),
@@ -644,6 +668,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
               ],
             ),
           ),
+          ),
         );
       },
     );
@@ -661,8 +686,9 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
         final firstVerse = juzSurahs[firstSurah]!.first;
         final page = quran.getPageNumber(firstSurah, firstVerse);
 
-        return InkWell(
-          borderRadius: BorderRadius.circular(20),
+        return FadeSlideIn(
+          delay: Duration(milliseconds: 40 + (index < 12 ? index : 12) * 30),
+          child: PressableScale(
           onTap: () => _openPage(page, khatmahOverride: false),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -714,6 +740,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                 ),
               ],
             ),
+          ),
           ),
         );
       },
@@ -768,14 +795,13 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final prefs = await SharedPreferences.getInstance();
     final askedOffline = prefs.getBool('mushaf_asked_offline_download') ?? false;
     final alreadyDownloaded = prefs.getBool('mushaf_offline_downloaded') ?? false;
-    final khatmahStored = prefs.getBool('quran_is_khatmah_entry') ?? widget.isKhatmahMode;
 
     setState(() {
       _docsPath = dir.path;
       _isImageMushaf = prefs.getBool('quran_is_image_mode') ?? true;
       _fontSize = prefs.getDouble('quran_font_size') ?? 23.0;
       _isNightPaper = prefs.getBool('quran_night_paper') ?? false;
-      _isKhatmahMode = widget.isKhatmahMode || khatmahStored;
+      _isKhatmahMode = widget.isKhatmahMode;
       _bookmarks = (prefs.getStringList('quran_bookmarks') ?? []).toSet();
       _completedPages = (prefs.getStringList('quran_completed_pages') ?? []).toSet();
     });
@@ -863,19 +889,38 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     await prefs.setStringList('quran_bookmarks', _bookmarks.toList());
   }
 
-  Future<void> _togglePageCompleted() async {
+  /// إتمام الصفحة في الختمة: يسجّلها، ثم ينتقل تلقائياً للصفحة التالية.
+  Future<void> _markPageAndAdvance() async {
     Haptics.mediumImpact();
     final prefs = await SharedPreferences.getInstance();
     final key = _currentPage.toString();
-    setState(() {
-      if (_completedPages.contains(key)) {
-        _completedPages.remove(key);
-      } else {
-        _completedPages.add(key);
-      }
-    });
+    if (!_completedPages.contains(key)) {
+      setState(() => _completedPages.add(key));
+      await prefs.setStringList('quran_completed_pages', _completedPages.toList());
+      await prefs.setInt('khatmah_pages_read', _completedPages.length);
+    }
+    if (_currentPage < 604 && _pageController.hasClients) {
+      await _pageController.nextPage(
+        duration: const Duration(milliseconds: 420),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  /// إلغاء الإتمام لهذه الصفحة (ضغطة مطولة فقط حتى لا يحصل بالخطأ).
+  Future<void> _unmarkCurrentPage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = _currentPage.toString();
+    if (!_completedPages.contains(key)) return;
+    Haptics.lightImpact();
+    setState(() => _completedPages.remove(key));
     await prefs.setStringList('quran_completed_pages', _completedPages.toList());
     await prefs.setInt('khatmah_pages_read', _completedPages.length);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('أُلغي إتمام هذه الصفحة')),
+      );
+    }
   }
 
   void _openJumpToPageDialog() {
@@ -1461,7 +1506,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            'صفحة $_currentPage / 604',
+                            'صفحة \u2066$_currentPage / 604\u2069',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -1486,14 +1531,23 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                           minimumSize: const Size(0, 46),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                         ),
-                        onPressed: _togglePageCompleted,
-                        icon: Icon(
-                          isCompleted ? Icons.check_circle_rounded : Icons.task_alt_rounded,
-                          size: 20,
+                        onPressed: _markPageAndAdvance,
+                        onLongPress: _unmarkCurrentPage,
+                        icon: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          child: Icon(
+                            isCompleted ? Icons.check_circle_rounded : Icons.task_alt_rounded,
+                            key: ValueKey('icon_$isCompleted'),
+                            size: 20,
+                          ),
                         ),
-                        label: Text(
-                          isCompleted ? 'تمت قراءة الصفحة ✓' : 'إتمام الصفحة في الختمة',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                        label: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          child: Text(
+                            isCompleted ? 'تمت قراءة الصفحة ✓' : 'إتمام الصفحة في الختمة',
+                            key: ValueKey('label_$isCompleted'),
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                          ),
                         ),
                       ),
                     ),
