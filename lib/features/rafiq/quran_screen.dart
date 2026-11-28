@@ -1428,12 +1428,43 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           ? AppBar(
               backgroundColor: paperBg,
               elevation: 0,
-              title: Text(
-                'سورة ${quran.getSurahNameArabic(firstSurah)} • الجزء $juzNumber',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: appBarTextColor,
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'سورة ${quran.getSurahNameArabic(firstSurah)}',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: appBarTextColor,
+                    ),
+                  ),
+                  Text(
+                    'الجزء $juzNumber  •  صفحة \u2066$_currentPage / 604\u2069',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: appBarTextColor.withOpacity(0.6),
+                    ),
+                  ),
+                ],
+              ),
+              bottom: PreferredSize(
+                preferredSize: const Size.fromHeight(3),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(
+                    begin: 0,
+                    end: (_completedPages.length / 604).clamp(0.0, 1.0).toDouble(),
+                  ),
+                  duration: const Duration(milliseconds: 700),
+                  curve: Curves.easeOutCubic,
+                  builder: (_, v, __) => LinearProgressIndicator(
+                    value: v,
+                    minHeight: 3,
+                    backgroundColor: ThalabTheme.foxOrange.withOpacity(0.12),
+                    valueColor: const AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
+                  ),
                 ),
               ),
               iconTheme: IconThemeData(color: appBarTextColor),
@@ -1484,8 +1515,20 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       ),
       bottomNavigationBar: _isChromeVisible
           ? Container(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
-              color: paperBg,
+              margin: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              decoration: BoxDecoration(
+                color: _isNightPaper ? const Color(0xFF221F1C) : Colors.white,
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.18)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.14),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
               child: Row(
                 mainAxisAlignment:
                     _isKhatmahMode ? MainAxisAlignment.start : MainAxisAlignment.center,
