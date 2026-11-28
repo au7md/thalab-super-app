@@ -1193,6 +1193,7 @@ class _ProPhotoEditorScreenState extends State<_ProPhotoEditorScreen> {
   bool _flipH = false;
 
   double _brightness = 0.0;
+  bool _compareOriginal = false;
   double _contrast = 1.0;
   double _saturation = 1.0;
   int _filterIdx = 0;
@@ -1307,6 +1308,25 @@ class _ProPhotoEditorScreenState extends State<_ProPhotoEditorScreen> {
         title: const Text('استوديو تحرير الصورة',
             style: TextStyle(color: Colors.white, fontSize: 16)),
         actions: [
+          Tooltip(
+            message: 'اضغط مطولاً لمقارنة الأصل',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onLongPressStart: (_) {
+                Haptics.selectionClick();
+                setState(() => _compareOriginal = true);
+              },
+              onLongPressEnd: (_) => setState(() => _compareOriginal = false),
+              onLongPressCancel: () => setState(() => _compareOriginal = false),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Icon(
+                  _compareOriginal ? Icons.visibility_rounded : Icons.visibility_outlined,
+                  color: _compareOriginal ? ThalabTheme.foxOrange : Colors.white70,
+                ),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'إعادة ضبط',
             icon: const Icon(Icons.restore_rounded, color: Colors.white70),
@@ -1347,7 +1367,9 @@ class _ProPhotoEditorScreenState extends State<_ProPhotoEditorScreen> {
                         child: RotatedBox(
                           quarterTurns: _quarterTurns,
                           child: ColorFiltered(
-                            colorFilter: ColorFilter.matrix(_buildCombinedMatrix()),
+                            colorFilter: ColorFilter.matrix(_compareOriginal
+                                ? const <double>[1,0,0,0,0, 0,1,0,0,0, 0,0,1,0,0, 0,0,0,1,0]
+                                : _buildCombinedMatrix()),
                             child: Image.file(widget.imageFile, fit: BoxFit.contain),
                           ),
                         ),
