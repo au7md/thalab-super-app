@@ -375,6 +375,29 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     return base;
   }
 
+  /// يشغّل القائمة: يبدأ بأول مقطع فيها (بترتيبها) موجود في المكتبة.
+  Future<void> _playPlaylist(String name) async {
+    final ids = _playlists[name] ?? [];
+    String firstId = '';
+    for (final id in ids) {
+      if (_allTracks.any((t) => t.id == id)) {
+        firstId = id;
+        break;
+      }
+    }
+    if (firstId.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('هذه القائمة لا تحتوي على مقاطع متاحة الآن')),
+        );
+      }
+      return;
+    }
+    Haptics.selectionClick();
+    final idx = _allTracks.indexWhere((t) => t.id == firstId);
+    await _playTrackAt(idx);
+  }
+
   Future<void> _playTrackAt(int indexInAll) async {
     if (indexInAll < 0 || indexInAll >= _allTracks.length) return;
     final track = _allTracks[indexInAll];
@@ -1316,6 +1339,13 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                         : 'الموسيقى والصوتيات (${_allTracks.length})',
               ),
               actions: [
+                if (_selectedTab == 3 && _selectedPlaylistName != null)
+                  IconButton(
+                    tooltip: 'تشغيل القائمة',
+                    icon: const Icon(Icons.play_circle_fill_rounded,
+                        color: ThalabTheme.foxOrange, size: 30),
+                    onPressed: () => _playPlaylist(_selectedPlaylistName!),
+                  ),
                 PopupMenuButton<String>(
                   tooltip: 'ترتيب الصوتيات',
                   icon: const Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
