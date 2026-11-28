@@ -2478,6 +2478,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           false;
 
       if (ok && mounted) {
+        Haptics.mediumImpact();
         _workingPath = nextTemp;
         _hasEdits = true;
         _generateWave();
@@ -2512,8 +2513,10 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       final outDir = Directory('${dir.path}/voice_recordings');
       if (!await outDir.exists()) await outDir.create(recursive: true);
 
-      final outTitle =
-          '${widget.initialTitle}_معدل_${DateTime.now().millisecondsSinceEpoch}';
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final outTitle = _hasEdits
+          ? '${widget.initialTitle}_معدل_$stamp'
+          : '${widget.initialTitle}_نسخة_$stamp';
       final finalPath = '${outDir.path}/$outTitle.m4a';
       await File(_workingPath).copy(finalPath);
 
@@ -2554,7 +2557,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         actions: [
           IconButton(
             tooltip: 'إعادة ضبط التحديد',
-            icon: const Icon(Icons.restore_rounded, color: ThalabTheme.mutedSlate),
+            icon: Icon(Icons.restore_rounded, color: thalabMuted(context)),
             onPressed: () {
               setState(() {
                 _startSec = 0.0;
@@ -2735,7 +2738,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'إجمالي المدة: ${_fmtPrecise(_totalSec)}',
-                  style: const TextStyle(color: ThalabTheme.mutedSlate, fontSize: 13),
+                  style: TextStyle(color: thalabMuted(context), fontSize: 13),
                 ),
                 const Spacer(),
                 if (_isProcessing)
