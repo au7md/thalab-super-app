@@ -73,6 +73,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
   List<ThalabAudioTrack> _allTracks = [];
   Set<String> _favoriteIds = {};
   Map<String, List<String>> _playlists = {};
+  List<String>? _queueIds;
   String? _selectedPlaylistName;
   String? _selectedFolderName;
 
@@ -394,12 +395,14 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
       return;
     }
     Haptics.selectionClick();
+    _queueIds = ids.where((id) => _allTracks.any((t) => t.id == id)).toList();
     final idx = _allTracks.indexWhere((t) => t.id == firstId);
-    await _playTrackAt(idx);
+    await _playTrackAt(idx, fromQueue: true);
   }
 
-  Future<void> _playTrackAt(int indexInAll) async {
+  Future<void> _playTrackAt(int indexInAll, {bool fromQueue = false}) async {
     if (indexInAll < 0 || indexInAll >= _allTracks.length) return;
+    if (!fromQueue) _queueIds = null;
     final track = _allTracks[indexInAll];
     try {
       setState(() => _currentIndex = indexInAll);
@@ -425,8 +428,36 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     _playNext();
   }
 
+  /// المقطع التالي/السابق داخل الطابور (إن وُجد): يرجع true إن اتعمل تشغيل.
+  bool _queueStep(int delta) {
+    final q = _queueIds;
+    if (q == null || q.isEmpty) return false;
+    final cur = (_currentIndex >= 0 && _currentIndex < _allTracks.length)
+        ? _allTracks[_currentIndex].id
+        : '';
+    final pos = q.indexOf(cur);
+    int target;
+    if (_isShuffle) {
+      target = math.Random().nextInt(q.length);
+    } else if (pos < 0) {
+      target = 0;
+    } else {
+      target = pos + delta;
+      if (target >= q.length) {
+        if (_loopMode != LoopMode.all) return true; // انتهت القائمة
+        target = 0;
+      } else if (target < 0) {
+        target = 0;
+      }
+    }
+    final idx = _allTracks.indexWhere((t) => t.id == q[target]);
+    if (idx >= 0) _playTrackAt(idx, fromQueue: true);
+    return true;
+  }
+
   void _playNext() {
     if (_allTracks.isEmpty) return;
+    if (_queueStep(1)) return;
     if (_isShuffle) {
       final next = math.Random().nextInt(_allTracks.length);
       _playTrackAt(next);
@@ -445,6 +476,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
       _player.seek(Duration.zero);
       return;
     }
+    if (_queueStep(-1)) return;
     if (_currentIndex > 0) {
       _playTrackAt(_currentIndex - 1);
     }
