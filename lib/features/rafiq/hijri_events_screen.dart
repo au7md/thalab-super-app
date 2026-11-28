@@ -709,6 +709,30 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     'يوافق ${_gregorianMonthsAr[firstDayGregorian.month - 1]} ${firstDayGregorian.year} م',
                     style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
                   ),
+                  if (!(_viewHijriYear == todayH.hYear && _viewHijriMonth == todayH.hMonth))
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 24),
+                      ),
+                      onPressed: () {
+                        Haptics.selectionClick();
+                        setState(() {
+                          _viewHijriYear = todayH.hYear;
+                          _viewHijriMonth = todayH.hMonth;
+                          _selectedHijriDay = todayH.hDay;
+                        });
+                      },
+                      child: const Text(
+                        'العودة لليوم',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: ThalabTheme.foxOrange,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
                 ],
               ),
               IconButton(
@@ -785,8 +809,13 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
 
                   return InkWell(
                     borderRadius: BorderRadius.circular(12),
-                    onTap: () => setState(() => _selectedHijriDay = hDay),
-                    child: Container(
+                    onTap: () {
+                      Haptics.selectionClick();
+                      setState(() => _selectedHijriDay = hDay);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOut,
                       decoration: BoxDecoration(
                         color: isSelected
                             ? ThalabTheme.foxOrange
