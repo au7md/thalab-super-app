@@ -154,9 +154,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
       },
       child: Scaffold(
         resizeToAvoidBottomInset: true,
-        body: SafeArea(
+        backgroundColor: Colors.transparent,
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: theme.brightness == Brightness.dark
+                  ? const [Color(0xFF121316), Color(0xFF1B1410)]
+                  : const [Color(0xFFFFF8F0), Color(0xFFFFE9D3)],
+            ),
+          ),
+          child: SafeArea(
           child: Column(
             children: [
+              _skipRow(muted),
               Expanded(
                 child: PageView(
                   controller: _pc,
@@ -224,6 +236,39 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             ],
           ),
         ),
+        ),
+      ),
+    );
+  }
+
+  /// تخطي الترحيب: يحفظ أنه اتعمل ويفتح التطبيق مباشرة (الأذونات تُطلب لاحقاً من التشخيص).
+  Future<void> _skip() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('first_launch_v1.7', false);
+    await prefs.setBool('perm_flow_done_v2', true);
+    if (!mounted) return;
+    Navigator.pushReplacement(context, fadeScaleRoute(widget.homeBuilder));
+  }
+
+  Widget _skipRow(Color muted) {
+    return SizedBox(
+      height: 48,
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: AnimatedOpacity(
+          opacity: _page < _pages - 1 ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: TextButton(
+              onPressed: _page < _pages - 1 ? _skip : null,
+              child: Text(
+                'تخطي',
+                style: TextStyle(color: muted, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -247,7 +292,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const FoxMascot(size: 170, mood: FoxMood.idle, showBadge: false),
+          const FoxMascot(size: 170, mood: FoxMood.happy),
           const SizedBox(height: 30),
           FadeSlideIn(delay: const Duration(milliseconds: 200), child: _title('أهلاً بك في الثعلب 🦊')),
           const SizedBox(height: 10),
