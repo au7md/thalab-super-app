@@ -1836,56 +1836,128 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     );
   }
 
+  /// صيغة عربية صحيحة لعدد المقاطع
+  String _tracksAr(int n) {
+    if (n == 0) return 'فارغة';
+    if (n == 1) return 'مقطع واحد';
+    if (n == 2) return 'مقطعان';
+    if (n >= 3 && n <= 10) return '$n مقاطع';
+    return '$n مقطعاً';
+  }
+
+  Future<void> _confirmDeletePlaylist(String name) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('حذف قائمة التشغيل؟'),
+        content: Text('ستُحذف "$name" نهائياً، والمقاطع نفسها ستبقى في مكتبتك.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    Haptics.mediumImpact();
+    setState(() => _playlists.remove(name));
+    await _savePlaylists();
+  }
+
   Widget _buildPlaylistsView() {
     final names = _playlists.keys.toList();
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
       children: [
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 48),
-            side: const BorderSide(color: ThalabTheme.foxOrange),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          ),
-          onPressed: _openCreatePlaylistDialog,
-          icon: const Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
-          label: const Text(
-            'إنشاء قائمة تشغيل مخصصة جديدة',
-            style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold),
+        FadeSlideIn(
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 48),
+              side: const BorderSide(color: ThalabTheme.foxOrange),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            ),
+            onPressed: _openCreatePlaylistDialog,
+            icon: const Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
+            label: const Text(
+              'إنشاء قائمة تشغيل مخصصة جديدة',
+              style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold),
+            ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         if (names.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 30),
-            child: Center(
-              child: Text('لا توجد قوائم تشغيل بعد',
-                  style: TextStyle(color: ThalabTheme.mutedSlate)),
-            ),
+          const FoxEmptyState(
+            mood: FoxMood.listening,
+            title: 'لا توجد قوائم تشغيل بعد 🎵',
+            subtitle: 'أنشئ قائمة لمقاطعك المفضلة، وسأحفظها لك هنا.',
           )
         else
-          ...names.map((name) {
+          ...List.generate(names.length, (i) {
+            final name = names[i];
             final count = _playlists[name]!.length;
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: _cardBg,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: _borderColor),
-              ),
-              child: ListTile(
-                leading: const Icon(Icons.queue_music_rounded,
-                    color: ThalabTheme.foxOrange, size: 28),
-                title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('$count مقطع صوتي'),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
-                  onPressed: () async {
-                    setState(() => _playlists.remove(name));
-                    await _savePlaylists();
-                  },
-                ),
+            return FadeSlideIn(
+              delay: Duration(milliseconds: 60 + (i < 8 ? i : 8) * 60),
+              child: PressableScale(
                 onTap: () => setState(() => _selectedPlaylistName = name),
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        ThalabTheme.foxOrange.withOpacity(
+                            Theme.of(context).brightness == Brightness.dark ? 0.18 : 0.09),
+                        _cardBg,
+                      ],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.25)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 46,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: ThalabTheme.foxOrange.withOpacity(0.16),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(Icons.queue_music_rounded,
+                            color: ThalabTheme.foxOrange, size: 24),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w800, fontSize: 14.5)),
+                            const SizedBox(height: 2),
+                            Text(_tracksAr(count),
+                                style: TextStyle(fontSize: 12, color: thalabMuted(context))),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'حذف القائمة',
+                        icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                        onPressed: () => _confirmDeletePlaylist(name),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             );
           }),
