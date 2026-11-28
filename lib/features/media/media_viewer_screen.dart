@@ -1613,20 +1613,14 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
   }
 
   Future<void> _exportAudio() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final audioDir = Directory('${dir.path}/extracted_audios');
-    if (!await audioDir.exists()) {
-      await audioDir.create(recursive: true);
-    }
-    final outFile = File(
-      '${audioDir.path}/Thalab_Audio_${DateTime.now().millisecondsSinceEpoch}.m4a',
+    // استخراج الصوت من الفيديو يحتاج معالج وسائط (FFmpeg) غير مضاف للمشروع بعد.
+    // النسخة السابقة كانت تنسخ الفيديو كاملاً باسم .m4a، فتظهر كصوتية لا تعمل.
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('استخراج الصوت غير متاح حالياً، سيُضاف قريباً مع معالج الوسائط'),
+      ),
     );
-    await widget.videoFile.copy(outFile.path);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم استخراج الصوت وحفظه في مكتبة صوتيات الثعلب ✓')),
-      );
-    }
   }
 
   @override
@@ -1652,7 +1646,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    'تم حفظ إعدادات الفيديو: المدة (${_fmtSec(_startSec)} - ${_fmtSec(_endSec)}) • الإطار ($cropPctW%×$cropPctH%) ✓',
+                    'تم ضبط المعاينة: المدة (${_fmtSec(_startSec)} - ${_fmtSec(_endSec)}) • الإطار ($cropPctW%×$cropPctH%). القص النهائي للملف غير مفعّل بعد',
                   ),
                 ),
               );
@@ -1808,7 +1802,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                             onPressed: _exportAudio,
                             icon: const Icon(Icons.audiotrack_rounded,
                                 color: ThalabTheme.foxOrange, size: 19),
-                            label: const Text('استخراج الصوت كملف مستقل (M4A)'),
+                            label: const Text('استخراج الصوت (قريباً)'),
                           ),
                         ),
                       ] else ...[
