@@ -6,7 +6,6 @@ import '../../core/haptics.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
-import 'adhan_diagnostics_screen.dart';
 
 /// مركز الإشعارات الموحد: كل تنبيهات رفيق في مكان واحد.
 /// يقرأ ويكتب نفس مفاتيح SharedPreferences اللي بتقراها الجدولة، فمفيش نسخ متكررة.
@@ -50,6 +49,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
   int _mH = 6, _mM = 30, _eH = 17, _eM = 30, _sH = 22, _sM = 30, _wH = 20, _wM = 0;
 
   String? _previewing;
+  int _volumePct = 100;
 
   @override
   void initState() {
@@ -92,6 +92,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
       _sM = prefs.getInt('notif_sleep_min') ?? 30;
       _wH = prefs.getInt('notif_wird_hour') ?? 20;
       _wM = prefs.getInt('notif_wird_min') ?? 0;
+      _volumePct = prefs.getInt('adhan_volume_pct') ?? 100;
     });
   }
 
@@ -349,13 +350,26 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             ),
             title: Text(p.name,
                 style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
-            subtitle: Text(
-              _adhan[p.key] == true
-                  ? '${_nameOf(_muezzin[p.key] ?? currentMuezzin)} • تنبيه ${_before[p.key]} د قبل'
-                  : 'الأذان متوقف',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _adhan[p.key] == true ? 'الأذان مفعّل • اضغط للتخصيص' : 'الأذان متوقف',
+                  style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _miniChip(Icons.record_voice_over_rounded,
+                        _nameOf(_muezzin[p.key] ?? currentMuezzin)),
+                    _miniChip(Icons.notifications_none_rounded,
+                        'تنبيه قبل ${_before[p.key] ?? 0} د'),
+                    _miniChip(Icons.timer_outlined, 'إقامة بعد ${_after[p.key] ?? 0} د'),
+                  ],
+                ),
+              ],
             ),
             trailing: Switch(
               value: _adhan[p.key] == true,
@@ -450,6 +464,33 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
     );
   }
 
+  Widget _miniChip(IconData icon, String text) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 230),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: ThalabTheme.foxOrange.withOpacity(0.10),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: ThalabTheme.foxOrange),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  fontSize: 11, fontWeight: FontWeight.w700, color: ThalabTheme.foxOrange),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _reminderTile({
     required String title,
     required String subtitle,
@@ -524,6 +565,41 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
           children: [
             _hero(),
+            _sectionTitle('🔊', 'صوت الأذان'),
+            _card(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.volume_up_rounded, color: ThalabTheme.foxOrange),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text('مستوى صوت المؤذن',
+                            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                      ),
+                      Text('$_volumePct%',
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w900, color: ThalabTheme.foxOrange)),
+                    ],
+                  ),
+                  Slider(
+                    value: _volumePct.toDouble(),
+                    min: 0,
+                    max: 100,
+                    divisions: 20,
+                    activeColor: ThalabTheme.foxOrange,
+                    label: '$_volumePct%',
+                    onChanged: (v) => setState(() => _volumePct = v.round()),
+                    onChangeEnd: (v) => _save('adhan_volume_pct', v.round()),
+                  ),
+                  Text(
+                    'يُطبَّق على الأذان الفعلي والمعاينة. لو الموبايل صامت أثناء الأذان يكتم الصوت، ويرجع لما يرجع عادي ويكمل.',
+                    style: TextStyle(fontSize: 11.5, height: 1.5, color: thalabMuted(context)),
+                  ),
+                ],
+              ),
+            ),
             _sectionTitle('🕌', 'الصلوات الخمس'),
             for (var i = 0; i < _prayers.length; i++) _prayerCard(i, _prayers[i]),
             _sectionTitle('📿', 'الأذكار والمناسبات'),
@@ -627,12 +703,14 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                         side: const BorderSide(color: ThalabTheme.foxOrange),
                         minimumSize: const Size(0, 46),
                       ),
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const AdhanDiagnosticsScreen()),
-                      ),
-                      icon: const Icon(Icons.health_and_safety_rounded),
-                      label: const Text('تشخيص الأذونات والإعدادات',
+                      onPressed: () async {
+                        await RafiqNotificationsService.instance.resyncFromSavedLocation();
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('تمت إعادة جدولة كل التنبيهات')));
+                      },
+                      icon: const Icon(Icons.sync_rounded),
+                      label: const Text('إعادة جدولة كل التنبيهات',
                           style: TextStyle(fontWeight: FontWeight.w800)),
                     ),
                   ),

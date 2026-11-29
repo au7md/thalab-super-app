@@ -305,6 +305,8 @@ class AdhanService : Service() {
                     mainHandler.removeCallbacks(waitTimeout)
                     Log.i(TAG, "ringer back to normal -> playing adhan")
                     play(pendingMuezzin)
+                } else if (player != null) {
+                    applyRingerToPlayer(mode)
                 }
             }
         }
@@ -326,12 +328,38 @@ class AdhanService : Service() {
         mainHandler.removeCallbacks(waitTimeout)
     }
 
+    /// مستوى صوت الأذان الذي يحدده المستخدم (0..100)، يحفظه واجهة الإعدادات.
+    private fun adhanVolume(): Float {
+        return try {
+            val p = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            val pct = p.getLong("flutter.adhan_volume_pct", 100L).coerceIn(0L, 100L)
+            pct / 100f
+        } catch (e: Exception) {
+            1f
+        }
+    }
+
+    /// الكتم الفوري أثناء الأذان: صامت/اهتزاز يكتم، وعادي يرجّع الصوت ويكمل من حيث وقف.
+    private fun applyRingerToPlayer(mode: Int) {
+        val mp = player ?: return
+        try {
+            if (mode == AudioManager.RINGER_MODE_NORMAL) {
+                val v = adhanVolume()
+                mp.setVolume(v, v)
+            } else {
+                mp.setVolume(0f, 0f)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "setVolume failed", e)
+        }
+    }
+
     private fun play(muezzin: String) {
         try {
             // قناة المنبّه بدل الإشعارات: صوت الإشعارات قد يبقى صفراً بعد الخروج من الصامت،
             // أما المنبّه فله مستوى صوت مستقل. البوابة على وضع الرنين تتم قبل هذه الدالة.
             val attrs = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setUsage(if (useRinger) AudioAttributes.USAGE_NOTIFICATION else AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build()
             requestFocus(attrs)
@@ -353,7 +381,12 @@ class AdhanService : Service() {
                 finish(keepNotification = true)
                 true
             }
-            mp.setOnPreparedListener { it.start() }
+            mp.setOnPreparedListener {
+                val v = adhanVolume()
+                it.setVolume(v, v)
+                it.start()
+            }
+            if (useRinger) registerRingerListener()
             mp.prepareAsync()
             player = mp
         } catch (e: Exception) {

@@ -141,9 +141,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 3,
+      length: 2,
       vsync: this,
-      initialIndex: widget.initialTab.clamp(0, 2),
+      initialIndex: widget.initialTab.clamp(0, 1),
     );
     _initAllData();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -748,7 +748,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               tabs: const [
                 Tab(text: 'المواقيت والسنن'),
                 Tab(text: 'سجل الصلوات'),
-                Tab(text: 'تنبيهات الأذان'),
               ],
             ),
           ),
@@ -759,7 +758,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               children: [
                 _buildTimesAndSunnahTab(pt, nextPrayer),
                 _buildPrayerTrackerTab(pt),
-                _buildPrayerNotificationsTab(),
               ],
             ),
           ),

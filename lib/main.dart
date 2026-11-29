@@ -911,15 +911,6 @@ class _RafiqTabState extends State<RafiqTab> {
                   onTap: () => _open(const NotificationsHubScreen()),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _quickTile(
-                  icon: Icons.menu_book_rounded,
-                  title: 'ورد الختمة',
-                  subtitle: '$khatmahPctInt% مكتمل',
-                  onTap: () => _open(const QuranScreen(), isKhatmah: true),
-                ),
-              ),
             ],
           ),
         ),

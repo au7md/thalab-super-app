@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../rafiq/adhan_diagnostics_screen.dart';
+import '../rafiq/notifications_hub_screen.dart';
 import '../rafiq/hijri_events_screen.dart';
 import '../rafiq/prayer_times_screen.dart';
 import '../../core/rafiq_notifications_service.dart';
@@ -884,22 +884,13 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             _switchTile('الأذان يحترم وضع الصامت', 'عند الصامت أو الاهتزاز: إشعار بدون صوت أذان', _followRinger,
                 _setFollowRinger),
             const Divider(height: 1),
-            _navTile(Icons.mosque_rounded, 'تنبيهات الصلوات والأذان', 'المؤذن، تنبيه الاستعداد، الإقامة', () {
+            _navTile(Icons.notifications_active_rounded, 'مركز الإشعارات',
+                'الأذان، المؤذن، الصوت، الأذكار والمناسبات', () {
               Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const PrayerTimesScreen(initialTab: 2)));
-            }),
-            const Divider(height: 1),
-            _navTile(Icons.event_available_rounded, 'تذكيرات الأذكار والمناسبات', 'الصباح والمساء والنوم والورد', () {
-              Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const HijriEventsScreen(initialTab: 2)));
-            }),
-            const Divider(height: 1),
-            _navTile(Icons.health_and_safety_rounded, 'تشخيص الأذان والإشعارات', 'اختبارات وأذونات وإعدادات أوبو', () {
-              Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const AdhanDiagnosticsScreen()));
+                  MaterialPageRoute(builder: (_) => const NotificationsHubScreen()));
             }),
           ], 1),
-          _group('🎯', 'التجربة', [
+          _group('✨', 'التجربة', [
             _switchTile('الاهتزاز التفاعلي', 'اهتزاز خفيف عند التسبيح والضغط والتنقل', _haptic, _setHaptic),
           ], 2),
           _group('ℹ️', 'عن التطبيق', [
