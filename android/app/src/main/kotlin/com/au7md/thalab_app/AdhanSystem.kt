@@ -10,6 +10,7 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -225,6 +226,13 @@ class AdhanService : Service() {
     private var curBody = ""
     private var useRinger = true
 
+    // انتظار تحويل الموبايل من صامت لعادي أثناء الأذان
+    private var pendingMuezzin: String = ""
+    private var waitingForNormal = false
+    private var ringerReceiver: BroadcastReceiver? = null
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val waitTimeout = Runnable { finish(keepNotification = true) }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -265,9 +273,9 @@ class AdhanService : Service() {
 
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         if (useRinger && audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
-            // صامت أو اهتزاز: إشعار بصري فقط (الاهتزاز تتكفل به قناة الإشعارات).
-            Log.i(TAG, "ringer mode not normal -> no sound")
-            finish(keepNotification = true)
+            // صامت أو اهتزاز: الخدمة تبقى حيّة وتنتظر تحويل الموبايل لوضع الصوت العادي.
+            Log.i(TAG, "ringer not normal -> waiting for normal mode")
+            waitForNormalMode(muezzin)
             return START_NOT_STICKY
         }
 
@@ -275,10 +283,55 @@ class AdhanService : Service() {
         return START_NOT_STICKY
     }
 
+    private fun waitForNormalMode(muezzin: String) {
+        pendingMuezzin = muezzin
+        waitingForNormal = true
+        curBody = "الموبايل صامت: حوّله للوضع العادي ليُسمع الأذان"
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+            .notify(NOTIF_ID, buildNotification(withStop = true))
+        registerRingerListener()
+        // لو استمر الصمت أكثر من 10 دقائق نغلق الأذان (مدة الأذان نفسها أقل من ذلك).
+        mainHandler.postDelayed(waitTimeout, 10 * 60 * 1000L)
+    }
+
+    private fun registerRingerListener() {
+        if (ringerReceiver != null) return
+        val r = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (intent.action != AudioManager.RINGER_MODE_CHANGED_ACTION) return
+                val mode = intent.getIntExtra(AudioManager.EXTRA_RINGER_MODE, -1)
+                if (mode == AudioManager.RINGER_MODE_NORMAL && waitingForNormal) {
+                    waitingForNormal = false
+                    mainHandler.removeCallbacks(waitTimeout)
+                    Log.i(TAG, "ringer back to normal -> playing adhan")
+                    play(pendingMuezzin)
+                }
+            }
+        }
+        ContextCompat.registerReceiver(
+            this,
+            r,
+            IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        ringerReceiver = r
+    }
+
+    private fun unregisterRingerListener() {
+        ringerReceiver?.let {
+            try { unregisterReceiver(it) } catch (_: Exception) {}
+        }
+        ringerReceiver = null
+        waitingForNormal = false
+        mainHandler.removeCallbacks(waitTimeout)
+    }
+
     private fun play(muezzin: String) {
         try {
+            // قناة المنبّه بدل الإشعارات: صوت الإشعارات قد يبقى صفراً بعد الخروج من الصامت،
+            // أما المنبّه فله مستوى صوت مستقل. البوابة على وضع الرنين تتم قبل هذه الدالة.
             val attrs = AudioAttributes.Builder()
-                .setUsage(if (useRinger) AudioAttributes.USAGE_NOTIFICATION else AudioAttributes.USAGE_ALARM)
+                .setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build()
             requestFocus(attrs)
@@ -357,6 +410,7 @@ class AdhanService : Service() {
     }
 
     private fun cleanup() {
+        unregisterRingerListener()
         try { player?.stop() } catch (_: Exception) {}
         try { player?.release() } catch (_: Exception) {}
         player = null
