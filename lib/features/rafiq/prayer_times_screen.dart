@@ -417,7 +417,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                               : _innerBg,
                           leading: Icon(
                             Icons.location_city_rounded,
-                            color: isSelected ? ThalabTheme.foxOrange : ThalabTheme.mutedSlate,
+                            color: isSelected ? ThalabTheme.foxOrange : thalabMuted(context),
                           ),
                           title: Text(
                             fullLabel,
@@ -840,6 +840,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       children: [
         ...prayersList.map((p) {
           final isNext = p['id'] == nextPrayer;
+          final DateTime? pTime = p['time'] as DateTime?;
+          final bool passed = !isNext && pTime != null && pTime.isBefore(DateTime.now());
+          final bool isSunrise = p['id'] == Prayer.sunrise;
           return Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(15),
@@ -858,7 +861,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   children: [
                     Icon(
                       p['icon'] as IconData,
-                      color: isNext ? ThalabTheme.foxOrange : ThalabTheme.mutedSlate,
+                      color: isNext ? ThalabTheme.foxOrange : thalabMuted(context),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -875,18 +878,61 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           ),
                           Text(
                             '${p['fard']} • ${p['sunnahCount']}',
-                            style: const TextStyle(fontSize: 11.5, color: ThalabTheme.mutedSlate),
+                            style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
                           ),
                         ],
                       ),
                     ),
-                    Text(
-                      _formatTime(p['time'] as DateTime?),
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.bold,
-                        color: isNext ? ThalabTheme.foxOrange : _textColor,
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _formatTime(pTime),
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.bold,
+                            color: isNext
+                                ? ThalabTheme.foxOrange
+                                : (passed ? thalabMuted(context) : _textColor),
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        if (isNext)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: ThalabTheme.foxOrange,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Text(
+                              'القادمة',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          )
+                        else if (passed)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.check_circle_rounded,
+                                  size: 13, color: Color(0xFF1B8A5A)),
+                              const SizedBox(width: 3),
+                              Text(
+                                'مضت',
+                                style: TextStyle(fontSize: 10.5, color: thalabMuted(context)),
+                              ),
+                            ],
+                          )
+                        else if (isSunrise)
+                          Text(
+                            'وقت',
+                            style: TextStyle(fontSize: 10.5, color: thalabMuted(context)),
+                          ),
+                      ],
                     ),
                   ],
                 ),
@@ -1003,7 +1049,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       ),
                       Text(
                         'الفروض: $completedFardCount / 5  •  السنن: $completedSunnahCount / 5',
-                        style: const TextStyle(fontSize: 12, color: ThalabTheme.mutedSlate),
+                        style: TextStyle(fontSize: 12, color: thalabMuted(context)),
                       ),
                     ],
                   ),
@@ -1077,7 +1123,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                           status > 0
                               ? Icons.check_circle_rounded
                               : Icons.radio_button_unchecked_rounded,
-                          color: status > 0 ? const Color(0xFF1B8A5A) : ThalabTheme.mutedSlate,
+                          color: status > 0 ? const Color(0xFF1B8A5A) : thalabMuted(context),
                           size: 22,
                         ),
                         const SizedBox(width: 8),
@@ -1093,8 +1139,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                     ),
                     Text(
                       _formatTime(time),
-                      style: const TextStyle(
-                        color: ThalabTheme.mutedSlate,
+                      style: TextStyle(
+                        color: thalabMuted(context),
                         fontWeight: FontWeight.bold,
                         fontSize: 12.5,
                       ),
