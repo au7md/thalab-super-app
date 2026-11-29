@@ -1008,6 +1008,21 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     );
   }
 
+  /// شارة قاعدة النقاط: قيمة كل حالة تظهر للمستخدم بوضوح.
+  Widget _pointsLegend(String label, String value, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        '$label $value',
+        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: color),
+      ),
+    );
+  }
+
   Widget _buildPrayerTrackerTab(PrayerTimes? pt) {
     final completedFardCount = _todayPrayerStatus.values.where((v) => v > 0).length;
     final completedSunnahCount = _todaySunnahDone.values.where((v) => v).length;
@@ -1024,69 +1039,104 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
       children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: _cardBg,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: _borderColor, width: 1.4),
-          ),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'محاسبة الصلوات اليوم',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: _textColor,
-                        ),
-                      ),
-                      Text(
-                        'الفروض: $completedFardCount / 5  •  السنن: $completedSunnahCount / 5',
-                        style: TextStyle(fontSize: 12, color: thalabMuted(context)),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: ThalabTheme.foxOrange.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.stars_rounded, color: ThalabTheme.foxOrange, size: 17),
-                        const SizedBox(width: 4),
-                        Text(
-                          '$_totalPrayerPoints نقطة',
-                          style: const TextStyle(
-                            color: ThalabTheme.foxOrange,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+        FadeSlideIn(
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  ThalabTheme.foxOrange.withOpacity(0.14),
+                  _cardBg,
                 ],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
               ),
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(
-                  value: dailyProgress,
-                  minHeight: 8,
-                  backgroundColor: _innerBg,
-                  valueColor: const AlwaysStoppedAnimation(Color(0xFF1B8A5A)),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    FoxMascot(
+                      size: 50,
+                      mood: completedFardCount == 5 ? FoxMood.happy : FoxMood.praying,
+                      showBadge: false,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'محاسبة الصلوات اليوم',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              color: _textColor,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'الفروض $completedFardCount / 5  •  السنن $completedSunnahCount / 5',
+                            style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: ThalabTheme.foxOrange.withOpacity(0.14),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.stars_rounded, color: ThalabTheme.foxOrange, size: 17),
+                          const SizedBox(width: 4),
+                          Text(
+                            '$_totalPrayerPoints نقطة',
+                            style: const TextStyle(
+                              color: ThalabTheme.foxOrange,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 14),
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: dailyProgress),
+                  duration: const Duration(milliseconds: 700),
+                  curve: Curves.easeOutCubic,
+                  builder: (_, v, __) => ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: v,
+                      minHeight: 8,
+                      backgroundColor: _innerBg,
+                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF1B8A5A)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _pointsLegend('جماعة', '+27', const Color(0xFF1B8A5A)),
+                    _pointsLegend('في وقتها', '+10', ThalabTheme.foxOrange),
+                    _pointsLegend('قضاء', '+10', const Color(0xFF64748B)),
+                    _pointsLegend('سنة', '+5', const Color(0xFF0F766E)),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 12),
