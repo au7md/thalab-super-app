@@ -1140,104 +1140,160 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           ),
         ),
         const SizedBox(height: 12),
-        ...fardItems.map((item) {
+        ...fardItems.asMap().entries.map((entry) {
+          final index = entry.key;
+          final item = entry.value;
           final key = item.$1;
           final title = item.$2;
           final sunnahLabel = item.$3;
           final time = item.$4;
           final status = _todayPrayerStatus[key] ?? 0;
           final sunnahDone = _todaySunnahDone[key] ?? false;
+          final done = status > 0;
+          const green = Color(0xFF1B8A5A);
 
-          return Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: _cardBg,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: status > 0
-                    ? const Color(0xFF1B8A5A).withOpacity(0.5)
-                    : _borderColor,
-                width: 1.4,
+          final String statusText = switch (status) {
+            2 => 'جماعة في المسجد  +27',
+            1 => 'في وقتها  +10',
+            3 => 'قضاء  +10',
+            _ => 'لم تُسجَّل بعد',
+          };
+
+          return FadeSlideIn(
+            delay: Duration(milliseconds: 80 + index * 80),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOut,
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                gradient: done
+                    ? LinearGradient(
+                        colors: [green.withOpacity(0.14), _cardBg],
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                      )
+                    : null,
+                color: done ? null : _cardBg,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: done ? green.withOpacity(0.5) : _borderColor,
+                  width: 1.4,
+                ),
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          status > 0
-                              ? Icons.check_circle_rounded
-                              : Icons.radio_button_unchecked_rounded,
-                          color: status > 0 ? const Color(0xFF1B8A5A) : thalabMuted(context),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 280),
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: done ? green.withOpacity(0.18) : _innerBg,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          done ? Icons.check_rounded : Icons.schedule_rounded,
+                          color: done ? green : thalabMuted(context),
                           size: 22,
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          title,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 15.5,
+                                color: _textColor,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 240),
+                              child: Text(
+                                statusText,
+                                key: ValueKey('st_$status'),
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: done ? green : thalabMuted(context),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: _innerBg,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          _formatTime(time),
                           style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
                             color: _textColor,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
                           ),
                         ),
-                      ],
-                    ),
-                    Text(
-                      _formatTime(time),
-                      style: TextStyle(
-                        color: thalabMuted(context),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12.5,
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    _StatusChoiceChip(
-                      label: 'جماعة (مسجد)',
-                      selected: status == 2,
-                      color: const Color(0xFF1B8A5A),
-                      onTap: () => _updatePrayerLogStatus(key, status == 2 ? 0 : 2),
-                    ),
-                    _StatusChoiceChip(
-                      label: 'في وقتها',
-                      selected: status == 1,
-                      color: ThalabTheme.foxOrange,
-                      onTap: () => _updatePrayerLogStatus(key, status == 1 ? 0 : 1),
-                    ),
-                    _StatusChoiceChip(
-                      label: 'قضاء',
-                      selected: status == 3,
-                      color: const Color(0xFF64748B),
-                      onTap: () => _updatePrayerLogStatus(key, status == 3 ? 0 : 3),
-                    ),
-                    FilterChip(
-                      label: Text(
-                        'السنن ($sunnahLabel)',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: sunnahDone ? Colors.white : _textColor,
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _StatusChoiceChip(
+                        label: 'جماعة',
+                        selected: status == 2,
+                        color: green,
+                        onTap: () => _updatePrayerLogStatus(key, status == 2 ? 0 : 2),
+                      ),
+                      _StatusChoiceChip(
+                        label: 'في وقتها',
+                        selected: status == 1,
+                        color: ThalabTheme.foxOrange,
+                        onTap: () => _updatePrayerLogStatus(key, status == 1 ? 0 : 1),
+                      ),
+                      _StatusChoiceChip(
+                        label: 'قضاء',
+                        selected: status == 3,
+                        color: const Color(0xFF64748B),
+                        onTap: () => _updatePrayerLogStatus(key, status == 3 ? 0 : 3),
+                      ),
+                      FilterChip(
+                        avatar: Icon(
+                          sunnahDone ? Icons.check_circle_rounded : Icons.add_circle_outline_rounded,
+                          size: 16,
+                          color: sunnahDone ? Colors.white : ThalabTheme.foxOrange,
                         ),
+                        label: Text(
+                          'السنن ($sunnahLabel)',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: sunnahDone ? Colors.white : _textColor,
+                          ),
+                        ),
+                        selected: sunnahDone,
+                        selectedColor: const Color(0xFF0F766E),
+                        backgroundColor: _innerBg,
+                        showCheckmark: false,
+                        side: BorderSide(color: _borderColor),
+                        onSelected: (_) => _toggleSunnahLog(key),
                       ),
-                      selected: sunnahDone,
-                      selectedColor: const Color(0xFF0F766E),
-                      backgroundColor: _innerBg,
-                      checkmarkColor: Colors.white,
-                      onSelected: (_) => _toggleSunnahLog(key),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           );
         }),
