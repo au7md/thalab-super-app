@@ -1,0 +1,647 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/fox_mascot.dart';
+import '../../core/haptics.dart';
+import '../../core/rafiq_notifications_service.dart';
+import '../../core/theme.dart';
+import '../../core/ui_kit.dart';
+import 'adhan_diagnostics_screen.dart';
+
+/// مركز الإشعارات الموحد: كل تنبيهات رفيق في مكان واحد.
+/// يقرأ ويكتب نفس مفاتيح SharedPreferences اللي بتقراها الجدولة، فمفيش نسخ متكررة.
+class NotificationsHubScreen extends StatefulWidget {
+  const NotificationsHubScreen({super.key});
+
+  @override
+  State<NotificationsHubScreen> createState() => _NotificationsHubScreenState();
+}
+
+class _PrayerSpec {
+  final String key;
+  final String name;
+  final IconData icon;
+  const _PrayerSpec(this.key, this.name, this.icon);
+}
+
+class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
+  static const List<_PrayerSpec> _prayers = [
+    _PrayerSpec('fajr', 'الفجر', Icons.wb_twilight_rounded),
+    _PrayerSpec('dhuhr', 'الظهر', Icons.wb_sunny_rounded),
+    _PrayerSpec('asr', 'العصر', Icons.wb_sunny_outlined),
+    _PrayerSpec('maghrib', 'المغرب', Icons.nights_stay_outlined),
+    _PrayerSpec('isha', 'العشاء', Icons.dark_mode_rounded),
+  ];
+  static const List<int> _beforeOptions = [0, 5, 10, 15, 30];
+  static const List<int> _afterOptions = [0, 10, 15, 20, 25];
+
+  bool _master = true;
+  bool _followRinger = true;
+  final Map<String, bool> _adhan = {};
+  final Map<String, String> _muezzin = {};
+  final Map<String, int> _before = {};
+  final Map<String, int> _after = {};
+
+  bool _azkarMorning = true;
+  bool _azkarEvening = true;
+  bool _azkarSleep = true;
+  bool _wird = true;
+  bool _hijriEvents = true;
+  int _mH = 6, _mM = 30, _eH = 17, _eM = 30, _sH = 22, _sM = 30, _wH = 20, _wM = 0;
+
+  String? _previewing;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    if (_previewing != null) {
+      RafiqNotificationsService.instance.nativeAction('stop');
+    }
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _master = prefs.getBool('notif_master_enabled') ?? true;
+      _followRinger = prefs.getBool('adhan_follow_ringer') ?? true;
+      for (final p in _prayers) {
+        final k = p.key;
+        _adhan[k] = prefs.getBool('prayer_notif_${k}_adhan') ?? true;
+        _muezzin[k] = prefs.getString('prayer_muezzin_$k') ??
+            (k == 'fajr' ? 'fajr_egypt' : 'mishary_afasy');
+        _before[k] = prefs.getInt('prayer_notif_${k}_before') ?? (k == 'fajr' ? 15 : 10);
+        _after[k] = prefs.getInt('prayer_notif_${k}_after') ?? (k == 'fajr' ? 20 : 15);
+      }
+      _azkarMorning = prefs.getBool('notif_azkar_morning') ?? true;
+      _azkarEvening = prefs.getBool('notif_azkar_evening') ?? true;
+      _azkarSleep = prefs.getBool('notif_azkar_sleep') ?? true;
+      _wird = prefs.getBool('notif_quran_wird') ?? true;
+      _hijriEvents = prefs.getBool('notif_hijri_events') ?? true;
+      _mH = prefs.getInt('notif_morning_hour') ?? 6;
+      _mM = prefs.getInt('notif_morning_min') ?? 30;
+      _eH = prefs.getInt('notif_evening_hour') ?? 17;
+      _eM = prefs.getInt('notif_evening_min') ?? 30;
+      _sH = prefs.getInt('notif_sleep_hour') ?? 22;
+      _sM = prefs.getInt('notif_sleep_min') ?? 30;
+      _wH = prefs.getInt('notif_wird_hour') ?? 20;
+      _wM = prefs.getInt('notif_wird_min') ?? 0;
+    });
+  }
+
+  /// يحفظ قيمة ثم يعيد جدولة كل التنبيهات فوراً.
+  Future<void> _save(String key, Object value) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (value is bool) {
+      await prefs.setBool(key, value);
+    } else if (value is int) {
+      await prefs.setInt(key, value);
+    } else if (value is String) {
+      await prefs.setString(key, value);
+    }
+    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+  }
+
+  int get _activePrayers => _prayers.where((p) => _adhan[p.key] == true).length;
+
+  String _nameOf(String muezzinId) {
+    for (final m in [
+      ...RafiqNotificationsService.fajrMuezzins,
+      ...RafiqNotificationsService.generalMuezzins,
+    ]) {
+      if (m.id == muezzinId) return m.name;
+    }
+    return 'الأذان';
+  }
+
+  String _timeAr(int h, int m) {
+    final h12 = h % 12 == 0 ? 12 : h % 12;
+    return '$h12:${m.toString().padLeft(2, '0')} ${h < 12 ? 'صباحاً' : 'مساءً'}';
+  }
+
+  Future<void> _previewMuezzin(String key, String muezzinId) async {
+    Haptics.selectionClick();
+    if (_previewing == muezzinId) {
+      await RafiqNotificationsService.instance.nativeAction('stop');
+      setState(() => _previewing = null);
+      return;
+    }
+    final ok = await RafiqNotificationsService.instance.nativeAction('playNow', {
+      'title': 'معاينة الأذان',
+      'body': _nameOf(muezzinId),
+      'muezzin': muezzinId == 'default' ? '' : muezzinId,
+      'followRinger': false,
+    });
+    if (!mounted) return;
+    setState(() => _previewing = ok ? muezzinId : null);
+  }
+
+  Future<void> _pickTime(String hKey, String mKey, int h, int m,
+      void Function(int, int) apply) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: h, minute: m),
+      helpText: 'اختر موعد التذكير',
+      cancelText: 'إلغاء',
+      confirmText: 'حفظ',
+    );
+    if (picked == null || !mounted) return;
+    setState(() => apply(picked.hour, picked.minute));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(hKey, picked.hour);
+    await prefs.setInt(mKey, picked.minute);
+    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+  }
+
+  // ---------------------------------------------------------------- UI
+
+  Widget _sectionTitle(String emoji, String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 18, 4, 10),
+      child: Row(
+        children: [
+          Text(title,
+              style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900)),
+          const SizedBox(width: 8),
+          Text(emoji, style: const TextStyle(fontSize: 15)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Container(
+              height: 1.4,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    ThalabTheme.foxOrange.withOpacity(0.35),
+                    ThalabTheme.foxOrange.withOpacity(0),
+                  ],
+                  begin: AlignmentDirectional.centerStart,
+                  end: AlignmentDirectional.centerEnd,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card({required Widget child, EdgeInsetsGeometry? padding}) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: padding ?? const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: theme.dividerColor),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _hero() {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return FadeSlideIn(
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: _master
+                ? [
+                    ThalabTheme.foxOrange.withOpacity(isDark ? 0.30 : 0.18),
+                    theme.cardColor,
+                  ]
+                : [theme.cardColor, theme.cardColor],
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+          ),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                FoxMascot(
+                  size: 58,
+                  mood: _master ? FoxMood.happy : FoxMood.sleepy,
+                  showBadge: false,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('مركز الإشعارات',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 3),
+                      Text(
+                        _master
+                            ? 'أذان مفعّل لـ $_activePrayers من 5 صلوات'
+                            : 'كل التنبيهات موقوفة الآن',
+                        style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: _master,
+                  activeColor: ThalabTheme.foxOrange,
+                  onChanged: (v) {
+                    Haptics.selectionClick();
+                    setState(() => _master = v);
+                    _save('notif_master_enabled', v);
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: theme.scaffoldBackgroundColor.withOpacity(0.6),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.vibration_rounded, color: ThalabTheme.foxOrange, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _followRinger
+                          ? 'احترام الصامت مفعّل: لو الموبايل صامت، الأذان يظهر إشعاراً بدون صوت، ويكمل فور تحويله لعادي.'
+                          : 'الأذان يتشغّل بالصوت حتى لو الموبايل صامت.',
+                      style: TextStyle(fontSize: 11.5, height: 1.5, color: thalabMuted(context)),
+                    ),
+                  ),
+                  Switch(
+                    value: _followRinger,
+                    activeColor: ThalabTheme.foxOrange,
+                    onChanged: (v) {
+                      Haptics.selectionClick();
+                      setState(() => _followRinger = v);
+                      _save('adhan_follow_ringer', v);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _prayerCard(int index, _PrayerSpec p) {
+    final theme = Theme.of(context);
+    final on = _adhan[p.key] == true && _master;
+    final muezzins = p.key == 'fajr'
+        ? RafiqNotificationsService.fajrMuezzins
+        : RafiqNotificationsService.generalMuezzins;
+    final currentMuezzin =
+        muezzins.any((m) => m.id == _muezzin[p.key]) ? _muezzin[p.key]! : muezzins.first.id;
+    final isPreviewing = _previewing == currentMuezzin;
+
+    return FadeSlideIn(
+      delay: Duration(milliseconds: 60 + index * 70),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 260),
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(
+          gradient: on
+              ? LinearGradient(
+                  colors: [
+                    ThalabTheme.foxOrange.withOpacity(0.12),
+                    theme.cardColor,
+                  ],
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                )
+              : null,
+          color: on ? null : theme.cardColor,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: on ? ThalabTheme.foxOrange.withOpacity(0.4) : theme.dividerColor,
+          ),
+        ),
+        child: Theme(
+          data: theme.copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            shape: const RoundedRectangleBorder(side: BorderSide.none),
+            collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
+            leading: Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: ThalabTheme.foxOrange.withOpacity(on ? 0.22 : 0.10),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(p.icon, color: ThalabTheme.foxOrange, size: 20),
+            ),
+            title: Text(p.name,
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+            subtitle: Text(
+              _adhan[p.key] == true
+                  ? '${_nameOf(_muezzin[p.key] ?? currentMuezzin)} • تنبيه ${_before[p.key]} د قبل'
+                  : 'الأذان متوقف',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+            ),
+            trailing: Switch(
+              value: _adhan[p.key] == true,
+              activeColor: ThalabTheme.foxOrange,
+              onChanged: (v) {
+                Haptics.selectionClick();
+                setState(() => _adhan[p.key] = v);
+                _save('prayer_notif_${p.key}_adhan', v);
+              },
+            ),
+            children: [
+              DropdownButtonFormField<String>(
+                value: currentMuezzin,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'صوت المؤذن'),
+                items: muezzins
+                    .map((m) => DropdownMenuItem(
+                          value: m.id,
+                          child: Text(m.name, overflow: TextOverflow.ellipsis),
+                        ))
+                    .toList(),
+                onChanged: (v) {
+                  if (v == null) return;
+                  setState(() => _muezzin[p.key] = v);
+                  _save('prayer_muezzin_${p.key}', v);
+                },
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<int>(
+                      value: _beforeOptions.contains(_before[p.key]) ? _before[p.key] : 0,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'تنبيه قبل الأذان'),
+                      items: _beforeOptions
+                          .map((v) => DropdownMenuItem(
+                                value: v,
+                                child: Text(v == 0 ? 'بدون' : '$v دقيقة'),
+                              ))
+                          .toList(),
+                      onChanged: (v) {
+                        if (v == null) return;
+                        setState(() => _before[p.key] = v);
+                        _save('prayer_notif_${p.key}_before', v);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: DropdownButtonFormField<int>(
+                      value: _afterOptions.contains(_after[p.key]) ? _after[p.key] : 0,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'بعد الأذان (إقامة)'),
+                      items: _afterOptions
+                          .map((v) => DropdownMenuItem(
+                                value: v,
+                                child: Text(v == 0 ? 'بدون' : '$v دقيقة'),
+                              ))
+                          .toList(),
+                      onChanged: (v) {
+                        if (v == null) return;
+                        setState(() => _after[p.key] = v);
+                        _save('prayer_notif_${p.key}_after', v);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: ThalabTheme.foxOrange,
+                    side: const BorderSide(color: ThalabTheme.foxOrange),
+                    minimumSize: const Size(0, 44),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () => _previewMuezzin(p.key, currentMuezzin),
+                  icon: Icon(isPreviewing
+                      ? Icons.stop_circle_rounded
+                      : Icons.play_circle_fill_rounded),
+                  label: Text(isPreviewing ? 'إيقاف المعاينة' : 'استماع إلى هذا المؤذن',
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _reminderTile({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+    VoidCallback? onTimeTap,
+  }) {
+    return _card(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(
+              color: ThalabTheme.foxOrange.withOpacity(0.10),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: ThalabTheme.foxOrange, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                Text(subtitle, style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+              ],
+            ),
+          ),
+          if (onTimeTap != null)
+            IconButton(
+              tooltip: 'تغيير الموعد',
+              visualDensity: VisualDensity.compact,
+              onPressed: onTimeTap,
+              icon: const Icon(Icons.schedule_rounded, color: ThalabTheme.foxOrange, size: 20),
+            ),
+          Switch(
+            value: value,
+            activeColor: ThalabTheme.foxOrange,
+            onChanged: (v) {
+              Haptics.selectionClick();
+              onChanged(v);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        title: const Text('مركز الإشعارات'),
+        centerTitle: true,
+      ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: isDark
+                ? const [Color(0xFF121316), Color(0xFF1B1410)]
+                : const [Color(0xFFFFF8F0), Color(0xFFFFE9D3)],
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
+          children: [
+            _hero(),
+            _sectionTitle('🕌', 'الصلوات الخمس'),
+            for (var i = 0; i < _prayers.length; i++) _prayerCard(i, _prayers[i]),
+            _sectionTitle('📿', 'الأذكار والمناسبات'),
+            _reminderTile(
+              title: 'أذكار الصباح',
+              subtitle: 'يومياً ${_timeAr(_mH, _mM)}',
+              icon: Icons.wb_sunny_outlined,
+              value: _azkarMorning,
+              onChanged: (v) {
+                setState(() => _azkarMorning = v);
+                _save('notif_azkar_morning', v);
+              },
+              onTimeTap: () => _pickTime('notif_morning_hour', 'notif_morning_min', _mH, _mM,
+                  (h, m) {
+                _mH = h;
+                _mM = m;
+              }),
+            ),
+            _reminderTile(
+              title: 'أذكار المساء',
+              subtitle: 'يومياً ${_timeAr(_eH, _eM)}',
+              icon: Icons.nights_stay_outlined,
+              value: _azkarEvening,
+              onChanged: (v) {
+                setState(() => _azkarEvening = v);
+                _save('notif_azkar_evening', v);
+              },
+              onTimeTap: () => _pickTime('notif_evening_hour', 'notif_evening_min', _eH, _eM,
+                  (h, m) {
+                _eH = h;
+                _eM = m;
+              }),
+            ),
+            _reminderTile(
+              title: 'أذكار النوم',
+              subtitle: 'يومياً ${_timeAr(_sH, _sM)}',
+              icon: Icons.dark_mode_outlined,
+              value: _azkarSleep,
+              onChanged: (v) {
+                setState(() => _azkarSleep = v);
+                _save('notif_azkar_sleep', v);
+              },
+              onTimeTap: () => _pickTime('notif_sleep_hour', 'notif_sleep_min', _sH, _sM, (h, m) {
+                _sH = h;
+                _sM = m;
+              }),
+            ),
+            _reminderTile(
+              title: 'الورد القرآني اليومي',
+              subtitle: 'يومياً ${_timeAr(_wH, _wM)} لمتابعة الختمة',
+              icon: Icons.menu_book_rounded,
+              value: _wird,
+              onChanged: (v) {
+                setState(() => _wird = v);
+                _save('notif_quran_wird', v);
+              },
+              onTimeTap: () => _pickTime('notif_wird_hour', 'notif_wird_min', _wH, _wM, (h, m) {
+                _wH = h;
+                _wM = m;
+              }),
+            ),
+            _reminderTile(
+              title: 'المناسبات الهجرية والأيام البيض',
+              subtitle: 'عاشوراء، رمضان، عرفة، والعيدين',
+              icon: Icons.event_available_rounded,
+              value: _hijriEvents,
+              onChanged: (v) {
+                setState(() => _hijriEvents = v);
+                _save('notif_hijri_events', v);
+              },
+            ),
+            _sectionTitle('🛠️', 'اختبار وتشخيص'),
+            _card(
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: ThalabTheme.foxOrange,
+                        minimumSize: const Size(0, 46),
+                      ),
+                      onPressed: () async {
+                        await RafiqNotificationsService.instance
+                            .sendTestScheduledAdhan(delaySeconds: 5);
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                            content: Text('أغلق الشاشة، والأذان التجريبي بعد 5 ثوانٍ')));
+                      },
+                      icon: const Icon(Icons.timer_rounded),
+                      label: const Text('أذان تجريبي بعد 5 ثوانٍ',
+                          style: TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: ThalabTheme.foxOrange,
+                        side: const BorderSide(color: ThalabTheme.foxOrange),
+                        minimumSize: const Size(0, 46),
+                      ),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const AdhanDiagnosticsScreen()),
+                      ),
+                      icon: const Icon(Icons.health_and_safety_rounded),
+                      label: const Text('تشخيص الأذونات والإعدادات',
+                          style: TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -15,6 +15,7 @@ import 'features/onboarding/onboarding_screen.dart';
 import 'features/rafiq/tasbih_screen.dart';
 import 'features/rafiq/adhkar_screen.dart';
 import 'features/rafiq/prayer_times_screen.dart';
+import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/quran_screen.dart';
 import 'features/rafiq/qibla_screen.dart';
 import 'features/rafiq/hijri_events_screen.dart';
@@ -518,7 +519,7 @@ class _RafiqTabState extends State<RafiqTab> {
               ),
               const SizedBox(width: 8),
               PressableScale(
-                onTap: () => _open(const HijriEventsScreen(initialTab: 2)),
+                onTap: () => _open(const NotificationsHubScreen()),
                 child: Container(
                   width: 46,
                   height: 46,

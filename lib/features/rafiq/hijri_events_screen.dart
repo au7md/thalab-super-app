@@ -10,6 +10,7 @@ import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../core/rafiq_notifications_service.dart';
 import 'prayer_times_screen.dart';
+import 'notifications_hub_screen.dart';
 
 class HijriEvent {
   final String title;
@@ -947,223 +948,57 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
 
   Widget _buildNotificationsCenterTab() {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
       children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-            ),
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  FoxMascot(
-                    size: 46,
-                    mood: _masterNotifEnabled ? FoxMood.happy : FoxMood.sleepy,
-                    showBadge: false,
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'منظومة التنبيهات الذكية',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          'تعمل في الخلفية بدقة حسب منطقتك الزمنية',
-                          style: TextStyle(color: Colors.white70, fontSize: 11.5),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch(
-                    value: _masterNotifEnabled,
-                    activeColor: ThalabTheme.foxOrange,
-                    activeTrackColor: Colors.white,
-                    inactiveThumbColor: Colors.white70,
-                    inactiveTrackColor: Colors.black26,
-                    onChanged: (val) async {
-                      final prefs = await SharedPreferences.getInstance();
-                      setState(() => _masterNotifEnabled = val);
-                      await prefs.setBool('notif_master_enabled', val);
-                      await _resyncAllNotifications();
-                    },
-                  ),
+        FadeSlideIn(
+          child: Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  ThalabTheme.foxOrange.withOpacity(0.16),
+                  Theme.of(context).cardColor,
                 ],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
               ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.18),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    _masterNotifEnabled
-                        ? 'مفعّل: ${[_morningAzkarNotif, _eveningAzkarNotif, _sleepAzkarNotif, _quranWirdNotif, _hijriEventsNotif].where((e) => e).length} من 5 تذكيرات يومية'
-                        : 'كل التنبيهات موقوفة الآن',
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.bold),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+            ),
+            child: Column(
+              children: [
+                const FoxMascot(size: 64, mood: FoxMood.listening, showBadge: false),
+                const SizedBox(height: 12),
+                const Text(
+                  'كل التنبيهات في مكان واحد',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'الأذان والأذكار والورد والمناسبات، مع اختيار المؤذن وتنبيهات قبل وبعد الصلاة.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12.5, height: 1.6, color: thalabMuted(context)),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: ThalabTheme.foxOrange,
+                      minimumSize: const Size(0, 48),
+                    ),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const NotificationsHubScreen()),
+                    ),
+                    icon: const Icon(Icons.notifications_active_rounded),
+                    label: const Text('فتح مركز الإشعارات',
+                        style: TextStyle(fontWeight: FontWeight.w800)),
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: ThalabTheme.foxOrange,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      ),
-                      onPressed: () async {
-                        await RafiqNotificationsService.instance.sendTestNotification();
-                      },
-                      icon: const Icon(Icons.send_rounded, size: 18),
-                      label: const Text('تجربة إشعار الآن', style: TextStyle(fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white70),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      ),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const PrayerTimesScreen(initialTab: 2),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.tune_rounded, size: 18),
-                      label: const Text('تنبيهات الصلوات', style: TextStyle(fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 14),
-
-        const Padding(
-          padding: EdgeInsets.only(bottom: 8, right: 4),
-          child: Text(
-            'تنبيهات الأذكار والورد والمناسبات',
-            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold),
-          ),
-        ),
-
-        _NotifToggleCard(
-          title: 'تذكير أذكار الصباح',
-          index: 0,
-          onTimeTap: () => _pickReminderTime(
-            hourKey: 'notif_morning_hour',
-            minKey: 'notif_morning_min',
-            curH: _mH,
-            curM: _mM,
-            apply: (h, m) { _mH = h; _mM = m; },
-          ),
-          subtitle: 'يومياً الساعة ${_timeAr(_mH, _mM)}',
-          icon: Icons.wb_sunny_rounded,
-          value: _morningAzkarNotif,
-          onChanged: (val) async {
-            final prefs = await SharedPreferences.getInstance();
-            setState(() => _morningAzkarNotif = val);
-            await prefs.setBool('notif_azkar_morning', val);
-            await _resyncAllNotifications();
-          },
-        ),
-        _NotifToggleCard(
-          title: 'تذكير أذكار المساء',
-          index: 1,
-          onTimeTap: () => _pickReminderTime(
-            hourKey: 'notif_evening_hour',
-            minKey: 'notif_evening_min',
-            curH: _eH,
-            curM: _eM,
-            apply: (h, m) { _eH = h; _eM = m; },
-          ),
-          subtitle: 'يومياً الساعة ${_timeAr(_eH, _eM)}',
-          icon: Icons.nights_stay_rounded,
-          value: _eveningAzkarNotif,
-          onChanged: (val) async {
-            final prefs = await SharedPreferences.getInstance();
-            setState(() => _eveningAzkarNotif = val);
-            await prefs.setBool('notif_azkar_evening', val);
-            await _resyncAllNotifications();
-          },
-        ),
-        _NotifToggleCard(
-          title: 'تذكير أذكار النوم',
-          index: 2,
-          onTimeTap: () => _pickReminderTime(
-            hourKey: 'notif_sleep_hour',
-            minKey: 'notif_sleep_min',
-            curH: _sH,
-            curM: _sM,
-            apply: (h, m) { _sH = h; _sM = m; },
-          ),
-          subtitle: 'يومياً الساعة ${_timeAr(_sH, _sM)}',
-          icon: Icons.bedtime_rounded,
-          value: _sleepAzkarNotif,
-          onChanged: (val) async {
-            final prefs = await SharedPreferences.getInstance();
-            setState(() => _sleepAzkarNotif = val);
-            await prefs.setBool('notif_azkar_sleep', val);
-            await _resyncAllNotifications();
-          },
-        ),
-        _NotifToggleCard(
-          title: 'تذكير الورد القرآني اليومي',
-          index: 3,
-          onTimeTap: () => _pickReminderTime(
-            hourKey: 'notif_wird_hour',
-            minKey: 'notif_wird_min',
-            curH: _wH,
-            curM: _wM,
-            apply: (h, m) { _wH = h; _wM = m; },
-          ),
-          subtitle: 'يومياً الساعة ${_timeAr(_wH, _wM)} لمتابعة الختمة',
-          icon: Icons.menu_book_rounded,
-          value: _quranWirdNotif,
-          onChanged: (val) async {
-            final prefs = await SharedPreferences.getInstance();
-            setState(() => _quranWirdNotif = val);
-            await prefs.setBool('notif_quran_wird', val);
-            await _resyncAllNotifications();
-          },
-        ),
-        _NotifToggleCard(
-          title: 'تنبيهات المناسبات الهجرية والأيام البيض',
-          index: 4,
-          subtitle: 'تذكير تلقائي في عاشوراء، رمضان، عرفة، والعيدين',
-          icon: Icons.event_available_rounded,
-          value: _hijriEventsNotif,
-          onChanged: (val) async {
-            final prefs = await SharedPreferences.getInstance();
-            setState(() => _hijriEventsNotif = val);
-            await prefs.setBool('notif_hijri_events', val);
-            await _resyncAllNotifications();
-          },
         ),
       ],
     );

@@ -10,6 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme.dart';
 import '../../core/rafiq_notifications_service.dart';
 import 'adhan_diagnostics_screen.dart';
+import '../../core/fox_mascot.dart';
+import '../../core/ui_kit.dart';
+import 'notifications_hub_screen.dart';
 
 class OfflineCityPreset {
   final String name;
@@ -1147,267 +1150,59 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   }
 
   Widget _buildPrayerNotificationsTab() {
-    final prayers = [
-      ('fajr', 'صلاة الفجر', Icons.wb_twilight_rounded),
-      ('dhuhr', 'صلاة الظهر', Icons.wb_sunny_rounded),
-      ('asr', 'صلاة العصر', Icons.wb_sunny_outlined),
-      ('maghrib', 'صلاة المغرب', Icons.nights_stay_outlined),
-      ('isha', 'صلاة العشاء', Icons.bedtime_rounded),
-    ];
-
-    const beforeOptions = [0, 5, 10, 15, 30];
-    const afterOptions = [0, 10, 15, 20, 25];
-
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
       children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton.tonalIcon(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AdhanDiagnosticsScreen()),
-              ),
-              icon: const Icon(Icons.health_and_safety_rounded, size: 20),
-              label: const Text(
-                'تشخيص الأذان والإشعارات',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: ThalabTheme.foxOrange,
-                    side: const BorderSide(color: ThalabTheme.foxOrange),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  ),
-                  onPressed: () async {
-                    final fajrMuezzin = _perPrayerMuezzin['fajr'] ?? 'fajr_egypt';
-                    await RafiqNotificationsService.instance.sendTestScheduledAdhan(
-                      muezzinId: fajrMuezzin,
-                    );
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('سيصل إشعار الأذان التجريبي خلال 5 ثوانٍ — أغلق التطبيق للتجربة'),
-                        ),
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.play_circle_outline_rounded, size: 20),
-                  label: const Text('تجربة الأذان (5 ث)',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF0F766E),
-                    side: const BorderSide(color: Color(0xFF0F766E)),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  ),
-                  onPressed: () async {
-                    final prefs = await SharedPreferences.getInstance();
-                    final userName = prefs.getString('user_name')?.trim() ?? 'صديقي';
-                    await RafiqNotificationsService.instance.scheduleDailyAzkar(
-                      id: 505,
-                      title: 'محاسبة سجل الصلوات يا $userName',
-                      body: 'هل سجّلت صلواتك وسننك اليوم في رفيق؟ راجع سجلّك الآن.',
-                      hour: 21,
-                      minute: 30,
-                    );
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('تم تفعيل تذكير سجل الصلوات اليومي (9:30 مساءً) ✓'),
-                        ),
-                      );
-                    }
-                  },
-                  icon: const Icon(Icons.fact_check_rounded, size: 20),
-                  label: const Text('تذكير سجل الصلاة',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
-                ),
-              ),
-            ],
-          ),
-        ),
-        ...prayers.map((p) {
-          final key = p.$1;
-          final title = p.$2;
-          final icon = p.$3;
-          final adhanOn = _adhanNotifEnabled[key] ?? true;
-          final beforeVal = _beforeNotifMins[key] ?? 10;
-          final afterVal = _afterNotifMins[key] ?? 15;
-
-          final muezzinList = key == 'fajr'
-              ? RafiqNotificationsService.fajrMuezzins
-              : RafiqNotificationsService.generalMuezzins;
-          final currentMuezzinId =
-              _perPrayerMuezzin[key] ?? (key == 'fajr' ? 'fajr_egypt' : 'mishary_afasy');
-          final muezzinName = muezzinList
-              .firstWhere((m) => m.id == currentMuezzinId, orElse: () => muezzinList.first)
-              .name;
-
-          return Container(
-            margin: const EdgeInsets.only(bottom: 10),
+        FadeSlideIn(
+          child: Container(
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: _cardBg,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: _borderColor, width: 1.3),
-            ),
-            child: Theme(
-              data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-              child: ExpansionTile(
-                tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: ThalabTheme.foxOrange.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, color: ThalabTheme.foxOrange, size: 22),
-                ),
-                title: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: _textColor,
-                  ),
-                ),
-                subtitle: Text(
-                  adhanOn ? 'مفعّل • $muezzinName' : 'الأذان متوقف',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11.5, color: ThalabTheme.mutedSlate),
-                ),
-                trailing: Switch(
-                  value: adhanOn,
-                  activeColor: ThalabTheme.foxOrange,
-                  onChanged: (val) async {
-                    final prefs = await SharedPreferences.getInstance();
-                    setState(() => _adhanNotifEnabled[key] = val);
-                    await prefs.setBool('prayer_notif_${key}_adhan', val);
-                    await _syncNotificationsNow();
-                  },
-                ),
-                children: [
-                  const Divider(height: 12),
-                  DropdownButtonFormField<int>(
-                    value: beforeOptions.contains(beforeVal) ? beforeVal : 0,
-                    dropdownColor: _cardBg,
-                    style: TextStyle(color: _textColor, fontSize: 13),
-                    decoration: InputDecoration(
-                      labelText: 'تنبيه الاستعداد قبل الأذان',
-                      labelStyle: const TextStyle(fontSize: 12, color: ThalabTheme.mutedSlate),
-                      filled: true,
-                      fillColor: _innerBg,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                    items: beforeOptions
-                        .map((mins) => DropdownMenuItem(
-                              value: mins,
-                              child: Text(
-                                mins == 0 ? 'إيقاف التنبيه المسبق' : 'قبل الأذان بـ $mins دقيقة',
-                                style: const TextStyle(fontSize: 13),
-                              ),
-                            ))
-                        .toList(),
-                    onChanged: (val) async {
-                      if (val == null) return;
-                      final prefs = await SharedPreferences.getInstance();
-                      setState(() => _beforeNotifMins[key] = val);
-                      await prefs.setInt('prayer_notif_${key}_before', val);
-                      await _syncNotificationsNow();
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    value: muezzinList.any((m) => m.id == currentMuezzinId)
-                        ? currentMuezzinId
-                        : muezzinList.first.id,
-                    dropdownColor: _cardBg,
-                    style: TextStyle(color: _textColor, fontSize: 13),
-                    decoration: InputDecoration(
-                      labelText: 'صوت المؤذن لهذه الصلاة',
-                      labelStyle: const TextStyle(fontSize: 12, color: ThalabTheme.mutedSlate),
-                      filled: true,
-                      fillColor: _innerBg,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                    items: muezzinList
-                        .map((m) => DropdownMenuItem(
-                              value: m.id,
-                              child: Text(m.name, style: const TextStyle(fontSize: 13)),
-                            ))
-                        .toList(),
-                    onChanged: (val) async {
-                      if (val == null) return;
-                      final prefs = await SharedPreferences.getInstance();
-                      setState(() => _perPrayerMuezzin[key] = val);
-                      await prefs.setString('prayer_muezzin_$key', val);
-                      await _syncNotificationsNow();
-                    },
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<int>(
-                    value: afterOptions.contains(afterVal) ? afterVal : 0,
-                    dropdownColor: _cardBg,
-                    style: TextStyle(color: _textColor, fontSize: 13),
-                    decoration: InputDecoration(
-                      labelText: 'تنبيه الإقامة وأذكار بعد الصلاة',
-                      labelStyle: const TextStyle(fontSize: 12, color: ThalabTheme.mutedSlate),
-                      filled: true,
-                      fillColor: _innerBg,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                    items: afterOptions
-                        .map((mins) => DropdownMenuItem(
-                              value: mins,
-                              child: Text(
-                                mins == 0 ? 'إيقاف تنبيه ما بعد الصلاة' : 'بعد الأذان بـ $mins دقيقة',
-                                style: const TextStyle(fontSize: 13),
-                              ),
-                            ))
-                        .toList(),
-                    onChanged: (val) async {
-                      if (val == null) return;
-                      final prefs = await SharedPreferences.getInstance();
-                      setState(() => _afterNotifMins[key] = val);
-                      await prefs.setInt('prayer_notif_${key}_after', val);
-                      await _syncNotificationsNow();
-                    },
-                  ),
+              gradient: LinearGradient(
+                colors: [
+                  ThalabTheme.foxOrange.withOpacity(0.16),
+                  Theme.of(context).cardColor,
                 ],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
               ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
             ),
-          );
-        }),
+            child: Column(
+              children: [
+                const FoxMascot(size: 64, mood: FoxMood.listening, showBadge: false),
+                const SizedBox(height: 12),
+                const Text(
+                  'كل التنبيهات في مكان واحد',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'الأذان والأذكار والورد والمناسبات، مع اختيار المؤذن وتنبيهات قبل وبعد الصلاة.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12.5, height: 1.6, color: thalabMuted(context)),
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: ThalabTheme.foxOrange,
+                      minimumSize: const Size(0, 48),
+                    ),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const NotificationsHubScreen()),
+                    ),
+                    icon: const Icon(Icons.notifications_active_rounded),
+                    label: const Text('فتح مركز الإشعارات',
+                        style: TextStyle(fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
