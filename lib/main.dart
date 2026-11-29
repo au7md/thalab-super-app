@@ -412,6 +412,62 @@ class _RafiqTabState extends State<RafiqTab> {
     return (now.difference(prev).inSeconds / total).clamp(0.0, 1.0);
   }
 
+  /// بطاقة اختصار موحدة: أيقونة + عنوان + وصف، بنفس لغة بقية الرئيسية.
+  Widget _quickTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return PressableScale(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              ThalabTheme.foxOrange.withOpacity(isDark ? 0.20 : 0.12),
+              theme.cardColor,
+            ],
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.28)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: ThalabTheme.foxOrange.withOpacity(0.18),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: ThalabTheme.foxOrange, size: 20),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   String _greetingLine() =>
       _userName.isEmpty ? 'السلام عليكم ورحمة الله' : 'السلام عليكم يا $_userName';
 
@@ -832,48 +888,39 @@ class _RafiqTabState extends State<RafiqTab> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
-        InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: () => _open(const PrayerTimesScreen(initialTab: 1)),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? ThalabTheme.darkBorder
-                    : ThalabTheme.softBorder,
-                width: 1.4,
+        const SizedBox(height: 16),
+        _sectionTitle('⚡', 'اختصاراتك'),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 160),
+          child: Row(
+            children: [
+              Expanded(
+                child: _quickTile(
+                  icon: Icons.fact_check_rounded,
+                  title: 'سجل الصلاة',
+                  subtitle: 'الفروض والسنن',
+                  onTap: () => _open(const PrayerTimesScreen(initialTab: 1)),
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: ThalabTheme.foxOrange.withOpacity(0.14),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(Icons.fact_check_rounded, color: ThalabTheme.foxOrange, size: 24),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _quickTile(
+                  icon: Icons.notifications_active_rounded,
+                  title: 'التنبيهات',
+                  subtitle: 'الأذان والأذكار',
+                  onTap: () => _open(const NotificationsHubScreen()),
                 ),
-                const SizedBox(width: 14),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('صلاتي — السجل والتنبيهات',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                      Text('متابعة الفروض، السنن، واختيار المؤذن لكل صلاة',
-                          style: TextStyle(color: ThalabTheme.mutedSlate, fontSize: 11.5)),
-                    ],
-                  ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _quickTile(
+                  icon: Icons.menu_book_rounded,
+                  title: 'ورد الختمة',
+                  subtitle: '$khatmahPctInt% مكتمل',
+                  onTap: () => _open(const QuranScreen(), isKhatmah: true),
                 ),
-                const Icon(Icons.arrow_forward_ios_rounded,
-                    size: 16, color: ThalabTheme.mutedSlate),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ],
