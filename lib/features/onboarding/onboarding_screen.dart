@@ -303,7 +303,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           const SizedBox(height: 22),
           const FadeSlideIn(
             delay: Duration(milliseconds: 600),
-            child: FoxSays('هيا نجهّز التطبيق في دقيقة واحدة ✨'),
+            child: FoxSays('هيا نجهّز التطبيق في دقيقة واحدة'),
           ),
         ],
       ),
@@ -672,7 +672,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             children: [
               const FoxMascot(size: 160, mood: FoxMood.happy),
               const SizedBox(height: 26),
-              _title('جاهز يا $name! 🎉'),
+              _title('جاهز يا $name!'),
               const SizedBox(height: 10),
               _sub(
                 done >= 2

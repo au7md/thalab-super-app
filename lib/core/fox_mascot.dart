@@ -8,7 +8,7 @@ enum FoxMood { idle, happy, sleepy, praying, listening, studying, camera }
 String foxBadgeFor(FoxMood mood) {
   switch (mood) {
     case FoxMood.happy:
-      return '🎉';
+      return '';
     case FoxMood.sleepy:
       return '😴';
     case FoxMood.praying:
@@ -20,7 +20,7 @@ String foxBadgeFor(FoxMood mood) {
     case FoxMood.camera:
       return '📸';
     case FoxMood.idle:
-      return '✨';
+      return '';
   }
 }
 
@@ -129,7 +129,7 @@ class _FoxMascotState extends State<FoxMascot> with SingleTickerProviderStateMix
                         ),
                       ),
                     ),
-                    if (widget.showBadge)
+                    if (widget.showBadge && foxBadgeFor(widget.mood).isNotEmpty)
                       PositionedDirectional(
                         end: -s * 0.02,
                         bottom: -s * 0.02,
@@ -227,7 +227,7 @@ class _FoxConfettiState extends State<FoxConfetti> with SingleTickerProviderStat
   void initState() {
     super.initState();
     final r = math.Random(7);
-    const emojis = ['🎉', '✨', '🌙', '⭐', '🦊', '🧡', '🕌'];
+    const emojis = ['🌙', '⭐', '🦊', '🧡', '🕌'];
     _ps = List.generate(
       22,
       (i) => _Particle(

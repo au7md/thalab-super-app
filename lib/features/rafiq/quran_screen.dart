@@ -305,7 +305,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                                 ),
                               ),
                               Text(
-                                finished ? 'ختمة مكتملة 🎉' : 'من الختمة',
+                                finished ? 'ختمة مكتملة' : 'من الختمة',
                                 style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
                               ),
                             ],

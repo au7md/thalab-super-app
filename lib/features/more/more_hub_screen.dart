@@ -899,7 +899,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   MaterialPageRoute(builder: (_) => const AdhanDiagnosticsScreen()));
             }),
           ], 1),
-          _group('✨', 'التجربة', [
+          _group('🎯', 'التجربة', [
             _switchTile('الاهتزاز التفاعلي', 'اهتزاز خفيف عند التسبيح والضغط والتنقل', _haptic, _setHaptic),
           ], 2),
           _group('ℹ️', 'عن التطبيق', [
