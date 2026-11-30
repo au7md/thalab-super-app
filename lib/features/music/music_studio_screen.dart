@@ -1461,9 +1461,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                     controller: _searchController,
                     onChanged: (v) => setState(() => _searchQuery = v),
                     decoration: InputDecoration(
-                      hintText: 'ابحث بالاسم أو المجلد أو التسجيل...',
-                      hintStyle:
-                          const TextStyle(fontSize: 12.5, color: ThalabTheme.mutedSlate),
+                      hintText: (_selectedTab == 1 && _selectedFolderName != null)
+                          ? 'ابحث داخل ${_selectedFolderName!}...'
+                          : 'ابحث بالاسم أو المجلد أو التسجيل...',
+                      hintStyle: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
                       prefixIcon:
                           const Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
                       suffixIcon: _searchQuery.isNotEmpty
@@ -1943,14 +1944,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.22),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.folder_rounded, color: Colors.white, size: 22),
-                  ),
+                  _folderMosaic(_folderGroups[folder]!),
                   const Spacer(),
                   Text(
                     folder,
@@ -2084,6 +2078,46 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
           ),
         ),
       ),
+    );
+  }
+
+  /// غلاف المجلد: موزايك من أول 4 مقاطع (كل مقطع بلونه)، ومجلد بمقطع واحد بغلاف كامل.
+  Widget _folderMosaic(List<ThalabAudioTrack> tracks) {
+    final picks = tracks.take(4).map((t) => _coverColors(t.title)).toList();
+    Widget tile(List<Color> c) => Expanded(
+          child: Container(
+            margin: const EdgeInsets.all(1.5),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: c, begin: Alignment.topLeft, end: Alignment.bottomRight),
+              borderRadius: BorderRadius.circular(5),
+            ),
+          ),
+        );
+    List<Color> at(int i) => picks.length > i ? picks[i] : picks.first;
+    return Container(
+      width: 46,
+      height: 46,
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.18),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: picks.isEmpty
+          ? const Icon(Icons.folder_rounded, color: Colors.white, size: 22)
+          : picks.length == 1
+              ? Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: picks.first),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.music_note_rounded, color: Colors.white, size: 20),
+                )
+              : Column(
+                  children: [
+                    Expanded(child: Row(children: [tile(at(0)), tile(at(1))])),
+                    Expanded(child: Row(children: [tile(at(2)), tile(at(3))])),
+                  ],
+                ),
     );
   }
 
