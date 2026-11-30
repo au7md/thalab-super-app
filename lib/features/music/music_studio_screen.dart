@@ -152,8 +152,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     if (_currentIndex < 0 || _currentIndex >= _allTracks.length) return;
     final track = _allTracks[_currentIndex];
     _studioChannel.invokeMethod('updateMediaNotification', {
-      'title': track.title,
-      'subtitle': track.subtitle,
+      'title': cleanAudioTitle(track.title),
+      'subtitle': track.subtitle.trim().isEmpty ? 'الثعلب' : track.subtitle,
       'isPlaying': _isPlaying,
       'durationMs': _duration.inMilliseconds,
       'positionMs': _position.inMilliseconds,
