@@ -1889,36 +1889,88 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
   Widget _buildFoldersView() {
     final folders = _folderGroups.keys.toList();
     if (folders.isEmpty) {
-      return const Center(
-        child: Text('لا توجد مجلدات صوتية', style: TextStyle(color: ThalabTheme.mutedSlate)),
+      return const FoxEmptyState(
+        mood: FoxMood.listening,
+        title: 'لا توجد مجلدات صوتية',
+        subtitle: 'المجلدات بتتكوّن تلقائياً من أماكن ملفاتك على الجهاز.',
       );
     }
-    return ListView.separated(
+    return GridView.builder(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 130),
       itemCount: folders.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 1.05,
+      ),
       itemBuilder: (context, idx) {
         final folder = folders[idx];
         final count = _folderGroups[folder]!.length;
-        return Container(
-          decoration: BoxDecoration(
-            color: _cardBg,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: _borderColor),
-          ),
-          child: ListTile(
-            leading: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: ThalabTheme.foxOrange.withOpacity(0.14),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.folder_rounded, color: ThalabTheme.foxOrange),
-            ),
-            title: Text(folder, style: const TextStyle(fontWeight: FontWeight.bold)),
-            subtitle: Text('$count ملف صوتي'),
-            trailing: const Icon(Icons.chevron_right_rounded, color: ThalabTheme.mutedSlate),
+        final colors = _coverColors(folder);
+        return FadeSlideIn(
+          delay: Duration(milliseconds: 40 + (idx < 10 ? idx : 10) * 40),
+          child: PressableScale(
             onTap: () => setState(() => _selectedFolderName = folder),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: colors,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: [
+                  BoxShadow(
+                    color: colors[0].withOpacity(0.3),
+                    blurRadius: 14,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.22),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.folder_rounded, color: Colors.white, size: 22),
+                  ),
+                  const Spacer(),
+                  Text(
+                    folder,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14.5,
+                      height: 1.3,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.22),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      _tracksAr(count),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         );
       },
