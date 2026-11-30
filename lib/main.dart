@@ -4,6 +4,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:adhan/adhan.dart';
+import 'package:quran/quran.dart' as quran;
+import 'package:google_fonts/google_fonts.dart';
 import 'core/theme.dart';
 import 'core/prayer_calc.dart';
 import 'core/rafiq_notifications_service.dart';
@@ -120,6 +122,30 @@ class _MainShellScreenState extends State<MainShellScreen> {
 // =========================================================================
 // 1. تبويب رفيق (الواحة الإيمانية المتكاملة)
 // =========================================================================
+/// آية اليوم: تتغير كل يوم، وتبقى ثابتة طول اليوم.
+({int surah, int verse, String text, int page}) _verseOfTheDay(DateTime now) {
+  final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
+  var total = 0;
+  for (var s = 1; s <= 114; s++) {
+    total += quran.getVerseCount(s);
+  }
+  var target = (dayOfYear * 7 + now.year) % total;
+  for (var s = 1; s <= 114; s++) {
+    final count = quran.getVerseCount(s);
+    if (target < count) {
+      final v = target + 1;
+      return (
+        surah: s,
+        verse: v,
+        text: quran.getVerse(s, v, verseEndSymbol: false),
+        page: quran.getPageNumber(s, v),
+      );
+    }
+    target -= count;
+  }
+  return (surah: 1, verse: 1, text: quran.getVerse(1, 1, verseEndSymbol: false), page: 1);
+}
+
 class RafiqTab extends StatefulWidget {
   const RafiqTab({super.key});
 
@@ -463,6 +489,70 @@ class _RafiqTabState extends State<RafiqTab> {
               style: TextStyle(fontSize: 11, color: thalabMuted(context)),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _verseOfDayCard() {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final v = _verseOfTheDay(DateTime.now());
+    return FadeSlideIn(
+      child: PressableScale(
+        onTap: () => _open(QuranPageReaderScreen(
+          initialPage: v.page,
+          onDownloadAllRequested: () {},
+        )),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                ThalabTheme.foxOrange.withOpacity(isDark ? 0.22 : 0.12),
+                theme.cardColor,
+              ],
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const FoxMascot(size: 40, mood: FoxMood.idle, showBadge: false),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text('آية اليوم',
+                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                  ),
+                  Text(
+                    'ص ${v.page}',
+                    style: const TextStyle(
+                        fontSize: 11.5, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                '﴿${v.text}﴾',
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: GoogleFonts.amiriQuran(fontSize: 20, height: 1.9),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse}',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -818,6 +908,7 @@ class _RafiqTabState extends State<RafiqTab> {
             ),
           ),
         ),
+        _verseOfDayCard(),
         const SizedBox(height: 16),
         _sectionTitle('🕌', 'خدماتك الإيمانية'),
         GridView.count(
