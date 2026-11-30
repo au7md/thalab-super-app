@@ -591,7 +591,7 @@ class _RafiqTabState extends State<RafiqTab> {
             ),
             const SizedBox(height: 14),
             SizedBox(
-              height: 92,
+              height: 66,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: List.generate(7, (i) {
@@ -615,7 +615,7 @@ class _RafiqTabState extends State<RafiqTab> {
                           curve: Curves.easeOutCubic,
                           builder: (_, v, __) => Container(
                             width: 22,
-                            height: 60 * v + 4,
+                            height: 34 * v + 4,
                             decoration: BoxDecoration(
                               color: d == 0
                                   ? (isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder)
@@ -695,11 +695,11 @@ class _RafiqTabState extends State<RafiqTab> {
               const SizedBox(height: 12),
               Text(
                 '﴿${v.text}﴾',
-                maxLines: 3,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
-                style: GoogleFonts.amiriQuran(fontSize: 20, height: 1.9),
+                style: GoogleFonts.amiriQuran(fontSize: 18, height: 1.8),
               ),
               const SizedBox(height: 8),
               Text(
@@ -1064,10 +1064,6 @@ class _RafiqTabState extends State<RafiqTab> {
             ),
           ),
         ),
-        if (_adhkarMissed) ...[
-          _adhkarReminderCard(),
-          const SizedBox(height: 12),
-        ],
         _verseOfDayCard(),
         const SizedBox(height: 12),
         _weekStripCard(),
@@ -1140,32 +1136,6 @@ class _RafiqTabState extends State<RafiqTab> {
               onTap: () => _open(const HijriEventsScreen(initialTab: 0)),
             ),
           ],
-        ),
-        const SizedBox(height: 16),
-        _sectionTitle('⚡', 'اختصاراتك'),
-        FadeSlideIn(
-          delay: const Duration(milliseconds: 160),
-          child: Row(
-            children: [
-              Expanded(
-                child: _quickTile(
-                  icon: Icons.fact_check_rounded,
-                  title: 'سجل الصلاة',
-                  subtitle: 'الفروض والسنن',
-                  onTap: () => _open(const PrayerTimesScreen(initialTab: 1)),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _quickTile(
-                  icon: Icons.notifications_active_rounded,
-                  title: 'التنبيهات',
-                  subtitle: 'الأذان والأذكار',
-                  onTap: () => _open(const NotificationsHubScreen()),
-                ),
-              ),
-            ],
-          ),
         ),
       ],
     );
