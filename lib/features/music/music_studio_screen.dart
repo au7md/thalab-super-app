@@ -384,6 +384,11 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
       base.sort((a, b) => a.title.compareTo(b.title));
     } else if (_sortBy == 'duration') {
       base.sort((a, b) => b.durationSeconds.compareTo(a.durationSeconds));
+    } else if (_sortBy == 'artist') {
+      base.sort((a, b) {
+        final c = a.subtitle.compareTo(b.subtitle);
+        return c != 0 ? c : a.title.compareTo(b.title);
+      });
     } else {
       base.sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
     }
@@ -1401,6 +1406,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                     PopupMenuItem(value: 'newest', child: Text('الترتيب: الأحدث إضافة')),
                     PopupMenuItem(value: 'name', child: Text('الترتيب: أبجدياً (أ - ي)')),
                     PopupMenuItem(value: 'duration', child: Text('الترتيب: الأطول مدة')),
+                  PopupMenuItem(value: 'artist', child: Text('الترتيب: حسب المؤدي')),
                   ],
                 ),
                 IconButton(
