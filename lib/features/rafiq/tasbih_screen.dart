@@ -33,6 +33,8 @@ class _TasbihScreenState extends State<TasbihScreen>
   int _selectedStyleIndex = 0;
   bool _vibrationEnabled = true;
   bool _celebrating = false;
+  int _todayTasbih = 0;
+  int _weekTasbih = 0;
   Timer? _celebrateTimer;
 
   late AnimationController _beadAnimController;
@@ -108,8 +110,18 @@ class _TasbihScreenState extends State<TasbihScreen>
       _tasbihCount = savedCurrent >= _tasbihTarget ? 0 : savedCurrent;
       _completedRounds = prefs.getInt('tasbih_rounds') ?? 0;
       _totalLifetimeTasbih = prefs.getInt('tasbih_lifetime') ?? 0;
+      final now = DateTime.now();
+      _todayTasbih = prefs.getInt(_dayKey(now)) ?? 0;
+      var week = 0;
+      for (var i = 0; i < 7; i++) {
+        week += prefs.getInt(_dayKey(now.subtract(Duration(days: i)))) ?? 0;
+      }
+      _weekTasbih = week;
     });
   }
+
+  /// مفتاح حفظ عدد اليوم.
+  String _dayKey(DateTime d) => 'tasbih_daily_${d.year}_${d.month}_${d.day}';
 
   Future<void> _incrementTasbih() async {
     _beadAnimController.forward(from: 0.0);
@@ -119,6 +131,14 @@ class _TasbihScreenState extends State<TasbihScreen>
 
     final prefs = await SharedPreferences.getInstance();
     bool roundJustCompleted = false;
+
+    final todayKey = _dayKey(DateTime.now());
+    final newToday = (prefs.getInt(todayKey) ?? 0) + 1;
+    await prefs.setInt(todayKey, newToday);
+    setState(() {
+      _todayTasbih = newToday;
+      _weekTasbih += 1;
+    });
 
     setState(() {
       _totalLifetimeTasbih++;
@@ -541,6 +561,10 @@ class _TasbihScreenState extends State<TasbihScreen>
                           value: '$_tasbihCount / $_tasbihTarget',
                           highlight: true,
                         ),
+                      ),
+                      _StatBadge(
+                        label: 'اليوم',
+                        value: '$_todayTasbih',
                       ),
                       _StatBadge(
                         label: 'الإجمالي العام',

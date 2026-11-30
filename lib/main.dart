@@ -6,6 +6,7 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:adhan/adhan.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:google_fonts/google_fonts.dart';
+import 'package:share_plus/share_plus.dart';
 import 'core/theme.dart';
 import 'core/prayer_calc.dart';
 import 'core/rafiq_notifications_service.dart';
@@ -160,6 +161,8 @@ class _RafiqTabState extends State<RafiqTab> {
   PrayerTimes? _prayerTimes;
   Timer? _liveTimer;
   String _userName = '';
+  List<int> _weekPrayers = List<int>.filled(7, 0);
+  bool _adhkarMissed = false;
 
   static const List<String> _hijriMonthsAr = [
     'محرم',
@@ -181,7 +184,27 @@ class _RafiqTabState extends State<RafiqTab> {
     super.initState();
     _refreshWidgets();
     SharedPreferences.getInstance().then((p) {
-      if (mounted) setState(() => _userName = (p.getString('user_name') ?? '').trim());
+      if (!mounted) return;
+      final now = DateTime.now();
+      // التزام الصلاة لآخر 7 أيام (الأقدم أولاً، واليوم آخرهم): عدد الفروض المسجّلة.
+      final week = <int>[];
+      for (var i = 6; i >= 0; i--) {
+        final d = now.subtract(Duration(days: i));
+        var done = 0;
+        for (final k in const ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+          if ((p.getInt('prayer_log_${d.year}_${d.month}_${d.day}_$k') ?? 0) > 0) done++;
+        }
+        week.add(done);
+      }
+      // تذكير الأذكار: لو المستخدم بدأ أذكار قبل كده، ولسه ما عملش أي ذكر النهارده بعد الساعة 8.
+      final todayDash = '${now.year}-${now.month}-${now.day}';
+      final adhkarDate = p.getString('adhkar_progress_date');
+      final doneToday = adhkarDate == todayDash && (p.getInt('adhkar_completed_today') ?? 0) > 0;
+      setState(() {
+        _userName = (p.getString('user_name') ?? '').trim();
+        _weekPrayers = week;
+        _adhkarMissed = now.hour >= 8 && adhkarDate != null && !doneToday;
+      });
     });
     // الأذونات تُطلب الآن في شاشة الترحيب؛ هذا احتياط لمن تخطّاها فقط.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -494,6 +517,131 @@ class _RafiqTabState extends State<RafiqTab> {
     );
   }
 
+  static const List<String> _weekLetters = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+
+  /// تذكير: لو ما بدأتش أذكار النهارده.
+  Widget _adhkarReminderCard() {
+    final theme = Theme.of(context);
+    return FadeSlideIn(
+      child: PressableScale(
+        onTap: () => _open(const AdhkarScreen(initialTabIndex: 0)),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [ThalabTheme.foxOrange.withOpacity(0.22), theme.cardColor],
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.45)),
+          ),
+          child: Row(
+            children: [
+              const FoxMascot(size: 42, mood: FoxMood.listening, showBadge: false),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('لسه ما بدأتش أذكار النهارده',
+                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+                    SizedBox(height: 2),
+                    Text('ابدأ بأذكار الصباح، والسبحة جاهزة معاك',
+                        style: TextStyle(fontSize: 11.5)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 16, color: ThalabTheme.foxOrange),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// التزام آخر 7 أيام: كل يوم عمود بيتملى حسب عدد الفروض المسجّلة.
+  Widget _weekStripCard() {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final doneDays = _weekPrayers.where((d) => d == 5).length;
+    return FadeSlideIn(
+      delay: const Duration(milliseconds: 120),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: theme.dividerColor),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('التزامك بالصلاة (7 أيام)',
+                      style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5)),
+                ),
+                Text('$doneDays يوم كامل',
+                    style: const TextStyle(
+                        fontSize: 11.5, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
+              ],
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 92,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: List.generate(7, (i) {
+                  final d = _weekPrayers[i];
+                  final day = DateTime.now().subtract(Duration(days: 6 - i));
+                  final full = d == 5;
+                  final color = full ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange;
+                  return Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text('$d',
+                            style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                color: thalabMuted(context))),
+                        const SizedBox(height: 4),
+                        TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: d / 5),
+                          duration: Duration(milliseconds: 500 + i * 60),
+                          curve: Curves.easeOutCubic,
+                          builder: (_, v, __) => Container(
+                            width: 22,
+                            height: 60 * v + 4,
+                            decoration: BoxDecoration(
+                              color: d == 0
+                                  ? (isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder)
+                                  : color,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(_weekLetters[day.weekday % 7],
+                            style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: i == 6 ? FontWeight.w900 : FontWeight.w600,
+                                color: i == 6 ? ThalabTheme.foxOrange : thalabMuted(context))),
+                      ],
+                    ),
+                  );
+                }),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _verseOfDayCard() {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -533,6 +681,14 @@ class _RafiqTabState extends State<RafiqTab> {
                     'ص ${v.page}',
                     style: const TextStyle(
                         fontSize: 11.5, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange),
+                  ),
+                  IconButton(
+                    tooltip: 'مشاركة الآية',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.share_rounded, size: 20, color: ThalabTheme.foxOrange),
+                    onPressed: () => Share.share(
+                      '﴿${v.text}﴾\n— سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse}',
+                    ),
                   ),
                 ],
               ),
@@ -908,7 +1064,13 @@ class _RafiqTabState extends State<RafiqTab> {
             ),
           ),
         ),
+        if (_adhkarMissed) ...[
+          _adhkarReminderCard(),
+          const SizedBox(height: 12),
+        ],
         _verseOfDayCard(),
+        const SizedBox(height: 12),
+        _weekStripCard(),
         const SizedBox(height: 16),
         _sectionTitle('🕌', 'خدماتك الإيمانية'),
         GridView.count(
