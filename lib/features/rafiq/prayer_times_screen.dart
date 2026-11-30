@@ -1418,7 +1418,7 @@ class _NaflRow extends StatelessWidget {
               Text(title,
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: textColor)),
               const SizedBox(height: 2),
-              Text(subtitle, style: const TextStyle(fontSize: 11.5, color: ThalabTheme.mutedSlate)),
+              Text(subtitle, style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
             ],
           ),
         ),

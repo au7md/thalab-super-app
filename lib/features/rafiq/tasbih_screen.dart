@@ -138,6 +138,26 @@ class _TasbihScreenState extends State<TasbihScreen>
       _celebrateTimer = Timer(const Duration(milliseconds: 3200), () {
         if (mounted) setState(() => _celebrating = false);
       });
+
+      // إتمام الذكر ينقل تلقائياً للذكر التالي في القائمة (ويعود للأول بعد آخر ذكر).
+      final phrases = _allPhrases;
+      final nextIdx = (_selectedPhraseIndex + 1) % phrases.length;
+      final nextTarget = phrases[nextIdx].target;
+      setState(() {
+        _selectedPhraseIndex = nextIdx;
+        _tasbihTarget = nextTarget;
+        _tasbihCount = 0;
+        _completedRounds = 0;
+      });
+      await prefs.setInt('tasbih_phrase_idx', nextIdx);
+      await prefs.setInt('tasbih_custom_target', nextTarget);
+      await prefs.setInt('tasbih_current', 0);
+      await prefs.setInt('tasbih_rounds', 0);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تم إتمام الذكر، ننتقل إلى: ${phrases[nextIdx].text}')),
+        );
+      }
     }
 
     await prefs.setInt('tasbih_current', _tasbihCount);

@@ -551,7 +551,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
         ...sortedEvents.map((event) {
           final daysLeft = _daysUntil(todayH, event);
           final isToday = daysLeft == 0;
-          final badgeText = isToday ? 'اليوم 🎉' : 'متبقي $daysLeft يوم';
+          final badgeText = isToday ? 'اليوم' : 'متبقي $daysLeft يوم';
           final eventMonthName = _hijriMonthsAr[(event.month - 1).clamp(0, 11)];
 
           int targetYear = todayH.hYear;
@@ -1207,7 +1207,7 @@ class _LegendDot extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 5),
-        Text(label, style: const TextStyle(fontSize: 11, color: ThalabTheme.mutedSlate)),
+        Text(label, style: TextStyle(fontSize: 11, color: thalabMuted(context))),
       ],
     );
   }
