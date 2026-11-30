@@ -566,6 +566,7 @@ class _RafiqTabState extends State<RafiqTab> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final doneDays = _weekPrayers.where((d) => d == 5).length;
+    final hasAnyLog = _weekPrayers.any((d) => d > 0);
     return FadeSlideIn(
       delay: const Duration(milliseconds: 120),
       child: Container(
@@ -590,6 +591,14 @@ class _RafiqTabState extends State<RafiqTab> {
               ],
             ),
             const SizedBox(height: 14),
+            if (!hasAnyLog)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Text(
+                  'سجّل صلواتك من سجل الصلوات، والتزامك هيظهر هنا يوم بيوم.',
+                  style: TextStyle(fontSize: 12, height: 1.5, color: thalabMuted(context)),
+                ),
+              ),
             SizedBox(
               height: 66,
               child: Row(
@@ -603,7 +612,7 @@ class _RafiqTabState extends State<RafiqTab> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Text('$d',
+                        Text(d == 0 && !hasAnyLog ? '–' : '$d',
                             style: TextStyle(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w800,
