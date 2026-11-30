@@ -1094,6 +1094,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     double cardFontSize = 21.0;
     bool showSurahName = true;
     bool showAppName = true;
+    bool showOrnament = true;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final List<({String name, List<Color> colors, Color text, Color accent})> themes = [
@@ -1121,187 +1122,313 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         text: const Color(0xFF0F172A),
         accent: const Color(0xFF0369A1),
       ),
+      (
+        name: 'ورقي',
+        colors: const [Color(0xFFF5EBDD), Color(0xFFE8D5B5)],
+        text: const Color(0xFF3B2A1A),
+        accent: const Color(0xFF8B5E34),
+      ),
+      (
+        name: 'وردي',
+        colors: const [Color(0xFFFFE4EC), Color(0xFFFFC9DA)],
+        text: const Color(0xFF3F1020),
+        accent: const Color(0xFFBE185D),
+      ),
     ];
 
-    showDialog(
+    final captionText = 'سورة $surahName • آية ${_toArabicDigits(verseNum)}';
+
+    showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).cardColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
       builder: (ctx) => StatefulBuilder(
-        builder: (context, setDialogState) {
+        builder: (context, setSheetState) {
           final t = themes[bgIndex];
-          return AlertDialog(
-            backgroundColor: Theme.of(context).cardColor,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-            title: Text(
-              'تخصيص بطاقة الآية',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate,
-              ),
-            ),
-            content: SingleChildScrollView(
+          final titleColor = isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  RepaintBoundary(
-                    key: _verseCardKey,
+                  Center(
                     child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(22),
+                      width: 42,
+                      height: 4,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: t.colors,
-                          begin: Alignment.topRight,
-                          end: Alignment.bottomLeft,
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: t.accent.withOpacity(0.45), width: 1.5),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.menu_book_rounded, color: t.accent, size: 22),
-                          const SizedBox(height: 10),
-                          Text(
-                            '﴿$verseText﴾',
-                            textAlign: TextAlign.center,
-                            textDirection: TextDirection.rtl,
-                            style: GoogleFonts.amiriQuran(
-                              fontSize: cardFontSize,
-                              height: 2.0,
-                              color: t.text,
-                            ),
-                          ),
-                          if (showSurahName) ...[
-                            const SizedBox(height: 14),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: t.accent.withOpacity(0.16),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                'سورة $surahName • آية ${_toArabicDigits(verseNum)}',
-                                style: TextStyle(
-                                  color: t.accent,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                          ],
-                          if (showAppName) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              'تطبيق الثعلب • المصحف الشريف',
-                              style: TextStyle(
-                                color: t.text.withOpacity(0.6),
-                                fontSize: 10,
-                              ),
-                            ),
-                          ],
-                        ],
+                        color: isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder,
+                        borderRadius: BorderRadius.circular(4),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: List.generate(themes.length, (i) {
-                      final selected = bgIndex == i;
-                      return GestureDetector(
-                        onTap: () => setDialogState(() => bgIndex = i),
-                        child: Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(colors: themes[i].colors),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: selected
-                                  ? ThalabTheme.foxOrange
-                                  : (isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder),
-                              width: selected ? 2.5 : 1,
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
                   ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      const Text('حجم الخط:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      const FoxMascot(size: 38, mood: FoxMood.happy, showBadge: false),
+                      const SizedBox(width: 10),
                       Expanded(
-                        child: Slider(
-                          value: cardFontSize,
-                          min: 16,
-                          max: 28,
-                          activeColor: ThalabTheme.foxOrange,
-                          onChanged: (v) => setDialogState(() => cardFontSize = v),
+                        child: Text(
+                          'بطاقة الآية',
+                          style: TextStyle(
+                              fontSize: 17, fontWeight: FontWeight.w900, color: titleColor),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'إغلاق',
+                        onPressed: () => Navigator.pop(ctx),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  // المعاينة الحية: هي نفسها اللي بتتصور وتتشارك.
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 360),
+                      child: RepaintBoundary(
+                        key: _verseCardKey,
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
+                          clipBehavior: Clip.hardEdge,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: t.colors,
+                              begin: Alignment.topRight,
+                              end: Alignment.bottomLeft,
+                            ),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: t.accent.withOpacity(0.45), width: 1.5),
+                          ),
+                          child: Stack(
+                            children: [
+                              if (showOrnament)
+                                PositionedDirectional(
+                                  end: -26,
+                                  bottom: -30,
+                                  child: Icon(Icons.menu_book_rounded,
+                                      size: 150, color: t.accent.withOpacity(0.07)),
+                                ),
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: t.accent.withOpacity(0.14),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(Icons.menu_book_rounded, color: t.accent, size: 20),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    '﴿$verseText﴾',
+                                    textAlign: TextAlign.center,
+                                    textDirection: TextDirection.rtl,
+                                    style: GoogleFonts.amiriQuran(
+                                      fontSize: cardFontSize,
+                                      height: 2.0,
+                                      color: t.text,
+                                    ),
+                                  ),
+                                  if (showSurahName) ...[
+                                    const SizedBox(height: 14),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        color: t.accent.withOpacity(0.16),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text(
+                                        captionText,
+                                        style: TextStyle(
+                                          color: t.accent,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                  if (showAppName) ...[
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      'تطبيق الثعلب • المصحف الشريف',
+                                      style: TextStyle(
+                                        color: t.text.withOpacity(0.6),
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text('لون البطاقة',
+                      style: TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w800, color: titleColor)),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 74,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: themes.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (_, i) {
+                        final selected = bgIndex == i;
+                        return GestureDetector(
+                          onTap: () {
+                            Haptics.selectionClick();
+                            setSheetState(() => bgIndex = i);
+                          },
+                          child: Column(
+                            children: [
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(colors: themes[i].colors),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: selected
+                                        ? ThalabTheme.foxOrange
+                                        : (isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder),
+                                    width: selected ? 3 : 1,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                themes[i].name,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                                  color: selected ? ThalabTheme.foxOrange : thalabMuted(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text('حجم الخط: ${cardFontSize.round()}',
+                      style: TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w800, color: titleColor)),
+                  Slider(
+                    value: cardFontSize,
+                    min: 16,
+                    max: 30,
+                    divisions: 14,
+                    activeColor: ThalabTheme.foxOrange,
+                    label: '${cardFontSize.round()}',
+                    onChanged: (v) => setSheetState(() => cardFontSize = v),
+                  ),
+                  SwitchListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('إظهار اسم السورة والآية', style: TextStyle(fontSize: 13)),
+                    activeColor: ThalabTheme.foxOrange,
+                    value: showSurahName,
+                    onChanged: (v) => setSheetState(() => showSurahName = v),
+                  ),
+                  SwitchListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('إظهار اسم التطبيق', style: TextStyle(fontSize: 13)),
+                    activeColor: ThalabTheme.foxOrange,
+                    value: showAppName,
+                    onChanged: (v) => setSheetState(() => showAppName = v),
+                  ),
+                  SwitchListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('إظهار الزخرفة الخلفية', style: TextStyle(fontSize: 13)),
+                    activeColor: ThalabTheme.foxOrange,
+                    value: showOrnament,
+                    onChanged: (v) => setSheetState(() => showOrnament = v),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: ThalabTheme.foxOrange,
+                            side: const BorderSide(color: ThalabTheme.foxOrange),
+                            minimumSize: const Size(0, 48),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          ),
+                          onPressed: () async {
+                            await Clipboard.setData(ClipboardData(
+                                text: '﴿$verseText﴾\n— $captionText'));
+                            if (!ctx.mounted) return;
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                                const SnackBar(content: Text('تم نسخ الآية')));
+                          },
+                          icon: const Icon(Icons.copy_rounded, size: 18),
+                          label: const Text('نسخ النص',
+                              style: TextStyle(fontWeight: FontWeight.w800)),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: ThalabTheme.foxOrange,
+                            minimumSize: const Size(0, 48),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          ),
+                          onPressed: () async {
+                            Haptics.mediumImpact();
+                            try {
+                              final boundary = _verseCardKey.currentContext?.findRenderObject()
+                                  as RenderRepaintBoundary?;
+                              if (boundary != null) {
+                                final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+                                final byteData =
+                                    await image.toByteData(format: ui.ImageByteFormat.png);
+                                if (byteData != null) {
+                                  final tempDir = await getTemporaryDirectory();
+                                  final file = File(
+                                      '${tempDir.path}/aya_${surahName.hashCode.abs()}_$verseNum.png');
+                                  await file.writeAsBytes(byteData.buffer.asUint8List());
+                                  if (ctx.mounted) Navigator.pop(ctx);
+                                  await Share.shareXFiles(
+                                    [XFile(file.path)],
+                                    text: '$captionText — تطبيق الثعلب',
+                                  );
+                                  return;
+                                }
+                              }
+                            } catch (_) {}
+                            // لو فشل التصوير، نشارك النص بدلاً من الصورة.
+                            if (ctx.mounted) Navigator.pop(ctx);
+                            await Share.share('﴿$verseText﴾\n— $captionText');
+                          },
+                          icon: const Icon(Icons.share_rounded, size: 18),
+                          label: const Text('مشاركة الصورة',
+                              style: TextStyle(fontWeight: FontWeight.w800)),
                         ),
                       ),
                     ],
                   ),
-                  SwitchListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('إظهار اسم السورة والآية', style: TextStyle(fontSize: 12.5)),
-                    activeColor: ThalabTheme.foxOrange,
-                    value: showSurahName,
-                    onChanged: (v) => setDialogState(() => showSurahName = v),
-                  ),
-                  SwitchListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('إظهار اسم التطبيق', style: TextStyle(fontSize: 12.5)),
-                    activeColor: ThalabTheme.foxOrange,
-                    value: showAppName,
-                    onChanged: (v) => setDialogState(() => showAppName = v),
-                  ),
                 ],
               ),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('إلغاء', style: TextStyle(color: ThalabTheme.mutedSlate)),
-              ),
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ThalabTheme.foxOrange,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                onPressed: () async {
-                  try {
-                    final boundary = _verseCardKey.currentContext?.findRenderObject()
-                        as RenderRepaintBoundary?;
-                    if (boundary != null) {
-                      final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-                      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-                      if (byteData != null) {
-                        final tempDir = await getTemporaryDirectory();
-                        final file = File('${tempDir.path}/aya_${surahName.hashCode}_$verseNum.png');
-                        await file.writeAsBytes(byteData.buffer.asUint8List());
-                        if (ctx.mounted) Navigator.pop(ctx);
-                        await Share.shareXFiles(
-                          [XFile(file.path)],
-                          text: 'سورة $surahName • آية ${_toArabicDigits(verseNum)} — تطبيق الثعلب',
-                        );
-                        return;
-                      }
-                    }
-                  } catch (_) {}
-                  if (ctx.mounted) Navigator.pop(ctx);
-                  await Share.share(
-                    '﴿$verseText﴾\n— سورة $surahName • آية ${_toArabicDigits(verseNum)}',
-                  );
-                },
-                icon: const Icon(Icons.share_rounded, size: 18),
-                label: const Text('مشاركة الصورة'),
-              ),
-            ],
           );
         },
       ),
