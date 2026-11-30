@@ -141,76 +141,6 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
     }
   }
 
-  /// أول صفحة لم تُقرأ بعد (بدل افتراض أن المقروء متصل من البداية).
-  int _nextUnreadPage() {
-    for (var p = 1; p <= 604; p++) {
-      if (!_completedPagesSet.contains(p.toString())) return p;
-    }
-    return 604;
-  }
-
-  Widget _wirdStatTile(BuildContext context, String label, String value) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        decoration: BoxDecoration(
-          color: _innerBg,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: _borderColor),
-        ),
-        child: Column(
-          children: [
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w900,
-                color: ThalabTheme.foxOrange,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _confirmResetKhatmah(void Function(void Function()) setSheetState) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('تصفير الختمة؟'),
-        content: const Text('ستُمسح علامات الإتمام لكل الصفحات، ولا يمكن التراجع عن ذلك.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('تصفير'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
-    Haptics.mediumImpact();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('quran_completed_pages', []);
-    await prefs.setInt('khatmah_pages_read', 0);
-    if (!mounted) return;
-    setState(() {
-      _completedPagesSet.clear();
-      _completedPagesCount = 0;
-    });
-    setSheetState(() {});
-  }
-
   void _openWirdSettingsSheet() {
     showModalBottomSheet(
       context: context,
@@ -221,236 +151,177 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (context, setSheetState) {
-          final int done = _completedPagesCount;
-          final int remaining = (604 - done).clamp(0, 604);
           final int pagesPerDay = (604 / _khatmahGoalDays).ceil();
-          final int daysLeft = remaining == 0 ? 0 : (remaining / pagesPerDay).ceil();
-          final double pct = (done / 604).clamp(0.0, 1.0).toDouble();
-          final bool finished = remaining == 0;
+          final int remainingPages = (604 - _completedPagesCount).clamp(0, 604);
+          final int estimatedDaysLeft = (remainingPages / pagesPerDay).ceil();
+          final double progressPct = (_completedPagesCount / 604).clamp(0.0, 1.0);
 
-          final int startPage = _nextUnreadPage();
-          final int endPage = (startPage + pagesPerDay - 1).clamp(1, 604);
-          final startData = quran.getPageData(startPage).first;
-          final endData = quran.getPageData(endPage).last;
+          final int wirdStartPage = (_completedPagesCount + 1).clamp(1, 604);
+          final int wirdEndPage = (wirdStartPage + pagesPerDay - 1).clamp(1, 604);
+          final startData = quran.getPageData(wirdStartPage).first;
+          final endData = quran.getPageData(wirdEndPage).last;
 
           return Padding(
-            padding: const EdgeInsets.fromLTRB(22, 14, 22, 30),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 42,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: _borderColor,
-                        borderRadius: BorderRadius.circular(4),
+            padding: const EdgeInsets.fromLTRB(22, 22, 22, 34),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'إعدادات الورد والختمة المتكاملة',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: _textColor,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      FoxMascot(
-                        size: 40,
-                        mood: finished ? FoxMood.happy : FoxMood.praying,
-                        showBadge: false,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'ختمتك للقرآن',
-                          style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w900,
-                            color: _textColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  Center(
-                    child: SizedBox(
-                      width: 150,
-                      height: 150,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          TweenAnimationBuilder<double>(
-                            tween: Tween(begin: 0, end: pct),
-                            duration: const Duration(milliseconds: 900),
-                            curve: Curves.easeOutCubic,
-                            builder: (_, v, __) => SizedBox.expand(
-                              child: CircularProgressIndicator(
-                                value: v,
-                                strokeWidth: 11,
-                                backgroundColor: _borderColor,
-                                valueColor: const AlwaysStoppedAnimation<Color>(
-                                    ThalabTheme.foxOrange),
-                              ),
-                            ),
-                          ),
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '${(pct * 100).round()}%',
-                                style: TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w900,
-                                  color: _textColor,
-                                ),
-                              ),
-                              Text(
-                                finished ? 'ختمة مكتملة' : 'من الختمة',
-                                style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      _wirdStatTile(context, 'صفحة منجزة', '$done'),
-                      const SizedBox(width: 8),
-                      _wirdStatTile(context, 'صفحة متبقية', '$remaining'),
-                      const SizedBox(width: 8),
-                      _wirdStatTile(context, 'يوم متبقٍ', '$daysLeft'),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    'المدة المستهدفة',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: _textColor),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [7, 15, 30, 60].map((days) {
-                      final selected = _khatmahGoalDays == days;
-                      return ChoiceChip(
-                        label: Text(
-                          '$days يوم',
-                          style: TextStyle(
-                            color: selected ? Colors.white : _textColor,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        selected: selected,
-                        selectedColor: ThalabTheme.foxOrange,
-                        backgroundColor: _innerBg,
-                        side: BorderSide(color: _borderColor),
-                        onSelected: (_) async {
-                          Haptics.selectionClick();
-                          final prefs = await SharedPreferences.getInstance();
-                          await prefs.setInt('khatmah_goal_days', days);
-                          setState(() => _khatmahGoalDays = days);
-                          setSheetState(() {});
-                        },
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'ورد يومي: $pagesPerDay صفحة',
-                    style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
-                  ),
-                  const SizedBox(height: 16),
-                  if (!finished)
                     Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            ThalabTheme.foxOrange.withOpacity(0.16),
-                            _innerBg,
-                          ],
-                          begin: Alignment.topRight,
-                          end: Alignment.bottomLeft,
-                        ),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+                        color: ThalabTheme.foxOrange.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Text(
+                        '${(progressPct * 100).toStringAsFixed(0)}%',
+                        style: const TextStyle(
+                          color: ThalabTheme.foxOrange,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: progressPct,
+                    minHeight: 8,
+                    backgroundColor: _borderColor,
+                    valueColor: const AlwaysStoppedAnimation(ThalabTheme.foxOrange),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: _innerBg,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: _borderColor),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('ورد اليوم',
-                                    style: TextStyle(fontSize: 11, color: thalabMuted(context))),
-                                Text(
-                                  '${quran.getSurahNameArabic(startData['surah'])} : ${startData['start']}',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.w800, fontSize: 13.5, color: _textColor),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Icon(Icons.arrow_back_rounded, color: ThalabTheme.foxOrange),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text('إلى (ص $endPage)',
-                                    style: TextStyle(fontSize: 11, color: thalabMuted(context))),
-                                Text(
-                                  '${quran.getSurahNameArabic(endData['surah'])} : ${endData['end']}',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.w800, fontSize: 13.5, color: _textColor),
-                                ),
-                              ],
+                          const Text('بداية ورد اليوم',
+                              style: TextStyle(fontSize: 11, color: ThalabTheme.mutedSlate)),
+                          Text(
+                            '${quran.getSurahNameArabic(startData['surah'])} : ${startData['start']}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13.5,
+                              color: _textColor,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: ThalabTheme.foxOrange,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(0, 50),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('نهاية الورد (ص $wirdEndPage)',
+                              style: const TextStyle(fontSize: 11, color: ThalabTheme.mutedSlate)),
+                          Text(
+                            '${quran.getSurahNameArabic(endData['surah'])} : ${endData['end']}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13.5,
+                              color: _textColor,
+                            ),
                           ),
-                          onPressed: finished
-                              ? null
-                              : () {
-                                  Navigator.pop(ctx);
-                                  _openPage(startPage, khatmahOverride: true);
-                                },
-                          icon: Icon(finished ? Icons.emoji_events_rounded : Icons.play_arrow_rounded),
-                          label: Text(
-                            finished ? 'ختمت القرآن، بارك الله فيك' : 'ابدأ ورد اليوم (ص $startPage)',
-                            style: const TextStyle(fontWeight: FontWeight.w800),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.redAccent,
-                          minimumSize: const Size(0, 50),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                        ),
-                        onPressed: done == 0 ? null : () => _confirmResetKhatmah(setSheetState),
-                        child: const Text('تصفير'),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'مدة الختمة المستهدفة: $_khatmahGoalDays يوماً ($pagesPerDay صفحة يومياً)',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: _textColor),
+                ),
+                Text(
+                  'المتبقي لإنهاء الختمة: $estimatedDaysLeft يوماً ($_completedPagesCount / 604 صفحة)',
+                  style: const TextStyle(fontSize: 12, color: ThalabTheme.mutedSlate),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  children: [7, 15, 30, 60].map((days) {
+                    final selected = _khatmahGoalDays == days;
+                    return ChoiceChip(
+                      label: Text(
+                        '$days يوم',
+                        style: TextStyle(
+                          color: selected ? Colors.white : _textColor,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      selected: selected,
+                      selectedColor: ThalabTheme.foxOrange,
+                      onSelected: (_) async {
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.setInt('khatmah_goal_days', days);
+                        setState(() => _khatmahGoalDays = days);
+                        setSheetState(() {});
+                      },
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: ThalabTheme.foxOrange,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size(0, 48),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(ctx);
+                          _openPage(wirdStartPage, khatmahOverride: true);
+                        },
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: Text('ابدأ ورد اليوم (ص $wirdStartPage)'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.redAccent,
+                        minimumSize: const Size(0, 48),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                      onPressed: () async {
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.setStringList('quran_completed_pages', []);
+                        await prefs.setInt('khatmah_pages_read', 0);
+                        setState(() {
+                          _completedPagesSet.clear();
+                          _completedPagesCount = 0;
+                        });
+                        setSheetState(() {});
+                      },
+                      child: const Text('تصفير الختمة'),
+                    ),
+                  ],
+                ),
+              ],
             ),
           );
         },
@@ -517,12 +388,21 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
             tooltip: 'البحث في آيات القرآن والسور',
             icon: const Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
             onPressed: () {
-              showSearch(
-                context: context,
-                delegate: _QuranSmartSearchDelegate(
-                  onSelectPage: (page) => _openPage(page, khatmahOverride: false),
-                ),
-              );
+              () async {
+                final prefs = await SharedPreferences.getInstance();
+                final recent = prefs.getStringList('quran_recent_searches') ?? <String>[];
+                if (!context.mounted) return;
+                showSearch(
+                  context: context,
+                  delegate: _QuranSmartSearchDelegate(
+                    onSelectPage: (page) => _openPage(page, khatmahOverride: false),
+                    recent: recent,
+                    onRecentChanged: (list) {
+                      prefs.setStringList('quran_recent_searches', list);
+                    },
+                  ),
+                );
+              }();
             },
           ),
           IconButton(
@@ -1989,7 +1869,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 // محرك البحث الذكي في القرآن الكريم
 // =========================================================================
 class _QuranSearchMatch {
-  final String type;
+  final String type; // 'page' | 'surah' | 'verse'
   final String title;
   final String subtitle;
   final int page;
@@ -2002,37 +1882,72 @@ class _QuranSearchMatch {
   });
 }
 
+class _VerseIndexItem {
+  final int surah;
+  final int verse;
+  final String text;
+  final String norm;
+  final int page;
+
+  const _VerseIndexItem({
+    required this.surah,
+    required this.verse,
+    required this.text,
+    required this.norm,
+    required this.page,
+  });
+}
+
+/// تطبيع للبحث: يشيل التشكيل، ويوحّد الألف والياء والتاء المربوطة، ويحوّل الأرقام العربية.
+String _normalizeQuranSearch(String input) {
+  return input
+      .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u06D6-\u06ED]'), '')
+      .replaceAll('أ', 'ا')
+      .replaceAll('إ', 'ا')
+      .replaceAll('آ', 'ا')
+      .replaceAll('ى', 'ي')
+      .replaceAll('ة', 'ه')
+      .replaceAll('ؤ', 'و')
+      .replaceAll('ئ', 'ي')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+}
+
+String _toLatinDigits(String input) {
+  const arabic = '٠١٢٣٤٥٦٧٨٩';
+  var out = input;
+  for (var i = 0; i < arabic.length; i++) {
+    out = out.replaceAll(arabic[i], '$i');
+  }
+  return out;
+}
+
 class _QuranSmartSearchDelegate extends SearchDelegate<void> {
   final ValueChanged<int> onSelectPage;
+  final List<String> recent;
+  final ValueChanged<List<String>> onRecentChanged;
 
-  _QuranSmartSearchDelegate({required this.onSelectPage});
+  _QuranSmartSearchDelegate({
+    required this.onSelectPage,
+    required this.recent,
+    required this.onRecentChanged,
+  });
+
+  // فهرس الآيات يُبنى مرة واحدة ويُعاد استخدامه في كل عمليات البحث.
+  static List<_VerseIndexItem>? _index;
+  // نتيجة آخر بحث محفوظة، حتى لا يُعاد الحساب عند كل إعادة رسم.
+  static String? _memoQuery;
+  static List<_QuranSearchMatch> _memoMatches = const [];
 
   @override
-  String get searchFieldLabel => 'ابحث باسم السورة أو كلمة من القرآن...';
-
-  @override
-  ThemeData appBarTheme(BuildContext context) {
-    return Theme.of(context);
-  }
-
-  String _normalizeArabic(String input) {
-    return input
-        .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u06D6-\u06ED]'), '')
-        .replaceAll('أ', 'ا')
-        .replaceAll('إ', 'ا')
-        .replaceAll('آ', 'ا')
-        .replaceAll('ى', 'ي')
-        .replaceAll('ة', 'ه')
-        .replaceAll('ؤ', 'و')
-        .replaceAll('ئ', 'ي')
-        .trim();
-  }
+  String get searchFieldLabel => 'ابحث باسم السورة أو بكلمة من الآية أو برقم الصفحة';
 
   @override
   List<Widget>? buildActions(BuildContext context) {
     return [
       if (query.isNotEmpty)
         IconButton(
+          tooltip: 'مسح',
           icon: const Icon(Icons.clear_rounded, color: ThalabTheme.foxOrange),
           onPressed: () => query = '',
         ),
@@ -2042,122 +1957,278 @@ class _QuranSmartSearchDelegate extends SearchDelegate<void> {
   @override
   Widget? buildLeading(BuildContext context) {
     return IconButton(
+      tooltip: 'رجوع',
       icon: const Icon(Icons.arrow_forward_rounded),
       onPressed: () => close(context, null),
     );
   }
 
   @override
-  Widget buildResults(BuildContext context) => _buildSearchBody(context);
+  Widget buildResults(BuildContext context) => _resultsBody(context);
 
   @override
-  Widget buildSuggestions(BuildContext context) => _buildSearchBody(context);
+  Widget buildSuggestions(BuildContext context) => _suggestionsBody(context);
 
-  Widget _buildSearchBody(BuildContext context) {
-    final normQuery = _normalizeArabic(query);
-    if (normQuery.isEmpty) {
-      return const Center(
-        child: Text(
-          'اكتب اسم السورة أو جزءاً من آية للبحث الفوري',
-          style: TextStyle(color: ThalabTheme.mutedSlate),
-        ),
-      );
+  void _remember(String raw) {
+    final q = raw.trim();
+    if (q.isEmpty) return;
+    recent.remove(q);
+    recent.insert(0, q);
+    if (recent.length > 8) recent.removeRange(8, recent.length);
+    onRecentChanged(List<String>.from(recent));
+  }
+
+  List<_VerseIndexItem> _ensureIndex() {
+    final existing = _index;
+    if (existing != null) return existing;
+    final out = <_VerseIndexItem>[];
+    for (int s = 1; s <= 114; s++) {
+      final count = quran.getVerseCount(s);
+      for (int v = 1; v <= count; v++) {
+        final text = quran.getVerse(s, v, verseEndSymbol: false);
+        out.add(_VerseIndexItem(
+          surah: s,
+          verse: v,
+          text: text,
+          norm: _normalizeQuranSearch(text),
+          page: quran.getPageNumber(s, v),
+        ));
+      }
+    }
+    _index = out;
+    return out;
+  }
+
+  List<_QuranSearchMatch> _compute(String q) {
+    final out = <_QuranSearchMatch>[];
+
+    // 1) رقم صفحة مباشر
+    final asInt = int.tryParse(_toLatinDigits(q));
+    if (asInt != null && asInt >= 1 && asInt <= 604) {
+      out.add(_QuranSearchMatch(
+        type: 'page',
+        title: 'الانتقال إلى الصفحة $asInt',
+        subtitle: 'الصفحة $asInt من 604',
+        page: asInt,
+      ));
     }
 
-    final List<_QuranSearchMatch> matches = [];
-
+    // 2) السور
     for (int s = 1; s <= 114; s++) {
       final surahAr = quran.getSurahNameArabic(s);
-      if (_normalizeArabic(surahAr).contains(normQuery)) {
-        matches.add(
-          _QuranSearchMatch(
-            type: 'surah',
-            title: 'سورة $surahAr',
-            subtitle: 'صفحة ${quran.getSurahPages(s).first} • ${quran.getVerseCount(s)} آية',
-            page: quran.getSurahPages(s).first,
-          ),
-        );
+      if (_normalizeQuranSearch(surahAr).contains(q)) {
+        final pages = quran.getSurahPages(s);
+        out.add(_QuranSearchMatch(
+          type: 'surah',
+          title: 'سورة $surahAr',
+          subtitle: 'صفحة ${pages.first} • ${quran.getVerseCount(s)} آية',
+          page: pages.first,
+        ));
       }
     }
 
-    for (int s = 1; s <= 114 && matches.length < 35; s++) {
-      final count = quran.getVerseCount(s);
-      for (int v = 1; v <= count && matches.length < 35; v++) {
-        final verse = quran.getVerse(s, v, verseEndSymbol: false);
-        if (_normalizeArabic(verse).contains(normQuery)) {
-          matches.add(
-            _QuranSearchMatch(
-              type: 'verse',
-              title: 'سورة ${quran.getSurahNameArabic(s)} • آية $v',
-              subtitle: verse,
-              page: quran.getPageNumber(s, v),
+    // 3) الآيات (حتى 60 نتيجة لتبقى الشاشة خفيفة)
+    int verseHits = 0;
+    for (final item in _ensureIndex()) {
+      if (item.norm.contains(q)) {
+        out.add(_QuranSearchMatch(
+          type: 'verse',
+          title: 'سورة ${quran.getSurahNameArabic(item.surah)} • آية ${item.verse}',
+          subtitle: item.text,
+          page: item.page,
+        ));
+        verseHits++;
+        if (verseHits >= 60) break;
+      }
+    }
+    return out;
+  }
+
+  Widget _resultsBody(BuildContext context) {
+    final q = _normalizeQuranSearch(query);
+    if (q.isEmpty) return _suggestionsBody(context);
+
+    if (_memoQuery != q) {
+      _memoQuery = q;
+      _memoMatches = _compute(q);
+    }
+    final matches = _memoMatches;
+
+    if (matches.isEmpty) {
+      return const FoxEmptyState(
+        mood: FoxMood.sleepy,
+        title: 'لا توجد نتائج',
+        subtitle: 'جرّب كلمة أقصر، أو اكتب اسم السورة بدون همزة أو تشكيل.',
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      itemCount: matches.length + 1,
+      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Text(
+              '${matches.length} نتيجة',
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: thalabMuted(context)),
             ),
           );
         }
-      }
-    }
+        return _resultCard(context, matches[index - 1]);
+      },
+    );
+  }
 
-    if (matches.isEmpty) {
-      return const Center(
-        child: Text('لا توجد نتائج مطابقة لبحثك', style: TextStyle(color: ThalabTheme.mutedSlate)),
-      );
-    }
-
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: matches.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
-      itemBuilder: (context, index) {
-        final item = matches[index];
-        return InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () {
-            close(context, null);
-            onSelectPage(item.page);
-          },
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder,
+  Widget _resultCard(BuildContext context, _QuranSearchMatch item) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accent = switch (item.type) {
+      'page' => const Color(0xFF0F766E),
+      'surah' => ThalabTheme.foxOrange,
+      _ => const Color(0xFF7C3AED),
+    };
+    final icon = switch (item.type) {
+      'page' => Icons.tag_rounded,
+      'surah' => Icons.menu_book_rounded,
+      _ => Icons.format_quote_rounded,
+    };
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: () {
+        _remember(query);
+        close(context, null);
+        onSelectPage(item.page);
+      },
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [accent.withOpacity(isDark ? 0.16 : 0.08), theme.cardColor],
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: accent.withOpacity(0.28)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: accent.withOpacity(0.16),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: accent, size: 19),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    item.subtitle,
+                    maxLines: item.type == 'verse' ? 2 : 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12.5, height: 1.5, color: thalabMuted(context)),
+                  ),
+                ],
               ),
             ),
-            child: Row(
+            Text(
+              'ص ${item.page}',
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: accent),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _suggestionsBody(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      children: [
+        if (recent.isNotEmpty) ...[
+          Row(
+            children: [
+              const Expanded(
+                child: Text('عمليات البحث الأخيرة',
+                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+              ),
+              TextButton(
+                onPressed: () {
+                  recent.clear();
+                  onRecentChanged(<String>[]);
+                  showSuggestions(context);
+                },
+                child: const Text('مسح الكل'),
+              ),
+            ],
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final r in recent)
+                InputChip(
+                  label: Text(r),
+                  onPressed: () {
+                    query = r;
+                    showResults(context);
+                  },
+                  onDeleted: () {
+                    recent.remove(r);
+                    onRecentChanged(List<String>.from(recent));
+                    showSuggestions(context);
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 22),
+        ],
+        const Text('ابحث بأي طريقة', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+        const SizedBox(height: 10),
+        _hintTile(context, Icons.menu_book_rounded, 'اسم السورة', 'مثال: البقرة، الكهف'),
+        _hintTile(context, Icons.format_quote_rounded, 'كلمة من الآية', 'مثال: الرحمن، الصبر'),
+        _hintTile(context, Icons.tag_rounded, 'رقم الصفحة', 'مثال: 255 تنقلك للصفحة مباشرة'),
+      ],
+    );
+  }
+
+  Widget _hintTile(BuildContext context, IconData icon, String title, String example) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.dividerColor),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: ThalabTheme.foxOrange, size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  item.type == 'surah' ? Icons.menu_book_rounded : Icons.format_quote_rounded,
-                  color: ThalabTheme.foxOrange,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(item.title,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: ThalabTheme.mutedSlate, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  'ص ${item.page}',
-                  style: const TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold),
-                ),
+                Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                Text(example, style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
               ],
             ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
