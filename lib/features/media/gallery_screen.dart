@@ -752,7 +752,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
         final isFav = _favoriteIds.contains(asset.id);
         final isSelected = _selectedAssetIds.contains(asset.id);
 
-        return GestureDetector(
+        return PressableScale(
+          pressedScale: 0.93,
           onLongPress: () => _toggleSelection(asset.id),
           onTap: () {
             if (_isSelectionMode) {
@@ -770,15 +771,29 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   future: _getThumb(asset),
                   builder: (context, snapshot) {
                     if (snapshot.data == null) {
-                      return Container(color: _borderColor.withOpacity(0.4));
+                      return Container(
+                        color: _borderColor.withOpacity(0.35),
+                        child: Center(
+                          child: Icon(
+                            isVideo ? Icons.videocam_outlined : Icons.image_outlined,
+                            color: thalabMuted(context).withOpacity(0.5),
+                            size: 20,
+                          ),
+                        ),
+                      );
                     }
-                    return AnimatedScale(
+                    return TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0, end: 1),
+                      duration: const Duration(milliseconds: 260),
+                      builder: (_, o, child) => Opacity(opacity: o, child: child),
+                      child: AnimatedScale(
                       scale: isSelected ? 0.88 : 1.0,
                       duration: const Duration(milliseconds: 160),
                       child: Image.memory(
                         snapshot.data!,
                         fit: BoxFit.cover,
                         gaplessPlayback: true,
+                      ),
                       ),
                     );
                   },

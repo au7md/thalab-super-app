@@ -196,9 +196,10 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               backgroundColor: Colors.black.withOpacity(0.55),
               elevation: 0,
               iconTheme: const IconThemeData(color: Colors.white),
-              title: Text(
-                '${_safeIndex(_currentIndex) + 1} / ${_items.length}',
-                style: const TextStyle(color: Colors.white, fontSize: 14.5),
+              title: _ViewerTitle(
+                index: _safeIndex(_currentIndex) + 1,
+                total: _items.length,
+                date: currentAsset.createDateTime,
               ),
               actions: [
                 IconButton(
@@ -217,6 +218,12 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                     if (val == 'edit') _openEditor(currentAsset);
                     if (val == 'share') _shareCurrent(currentAsset);
                     if (val == 'info') _showMediaDetails(currentAsset);
+                    if (val == 'copy') {
+                      Clipboard.setData(ClipboardData(text: currentAsset.title ?? ''));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('تم نسخ اسم الملف'), duration: Duration(seconds: 1)),
+                      );
+                    }
                     if (val == 'delete') _deleteCurrent(currentAsset);
                   },
                   itemBuilder: (_) => [
@@ -258,6 +265,16 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                           Icon(Icons.info_outline_rounded, color: Colors.white70, size: 20),
                           SizedBox(width: 10),
                           Text('تفاصيل الملف', style: TextStyle(color: Colors.white)),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'copy',
+                      child: Row(
+                        children: [
+                          Icon(Icons.copy_rounded, color: Colors.white70, size: 20),
+                          SizedBox(width: 10),
+                          Text('نسخ اسم الملف', style: TextStyle(color: Colors.white)),
                         ],
                       ),
                     ),
@@ -2211,6 +2228,39 @@ class _InfoLine extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// عنوان شريط العرض: عداد في كبسولة، وتاريخ الصورة تحته.
+class _ViewerTitle extends StatelessWidget {
+  final int index;
+  final int total;
+  final DateTime date;
+
+  const _ViewerTitle({required this.index, required this.total, required this.date});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.14),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            '$index / $total',
+            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(d, style: const TextStyle(color: Colors.white70, fontSize: 10.5)),
+      ],
     );
   }
 }
