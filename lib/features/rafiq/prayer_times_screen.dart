@@ -141,9 +141,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 2,
+      length: 3,
       vsync: this,
-      initialIndex: widget.initialTab.clamp(0, 1),
+      initialIndex: widget.initialTab.clamp(0, 2),
     );
     _initAllData();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -704,13 +704,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(
-                            '$remHours:$remMins:$remSecs',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 26,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.2,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              '$remHours:$remMins:$remSecs',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.2,
+                              ),
                             ),
                           ),
                           Text(
@@ -748,6 +752,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               tabs: const [
                 Tab(text: 'المواقيت والسنن'),
                 Tab(text: 'سجل الصلوات'),
+                Tab(text: 'تنبيهات الأذان'),
               ],
             ),
           ),
@@ -758,6 +763,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               children: [
                 _buildTimesAndSunnahTab(pt, nextPrayer),
                 _buildPrayerTrackerTab(pt),
+                _buildPrayerNotificationsTab(),
               ],
             ),
           ),
@@ -1418,7 +1424,7 @@ class _NaflRow extends StatelessWidget {
               Text(title,
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: textColor)),
               const SizedBox(height: 2),
-              Text(subtitle, style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+              Text(subtitle, style: const TextStyle(fontSize: 11.5, color: ThalabTheme.mutedSlate)),
             ],
           ),
         ),

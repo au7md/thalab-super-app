@@ -654,6 +654,7 @@ class _RafiqTabState extends State<RafiqTab> {
   Widget _verseOfDayCard() {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final accent = ThalabTheme.foxOrange;
     final v = _verseOfTheDay(DateTime.now());
     return FadeSlideIn(
       child: PressableScale(
@@ -662,59 +663,99 @@ class _RafiqTabState extends State<RafiqTab> {
           onDownloadAllRequested: () {},
         )),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                ThalabTheme.foxOrange.withOpacity(isDark ? 0.22 : 0.12),
+                accent.withOpacity(isDark ? 0.20 : 0.10),
                 theme.cardColor,
               ],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: accent.withOpacity(0.28)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              Row(
-                children: [
-                  const FoxMascot(size: 40, mood: FoxMood.idle, showBadge: false),
-                  const SizedBox(width: 10),
-                  const Expanded(
-                    child: Text('آية اليوم',
-                        style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
-                  ),
-                  Text(
-                    'ص ${v.page}',
-                    style: const TextStyle(
-                        fontSize: 11.5, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange),
-                  ),
-                  IconButton(
-                    tooltip: 'مشاركة الآية',
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.share_rounded, size: 20, color: ThalabTheme.foxOrange),
-                    onPressed: () => Share.share(
-                      '﴿${v.text}﴾\n— سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse}',
+              PositionedDirectional(
+                start: -16,
+                top: -16,
+                child: Icon(Icons.format_quote_rounded,
+                    size: 120, color: accent.withOpacity(0.07)),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 16, 10, 18),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(7),
+                          decoration: BoxDecoration(
+                            color: accent.withOpacity(0.16),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(Icons.auto_stories_rounded, size: 16, color: accent),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'آية اليوم',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 14.5,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          'ص ${v.page}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: accent,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'مشاركة الآية',
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(Icons.share_rounded, size: 19, color: accent),
+                          onPressed: () => Share.share(
+                            '﴿${v.text}﴾\n— سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse}',
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                '﴿${v.text}﴾',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.rtl,
-                style: GoogleFonts.amiriQuran(fontSize: 18, height: 1.8),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse}',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+                    const SizedBox(height: 12),
+                    Text(
+                      '﴿${v.text}﴾',
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      style: GoogleFonts.amiriQuran(
+                        fontSize: 19,
+                        height: 2.0,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: accent.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        'سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse}',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: accent,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
