@@ -571,6 +571,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
   bool _isLandscape = false;
   bool _isZoomFill = false;
   double _playbackSpeed = 1.0;
+  bool _isLooping = false;
 
   double _currentVolume = 0.5;
   bool _showVolumeHud = false;
@@ -836,6 +837,16 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                               (speeds.indexOf(_playbackSpeed) + 1) % speeds.length];
                           setState(() => _playbackSpeed = next);
                           _controller!.setPlaybackSpeed(next);
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      _PillChip(
+                        icon: _isLooping ? Icons.repeat_one_rounded : Icons.repeat_rounded,
+                        label: _isLooping ? 'تكرار مفعّل' : 'تكرار',
+                        onTap: () {
+                          Haptics.selectionClick();
+                          setState(() => _isLooping = !_isLooping);
+                          _controller?.setLooping(_isLooping);
                         },
                       ),
                       const SizedBox(width: 8),
