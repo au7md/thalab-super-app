@@ -78,6 +78,8 @@ class MainShellScreen extends StatefulWidget {
 
 class _MainShellScreenState extends State<MainShellScreen> {
   int _selectedIndex = 0;
+  // التبويبات اللي اتزارت مرة تفضل محمّلة (والموسيقى تفضل شغالة لما تسيبها).
+  final Set<int> _visited = {0};
 
   final List<Widget> _pages = const [
     RafiqTab(),
@@ -92,29 +94,38 @@ class _MainShellScreenState extends State<MainShellScreen> {
       extendBody: true,
       body: SafeArea(
         bottom: false,
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 320),
-          switchInCurve: Curves.easeOutCubic,
-          switchOutCurve: Curves.easeIn,
-          transitionBuilder: (child, anim) => FadeTransition(
-            opacity: anim,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.025),
-                end: Offset.zero,
-              ).animate(anim),
-              child: child,
-            ),
-          ),
-          child: KeyedSubtree(
-            key: ValueKey(_selectedIndex),
-            child: _pages[_selectedIndex],
-          ),
+        child: Stack(
+          children: [
+            for (var i = 0; i < _pages.length; i++)
+              if (_visited.contains(i))
+                Positioned.fill(
+                  child: Offstage(
+                    offstage: _selectedIndex != i,
+                    child: TickerMode(
+                      enabled: _selectedIndex == i,
+                      child: AnimatedOpacity(
+                        opacity: _selectedIndex == i ? 1 : 0,
+                        duration: const Duration(milliseconds: 280),
+                        curve: Curves.easeOutCubic,
+                        child: AnimatedSlide(
+                          offset: _selectedIndex == i ? Offset.zero : const Offset(0, 0.025),
+                          duration: const Duration(milliseconds: 320),
+                          curve: Curves.easeOutCubic,
+                          child: _pages[i],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+          ],
         ),
       ),
       bottomNavigationBar: ThalabFloatingNavBar(
         currentIndex: _selectedIndex,
-        onTap: (index) => setState(() => _selectedIndex = index),
+        onTap: (index) => setState(() {
+          _selectedIndex = index;
+          _visited.add(index);
+        }),
       ),
     );
   }
