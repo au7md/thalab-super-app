@@ -326,7 +326,22 @@ class _QiblaScreenState extends State<QiblaScreen> {
                             : ThalabTheme.foxOrange.withOpacity(0.4),
                       ),
                     ),
-                    child: Text(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (hasCompass)
+                          Icon(
+                            isAligned
+                                ? Icons.check_circle_rounded
+                                : (normalizedDiff > 0
+                                    ? Icons.turn_right_rounded
+                                    : Icons.turn_left_rounded),
+                            color: isAligned ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange,
+                            size: 20,
+                          ),
+                        if (hasCompass) const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
                       !hasCompass
                           ? 'زاوية القبلة: ${qiblaDirection.toStringAsFixed(1)}° من الشمال'
                           : isAligned
@@ -339,6 +354,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         fontSize: 14,
                         color: isAligned ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange,
                       ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 28),
