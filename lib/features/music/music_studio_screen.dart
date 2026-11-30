@@ -1,5 +1,3 @@
-// lib/features/music/music_studio_screen.dart
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -267,6 +265,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
       for (final f in files) {
         if (!seenPaths.add(f.path)) continue;
         final name = f.path.split('/').last.replaceAll('.m4a', '');
+        final modDate = f.lastModifiedSync();
         collected.add(
           ThalabAudioTrack(
             id: f.path,
@@ -275,7 +274,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
             folder: 'Thalab Recordings',
             path: f.path,
             durationSeconds: 0,
-            dateAdded: f.lastModifiedSync().millisecondsSinceEpoch00,
+            dateAdded: modDate.millisecondsSinceEpoch, // تم التصحيح هنا
             sourceType: 'recording',
           ),
         );
@@ -289,6 +288,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
       for (final f in files) {
         if (!seenPaths.add(f.path)) continue;
         final name = f.path.split('/').last.replaceAll('.m4a', '');
+        final modDate = f.lastModifiedSync();
         collected.add(
           ThalabAudioTrack(
             id: f.path,
@@ -297,7 +297,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
             folder: 'Thalab Extracted',
             path: f.path,
             durationSeconds: 0,
-            dateAdded: f.lastModifiedSync().millisecondsSinceEpoch00,
+            dateAdded: modDate.millisecondsSinceEpoch, // تم التصحيح هنا
             sourceType: 'extracted',
           ),
         );
