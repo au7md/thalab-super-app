@@ -687,6 +687,21 @@ class _TasbihScreenState extends State<TasbihScreen>
                       secondaryColor: const Color(0xFFD97724),
                     ),
                   ),
+                  SizedBox(
+                    width: 192,
+                    height: 192,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(begin: 0, end: progress.clamp(0.0, 1.0).toDouble()),
+                      duration: const Duration(milliseconds: 320),
+                      curve: Curves.easeOutCubic,
+                      builder: (_, v, __) => CircularProgressIndicator(
+                        value: v,
+                        strokeWidth: 4,
+                        backgroundColor: const Color(0xFFD4AF37).withOpacity(0.14),
+                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD4AF37)),
+                      ),
+                    ),
+                  ),
                   Container(
                     width: 178,
                     height: 178,
@@ -712,13 +727,21 @@ class _TasbihScreenState extends State<TasbihScreen>
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          '$_tasbihCount',
-                          style: const TextStyle(
-                            color: Color(0xFFFFE6B8),
-                            fontSize: 48,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.2,
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 180),
+                          transitionBuilder: (child, anim) => FadeTransition(
+                            opacity: anim,
+                            child: ScaleTransition(scale: anim, child: child),
+                          ),
+                          child: Text(
+                            '$_tasbihCount',
+                            key: ValueKey<int>(_tasbihCount),
+                            style: const TextStyle(
+                              color: Color(0xFFFFE6B8),
+                              fontSize: 48,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.2,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 2),
