@@ -738,114 +738,180 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   Widget _buildMediaGrid(List<AssetEntity> list) {
-    return GridView.builder(
+    // تجميع الصور حسب اليوم، مع الحفاظ على ترتيب القائمة الأصلي للعرض في الشاشة.
+    final groups = <({String label, List<int> indices})>[];
+    String? lastKey;
+    for (var i = 0; i < list.length; i++) {
+      final d = list[i].createDateTime;
+      final key = '${d.year}-${d.month}-${d.day}';
+      if (key != lastKey) {
+        groups.add((label: _dayLabel(d), indices: <int>[]));
+        lastKey = key;
+      }
+      groups.last.indices.add(i);
+    }
+    return CustomScrollView(
       padding: const EdgeInsets.fromLTRB(12, 2, 12, 110),
-      itemCount: list.length,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: _gridColumns,
-        mainAxisSpacing: 5,
-        crossAxisSpacing: 5,
-      ),
-      itemBuilder: (context, index) {
-        final asset = list[index];
-        final isVideo = asset.type == AssetType.video;
-        final isFav = _favoriteIds.contains(asset.id);
-        final isSelected = _selectedAssetIds.contains(asset.id);
-
-        return PressableScale(
-          pressedScale: 0.93,
-          onLongPress: () => _toggleSelection(asset.id),
-          onTap: () {
-            if (_isSelectionMode) {
-              _toggleSelection(asset.id);
-            } else {
-              _openViewer(list, index);
-            }
-          },
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                FutureBuilder<Uint8List?>(
-                  future: _getThumb(asset),
-                  builder: (context, snapshot) {
-                    if (snapshot.data == null) {
-                      return Container(
-                        color: _borderColor.withOpacity(0.35),
-                        child: Center(
-                          child: Icon(
-                            isVideo ? Icons.videocam_outlined : Icons.image_outlined,
-                            color: thalabMuted(context).withOpacity(0.5),
-                            size: 20,
-                          ),
-                        ),
-                      );
-                    }
-                    return TweenAnimationBuilder<double>(
-                      tween: Tween<double>(begin: 0, end: 1),
-                      duration: const Duration(milliseconds: 260),
-                      builder: (_, o, child) => Opacity(opacity: o, child: child),
-                      child: AnimatedScale(
-                      scale: isSelected ? 0.88 : 1.0,
-                      duration: const Duration(milliseconds: 160),
-                      child: Image.memory(
-                        snapshot.data!,
-                        fit: BoxFit.cover,
-                        gaplessPlayback: true,
-                      ),
-                      ),
-                    );
-                  },
-                ),
-                if (isVideo)
-                  Positioned(
-                    bottom: 5,
-                    right: 5,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.68),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 13),
-                          const SizedBox(width: 2),
-                          Text(
-                            _formatDuration(asset.duration),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                if (isFav && !isSelected)
-                  const Positioned(
-                    top: 5,
-                    left: 5,
-                    child: Icon(Icons.favorite_rounded, color: Colors.redAccent, size: 16),
-                  ),
-                if (isSelected)
-                  Container(
-                    color: ThalabTheme.foxOrange.withOpacity(0.32),
-                    alignment: Alignment.topRight,
-                    padding: const EdgeInsets.all(6),
-                    child: const Icon(Icons.check_circle_rounded,
-                        color: Colors.white, size: 22),
-                  ),
-              ],
+      slivers: [
+        for (final g in groups) ...[
+          SliverToBoxAdapter(child: _dayHeader(g.label, g.indices.length)),
+          SliverGrid(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: _gridColumns,
+              mainAxisSpacing: 5,
+              crossAxisSpacing: 5,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, j) => _mediaTile(context, list, g.indices[j]),
+              childCount: g.indices.length,
             ),
           ),
-        );
-      },
+        ],
+      ],
     );
   }
+
+  /// عنوان اليوم: اليوم، أمس، أو التاريخ، مع عدد الصور في هذا اليوم.
+  Widget _dayHeader(String label, int count) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+      child: Row(
+        children: [
+          Text(label,
+              style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900)),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: ThalabTheme.foxOrange.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text('$count',
+                style: const TextStyle(
+                    fontSize: 11, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Container(
+              height: 1.2,
+              color: ThalabTheme.foxOrange.withOpacity(0.2),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _dayLabel(DateTime d) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(d.year, d.month, d.day);
+    final diff = today.difference(day).inDays;
+    if (diff == 0) return 'اليوم';
+    if (diff == 1) return 'أمس';
+    if (diff < 7) return 'منذ $diff أيام';
+    return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+  }
+
+  Widget _mediaTile(BuildContext context, List<AssetEntity> list, int index) {
+    final asset = list[index];
+    final isVideo = asset.type == AssetType.video;
+    final isFav = _favoriteIds.contains(asset.id);
+    final isSelected = _selectedAssetIds.contains(asset.id);
+
+    return PressableScale(
+      pressedScale: 0.93,
+      onLongPress: () => _toggleSelection(asset.id),
+      onTap: () {
+        if (_isSelectionMode) {
+          _toggleSelection(asset.id);
+        } else {
+          _openViewer(list, index);
+        }
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            FutureBuilder<Uint8List?>(
+              future: _getThumb(asset),
+              builder: (context, snapshot) {
+                if (snapshot.data == null) {
+                  return Container(
+                    color: _borderColor.withOpacity(0.35),
+                    child: Center(
+                      child: Icon(
+                        isVideo ? Icons.videocam_outlined : Icons.image_outlined,
+                        color: thalabMuted(context).withOpacity(0.5),
+                        size: 20,
+                      ),
+                    ),
+                  );
+                }
+                return TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 260),
+                  builder: (_, o, child) => Opacity(opacity: o, child: child),
+                  child: AnimatedScale(
+                  scale: isSelected ? 0.88 : 1.0,
+                  duration: const Duration(milliseconds: 160),
+                  child: Image.memory(
+                    snapshot.data!,
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                  ),
+                  ),
+                );
+              },
+            ),
+            if (isVideo)
+              Positioned(
+                bottom: 5,
+                right: 5,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.68),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 13),
+                      const SizedBox(width: 2),
+                      Text(
+                        _formatDuration(asset.duration),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (isFav && !isSelected)
+              const Positioned(
+                top: 5,
+                left: 5,
+                child: Icon(Icons.favorite_rounded, color: Colors.redAccent, size: 16),
+              ),
+            if (isSelected)
+              Container(
+                color: ThalabTheme.foxOrange.withOpacity(0.32),
+                alignment: Alignment.topRight,
+                padding: const EdgeInsets.all(6),
+                child: const Icon(Icons.check_circle_rounded,
+                    color: Colors.white, size: 22),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
 }
 
 class _MiniStatChip extends StatelessWidget {
