@@ -26,6 +26,20 @@ String cleanAudioTitle(String raw) {
   return t.isEmpty ? raw.trim() : t;
 }
 
+/// غلاف ثابت لكل مقطع: نفس الاسم يعطي دايماً نفس الألوان.
+List<Color> _coverColors(String seed) {
+  const palettes = <List<Color>>[
+    [Color(0xFFE86A17), Color(0xFFFF9A4D)],
+    [Color(0xFF0F766E), Color(0xFF2DD4BF)],
+    [Color(0xFF2563EB), Color(0xFF60A5FA)],
+    [Color(0xFF7C3AED), Color(0xFFC084FC)],
+    [Color(0xFFBE185D), Color(0xFFF472B6)],
+    [Color(0xFF15803D), Color(0xFF4ADE80)],
+  ];
+  final h = seed.codeUnits.fold<int>(0, (a, b) => a + b);
+  return palettes[h % palettes.length];
+}
+
 class ThalabAudioTrack {
   final String id;
   final String title;
@@ -1595,9 +1609,22 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                                               width: 44,
                                               height: 44,
                                               decoration: BoxDecoration(
-                                                color:
-                                                    ThalabTheme.foxOrange.withOpacity(0.14),
+                                                gradient: LinearGradient(
+                                                  colors: track.sourceType == 'recording'
+                                                      ? [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight]
+                                                      : _coverColors(track.title),
+                                                  begin: Alignment.topLeft,
+                                                  end: Alignment.bottomRight,
+                                                ),
                                                 borderRadius: BorderRadius.circular(14),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: _coverColors(track.title)[0]
+                                                        .withOpacity(0.28),
+                                                    blurRadius: 8,
+                                                    offset: const Offset(0, 3),
+                                                  ),
+                                                ],
                                               ),
                                               child: Center(
                                                 child: (!isSelected && isCurrent && _isPlaying)
@@ -1608,7 +1635,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                                                             : track.sourceType == 'recording'
                                                                 ? Icons.mic_rounded
                                                                 : Icons.music_note_rounded,
-                                                        color: ThalabTheme.foxOrange,
+                                                        color: Colors.white,
                                                       ),
                                               ),
                                             ),
@@ -3171,7 +3198,7 @@ class _EqualizerBarsState extends State<_EqualizerBars> with SingleTickerProvide
               height: h,
               margin: const EdgeInsets.symmetric(horizontal: 1.5),
               decoration: BoxDecoration(
-                color: ThalabTheme.foxOrange,
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(2),
               ),
             );
