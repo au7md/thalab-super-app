@@ -717,41 +717,100 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                         ),
                                       Expanded(
                                         child: Container(
-                                          height: 54,
+                                          height: 66,
+                                          padding: const EdgeInsets.symmetric(horizontal: 12),
                                           decoration: BoxDecoration(
                                             gradient: LinearGradient(
                                               colors: isDone
-                                                  ? [
-                                                      const Color(0xFF2E9E6B),
-                                                      const Color(0xFF238558)
-                                                    ]
-                                                  : [
-                                                      ThalabTheme.foxOrange,
-                                                      ThalabTheme.foxOrangeLight
-                                                    ],
+                                                  ? const [Color(0xFF2E9E6B), Color(0xFF238558)]
+                                                  : [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
                                             ),
-                                            borderRadius: BorderRadius.circular(18),
+                                            borderRadius: BorderRadius.circular(22),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: (isDone
+                                                        ? const Color(0xFF2E9E6B)
+                                                        : ThalabTheme.foxOrange)
+                                                    .withOpacity(0.28),
+                                                blurRadius: 14,
+                                                offset: const Offset(0, 6),
+                                              ),
+                                            ],
                                           ),
                                           child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.center,
                                             children: [
+                                              SizedBox(
+                                                width: 46,
+                                                height: 46,
+                                                child: Stack(
+                                                  alignment: Alignment.center,
+                                                  children: [
+                                                    TweenAnimationBuilder<double>(
+                                                      tween: Tween<double>(
+                                                        begin: 0,
+                                                        end: item.count == 0
+                                                            ? 0.0
+                                                            : currentCount / item.count,
+                                                      ),
+                                                      duration: const Duration(milliseconds: 260),
+                                                      curve: Curves.easeOut,
+                                                      builder: (_, v, __) =>
+                                                          CircularProgressIndicator(
+                                                        value: v,
+                                                        strokeWidth: 4,
+                                                        backgroundColor:
+                                                            Colors.white.withOpacity(0.25),
+                                                        valueColor:
+                                                            const AlwaysStoppedAnimation<Color>(
+                                                                Colors.white),
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      '$currentCount',
+                                                      style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontWeight: FontWeight.w900,
+                                                        fontSize: 14,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
+                                              Expanded(
+                                                child: Column(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      isDone
+                                                          ? 'اكتمل الذكر'
+                                                          : 'اضغط على البطاقة للتسبيح',
+                                                      style: const TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 13.5,
+                                                        fontWeight: FontWeight.w800,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 2),
+                                                    Text(
+                                                      isDone
+                                                          ? 'بارك الله فيك'
+                                                          : 'المتبقي: $remaining من ${item.count}',
+                                                      style: TextStyle(
+                                                        color: Colors.white.withOpacity(0.88),
+                                                        fontSize: 11.5,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
                                               Icon(
                                                 isDone
                                                     ? Icons.check_circle_rounded
                                                     : Icons.touch_app_rounded,
                                                 color: Colors.white,
-                                                size: 21,
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Text(
-                                                isDone
-                                                    ? 'اكتمل الذكر (${item.count}/${item.count})'
-                                                    : 'اضغط للتسبيح • المتبقي: $remaining',
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 14.5,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
+                                                size: 22,
                                               ),
                                             ],
                                           ),
