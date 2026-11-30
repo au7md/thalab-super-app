@@ -751,22 +751,28 @@ class _GalleryScreenState extends State<GalleryScreen> {
       groups.last.indices.add(i);
     }
     return CustomScrollView(
-      padding: const EdgeInsets.fromLTRB(12, 2, 12, 110),
       slivers: [
-        for (final g in groups) ...[
-          SliverToBoxAdapter(child: _dayHeader(g.label, g.indices.length)),
-          SliverGrid(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: _gridColumns,
-              mainAxisSpacing: 5,
-              crossAxisSpacing: 5,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, j) => _mediaTile(context, list, g.indices[j]),
-              childCount: g.indices.length,
-            ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 2, 12, 110),
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              for (final g in groups) ...[
+                SliverToBoxAdapter(child: _dayHeader(g.label, g.indices.length)),
+                SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: _gridColumns,
+                    mainAxisSpacing: 5,
+                    crossAxisSpacing: 5,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, j) => _mediaTile(context, list, g.indices[j]),
+                    childCount: g.indices.length,
+                  ),
+                ),
+              ],
+            ],
           ),
-        ],
+        ),
       ],
     );
   }
