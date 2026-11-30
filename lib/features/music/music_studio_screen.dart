@@ -275,7 +275,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
             folder: 'Thalab Recordings',
             path: f.path,
             durationSeconds: 0,
-            dateAdded: f.lastModifiedSync().millisecondsSinceEpoch ~/ 1000,
+            dateAdded: f.lastModifiedSync().millisecondsSinceEpoch00,
             sourceType: 'recording',
           ),
         );
@@ -297,7 +297,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
             folder: 'Thalab Extracted',
             path: f.path,
             durationSeconds: 0,
-            dateAdded: f.lastModifiedSync().millisecondsSinceEpoch ~/ 1000,
+            dateAdded: f.lastModifiedSync().millisecondsSinceEpoch00,
             sourceType: 'extracted',
           ),
         );
@@ -1712,6 +1712,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                                                 if (val == 'share') {
                                                   Share.shareXFiles([XFile(track.path)]);
                                                 }
+                                                if (val == 'info') _showTrackInfo(track);
                                                 if (val == 'delete') _deleteTrack(track);
                                               },
                                               itemBuilder: (_) => [
@@ -1768,6 +1769,16 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                                                       Icon(Icons.share_rounded, size: 19),
                                                       SizedBox(width: 8),
                                                       Text('مشاركة'),
+                                                    ],
+                                                  ),
+                                                ),
+                                                const PopupMenuItem(
+                                                  value: 'info',
+                                                  child: Row(
+                                                    children: [
+                                                      Icon(Icons.info_outline_rounded, size: 19),
+                                                      SizedBox(width: 8),
+                                                      Text('تفاصيل المقطع'),
                                                     ],
                                                   ),
                                                 ),
@@ -1974,6 +1985,105 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
           ),
         );
       },
+    );
+  }
+
+  void _showTrackInfo(ThalabAudioTrack track) {
+    String sizeText = '—';
+    try {
+      final bytes = File(track.path).lengthSync();
+      sizeText = bytes >= 1024 * 1024
+          ? '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB'
+          : '${(bytes / 1024).toStringAsFixed(0)} KB';
+    } catch (_) {}
+    final mins = track.durationSeconds ~/ 60;
+    final secs = (track.durationSeconds % 60).toString().padLeft(2, '0');
+    final added = DateTime.fromMillisecondsSinceEpoch(track.dateAdded);
+    final addedText =
+        '${added.day.toString().padLeft(2, '0')}/${added.month.toString().padLeft(2, '0')}/${added.year}';
+    final rows = <(String, String)>[
+      ('الاسم', track.title),
+      ('المدة', '$mins:$secs'),
+      ('الحجم', sizeText),
+      ('المصدر', track.sourceType == 'device' ? 'من الجهاز' : 'تسجيل الثعلب'),
+      ('المجلد', track.folder.isEmpty ? '—' : track.folder),
+      ('تاريخ الإضافة', addedText),
+      ('المكان', track.path),
+    ];
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: _cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 42,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: _borderColor,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: _coverColors(track.title)),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(Icons.music_note_rounded, color: Colors.white, size: 26),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      track.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15.5),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              for (final r in rows)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 96,
+                        child: Text(
+                          r.$1,
+                          style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          r.$2,
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
