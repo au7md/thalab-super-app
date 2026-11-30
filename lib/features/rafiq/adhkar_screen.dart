@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
+import '../../core/ui_kit.dart';
 import '../../core/adhkar_data.dart';
 
 class AdhkarScreen extends StatefulWidget {
@@ -391,7 +393,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                 hintText: isNamesTab
                     ? 'ابحث باسم من أسماء الله أو معناه...'
                     : 'ابحث في الأذكار أو الأدعية أو الأبواب...',
-                hintStyle: const TextStyle(fontSize: 12.5, color: ThalabTheme.mutedSlate),
+                hintStyle: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
                 prefixIcon: const Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -460,35 +462,81 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             Expanded(child: _buildNamesOfAllahGrid())
           else ...[
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 6, 18, 8),
-              child: Row(
-                children: [
-                  Text(
-                    'المنجز اليوم: $completedCount من ${items.length}',
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      ThalabTheme.foxOrange.withOpacity(0.18),
+                      _cardBg,
+                    ],
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: LinearProgressIndicator(
-                        value: items.isEmpty ? 0 : completedCount / items.length,
-                        minHeight: 7,
-                        backgroundColor: _borderColor,
-                        valueColor: const AlwaysStoppedAnimation(ThalabTheme.foxOrange),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+                ),
+                child: Row(
+                  children: [
+                    FoxMascot(
+                      size: 44,
+                      mood: (items.isNotEmpty && completedCount == items.length)
+                          ? FoxMood.happy
+                          : FoxMood.praying,
+                      showBadge: false,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            (items.isNotEmpty && completedCount == items.length)
+                                ? 'أحسنت، أتممت هذا القسم'
+                                : 'المنجز اليوم $completedCount من ${items.length}',
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 8),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween<double>(
+                                begin: 0,
+                                end: items.isEmpty ? 0.0 : completedCount / items.length,
+                              ),
+                              duration: const Duration(milliseconds: 600),
+                              curve: Curves.easeOutCubic,
+                              builder: (_, v, __) => LinearProgressIndicator(
+                                value: v,
+                                minHeight: 7,
+                                backgroundColor: _borderColor,
+                                valueColor:
+                                    const AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    items.isEmpty ? '0/0' : '${_currentCardIndex + 1}/${items.length}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: ThalabTheme.foxOrange,
-                      fontWeight: FontWeight.bold,
+                    const SizedBox(width: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: ThalabTheme.foxOrange.withOpacity(0.14),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        items.isEmpty ? '0/0' : '${_currentCardIndex + 1}/${items.length}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: ThalabTheme.foxOrange,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             Expanded(
@@ -501,7 +549,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                               ? 'لم تُضف أي أذكار للمفضلة بعد — اضغط على أيقونة القلب لحفظ الذكر'
                               : 'لا توجد نتائج مطابقة لبحثك',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: ThalabTheme.mutedSlate, fontSize: 14),
+                          style: TextStyle(color: thalabMuted(context), fontSize: 14),
                         ),
                       ),
                     )
@@ -582,14 +630,14 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                               size: 20,
                                               color: isFav
                                                   ? Colors.redAccent
-                                                  : ThalabTheme.mutedSlate,
+                                                  : thalabMuted(context),
                                             ),
                                             onPressed: () => _toggleFavorite(item.text),
                                           ),
                                           IconButton(
                                             tooltip: 'مشاركة الذكر',
-                                            icon: const Icon(Icons.share_rounded,
-                                                size: 19, color: ThalabTheme.mutedSlate),
+                                            icon: Icon(Icons.share_rounded,
+                                                size: 19, color: thalabMuted(context)),
                                             onPressed: () {
                                               Share.share(
                                                 '${item.text}\n\n(${item.reference}) — تطبيق الثعلب',
@@ -598,8 +646,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                           ),
                                           IconButton(
                                             tooltip: 'نسخ الذكر',
-                                            icon: const Icon(Icons.copy_rounded,
-                                                size: 19, color: ThalabTheme.mutedSlate),
+                                            icon: Icon(Icons.copy_rounded,
+                                                size: 19, color: thalabMuted(context)),
                                             onPressed: () {
                                               Clipboard.setData(ClipboardData(text: item.text));
                                               ScaffoldMessenger.of(context).showSnackBar(
@@ -641,10 +689,10 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                             child: Text(
                                               item.reference,
                                               textAlign: TextAlign.center,
-                                              style: const TextStyle(
+                                              style: TextStyle(
                                                 fontSize: 12,
                                                 height: 1.5,
-                                                color: ThalabTheme.mutedSlate,
+                                                color: thalabMuted(context),
                                               ),
                                             ),
                                           ),
@@ -782,10 +830,10 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     height: 1.4,
-                    color: ThalabTheme.mutedSlate,
+                    color: thalabMuted(context),
                   ),
                 ),
               ],
