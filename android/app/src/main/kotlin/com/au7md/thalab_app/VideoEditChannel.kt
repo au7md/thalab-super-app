@@ -3,7 +3,7 @@ package com.au7md.thalab_app
 import android.content.Context
 import android.net.Uri
 import androidx.media3.common.MediaItem
-import androidx.media3.transformer.ClippingConfiguration
+import androidx.media3.common.MediaItem.ClippingConfiguration
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.ExportException
