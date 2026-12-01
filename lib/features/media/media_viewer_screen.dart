@@ -1640,15 +1640,51 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
     return '$mins:$secs';
   }
 
+  static const _videoEditChannel = MethodChannel('com.au7md.thalab_app/video_edit');
+
+  /// يشغّل القص الحقيقي على الجهاز (Media3 في Kotlin). يرجّع مسار الملف الناتج أو null.
+  Future<String?> _runNativeTrim({
+    required String outputPath,
+    required bool audioOnly,
+    required double startSec,
+    required double endSec,
+  }) async {
+    try {
+      return await _videoEditChannel.invokeMethod<String>('trim', {
+        'input': widget.videoFile.path,
+        'output': outputPath,
+        'startMs': (startSec * 1000).round(),
+        'endMs': (endSec * 1000).round(),
+        'audioOnly': audioOnly,
+      });
+    } on PlatformException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message ?? 'تعذّر إتمام القص')),
+        );
+      }
+      return null;
+    }
+  }
+
   Future<void> _exportAudio() async {
-    // استخراج الصوت من الفيديو يحتاج معالج وسائط (FFmpeg) غير مضاف للمشروع بعد.
-    // النسخة السابقة كانت تنسخ الفيديو كاملاً باسم .m4a، فتظهر كصوتية لا تعمل.
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('استخراج الصوت غير متاح حالياً، سيُضاف قريباً مع معالج الوسائط'),
-      ),
+    final dir = await getApplicationDocumentsDirectory();
+    final audioDir = Directory('${dir.path}/extracted_audios');
+    if (!await audioDir.exists()) {
+      await audioDir.create(recursive: true);
+    }
+    final out = '${audioDir.path}/Thalab_Audio_${DateTime.now().millisecondsSinceEpoch}.m4a';
+    final result = await _runNativeTrim(
+      outputPath: out,
+      audioOnly: true,
+      startSec: 0,
+      endSec: _totalSec,
     );
+    if (result != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم استخراج الصوت وحفظه في مجلد الصوتيات ✓')),
+      );
+    }
   }
 
   @override
@@ -1668,17 +1704,28 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
             style: TextStyle(color: Colors.white, fontSize: 16)),
         actions: [
           TextButton.icon(
-            onPressed: () {
-              final cropPctW = (_videoCropRect.width * 100).round();
-              final cropPctH = (_videoCropRect.height * 100).round();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    'تم ضبط المعاينة: المدة (${_fmtSec(_startSec)} - ${_fmtSec(_endSec)}) • الإطار ($cropPctW%×$cropPctH%). القص النهائي للملف غير مفعّل بعد',
-                  ),
-                ),
+            onPressed: () async {
+              final dir = await getApplicationDocumentsDirectory();
+              final outDir = Directory('${dir.path}/edited_videos');
+              if (!await outDir.exists()) {
+                await outDir.create(recursive: true);
+              }
+              final out =
+                  '${outDir.path}/Thalab_Clip_${DateTime.now().millisecondsSinceEpoch}.mp4';
+              final result = await _runNativeTrim(
+                outputPath: out,
+                audioOnly: false,
+                startSec: _startSec,
+                endSec: _endSec,
               );
-              Navigator.pop(context);
+              if (result != null && mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('تم حفظ الفيديو المقصوص في مجلد المحرر ✓'),
+                  ),
+                );
+                Navigator.pop(context);
+              }
             },
             icon: const Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
             label: const Text(
@@ -1854,7 +1901,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                             onPressed: _exportAudio,
                             icon: const Icon(Icons.audiotrack_rounded,
                                 color: ThalabTheme.foxOrange, size: 19),
-                            label: const Text('استخراج الصوت (قريباً)'),
+                            label: const Text('استخراج الصوت'),
                           ),
                         ),
                       ] else ...[

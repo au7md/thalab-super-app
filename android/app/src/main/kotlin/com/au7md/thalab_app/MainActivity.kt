@@ -73,6 +73,7 @@ class MainActivity : FlutterActivity() {
         createNotificationChannels()
         initMediaSession()
         AdhanChannel.register(flutterEngine, this)
+        VideoEditChannel.register(flutterEngine, this)
 
         val filter = IntentFilter().apply {
             addAction("THALAB_REC_PAUSE_RESUME")
