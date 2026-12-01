@@ -4,16 +4,37 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'page_transitions.dart';
 
+enum ThalabAccentPreset {
+  foxOrange('برتقالي الثعلب', Color(0xFFE86A17), Color(0xFFFF8C3B)),
+  royalBlue('الأزرق الملكي', Color(0xFF2563EB), Color(0xFF60A5FA)),
+  emerald('الأخضر الزمردي', Color(0xFF059669), Color(0xFF34D399)),
+  amethyst('البنفسجي الفاخر', Color(0xFF7C3AED), Color(0xFFA78BFA)),
+  crimson('الياقوتي الدافئ', Color(0xFFE11D48), Color(0xFFFB7185));
+
+  final String label;
+  final Color primary;
+  final Color secondary;
+  const ThalabAccentPreset(this.label, this.primary, this.secondary);
+}
+
 class ThemeController {
   ThemeController._();
   static final ThemeController instance = ThemeController._();
 
   final ValueNotifier<ThemeMode> mode = ValueNotifier(ThemeMode.light);
+  final ValueNotifier<ThalabAccentPreset> accent =
+      ValueNotifier(ThalabAccentPreset.foxOrange);
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('app_theme_mode') ?? 'light';
     mode.value = saved == 'dark' ? ThemeMode.dark : ThemeMode.light;
+
+    final savedAccent = prefs.getString('app_accent_preset') ?? 'foxOrange';
+    accent.value = ThalabAccentPreset.values.firstWhere(
+      (e) => e.name == savedAccent,
+      orElse: () => ThalabAccentPreset.foxOrange,
+    );
   }
 
   Future<void> setTheme(ThemeMode newMode) async {
@@ -25,6 +46,12 @@ class ThemeController {
     );
   }
 
+  Future<void> setAccent(ThalabAccentPreset preset) async {
+    accent.value = preset;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('app_accent_preset', preset.name);
+  }
+
   Future<void> toggle() async {
     await setTheme(
       mode.value == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
@@ -32,6 +59,8 @@ class ThemeController {
   }
 
   bool get isDark => mode.value == ThemeMode.dark;
+  Color get primaryColor => accent.value.primary;
+  Color get secondaryColor => accent.value.secondary;
 }
 
 class ThalabTheme {
@@ -50,7 +79,13 @@ class ThalabTheme {
   static const Color darkTextPrimary = Color(0xFFF3F4F6);
   static const Color darkTextMuted = Color(0xFF9CA3AF);
 
-  static ThemeData get lightTheme {
+  static Color dynamicPrimary(BuildContext context) =>
+      Theme.of(context).colorScheme.primary;
+
+  static ThemeData get lightTheme => buildLightTheme(ThemeController.instance.accent.value);
+  static ThemeData get darkTheme => buildDarkTheme(ThemeController.instance.accent.value);
+
+  static ThemeData buildLightTheme(ThalabAccentPreset preset) {
     final baseTextTheme = GoogleFonts.readexProTextTheme();
 
     return ThemeData(
@@ -65,9 +100,11 @@ class ThalabTheme {
       scaffoldBackgroundColor: creamBackground,
       cardColor: cardSurface,
       dividerColor: softBorder,
-      primaryColor: foxOrange,
+      primaryColor: preset.primary,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: foxOrange,
+        seedColor: preset.primary,
+        primary: preset.primary,
+        secondary: preset.secondary,
         brightness: Brightness.light,
         surface: creamBackground,
         onSurface: darkSlate,
@@ -102,7 +139,7 @@ class ThalabTheme {
     );
   }
 
-  static ThemeData get darkTheme {
+  static ThemeData buildDarkTheme(ThalabAccentPreset preset) {
     final baseTextTheme = GoogleFonts.readexProTextTheme(ThemeData.dark().textTheme);
 
     return ThemeData(
@@ -117,9 +154,11 @@ class ThalabTheme {
       scaffoldBackgroundColor: darkBackground,
       cardColor: darkCardSurface,
       dividerColor: darkBorder,
-      primaryColor: foxOrange,
+      primaryColor: preset.primary,
       colorScheme: ColorScheme.fromSeed(
-        seedColor: foxOrange,
+        seedColor: preset.primary,
+        primary: preset.primary,
+        secondary: preset.secondary,
         brightness: Brightness.dark,
         surface: darkBackground,
         onSurface: darkTextPrimary,

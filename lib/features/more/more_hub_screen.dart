@@ -44,6 +44,8 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
   }
 
   void _openDeveloperSheet() {
+    final primary = Theme.of(context).colorScheme.primary;
+    final secondary = Theme.of(context).colorScheme.secondary;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -73,12 +75,12 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                   height: 74,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+                    gradient: LinearGradient(
+                      colors: [primary, secondary],
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: ThalabTheme.foxOrange.withOpacity(0.3),
+                        color: primary.withOpacity(0.3),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
@@ -94,10 +96,10 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 2),
-                const Text(
+                Text(
                   'أحمد تعلب  •  @au7md',
                   style: TextStyle(
-                    color: ThalabTheme.foxOrange,
+                    color: primary,
                     fontWeight: FontWeight.bold,
                     fontSize: 13.5,
                   ),
@@ -112,13 +114,13 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Row(
+                      Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(Icons.volunteer_activism_rounded,
-                              color: ThalabTheme.foxOrange, size: 20),
-                          SizedBox(width: 8),
-                          Text(
+                              color: primary, size: 20),
+                          const SizedBox(width: 8),
+                          const Text(
                             'صدقة جارية ودعوة بظهر الغيب',
                             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                           ),
@@ -134,7 +136,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                       const SizedBox(height: 12),
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: ThalabTheme.foxOrange,
+                          backgroundColor: primary,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14)),
@@ -197,9 +199,13 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final secondary = Theme.of(context).colorScheme.secondary;
+
     return AnimatedBuilder(
       animation: _hub,
       builder: (context, _) {
+        final avatar = getAvatarOption(_hub.userAvatarId);
         final khatmahPct = ((_hub.khatmahRead / 604) * 100).clamp(0, 100).round();
         final habitsDone = _hub.completedHabitsCount;
         final habitsTotal = _hub.habits.length;
@@ -210,8 +216,8 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
             title: const Text('مركز القيادة والمزيد'),
             actions: [
               IconButton(
-                tooltip: 'الإعدادات والنسخ الاحتياطي',
-                icon: const Icon(Icons.settings_rounded, color: ThalabTheme.foxOrange),
+                tooltip: 'الإعدادات والتخصيص والنسخ الاحتياطي',
+                icon: Icon(Icons.settings_rounded, color: primary),
                 onPressed: () async {
                   await Navigator.push(
                     context,
@@ -228,7 +234,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                     tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الليلي',
                     icon: Icon(
                       isDark ? Icons.wb_sunny_rounded : Icons.nights_stay_rounded,
-                      color: ThalabTheme.foxOrange,
+                      color: primary,
                     ),
                     onPressed: () {
                       Haptics.selectionClick();
@@ -242,7 +248,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 115),
             children: [
-              // 1. بطاقة لوحة القيادة الحية (Dynamic Hero Dashboard)
+              // 1. بطاقة لوحة القيادة الحية (Dynamic Hero Dashboard + المستوى والالتزام)
               FadeSlideIn(
                 child: PressableScale(
                   onTap: () async {
@@ -255,15 +261,15 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+                      gradient: LinearGradient(
+                        colors: [primary, secondary],
                         begin: Alignment.topRight,
                         end: Alignment.bottomLeft,
                       ),
                       borderRadius: BorderRadius.circular(26),
                       boxShadow: [
                         BoxShadow(
-                          color: ThalabTheme.foxOrange.withOpacity(0.28),
+                          color: primary.withOpacity(0.28),
                           blurRadius: 18,
                           offset: const Offset(0, 7),
                         ),
@@ -273,26 +279,65 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                       children: [
                         Row(
                           children: [
-                            const FoxMascot(size: 56, mood: FoxMood.studying),
+                            Stack(
+                              alignment: Alignment.bottomRight,
+                              children: [
+                                FoxMascot(size: 58, mood: avatar.mood, showBadge: false),
+                                Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Text(avatar.emoji,
+                                      style: const TextStyle(fontSize: 12)),
+                                ),
+                              ],
+                            ),
                             const SizedBox(width: 14),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          'مرحباً، ${_hub.userName}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 17.5,
+                                          ),
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withOpacity(0.22),
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                        child: Text(
+                                          '🔥 ${_hub.streakDays}ي • Lv.${_hub.userLevel}',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 10.5,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 3),
                                   Text(
-                                    'مرحباً، ${_hub.userName}',
+                                    '${_hub.userRankTitle} • اضغط لتخصيص ملفك',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 17.5,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  const Text(
-                                    'ملخص يومك المتكامل • اضغط لتعديل ملفك',
-                                    style: TextStyle(color: Colors.white70, fontSize: 11.5),
+                                        color: Colors.white70, fontSize: 11.5),
                                   ),
                                 ],
                               ),
@@ -408,7 +453,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                   _BentoModuleCard(
                     title: 'واحة التركيز',
                     statusBadge: '${_hub.totalFocusMinutes} دقيقة',
-                    subtitle: 'مؤقت بومودورو مربوط بموادك',
+                    subtitle: 'بومودورو وأصوات محيطية',
                     icon: Icons.timer_rounded,
                     accent: const Color(0xFF0D9488),
                     onTap: () => Navigator.push(
@@ -428,9 +473,9 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                     ),
                   ),
                   _BentoModuleCard(
-                    title: 'خزنة الملاحظات',
-                    statusBadge: '${_hub.notes.length} ملاحظة',
-                    subtitle: 'تشفير PIN وبصمة وتصنيفات',
+                    title: 'خزنة الثعلب',
+                    statusBadge: '${_hub.notes.length} ملاحظة • ${_hub.timeCapsules.length} كبسولة',
+                    subtitle: 'حسابات مشفرة وكبسولة الزمن',
                     icon: Icons.lock_person_rounded,
                     accent: const Color(0xFF7C3AED),
                     onTap: () => Navigator.push(
@@ -457,12 +502,12 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: Theme.of(context).dividerColor),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.share_rounded, color: ThalabTheme.foxOrange, size: 20),
-                            SizedBox(width: 8),
-                            Text('مشاركة التطبيق',
+                            Icon(Icons.share_rounded, color: primary, size: 20),
+                            const SizedBox(width: 8),
+                            const Text('مشاركة التطبيق',
                                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                           ],
                         ),
@@ -480,13 +525,13 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: Theme.of(context).dividerColor),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.volunteer_activism_rounded,
-                                color: ThalabTheme.foxOrange, size: 20),
-                            SizedBox(width: 8),
-                            Text('عن المطور',
+                                color: primary, size: 20),
+                            const SizedBox(width: 8),
+                            const Text('عن المطور',
                                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                           ],
                         ),
@@ -690,9 +735,10 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
     return Row(
       children: [
-        Icon(icon, color: ThalabTheme.foxOrange, size: 20),
+        Icon(icon, color: primary, size: 20),
         const SizedBox(width: 8),
         Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
         const SizedBox(width: 10),
@@ -702,8 +748,8 @@ class _SectionHeader extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  ThalabTheme.foxOrange.withOpacity(0.35),
-                  ThalabTheme.foxOrange.withOpacity(0.0),
+                  primary.withOpacity(0.35),
+                  primary.withOpacity(0.0),
                 ],
                 begin: AlignmentDirectional.centerStart,
                 end: AlignmentDirectional.centerEnd,

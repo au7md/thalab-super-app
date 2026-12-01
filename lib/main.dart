@@ -41,12 +41,15 @@ class ThalabApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: ThemeController.instance.mode,
       builder: (_, currentMode, __) {
-        return MaterialApp(
-          title: 'الثعلب',
-          debugShowCheckedModeBanner: false,
-          theme: ThalabTheme.lightTheme,
-          darkTheme: ThalabTheme.darkTheme,
-          themeMode: currentMode,
+        return ValueListenableBuilder<ThalabAccentPreset>(
+          valueListenable: ThemeController.instance.accent,
+          builder: (_, currentAccent, __) {
+            return MaterialApp(
+              title: 'الثعلب',
+              debugShowCheckedModeBanner: false,
+              theme: ThalabTheme.buildLightTheme(currentAccent),
+              darkTheme: ThalabTheme.buildDarkTheme(currentAccent),
+              themeMode: currentMode,
           locale: const Locale('ar', 'EG'),
           supportedLocales: const [Locale('ar', 'EG')],
           localizationsDelegates: const [
@@ -60,6 +63,8 @@ class ThalabApp extends StatelessWidget {
               homeBuilder: (_) => const MainShellScreen(),
             ),
           ),
+            );
+          },
         );
       },
     );
