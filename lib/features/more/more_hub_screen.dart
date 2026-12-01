@@ -7,6 +7,8 @@ import '../../core/haptics.dart';
 import '../../core/thalab_hub_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import '../../gallery/screens/private_vault_screen.dart';
+import '../../audio/screens/audio_studio_screen.dart';
 import 'academic/academic_hub.dart';
 import 'productivity/productivity_suite.dart';
 import 'system/profile_and_settings.dart';
@@ -248,7 +250,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 115),
             children: [
-              // 1. بطاقة لوحة القيادة الحية (Dynamic Hero Dashboard + المستوى والالتزام)
+              // 1. بطاقة لوحة القيادة الحية
               FadeSlideIn(
                 child: PressableScale(
                   onTap: () async {
@@ -372,7 +374,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
               ),
               const SizedBox(height: 16),
 
-              // 2. شريط الوصول السريع للأدوات الذكية (Bottom Sheets فورية)
+              // 2. شريط الوصول السريع للأدوات الذكية (مع ربط الخزنة الخاصة واستوديو الصوت)
               const _SectionHeader(
                 title: 'أدوات سريعة (بلمسة واحدة)',
                 icon: Icons.flash_on_rounded,
@@ -383,6 +385,24 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: [
+                    _QuickActionPill(
+                      icon: Icons.lock_outline_rounded,
+                      label: 'خزنة المعرض',
+                      color: const Color(0xFFEA580C),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const PrivateVaultScreen()),
+                      ),
+                    ),
+                    _QuickActionPill(
+                      icon: Icons.mic_rounded,
+                      label: 'استوديو الصوت',
+                      color: const Color(0xFF0D9488),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const AudioStudioScreen()),
+                      ),
+                    ),
                     _QuickActionPill(
                       icon: Icons.square_foot_rounded,
                       label: 'المساحة والوحدات',
@@ -424,7 +444,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
               ),
               const SizedBox(height: 16),
 
-              // 3. شبكة المنظومة المتكاملة (Bento Grid بحالة حية لكل قسم)
+              // 3. شبكة المنظومة المتكاملة
               const _SectionHeader(
                 title: 'منظومة الإنتاجية والدراسة',
                 icon: Icons.grid_view_rounded,
@@ -493,7 +513,8 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                   Expanded(
                     child: PressableScale(
                       onTap: () => Share.share(
-                        'تطبيق الثعلب المتكامل — أوقات الصلاة، القرآن، الاستوديو، والأدوات الذكية.\nتطوير: أحمد تعلب (@au7md)',
+                        'تطبيق الثعلب المتكامل — أوقات الصلاة، القرآن، الاستوديو، والأدوات الذكية.
+تطوير: أحمد تعلب (@au7md)',
                       ),
                       child: Container(
                         padding: const EdgeInsets.all(14),

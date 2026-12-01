@@ -22,9 +22,10 @@ import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/quran_screen.dart';
 import 'features/rafiq/qibla_screen.dart';
 import 'features/rafiq/hijri_events_screen.dart';
-import 'features/media/gallery_screen.dart';
-import 'features/music/music_studio_screen.dart';
 import 'features/more/more_hub_screen.dart';
+// استيراد الشاشات الجديدة المحدثة للمعرض والصوتيات
+import 'gallery/screens/smart_gallery_home_screen.dart';
+import 'audio/screens/audio_hub_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -50,19 +51,19 @@ class ThalabApp extends StatelessWidget {
               theme: ThalabTheme.buildLightTheme(currentAccent),
               darkTheme: ThalabTheme.buildDarkTheme(currentAccent),
               themeMode: currentMode,
-          locale: const Locale('ar', 'EG'),
-          supportedLocales: const [Locale('ar', 'EG')],
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          home: SplashScreen(
-            homeBuilder: (_) => const MainShellScreen(),
-            onboardingBuilder: (_) => OnboardingScreen(
-              homeBuilder: (_) => const MainShellScreen(),
-            ),
-          ),
+              locale: const Locale('ar', 'EG'),
+              supportedLocales: const [Locale('ar', 'EG')],
+              localizationsDelegates: const [
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              home: SplashScreen(
+                homeBuilder: (_) => const MainShellScreen(),
+                onboardingBuilder: (_) => OnboardingScreen(
+                  homeBuilder: (_) => const MainShellScreen(),
+                ),
+              ),
             );
           },
         );
@@ -72,7 +73,7 @@ class ThalabApp extends StatelessWidget {
 }
 
 // =========================================================================
-// شل التطبيق الرئيسي (شريط تنقل رباعي هادئ وبدون الرئيسية)
+// شل التطبيق الرئيسي (شريط تنقل رباعي هادئ)
 // =========================================================================
 class MainShellScreen extends StatefulWidget {
   const MainShellScreen({super.key});
@@ -83,7 +84,6 @@ class MainShellScreen extends StatefulWidget {
 
 class _MainShellScreenState extends State<MainShellScreen> {
   int _selectedIndex = 0;
-  // التبويبات اللي اتزارت مرة تفضل محمّلة (والموسيقى تفضل شغالة لما تسيبها).
   final Set<int> _visited = {0};
 
   final List<Widget> _pages = const [
@@ -139,7 +139,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
 // =========================================================================
 // 1. تبويب رفيق (الواحة الإيمانية المتكاملة)
 // =========================================================================
-/// آية اليوم: تتغير كل يوم، وتبقى ثابتة طول اليوم.
 ({int surah, int verse, String text, int page}) _verseOfTheDay(DateTime now) {
   final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
   var total = 0;
@@ -202,7 +201,6 @@ class _RafiqTabState extends State<RafiqTab> {
     SharedPreferences.getInstance().then((p) {
       if (!mounted) return;
       final now = DateTime.now();
-      // التزام الصلاة لآخر 7 أيام (الأقدم أولاً، واليوم آخرهم): عدد الفروض المسجّلة.
       final week = <int>[];
       for (var i = 6; i >= 0; i--) {
         final d = now.subtract(Duration(days: i));
@@ -212,17 +210,15 @@ class _RafiqTabState extends State<RafiqTab> {
         }
         week.add(done);
       }
-      // تذكير الأذكار: لو المستخدم بدأ أذكار قبل كده، ولسه ما عملش أي ذكر النهارده بعد الساعة 8.
       final todayDash = '${now.year}-${now.month}-${now.day}';
       final adhkarDate = p.getString('adhkar_progress_date');
       final doneToday = adhkarDate == todayDash && (p.getInt('adhkar_completed_today') ?? 0) > 0;
       setState(() {
         _userName = (p.getString('user_name') ?? '').trim();
         _weekPrayers = week;
-        _adhkarMissed = now.hour >= 8 && adhkarDate != null && !doneToday;
+        _adhkarMissed = now.hour >= 8 && !doneToday;
       });
     });
-    // الأذونات تُطلب الآن في شاشة الترحيب؛ هذا احتياط لمن تخطّاها فقط.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final prefs = await SharedPreferences.getInstance();
       if (!(prefs.getBool('perm_flow_done_v2') ?? false)) {
@@ -250,7 +246,6 @@ class _RafiqTabState extends State<RafiqTab> {
       ));
       return;
     }
-    // يُطلب إذن المنبهات الدقيقة مرة واحدة فقط (يفتح شاشة إعداد النظام)
     final prefs = await SharedPreferences.getInstance();
     if (!(prefs.getBool('exact_alarm_asked_v1') ?? false)) {
       await prefs.setBool('exact_alarm_asked_v1', true);
@@ -463,7 +458,6 @@ class _RafiqTabState extends State<RafiqTab> {
     return targetClean.difference(todayClean).inDays;
   }
 
-  /// نسبة الوقت المنقضي بين الصلاة السابقة والقادمة (لشريط التقدم).
   double _prayerProgress(PrayerTimes? pt, DateTime? nextTime) {
     if (pt == null || nextTime == null) return 0;
     final now = DateTime.now();
@@ -477,65 +471,8 @@ class _RafiqTabState extends State<RafiqTab> {
     return (now.difference(prev).inSeconds / total).clamp(0.0, 1.0);
   }
 
-  /// بطاقة اختصار موحدة: أيقونة + عنوان + وصف، بنفس لغة بقية الرئيسية.
-  Widget _quickTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return PressableScale(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              ThalabTheme.foxOrange.withOpacity(isDark ? 0.20 : 0.12),
-              theme.cardColor,
-            ],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-          ),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.28)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(
-                color: ThalabTheme.foxOrange.withOpacity(0.18),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: ThalabTheme.foxOrange, size: 20),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   static const List<String> _weekLetters = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
 
-  /// تذكير: لو ما بدأتش أذكار النهارده.
   Widget _adhkarReminderCard() {
     final theme = Theme.of(context);
     return FadeSlideIn(
@@ -577,7 +514,6 @@ class _RafiqTabState extends State<RafiqTab> {
     );
   }
 
-  /// التزام آخر 7 أيام: كل يوم عمود بيتملى حسب عدد الفروض المسجّلة.
   Widget _weekStripCard() {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -738,7 +674,8 @@ class _RafiqTabState extends State<RafiqTab> {
                           visualDensity: VisualDensity.compact,
                           icon: Icon(Icons.share_rounded, size: 19, color: accent),
                           onPressed: () => Share.share(
-                            '﴿${v.text}﴾\n— سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse}',
+                            '﴿${v.text}﴾
+— سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse}',
                           ),
                         ),
                       ],
@@ -903,6 +840,10 @@ class _RafiqTabState extends State<RafiqTab> {
           ),
         ),
         const SizedBox(height: 10),
+        if (_adhkarMissed) ...[
+          _adhkarReminderCard(),
+          const SizedBox(height: 10),
+        ],
         PressableScale(
           onTap: () => _open(const PrayerTimesScreen(initialTab: 0)),
           child: Container(
@@ -1130,6 +1071,7 @@ class _RafiqTabState extends State<RafiqTab> {
             ),
           ),
         ),
+        const SizedBox(height: 12),
         _verseOfDayCard(),
         const SizedBox(height: 12),
         _weekStripCard(),
@@ -1357,26 +1299,26 @@ class _MiniPrayerSlot extends StatelessWidget {
 }
 
 // =========================================================================
-// 3. تبويب المعرض المتكامل
+// 3. تبويب المعرض المتكامل (مربوط بالشاشة الذكية الجديدة)
 // =========================================================================
 class MediaTab extends StatelessWidget {
   const MediaTab({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const GalleryScreen(initialCategoryIndex: 0);
+    return const SmartGalleryHomeScreen();
   }
 }
 
 // =========================================================================
-// 4. تبويب الموسيقى والصوتيات المتكامل
+// 4. تبويب الموسيقى والصوتيات المتكامل (مربوط بمركز الصوتيات الجديد)
 // =========================================================================
 class MusicTab extends StatelessWidget {
   const MusicTab({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MusicStudioScreen(initialTabIndex: 0);
+    return const AudioHubScreen();
   }
 }
 
