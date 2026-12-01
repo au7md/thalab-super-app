@@ -1940,13 +1940,13 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                         children: [
                           _ToolTabBtn(
                             icon: Icons.content_cut_rounded,
-                            label: 'قص المدة (Timeline)',
+                            label: 'قص المدة',
                             selected: _studioTab == 0,
                             onTap: () => setState(() => _studioTab = 0),
                           ),
                           _ToolTabBtn(
                             icon: Icons.crop_rounded,
-                            label: 'قص أطراف الفيديو',
+                            label: 'قص الأطراف',
                             selected: _studioTab == 1,
                             onTap: () => setState(() => _studioTab = 1),
                           ),
@@ -2117,19 +2117,41 @@ class _ToolTabBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = selected ? ThalabTheme.foxOrange : Colors.white60;
+    final c = selected ? Colors.white : Colors.white60;
     return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      onTap: () {
+        Haptics.selectionClick();
+        onTap();
+      },
+      borderRadius: BorderRadius.circular(18),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          gradient: selected
+              ? const LinearGradient(
+                  colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+                )
+              : null,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: ThalabTheme.foxOrange.withOpacity(0.35),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, color: c, size: 22),
             const SizedBox(height: 4),
             Text(label,
-                style: TextStyle(color: c, fontSize: 11.5, fontWeight: FontWeight.bold)),
+                style: TextStyle(color: c, fontSize: 11.5, fontWeight: FontWeight.w800)),
           ],
         ),
       ),
