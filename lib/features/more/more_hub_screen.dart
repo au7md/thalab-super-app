@@ -250,7 +250,6 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 115),
             children: [
-              // 1. بطاقة لوحة القيادة الحية
               FadeSlideIn(
                 child: PressableScale(
                   onTap: () async {
@@ -374,7 +373,6 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
               ),
               const SizedBox(height: 16),
 
-              // 2. شريط الوصول السريع للأدوات الذكية (مع ربط الخزنة الخاصة واستوديو الصوت)
               const _SectionHeader(
                 title: 'أدوات سريعة (بلمسة واحدة)',
                 icon: Icons.flash_on_rounded,
@@ -444,7 +442,6 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
               ),
               const SizedBox(height: 16),
 
-              // 3. شبكة المنظومة المتكاملة
               const _SectionHeader(
                 title: 'منظومة الإنتاجية والدراسة',
                 icon: Icons.grid_view_rounded,
@@ -507,14 +504,12 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
               ),
               const SizedBox(height: 16),
 
-              // 4. بطاقات النظام والمطور
               Row(
                 children: [
                   Expanded(
                     child: PressableScale(
                       onTap: () => Share.share(
-                        'تطبيق الثعلب المتكامل — أوقات الصلاة، القرآن، الاستوديو، والأدوات الذكية.
-تطوير: أحمد تعلب (@au7md)',
+                        'تطبيق الثعلب المتكامل — أوقات الصلاة، القرآن، الاستوديو، والأدوات الذكية.\nتطوير: أحمد تعلب (@au7md)',
                       ),
                       child: Container(
                         padding: const EdgeInsets.all(14),

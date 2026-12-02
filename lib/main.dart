@@ -23,7 +23,6 @@ import 'features/rafiq/quran_screen.dart';
 import 'features/rafiq/qibla_screen.dart';
 import 'features/rafiq/hijri_events_screen.dart';
 import 'features/more/more_hub_screen.dart';
-// استيراد الشاشات الجديدة المحدثة للمعرض والصوتيات
 import 'gallery/screens/smart_gallery_home_screen.dart';
 import 'audio/screens/audio_hub_screen.dart';
 
@@ -72,9 +71,6 @@ class ThalabApp extends StatelessWidget {
   }
 }
 
-// =========================================================================
-// شل التطبيق الرئيسي (شريط تنقل رباعي هادئ)
-// =========================================================================
 class MainShellScreen extends StatefulWidget {
   const MainShellScreen({super.key});
 
@@ -136,9 +132,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
   }
 }
 
-// =========================================================================
-// 1. تبويب رفيق (الواحة الإيمانية المتكاملة)
-// =========================================================================
 ({int surah, int verse, String text, int page}) _verseOfTheDay(DateTime now) {
   final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
   var total = 0;
@@ -674,8 +667,7 @@ class _RafiqTabState extends State<RafiqTab> {
                           visualDensity: VisualDensity.compact,
                           icon: Icon(Icons.share_rounded, size: 19, color: accent),
                           onPressed: () => Share.share(
-                            '﴿${v.text}﴾
-— سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse}',
+                            '﴿${v.text}﴾\n— سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse}',
                           ),
                         ),
                       ],
@@ -1298,9 +1290,6 @@ class _MiniPrayerSlot extends StatelessWidget {
   }
 }
 
-// =========================================================================
-// 3. تبويب المعرض المتكامل (مربوط بالشاشة الذكية الجديدة)
-// =========================================================================
 class MediaTab extends StatelessWidget {
   const MediaTab({super.key});
 
@@ -1310,9 +1299,6 @@ class MediaTab extends StatelessWidget {
   }
 }
 
-// =========================================================================
-// 4. تبويب الموسيقى والصوتيات المتكامل (مربوط بمركز الصوتيات الجديد)
-// =========================================================================
 class MusicTab extends StatelessWidget {
   const MusicTab({super.key});
 
@@ -1322,9 +1308,6 @@ class MusicTab extends StatelessWidget {
   }
 }
 
-// =========================================================================
-// 5. تبويب المزيد
-// =========================================================================
 class MoreToolsTab extends StatelessWidget {
   const MoreToolsTab({super.key});
 
