@@ -39,7 +39,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   bool _isSelectionMode = false;
   final Set<String> _selectedAssetIds = {};
+  // كاش مصغّرات بحد أقصى (الأقدم يُحذف أولًا). لا نخزّن أبدًا نتيجة فاشلة (null).
+  static const int _thumbCacheMax = 400;
   final Map<String, Uint8List?> _thumbCache = {};
+  final Set<String> _failedThumbIds = {};
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
@@ -63,6 +66,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   Future<void> _initGallery() async {
+    _failedThumbIds.clear(); // التحديث يعيد محاولة المصغّرات الفاشلة
     setState(() => _isLoading = true);
     final prefs = await SharedPreferences.getInstance();
     final savedFavs = prefs.getStringList('gallery_favorite_ids') ?? [];
@@ -185,12 +189,32 @@ class _GalleryScreenState extends State<GalleryScreen> {
         .where((a) => _selectedAssetIds.contains(a.id) && a.type == AssetType.image)
         .toList();
     if (selected.isEmpty) return;
+    const maxPdfImages = 60;
+    if (selected.length > maxPdfImages) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('الحد الأقصى 60 صورة في ملف PDF واحد، قلّل التحديد وأعد المحاولة')),
+        );
+      }
+      return;
+    }
 
     setState(() => _isExportingPdf = true);
     try {
       final pdf = pw.Document();
       for (final asset in selected) {
-        final bytes = await asset.originBytes;
+        // نحمّل نسخة بحجم مناسب لصفحة A4 بدل الأصل الكامل لتفادي نفاد الذاكرة
+        const maxSide = 2000;
+        final w = asset.orientatedWidth;
+        final h = asset.orientatedHeight;
+        final longest = w > h ? w : h;
+        final scale = longest > maxSide ? maxSide / longest : 1.0;
+        final tw = (w * scale).round().clamp(1, maxSide).toInt();
+        final th = (h * scale).round().clamp(1, maxSide).toInt();
+        final bytes = await asset.thumbnailDataWithSize(
+          ThumbnailSize(tw, th),
+          quality: 85,
+        );
         if (bytes != null) {
           final image = pw.MemoryImage(bytes);
           pdf.addPage(
@@ -246,14 +270,38 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   Future<Uint8List?> _getThumb(AssetEntity asset) async {
-    if (_thumbCache.containsKey(asset.id)) {
-      return _thumbCache[asset.id];
+    final cached = _thumbCache[asset.id];
+    if (cached != null) {
+      // تحديث ترتيب الاستخدام (LRU)
+      _thumbCache.remove(asset.id);
+      _thumbCache[asset.id] = cached;
+      return cached;
     }
-    final data = await asset.thumbnailDataWithSize(
-      const ThumbnailSize.square(260),
-      quality: 82,
-    );
+    if (_failedThumbIds.contains(asset.id)) return null;
+
+    Uint8List? data;
+    for (var attempt = 0; attempt < 2 && data == null; attempt++) {
+      try {
+        data = await asset.thumbnailDataWithSize(
+          const ThumbnailSize.square(260),
+          quality: 82,
+        );
+      } catch (e) {
+        debugPrint('Thumbnail failed for ${asset.id}: $e');
+      }
+      if (data == null && attempt == 0) {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+      }
+    }
+
+    if (data == null) {
+      _failedThumbIds.add(asset.id); // نتوقف عن إعادة المحاولة حتى تحديث المعرض
+      return null;
+    }
     _thumbCache[asset.id] = data;
+    while (_thumbCache.length > _thumbCacheMax) {
+      _thumbCache.remove(_thumbCache.keys.first);
+    }
     return data;
   }
 

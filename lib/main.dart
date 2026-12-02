@@ -28,8 +28,19 @@ import 'features/music/music_studio_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await RafiqNotificationsService.instance.init();
-  await ThemeController.instance.load();
+  // فشل أو بطء تهيئة الإشعارات يجب ألا يمنع فتح التطبيق
+  try {
+    await RafiqNotificationsService.instance
+        .init()
+        .timeout(const Duration(seconds: 8));
+  } catch (e) {
+    debugPrint('Notifications init failed: $e');
+  }
+  try {
+    await ThemeController.instance.load();
+  } catch (e) {
+    debugPrint('Theme load failed: $e');
+  }
   runApp(const ThalabApp());
 }
 

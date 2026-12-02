@@ -27,7 +27,7 @@ import android.provider.MediaStore
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -36,7 +36,7 @@ import java.nio.ByteBuffer
 import java.util.ArrayList
 import java.util.HashMap
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     private var mediaRecorder: MediaRecorder? = null
     private var currentRecordPath: String? = null
     private var currentRecordTitle: String? = null

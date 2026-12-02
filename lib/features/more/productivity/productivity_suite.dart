@@ -574,7 +574,10 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen> {
         Haptics.mediumImpact();
         setState(() => _isUnlocked = true);
       }
-    } catch (_) {}
+    } catch (e) {
+      // لا نبتلع الخطأ: يظهر في logcat ويسهّل تشخيص مشاكل البصمة
+      debugPrint('Biometric auth failed: $e');
+    }
   }
 
   void _onDigitTap(String digit) async {

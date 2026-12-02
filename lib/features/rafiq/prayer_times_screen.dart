@@ -9,7 +9,6 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme.dart';
 import '../../core/rafiq_notifications_service.dart';
-import 'adhan_diagnostics_screen.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/ui_kit.dart';
 import 'notifications_hub_screen.dart';

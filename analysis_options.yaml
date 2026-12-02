@@ -3,6 +3,7 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - build/**
+    - test/**   # widget_test.dart يولّده flutter create ولا يخص المشروع
     - "**/*.g.dart"
 
 linter:
