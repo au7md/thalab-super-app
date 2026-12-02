@@ -148,6 +148,12 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
       : _factors[_category]!.keys.toList();
 
   @override
+  void dispose() {
+    _inputCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final units = _units;
     final formatted = _result.toStringAsFixed(4).replaceAll(RegExp(r'\.?0+$'), '');
@@ -311,6 +317,15 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
       final dd = sign * (d.abs() + (m / 60.0) + (s / 3600.0));
       setState(() => _output = '${dd.toStringAsFixed(6)}°');
     }
+  }
+
+  @override
+  void dispose() {
+    _ddCtrl.dispose();
+    _degCtrl.dispose();
+    _minCtrl.dispose();
+    _secCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -641,6 +656,12 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
   final _ctrl = TextEditingController();
 
   @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final text = _ctrl.text.trim();
     final words = text.isEmpty ? 0 : text.split(RegExp(r'\s+')).length;
@@ -718,6 +739,13 @@ class _ZakatCalculatorBodyState extends State<_ZakatCalculatorBody> {
     final gold = double.tryParse(_goldCtrl.text.trim()) ?? 0;
     final nisab = gold * 85;
     setState(() => _zakat = (cash >= nisab && nisab > 0) ? cash * 0.025 : 0);
+  }
+
+  @override
+  void dispose() {
+    _cashCtrl.dispose();
+    _goldCtrl.dispose();
+    super.dispose();
   }
 
   @override

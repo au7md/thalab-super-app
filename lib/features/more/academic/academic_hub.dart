@@ -296,6 +296,12 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
   final TextEditingController _taskCtrl = TextEditingController();
 
   @override
+  void dispose() {
+    _taskCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _hub,

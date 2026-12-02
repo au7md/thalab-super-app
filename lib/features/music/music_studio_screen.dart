@@ -235,7 +235,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
       try {
         await _player.setFilePath(_allTracks[idx].path);
         await _player.seek(Duration(milliseconds: lastPosMs));
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('music_studio:238: $e');
+      }
     }
   }
 
@@ -251,7 +253,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         map.forEach((k, v) {
           decodedPlaylists[k] = List<String>.from(v as List);
         });
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('music_studio:254: $e');
+      }
     }
 
     final List<ThalabAudioTrack> collected = [];
@@ -330,7 +334,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
           }
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('music_studio:333: $e');
+    }
 
     if (mounted) {
       setState(() {
@@ -685,7 +691,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         setState(() => _currentIndex = -1);
       }
       await _loadAudioLibrary();
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('music_studio:688: $e');
+    }
   }
 
   Future<void> _savePlaylists() async {
@@ -2009,7 +2017,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
       sizeText = bytes >= 1024 * 1024
           ? '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB'
           : '${(bytes / 1024).toStringAsFixed(0)} KB';
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('music_studio:2012: $e');
+    }
     final mins = track.durationSeconds ~/ 60;
     final secs = (track.durationSeconds % 60).toString().padLeft(2, '0');
     final added = DateTime.fromMillisecondsSinceEpoch(track.dateAdded);

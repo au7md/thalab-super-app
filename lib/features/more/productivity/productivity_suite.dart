@@ -1598,6 +1598,12 @@ class _IntegratedHabitScreenState extends State<IntegratedHabitScreen> {
   }
 
   @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     return AnimatedBuilder(

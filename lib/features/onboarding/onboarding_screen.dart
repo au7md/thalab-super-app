@@ -61,7 +61,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
         _locationOk =
             lp == LocationPermission.always || lp == LocationPermission.whileInUse;
       });
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('onboarding:64: $e');
+    }
   }
 
   bool get _needsAutoStart {

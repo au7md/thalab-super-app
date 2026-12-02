@@ -593,7 +593,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
       if (mounted && vol != null) {
         setState(() => _currentVolume = vol.clamp(0.0, 1.0));
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('media_viewer:596: $e');
+    }
   }
 
   @override
@@ -682,7 +684,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
     });
     try {
       _volumeChannel.invokeMethod('setVolume', {'volume': nextVol});
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('media_viewer:685: $e');
+    }
   }
 
   void _onVerticalDragEnd(DragEndDetails details) {

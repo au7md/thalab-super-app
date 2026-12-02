@@ -126,7 +126,9 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
             final bytes = await res.fold<List<int>>([], (prev, element) => prev..addAll(element));
             await file.writeAsBytes(bytes);
           }
-        } catch (_) {}
+        } catch (e) {
+          debugPrint('quran:129: $e');
+        }
         if (mounted) {
           setState(() => _downloadedOfflineCount = p);
         }
@@ -1412,7 +1414,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                         return;
                       }
                     }
-                  } catch (_) {}
+                  } catch (e) {
+                    debugPrint('quran:1415: $e');
+                  }
                   if (ctx.mounted) Navigator.pop(ctx);
                   await Share.share(
                     '﴿$verseText﴾\n— سورة $surahName • آية ${_toArabicDigits(verseNum)}',
