@@ -7,6 +7,10 @@ on:
         description: 'رقم الإصدار (مثال: v1.0.0)'
         required: true
         default: 'v1.0.0'
+      allow_debug_signing:
+        description: 'السماح بالتوقيع بمفتاح debug لو أسرار التوقيع ناقصة (لن يتحدّث فوق النسخة المثبتة)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -14,6 +18,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,7 +33,14 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
+          # اتركه فارغًا لآخر stable، أو عيّن المتغير FLUTTER_VERSION في إعدادات المستودع لتثبيت نسخة.
+          flutter-version: ${{ vars.FLUTTER_VERSION }}
           cache: true
+
+      - name: Record Flutter version
+        run: |
+          mkdir -p diagnostics
+          flutter --version | tee diagnostics/flutter-version.txt
 
       # ملاحظة: flutter create يولّد ملفات Gradle فقط إن كانت مفقودة،
       # ولا يكتب فوق ملفاتنا (AndroidManifest.xml و MainActivity.kt) في الريبو.
@@ -44,6 +56,8 @@ jobs:
               coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
           }
           GRADLE
+          grep -q "isCoreLibraryDesugaringEnabled = true" android/app/build.gradle.kts \
+            || { echo "::error::تعديل desugaring لم يُطبَّق على build.gradle.kts (تغيّر قالب Flutter؟)"; exit 1; }
 
       # يوقف تقليص الكود والموارد في نسخة release: كان يحذف ملفات صوت الأذان
       # من res/raw ويكسر جدولة الإشعارات (Gson) بصمت.
@@ -51,6 +65,8 @@ jobs:
         run: |
           sed -i '/release {/a\            isMinifyEnabled = false\n            isShrinkResources = false' android/app/build.gradle.kts
           grep -n -B1 -A5 "release {" android/app/build.gradle.kts
+          grep -q "isMinifyEnabled = false" android/app/build.gradle.kts \
+            || echo "::warning::لم يُطبَّق تعطيل R8 على release؛ راجع build.gradle.kts"
 
       # توقيع ثابت: يسمح بتحديث التطبيق فوق النسخة المثبتة بدون حذفها.
       # يحتاج الأسرار KEYSTORE_BASE64 و KEYSTORE_PASSWORD و KEY_ALIAS و KEY_PASSWORD.
@@ -60,6 +76,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ALLOW_DEBUG_SIGNING: ${{ github.event.inputs.allow_debug_signing }}
         run: python3 tools/configure_signing.py
 
       # Media3 للقص واستخراج الصوت (مكتبة Google الرسمية، بدون FFmpeg)
@@ -106,6 +123,22 @@ jobs:
 
       - name: Flutter dependencies
         run: flutter pub get
+
+      # تقرير تحليل الكود: لا يوقف البناء، لكنه يُرفع كـ artifact للمراجعة.
+      - name: Flutter analyze (report only)
+        run: |
+          mkdir -p diagnostics
+          flutter analyze --no-fatal-infos --no-fatal-warnings > diagnostics/analyze.txt 2>&1 || true
+          cp pubspec.lock diagnostics/pubspec.lock
+          tail -n 5 diagnostics/analyze.txt
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics
+          path: diagnostics/
+          if-no-files-found: ignore
 
       - name: Copy Adhan audio to Android raw
         run: |
