@@ -597,7 +597,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               ),
               onPressed: _enableAll,
-              icon: const Icon(Icons.auto_awesome_rounded, size: 19),
+              icon: const Icon(Icons.done_all_rounded, size: 19),
               label: const Text('تفعيل الأساسيات دفعة واحدة', style: TextStyle(fontWeight: FontWeight.w800)),
             ),
           ),

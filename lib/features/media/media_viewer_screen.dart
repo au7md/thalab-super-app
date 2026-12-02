@@ -1556,7 +1556,7 @@ class _ProPhotoEditorScreenState extends State<_ProPhotoEditorScreen> {
                       onTap: () => setState(() => _activeToolTab = 1),
                     ),
                     _ToolTabBtn(
-                      icon: Icons.auto_awesome_rounded,
+                      icon: Icons.filter_vintage_rounded,
                       label: 'فلاتر',
                       selected: _activeToolTab == 2,
                       onTap: () => setState(() => _activeToolTab = 2),
@@ -1810,7 +1810,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '${_fmtSec(currentPosSec)} / ${_fmtSec(_totalSec)}',
+                        '\u200E${_fmtSec(currentPosSec)} \u200E/ \u200E${_fmtSec(_totalSec)}',
                         style: const TextStyle(color: Colors.white70, fontSize: 12),
                       ),
                       IconButton(
@@ -2334,7 +2334,7 @@ class _ViewerTitle extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
-            '$index / $total',
+            '$index من $total',
             style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
           ),
         ),

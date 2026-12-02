@@ -631,7 +631,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           onChanged: (_) => _markDirty(),
                           decoration: InputDecoration(
                             labelText: 'شعارك التحفيزي',
-                            prefixIcon: const Icon(Icons.auto_awesome_rounded),
+                            prefixIcon: const Icon(Icons.format_quote_rounded),
                             filled: true,
                             fillColor: Theme.of(context).scaffoldBackgroundColor,
                             border: OutlineInputBorder(

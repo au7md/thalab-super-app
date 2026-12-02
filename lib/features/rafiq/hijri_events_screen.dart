@@ -107,7 +107,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
       day: 1,
       description: 'بداية العام الهجري الجديد وذكرى الهجرة النبوية الشريفة.',
       virtue: 'محاسبة النفس وتجديد النية لعام مليء بالطاعات.',
-      icon: Icons.auto_awesome_rounded,
+      icon: Icons.nights_stay_rounded,
     ),
     HijriEvent(
       title: 'يوم عاشوراء',

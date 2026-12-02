@@ -1088,6 +1088,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
                       icon: Icon(
                         Icons.shuffle_rounded,
                         color: _isShuffle ? ThalabTheme.foxOrange : thalabMuted(context),
@@ -1098,6 +1100,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                       },
                     ),
                     IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
                       iconSize: 30,
                       icon: const Icon(Icons.replay_10_rounded),
                       onPressed: () {
@@ -1107,6 +1111,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                       },
                     ),
                     IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
                       iconSize: 34,
                       icon: const Icon(Icons.skip_previous_rounded),
                       onPressed: () {
@@ -1140,6 +1146,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                       ),
                     ),
                     IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
                       iconSize: 34,
                       icon: const Icon(Icons.skip_next_rounded),
                       onPressed: () {
@@ -1148,6 +1156,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                       },
                     ),
                     IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
                       iconSize: 30,
                       icon: const Icon(Icons.forward_10_rounded),
                       onPressed: () {
@@ -1156,6 +1166,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                       },
                     ),
                     IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 48),
                       icon: Icon(
                         _loopMode == LoopMode.one
                             ? Icons.repeat_one_rounded
@@ -1181,8 +1193,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                 ),
                 const SizedBox(height: 12),
 
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 4,
+                  runSpacing: 2,
                   children: [0.75, 1.0, 1.25, 1.5, 2.0].map((sp) {
                     final active = _playbackSpeed == sp;
                     return Padding(
@@ -1387,7 +1401,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                     ? _selectedFolderName!
                     : (_selectedTab == 3 && _selectedPlaylistName != null)
                         ? _selectedPlaylistName!
-                        : 'الموسيقى والصوتيات (${_allTracks.length})',
+                        : 'الصوتيات (${_allTracks.length})',
               ),
               actions: [
                 if (_selectedTab == 3 && _selectedPlaylistName != null)
@@ -1861,7 +1875,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                             ),
                           ),
                           Text(
-                            '${_fmtDur(_position)} / ${_fmtDur(_duration)}',
+                            '\u200E${_fmtDur(_position)} \u200E/ \u200E${_fmtDur(_duration)}',
                             style: const TextStyle(color: Colors.white70, fontSize: 10.5),
                           ),
                         ],

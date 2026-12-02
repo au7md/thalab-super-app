@@ -357,7 +357,7 @@ class _RafiqTabState extends State<RafiqTab> {
         title: 'أذكار وتسابيح الظهيرة',
         subtitle: 'ألا بذكر الله تطمئن القلوب — افتح باقة الأذكار',
         badge: 'ذكر مستمر',
-        icon: Icons.auto_awesome_rounded,
+        icon: Icons.self_improvement_rounded,
         tabIndex: 0,
         gradient: const [Color(0xFF0369A1), Color(0xFF0284C7)],
       );
@@ -910,7 +910,7 @@ class _RafiqTabState extends State<RafiqTab> {
                               'الصلاة القادمة: ${_arabicPrayerName(nextPrayer)}',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 16,
+                                fontSize: 15,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -923,6 +923,7 @@ class _RafiqTabState extends State<RafiqTab> {
                         ),
                       ],
                     ),
+                    const SizedBox(width: 12),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
