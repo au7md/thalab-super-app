@@ -23,8 +23,8 @@ import 'features/rafiq/quran_screen.dart';
 import 'features/rafiq/qibla_screen.dart';
 import 'features/rafiq/hijri_events_screen.dart';
 import 'features/more/more_hub_screen.dart';
-import 'gallery/screens/smart_gallery_home_screen.dart';
-import 'audio/screens/audio_hub_screen.dart';
+import 'features/media/gallery_screen.dart';
+import 'features/music/music_studio_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -1295,7 +1295,7 @@ class MediaTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SmartGalleryHomeScreen();
+    return const GalleryScreen();
   }
 }
 
@@ -1304,7 +1304,7 @@ class MusicTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const AudioHubScreen();
+    return const MusicStudioScreen();
   }
 }
 

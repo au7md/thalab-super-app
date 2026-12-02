@@ -7,8 +7,7 @@ import '../../core/haptics.dart';
 import '../../core/thalab_hub_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
-import '../../gallery/screens/private_vault_screen.dart';
-import '../../audio/screens/audio_studio_screen.dart';
+import '../music/music_studio_screen.dart';
 import 'academic/academic_hub.dart';
 import 'productivity/productivity_suite.dart';
 import 'system/profile_and_settings.dart';
@@ -384,21 +383,12 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                   scrollDirection: Axis.horizontal,
                   children: [
                     _QuickActionPill(
-                      icon: Icons.lock_outline_rounded,
-                      label: 'خزنة المعرض',
-                      color: const Color(0xFFEA580C),
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const PrivateVaultScreen()),
-                      ),
-                    ),
-                    _QuickActionPill(
                       icon: Icons.mic_rounded,
                       label: 'استوديو الصوت',
                       color: const Color(0xFF0D9488),
                       onTap: () => Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const AudioStudioScreen()),
+                        MaterialPageRoute(builder: (_) => const MusicStudioScreen(initialTabIndex: 4)),
                       ),
                     ),
                     _QuickActionPill(
