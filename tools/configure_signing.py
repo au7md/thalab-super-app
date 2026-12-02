@@ -14,6 +14,11 @@ KEYSTORE = "android/app/release.jks"
 
 b64 = os.environ.get("KEYSTORE_BASE64", "").strip()
 if not b64:
+    # ALLOW_DEBUG_SIGNING=false (الافتراضي في main.yml الجديد) يوقف البناء بدل التوقيع بمفتاح debug بصمت.
+    # أي قيمة أخرى/غير موجودة = السلوك القديم (تحذير فقط) للتوافق مع النسخ القديمة من الـ workflow.
+    if os.environ.get("ALLOW_DEBUG_SIGNING", "true").strip().lower() == "false":
+        print("::error::KEYSTORE_BASE64 غير موجود. أضف أسرار التوقيع الأربعة، أو شغّل البناء مع تفعيل allow_debug_signing.")
+        sys.exit(1)
     print("::warning::KEYSTORE_BASE64 غير موجود: سيُوقَّع التطبيق بمفتاح debug، ولن يتحدّث فوق النسخة المثبتة.")
     sys.exit(0)
 

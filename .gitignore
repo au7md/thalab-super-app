@@ -1,0 +1,22 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+*.iml
+.idea/
+.vscode/
+
+# Android (ملفات مولّدة محليًا)
+android/.gradle/
+android/local.properties
+android/app/release.jks
+*.jks
+*.keystore
+key.properties
+
+# نظام
+.DS_Store
+Thumbs.db
+__MACOSX/
