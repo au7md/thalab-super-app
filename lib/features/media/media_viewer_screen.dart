@@ -227,6 +227,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                     if (val == 'delete') _deleteCurrent(currentAsset);
                   },
                   itemBuilder: (_) => [
+                    // الصور: الأوامر دي موجودة في الشريط السفلي، فمنكررهاش هنا.
+                    if (currentAsset.type == AssetType.video) ...[
                     PopupMenuItem(
                       value: 'edit',
                       child: Row(
@@ -268,6 +270,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                         ],
                       ),
                     ),
+                    ],
                     const PopupMenuItem(
                       value: 'copy',
                       child: Row(
@@ -278,6 +281,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                         ],
                       ),
                     ),
+                    if (currentAsset.type == AssetType.video)
                     const PopupMenuItem(
                       value: 'delete',
                       child: Row(

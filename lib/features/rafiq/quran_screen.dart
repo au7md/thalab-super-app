@@ -511,7 +511,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isKhatmahMode ? 'المصحف والختمة' : 'المصحف الشريف'),
+        title: Text(_isKhatmahMode ? 'الختمة' : 'المصحف'),
         actions: [
           IconButton(
             tooltip: 'البحث في آيات القرآن والسور',

@@ -804,13 +804,6 @@ class _RafiqTabState extends State<RafiqTab> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '$hijriFullText • $_locationName',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
-                    ),
                   ],
                 ),
               ),

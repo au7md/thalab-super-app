@@ -589,7 +589,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('مواقيت الصلاة والمحاسبة'),
+        title: const Text('مواقيت الصلاة'),
         actions: [
           IconButton(
             tooltip: 'اختيار المدينة (أوفلاين / GPS)',
