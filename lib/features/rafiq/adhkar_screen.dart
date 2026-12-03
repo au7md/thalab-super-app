@@ -306,6 +306,24 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     );
   }
 
+  /// المجموعة الحالية: أذكار اليوم (0-4) أو المكتبة (5-8).
+  bool get _inDailyGroup => _selectedTab <= 4;
+
+  List<int> _groupTabs() => _inDailyGroup ? const [0, 1, 2, 3, 4] : const [5, 6, 7, 8];
+
+  void _selectTab(int idx) {
+    setState(() {
+      _selectedTab = idx;
+      _currentCardIndex = 0;
+      _searchQuery = '';
+      _searchController.clear();
+      _selectedSubChapter = 'الكل';
+    });
+    if (_pageController.hasClients) {
+      _pageController.jumpToPage(0);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool isNamesTab = _selectedTab == 7;
@@ -333,14 +351,42 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
       ),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<bool>(
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  selectedBackgroundColor: ThalabTheme.foxOrange,
+                  selectedForegroundColor: Colors.white,
+                ),
+                segments: const [
+                  ButtonSegment<bool>(
+                    value: true,
+                    label: Text('أذكار اليوم', style: TextStyle(fontWeight: FontWeight.bold)),
+                    icon: Icon(Icons.wb_sunny_outlined),
+                  ),
+                  ButtonSegment<bool>(
+                    value: false,
+                    label: Text('المكتبة', style: TextStyle(fontWeight: FontWeight.bold)),
+                    icon: Icon(Icons.auto_stories_outlined),
+                  ),
+                ],
+                selected: {_inDailyGroup},
+                onSelectionChanged: (sel) => _selectTab(sel.first ? 0 : 5),
+              ),
+            ),
+          ),
           SizedBox(
             height: 46,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               scrollDirection: Axis.horizontal,
-              itemCount: _tabs.length,
+              itemCount: _groupTabs().length,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, idx) {
+              itemBuilder: (context, i) {
+                final idx = _groupTabs()[i];
                 final selected = _selectedTab == idx;
                 return ChoiceChip(
                   label: Text(
@@ -360,18 +406,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                       color: selected ? ThalabTheme.foxOrange : _borderColor,
                     ),
                   ),
-                  onSelected: (_) {
-                    setState(() {
-                      _selectedTab = idx;
-                      _currentCardIndex = 0;
-                      _searchQuery = '';
-                      _searchController.clear();
-                      _selectedSubChapter = 'الكل';
-                    });
-                    if (_pageController.hasClients) {
-                      _pageController.jumpToPage(0);
-                    }
-                  },
+                  onSelected: (_) => _selectTab(idx),
                 );
               },
             ),
