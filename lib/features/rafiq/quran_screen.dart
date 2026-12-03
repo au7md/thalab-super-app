@@ -1316,7 +1316,14 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.menu_book_rounded, color: t.accent, size: 22),
+                          ClipOval(
+                            child: Image.asset(
+                              'assets/images/fox_head.png',
+                              width: 46,
+                              height: 46,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
                           const SizedBox(height: 10),
                           Text(
                             '﴿$verseText﴾',
