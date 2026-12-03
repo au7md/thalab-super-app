@@ -447,7 +447,7 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
   }
 
   Future<void> _load() async {
-    final f = await (widget.asset.originFile ?? widget.asset.file);
+    final f = await widget.asset.originFile;
     if (mounted) setState(() => _file = f);
   }
 
@@ -1313,11 +1313,11 @@ class _ProPhotoEditorScreenState extends State<_ProPhotoEditorScreen> {
         final byteData = await croppedImg.toByteData(format: ui.ImageByteFormat.png);
 
         if (byteData != null) {
-          final saved = await PhotoManager.editor.saveImage(
+          await PhotoManager.editor.saveImage(
             byteData.buffer.asUint8List(),
             filename: 'Thalab_Photo_${DateTime.now().millisecondsSinceEpoch}.png',
           );
-          if (saved != null && mounted) {
+          if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('تم حفظ الصورة المقصوصة والمعدلة في المعرض ✓')),
             );

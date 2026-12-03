@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/haptics.dart';
-import 'package:flutter/services.dart';
 import 'package:adhan/adhan.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_compass/flutter_compass.dart';
@@ -26,7 +25,6 @@ class _QiblaScreenState extends State<QiblaScreen> {
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
   Color get _innerBg => Theme.of(context).scaffoldBackgroundColor;
-  Color get _borderColor => _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
   Color get _textColor => _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
   static const double _kaabaLat = 21.422487;

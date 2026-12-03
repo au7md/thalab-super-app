@@ -824,7 +824,9 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen> {
                     onPressed: () async {
                       if (titleCtrl.text.trim().isEmpty &&
                           bodyCtrl.text.trim().isEmpty &&
-                          passCtrl.text.trim().isEmpty) return;
+                          passCtrl.text.trim().isEmpty) {
+                        return;
+                      }
                       await _hub.addNote(
                         titleCtrl.text,
                         bodyCtrl.text,

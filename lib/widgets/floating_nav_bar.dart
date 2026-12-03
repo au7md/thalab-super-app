@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../core/haptics.dart';
-import 'package:flutter/services.dart';
 import '../core/fox_mascot.dart';
 import '../core/theme.dart';
 

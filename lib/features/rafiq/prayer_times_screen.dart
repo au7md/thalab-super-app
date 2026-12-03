@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/haptics.dart';
-import 'package:flutter/services.dart';
 import 'package:adhan/adhan.dart';
 import '../../core/prayer_calc.dart';
 import 'package:geolocator/geolocator.dart';

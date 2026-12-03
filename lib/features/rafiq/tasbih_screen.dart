@@ -34,7 +34,6 @@ class _TasbihScreenState extends State<TasbihScreen>
   bool _vibrationEnabled = true;
   bool _celebrating = false;
   int _todayTasbih = 0;
-  int _weekTasbih = 0;
   Timer? _celebrateTimer;
 
   late AnimationController _beadAnimController;
@@ -112,11 +111,6 @@ class _TasbihScreenState extends State<TasbihScreen>
       _totalLifetimeTasbih = prefs.getInt('tasbih_lifetime') ?? 0;
       final now = DateTime.now();
       _todayTasbih = prefs.getInt(_dayKey(now)) ?? 0;
-      var week = 0;
-      for (var i = 0; i < 7; i++) {
-        week += prefs.getInt(_dayKey(now.subtract(Duration(days: i)))) ?? 0;
-      }
-      _weekTasbih = week;
     });
   }
 
@@ -137,7 +131,6 @@ class _TasbihScreenState extends State<TasbihScreen>
     await prefs.setInt(todayKey, newToday);
     setState(() {
       _todayTasbih = newToday;
-      _weekTasbih += 1;
     });
 
     setState(() {
