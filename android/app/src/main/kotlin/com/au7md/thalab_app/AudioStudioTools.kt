@@ -1,0 +1,192 @@
+package com.au7md.thalab_app
+
+import android.content.Context
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import android.net.Uri
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaItem.ClippingConfiguration
+import androidx.media3.transformer.Composition
+import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.ExportException
+import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.Transformer
+import java.io.File
+import java.nio.ByteOrder
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.pow
+
+/** أدوات الاستوديو الصوتي: الموجة الحقيقية + التحويل إلى AAC لأي صيغة. */
+object AudioStudioTools {
+
+    /** هل أول مسار صوتي في الملف AAC (يمكن قصه بدون إعادة ترميز)؟ */
+    fun isAacSource(path: String): Boolean {
+        val extractor = MediaExtractor()
+        return try {
+            extractor.setDataSource(path)
+            var aac = false
+            for (i in 0 until extractor.trackCount) {
+                val mime = extractor.getTrackFormat(i).getString(MediaFormat.KEY_MIME) ?: ""
+                if (mime.startsWith("audio/")) {
+                    aac = mime == "audio/mp4a-latm"
+                    break
+                }
+            }
+            aac
+        } catch (_: Exception) {
+            false
+        } finally {
+            try { extractor.release() } catch (_: Exception) {}
+        }
+    }
+
+    /**
+     * يرسم موجة حقيقية: يقفز لعدد bars من المواضع داخل الملف ويفك ترميز مقطع صغير عند كل موضع
+     * ويأخذ أعلى سعة، فيكون سريعاً حتى مع الملفات الطويلة.
+     * القيم المرجعة بين 0 و 1 (مُطبَّعة).
+     */
+    fun computeWaveform(path: String, bars: Int): DoubleArray {
+        val out = DoubleArray(bars)
+        val extractor = MediaExtractor()
+        var codec: MediaCodec? = null
+        try {
+            extractor.setDataSource(path)
+            var trackIdx = -1
+            var fmt: MediaFormat? = null
+            for (i in 0 until extractor.trackCount) {
+                val f = extractor.getTrackFormat(i)
+                val mime = f.getString(MediaFormat.KEY_MIME) ?: ""
+                if (mime.startsWith("audio/")) {
+                    trackIdx = i
+                    fmt = f
+                    break
+                }
+            }
+            if (trackIdx < 0 || fmt == null) return out
+            val mime = fmt.getString(MediaFormat.KEY_MIME) ?: return out
+            val durUs = if (fmt.containsKey(MediaFormat.KEY_DURATION)) fmt.getLong(MediaFormat.KEY_DURATION) else 0L
+            if (durUs <= 0L) return out
+
+            extractor.selectTrack(trackIdx)
+            val c = MediaCodec.createDecoderByType(mime)
+            codec = c
+            c.configure(fmt, null, null, 0)
+            c.start()
+            val info = MediaCodec.BufferInfo()
+
+            for (b in 0 until bars) {
+                val posUs = (durUs.toDouble() * b.toDouble() / bars.toDouble()).toLong()
+                extractor.seekTo(posUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                c.flush()
+
+                var peak = 0
+                var outputsSeen = 0
+                var inputDone = false
+                var guard = 0
+                while (outputsSeen < 3 && guard < 80) {
+                    guard++
+                    if (!inputDone) {
+                        val inIdx = c.dequeueInputBuffer(4000)
+                        if (inIdx >= 0) {
+                            val buf = c.getInputBuffer(inIdx)
+                            val size = if (buf != null) extractor.readSampleData(buf, 0) else -1
+                            if (size < 0) {
+                                c.queueInputBuffer(inIdx, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                                inputDone = true
+                            } else {
+                                c.queueInputBuffer(inIdx, 0, size, extractor.sampleTime, 0)
+                                extractor.advance()
+                            }
+                        }
+                    }
+                    val outIdx = c.dequeueOutputBuffer(info, 4000)
+                    if (outIdx >= 0) {
+                        val ob = c.getOutputBuffer(outIdx)
+                        if (ob != null && info.size > 0) {
+                            ob.position(info.offset)
+                            ob.limit(info.offset + info.size)
+                            val sb = ob.order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+                            while (sb.hasRemaining()) {
+                                val v = abs(sb.get().toInt())
+                                if (v > peak) peak = v
+                            }
+                            outputsSeen++
+                        }
+                        c.releaseOutputBuffer(outIdx, false)
+                        if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) break
+                    }
+                }
+                out[b] = peak / 32768.0
+            }
+        } catch (_: Exception) {
+            // نرجع ما تم حسابه؛ الواجهة تعوّض الباقي.
+        } finally {
+            try { codec?.stop() } catch (_: Exception) {}
+            try { codec?.release() } catch (_: Exception) {}
+            try { extractor.release() } catch (_: Exception) {}
+        }
+
+        var maxV = 0.0
+        for (v in out) maxV = max(maxV, v)
+        if (maxV <= 0.0) return out
+        for (i in out.indices) {
+            out[i] = (out[i] / maxV).pow(0.75).coerceIn(0.04, 1.0)
+        }
+        return out
+    }
+
+    private var active: Transformer? = null
+
+    /**
+     * يحوّل/يقص أي ملف صوتي (MP3, WAV, OGG, FLAC, ...) إلى M4A (AAC) بمكتبة Media3 الرسمية.
+     * لو endMs <= startMs يُحوَّل الملف كاملاً. يجب استدعاؤها من الـ main thread.
+     */
+    fun transcodeToM4a(
+        context: Context,
+        input: String,
+        output: String,
+        startMs: Long,
+        endMs: Long,
+        onDone: (Boolean, String?) -> Unit
+    ) {
+        try {
+            active?.cancel()
+        } catch (_: Exception) {
+        }
+        try {
+            val itemBuilder = MediaItem.Builder().setUri(Uri.fromFile(File(input)))
+            if (endMs > startMs) {
+                val clip = ClippingConfiguration.Builder()
+                    .setStartPositionMs(startMs)
+                    .setEndPositionMs(endMs)
+                    .build()
+                itemBuilder.setClippingConfiguration(clip)
+            }
+            val edited = EditedMediaItem.Builder(itemBuilder.build()).build()
+            val transformer = Transformer.Builder(context)
+                .addListener(object : Transformer.Listener {
+                    override fun onCompleted(composition: Composition, exportResult: ExportResult) {
+                        active = null
+                        onDone(true, null)
+                    }
+
+                    override fun onError(
+                        composition: Composition,
+                        exportResult: ExportResult,
+                        exportException: ExportException
+                    ) {
+                        active = null
+                        onDone(false, exportException.message ?: "فشل التحويل")
+                    }
+                })
+                .build()
+            active = transformer
+            transformer.start(edited, output)
+        } catch (e: Exception) {
+            active = null
+            onDone(false, e.message ?: "فشل التحويل")
+        }
+    }
+}
