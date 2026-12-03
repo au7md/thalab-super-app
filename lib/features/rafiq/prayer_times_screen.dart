@@ -60,29 +60,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   };
   int _totalPrayerPoints = 0;
 
-  Map<String, bool> _adhanNotifEnabled = {
-    'fajr': true,
-    'dhuhr': true,
-    'asr': true,
-    'maghrib': true,
-    'isha': true,
-  };
-  Map<String, int> _beforeNotifMins = {
-    'fajr': 15,
-    'dhuhr': 10,
-    'asr': 10,
-    'maghrib': 10,
-    'isha': 10,
-  };
-  Map<String, int> _afterNotifMins = {
-    'fajr': 20,
-    'dhuhr': 15,
-    'asr': 15,
-    'maghrib': 10,
-    'isha': 15,
-  };
-
-  Map<String, String> _perPrayerMuezzin = {};
 
   static const List<String> _hijriMonthsAr = [
     'محرم',
@@ -140,9 +117,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 3,
+      length: 2,
       vsync: this,
-      initialIndex: widget.initialTab.clamp(0, 2),
+      initialIndex: widget.initialTab.clamp(0, 1),
     );
     _initAllData();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -187,29 +164,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     final keys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
     final loadedStatus = <String, int>{};
     final loadedSunnah = <String, bool>{};
-    final loadedAdhan = <String, bool>{};
-    final loadedBefore = <String, int>{};
-    final loadedAfter = <String, int>{};
-    final loadedMuezzin = <String, String>{};
 
     for (final k in keys) {
       loadedStatus[k] = prefs.getInt('prayer_log_${dateKey}_$k') ?? 0;
       loadedSunnah[k] = prefs.getBool('sunnah_log_${dateKey}_$k') ?? false;
-      loadedAdhan[k] = prefs.getBool('prayer_notif_${k}_adhan') ?? true;
-      loadedBefore[k] = prefs.getInt('prayer_notif_${k}_before') ?? (k == 'fajr' ? 15 : 10);
-      loadedAfter[k] = prefs.getInt('prayer_notif_${k}_after') ?? (k == 'fajr' ? 20 : 15);
-      loadedMuezzin[k] =
-          prefs.getString('prayer_muezzin_$k') ?? (k == 'fajr' ? 'fajr_egypt' : 'mishary_afasy');
     }
 
     setState(() {
       _todayPrayerStatus = loadedStatus;
       _todaySunnahDone = loadedSunnah;
       _totalPrayerPoints = prefs.getInt('total_prayer_points') ?? 0;
-      _adhanNotifEnabled = loadedAdhan;
-      _beforeNotifMins = loadedBefore;
-      _afterNotifMins = loadedAfter;
-      _perPrayerMuezzin = loadedMuezzin;
     });
 
     _calculatePrayerTimes();
@@ -591,6 +555,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
         title: const Text('مواقيت الصلاة'),
         actions: [
           IconButton(
+            tooltip: 'مركز الإشعارات وتخصيص الأذان',
+            icon: const Icon(Icons.notifications_active_rounded, color: ThalabTheme.foxOrange),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const NotificationsHubScreen()),
+            ),
+          ),
+          IconButton(
             tooltip: 'اختيار المدينة (أوفلاين / GPS)',
             icon: const Icon(Icons.edit_location_alt_rounded, color: ThalabTheme.foxOrange),
             onPressed: _openLocationSelectorSheet,
@@ -751,7 +723,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               tabs: const [
                 Tab(text: 'المواقيت والسنن'),
                 Tab(text: 'سجل الصلوات'),
-                Tab(text: 'تنبيهات الأذان'),
               ],
             ),
           ),
@@ -762,7 +733,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               children: [
                 _buildTimesAndSunnahTab(pt, nextPrayer),
                 _buildPrayerTrackerTab(pt),
-                _buildPrayerNotificationsTab(),
               ],
             ),
           ),
@@ -1300,64 +1270,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
           );
         }),
-      ],
-    );
-  }
-
-  Widget _buildPrayerNotificationsTab() {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
-      children: [
-        FadeSlideIn(
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  ThalabTheme.foxOrange.withOpacity(0.16),
-                  Theme.of(context).cardColor,
-                ],
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-              ),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
-            ),
-            child: Column(
-              children: [
-                const FoxMascot(size: 64, mood: FoxMood.listening, showBadge: false),
-                const SizedBox(height: 12),
-                const Text(
-                  'كل التنبيهات في مكان واحد',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'الأذان والأذكار والورد والمناسبات، مع اختيار المؤذن وتنبيهات قبل وبعد الصلاة.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12.5, height: 1.6, color: thalabMuted(context)),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: ThalabTheme.foxOrange,
-                      minimumSize: const Size(0, 48),
-                    ),
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const NotificationsHubScreen()),
-                    ),
-                    icon: const Icon(Icons.notifications_active_rounded),
-                    label: const Text('فتح مركز الإشعارات',
-                        style: TextStyle(fontWeight: FontWeight.w800)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }

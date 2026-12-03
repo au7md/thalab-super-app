@@ -9,7 +9,7 @@ import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../core/rafiq_notifications_service.dart';
-import 'prayer_times_screen.dart';
+import 'notifications_hub_screen.dart';
 
 class HijriEvent {
   final String title;
@@ -1047,7 +1047,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const PrayerTimesScreen(initialTab: 2),
+                            builder: (_) => const NotificationsHubScreen(),
                           ),
                         );
                       },
