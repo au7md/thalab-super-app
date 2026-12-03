@@ -192,8 +192,18 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       extendBody: true,
       appBar: (_chromeVisible && !_isScreenLocked)
           ? AppBar(
-              backgroundColor: Colors.black.withOpacity(0.55),
+              backgroundColor: Colors.transparent,
               elevation: 0,
+              scrolledUnderElevation: 0,
+              flexibleSpace: const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xCC000000), Color(0x00000000)],
+                  ),
+                ),
+              ),
               iconTheme: const IconThemeData(color: Colors.white),
               title: _ViewerTitle(
                 index: _safeIndex(_currentIndex) + 1,
@@ -826,7 +836,10 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       _PillChip(
@@ -871,6 +884,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                         onTap: widget.onToggleLock,
                       ),
                     ],
+                  ),
                   ),
                   const SizedBox(height: 10),
 
