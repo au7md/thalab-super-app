@@ -785,7 +785,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                                     Text(
                                                       isDone
                                                           ? 'اكتمل الذكر'
-                                                          : 'اضغط على البطاقة للتسبيح',
+                                                          : 'اضغط للتسبيح',
                                                       style: const TextStyle(
                                                         color: Colors.white,
                                                         fontSize: 13.5,
