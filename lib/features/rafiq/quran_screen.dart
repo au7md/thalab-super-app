@@ -606,7 +606,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'سورة $lastSurahName • صفحة $_lastPage',
+                            'سورة $lastSurahName • ص $_lastPage',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 16,

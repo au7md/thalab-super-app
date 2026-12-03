@@ -1042,7 +1042,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'محاسبة الصلوات اليوم',
+                            'صلوات اليوم',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
