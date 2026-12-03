@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../core/rafiq_notifications_service.dart';
 import 'notifications_hub_screen.dart';
+import 'ramadan_mode_screen.dart';
 
 class HijriEvent {
   final String title;
@@ -310,6 +311,53 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
       ),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const RamadanModeScreen()),
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0F4C45), Color(0xFF1E7E6C)],
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  children: [
+                    const FoxMascot(size: 42, mood: FoxMood.praying, showBadge: false),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('وضع رمضان',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 15)),
+                          const SizedBox(height: 2),
+                          Text(
+                            todayH.hMonth == ramadanMonth
+                                ? 'اليوم ${todayH.hDay} من رمضان • الإمساكية والورد والعبادات'
+                                : 'متبقي ${ramadanDaysUntil(todayH, _hijriOffset)} يوم على رمضان • الإمساكية والعبادات',
+                            style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70, size: 16),
+                  ],
+                ),
+              ),
+            ),
+          ),
           Container(
             margin: const EdgeInsets.fromLTRB(16, 4, 16, 10),
             decoration: BoxDecoration(
