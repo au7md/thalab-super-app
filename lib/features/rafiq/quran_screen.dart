@@ -1595,7 +1595,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           ? AppBar(
               backgroundColor: paperBg,
               elevation: 0,
-              title: Column(
+              title: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _openJumpToPageDialog,
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -1616,6 +1619,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     ),
                   ),
                 ],
+              ),
               ),
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(3),
