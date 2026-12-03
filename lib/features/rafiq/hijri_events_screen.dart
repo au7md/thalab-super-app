@@ -942,6 +942,14 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     );
   }
 
+}
+
+class _OffsetStepBtn extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _OffsetStepBtn({required this.icon, required this.onTap});
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
