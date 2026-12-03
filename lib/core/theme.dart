@@ -118,7 +118,8 @@ class ThalabTheme {
         ),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: creamBackground,
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
@@ -172,7 +173,8 @@ class ThalabTheme {
         ),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: darkBackground,
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,

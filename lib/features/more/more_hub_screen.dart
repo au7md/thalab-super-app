@@ -212,7 +212,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
         final habitsTotal = _hub.habits.length;
         final studyPct = (_hub.studyProgress * 100).round();
 
-        return Scaffold(
+        return Scaffold(backgroundColor: Colors.transparent, 
           appBar: AppBar(
             title: const Text('مركز القيادة والمزيد'),
             actions: [

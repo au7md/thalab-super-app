@@ -185,7 +185,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
         final subjectNames =
             _hub.subjects.map((e) => e['name'] as String).toList();
 
-        return Scaffold(
+        return Scaffold(backgroundColor: Colors.transparent, 
           appBar: AppBar(title: const Text('واحة التركيز (بومودورو)')),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
@@ -964,7 +964,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen> {
     final primary = Theme.of(context).colorScheme.primary;
 
     if (!_isUnlocked) {
-      return Scaffold(
+      return Scaffold(backgroundColor: Colors.transparent, 
         appBar: AppBar(title: const Text('خزنة الثعلب السرية')),
         body: Padding(
           padding: const EdgeInsets.all(24),
@@ -1080,7 +1080,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen> {
             return bp.compareTo(ap);
           });
 
-        return Scaffold(
+        return Scaffold(backgroundColor: Colors.transparent, 
           appBar: AppBar(
             title: const Text('خزنة الثعلب الذكية'),
             actions: [
@@ -1613,7 +1613,7 @@ class _IntegratedHabitScreenState extends State<IntegratedHabitScreen> {
         final total = _hub.habits.length;
         final pct = _hub.habitsProgress;
 
-        return Scaffold(
+        return Scaffold(backgroundColor: Colors.transparent, 
           appBar: AppBar(title: const Text('متتبع العادات والمهام')),
           body: Column(
             children: [

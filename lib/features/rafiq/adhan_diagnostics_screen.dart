@@ -147,7 +147,7 @@ class _AdhanDiagnosticsScreenState extends State<AdhanDiagnosticsScreen> {
     final lastError = (_d['lastError'] ?? '') as String;
     final ringer = (_d['ringer'] ?? 'normal') as String;
 
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(
         title: const Text('تشخيص الأذان والإشعارات'),
         actions: [

@@ -8,6 +8,7 @@ import 'package:quran/quran.dart' as quran;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'core/theme.dart';
+import 'core/thalab_background.dart';
 import 'core/prayer_calc.dart';
 import 'core/rafiq_notifications_service.dart';
 import 'widgets/floating_nav_bar.dart';
@@ -61,6 +62,8 @@ class ThalabApp extends StatelessWidget {
               theme: ThalabTheme.buildLightTheme(currentAccent),
               darkTheme: ThalabTheme.buildDarkTheme(currentAccent),
               themeMode: currentMode,
+              builder: (context, child) =>
+                  ThalabBackground(child: child ?? const SizedBox.shrink()),
               locale: const Locale('ar', 'EG'),
               supportedLocales: const [Locale('ar', 'EG')],
               localizationsDelegates: const [
@@ -102,7 +105,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       extendBody: true,
       body: SafeArea(
         bottom: false,

@@ -93,7 +93,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           child: Transform.scale(scale: 0.5 + 0.5 * v, child: child),
                         ),
                       ),
-                      child: const FoxMascot(size: 140, mood: FoxMood.idle, showBadge: false),
+                      child: const FoxMascot(size: 150, mood: FoxMood.idle, showBadge: false, emblem: true),
                     ),
                   ],
                 ),

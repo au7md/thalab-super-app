@@ -305,7 +305,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     final sortedEvents = [..._events]
       ..sort((a, b) => _daysUntil(todayH, a).compareTo(_daysUntil(todayH, b)));
 
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(
         title: const Text('التقويم الهجري والمناسبات'),
       ),

@@ -319,7 +319,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
       }
     }
 
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(
         title: Text(isNamesTab ? 'أسماء الله الحسنى' : 'الأذكار وحصن المسلم'),
         actions: [

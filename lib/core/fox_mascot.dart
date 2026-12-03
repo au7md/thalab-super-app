@@ -30,11 +30,15 @@ class FoxMascot extends StatefulWidget {
   final FoxMood mood;
   final bool showBadge;
 
+  /// true = الشعار الكامل (الثعلب + شريط الاسم) للشاشات الكبيرة؛ false = رأس الثعلب فقط ليبقى واضحًا بالأحجام الصغيرة.
+  final bool emblem;
+
   const FoxMascot({
     super.key,
     this.size = 120,
     this.mood = FoxMood.idle,
     this.showBadge = true,
+    this.emblem = false,
   });
 
   @override
@@ -118,7 +122,9 @@ class _FoxMascotState extends State<FoxMascot> with SingleTickerProviderStateMix
                         child: Opacity(
                           opacity: sleepy ? 0.86 : 1.0,
                           child: Image.asset(
-                            'assets/images/app_logo.png',
+                            widget.emblem
+                                ? 'assets/images/app_logo.png'
+                                : 'assets/images/fox_head.png',
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => Container(
                               color: Theme.of(context).cardColor,

@@ -435,7 +435,7 @@ class _TasbihScreenState extends State<TasbihScreen>
     final currentPhrase = phrases[_selectedPhraseIndex].text;
     final progress = (_tasbihCount / _tasbihTarget).clamp(0.0, 1.0);
 
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(
         title: const Text('السبحة الإلكترونية'),
         actions: [

@@ -400,7 +400,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     final videosCount = _allAssets.where((a) => a.type == AssetType.video).length;
     final currentList = _displayedAssets;
 
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(
         leading: _isSelectionMode
             ? IconButton(

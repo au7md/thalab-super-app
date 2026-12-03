@@ -586,7 +586,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     final monthName = _hijriMonthsAr[(todayH.hMonth - 1).clamp(0, 11)];
     final hijriFullText = '${todayH.hDay} $monthName ${todayH.hYear} هـ';
 
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(
         title: const Text('مواقيت الصلاة'),
         actions: [

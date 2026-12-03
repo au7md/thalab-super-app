@@ -32,7 +32,7 @@ class _StudentHubScreenState extends State<StudentHubScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(
         title: const Text('ركن الطلاب المتكامل'),
         actions: [
@@ -143,7 +143,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
     return AnimatedBuilder(
       animation: _hub,
       builder: (context, _) {
-        return Scaffold(
+        return Scaffold(backgroundColor: Colors.transparent, 
           floatingActionButton: FloatingActionButton.extended(
             backgroundColor: ThalabTheme.foxOrange,
             foregroundColor: Colors.white,

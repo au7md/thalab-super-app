@@ -184,7 +184,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         final focusTodayPct =
             (_hub.totalFocusMinutes / _focusGoalMin).clamp(0.0, 1.0);
 
-        return Scaffold(
+        return Scaffold(backgroundColor: Colors.transparent, 
           appBar: AppBar(
             title: const Text('الملف الشخصي والهوية'),
             actions: [
@@ -1087,7 +1087,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(title: const Text('الإعدادات والتخصيص')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),

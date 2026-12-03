@@ -192,7 +192,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
     final qiblaDirection = Qibla(_coords).direction;
     final distanceKm = _distanceToKaabaKm(_coords.latitude, _coords.longitude);
 
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(
         title: const Text('اتجاه القبلة'),
         actions: [

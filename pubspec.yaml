@@ -39,4 +39,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/app_logo.png
+    - assets/images/fox_head.png
     # ملفات الأذان تُنسخ إلى android/res/raw وتُشغَّل من النظام؛ لا حاجة لتحزيمها كـ assets (كانت تكرّر 18.8 MB)

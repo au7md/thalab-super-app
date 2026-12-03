@@ -1365,7 +1365,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     final visibleTracks = _filteredTracks;
     final hasActiveTrack = _currentIndex >= 0 && _currentIndex < _allTracks.length;
 
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: _isSelectionMode
           ? AppBar(
               leading: IconButton(
@@ -2480,7 +2480,7 @@ class _ProVoiceRecorderScreenState extends State<_ProVoiceRecorderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(title: const Text('استوديو التسجيل وتحرير الصوت')),
       body: Column(
         children: [
@@ -2932,7 +2932,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     final progressRatio = (_currentSec / _totalSec).clamp(0.0, 1.0);
     final selectedDuration = (_endSec - _startSec).clamp(0.0, _totalSec);
 
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(
         leading: TextButton(
           onPressed: () => Navigator.pop(context),

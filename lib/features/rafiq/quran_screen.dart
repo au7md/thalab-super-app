@@ -511,7 +511,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
     final int pagesPerDay = (604 / _khatmahGoalDays).ceil();
     final int nextWirdPage = (_completedPagesCount + 1).clamp(1, 604);
 
-    return Scaffold(
+    return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(
         title: Text(_isKhatmahMode ? 'الختمة' : 'المصحف'),
         actions: [
