@@ -605,7 +605,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Flexible(
+                      Expanded(
                         child: InkWell(
                           onTap: _openLocationSelectorSheet,
                           child: Row(
