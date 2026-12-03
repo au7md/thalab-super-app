@@ -661,6 +661,38 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
             ),
           ),
 
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(18),
+              onTap: () => showSearch(
+                context: context,
+                delegate: _QuranSmartSearchDelegate(
+                  onSelectPage: (page) => _openPage(page, khatmahOverride: false),
+                ),
+              ),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                decoration: BoxDecoration(
+                  color: _cardBg,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: _borderColor),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.search_rounded, color: ThalabTheme.foxOrange, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'ابحث باسم السورة أو بكلمة من آية',
+                        style: TextStyle(color: thalabMuted(context), fontSize: 13),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
