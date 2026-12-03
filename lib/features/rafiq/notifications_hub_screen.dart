@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
+import '../../core/prayer_calc.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
@@ -20,16 +24,17 @@ class _PrayerSpec {
   final String key;
   final String name;
   final IconData icon;
-  const _PrayerSpec(this.key, this.name, this.icon);
+  final Color color;
+  const _PrayerSpec(this.key, this.name, this.icon, this.color);
 }
 
 class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
   static const List<_PrayerSpec> _prayers = [
-    _PrayerSpec('fajr', 'الفجر', Icons.wb_twilight_rounded),
-    _PrayerSpec('dhuhr', 'الظهر', Icons.wb_sunny_rounded),
-    _PrayerSpec('asr', 'العصر', Icons.wb_sunny_outlined),
-    _PrayerSpec('maghrib', 'المغرب', Icons.nights_stay_outlined),
-    _PrayerSpec('isha', 'العشاء', Icons.dark_mode_rounded),
+    _PrayerSpec('fajr', 'الفجر', Icons.wb_twilight_rounded, Color(0xFF2B5876)),
+    _PrayerSpec('dhuhr', 'الظهر', Icons.wb_sunny_rounded, Color(0xFFD97706)),
+    _PrayerSpec('asr', 'العصر', Icons.wb_sunny_outlined, Color(0xFFE86A17)),
+    _PrayerSpec('maghrib', 'المغرب', Icons.nights_stay_outlined, Color(0xFF9D174D)),
+    _PrayerSpec('isha', 'العشاء', Icons.dark_mode_rounded, Color(0xFF4F46E5)),
   ];
   static const List<int> _beforeOptions = [0, 5, 10, 15, 30];
   static const List<int> _afterOptions = [0, 10, 15, 20, 25];
@@ -50,15 +55,21 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
 
   String? _previewing;
   int _volumePct = 100;
+  PrayerTimes? _pt;
+  Timer? _ticker;
 
   @override
   void initState() {
     super.initState();
     _load();
+    _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
   void dispose() {
+    _ticker?.cancel();
     if (_previewing != null) {
       RafiqNotificationsService.instance.nativeAction('stop');
     }
@@ -94,6 +105,59 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
       _wM = prefs.getInt('notif_wird_min') ?? 0;
       _volumePct = prefs.getInt('adhan_volume_pct') ?? 100;
     });
+    _recalcTimes(prefs);
+  }
+
+  void _recalcTimes(SharedPreferences prefs) {
+    final lat = prefs.getDouble('saved_lat') ?? prefs.getDouble('prayer_lat') ?? 30.0444;
+    final lng = prefs.getDouble('saved_lng') ?? prefs.getDouble('prayer_lng') ?? 31.2357;
+    final params = prayerParamsFor(lat, lng);
+    params.madhab = Madhab.shafi;
+    final pt = PrayerTimes(Coordinates(lat, lng), DateComponents.from(DateTime.now()), params);
+    if (mounted) setState(() => _pt = pt);
+  }
+
+  Map<String, DateTime>? _timesMap() {
+    final pt = _pt;
+    if (pt == null) return null;
+    return {
+      'fajr': pt.fajr,
+      'dhuhr': pt.dhuhr,
+      'asr': pt.asr,
+      'maghrib': pt.maghrib,
+      'isha': pt.isha,
+    };
+  }
+
+  /// مفتاح الصلاة الجاية (حتى لو أذانها متوقف)، أو null لو مفيش مواقيت.
+  String? _nextPrayerKey() {
+    final times = _timesMap();
+    if (times == null) return null;
+    final now = DateTime.now();
+    for (final p in _prayers) {
+      if (times[p.key]!.isAfter(now)) return p.key;
+    }
+    return 'fajr';
+  }
+
+  String _nextAdhanLine() {
+    final times = _timesMap();
+    if (times == null) return 'أذان مفعّل لـ $_activePrayers من 5 صلوات';
+    final now = DateTime.now();
+    for (final p in _prayers) {
+      if (_adhan[p.key] != true) continue;
+      final t = times[p.key]!;
+      if (t.isAfter(now)) {
+        final diff = t.difference(now);
+        final h = diff.inHours;
+        final m = diff.inMinutes % 60;
+        final rel = h > 0 ? 'بعد $h س $m د' : 'بعد $m د';
+        return 'الأذان الجاي: ${p.name} ${_timeAr(t.hour, t.minute)} • $rel';
+      }
+    }
+    if (_activePrayers == 0) return 'كل الأذانات متوقفة';
+    final first = _prayers.firstWhere((p) => _adhan[p.key] == true);
+    return 'الأذان الجاي: ${first.name} غداً';
   }
 
   /// يحفظ قيمة ثم يعيد جدولة كل التنبيهات فوراً.
@@ -245,9 +309,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 3),
                       Text(
-                        _master
-                            ? 'أذان مفعّل لـ $_activePrayers من 5 صلوات'
-                            : 'كل التنبيهات موقوفة الآن',
+                        _master ? _nextAdhanLine() : 'كل التنبيهات موقوفة الآن',
                         style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
                       ),
                     ],
@@ -304,12 +366,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
   Widget _prayerCard(int index, _PrayerSpec p) {
     final theme = Theme.of(context);
     final on = _adhan[p.key] == true && _master;
+    final isNext = _nextPrayerKey() == p.key;
     final muezzins = p.key == 'fajr'
         ? RafiqNotificationsService.fajrMuezzins
         : RafiqNotificationsService.generalMuezzins;
     final currentMuezzin =
         muezzins.any((m) => m.id == _muezzin[p.key]) ? _muezzin[p.key]! : muezzins.first.id;
-    final isPreviewing = _previewing == currentMuezzin;
 
     return FadeSlideIn(
       delay: Duration(milliseconds: 60 + index * 70),
@@ -320,7 +382,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           gradient: on
               ? LinearGradient(
                   colors: [
-                    ThalabTheme.foxOrange.withOpacity(0.12),
+                    p.color.withOpacity(0.14),
                     theme.cardColor,
                   ],
                   begin: Alignment.topRight,
@@ -330,7 +392,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           color: on ? null : theme.cardColor,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: on ? ThalabTheme.foxOrange.withOpacity(0.4) : theme.dividerColor,
+            color: isNext && on
+                ? p.color
+                : (on ? p.color.withOpacity(0.4) : theme.dividerColor),
+            width: isNext && on ? 1.6 : 1,
           ),
         ),
         child: Theme(
@@ -343,13 +408,30 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             leading: Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: ThalabTheme.foxOrange.withOpacity(on ? 0.22 : 0.10),
+                color: p.color.withOpacity(on ? 0.22 : 0.10),
                 shape: BoxShape.circle,
               ),
-              child: Icon(p.icon, color: ThalabTheme.foxOrange, size: 20),
+              child: Icon(p.icon, color: p.color, size: 20),
             ),
-            title: Text(p.name,
-                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+            title: Row(
+              children: [
+                Text(p.name,
+                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                if (isNext && on) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: p.color,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Text('الجاي',
+                        style: TextStyle(
+                            color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ],
+            ),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -381,80 +463,19 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               },
             ),
             children: [
-              DropdownButtonFormField<String>(
-                value: currentMuezzin,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'صوت المؤذن'),
-                items: muezzins
-                    .map((m) => DropdownMenuItem(
-                          value: m.id,
-                          child: Text(m.name, overflow: TextOverflow.ellipsis),
-                        ))
-                    .toList(),
-                onChanged: (v) {
-                  if (v == null) return;
-                  setState(() => _muezzin[p.key] = v);
-                  _save('prayer_muezzin_${p.key}', v);
-                },
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<int>(
-                      value: _beforeOptions.contains(_before[p.key]) ? _before[p.key] : 0,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'تنبيه قبل الأذان'),
-                      items: _beforeOptions
-                          .map((v) => DropdownMenuItem(
-                                value: v,
-                                child: Text(v == 0 ? 'بدون' : '$v دقيقة'),
-                              ))
-                          .toList(),
-                      onChanged: (v) {
-                        if (v == null) return;
-                        setState(() => _before[p.key] = v);
-                        _save('prayer_notif_${p.key}_before', v);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: DropdownButtonFormField<int>(
-                      value: _afterOptions.contains(_after[p.key]) ? _after[p.key] : 0,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'بعد الأذان (إقامة)'),
-                      items: _afterOptions
-                          .map((v) => DropdownMenuItem(
-                                value: v,
-                                child: Text(v == 0 ? 'بدون' : '$v دقيقة'),
-                              ))
-                          .toList(),
-                      onChanged: (v) {
-                        if (v == null) return;
-                        setState(() => _after[p.key] = v);
-                        _save('prayer_notif_${p.key}_after', v);
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: ThalabTheme.foxOrange,
-                    side: const BorderSide(color: ThalabTheme.foxOrange),
+                    foregroundColor: p.color,
+                    side: BorderSide(color: p.color),
                     minimumSize: const Size(0, 44),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                  onPressed: () => _previewMuezzin(p.key, currentMuezzin),
-                  icon: Icon(isPreviewing
-                      ? Icons.stop_circle_rounded
-                      : Icons.play_circle_fill_rounded),
-                  label: Text(isPreviewing ? 'إيقاف المعاينة' : 'استماع إلى هذا المؤذن',
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                  onPressed: () => _openPrayerSheet(p),
+                  icon: const Icon(Icons.tune_rounded),
+                  label: const Text('تخصيص المؤذن والتنبيهات',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
                 ),
               ),
             ],
@@ -462,6 +483,128 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
         ),
       ),
     );
+  }
+
+  /// شيت التخصيص: المؤذن + التنبيه قبل + الإقامة + معاينة، في مكان واحد بدل تمدد الكارت.
+  Future<void> _openPrayerSheet(_PrayerSpec p) async {
+    final muezzins = p.key == 'fajr'
+        ? RafiqNotificationsService.fajrMuezzins
+        : RafiqNotificationsService.generalMuezzins;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (sheetCtx, setSheet) {
+          final currentMuezzin =
+              muezzins.any((m) => m.id == _muezzin[p.key]) ? _muezzin[p.key]! : muezzins.first.id;
+          final isPreviewing = _previewing == currentMuezzin;
+          void changed() {
+            setState(() {});
+            setSheet(() {});
+          }
+
+          return SafeArea(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                  18, 4, 18, 18 + MediaQuery.of(sheetCtx).viewInsets.bottom),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('تخصيص أذان ${p.name}',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w900, color: p.color)),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<String>(
+                      value: currentMuezzin,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'صوت المؤذن'),
+                      items: muezzins
+                          .map((m) => DropdownMenuItem(
+                                value: m.id,
+                                child: Text(m.name, overflow: TextOverflow.ellipsis),
+                              ))
+                          .toList(),
+                      onChanged: (v) {
+                        if (v == null) return;
+                        setState(() => _muezzin[p.key] = v);
+                        _save('prayer_muezzin_${p.key}', v);
+                        changed();
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<int>(
+                            value: _beforeOptions.contains(_before[p.key]) ? _before[p.key] : 0,
+                            isExpanded: true,
+                            decoration: const InputDecoration(labelText: 'تنبيه قبل الأذان'),
+                            items: _beforeOptions
+                                .map((v) => DropdownMenuItem(
+                                      value: v,
+                                      child: Text(v == 0 ? 'بدون' : '$v دقيقة'),
+                                    ))
+                                .toList(),
+                            onChanged: (v) {
+                              if (v == null) return;
+                              setState(() => _before[p.key] = v);
+                              _save('prayer_notif_${p.key}_before', v);
+                              changed();
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: DropdownButtonFormField<int>(
+                            value: _afterOptions.contains(_after[p.key]) ? _after[p.key] : 0,
+                            isExpanded: true,
+                            decoration: const InputDecoration(labelText: 'الإقامة بعد الأذان'),
+                            items: _afterOptions
+                                .map((v) => DropdownMenuItem(
+                                      value: v,
+                                      child: Text(v == 0 ? 'بدون' : '$v دقيقة'),
+                                    ))
+                                .toList(),
+                            onChanged: (v) {
+                              if (v == null) return;
+                              setState(() => _after[p.key] = v);
+                              _save('prayer_notif_${p.key}_after', v);
+                              changed();
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: p.color,
+                        minimumSize: const Size(0, 48),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                      onPressed: () async {
+                        await _previewMuezzin(p.key, currentMuezzin);
+                        setSheet(() {});
+                      },
+                      icon: Icon(isPreviewing
+                          ? Icons.stop_circle_rounded
+                          : Icons.play_circle_fill_rounded),
+                      label: Text(isPreviewing ? 'إيقاف المعاينة' : 'استماع إلى هذا المؤذن',
+                          style: const TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (mounted) setState(() {});
   }
 
   Widget _miniChip(IconData icon, String text) {
