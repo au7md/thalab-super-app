@@ -56,6 +56,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
     'الألبومات',
     'المفضلة',
   ];
+  static const List<Color> _categoryColors = [
+    Color(0xFFE86A17),
+    Color(0xFF1E7E6C),
+    Color(0xFF7C3AED),
+    Color(0xFF0F766E),
+    Color(0xFFBE123C),
+  ];
   static const List<IconData> _categoryIcons = [
     Icons.apps_rounded,
     Icons.photo_rounded,
@@ -573,38 +580,18 @@ class _GalleryScreenState extends State<GalleryScreen> {
                     ),
 
                     SizedBox(
-                      height: 42,
+                      height: 92,
                       child: ListView.separated(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         scrollDirection: Axis.horizontal,
                         itemCount: _categories.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        separatorBuilder: (_, __) => const SizedBox(width: 12),
                         itemBuilder: (context, idx) {
                           final selected = _selectedCategory == idx;
-                          return ChoiceChip(
-                            avatar: Icon(
-                              _categoryIcons[idx],
-                              size: 16,
-                              color: selected ? Colors.white : ThalabTheme.foxOrange,
-                            ),
-                            label: Text(
-                              _categories[idx],
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.bold,
-                                color: selected ? Colors.white : _textColor,
-                              ),
-                            ),
-                            selected: selected,
-                            selectedColor: ThalabTheme.foxOrange,
-                            backgroundColor: _cardBg,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                              side: BorderSide(
-                                color: selected ? ThalabTheme.foxOrange : _borderColor,
-                              ),
-                            ),
-                            onSelected: (_) {
+                          final color = _categoryColors[idx % _categoryColors.length];
+                          return GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
                               setState(() {
                                 _selectedCategory = idx;
                                 _selectedAlbum = null;
@@ -612,6 +599,65 @@ class _GalleryScreenState extends State<GalleryScreen> {
                                 _selectedAssetIds.clear();
                               });
                             },
+                            child: SizedBox(
+                              width: 72,
+                              child: Column(
+                                children: [
+                                  AnimatedContainer(
+                                    duration: const Duration(milliseconds: 220),
+                                    width: 58,
+                                    height: 58,
+                                    padding: const EdgeInsets.all(3),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: selected
+                                          ? LinearGradient(
+                                              begin: Alignment.topRight,
+                                              end: Alignment.bottomLeft,
+                                              colors: [color, color.withOpacity(0.55)],
+                                            )
+                                          : null,
+                                      color: selected ? null : _cardBg,
+                                      border: Border.all(
+                                        color: selected ? Colors.transparent : _borderColor,
+                                      ),
+                                      boxShadow: selected
+                                          ? [
+                                              BoxShadow(
+                                                color: color.withOpacity(0.45),
+                                                blurRadius: 14,
+                                                offset: const Offset(0, 4),
+                                              ),
+                                            ]
+                                          : null,
+                                    ),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: selected ? color : color.withOpacity(0.14),
+                                      ),
+                                      child: Icon(
+                                        _categoryIcons[idx],
+                                        color: selected ? Colors.white : color,
+                                        size: 24,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    _categories[idx],
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
+                                      color: selected ? color : _textColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           );
                         },
                       ),
