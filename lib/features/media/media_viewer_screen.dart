@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show ImageFilter;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -907,15 +908,18 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                         child: SliderTheme(
                           data: SliderTheme.of(context).copyWith(
                             trackHeight: 2.5,
-                            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.5),
-                            overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
+                            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+                            activeTrackColor: ThalabTheme.foxOrange,
+                            inactiveTrackColor: Colors.white24,
+                            thumbColor: Colors.white,
                           ),
                           child: Slider(
                             value: posMs,
                             min: 0,
                             max: maxMs,
-                            activeColor: Colors.white,
-                            inactiveColor: Colors.white30,
+                            activeColor: ThalabTheme.foxOrange,
+                            inactiveColor: Colors.white24,
                             onChanged: (v) {
                               _controller!.seekTo(Duration(milliseconds: v.toInt()));
                             },
@@ -941,7 +945,18 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                   ),
                   const SizedBox(height: 8),
 
-                  Row(
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(28),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.38),
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(color: Colors.white12),
+                        ),
+                        child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       IconButton(
@@ -963,23 +978,28 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                           val.isPlaying ? _controller!.pause() : _controller!.play();
                         },
                         child: Container(
-                          width: 64,
-                          height: 64,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
+                          width: 70,
+                          height: 70,
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFFFF8A3D), ThalabTheme.foxOrange],
+                            ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black38,
-                                blurRadius: 12,
-                                offset: Offset(0, 4),
+                                color: ThalabTheme.foxOrange.withOpacity(0.55),
+                                blurRadius: 22,
+                                spreadRadius: 1,
+                                offset: const Offset(0, 6),
                               ),
                             ],
                           ),
                           child: Icon(
                             val.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                            color: Colors.black,
-                            size: 38,
+                            color: Colors.white,
+                            size: 40,
                           ),
                         ),
                       ),
@@ -998,6 +1018,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                         onPressed: () => _seekRelative(10),
                       ),
                     ],
+                  ),
+                      ),
+                    ),
                   ),
                 ],
               ),
