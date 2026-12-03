@@ -29,6 +29,7 @@ dependencies:
   just_audio: ^0.9.42
   local_auth: ^2.2.0
   pdf: ^3.11.1
+  image: ^4.2.0
 
 dev_dependencies:
   flutter_test:

@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
+import 'photo_editor_screen.dart';
 
 class MediaViewerScreen extends StatefulWidget {
   final List<AssetEntity> assets;
@@ -86,24 +87,67 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   }
 
   Future<void> _shareCurrent(AssetEntity asset) async {
-    final file = await asset.file;
+    final file = await asset.originFile ?? await asset.file;
     if (file != null) {
       await Share.shareXFiles([XFile(file.path)]);
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تعذّر تجهيز الملف للمشاركة')),
+      );
     }
   }
 
   Future<void> _deleteCurrent(AssetEntity asset) async {
-    final deleted = await PhotoManager.editor.deleteWithIds([asset.id]);
-    if (deleted.isNotEmpty && mounted) {
-      setState(() {
-        _items.removeAt(_currentIndex);
-        if (_items.isEmpty) {
-          Navigator.pop(context);
-        } else if (_currentIndex >= _items.length) {
-          _currentIndex = _items.length - 1;
-        }
-      });
+    final isVideo = asset.type == AssetType.video;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: const Text('حذف من الجهاز؟',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+        content: Text(
+          isVideo ? 'سيتم حذف هذا الفيديو نهائيًا من جهازك.' : 'سيتم حذف هذه الصورة نهائيًا من جهازك.',
+          style: const TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('حذف',
+                style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    List<String> deleted = [];
+    try {
+      deleted = await PhotoManager.editor.deleteWithIds([asset.id]);
+    } catch (e) {
+      debugPrint('viewer delete: $e');
     }
+    if (!mounted) return;
+    if (deleted.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('لم يتم حذف الملف')),
+      );
+      return;
+    }
+    final i = _items.indexWhere((a) => a.id == asset.id);
+    if (i < 0) return;
+    if (_items.length == 1) {
+      Navigator.pop(context);
+      return;
+    }
+    setState(() {
+      _items.removeAt(i);
+      if (_currentIndex >= _items.length) _currentIndex = _items.length - 1;
+      _favoriteIds.remove(asset.id);
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('gallery_favorite_ids', _favoriteIds.toList());
   }
 
   void _goToNext() {
@@ -148,6 +192,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             const Text('تفاصيل الملف والبيانات',
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
             const SizedBox(height: 14),
+            _InfoLine(label: 'الاسم', value: asset.title ?? '-'),
             _InfoLine(label: 'النوع', value: asset.type == AssetType.video ? 'فيديو' : 'صورة'),
             _InfoLine(label: 'الأبعاد', value: '${asset.width} × ${asset.height} بكسل'),
             _InfoLine(label: 'الحجم', value: '$sizeMb ميجابايت'),
@@ -166,12 +211,17 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     if (file == null || !mounted) return;
 
     if (asset.type == AssetType.image) {
-      await Navigator.push(
+      final saved = await Navigator.push<AssetEntity?>(
         context,
         MaterialPageRoute(
-          builder: (_) => _ProPhotoEditorScreen(imageFile: file),
+          builder: (_) => ProPhotoEditorScreen(imageFile: file),
         ),
       );
+      // النسخة المعدّلة تظهر فورًا في مكان الصورة، والأصل يبقى بجانبها
+      if (saved != null && mounted) {
+        setState(() => _items.insert(_currentIndex, saved));
+      }
+      return;
     } else if (asset.type == AssetType.video) {
       await Navigator.push(
         context,
@@ -540,6 +590,11 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
             fit: BoxFit.contain,
             filterQuality: FilterQuality.high,
             gaplessPlayback: true,
+            errorBuilder: (_, __, ___) => const Icon(
+              Icons.broken_image_outlined,
+              color: Colors.white38,
+              size: 64,
+            ),
           ),
         ),
       ),
@@ -588,6 +643,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
 
   VideoPlayerController? _controller;
   bool _isReady = false;
+  bool _failed = false;
   bool _isLandscape = false;
   bool _isZoomFill = false;
   double _playbackSpeed = 1.0;
@@ -632,7 +688,14 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
     if (file == null || !mounted) return;
 
     final ctrl = VideoPlayerController.file(file);
-    await ctrl.initialize();
+    try {
+      await ctrl.initialize();
+    } catch (e) {
+      debugPrint('video init: $e');
+      await ctrl.dispose();
+      if (mounted) setState(() => _failed = true);
+      return;
+    }
     ctrl.setLooping(_isLooping);
     if (widget.isActivePage) {
       await ctrl.play();
@@ -714,6 +777,11 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (_failed) {
+      return const Center(
+        child: Text('تعذّر تشغيل هذا الفيديو', style: TextStyle(color: Colors.white70)),
+      );
+    }
     if (!_isReady || _controller == null) {
       return const Center(
         child: CircularProgressIndicator(color: ThalabTheme.foxOrange),
@@ -839,7 +907,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
             Positioned(
               left: 14,
               right: 14,
-              bottom: 24,
+              bottom: 24 + MediaQuery.of(context).padding.bottom,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -1248,378 +1316,6 @@ class _CropMaskPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CropMaskPainter oldDelegate) =>
       oldDelegate.cropRect != cropRect;
-}
-
-// =========================================================================
-// استوديو تحرير الصور المتكامل
-// =========================================================================
-class _ProPhotoEditorScreen extends StatefulWidget {
-  final File imageFile;
-  const _ProPhotoEditorScreen({required this.imageFile});
-
-  @override
-  State<_ProPhotoEditorScreen> createState() => _ProPhotoEditorScreenState();
-}
-
-class _ProPhotoEditorScreenState extends State<_ProPhotoEditorScreen> {
-  final GlobalKey _captureKey = GlobalKey();
-  int _activeToolTab = 0;
-  Rect _cropRect = const Rect.fromLTWH(0, 0, 1, 1);
-  int _aspectIndex = 0;
-  double _fineAngleDeg = 0.0;
-  int _quarterTurns = 0;
-  bool _flipH = false;
-
-  double _brightness = 0.0;
-  bool _compareOriginal = false;
-  double _contrast = 1.0;
-  double _saturation = 1.0;
-  int _filterIdx = 0;
-  bool _isSaving = false;
-
-  static const List<String> _aspectLabels = ['حر', 'أصلي', '1:1', '4:3', '3:4', '16:9'];
-  static const List<double?> _aspectValues = [null, null, 1.0, 4 / 3, 3 / 4, 16 / 9];
-  static const List<String> _filterNames = ['أصلي', 'دافئ', 'سينمائي', 'أبيض وأسود', 'حيوي'];
-
-  void _resetAll() {
-    setState(() {
-      _cropRect = const Rect.fromLTWH(0, 0, 1, 1);
-      _aspectIndex = 0;
-      _fineAngleDeg = 0.0;
-      _quarterTurns = 0;
-      _flipH = false;
-      _brightness = 0.0;
-      _contrast = 1.0;
-      _saturation = 1.0;
-      _filterIdx = 0;
-    });
-  }
-
-  List<double> _buildCombinedMatrix() {
-    final b = _brightness * 255.0;
-    final c = _contrast;
-    final t = (1.0 - c) * 128.0 + b;
-    final s = _saturation;
-    final sr = (1 - s) * 0.3086;
-    final sg = (1 - s) * 0.6094;
-    final sb = (1 - s) * 0.0820;
-
-    double rWarm = 1.0, bWarm = 1.0;
-    if (_filterIdx == 1) {
-      rWarm = 1.12;
-      bWarm = 0.88;
-    } else if (_filterIdx == 2) {
-      rWarm = 0.94;
-      bWarm = 1.15;
-    }
-
-    if (_filterIdx == 3) {
-      return [
-        0.33 * c, 0.59 * c, 0.11 * c, 0, t,
-        0.33 * c, 0.59 * c, 0.11 * c, 0, t,
-        0.33 * c, 0.59 * c, 0.11 * c, 0, t,
-        0, 0, 0, 1, 0,
-      ];
-    }
-
-    final extraC = _filterIdx == 4 ? c * 1.18 : c;
-    return [
-      (sr + s) * extraC * rWarm, sg * extraC, sb * extraC, 0, t,
-      sr * extraC, (sg + s) * extraC, sb * extraC, 0, t,
-      sr * extraC, sg * extraC, (sb + s) * extraC * bWarm, 0, t,
-      0, 0, 0, 1, 0,
-    ];
-  }
-
-  Future<void> _saveCroppedAndEdited() async {
-    if (_isSaving) return;
-    setState(() => _isSaving = true);
-    try {
-      final boundary =
-          _captureKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
-      if (boundary != null) {
-        final ui.Image fullImg = await boundary.toImage(pixelRatio: 2.5);
-        final srcRect = Rect.fromLTWH(
-          _cropRect.left * fullImg.width,
-          _cropRect.top * fullImg.height,
-          (_cropRect.width * fullImg.width).clamp(10.0, fullImg.width.toDouble()),
-          (_cropRect.height * fullImg.height).clamp(10.0, fullImg.height.toDouble()),
-        );
-
-        final recorder = ui.PictureRecorder();
-        final canvas = Canvas(recorder);
-        final dstRect = Rect.fromLTWH(0, 0, srcRect.width, srcRect.height);
-        canvas.drawImageRect(fullImg, srcRect, dstRect, Paint());
-        final croppedImg = await recorder
-            .endRecording()
-            .toImage(srcRect.width.round(), srcRect.height.round());
-        final byteData = await croppedImg.toByteData(format: ui.ImageByteFormat.png);
-
-        if (byteData != null) {
-          await PhotoManager.editor.saveImage(
-            byteData.buffer.asUint8List(),
-            filename: 'Thalab_Photo_${DateTime.now().millisecondsSinceEpoch}.png',
-          );
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('تم حفظ الصورة المقصوصة والمعدلة في المعرض ✓')),
-            );
-            Navigator.pop(context);
-          }
-        }
-      }
-    } finally {
-      if (mounted) setState(() => _isSaving = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final rad = _fineAngleDeg * math.pi / 180.0;
-    final scaleFix = 1.0 + (_fineAngleDeg.abs() / 45.0) * 0.42;
-
-    return Scaffold(
-      backgroundColor: const Color(0xFF101010),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF101010),
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text('استوديو تحرير الصورة',
-            style: TextStyle(color: Colors.white, fontSize: 16)),
-        actions: [
-          Tooltip(
-            message: 'اضغط مطولاً لمقارنة الأصل',
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onLongPressStart: (_) {
-                Haptics.selectionClick();
-                setState(() => _compareOriginal = true);
-              },
-              onLongPressEnd: (_) => setState(() => _compareOriginal = false),
-              onLongPressCancel: () => setState(() => _compareOriginal = false),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Icon(
-                  _compareOriginal ? Icons.visibility_rounded : Icons.visibility_outlined,
-                  color: _compareOriginal ? ThalabTheme.foxOrange : Colors.white70,
-                ),
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: 'إعادة ضبط',
-            icon: const Icon(Icons.restore_rounded, color: Colors.white70),
-            onPressed: _resetAll,
-          ),
-          TextButton.icon(
-            onPressed: _isSaving ? null : _saveCroppedAndEdited,
-            icon: const Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
-            label: Text(
-              _isSaving ? 'جاري الحفظ...' : 'حفظ',
-              style: const TextStyle(
-                color: ThalabTheme.foxOrange,
-                fontWeight: FontWeight.bold,
-                fontSize: 15,
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-              child: Center(
-                child: _InteractiveCropFrame(
-                  normalizedRect: _cropRect,
-                  lockedAspectRatio: _aspectValues[_aspectIndex],
-                  onRectChanged: (r) => setState(() => _cropRect = r),
-                  child: RepaintBoundary(
-                    key: _captureKey,
-                    child: ClipRect(
-                      child: Transform(
-                        alignment: Alignment.center,
-                        transform: Matrix4.identity()
-                          ..scale(_flipH ? -scaleFix : scaleFix, scaleFix)
-                          ..rotateZ(rad),
-                        child: RotatedBox(
-                          quarterTurns: _quarterTurns,
-                          child: ColorFiltered(
-                            colorFilter: ColorFilter.matrix(_compareOriginal
-                                ? const <double>[1,0,0,0,0, 0,1,0,0,0, 0,0,1,0,0, 0,0,0,1,0]
-                                : _buildCombinedMatrix()),
-                            child: Image.file(widget.imageFile, fit: BoxFit.contain),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 26),
-            decoration: const BoxDecoration(
-              color: Color(0xFF1A1A1A),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (_activeToolTab == 0) ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      IconButton(
-                        tooltip: 'تدوير 90°',
-                        icon: const Icon(Icons.rotate_right_rounded, color: Colors.white),
-                        onPressed: () => setState(() => _quarterTurns = (_quarterTurns + 1) % 4),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white10,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          '${_fineAngleDeg.round()}°',
-                          style: const TextStyle(
-                            color: ThalabTheme.foxOrange,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'قلب أفقي',
-                        icon: const Icon(Icons.flip_rounded, color: Colors.white),
-                        onPressed: () => setState(() => _flipH = !_flipH),
-                      ),
-                    ],
-                  ),
-                  Slider(
-                    value: _fineAngleDeg,
-                    min: -45,
-                    max: 45,
-                    activeColor: ThalabTheme.foxOrange,
-                    inactiveColor: Colors.white24,
-                    onChanged: (v) => setState(() => _fineAngleDeg = v),
-                  ),
-                  SizedBox(
-                    height: 36,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _aspectLabels.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (context, idx) {
-                        final active = _aspectIndex == idx;
-                        return ChoiceChip(
-                          label: Text(
-                            _aspectLabels[idx],
-                            style: TextStyle(
-                              color: active ? Colors.white : Colors.white70,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          selected: active,
-                          selectedColor: ThalabTheme.foxOrange,
-                          backgroundColor: const Color(0xFF282828),
-                          onSelected: (_) {
-                            setState(() {
-                              _aspectIndex = idx;
-                              if (idx == 0 || idx == 1) {
-                                _cropRect = const Rect.fromLTWH(0, 0, 1, 1);
-                              } else {
-                                _cropRect = const Rect.fromLTWH(0.1, 0.1, 0.8, 0.8);
-                              }
-                            });
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                ] else if (_activeToolTab == 1) ...[
-                  _SliderRow(
-                    label: 'السطوع',
-                    value: _brightness,
-                    min: -0.4,
-                    max: 0.4,
-                    onChanged: (v) => setState(() => _brightness = v),
-                  ),
-                  _SliderRow(
-                    label: 'التباين',
-                    value: _contrast,
-                    min: 0.6,
-                    max: 1.5,
-                    onChanged: (v) => setState(() => _contrast = v),
-                  ),
-                  _SliderRow(
-                    label: 'التشبع',
-                    value: _saturation,
-                    min: 0.0,
-                    max: 1.8,
-                    onChanged: (v) => setState(() => _saturation = v),
-                  ),
-                ] else ...[
-                  SizedBox(
-                    height: 40,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _filterNames.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (context, idx) {
-                        final active = _filterIdx == idx;
-                        return ChoiceChip(
-                          label: Text(
-                            _filterNames[idx],
-                            style: TextStyle(
-                              color: active ? Colors.white : Colors.white70,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          selected: active,
-                          selectedColor: ThalabTheme.foxOrange,
-                          backgroundColor: const Color(0xFF282828),
-                          onSelected: (_) => setState(() => _filterIdx = idx),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _ToolTabBtn(
-                      icon: Icons.crop_rotate_rounded,
-                      label: 'قص وتدوير',
-                      selected: _activeToolTab == 0,
-                      onTap: () => setState(() => _activeToolTab = 0),
-                    ),
-                    _ToolTabBtn(
-                      icon: Icons.tune_rounded,
-                      label: 'الإضاءة',
-                      selected: _activeToolTab == 1,
-                      onTap: () => setState(() => _activeToolTab = 1),
-                    ),
-                    _ToolTabBtn(
-                      icon: Icons.filter_vintage_rounded,
-                      label: 'فلاتر',
-                      selected: _activeToolTab == 2,
-                      onTap: () => setState(() => _activeToolTab = 2),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 // =========================================================================
