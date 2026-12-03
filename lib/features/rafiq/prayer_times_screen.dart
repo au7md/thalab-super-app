@@ -647,7 +647,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
+                      Expanded(child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
@@ -670,7 +670,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                             style: TextStyle(color: pVisual.accentText, fontSize: 11.5),
                           ),
                         ],
-                      ),
+                      ),),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [

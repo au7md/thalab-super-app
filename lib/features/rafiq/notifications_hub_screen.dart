@@ -381,7 +381,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           gradient: on
               ? LinearGradient(
                   colors: [
-                    p.color.withOpacity(0.14),
+                    ThalabTheme.foxOrange.withOpacity(0.06),
                     theme.cardColor,
                   ],
                   begin: Alignment.topRight,
