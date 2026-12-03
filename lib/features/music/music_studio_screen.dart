@@ -323,7 +323,11 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                 title: cleanAudioTitle(item['title']?.toString() ?? 'ملف صوتي'),
                 subtitle: isThalabRec
                     ? 'تسجيلات الثعلب • Music'
-                    : (item['artist']?.toString() ?? folder),
+                    : (() {
+                        final a = item['artist']?.toString().trim() ?? '';
+                        if (a.isEmpty || a == '<unknown>' || a == 'More') return 'تسجيل صوتي';
+                        return a;
+                      })(),
                 folder: folder,
                 path: path,
                 durationSeconds: (item['durationSec'] as int?) ?? 0,
@@ -1092,7 +1096,11 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                 ),
                 const SizedBox(height: 14),
 
-                Row(
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width - 48,
+                    child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     IconButton(
@@ -1199,16 +1207,16 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                     ),
                   ],
                 ),
+                  ),
+                ),
                 const SizedBox(height: 12),
 
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 4,
-                  runSpacing: 2,
+                Row(
                   children: [0.75, 1.0, 1.25, 1.5, 2.0].map((sp) {
                     final active = _playbackSpeed == sp;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                    return Expanded(
+                      child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
                       child: ChoiceChip(
                         label: Text(
                           '${sp}x',
@@ -1227,6 +1235,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                           setSheetState(() {});
                         },
                       ),
+                    ),
                     );
                   }).toList(),
                 ),
