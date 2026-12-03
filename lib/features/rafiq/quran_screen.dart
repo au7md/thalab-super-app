@@ -619,7 +619,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                             ),
                           ),
                           Text(
-                            'الورد اليومي ($pagesPerDay ص) • المنجز $_completedPagesCount / 604',
+                            'ورد اليوم $pagesPerDay ص  •  $_completedPagesCount من 604',
                             style: const TextStyle(color: Colors.white70, fontSize: 11),
                           ),
                           const SizedBox(height: 8),
@@ -646,13 +646,20 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Text(
-                        'متابعة',
-                        style: TextStyle(
-                          color: ThalabTheme.foxOrange,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.play_arrow_rounded, color: ThalabTheme.foxOrange, size: 18),
+                          SizedBox(width: 2),
+                          Text(
+                            'متابعة',
+                            style: TextStyle(
+                              color: ThalabTheme.foxOrange,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
