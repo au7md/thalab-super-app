@@ -633,7 +633,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
 
     final ctrl = VideoPlayerController.file(file);
     await ctrl.initialize();
-    ctrl.setLooping(true);
+    ctrl.setLooping(_isLooping);
     if (widget.isActivePage) {
       await ctrl.play();
     }
