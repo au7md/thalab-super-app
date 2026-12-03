@@ -1492,44 +1492,42 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               Text('إعدادات عرض المصحف',
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: textColor)),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Center(child: Text('المصحف المصور (الافتراضي)')),
-                      selected: _isImageMushaf,
-                      selectedColor: ThalabTheme.foxOrange,
-                      labelStyle: TextStyle(
-                        color: _isImageMushaf ? Colors.white : textColor,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      onSelected: (_) async {
-                        final prefs = await SharedPreferences.getInstance();
-                        await prefs.setBool('quran_is_image_mode', true);
-                        setState(() => _isImageMushaf = true);
-                        setModalState(() {});
-                      },
-                    ),
+              SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  style: SegmentedButton.styleFrom(
+                    selectedBackgroundColor: ThalabTheme.foxOrange,
+                    selectedForegroundColor: Colors.white,
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Center(child: Text('النص العثماني (أميري)')),
-                      selected: !_isImageMushaf,
-                      selectedColor: ThalabTheme.foxOrange,
-                      labelStyle: TextStyle(
-                        color: !_isImageMushaf ? Colors.white : textColor,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      onSelected: (_) async {
-                        final prefs = await SharedPreferences.getInstance();
-                        await prefs.setBool('quran_is_image_mode', false);
-                        setState(() => _isImageMushaf = false);
-                        setModalState(() {});
-                      },
+                  segments: const [
+                    ButtonSegment<bool>(
+                      value: true,
+                      label: Text('المصور', style: TextStyle(fontWeight: FontWeight.bold)),
+                      icon: Icon(Icons.image_outlined),
                     ),
-                  ),
-                ],
+                    ButtonSegment<bool>(
+                      value: false,
+                      label: Text('العثماني', style: TextStyle(fontWeight: FontWeight.bold)),
+                      icon: Icon(Icons.text_fields_rounded),
+                    ),
+                  ],
+                  selected: {_isImageMushaf},
+                  onSelectionChanged: (sel) async {
+                    final v = sel.first;
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool('quran_is_image_mode', v);
+                    setState(() => _isImageMushaf = v);
+                    setModalState(() {});
+                  },
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _isImageMushaf
+                    ? 'المصور: صفحات المصحف كما هي في المصحف المطبوع.'
+                    : 'العثماني: نص قابل للتحديد والنسخ، ويمكن تكبير حجمه.',
+                style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
               ),
               const SizedBox(height: 14),
               if (!_isImageMushaf) ...[
