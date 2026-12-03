@@ -1657,13 +1657,25 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
     required double endSec,
   }) async {
     try {
-      return await _videoEditChannel.invokeMethod<String>('trim', {
+      final out = await _videoEditChannel.invokeMethod<String>('trim', {
         'input': widget.videoFile.path,
         'output': outputPath,
         'startMs': (startSec * 1000).round(),
         'endMs': (endSec * 1000).round(),
         'audioOnly': audioOnly,
       });
+      // الفيديو المقصوص لازم يتسجل في MediaStore عشان يظهر في المعرض (الصوت بيفضل في مجلد الصوتيات).
+      if (out != null && !audioOnly) {
+        try {
+          await PhotoManager.editor.saveVideo(
+            File(out),
+            title: 'Thalab_Video_${DateTime.now().millisecondsSinceEpoch}',
+          );
+        } catch (e) {
+          debugPrint('saveVideo to gallery failed: $e');
+        }
+      }
+      return out;
     } on PlatformException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
