@@ -56,6 +56,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
     'الألبومات',
     'المفضلة',
   ];
+  static const List<IconData> _categoryIcons = [
+    Icons.apps_rounded,
+    Icons.photo_rounded,
+    Icons.videocam_rounded,
+    Icons.photo_album_rounded,
+    Icons.favorite_rounded,
+  ];
 
   @override
   void initState() {
@@ -575,6 +582,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
                         itemBuilder: (context, idx) {
                           final selected = _selectedCategory == idx;
                           return ChoiceChip(
+                            avatar: Icon(
+                              _categoryIcons[idx],
+                              size: 16,
+                              color: selected ? Colors.white : ThalabTheme.foxOrange,
+                            ),
                             label: Text(
                               _categories[idx],
                               style: TextStyle(

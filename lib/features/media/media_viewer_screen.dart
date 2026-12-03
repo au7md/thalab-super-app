@@ -60,6 +60,9 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     super.dispose();
   }
 
+  /// يتغير بعد كل تعديل فيتجدد عرض الصفحة الحالية (صورة أو فيديو) بالنسخة الجديدة.
+  int _reloadToken = 0;
+
   Future<void> _loadFavorites() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getStringList('gallery_favorite_ids') ?? [];
@@ -176,6 +179,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         ),
       );
     }
+    if (mounted) setState(() => _reloadToken++);
   }
 
   @override
@@ -322,6 +326,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               final asset = _items[index];
               if (asset.type == AssetType.video) {
                 return _CinematicVideoPage(
+                  key: ValueKey('${asset.id}_$_reloadToken'),
                   asset: asset,
                   isActivePage: index == _currentIndex,
                   chromeVisible: _chromeVisible,
@@ -336,7 +341,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                 );
               }
               return _ZoomablePhotoPage(
-                key: ValueKey(asset.id),
+                key: ValueKey('${asset.id}_$_reloadToken'),
                 asset: asset,
                 onToggleChrome: () => setState(() => _chromeVisible = !_chromeVisible),
                 onZoomChanged: (z) {
@@ -2295,17 +2300,30 @@ class _ViewerActionBtn extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(18),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 4),
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [color.withOpacity(0.32), color.withOpacity(0.10)],
+                ),
+                border: Border.all(color: color.withOpacity(0.5)),
+              ),
+              child: Icon(icon, color: color, size: 22),
+            ),
+            const SizedBox(height: 6),
             Text(
               label,
-              style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold),
+              style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800),
             ),
           ],
         ),
