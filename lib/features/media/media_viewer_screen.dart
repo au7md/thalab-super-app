@@ -433,7 +433,7 @@ class _ZoomablePhotoPage extends StatefulWidget {
   final ValueChanged<bool> onZoomChanged;
 
   const _ZoomablePhotoPage({
-    super.key,
+    super.key, // <--- تم إضافة هذا السطر هنا
     required this.asset,
     required this.onToggleChrome,
     required this.onZoomChanged,
@@ -564,6 +564,7 @@ class _CinematicVideoPage extends StatefulWidget {
   final VoidCallback onOpenEditor;
 
   const _CinematicVideoPage({
+    super.key, // <--- تم إضافة هذا السطر هنا لحل المشكلة
     required this.asset,
     required this.isActivePage,
     required this.chromeVisible,
