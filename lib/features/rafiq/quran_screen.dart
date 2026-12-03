@@ -276,8 +276,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                   const SizedBox(height: 18),
                   Center(
                     child: SizedBox(
-                      width: 150,
-                      height: 150,
+                      width: 120,
+                      height: 120,
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
@@ -288,7 +288,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                             builder: (_, v, __) => SizedBox.expand(
                               child: CircularProgressIndicator(
                                 value: v,
-                                strokeWidth: 11,
+                                strokeWidth: 9,
                                 backgroundColor: _borderColor,
                                 valueColor: const AlwaysStoppedAnimation<Color>(
                                     ThalabTheme.foxOrange),
@@ -301,7 +301,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                               Text(
                                 '${(pct * 100).round()}%',
                                 style: TextStyle(
-                                  fontSize: 28,
+                                  fontSize: 22,
                                   fontWeight: FontWeight.w900,
                                   color: _textColor,
                                 ),
@@ -359,12 +359,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'ورد يومي: $pagesPerDay صفحة',
-                    style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
-                  ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   if (!finished)
                     Container(
                       padding: const EdgeInsets.all(14),
@@ -387,7 +382,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('ورد اليوم',
+                                Text('ورد اليوم ($pagesPerDay ص)',
                                     style: TextStyle(fontSize: 11, color: thalabMuted(context))),
                                 Text(
                                   '${quran.getSurahNameArabic(startData['surah'])} : ${startData['start']}',
