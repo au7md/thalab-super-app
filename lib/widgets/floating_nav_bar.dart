@@ -40,7 +40,16 @@ class ThalabFloatingNavBar extends StatelessWidget {
                 duration: const Duration(milliseconds: 420),
                 curve: Curves.easeOutBack,
                 alignment: AlignmentDirectional(x, 0),
-                child: FoxMascot(size: 40, mood: _moods[currentIndex.clamp(0, 3)]),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Theme.of(context).cardColor,
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 3)),
+                    ],
+                  ),
+                  child: FoxMascot(size: 40, mood: _moods[currentIndex.clamp(0, 3)]),
+                ),
               ),
             ),
           ),

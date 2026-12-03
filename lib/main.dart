@@ -373,7 +373,7 @@ class _RafiqTabState extends State<RafiqTab> {
         badge: 'ذكر مستمر',
         icon: Icons.self_improvement_rounded,
         tabIndex: 0,
-        gradient: const [Color(0xFF0369A1), Color(0xFF0284C7)],
+        gradient: const [Color(0xFFB45309), Color(0xFFE86A17)],
       );
     }
   }
@@ -503,7 +503,7 @@ class _RafiqTabState extends State<RafiqTab> {
                   child: Text('التزامك بالصلاة (7 أيام)',
                       style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5)),
                 ),
-                Text('$doneDays يوم كامل',
+                Text('$doneDays من 7 أيام كاملة',
                     style: const TextStyle(
                         fontSize: 11.5, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
               ],
@@ -864,11 +864,14 @@ class _RafiqTabState extends State<RafiqTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      _greetingLine(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, height: 1.25),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        _greetingLine(),
+                        maxLines: 1,
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
