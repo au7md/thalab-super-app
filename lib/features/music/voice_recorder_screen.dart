@@ -9,6 +9,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/haptics.dart';
+import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import 'audio_channel_hub.dart';
@@ -194,7 +195,16 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     if (_previewPlaying) await _preview.pause();
     final granted = await _hub.invoke<bool>('ensureRecordPermission') ?? false;
     if (!granted) {
-      _toast('نحتاج صلاحية الميكروفون لبدء التسجيل');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: const Text('نحتاج صلاحية الميكروفون لبدء التسجيل'),
+          action: SnackBarAction(
+            label: 'الإعدادات',
+            onPressed: () => RafiqNotificationsService.instance.nativeAction('openAppSettings'),
+          ),
+        ));
       return;
     }
     final dir = await getApplicationDocumentsDirectory();

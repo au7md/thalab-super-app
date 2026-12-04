@@ -44,6 +44,25 @@ class MainActivity : FlutterFragmentActivity() {
     private var studioChannel: MethodChannel? = null
     private var mediaSession: MediaSession? = null
 
+    // نتائج الأذونات المعلّقة: الـ Dart ينتظر ردّ المستخدم على نافذة الإذن
+    private var pendingRecPermResult: MethodChannel.Result? = null
+    private var pendingAudioPermResult: MethodChannel.Result? = null
+
+    companion object {
+        private const val REQ_REC_PERMS = 501
+        private const val REQ_AUDIO_PERMS = 502
+    }
+
+    private fun hasMicPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun audioReadPermission(): String =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_AUDIO
+        else Manifest.permission.READ_EXTERNAL_STORAGE
+
+    private fun hasAudioReadPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, audioReadPermission()) == PackageManager.PERMISSION_GRANTED
+
     private val actionReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             runOnUiThread {
@@ -139,6 +158,29 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(false)
                     }
                 }
+                "ensureRecordPermission" -> {
+                    if (hasMicPermission()) {
+                        result.success(true)
+                    } else {
+                        pendingRecPermResult?.success(false)
+                        pendingRecPermResult = result
+                        val perms = mutableListOf(Manifest.permission.RECORD_AUDIO)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            perms.add(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        ActivityCompat.requestPermissions(this, perms.toTypedArray(), REQ_REC_PERMS)
+                    }
+                }
+                "hasAudioPermission" -> result.success(hasAudioReadPermission())
+                "requestAudioPermission" -> {
+                    if (hasAudioReadPermission()) {
+                        result.success(true)
+                    } else {
+                        pendingAudioPermResult?.success(false)
+                        pendingAudioPermResult = result
+                        ActivityCompat.requestPermissions(this, arrayOf(audioReadPermission()), REQ_AUDIO_PERMS)
+                    }
+                }
                 "getDeviceAudios" -> {
                     val perm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         Manifest.permission.READ_MEDIA_AUDIO
@@ -146,7 +188,6 @@ class MainActivity : FlutterFragmentActivity() {
                         Manifest.permission.READ_EXTERNAL_STORAGE
                     }
                     if (ContextCompat.checkSelfPermission(this, perm) != PackageManager.PERMISSION_GRANTED) {
-                        ActivityCompat.requestPermissions(this, arrayOf(perm), 402)
                         result.success(ArrayList<Any>())
                         return@setMethodCallHandler
                     }
@@ -222,8 +263,8 @@ class MainActivity : FlutterFragmentActivity() {
                         recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
                         recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
                         recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                        recorder.setAudioEncodingBitRate(128000)
-                        recorder.setAudioSamplingRate(44100)
+                        recorder.setAudioEncodingBitRate(call.argument<Int>("bitrate") ?: 128000)
+                        recorder.setAudioSamplingRate(call.argument<Int>("sampleRate") ?: 44100)
                         recorder.setOutputFile(path)
                         recorder.prepare()
                         recorder.start()
@@ -232,6 +273,8 @@ class MainActivity : FlutterFragmentActivity() {
                         currentRecordTitle = title
                         isRecPaused = false
                         showRecordingNotification(title, false)
+                        // خدمة أمامية بنوع الميكروفون: التسجيل يكمل وإحنا في الخلفية أو الشاشة مقفولة
+                        AudioForegroundService.start(this, AudioForegroundService.MODE_REC)
                         result.success(true)
                     } catch (e: Exception) {
                         result.error("REC_ERR", e.message, null)
@@ -380,6 +423,7 @@ class MainActivity : FlutterFragmentActivity() {
                 mediaRecorder?.pause()
                 isRecPaused = true
                 showRecordingNotification(currentRecordTitle ?: "تسجيل الثعلب", true)
+                AudioForegroundService.detach(this, AudioForegroundService.MODE_REC)
             }
         } catch (_: Exception) {}
     }
@@ -390,11 +434,13 @@ class MainActivity : FlutterFragmentActivity() {
                 mediaRecorder?.resume()
                 isRecPaused = false
                 showRecordingNotification(currentRecordTitle ?: "تسجيل الثعلب", false)
+                AudioForegroundService.start(this, AudioForegroundService.MODE_REC)
             }
         } catch (_: Exception) {}
     }
 
     private fun stopAndExportRecordingInternal(): String {
+        AudioForegroundService.stop(this, AudioForegroundService.MODE_REC)
         try {
             mediaRecorder?.stop()
             mediaRecorder?.release()
@@ -409,6 +455,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun cancelRecordingInternal() {
+        AudioForegroundService.stop(this, AudioForegroundService.MODE_REC)
         try {
             mediaRecorder?.stop()
             mediaRecorder?.release()
@@ -493,8 +540,10 @@ class MainActivity : FlutterFragmentActivity() {
             .addAction(0, "حفظ وإنهاء", stopIntent)
             .addAction(0, "إلغاء", cancelIntent)
 
+        val notification = builder.build()
+        AudioForegroundService.recNotification = notification
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(9091, builder.build())
+        nm.notify(9091, notification)
     }
 
     private fun dismissRecordingNotification() {
@@ -577,6 +626,24 @@ class MainActivity : FlutterFragmentActivity() {
         muxer.stop()
         muxer.release()
         extractor.release()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        when (requestCode) {
+            REQ_REC_PERMS -> {
+                pendingRecPermResult?.success(hasMicPermission())
+                pendingRecPermResult = null
+            }
+            REQ_AUDIO_PERMS -> {
+                pendingAudioPermResult?.success(hasAudioReadPermission())
+                pendingAudioPermResult = null
+            }
+        }
     }
 
     override fun onDestroy() {

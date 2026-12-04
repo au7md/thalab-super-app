@@ -1,9 +1,7 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../../core/haptics.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quran/quran.dart' as quran;
@@ -13,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import 'verse_card.dart';
 
 class QuranScreen extends StatefulWidget {
   const QuranScreen({super.key});
@@ -1247,43 +1246,20 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   void _openVerseImageShareDialog(String surahName, int verseNum, String verseText) {
     int bgIndex = 0;
-    double cardFontSize = 21.0;
+    double cardFontSize = 22;
     bool showSurahName = true;
     bool showAppName = true;
+    bool sharing = false;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final List<({String name, List<Color> colors, Color text, Color accent})> themes = [
-      (
-        name: 'كريمي',
-        colors: const [Color(0xFFFFFAF2), Color(0xFFFFEBD6)],
-        text: const Color(0xFF1F1D1A),
-        accent: ThalabTheme.foxOrange,
-      ),
-      (
-        name: 'ليلي',
-        colors: const [Color(0xFF1A1D24), Color(0xFF282E3A)],
-        text: Colors.white,
-        accent: const Color(0xFFF7B267),
-      ),
-      (
-        name: 'زمردي',
-        colors: const [Color(0xFF123524), Color(0xFF1E563B)],
-        text: Colors.white,
-        accent: const Color(0xFFA7F3D0),
-      ),
-      (
-        name: 'سماوي',
-        colors: const [Color(0xFFE0F2FE), Color(0xFFBAE6FD)],
-        text: const Color(0xFF0F172A),
-        accent: const Color(0xFF0369A1),
-      ),
-    ];
+    final messenger = ScaffoldMessenger.of(context);
+    final digits = _toArabicDigits(verseNum);
+    final shareText = '﴿$verseText﴾\n— سورة $surahName • آية $digits';
 
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) {
-          final t = themes[bgIndex];
+          final t = verseCardThemes[bgIndex];
           return AlertDialog(
             backgroundColor: Theme.of(context).cardColor,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -1299,99 +1275,65 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  RepaintBoundary(
-                    key: _verseCardKey,
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(22),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: t.colors,
-                          begin: Alignment.topRight,
-                          end: Alignment.bottomLeft,
+                  // المعاينة مُصغّرة لتناسب الشاشة، والصورة المُصدَّرة من نفس الودجت بدقة كاملة
+                  SizedBox(
+                    width: double.infinity,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: SizedBox(
+                        width: kVerseCardWidth,
+                        child: RepaintBoundary(
+                          key: _verseCardKey,
+                          child: VerseCardArt(
+                            verse: verseText,
+                            surah: surahName,
+                            verseDigits: digits,
+                            theme: t,
+                            fontSize: cardFontSize,
+                            showSurah: showSurahName,
+                            showApp: showAppName,
+                          ),
                         ),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: t.accent.withOpacity(0.45), width: 1.5),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ClipOval(
-                            child: Image.asset(
-                              'assets/images/fox_head.png',
-                              width: 46,
-                              height: 46,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            '﴿$verseText﴾',
-                            textAlign: TextAlign.center,
-                            textDirection: TextDirection.rtl,
-                            style: GoogleFonts.amiriQuran(
-                              fontSize: cardFontSize,
-                              height: 2.0,
-                              color: t.text,
-                            ),
-                          ),
-                          if (showSurahName) ...[
-                            const SizedBox(height: 14),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: t.accent.withOpacity(0.16),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                'سورة $surahName • آية ${_toArabicDigits(verseNum)}',
-                                style: TextStyle(
-                                  color: t.accent,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                          ],
-                          if (showAppName) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              'تطبيق الثعلب • المصحف الشريف',
-                              style: TextStyle(
-                                color: t.text.withOpacity(0.6),
-                                fontSize: 10,
-                              ),
-                            ),
-                          ],
-                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: List.generate(themes.length, (i) {
+                  const SizedBox(height: 16),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 14,
+                    runSpacing: 8,
+                    children: List.generate(verseCardThemes.length, (i) {
                       final selected = bgIndex == i;
+                      final th = verseCardThemes[i];
                       return GestureDetector(
                         onTap: () => setDialogState(() => bgIndex = i),
-                        child: Container(
-                          width: 34,
-                          height: 34,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(colors: themes[i].colors),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: selected
-                                  ? ThalabTheme.foxOrange
-                                  : (isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder),
-                              width: selected ? 2.5 : 1,
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(colors: th.colors),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: selected
+                                      ? ThalabTheme.foxOrange
+                                      : (isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder),
+                                  width: selected ? 2.5 : 1,
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(height: 4),
+                            Text(th.name,
+                                style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: selected ? FontWeight.w800 : FontWeight.w500)),
+                          ],
                         ),
                       );
                     }),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 6),
                   Row(
                     children: [
                       const Text('حجم الخط:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
@@ -1427,7 +1369,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(ctx),
+                onPressed: sharing ? null : () => Navigator.pop(ctx),
                 child: Text('إلغاء', style: TextStyle(color: thalabMuted(context))),
               ),
               ElevatedButton.icon(
@@ -1436,35 +1378,41 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
-                onPressed: () async {
-                  try {
-                    final boundary = _verseCardKey.currentContext?.findRenderObject()
-                        as RenderRepaintBoundary?;
-                    if (boundary != null) {
-                      final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-                      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-                      if (byteData != null) {
-                        final tempDir = await getTemporaryDirectory();
-                        final file = File('${tempDir.path}/aya_${surahName.hashCode}_$verseNum.png');
-                        await file.writeAsBytes(byteData.buffer.asUint8List());
+                onPressed: sharing
+                    ? null
+                    : () async {
+                        setDialogState(() => sharing = true);
+                        final bytes = await captureVerseCard(_verseCardKey);
+                        if (bytes == null) {
+                          setDialogState(() => sharing = false);
+                          messenger.showSnackBar(const SnackBar(
+                            content: Text('تعذّر تجهيز الصورة، شاركنا كنص بدلاً منها'),
+                          ));
+                          await Share.share(shareText);
+                          return;
+                        }
+                        final dir = await getTemporaryDirectory();
+                        final file = File('${dir.path}/thalab_verse_card.jpg');
+                        await file.writeAsBytes(bytes, flush: true);
                         if (ctx.mounted) Navigator.pop(ctx);
-                        await Share.shareXFiles(
-                          [XFile(file.path)],
-                          text: 'سورة $surahName • آية ${_toArabicDigits(verseNum)} — تطبيق الثعلب',
-                        );
-                        return;
-                      }
-                    }
-                  } catch (e) {
-                    debugPrint('quran:1415: $e');
-                  }
-                  if (ctx.mounted) Navigator.pop(ctx);
-                  await Share.share(
-                    '﴿$verseText﴾\n— سورة $surahName • آية ${_toArabicDigits(verseNum)}',
-                  );
-                },
-                icon: const Icon(Icons.share_rounded, size: 18),
-                label: const Text('مشاركة الصورة'),
+                        try {
+                          await Share.shareXFiles(
+                            [XFile(file.path, mimeType: 'image/jpeg')],
+                            text: shareText,
+                          );
+                        } catch (e) {
+                          debugPrint('verse share failed: $e');
+                          await Share.share(shareText);
+                        }
+                      },
+                icon: sharing
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Icon(Icons.share_rounded, size: 18),
+                label: Text(sharing ? 'جارٍ التجهيز…' : 'مشاركة الصورة'),
               ),
             ],
           );
