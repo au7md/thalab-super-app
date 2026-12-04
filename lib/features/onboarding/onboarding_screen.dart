@@ -85,10 +85,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   Future<void> _next() async {
-    if (_page == 2 && _name.text.trim().isEmpty) {
-      _toast('اكتب اسمك لينادي عليك الثعلب به 🦊');
-      return;
-    }
     if (_page < _pages - 1) {
       FocusScope.of(context).unfocus();
       await _go(_page + 1);
@@ -218,7 +214,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                       ),
                     ),
                     SizedBox(
-                      width: 120,
+                      width: 132,
                       child: FilledButton(
                         style: FilledButton.styleFrom(
                           backgroundColor: ThalabTheme.foxOrange,
@@ -246,6 +242,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   /// تخطي الترحيب: يحفظ أنه اتعمل ويفتح التطبيق مباشرة (الأذونات تُطلب لاحقاً من التشخيص).
   Future<void> _skip() async {
     final prefs = await SharedPreferences.getInstance();
+    if (_name.text.trim().isNotEmpty) {
+      await prefs.setString('user_name', _name.text.trim());
+      await prefs.setString('user_gender', _gender);
+    }
     await prefs.setBool('first_launch_v1.7', false);
     await prefs.setBool('perm_flow_done_v2', true);
     if (!mounted) return;
@@ -380,6 +380,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   Widget _aboutPage(Color muted) {
     final theme = Theme.of(context);
     return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -388,12 +389,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           const SizedBox(height: 14),
           Center(child: _title('دعنا نتعرف عليك')),
           const SizedBox(height: 22),
-          const Text('بماذا تحب أن نناديك؟', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('بماذا تحب أن نناديك؟ (اختياري)', style: TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           TextField(
             controller: _name,
             onChanged: (_) => setState(() {}),
             textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.words,
+            onSubmitted: (_) => FocusScope.of(context).unfocus(),
             decoration: InputDecoration(
               hintText: 'مثال: أحمد',
               filled: true,
@@ -554,7 +557,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           _title('لنضمن وصول الأذان في وقته'),
           const SizedBox(height: 8),
           _sub('كل إذن له سبب واضح، ويمكنك تغييره لاحقاً من «تشخيص الأذان».', muted),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: ThalabTheme.foxOrange,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+              ),
+              onPressed: (_notifOk && _batteryOk && _locationOk) ? null : _enableAll,
+              icon: Icon(
+                (_notifOk && _batteryOk && _locationOk)
+                    ? Icons.check_circle_rounded
+                    : Icons.done_all_rounded,
+                size: 19,
+              ),
+              label: Text(
+                (_notifOk && _batteryOk && _locationOk)
+                    ? 'كل الأساسيات مفعّلة'
+                    : 'تفعيل الأساسيات دفعة واحدة',
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
           _permRow(
             emoji: '🔔',
             title: 'الإشعارات',
@@ -587,21 +615,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             granted: _locationOk,
             button: 'تفعيل',
             onTap: _askLocation,
-          ),
-          const SizedBox(height: 6),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: ThalabTheme.foxOrange,
-                side: const BorderSide(color: ThalabTheme.foxOrange),
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-              ),
-              onPressed: _enableAll,
-              icon: const Icon(Icons.done_all_rounded, size: 19),
-              label: const Text('تفعيل الأساسيات دفعة واحدة', style: TextStyle(fontWeight: FontWeight.w800)),
-            ),
           ),
           const SizedBox(height: 8),
           Text('المايكروفون يُطلب فقط عند أول تسجيل صوت.', style: TextStyle(color: muted, fontSize: 12)),

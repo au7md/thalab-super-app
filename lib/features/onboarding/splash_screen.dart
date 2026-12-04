@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/fox_mascot.dart';
+import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 
@@ -10,10 +11,14 @@ class SplashScreen extends StatefulWidget {
   final WidgetBuilder homeBuilder;
   final WidgetBuilder onboardingBuilder;
 
+  /// تهيئة الخدمات في الخلفية (الإشعارات…). تنتظرها الافتتاحية بحدّ أقصى ثوانٍ قليلة.
+  final Future<void>? boot;
+
   const SplashScreen({
     super.key,
     required this.homeBuilder,
     required this.onboardingBuilder,
+    this.boot,
   });
 
   @override
@@ -22,6 +27,8 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   late final AnimationController _rings;
+  String _name = '';
+  bool _precached = false;
 
   @override
   void initState() {
@@ -31,10 +38,41 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     _go();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // تحميل مسبق لصور الثعلب حتى لا تظهر متأخرة في الصفحة الرئيسية.
+    if (!_precached) {
+      _precached = true;
+      precacheImage(const AssetImage('assets/images/app_logo.png'), context)
+          .catchError((_) {});
+      precacheImage(const AssetImage('assets/images/fox_head.png'), context)
+          .catchError((_) {});
+    }
+  }
+
   Future<void> _go() async {
     final prefs = await SharedPreferences.getInstance();
     final isFirst = prefs.getBool('first_launch_v1.7') ?? true;
-    await Future.delayed(const Duration(milliseconds: 2600));
+    final name = (prefs.getString('user_name') ?? '').trim();
+    if (mounted && name.isNotEmpty) setState(() => _name = name);
+
+    // أول مرة: افتتاحية كاملة. بعدها: لمحة سريعة (حوالي ثانية) بدل 2.6 ثانية.
+    final minShow = Duration(milliseconds: isFirst ? 1700 : 1000);
+    final boot = widget.boot ?? Future<void>.value();
+    var bootFinished = false;
+    final tracked = boot.whenComplete(() => bootFinished = true);
+
+    await Future.wait<void>([
+      Future<void>.delayed(minShow),
+      tracked.timeout(const Duration(seconds: 3), onTimeout: () {}),
+    ]);
+
+    // لو تأخرت التهيئة عن الحدّ الأقصى نكمل الفتح ثم نعيد جدولة الأذان فور اكتمالها.
+    if (!bootFinished) {
+      boot.then((_) => RafiqNotificationsService.instance.resyncFromSavedLocation()).catchError((_) {});
+    }
+
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
@@ -84,7 +122,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     ),
                     TweenAnimationBuilder<double>(
                       tween: Tween(begin: 0.0, end: 1.0),
-                      duration: const Duration(milliseconds: 1250),
+                      duration: const Duration(milliseconds: 900),
                       curve: Curves.easeOutBack,
                       builder: (_, v, child) => Opacity(
                         opacity: v.clamp(0.0, 1.0),
@@ -100,7 +138,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               ),
               const SizedBox(height: 18),
               const FadeSlideIn(
-                delay: Duration(milliseconds: 500),
+                delay: Duration(milliseconds: 250),
                 child: Text(
                   'الثعلب',
                   style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900),
@@ -108,9 +146,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               ),
               const SizedBox(height: 6),
               FadeSlideIn(
-                delay: const Duration(milliseconds: 800),
+                delay: const Duration(milliseconds: 450),
                 child: Text(
-                  'رفيقك اليومي المتكامل',
+                  _name.isEmpty ? 'رفيقك اليومي المتكامل' : 'أهلاً بعودتك يا $_name',
                   style: TextStyle(fontSize: 15, color: muted, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -118,15 +156,15 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  FadeSlideIn(delay: Duration(milliseconds: 1000), child: _EmojiChip('🕌')),
-                  FadeSlideIn(delay: Duration(milliseconds: 1150), child: _EmojiChip('📸')),
-                  FadeSlideIn(delay: Duration(milliseconds: 1300), child: _EmojiChip('🎧')),
-                  FadeSlideIn(delay: Duration(milliseconds: 1450), child: _EmojiChip('🧰')),
+                  FadeSlideIn(delay: Duration(milliseconds: 600), child: _EmojiChip('🕌')),
+                  FadeSlideIn(delay: Duration(milliseconds: 700), child: _EmojiChip('📸')),
+                  FadeSlideIn(delay: Duration(milliseconds: 800), child: _EmojiChip('🎧')),
+                  FadeSlideIn(delay: Duration(milliseconds: 900), child: _EmojiChip('🧰')),
                 ],
               ),
               const Spacer(flex: 3),
               FadeSlideIn(
-                delay: const Duration(milliseconds: 1000),
+                delay: const Duration(milliseconds: 400),
                 child: SizedBox(
                   width: 120,
                   child: ClipRRect(

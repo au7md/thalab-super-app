@@ -1,191 +1,174 @@
 import 'package:flutter/material.dart';
 import '../core/haptics.dart';
-import '../core/fox_mascot.dart';
 import '../core/theme.dart';
 
+/// التبويب السفلي: شريط عائم بمؤشر منزلق يتحرك بسلاسة بين الأقسام الأربعة،
+/// الأيقونة والاسم ظاهران دائماً (أسهل في التعلّم)، والضغط المطوّل يفتح اختصارات القسم.
 class ThalabFloatingNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
+
+  /// ضغطة مطوّلة على قسم (لفتح اختصاراته السريعة).
+  final ValueChanged<int>? onLongPress;
 
   const ThalabFloatingNavBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.onLongPress,
   });
 
-  static const List<FoxMood> _moods = [
-    FoxMood.praying,
-    FoxMood.camera,
-    FoxMood.listening,
-    FoxMood.studying,
+  static const List<String> _labels = ['رفيق', 'المعرض', 'الموسيقى', 'المزيد'];
+  static const List<IconData> _icons = [
+    Icons.pets_rounded,
+    Icons.movie_creation_rounded,
+    Icons.music_note_rounded,
+    Icons.grid_view_rounded,
   ];
 
   @override
   Widget build(BuildContext context) {
-    // الثعلب يطلّ من فوق الشريط ويتحرك إلى القسم المختار (يحترم اتجاه RTL).
-    final x = ((currentIndex + 0.5) / 4) * 2 - 1;
-    return SizedBox(
-      height: 70 + 20 + 28,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(left: 0, right: 0, bottom: 0, child: _buildBar(context)),
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 20 + 70 - 12,
-            height: 44,
-            child: IgnorePointer(
-              child: AnimatedAlign(
-                duration: const Duration(milliseconds: 420),
-                curve: Curves.easeOutBack,
-                alignment: AlignmentDirectional(x, 0),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Theme.of(context).cardColor,
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 3)),
-                    ],
-                  ),
-                  child: FoxMascot(size: 40, mood: _moods[currentIndex.clamp(0, 3)]),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBar(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+    final idx = currentIndex.clamp(0, 3);
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-      height: 70,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isDark
-              ? const [Color(0xFF1E2025), Color(0xFF16171B)]
-              : const [Color(0xFFFFFFFF), Color(0xFFFFF8F0)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-        borderRadius: BorderRadius.circular(32),
-        boxShadow: [
-          BoxShadow(
-            color: ThalabTheme.foxOrange.withOpacity(0.14),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
-        ],
-        border: Border.all(
-          color: isDark ? ThalabTheme.darkBorder : Colors.white,
-          width: 2,
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _buildItem(context, 0, 'رفيق', isRafiq: true, icon: Icons.nights_stay_rounded),
-          _buildItem(context, 1, 'المعرض', icon: Icons.movie_creation_rounded),
-          _buildItem(context, 2, 'الموسيقى', icon: Icons.music_note_rounded),
-          _buildItem(context, 3, 'المزيد', icon: Icons.grid_view_rounded),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildItem(BuildContext context, int idx, String label,
-      {required IconData icon, bool isRafiq = false}) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final active = idx == currentIndex;
-    final inactiveColor = isDark ? Colors.white70 : ThalabTheme.darkSlate;
-
-    return GestureDetector(
-      onTap: () {
-        Haptics.selectionClick();
-        onTap(idx);
-      },
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutBack,
-        padding: EdgeInsets.symmetric(
-          horizontal: active ? 18 : 12,
-          vertical: 8,
-        ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 12 + bottomInset * 0.6),
+      child: Container(
+        height: 68,
         decoration: BoxDecoration(
-          gradient: active
-              ? const LinearGradient(
-                  colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                )
-              : null,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: active
-              ? [
-                  BoxShadow(
-                    color: ThalabTheme.foxOrange.withOpacity(0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : [],
+          gradient: LinearGradient(
+            colors: isDark
+                ? const [Color(0xFF1E2025), Color(0xFF16171B)]
+                : const [Color(0xFFFFFFFF), Color(0xFFFFF8F0)],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: ThalabTheme.foxOrange.withOpacity(0.14),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
+            ),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+            ),
+          ],
+          border: Border.all(
+            color: isDark ? ThalabTheme.darkBorder : Colors.white,
+            width: 2,
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Stack(
           children: [
-            AnimatedScale(
-              scale: active ? 1.15 : 1.0,
-              duration: const Duration(milliseconds: 220),
-              child: isRafiq
-                  ? Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Icon(
-                          Icons.pets_rounded,
-                          color: active ? Colors.white : inactiveColor,
-                          size: 22,
-                        ),
-                        Positioned(
-                          top: -4,
-                          right: -5,
-                          child: Icon(
-                            Icons.brightness_3_rounded,
-                            size: 11,
-                            color: active
-                                ? const Color(0xFFFFE4B5)
-                                : ThalabTheme.foxOrange,
-                          ),
+            // المؤشر المنزلق (يحترم RTL: القسم الأول عند اليمين)
+            AnimatedAlign(
+              duration: const Duration(milliseconds: 340),
+              curve: Curves.easeOutCubic,
+              alignment: AlignmentDirectional(-1 + 2 * idx / 3, 0),
+              child: FractionallySizedBox(
+                widthFactor: 0.25,
+                heightFactor: 1,
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                      ),
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: ThalabTheme.foxOrange.withOpacity(0.35),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
                         ),
                       ],
-                    )
-                  : Icon(
-                      icon,
-                      color: active ? Colors.white : inactiveColor,
-                      size: 23,
                     ),
-            ),
-            if (active) ...[
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-            ],
+            ),
+            Row(
+              children: [
+                for (var i = 0; i < 4; i++)
+                  Expanded(child: _buildItem(context, i, isDark)),
+              ],
+            ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildItem(BuildContext context, int i, bool isDark) {
+    final active = i == currentIndex;
+    final inactive = isDark ? Colors.white70 : ThalabTheme.darkSlate.withOpacity(0.78);
+    final color = active ? Colors.white : inactive;
+
+    Widget icon = Icon(_icons[i], color: color, size: 23);
+    if (i == 0) {
+      // رفيق: أثر الثعلب مع هلال صغير
+      icon = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          icon,
+          PositionedDirectional(
+            top: -4,
+            end: -5,
+            child: Icon(
+              Icons.brightness_3_rounded,
+              size: 11,
+              color: active ? const Color(0xFFFFE4B5) : ThalabTheme.foxOrange,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Semantics(
+      button: true,
+      selected: active,
+      label: _labels[i],
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          Haptics.selectionClick();
+          onTap(i);
+        },
+        onLongPress: onLongPress == null
+            ? null
+            : () {
+                Haptics.mediumImpact();
+                onLongPress!(i);
+              },
+        child: ExcludeSemantics(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedScale(
+                scale: active ? 1.12 : 1.0,
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutBack,
+                child: icon,
+              ),
+              const SizedBox(height: 3),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 240),
+                style: TextStyle(
+                  color: color,
+                  fontSize: 11.5,
+                  fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                ),
+                child: Text(_labels[i], maxLines: 1),
+              ),
+            ],
+          ),
         ),
       ),
     );

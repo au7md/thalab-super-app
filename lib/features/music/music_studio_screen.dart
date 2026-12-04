@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
+import '../../core/tab_back_guard.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import 'music_controller.dart';
@@ -225,6 +226,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
       builder: (context, _) {
         final tracks = _showsTrackList ? _visibleTracks() : <ThalabAudioTrack>[];
         final hasMini = c.current != null;
+        TabBackGuard.mark(
+          2,
+          _selecting || (_inSubView && Navigator.canPop(context) == false),
+        );
         return PopScope(
           canPop: !_selecting && !(_inSubView && Navigator.canPop(context) == false),
           onPopInvokedWithResult: (didPop, result) {

@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
+import '../../core/tab_back_guard.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import 'media_events.dart';
@@ -720,6 +721,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Widget build(BuildContext context) {
     final list = (_selectedCategory == 3 && _selectedAlbum == null) ? <AssetEntity>[] : _displayedAssets;
     final canPopNow = !(_isSelectionMode || _searching || _inAlbumView);
+    TabBackGuard.mark(1, !canPopNow);
 
     return PopScope(
       canPop: canPopNow,
