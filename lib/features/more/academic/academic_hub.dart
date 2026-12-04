@@ -8,7 +8,7 @@ import '../../../core/haptics.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
-import '../productivity/productivity_suite.dart';
+import '../focus/pomodoro_screen.dart';
 
 /// ركن الطلاب: الأهداف (مواد + امتحانات بعدّ تنازلي)، جدول، وحاسبة GPA محفوظة.
 class StudentHubScreen extends StatefulWidget {

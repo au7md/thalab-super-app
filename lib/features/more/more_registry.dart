@@ -8,7 +8,10 @@ import '../rafiq/qibla_screen.dart';
 import '../rafiq/quran_screen.dart';
 import '../rafiq/tasbih_screen.dart';
 import 'academic/academic_hub.dart';
-import 'productivity/productivity_suite.dart' hide SecureNotesVaultScreen;
+import 'productivity/productivity_suite.dart'
+    hide SecureNotesVaultScreen, PomodoroProScreen;
+import 'focus/pomodoro_screen.dart';
+import 'backup/backup_screen.dart';
 import 'vault/vault_screen.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/quick_utilities.dart';
@@ -265,6 +268,17 @@ class MoreRegistry {
       category: MoreCategory.tools,
       keywords: const ['نص', 'كلمات', 'أحرف'],
       open: (c) async => QuickUtilitiesSheet.showTextAnalyzer(c),
+    ),
+
+    MoreTool(
+      id: 'backup',
+      title: 'النسخ الاحتياطي',
+      subtitle: 'تصدير واستعادة كل بياناتك',
+      icon: Icons.cloud_sync_rounded,
+      color: const Color(0xFF0284C7),
+      category: MoreCategory.tools,
+      keywords: const ['نسخ', 'احتياطي', 'استعادة', 'backup', 'json', 'تصدير'],
+      open: (c) => _push(c, const BackupScreen()),
     ),
 
     // ---------- إسلاميات ----------
