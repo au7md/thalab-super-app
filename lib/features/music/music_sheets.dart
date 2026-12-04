@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode; // <--- تم إضافة hide RepeatMode هنا
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/fox_mascot.dart';
