@@ -9,6 +9,7 @@ import '../rafiq/quran_screen.dart';
 import '../rafiq/tasbih_screen.dart';
 import 'academic/academic_hub.dart';
 import 'productivity/productivity_suite.dart';
+import 'utilities/gis_tools.dart';
 import 'utilities/quick_utilities.dart';
 
 /// تصنيفات قسم «المزيد».
@@ -124,7 +125,7 @@ class MoreRegistry {
     MoreTool(
       id: 'coords',
       title: 'إحداثيات GIS',
-      subtitle: 'DD ⇄ DMS',
+      subtitle: 'درجات عشرية ⇄ درجة/دقيقة/ثانية',
       icon: Icons.explore_rounded,
       color: const Color(0xFF0284C7),
       category: MoreCategory.gis,
@@ -138,6 +139,87 @@ class MoreRegistry {
         'gis',
       ],
       open: (c) async => QuickUtilitiesSheet.showCoordConverter(c),
+    ),
+
+    MoreTool(
+      id: 'utm',
+      title: 'UTM ⇄ إحداثيات',
+      subtitle: 'Lat/Lon وUTM بدقة المليمتر',
+      icon: Icons.grid_on_rounded,
+      color: const Color(0xFF0E7490),
+      category: MoreCategory.gis,
+      keywords: const [
+        'utm',
+        'wgs84',
+        'إسقاط',
+        'easting',
+        'northing',
+        'إحداثيات',
+      ],
+      open: (c) async => GisTools.showUtm(c),
+    ),
+    MoreTool(
+      id: 'bearing',
+      title: 'المسافة والاتجاه',
+      subtitle: 'سمت، مسافة، واتجاه ربعي',
+      icon: Icons.straighten_rounded,
+      color: const Color(0xFF9333EA),
+      category: MoreCategory.gis,
+      keywords: const [
+        'سمت',
+        'azimuth',
+        'bearing',
+        'مسافة',
+        'اتجاه',
+        'traverse',
+      ],
+      open: (c) async => GisTools.showBearingDistance(c),
+    ),
+    MoreTool(
+      id: 'polygon_area',
+      title: 'مساحة قطعة أرض',
+      subtitle: 'من الإحداثيات: م² وفدان وقيراط',
+      icon: Icons.crop_square_rounded,
+      color: const Color(0xFF65A30D),
+      category: MoreCategory.gis,
+      keywords: const [
+        'مساحة',
+        'محيط',
+        'مضلع',
+        'قطعة',
+        'حدود',
+        'polygon',
+        'area',
+      ],
+      open: (c) async => GisTools.showPolygonArea(c),
+    ),
+    MoreTool(
+      id: 'leveling',
+      title: 'جدول الميزانية',
+      subtitle: 'مناسيب BS/FS بطريقة HI',
+      icon: Icons.height_rounded,
+      color: const Color(0xFFEA580C),
+      category: MoreCategory.gis,
+      keywords: const [
+        'ميزانية',
+        'مناسيب',
+        'leveling',
+        'bs',
+        'fs',
+        'منسوب',
+        'ارتفاع',
+      ],
+      open: (c) async => GisTools.showLeveling(c),
+    ),
+    MoreTool(
+      id: 'scale',
+      title: 'مقياس الرسم',
+      subtitle: 'طول ومساحة الخريطة ⇄ الطبيعة',
+      icon: Icons.map_rounded,
+      color: const Color(0xFF0891B2),
+      category: MoreCategory.gis,
+      keywords: const ['مقياس', 'scale', 'خريطة', 'رسم'],
+      open: (c) async => GisTools.showScale(c),
     ),
 
     // ---------- أدوات عامة ----------
