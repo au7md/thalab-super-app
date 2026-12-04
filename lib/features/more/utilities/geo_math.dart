@@ -78,7 +78,9 @@ Utm latLonToUtm(double lat, double lon, {int? zone}) {
                       math.pow(aa, 6) /
                       720));
   final north = lat >= 0;
-  if (!north) y += 10000000.0;
+  if (!north) {
+    y += 10000000.0;
+  }
   return Utm(z, north, x, y);
 }
 
@@ -139,7 +141,9 @@ LatLon utmToLatLon(Utm u) {
 // ---------------------------------------------------------------- زوايا
 double normalizeDeg(double d) {
   var v = d % 360.0;
-  if (v < 0) v += 360.0;
+  if (v < 0) {
+    v += 360.0;
+  }
   return v;
 }
 
@@ -317,7 +321,9 @@ FeddanParts feddanBreakdown(double m2) {
 /// يقبل أرقاماً بالعربية/الهندية وفاصلة عشرية عربية.
 double? parseNum(String input) {
   var s = input.trim();
-  if (s.isEmpty) return null;
+  if (s.isEmpty) {
+    return null;
+  }
   const arabic = '٠١٢٣٤٥٦٧٨٩';
   const persian = '۰۱۲۳۴۵۶۷۸۹';
   final b = StringBuffer();
@@ -341,7 +347,9 @@ double? parseNum(String input) {
 
 /// تنسيق رقم بدون أصفار زائدة.
 String fmtNum(double v, {int decimals = 4}) {
-  if (v.isNaN || v.isInfinite) return '—';
+  if (v.isNaN || v.isInfinite) {
+    return '—';
+  }
   if (v != 0 && (v.abs() >= 1e12 || v.abs() < 1e-6))
     return v.toStringAsExponential(4);
   var s = v.toStringAsFixed(decimals);

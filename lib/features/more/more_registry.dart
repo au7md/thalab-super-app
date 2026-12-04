@@ -49,7 +49,9 @@ class MoreTool {
 
   bool matches(String query) {
     final q = query.trim().toLowerCase();
-    if (q.isEmpty) return true;
+    if (q.isEmpty) {
+      return true;
+    }
     if (title.toLowerCase().contains(q) || subtitle.toLowerCase().contains(q))
       return true;
     return keywords.any((k) => k.toLowerCase().contains(q));
@@ -319,7 +321,9 @@ class MoreRegistry {
 
   static MoreTool? byId(String id) {
     for (final t in all) {
-      if (t.id == id) return t;
+      if (t.id == id) {
+        return t;
+      }
     }
     return null;
   }

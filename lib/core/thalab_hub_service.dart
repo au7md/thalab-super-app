@@ -53,7 +53,9 @@ class ThalabHubService extends ChangeNotifier {
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   Future<void> init({bool force = false}) {
-    if (_loaded && !force) return Future<void>.value();
+    if (_loaded && !force) {
+      return Future<void>.value();
+    }
     return _running ??= _load().whenComplete(() => _running = null);
   }
 
@@ -216,7 +218,9 @@ class ThalabHubService extends ChangeNotifier {
   String _legacyKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
 
   void _trimHistory() {
-    if (habitHistory.length <= 60) return;
+    if (habitHistory.length <= 60) {
+      return;
+    }
     final keys = habitHistory.keys.toList()..sort();
     for (final k in keys.take(habitHistory.length - 60)) {
       habitHistory.remove(k);
@@ -244,7 +248,9 @@ class ThalabHubService extends ChangeNotifier {
 
     var changed = false;
     for (final h in habits) {
-      if (h['done'] == true) continue;
+      if (h['done'] == true) {
+        continue;
+      }
       final route = h['route'];
       if ((route == 'quran' && quranToday) ||
           (route == 'adhkar' && adhkarToday)) {
@@ -474,19 +480,27 @@ class ThalabHubService extends ChangeNotifier {
   }
 
   Future<void> toggleHabit(int index, bool value) async {
-    if (index < 0 || index >= habits.length) return;
+    if (index < 0 || index >= habits.length) {
+      return;
+    }
     final prefs = await SharedPreferences.getInstance();
     final was = habits[index]['done'] == true;
     habits[index]['done'] = value;
-    if (value && !was) lifetimeHabitsDone++;
-    if (!value && was && lifetimeHabitsDone > 0) lifetimeHabitsDone--;
+    if (value && !was) {
+      lifetimeHabitsDone++;
+    }
+    if (!value && was && lifetimeHabitsDone > 0) {
+      lifetimeHabitsDone--;
+    }
     await _saveHabits(prefs);
     await prefs.setInt('thalab_lifetime_habits', lifetimeHabitsDone);
     notifyListeners();
   }
 
   Future<void> removeHabit(int index) async {
-    if (index < 0 || index >= habits.length) return;
+    if (index < 0 || index >= habits.length) {
+      return;
+    }
     final prefs = await SharedPreferences.getInstance();
     habits.removeAt(index);
     await _saveHabits(prefs);
@@ -647,7 +661,9 @@ class ThalabHubService extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     recentTools.remove(id);
     recentTools.insert(0, id);
-    if (recentTools.length > 6) recentTools = recentTools.sublist(0, 6);
+    if (recentTools.length > 6) {
+      recentTools = recentTools.sublist(0, 6);
+    }
     await prefs.setStringList('thalab_recent_tools', recentTools);
     notifyListeners();
   }
@@ -690,7 +706,9 @@ class ThalabHubService extends ChangeNotifier {
   Future<bool> importBackupJson(String jsonStr) async {
     try {
       final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
-      if (decoded['app'] != 'Thalab Super App') return false;
+      if (decoded['app'] != 'Thalab Super App') {
+        return false;
+      }
 
       final prefs = await SharedPreferences.getInstance();
       if (decoded['profile'] is Map) {
@@ -718,7 +736,9 @@ class ThalabHubService extends ChangeNotifier {
         final s = decoded['stats'] as Map;
         Future<void> putInt(String k, String statKey) async {
           final v = s[statKey];
-          if (v is num) await prefs.setInt(k, v.toInt());
+          if (v is num) {
+            await prefs.setInt(k, v.toInt());
+          }
         }
 
         await putInt('pomodoro_count', 'pomodoroCount');
