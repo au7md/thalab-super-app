@@ -1,18 +1,18 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:hijri/hijri_calendar.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/thalab_hub_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
-import '../music/music_studio_screen.dart';
-import 'academic/academic_hub.dart';
-import 'productivity/productivity_suite.dart';
+import 'developer_sheet.dart';
+import 'more_registry.dart';
 import 'system/profile_and_settings.dart';
-import 'utilities/quick_utilities.dart';
 
+/// قسم «المزيد»: لوحة القيادة + الوحدات الكبيرة + سجل الأدوات الموحّد.
 class MoreHubScreen extends StatefulWidget {
   const MoreHubScreen({super.key});
 
@@ -20,212 +20,197 @@ class MoreHubScreen extends StatefulWidget {
   State<MoreHubScreen> createState() => _MoreHubScreenState();
 }
 
-class _MoreHubScreenState extends State<MoreHubScreen> {
-  static const MethodChannel _channel =
-      MethodChannel('com.au7md.thalab_app/audio_studio');
+class _MoreHubScreenState extends State<MoreHubScreen>
+    with WidgetsBindingObserver {
+  static const _weekdays = [
+    'الإثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+    'الأحد',
+  ];
+  static const _months = [
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+  static const _hijriMonths = [
+    'محرم',
+    'صفر',
+    'ربيع الأول',
+    'ربيع الآخر',
+    'جمادى الأولى',
+    'جمادى الآخرة',
+    'رجب',
+    'شعبان',
+    'رمضان',
+    'شوال',
+    'ذو القعدة',
+    'ذو الحجة',
+  ];
+  static const _dayLetters = ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'];
 
   final _hub = ThalabHubService.instance;
+  final _searchCtrl = TextEditingController();
+  String _query = '';
+  MoreCategory? _category;
+  int _hijriOffset = 0;
+  bool _wasActive = true;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _hub.init();
-  }
-
-  Future<void> _openUrl(String url) async {
-    try {
-      await _channel.invokeMethod('openExternalUrl', {'url': url});
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذر فتح الرابط على هذا الجهاز')),
-        );
-      }
-    }
-  }
-
-  void _openDeveloperSheet() {
-    final primary = Theme.of(context).colorScheme.primary;
-    final secondary = Theme.of(context).colorScheme.secondary;
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-      ),
-      builder: (ctx) => AnimatedBuilder(
-        animation: _hub,
-        builder: (context, _) {
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(22, 16, 22, 32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).dividerColor,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Container(
-                  width: 74,
-                  height: 74,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      colors: [primary, secondary],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: primary.withOpacity(0.3),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: const Center(
-                    child: Icon(Icons.code_rounded, color: Colors.white, size: 36),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'أحمد محمد أحمد',
-                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'أحمد تعلب  •  @au7md',
-                  style: TextStyle(
-                    color: primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13.5,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Theme.of(context).dividerColor),
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.volunteer_activism_rounded,
-                              color: primary, size: 20),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'صدقة جارية ودعوة بظهر الغيب',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color: thalabMuted(context), fontSize: 12.5, height: 1.5),
-                      ),
-                      const SizedBox(height: 12),
-                      ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: primary,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14)),
-                        ),
-                        onPressed: () {
-                          Haptics.lightImpact();
-                          _hub.incrementDua();
-                        },
-                        icon: const Icon(Icons.favorite_rounded, size: 18),
-                        label: Text('آمين • دعوة صادقة (${_hub.sadaqahDuaCount})'),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    'التواصل المباشر مع المطور:',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _SocialActionChip(
-                      label: 'واتساب',
-                      icon: Icons.chat_rounded,
-                      color: const Color(0xFF25D366),
-                      onTap: () => _openUrl('https://wa.me/201124539443'),
-                    ),
-                    _SocialActionChip(
-                      label: 'فيسبوك',
-                      icon: Icons.facebook_rounded,
-                      color: const Color(0xFF1877F2),
-                      onTap: () => _openUrl('https://www.facebook.com/au7md'),
-                    ),
-                    _SocialActionChip(
-                      label: 'انستقرام',
-                      icon: Icons.camera_alt_rounded,
-                      color: const Color(0xFFE4405F),
-                      onTap: () => _openUrl('https://www.instagram.com/au7md'),
-                    ),
-                    _SocialActionChip(
-                      label: 'تليجرام',
-                      icon: Icons.send_rounded,
-                      color: const Color(0xFF0088CC),
-                      onTap: () => _openUrl('https://t.me/au7md'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
+    _loadHijriOffset();
   }
 
   @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadHijriOffset() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _hijriOffset = prefs.getInt('hijri_day_offset') ?? 0);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // عند الرجوع لتبويب «المزيد» نحدّث الأرقام (القرآن/الأذكار/التركيز قد تغيّرت).
+    final active = TickerMode.of(context);
+    if (active && !_wasActive) {
+      _hub.refresh();
+      _loadHijriOffset();
+    }
+    _wasActive = active;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _hub.refresh();
+      _loadHijriOffset();
+    }
+  }
+
+  // ----------------------------------------------------------------- helpers
+  String _greeting() {
+    final h = DateTime.now().hour;
+    if (h < 5) return 'ليلة سعيدة';
+    if (h < 12) return 'صباح الخير';
+    if (h < 17) return 'نهارك سعيد';
+    return 'مساء الخير';
+  }
+
+  String _dateLine() {
+    final now = DateTime.now();
+    final h = HijriCalendar.fromDate(now.add(Duration(days: _hijriOffset)));
+    final hm = _hijriMonths[(h.hMonth - 1).clamp(0, 11)];
+    return '${_weekdays[now.weekday - 1]} ${now.day} ${_months[now.month - 1]}  •  ${h.hDay} $hm ${h.hYear} هـ';
+  }
+
+  Future<void> _openTool(MoreTool tool) async {
+    _hub.registerToolUse(tool.id);
+    await tool.open(context);
+    if (mounted) _hub.refresh();
+  }
+
+  Future<void> _pushAndRefresh(Widget page) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    if (mounted) _hub.refresh();
+  }
+
+  void _toggleFavorite(MoreTool tool) {
+    Haptics.mediumImpact();
+    final willBeFav = !_hub.isFavoriteTool(tool.id);
+    _hub.toggleFavoriteTool(tool.id);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            willBeFav
+                ? 'أُضيفت «${tool.title}» إلى المفضلة'
+                : 'أُزيلت «${tool.title}» من المفضلة',
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  String _moduleBadge(String id) {
+    switch (id) {
+      case 'student_hub':
+        return '${_hub.subjects.length} مواد • ${(_hub.studyProgress * 100).round()}%';
+      case 'focus':
+        return '${_hub.focusTodayMinutes} د اليوم';
+      case 'habits':
+        return '${_hub.completedHabitsCount} من ${_hub.habits.length}';
+      case 'vault':
+        return '${_hub.notes.length} ملاحظة • ${_hub.timeCapsules.length} كبسولة';
+      default:
+        return '';
+    }
+  }
+
+  // ------------------------------------------------------------------- build
+  @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final secondary = Theme.of(context).colorScheme.secondary;
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
 
     return AnimatedBuilder(
       animation: _hub,
       builder: (context, _) {
-        final avatar = getAvatarOption(_hub.userAvatarId);
-        final khatmahPct = ((_hub.khatmahRead / 604) * 100).clamp(0, 100).round();
-        final habitsDone = _hub.completedHabitsCount;
-        final habitsTotal = _hub.habits.length;
-        final studyPct = (_hub.studyProgress * 100).round();
+        final searching = _query.trim().isNotEmpty;
+        final modules = MoreRegistry.modules;
+        final tools = MoreRegistry.tools;
 
-        return Scaffold(backgroundColor: Colors.transparent, 
+        List<MoreTool> gridTools;
+        if (searching) {
+          gridTools = MoreRegistry.all.where((t) => t.matches(_query)).toList();
+        } else if (_category != null) {
+          gridTools = tools.where((t) => t.category == _category).toList();
+        } else {
+          gridTools = tools;
+        }
+
+        final favorites = _hub.favoriteTools
+            .map(MoreRegistry.byId)
+            .whereType<MoreTool>()
+            .toList();
+        final recents = _hub.recentTools
+            .where((id) => !_hub.favoriteTools.contains(id))
+            .map(MoreRegistry.byId)
+            .whereType<MoreTool>()
+            .take(4)
+            .toList();
+
+        return Scaffold(
+          backgroundColor: Colors.transparent,
           appBar: AppBar(
-            title: const Text('مركز القيادة والمزيد'),
+            title: const Text('المزيد'),
             actions: [
               IconButton(
                 tooltip: 'الإعدادات والتخصيص والنسخ الاحتياطي',
                 icon: Icon(Icons.settings_rounded, color: primary),
-                onPressed: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const AppSettingsScreen()),
-                  );
-                  _hub.init(force: true);
-                },
+                onPressed: () => _pushAndRefresh(const AppSettingsScreen()),
               ),
               ValueListenableBuilder<ThemeMode>(
                 valueListenable: ThemeController.instance.mode,
@@ -234,7 +219,9 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
                   return IconButton(
                     tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الليلي',
                     icon: Icon(
-                      isDark ? Icons.wb_sunny_rounded : Icons.nights_stay_rounded,
+                      isDark
+                          ? Icons.wb_sunny_rounded
+                          : Icons.nights_stay_rounded,
                       color: primary,
                     ),
                     onPressed: () {
@@ -247,301 +234,133 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
             ],
           ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 115),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
             children: [
+              FadeSlideIn(child: _buildHero(context)),
+              const SizedBox(height: 12),
               FadeSlideIn(
-                child: PressableScale(
-                  onTap: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const UserProfileScreen()),
-                    );
-                    _hub.init(force: true);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [primary, secondary],
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                      ),
-                      borderRadius: BorderRadius.circular(26),
-                      boxShadow: [
-                        BoxShadow(
-                          color: primary.withOpacity(0.28),
-                          blurRadius: 18,
-                          offset: const Offset(0, 7),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Stack(
-                              alignment: Alignment.bottomRight,
-                              children: [
-                                FoxMascot(size: 58, mood: avatar.mood, showBadge: false),
-                                Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Text(avatar.emoji,
-                                      style: const TextStyle(fontSize: 12)),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          'مرحباً، ${_hub.userName}',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: 17.5,
-                                          ),
-                                        ),
-                                      ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 3),
-                                        decoration: BoxDecoration(
-                                          color: Colors.black.withOpacity(0.22),
-                                          borderRadius: BorderRadius.circular(10),
-                                        ),
-                                        child: Text(
-                                          '🔥 ${_hub.streakDays}ي • Lv.${_hub.userLevel}',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: 10.5,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    '${_hub.userRankTitle} • اضغط لتخصيص ملفك',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        color: Colors.white70, fontSize: 11.5),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Icon(Icons.chevron_right_rounded, color: Colors.white),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.16),
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              _heroMetric('العادات', '$habitsDone/$habitsTotal'),
-                              _heroDivider(),
-                              _heroMetric('التركيز', '${_hub.pomodoroCount} جلسة'),
-                              _heroDivider(),
-                              _heroMetric('الدراسة', '$studyPct%'),
-                              _heroDivider(),
-                              _heroMetric('الختمة', '$khatmahPct%'),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                delay: const Duration(milliseconds: 90),
+                child: _buildWeekCard(context),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
 
-              const _SectionHeader(
-                title: 'أدوات سريعة (بلمسة واحدة)',
-                icon: Icons.flash_on_rounded,
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 92,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
+              if (favorites.isNotEmpty) ...[
+                const _SectionHeader(
+                  title: 'المفضلة',
+                  icon: Icons.star_rounded,
+                ),
+                const SizedBox(height: 10),
+                _chipWrap(favorites),
+                const SizedBox(height: 16),
+              ],
+              if (recents.isNotEmpty && !searching) ...[
+                const _SectionHeader(
+                  title: 'استخدمتها مؤخراً',
+                  icon: Icons.history_rounded,
+                ),
+                const SizedBox(height: 10),
+                _chipWrap(recents),
+                const SizedBox(height: 16),
+              ],
+
+              if (!searching) ...[
+                const _SectionHeader(
+                  title: 'منظومة الإنتاجية والدراسة',
+                  icon: Icons.grid_view_rounded,
+                ),
+                const SizedBox(height: 10),
+                GridView.count(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 1.25,
                   children: [
-                    _QuickActionPill(
-                      icon: Icons.mic_rounded,
-                      label: 'استوديو الصوت',
-                      color: const Color(0xFF0D9488),
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const MusicStudioScreen(initialTabIndex: 4)),
+                    for (final m in modules)
+                      _BentoModuleCard(
+                        tool: m,
+                        badge: _moduleBadge(m.id),
+                        onTap: () => _openTool(m),
                       ),
-                    ),
-                    _QuickActionPill(
-                      icon: Icons.square_foot_rounded,
-                      label: 'المساحة والوحدات',
-                      color: const Color(0xFF16A34A),
-                      onTap: () => QuickUtilitiesSheet.showUnitConverter(context),
-                    ),
-                    _QuickActionPill(
-                      icon: Icons.explore_rounded,
-                      label: 'إحداثيات GIS',
-                      color: const Color(0xFF0284C7),
-                      onTap: () => QuickUtilitiesSheet.showCoordConverter(context),
-                    ),
-                    _QuickActionPill(
-                      icon: Icons.volunteer_activism_rounded,
-                      label: 'حاسبة الزكاة',
-                      color: const Color(0xFF0F766E),
-                      onTap: () => QuickUtilitiesSheet.showZakatCalculator(context),
-                    ),
-                    _QuickActionPill(
-                      icon: Icons.password_rounded,
-                      label: 'كلمات المرور',
-                      color: const Color(0xFF7C3AED),
-                      onTap: () => QuickUtilitiesSheet.showPasswordGenerator(context),
-                    ),
-                    _QuickActionPill(
-                      icon: Icons.text_fields_rounded,
-                      label: 'محلل النصوص',
-                      color: const Color(0xFFDB2777),
-                      onTap: () => QuickUtilitiesSheet.showTextAnalyzer(context),
-                    ),
-                    _QuickActionPill(
-                      icon: Icons.cake_rounded,
-                      label: 'حاسبة العمر',
-                      color: const Color(0xFFD97706),
-                      onTap: () => QuickUtilitiesSheet.showAgeCalculator(context),
-                    ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 20),
+              ],
 
-              const _SectionHeader(
-                title: 'منظومة الإنتاجية والدراسة',
-                icon: Icons.grid_view_rounded,
+              _SectionHeader(
+                title: searching ? 'نتائج البحث' : 'صندوق الأدوات',
+                icon: Icons.handyman_rounded,
               ),
               const SizedBox(height: 10),
-              GridView.count(
-                padding: EdgeInsets.zero,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.25,
-                children: [
-                  _BentoModuleCard(
-                    title: 'ركن الطلاب',
-                    statusBadge: '${_hub.subjects.length} مواد • $studyPct%',
-                    subtitle: 'أهداف، جدول، وحاسبة GPA',
-                    icon: Icons.school_rounded,
-                    accent: const Color(0xFFE86A17),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const StudentHubScreen()),
-                    ),
+              _buildSearchField(context),
+              if (!searching) ...[
+                const SizedBox(height: 10),
+                _buildCategoryChips(context),
+              ],
+              const SizedBox(height: 12),
+              if (gridTools.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 28),
+                  child: Column(
+                    children: [
+                      const FoxMascot(size: 72, mood: FoxMood.sleepy),
+                      const SizedBox(height: 10),
+                      Text(
+                        'لا توجد أداة بهذا الاسم',
+                        style: TextStyle(color: thalabMuted(context)),
+                      ),
+                    ],
                   ),
-                  _BentoModuleCard(
-                    title: 'واحة التركيز',
-                    statusBadge: '${_hub.totalFocusMinutes} دقيقة',
-                    subtitle: 'بومودورو وأصوات محيطية',
-                    icon: Icons.timer_rounded,
-                    accent: const Color(0xFF0D9488),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const PomodoroProScreen()),
-                    ),
+                )
+              else
+                GridView.count(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 0.95,
+                  children: [
+                    for (final t in gridTools)
+                      _ToolTile(
+                        tool: t,
+                        isFavorite: _hub.isFavoriteTool(t.id),
+                        onTap: () => _openTool(t),
+                        onLongPress: () => _toggleFavorite(t),
+                      ),
+                  ],
+                ),
+              if (gridTools.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    'اضغط مطولاً على أي أداة لإضافتها للمفضلة',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: thalabMuted(context), fontSize: 11),
                   ),
-                  _BentoModuleCard(
-                    title: 'متتبع العادات',
-                    statusBadge: 'أنجزت $habitsDone من $habitsTotal',
-                    subtitle: 'مربوط بالقرآن والأذكار والتركيز',
-                    icon: Icons.checklist_rounded,
-                    accent: const Color(0xFF2563EB),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const IntegratedHabitScreen()),
-                    ),
-                  ),
-                  _BentoModuleCard(
-                    title: 'خزنة الثعلب',
-                    statusBadge: '${_hub.notes.length} ملاحظة • ${_hub.timeCapsules.length} كبسولة',
-                    subtitle: 'حسابات مشفرة وكبسولة الزمن',
-                    icon: Icons.lock_person_rounded,
-                    accent: const Color(0xFF7C3AED),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SecureNotesVaultScreen()),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
+                ),
+              const SizedBox(height: 20),
 
               Row(
                 children: [
                   Expanded(
-                    child: PressableScale(
+                    child: _FooterButton(
+                      icon: Icons.share_rounded,
+                      label: 'مشاركة التطبيق',
                       onTap: () => Share.share(
-                        'تطبيق الثعلب المتكامل — أوقات الصلاة، القرآن، الاستوديو، والأدوات الذكية.\nتطوير: أحمد تعلب (@au7md)',
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Theme.of(context).dividerColor),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.share_rounded, color: primary, size: 20),
-                            const SizedBox(width: 8),
-                            const Text('مشاركة التطبيق',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                          ],
-                        ),
+                        'تطبيق الثعلب المتكامل — أوقات الصلاة، القرآن، المعرض، الصوتيات، وأدوات الدراسة والمساحة.\nتطوير: أحمد تعلب (@au7md)',
                       ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: PressableScale(
-                      onTap: _openDeveloperSheet,
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Theme.of(context).dividerColor),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.volunteer_activism_rounded,
-                                color: primary, size: 20),
-                            const SizedBox(width: 8),
-                            const Text('عن المطور',
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                          ],
-                        ),
-                      ),
+                    child: _FooterButton(
+                      icon: Icons.volunteer_activism_rounded,
+                      label: 'عن المطور',
+                      onTap: () => showDeveloperSheet(context),
                     ),
                   ),
                 ],
@@ -553,6 +372,182 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
     );
   }
 
+  // -------------------------------------------------------------------- hero
+  Widget _buildHero(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final secondary = theme.colorScheme.secondary;
+    final avatar = getAvatarOption(_hub.userAvatarId);
+    final khatmahPct = ((_hub.khatmahRead / 604) * 100).clamp(0, 100).round();
+    final studyPct = (_hub.studyProgress * 100).round();
+
+    return PressableScale(
+      onTap: () => _pushAndRefresh(const UserProfileScreen()),
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [primary, secondary],
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+          ),
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: [
+            BoxShadow(
+              color: primary.withOpacity(0.28),
+              blurRadius: 18,
+              offset: const Offset(0, 7),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Stack(
+                  alignment: AlignmentDirectional.bottomEnd,
+                  children: [
+                    FoxMascot(size: 58, mood: avatar.mood, showBadge: false),
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        avatar.emoji,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${_greeting()}، ${_hub.userName}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 17,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        _dateLine(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_left_rounded, color: Colors.white),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                _heroPill(
+                  Icons.local_fire_department_rounded,
+                  '${_hub.streakDays} يوم',
+                ),
+                const SizedBox(width: 8),
+                _heroPill(
+                  Icons.military_tech_rounded,
+                  'مستوى ${_hub.userLevel}',
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _hub.userRankTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 11.5),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: _hub.levelProgress,
+                minHeight: 7,
+                backgroundColor: Colors.white24,
+                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              'متبقي ${_hub.xpToNextLevel} نقطة للمستوى ${_hub.userLevel + 1}',
+              style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.16),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _heroMetric(
+                    'العادات',
+                    '${_hub.completedHabitsCount}/${_hub.habits.length}',
+                  ),
+                  _heroDivider(),
+                  _heroMetric(
+                    'التركيز',
+                    '${_hub.focusTodayMinutes}/${_hub.dailyFocusGoalMinutes}د',
+                  ),
+                  _heroDivider(),
+                  _heroMetric('الدراسة', '$studyPct%'),
+                  _heroDivider(),
+                  _heroMetric('الختمة', '$khatmahPct%'),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _heroPill(IconData icon, String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.22),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: Colors.white, size: 14),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _heroMetric(String label, String value) {
     return Column(
       children: [
@@ -561,7 +556,7 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
           style: const TextStyle(
             color: Colors.white,
             fontWeight: FontWeight.w900,
-            fontSize: 13.5,
+            fontSize: 13,
           ),
         ),
         const SizedBox(height: 2),
@@ -573,59 +568,283 @@ class _MoreHubScreenState extends State<MoreHubScreen> {
     );
   }
 
-  Widget _heroDivider() {
-    return Container(width: 1, height: 24, color: Colors.white24);
+  Widget _heroDivider() =>
+      Container(width: 1, height: 24, color: Colors.white24);
+
+  // ------------------------------------------------------------- weekly card
+  Widget _buildWeekCard(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final days = _hub.habitsLastDays(7);
+    final total = _hub.habits.isEmpty ? 1 : _hub.habits.length;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: theme.dividerColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.insights_rounded, color: primary, size: 18),
+              const SizedBox(width: 6),
+              const Text(
+                'التزامك آخر 7 أيام',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+              ),
+              const Spacer(),
+              Text(
+                '${_hub.unlockedBadgesCount}/6 أوسمة',
+                style: TextStyle(color: thalabMuted(context), fontSize: 11),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 62,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i < days.length; i++)
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 450),
+                          curve: Curves.easeOutCubic,
+                          width: 16,
+                          height:
+                              6 + 34 * (days[i].value / total).clamp(0.0, 1.0),
+                          decoration: BoxDecoration(
+                            color: days[i].value == 0
+                                ? theme.dividerColor
+                                : (i == days.length - 1
+                                      ? primary
+                                      : primary.withOpacity(0.5)),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _dayLetters[days[i].key.weekday - 1],
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: i == days.length - 1
+                                ? FontWeight.w900
+                                : FontWeight.w500,
+                            color: i == days.length - 1
+                                ? primary
+                                : thalabMuted(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------- tools section
+  Widget _chipWrap(List<MoreTool> list) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final t in list)
+          PressableScale(
+            onTap: () => _openTool(t),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: t.color.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: t.color.withOpacity(0.3)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(t.icon, color: t.color, size: 16),
+                  const SizedBox(width: 6),
+                  Text(
+                    t.title,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildSearchField(BuildContext context) {
+    final theme = Theme.of(context);
+    return TextField(
+      controller: _searchCtrl,
+      onChanged: (v) => setState(() => _query = v),
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: 'ابحث عن أداة أو قسم...',
+        prefixIcon: const Icon(Icons.search_rounded),
+        suffixIcon: _query.isEmpty
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () {
+                  _searchCtrl.clear();
+                  setState(() => _query = '');
+                },
+              ),
+        filled: true,
+        fillColor: theme.cardColor,
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: theme.dividerColor),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: theme.dividerColor),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryChips(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+
+    Widget chip(
+      String label,
+      IconData icon,
+      bool selected,
+      VoidCallback onTap,
+    ) {
+      return Padding(
+        padding: const EdgeInsetsDirectional.only(end: 8),
+        child: ChoiceChip(
+          avatar: Icon(
+            icon,
+            size: 16,
+            color: selected ? Colors.white : primary,
+          ),
+          label: Text(label),
+          selected: selected,
+          showCheckmark: false,
+          selectedColor: primary,
+          labelStyle: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: selected ? Colors.white : onSurface,
+          ),
+          onSelected: (_) {
+            Haptics.selectionClick();
+            onTap();
+          },
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          chip(
+            'الكل',
+            Icons.apps_rounded,
+            _category == null,
+            () => setState(() => _category = null),
+          ),
+          for (final c in MoreCategory.values)
+            chip(
+              c.label,
+              c.icon,
+              _category == c,
+              () => setState(() => _category = c),
+            ),
+        ],
+      ),
+    );
   }
 }
 
-class _QuickActionPill extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
+// ==========================================================================
+// عناصر الواجهة
+// ==========================================================================
+class _ToolTile extends StatelessWidget {
+  final MoreTool tool;
+  final bool isFavorite;
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
-  const _QuickActionPill({
-    required this.icon,
-    required this.label,
-    required this.color,
+  const _ToolTile({
+    required this.tool,
+    required this.isFavorite,
     required this.onTap,
+    required this.onLongPress,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 10),
-      child: PressableScale(
-        onTap: onTap,
-        child: Container(
-          width: 96,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: color.withOpacity(0.28)),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.14),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: color, size: 20),
+    final theme = Theme.of(context);
+    return PressableScale(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: tool.color.withOpacity(0.28)),
+        ),
+        child: Stack(
+          children: [
+            if (isFavorite)
+              PositionedDirectional(
+                top: 0,
+                end: 0,
+                child: Icon(Icons.star_rounded, color: tool.color, size: 15),
               ),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: tool.color.withOpacity(0.14),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(tool.icon, color: tool.color, size: 22),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    tool.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -633,19 +852,13 @@ class _QuickActionPill extends StatelessWidget {
 }
 
 class _BentoModuleCard extends StatelessWidget {
-  final String title;
-  final String statusBadge;
-  final String subtitle;
-  final IconData icon;
-  final Color accent;
+  final MoreTool tool;
+  final String badge;
   final VoidCallback onTap;
 
   const _BentoModuleCard({
-    required this.title,
-    required this.statusBadge,
-    required this.subtitle,
-    required this.icon,
-    required this.accent,
+    required this.tool,
+    required this.badge,
     required this.onTap,
   });
 
@@ -653,6 +866,7 @@ class _BentoModuleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final accent = tool.color;
     return PressableScale(
       onTap: onTap,
       child: Container(
@@ -660,8 +874,8 @@ class _BentoModuleCard extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [accent.withOpacity(isDark ? 0.22 : 0.11), theme.cardColor],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
+            begin: AlignmentDirectional.topEnd,
+            end: AlignmentDirectional.bottomStart,
           ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: accent.withOpacity(isDark ? 0.35 : 0.26)),
@@ -671,7 +885,7 @@ class _BentoModuleCard extends StatelessWidget {
             PositionedDirectional(
               start: -10,
               bottom: -14,
-              child: Icon(icon, size: 74, color: accent.withOpacity(0.09)),
+              child: Icon(tool.icon, size: 74, color: accent.withOpacity(0.09)),
             ),
             Padding(
               padding: const EdgeInsets.all(14),
@@ -687,17 +901,21 @@ class _BentoModuleCard extends StatelessWidget {
                           color: accent.withOpacity(0.16),
                           borderRadius: BorderRadius.circular(13),
                         ),
-                        child: Icon(icon, color: accent, size: 21),
+                        child: Icon(tool.icon, color: accent, size: 21),
                       ),
                       Flexible(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          margin: const EdgeInsetsDirectional.only(start: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: accent.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
-                            statusBadge,
+                            badge,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -712,17 +930,24 @@ class _BentoModuleCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(
-                    title,
+                    tool.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14.5,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    subtitle,
-                    maxLines: 1,
+                    tool.subtitle,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: thalabMuted(context), fontSize: 10.5),
+                    style: TextStyle(
+                      color: thalabMuted(context),
+                      fontSize: 10.5,
+                      height: 1.3,
+                    ),
                   ),
                 ],
               ),
@@ -746,17 +971,17 @@ class _SectionHeader extends StatelessWidget {
       children: [
         Icon(icon, color: primary, size: 20),
         const SizedBox(width: 8),
-        Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+        Text(
+          title,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Container(
             height: 1.4,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  primary.withOpacity(0.35),
-                  primary.withOpacity(0.0),
-                ],
+                colors: [primary.withOpacity(0.35), primary.withOpacity(0.0)],
                 begin: AlignmentDirectional.centerStart,
                 end: AlignmentDirectional.centerEnd,
               ),
@@ -768,37 +993,39 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _SocialActionChip extends StatelessWidget {
-  final String label;
+class _FooterButton extends StatelessWidget {
   final IconData icon;
-  final Color color;
+  final String label;
   final VoidCallback onTap;
-
-  const _SocialActionChip({
-    required this.label,
+  const _FooterButton({
     required this.icon,
-    required this.color,
+    required this.label,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
+    final theme = Theme.of(context);
+    return PressableScale(
       onTap: onTap,
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.14),
-              shape: BoxShape.circle,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: theme.dividerColor),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: theme.colorScheme.primary, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
-            child: Icon(icon, color: color, size: 24),
-          ),
-          const SizedBox(height: 4),
-          Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-        ],
+          ],
+        ),
       ),
     );
   }

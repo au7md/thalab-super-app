@@ -1,0 +1,247 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../music/music_studio_screen.dart';
+import '../rafiq/adhkar_screen.dart';
+import '../rafiq/qibla_screen.dart';
+import '../rafiq/quran_screen.dart';
+import '../rafiq/tasbih_screen.dart';
+import 'academic/academic_hub.dart';
+import 'productivity/productivity_suite.dart';
+import 'utilities/quick_utilities.dart';
+
+/// تصنيفات قسم «المزيد».
+enum MoreCategory {
+  gis('المساحة و GIS', Icons.public_rounded),
+  tools('أدوات عامة', Icons.handyman_rounded),
+  faith('إسلاميات', Icons.mosque_rounded);
+
+  final String label;
+  final IconData icon;
+  const MoreCategory(this.label, this.icon);
+}
+
+/// عنصر واحد (أداة أو وحدة كبيرة) في سجل «المزيد».
+class MoreTool {
+  final String id;
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final MoreCategory? category; // null = وحدة كبيرة (Bento)
+  final List<String> keywords;
+  final FutureOr<void> Function(BuildContext context) open;
+
+  const MoreTool({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.color,
+    required this.open,
+    this.category,
+    this.keywords = const [],
+  });
+
+  bool get isModule => category == null;
+
+  bool matches(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    if (title.toLowerCase().contains(q) || subtitle.toLowerCase().contains(q))
+      return true;
+    return keywords.any((k) => k.toLowerCase().contains(q));
+  }
+}
+
+Future<void> _push(BuildContext context, Widget page) async {
+  await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+}
+
+/// السجل الموحّد لكل ما في قسم «المزيد»: أي أداة جديدة تُضاف هنا فقط.
+class MoreRegistry {
+  MoreRegistry._();
+
+  static final List<MoreTool> all = [
+    // ---------- الوحدات الكبيرة ----------
+    MoreTool(
+      id: 'student_hub',
+      title: 'ركن الطلاب',
+      subtitle: 'أهداف، جدول، وحاسبة GPA',
+      icon: Icons.school_rounded,
+      color: const Color(0xFFE86A17),
+      keywords: const ['دراسة', 'مواد', 'معدل', 'gpa', 'جدول', 'مذاكرة'],
+      open: (c) => _push(c, const StudentHubScreen()),
+    ),
+    MoreTool(
+      id: 'focus',
+      title: 'واحة التركيز',
+      subtitle: 'بومودورو وأصوات محيطية',
+      icon: Icons.timer_rounded,
+      color: const Color(0xFF0D9488),
+      keywords: const ['بومودورو', 'تركيز', 'مؤقت', 'pomodoro', 'timer'],
+      open: (c) => _push(c, const PomodoroProScreen()),
+    ),
+    MoreTool(
+      id: 'habits',
+      title: 'متتبع العادات',
+      subtitle: 'مربوط بالقرآن والأذكار والتركيز',
+      icon: Icons.checklist_rounded,
+      color: const Color(0xFF2563EB),
+      keywords: const ['عادات', 'مهام', 'التزام', 'habit'],
+      open: (c) => _push(c, const IntegratedHabitScreen()),
+    ),
+    MoreTool(
+      id: 'vault',
+      title: 'خزنة الثعلب',
+      subtitle: 'ملاحظات وحسابات وكبسولة الزمن',
+      icon: Icons.lock_person_rounded,
+      color: const Color(0xFF7C3AED),
+      keywords: const ['خزنة', 'ملاحظات', 'كلمات سر', 'كبسولة', 'سري'],
+      open: (c) => _push(c, const SecureNotesVaultScreen()),
+    ),
+
+    // ---------- المساحة و GIS ----------
+    MoreTool(
+      id: 'units',
+      title: 'المساحة والوحدات',
+      subtitle: 'فدان، قيراط، سهم، هكتار وأكثر',
+      icon: Icons.square_foot_rounded,
+      color: const Color(0xFF16A34A),
+      category: MoreCategory.gis,
+      keywords: const [
+        'فدان',
+        'قيراط',
+        'سهم',
+        'متر',
+        'تحويل',
+        'وحدات',
+        'مساحة',
+      ],
+      open: (c) async => QuickUtilitiesSheet.showUnitConverter(c),
+    ),
+    MoreTool(
+      id: 'coords',
+      title: 'إحداثيات GIS',
+      subtitle: 'DD ⇄ DMS',
+      icon: Icons.explore_rounded,
+      color: const Color(0xFF0284C7),
+      category: MoreCategory.gis,
+      keywords: const [
+        'إحداثيات',
+        'درجات',
+        'خط طول',
+        'دائرة عرض',
+        'dms',
+        'dd',
+        'gis',
+      ],
+      open: (c) async => QuickUtilitiesSheet.showCoordConverter(c),
+    ),
+
+    // ---------- أدوات عامة ----------
+    MoreTool(
+      id: 'voice_studio',
+      title: 'استوديو الصوت',
+      subtitle: 'تسجيل وقص وتصدير',
+      icon: Icons.mic_rounded,
+      color: const Color(0xFF0D9488),
+      category: MoreCategory.tools,
+      keywords: const ['تسجيل', 'صوت', 'مسجل', 'recorder'],
+      open: (c) => _push(c, const MusicStudioScreen(initialTabIndex: 4)),
+    ),
+    MoreTool(
+      id: 'age',
+      title: 'حاسبة العمر',
+      subtitle: 'عمرك بالسنة والشهر واليوم',
+      icon: Icons.cake_rounded,
+      color: const Color(0xFFD97706),
+      category: MoreCategory.tools,
+      keywords: const ['عمر', 'ميلاد', 'تاريخ'],
+      open: (c) async => QuickUtilitiesSheet.showAgeCalculator(c),
+    ),
+    MoreTool(
+      id: 'password',
+      title: 'كلمات المرور',
+      subtitle: 'مولّد كلمات قوية',
+      icon: Icons.password_rounded,
+      color: const Color(0xFF7C3AED),
+      category: MoreCategory.tools,
+      keywords: const ['باسورد', 'password', 'أمان'],
+      open: (c) async => QuickUtilitiesSheet.showPasswordGenerator(c),
+    ),
+    MoreTool(
+      id: 'text',
+      title: 'محلل النصوص',
+      subtitle: 'كلمات وأحرف وزمن القراءة',
+      icon: Icons.text_fields_rounded,
+      color: const Color(0xFFDB2777),
+      category: MoreCategory.tools,
+      keywords: const ['نص', 'كلمات', 'أحرف'],
+      open: (c) async => QuickUtilitiesSheet.showTextAnalyzer(c),
+    ),
+
+    // ---------- إسلاميات ----------
+    MoreTool(
+      id: 'zakat',
+      title: 'حاسبة الزكاة',
+      subtitle: 'النصاب والمبلغ المستحق',
+      icon: Icons.volunteer_activism_rounded,
+      color: const Color(0xFF0F766E),
+      category: MoreCategory.faith,
+      keywords: const ['زكاة', 'نصاب', 'ذهب', 'مال'],
+      open: (c) async => QuickUtilitiesSheet.showZakatCalculator(c),
+    ),
+    MoreTool(
+      id: 'adhkar',
+      title: 'الأذكار',
+      subtitle: 'أذكار الصباح والمساء وغيرها',
+      icon: Icons.auto_stories_rounded,
+      color: const Color(0xFFB45309),
+      category: MoreCategory.faith,
+      keywords: const ['أذكار', 'صباح', 'مساء', 'دعاء'],
+      open: (c) => _push(c, const AdhkarScreen()),
+    ),
+    MoreTool(
+      id: 'tasbih',
+      title: 'السبحة',
+      subtitle: 'عدّاد تسبيح بالاهتزاز',
+      icon: Icons.fingerprint_rounded,
+      color: const Color(0xFF4F46E5),
+      category: MoreCategory.faith,
+      keywords: const ['تسبيح', 'سبحة', 'ذكر'],
+      open: (c) => _push(c, const TasbihScreen()),
+    ),
+    MoreTool(
+      id: 'qibla',
+      title: 'القبلة',
+      subtitle: 'بوصلة اتجاه القبلة',
+      icon: Icons.navigation_rounded,
+      color: const Color(0xFF0369A1),
+      category: MoreCategory.faith,
+      keywords: const ['قبلة', 'بوصلة', 'اتجاه'],
+      open: (c) => _push(c, const QiblaScreen()),
+    ),
+    MoreTool(
+      id: 'quran',
+      title: 'ورد القرآن',
+      subtitle: 'المصحف والختمة',
+      icon: Icons.menu_book_rounded,
+      color: const Color(0xFF15803D),
+      category: MoreCategory.faith,
+      keywords: const ['قرآن', 'مصحف', 'ختمة', 'ورد'],
+      open: (c) => _push(c, const QuranScreen()),
+    ),
+  ];
+
+  static MoreTool? byId(String id) {
+    for (final t in all) {
+      if (t.id == id) return t;
+    }
+    return null;
+  }
+
+  static List<MoreTool> get modules => all.where((t) => t.isModule).toList();
+  static List<MoreTool> get tools => all.where((t) => !t.isModule).toList();
+}
