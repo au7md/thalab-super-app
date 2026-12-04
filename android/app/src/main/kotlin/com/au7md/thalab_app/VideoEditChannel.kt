@@ -2,86 +2,166 @@ package com.au7md.thalab_app
 
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaItem.ClippingConfiguration
+import androidx.media3.effect.Crop
+import androidx.media3.effect.ScaleAndRotateTransformation
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 /**
- * قص الفيديو واستخراج الصوت على الجهاز بمكتبة Media3 Transformer الرسمية.
- * القناة: com.au7md.thalab_app/video_edit ، الطريقة: trim
- * المعاملات: input, output, startMs, endMs, audioOnly
+ * تحرير الفيديو على الجهاز بمكتبة Media3 Transformer:
+ * قص المدة + قص الأطراف (Crop) + تدوير 90° + قلب أفقي + استخراج الصوت.
+ *
+ * القناة: com.au7md.thalab_app/video_edit
+ *  - trim: input, output, startMs, endMs, audioOnly, quarter (0..3 باتجاه عقارب الساعة),
+ *          flip (bool), crop (قائمة [left, top, right, bottom] مقيسة 0..1 على الإطار بعد التدوير)
+ *  - cancel
+ *  - (من Kotlin إلى Dart) progress: نسبة 0..100
+ *
+ * ترتيب التأثيرات: قلب ← تدوير ← قص (نفس ترتيب المعاينة في Flutter).
  */
 object VideoEditChannel {
     private const val CHANNEL = "com.au7md.thalab_app/video_edit"
 
-    // Transformer لازم يفضل مرجعاً حتى ينتهي التصدير.
+    private var channel: MethodChannel? = null
     private var active: Transformer? = null
+    private var pending: MethodChannel.Result? = null
+    private val handler = Handler(Looper.getMainLooper())
 
     fun register(engine: FlutterEngine, context: Context) {
-        MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
-            if (call.method != "trim") {
-                result.notImplemented()
-                return@setMethodCallHandler
+        val ch = MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL)
+        channel = ch
+        ch.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "trim" -> handleTrim(context, call, result)
+                "cancel" -> {
+                    cancelActive("تم إلغاء التصدير")
+                    result.success(true)
+                }
+                else -> result.notImplemented()
             }
-
-            val input = call.argument<String>("input")
-            val output = call.argument<String>("output")
-            val startMs = (call.argument<Number>("startMs") ?: 0).toLong()
-            val endMs = (call.argument<Number>("endMs") ?: 0).toLong()
-            val audioOnly = call.argument<Boolean>("audioOnly") ?: false
-
-            if (input == null || output == null || endMs <= startMs) {
-                result.error("bad_args", "معاملات القص غير صحيحة", null)
-                return@setMethodCallHandler
-            }
-            if (!File(input).exists()) {
-                result.error("no_input", "ملف الفيديو غير موجود", null)
-                return@setMethodCallHandler
-            }
-
-            // لو فيه تصدير شغال، نوقفه قبل البدء في الجديد.
-            active?.cancel()
-
-            val clip = ClippingConfiguration.Builder()
-                .setStartPositionMs(startMs)
-                .setEndPositionMs(endMs)
-                .build()
-            val mediaItem = MediaItem.Builder()
-                .setUri(Uri.fromFile(File(input)))
-                .setClippingConfiguration(clip)
-                .build()
-            val edited = EditedMediaItem.Builder(mediaItem)
-                .setRemoveVideo(audioOnly)
-                .build()
-
-            val transformer = Transformer.Builder(context)
-                .addListener(object : Transformer.Listener {
-                    override fun onCompleted(composition: Composition, exportResult: ExportResult) {
-                        active = null
-                        result.success(output)
-                    }
-
-                    override fun onError(
-                        composition: Composition,
-                        exportResult: ExportResult,
-                        exportException: ExportException
-                    ) {
-                        active = null
-                        result.error("export_failed", exportException.message ?: "فشل القص", null)
-                    }
-                })
-                .build()
-
-            active = transformer
-            // Transformer بيشتغل على Looper الرئيسي، وده بيحصل تلقائياً لأن الـ MethodChannel على الـ main thread.
-            transformer.start(edited, output)
         }
+    }
+
+    private fun cancelActive(message: String) {
+        active?.cancel()
+        active = null
+        pending?.error("cancelled", message, null)
+        pending = null
+    }
+
+    private fun handleTrim(context: Context, call: MethodCall, result: MethodChannel.Result) {
+        val input = call.argument<String>("input")
+        val output = call.argument<String>("output")
+        val startMs = (call.argument<Number>("startMs") ?: 0).toLong()
+        val endMs = (call.argument<Number>("endMs") ?: 0).toLong()
+        val audioOnly = call.argument<Boolean>("audioOnly") ?: false
+        val quarter = (((call.argument<Number>("quarter") ?: 0).toInt() % 4) + 4) % 4
+        val flip = call.argument<Boolean>("flip") ?: false
+        val crop = call.argument<List<Number>>("crop")
+
+        if (input == null || output == null || endMs <= startMs) {
+            result.error("bad_args", "معاملات القص غير صحيحة", null)
+            return
+        }
+        if (!File(input).exists()) {
+            result.error("no_input", "ملف الفيديو غير موجود", null)
+            return
+        }
+
+        // لو فيه تصدير شغال، نوقفه قبل البدء في الجديد.
+        cancelActive("تم استبدال التصدير بتصدير جديد")
+
+        val clip = ClippingConfiguration.Builder()
+            .setStartPositionMs(startMs)
+            .setEndPositionMs(endMs)
+            .build()
+        val mediaItem = MediaItem.Builder()
+            .setUri(Uri.fromFile(File(input)))
+            .setClippingConfiguration(clip)
+            .build()
+
+        val videoEffects = mutableListOf<Effect>()
+        if (!audioOnly) {
+            if (flip) {
+                videoEffects.add(ScaleAndRotateTransformation.Builder().setScale(-1f, 1f).build())
+            }
+            if (quarter != 0) {
+                // Media3 يدوّر عكس عقارب الساعة، والواجهة تحسب مع عقارب الساعة.
+                val ccw = ((4 - quarter) % 4) * 90f
+                videoEffects.add(ScaleAndRotateTransformation.Builder().setRotationDegrees(ccw).build())
+            }
+            if (crop != null && crop.size == 4) {
+                val l = crop[0].toFloat()
+                val t = crop[1].toFloat()
+                val r = crop[2].toFloat()
+                val b = crop[3].toFloat()
+                if (r - l > 0.01f && b - t > 0.01f && (l > 0.001f || t > 0.001f || r < 0.999f || b < 0.999f)) {
+                    // إحداثيات NDC: x من -1 لـ 1، و y لأعلى
+                    videoEffects.add(Crop(-1f + 2f * l, -1f + 2f * r, 1f - 2f * b, 1f - 2f * t))
+                }
+            }
+        }
+
+        val editedBuilder = EditedMediaItem.Builder(mediaItem).setRemoveVideo(audioOnly)
+        if (videoEffects.isNotEmpty()) {
+            editedBuilder.setEffects(Effects(emptyList(), videoEffects))
+        }
+        val edited = editedBuilder.build()
+
+        val transformer = Transformer.Builder(context)
+            .addListener(object : Transformer.Listener {
+                override fun onCompleted(composition: Composition, exportResult: ExportResult) {
+                    active = null
+                    val p = pending
+                    pending = null
+                    p?.success(output)
+                }
+
+                override fun onError(
+                    composition: Composition,
+                    exportResult: ExportResult,
+                    exportException: ExportException
+                ) {
+                    active = null
+                    val p = pending
+                    pending = null
+                    p?.error("export_failed", exportException.message ?: "فشل التصدير", null)
+                }
+            })
+            .build()
+
+        active = transformer
+        pending = result
+        // Transformer لازم يبدأ على Looper الرئيسي، وده متحقق لأن الـ MethodChannel على الـ main thread.
+        transformer.start(edited, output)
+        startProgress(transformer)
+    }
+
+    private fun startProgress(t: Transformer) {
+        val holder = ProgressHolder()
+        val tick = object : Runnable {
+            override fun run() {
+                if (active !== t) return
+                if (t.getProgress(holder) != Transformer.PROGRESS_STATE_NOT_STARTED) {
+                    channel?.invokeMethod("progress", holder.progress)
+                }
+                handler.postDelayed(this, 300)
+            }
+        }
+        handler.post(tick)
     }
 }
