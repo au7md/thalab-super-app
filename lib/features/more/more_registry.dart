@@ -8,7 +8,8 @@ import '../rafiq/qibla_screen.dart';
 import '../rafiq/quran_screen.dart';
 import '../rafiq/tasbih_screen.dart';
 import 'academic/academic_hub.dart';
-import 'productivity/productivity_suite.dart';
+import 'productivity/productivity_suite.dart' hide SecureNotesVaultScreen;
+import 'vault/vault_screen.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/quick_utilities.dart';
 
