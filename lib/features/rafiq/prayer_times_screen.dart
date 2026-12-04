@@ -11,6 +11,10 @@ import '../../core/rafiq_notifications_service.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/ui_kit.dart';
 import 'notifications_hub_screen.dart';
+import 'qibla_screen.dart';
+import 'quran_screen.dart';
+import 'adhkar_screen.dart';
+import 'hijri_events_screen.dart';
 
 class OfflineCityPreset {
   final String name;
@@ -29,12 +33,10 @@ class PrayerTimesScreen extends StatefulWidget {
   State<PrayerTimesScreen> createState() => _PrayerTimesScreenState();
 }
 
-class _PrayerTimesScreenState extends State<PrayerTimesScreen>
-    with SingleTickerProviderStateMixin {
+class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   /// تنبيه "خدمة الموقع غير مفعّلة" يظهر مرة واحدة فقط في كل تشغيل.
   static bool _locationWarned = false;
 
-  late TabController _tabController;
   PrayerTimes? _prayerTimes;
   Coordinates _coords = Coordinates(30.0444, 31.2357);
   String _locationLabel = 'القاهرة، مصر';
@@ -58,6 +60,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     'isha': false,
   };
   int _totalPrayerPoints = 0;
+
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _trackerKey = GlobalKey();
+  final Set<String> _openDetails = <String>{};
 
 
   static const List<String> _hijriMonthsAr = [
@@ -115,12 +121,19 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(
-      length: 2,
-      vsync: this,
-      initialIndex: widget.initialTab.clamp(0, 1),
-    );
     _initAllData();
+    if (widget.initialTab == 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _trackerKey.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(
+            ctx,
+            duration: const Duration(milliseconds: 420),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      });
+    }
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
@@ -128,7 +141,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
 
   @override
   void dispose() {
-    _tabController.dispose();
+    _scroll.dispose();
     _countdownTimer?.cancel();
     super.dispose();
   }
@@ -530,6 +543,81 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     await prefs.setInt('total_prayer_points', updatedPoints);
   }
 
+  // ---------------------------------------------------------------------------
+  // الواجهة الموحّدة: صفحة واحدة فيها الهيرو والاختصارات والصلوات والنوافل
+  // ---------------------------------------------------------------------------
+
+  static const Color _green = Color(0xFF1B8A5A);
+  static const Color _teal = Color(0xFF0F766E);
+  static const Color _slate = Color(0xFF64748B);
+
+  List<_PrayerRowData> _prayerRows(PrayerTimes? pt) => <_PrayerRowData>[
+        _PrayerRowData(
+          key: 'fajr',
+          prayer: Prayer.fajr,
+          name: 'الفجر',
+          fard: 'ركعتان فرض',
+          sunnahShort: '2 قبلية',
+          sunnahDetail: 'سنة الفجر: ركعتان قبلية (خير من الدنيا وما فيها)',
+          icon: Icons.wb_twilight_rounded,
+          time: pt?.fajr,
+        ),
+        _PrayerRowData(
+          key: 'dhuhr',
+          prayer: Prayer.dhuhr,
+          name: 'الظهر',
+          fard: '4 ركعات فرض',
+          sunnahShort: '4 قبلية • 2 بعدية',
+          sunnahDetail: 'السنن الرواتب: 4 ركعات قبلية + ركعتان بعدية (مجموع 6 سنن)',
+          icon: Icons.wb_sunny_rounded,
+          time: pt?.dhuhr,
+        ),
+        _PrayerRowData(
+          key: 'asr',
+          prayer: Prayer.asr,
+          name: 'العصر',
+          fard: '4 ركعات فرض',
+          sunnahShort: '4 قبلية',
+          sunnahDetail: 'سنة غير مؤكدة: 4 ركعات قبلية (رحم الله امرأً صلى قبل العصر أربعاً)',
+          icon: Icons.wb_sunny_outlined,
+          time: pt?.asr,
+        ),
+        _PrayerRowData(
+          key: 'maghrib',
+          prayer: Prayer.maghrib,
+          name: 'المغرب',
+          fard: '3 ركعات فرض',
+          sunnahShort: '2 بعدية',
+          sunnahDetail: 'السنة الراتبة: ركعتان بعدية بعد الفرض',
+          icon: Icons.nights_stay_outlined,
+          time: pt?.maghrib,
+        ),
+        _PrayerRowData(
+          key: 'isha',
+          prayer: Prayer.isha,
+          name: 'العشاء',
+          fard: '4 ركعات فرض',
+          sunnahShort: '2 بعدية + الوتر',
+          sunnahDetail: 'السنة الراتبة: ركعتان بعدية + صلاة الشفع والوتر',
+          icon: Icons.bedtime_rounded,
+          time: pt?.isha,
+        ),
+      ];
+
+  /// نسبة مرور الوقت بين الصلاة السابقة والقادمة (لشريط التقدّم في الهيرو).
+  double _progressToNext(PrayerTimes? pt, DateTime? nextTime) {
+    if (pt == null || nextTime == null) return 0;
+    final now = DateTime.now();
+    final times = [pt.fajr, pt.sunrise, pt.dhuhr, pt.asr, pt.maghrib, pt.isha];
+    DateTime prev = pt.isha.subtract(const Duration(days: 1));
+    for (final t in times) {
+      if (!t.isAfter(now)) prev = t;
+    }
+    final total = nextTime.difference(prev).inSeconds;
+    if (total <= 0) return 0;
+    return (now.difference(prev).inSeconds / total).clamp(0.0, 1.0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final pt = _prayerTimes;
@@ -538,18 +626,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     if (nextPrayer == Prayer.none && pt != null) {
       nextTime = pt.fajr.add(const Duration(days: 1));
     }
-
     final remaining = nextTime != null ? nextTime.difference(DateTime.now()) : Duration.zero;
-    final remHours = remaining.inHours.clamp(0, 23).toString().padLeft(2, '0');
-    final remMins = (remaining.inMinutes % 60).clamp(0, 59).toString().padLeft(2, '0');
-    final remSecs = (remaining.inSeconds % 60).clamp(0, 59).toString().padLeft(2, '0');
-    final pVisual = _prayerTheme(nextPrayer);
 
     final todayH = HijriCalendar.fromDate(DateTime.now().add(Duration(days: _hijriOffset)));
     final monthName = _hijriMonthsAr[(todayH.hMonth - 1).clamp(0, 11)];
     final hijriFullText = '${todayH.hDay} $monthName ${todayH.hYear} هـ';
 
-    return Scaffold(backgroundColor: Colors.transparent, 
+    return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('مواقيت الصلاة'),
         actions: [
@@ -561,178 +645,61 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
               MaterialPageRoute(builder: (_) => const NotificationsHubScreen()),
             ),
           ),
-          IconButton(
-            tooltip: 'اختيار المدينة (أوفلاين / GPS)',
-            icon: const Icon(Icons.edit_location_alt_rounded, color: ThalabTheme.foxOrange),
-            onPressed: _openLocationSelectorSheet,
-          ),
-          IconButton(
-            tooltip: 'تحديث الموقع (GPS)',
-            icon: _isLoadingLocation
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange),
-                  )
-                : const Icon(Icons.my_location_rounded, color: ThalabTheme.foxOrange),
-            onPressed: _updateLocationOnline,
-          ),
         ],
       ),
-      body: Column(
+      body: ListView(
+        controller: _scroll,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+          _buildHero(
+            pt: pt,
+            nextPrayer: nextPrayer,
+            nextTime: nextTime,
+            remaining: remaining,
+            hijriText: hijriFullText,
+          ),
+          const SizedBox(height: 16),
+          _buildShortcuts(),
+          _sectionHeader('سجل صلوات اليوم', Icons.task_alt_rounded, key: _trackerKey),
+          _buildSummaryCard(),
+          const SizedBox(height: 12),
+          ...List<Widget>.generate(5, (i) {
+            final row = _prayerRows(pt)[i];
+            return _buildPrayerCard(row, i, nextPrayer);
+          }),
+          _sectionHeader('النوافل والأوقات المباركة', Icons.volunteer_activism_rounded),
+          _buildNawafil(pt),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionHeader(String title, IconData icon, {Key? key}) {
+    return Padding(
+      key: key,
+      padding: const EdgeInsets.fromLTRB(4, 20, 4, 12),
+      child: Row(
+        children: [
+          Icon(icon, color: ThalabTheme.foxOrange, size: 18),
+          const SizedBox(width: 8),
+          Text(
+            title,
+            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900, color: _textColor),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
             child: Container(
-              padding: const EdgeInsets.all(18),
+              height: 1.4,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: pVisual.gradient,
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
+                  colors: [
+                    ThalabTheme.foxOrange.withOpacity(0.35),
+                    ThalabTheme.foxOrange.withOpacity(0.0),
+                  ],
+                  begin: AlignmentDirectional.centerStart,
+                  end: AlignmentDirectional.centerEnd,
                 ),
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: pVisual.gradient.first.withOpacity(0.28),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
               ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: InkWell(
-                          onTap: _openLocationSelectorSheet,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.location_on_rounded, color: pVisual.accentText, size: 15),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  '$_locationLabel ($_locationMode)',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: pVisual.accentText, fontSize: 11.5),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.16),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          hijriFullText,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(pVisual.skyIcon, color: Colors.white, size: 20),
-                              const SizedBox(width: 6),
-                              Text(
-                                'الصلاة القادمة: ${_arabicPrayerName(nextPrayer)}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16.5,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            'موعد الأذان: ${_formatTime(nextTime)} • ${pVisual.periodBadge}',
-                            style: TextStyle(color: pVisual.accentText, fontSize: 11.5),
-                          ),
-                        ],
-                      ),),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Text(
-                              '$remHours:$remMins:$remSecs',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 26,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            'متبقي على الأذان',
-                            style: TextStyle(color: pVisual.accentText, fontSize: 10.5),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: _cardBg,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: _borderColor),
-            ),
-            child: TabBar(
-              controller: _tabController,
-              indicator: BoxDecoration(
-                color: ThalabTheme.foxOrange,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              indicatorSize: TabBarIndicatorSize.tab,
-              labelColor: Colors.white,
-              unselectedLabelColor: _textColor,
-              labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5),
-              labelPadding: EdgeInsets.zero,
-              dividerColor: Colors.transparent,
-              padding: const EdgeInsets.all(4),
-              tabs: const [
-                Tab(text: 'المواقيت والسنن'),
-                Tab(text: 'سجل الصلوات'),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildTimesAndSunnahTab(pt, nextPrayer),
-                _buildPrayerTrackerTab(pt),
-              ],
             ),
           ),
         ],
@@ -740,247 +707,440 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     );
   }
 
-  Widget _buildTimesAndSunnahTab(PrayerTimes? pt, Prayer nextPrayer) {
-    final duhaStart = pt?.sunrise.add(const Duration(minutes: 20));
-    final duhaEnd = pt?.dhuhr.subtract(const Duration(minutes: 15));
-    DateTime? lastThirdNight;
-    if (pt != null) {
-      final nextFajr = pt.fajr.add(const Duration(days: 1));
-      final nightDuration = nextFajr.difference(pt.maghrib);
-      lastThirdNight = nextFajr.subtract(Duration(minutes: (nightDuration.inMinutes / 3).round()));
-    }
+  // ----------------------------- الهيرو -----------------------------
+  Widget _buildHero({
+    required PrayerTimes? pt,
+    required Prayer nextPrayer,
+    required DateTime? nextTime,
+    required Duration remaining,
+    required String hijriText,
+  }) {
+    final pVisual = _prayerTheme(nextPrayer);
+    final accent = pVisual.accentText;
+    final h = remaining.inHours.clamp(0, 23).toString().padLeft(2, '0');
+    final m = (remaining.inMinutes % 60).clamp(0, 59).toString().padLeft(2, '0');
+    final s = (remaining.inSeconds % 60).clamp(0, 59).toString().padLeft(2, '0');
+    final progress = _progressToNext(pt, nextTime);
+    final now = DateTime.now();
 
-    final prayersList = [
-      {
-        'id': Prayer.fajr,
-        'name': 'الفجر',
-        'fard': 'ركعتان فرض',
-        'sunnah': 'سنة الفجر: ركعتان قبلية (خير من الدنيا وما فيها)',
-        'sunnahCount': '2 قبلية',
-        'time': pt?.fajr,
-        'icon': Icons.wb_twilight_rounded,
-      },
-      {
-        'id': Prayer.sunrise,
-        'name': 'الشروق (بداية الضحى)',
-        'fard': 'نهاية وقت الفجر',
-        'sunnah': 'صلاة الضحى بعد الشروق بـ 20 دقيقة (أقلها ركعتان وأكثرها 8)',
-        'sunnahCount': 'نافلة الضحى',
-        'time': pt?.sunrise,
-        'icon': Icons.wb_sunny_outlined,
-      },
-      {
-        'id': Prayer.dhuhr,
-        'name': 'الظهر',
-        'fard': '4 ركعات فرض',
-        'sunnah': 'السنن الرواتب: 4 ركعات قبلية + 2 ركعتان بعدية (مجموع 6 سنن)',
-        'sunnahCount': '4 قبلية • 2 بعدية',
-        'time': pt?.dhuhr,
-        'icon': Icons.wb_sunny_rounded,
-      },
-      {
-        'id': Prayer.asr,
-        'name': 'العصر',
-        'fard': '4 ركعات فرض',
-        'sunnah': 'سنة غير مؤكدة: 4 ركعات قبلية (رحم الله امرأً صلى قبل العصر أربعاً)',
-        'sunnahCount': '4 قبلية (غير مؤكدة)',
-        'time': pt?.asr,
-        'icon': Icons.wb_sunny_outlined,
-      },
-      {
-        'id': Prayer.maghrib,
-        'name': 'المغرب',
-        'fard': '3 ركعات فرض',
-        'sunnah': 'السنة الراتبة: ركعتان بعدية بعد الفرض',
-        'sunnahCount': '2 بعدية',
-        'time': pt?.maghrib,
-        'icon': Icons.nights_stay_outlined,
-      },
-      {
-        'id': Prayer.isha,
-        'name': 'العشاء',
-        'fard': '4 ركعات فرض',
-        'sunnah': 'السنة الراتبة: ركعتان بعدية + صلاة الشفع والوتر',
-        'sunnahCount': '2 بعدية + الوتر',
-        'time': pt?.isha,
-        'icon': Icons.bedtime_rounded,
-      },
-    ];
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-      children: [
-        ...prayersList.map((p) {
-          final isNext = p['id'] == nextPrayer;
-          final DateTime? pTime = p['time'] as DateTime?;
-          final bool passed = !isNext && pTime != null && pTime.isBefore(DateTime.now());
-          final bool isSunrise = p['id'] == Prayer.sunrise;
-          return Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: isNext ? ThalabTheme.foxOrange.withOpacity(0.09) : _cardBg,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: isNext ? ThalabTheme.foxOrange : _borderColor,
-                width: isNext ? 1.8 : 1.2,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      p['icon'] as IconData,
-                      color: isNext ? ThalabTheme.foxOrange : thalabMuted(context),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            p['name'] as String,
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.bold,
-                              color: isNext ? ThalabTheme.foxOrange : _textColor,
-                            ),
-                          ),
-                          Text(
-                            '${p['fard']} • ${p['sunnahCount']}',
-                            style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _formatTime(pTime),
-                          style: TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.bold,
-                            color: isNext
-                                ? ThalabTheme.foxOrange
-                                : (passed ? thalabMuted(context) : _textColor),
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        if (isNext)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: ThalabTheme.foxOrange,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Text(
-                              'القادمة',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          )
-                        else if (passed)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.check_circle_rounded,
-                                  size: 13, color: Color(0xFF1B8A5A)),
-                              const SizedBox(width: 3),
-                              Text(
-                                'مضت',
-                                style: TextStyle(fontSize: 10.5, color: thalabMuted(context)),
-                              ),
-                            ],
-                          )
-                        else if (isSunrise)
-                          Text(
-                            'وقت',
-                            style: TextStyle(fontSize: 10.5, color: thalabMuted(context)),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                  decoration: BoxDecoration(
-                    color: _innerBg,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    p['sunnah'] as String,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: _textColor,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-        const SizedBox(height: 6),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: _cardBg,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.35), width: 1.4),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: pVisual.gradient,
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: pVisual.gradient.first.withOpacity(0.3),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.volunteer_activism_rounded,
-                      color: ThalabTheme.foxOrange, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    'النوافل والأوقات المباركة اليوم',
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.bold,
-                      color: _textColor,
-                    ),
+              Expanded(
+                child: InkWell(
+                  onTap: _openLocationSelectorSheet,
+                  borderRadius: BorderRadius.circular(12),
+                  child: Row(
+                    children: [
+                      Icon(Icons.location_on_rounded, color: accent, size: 15),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          '$_locationLabel ($_locationMode)',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: accent, fontSize: 11.5),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-              const SizedBox(height: 12),
-              _NaflRow(
-                title: 'صلاة الضحى (صلاة الأوابين)',
-                subtitle: 'أقلها ركعتان وأفضلها 8 ركعات',
-                timeWindow: '${_formatTime(duhaStart)} — ${_formatTime(duhaEnd)}',
-              ),
-              const Divider(height: 18),
-              _NaflRow(
-                title: 'الثلث الأخير من الليل وقيام الليل',
-                subtitle: 'وقت النزول الإلهي واستجابة الدعاء',
-                timeWindow: 'يبدأ ${_formatTime(lastThirdNight)}',
-              ),
-              const Divider(height: 18),
-              _NaflRow(
-                title: 'صلاة الوتر',
-                subtitle: 'من بعد العشاء حتى طلوع الفجر (ركعة أو 3 أو أكثر)',
-                timeWindow: '${_formatTime(pt?.isha)} — ${_formatTime(pt?.fajr)}',
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.16),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  hijriText,
+                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(pVisual.skyIcon, color: Colors.white, size: 20),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'الصلاة القادمة: ${_arabicPrayerName(nextPrayer)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'موعد الأذان: ${_formatTime(nextTime)} • ${pVisual.periodBadge}',
+                      style: TextStyle(color: accent, fontSize: 11.5),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '$h:$m:$s',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.1,
+                      ),
+                    ),
+                  ),
+                  Text('متبقي على الأذان', style: TextStyle(color: accent, fontSize: 10.5)),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: progress),
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.easeOutCubic,
+              builder: (_, v, __) => LinearProgressIndicator(
+                value: v,
+                minHeight: 6,
+                backgroundColor: Colors.white.withOpacity(0.2),
+                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              for (final r in _prayerRows(pt))
+                Expanded(
+                  child: _heroPrayerPill(
+                    r,
+                    isNext: r.prayer == nextPrayer,
+                    isPassed: r.time != null && r.time!.isBefore(now) && r.prayer != nextPrayer,
+                    accent: accent,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
-  /// شارة قاعدة النقاط: قيمة كل حالة تظهر للمستخدم بوضوح.
+  Widget _heroPrayerPill(
+    _PrayerRowData r, {
+    required bool isNext,
+    required bool isPassed,
+    required Color accent,
+  }) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 260),
+      margin: const EdgeInsets.symmetric(horizontal: 2),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+      decoration: BoxDecoration(
+        color: isNext ? Colors.white.withOpacity(0.22) : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        border: isNext ? Border.all(color: Colors.white.withOpacity(0.5)) : null,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            r.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: isNext ? Colors.white : accent,
+              fontSize: 11,
+              fontWeight: isNext ? FontWeight.w900 : FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              _formatTime(r.time),
+              style: TextStyle(
+                color: Colors.white.withOpacity(isPassed ? 0.55 : 1),
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(height: 3),
+          SizedBox(
+            height: 12,
+            child: isPassed
+                ? const Icon(Icons.check_circle_rounded, size: 12, color: Colors.white70)
+                : null,
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ----------------------------- الاختصارات -----------------------------
+  Widget _buildShortcuts() {
+    final items = <_ShortcutData>[
+      _ShortcutData(
+        'القبلة',
+        Icons.explore_rounded,
+        const Color(0xFF2563EB),
+        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QiblaScreen())),
+      ),
+      _ShortcutData(
+        'المصحف',
+        Icons.menu_book_rounded,
+        const Color(0xFF1E7E6C),
+        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuranScreen())),
+      ),
+      _ShortcutData(
+        'الأذكار',
+        Icons.wb_sunny_rounded,
+        const Color(0xFFF59E0B),
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const AdhkarScreen(initialTabIndex: 0)),
+        ),
+      ),
+      _ShortcutData(
+        'التقويم',
+        Icons.calendar_month_rounded,
+        const Color(0xFF0F766E),
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const HijriEventsScreen(initialTab: 0)),
+        ),
+      ),
+      _ShortcutData(
+        'التنبيهات',
+        Icons.notifications_active_rounded,
+        const Color(0xFFBE123C),
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const NotificationsHubScreen()),
+        ),
+      ),
+      _ShortcutData(
+        'المدينة',
+        Icons.edit_location_alt_rounded,
+        const Color(0xFF7C3AED),
+        _openLocationSelectorSheet,
+      ),
+      _ShortcutData(
+        'تحديث GPS',
+        Icons.my_location_rounded,
+        const Color(0xFF0369A1),
+        _updateLocationOnline,
+        busy: _isLoadingLocation,
+      ),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: SizedBox(
+        height: 100,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          itemCount: items.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 10),
+          itemBuilder: (context, i) {
+            final it = items[i];
+            return FadeSlideIn(
+              delay: Duration(milliseconds: 60 + i * 50),
+              child: PressableScale(
+                onTap: it.onTap,
+                child: SizedBox(
+                  width: 70,
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 58,
+                        height: 58,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            colors: [it.color.withOpacity(0.32), it.color.withOpacity(0.12)],
+                            begin: Alignment.topRight,
+                            end: Alignment.bottomLeft,
+                          ),
+                          border: Border.all(color: it.color.withOpacity(0.45)),
+                          boxShadow: [
+                            BoxShadow(
+                              color: it.color.withOpacity(0.18),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: it.busy
+                            ? Center(
+                                child: SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2.2, color: it.color),
+                                ),
+                              )
+                            : Icon(it.icon, color: it.color, size: 25),
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                        it.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: _textColor),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  // ----------------------------- ملخص اليوم -----------------------------
+  Widget _buildSummaryCard() {
+    final done = _todayPrayerStatus.values.where((v) => v > 0).length;
+    final sunnah = _todaySunnahDone.values.where((v) => v).length;
+    final progress = (done / 5.0).clamp(0.0, 1.0);
+
+    return FadeSlideIn(
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [ThalabTheme.foxOrange.withOpacity(0.14), _cardBg],
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+          ),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                FoxMascot(size: 50, mood: done == 5 ? FoxMood.happy : FoxMood.praying, showBadge: false),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        done == 5 ? 'ما شاء الله، أتممت الفروض 🌟' : 'يومك مع صلواتك',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _textColor),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'الفروض $done من 5  •  السنن $sunnah من 5',
+                        style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: ThalabTheme.foxOrange.withOpacity(0.14),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.stars_rounded, color: ThalabTheme.foxOrange, size: 17),
+                      const SizedBox(width: 4),
+                      Text(
+                        '$_totalPrayerPoints نقطة',
+                        style: const TextStyle(
+                          color: ThalabTheme.foxOrange,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: progress),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.easeOutCubic,
+              builder: (_, v, __) => ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: v,
+                  minHeight: 8,
+                  backgroundColor: _innerBg,
+                  valueColor: const AlwaysStoppedAnimation<Color>(_green),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _pointsLegend('جماعة', '+27', _green),
+                _pointsLegend('في وقتها', '+10', ThalabTheme.foxOrange),
+                _pointsLegend('قضاء', '+10', _slate),
+                _pointsLegend('سنة', '+5', _teal),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _pointsLegend(String label, String value, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -995,320 +1155,363 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     );
   }
 
-  Widget _buildPrayerTrackerTab(PrayerTimes? pt) {
-    final completedFardCount = _todayPrayerStatus.values.where((v) => v > 0).length;
-    final completedSunnahCount = _todaySunnahDone.values.where((v) => v).length;
-    final double dailyProgress = (completedFardCount / 5.0).clamp(0.0, 1.0);
+  // ----------------------------- كارت الصلاة (مواقيت + تسجيل + سنن) -----------------------------
+  Widget _buildPrayerCard(_PrayerRowData d, int index, Prayer nextPrayer) {
+    final status = _todayPrayerStatus[d.key] ?? 0;
+    final sunnahDone = _todaySunnahDone[d.key] ?? false;
+    final done = status > 0;
+    final isNext = d.prayer == nextPrayer;
+    final passed = !isNext && d.time != null && d.time!.isBefore(DateTime.now());
+    final detailOpen = _openDetails.contains(d.key);
 
-    final fardItems = [
-      ('fajr', 'صلاة الفجر', '2 سنة قبلية', pt?.fajr),
-      ('dhuhr', 'صلاة الظهر', '4 قبلية + 2 بعدية', pt?.dhuhr),
-      ('asr', 'صلاة العصر', '4 قبلية (مستحبة)', pt?.asr),
-      ('maghrib', 'صلاة المغرب', '2 سنة بعدية', pt?.maghrib),
-      ('isha', 'صلاة العشاء', '2 بعدية + الوتر', pt?.isha),
-    ];
+    final String statusText = switch (status) {
+      2 => 'صلّيتها جماعة  •  +27',
+      1 => 'صلّيتها في وقتها  •  +10',
+      3 => 'قضاء  •  +10',
+      _ => d.fard,
+    };
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-      children: [
-        FadeSlideIn(
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  ThalabTheme.foxOrange.withOpacity(0.14),
-                  _cardBg,
-                ],
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-              ),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final Color mainColor = done ? _green : (isNext ? ThalabTheme.foxOrange : _textColor);
+
+    return FadeSlideIn(
+      delay: Duration(milliseconds: 100 + index * 70),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOut,
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: done
+              ? LinearGradient(
+                  colors: [_green.withOpacity(0.14), _cardBg],
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                )
+              : (isNext
+                  ? LinearGradient(
+                      colors: [ThalabTheme.foxOrange.withOpacity(0.12), _cardBg],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                    )
+                  : null),
+          color: (done || isNext) ? null : _cardBg,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: done
+                ? _green.withOpacity(0.5)
+                : (isNext ? ThalabTheme.foxOrange.withOpacity(0.7) : _borderColor),
+            width: 1.4,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    FoxMascot(
-                      size: 50,
-                      mood: completedFardCount == 5 ? FoxMood.happy : FoxMood.praying,
-                      showBadge: false,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'صلوات اليوم',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
-                              color: _textColor,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'الفروض $completedFardCount / 5  •  السنن $completedSunnahCount / 5',
-                            style: TextStyle(fontSize: 12, color: thalabMuted(context)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: ThalabTheme.foxOrange.withOpacity(0.14),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.stars_rounded, color: ThalabTheme.foxOrange, size: 17),
-                          const SizedBox(width: 4),
-                          Text(
-                            '$_totalPrayerPoints نقطة',
-                            style: const TextStyle(
-                              color: ThalabTheme.foxOrange,
-                              fontWeight: FontWeight.w900,
-                              fontSize: 12.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: dailyProgress),
-                  duration: const Duration(milliseconds: 700),
-                  curve: Curves.easeOutCubic,
-                  builder: (_, v, __) => ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: v,
-                      minHeight: 8,
-                      backgroundColor: _innerBg,
-                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF1B8A5A)),
-                    ),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 280),
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: done ? _green.withOpacity(0.18) : _innerBg,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    done ? Icons.check_rounded : d.icon,
+                    color: done ? _green : (isNext ? ThalabTheme.foxOrange : thalabMuted(context)),
+                    size: 22,
                   ),
                 ),
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        d.name,
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: mainColor),
+                      ),
+                      const SizedBox(height: 2),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 240),
+                        child: Text(
+                          statusText,
+                          key: ValueKey('st_$status'),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: done ? _green : thalabMuted(context),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    _pointsLegend('جماعة', '+27', const Color(0xFF1B8A5A)),
-                    _pointsLegend('في وقتها', '+10', ThalabTheme.foxOrange),
-                    _pointsLegend('قضاء', '+10', const Color(0xFF64748B)),
-                    _pointsLegend('سنة', '+5', const Color(0xFF0F766E)),
+                    Text(
+                      _formatTime(d.time),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: mainColor),
+                    ),
+                    const SizedBox(height: 4),
+                    _stateBadge(isNext: isNext, passed: passed, done: done),
                   ],
                 ),
               ],
             ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        ...fardItems.asMap().entries.map((entry) {
-          final index = entry.key;
-          final item = entry.value;
-          final key = item.$1;
-          final title = item.$2;
-          final sunnahLabel = item.$3;
-          final time = item.$4;
-          final status = _todayPrayerStatus[key] ?? 0;
-          final sunnahDone = _todaySunnahDone[key] ?? false;
-          final done = status > 0;
-          const green = Color(0xFF1B8A5A);
-
-          final String statusText = switch (status) {
-            2 => 'جماعة في المسجد  +27',
-            1 => 'في وقتها  +10',
-            3 => 'قضاء  +10',
-            _ => 'لم تُسجَّل بعد',
-          };
-
-          return FadeSlideIn(
-            delay: Duration(milliseconds: 80 + index * 80),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 280),
-              curve: Curves.easeOut,
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                gradient: done
-                    ? LinearGradient(
-                        colors: [green.withOpacity(0.14), _cardBg],
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                      )
-                    : null,
-                color: done ? null : _cardBg,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: done ? green.withOpacity(0.5) : _borderColor,
-                  width: 1.4,
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                _statusSegment('جماعة', status == 2, _green,
+                    () => _updatePrayerLogStatus(d.key, status == 2 ? 0 : 2)),
+                _statusSegment('في وقتها', status == 1, ThalabTheme.foxOrange,
+                    () => _updatePrayerLogStatus(d.key, status == 1 ? 0 : 1)),
+                _statusSegment('قضاء', status == 3, _slate,
+                    () => _updatePrayerLogStatus(d.key, status == 3 ? 0 : 3)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() {
+                      if (detailOpen) {
+                        _openDetails.remove(d.key);
+                      } else {
+                        _openDetails.add(d.key);
+                      }
+                    }),
+                    child: Row(
+                      children: [
+                        Icon(
+                          detailOpen ? Icons.expand_less_rounded : Icons.expand_more_rounded,
+                          size: 18,
+                          color: thalabMuted(context),
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          'تفاصيل السنة',
+                          style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 280),
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: done ? green.withOpacity(0.18) : _innerBg,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          done ? Icons.check_rounded : Icons.schedule_rounded,
-                          color: done ? green : thalabMuted(context),
-                          size: 22,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 15.5,
-                                color: _textColor,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 240),
-                              child: Text(
-                                statusText,
-                                key: ValueKey('st_$status'),
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: done ? green : thalabMuted(context),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                _sunnahPill(d.key, sunnahDone, d.sunnahShort),
+              ],
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              child: detailOpen
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                         decoration: BoxDecoration(
                           color: _innerBg,
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          _formatTime(time),
-                          style: TextStyle(
-                            color: _textColor,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 12,
-                          ),
+                          d.sunnahDetail,
+                          style: TextStyle(fontSize: 11.5, height: 1.5, color: _textColor),
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _StatusChoiceChip(
-                        label: 'جماعة',
-                        selected: status == 2,
-                        color: green,
-                        onTap: () => _updatePrayerLogStatus(key, status == 2 ? 0 : 2),
-                      ),
-                      _StatusChoiceChip(
-                        label: 'في وقتها',
-                        selected: status == 1,
-                        color: ThalabTheme.foxOrange,
-                        onTap: () => _updatePrayerLogStatus(key, status == 1 ? 0 : 1),
-                      ),
-                      _StatusChoiceChip(
-                        label: 'قضاء',
-                        selected: status == 3,
-                        color: const Color(0xFF64748B),
-                        onTap: () => _updatePrayerLogStatus(key, status == 3 ? 0 : 3),
-                      ),
-                      FilterChip(
-                        avatar: Icon(
-                          sunnahDone ? Icons.check_circle_rounded : Icons.add_circle_outline_rounded,
-                          size: 16,
-                          color: sunnahDone ? Colors.white : ThalabTheme.foxOrange,
-                        ),
-                        label: Text(
-                          'السنن ($sunnahLabel)',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color: sunnahDone ? Colors.white : _textColor,
-                          ),
-                        ),
-                        selected: sunnahDone,
-                        selectedColor: const Color(0xFF0F766E),
-                        backgroundColor: _innerBg,
-                        showCheckmark: false,
-                        side: BorderSide(color: _borderColor),
-                        onSelected: (_) => _toggleSunnahLog(key),
-                      ),
-                    ],
-                  ),
-                ],
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _stateBadge({required bool isNext, required bool passed, required bool done}) {
+    if (done) {
+      return _badge('مسجّلة', _green, icon: Icons.check_circle_rounded);
+    }
+    if (isNext) {
+      return _badge('القادمة', ThalabTheme.foxOrange);
+    }
+    if (passed) {
+      return _badge('مضت', _slate, icon: Icons.schedule_rounded);
+    }
+    return const SizedBox(height: 18);
+  }
+
+  Widget _badge(String text, Color color, {IconData? icon}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.14),
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 3)],
+          Text(
+            text,
+            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: color),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statusSegment(String label, bool selected, Color color, VoidCallback onTap) {
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          Haptics.selectionClick();
+          onTap();
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            gradient: selected
+                ? LinearGradient(colors: [color, color.withOpacity(0.78)])
+                : null,
+            color: selected ? null : _innerBg,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: selected ? color : _borderColor),
+            boxShadow: selected
+                ? [BoxShadow(color: color.withOpacity(0.32), blurRadius: 10, offset: const Offset(0, 3))]
+                : null,
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: selected ? Colors.white : _textColor,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sunnahPill(String key, bool done, String label) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _toggleSunnahLog(key),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: done ? _teal : _innerBg,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: done ? _teal : _borderColor),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              done ? Icons.check_circle_rounded : Icons.add_circle_outline_rounded,
+              size: 15,
+              color: done ? Colors.white : ThalabTheme.foxOrange,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              'السنن ($label)',
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                color: done ? Colors.white : _textColor,
               ),
             ),
-          );
-        }),
-      ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ----------------------------- النوافل -----------------------------
+  Widget _buildNawafil(PrayerTimes? pt) {
+    final duhaStart = pt?.sunrise.add(const Duration(minutes: 20));
+    final duhaEnd = pt?.dhuhr.subtract(const Duration(minutes: 15));
+    DateTime? lastThirdNight;
+    if (pt != null) {
+      final nextFajr = pt.fajr.add(const Duration(days: 1));
+      final nightDuration = nextFajr.difference(pt.maghrib);
+      lastThirdNight = nextFajr.subtract(Duration(minutes: (nightDuration.inMinutes / 3).round()));
+    }
+
+    return FadeSlideIn(
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: _cardBg,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.35), width: 1.4),
+        ),
+        child: Column(
+          children: [
+            _NaflRow(
+              title: 'صلاة الضحى (صلاة الأوابين)',
+              subtitle: 'أقلها ركعتان وأفضلها 8 ركعات',
+              timeWindow: '${_formatTime(duhaStart)} — ${_formatTime(duhaEnd)}',
+            ),
+            const Divider(height: 18),
+            _NaflRow(
+              title: 'الثلث الأخير من الليل وقيام الليل',
+              subtitle: 'وقت النزول الإلهي واستجابة الدعاء',
+              timeWindow: 'يبدأ ${_formatTime(lastThirdNight)}',
+            ),
+            const Divider(height: 18),
+            _NaflRow(
+              title: 'صلاة الوتر',
+              subtitle: 'من بعد العشاء حتى طلوع الفجر (ركعة أو 3 أو أكثر)',
+              timeWindow: '${_formatTime(pt?.isha)} — ${_formatTime(pt?.fajr)}',
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
-class _StatusChoiceChip extends StatelessWidget {
+class _PrayerRowData {
+  final String key;
+  final Prayer prayer;
+  final String name;
+  final String fard;
+  final String sunnahShort;
+  final String sunnahDetail;
+  final IconData icon;
+  final DateTime? time;
+
+  const _PrayerRowData({
+    required this.key,
+    required this.prayer,
+    required this.name,
+    required this.fard,
+    required this.sunnahShort,
+    required this.sunnahDetail,
+    required this.icon,
+    required this.time,
+  });
+}
+
+class _ShortcutData {
   final String label;
-  final bool selected;
+  final IconData icon;
   final Color color;
   final VoidCallback onTap;
+  final bool busy;
 
-  const _StatusChoiceChip({
-    required this.label,
-    required this.selected,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textColor = Theme.of(context).brightness == Brightness.dark
-        ? ThalabTheme.darkTextPrimary
-        : ThalabTheme.darkSlate;
-    return ChoiceChip(
-      label: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11.5,
-          fontWeight: FontWeight.bold,
-          color: selected ? Colors.white : textColor,
-        ),
-      ),
-      selected: selected,
-      selectedColor: color,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      onSelected: (_) => onTap(),
-    );
-  }
+  const _ShortcutData(this.label, this.icon, this.color, this.onTap, {this.busy = false});
 }
 
 class _NaflRow extends StatelessWidget {
@@ -1333,10 +1536,12 @@ class _NaflRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title,
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: textColor)),
+              Text(
+                title,
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: textColor),
+              ),
               const SizedBox(height: 2),
-              Text(subtitle, style: const TextStyle(fontSize: 11.5, color: ThalabTheme.mutedSlate)),
+              Text(subtitle, style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
             ],
           ),
         ),
