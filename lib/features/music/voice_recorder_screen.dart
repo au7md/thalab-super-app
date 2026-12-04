@@ -1,0 +1,892 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/haptics.dart';
+import '../../core/theme.dart';
+import '../../core/ui_kit.dart';
+import 'audio_channel_hub.dart';
+import 'audio_trimmer_screen.dart';
+
+class _Rec {
+  final String id;
+  final String title;
+  final String path;
+  final int durationSec;
+  final int dateMs;
+  final int sizeBytes;
+  final bool isPrivate;
+  const _Rec({
+    required this.id,
+    required this.title,
+    required this.path,
+    required this.durationSec,
+    required this.dateMs,
+    required this.sizeBytes,
+    required this.isPrivate,
+  });
+}
+
+class _Quality {
+  final String label;
+  final int bitrate;
+  final int sampleRate;
+  const _Quality(this.label, this.bitrate, this.sampleRate);
+}
+
+/// استوديو التسجيل: تسجيل بجودة مختارة، علامات مرجعية، إيقاف مؤقت، تحكم من الإشعار،
+/// وقائمة تسجيلاتي مع تشغيل وقص ومشاركة وإعادة تسمية وحذف.
+class VoiceRecorderScreen extends StatefulWidget {
+  const VoiceRecorderScreen({super.key});
+
+  @override
+  State<VoiceRecorderScreen> createState() => _VoiceRecorderScreenState();
+}
+
+class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
+  static const List<_Quality> _qualities = <_Quality>[
+    _Quality('موفّرة', 64000, 44100),
+    _Quality('عالية', 128000, 44100),
+    _Quality('ممتازة', 192000, 48000),
+  ];
+
+  final AudioChannelHub _hub = AudioChannelHub.instance;
+  final AudioPlayer _preview = AudioPlayer();
+  StreamSubscription<String>? _recSub;
+  StreamSubscription<PlayerState>? _prevStateSub;
+  StreamSubscription<Duration>? _prevPosSub;
+  final ValueNotifier<Duration> _prevPos = ValueNotifier<Duration>(Duration.zero);
+
+  bool _isRecording = false;
+  bool _isPaused = false;
+  int _qualityIdx = 1;
+  final Stopwatch _stopwatch = Stopwatch();
+  Timer? _uiTimer;
+  Timer? _ampTimer;
+  final List<double> _waveBars = List<double>.filled(40, 0.12);
+  final List<int> _bookmarksSec = <int>[];
+  String _currentLabel = '';
+
+  List<_Rec> _recs = <_Rec>[];
+  Map<String, String> _titles = <String, String>{};
+  bool _loading = true;
+  String? _playingId;
+  bool _previewPlaying = false;
+
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  Color get _cardBg => Theme.of(context).cardColor;
+  Color get _border => _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
+
+  @override
+  void initState() {
+    super.initState();
+    _hub.init();
+    _recSub = _hub.recActions.listen(_onRecAction);
+    _prevStateSub = _preview.playerStateStream.listen((st) {
+      if (!mounted) return;
+      setState(() => _previewPlaying = st.playing);
+      if (st.processingState == ProcessingState.completed) {
+        _preview.pause();
+        _preview.seek(Duration.zero);
+      }
+    });
+    _prevPosSub = _preview.positionStream.listen((p) => _prevPos.value = p);
+    SharedPreferences.getInstance().then((prefs) {
+      final q = prefs.getInt('rec_quality_idx') ?? 1;
+      if (mounted) setState(() => _qualityIdx = q.clamp(0, _qualities.length - 1));
+    });
+    _loadRecordings();
+  }
+
+  @override
+  void dispose() {
+    _recSub?.cancel();
+    _prevStateSub?.cancel();
+    _prevPosSub?.cancel();
+    _uiTimer?.cancel();
+    _ampTimer?.cancel();
+    _stopwatch.stop();
+    _preview.dispose();
+    _prevPos.dispose();
+    super.dispose();
+  }
+
+  void _toast(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  // ------------------------------------------------------------------
+  // قائمة التسجيلات
+  // ------------------------------------------------------------------
+  Future<void> _loadRecordings() async {
+    final titles = await AudioStudioUtils.loadCustomTitles();
+    final list = <_Rec>[];
+    final seenNames = <String>{};
+    try {
+      var granted = await _hub.invoke<bool>('hasAudioPermission') ?? true;
+      if (!granted) granted = await _hub.invoke<bool>('requestAudioPermission') ?? false;
+      if (granted) {
+        final raw = await AudioChannelHub.channel.invokeMethod<List<dynamic>>('getDeviceAudios');
+        for (final item in raw ?? <dynamic>[]) {
+          if (item is! Map) continue;
+          if (item['folder']?.toString() != 'Thalab Recordings') continue;
+          final path = item['path']?.toString() ?? '';
+          if (path.isEmpty) continue;
+          seenNames.add(AudioStudioUtils.bookmarkKey(path));
+          list.add(_Rec(
+            id: item['id']?.toString() ?? path,
+            title: item['title']?.toString() ?? AudioStudioUtils.bookmarkKey(path),
+            path: path,
+            durationSec: (item['durationSec'] as num?)?.toInt() ?? 0,
+            dateMs: ((item['dateAdded'] as num?)?.toInt() ?? 0) * 1000,
+            sizeBytes: (item['size'] as num?)?.toInt() ?? 0,
+            isPrivate: false,
+          ));
+        }
+      }
+    } catch (_) {}
+    // تسجيلات قديمة محفوظة داخل التطبيق فقط (بدون نسخة في Music)
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final recDir = Directory('${dir.path}/voice_recordings');
+      if (await recDir.exists()) {
+        for (final f in recDir.listSync().whereType<File>()) {
+          final key = AudioStudioUtils.bookmarkKey(f.path);
+          if (seenNames.contains(key)) continue;
+          final st = f.statSync();
+          list.add(_Rec(
+            id: f.path,
+            title: key,
+            path: f.path,
+            durationSec: 0,
+            dateMs: st.modified.millisecondsSinceEpoch,
+            sizeBytes: st.size,
+            isPrivate: true,
+          ));
+        }
+      }
+    } catch (_) {}
+    list.sort((a, b) => b.dateMs.compareTo(a.dateMs));
+    if (!mounted) return;
+    setState(() {
+      _recs = list;
+      _titles = titles;
+      _loading = false;
+    });
+  }
+
+  String _titleOf(_Rec r) => _titles[r.id] ?? r.title;
+
+  // ------------------------------------------------------------------
+  // التسجيل
+  // ------------------------------------------------------------------
+  Future<void> _startRecording() async {
+    if (_isRecording) return;
+    if (_previewPlaying) await _preview.pause();
+    final granted = await _hub.invoke<bool>('ensureRecordPermission') ?? false;
+    if (!granted) {
+      _toast('نحتاج صلاحية الميكروفون لبدء التسجيل');
+      return;
+    }
+    final dir = await getApplicationDocumentsDirectory();
+    final recDir = Directory('${dir.path}/voice_recordings');
+    if (!await recDir.exists()) await recDir.create(recursive: true);
+    final n = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    final label =
+        'تسجيل_${n.year}-${two(n.month)}-${two(n.day)}_${two(n.hour)}-${two(n.minute)}-${two(n.second)}';
+    final path = '${recDir.path}/$label.m4a';
+    final q = _qualities[_qualityIdx];
+
+    try {
+      final ok = await AudioChannelHub.channel.invokeMethod<bool>('startRecord', <String, dynamic>{
+            'path': path,
+            'title': label,
+            'bitrate': q.bitrate,
+            'sampleRate': q.sampleRate,
+          }) ??
+          false;
+      if (!ok || !mounted) return;
+    } on PlatformException catch (e) {
+      _toast('تعذر بدء التسجيل: ${e.message ?? ''}');
+      return;
+    }
+
+    _currentLabel = label;
+    _stopwatch
+      ..reset()
+      ..start();
+    for (var i = 0; i < _waveBars.length; i++) {
+      _waveBars[i] = 0.12;
+    }
+    setState(() {
+      _isRecording = true;
+      _isPaused = false;
+      _bookmarksSec.clear();
+    });
+    Haptics.mediumImpact();
+
+    _uiTimer?.cancel();
+    _uiTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
+      if (mounted && _isRecording && !_isPaused) setState(() {});
+    });
+    _ampTimer?.cancel();
+    _ampTimer = Timer.periodic(const Duration(milliseconds: 110), (_) async {
+      if (!mounted || !_isRecording || _isPaused) return;
+      var amp = 0.2;
+      try {
+        amp = await AudioChannelHub.channel.invokeMethod<double>('getAmplitude') ?? 0.2;
+      } catch (_) {}
+      if (mounted && _isRecording && !_isPaused) {
+        setState(() {
+          _waveBars.removeAt(0);
+          _waveBars.add(amp.clamp(0.1, 1.0).toDouble());
+        });
+      }
+    });
+  }
+
+  Future<void> _togglePause() async {
+    if (!_isRecording) return;
+    if (_isPaused) {
+      await _hub.invoke<bool>('resumeRecord');
+      _stopwatch.start();
+      if (mounted) setState(() => _isPaused = false);
+    } else {
+      await _hub.invoke<bool>('pauseRecord');
+      _stopwatch.stop();
+      if (mounted) setState(() => _isPaused = true);
+    }
+    Haptics.selectionClick();
+  }
+
+  Future<void> _stopAndSave() async {
+    if (!_isRecording) return;
+    _uiTimer?.cancel();
+    _ampTimer?.cancel();
+    _stopwatch.stop();
+    final marks = List<int>.from(_bookmarksSec);
+    String saved = '';
+    try {
+      saved = await AudioChannelHub.channel.invokeMethod<String>('stopRecord') ?? '';
+    } catch (_) {}
+    _stopwatch.reset();
+    if (!mounted) return;
+    setState(() {
+      _isRecording = false;
+      _isPaused = false;
+    });
+    Haptics.mediumImpact();
+    if (saved.isNotEmpty) {
+      await AudioStudioUtils.saveBookmarks(saved, marks);
+      _toast('تم حفظ التسجيل في Music/Thalab Recordings ✓');
+    } else {
+      _toast('تعذر حفظ التسجيل');
+    }
+    await _loadRecordings();
+  }
+
+  Future<void> _discard() async {
+    if (!_isRecording) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('إلغاء التسجيل؟'),
+        content: const Text('سيُحذف التسجيل الحالي ولا يمكن استرجاعه.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('متابعة التسجيل')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    _uiTimer?.cancel();
+    _ampTimer?.cancel();
+    _stopwatch
+      ..stop()
+      ..reset();
+    await _hub.invoke<bool>('cancelRecord');
+    if (!mounted) return;
+    setState(() {
+      _isRecording = false;
+      _isPaused = false;
+      _bookmarksSec.clear();
+    });
+  }
+
+  void _onRecAction(String action) {
+    if (!mounted) return;
+    if (action == 'paused') {
+      _stopwatch.stop();
+      setState(() => _isPaused = true);
+    } else if (action == 'resumed') {
+      _stopwatch.start();
+      setState(() => _isPaused = false);
+    } else if (action.startsWith('stopped:')) {
+      final path = action.substring('stopped:'.length);
+      _uiTimer?.cancel();
+      _ampTimer?.cancel();
+      _stopwatch
+        ..stop()
+        ..reset();
+      final marks = List<int>.from(_bookmarksSec);
+      setState(() {
+        _isRecording = false;
+        _isPaused = false;
+      });
+      if (path.isNotEmpty) AudioStudioUtils.saveBookmarks(path, marks);
+      _toast('تم حفظ التسجيل ✓');
+      _loadRecordings();
+    } else if (action == 'cancelled') {
+      _uiTimer?.cancel();
+      _ampTimer?.cancel();
+      _stopwatch
+        ..stop()
+        ..reset();
+      setState(() {
+        _isRecording = false;
+        _isPaused = false;
+        _bookmarksSec.clear();
+      });
+    }
+  }
+
+  String _fmtStopwatch() {
+    final ms = _stopwatch.elapsedMilliseconds;
+    final totalSec = ms ~/ 1000;
+    final h = totalSec ~/ 3600;
+    final m = ((totalSec % 3600) ~/ 60).toString().padLeft(2, '0');
+    final s = (totalSec % 60).toString().padLeft(2, '0');
+    final tenths = (ms % 1000) ~/ 100;
+    return h > 0 ? '$h:$m:$s.$tenths' : '$m:$s.$tenths';
+  }
+
+  // ------------------------------------------------------------------
+  // عمليات على التسجيلات
+  // ------------------------------------------------------------------
+  Future<void> _togglePreview(_Rec r) async {
+    if (_isRecording) return;
+    try {
+      if (_playingId == r.id) {
+        if (_previewPlaying) {
+          await _preview.pause();
+        } else {
+          _preview.play();
+        }
+        return;
+      }
+      setState(() => _playingId = r.id);
+      await _preview.setFilePath(r.path);
+      _preview.play();
+    } catch (_) {
+      _toast('تعذر تشغيل هذا التسجيل');
+      if (mounted) setState(() => _playingId = null);
+    }
+  }
+
+  Future<void> _openTrimmer(_Rec r) async {
+    if (_previewPlaying) await _preview.pause();
+    if (!mounted) return;
+    await Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => AudioTrimmerStudioScreen(filePath: r.path, initialTitle: _titleOf(r)),
+      ),
+    );
+    if (mounted) await _loadRecordings();
+  }
+
+  Future<void> _rename(_Rec r) async {
+    final ctrl = TextEditingController(text: _titleOf(r));
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('إعادة تسمية التسجيل'),
+        content: TextField(controller: ctrl, autofocus: true),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+    if (newName == null || newName.isEmpty) return;
+    final map = Map<String, String>.from(_titles);
+    map[r.id] = newName;
+    await AudioStudioUtils.saveCustomTitles(map);
+    if (mounted) setState(() => _titles = map);
+  }
+
+  Future<void> _delete(_Rec r) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('حذف التسجيل؟'),
+        content: Text('سيُحذف "${_titleOf(r)}" من جهازك نهائياً.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    if (_playingId == r.id) {
+      await _preview.stop();
+      _playingId = null;
+    }
+    var done = false;
+    if (r.isPrivate) {
+      try {
+        await File(r.path).delete();
+        done = true;
+      } catch (_) {}
+    } else {
+      try {
+        done = await AudioChannelHub.channel.invokeMethod<bool>('deleteAudios', <String, dynamic>{
+              'ids': <String>[r.id],
+              'paths': <String>[r.path],
+            }) ??
+            false;
+      } catch (_) {}
+    }
+    _toast(done ? 'تم الحذف' : 'لم يتم الحذف');
+    await _loadRecordings();
+  }
+
+  void _showInfo(_Rec r) {
+    final size = r.sizeBytes >= 1024 * 1024
+        ? '${(r.sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB'
+        : '${(r.sizeBytes / 1024).toStringAsFixed(0)} KB';
+    final d = DateTime.fromMillisecondsSinceEpoch(r.dateMs);
+    String two(int v) => v.toString().padLeft(2, '0');
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: _cardBg,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(_titleOf(r), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+              const SizedBox(height: 14),
+              _infoRow('المدة', AudioStudioUtils.clock(r.durationSec.toDouble(), hundredths: false)),
+              _infoRow('الحجم', size),
+              _infoRow('التاريخ', '${d.year}/${two(d.month)}/${two(d.day)} • ${two(d.hour)}:${two(d.minute)}'),
+              _infoRow('المكان', r.path),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _infoRow(String k, String v) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 70, child: Text(k, style: TextStyle(color: thalabMuted(context), fontSize: 12))),
+          Expanded(child: Text(v, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700))),
+        ],
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------------
+  // الواجهة
+  // ------------------------------------------------------------------
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !_isRecording,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        final nav = Navigator.of(context);
+        final choice = await showDialog<String>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('التسجيل جارٍ'),
+            content: const Text('تريد حفظ التسجيل قبل الخروج؟'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, 'stay'), child: const Text('متابعة')),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, 'discard'),
+                child: const Text('حذف', style: TextStyle(color: Colors.redAccent)),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
+                onPressed: () => Navigator.pop(ctx, 'save'),
+                child: const Text('حفظ وخروج'),
+              ),
+            ],
+          ),
+        );
+        if (choice == 'save') {
+          await _stopAndSave();
+          nav.pop();
+        } else if (choice == 'discard') {
+          _uiTimer?.cancel();
+          _ampTimer?.cancel();
+          _stopwatch
+            ..stop()
+            ..reset();
+          await _hub.invoke<bool>('cancelRecord');
+          nav.pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: const Text('استوديو التسجيل')),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 40),
+          children: [
+            _buildRecorderCard(),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                const Icon(Icons.folder_special_rounded, size: 19, color: ThalabTheme.foxOrange),
+                const SizedBox(width: 7),
+                Text('تسجيلاتي (${_recs.length})',
+                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+              ],
+            ),
+            const SizedBox(height: 3),
+            Text('تُحفظ تلقائياً في: Music/Thalab Recordings',
+                style: TextStyle(color: thalabMuted(context), fontSize: 11.5)),
+            const SizedBox(height: 10),
+            if (_loading)
+              const Padding(
+                padding: EdgeInsets.all(30),
+                child: Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange)),
+              )
+            else if (_recs.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 36),
+                child: Center(
+                  child: Text('لا توجد تسجيلات بعد — اضغط الميكروفون للبدء',
+                      style: TextStyle(color: thalabMuted(context))),
+                ),
+              )
+            else
+              ..._recs.map(_buildRecTile),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRecorderCard() {
+    final accent = _isRecording ? Colors.redAccent : ThalabTheme.foxOrange;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      decoration: BoxDecoration(
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: _border, width: 1.5),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            decoration: BoxDecoration(
+              color: accent.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(
+              _isRecording
+                  ? (_isPaused ? '⏸ متوقف مؤقتاً' : '● جاري التسجيل')
+                  : 'جاهز للتسجيل (AAC / M4A)',
+              style: TextStyle(color: accent, fontWeight: FontWeight.w800, fontSize: 12.5),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            _fmtStopwatch(),
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w900, letterSpacing: 1.4),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 56,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _LiveWavePainter(
+                bars: List<double>.from(_waveBars),
+                active: _isRecording && !_isPaused,
+                color: accent,
+                idleColor: _border,
+              ),
+            ),
+          ),
+          if (!_isRecording) ...[
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List<Widget>.generate(_qualities.length, (i) {
+                final sel = i == _qualityIdx;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: ChoiceChip(
+                    label: Text('${_qualities[i].label} • ${_qualities[i].bitrate ~/ 1000}k',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: sel ? Colors.white : null,
+                        )),
+                    selected: sel,
+                    selectedColor: ThalabTheme.foxOrange,
+                    showCheckmark: false,
+                    onSelected: (_) async {
+                      setState(() => _qualityIdx = i);
+                      final prefs = await SharedPreferences.getInstance();
+                      await prefs.setInt('rec_quality_idx', i);
+                    },
+                  ),
+                );
+              }),
+            ),
+          ],
+          if (_bookmarksSec.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: _bookmarksSec
+                  .map((s) => Chip(
+                        visualDensity: VisualDensity.compact,
+                        avatar: const Icon(Icons.flag_rounded, size: 14, color: ThalabTheme.foxOrange),
+                        label: Text(
+                          AudioStudioUtils.clock(s.toDouble(), hundredths: false),
+                          textDirection: TextDirection.ltr,
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                      ))
+                  .toList(),
+            ),
+          ],
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              if (_isRecording)
+                IconButton(
+                  tooltip: 'إلغاء وحذف',
+                  iconSize: 28,
+                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                  onPressed: _discard,
+                ),
+              if (_isRecording)
+                IconButton(
+                  tooltip: _isPaused ? 'استئناف' : 'إيقاف مؤقت',
+                  iconSize: 40,
+                  icon: Icon(_isPaused ? Icons.play_circle_filled_rounded : Icons.pause_circle_filled_rounded),
+                  onPressed: _togglePause,
+                ),
+              GestureDetector(
+                onTap: _isRecording ? _stopAndSave : _startRecording,
+                child: Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(color: accent.withOpacity(0.35), blurRadius: 18, offset: const Offset(0, 6)),
+                    ],
+                  ),
+                  child: Icon(
+                    _isRecording ? Icons.check_rounded : Icons.mic_rounded,
+                    color: Colors.white,
+                    size: 38,
+                  ),
+                ),
+              ),
+              if (_isRecording)
+                IconButton(
+                  tooltip: 'علامة مرجعية',
+                  iconSize: 28,
+                  icon: const Icon(Icons.flag_rounded, color: ThalabTheme.foxOrange),
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _bookmarksSec.add(_stopwatch.elapsed.inSeconds));
+                  },
+                ),
+            ],
+          ),
+          if (_isRecording)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(
+                'يستمر التسجيل لو خرجت من التطبيق، وتقدر تتحكم فيه من الإشعار.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: thalabMuted(context), fontSize: 11.5),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecTile(_Rec r) {
+    final isThis = _playingId == r.id;
+    final playing = isThis && _previewPlaying;
+    final d = DateTime.fromMillisecondsSinceEpoch(r.dateMs);
+    String two(int v) => v.toString().padLeft(2, '0');
+    final meta =
+        '${d.year}/${two(d.month)}/${two(d.day)} • ${two(d.hour)}:${two(d.minute)}'
+        '${r.durationSec > 0 ? ' • ${AudioStudioUtils.clock(r.durationSec.toDouble(), hundredths: false)}' : ''}';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
+      decoration: BoxDecoration(
+        color: isThis ? ThalabTheme.foxOrange.withOpacity(0.08) : _cardBg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: isThis ? ThalabTheme.foxOrange : _border),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              IconButton(
+                iconSize: 38,
+                icon: Icon(
+                  playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded,
+                  color: ThalabTheme.foxOrange,
+                ),
+                onPressed: () => _togglePreview(r),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_titleOf(r),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                    const SizedBox(height: 2),
+                    Text(meta, style: TextStyle(color: thalabMuted(context), fontSize: 11)),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'قص وتحرير',
+                icon: const Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange, size: 21),
+                onPressed: () => _openTrimmer(r),
+              ),
+              PopupMenuButton<String>(
+                icon: Icon(Icons.more_vert_rounded, color: thalabMuted(context)),
+                onSelected: (v) {
+                  if (v == 'share') Share.shareXFiles([XFile(r.path)]);
+                  if (v == 'rename') _rename(r);
+                  if (v == 'info') _showInfo(r);
+                  if (v == 'delete') _delete(r);
+                },
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'share', child: Text('مشاركة')),
+                  PopupMenuItem(value: 'rename', child: Text('إعادة تسمية')),
+                  PopupMenuItem(value: 'info', child: Text('تفاصيل')),
+                  PopupMenuItem(value: 'delete', child: Text('حذف', style: TextStyle(color: Colors.redAccent))),
+                ],
+              ),
+            ],
+          ),
+          if (isThis)
+            ValueListenableBuilder<Duration>(
+              valueListenable: _prevPos,
+              builder: (context, pos, _) {
+                final total = _preview.duration ?? Duration.zero;
+                final maxMs = total.inMilliseconds <= 0 ? 1.0 : total.inMilliseconds.toDouble();
+                final cur = pos.inMilliseconds.toDouble().clamp(0.0, maxMs).toDouble();
+                return Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 8),
+                      Text(AudioStudioUtils.clock(cur / 1000, hundredths: false), style: const TextStyle(fontSize: 11)),
+                      Expanded(
+                        child: SliderTheme(
+                          data: SliderTheme.of(context).copyWith(
+                            trackHeight: 3,
+                            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                          ),
+                          child: Slider(
+                            value: cur,
+                            min: 0,
+                            max: maxMs,
+                            activeColor: ThalabTheme.foxOrange,
+                            onChanged: (v) => _preview.seek(Duration(milliseconds: v.round())),
+                          ),
+                        ),
+                      ),
+                      Text(AudioStudioUtils.clock(maxMs / 1000, hundredths: false), style: const TextStyle(fontSize: 11)),
+                      const SizedBox(width: 8),
+                    ],
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LiveWavePainter extends CustomPainter {
+  final List<double> bars;
+  final bool active;
+  final Color color;
+  final Color idleColor;
+
+  const _LiveWavePainter({
+    required this.bars,
+    required this.active,
+    required this.color,
+    required this.idleColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (bars.isEmpty || size.width <= 0) return;
+    final slot = size.width / bars.length;
+    final w = slot * 0.55;
+    final paint = Paint()..color = active ? color : idleColor;
+    for (var i = 0; i < bars.length; i++) {
+      final h = active ? (size.height * bars[i]).clamp(6.0, size.height).toDouble() : 8.0;
+      final cx = (i + 0.5) * slot;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset(cx, size.height / 2), width: w, height: h),
+          const Radius.circular(3),
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LiveWavePainter old) => true;
+}

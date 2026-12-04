@@ -1,0 +1,844 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'audio_channel_hub.dart';
+import 'music_models.dart';
+
+/// العقل المركزي لقسم الموسيقى: مشغّل واحد للتطبيق كله (يكمل التشغيل بين الأقسام)،
+/// المكتبة، الطابور، المفضلة، القوائم، المؤقّت، الإحصاءات، واستكمال الاستماع.
+class MusicController extends ChangeNotifier {
+  MusicController._();
+  static final MusicController instance = MusicController._();
+
+  final AudioPlayer player = AudioPlayer();
+  final AudioChannelHub _hub = AudioChannelHub.instance;
+
+  // حالات عالية التكرار (لا تعيد بناء الشاشة كلها)
+  final ValueNotifier<Duration> position = ValueNotifier<Duration>(Duration.zero);
+  final ValueNotifier<Duration> duration = ValueNotifier<Duration>(Duration.zero);
+  final ValueNotifier<bool> playing = ValueNotifier<bool>(false);
+  final ValueNotifier<int> sleepLeft = ValueNotifier<int>(0);
+  final ValueNotifier<String> sleepLabel = ValueNotifier<String>('');
+
+  final StreamController<String> _msgs = StreamController<String>.broadcast();
+  Stream<String> get messages => _msgs.stream;
+  void _say(String m) => _msgs.add(m);
+
+  bool _inited = false;
+  bool _bound = false;
+
+  // ---------------- المكتبة ----------------
+  List<ThalabAudioTrack> tracks = <ThalabAudioTrack>[];
+  bool isLoading = true;
+  bool permissionDenied = false;
+  Set<String> favorites = <String>{};
+  Map<String, List<String>> playlists = <String, List<String>>{};
+  Map<String, String> customTitles = <String, String>{};
+  Map<String, int> playCounts = <String, int>{};
+  List<String> recentIds = <String>[];
+  final Map<String, int> _resume = <String, int>{};
+
+  // ---------------- الطابور والتشغيل ----------------
+  List<ThalabAudioTrack> _queue = <ThalabAudioTrack>[];
+  List<int> _order = <int>[];
+  int _orderPos = -1;
+  bool shuffle = false;
+  RepeatMode repeat = RepeatMode.off;
+  double speed = 1.0;
+  bool _completionHandled = false;
+  int _lastPersistSec = -1;
+
+  // ---------------- المؤقّت ----------------
+  Timer? _sleepTimer;
+  bool sleepAtTrackEnd = false;
+  double _fadeVol = 1.0;
+
+  ThalabAudioTrack? get current =>
+      (_orderPos >= 0 && _orderPos < _order.length) ? _queue[_order[_orderPos]] : null;
+  List<ThalabAudioTrack> get queueInPlayOrder => _order.map((i) => _queue[i]).toList();
+  int get currentOrderPos => _orderPos;
+  bool get hasQueue => _queue.isNotEmpty;
+
+  String titleOf(ThalabAudioTrack t) => customTitles[t.id] ?? t.title;
+
+  // ===================================================================
+  // التهيئة
+  // ===================================================================
+  Future<void> init() async {
+    if (_inited) return;
+    _inited = true;
+    _hub.init();
+    _hub.mediaActions.listen(_onMediaAction);
+    _bindPlayer();
+    await _loadPrefs();
+    await loadLibrary(restoreLast: true);
+  }
+
+  void _bindPlayer() {
+    if (_bound) return;
+    _bound = true;
+    player.playerStateStream.listen((st) {
+      playing.value = st.playing;
+      if (st.processingState == ProcessingState.completed) {
+        _onCompleted();
+      }
+      if (!st.playing) _persistPosition();
+      _pushNotification();
+      notifyListeners();
+    });
+    player.positionStream.listen((p) {
+      position.value = p;
+      if (p.inSeconds != _lastPersistSec && p.inSeconds % 5 == 0) {
+        _lastPersistSec = p.inSeconds;
+        _persistPosition();
+      }
+    });
+    player.durationStream.listen((d) {
+      if (d != null) {
+        duration.value = d;
+        _pushNotification();
+      }
+    });
+  }
+
+  Future<void> _loadPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    favorites = (prefs.getStringList('audio_favorite_ids') ?? <String>[]).toSet();
+    recentIds = prefs.getStringList('audio_recent_ids') ?? <String>[];
+    shuffle = prefs.getBool('audio_shuffle') ?? false;
+    repeat = RepeatMode.values[(prefs.getInt('audio_repeat_mode') ?? 0).clamp(0, 2)];
+    speed = prefs.getDouble('audio_speed') ?? 1.0;
+
+    Map<String, dynamic> decode(String key) {
+      final raw = prefs.getString(key);
+      if (raw == null || raw.isEmpty) return <String, dynamic>{};
+      try {
+        return Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      } catch (_) {
+        return <String, dynamic>{};
+      }
+    }
+
+    playlists = decode('audio_custom_playlists')
+        .map((k, v) => MapEntry(k, List<String>.from(v as List)));
+    customTitles = decode('audio_custom_titles').map((k, v) => MapEntry(k, v.toString()));
+    playCounts = decode('audio_play_counts').map((k, v) => MapEntry(k, (v as num).toInt()));
+    _resume
+      ..clear()
+      ..addAll(decode('audio_resume_positions').map((k, v) => MapEntry(k, (v as num).toInt())));
+  }
+
+  Future<void> _saveJson(String key, Object value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(key, jsonEncode(value));
+  }
+
+  // ===================================================================
+  // المكتبة
+  // ===================================================================
+  Future<void> loadLibrary({bool restoreLast = false, bool silent = false}) async {
+    if (!silent) {
+      isLoading = true;
+      notifyListeners();
+    }
+    var granted = true;
+    try {
+      final has = await _hub.invoke<bool>('hasAudioPermission');
+      if (has == false) {
+        granted = await _hub.invoke<bool>('requestAudioPermission') ?? false;
+      }
+    } catch (_) {}
+    permissionDenied = !granted;
+
+    final collected = <ThalabAudioTrack>[];
+    final seenPaths = <String>{};
+    final deviceRecNames = <String>{};
+
+    if (granted) {
+      try {
+        final raw = await AudioChannelHub.channel.invokeMethod<List<dynamic>>('getDeviceAudios');
+        for (final item in raw ?? <dynamic>[]) {
+          if (item is! Map) continue;
+          final path = item['path']?.toString() ?? '';
+          if (path.isEmpty || !seenPaths.add(path)) continue;
+          final folder = item['folder']?.toString() ?? 'ملفات صوتية';
+          final isRec = folder == 'Thalab Recordings';
+          if (isRec) deviceRecNames.add(AudioStudioUtils.bookmarkKey(path));
+          final artist = item['artist']?.toString().trim() ?? '';
+          collected.add(ThalabAudioTrack(
+            id: item['id']?.toString() ?? path,
+            title: cleanAudioTitle(item['title']?.toString() ?? 'ملف صوتي'),
+            subtitle: isRec
+                ? 'تسجيلات الثعلب'
+                : ((artist.isEmpty || artist == '<unknown>' || artist == folder) ? folder : artist),
+            folder: folder,
+            path: path,
+            durationSeconds: (item['durationSec'] as num?)?.toInt() ?? 0,
+            dateAdded: ((item['dateAdded'] as num?)?.toInt() ?? 0) * 1000,
+            sourceType: isRec ? 'recording' : 'device',
+            sizeBytes: (item['size'] as num?)?.toInt() ?? 0,
+          ));
+        }
+      } catch (_) {}
+    }
+
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      // تسجيلات قديمة داخل التطبيق فقط (بدون نسخة عامة)
+      final recDir = Directory('${dir.path}/voice_recordings');
+      if (await recDir.exists()) {
+        for (final f in recDir.listSync().whereType<File>()) {
+          if (!seenPaths.add(f.path)) continue;
+          final key = AudioStudioUtils.bookmarkKey(f.path);
+          if (deviceRecNames.contains(key)) continue;
+          final st = f.statSync();
+          collected.add(ThalabAudioTrack(
+            id: f.path,
+            title: key,
+            subtitle: 'تسجيلات الثعلب',
+            folder: 'Thalab Recordings',
+            path: f.path,
+            durationSeconds: 0,
+            dateAdded: st.modified.millisecondsSinceEpoch,
+            sourceType: 'recording',
+            sizeBytes: st.size,
+          ));
+        }
+      }
+      // مقاطع صوت مستخرجة من الفيديو (من المعرض)
+      final extDir = Directory('${dir.path}/extracted_audios');
+      if (await extDir.exists()) {
+        for (final f in extDir.listSync().whereType<File>()) {
+          if (!seenPaths.add(f.path)) continue;
+          final st = f.statSync();
+          collected.add(ThalabAudioTrack(
+            id: f.path,
+            title: AudioStudioUtils.bookmarkKey(f.path),
+            subtitle: 'مستخرج من فيديو',
+            folder: 'Thalab Extracted',
+            path: f.path,
+            durationSeconds: 0,
+            dateAdded: st.modified.millisecondsSinceEpoch,
+            sourceType: 'extracted',
+            sizeBytes: st.size,
+          ));
+        }
+      }
+    } catch (_) {}
+
+    collected.sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
+    tracks = collected;
+    isLoading = false;
+    notifyListeners();
+
+    if (restoreLast && current == null) {
+      await _restoreLastSession();
+    }
+  }
+
+  Future<void> _restoreLastSession() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final lastPath = prefs.getString('last_audio_path');
+      final lastPos = prefs.getInt('last_audio_pos_ms') ?? 0;
+      if (lastPath == null || lastPath.isEmpty || tracks.isEmpty) return;
+      final idx = tracks.indexWhere((t) => t.path == lastPath);
+      if (idx < 0) return;
+      _queue = List<ThalabAudioTrack>.from(tracks);
+      _order = List<int>.generate(_queue.length, (i) => i);
+      _orderPos = idx;
+      _completionHandled = false;
+      notifyListeners();
+      await player.setFilePath(_queue[idx].path);
+      await player.setSpeed(speed);
+      if (lastPos > 0) await player.seek(Duration(milliseconds: lastPos));
+    } catch (_) {}
+  }
+
+  // ===================================================================
+  // التشغيل والطابور
+  // ===================================================================
+  Future<void> playList(List<ThalabAudioTrack> list, int index, {bool forceShuffle = false}) async {
+    if (list.isEmpty) return;
+    final i = index.clamp(0, list.length - 1);
+    _queue = List<ThalabAudioTrack>.from(list);
+    if (forceShuffle && !shuffle) {
+      shuffle = true;
+      _savePlayModePrefs();
+    }
+    if (shuffle) {
+      _buildShuffle(i);
+    } else {
+      _order = List<int>.generate(_queue.length, (k) => k);
+      _orderPos = i;
+    }
+    await _playOrderPos(_orderPos);
+  }
+
+  Future<void> playShuffled(List<ThalabAudioTrack> list) async {
+    if (list.isEmpty) return;
+    await playList(list, math.Random().nextInt(list.length), forceShuffle: true);
+  }
+
+  void _buildShuffle(int firstQueueIndex) {
+    final rest = <int>[];
+    for (var i = 0; i < _queue.length; i++) {
+      if (i != firstQueueIndex) rest.add(i);
+    }
+    rest.shuffle();
+    _order = <int>[firstQueueIndex, ...rest];
+    _orderPos = 0;
+  }
+
+  Future<void> _playOrderPos(int pos, {bool autoplay = true, Duration? startAt}) async {
+    if (pos < 0 || pos >= _order.length) return;
+    _orderPos = pos;
+    final t = _queue[_order[pos]];
+    _completionHandled = false;
+    position.value = Duration.zero;
+    duration.value = Duration(seconds: t.durationSeconds);
+    notifyListeners();
+    try {
+      await player.setFilePath(t.path);
+      await player.setSpeed(speed);
+      await player.setVolume(_fadeVol);
+      final resumeAt = startAt ?? _resumePositionFor(t);
+      if (resumeAt != null) {
+        await player.seek(resumeAt);
+        _say('نكمل من ${fmtDurationShort(resumeAt)}');
+      }
+      if (autoplay) player.play();
+      _registerPlay(t);
+      _persistSession(t);
+    } catch (_) {
+      _say('تعذر تشغيل "${titleOf(t)}"');
+    }
+  }
+
+  Duration? _resumePositionFor(ThalabAudioTrack t) {
+    final ms = _resume[t.id];
+    if (ms == null || t.durationSeconds < 480) return null;
+    if (ms < 5000 || ms > (t.durationSeconds * 1000) - 10000) return null;
+    return Duration(milliseconds: ms);
+  }
+
+  Future<void> togglePlay() async {
+    if (current == null) {
+      if (tracks.isNotEmpty) await playList(tracks, 0);
+      return;
+    }
+    if (player.playing) {
+      await player.pause();
+    } else {
+      if (player.processingState == ProcessingState.completed) {
+        await player.seek(Duration.zero);
+      }
+      player.play();
+    }
+  }
+
+  Future<void> next({bool auto = false}) async {
+    if (_order.isEmpty) return;
+    var np = _orderPos + 1;
+    if (np >= _order.length) {
+      if (repeat == RepeatMode.all || !auto) {
+        if (shuffle) {
+          _buildShuffle(_order.isEmpty ? 0 : _order[_orderPos]);
+          // نبدأ من عنصر مختلف عن الحالي قدر الإمكان
+          if (_order.length > 1) {
+            final first = _order.removeAt(0);
+            _order.add(first);
+          }
+        }
+        np = 0;
+      } else {
+        await player.pause();
+        await player.seek(Duration.zero);
+        return;
+      }
+    }
+    await _playOrderPos(np);
+  }
+
+  Future<void> previous() async {
+    if (_order.isEmpty) return;
+    if (position.value.inSeconds > 3) {
+      await seek(Duration.zero);
+      return;
+    }
+    var pp = _orderPos - 1;
+    if (pp < 0) {
+      if (repeat == RepeatMode.all) {
+        pp = _order.length - 1;
+      } else {
+        await seek(Duration.zero);
+        return;
+      }
+    }
+    await _playOrderPos(pp);
+  }
+
+  Future<void> seek(Duration d) async {
+    await player.seek(d);
+    position.value = d;
+    _pushNotification();
+  }
+
+  Future<void> seekRelative(int seconds) async {
+    final total = duration.value;
+    var target = position.value + Duration(seconds: seconds);
+    if (target < Duration.zero) target = Duration.zero;
+    if (total > Duration.zero && target > total) target = total;
+    await seek(target);
+  }
+
+  void _onCompleted() {
+    if (_completionHandled) return;
+    _completionHandled = true;
+    final t = current;
+    if (t != null) {
+      _resume.remove(t.id);
+      _saveJson('audio_resume_positions', _resume);
+    }
+    if (sleepAtTrackEnd) {
+      cancelSleep();
+      player.pause();
+      player.seek(Duration.zero);
+      _say('انتهى المقطع — تم إيقاف التشغيل بحسب المؤقّت');
+      return;
+    }
+    if (repeat == RepeatMode.one) {
+      _completionHandled = false;
+      player.seek(Duration.zero);
+      player.play();
+      return;
+    }
+    next(auto: true);
+  }
+
+  Future<void> toggleShuffle() async {
+    shuffle = !shuffle;
+    if (_queue.isNotEmpty && _orderPos >= 0) {
+      final curQ = _order[_orderPos];
+      if (shuffle) {
+        _buildShuffle(curQ);
+      } else {
+        _order = List<int>.generate(_queue.length, (i) => i);
+        _orderPos = curQ;
+      }
+    }
+    _savePlayModePrefs();
+    notifyListeners();
+  }
+
+  void cycleRepeat() {
+    repeat = RepeatMode.values[(repeat.index + 1) % 3];
+    _savePlayModePrefs();
+    notifyListeners();
+  }
+
+  Future<void> setSpeed(double s) async {
+    speed = s;
+    await player.setSpeed(s);
+    _savePlayModePrefs();
+    notifyListeners();
+  }
+
+  Future<void> _savePlayModePrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('audio_shuffle', shuffle);
+    await prefs.setInt('audio_repeat_mode', repeat.index);
+    await prefs.setDouble('audio_speed', speed);
+  }
+
+  Future<void> pause() async {
+    if (player.playing) await player.pause();
+  }
+
+  Future<void> stopAndClear() async {
+    cancelSleep();
+    await player.stop();
+    _queue = <ThalabAudioTrack>[];
+    _order = <int>[];
+    _orderPos = -1;
+    position.value = Duration.zero;
+    duration.value = Duration.zero;
+    await _hub.invoke<bool>('hideMediaNotification');
+    notifyListeners();
+  }
+
+  // ---- التحكم في الطابور ----
+  void playNext(ThalabAudioTrack t) {
+    if (_queue.isEmpty || _orderPos < 0) {
+      playList(<ThalabAudioTrack>[t], 0);
+      return;
+    }
+    final qi = _queue.length;
+    _queue.add(t);
+    _order.insert(_orderPos + 1, qi);
+    _say('سيُشغَّل بعد المقطع الحالي');
+    notifyListeners();
+  }
+
+  void addToQueue(ThalabAudioTrack t) {
+    if (_queue.isEmpty || _orderPos < 0) {
+      playList(<ThalabAudioTrack>[t], 0);
+      return;
+    }
+    final qi = _queue.length;
+    _queue.add(t);
+    _order.add(qi);
+    _say('أُضيف إلى نهاية الطابور');
+    notifyListeners();
+  }
+
+  void removeFromQueueAt(int orderIdx) {
+    if (orderIdx < 0 || orderIdx >= _order.length || orderIdx == _orderPos) return;
+    final qIdx = _order[orderIdx];
+    _queue.removeAt(qIdx);
+    _order.removeAt(orderIdx);
+    for (var i = 0; i < _order.length; i++) {
+      if (_order[i] > qIdx) _order[i] = _order[i] - 1;
+    }
+    if (orderIdx < _orderPos) _orderPos--;
+    notifyListeners();
+  }
+
+  void moveInQueue(int oldIdx, int newIdx) {
+    if (_orderPos < 0) return;
+    if (newIdx > oldIdx) newIdx -= 1;
+    final curQ = _order[_orderPos];
+    final v = _order.removeAt(oldIdx);
+    _order.insert(newIdx, v);
+    _orderPos = _order.indexOf(curQ);
+    notifyListeners();
+  }
+
+  void clearQueueExceptCurrent() {
+    final t = current;
+    if (t == null) return;
+    _queue = <ThalabAudioTrack>[t];
+    _order = <int>[0];
+    _orderPos = 0;
+    notifyListeners();
+  }
+
+  Future<void> jumpToOrderPos(int pos) => _playOrderPos(pos);
+
+  void _purgeFromQueue(Set<String> ids) {
+    final keep = <ThalabAudioTrack>[];
+    final map = <int, int>{};
+    for (var i = 0; i < _queue.length; i++) {
+      if (!ids.contains(_queue[i].id)) {
+        map[i] = keep.length;
+        keep.add(_queue[i]);
+      }
+    }
+    final newOrder = <int>[];
+    var newPos = -1;
+    for (var o = 0; o < _order.length; o++) {
+      final m = map[_order[o]];
+      if (m != null) {
+        if (o == _orderPos) newPos = newOrder.length;
+        newOrder.add(m);
+      }
+    }
+    _queue = keep;
+    _order = newOrder;
+    _orderPos = newPos;
+  }
+
+  // ===================================================================
+  // المفضلة والقوائم والأسماء
+  // ===================================================================
+  Future<void> toggleFavorite(String id) async {
+    if (!favorites.remove(id)) favorites.add(id);
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('audio_favorite_ids', favorites.toList());
+  }
+
+  Future<void> setFavorites(Iterable<String> ids, bool value) async {
+    if (value) {
+      favorites.addAll(ids);
+    } else {
+      favorites.removeAll(ids);
+    }
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('audio_favorite_ids', favorites.toList());
+  }
+
+  Future<bool> createPlaylist(String name) async {
+    final n = name.trim();
+    if (n.isEmpty || playlists.containsKey(n)) return false;
+    playlists[n] = <String>[];
+    notifyListeners();
+    await _saveJson('audio_custom_playlists', playlists);
+    return true;
+  }
+
+  Future<bool> renamePlaylist(String oldName, String newName) async {
+    final n = newName.trim();
+    if (n.isEmpty || (n != oldName && playlists.containsKey(n))) return false;
+    final ids = playlists.remove(oldName) ?? <String>[];
+    playlists[n] = ids;
+    notifyListeners();
+    await _saveJson('audio_custom_playlists', playlists);
+    return true;
+  }
+
+  Future<void> deletePlaylist(String name) async {
+    playlists.remove(name);
+    notifyListeners();
+    await _saveJson('audio_custom_playlists', playlists);
+  }
+
+  Future<void> addToPlaylist(String name, Iterable<String> ids) async {
+    final list = playlists.putIfAbsent(name, () => <String>[]);
+    for (final id in ids) {
+      if (!list.contains(id)) list.add(id);
+    }
+    notifyListeners();
+    await _saveJson('audio_custom_playlists', playlists);
+  }
+
+  Future<void> removeFromPlaylist(String name, String id) async {
+    playlists[name]?.remove(id);
+    notifyListeners();
+    await _saveJson('audio_custom_playlists', playlists);
+  }
+
+  List<ThalabAudioTrack> playlistTracks(String name) {
+    final byId = <String, ThalabAudioTrack>{for (final t in tracks) t.id: t};
+    return (playlists[name] ?? <String>[]).map((id) => byId[id]).whereType<ThalabAudioTrack>().toList();
+  }
+
+  List<ThalabAudioTrack> get favoriteTracks => tracks.where((t) => favorites.contains(t.id)).toList();
+
+  List<ThalabAudioTrack> get recentTracks {
+    final byId = <String, ThalabAudioTrack>{for (final t in tracks) t.id: t};
+    return recentIds.map((id) => byId[id]).whereType<ThalabAudioTrack>().toList();
+  }
+
+  List<ThalabAudioTrack> get topTracks {
+    final list = tracks.where((t) => (playCounts[t.id] ?? 0) > 0).toList();
+    list.sort((a, b) => (playCounts[b.id] ?? 0).compareTo(playCounts[a.id] ?? 0));
+    return list.take(50).toList();
+  }
+
+  Future<void> renameTrack(ThalabAudioTrack t, String newName) async {
+    final n = newName.trim();
+    if (n.isEmpty) return;
+    customTitles[t.id] = n;
+    notifyListeners();
+    await AudioStudioUtils.saveCustomTitles(customTitles);
+  }
+
+  Future<void> resetTitle(ThalabAudioTrack t) async {
+    customTitles.remove(t.id);
+    notifyListeners();
+    await AudioStudioUtils.saveCustomTitles(customTitles);
+  }
+
+  // ===================================================================
+  // الحذف والتصدير
+  // ===================================================================
+  /// يرجع عدد المقاطع المحذوفة فعلاً.
+  Future<int> deleteTracks(List<ThalabAudioTrack> list) async {
+    if (list.isEmpty) return 0;
+    final deletedIds = <String>{};
+    final deviceIds = <String>[];
+    final devicePaths = <String>[];
+    final cur = current;
+
+    for (final t in list) {
+      if (t.isFileOnly) {
+        try {
+          final f = File(t.path);
+          if (await f.exists()) await f.delete();
+          deletedIds.add(t.id);
+        } catch (_) {}
+      } else {
+        deviceIds.add(t.id);
+        devicePaths.add(t.path);
+      }
+    }
+    if (deviceIds.isNotEmpty) {
+      var ok = false;
+      try {
+        ok = await AudioChannelHub.channel.invokeMethod<bool>('deleteAudios', <String, dynamic>{
+              'ids': deviceIds,
+              'paths': devicePaths,
+            }) ??
+            false;
+      } catch (_) {}
+      if (ok) deletedIds.addAll(deviceIds);
+    }
+    if (deletedIds.isEmpty) return 0;
+
+    if (cur != null && deletedIds.contains(cur.id)) {
+      await player.stop();
+      await _hub.invoke<bool>('hideMediaNotification');
+    }
+    _purgeFromQueue(deletedIds);
+    favorites.removeAll(deletedIds);
+    for (final l in playlists.values) {
+      l.removeWhere(deletedIds.contains);
+    }
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('audio_favorite_ids', favorites.toList());
+    await _saveJson('audio_custom_playlists', playlists);
+    await loadLibrary(silent: true);
+    return deletedIds.length;
+  }
+
+  Future<int> exportToMusicFolder(List<ThalabAudioTrack> list) async {
+    var n = 0;
+    for (final t in list) {
+      try {
+        final out = await AudioChannelHub.channel.invokeMethod<String>('exportToMusicFolder', <String, dynamic>{
+              'srcPath': t.path,
+              'title': AudioStudioUtils.safeFileName(titleOf(t)),
+              'subFolder': 'Thalab Recordings',
+            }) ??
+            '';
+        if (out.isNotEmpty) n++;
+      } catch (_) {}
+    }
+    if (n > 0) await loadLibrary(silent: true);
+    return n;
+  }
+
+  // ===================================================================
+  // المؤقّت (النوم/التركيز)
+  // ===================================================================
+  void startSleep(int minutes, String label, {bool autoPlay = false}) {
+    cancelSleep(silent: true);
+    if (minutes <= 0) {
+      notifyListeners();
+      return;
+    }
+    sleepLeft.value = minutes * 60;
+    sleepLabel.value = label;
+    if (autoPlay && !player.playing && tracks.isNotEmpty) {
+      if (current == null) {
+        playList(tracks, 0);
+      } else {
+        player.play();
+      }
+    }
+    _sleepTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      final left = sleepLeft.value - 1;
+      sleepLeft.value = left;
+      if (left > 0 && left <= 20) {
+        _fadeVol = left / 20.0;
+        player.setVolume(_fadeVol);
+      }
+      if (left <= 0) {
+        t.cancel();
+        _sleepTimer = null;
+        sleepLabel.value = '';
+        player.pause();
+        _fadeVol = 1.0;
+        player.setVolume(1.0);
+        _say('انتهى المؤقّت — تم إيقاف التشغيل بهدوء');
+        notifyListeners();
+      }
+    });
+    _say('تم تفعيل "$label" ($minutes دقيقة)');
+    notifyListeners();
+  }
+
+  void startSleepAtTrackEnd() {
+    cancelSleep(silent: true);
+    sleepAtTrackEnd = true;
+    sleepLabel.value = 'حتى نهاية المقطع';
+    _say('سيتوقف التشغيل عند نهاية المقطع الحالي');
+    notifyListeners();
+  }
+
+  void cancelSleep({bool silent = false}) {
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    sleepAtTrackEnd = false;
+    sleepLeft.value = 0;
+    sleepLabel.value = '';
+    _fadeVol = 1.0;
+    player.setVolume(1.0);
+    if (!silent) notifyListeners();
+  }
+
+  bool get sleepActive => sleepLeft.value > 0 || sleepAtTrackEnd;
+
+  // ===================================================================
+  // إحصاءات واستكمال وإشعار
+  // ===================================================================
+  void _registerPlay(ThalabAudioTrack t) {
+    playCounts[t.id] = (playCounts[t.id] ?? 0) + 1;
+    recentIds.remove(t.id);
+    recentIds.insert(0, t.id);
+    if (recentIds.length > 40) recentIds = recentIds.sublist(0, 40);
+    _saveJson('audio_play_counts', playCounts);
+    SharedPreferences.getInstance().then((p) => p.setStringList('audio_recent_ids', recentIds));
+  }
+
+  Future<void> _persistSession(ThalabAudioTrack t) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('last_audio_path', t.path);
+  }
+
+  Future<void> _persistPosition() async {
+    final t = current;
+    if (t == null) return;
+    final ms = position.value.inMilliseconds;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('last_audio_path', t.path);
+    await prefs.setInt('last_audio_pos_ms', ms);
+    if (t.durationSeconds >= 480 && ms > 0) {
+      _resume[t.id] = ms;
+      await prefs.setString('audio_resume_positions', jsonEncode(_resume));
+    }
+  }
+
+  void _pushNotification() {
+    final t = current;
+    if (t == null) return;
+    _hub.invoke<bool>('updateMediaNotification', <String, dynamic>{
+      'title': titleOf(t),
+      'subtitle': t.subtitle.trim().isEmpty ? 'الثعلب' : t.subtitle,
+      'isPlaying': player.playing,
+      'durationMs': duration.value.inMilliseconds,
+      'positionMs': position.value.inMilliseconds,
+    });
+  }
+
+  void _onMediaAction(Map<String, dynamic> m) {
+    final action = m['action']?.toString() ?? '';
+    switch (action) {
+      case 'play_pause':
+        togglePlay();
+        break;
+      case 'next':
+        next();
+        break;
+      case 'prev':
+        previous();
+        break;
+      case 'seekTo':
+        seek(Duration(milliseconds: (m['positionMs'] as num?)?.toInt() ?? 0));
+        break;
+    }
+  }
+
+  // إحصاءات المكتبة
+  int get totalSeconds => tracks.fold<int>(0, (a, t) => a + t.durationSeconds);
+}

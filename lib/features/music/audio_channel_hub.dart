@@ -1,0 +1,132 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// نقطة واحدة للتعامل مع قناة الاستوديو الصوتي (Kotlin).
+/// قناة Flutter لا تقبل إلا مستمعاً واحداً، فهذا الصنف يوزّع الأحداث القادمة
+/// من النظام (أزرار الإشعار، إيقاف التسجيل...) على من يهمّه الأمر.
+class AudioChannelHub {
+  AudioChannelHub._();
+  static final AudioChannelHub instance = AudioChannelHub._();
+
+  static const MethodChannel channel =
+      MethodChannel('com.au7md.thalab_app/audio_studio');
+
+  final StreamController<Map<String, dynamic>> _media =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final StreamController<String> _rec = StreamController<String>.broadcast();
+  bool _inited = false;
+
+  /// أحداث أزرار إشعار التشغيل: {action: play_pause | next | prev | seekTo, positionMs?}
+  Stream<Map<String, dynamic>> get mediaActions => _media.stream;
+
+  /// أحداث إشعار التسجيل: paused | resumed | stopped:<path> | cancelled
+  Stream<String> get recActions => _rec.stream;
+
+  void init() {
+    if (_inited) return;
+    _inited = true;
+    channel.setMethodCallHandler((call) async {
+      if (call.method == 'onMediaAction') {
+        final args = call.arguments;
+        if (args is Map) {
+          _media.add(Map<String, dynamic>.from(args));
+        } else if (args != null) {
+          _media.add(<String, dynamic>{'action': args.toString()});
+        }
+      } else if (call.method == 'onRecNotificationAction') {
+        _rec.add(call.arguments?.toString() ?? '');
+      }
+      return null;
+    });
+  }
+
+  /// استدعاء آمن: يرجع null بدل رمي استثناء لو الطريقة غير موجودة أو فشلت.
+  Future<T?> invoke<T>(String method, [dynamic args]) async {
+    try {
+      return await channel.invokeMethod<T>(method, args);
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
+}
+
+/// أدوات صغيرة مشتركة بين شاشات الاستوديو الصوتي.
+class AudioStudioUtils {
+  AudioStudioUtils._();
+
+  /// يحوّل الثواني إلى mm:ss.cc
+  static String clock(double seconds, {bool hundredths = true}) {
+    final s = seconds < 0 ? 0.0 : seconds;
+    final m = (s ~/ 60).toString().padLeft(2, '0');
+    final sec = (s.floor() % 60).toString().padLeft(2, '0');
+    if (!hundredths) return '$m:$sec';
+    final cs = ((s * 100).floor() % 100).toString().padLeft(2, '0');
+    return '$m:$sec.$cs';
+  }
+
+  /// اسم ملف آمن (بدون رموز ممنوعة في المسارات).
+  static String safeFileName(String raw) {
+    var t = raw.replaceAll(RegExp(r'[\\/:*?"<>|\n\r\t]'), ' ');
+    t = t.replaceAll(RegExp(r'\s{2,}'), ' ').trim();
+    if (t.length > 80) t = t.substring(0, 80).trim();
+    return t.isEmpty ? 'تسجيل' : t;
+  }
+
+  /// مفتاح ثابت للملف (اسمه بدون الامتداد) لحفظ العلامات المرجعية.
+  static String bookmarkKey(String path) {
+    final name = path.split('/').last;
+    final dot = name.lastIndexOf('.');
+    return dot > 0 ? name.substring(0, dot) : name;
+  }
+
+  static Future<List<int>> loadBookmarks(String path) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('audio_bookmarks');
+      if (raw == null || raw.isEmpty) return <int>[];
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      final list = map[bookmarkKey(path)];
+      if (list is List) {
+        return list.map((e) => (e as num).toInt()).toList()..sort();
+      }
+    } catch (_) {}
+    return <int>[];
+  }
+
+  static Future<void> saveBookmarks(String path, List<int> seconds) async {
+    if (seconds.isEmpty) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('audio_bookmarks');
+      final map = (raw == null || raw.isEmpty)
+          ? <String, dynamic>{}
+          : Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      map[bookmarkKey(path)] = seconds;
+      await prefs.setString('audio_bookmarks', jsonEncode(map));
+    } catch (_) {}
+  }
+
+  static Future<Map<String, String>> loadCustomTitles() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString('audio_custom_titles');
+      if (raw == null || raw.isEmpty) return <String, String>{};
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      return map.map((k, v) => MapEntry(k, v.toString()));
+    } catch (_) {
+      return <String, String>{};
+    }
+  }
+
+  static Future<void> saveCustomTitles(Map<String, String> titles) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('audio_custom_titles', jsonEncode(titles));
+    } catch (_) {}
+  }
+}
