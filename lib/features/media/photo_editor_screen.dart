@@ -8,6 +8,7 @@ import 'package:image/image.dart' as imglib;
 import 'package:photo_manager/photo_manager.dart';
 import '../../core/haptics.dart';
 import '../../core/theme.dart';
+import 'media_events.dart';
 
 // ═════════════════════════════════════════════════════════════════════
 // محرر الصور: قص حقيقي + تدوير + قلب + سطوع/تباين/تشبع/دفء + فلاتر.
@@ -543,6 +544,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         title: 'Thalab_Edit_$stamp.$ext',
         relativePath: 'Pictures/Thalab',
       );
+      MediaEvents.bump();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم حفظ الصورة المعدّلة كنسخة جديدة في ألبوم Thalab ✓')),

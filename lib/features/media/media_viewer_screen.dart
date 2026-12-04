@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
 import 'dart:math' as math;
@@ -13,6 +14,9 @@ import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'media_events.dart';
 import 'photo_editor_screen.dart';
 
 class MediaViewerScreen extends StatefulWidget {
@@ -58,6 +62,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
+    _slideTimer?.cancel();
     _pageController.dispose();
     super.dispose();
   }
@@ -223,14 +228,462 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       }
       return;
     } else if (asset.type == AssetType.video) {
-      await Navigator.push(
+      final saved = await Navigator.push<AssetEntity?>(
         context,
         MaterialPageRoute(
           builder: (_) => _ProVideoStudioScreen(videoFile: file),
         ),
       );
+      if (saved != null && mounted) {
+        setState(() => _items.insert(_currentIndex, saved));
+      }
+      return;
     }
     if (mounted) setState(() => _reloadToken++);
+  }
+
+  // ───────────────────────── أدوات مساعدة ─────────────────────────
+  static const MethodChannel _toolsChannel = MethodChannel('com.au7md.thalab_app/media_tools');
+  static const List<String> _months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+
+  bool _slideshow = false;
+  Timer? _slideTimer;
+
+  String _dateLabel(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+  String _timeLabel(DateTime d) {
+    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    return '$h:${d.minute.toString().padLeft(2, '0')} ${d.hour < 12 ? 'ص' : 'م'}';
+  }
+
+  void _toast(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  void _removeItem(String id) {
+    final i = _items.indexWhere((a) => a.id == id);
+    if (i < 0) return;
+    if (_items.length == 1) {
+      Navigator.pop(context);
+      return;
+    }
+    setState(() {
+      _items.removeAt(i);
+      if (_currentIndex >= _items.length) _currentIndex = _items.length - 1;
+    });
+  }
+
+  void _onPageTap() {
+    if (_slideshow) {
+      _stopSlideshow();
+      return;
+    }
+    setState(() => _chromeVisible = !_chromeVisible);
+  }
+
+  void _startSlideshow() {
+    _slideTimer?.cancel();
+    setState(() {
+      _slideshow = true;
+      _chromeVisible = false;
+    });
+    _toast('عرض الشرائح يعمل — اضغط على الشاشة للإيقاف');
+    _slideTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (!mounted) return;
+      final cur = _items[_currentIndex];
+      if (cur.type == AssetType.video || _currentIndex + 1 >= _items.length) {
+        _stopSlideshow();
+        return;
+      }
+      _goToNext();
+    });
+  }
+
+  void _stopSlideshow() {
+    _slideTimer?.cancel();
+    if (!mounted) return;
+    setState(() {
+      _slideshow = false;
+      _chromeVisible = true;
+    });
+  }
+
+  Future<void> _useAs(AssetEntity asset) async {
+    try {
+      await _toolsChannel.invokeMethod('useAs', {'id': asset.id, 'video': false});
+    } on PlatformException catch (e) {
+      _toast(e.message ?? 'تعذّر فتح الخيار');
+    }
+  }
+
+  Future<void> _openWith(AssetEntity asset) async {
+    try {
+      await _toolsChannel.invokeMethod(
+          'openWith', {'id': asset.id, 'video': asset.type == AssetType.video});
+    } on PlatformException catch (e) {
+      _toast(e.message ?? 'تعذّر فتح الملف');
+    }
+  }
+
+  Future<void> _imageToPdf(AssetEntity asset) async {
+    try {
+      _toast('جاري إنشاء ملف PDF...');
+      const maxSide = 2000;
+      final w = asset.orientatedWidth;
+      final h = asset.orientatedHeight;
+      final longest = w > h ? w : h;
+      final scale = longest > maxSide ? maxSide / longest : 1.0;
+      final bytes = await asset.thumbnailDataWithSize(
+        ThumbnailSize((w * scale).round().clamp(1, maxSide).toInt(),
+            (h * scale).round().clamp(1, maxSide).toInt()),
+        quality: 88,
+      );
+      if (bytes == null) {
+        _toast('تعذّر قراءة الصورة');
+        return;
+      }
+      final pdf = pw.Document();
+      final image = pw.MemoryImage(bytes);
+      pdf.addPage(pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(16),
+        build: (_) => pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
+      ));
+      Directory targetDir;
+      final dl = Directory('/storage/emulated/0/Download');
+      if (Platform.isAndroid && await dl.exists()) {
+        targetDir = dl;
+      } else {
+        targetDir = await getApplicationDocumentsDirectory();
+      }
+      final file = File('${targetDir.path}/Thalab_Image_${DateTime.now().millisecondsSinceEpoch}.pdf');
+      await file.writeAsBytes(await pdf.save());
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(
+          content: Text('تم حفظ الـ PDF في: ${file.path}'),
+          action: SnackBarAction(
+            label: 'مشاركة',
+            textColor: ThalabTheme.foxOrange,
+            onPressed: () => Share.shareXFiles([XFile(file.path)]),
+          ),
+        ));
+    } catch (e) {
+      _toast('تعذّر إنشاء الـ PDF: $e');
+    }
+  }
+
+  // ───── نسخ / نقل إلى ألبوم ─────
+  Future<String?> _pickAlbumDir(AssetEntity asset) async {
+    final isVideo = asset.type == AssetType.video;
+    final paths = (await PhotoManager.getAssetPathList(type: RequestType.common))
+        .where((p) => !p.isAll)
+        .toList();
+    final choices = <_AlbumChoice>[];
+    for (final p in paths) {
+      try {
+        final c = await p.assetCountAsync;
+        if (c == 0) continue;
+        final first = await p.getAssetListRange(start: 0, end: 1);
+        var dir = first.isEmpty ? null : first.first.relativePath;
+        dir ??= '${isVideo ? 'Movies' : 'Pictures'}/${p.name}';
+        if (dir.endsWith('/')) dir = dir.substring(0, dir.length - 1);
+        choices.add(_AlbumChoice(p.name, dir, c));
+      } catch (_) {}
+    }
+    if (!mounted) return null;
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E1E),
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(8, 14, 8, 14),
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text('اختر الألبوم',
+                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+              ),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: ThalabTheme.foxOrange,
+                  child: Icon(Icons.add_rounded, color: Colors.white),
+                ),
+                title: const Text('ألبوم جديد',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                onTap: () => Navigator.pop(ctx, '__new__'),
+              ),
+              for (final c in choices)
+                ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFF333333),
+                    child: Icon(Icons.photo_album_rounded, color: Colors.white70),
+                  ),
+                  title: Text(c.name, style: const TextStyle(color: Colors.white)),
+                  subtitle: Text('${c.count}', style: const TextStyle(color: Colors.white54)),
+                  onTap: () => Navigator.pop(ctx, c.dir),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != '__new__') return picked;
+    if (!mounted) return null;
+    final ctrl = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E1E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: const Text('اسم الألبوم الجديد', style: TextStyle(color: Colors.white)),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(hintText: 'مثال: رحلة الصيف'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: const Text('إنشاء', style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+    if (name == null || name.isEmpty) return null;
+    final safe = name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+    return '${isVideo ? 'Movies' : 'Pictures'}/$safe';
+  }
+
+  Future<bool> _copyToDir(AssetEntity a, String dir) async {
+    try {
+      final isVideo = a.type == AssetType.video;
+      var name = a.title ?? 'Thalab_${DateTime.now().millisecondsSinceEpoch}';
+      if (!name.contains('.')) name += isVideo ? '.mp4' : '.jpg';
+      if (isVideo) {
+        final f = await a.originFile;
+        if (f == null) return false;
+        await PhotoManager.editor.saveVideo(f, title: name, relativePath: dir);
+      } else {
+        final bytes = await a.originBytes;
+        if (bytes == null) return false;
+        await PhotoManager.editor.saveImage(bytes, filename: name, title: name, relativePath: dir);
+      }
+      return true;
+    } catch (e) {
+      debugPrint('copyToDir: $e');
+      return false;
+    }
+  }
+
+  Future<void> _transfer(AssetEntity asset, {required bool move}) async {
+    final dir = await _pickAlbumDir(asset);
+    if (dir == null || !mounted) return;
+    _toast(move ? 'جاري النقل...' : 'جاري النسخ...');
+    final ok = await _copyToDir(asset, dir);
+    if (!ok) {
+      _toast('تعذّر إتمام العملية');
+      return;
+    }
+    if (move) {
+      List<String> deleted = [];
+      try {
+        deleted = await PhotoManager.editor.deleteWithIds([asset.id]);
+      } catch (_) {}
+      if (deleted.isNotEmpty) {
+        _removeItem(asset.id);
+        _toast('تم النقل إلى "${dir.split('/').last}"');
+      } else {
+        _toast('تم النسخ، لكن لم يُحذف الأصل (لم تُمنح الموافقة)');
+      }
+    } else {
+      _toast('تم النسخ إلى "${dir.split('/').last}"');
+    }
+    MediaEvents.bump();
+  }
+
+  // ───────────────────────── الواجهة ─────────────────────────
+  Widget _circleBtn(IconData icon, VoidCallback? onTap, {double size = 50, Color color = Colors.white}) {
+    return Material(
+      color: Colors.black.withOpacity(0.5),
+      shape: const CircleBorder(side: BorderSide(color: Colors.white12)),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(width: size, height: size, child: Icon(icon, color: color, size: 24)),
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _menuItem(String value, IconData icon, String text, {Color? color}) {
+    return PopupMenuItem<String>(
+      value: value,
+      height: 50,
+      child: Row(
+        children: [
+          Icon(icon, color: color ?? Colors.white70, size: 21),
+          const SizedBox(width: 14),
+          Text(text, style: TextStyle(color: color ?? Colors.white, fontSize: 14.5, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+
+  void _onMenu(String val, AssetEntity a) {
+    switch (val) {
+      case 'copyAlbum':
+        _transfer(a, move: false);
+        break;
+      case 'moveAlbum':
+        _transfer(a, move: true);
+        break;
+      case 'pdf':
+        _imageToPdf(a);
+        break;
+      case 'useAs':
+        _useAs(a);
+        break;
+      case 'openWith':
+        _openWith(a);
+        break;
+      case 'slideshow':
+        _startSlideshow();
+        break;
+      case 'copyName':
+        Clipboard.setData(ClipboardData(text: a.title ?? ''));
+        _toast('تم نسخ اسم الملف');
+        break;
+    }
+  }
+
+  Widget _topBar(AssetEntity a) {
+    final dt = a.createDateTime;
+    final isImage = a.type == AssetType.image;
+    return Container(
+      padding: EdgeInsets.fromLTRB(14, MediaQuery.of(context).padding.top + 8, 14, 22),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xCC000000), Color(0x00000000)],
+        ),
+      ),
+      child: Row(
+        children: [
+          _circleBtn(Icons.arrow_back_rounded, () => Navigator.maybePop(context), size: 44),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_dateLabel(dt),
+                    style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 2),
+                Text('${_timeLabel(dt)}  •  ${_safeIndex(_currentIndex) + 1} من ${_items.length}',
+                    style: const TextStyle(color: Colors.white60, fontSize: 12.5, fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'المزيد',
+            offset: const Offset(0, 52),
+            color: const Color(0xFF2B2B2B),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            onSelected: (v) => _onMenu(v, a),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.5),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white12),
+              ),
+              child: const Icon(Icons.more_vert_rounded, color: Colors.white),
+            ),
+            itemBuilder: (_) => [
+              _menuItem('copyAlbum', Icons.copy_rounded, 'نسخ إلى ألبوم'),
+              _menuItem('moveAlbum', Icons.drive_file_move_outline, 'نقل إلى ألبوم'),
+              const PopupMenuDivider(height: 1),
+              if (isImage) _menuItem('pdf', Icons.picture_as_pdf_outlined, 'تحويل إلى PDF'),
+              if (isImage) _menuItem('useAs', Icons.wallpaper_rounded, 'استخدام كخلفية / صورة جهة اتصال'),
+              if (isImage) _menuItem('slideshow', Icons.slideshow_rounded, 'عرض الشرائح'),
+              _menuItem('openWith', Icons.open_in_new_rounded, 'فتح بواسطة تطبيق آخر'),
+              _menuItem('copyName', Icons.drive_file_rename_outline_rounded, 'نسخ اسم الملف'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bottomBar(AssetEntity a, bool isFav) {
+    final isVideo = a.type == AssetType.video;
+    return Container(
+      padding: EdgeInsets.fromLTRB(16, 18, 16, 14 + MediaQuery.of(context).padding.bottom),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.transparent, Colors.black.withOpacity(isVideo ? 0.0 : 0.55)],
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _circleBtn(Icons.share_outlined, () => _shareCurrent(a), size: 52),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.55),
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(color: Colors.white12),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  iconSize: 25,
+                  tooltip: isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
+                  icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                      color: isFav ? Colors.redAccent : Colors.white),
+                  onPressed: () => _toggleFavorite(a),
+                ),
+                const SizedBox(width: 4),
+                IconButton(
+                  iconSize: 25,
+                  tooltip: isVideo ? 'قص وتحرير الفيديو' : 'قص وتحرير الصورة',
+                  icon: Icon(isVideo ? Icons.content_cut_rounded : Icons.edit_outlined, color: Colors.white),
+                  onPressed: () => _openEditor(a),
+                ),
+                const SizedBox(width: 4),
+                IconButton(
+                  iconSize: 25,
+                  tooltip: 'حذف',
+                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.white),
+                  onPressed: () => _deleteCurrent(a),
+                ),
+              ],
+            ),
+          ),
+          _circleBtn(Icons.info_outline_rounded, () => _showMediaDetails(a), size: 52),
+        ],
+      ),
+    );
   }
 
   @override
@@ -240,127 +693,10 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     }
     final currentAsset = _items[_currentIndex];
     final isFav = _favoriteIds.contains(currentAsset.id);
+    final showChrome = _chromeVisible && !_isScreenLocked && !_slideshow;
 
     return Scaffold(
       backgroundColor: Colors.black,
-      extendBodyBehindAppBar: true,
-      extendBody: true,
-      appBar: (_chromeVisible && !_isScreenLocked)
-          ? AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              flexibleSpace: const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xCC000000), Color(0x00000000)],
-                  ),
-                ),
-              ),
-              iconTheme: const IconThemeData(color: Colors.white),
-              title: _ViewerTitle(
-                index: _safeIndex(_currentIndex) + 1,
-                total: _items.length,
-                date: currentAsset.createDateTime,
-              ),
-              actions: [
-                IconButton(
-                  tooltip: isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
-                  icon: Icon(
-                    isFav ? Icons.star_rounded : Icons.star_border_rounded,
-                    color: isFav ? const Color(0xFFFFB703) : Colors.white,
-                    size: 26,
-                  ),
-                  onPressed: () => _toggleFavorite(currentAsset),
-                ),
-                PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
-                  color: const Color(0xFF1F1F1F),
-                  onSelected: (val) {
-                    if (val == 'edit') _openEditor(currentAsset);
-                    if (val == 'share') _shareCurrent(currentAsset);
-                    if (val == 'info') _showMediaDetails(currentAsset);
-                    if (val == 'copy') {
-                      Clipboard.setData(ClipboardData(text: currentAsset.title ?? ''));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('تم نسخ اسم الملف'), duration: Duration(seconds: 1)),
-                      );
-                    }
-                    if (val == 'delete') _deleteCurrent(currentAsset);
-                  },
-                  itemBuilder: (_) => [
-                    // الصور: الأوامر دي موجودة في الشريط السفلي، فمنكررهاش هنا.
-                    if (currentAsset.type == AssetType.video) ...[
-                    PopupMenuItem(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          Icon(
-                            currentAsset.type == AssetType.video
-                                ? Icons.content_cut_rounded
-                                : Icons.crop_rotate_rounded,
-                            color: ThalabTheme.foxOrange,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            currentAsset.type == AssetType.video
-                                ? 'تحرير وقص الفيديو'
-                                : 'قص وتحرير الصورة',
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const PopupMenuItem(
-                      value: 'share',
-                      child: Row(
-                        children: [
-                          Icon(Icons.share_outlined, color: Colors.white70, size: 20),
-                          SizedBox(width: 10),
-                          Text('مشاركة', style: TextStyle(color: Colors.white)),
-                        ],
-                      ),
-                    ),
-                    const PopupMenuItem(
-                      value: 'info',
-                      child: Row(
-                        children: [
-                          Icon(Icons.info_outline_rounded, color: Colors.white70, size: 20),
-                          SizedBox(width: 10),
-                          Text('تفاصيل الملف', style: TextStyle(color: Colors.white)),
-                        ],
-                      ),
-                    ),
-                    ],
-                    const PopupMenuItem(
-                      value: 'copy',
-                      child: Row(
-                        children: [
-                          Icon(Icons.copy_rounded, color: Colors.white70, size: 20),
-                          SizedBox(width: 10),
-                          Text('نسخ اسم الملف', style: TextStyle(color: Colors.white)),
-                        ],
-                      ),
-                    ),
-                    if (currentAsset.type == AssetType.video)
-                    const PopupMenuItem(
-                      value: 'delete',
-                      child: Row(
-                        children: [
-                          Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 20),
-                          SizedBox(width: 10),
-                          Text('حذف من الجهاز', style: TextStyle(color: Colors.redAccent)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            )
-          : null,
       body: Stack(
         children: [
           PageView.builder(
@@ -380,11 +716,11 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                   key: ValueKey('${asset.id}_$_reloadToken'),
                   asset: asset,
                   isActivePage: index == _currentIndex,
-                  chromeVisible: _chromeVisible,
+                  chromeVisible: showChrome,
                   isLocked: _isScreenLocked,
                   hasPrevious: index > 0,
                   hasNext: index + 1 < _items.length,
-                  onToggleChrome: () => setState(() => _chromeVisible = !_chromeVisible),
+                  onToggleChrome: _onPageTap,
                   onToggleLock: () => setState(() => _isScreenLocked = !_isScreenLocked),
                   onPrevious: _goToPrevious,
                   onNext: _goToNext,
@@ -394,16 +730,20 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               return _ZoomablePhotoPage(
                 key: ValueKey('${asset.id}_$_reloadToken'),
                 asset: asset,
-                onToggleChrome: () => setState(() => _chromeVisible = !_chromeVisible),
+                onToggleChrome: _onPageTap,
                 onZoomChanged: (z) {
                   if (z != _photoZoomed) setState(() => _photoZoomed = z);
                 },
               );
             },
           ),
+          if (showChrome)
+            Positioned(top: 0, left: 0, right: 0, child: _topBar(currentAsset)),
+          if (showChrome)
+            Positioned(bottom: 0, left: 0, right: 0, child: _bottomBar(currentAsset, isFav)),
           if (_isScreenLocked)
             Positioned(
-              top: 44,
+              top: MediaQuery.of(context).padding.top + 12,
               right: 18,
               child: GestureDetector(
                 onTap: () => setState(() => _isScreenLocked = false),
@@ -419,8 +759,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                     children: [
                       Icon(Icons.lock_rounded, color: ThalabTheme.foxOrange, size: 18),
                       SizedBox(width: 6),
-                      Text('اضغط لفتح القفل',
-                          style: TextStyle(color: Colors.white, fontSize: 12)),
+                      Text('اضغط لفتح القفل', style: TextStyle(color: Colors.white, fontSize: 12)),
                     ],
                   ),
                 ),
@@ -428,50 +767,15 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             ),
         ],
       ),
-      bottomNavigationBar: (_chromeVisible &&
-              !_isScreenLocked &&
-              currentAsset.type == AssetType.image)
-          ? Container(
-              margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.75),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white12),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _ViewerActionBtn(
-                    icon: Icons.crop_rotate_rounded,
-                    label: 'قص وتحرير',
-                    color: ThalabTheme.foxOrangeLight,
-                    onTap: () => _openEditor(currentAsset),
-                  ),
-                  _ViewerActionBtn(
-                    icon: Icons.share_outlined,
-                    label: 'مشاركة',
-                    color: Colors.white,
-                    onTap: () => _shareCurrent(currentAsset),
-                  ),
-                  _ViewerActionBtn(
-                    icon: Icons.info_outline_rounded,
-                    label: 'التفاصيل',
-                    color: Colors.white,
-                    onTap: () => _showMediaDetails(currentAsset),
-                  ),
-                  _ViewerActionBtn(
-                    icon: Icons.delete_outline_rounded,
-                    label: 'حذف',
-                    color: Colors.redAccent,
-                    onTap: () => _deleteCurrent(currentAsset),
-                  ),
-                ],
-              ),
-            )
-          : null,
     );
   }
+}
+
+class _AlbumChoice {
+  final String name;
+  final String dir;
+  final int count;
+  const _AlbumChoice(this.name, this.dir, this.count);
 }
 
 // =========================================================================
@@ -905,80 +1209,22 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
 
           if (widget.chromeVisible && !widget.isLocked)
             Positioned(
-              left: 14,
-              right: 14,
-              bottom: 24 + MediaQuery.of(context).padding.bottom,
+              left: 18,
+              right: 18,
+              bottom: 96 + MediaQuery.of(context).padding.bottom,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                    child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      _PillChip(
-                        icon: Icons.content_cut_rounded,
-                        label: 'قص وتحرير',
-                        onTap: widget.onOpenEditor,
-                      ),
-                      const SizedBox(width: 8),
-                      _PillChip(
-                        icon: Icons.speed_rounded,
-                        label: '${_playbackSpeed}x',
-                        onTap: () {
-                          final speeds = [0.5, 1.0, 1.25, 1.5, 2.0];
-                          final next = speeds[
-                              (speeds.indexOf(_playbackSpeed) + 1) % speeds.length];
-                          setState(() => _playbackSpeed = next);
-                          _controller!.setPlaybackSpeed(next);
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      _PillChip(
-                        icon: _isLooping ? Icons.repeat_one_rounded : Icons.repeat_rounded,
-                        label: _isLooping ? 'تكرار مفعّل' : 'تكرار',
-                        onTap: () {
-                          Haptics.selectionClick();
-                          setState(() => _isLooping = !_isLooping);
-                          _controller?.setLooping(_isLooping);
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      _PillChip(
-                        icon: _isZoomFill
-                            ? Icons.fit_screen_rounded
-                            : Icons.aspect_ratio_rounded,
-                        label: _isZoomFill ? 'احتواء' : 'ملء',
-                        onTap: () => setState(() => _isZoomFill = !_isZoomFill),
-                      ),
-                      const SizedBox(width: 8),
-                      _PillChip(
-                        icon: Icons.lock_outline_rounded,
-                        label: 'قفل',
-                        onTap: widget.onToggleLock,
-                      ),
-                    ],
-                  ),
-                  ),
-                  const SizedBox(height: 10),
-
                   Row(
                     children: [
-                      Text(
-                        _fmt(val.position),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      Text(_fmt(val.position),
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                       Expanded(
                         child: SliderTheme(
                           data: SliderTheme.of(context).copyWith(
                             trackHeight: 2.5,
-                            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
-                            overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+                            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.5),
+                            overlayShape: const RoundSliderOverlayShape(overlayRadius: 15),
                             activeTrackColor: ThalabTheme.foxOrange,
                             inactiveTrackColor: Colors.white24,
                             thumbColor: Colors.white,
@@ -987,114 +1233,160 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                             value: posMs,
                             min: 0,
                             max: maxMs,
-                            activeColor: ThalabTheme.foxOrange,
-                            inactiveColor: Colors.white24,
-                            onChanged: (v) {
-                              _controller!.seekTo(Duration(milliseconds: v.toInt()));
-                            },
+                            onChanged: (v) => _controller!.seekTo(Duration(milliseconds: v.toInt())),
                           ),
                         ),
                       ),
-                      Text(
-                        _fmt(val.duration),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
+                      Text(_fmt(val.duration),
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                      const SizedBox(width: 2),
                       IconButton(
-                        tooltip: 'تدوير الشاشة',
-                        icon: const Icon(Icons.screen_rotation_rounded,
-                            color: Colors.white, size: 22),
-                        onPressed: _toggleOrientation,
+                        tooltip: 'خيارات التشغيل',
+                        icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 22),
+                        onPressed: _showPlayerOptions,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.38),
-                          borderRadius: BorderRadius.circular(28),
-                          border: Border.all(color: Colors.white12),
-                        ),
-                        child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      IconButton(
+                        iconSize: 26,
+                        color: widget.hasPrevious ? Colors.white : Colors.white30,
+                        icon: const Icon(Icons.skip_previous_rounded),
+                        onPressed: widget.hasPrevious ? widget.onPrevious : null,
+                      ),
                       IconButton(
                         iconSize: 30,
                         color: Colors.white,
-                        tooltip: 'تراجع 10 ثوانٍ',
                         icon: const Icon(Icons.replay_10_rounded),
                         onPressed: () => _seekRelative(-10),
                       ),
-                      IconButton(
-                        iconSize: 32,
-                        color: widget.hasPrevious ? Colors.white : Colors.white30,
-                        tooltip: 'السابق',
-                        icon: const Icon(Icons.skip_previous_outlined),
-                        onPressed: widget.hasPrevious ? widget.onPrevious : null,
-                      ),
                       GestureDetector(
-                        onTap: () {
-                          val.isPlaying ? _controller!.pause() : _controller!.play();
-                        },
+                        onTap: () => val.isPlaying ? _controller!.pause() : _controller!.play(),
                         child: Container(
-                          width: 70,
-                          height: 70,
-                          decoration: BoxDecoration(
+                          width: 60,
+                          height: 60,
+                          margin: const EdgeInsets.symmetric(horizontal: 8),
+                          decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                               colors: [Color(0xFFFF8A3D), ThalabTheme.foxOrange],
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: ThalabTheme.foxOrange.withOpacity(0.55),
-                                blurRadius: 22,
-                                spreadRadius: 1,
-                                offset: const Offset(0, 6),
-                              ),
-                            ],
                           ),
                           child: Icon(
                             val.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                             color: Colors.white,
-                            size: 40,
+                            size: 36,
                           ),
                         ),
                       ),
                       IconButton(
-                        iconSize: 32,
-                        color: widget.hasNext ? Colors.white : Colors.white30,
-                        tooltip: 'التالي',
-                        icon: const Icon(Icons.skip_next_outlined),
-                        onPressed: widget.hasNext ? widget.onNext : null,
-                      ),
-                      IconButton(
                         iconSize: 30,
                         color: Colors.white,
-                        tooltip: 'تقديم 10 ثوانٍ',
                         icon: const Icon(Icons.forward_10_rounded),
                         onPressed: () => _seekRelative(10),
                       ),
-                    ],
-                  ),
+                      IconButton(
+                        iconSize: 26,
+                        color: widget.hasNext ? Colors.white : Colors.white30,
+                        icon: const Icon(Icons.skip_next_rounded),
+                        onPressed: widget.hasNext ? widget.onNext : null,
                       ),
-                    ),
+                    ],
                   ),
                 ],
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  void _showPlayerOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E1E),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('خيارات التشغيل',
+                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 14),
+                const Text('سرعة التشغيل', style: TextStyle(color: Colors.white60, fontSize: 12.5)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final sp in const [0.5, 0.75, 1.0, 1.25, 1.5, 2.0])
+                      ChoiceChip(
+                        label: Text('${sp}x',
+                            style: TextStyle(
+                                color: _playbackSpeed == sp ? Colors.white : Colors.white70,
+                                fontWeight: FontWeight.bold)),
+                        selected: _playbackSpeed == sp,
+                        selectedColor: ThalabTheme.foxOrange,
+                        backgroundColor: const Color(0xFF2B2B2B),
+                        showCheckmark: false,
+                        onSelected: (_) {
+                          setState(() => _playbackSpeed = sp);
+                          _controller?.setPlaybackSpeed(sp);
+                          setSheet(() {});
+                        },
+                      ),
+                  ],
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: ThalabTheme.foxOrange,
+                  title: const Text('تكرار الفيديو', style: TextStyle(color: Colors.white)),
+                  value: _isLooping,
+                  onChanged: (v) {
+                    setState(() => _isLooping = v);
+                    _controller?.setLooping(v);
+                    setSheet(() {});
+                  },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: ThalabTheme.foxOrange,
+                  title: const Text('ملء الشاشة (قص الأطراف الزائدة)', style: TextStyle(color: Colors.white)),
+                  value: _isZoomFill,
+                  onChanged: (v) {
+                    setState(() => _isZoomFill = v);
+                    setSheet(() {});
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.screen_rotation_rounded, color: Colors.white70),
+                  title: const Text('تدوير الشاشة', style: TextStyle(color: Colors.white)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _toggleOrientation();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.lock_outline_rounded, color: Colors.white70),
+                  title: const Text('قفل اللمس', style: TextStyle(color: Colors.white)),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    widget.onToggleLock();
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1538,16 +1830,17 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       final result = await _runNativeTrim(outputPath: out, audioOnly: false);
       if (result == null) return;
       tmpFile = File(result);
-      await PhotoManager.editor.saveVideo(
+      final saved = await PhotoManager.editor.saveVideo(
         tmpFile,
         title: 'Thalab_Clip_${DateTime.now().millisecondsSinceEpoch}.mp4',
         relativePath: 'Movies/Thalab',
       );
+      MediaEvents.bump();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('تم حفظ الفيديو المعدّل كنسخة جديدة في ألبوم Thalab ✓')),
         );
-        Navigator.pop(context);
+        Navigator.pop<AssetEntity?>(context, saved);
       }
     } catch (e) {
       debugPrint('studio export: $e');

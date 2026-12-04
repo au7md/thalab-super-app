@@ -13,6 +13,7 @@ import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
 
@@ -93,13 +94,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Color get _borderColor => _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
   Color get _textColor => _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
-  static const List<String> _categories = ['الكل', 'الصور', 'الفيديوهات', 'الألبومات', 'المفضلة'];
+  static const List<String> _categories = ['الكل', 'الصور', 'الفيديوهات', 'الألبومات', 'المفضلة', 'لقطات الشاشة', 'تعديلات الثعلب'];
   static const List<Color> _categoryColors = [
     Color(0xFFE86A17),
     Color(0xFF1E7E6C),
     Color(0xFF7C3AED),
     Color(0xFF0F766E),
     Color(0xFFBE123C),
+    Color(0xFF2563EB),
+    Color(0xFFE86A17),
   ];
   static const List<IconData> _categoryIcons = [
     Icons.apps_rounded,
@@ -107,6 +110,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
     Icons.videocam_rounded,
     Icons.photo_album_rounded,
     Icons.favorite_rounded,
+    Icons.screenshot_rounded,
+    Icons.auto_fix_high_rounded,
   ];
 
   // ───────────────────────── دورة الحياة ─────────────────────────
@@ -119,6 +124,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     _loadAssets();
     // أي تغيير في وسائط الجهاز (تصوير/حذف/حفظ من التطبيق) يحدّث المعرض بصمت
     PhotoManager.addChangeCallback(_onMediaChanged);
+    MediaEvents.revision.addListener(_onRevision);
     PhotoManager.startChangeNotify();
   }
 
@@ -127,11 +133,20 @@ class _GalleryScreenState extends State<GalleryScreen> {
     _disposed = true;
     _changeDebounce?.cancel();
     PhotoManager.removeChangeCallback(_onMediaChanged);
+    MediaEvents.revision.removeListener(_onRevision);
     PhotoManager.stopChangeNotify();
     _scroll.removeListener(_onScroll);
     _scroll.dispose();
     _searchCtrl.dispose();
     super.dispose();
+  }
+
+  /// إشعار داخلي من المحررين/العارض (حفظ، نقل، نسخ) — أسرع وأضمن من إشعارات النظام.
+  void _onRevision() {
+    _changeDebounce?.cancel();
+    _changeDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (!_disposed && mounted) _loadAssets(silent: true);
+    });
   }
 
   void _onMediaChanged(MethodCall call) {
@@ -372,6 +387,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
           break;
         case 4:
           base = List<AssetEntity>.from(_favAssets);
+          break;
+        case 5:
+          base = _allAssets.where((a) {
+            final t = (a.title ?? '').toLowerCase();
+            return t.contains('screenshot') || t.contains('screen_shot') || t.contains('لقطة');
+          }).toList();
+          break;
+        case 6:
+          base = _allAssets.where((a) => (a.title ?? '').startsWith('Thalab_')).toList();
           break;
         default:
           base = List<AssetEntity>.from(_allAssets);
@@ -1085,6 +1109,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     String msg;
     if (_query.trim().isNotEmpty) {
       msg = 'لا نتائج للبحث "${_query.trim()}"';
+    } else if (_selectedCategory == 5) {
+      msg = 'لا توجد لقطات شاشة ضمن الوسائط المحمّلة';
+    } else if (_selectedCategory == 6) {
+      msg = 'ستظهر هنا الصور والفيديوهات التي تعدّلها بالثعلب ✨';
     } else if (_selectedCategory == 4) {
       msg = 'لا توجد صور أو فيديوهات في المفضلة بعد 💛\nاضغط النجمة داخل أي صورة لإضافتها';
     } else {
