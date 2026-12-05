@@ -92,6 +92,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   String _avatarId = 'fox_classic';
   int _focusGoalMin = 60;
   bool _hasChanges = false;
+  bool _editOpen = false;
 
   @override
   void initState() {
@@ -141,7 +142,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         SnackBar(
           behavior: SnackBarBehavior.floating,
           backgroundColor: Theme.of(context).colorScheme.primary,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           content: const Row(
             children: [
               Icon(Icons.check_circle_rounded, color: Colors.white),
@@ -184,10 +186,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         final focusTodayPct =
             (_hub.totalFocusMinutes / _focusGoalMin).clamp(0.0, 1.0);
 
-        return Scaffold(backgroundColor: Colors.transparent, 
+        return Scaffold(
+          backgroundColor: Colors.transparent,
           appBar: AppBar(
             title: const Text('الملف الشخصي والهوية'),
             actions: [
+              IconButton(
+                tooltip: 'تعديل الملف',
+                icon: Icon(Icons.edit_rounded, color: primary),
+                onPressed: () => setState(() => _editOpen = !_editOpen),
+              ),
               IconButton(
                 tooltip: 'مشاركة بطاقة الإنجاز',
                 icon: Icon(Icons.ios_share_rounded, color: primary),
@@ -225,7 +233,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Stack(
                               alignment: Alignment.bottomRight,
                               children: [
-                                FoxMascot(size: 74, mood: avatar.mood, showBadge: false),
+                                FoxMascot(
+                                    size: 74,
+                                    mood: avatar.mood,
+                                    showBadge: false),
                                 Container(
                                   padding: const EdgeInsets.all(5),
                                   decoration: BoxDecoration(
@@ -269,7 +280,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                             horizontal: 9, vertical: 4),
                                         decoration: BoxDecoration(
                                           color: Colors.black.withOpacity(0.22),
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
@@ -360,69 +372,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   ),
                   const SizedBox(height: 18),
 
-                  // 2. اختيار شخصية الأفاتار التفاعلية
-                  const Text('اختر شخصية الثعلب المعبرة عنك',
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    height: 86,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: kFoxAvatars.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 10),
-                      itemBuilder: (ctx, i) {
-                        final opt = kFoxAvatars[i];
-                        final selected = opt.id == _avatarId;
-                        return PressableScale(
-                          onTap: () {
-                            Haptics.selectionClick();
-                            setState(() => _avatarId = opt.id);
-                            _markDirty();
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
-                            width: 92,
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? opt.color.withOpacity(0.16)
-                                  : Theme.of(context).cardColor,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                color: selected
-                                    ? opt.color
-                                    : Theme.of(context).dividerColor,
-                                width: selected ? 2 : 1,
-                              ),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(opt.emoji,
-                                    style: const TextStyle(fontSize: 24)),
-                                const SizedBox(height: 4),
-                                Text(
-                                  opt.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: selected
-                                        ? opt.color
-                                        : Theme.of(context).colorScheme.onSurface,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-
                   // 3. لوحة الإنجازات التفاعلية بحلقات التقدم (Circular Rings)
                   Container(
                     padding: const EdgeInsets.all(18),
@@ -485,7 +434,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 style: TextStyle(color: thalabMuted(context))),
                             Text('${_hub.pomodoroCount} جلسة',
                                 style: TextStyle(
-                                    fontWeight: FontWeight.bold, color: primary)),
+                                    fontWeight: FontWeight.bold,
+                                    color: primary)),
                           ],
                         ),
                         const SizedBox(height: 6),
@@ -497,7 +447,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Text(
                                 '${_hub.unlockedBadgesCount} / ${_hub.badgesList.length} وسام',
                                 style: TextStyle(
-                                    fontWeight: FontWeight.bold, color: primary)),
+                                    fontWeight: FontWeight.bold,
+                                    color: primary)),
                           ],
                         ),
                       ],
@@ -506,13 +457,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   const SizedBox(height: 18),
 
                   // 4. خزانة الأوسمة والشارات (Trophy Showcase)
-                  const Text('أوسمتك وإنجازاتك',
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+                  Text(
+                      '🏆 أوسمتك (${_hub.unlockedBadgesCount}/${_hub.badgesList.length})',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w800, fontSize: 14.5)),
                   const SizedBox(height: 10),
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
@@ -574,7 +528,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 style: TextStyle(
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.bold,
-                                  color: unlocked ? primary : thalabMuted(context),
+                                  color:
+                                      unlocked ? primary : thalabMuted(context),
                                 ),
                               ),
                             ],
@@ -585,125 +540,250 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // 5. تخصيص البيانات الشخصية والأهداف
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
+                  // تعديل الملف الشخصي: مطويّ افتراضياً حتى لا يزدحم الملف
+                  Material(
+                    color: Theme.of(context).cardColor,
+                    shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: Theme.of(context).dividerColor),
+                      side: BorderSide(
+                        color: _editOpen
+                            ? primary.withOpacity(0.5)
+                            : Theme.of(context).dividerColor,
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('تخصيص الملف والأهداف',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w900, fontSize: 15)),
-                        const SizedBox(height: 14),
-                        TextField(
-                          controller: _nameCtrl,
-                          onChanged: (_) => _markDirty(),
-                          decoration: InputDecoration(
-                            labelText: 'الاسم الشخصي',
-                            prefixIcon: const Icon(Icons.person_rounded),
-                            filled: true,
-                            fillColor: Theme.of(context).scaffoldBackgroundColor,
-                            border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16)),
-                          ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        dividerColor: Colors.transparent,
+                      ),
+                      child: ExpansionTile(
+                        key: ValueKey('edit_$_editOpen'),
+                        initiallyExpanded: _editOpen,
+                        onExpansionChanged: (v) => _editOpen = v,
+                        leading: Icon(Icons.edit_rounded, color: primary),
+                        title: const Text(
+                          'تعديل الملف الشخصي',
+                          style: TextStyle(fontWeight: FontWeight.w900),
                         ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _facultyCtrl,
-                          onChanged: (_) => _markDirty(),
-                          decoration: InputDecoration(
-                            labelText: 'التخصص أو الوظيفة',
-                            prefixIcon: const Icon(Icons.school_rounded),
-                            filled: true,
-                            fillColor: Theme.of(context).scaffoldBackgroundColor,
-                            border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16)),
-                          ),
+                        subtitle: const Text(
+                          'الاسم، شخصية الثعلب، التخصص، الهدف اليومي',
+                          style: TextStyle(fontSize: 11.5),
                         ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: _bioCtrl,
-                          onChanged: (_) => _markDirty(),
-                          decoration: InputDecoration(
-                            labelText: 'شعارك التحفيزي',
-                            prefixIcon: const Icon(Icons.format_quote_rounded),
-                            filled: true,
-                            fillColor: Theme.of(context).scaffoldBackgroundColor,
-                            border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16)),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        const Text('الجنس',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ChoiceChip(
-                                label: const Center(child: Text('ذكر')),
-                                selected: _gender == 'ذكر',
-                                selectedColor: primary,
-                                labelStyle: TextStyle(
-                                  color: _gender == 'ذكر'
-                                      ? Colors.white
-                                      : Theme.of(context).colorScheme.onSurface,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                onSelected: (_) {
-                                  setState(() => _gender = 'ذكر');
-                                  _markDirty();
-                                },
-                              ),
+                        childrenPadding:
+                            const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                        children: [
+                          // (تعديل) اختيار شخصية الأفاتار التفاعلية
+                          const Text('اختر شخصية الثعلب المعبرة عنك',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w800, fontSize: 14)),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            height: 86,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: kFoxAvatars.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(width: 10),
+                              itemBuilder: (ctx, i) {
+                                final opt = kFoxAvatars[i];
+                                final selected = opt.id == _avatarId;
+                                return PressableScale(
+                                  onTap: () {
+                                    Haptics.selectionClick();
+                                    setState(() => _avatarId = opt.id);
+                                    _markDirty();
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 220),
+                                    width: 92,
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? opt.color.withOpacity(0.16)
+                                          : Theme.of(context).cardColor,
+                                      borderRadius: BorderRadius.circular(18),
+                                      border: Border.all(
+                                        color: selected
+                                            ? opt.color
+                                            : Theme.of(context).dividerColor,
+                                        width: selected ? 2 : 1,
+                                      ),
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(opt.emoji,
+                                            style:
+                                                const TextStyle(fontSize: 24)),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          opt.label,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: selected
+                                                ? opt.color
+                                                : Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurface,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: ChoiceChip(
-                                label: const Center(child: Text('أنثى')),
-                                selected: _gender == 'أنثى',
-                                selectedColor: primary,
-                                labelStyle: TextStyle(
-                                  color: _gender == 'أنثى'
-                                      ? Colors.white
-                                      : Theme.of(context).colorScheme.onSurface,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                onSelected: (_) {
-                                  setState(() => _gender = 'أنثى');
-                                  _markDirty();
-                                },
-                              ),
+                          ),
+                          const SizedBox(height: 18),
+
+                          // (تعديل) تخصيص البيانات الشخصية والأهداف
+                          Container(
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).cardColor,
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                  color: Theme.of(context).dividerColor),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text('هدف التركيز المستهدف:',
-                                style: TextStyle(fontWeight: FontWeight.bold)),
-                            Text('$_focusGoalMin دقيقة',
-                                style: TextStyle(
-                                    color: primary, fontWeight: FontWeight.w900)),
-                          ],
-                        ),
-                        Slider(
-                          value: _focusGoalMin.toDouble(),
-                          min: 30,
-                          max: 240,
-                          divisions: 14,
-                          activeColor: primary,
-                          onChanged: (v) {
-                            setState(() => _focusGoalMin = v.round());
-                            _markDirty();
-                          },
-                        ),
-                      ],
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('تخصيص الملف والأهداف',
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 15)),
+                                const SizedBox(height: 14),
+                                TextField(
+                                  controller: _nameCtrl,
+                                  onChanged: (_) => _markDirty(),
+                                  decoration: InputDecoration(
+                                    labelText: 'الاسم الشخصي',
+                                    prefixIcon:
+                                        const Icon(Icons.person_rounded),
+                                    filled: true,
+                                    fillColor: Theme.of(context)
+                                        .scaffoldBackgroundColor,
+                                    border: OutlineInputBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(16)),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _facultyCtrl,
+                                  onChanged: (_) => _markDirty(),
+                                  decoration: InputDecoration(
+                                    labelText: 'التخصص أو الوظيفة',
+                                    prefixIcon:
+                                        const Icon(Icons.school_rounded),
+                                    filled: true,
+                                    fillColor: Theme.of(context)
+                                        .scaffoldBackgroundColor,
+                                    border: OutlineInputBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(16)),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _bioCtrl,
+                                  onChanged: (_) => _markDirty(),
+                                  decoration: InputDecoration(
+                                    labelText: 'شعارك التحفيزي',
+                                    prefixIcon:
+                                        const Icon(Icons.format_quote_rounded),
+                                    filled: true,
+                                    fillColor: Theme.of(context)
+                                        .scaffoldBackgroundColor,
+                                    border: OutlineInputBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(16)),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                const Text('الجنس',
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.bold)),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: ChoiceChip(
+                                        label: const Center(child: Text('ذكر')),
+                                        selected: _gender == 'ذكر',
+                                        selectedColor: primary,
+                                        labelStyle: TextStyle(
+                                          color: _gender == 'ذكر'
+                                              ? Colors.white
+                                              : Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                        onSelected: (_) {
+                                          setState(() => _gender = 'ذكر');
+                                          _markDirty();
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: ChoiceChip(
+                                        label:
+                                            const Center(child: Text('أنثى')),
+                                        selected: _gender == 'أنثى',
+                                        selectedColor: primary,
+                                        labelStyle: TextStyle(
+                                          color: _gender == 'أنثى'
+                                              ? Colors.white
+                                              : Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                        onSelected: (_) {
+                                          setState(() => _gender = 'أنثى');
+                                          _markDirty();
+                                        },
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 16),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Text('هدف التركيز المستهدف:',
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold)),
+                                    Text('$_focusGoalMin دقيقة',
+                                        style: TextStyle(
+                                            color: primary,
+                                            fontWeight: FontWeight.w900)),
+                                  ],
+                                ),
+                                Slider(
+                                  value: _focusGoalMin.toDouble(),
+                                  min: 30,
+                                  max: 240,
+                                  divisions: 14,
+                                  activeColor: primary,
+                                  onChanged: (v) {
+                                    setState(() => _focusGoalMin = v.round());
+                                    _markDirty();
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -776,7 +856,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ),
         const SizedBox(height: 6),
         Text(label,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+            style:
+                const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
         Text(valueText,
             style: TextStyle(fontSize: 11, color: thalabMuted(context))),
       ],
@@ -934,34 +1015,39 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final primary = theme.colorScheme.primary;
     return FadeSlideIn(
       delay: Duration(milliseconds: 60 + index * 90),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-        decoration: BoxDecoration(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Material(
           color: theme.cardColor,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: theme.dividerColor),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: BorderSide(color: theme.dividerColor),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(emoji, style: const TextStyle(fontSize: 18)),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
-                    color: primary,
-                  ),
+                Row(
+                  children: [
+                    Text(emoji, style: const TextStyle(fontSize: 18)),
+                    const SizedBox(width: 8),
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                        color: primary,
+                      ),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 8),
+                ...kids,
               ],
             ),
-            const SizedBox(height: 8),
-            ...kids,
-          ],
+          ),
         ),
       ),
     );
@@ -1087,122 +1173,151 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(backgroundColor: Colors.transparent, 
+    return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('الإعدادات والتخصيص')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
         children: [
-          _group('🎨', 'المظهر والهوية اللونية', [
-            ValueListenableBuilder<ThemeMode>(
-              valueListenable: ThemeController.instance.mode,
-              builder: (_, mode, __) => Row(
-                children: [
-                  Expanded(
-                    child: _themeCard('☀️ فاتح', false, mode != ThemeMode.dark,
-                        () => ThemeController.instance.setTheme(ThemeMode.light)),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _themeCard('🌙 ليلي', true, mode == ThemeMode.dark,
-                        () => ThemeController.instance.setTheme(ThemeMode.dark)),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            const Text('لون الثيم المفضل للتطبيق:',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-            const SizedBox(height: 10),
-            ValueListenableBuilder<ThalabAccentPreset>(
-              valueListenable: ThemeController.instance.accent,
-              builder: (_, currentAccent, __) => Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: ThalabAccentPreset.values.map((preset) {
-                  final active = currentAccent == preset;
-                  return GestureDetector(
-                    onTap: () {
-                      Haptics.selectionClick();
-                      ThemeController.instance.setAccent(preset);
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: active
-                            ? preset.primary.withOpacity(0.16)
-                            : Theme.of(context).scaffoldBackgroundColor,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: active
-                              ? preset.primary
-                              : Theme.of(context).dividerColor,
-                          width: active ? 2 : 1,
-                        ),
+          _group(
+              '🎨',
+              'المظهر والهوية اللونية',
+              [
+                ValueListenableBuilder<ThemeMode>(
+                  valueListenable: ThemeController.instance.mode,
+                  builder: (_, mode, __) => Row(
+                    children: [
+                      Expanded(
+                        child: _themeCard(
+                            '☀️ فاتح',
+                            false,
+                            mode != ThemeMode.dark,
+                            () => ThemeController.instance
+                                .setTheme(ThemeMode.light)),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 16,
-                            height: 16,
-                            decoration: BoxDecoration(
-                              color: preset.primary,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            preset.label,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _themeCard(
+                            '🌙 ليلي',
+                            true,
+                            mode == ThemeMode.dark,
+                            () => ThemeController.instance
+                                .setTheme(ThemeMode.dark)),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text('لون الثيم المفضل للتطبيق:',
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                const SizedBox(height: 10),
+                ValueListenableBuilder<ThalabAccentPreset>(
+                  valueListenable: ThemeController.instance.accent,
+                  builder: (_, currentAccent, __) => Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: ThalabAccentPreset.values.map((preset) {
+                      final active = currentAccent == preset;
+                      return GestureDetector(
+                        onTap: () {
+                          Haptics.selectionClick();
+                          ThemeController.instance.setAccent(preset);
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: active
+                                ? preset.primary.withOpacity(0.16)
+                                : Theme.of(context).scaffoldBackgroundColor,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
                               color: active
                                   ? preset.primary
-                                  : Theme.of(context).colorScheme.onSurface,
+                                  : Theme.of(context).dividerColor,
+                              width: active ? 2 : 1,
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-          ], 0),
-          _group('🔔', 'الأذان والتنبيهات', [
-            _switchTile('تفعيل كل التنبيهات',
-                'الأذان والأذكار والورد والمناسبات', _notifMaster, _setMaster),
-            const Divider(height: 1),
-            _switchTile(
-                'الأذان يحترم وضع الصامت',
-                'عند الصامت أو الاهتزاز: إشعار بدون صوت أذان',
-                _followRinger,
-                _setFollowRinger),
-            const Divider(height: 1),
-            _navTile(Icons.notifications_active_rounded, 'مركز الإشعارات',
-                'الأذان، المؤذن، الصوت، الأذكار والمناسبات', () {
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const NotificationsHubScreen()));
-            }),
-          ], 1),
-          _group('💾', 'النسخ الاحتياطي والبيانات', [
-            _navTile(Icons.cloud_upload_rounded, 'تصدير نسخة احتياطية',
-                'حفظ مهامك وموادك وكبسولاتك بصيغة JSON', _exportBackup),
-            const Divider(height: 1),
-            _navTile(Icons.cloud_download_rounded, 'استعادة نسخة احتياطية',
-                'استرجاع بياناتك من نسخة محفوظة', _importBackupDialog),
-          ], 2),
-          _group('🎯', 'التجربة', [
-            _switchTile(
-                'الاهتزاز التفاعلي',
-                'اهتزاز خفيف عند التسبيح والضغط والتنقل',
-                _haptic,
-                _setHaptic),
-          ], 3),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 16,
+                                height: 16,
+                                decoration: BoxDecoration(
+                                  color: preset.primary,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                preset.label,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: active
+                                      ? preset.primary
+                                      : Theme.of(context).colorScheme.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ],
+              0),
+          _group(
+              '🔔',
+              'الأذان والتنبيهات',
+              [
+                _switchTile(
+                    'تفعيل كل التنبيهات',
+                    'الأذان والأذكار والورد والمناسبات',
+                    _notifMaster,
+                    _setMaster),
+                const Divider(height: 1),
+                _switchTile(
+                    'الأذان يحترم وضع الصامت',
+                    'عند الصامت أو الاهتزاز: إشعار بدون صوت أذان',
+                    _followRinger,
+                    _setFollowRinger),
+                const Divider(height: 1),
+                _navTile(Icons.notifications_active_rounded, 'مركز الإشعارات',
+                    'الأذان، المؤذن، الصوت، الأذكار والمناسبات', () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const NotificationsHubScreen()));
+                }),
+              ],
+              1),
+          _group(
+              '💾',
+              'النسخ الاحتياطي والبيانات',
+              [
+                _navTile(Icons.cloud_upload_rounded, 'تصدير نسخة احتياطية',
+                    'حفظ مهامك وموادك وكبسولاتك بصيغة JSON', _exportBackup),
+                const Divider(height: 1),
+                _navTile(Icons.cloud_download_rounded, 'استعادة نسخة احتياطية',
+                    'استرجاع بياناتك من نسخة محفوظة', _importBackupDialog),
+              ],
+              2),
+          _group(
+              '🎯',
+              'التجربة',
+              [
+                _switchTile(
+                    'الاهتزاز التفاعلي',
+                    'اهتزاز خفيف عند التسبيح والضغط والتنقل',
+                    _haptic,
+                    _setHaptic),
+              ],
+              3),
         ],
       ),
     );
