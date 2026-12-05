@@ -1115,13 +1115,26 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           ),
           child: Row(
             children: [
-              Icon(
-                open
-                    ? Icons.mark_email_read_rounded
-                    : Icons.hourglass_bottom_rounded,
-                color: Theme.of(context).colorScheme.primary,
+              IconButton(
+                tooltip: open ? 'إظهار / إخفاء الرسالة' : null,
+                onPressed: open
+                    ? () => setState(() {
+                          final k = 'cap_${c['id']}';
+                          _revealed.contains(k)
+                              ? _revealed.remove(k)
+                              : _revealed.add(k);
+                        })
+                    : null,
+                icon: Icon(
+                  open
+                      ? (_revealed.contains('cap_${c['id']}')
+                          ? Icons.visibility_off_rounded
+                          : Icons.mark_email_read_rounded)
+                      : Icons.hourglass_bottom_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 4),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1131,9 +1144,11 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                     Text(
-                      open
-                          ? '${c['message']}'
-                          : 'تُفتح في ${c['unlockDateStr']}',
+                      !open
+                          ? 'تُفتح في ${c['unlockDateStr']}'
+                          : (_revealed.contains('cap_${c['id']}')
+                              ? '${c['message']}'
+                              : 'مفتوحة. اضغط لإظهار الرسالة'),
                       style: TextStyle(
                         fontSize: 12,
                         color: thalabMuted(context),

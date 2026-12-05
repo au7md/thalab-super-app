@@ -578,7 +578,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
             const SizedBox(height: 18),
             Row(
               children: [
-                const Icon(Icons.folder_special_rounded, size: 19, color: ThalabTheme.foxOrange),
+                Icon(Icons.folder_special_rounded, size: 19, color: ThalabTheme.foxOrange),
                 const SizedBox(width: 7),
                 Text('تسجيلاتي (${_recs.length})',
                     style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
@@ -589,7 +589,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                 style: TextStyle(color: thalabMuted(context), fontSize: 11.5)),
             const SizedBox(height: 10),
             if (_loading)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(30),
                 child: Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange)),
               )
@@ -688,7 +688,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               children: _bookmarksSec
                   .map((s) => Chip(
                         visualDensity: VisualDensity.compact,
-                        avatar: const Icon(Icons.flag_rounded, size: 14, color: ThalabTheme.foxOrange),
+                        avatar: Icon(Icons.flag_rounded, size: 14, color: ThalabTheme.foxOrange),
                         label: Text(
                           AudioStudioUtils.clock(s.toDouble(), hundredths: false),
                           textDirection: TextDirection.ltr,
@@ -739,7 +739,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                 IconButton(
                   tooltip: 'علامة مرجعية',
                   iconSize: 28,
-                  icon: const Icon(Icons.flag_rounded, color: ThalabTheme.foxOrange),
+                  icon: Icon(Icons.flag_rounded, color: ThalabTheme.foxOrange),
                   onPressed: () {
                     HapticFeedback.selectionClick();
                     setState(() => _bookmarksSec.add(_stopwatch.elapsed.inSeconds));
@@ -804,7 +804,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               ),
               IconButton(
                 tooltip: 'قص وتحرير',
-                icon: const Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange, size: 21),
+                icon: Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange, size: 21),
                 onPressed: () => _openTrimmer(r),
               ),
               PopupMenuButton<String>(

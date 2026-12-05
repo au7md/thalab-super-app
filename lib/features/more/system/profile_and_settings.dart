@@ -9,6 +9,7 @@ import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../rafiq/notifications_hub_screen.dart';
+import '../backup/backup_screen.dart';
 
 /// قائمة شخصيات الثعلب القابلة للاختيار في الملف الشخصي
 class FoxAvatarOption {
@@ -918,98 +919,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     setState(() => _haptic = v);
   }
 
-  Future<void> _exportBackup() async {
-    final jsonStr = await _hub.exportBackupJson();
-    await Clipboard.setData(ClipboardData(text: jsonStr));
-    if (!mounted) return;
-    final primary = Theme.of(context).colorScheme.primary;
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('تم نسخ النسخة الاحتياطية للحافظة ✓',
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-            const SizedBox(height: 8),
-            Text(
-              'يمكنك حفظها في ملف نصي أو إرسالها لنفسك عبر تليجرام لاستعادتها في أي وقت.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                ),
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  Share.share(jsonStr, subject: 'نسخة احتياطية - تطبيق الثعلب');
-                },
-                icon: const Icon(Icons.share_rounded),
-                label: const Text('مشاركة / حفظ النسخة الاحتياطية'),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _importBackupDialog() {
-    final ctrl = TextEditingController();
-    final primary = Theme.of(context).colorScheme.primary;
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('استعادة نسخة احتياطية'),
-        content: TextField(
-          controller: ctrl,
-          maxLines: 5,
-          decoration: const InputDecoration(
-            hintText: 'الصق كود النسخة الاحتياطية (JSON) هنا...',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: primary,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () async {
-              final ok = await _hub.importBackupJson(ctrl.text.trim());
-              if (ctx.mounted) Navigator.pop(ctx);
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(ok
-                        ? 'تمت استعادة بياناتك بنجاح ✓'
-                        : 'صيغة النسخة الاحتياطية غير صالحة'),
-                  ),
-                );
-              }
-            },
-            child: const Text('استعادة'),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _group(String emoji, String title, List<Widget> kids, int index) {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
@@ -1300,11 +1209,14 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               '💾',
               'النسخ الاحتياطي والبيانات',
               [
-                _navTile(Icons.cloud_upload_rounded, 'تصدير نسخة احتياطية',
-                    'حفظ مهامك وموادك وكبسولاتك بصيغة JSON', _exportBackup),
-                const Divider(height: 1),
-                _navTile(Icons.cloud_download_rounded, 'استعادة نسخة احتياطية',
-                    'استرجاع بياناتك من نسخة محفوظة', _importBackupDialog),
+                _navTile(
+                    Icons.cloud_sync_rounded,
+                    'النسخ الاحتياطي والاستعادة',
+                    'تصدير بياناتك أو استرجاعها من شاشة النسخ الاحتياطي',
+                    () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                              builder: (_) => const BackupScreen()),
+                        )),
               ],
               2),
           _group(

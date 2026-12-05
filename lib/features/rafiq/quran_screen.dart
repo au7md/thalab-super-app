@@ -348,7 +348,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                                 value: v,
                                 strokeWidth: 9,
                                 backgroundColor: _borderColor,
-                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                valueColor: AlwaysStoppedAnimation<Color>(
                                     ThalabTheme.foxOrange),
                               ),
                             ),
@@ -450,7 +450,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                               ],
                             ),
                           ),
-                          const Icon(Icons.arrow_back_rounded, color: ThalabTheme.foxOrange),
+                          Icon(Icons.arrow_back_rounded, color: ThalabTheme.foxOrange),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
@@ -542,7 +542,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                 children: sorted.map((p) {
                   final surahNum = quran.getPageData(p).first['surah'] as int;
                   return ActionChip(
-                    avatar: const Icon(Icons.bookmark_rounded, size: 16, color: ThalabTheme.foxOrange),
+                    avatar: Icon(Icons.bookmark_rounded, size: 16, color: ThalabTheme.foxOrange),
                     label: Text('ص $p (${quran.getSurahNameArabic(surahNum)})'),
                     onPressed: () {
                       Navigator.pop(context);
@@ -701,7 +701,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       ),
       child: Row(
         children: [
-          const SizedBox(
+          SizedBox(
             width: 16,
             height: 16,
             child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange),
@@ -782,7 +782,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
@@ -804,7 +804,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                   width: 38,
                   height: 38,
                   decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: const Icon(Icons.play_arrow_rounded, color: ThalabTheme.foxOrange, size: 24),
+                  child: Icon(Icons.play_arrow_rounded, color: ThalabTheme.foxOrange, size: 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -2562,7 +2562,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
                     ),
                     child: Text(
                       m.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
                         color: ThalabTheme.foxOrange,
@@ -2766,7 +2766,7 @@ class _QuranSmartSearchDelegate extends SearchDelegate<void> {
       if (query.isNotEmpty)
         IconButton(
           tooltip: 'مسح',
-          icon: const Icon(Icons.clear_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.clear_rounded, color: ThalabTheme.foxOrange),
           onPressed: () => query = '',
         ),
     ];

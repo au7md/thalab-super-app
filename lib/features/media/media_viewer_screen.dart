@@ -417,7 +417,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                     style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
               ),
               ListTile(
-                leading: const CircleAvatar(
+                leading: CircleAvatar(
                   backgroundColor: ThalabTheme.foxOrange,
                   child: Icon(Icons.add_rounded, color: Colors.white),
                 ),
@@ -754,7 +754,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: ThalabTheme.foxOrange),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.lock_rounded, color: ThalabTheme.foxOrange, size: 18),
@@ -872,7 +872,7 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
   @override
   Widget build(BuildContext context) {
     if (_file == null) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: ThalabTheme.foxOrange),
       );
     }
@@ -1087,7 +1087,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
       );
     }
     if (!_isReady || _controller == null) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(color: ThalabTheme.foxOrange),
       );
     }
@@ -1173,7 +1173,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                         value: _currentVolume,
                         minHeight: 6,
                         backgroundColor: Colors.white24,
-                        valueColor: const AlwaysStoppedAnimation(ThalabTheme.foxOrange),
+                        valueColor: AlwaysStoppedAnimation(ThalabTheme.foxOrange),
                       ),
                     ),
                   ),
@@ -1268,7 +1268,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                           width: 60,
                           height: 60,
                           margin: const EdgeInsets.symmetric(horizontal: 8),
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
@@ -1945,8 +1945,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           actions: [
             TextButton.icon(
               onPressed: (_ready && !_exporting) ? _exportVideo : null,
-              icon: const Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
-              label: const Text(
+              icon: Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
+              label: Text(
                 'حفظ',
                 style: TextStyle(
                   color: ThalabTheme.foxOrange,
@@ -1963,7 +1963,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                 ? const Center(
                     child: Text('تعذّر فتح هذا الفيديو للتحرير', style: TextStyle(color: Colors.white70)))
                 : !_ready
-                    ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                    ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
                     : _buildEditor(currentPosSec),
             if (_exporting) _exportOverlay(),
           ],
@@ -2142,7 +2142,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
             ),
             child: Text(
               'المدة: ${_fmtSec(_endSec - _startSec)}',
-              style: const TextStyle(
+              style: TextStyle(
                 color: ThalabTheme.foxOrange,
                 fontWeight: FontWeight.bold,
                 fontSize: 12.5,
@@ -2177,7 +2177,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
           onPressed: _exporting ? null : _exportAudio,
-          icon: const Icon(Icons.audiotrack_rounded, color: ThalabTheme.foxOrange, size: 19),
+          icon: Icon(Icons.audiotrack_rounded, color: ThalabTheme.foxOrange, size: 19),
           label: const Text('استخراج الصوت (من الجزء المحدد)'),
         ),
       ),
@@ -2333,7 +2333,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                     onChanged(nextStart, endSeconds);
                   },
                   child: Container(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: ThalabTheme.foxOrange,
                       borderRadius: BorderRadius.horizontal(left: Radius.circular(10)),
                     ),
@@ -2354,7 +2354,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                     onChanged(startSeconds, nextEnd);
                   },
                   child: Container(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: ThalabTheme.foxOrange,
                       borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
                     ),
@@ -2417,7 +2417,7 @@ class _ToolTabBtn extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           gradient: selected
-              ? const LinearGradient(
+              ? LinearGradient(
                   colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
                 )
               : null,

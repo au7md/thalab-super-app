@@ -76,7 +76,7 @@ class ThalabFloatingNavBar extends StatelessWidget {
                   padding: const EdgeInsets.all(6),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
                         begin: Alignment.topRight,
                         end: Alignment.bottomLeft,

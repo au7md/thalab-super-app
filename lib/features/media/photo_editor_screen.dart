@@ -624,14 +624,14 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
             TextButton.icon(
               onPressed: (_img == null || _saving) ? null : _save,
               icon: _saving
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange))
-                  : const Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
+                  : Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
               label: Text(
                 _saving ? 'جاري الحفظ...' : 'حفظ',
-                style: const TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold, fontSize: 15),
+                style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold, fontSize: 15),
               ),
             ),
           ],
@@ -640,7 +640,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
             ? const Center(
                 child: Text('تعذّر فتح الصورة للتحرير', style: TextStyle(color: Colors.white70)))
             : _img == null
-                ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
                 : Column(
                     children: [
                       Expanded(child: _buildPreview(_img!)),
@@ -739,7 +739,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           gradient: sel
-              ? const LinearGradient(colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight])
+              ? LinearGradient(colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight])
               : null,
           borderRadius: BorderRadius.circular(18),
         ),
@@ -779,7 +779,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                 decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
                 child: Text(
                   '\u200E${_angle.round()}°',
-                  style: const TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold, fontSize: 13),
+                  style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold, fontSize: 13),
                 ),
               ),
             ),

@@ -365,7 +365,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   TextField(
                     decoration: InputDecoration(
                       hintText: 'ابحث عن محافظتك أو مدينتك (بدون إنترنت)...',
-                      prefixIcon: const Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
+                      prefixIcon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
                       filled: true,
                       fillColor: _innerBg,
                       border: OutlineInputBorder(
@@ -406,7 +406,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                             style: const TextStyle(fontSize: 11),
                           ),
                           trailing: isSelected
-                              ? const Icon(Icons.check_circle_rounded, color: ThalabTheme.foxOrange)
+                              ? Icon(Icons.check_circle_rounded, color: ThalabTheme.foxOrange)
                               : null,
                           onTap: () async {
                             Navigator.pop(ctx);
@@ -639,7 +639,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         actions: [
           IconButton(
             tooltip: 'مركز الإشعارات وتخصيص الأذان',
-            icon: const Icon(Icons.notifications_active_rounded, color: ThalabTheme.foxOrange),
+            icon: Icon(Icons.notifications_active_rounded, color: ThalabTheme.foxOrange),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const NotificationsHubScreen()),
@@ -1094,11 +1094,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.stars_rounded, color: ThalabTheme.foxOrange, size: 17),
+                      Icon(Icons.stars_rounded, color: ThalabTheme.foxOrange, size: 17),
                       const SizedBox(width: 4),
                       Text(
                         '$_totalPrayerPoints نقطة',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: ThalabTheme.foxOrange,
                           fontWeight: FontWeight.w900,
                           fontSize: 12.5,
@@ -1554,7 +1554,7 @@ class _NaflRow extends StatelessWidget {
           ),
           child: Text(
             timeWindow,
-            style: const TextStyle(
+            style: TextStyle(
               color: ThalabTheme.foxOrange,
               fontWeight: FontWeight.bold,
               fontSize: 11.5,

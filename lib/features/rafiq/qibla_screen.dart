@@ -159,7 +159,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   return ListTile(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     tileColor: _innerBg,
-                    leading: const Icon(Icons.location_city_rounded, color: ThalabTheme.foxOrange),
+                    leading: Icon(Icons.location_city_rounded, color: ThalabTheme.foxOrange),
                     title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                     onTap: () async {
                       final prefs = await SharedPreferences.getInstance();
@@ -196,18 +196,18 @@ class _QiblaScreenState extends State<QiblaScreen> {
         actions: [
           IconButton(
             tooltip: 'اختيار المدينة أوفلاين',
-            icon: const Icon(Icons.edit_location_alt_rounded, color: ThalabTheme.foxOrange),
+            icon: Icon(Icons.edit_location_alt_rounded, color: ThalabTheme.foxOrange),
             onPressed: _openCityPickerSheet,
           ),
           IconButton(
             tooltip: 'تحديث الموقع (GPS)',
             icon: _isUpdating
-                ? const SizedBox(
+                ? SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange),
                   )
-                : const Icon(Icons.my_location_rounded, color: ThalabTheme.foxOrange),
+                : Icon(Icons.my_location_rounded, color: ThalabTheme.foxOrange),
             onPressed: _refreshLocation,
           ),
         ],
@@ -272,7 +272,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                   const SizedBox(height: 3),
                                   Row(
                                     children: [
-                                      const Icon(Icons.location_on_rounded,
+                                      Icon(Icons.location_on_rounded,
                                           size: 14, color: ThalabTheme.foxOrange),
                                       const SizedBox(width: 4),
                                       Flexible(

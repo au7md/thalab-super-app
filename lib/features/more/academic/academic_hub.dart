@@ -44,7 +44,7 @@ class _StudentHubScreenState extends State<StudentHubScreen>
         actions: [
           IconButton(
             tooltip: 'مؤقت المذاكرة (بومودورو)',
-            icon: const Icon(Icons.timer_rounded, color: ThalabTheme.foxOrange),
+            icon: Icon(Icons.timer_rounded, color: ThalabTheme.foxOrange),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const PomodoroProScreen()),
@@ -421,7 +421,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
               ),
               Text(
                 '${(pct * 100).round()}%',
-                style: const TextStyle(
+                style: TextStyle(
                   color: ThalabTheme.foxOrange,
                   fontWeight: FontWeight.w900,
                 ),
@@ -469,7 +469,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
                   ),
                   IconButton(
                     tooltip: 'إضافة 30 دقيقة',
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.add_circle_rounded,
                       color: ThalabTheme.foxOrange,
                       size: 21,
@@ -844,7 +844,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
             ),
             borderRadius: BorderRadius.circular(24),

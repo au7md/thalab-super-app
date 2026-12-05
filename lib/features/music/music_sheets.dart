@@ -312,8 +312,8 @@ Future<void> showAddToPlaylistSheet(BuildContext context, List<ThalabAudioTrack>
                           messenger.showSnackBar(SnackBar(content: Text('أُضيفت إلى "$name" ✓')));
                           if (ctx.mounted) Navigator.pop(ctx);
                         },
-                        icon: const Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
-                        label: const Text('جديدة', style: TextStyle(color: ThalabTheme.foxOrange)),
+                        icon: Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
+                        label: Text('جديدة', style: TextStyle(color: ThalabTheme.foxOrange)),
                       ),
                     ],
                   ),
@@ -499,7 +499,7 @@ Future<void> showRelaxSheet(BuildContext context) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _handle(ctx),
-            const Row(
+            Row(
               children: [
                 Icon(Icons.spa_rounded, color: ThalabTheme.foxOrange),
                 SizedBox(width: 8),
@@ -749,13 +749,13 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                           Text(t.folder,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: ThalabTheme.foxOrange, fontSize: 11.5)),
+                              style: TextStyle(color: ThalabTheme.foxOrange, fontSize: 11.5)),
                         ],
                       ),
                     ),
                     IconButton(
                       tooltip: 'قص وتحرير',
-                      icon: const Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange),
+                      icon: Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange),
                       onPressed: () {
                         final nav = Navigator.of(context);
                         nav.pop();
@@ -787,7 +787,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                       onPressed: () => c.toggleFavorite(t.id),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.playlist_add_rounded, color: ThalabTheme.foxOrange),
+                      icon: Icon(Icons.playlist_add_rounded, color: ThalabTheme.foxOrange),
                       onPressed: () => showAddToPlaylistSheet(context, <ThalabAudioTrack>[t]),
                     ),
                     IconButton(
@@ -830,7 +830,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
         child: Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
@@ -926,11 +926,11 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.bedtime_rounded, size: 16, color: ThalabTheme.foxOrange),
+                Icon(Icons.bedtime_rounded, size: 16, color: ThalabTheme.foxOrange),
                 const SizedBox(width: 6),
                 Text(txt,
                     textDirection: TextDirection.ltr,
-                    style: const TextStyle(
+                    style: TextStyle(
                         color: ThalabTheme.foxOrange, fontSize: 12, fontWeight: FontWeight.w800)),
               ],
             ),
@@ -1039,7 +1039,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
         ),
         IconButton(
           tooltip: 'الطابور',
-          icon: const Icon(Icons.queue_music_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.queue_music_rounded, color: ThalabTheme.foxOrange),
           onPressed: () => showQueueSheet(context),
         ),
         IconButton(
