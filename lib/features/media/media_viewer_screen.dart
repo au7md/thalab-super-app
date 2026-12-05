@@ -1,8 +1,8 @@
 import 'dart:async';
+import '../../core/pdf_export.dart';
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../../core/haptics.dart';
 import 'package:flutter/rendering.dart';
@@ -81,6 +81,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   Future<void> _toggleFavorite(AssetEntity asset) async {
     Haptics.selectionClick();
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       if (_favoriteIds.contains(asset.id)) {
         _favoriteIds.remove(asset.id);
@@ -354,20 +355,18 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         margin: const pw.EdgeInsets.all(16),
         build: (_) => pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
       ));
-      Directory targetDir;
-      final dl = Directory('/storage/emulated/0/Download');
-      if (Platform.isAndroid && await dl.exists()) {
-        targetDir = dl;
-      } else {
-        targetDir = await getApplicationDocumentsDirectory();
-      }
-      final file = File('${targetDir.path}/Thalab_Image_${DateTime.now().millisecondsSinceEpoch}.pdf');
-      await file.writeAsBytes(await pdf.save());
+      final saved = await savePdfToDevice(
+        'Thalab_Image_${DateTime.now().millisecondsSinceEpoch}.pdf',
+        await pdf.save(),
+      );
+      final file = saved.file;
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
-          content: Text('تم حفظ الـ PDF في: ${file.path}'),
+          content: Text(saved.inDownloads
+              ? 'تم حفظ الـ PDF في: ${file.path}'
+              : 'تم حفظ الـ PDF في مجلد التطبيق — اضغط "مشاركة" لحفظه في مكان تاني'),
           action: SnackBarAction(
             label: 'مشاركة',
             textColor: ThalabTheme.foxOrange,
@@ -443,7 +442,9 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     if (picked != '__new__') return picked;
     if (!mounted) return null;
     final ctrl = TextEditingController();
-    final name = await showDialog<String>(
+    String? name;
+    try {
+      name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
@@ -463,7 +464,10 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
           ),
         ],
       ),
-    );
+      );
+    } finally {
+      ctrl.dispose();
+    }
     if (name == null || name.isEmpty) return null;
     final safe = name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
     return '${isVideo ? 'Movies' : 'Pictures'}/$safe';
