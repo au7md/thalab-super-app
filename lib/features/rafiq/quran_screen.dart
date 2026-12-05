@@ -724,7 +724,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       _TopShortcut('بحث', Icons.search_rounded, const Color(0xFF2563EB), _openSearch),
       _TopShortcut('انتقال', Icons.input_rounded, const Color(0xFF7C3AED), _openJumpDialog),
       _TopShortcut('العلامات', Icons.bookmark_rounded, const Color(0xFFBE123C), _openBookmarksSheet),
-      _TopShortcut('الورد', Icons.flag_rounded, const Color(0xFFE86A17), _openWirdSettingsSheet),
+      _TopShortcut('الورد', Icons.flag_rounded, ThalabTheme.foxOrange, _openWirdSettingsSheet),
       _TopShortcut('بدون نت', Icons.download_for_offline_rounded, const Color(0xFF0F766E),
           _startOfflineDownloadAll),
     ];

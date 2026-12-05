@@ -24,6 +24,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.view.WindowManager
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -94,6 +95,19 @@ class MainActivity : FlutterFragmentActivity() {
         AdhanChannel.register(flutterEngine, this)
         VideoEditChannel.register(flutterEngine, this)
         MediaToolsChannel.register(flutterEngine, this)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/screen_secure")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "set") {
+                    val on = call.arguments as? Boolean ?: false
+                    runOnUiThread {
+                        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
 
         val filter = IntentFilter().apply {
             addAction("THALAB_REC_PAUSE_RESUME")

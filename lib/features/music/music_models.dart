@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme.dart';
 
 /// ينظّف أسماء الملفات: يحذف اللاحقة وأسماء مواقع التحميل ويحوّل _ إلى مسافة.
 String cleanAudioTitle(String raw) {
@@ -25,8 +26,8 @@ String normalizeArabic(String input) {
 
 /// غلاف ثابت لكل مقطع: نفس الاسم يعطي دايماً نفس الألوان.
 List<Color> audioCoverColors(String seed) {
-  const palettes = <List<Color>>[
-    [Color(0xFFE86A17), Color(0xFFFF9A4D)],
+  final palettes = <List<Color>>[
+    [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
     [Color(0xFF0F766E), Color(0xFF2DD4BF)],
     [Color(0xFF2563EB), Color(0xFF60A5FA)],
     [Color(0xFF7C3AED), Color(0xFFC084FC)],

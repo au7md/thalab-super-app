@@ -95,15 +95,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Color get _borderColor => _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
   Color get _textColor => _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
-  static const List<String> _categories = ['الكل', 'الصور', 'الفيديوهات', 'الألبومات', 'المفضلة', 'لقطات الشاشة', 'تعديلات الثعلب'];
-  static const List<Color> _categoryColors = [
-    Color(0xFFE86A17),
+  static List<String> _categories = ['الكل', 'الصور', 'الفيديوهات', 'الألبومات', 'المفضلة', 'لقطات الشاشة', 'تعديلات الثعلب'];
+  static List<Color> _categoryColors = [
+    ThalabTheme.foxOrange,
     Color(0xFF1E7E6C),
     Color(0xFF7C3AED),
     Color(0xFF0F766E),
     Color(0xFFBE123C),
     Color(0xFF2563EB),
-    Color(0xFFE86A17),
+    ThalabTheme.foxOrange,
   ];
   static const List<IconData> _categoryIcons = [
     Icons.apps_rounded,

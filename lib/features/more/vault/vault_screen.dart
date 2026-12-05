@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/fox_mascot.dart';
 import '../../../core/haptics.dart';
 import '../../../core/pin_hash.dart';
+import '../../../core/screen_secure.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
@@ -20,6 +22,41 @@ const _kBio = 'vault_biometric_enabled';
 const _kFails = 'vault_fail_count';
 const _kLockUntil = 'vault_lock_until_ms';
 const _maxFails = 5;
+
+/// عدّاد المحاولات الخاطئة ومدة القفل في التخزين الآمن (Keystore) بدل
+/// SharedPreferences العادية. مع ترحيل تلقائي من المكان القديم.
+class _LockStore {
+  static const _s = FlutterSecureStorage();
+
+  static Future<int> getInt(SharedPreferences prefs, String key) async {
+    try {
+      final v = await _s.read(key: key).timeout(const Duration(seconds: 3));
+      if (v != null) return int.tryParse(v) ?? 0;
+    } catch (_) {}
+    final old = prefs.getInt(key);
+    if (old != null) {
+      await setInt(prefs, key, old);
+      await prefs.remove(key);
+    }
+    return old ?? 0;
+  }
+
+  static Future<void> setInt(SharedPreferences prefs, String key, int v) async {
+    try {
+      await _s.write(key: key, value: '$v').timeout(const Duration(seconds: 3));
+      await prefs.remove(key);
+    } catch (_) {
+      await prefs.setInt(key, v); // لا نفقد الحماية إذا تعذّر التخزين الآمن
+    }
+  }
+
+  static Future<void> clear(SharedPreferences prefs, String key) async {
+    try {
+      await _s.delete(key: key).timeout(const Duration(seconds: 3));
+    } catch (_) {}
+    await prefs.remove(key);
+  }
+}
 
 /// خزنة الثعلب: قفل PIN مُجزّأ (مملّح) + حماية من التخمين + بصمة + ملاحظات وحسابات وكبسولات زمن.
 class SecureNotesVaultScreen extends StatefulWidget {
@@ -55,6 +92,9 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ScreenSecure.enabled().then((on) {
+      if (on) ScreenSecure.apply(true);
+    });
     _init();
   }
 
@@ -63,6 +103,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     WidgetsBinding.instance.removeObserver(this);
     _lockTicker?.cancel();
     _clipTimer?.cancel();
+    ScreenSecure.apply(false);
     super.dispose();
   }
 
@@ -85,13 +126,14 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   Future<void> _init() async {
     await _hub.init();
     final prefs = await SharedPreferences.getInstance();
-    final ms = prefs.getInt(_kLockUntil) ?? 0;
+    final ms = await _LockStore.getInt(prefs, _kLockUntil);
+    final fails = await _LockStore.getInt(prefs, _kFails);
     if (!mounted) return;
     setState(() {
       _hasPin = prefs.getString(_kPinHash) != null ||
           prefs.getString(_kLegacyPin) != null;
       _bioEnabled = prefs.getBool(_kBio) ?? false;
-      _fails = prefs.getInt(_kFails) ?? 0;
+      _fails = fails;
       _lockUntil = ms > DateTime.now().millisecondsSinceEpoch
           ? DateTime.fromMillisecondsSinceEpoch(ms)
           : null;
@@ -170,7 +212,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     await prefs.setString(_kPinSalt, salt);
     await prefs.setString(_kPinHash, await PinHash.hashPinAsync(pin, salt));
     await prefs.remove(_kLegacyPin);
-    await prefs.setInt(_kFails, 0);
+    await _LockStore.setInt(prefs, _kFails, 0);
   }
 
   Future<void> _onDigit(String d) async {
@@ -233,7 +275,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
         return;
       }
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt(_kFails, 0);
+      await _LockStore.setInt(prefs, _kFails, 0);
       if (_bioEnabled) await _hub.storeVaultKeyForBiometrics();
       setState(() {
         _fails = 0;
@@ -245,12 +287,12 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     Haptics.heavyImpact();
     final prefs = await SharedPreferences.getInstance();
     _fails++;
-    await prefs.setInt(_kFails, _fails);
+    await _LockStore.setInt(prefs, _kFails, _fails);
     if (_fails >= _maxFails) {
       // مدة القفل تتضاعف مع كل مجموعة محاولات خاطئة (30 ث، 60 ث، ...)
       final rounds = (_fails ~/ _maxFails);
       final until = DateTime.now().add(Duration(seconds: 30 * rounds));
-      await prefs.setInt(_kLockUntil, until.millisecondsSinceEpoch);
+      await _LockStore.setInt(prefs, _kLockUntil, until.millisecondsSinceEpoch);
       setState(() => _lockUntil = until);
       _startTicker();
       _toast('محاولات كثيرة، الخزنة مقفولة مؤقتاً');
@@ -350,8 +392,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     await prefs.remove(_kPinSalt);
     await prefs.remove(_kLegacyPin);
     await prefs.remove(_kBio);
-    await prefs.remove(_kFails);
-    await prefs.remove(_kLockUntil);
+    await _LockStore.clear(prefs, _kFails);
+    await _LockStore.clear(prefs, _kLockUntil);
     if (!mounted) return;
     setState(() {
       _hasPin = false;

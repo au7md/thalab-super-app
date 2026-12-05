@@ -48,8 +48,22 @@ class ThemeController {
 
   Future<void> setAccent(ThalabAccentPreset preset) async {
     accent.value = preset;
+    _rebuildAll();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('app_accent_preset', preset.name);
+  }
+
+  /// يعيد بناء كل العناصر الحالية كي يظهر لون التمييز الجديد فوراً حتى في
+  /// الويدجتات الثابتة (const) دون إعادة تشغيل التطبيق.
+  void _rebuildAll() {
+    void visit(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.rootElement?.visitChildren(visit);
+    });
   }
 
   Future<void> toggle() async {

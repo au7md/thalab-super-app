@@ -1273,7 +1273,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [Color(0xFFFF8A3D), ThalabTheme.foxOrange],
+                              colors: [ThalabTheme.foxOrangeLight, ThalabTheme.foxOrange],
                             ),
                           ),
                           child: Icon(
