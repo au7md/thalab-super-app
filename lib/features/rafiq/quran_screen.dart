@@ -15,6 +15,16 @@ import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import 'verse_card.dart';
 
+/// صور صفحات المصحف تُستضاف على GitHub Pages لمستودع thalab-legal.
+/// حقوق الرسم لمجمع الملك فهد، ورخصة مساهمة quran.ws هي CC BY 4.0
+/// (راجع mushaf/NOTICE.md في ذلك المستودع).
+const String kMushafPagesBaseUrl =
+    'https://au7md.github.io/thalab-legal/mushaf/v1.1.1';
+const String kMushafPagesDirName = 'mushaf_pages_v2';
+
+String _mushafPageUrl(int page) =>
+    '$kMushafPagesBaseUrl/page_${page.toString().padLeft(3, '0')}.webp';
+
 class QuranScreen extends StatefulWidget {
   const QuranScreen({super.key});
 
@@ -109,7 +119,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
     try {
       final dir = await getApplicationDocumentsDirectory();
-      final quranDir = Directory('${dir.path}/mushaf_pages');
+      final quranDir = Directory('${dir.path}/$kMushafPagesDirName');
       if (!await quranDir.exists()) {
         await quranDir.create(recursive: true);
       }
@@ -117,13 +127,12 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       var consecutiveFailures = 0;
       for (int p = 1; p <= 604; p++) {
         if (!mounted) return;
-        final file = File('${quranDir.path}/page_$p.png');
-        if (await file.exists() && await file.length() > 1024) {
+        final file = File('${quranDir.path}/page_$p.webp');
+        if (await file.exists() && await file.length() > 4096) {
           if (mounted) setState(() => _downloadedOfflineCount = p);
           continue;
         }
-        final padded = p.toString().padLeft(3, '0');
-        final url = Uri.parse('https://android.quran.com/data/width_1024/page$padded.png');
+        final url = Uri.parse(_mushafPageUrl(p));
         var ok = false;
         for (int attempt = 0; attempt < 3 && !ok; attempt++) {
           try {
@@ -163,8 +172,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
 
       var missing = 0;
       for (int p = 1; p <= 604; p++) {
-        final f = File('${quranDir.path}/page_$p.png');
-        if (!await f.exists() || await f.length() <= 1024) missing++;
+        final f = File('${quranDir.path}/page_$p.webp');
+        if (!await f.exists() || await f.length() <= 4096) missing++;
       }
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('mushaf_offline_downloaded', missing == 0);
@@ -1292,6 +1301,20 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       _completedPages = (prefs.getStringList('quran_completed_pages') ?? []).toSet();
     });
 
+    // بعد تحديث مصدر الصور: احذف مجلد PNG القديم (كان من Quran.com) مرة واحدة.
+    if (!(prefs.getBool('mushaf_legacy_png_cleared') ?? false)) {
+      final legacy = Directory('${dir.path}/mushaf_pages');
+      try {
+        if (await legacy.exists()) {
+          await legacy.delete(recursive: true);
+        }
+      } catch (e) {
+        debugPrint('mushaf legacy cleanup: $e');
+      }
+      await prefs.setBool('mushaf_legacy_png_cleared', true);
+      await prefs.setBool('mushaf_offline_downloaded', false);
+    }
+
     if (!askedOffline && !alreadyDownloaded && mounted) {
       await prefs.setBool('mushaf_asked_offline_download', true);
       _showOfflineDownloadDialog();
@@ -1785,9 +1808,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   }
 
   Widget _buildImageMushafPage(int pageNum) {
-    final padded = pageNum.toString().padLeft(3, '0');
-    final imageUrl = 'https://android.quran.com/data/width_1024/page$padded.png';
-    final localFile = _docsPath.isNotEmpty ? File('$_docsPath/mushaf_pages/page_$pageNum.png') : null;
+    final imageUrl = _mushafPageUrl(pageNum);
+    final localFile = _docsPath.isNotEmpty
+        ? File('$_docsPath/$kMushafPagesDirName/page_$pageNum.webp')
+        : null;
     final hasLocalFile = localFile != null && localFile.existsSync();
 
     Widget imageWidget;
