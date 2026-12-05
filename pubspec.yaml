@@ -1,6 +1,8 @@
 name: thalab_app
 description: تطبيق الثعلب المتكامل
 publish_to: 'none'
+# ملاحظة: البناء على GitHub Actions يتجاوز الرقم أدناه: اسم الإصدار يأتي من الوسم أو الحقل،
+# ورقم البناء من run_number في الـAPK أو من حقل version_code في الـAAB. القيمة هنا للتشغيل المحلي فقط.
 version: 1.0.0+1
 
 environment:
