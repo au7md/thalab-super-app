@@ -8,8 +8,7 @@ import '../rafiq/qibla_screen.dart';
 import '../rafiq/quran_screen.dart';
 import '../rafiq/tasbih_screen.dart';
 import 'academic/academic_hub.dart';
-import 'productivity/productivity_suite.dart'
-    hide PomodoroProScreen;
+import 'productivity/productivity_suite.dart';
 import 'focus/pomodoro_screen.dart';
 import 'backup/backup_screen.dart';
 import 'vault/vault_screen.dart';
