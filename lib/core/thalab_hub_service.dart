@@ -48,6 +48,10 @@ class ThalabHubService extends ChangeNotifier {
   List<Map<String, dynamic>> notes = [];
   List<Map<String, dynamic>> timeCapsules = [];
 
+  /// عدد الملاحظات والكبسولات (رقم فقط، لا محتوى) يُحفظ لتبقى الأوسمة والعدّادات صحيحة والخزنة مقفولة.
+  int vaultNoteCount = 0;
+  int vaultCapsuleCount = 0;
+
   // --- تشفير محتوى الخزنة على الجهاز ---
   static const String _kNotes = 'thalab_vault_notes_json';
   static const String _kCapsules = 'thalab_time_capsules_json';
@@ -87,6 +91,10 @@ class ThalabHubService extends ChangeNotifier {
     final okCaps = await _loadCapsulesWith(dek, prefs);
     if (!okNotes || !okCaps) return false;
     _vaultKey = dek;
+    vaultNoteCount = notes.length;
+    vaultCapsuleCount = timeCapsules.length;
+    await prefs.setInt('vault_notes_count', vaultNoteCount);
+    await prefs.setInt('vault_capsules_count', vaultCapsuleCount);
     notifyListeners();
     return true;
   }
@@ -152,6 +160,10 @@ class ThalabHubService extends ChangeNotifier {
       final okCaps = await _loadCapsulesWith(dek, prefs);
       if (!okNotes || !okCaps) return false;
       _vaultKey = dek;
+      vaultNoteCount = notes.length;
+      vaultCapsuleCount = timeCapsules.length;
+      await prefs.setInt('vault_notes_count', vaultNoteCount);
+      await prefs.setInt('vault_capsules_count', vaultCapsuleCount);
       notifyListeners();
       return true;
     } catch (e) {
@@ -229,6 +241,8 @@ class ThalabHubService extends ChangeNotifier {
       _kNotes,
       VaultCrypto.encryptText(jsonEncode(notes), key),
     );
+    vaultNoteCount = notes.length;
+    await prefs.setInt('vault_notes_count', vaultNoteCount);
   }
 
   Future<void> _saveCapsules(SharedPreferences prefs) async {
@@ -241,6 +255,8 @@ class ThalabHubService extends ChangeNotifier {
       _kCapsules,
       VaultCrypto.encryptText(jsonEncode(timeCapsules), key),
     );
+    vaultCapsuleCount = timeCapsules.length;
+    await prefs.setInt('vault_capsules_count', vaultCapsuleCount);
   }
 
   // --- الأدوات ---
@@ -386,6 +402,8 @@ class ThalabHubService extends ChangeNotifier {
       );
     }
 
+    vaultNoteCount = prefs.getInt('vault_notes_count') ?? 0;
+    vaultCapsuleCount = prefs.getInt('vault_capsules_count') ?? 0;
     // الملاحظات وكبسولات الزمن مشفّرة على الجهاز: لا تُقرأ إلا بعد فتح الخزنة.
     final key = _vaultKey;
     if (key == null) {
@@ -514,7 +532,7 @@ class ThalabHubService extends ChangeNotifier {
           'title': 'حارس الأسرار',
           'desc': 'احفظ 3 ملاحظات في الخزنة',
           'icon': '🔐',
-          'unlocked': notes.length >= 3,
+          'unlocked': vaultNoteCount >= 3,
         },
         {
           'id': 'streak_3',
@@ -826,6 +844,10 @@ class ThalabHubService extends ChangeNotifier {
     await prefs.remove(_kCapsules);
     await prefs.remove(_kDekSalt);
     await prefs.remove(_kDekWrapped);
+    await prefs.remove('vault_notes_count');
+    await prefs.remove('vault_capsules_count');
+    vaultNoteCount = 0;
+    vaultCapsuleCount = 0;
     await clearVaultKeyForBiometrics();
     _vaultKey = null;
     notes = [];
@@ -927,9 +949,9 @@ class ThalabHubService extends ChangeNotifier {
       'habitHistory': habitHistory,
       'subjects': subjects,
       'schedule': schedule,
-      'vaultLocked': !vaultUnlocked,
-      if (vaultUnlocked) 'notes': notes,
-      if (vaultUnlocked) 'timeCapsules': timeCapsules,
+      // الخزنة (ملاحظات، حسابات، كبسولات) لا تدخل النسخة الاحتياطية العادية أبداً:
+      // الملف نصي غير مشفّر ويمكن مشاركته، والخزنة مشفّرة برقمك فقط.
+      'vaultExcluded': true,
       'favoriteTools': favoriteTools,
     };
     return const JsonEncoder.withIndent('  ').convert(payload);

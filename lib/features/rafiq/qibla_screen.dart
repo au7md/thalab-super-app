@@ -551,16 +551,18 @@ class _QiblaInfoTile extends StatelessWidget {
         children: [
           Icon(icon, color: ThalabTheme.foxOrange, size: 22),
           const SizedBox(width: 10),
-          Column(
+          Flexible(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
               Text(
                 value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
             ],
-          ),
+          )),
         ],
       ),
     ));

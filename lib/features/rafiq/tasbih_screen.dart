@@ -453,9 +453,12 @@ class _TasbihScreenState extends State<TasbihScreen>
       ),
       body: Stack(
         children: [
-      Padding(
+      LayoutBuilder(builder: (ctx, box) => SingleChildScrollView(child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: box.maxHeight),
+        child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             SizedBox(
               height: 44,
@@ -539,8 +542,11 @@ class _TasbihScreenState extends State<TasbihScreen>
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  Wrap(
+                    alignment: WrapAlignment.spaceEvenly,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    runSpacing: 8,
+                    spacing: 8,
                     children: [
                       _StatBadge(
                         label: 'الدورات',
@@ -608,17 +614,19 @@ class _TasbihScreenState extends State<TasbihScreen>
               ),
             ),
 
-            const Spacer(),
+            const SizedBox(height: 12),
 
             if (_selectedStyleIndex == 0)
               _buildBeadedRosaryWidget(progress)
             else
               _buildDigitalRingCounterWidget(progress),
 
-            const Spacer(),
+            const SizedBox(height: 12),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
               children: [
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
@@ -649,6 +657,7 @@ class _TasbihScreenState extends State<TasbihScreen>
           ],
         ),
       ),
+      ))),
         if (_celebrating) Positioned.fill(child: FoxConfetti()),
         ],
       ),

@@ -163,7 +163,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
       case 'habits':
         return '${_hub.completedHabitsCount} من ${_hub.habits.length}';
       case 'vault':
-        return '${_hub.notes.length} ملاحظة • ${_hub.timeCapsules.length} كبسولة';
+        return '${_hub.vaultNoteCount} ملاحظة • ${_hub.vaultCapsuleCount} كبسولة';
       default:
         return '';
     }
@@ -276,7 +276,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   crossAxisCount: 2,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  childAspectRatio: 1.25,
+                  childAspectRatio: 1.25 / MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5),
                   children: [
                     for (final m in modules)
                       _BentoModuleCard(
@@ -322,7 +322,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   crossAxisCount: 3,
                   mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
-                  childAspectRatio: 0.95,
+                  childAspectRatio: 0.95 / MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5),
                   children: [
                     for (final t in gridTools)
                       _ToolTile(

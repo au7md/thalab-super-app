@@ -77,6 +77,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   bool _busy = false; // التحقق من الرقم جارٍ (خارج خيط الواجهة)
   bool _changingPin = false; // تغيير الرقم بعد إثبات الهوية والخزنة مفتوحة
   Timer? _clipTimer;
+  bool _authBusy = false; // نافذة البصمة/قفل الهاتف مفتوحة: لا نقفل الخزنة بسببها
   bool _bioEnabled = false;
   String _entered = '';
   String? _firstPinForCreate; // في إنشاء PIN جديد: نطلب التأكيد
@@ -104,6 +105,9 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     _lockTicker?.cancel();
     _clipTimer?.cancel();
     ScreenSecure.apply(false);
+    // الخروج من الشاشة يقفل الخزنة ويمسح المحتوى من الذاكرة (يتأخر حتى انتهاء البناء).
+    final hub = _hub;
+    Future.microtask(hub.lockVault);
     super.dispose();
   }
 
@@ -112,11 +116,14 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     // عند إخفاء التطبيق نقفل الخزنة فوراً.
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
+      // نافذة البصمة نفسها تجعل التطبيق inactive: تجاهلها وإلا ضاع المفتاح أثناء تغيير الرقم.
+      if (_authBusy) return;
       if ((_unlocked || _changingPin) && mounted) {
         setState(() {
           _unlocked = false;
           _changingPin = false;
           _firstPinForCreate = null;
+          _revealed.clear();
         });
         _hub.lockVault();
       }
@@ -158,6 +165,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   }
 
   Future<void> _biometric() async {
+    if (_authBusy) return;
+    _authBusy = true;
     try {
       final can = await _localAuth.canCheckBiometrics ||
           await _localAuth.isDeviceSupported();
@@ -180,6 +189,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
       }
     } catch (e) {
       debugPrint('Biometric auth failed: $e');
+    } finally {
+      _authBusy = false;
     }
   }
 
@@ -305,6 +316,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   /// وإن لم يكن الجهاز يدعم ذلك يُطلب الرقم الحالي. لا شيء يُحذف قبل نجاح الرقم الجديد.
   Future<void> _changePin() async {
     var proven = false;
+    _authBusy = true;
     try {
       final can = await _localAuth.canCheckBiometrics ||
           await _localAuth.isDeviceSupported();
@@ -321,9 +333,18 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
       }
     } catch (e) {
       debugPrint('change pin auth: $e');
+      _authBusy = false;
       proven = await _askCurrentPin();
+    } finally {
+      _authBusy = false;
     }
     if (!proven || !mounted) return;
+    if (!_hub.vaultUnlocked) {
+      // المفتاح لم يعد في الذاكرة (قُفلت الخزنة أثناء الإثبات): نرجع لشاشة القفل.
+      setState(() => _unlocked = false);
+      _toast('انقفلت الخزنة، افتحها من جديد ثم غيّر الرقم');
+      return;
+    }
     setState(() {
       _changingPin = true;
       _firstPinForCreate = null;
@@ -561,7 +582,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                     : () => setState(() {
                           _changingPin = false;
                           _firstPinForCreate = null;
-                          _unlocked = true;
+                          _unlocked = _hub.vaultUnlocked;
                         }),
                 child: const Text('إلغاء تغيير الرقم'),
               )
@@ -618,7 +639,13 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
               IconButton(
                 tooltip: 'قفل الخزنة',
                 icon: Icon(Icons.lock_outline_rounded, color: primary),
-                onPressed: () => setState(() => _unlocked = false),
+                onPressed: () {
+                  _hub.lockVault();
+                  setState(() {
+                    _unlocked = false;
+                    _revealed.clear();
+                  });
+                },
               ),
               PopupMenuButton<String>(
                 onSelected: (v) {

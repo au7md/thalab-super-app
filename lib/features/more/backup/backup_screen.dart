@@ -78,8 +78,6 @@ class _BackupScreenState extends State<BackupScreen> {
     return {
       'العادات': len('habits'),
       'المواد': len('subjects'),
-      'الملاحظات': len('notes'),
-      'الكبسولات': len('timeCapsules'),
     };
   }
 
@@ -185,7 +183,7 @@ class _BackupScreenState extends State<BackupScreen> {
           ),
           const SizedBox(height: 14),
           Text(
-            'يشمل: العادات، المواد، الجدول، الملاحظات والحسابات، كبسولات الزمن، والإحصائيات.',
+            'يشمل: العادات، المواد، الجدول، الملف الشخصي، والإحصائيات.\nلا يشمل الخزنة (الملاحظات والحسابات والكبسولات): هي مشفّرة برقمك السري، والنسخة ملف نصي عادي. لو تحتاجها احتفظ بها داخل التطبيق.',
             style: TextStyle(color: thalabMuted(context), fontSize: 12),
           ),
           const SizedBox(height: 12),
