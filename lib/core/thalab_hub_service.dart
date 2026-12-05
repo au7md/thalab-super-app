@@ -925,6 +925,7 @@ class ThalabHubService extends ChangeNotifier {
   /// تصدير نسخة احتياطية كاملة بصيغة JSON
   Future<String> exportBackupJson() async {
     await init(force: true);
+    final qPrefs = await SharedPreferences.getInstance();
     final payload = {
       'app': 'Thalab Super App',
       'version': 2,
@@ -944,6 +945,12 @@ class ThalabHubService extends ChangeNotifier {
         'streakDays': streakDays,
         'lifetimeHabitsDone': lifetimeHabitsDone,
         'sadaqahDuaCount': sadaqahDuaCount,
+      },
+      'quran': {
+        'completedPages': qPrefs.getStringList('quran_completed_pages') ?? <String>[],
+        'bookmarks': qPrefs.getStringList('quran_bookmarks') ?? <String>[],
+        'favSurahs': qPrefs.getStringList('quran_fav_surahs') ?? <String>[],
+        'lastPage': qPrefs.getInt('quran_last_page') ?? 1,
       },
       'habits': habits,
       'habitHistory': habitHistory,
@@ -1002,6 +1009,27 @@ class ThalabHubService extends ChangeNotifier {
         await putInt('thalab_streak_days', 'streakDays');
         await putInt('thalab_lifetime_habits', 'lifetimeHabitsDone');
         await putInt('sadaqah_dua_count', 'sadaqahDuaCount');
+      }
+      if (decoded['quran'] is Map) {
+        final q = decoded['quran'] as Map;
+        Future<void> putList(String k, String key) async {
+          final v = q[key];
+          if (v is List) {
+            await prefs.setStringList(k, v.map((e) => '$e').toList());
+          }
+        }
+
+        await putList('quran_completed_pages', 'completedPages');
+        await putList('quran_bookmarks', 'bookmarks');
+        await putList('quran_fav_surahs', 'favSurahs');
+        final lp = q['lastPage'];
+        if (lp is num) {
+          await prefs.setInt('quran_last_page', lp.toInt().clamp(1, 604));
+        }
+        final done = q['completedPages'];
+        if (done is List) {
+          await prefs.setInt('khatmah_pages_read', done.length);
+        }
       }
       if (decoded['habits'] is List) {
         await prefs.setString(
