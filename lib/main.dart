@@ -27,8 +27,7 @@ import 'features/rafiq/qibla_screen.dart';
 import 'features/rafiq/hijri_events_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/more/academic/academic_hub.dart';
-import 'features/more/productivity/productivity_suite.dart'
-    hide SecureNotesVaultScreen;
+import 'features/more/productivity/productivity_suite.dart';
 import 'features/more/vault/vault_screen.dart';
 import 'features/more/system/profile_and_settings.dart';
 import 'features/media/gallery_screen.dart';
