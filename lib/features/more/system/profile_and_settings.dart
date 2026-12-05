@@ -186,7 +186,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         final khatmahPct = (_hub.khatmahRead / 604).clamp(0.0, 1.0);
         final habitsPct = _hub.habitsProgress;
         final focusTodayPct =
-            (_hub.totalFocusMinutes / _focusGoalMin).clamp(0.0, 1.0);
+            (_hub.focusTodayMinutes / _focusGoalMin).clamp(0.0, 1.0);
 
         return Scaffold(
           backgroundColor: Colors.transparent,
@@ -343,18 +343,23 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
+                                Flexible(child: Text(
                                   'نقاط الخبرة: ${_hub.totalXp} XP',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.bold),
-                                ),
-                                Text(
+                                )),
+                                const SizedBox(width: 8),
+                                Flexible(child: Text(
                                   'متبقي ${_hub.xpToNextLevel} XP للمستوى ${_hub.userLevel + 1}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                       color: Colors.white70, fontSize: 11),
-                                ),
+                                )),
                               ],
                             ),
                             const SizedBox(height: 6),
@@ -388,9 +393,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('مؤشرات الإنجاز الحية',
+                            const Flexible(child: Text('مؤشرات الإنجاز الحية',
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                    fontWeight: FontWeight.w900, fontSize: 15)),
+                                    fontWeight: FontWeight.w900, fontSize: 15))),
                             TextButton.icon(
                               onPressed: _shareAchievementCard,
                               icon: Icon(Icons.share_rounded,
@@ -421,8 +427,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               color: primary,
                             ),
                             _circularMetric(
-                              label: 'التركيز',
-                              valueText: '${_hub.totalFocusMinutes} د',
+                              label: 'تركيز اليوم',
+                              valueText: '${_hub.focusTodayMinutes}/$_focusGoalMin د',
                               progress: focusTodayPct,
                               color: const Color(0xFF2563EB),
                             ),
@@ -432,8 +438,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('جلسات التركيز المكتملة:',
-                                style: TextStyle(color: thalabMuted(context))),
+                            Flexible(child: Text('جلسات التركيز المكتملة:',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: thalabMuted(context)))),
                             Text('${_hub.pomodoroCount} جلسة',
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold,
@@ -444,8 +451,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text('الأوسمة والشارات المفتوحة:',
-                                style: TextStyle(color: thalabMuted(context))),
+                            Flexible(child: Text('الأوسمة والشارات المفتوحة:',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: thalabMuted(context)))),
                             Text(
                                 '${_hub.unlockedBadgesCount} / ${_hub.badgesList.length} وسام',
                                 style: TextStyle(
@@ -468,11 +476,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
+                        SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
                       mainAxisSpacing: 10,
                       crossAxisSpacing: 10,
-                      childAspectRatio: 0.92,
+                      mainAxisExtent: 104 * MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.6),
                     ),
                     itemCount: _hub.badgesList.length,
                     itemBuilder: (ctx, i) {
