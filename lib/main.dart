@@ -28,6 +28,7 @@ import 'features/rafiq/hijri_events_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/more/academic/academic_hub.dart';
 import 'features/more/productivity/productivity_suite.dart';
+import 'features/more/focus/pomodoro_screen.dart';
 import 'features/more/vault/vault_screen.dart';
 import 'features/more/system/profile_and_settings.dart';
 import 'features/media/gallery_screen.dart';
@@ -1126,7 +1127,11 @@ class _RafiqTabState extends State<RafiqTab> {
     final nextPrayer = pt?.nextPrayer() ?? Prayer.none;
     DateTime? nextTime = pt?.timeForPrayer(nextPrayer);
     if (nextPrayer == Prayer.none && pt != null) {
-      nextTime = pt.fajr.add(const Duration(days: 1));
+      nextTime = PrayerTimes(
+        pt.coordinates,
+        DateComponents.from(DateTime.now().add(const Duration(days: 1))),
+        pt.calculationParameters,
+      ).fajr;
     }
     final remaining = nextTime != null ? nextTime.difference(DateTime.now()) : Duration.zero;
     final remHours = remaining.inHours.clamp(0, 23).toString().padLeft(2, '0');
