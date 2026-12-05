@@ -442,7 +442,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
+                  Flexible(child: Row(
                     children: [
                       FoxMascot(
                         size: 34,
@@ -450,12 +450,13 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         showBadge: false,
                       ),
                       const SizedBox(width: 8),
-                      const Text(
+                      const Flexible(child: Text(
                         'التاريخ الهجري اليوم',
+                        overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Colors.white70, fontSize: 12.5),
-                      ),
+                      )),
                     ],
-                  ),
+                  )),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
@@ -492,11 +493,13 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    const Flexible(child: Text(
                       'تعديل فرق الهلال:',
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: Colors.white70, fontSize: 12),
-                    ),
+                    )),
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         _OffsetStepBtn(
                           icon: Icons.remove_rounded,
