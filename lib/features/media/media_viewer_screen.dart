@@ -1870,6 +1870,13 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           const SnackBar(content: Text('تم استخراج الصوت وحفظه في قسم الموسيقى ✓')),
         );
       }
+    } catch (e) {
+      debugPrint('audio extract: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تعذّر استخراج الصوت: $e')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
