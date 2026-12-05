@@ -26,7 +26,7 @@ int ramadanDaysUntil(HijriCalendar today, int hijriOffset) {
   final g = HijriCalendar().hijriToGregorian(targetYear, ramadanMonth, 1);
   final target = DateTime(g.year, g.month, g.day);
   final todayClean = DateTime(now.year, now.month, now.day);
-  return target.difference(todayClean).inDays;
+  return (target.difference(todayClean).inHours / 24).round();
 }
 
 /// وضع رمضان: الإمساكية، والورد اليومي، ومتتبع العبادات.
