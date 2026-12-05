@@ -105,6 +105,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       _downloadedOfflineCount = 0;
     });
 
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
     try {
       final dir = await getApplicationDocumentsDirectory();
       final quranDir = Directory('${dir.path}/mushaf_pages');
@@ -112,34 +113,78 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
         await quranDir.create(recursive: true);
       }
 
-      final client = HttpClient();
+      var consecutiveFailures = 0;
       for (int p = 1; p <= 604; p++) {
-        if (!mounted) break;
+        if (!mounted) return;
         final file = File('${quranDir.path}/page_$p.png');
         if (await file.exists() && await file.length() > 1024) {
-          setState(() => _downloadedOfflineCount = p);
+          if (mounted) setState(() => _downloadedOfflineCount = p);
           continue;
         }
         final padded = p.toString().padLeft(3, '0');
         final url = Uri.parse('https://android.quran.com/data/width_1024/page$padded.png');
-        try {
-          final req = await client.getUrl(url).timeout(const Duration(seconds: 10));
-          final res = await req.close();
-          if (res.statusCode == 200) {
-            final bytes = await res.fold<List<int>>([], (prev, element) => prev..addAll(element));
-            await file.writeAsBytes(bytes);
+        var ok = false;
+        for (int attempt = 0; attempt < 3 && !ok; attempt++) {
+          try {
+            final req = await client.getUrl(url).timeout(const Duration(seconds: 15));
+            final res = await req.close().timeout(const Duration(seconds: 30));
+            if (res.statusCode == 200) {
+              // اكتب في ملف مؤقت ثم أعد التسمية حتى لا تبقى صفحة ناقصة.
+              final tmp = File('${file.path}.part');
+              final sink = tmp.openWrite();
+              await sink.addStream(res);
+              await sink.close();
+              if (await tmp.length() > 1024) {
+                await tmp.rename(file.path);
+                ok = true;
+              } else {
+                await tmp.delete();
+              }
+            } else {
+              await res.drain<void>();
+            }
+          } catch (e) {
+            debugPrint('quran download page $p: $e');
           }
-        } catch (e) {
-          debugPrint('quran:129: $e');
+          if (!ok && attempt < 2) {
+            await Future.delayed(const Duration(seconds: 1));
+          }
         }
-        if (mounted) {
-          setState(() => _downloadedOfflineCount = p);
+        if (ok) {
+          consecutiveFailures = 0;
+        } else {
+          consecutiveFailures++;
+          // لو الاتصال مقطوع، لا داعي لتجربة كل الصفحات.
+          if (consecutiveFailures >= 5) break;
         }
+        if (mounted) setState(() => _downloadedOfflineCount = p);
       }
-      client.close();
+
+      var missing = 0;
+      for (int p = 1; p <= 604; p++) {
+        final f = File('${quranDir.path}/page_$p.png');
+        if (!await f.exists() || await f.length() <= 1024) missing++;
+      }
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('mushaf_offline_downloaded', true);
+      await prefs.setBool('mushaf_offline_downloaded', missing == 0);
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      messenger.hideCurrentSnackBar();
+      if (missing == 0) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('تم تنزيل المصحف كاملًا (604 صفحة) وسيعمل الآن بدون إنترنت.')),
+        );
+      } else {
+        messenger.showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 10),
+            content: Text('تعذّر تنزيل $missing صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.'),
+            action: SnackBarAction(label: 'إعادة المحاولة', onPressed: _startOfflineDownloadAll),
+          ),
+        );
+      }
     } finally {
+      client.close(force: true);
       if (mounted) {
         setState(() => _isDownloadingOffline = false);
       }
@@ -1218,6 +1263,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   Set<String> _bookmarks = {};
   Set<String> _completedPages = {};
   String _docsPath = '';
+  int _imgRetry = 0;
 
 
   @override
@@ -1749,6 +1795,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     } else {
       imageWidget = Image.network(
         imageUrl,
+        key: ValueKey('mushaf-$pageNum-$_imgRetry'),
         fit: BoxFit.contain,
         loadingBuilder: (context, child, progress) {
           if (progress == null) return child;
@@ -1770,6 +1817,17 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   style: TextStyle(fontSize: 13.5, height: 1.6, color: thalabMuted(context)),
                 ),
                 const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ThalabTheme.foxOrange,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () => setState(() => _imgRetry++),
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('إعادة المحاولة'),
+                ),
+                const SizedBox(height: 8),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ThalabTheme.foxOrange,
