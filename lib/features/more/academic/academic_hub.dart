@@ -127,7 +127,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
     if (d == null) return 0;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    return DateTime(d.year, d.month, d.day).difference(today).inDays;
+    return (DateTime(d.year, d.month, d.day).difference(today).inHours / 24).round();
   }
 
   void _addSubjectDialog() {

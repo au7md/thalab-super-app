@@ -289,7 +289,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     final targetGregorian = HijriCalendar().hijriToGregorian(targetYear, event.month, event.day);
     final nowDate = DateTime.now().add(Duration(days: _hijriOffset));
     final todayMidnight = DateTime(nowDate.year, nowDate.month, nowDate.day);
-    return targetGregorian.difference(todayMidnight).inDays;
+    return (targetGregorian.difference(todayMidnight).inHours / 24).round();
   }
 
   String _formatGregorianAr(DateTime dt) {

@@ -1336,7 +1336,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(d.year, d.month, d.day);
-    final diff = today.difference(day).inDays;
+    final diff = (today.difference(day).inHours / 24).round();
     if (diff == 0) return 'اليوم';
     if (diff == 1) return 'أمس';
     if (diff == 2) return 'أول أمس';

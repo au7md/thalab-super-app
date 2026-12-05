@@ -410,7 +410,11 @@ class _QuickActionsSheet extends StatelessWidget {
 }
 
 ({int surah, int verse, String text, int page}) _verseOfTheDay(DateTime now) {
-  final dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
+  final dayOfYear = (DateTime(now.year, now.month, now.day)
+              .difference(DateTime(now.year, 1, 1))
+              .inHours /
+          24)
+      .round();
   var total = 0;
   for (var s = 1; s <= 114; s++) {
     total += quran.getVerseCount(s);
@@ -745,7 +749,7 @@ class _RafiqTabState extends State<RafiqTab> {
     final ramadanG = HijriCalendar().hijriToGregorian(targetYear, 9, 1);
     final todayClean = DateTime(now.year, now.month, now.day);
     final targetClean = DateTime(ramadanG.year, ramadanG.month, ramadanG.day);
-    return targetClean.difference(todayClean).inDays;
+    return (targetClean.difference(todayClean).inHours / 24).round();
   }
 
   double _prayerProgress(PrayerTimes? pt, DateTime? nextTime) {
