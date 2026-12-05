@@ -1,10 +1,11 @@
 name: Apply Quran Search Fix
 
-# Applies quran-fix.patch (unified diff) to the branch this workflow is run on,
-# then commits and pushes the result. Manual only.
+# Applies quran-fix.patch (unified diff) on push, commits the result and pushes.
+# Runs once: the patch file is removed in the same commit, and the next push
+# finds no patch and exits without committing.
 
 on:
-  workflow_dispatch:
+  push:
 
 permissions:
   contents: write
@@ -20,8 +21,8 @@ jobs:
         run: |
           set -e
           if [ ! -f quran-fix.patch ]; then
-            echo "quran-fix.patch not found"
-            exit 1
+            echo "no patch file in this commit; nothing to do"
+            exit 0
           fi
           git apply -v quran-fix.patch
           git rm -q quran-fix.patch
