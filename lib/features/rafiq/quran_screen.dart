@@ -72,6 +72,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
     final savedCompleted = prefs.getStringList('quran_completed_pages') ?? [];
     final khatmahEntry = prefs.getBool('quran_is_khatmah_entry') ?? false;
 
+    if (!mounted) return;
     setState(() {
       _lastPage = prefs.getInt('quran_last_page') ?? 1;
       _khatmahGoalDays = prefs.getInt('khatmah_goal_days') ?? 30;
@@ -1291,12 +1292,19 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     _initReaderPrefs();
   }
 
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
   Future<void> _initReaderPrefs() async {
     final dir = await getApplicationDocumentsDirectory();
     final prefs = await SharedPreferences.getInstance();
     final askedOffline = prefs.getBool('mushaf_asked_offline_download') ?? false;
     final alreadyDownloaded = prefs.getBool('mushaf_offline_downloaded') ?? false;
 
+    if (!mounted) return;
     setState(() {
       _docsPath = dir.path;
       _isImageMushaf = prefs.getBool('quran_is_image_mode') ?? true;
