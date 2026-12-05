@@ -570,7 +570,7 @@ class _ScaleBodyState extends State<_ScaleBody> {
                 ),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 6),
               child: Icon(
                 Icons.swap_horiz_rounded,
@@ -755,7 +755,7 @@ class _LevelingBodyState extends State<_LevelingBody> {
                   child: Text(
                     levels[i] == null ? '—' : levels[i]!.toStringAsFixed(3),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 12.5,
                       color: ThalabTheme.foxOrange,

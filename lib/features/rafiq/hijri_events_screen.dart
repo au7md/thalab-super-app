@@ -544,7 +544,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   color: ThalabTheme.foxOrange.withOpacity(0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.brightness_3_rounded, color: ThalabTheme.foxOrange, size: 22),
+                child: Icon(Icons.brightness_3_rounded, color: ThalabTheme.foxOrange, size: 22),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -575,7 +575,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 ),
                 child: Text(
                   daysToWhiteDays == 0 ? 'الآن' : _afterDaysAr(daysToWhiteDays),
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ThalabTheme.foxOrange,
                     fontWeight: FontWeight.bold,
                     fontSize: 11.5,
@@ -731,7 +731,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             children: [
               IconButton(
                 tooltip: 'الشهر السابق',
-                icon: const Icon(Icons.chevron_right_rounded, color: ThalabTheme.foxOrange, textDirection: TextDirection.ltr),
+                icon: Icon(Icons.chevron_right_rounded, color: ThalabTheme.foxOrange, textDirection: TextDirection.ltr),
                 onPressed: () {
                   setState(() {
                     if (_viewHijriMonth == 1) {
@@ -769,7 +769,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           _selectedHijriDay = todayH.hDay;
                         });
                       },
-                      child: const Text(
+                      child: Text(
                         'العودة لليوم',
                         style: TextStyle(
                           fontSize: 12,
@@ -782,7 +782,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               ),
               IconButton(
                 tooltip: 'الشهر التالي',
-                icon: const Icon(Icons.chevron_left_rounded, color: ThalabTheme.foxOrange, textDirection: TextDirection.ltr),
+                icon: Icon(Icons.chevron_left_rounded, color: ThalabTheme.foxOrange, textDirection: TextDirection.ltr),
                 onPressed: () {
                   setState(() {
                     if (_viewHijriMonth == 12) {
@@ -912,7 +912,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     label: 'اليوم',
                   ),
                   _LegendDot(color: ThalabTheme.foxOrange.withOpacity(0.35), label: 'الأيام البيض'),
-                  const _LegendDot(color: ThalabTheme.foxOrange, label: 'مناسبة دينية'),
+                  _LegendDot(color: ThalabTheme.foxOrange, label: 'مناسبة دينية'),
                 ],
               ),
             ],
@@ -939,7 +939,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   ),
                   Text(
                     _formatGregorianAr(selectedGregorian),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: ThalabTheme.foxOrange,
                       fontWeight: FontWeight.bold,
                       fontSize: 12.5,
@@ -962,7 +962,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       children: [
                         Text(
                           ev.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: ThalabTheme.foxOrange,
                           ),
@@ -974,7 +974,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   ),
                 )
               else if (selectedDaySafe == 13 || selectedDaySafe == 14 || selectedDaySafe == 15)
-                const Text(
+                Text(
                   'يوم من الأيام البيض المباركة — يُستحب صيامه.',
                   style: TextStyle(fontSize: 13, color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold),
                 )
@@ -1113,7 +1113,7 @@ class _NotifToggleCard extends StatelessWidget {
                 tooltip: 'تغيير الموعد',
                 visualDensity: VisualDensity.compact,
                 onPressed: onTimeTap,
-                icon: const Icon(Icons.schedule_rounded, color: ThalabTheme.foxOrange, size: 20),
+                icon: Icon(Icons.schedule_rounded, color: ThalabTheme.foxOrange, size: 20),
               ),
             Switch(
               value: value,

@@ -244,7 +244,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
             backgroundColor: Colors.transparent,
             appBar: _selecting ? _buildSelectionBar() : _buildAppBar(),
             body: c.isLoading && c.tracks.isEmpty
-                ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
                 : Column(
                     children: [
                       if (!_inSubView) _buildQuickCards(),
@@ -271,7 +271,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
       actions: [
         if (_tab == 3 && _playlist != null)
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
+            icon: Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
             onSelected: (v) async {
               final name = _playlist!;
               if (v == 'rename') {
@@ -291,7 +291,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           ),
         PopupMenuButton<String>(
           tooltip: 'ترتيب',
-          icon: const Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
           color: _cardBg,
           initialValue: _sort,
           onSelected: _setSort,
@@ -307,7 +307,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
         ),
         IconButton(
           tooltip: 'تحديث المكتبة',
-          icon: const Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
           onPressed: () => c.loadLibrary(),
         ),
         AnimatedBuilder(
@@ -331,12 +331,12 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
       actions: [
         IconButton(
           tooltip: 'تحديد الكل',
-          icon: const Icon(Icons.select_all_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.select_all_rounded, color: ThalabTheme.foxOrange),
           onPressed: () => setState(() => _selected.addAll(_visibleTracks().map((t) => t.id))),
         ),
         IconButton(
           tooltip: 'تشغيل المحدد',
-          icon: const Icon(Icons.play_arrow_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.play_arrow_rounded, color: ThalabTheme.foxOrange),
           onPressed: () {
             c.playList(sel, 0);
             setState(_selected.clear);
@@ -344,14 +344,14 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
         ),
         IconButton(
           tooltip: 'إضافة لقائمة تشغيل',
-          icon: const Icon(Icons.playlist_add_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.playlist_add_rounded, color: ThalabTheme.foxOrange),
           onPressed: () async {
             await showAddToPlaylistSheet(context, sel);
             if (mounted) setState(_selected.clear);
           },
         ),
         PopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
           onSelected: (v) async {
             if (v == 'queue') {
               for (final t in sel) {
@@ -436,7 +436,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
         decoration: InputDecoration(
           hintText: _folder != null ? 'ابحث داخل $_folder...' : 'ابحث بالاسم أو المجلد أو المؤدي...',
           hintStyle: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
-          prefixIcon: const Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
+          prefixIcon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
           suffixIcon: _query.isNotEmpty
               ? IconButton(
                   icon: const Icon(Icons.clear_rounded, size: 18),
@@ -603,8 +603,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
       subtitle: sub,
       action: OutlinedButton.icon(
         onPressed: () => c.loadLibrary(),
-        icon: const Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
-        label: const Text('إعادة فحص صوتيات الجهاز', style: TextStyle(color: ThalabTheme.foxOrange)),
+        icon: Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
+        label: Text('إعادة فحص صوتيات الجهاز', style: TextStyle(color: ThalabTheme.foxOrange)),
       ),
     );
   }
@@ -746,7 +746,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 48),
-            side: const BorderSide(color: ThalabTheme.foxOrange),
+            side: BorderSide(color: ThalabTheme.foxOrange),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
           onPressed: () async {
@@ -757,8 +757,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('الاسم مستخدم بالفعل')));
             }
           },
-          icon: const Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
-          label: const Text('إنشاء قائمة تشغيل جديدة',
+          icon: Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
+          label: Text('إنشاء قائمة تشغيل جديدة',
               style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.w800)),
         ),
         const SizedBox(height: 12),
@@ -809,7 +809,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                     ),
                     IconButton(
                       tooltip: 'تشغيل',
-                      icon: const Icon(Icons.play_circle_fill_rounded, color: ThalabTheme.foxOrange, size: 32),
+                      icon: Icon(Icons.play_circle_fill_rounded, color: ThalabTheme.foxOrange, size: 32),
                       onPressed: () {
                         if (list.isEmpty) {
                           ScaffoldMessenger.of(context)
@@ -927,7 +927,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                           : (pos.inMilliseconds / dur.inMilliseconds).clamp(0.0, 1.0).toDouble(),
                       minHeight: 3,
                       backgroundColor: Colors.white.withOpacity(0.18),
-                      valueColor: const AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
+                      valueColor: AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
                     ),
                   ),
                 ),
@@ -1150,7 +1150,7 @@ class _PillButton extends StatelessWidget {
             Icon(icon, size: 18, color: ThalabTheme.foxOrange),
             const SizedBox(width: 4),
             Text(label,
-                style: const TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.w800, fontSize: 12)),
+                style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.w800, fontSize: 12)),
           ],
         ),
       ),
@@ -1229,7 +1229,7 @@ class _FolderMosaic extends StatelessWidget {
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(color: Colors.white.withOpacity(0.18), borderRadius: BorderRadius.circular(12)),
       child: picks.isEmpty
-          ? const Icon(Icons.folder_rounded, color: ThalabTheme.foxOrange, size: 22)
+          ? Icon(Icons.folder_rounded, color: ThalabTheme.foxOrange, size: 22)
           : picks.length == 1
               ? Container(
                   decoration: BoxDecoration(

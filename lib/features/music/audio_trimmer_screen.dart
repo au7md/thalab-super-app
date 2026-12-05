@@ -375,14 +375,14 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                 const SizedBox(height: 12),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange),
+                  leading: Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange),
                   title: const Text('احفظ الجزء المحدد فقط'),
                   subtitle: const Text('قص الأطراف ثم الحفظ'),
                   onTap: () => Navigator.pop(ctx, 'trim'),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.audio_file_rounded, color: ThalabTheme.foxOrange),
+                  leading: Icon(Icons.audio_file_rounded, color: ThalabTheme.foxOrange),
                   title: const Text('احفظ الملف كما هو'),
                   subtitle: const Text('تجاهل التحديد الحالي'),
                   onTap: () => Navigator.pop(ctx, 'asis'),
@@ -486,7 +486,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
             ),
             TextButton(
               onPressed: (_busy || !_ready) ? null : _save,
-              child: const Text(
+              child: Text(
                 'حفظ',
                 style: TextStyle(
                   color: ThalabTheme.foxOrange,
@@ -500,7 +500,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         body: _loadError != null
             ? Center(child: Text(_loadError!, style: TextStyle(color: thalabMuted(context))))
             : !_ready
-                ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
                 : Stack(
                     children: [
                       _buildContent(context),
@@ -525,7 +525,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const CircularProgressIndicator(color: ThalabTheme.foxOrange),
+              CircularProgressIndicator(color: ThalabTheme.foxOrange),
               const SizedBox(height: 14),
               Text(_busyLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
             ],
@@ -542,7 +542,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       children: [
         Row(
           children: [
-            const Icon(Icons.graphic_eq_rounded, color: ThalabTheme.foxOrange, size: 20),
+            Icon(Icons.graphic_eq_rounded, color: ThalabTheme.foxOrange, size: 20),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -561,7 +561,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                 ),
                 child: Text(
                   'تعديلات: ${_undo.length}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: ThalabTheme.foxOrange,
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -775,7 +775,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.tune_rounded, size: 18, color: ThalabTheme.foxOrange),
+              Icon(Icons.tune_rounded, size: 18, color: ThalabTheme.foxOrange),
               const SizedBox(width: 6),
               const Expanded(
                 child: Text('ضبط دقيق', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
@@ -864,7 +864,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.flag_rounded, size: 18, color: ThalabTheme.foxOrange),
               SizedBox(width: 6),
@@ -901,7 +901,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.flag_rounded, size: 14, color: ThalabTheme.foxOrange),
+                      Icon(Icons.flag_rounded, size: 14, color: ThalabTheme.foxOrange),
                       const SizedBox(width: 5),
                       Text(
                         AudioStudioUtils.clock(s.toDouble(), hundredths: false),

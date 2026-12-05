@@ -341,7 +341,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                   ),
                   child: Text(
                     'الحالي: $_tasbihTarget',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: ThalabTheme.foxOrange,
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
@@ -446,7 +446,7 @@ class _TasbihScreenState extends State<TasbihScreen>
           ),
           IconButton(
             tooltip: 'إضافة ذكر مخصص',
-            icon: const Icon(Icons.add_circle_outline_rounded, color: ThalabTheme.foxOrange),
+            icon: Icon(Icons.add_circle_outline_rounded, color: ThalabTheme.foxOrange),
             onPressed: _openAddCustomPhraseDialog,
           ),
         ],
@@ -623,7 +623,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: ThalabTheme.foxOrange,
-                    side: const BorderSide(color: ThalabTheme.foxOrange),
+                    side: BorderSide(color: ThalabTheme.foxOrange),
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
@@ -640,7 +640,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   onPressed: _openTargetSelectorSheet,
-                  icon: const Icon(Icons.flag_rounded, size: 19, color: ThalabTheme.foxOrange),
+                  icon: Icon(Icons.flag_rounded, size: 19, color: ThalabTheme.foxOrange),
                   label: Text('الهدف: $_tasbihTarget',
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
@@ -857,7 +857,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                       value: progress,
                       minHeight: 6,
                       backgroundColor: Colors.white12,
-                      valueColor: const AlwaysStoppedAnimation(ThalabTheme.foxOrange),
+                      valueColor: AlwaysStoppedAnimation(ThalabTheme.foxOrange),
                     ),
                   ),
 
@@ -866,7 +866,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                     height: 96,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,

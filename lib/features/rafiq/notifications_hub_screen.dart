@@ -334,7 +334,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.vibration_rounded, color: ThalabTheme.foxOrange, size: 20),
+                  Icon(Icons.vibration_rounded, color: ThalabTheme.foxOrange, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -624,7 +624,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 11, fontWeight: FontWeight.w700, color: ThalabTheme.foxOrange),
             ),
           ),
@@ -668,7 +668,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               tooltip: 'تغيير الموعد',
               visualDensity: VisualDensity.compact,
               onPressed: onTimeTap,
-              icon: const Icon(Icons.schedule_rounded, color: ThalabTheme.foxOrange, size: 20),
+              icon: Icon(Icons.schedule_rounded, color: ThalabTheme.foxOrange, size: 20),
             ),
           Switch(
             value: value,
@@ -714,14 +714,14 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.volume_up_rounded, color: ThalabTheme.foxOrange),
+                      Icon(Icons.volume_up_rounded, color: ThalabTheme.foxOrange),
                       const SizedBox(width: 10),
                       const Expanded(
                         child: Text('مستوى صوت المؤذن',
                             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
                       ),
                       Text('$_volumePct%',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontWeight: FontWeight.w900, color: ThalabTheme.foxOrange)),
                     ],
                   ),
@@ -842,7 +842,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: ThalabTheme.foxOrange,
-                        side: const BorderSide(color: ThalabTheme.foxOrange),
+                        side: BorderSide(color: ThalabTheme.foxOrange),
                         minimumSize: const Size(0, 46),
                       ),
                       onPressed: () async {

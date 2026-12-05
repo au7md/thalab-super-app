@@ -630,7 +630,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                     child: Text(
                       _note!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 12, color: ThalabTheme.foxOrange),
+                      style: TextStyle(fontSize: 12, color: ThalabTheme.foxOrange),
                     ),
                   ),
                 Row(
@@ -658,7 +658,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
                         onPressed: _shareText,
-                        icon: const Icon(Icons.notes_rounded, size: 18, color: ThalabTheme.foxOrange),
+                        icon: Icon(Icons.notes_rounded, size: 18, color: ThalabTheme.foxOrange),
                         label: const Text('مشاركة نص'),
                       ),
                     ),

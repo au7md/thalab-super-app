@@ -28,6 +28,7 @@ import 'features/rafiq/hijri_events_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/more/academic/academic_hub.dart';
 import 'features/more/productivity/productivity_suite.dart';
+import 'features/more/vault/vault_screen.dart';
 import 'features/more/system/profile_and_settings.dart';
 import 'features/media/gallery_screen.dart';
 import 'features/music/music_studio_screen.dart';
@@ -785,7 +786,7 @@ class _RafiqTabState extends State<RafiqTab> {
                       style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5)),
                 ),
                 Text('$doneDays من 7 أيام كاملة',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 11.5, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
               ],
             ),
@@ -1157,7 +1158,7 @@ class _RafiqTabState extends State<RafiqTab> {
                     const SizedBox(height: 2),
                     Text(
                       _phaseLine(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         color: ThalabTheme.foxOrange,
                         fontWeight: FontWeight.w700,
@@ -1176,7 +1177,7 @@ class _RafiqTabState extends State<RafiqTab> {
                     color: ThalabTheme.foxOrange.withOpacity(0.13),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.notifications_active_rounded,
+                  child: Icon(Icons.notifications_active_rounded,
                       color: ThalabTheme.foxOrange, size: 23),
                 ),
               ),

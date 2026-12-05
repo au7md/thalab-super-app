@@ -279,7 +279,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                         const SnackBar(content: Text('تم نسخ الاسم ومعناه')),
                       );
                     },
-                    icon: const Icon(Icons.copy_rounded, color: ThalabTheme.foxOrange),
+                    icon: Icon(Icons.copy_rounded, color: ThalabTheme.foxOrange),
                     label: const Text('نسخ'),
                   ),
                 ),
@@ -344,7 +344,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
           if (!isNamesTab)
             IconButton(
               tooltip: 'تصفير عداد القسم',
-              icon: const Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
+              icon: Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
               onPressed: _resetTabProgress,
             ),
         ],
@@ -429,7 +429,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                     ? 'ابحث باسم من أسماء الله أو معناه...'
                     : 'ابحث في الأذكار أو الأدعية أو الأبواب...',
                 hintStyle: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
-                prefixIcon: const Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
+                prefixIcon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear_rounded, size: 18),
@@ -547,7 +547,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                 minHeight: 7,
                                 backgroundColor: _borderColor,
                                 valueColor:
-                                    const AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
+                                    AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
                               ),
                             ),
                           ),
@@ -563,7 +563,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                       ),
                       child: Text(
                         items.isEmpty ? '0/0' : '${_currentCardIndex + 1}/${items.length}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: ThalabTheme.foxOrange,
                           fontWeight: FontWeight.w900,
@@ -645,7 +645,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                                 : item.category,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: ThalabTheme.foxOrange,
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
@@ -741,7 +741,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                       if (index > 0)
                                         IconButton(
                                           tooltip: 'السابق',
-                                          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                                          icon: Icon(Icons.arrow_back_ios_new_rounded,
                                               color: ThalabTheme.foxOrange),
                                           onPressed: () {
                                             _pageController.previousPage(
@@ -854,7 +854,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                       if (index + 1 < items.length)
                                         IconButton(
                                           tooltip: 'التالي',
-                                          icon: const Icon(Icons.arrow_forward_ios_rounded,
+                                          icon: Icon(Icons.arrow_forward_ios_rounded,
                                               color: ThalabTheme.foxOrange),
                                           onPressed: () {
                                             _pageController.nextPage(

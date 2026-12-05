@@ -106,7 +106,7 @@ class _AdhanDiagnosticsScreenState extends State<AdhanDiagnosticsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: const TextStyle(
+              style: TextStyle(
                   fontWeight: FontWeight.w800, fontSize: 15, color: ThalabTheme.foxOrange)),
           const SizedBox(height: 8),
           ...children,
@@ -155,7 +155,7 @@ class _AdhanDiagnosticsScreenState extends State<AdhanDiagnosticsScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+          ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [

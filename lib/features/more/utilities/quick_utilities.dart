@@ -267,7 +267,7 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
             ),
             IconButton(
               tooltip: 'تبديل',
-              icon: const Icon(
+              icon: Icon(
                 Icons.swap_horiz_rounded,
                 color: ThalabTheme.foxOrange,
               ),
@@ -593,14 +593,14 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
         ListTile(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: ThalabTheme.foxOrange),
+            side: BorderSide(color: ThalabTheme.foxOrange),
           ),
           title: const Text('تاريخ الميلاد', style: TextStyle(fontSize: 12)),
           subtitle: Text(
             b == null ? 'اضغط للاختيار' : '${b.year}/${b.month}/${b.day}',
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
           ),
-          trailing: const Icon(
+          trailing: Icon(
             Icons.calendar_month_rounded,
             color: ThalabTheme.foxOrange,
           ),
@@ -624,7 +624,7 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
         children: [
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w900,
               fontSize: 14,
               color: ThalabTheme.foxOrange,
@@ -930,7 +930,7 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
           children: [
             Text(
               val,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 16,
                 color: ThalabTheme.foxOrange,

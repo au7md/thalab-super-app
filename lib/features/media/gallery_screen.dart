@@ -739,7 +739,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         backgroundColor: Colors.transparent,
         appBar: _buildAppBar(list),
         body: _isLoading
-            ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+            ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
             : !_hasPermission
                 ? _buildPermissionPlaceholder()
                 : _buildBody(list),
@@ -765,11 +765,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
             IconButton(
               tooltip: 'تحويل إلى PDF',
               icon: _isExportingPdf
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange))
-                  : const Icon(Icons.picture_as_pdf_rounded, color: ThalabTheme.foxOrange),
+                  : Icon(Icons.picture_as_pdf_rounded, color: ThalabTheme.foxOrange),
               onPressed: _isExportingPdf ? null : _exportSelectedImagesToPdf,
             ),
           IconButton(
@@ -781,7 +781,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
           ),
           IconButton(
             tooltip: 'مشاركة المحدد',
-            icon: const Icon(Icons.share_rounded, color: ThalabTheme.foxOrange),
+            icon: Icon(Icons.share_rounded, color: ThalabTheme.foxOrange),
             onPressed: _shareSelected,
           ),
           IconButton(
@@ -835,12 +835,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
       actions: [
         IconButton(
           tooltip: 'بحث',
-          icon: const Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
           onPressed: _startSearch,
         ),
         PopupMenuButton<_GallerySortType>(
           tooltip: 'ترتيب الوسائط',
-          icon: const Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
           color: _cardBg,
           initialValue: _sortType,
           onSelected: (val) async {
@@ -859,7 +859,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
           ],
         ),
         PopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
           color: _cardBg,
           onSelected: (v) {
             if (v == 'cols') _setColumns(_gridColumns >= 5 ? 2 : _gridColumns + 1);
@@ -951,7 +951,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   ),
                 ),
               if (_loadingMore || (!showAlbums && _hasMoreToLoad))
-                const SliverToBoxAdapter(
+                SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.only(bottom: 120),
                     child: Center(
@@ -1222,7 +1222,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                           child: meta.cover == null
                               ? Container(
                                   color: _borderColor.withOpacity(0.3),
-                                  child: const Icon(Icons.folder_rounded, size: 42, color: ThalabTheme.foxOrange),
+                                  child: Icon(Icons.folder_rounded, size: 42, color: ThalabTheme.foxOrange),
                                 )
                               : AssetThumb(asset: meta.cover!, size: 360),
                         ),
@@ -1247,7 +1247,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                               ),
                               child: Text(
                                 _countAr(meta.count),
-                                style: const TextStyle(
+                                style: TextStyle(
                                     color: ThalabTheme.foxOrange, fontSize: 11, fontWeight: FontWeight.w700),
                               ),
                             ),
@@ -1314,7 +1314,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text('${g.indices.length}',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
             ),
             const SizedBox(width: 10),
             Expanded(child: Container(height: 1.2, color: ThalabTheme.foxOrange.withOpacity(0.2))),

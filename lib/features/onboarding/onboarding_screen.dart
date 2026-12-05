@@ -401,7 +401,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               hintText: 'مثال: أحمد',
               filled: true,
               fillColor: theme.cardColor,
-              prefixIcon: const Icon(Icons.person_rounded, color: ThalabTheme.foxOrange),
+              prefixIcon: Icon(Icons.person_rounded, color: ThalabTheme.foxOrange),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
                 borderSide: BorderSide(color: theme.dividerColor.withOpacity(0.6)),
@@ -412,7 +412,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
-                borderSide: const BorderSide(color: ThalabTheme.foxOrange, width: 1.6),
+                borderSide: BorderSide(color: ThalabTheme.foxOrange, width: 1.6),
               ),
             ),
           ),
@@ -514,7 +514,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                   Container(
                     width: 22,
                     height: 22,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: ThalabTheme.foxOrange,
                       shape: BoxShape.circle,
                     ),

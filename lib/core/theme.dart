@@ -66,8 +66,10 @@ class ThemeController {
 class ThalabTheme {
   static const Color creamBackground = Color(0xFFFFF8F0);
   static const Color cardSurface = Color(0xFFFFFFFF);
-  static const Color foxOrange = Color(0xFFE86A17);
-  static const Color foxOrangeLight = Color(0xFFFF8C3B);
+  /// لون التمييز الحالي (يتبع الأكسنت الذي اختاره المستخدم في الإعدادات).
+  static Color get foxOrange => ThemeController.instance.accent.value.primary;
+  static Color get foxOrangeLight =>
+      ThemeController.instance.accent.value.secondary;
   static const Color darkSlate = Color(0xFF22252A);
   static const Color mutedSlate = Color(0xFF6B7280);
   static const Color softBorder = Color(0xFFF2E6D8);

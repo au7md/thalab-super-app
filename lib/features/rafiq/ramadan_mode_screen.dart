@@ -159,7 +159,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('وضع رمضان')),
       body: !_loaded
-          ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+          ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
               children: [
@@ -307,7 +307,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               value: (dayNo / ramadanDaysCount).clamp(0.0, 1.0).toDouble(),
               minHeight: 6,
               backgroundColor: ThalabTheme.foxOrange.withOpacity(0.14),
-              valueColor: const AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
+              valueColor: AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
             ),
           ),
           const SizedBox(height: 14),
@@ -379,7 +379,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    const color = ThalabTheme.foxOrange;
+    final color = ThalabTheme.foxOrange;
     return InkWell(
       borderRadius: BorderRadius.circular(18),
       onTap: onTap,
