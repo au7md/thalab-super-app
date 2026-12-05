@@ -68,7 +68,7 @@ class ThalabHubService extends ChangeNotifier {
     final wrapped = prefs.getString(_kDekWrapped);
     final salt = prefs.getString(_kDekSalt);
     if (wrapped != null && salt != null) {
-      final kek = VaultCrypto.deriveKey(pin, salt);
+      final kek = await VaultCrypto.deriveKeyAsync(pin, salt);
       final dekText = VaultCrypto.decryptText(wrapped, kek);
       final bytes = dekText == null ? null : VaultCrypto.b64ToBytes(dekText);
       if (bytes == null || bytes.length != VaultCrypto.keyLen) return false;
@@ -76,7 +76,7 @@ class ThalabHubService extends ChangeNotifier {
     } else {
       dek = VaultCrypto.randomBytes(VaultCrypto.keyLen);
       final newSalt = VaultCrypto.newSalt();
-      final kek = VaultCrypto.deriveKey(pin, newSalt);
+      final kek = await VaultCrypto.deriveKeyAsync(pin, newSalt);
       await prefs.setString(_kDekSalt, newSalt);
       await prefs.setString(
         _kDekWrapped,
@@ -97,7 +97,7 @@ class ThalabHubService extends ChangeNotifier {
     if (key == null) return false;
     final prefs = await SharedPreferences.getInstance();
     final newSalt = VaultCrypto.newSalt();
-    final kek = VaultCrypto.deriveKey(newPin, newSalt);
+    final kek = await VaultCrypto.deriveKeyAsync(newPin, newSalt);
     await prefs.setString(_kDekSalt, newSalt);
     await prefs.setString(
       _kDekWrapped,
@@ -430,8 +430,7 @@ class ThalabHubService extends ChangeNotifier {
     final lastNow = prefs.getInt('quran_last_page') ?? 1;
     final quranToday = khatmahRead > basePages || lastNow != baseLast;
 
-    final adhkarToday =
-        (prefs.getString('adhkar_progress_date') != null) &&
+    final adhkarToday = (prefs.getString('adhkar_progress_date') != null) &&
         ((prefs.getInt('adhkar_completed_today') ?? 0) > 0) &&
         _isTodayAdhkarDate(prefs.getString('adhkar_progress_date') ?? '');
 
@@ -489,49 +488,49 @@ class ThalabHubService extends ChangeNotifier {
 
   // --- الأوسمة والشارات المفتوحة ---
   List<Map<String, dynamic>> get badgesList => [
-    {
-      'id': 'first_step',
-      'title': 'البداية القوية',
-      'desc': 'أكمل أول جلسة تركيز أو عادة يومية',
-      'icon': '🚀',
-      'unlocked': pomodoroCount >= 1 || lifetimeHabitsDone >= 1,
-    },
-    {
-      'id': 'focus_master',
-      'title': 'سيد التركيز',
-      'desc': 'اجمع 120 دقيقة من التركيز العميق',
-      'icon': '🧠',
-      'unlocked': totalFocusMinutes >= 120,
-    },
-    {
-      'id': 'quran_companion',
-      'title': 'رفيق القرآن',
-      'desc': 'اقرأ 20 صفحة من الختمة المباركة',
-      'icon': '📖',
-      'unlocked': khatmahRead >= 20,
-    },
-    {
-      'id': 'vault_keeper',
-      'title': 'حارس الأسرار',
-      'desc': 'احفظ 3 ملاحظات في الخزنة',
-      'icon': '🔐',
-      'unlocked': notes.length >= 3,
-    },
-    {
-      'id': 'streak_3',
-      'title': 'شعلة الالتزام',
-      'desc': 'حافظ على نشاطك لمدة 3 أيام متتالية',
-      'icon': '🔥',
-      'unlocked': streakDays >= 3,
-    },
-    {
-      'id': 'scholar',
-      'title': 'طالب متفوق',
-      'desc': 'أضف موادك الدراسية وابدأ خطتك',
-      'icon': '🎓',
-      'unlocked': subjects.isNotEmpty,
-    },
-  ];
+        {
+          'id': 'first_step',
+          'title': 'البداية القوية',
+          'desc': 'أكمل أول جلسة تركيز أو عادة يومية',
+          'icon': '🚀',
+          'unlocked': pomodoroCount >= 1 || lifetimeHabitsDone >= 1,
+        },
+        {
+          'id': 'focus_master',
+          'title': 'سيد التركيز',
+          'desc': 'اجمع 120 دقيقة من التركيز العميق',
+          'icon': '🧠',
+          'unlocked': totalFocusMinutes >= 120,
+        },
+        {
+          'id': 'quran_companion',
+          'title': 'رفيق القرآن',
+          'desc': 'اقرأ 20 صفحة من الختمة المباركة',
+          'icon': '📖',
+          'unlocked': khatmahRead >= 20,
+        },
+        {
+          'id': 'vault_keeper',
+          'title': 'حارس الأسرار',
+          'desc': 'احفظ 3 ملاحظات في الخزنة',
+          'icon': '🔐',
+          'unlocked': notes.length >= 3,
+        },
+        {
+          'id': 'streak_3',
+          'title': 'شعلة الالتزام',
+          'desc': 'حافظ على نشاطك لمدة 3 أيام متتالية',
+          'icon': '🔥',
+          'unlocked': streakDays >= 3,
+        },
+        {
+          'id': 'scholar',
+          'title': 'طالب متفوق',
+          'desc': 'أضف موادك الدراسية وابدأ خطتك',
+          'icon': '🎓',
+          'unlocked': subjects.isNotEmpty,
+        },
+      ];
 
   int get unlockedBadgesCount =>
       badgesList.where((b) => b['unlocked'] == true).length;
@@ -549,9 +548,9 @@ class ThalabHubService extends ChangeNotifier {
       subjects.fold<int>(0, (sum, s) => sum + ((s['target'] as int) * 60));
 
   int get totalStudyDoneMinutes => subjects.fold<int>(
-    0,
-    (sum, s) => sum + ((s['doneMinutes'] as int?) ?? 0),
-  );
+        0,
+        (sum, s) => sum + ((s['doneMinutes'] as int?) ?? 0),
+      );
 
   double get studyProgress => totalStudyTargetMinutes == 0
       ? 0.0
@@ -567,9 +566,8 @@ class ThalabHubService extends ChangeNotifier {
         now.month,
         now.day,
       ).subtract(Duration(days: i));
-      final done = i == 0
-          ? completedHabitsCount
-          : (habitHistory[dayKey(d)] ?? 0);
+      final done =
+          i == 0 ? completedHabitsCount : (habitHistory[dayKey(d)] ?? 0);
       out.add(MapEntry(d, done));
     }
     return out;
@@ -775,12 +773,63 @@ class ThalabHubService extends ChangeNotifier {
       'secretPass': secretPass ?? '',
       'date': '${now.year}/${now.month}/${now.day}',
       if (expiresInHours != null && expiresInHours > 0)
-        'expiresAtMs': now
-            .add(Duration(hours: expiresInHours))
-            .millisecondsSinceEpoch,
+        'expiresAtMs':
+            now.add(Duration(hours: expiresInHours)).millisecondsSinceEpoch,
     };
     notes.insert(0, note);
     await _saveNotes(prefs);
+    notifyListeners();
+  }
+
+  /// تعديل ملاحظة موجودة (بالمعرّف) مع الإبقاء على التثبيت والتاريخ.
+  Future<bool> updateNote(
+    String id,
+    String title,
+    String body, {
+    String tag = 'شخصي',
+    bool isSecretAccount = false,
+    String? secretUser,
+    String? secretPass,
+    int? expiresInHours,
+  }) async {
+    final i = notes.indexWhere((n) => '${n['id']}' == id);
+    if (i < 0) return false;
+    final prefs = await SharedPreferences.getInstance();
+    final old = notes[i];
+    final now = DateTime.now();
+    final updated = <String, dynamic>{
+      ...old,
+      'title': title.trim().isEmpty ? 'ملاحظة سريعة' : title.trim(),
+      'body': body.trim(),
+      'tag': tag,
+      'isSecretAccount': isSecretAccount,
+      'secretUser': secretUser ?? '',
+      'secretPass': secretPass ?? '',
+      'editedAt': '${now.year}/${now.month}/${now.day}',
+    };
+    updated.remove('expiresAtMs');
+    if (expiresInHours != null && expiresInHours > 0) {
+      updated['expiresAtMs'] =
+          now.add(Duration(hours: expiresInHours)).millisecondsSinceEpoch;
+    }
+    notes[i] = updated;
+    await _saveNotes(prefs);
+    notifyListeners();
+    return true;
+  }
+
+  /// مسح الخزنة بالكامل (الملاحظات، الكبسولات، المفتاح المغلّف، مفتاح البصمة).
+  /// هذا هو المسار الوحيد عند نسيان الرقم: المحتوى مشفّر ولا يوجد التفاف عليه.
+  Future<void> wipeVault() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kNotes);
+    await prefs.remove(_kCapsules);
+    await prefs.remove(_kDekSalt);
+    await prefs.remove(_kDekWrapped);
+    await clearVaultKeyForBiometrics();
+    _vaultKey = null;
+    notes = [];
+    timeCapsules = [];
     notifyListeners();
   }
 
@@ -960,8 +1009,7 @@ class ThalabHubService extends ChangeNotifier {
         await _saveNotes(prefs);
       }
       if (decoded['timeCapsules'] is List && vaultUnlocked) {
-        timeCapsules =
-            List<Map<String, dynamic>>.from(decoded['timeCapsules']);
+        timeCapsules = List<Map<String, dynamic>>.from(decoded['timeCapsules']);
         await _saveCapsules(prefs);
       }
       if (decoded['favoriteTools'] is List) {

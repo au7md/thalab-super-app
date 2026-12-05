@@ -37,6 +37,9 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   bool _ready = false;
   bool _hasPin = false;
   bool _unlocked = false;
+  bool _busy = false; // التحقق من الرقم جارٍ (خارج خيط الواجهة)
+  bool _changingPin = false; // تغيير الرقم بعد إثبات الهوية والخزنة مفتوحة
+  Timer? _clipTimer;
   bool _bioEnabled = false;
   String _entered = '';
   String? _firstPinForCreate; // في إنشاء PIN جديد: نطلب التأكيد
@@ -59,6 +62,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _lockTicker?.cancel();
+    _clipTimer?.cancel();
     super.dispose();
   }
 
@@ -67,8 +71,12 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     // عند إخفاء التطبيق نقفل الخزنة فوراً.
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
-      if (_unlocked && mounted) {
-        setState(() => _unlocked = false);
+      if ((_unlocked || _changingPin) && mounted) {
+        setState(() {
+          _unlocked = false;
+          _changingPin = false;
+          _firstPinForCreate = null;
+        });
         _hub.lockVault();
       }
     }
@@ -80,8 +88,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final ms = prefs.getInt(_kLockUntil) ?? 0;
     if (!mounted) return;
     setState(() {
-      _hasPin =
-          prefs.getString(_kPinHash) != null ||
+      _hasPin = prefs.getString(_kPinHash) != null ||
           prefs.getString(_kLegacyPin) != null;
       _bioEnabled = prefs.getBool(_kBio) ?? false;
       _fails = prefs.getInt(_kFails) ?? 0;
@@ -110,8 +117,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
 
   Future<void> _biometric() async {
     try {
-      final can =
-          await _localAuth.canCheckBiometrics ||
+      final can = await _localAuth.canCheckBiometrics ||
           await _localAuth.isDeviceSupported();
       if (!can) return;
       final ok = await _localAuth.authenticate(
@@ -147,7 +153,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final prefs = await SharedPreferences.getInstance();
     final hash = prefs.getString(_kPinHash);
     if (hash != null) {
-      return PinHash.verify(pin, prefs.getString(_kPinSalt) ?? '', hash);
+      return PinHash.verifyAsync(pin, prefs.getString(_kPinSalt) ?? '', hash);
     }
     // ترحيل من النسخة القديمة
     final legacy = prefs.getString(_kLegacyPin);
@@ -162,29 +168,39 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final prefs = await SharedPreferences.getInstance();
     final salt = PinHash.newSalt();
     await prefs.setString(_kPinSalt, salt);
-    await prefs.setString(_kPinHash, PinHash.hashPin(pin, salt));
+    await prefs.setString(_kPinHash, await PinHash.hashPinAsync(pin, salt));
     await prefs.remove(_kLegacyPin);
     await prefs.setInt(_kFails, 0);
   }
 
   Future<void> _onDigit(String d) async {
-    if (_lockUntil != null) return;
+    if (_lockUntil != null || _busy) return;
     if (_entered.length >= 4) return;
     Haptics.selectionClick();
     setState(() => _entered += d);
     if (_entered.length < 4) return;
 
     final pin = _entered;
-    setState(() => _entered = '');
+    setState(() {
+      _entered = '';
+      _busy = true;
+    });
+    try {
+      await _handlePin(pin);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
-    if (!_hasPin) {
+  Future<void> _handlePin(String pin) async {
+    if (!_hasPin || _changingPin) {
       // إنشاء PIN: إدخال ثم تأكيد
       if (_firstPinForCreate == null) {
         setState(() => _firstPinForCreate = pin);
         _toast('أعد إدخال الرقم للتأكيد');
       } else if (_firstPinForCreate == pin) {
         final keptKey = _hub.vaultUnlocked;
-        await _storePin(pin);
+        // الترتيب مهم: نلفّ المفتاح أولاً، ولا نكتب الرقم الجديد إلا بعد نجاحه.
         final opened =
             keptKey ? await _hub.rewrapVault(pin) : await _hub.unlockVault(pin);
         if (!opened) {
@@ -192,9 +208,11 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           _toast('تعذّر تجهيز تشفير الخزنة، حاول مرة أخرى');
           return;
         }
+        await _storePin(pin);
         if (_bioEnabled) await _hub.storeVaultKeyForBiometrics();
         setState(() {
           _hasPin = true;
+          _changingPin = false;
           _firstPinForCreate = null;
           _unlocked = true;
         });
@@ -241,13 +259,48 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     }
   }
 
-  Future<void> _resetPinDialog() async {
+  /// تغيير الرقم والخزنة مفتوحة: يلزم إثبات هوية الجهاز (بصمة أو قفل الهاتف)،
+  /// وإن لم يكن الجهاز يدعم ذلك يُطلب الرقم الحالي. لا شيء يُحذف قبل نجاح الرقم الجديد.
+  Future<void> _changePin() async {
+    var proven = false;
+    try {
+      final can = await _localAuth.canCheckBiometrics ||
+          await _localAuth.isDeviceSupported();
+      if (can) {
+        proven = await _localAuth.authenticate(
+          localizedReason: 'أكّد هويتك لتغيير رقم الخزنة',
+          options: const AuthenticationOptions(
+            biometricOnly: false,
+            stickyAuth: true,
+          ),
+        );
+      } else {
+        proven = await _askCurrentPin();
+      }
+    } catch (e) {
+      debugPrint('change pin auth: $e');
+      proven = await _askCurrentPin();
+    }
+    if (!proven || !mounted) return;
+    setState(() {
+      _changingPin = true;
+      _firstPinForCreate = null;
+      _unlocked = false; // شاشة إدخال الرقم الجديد؛ المفتاح باقٍ في الذاكرة
+    });
+  }
+
+  Future<bool> _askCurrentPin() async {
+    final c = TextEditingController();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('تغيير الرقم السري'),
-        content: const Text(
-          'سيُحذف الرقم الحالي وتقدر تضع رقماً جديداً. ملاحظاتك وكبسولاتك لا تتأثر: المفتاح يُعاد لفّه على الرقم الجديد.',
+        title: const Text('الرقم السري الحالي'),
+        content: TextField(
+          controller: c,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          maxLength: 4,
+          autofocus: true,
         ),
         actions: [
           TextButton(
@@ -256,21 +309,59 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('متابعة'),
+            child: const Text('تأكيد'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return false;
+    final good = await _verifyStored(c.text);
+    if (!good) _toast('الرقم غير صحيح');
+    return good;
+  }
+
+  /// نسيت الرقم: المحتوى مشفّر بمفتاح مشتق من الرقم، فلا يوجد التفاف عليه.
+  /// الطريق الوحيد مسح الخزنة بالكامل بعد تأكيد صريح.
+  Future<void> _forgotPinDialog() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('نسيت الرقم السري؟'),
+        content: const Text(
+          'لا يمكن استرجاع الرقم، وملاحظاتك مشفّرة به. الخيار الوحيد هو مسح الخزنة بالكامل (كل الملاحظات والكبسولات) ثم البدء برقم جديد. لا يمكن التراجع.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('مسح كل شيء'),
           ),
         ],
       ),
     );
     if (ok != true) return;
+    await _hub.wipeVault();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kPinHash);
     await prefs.remove(_kPinSalt);
     await prefs.remove(_kLegacyPin);
+    await prefs.remove(_kBio);
+    await prefs.remove(_kFails);
+    await prefs.remove(_kLockUntil);
+    if (!mounted) return;
     setState(() {
       _hasPin = false;
       _unlocked = false;
+      _bioEnabled = false;
+      _fails = 0;
+      _lockUntil = null;
       _firstPinForCreate = null;
     });
+    _toast('تم مسح الخزنة. أنشئ رقماً جديداً');
   }
 
   Future<void> _toggleBio() async {
@@ -299,19 +390,18 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
 
   Widget _buildLock(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final creating = !_hasPin;
+    final creating = !_hasPin || _changingPin;
     final locked = _lockUntil != null;
-    final remain = locked
-        ? _lockUntil!.difference(DateTime.now()).inSeconds + 1
-        : 0;
+    final remain =
+        locked ? _lockUntil!.difference(DateTime.now()).inSeconds + 1 : 0;
 
     final title = locked
         ? 'مقفولة مؤقتاً، حاول بعد $remain ث'
         : creating
-        ? (_firstPinForCreate == null
-              ? 'أنشئ رقماً سرياً (4 أرقام)'
-              : 'أعد إدخال الرقم للتأكيد')
-        : 'أدخل الرقم السري';
+            ? (_firstPinForCreate == null
+                ? 'أنشئ رقماً سرياً (4 أرقام)'
+                : 'أعد إدخال الرقم للتأكيد')
+            : 'أدخل الرقم السري';
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -333,7 +423,34 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
               textAlign: TextAlign.center,
               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 18,
+              child: _busy
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: primary,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'جارٍ التحقق...',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: thalabMuted(context),
+                          ),
+                        ),
+                      ],
+                    )
+                  : null,
+            ),
+            const SizedBox(height: 4),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
@@ -395,10 +512,21 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                 ),
               ),
             ),
-            if (_hasPin)
+            if (_changingPin)
               TextButton(
-                onPressed: _resetPinDialog,
-                child: const Text('نسيت الرقم؟ أعد التعيين'),
+                onPressed: _busy
+                    ? null
+                    : () => setState(() {
+                          _changingPin = false;
+                          _firstPinForCreate = null;
+                          _unlocked = true;
+                        }),
+                child: const Text('إلغاء تغيير الرقم'),
+              )
+            else if (_hasPin)
+              TextButton(
+                onPressed: _busy ? null : _forgotPinDialog,
+                child: const Text('نسيت الرقم؟'),
               ),
             const SizedBox(height: 8),
           ],
@@ -453,7 +581,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
               PopupMenuButton<String>(
                 onSelected: (v) {
                   if (v == 'bio') _toggleBio();
-                  if (v == 'pin') _resetPinDialog();
+                  if (v == 'pin') _changePin();
                 },
                 itemBuilder: (_) => [
                   PopupMenuItem(
@@ -538,8 +666,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     for (var i = 0; i < _hub.notes.length; i++) {
       final n = _hub.notes[i];
       final tagOk = _tag == 'الكل' || (n['tag'] ?? 'شخصي') == _tag;
-      final queryOk =
-          q.isEmpty ||
+      final queryOk = q.isEmpty ||
           '${n['title']}'.toLowerCase().contains(q) ||
           '${n['body']}'.toLowerCase().contains(q);
       if (tagOk && queryOk) items.add(MapEntry(i, n));
@@ -642,6 +769,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
               PopupMenuButton<String>(
                 onSelected: (v) async {
                   if (v == 'pin') await _hub.toggleNotePin(index);
+                  if (v == 'edit') _openAddNote(editIndex: index);
                   if (v == 'del') await _confirmDeleteNote(index);
                 },
                 itemBuilder: (_) => [
@@ -651,6 +779,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                       n['pinned'] == true ? 'إلغاء التثبيت' : 'تثبيت',
                     ),
                   ),
+                  const PopupMenuItem(value: 'edit', child: Text('تعديل')),
                   const PopupMenuItem(value: 'del', child: Text('حذف')),
                 ],
               ),
@@ -658,9 +787,33 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           ),
           if ('${n['body']}'.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text(
-              '${n['body']}',
-              style: TextStyle(fontSize: 13, color: thalabMuted(context)),
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => setState(() {
+                revealed ? _revealed.remove(id) : _revealed.add(id);
+              }),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      revealed ? '${n['body']}' : '••••••••••••',
+                      maxLines: revealed ? null : 1,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: thalabMuted(context),
+                        letterSpacing: revealed ? 0 : 2,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    revealed
+                        ? Icons.visibility_off_rounded
+                        : Icons.visibility_rounded,
+                    size: 16,
+                    color: thalabMuted(context),
+                  ),
+                ],
+              ),
             ),
           ],
           if (isAccount) ...[
@@ -704,9 +857,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     String id, {
     bool revealed = false,
   }) {
-    final shown = (isPass && !revealed)
-        ? '••••••••'
-        : (value.isEmpty ? '—' : value);
+    final shown =
+        (isPass && !revealed) ? '••••••••' : (value.isEmpty ? '—' : value);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
@@ -743,7 +895,14 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: value));
                 Haptics.lightImpact();
-                _toast('تم نسخ $label ✓');
+                _toast('تم نسخ $label ✓ (يُمسح من الحافظة بعد 30 ث)');
+                _clipTimer?.cancel();
+                _clipTimer = Timer(const Duration(seconds: 30), () async {
+                  final cur = await Clipboard.getData(Clipboard.kTextPlain);
+                  if (cur?.text == value) {
+                    await Clipboard.setData(const ClipboardData(text: ''));
+                  }
+                });
               },
             ),
         ],
@@ -773,14 +932,27 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     if (ok == true) await _hub.removeNote(index);
   }
 
-  void _openAddNote() {
-    final title = TextEditingController();
-    final body = TextEditingController();
-    final user = TextEditingController();
-    final pass = TextEditingController();
-    String tag = 'شخصي';
-    bool isAccount = false;
+  void _openAddNote({int? editIndex}) {
+    final old = editIndex == null ? null : _hub.notes[editIndex];
+    final title =
+        TextEditingController(text: old == null ? '' : '${old['title']}');
+    final body =
+        TextEditingController(text: old == null ? '' : '${old['body']}');
+    final user = TextEditingController(
+      text: old == null ? '' : '${old['secretUser'] ?? ''}',
+    );
+    final pass = TextEditingController(
+      text: old == null ? '' : '${old['secretPass'] ?? ''}',
+    );
+    String tag = old == null ? 'شخصي' : '${old['tag'] ?? 'شخصي'}';
+    bool isAccount = old != null && old['isSecretAccount'] == true;
     int? expiry;
+    final oldExp = old?['expiresAtMs'] as int?;
+    if (oldExp != null) {
+      final left =
+          ((oldExp - DateTime.now().millisecondsSinceEpoch) / 3600000).ceil();
+      expiry = left <= 1 ? 1 : (left <= 24 ? 24 : 168);
+    }
 
     showModalBottomSheet(
       context: context,
@@ -856,8 +1028,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                           h == null
                               ? 'بدون تدمير ذاتي'
                               : h == 168
-                              ? 'تدمير بعد أسبوع'
-                              : 'تدمير بعد $h س',
+                                  ? 'تدمير بعد أسبوع'
+                                  : 'تدمير بعد $h س',
                         ),
                         selected: expiry == h,
                         onSelected: (_) => setS(() => expiry = h),
@@ -875,18 +1047,32 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                     onPressed: () async {
                       if (title.text.trim().isEmpty && body.text.trim().isEmpty)
                         return;
-                      await _hub.addNote(
-                        title.text,
-                        body.text,
-                        tag: tag,
-                        isSecretAccount: isAccount,
-                        secretUser: user.text.trim(),
-                        secretPass: pass.text,
-                        expiresInHours: expiry,
-                      );
+                      if (old != null) {
+                        await _hub.updateNote(
+                          '${old['id']}',
+                          title.text,
+                          body.text,
+                          tag: tag,
+                          isSecretAccount: isAccount,
+                          secretUser: user.text.trim(),
+                          secretPass: pass.text,
+                          expiresInHours: expiry,
+                        );
+                      } else {
+                        await _hub.addNote(
+                          title.text,
+                          body.text,
+                          tag: tag,
+                          isSecretAccount: isAccount,
+                          secretUser: user.text.trim(),
+                          secretPass: pass.text,
+                          expiresInHours: expiry,
+                        );
+                      }
                       if (ctx.mounted) Navigator.pop(ctx);
                     },
-                    child: const Text('حفظ في الخزنة'),
+                    child:
+                        Text(old == null ? 'حفظ في الخزنة' : 'حفظ التعديلات'),
                   ),
                 ),
               ],
