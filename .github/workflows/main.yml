@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version_tag:
-        description: 'رقم الإصدار (مثال: v1.0.0)'
-        required: true
-        default: 'v1.0.0'
+        description: 'غير مستخدم: النسخ التجريبية تُسمّى تلقائياً test-N ويبقى اسم الإصدار داخل التطبيق 1.0.0'
+        required: false
+        default: 'unused'
       allow_debug_signing:
         description: 'السماح بالتوقيع بمفتاح debug لو أسرار التوقيع ناقصة (لن يتحدّث فوق النسخة المثبتة)'
         type: boolean
@@ -154,7 +154,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          NAME="${VERSION_TAG#v}"
+          NAME="1.0.0"  # التطبيق لم يُنشر بعد: اسم الإصدار ثابت 1.0.0
           # رقم البناء = run_number + 2000، نفس القاعدة المكتوبة في README.
           # بدونه يصبح رقم البناء صغيراً (رقم التشغيل) فلا تُثبَّت النسخة الجديدة
           # فوق نسخة 1.0.0 المثبتة (رقمها 2179) ويظهر خطأ "التطبيق لم يُثبَّت".
@@ -163,12 +163,13 @@ jobs:
             --build-name="$NAME" --build-number="$BUILD_NUMBER"
 
       - name: Rename APK
-        run: mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/app/outputs/flutter-apk/Thalab-${{ github.event.inputs.version_tag }}.apk
+        run: mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/app/outputs/flutter-apk/Thalab-test-${{ github.run_number }}.apk
 
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.version_tag }}
-          name: "إصدار الثعلب ${{ github.event.inputs.version_tag }}"
+          tag_name: test-${{ github.run_number }}
+          prerelease: true
+          name: "Test build ${{ github.run_number }} (1.0.0)"
           body: "بناء تلقائي لتطبيق الثعلب (معمارية arm64-v8a)."
-          files: build/app/outputs/flutter-apk/Thalab-${{ github.event.inputs.version_tag }}.apk
+          files: build/app/outputs/flutter-apk/Thalab-test-${{ github.run_number }}.apk
