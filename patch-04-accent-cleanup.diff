@@ -1,0 +1,1546 @@
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -27,7 +27,9 @@
+ import 'features/rafiq/hijri_events_screen.dart';
+ import 'features/more/more_hub_screen.dart';
+ import 'features/more/academic/academic_hub.dart';
+-import 'features/more/productivity/productivity_suite.dart';
++import 'features/more/productivity/productivity_suite.dart'
++    hide SecureNotesVaultScreen;
++import 'features/more/vault/vault_screen.dart';
+ import 'features/more/system/profile_and_settings.dart';
+ import 'features/media/gallery_screen.dart';
+ import 'features/music/music_studio_screen.dart';
+@@ -785,7 +787,7 @@
+                       style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5)),
+                 ),
+                 Text('$doneDays من 7 أيام كاملة',
+-                    style: const TextStyle(
++                    style: TextStyle(
+                         fontSize: 11.5, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
+               ],
+             ),
+@@ -1157,7 +1159,7 @@
+                     const SizedBox(height: 2),
+                     Text(
+                       _phaseLine(),
+-                      style: const TextStyle(
++                      style: TextStyle(
+                         fontSize: 12.5,
+                         color: ThalabTheme.foxOrange,
+                         fontWeight: FontWeight.w700,
+@@ -1176,7 +1178,7 @@
+                     color: ThalabTheme.foxOrange.withOpacity(0.13),
+                     shape: BoxShape.circle,
+                   ),
+-                  child: const Icon(Icons.notifications_active_rounded,
++                  child: Icon(Icons.notifications_active_rounded,
+                       color: ThalabTheme.foxOrange, size: 23),
+                 ),
+               ),
+--- a/lib/core/theme.dart
++++ b/lib/core/theme.dart
+@@ -66,8 +66,10 @@
+ class ThalabTheme {
+   static const Color creamBackground = Color(0xFFFFF8F0);
+   static const Color cardSurface = Color(0xFFFFFFFF);
+-  static const Color foxOrange = Color(0xFFE86A17);
+-  static const Color foxOrangeLight = Color(0xFFFF8C3B);
++  /// لون التمييز الحالي (يتبع الأكسنت الذي اختاره المستخدم في الإعدادات).
++  static Color get foxOrange => ThemeController.instance.accent.value.primary;
++  static Color get foxOrangeLight =>
++      ThemeController.instance.accent.value.secondary;
+   static const Color darkSlate = Color(0xFF22252A);
+   static const Color mutedSlate = Color(0xFF6B7280);
+   static const Color softBorder = Color(0xFFF2E6D8);
+--- a/lib/widgets/floating_nav_bar.dart
++++ b/lib/widgets/floating_nav_bar.dart
+@@ -76,7 +76,7 @@
+                   padding: const EdgeInsets.all(6),
+                   child: DecoratedBox(
+                     decoration: BoxDecoration(
+-                      gradient: const LinearGradient(
++                      gradient: LinearGradient(
+                         colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+                         begin: Alignment.topRight,
+                         end: Alignment.bottomLeft,
+--- a/lib/features/rafiq/adhan_diagnostics_screen.dart
++++ b/lib/features/rafiq/adhan_diagnostics_screen.dart
+@@ -106,7 +106,7 @@
+         crossAxisAlignment: CrossAxisAlignment.start,
+         children: [
+           Text(title,
+-              style: const TextStyle(
++              style: TextStyle(
+                   fontWeight: FontWeight.w800, fontSize: 15, color: ThalabTheme.foxOrange)),
+           const SizedBox(height: 8),
+           ...children,
+@@ -155,7 +155,7 @@
+         ],
+       ),
+       body: _loading
+-          ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
++          ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+           : ListView(
+               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+               children: [
+--- a/lib/features/rafiq/quran_screen.dart
++++ b/lib/features/rafiq/quran_screen.dart
+@@ -348,7 +348,7 @@
+                                 value: v,
+                                 strokeWidth: 9,
+                                 backgroundColor: _borderColor,
+-                                valueColor: const AlwaysStoppedAnimation<Color>(
++                                valueColor: AlwaysStoppedAnimation<Color>(
+                                     ThalabTheme.foxOrange),
+                               ),
+                             ),
+@@ -450,7 +450,7 @@
+                               ],
+                             ),
+                           ),
+-                          const Icon(Icons.arrow_back_rounded, color: ThalabTheme.foxOrange),
++                          Icon(Icons.arrow_back_rounded, color: ThalabTheme.foxOrange),
+                           Expanded(
+                             child: Column(
+                               crossAxisAlignment: CrossAxisAlignment.end,
+@@ -542,7 +542,7 @@
+                 children: sorted.map((p) {
+                   final surahNum = quran.getPageData(p).first['surah'] as int;
+                   return ActionChip(
+-                    avatar: const Icon(Icons.bookmark_rounded, size: 16, color: ThalabTheme.foxOrange),
++                    avatar: Icon(Icons.bookmark_rounded, size: 16, color: ThalabTheme.foxOrange),
+                     label: Text('ص $p (${quran.getSurahNameArabic(surahNum)})'),
+                     onPressed: () {
+                       Navigator.pop(context);
+@@ -701,7 +701,7 @@
+       ),
+       child: Row(
+         children: [
+-          const SizedBox(
++          SizedBox(
+             width: 16,
+             height: 16,
+             child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange),
+@@ -782,7 +782,7 @@
+       child: Container(
+         padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+         decoration: BoxDecoration(
+-          gradient: const LinearGradient(
++          gradient: LinearGradient(
+             colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+             begin: Alignment.topRight,
+             end: Alignment.bottomLeft,
+@@ -804,7 +804,7 @@
+                   width: 38,
+                   height: 38,
+                   decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+-                  child: const Icon(Icons.play_arrow_rounded, color: ThalabTheme.foxOrange, size: 24),
++                  child: Icon(Icons.play_arrow_rounded, color: ThalabTheme.foxOrange, size: 24),
+                 ),
+                 const SizedBox(width: 12),
+                 Expanded(
+@@ -2562,7 +2562,7 @@
+                     ),
+                     child: Text(
+                       m.title,
+-                      style: const TextStyle(
++                      style: TextStyle(
+                         fontSize: 10.5,
+                         fontWeight: FontWeight.w800,
+                         color: ThalabTheme.foxOrange,
+@@ -2766,7 +2766,7 @@
+       if (query.isNotEmpty)
+         IconButton(
+           tooltip: 'مسح',
+-          icon: const Icon(Icons.clear_rounded, color: ThalabTheme.foxOrange),
++          icon: Icon(Icons.clear_rounded, color: ThalabTheme.foxOrange),
+           onPressed: () => query = '',
+         ),
+     ];
+--- a/lib/features/rafiq/qibla_screen.dart
++++ b/lib/features/rafiq/qibla_screen.dart
+@@ -159,7 +159,7 @@
+                   return ListTile(
+                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                     tileColor: _innerBg,
+-                    leading: const Icon(Icons.location_city_rounded, color: ThalabTheme.foxOrange),
++                    leading: Icon(Icons.location_city_rounded, color: ThalabTheme.foxOrange),
+                     title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                     onTap: () async {
+                       final prefs = await SharedPreferences.getInstance();
+@@ -196,18 +196,18 @@
+         actions: [
+           IconButton(
+             tooltip: 'اختيار المدينة أوفلاين',
+-            icon: const Icon(Icons.edit_location_alt_rounded, color: ThalabTheme.foxOrange),
++            icon: Icon(Icons.edit_location_alt_rounded, color: ThalabTheme.foxOrange),
+             onPressed: _openCityPickerSheet,
+           ),
+           IconButton(
+             tooltip: 'تحديث الموقع (GPS)',
+             icon: _isUpdating
+-                ? const SizedBox(
++                ? SizedBox(
+                     width: 18,
+                     height: 18,
+                     child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange),
+                   )
+-                : const Icon(Icons.my_location_rounded, color: ThalabTheme.foxOrange),
++                : Icon(Icons.my_location_rounded, color: ThalabTheme.foxOrange),
+             onPressed: _refreshLocation,
+           ),
+         ],
+@@ -272,7 +272,7 @@
+                                   const SizedBox(height: 3),
+                                   Row(
+                                     children: [
+-                                      const Icon(Icons.location_on_rounded,
++                                      Icon(Icons.location_on_rounded,
+                                           size: 14, color: ThalabTheme.foxOrange),
+                                       const SizedBox(width: 4),
+                                       Flexible(
+--- a/lib/features/rafiq/adhkar_screen.dart
++++ b/lib/features/rafiq/adhkar_screen.dart
+@@ -279,7 +279,7 @@
+                         const SnackBar(content: Text('تم نسخ الاسم ومعناه')),
+                       );
+                     },
+-                    icon: const Icon(Icons.copy_rounded, color: ThalabTheme.foxOrange),
++                    icon: Icon(Icons.copy_rounded, color: ThalabTheme.foxOrange),
+                     label: const Text('نسخ'),
+                   ),
+                 ),
+@@ -344,7 +344,7 @@
+           if (!isNamesTab)
+             IconButton(
+               tooltip: 'تصفير عداد القسم',
+-              icon: const Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
++              icon: Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
+               onPressed: _resetTabProgress,
+             ),
+         ],
+@@ -429,7 +429,7 @@
+                     ? 'ابحث باسم من أسماء الله أو معناه...'
+                     : 'ابحث في الأذكار أو الأدعية أو الأبواب...',
+                 hintStyle: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
+-                prefixIcon: const Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
++                prefixIcon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
+                 suffixIcon: _searchQuery.isNotEmpty
+                     ? IconButton(
+                         icon: const Icon(Icons.clear_rounded, size: 18),
+@@ -547,7 +547,7 @@
+                                 minHeight: 7,
+                                 backgroundColor: _borderColor,
+                                 valueColor:
+-                                    const AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
++                                    AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
+                               ),
+                             ),
+                           ),
+@@ -563,7 +563,7 @@
+                       ),
+                       child: Text(
+                         items.isEmpty ? '0/0' : '${_currentCardIndex + 1}/${items.length}',
+-                        style: const TextStyle(
++                        style: TextStyle(
+                           fontSize: 12,
+                           color: ThalabTheme.foxOrange,
+                           fontWeight: FontWeight.w900,
+@@ -645,7 +645,7 @@
+                                                 : item.category,
+                                             maxLines: 1,
+                                             overflow: TextOverflow.ellipsis,
+-                                            style: const TextStyle(
++                                            style: TextStyle(
+                                               color: ThalabTheme.foxOrange,
+                                               fontSize: 12,
+                                               fontWeight: FontWeight.bold,
+@@ -741,7 +741,7 @@
+                                       if (index > 0)
+                                         IconButton(
+                                           tooltip: 'السابق',
+-                                          icon: const Icon(Icons.arrow_back_ios_new_rounded,
++                                          icon: Icon(Icons.arrow_back_ios_new_rounded,
+                                               color: ThalabTheme.foxOrange),
+                                           onPressed: () {
+                                             _pageController.previousPage(
+@@ -854,7 +854,7 @@
+                                       if (index + 1 < items.length)
+                                         IconButton(
+                                           tooltip: 'التالي',
+-                                          icon: const Icon(Icons.arrow_forward_ios_rounded,
++                                          icon: Icon(Icons.arrow_forward_ios_rounded,
+                                               color: ThalabTheme.foxOrange),
+                                           onPressed: () {
+                                             _pageController.nextPage(
+--- a/lib/features/rafiq/ramadan_mode_screen.dart
++++ b/lib/features/rafiq/ramadan_mode_screen.dart
+@@ -159,7 +159,7 @@
+       backgroundColor: Colors.transparent,
+       appBar: AppBar(title: const Text('وضع رمضان')),
+       body: !_loaded
+-          ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
++          ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+           : ListView(
+               padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+               children: [
+@@ -307,7 +307,7 @@
+               value: (dayNo / ramadanDaysCount).clamp(0.0, 1.0).toDouble(),
+               minHeight: 6,
+               backgroundColor: ThalabTheme.foxOrange.withOpacity(0.14),
+-              valueColor: const AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
++              valueColor: AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
+             ),
+           ),
+           const SizedBox(height: 14),
+@@ -379,7 +379,7 @@
+     required String subtitle,
+     required VoidCallback onTap,
+   }) {
+-    const color = ThalabTheme.foxOrange;
++    final color = ThalabTheme.foxOrange;
+     return InkWell(
+       borderRadius: BorderRadius.circular(18),
+       onTap: onTap,
+--- a/lib/features/rafiq/notifications_hub_screen.dart
++++ b/lib/features/rafiq/notifications_hub_screen.dart
+@@ -334,7 +334,7 @@
+               ),
+               child: Row(
+                 children: [
+-                  const Icon(Icons.vibration_rounded, color: ThalabTheme.foxOrange, size: 20),
++                  Icon(Icons.vibration_rounded, color: ThalabTheme.foxOrange, size: 20),
+                   const SizedBox(width: 10),
+                   Expanded(
+                     child: Text(
+@@ -624,7 +624,7 @@
+               text,
+               maxLines: 1,
+               overflow: TextOverflow.ellipsis,
+-              style: const TextStyle(
++              style: TextStyle(
+                   fontSize: 11, fontWeight: FontWeight.w700, color: ThalabTheme.foxOrange),
+             ),
+           ),
+@@ -668,7 +668,7 @@
+               tooltip: 'تغيير الموعد',
+               visualDensity: VisualDensity.compact,
+               onPressed: onTimeTap,
+-              icon: const Icon(Icons.schedule_rounded, color: ThalabTheme.foxOrange, size: 20),
++              icon: Icon(Icons.schedule_rounded, color: ThalabTheme.foxOrange, size: 20),
+             ),
+           Switch(
+             value: value,
+@@ -714,14 +714,14 @@
+                 children: [
+                   Row(
+                     children: [
+-                      const Icon(Icons.volume_up_rounded, color: ThalabTheme.foxOrange),
++                      Icon(Icons.volume_up_rounded, color: ThalabTheme.foxOrange),
+                       const SizedBox(width: 10),
+                       const Expanded(
+                         child: Text('مستوى صوت المؤذن',
+                             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                       ),
+                       Text('$_volumePct%',
+-                          style: const TextStyle(
++                          style: TextStyle(
+                               fontWeight: FontWeight.w900, color: ThalabTheme.foxOrange)),
+                     ],
+                   ),
+@@ -842,7 +842,7 @@
+                     child: OutlinedButton.icon(
+                       style: OutlinedButton.styleFrom(
+                         foregroundColor: ThalabTheme.foxOrange,
+-                        side: const BorderSide(color: ThalabTheme.foxOrange),
++                        side: BorderSide(color: ThalabTheme.foxOrange),
+                         minimumSize: const Size(0, 46),
+                       ),
+                       onPressed: () async {
+--- a/lib/features/rafiq/verse_card.dart
++++ b/lib/features/rafiq/verse_card.dart
+@@ -630,7 +630,7 @@
+                     child: Text(
+                       _note!,
+                       textAlign: TextAlign.center,
+-                      style: const TextStyle(fontSize: 12, color: ThalabTheme.foxOrange),
++                      style: TextStyle(fontSize: 12, color: ThalabTheme.foxOrange),
+                     ),
+                   ),
+                 Row(
+@@ -658,7 +658,7 @@
+                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                         ),
+                         onPressed: _shareText,
+-                        icon: const Icon(Icons.notes_rounded, size: 18, color: ThalabTheme.foxOrange),
++                        icon: Icon(Icons.notes_rounded, size: 18, color: ThalabTheme.foxOrange),
+                         label: const Text('مشاركة نص'),
+                       ),
+                     ),
+--- a/lib/features/rafiq/tasbih_screen.dart
++++ b/lib/features/rafiq/tasbih_screen.dart
+@@ -341,7 +341,7 @@
+                   ),
+                   child: Text(
+                     'الحالي: $_tasbihTarget',
+-                    style: const TextStyle(
++                    style: TextStyle(
+                       color: ThalabTheme.foxOrange,
+                       fontWeight: FontWeight.bold,
+                       fontSize: 12,
+@@ -446,7 +446,7 @@
+           ),
+           IconButton(
+             tooltip: 'إضافة ذكر مخصص',
+-            icon: const Icon(Icons.add_circle_outline_rounded, color: ThalabTheme.foxOrange),
++            icon: Icon(Icons.add_circle_outline_rounded, color: ThalabTheme.foxOrange),
+             onPressed: _openAddCustomPhraseDialog,
+           ),
+         ],
+@@ -623,7 +623,7 @@
+                 OutlinedButton.icon(
+                   style: OutlinedButton.styleFrom(
+                     foregroundColor: ThalabTheme.foxOrange,
+-                    side: const BorderSide(color: ThalabTheme.foxOrange),
++                    side: BorderSide(color: ThalabTheme.foxOrange),
+                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                   ),
+@@ -640,7 +640,7 @@
+                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                   ),
+                   onPressed: _openTargetSelectorSheet,
+-                  icon: const Icon(Icons.flag_rounded, size: 19, color: ThalabTheme.foxOrange),
++                  icon: Icon(Icons.flag_rounded, size: 19, color: ThalabTheme.foxOrange),
+                   label: Text('الهدف: $_tasbihTarget',
+                       style: const TextStyle(fontWeight: FontWeight.bold)),
+                 ),
+@@ -857,7 +857,7 @@
+                       value: progress,
+                       minHeight: 6,
+                       backgroundColor: Colors.white12,
+-                      valueColor: const AlwaysStoppedAnimation(ThalabTheme.foxOrange),
++                      valueColor: AlwaysStoppedAnimation(ThalabTheme.foxOrange),
+                     ),
+                   ),
+ 
+@@ -866,7 +866,7 @@
+                     height: 96,
+                     decoration: BoxDecoration(
+                       shape: BoxShape.circle,
+-                      gradient: const LinearGradient(
++                      gradient: LinearGradient(
+                         colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+                         begin: Alignment.topLeft,
+                         end: Alignment.bottomRight,
+--- a/lib/features/rafiq/prayer_times_screen.dart
++++ b/lib/features/rafiq/prayer_times_screen.dart
+@@ -365,7 +365,7 @@
+                   TextField(
+                     decoration: InputDecoration(
+                       hintText: 'ابحث عن محافظتك أو مدينتك (بدون إنترنت)...',
+-                      prefixIcon: const Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
++                      prefixIcon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
+                       filled: true,
+                       fillColor: _innerBg,
+                       border: OutlineInputBorder(
+@@ -406,7 +406,7 @@
+                             style: const TextStyle(fontSize: 11),
+                           ),
+                           trailing: isSelected
+-                              ? const Icon(Icons.check_circle_rounded, color: ThalabTheme.foxOrange)
++                              ? Icon(Icons.check_circle_rounded, color: ThalabTheme.foxOrange)
+                               : null,
+                           onTap: () async {
+                             Navigator.pop(ctx);
+@@ -639,7 +639,7 @@
+         actions: [
+           IconButton(
+             tooltip: 'مركز الإشعارات وتخصيص الأذان',
+-            icon: const Icon(Icons.notifications_active_rounded, color: ThalabTheme.foxOrange),
++            icon: Icon(Icons.notifications_active_rounded, color: ThalabTheme.foxOrange),
+             onPressed: () => Navigator.push(
+               context,
+               MaterialPageRoute(builder: (_) => const NotificationsHubScreen()),
+@@ -1094,11 +1094,11 @@
+                   child: Row(
+                     mainAxisSize: MainAxisSize.min,
+                     children: [
+-                      const Icon(Icons.stars_rounded, color: ThalabTheme.foxOrange, size: 17),
++                      Icon(Icons.stars_rounded, color: ThalabTheme.foxOrange, size: 17),
+                       const SizedBox(width: 4),
+                       Text(
+                         '$_totalPrayerPoints نقطة',
+-                        style: const TextStyle(
++                        style: TextStyle(
+                           color: ThalabTheme.foxOrange,
+                           fontWeight: FontWeight.w900,
+                           fontSize: 12.5,
+@@ -1554,7 +1554,7 @@
+           ),
+           child: Text(
+             timeWindow,
+-            style: const TextStyle(
++            style: TextStyle(
+               color: ThalabTheme.foxOrange,
+               fontWeight: FontWeight.bold,
+               fontSize: 11.5,
+--- a/lib/features/rafiq/hijri_events_screen.dart
++++ b/lib/features/rafiq/hijri_events_screen.dart
+@@ -544,7 +544,7 @@
+                   color: ThalabTheme.foxOrange.withOpacity(0.12),
+                   shape: BoxShape.circle,
+                 ),
+-                child: const Icon(Icons.brightness_3_rounded, color: ThalabTheme.foxOrange, size: 22),
++                child: Icon(Icons.brightness_3_rounded, color: ThalabTheme.foxOrange, size: 22),
+               ),
+               const SizedBox(width: 12),
+               Expanded(
+@@ -575,7 +575,7 @@
+                 ),
+                 child: Text(
+                   daysToWhiteDays == 0 ? 'الآن' : _afterDaysAr(daysToWhiteDays),
+-                  style: const TextStyle(
++                  style: TextStyle(
+                     color: ThalabTheme.foxOrange,
+                     fontWeight: FontWeight.bold,
+                     fontSize: 11.5,
+@@ -731,7 +731,7 @@
+             children: [
+               IconButton(
+                 tooltip: 'الشهر السابق',
+-                icon: const Icon(Icons.chevron_right_rounded, color: ThalabTheme.foxOrange, textDirection: TextDirection.ltr),
++                icon: Icon(Icons.chevron_right_rounded, color: ThalabTheme.foxOrange, textDirection: TextDirection.ltr),
+                 onPressed: () {
+                   setState(() {
+                     if (_viewHijriMonth == 1) {
+@@ -769,7 +769,7 @@
+                           _selectedHijriDay = todayH.hDay;
+                         });
+                       },
+-                      child: const Text(
++                      child: Text(
+                         'العودة لليوم',
+                         style: TextStyle(
+                           fontSize: 12,
+@@ -782,7 +782,7 @@
+               ),
+               IconButton(
+                 tooltip: 'الشهر التالي',
+-                icon: const Icon(Icons.chevron_left_rounded, color: ThalabTheme.foxOrange, textDirection: TextDirection.ltr),
++                icon: Icon(Icons.chevron_left_rounded, color: ThalabTheme.foxOrange, textDirection: TextDirection.ltr),
+                 onPressed: () {
+                   setState(() {
+                     if (_viewHijriMonth == 12) {
+@@ -912,7 +912,7 @@
+                     label: 'اليوم',
+                   ),
+                   _LegendDot(color: ThalabTheme.foxOrange.withOpacity(0.35), label: 'الأيام البيض'),
+-                  const _LegendDot(color: ThalabTheme.foxOrange, label: 'مناسبة دينية'),
++                  _LegendDot(color: ThalabTheme.foxOrange, label: 'مناسبة دينية'),
+                 ],
+               ),
+             ],
+@@ -939,7 +939,7 @@
+                   ),
+                   Text(
+                     _formatGregorianAr(selectedGregorian),
+-                    style: const TextStyle(
++                    style: TextStyle(
+                       color: ThalabTheme.foxOrange,
+                       fontWeight: FontWeight.bold,
+                       fontSize: 12.5,
+@@ -962,7 +962,7 @@
+                       children: [
+                         Text(
+                           ev.title,
+-                          style: const TextStyle(
++                          style: TextStyle(
+                             fontWeight: FontWeight.bold,
+                             color: ThalabTheme.foxOrange,
+                           ),
+@@ -974,7 +974,7 @@
+                   ),
+                 )
+               else if (selectedDaySafe == 13 || selectedDaySafe == 14 || selectedDaySafe == 15)
+-                const Text(
++                Text(
+                   'يوم من الأيام البيض المباركة — يُستحب صيامه.',
+                   style: TextStyle(fontSize: 13, color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold),
+                 )
+@@ -1113,7 +1113,7 @@
+                 tooltip: 'تغيير الموعد',
+                 visualDensity: VisualDensity.compact,
+                 onPressed: onTimeTap,
+-                icon: const Icon(Icons.schedule_rounded, color: ThalabTheme.foxOrange, size: 20),
++                icon: Icon(Icons.schedule_rounded, color: ThalabTheme.foxOrange, size: 20),
+               ),
+             Switch(
+               value: value,
+--- a/lib/features/music/voice_recorder_screen.dart
++++ b/lib/features/music/voice_recorder_screen.dart
+@@ -578,7 +578,7 @@
+             const SizedBox(height: 18),
+             Row(
+               children: [
+-                const Icon(Icons.folder_special_rounded, size: 19, color: ThalabTheme.foxOrange),
++                Icon(Icons.folder_special_rounded, size: 19, color: ThalabTheme.foxOrange),
+                 const SizedBox(width: 7),
+                 Text('تسجيلاتي (${_recs.length})',
+                     style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+@@ -589,7 +589,7 @@
+                 style: TextStyle(color: thalabMuted(context), fontSize: 11.5)),
+             const SizedBox(height: 10),
+             if (_loading)
+-              const Padding(
++              Padding(
+                 padding: EdgeInsets.all(30),
+                 child: Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange)),
+               )
+@@ -688,7 +688,7 @@
+               children: _bookmarksSec
+                   .map((s) => Chip(
+                         visualDensity: VisualDensity.compact,
+-                        avatar: const Icon(Icons.flag_rounded, size: 14, color: ThalabTheme.foxOrange),
++                        avatar: Icon(Icons.flag_rounded, size: 14, color: ThalabTheme.foxOrange),
+                         label: Text(
+                           AudioStudioUtils.clock(s.toDouble(), hundredths: false),
+                           textDirection: TextDirection.ltr,
+@@ -739,7 +739,7 @@
+                 IconButton(
+                   tooltip: 'علامة مرجعية',
+                   iconSize: 28,
+-                  icon: const Icon(Icons.flag_rounded, color: ThalabTheme.foxOrange),
++                  icon: Icon(Icons.flag_rounded, color: ThalabTheme.foxOrange),
+                   onPressed: () {
+                     HapticFeedback.selectionClick();
+                     setState(() => _bookmarksSec.add(_stopwatch.elapsed.inSeconds));
+@@ -804,7 +804,7 @@
+               ),
+               IconButton(
+                 tooltip: 'قص وتحرير',
+-                icon: const Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange, size: 21),
++                icon: Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange, size: 21),
+                 onPressed: () => _openTrimmer(r),
+               ),
+               PopupMenuButton<String>(
+--- a/lib/features/music/audio_trimmer_screen.dart
++++ b/lib/features/music/audio_trimmer_screen.dart
+@@ -375,14 +375,14 @@
+                 const SizedBox(height: 12),
+                 ListTile(
+                   contentPadding: EdgeInsets.zero,
+-                  leading: const Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange),
++                  leading: Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange),
+                   title: const Text('احفظ الجزء المحدد فقط'),
+                   subtitle: const Text('قص الأطراف ثم الحفظ'),
+                   onTap: () => Navigator.pop(ctx, 'trim'),
+                 ),
+                 ListTile(
+                   contentPadding: EdgeInsets.zero,
+-                  leading: const Icon(Icons.audio_file_rounded, color: ThalabTheme.foxOrange),
++                  leading: Icon(Icons.audio_file_rounded, color: ThalabTheme.foxOrange),
+                   title: const Text('احفظ الملف كما هو'),
+                   subtitle: const Text('تجاهل التحديد الحالي'),
+                   onTap: () => Navigator.pop(ctx, 'asis'),
+@@ -486,7 +486,7 @@
+             ),
+             TextButton(
+               onPressed: (_busy || !_ready) ? null : _save,
+-              child: const Text(
++              child: Text(
+                 'حفظ',
+                 style: TextStyle(
+                   color: ThalabTheme.foxOrange,
+@@ -500,7 +500,7 @@
+         body: _loadError != null
+             ? Center(child: Text(_loadError!, style: TextStyle(color: thalabMuted(context))))
+             : !_ready
+-                ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
++                ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                 : Stack(
+                     children: [
+                       _buildContent(context),
+@@ -525,7 +525,7 @@
+           child: Column(
+             mainAxisSize: MainAxisSize.min,
+             children: [
+-              const CircularProgressIndicator(color: ThalabTheme.foxOrange),
++              CircularProgressIndicator(color: ThalabTheme.foxOrange),
+               const SizedBox(height: 14),
+               Text(_busyLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
+             ],
+@@ -542,7 +542,7 @@
+       children: [
+         Row(
+           children: [
+-            const Icon(Icons.graphic_eq_rounded, color: ThalabTheme.foxOrange, size: 20),
++            Icon(Icons.graphic_eq_rounded, color: ThalabTheme.foxOrange, size: 20),
+             const SizedBox(width: 8),
+             Expanded(
+               child: Text(
+@@ -561,7 +561,7 @@
+                 ),
+                 child: Text(
+                   'تعديلات: ${_undo.length}',
+-                  style: const TextStyle(
++                  style: TextStyle(
+                     color: ThalabTheme.foxOrange,
+                     fontSize: 11,
+                     fontWeight: FontWeight.w800,
+@@ -775,7 +775,7 @@
+         children: [
+           Row(
+             children: [
+-              const Icon(Icons.tune_rounded, size: 18, color: ThalabTheme.foxOrange),
++              Icon(Icons.tune_rounded, size: 18, color: ThalabTheme.foxOrange),
+               const SizedBox(width: 6),
+               const Expanded(
+                 child: Text('ضبط دقيق', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+@@ -864,7 +864,7 @@
+       child: Column(
+         crossAxisAlignment: CrossAxisAlignment.start,
+         children: [
+-          const Row(
++          Row(
+             children: [
+               Icon(Icons.flag_rounded, size: 18, color: ThalabTheme.foxOrange),
+               SizedBox(width: 6),
+@@ -901,7 +901,7 @@
+                   child: Row(
+                     mainAxisSize: MainAxisSize.min,
+                     children: [
+-                      const Icon(Icons.flag_rounded, size: 14, color: ThalabTheme.foxOrange),
++                      Icon(Icons.flag_rounded, size: 14, color: ThalabTheme.foxOrange),
+                       const SizedBox(width: 5),
+                       Text(
+                         AudioStudioUtils.clock(s.toDouble(), hundredths: false),
+--- a/lib/features/music/music_studio_screen.dart
++++ b/lib/features/music/music_studio_screen.dart
+@@ -244,7 +244,7 @@
+             backgroundColor: Colors.transparent,
+             appBar: _selecting ? _buildSelectionBar() : _buildAppBar(),
+             body: c.isLoading && c.tracks.isEmpty
+-                ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
++                ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                 : Column(
+                     children: [
+                       if (!_inSubView) _buildQuickCards(),
+@@ -271,7 +271,7 @@
+       actions: [
+         if (_tab == 3 && _playlist != null)
+           PopupMenuButton<String>(
+-            icon: const Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
++            icon: Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
+             onSelected: (v) async {
+               final name = _playlist!;
+               if (v == 'rename') {
+@@ -291,7 +291,7 @@
+           ),
+         PopupMenuButton<String>(
+           tooltip: 'ترتيب',
+-          icon: const Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
++          icon: Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
+           color: _cardBg,
+           initialValue: _sort,
+           onSelected: _setSort,
+@@ -307,7 +307,7 @@
+         ),
+         IconButton(
+           tooltip: 'تحديث المكتبة',
+-          icon: const Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
++          icon: Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
+           onPressed: () => c.loadLibrary(),
+         ),
+         AnimatedBuilder(
+@@ -331,12 +331,12 @@
+       actions: [
+         IconButton(
+           tooltip: 'تحديد الكل',
+-          icon: const Icon(Icons.select_all_rounded, color: ThalabTheme.foxOrange),
++          icon: Icon(Icons.select_all_rounded, color: ThalabTheme.foxOrange),
+           onPressed: () => setState(() => _selected.addAll(_visibleTracks().map((t) => t.id))),
+         ),
+         IconButton(
+           tooltip: 'تشغيل المحدد',
+-          icon: const Icon(Icons.play_arrow_rounded, color: ThalabTheme.foxOrange),
++          icon: Icon(Icons.play_arrow_rounded, color: ThalabTheme.foxOrange),
+           onPressed: () {
+             c.playList(sel, 0);
+             setState(_selected.clear);
+@@ -344,14 +344,14 @@
+         ),
+         IconButton(
+           tooltip: 'إضافة لقائمة تشغيل',
+-          icon: const Icon(Icons.playlist_add_rounded, color: ThalabTheme.foxOrange),
++          icon: Icon(Icons.playlist_add_rounded, color: ThalabTheme.foxOrange),
+           onPressed: () async {
+             await showAddToPlaylistSheet(context, sel);
+             if (mounted) setState(_selected.clear);
+           },
+         ),
+         PopupMenuButton<String>(
+-          icon: const Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
++          icon: Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
+           onSelected: (v) async {
+             if (v == 'queue') {
+               for (final t in sel) {
+@@ -436,7 +436,7 @@
+         decoration: InputDecoration(
+           hintText: _folder != null ? 'ابحث داخل $_folder...' : 'ابحث بالاسم أو المجلد أو المؤدي...',
+           hintStyle: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
+-          prefixIcon: const Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
++          prefixIcon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
+           suffixIcon: _query.isNotEmpty
+               ? IconButton(
+                   icon: const Icon(Icons.clear_rounded, size: 18),
+@@ -603,8 +603,8 @@
+       subtitle: sub,
+       action: OutlinedButton.icon(
+         onPressed: () => c.loadLibrary(),
+-        icon: const Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
+-        label: const Text('إعادة فحص صوتيات الجهاز', style: TextStyle(color: ThalabTheme.foxOrange)),
++        icon: Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
++        label: Text('إعادة فحص صوتيات الجهاز', style: TextStyle(color: ThalabTheme.foxOrange)),
+       ),
+     );
+   }
+@@ -746,7 +746,7 @@
+         OutlinedButton.icon(
+           style: OutlinedButton.styleFrom(
+             minimumSize: const Size(0, 48),
+-            side: const BorderSide(color: ThalabTheme.foxOrange),
++            side: BorderSide(color: ThalabTheme.foxOrange),
+             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+           ),
+           onPressed: () async {
+@@ -757,8 +757,8 @@
+               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('الاسم مستخدم بالفعل')));
+             }
+           },
+-          icon: const Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
+-          label: const Text('إنشاء قائمة تشغيل جديدة',
++          icon: Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
++          label: Text('إنشاء قائمة تشغيل جديدة',
+               style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.w800)),
+         ),
+         const SizedBox(height: 12),
+@@ -809,7 +809,7 @@
+                     ),
+                     IconButton(
+                       tooltip: 'تشغيل',
+-                      icon: const Icon(Icons.play_circle_fill_rounded, color: ThalabTheme.foxOrange, size: 32),
++                      icon: Icon(Icons.play_circle_fill_rounded, color: ThalabTheme.foxOrange, size: 32),
+                       onPressed: () {
+                         if (list.isEmpty) {
+                           ScaffoldMessenger.of(context)
+@@ -927,7 +927,7 @@
+                           : (pos.inMilliseconds / dur.inMilliseconds).clamp(0.0, 1.0).toDouble(),
+                       minHeight: 3,
+                       backgroundColor: Colors.white.withOpacity(0.18),
+-                      valueColor: const AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
++                      valueColor: AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
+                     ),
+                   ),
+                 ),
+@@ -1150,7 +1150,7 @@
+             Icon(icon, size: 18, color: ThalabTheme.foxOrange),
+             const SizedBox(width: 4),
+             Text(label,
+-                style: const TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.w800, fontSize: 12)),
++                style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.w800, fontSize: 12)),
+           ],
+         ),
+       ),
+@@ -1229,7 +1229,7 @@
+       padding: const EdgeInsets.all(2),
+       decoration: BoxDecoration(color: Colors.white.withOpacity(0.18), borderRadius: BorderRadius.circular(12)),
+       child: picks.isEmpty
+-          ? const Icon(Icons.folder_rounded, color: ThalabTheme.foxOrange, size: 22)
++          ? Icon(Icons.folder_rounded, color: ThalabTheme.foxOrange, size: 22)
+           : picks.length == 1
+               ? Container(
+                   decoration: BoxDecoration(
+--- a/lib/features/music/music_sheets.dart
++++ b/lib/features/music/music_sheets.dart
+@@ -312,8 +312,8 @@
+                           messenger.showSnackBar(SnackBar(content: Text('أُضيفت إلى "$name" ✓')));
+                           if (ctx.mounted) Navigator.pop(ctx);
+                         },
+-                        icon: const Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
+-                        label: const Text('جديدة', style: TextStyle(color: ThalabTheme.foxOrange)),
++                        icon: Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
++                        label: Text('جديدة', style: TextStyle(color: ThalabTheme.foxOrange)),
+                       ),
+                     ],
+                   ),
+@@ -499,7 +499,7 @@
+           crossAxisAlignment: CrossAxisAlignment.start,
+           children: [
+             _handle(ctx),
+-            const Row(
++            Row(
+               children: [
+                 Icon(Icons.spa_rounded, color: ThalabTheme.foxOrange),
+                 SizedBox(width: 8),
+@@ -749,13 +749,13 @@
+                           Text(t.folder,
+                               maxLines: 1,
+                               overflow: TextOverflow.ellipsis,
+-                              style: const TextStyle(color: ThalabTheme.foxOrange, fontSize: 11.5)),
++                              style: TextStyle(color: ThalabTheme.foxOrange, fontSize: 11.5)),
+                         ],
+                       ),
+                     ),
+                     IconButton(
+                       tooltip: 'قص وتحرير',
+-                      icon: const Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange),
++                      icon: Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange),
+                       onPressed: () {
+                         final nav = Navigator.of(context);
+                         nav.pop();
+@@ -787,7 +787,7 @@
+                       onPressed: () => c.toggleFavorite(t.id),
+                     ),
+                     IconButton(
+-                      icon: const Icon(Icons.playlist_add_rounded, color: ThalabTheme.foxOrange),
++                      icon: Icon(Icons.playlist_add_rounded, color: ThalabTheme.foxOrange),
+                       onPressed: () => showAddToPlaylistSheet(context, <ThalabAudioTrack>[t]),
+                     ),
+                     IconButton(
+@@ -830,7 +830,7 @@
+         child: Container(
+           decoration: BoxDecoration(
+             shape: BoxShape.circle,
+-            gradient: const LinearGradient(
++            gradient: LinearGradient(
+               colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+               begin: Alignment.topRight,
+               end: Alignment.bottomLeft,
+@@ -926,11 +926,11 @@
+             child: Row(
+               mainAxisSize: MainAxisSize.min,
+               children: [
+-                const Icon(Icons.bedtime_rounded, size: 16, color: ThalabTheme.foxOrange),
++                Icon(Icons.bedtime_rounded, size: 16, color: ThalabTheme.foxOrange),
+                 const SizedBox(width: 6),
+                 Text(txt,
+                     textDirection: TextDirection.ltr,
+-                    style: const TextStyle(
++                    style: TextStyle(
+                         color: ThalabTheme.foxOrange, fontSize: 12, fontWeight: FontWeight.w800)),
+               ],
+             ),
+@@ -1039,7 +1039,7 @@
+         ),
+         IconButton(
+           tooltip: 'الطابور',
+-          icon: const Icon(Icons.queue_music_rounded, color: ThalabTheme.foxOrange),
++          icon: Icon(Icons.queue_music_rounded, color: ThalabTheme.foxOrange),
+           onPressed: () => showQueueSheet(context),
+         ),
+         IconButton(
+--- a/lib/features/media/gallery_screen.dart
++++ b/lib/features/media/gallery_screen.dart
+@@ -739,7 +739,7 @@
+         backgroundColor: Colors.transparent,
+         appBar: _buildAppBar(list),
+         body: _isLoading
+-            ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
++            ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+             : !_hasPermission
+                 ? _buildPermissionPlaceholder()
+                 : _buildBody(list),
+@@ -765,11 +765,11 @@
+             IconButton(
+               tooltip: 'تحويل إلى PDF',
+               icon: _isExportingPdf
+-                  ? const SizedBox(
++                  ? SizedBox(
+                       width: 18,
+                       height: 18,
+                       child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange))
+-                  : const Icon(Icons.picture_as_pdf_rounded, color: ThalabTheme.foxOrange),
++                  : Icon(Icons.picture_as_pdf_rounded, color: ThalabTheme.foxOrange),
+               onPressed: _isExportingPdf ? null : _exportSelectedImagesToPdf,
+             ),
+           IconButton(
+@@ -781,7 +781,7 @@
+           ),
+           IconButton(
+             tooltip: 'مشاركة المحدد',
+-            icon: const Icon(Icons.share_rounded, color: ThalabTheme.foxOrange),
++            icon: Icon(Icons.share_rounded, color: ThalabTheme.foxOrange),
+             onPressed: _shareSelected,
+           ),
+           IconButton(
+@@ -835,12 +835,12 @@
+       actions: [
+         IconButton(
+           tooltip: 'بحث',
+-          icon: const Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
++          icon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
+           onPressed: _startSearch,
+         ),
+         PopupMenuButton<_GallerySortType>(
+           tooltip: 'ترتيب الوسائط',
+-          icon: const Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
++          icon: Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
+           color: _cardBg,
+           initialValue: _sortType,
+           onSelected: (val) async {
+@@ -859,7 +859,7 @@
+           ],
+         ),
+         PopupMenuButton<String>(
+-          icon: const Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
++          icon: Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
+           color: _cardBg,
+           onSelected: (v) {
+             if (v == 'cols') _setColumns(_gridColumns >= 5 ? 2 : _gridColumns + 1);
+@@ -951,7 +951,7 @@
+                   ),
+                 ),
+               if (_loadingMore || (!showAlbums && _hasMoreToLoad))
+-                const SliverToBoxAdapter(
++                SliverToBoxAdapter(
+                   child: Padding(
+                     padding: EdgeInsets.only(bottom: 120),
+                     child: Center(
+@@ -1222,7 +1222,7 @@
+                           child: meta.cover == null
+                               ? Container(
+                                   color: _borderColor.withOpacity(0.3),
+-                                  child: const Icon(Icons.folder_rounded, size: 42, color: ThalabTheme.foxOrange),
++                                  child: Icon(Icons.folder_rounded, size: 42, color: ThalabTheme.foxOrange),
+                                 )
+                               : AssetThumb(asset: meta.cover!, size: 360),
+                         ),
+@@ -1247,7 +1247,7 @@
+                               ),
+                               child: Text(
+                                 _countAr(meta.count),
+-                                style: const TextStyle(
++                                style: TextStyle(
+                                     color: ThalabTheme.foxOrange, fontSize: 11, fontWeight: FontWeight.w700),
+                               ),
+                             ),
+@@ -1314,7 +1314,7 @@
+                 borderRadius: BorderRadius.circular(10),
+               ),
+               child: Text('${g.indices.length}',
+-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
++                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
+             ),
+             const SizedBox(width: 10),
+             Expanded(child: Container(height: 1.2, color: ThalabTheme.foxOrange.withOpacity(0.2))),
+--- a/lib/features/media/media_viewer_screen.dart
++++ b/lib/features/media/media_viewer_screen.dart
+@@ -417,7 +417,7 @@
+                     style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+               ),
+               ListTile(
+-                leading: const CircleAvatar(
++                leading: CircleAvatar(
+                   backgroundColor: ThalabTheme.foxOrange,
+                   child: Icon(Icons.add_rounded, color: Colors.white),
+                 ),
+@@ -754,7 +754,7 @@
+                     borderRadius: BorderRadius.circular(20),
+                     border: Border.all(color: ThalabTheme.foxOrange),
+                   ),
+-                  child: const Row(
++                  child: Row(
+                     mainAxisSize: MainAxisSize.min,
+                     children: [
+                       Icon(Icons.lock_rounded, color: ThalabTheme.foxOrange, size: 18),
+@@ -872,7 +872,7 @@
+   @override
+   Widget build(BuildContext context) {
+     if (_file == null) {
+-      return const Center(
++      return Center(
+         child: CircularProgressIndicator(color: ThalabTheme.foxOrange),
+       );
+     }
+@@ -1087,7 +1087,7 @@
+       );
+     }
+     if (!_isReady || _controller == null) {
+-      return const Center(
++      return Center(
+         child: CircularProgressIndicator(color: ThalabTheme.foxOrange),
+       );
+     }
+@@ -1173,7 +1173,7 @@
+                         value: _currentVolume,
+                         minHeight: 6,
+                         backgroundColor: Colors.white24,
+-                        valueColor: const AlwaysStoppedAnimation(ThalabTheme.foxOrange),
++                        valueColor: AlwaysStoppedAnimation(ThalabTheme.foxOrange),
+                       ),
+                     ),
+                   ),
+@@ -1268,7 +1268,7 @@
+                           width: 60,
+                           height: 60,
+                           margin: const EdgeInsets.symmetric(horizontal: 8),
+-                          decoration: const BoxDecoration(
++                          decoration: BoxDecoration(
+                             shape: BoxShape.circle,
+                             gradient: LinearGradient(
+                               begin: Alignment.topLeft,
+@@ -1945,8 +1945,8 @@
+           actions: [
+             TextButton.icon(
+               onPressed: (_ready && !_exporting) ? _exportVideo : null,
+-              icon: const Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
+-              label: const Text(
++              icon: Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
++              label: Text(
+                 'حفظ',
+                 style: TextStyle(
+                   color: ThalabTheme.foxOrange,
+@@ -1963,7 +1963,7 @@
+                 ? const Center(
+                     child: Text('تعذّر فتح هذا الفيديو للتحرير', style: TextStyle(color: Colors.white70)))
+                 : !_ready
+-                    ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
++                    ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                     : _buildEditor(currentPosSec),
+             if (_exporting) _exportOverlay(),
+           ],
+@@ -2142,7 +2142,7 @@
+             ),
+             child: Text(
+               'المدة: ${_fmtSec(_endSec - _startSec)}',
+-              style: const TextStyle(
++              style: TextStyle(
+                 color: ThalabTheme.foxOrange,
+                 fontWeight: FontWeight.bold,
+                 fontSize: 12.5,
+@@ -2177,7 +2177,7 @@
+             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+           ),
+           onPressed: _exporting ? null : _exportAudio,
+-          icon: const Icon(Icons.audiotrack_rounded, color: ThalabTheme.foxOrange, size: 19),
++          icon: Icon(Icons.audiotrack_rounded, color: ThalabTheme.foxOrange, size: 19),
+           label: const Text('استخراج الصوت (من الجزء المحدد)'),
+         ),
+       ),
+@@ -2333,7 +2333,7 @@
+                     onChanged(nextStart, endSeconds);
+                   },
+                   child: Container(
+-                    decoration: const BoxDecoration(
++                    decoration: BoxDecoration(
+                       color: ThalabTheme.foxOrange,
+                       borderRadius: BorderRadius.horizontal(left: Radius.circular(10)),
+                     ),
+@@ -2354,7 +2354,7 @@
+                     onChanged(startSeconds, nextEnd);
+                   },
+                   child: Container(
+-                    decoration: const BoxDecoration(
++                    decoration: BoxDecoration(
+                       color: ThalabTheme.foxOrange,
+                       borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
+                     ),
+@@ -2417,7 +2417,7 @@
+         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+         decoration: BoxDecoration(
+           gradient: selected
+-              ? const LinearGradient(
++              ? LinearGradient(
+                   colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+                 )
+               : null,
+--- a/lib/features/media/photo_editor_screen.dart
++++ b/lib/features/media/photo_editor_screen.dart
+@@ -624,14 +624,14 @@
+             TextButton.icon(
+               onPressed: (_img == null || _saving) ? null : _save,
+               icon: _saving
+-                  ? const SizedBox(
++                  ? SizedBox(
+                       width: 16,
+                       height: 16,
+                       child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange))
+-                  : const Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
++                  : Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
+               label: Text(
+                 _saving ? 'جاري الحفظ...' : 'حفظ',
+-                style: const TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold, fontSize: 15),
++                style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold, fontSize: 15),
+               ),
+             ),
+           ],
+@@ -640,7 +640,7 @@
+             ? const Center(
+                 child: Text('تعذّر فتح الصورة للتحرير', style: TextStyle(color: Colors.white70)))
+             : _img == null
+-                ? const Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
++                ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                 : Column(
+                     children: [
+                       Expanded(child: _buildPreview(_img!)),
+@@ -739,7 +739,7 @@
+         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+         decoration: BoxDecoration(
+           gradient: sel
+-              ? const LinearGradient(colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight])
++              ? LinearGradient(colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight])
+               : null,
+           borderRadius: BorderRadius.circular(18),
+         ),
+@@ -779,7 +779,7 @@
+                 decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
+                 child: Text(
+                   '\u200E${_angle.round()}°',
+-                  style: const TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold, fontSize: 13),
++                  style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold, fontSize: 13),
+                 ),
+               ),
+             ),
+--- a/lib/features/more/vault/vault_screen.dart
++++ b/lib/features/more/vault/vault_screen.dart
+@@ -1115,13 +1115,26 @@
+           ),
+           child: Row(
+             children: [
+-              Icon(
+-                open
+-                    ? Icons.mark_email_read_rounded
+-                    : Icons.hourglass_bottom_rounded,
+-                color: Theme.of(context).colorScheme.primary,
++              IconButton(
++                tooltip: open ? 'إظهار / إخفاء الرسالة' : null,
++                onPressed: open
++                    ? () => setState(() {
++                          final k = 'cap_${c['id']}';
++                          _revealed.contains(k)
++                              ? _revealed.remove(k)
++                              : _revealed.add(k);
++                        })
++                    : null,
++                icon: Icon(
++                  open
++                      ? (_revealed.contains('cap_${c['id']}')
++                          ? Icons.visibility_off_rounded
++                          : Icons.mark_email_read_rounded)
++                      : Icons.hourglass_bottom_rounded,
++                  color: Theme.of(context).colorScheme.primary,
++                ),
+               ),
+-              const SizedBox(width: 10),
++              const SizedBox(width: 4),
+               Expanded(
+                 child: Column(
+                   crossAxisAlignment: CrossAxisAlignment.start,
+@@ -1131,9 +1144,11 @@
+                       style: const TextStyle(fontWeight: FontWeight.w800),
+                     ),
+                     Text(
+-                      open
+-                          ? '${c['message']}'
+-                          : 'تُفتح في ${c['unlockDateStr']}',
++                      !open
++                          ? 'تُفتح في ${c['unlockDateStr']}'
++                          : (_revealed.contains('cap_${c['id']}')
++                              ? '${c['message']}'
++                              : 'مفتوحة. اضغط لإظهار الرسالة'),
+                       style: TextStyle(
+                         fontSize: 12,
+                         color: thalabMuted(context),
+--- a/lib/features/more/utilities/quick_utilities.dart
++++ b/lib/features/more/utilities/quick_utilities.dart
+@@ -267,7 +267,7 @@
+             ),
+             IconButton(
+               tooltip: 'تبديل',
+-              icon: const Icon(
++              icon: Icon(
+                 Icons.swap_horiz_rounded,
+                 color: ThalabTheme.foxOrange,
+               ),
+@@ -593,14 +593,14 @@
+         ListTile(
+           shape: RoundedRectangleBorder(
+             borderRadius: BorderRadius.circular(16),
+-            side: const BorderSide(color: ThalabTheme.foxOrange),
++            side: BorderSide(color: ThalabTheme.foxOrange),
+           ),
+           title: const Text('تاريخ الميلاد', style: TextStyle(fontSize: 12)),
+           subtitle: Text(
+             b == null ? 'اضغط للاختيار' : '${b.year}/${b.month}/${b.day}',
+             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+           ),
+-          trailing: const Icon(
++          trailing: Icon(
+             Icons.calendar_month_rounded,
+             color: ThalabTheme.foxOrange,
+           ),
+@@ -624,7 +624,7 @@
+         children: [
+           Text(
+             value,
+-            style: const TextStyle(
++            style: TextStyle(
+               fontWeight: FontWeight.w900,
+               fontSize: 14,
+               color: ThalabTheme.foxOrange,
+@@ -930,7 +930,7 @@
+           children: [
+             Text(
+               val,
+-              style: const TextStyle(
++              style: TextStyle(
+                 fontWeight: FontWeight.w900,
+                 fontSize: 16,
+                 color: ThalabTheme.foxOrange,
+--- a/lib/features/more/utilities/gis_tools.dart
++++ b/lib/features/more/utilities/gis_tools.dart
+@@ -570,7 +570,7 @@
+                 ),
+               ),
+             ),
+-            const Padding(
++            Padding(
+               padding: EdgeInsets.symmetric(horizontal: 6),
+               child: Icon(
+                 Icons.swap_horiz_rounded,
+@@ -755,7 +755,7 @@
+                   child: Text(
+                     levels[i] == null ? '—' : levels[i]!.toStringAsFixed(3),
+                     textAlign: TextAlign.center,
+-                    style: const TextStyle(
++                    style: TextStyle(
+                       fontWeight: FontWeight.w900,
+                       fontSize: 12.5,
+                       color: ThalabTheme.foxOrange,
+--- a/lib/features/more/academic/academic_hub.dart
++++ b/lib/features/more/academic/academic_hub.dart
+@@ -44,7 +44,7 @@
+         actions: [
+           IconButton(
+             tooltip: 'مؤقت المذاكرة (بومودورو)',
+-            icon: const Icon(Icons.timer_rounded, color: ThalabTheme.foxOrange),
++            icon: Icon(Icons.timer_rounded, color: ThalabTheme.foxOrange),
+             onPressed: () => Navigator.push(
+               context,
+               MaterialPageRoute(builder: (_) => const PomodoroProScreen()),
+@@ -421,7 +421,7 @@
+               ),
+               Text(
+                 '${(pct * 100).round()}%',
+-                style: const TextStyle(
++                style: TextStyle(
+                   color: ThalabTheme.foxOrange,
+                   fontWeight: FontWeight.w900,
+                 ),
+@@ -469,7 +469,7 @@
+                   ),
+                   IconButton(
+                     tooltip: 'إضافة 30 دقيقة',
+-                    icon: const Icon(
++                    icon: Icon(
+                       Icons.add_circle_rounded,
+                       color: ThalabTheme.foxOrange,
+                       size: 21,
+@@ -844,7 +844,7 @@
+         Container(
+           padding: const EdgeInsets.all(20),
+           decoration: BoxDecoration(
+-            gradient: const LinearGradient(
++            gradient: LinearGradient(
+               colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+             ),
+             borderRadius: BorderRadius.circular(24),
+--- a/lib/features/more/system/profile_and_settings.dart
++++ b/lib/features/more/system/profile_and_settings.dart
+@@ -9,6 +9,7 @@
+ import '../../../core/theme.dart';
+ import '../../../core/ui_kit.dart';
+ import '../../rafiq/notifications_hub_screen.dart';
++import '../backup/backup_screen.dart';
+ 
+ /// قائمة شخصيات الثعلب القابلة للاختيار في الملف الشخصي
+ class FoxAvatarOption {
+@@ -918,98 +919,6 @@
+     setState(() => _haptic = v);
+   }
+ 
+-  Future<void> _exportBackup() async {
+-    final jsonStr = await _hub.exportBackupJson();
+-    await Clipboard.setData(ClipboardData(text: jsonStr));
+-    if (!mounted) return;
+-    final primary = Theme.of(context).colorScheme.primary;
+-    showModalBottomSheet(
+-      context: context,
+-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+-      shape: const RoundedRectangleBorder(
+-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+-      ),
+-      builder: (ctx) => Padding(
+-        padding: const EdgeInsets.all(20),
+-        child: Column(
+-          mainAxisSize: MainAxisSize.min,
+-          children: [
+-            const Text('تم نسخ النسخة الاحتياطية للحافظة ✓',
+-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+-            const SizedBox(height: 8),
+-            Text(
+-              'يمكنك حفظها في ملف نصي أو إرسالها لنفسك عبر تليجرام لاستعادتها في أي وقت.',
+-              textAlign: TextAlign.center,
+-              style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
+-            ),
+-            const SizedBox(height: 16),
+-            SizedBox(
+-              width: double.infinity,
+-              child: ElevatedButton.icon(
+-                style: ElevatedButton.styleFrom(
+-                  backgroundColor: primary,
+-                  foregroundColor: Colors.white,
+-                  padding: const EdgeInsets.symmetric(vertical: 13),
+-                  shape: RoundedRectangleBorder(
+-                      borderRadius: BorderRadius.circular(14)),
+-                ),
+-                onPressed: () {
+-                  Navigator.pop(ctx);
+-                  Share.share(jsonStr, subject: 'نسخة احتياطية - تطبيق الثعلب');
+-                },
+-                icon: const Icon(Icons.share_rounded),
+-                label: const Text('مشاركة / حفظ النسخة الاحتياطية'),
+-              ),
+-            ),
+-          ],
+-        ),
+-      ),
+-    );
+-  }
+-
+-  void _importBackupDialog() {
+-    final ctrl = TextEditingController();
+-    final primary = Theme.of(context).colorScheme.primary;
+-    showDialog(
+-      context: context,
+-      builder: (ctx) => AlertDialog(
+-        title: const Text('استعادة نسخة احتياطية'),
+-        content: TextField(
+-          controller: ctrl,
+-          maxLines: 5,
+-          decoration: const InputDecoration(
+-            hintText: 'الصق كود النسخة الاحتياطية (JSON) هنا...',
+-            border: OutlineInputBorder(),
+-          ),
+-        ),
+-        actions: [
+-          TextButton(
+-              onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+-          ElevatedButton(
+-            style: ElevatedButton.styleFrom(
+-              backgroundColor: primary,
+-              foregroundColor: Colors.white,
+-            ),
+-            onPressed: () async {
+-              final ok = await _hub.importBackupJson(ctrl.text.trim());
+-              if (ctx.mounted) Navigator.pop(ctx);
+-              if (mounted) {
+-                ScaffoldMessenger.of(context).showSnackBar(
+-                  SnackBar(
+-                    content: Text(ok
+-                        ? 'تمت استعادة بياناتك بنجاح ✓'
+-                        : 'صيغة النسخة الاحتياطية غير صالحة'),
+-                  ),
+-                );
+-              }
+-            },
+-            child: const Text('استعادة'),
+-          ),
+-        ],
+-      ),
+-    );
+-  }
+-
+   Widget _group(String emoji, String title, List<Widget> kids, int index) {
+     final theme = Theme.of(context);
+     final primary = theme.colorScheme.primary;
+@@ -1300,11 +1209,14 @@
+               '💾',
+               'النسخ الاحتياطي والبيانات',
+               [
+-                _navTile(Icons.cloud_upload_rounded, 'تصدير نسخة احتياطية',
+-                    'حفظ مهامك وموادك وكبسولاتك بصيغة JSON', _exportBackup),
+-                const Divider(height: 1),
+-                _navTile(Icons.cloud_download_rounded, 'استعادة نسخة احتياطية',
+-                    'استرجاع بياناتك من نسخة محفوظة', _importBackupDialog),
++                _navTile(
++                    Icons.cloud_sync_rounded,
++                    'النسخ الاحتياطي والاستعادة',
++                    'تصدير بياناتك أو استرجاعها من شاشة النسخ الاحتياطي',
++                    () => Navigator.of(context).push(
++                          MaterialPageRoute(
++                              builder: (_) => const BackupScreen()),
++                        )),
+               ],
+               2),
+           _group(
+--- a/lib/features/onboarding/splash_screen.dart
++++ b/lib/features/onboarding/splash_screen.dart
+@@ -169,7 +169,7 @@
+                   width: 120,
+                   child: ClipRRect(
+                     borderRadius: BorderRadius.circular(8),
+-                    child: const LinearProgressIndicator(
++                    child: LinearProgressIndicator(
+                       minHeight: 4,
+                       color: ThalabTheme.foxOrange,
+                       backgroundColor: Color(0x22E86A17),
+--- a/lib/features/onboarding/onboarding_screen.dart
++++ b/lib/features/onboarding/onboarding_screen.dart
+@@ -401,7 +401,7 @@
+               hintText: 'مثال: أحمد',
+               filled: true,
+               fillColor: theme.cardColor,
+-              prefixIcon: const Icon(Icons.person_rounded, color: ThalabTheme.foxOrange),
++              prefixIcon: Icon(Icons.person_rounded, color: ThalabTheme.foxOrange),
+               border: OutlineInputBorder(
+                 borderRadius: BorderRadius.circular(18),
+                 borderSide: BorderSide(color: theme.dividerColor.withOpacity(0.6)),
+@@ -412,7 +412,7 @@
+               ),
+               focusedBorder: OutlineInputBorder(
+                 borderRadius: BorderRadius.circular(18),
+-                borderSide: const BorderSide(color: ThalabTheme.foxOrange, width: 1.6),
++                borderSide: BorderSide(color: ThalabTheme.foxOrange, width: 1.6),
+               ),
+             ),
+           ),
+@@ -514,7 +514,7 @@
+                   Container(
+                     width: 22,
+                     height: 22,
+-                    decoration: const BoxDecoration(
++                    decoration: BoxDecoration(
+                       color: ThalabTheme.foxOrange,
+                       shape: BoxShape.circle,
+                     ),
+--- a/README.md
++++ b/README.md
+@@ -61,13 +61,13 @@
+ 
+ | المخرج | الـworkflow | الناتج |
+ |---|---|---|
+-| APK للتثبيت المباشر | `Build Thalab APK to Release` | ملف APK في **Releases** باسم الوسم |
++| APK للتثبيت المباشر | `Build Thalab APK to Release` | ملف APK في **Releases** كنسخة تجريبية (pre-release) باسم `Test build N (1.0.0)` ووسم `test-N` |
+ | AAB لمتجر جوجل بلاي | `Build Thalab AAB for Google Play` | ملف `.aab` كـ artifact في صفحة التشغيل |
+ 
+ ### قواعد أرقام الإصدارات (مهمة)
+ - **APK:** رقم البناء = رقم التشغيل (`run_number`) + 2000 لأن البناء مقسّم حسب المعمارية (arm64). إصدار 1.0.0 الحالي رقمه **2179**.
+ - **AAB:** رقم البناء يُدخل يدويًا، ولازم يكون **أكبر من 2179** حتى يستطيع من ثبّت الـAPK أن يحدّث من المتجر. ابدأ من **3000**.
+-- اسم الإصدار يتبع الوسم/الحقل: `v1.0.1` ← `1.0.1`.
++- اسم الإصدار داخل التطبيق يبقى **1.0.0** حتى يُنشر التطبيق فعلاً. النسخ التجريبية تحمل وسم `test-N` (رقم التشغيل) وتُنشر كـ pre-release، وتُرفع فقط عند النشر الحقيقي.
+ 
+ ### أسرار التوقيع
+ تُضبط مرة واحدة في **Settings → Secrets and variables → Actions**:
