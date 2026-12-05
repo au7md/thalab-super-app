@@ -1,7 +1,11 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'vault_crypto.dart';
 
 /// خدمة البيانات المركزية والتكامل بين أقسام التطبيق (رفيق، الإنتاجية، الدراسة، الأدوات)
 ///
@@ -43,6 +47,201 @@ class ThalabHubService extends ChangeNotifier {
   Map<String, List<String>> schedule = {};
   List<Map<String, dynamic>> notes = [];
   List<Map<String, dynamic>> timeCapsules = [];
+
+  // --- تشفير محتوى الخزنة على الجهاز ---
+  static const String _kNotes = 'thalab_vault_notes_json';
+  static const String _kCapsules = 'thalab_time_capsules_json';
+  static const String _kDekSalt = 'vault_dek_salt_v1';
+  static const String _kDekWrapped = 'vault_dek_wrapped_v1';
+  static const String _kSecureDek = 'thalab_vault_dek_v1';
+
+  Uint8List? _vaultKey;
+
+  /// هل الخزنة مفتوحة الآن (المفتاح في الذاكرة)؟
+  bool get vaultUnlocked => _vaultKey != null;
+
+  /// فتح الخزنة بالرقم السري: يفك المفتاح ثم يقرأ الملاحظات والكبسولات.
+  /// أول مرة بعد التحديث ينشئ مفتاحاً ويرحّل المحتوى القديم بلا فقد.
+  Future<bool> unlockVault(String pin) async {
+    final prefs = await SharedPreferences.getInstance();
+    Uint8List dek;
+    final wrapped = prefs.getString(_kDekWrapped);
+    final salt = prefs.getString(_kDekSalt);
+    if (wrapped != null && salt != null) {
+      final kek = VaultCrypto.deriveKey(pin, salt);
+      final dekText = VaultCrypto.decryptText(wrapped, kek);
+      final bytes = dekText == null ? null : VaultCrypto.b64ToBytes(dekText);
+      if (bytes == null || bytes.length != VaultCrypto.keyLen) return false;
+      dek = bytes;
+    } else {
+      dek = VaultCrypto.randomBytes(VaultCrypto.keyLen);
+      final newSalt = VaultCrypto.newSalt();
+      final kek = VaultCrypto.deriveKey(pin, newSalt);
+      await prefs.setString(_kDekSalt, newSalt);
+      await prefs.setString(
+        _kDekWrapped,
+        VaultCrypto.encryptText(VaultCrypto.bytesToB64(dek), kek),
+      );
+    }
+    final okNotes = await _loadNotesWith(dek, prefs);
+    final okCaps = await _loadCapsulesWith(dek, prefs);
+    if (!okNotes || !okCaps) return false;
+    _vaultKey = dek;
+    notifyListeners();
+    return true;
+  }
+
+  /// إعادة لفّ المفتاح برقم سري جديد (تغيير الرقم بدون فقد أي ملاحظة).
+  Future<bool> rewrapVault(String newPin) async {
+    final key = _vaultKey;
+    if (key == null) return false;
+    final prefs = await SharedPreferences.getInstance();
+    final newSalt = VaultCrypto.newSalt();
+    final kek = VaultCrypto.deriveKey(newPin, newSalt);
+    await prefs.setString(_kDekSalt, newSalt);
+    await prefs.setString(
+      _kDekWrapped,
+      VaultCrypto.encryptText(VaultCrypto.bytesToB64(key), kek),
+    );
+    return true;
+  }
+
+  /// قفل الخزنة: المفتاح والمحتوى يخرجان من الذاكرة.
+  void lockVault() {
+    _vaultKey = null;
+    notes = [];
+    timeCapsules = [];
+    notifyListeners();
+  }
+
+  /// حفظ مفتاح الخزنة في التخزين الآمن (Android Keystore) لفتح البصمة.
+  Future<void> storeVaultKeyForBiometrics() async {
+    final key = _vaultKey;
+    if (key == null) return;
+    try {
+      const storage = FlutterSecureStorage();
+      await storage.write(
+        key: _kSecureDek,
+        value: VaultCrypto.bytesToB64(key),
+      );
+    } catch (e) {
+      debugPrint('vault secure store: $e');
+    }
+  }
+
+  /// حذف مفتاح البصمة (عند إيقاف البصمة أو تغيير الرقم).
+  Future<void> clearVaultKeyForBiometrics() async {
+    try {
+      const storage = FlutterSecureStorage();
+      await storage.delete(key: _kSecureDek);
+    } catch (e) {
+      debugPrint('vault secure clear: $e');
+    }
+  }
+
+  /// فتح الخزنة بعد نجاح البصمة، بلا رقم سري.
+  Future<bool> unlockWithStoredKey() async {
+    try {
+      const storage = FlutterSecureStorage();
+      final v = await storage.read(key: _kSecureDek);
+      if (v == null) return false;
+      final dek = VaultCrypto.b64ToBytes(v);
+      if (dek == null || dek.length != VaultCrypto.keyLen) return false;
+      final prefs = await SharedPreferences.getInstance();
+      final okNotes = await _loadNotesWith(dek, prefs);
+      final okCaps = await _loadCapsulesWith(dek, prefs);
+      if (!okNotes || !okCaps) return false;
+      _vaultKey = dek;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      debugPrint('vault secure read: $e');
+      return false;
+    }
+  }
+
+  /// يقرأ الملاحظات ويفك تشفيرها، ويرحّل النص القديم مرة واحدة.
+  Future<bool> _loadNotesWith(Uint8List key, SharedPreferences prefs) async {
+    final raw = prefs.getString(_kNotes);
+    if (raw == null || raw.isEmpty) {
+      notes = [];
+      return true;
+    }
+    if (VaultCrypto.isEncrypted(raw)) {
+      final plain = VaultCrypto.decryptText(raw, key);
+      if (plain == null) return false;
+      final parsed = List<Map<String, dynamic>>.from(jsonDecode(plain));
+      notes = _dropExpired(parsed);
+      if (notes.length != parsed.length) {
+        await prefs.setString(
+          _kNotes,
+          VaultCrypto.encryptText(jsonEncode(notes), key),
+        );
+      }
+      return true;
+    }
+    // ترحيل من النص العادي القديم: نشفّر ثم نتحقق قبل أن نطمئن.
+    final parsed = List<Map<String, dynamic>>.from(jsonDecode(raw));
+    final filtered = _dropExpired(parsed);
+    final enc = VaultCrypto.encryptText(jsonEncode(filtered), key);
+    if (VaultCrypto.decryptText(enc, key) == null) return false;
+    await prefs.setString(_kNotes, enc);
+    notes = filtered;
+    return true;
+  }
+
+  Future<bool> _loadCapsulesWith(Uint8List key, SharedPreferences prefs) async {
+    final raw = prefs.getString(_kCapsules);
+    if (raw == null || raw.isEmpty) {
+      timeCapsules = [];
+      return true;
+    }
+    if (VaultCrypto.isEncrypted(raw)) {
+      final plain = VaultCrypto.decryptText(raw, key);
+      if (plain == null) return false;
+      timeCapsules = List<Map<String, dynamic>>.from(jsonDecode(plain));
+      return true;
+    }
+    final parsed = List<Map<String, dynamic>>.from(jsonDecode(raw));
+    final enc = VaultCrypto.encryptText(jsonEncode(parsed), key);
+    if (VaultCrypto.decryptText(enc, key) == null) return false;
+    await prefs.setString(_kCapsules, enc);
+    timeCapsules = parsed;
+    return true;
+  }
+
+  List<Map<String, dynamic>> _dropExpired(List<Map<String, dynamic>> parsed) {
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    return parsed.where((n) {
+      final exp = n['expiresAtMs'] as int?;
+      return exp == null || exp > nowMs;
+    }).toList();
+  }
+
+  /// يحفظ الملاحظات مشفّرة. لا يكتب أبداً نصاً عادياً.
+  Future<void> _saveNotes(SharedPreferences prefs) async {
+    final key = _vaultKey;
+    if (key == null) {
+      debugPrint('vault save skipped: locked');
+      return;
+    }
+    await prefs.setString(
+      _kNotes,
+      VaultCrypto.encryptText(jsonEncode(notes), key),
+    );
+  }
+
+  Future<void> _saveCapsules(SharedPreferences prefs) async {
+    final key = _vaultKey;
+    if (key == null) {
+      debugPrint('vault save skipped: locked');
+      return;
+    }
+    await prefs.setString(
+      _kCapsules,
+      VaultCrypto.encryptText(jsonEncode(timeCapsules), key),
+    );
+  }
 
   // --- الأدوات ---
   List<String> favoriteTools = [];
@@ -187,24 +386,14 @@ class ThalabHubService extends ChangeNotifier {
       );
     }
 
-    // الملاحظات (مع حذف المنتهية صلاحيتها)
-    final rawNotes = prefs.getString('thalab_vault_notes_json');
-    if (rawNotes != null && rawNotes.isNotEmpty) {
-      final parsed = List<Map<String, dynamic>>.from(jsonDecode(rawNotes));
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
-      notes = parsed.where((n) {
-        final exp = n['expiresAtMs'] as int?;
-        return exp == null || exp > nowMs;
-      }).toList();
-      if (notes.length != parsed.length) {
-        await prefs.setString('thalab_vault_notes_json', jsonEncode(notes));
-      }
-    }
-
-    // كبسولات الزمن
-    final rawCapsules = prefs.getString('thalab_time_capsules_json');
-    if (rawCapsules != null && rawCapsules.isNotEmpty) {
-      timeCapsules = List<Map<String, dynamic>>.from(jsonDecode(rawCapsules));
+    // الملاحظات وكبسولات الزمن مشفّرة على الجهاز: لا تُقرأ إلا بعد فتح الخزنة.
+    final key = _vaultKey;
+    if (key == null) {
+      notes = [];
+      timeCapsules = [];
+    } else {
+      await _loadNotesWith(key, prefs);
+      await _loadCapsulesWith(key, prefs);
     }
 
     // الأدوات المفضلة والأخيرة
@@ -591,21 +780,21 @@ class ThalabHubService extends ChangeNotifier {
             .millisecondsSinceEpoch,
     };
     notes.insert(0, note);
-    await prefs.setString('thalab_vault_notes_json', jsonEncode(notes));
+    await _saveNotes(prefs);
     notifyListeners();
   }
 
   Future<void> toggleNotePin(int index) async {
     final prefs = await SharedPreferences.getInstance();
     notes[index]['pinned'] = !(notes[index]['pinned'] == true);
-    await prefs.setString('thalab_vault_notes_json', jsonEncode(notes));
+    await _saveNotes(prefs);
     notifyListeners();
   }
 
   Future<void> removeNote(int index) async {
     final prefs = await SharedPreferences.getInstance();
     notes.removeAt(index);
-    await prefs.setString('thalab_vault_notes_json', jsonEncode(notes));
+    await _saveNotes(prefs);
     notifyListeners();
   }
 
@@ -626,20 +815,14 @@ class ThalabHubService extends ChangeNotifier {
       'unlockDateStr':
           '${unlockDate.year}/${unlockDate.month}/${unlockDate.day}',
     });
-    await prefs.setString(
-      'thalab_time_capsules_json',
-      jsonEncode(timeCapsules),
-    );
+    await _saveCapsules(prefs);
     notifyListeners();
   }
 
   Future<void> removeTimeCapsule(int index) async {
     final prefs = await SharedPreferences.getInstance();
     timeCapsules.removeAt(index);
-    await prefs.setString(
-      'thalab_time_capsules_json',
-      jsonEncode(timeCapsules),
-    );
+    await _saveCapsules(prefs);
     notifyListeners();
   }
 
@@ -695,8 +878,9 @@ class ThalabHubService extends ChangeNotifier {
       'habitHistory': habitHistory,
       'subjects': subjects,
       'schedule': schedule,
-      'notes': notes,
-      'timeCapsules': timeCapsules,
+      'vaultLocked': !vaultUnlocked,
+      if (vaultUnlocked) 'notes': notes,
+      if (vaultUnlocked) 'timeCapsules': timeCapsules,
       'favoriteTools': favoriteTools,
     };
     return const JsonEncoder.withIndent('  ').convert(payload);
@@ -771,17 +955,14 @@ class ThalabHubService extends ChangeNotifier {
           jsonEncode(decoded['schedule']),
         );
       }
-      if (decoded['notes'] is List) {
-        await prefs.setString(
-          'thalab_vault_notes_json',
-          jsonEncode(decoded['notes']),
-        );
+      if (decoded['notes'] is List && vaultUnlocked) {
+        notes = List<Map<String, dynamic>>.from(decoded['notes']);
+        await _saveNotes(prefs);
       }
-      if (decoded['timeCapsules'] is List) {
-        await prefs.setString(
-          'thalab_time_capsules_json',
-          jsonEncode(decoded['timeCapsules']),
-        );
+      if (decoded['timeCapsules'] is List && vaultUnlocked) {
+        timeCapsules =
+            List<Map<String, dynamic>>.from(decoded['timeCapsules']);
+        await _saveCapsules(prefs);
       }
       if (decoded['favoriteTools'] is List) {
         await prefs.setStringList(
