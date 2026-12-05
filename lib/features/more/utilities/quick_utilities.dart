@@ -551,10 +551,10 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
         months += 12;
       }
       final birthDay = DateTime(b.year, b.month, b.day);
-      final totalDays = today.difference(birthDay).inDays;
+      final totalDays = (today.difference(birthDay).inHours / 24).round();
       var next = DateTime(today.year, b.month, b.day);
       if (next.isBefore(today)) next = DateTime(today.year + 1, b.month, b.day);
-      final left = next.difference(today).inDays;
+      final left = (next.difference(today).inHours / 24).round();
 
       card = Column(
         children: [
