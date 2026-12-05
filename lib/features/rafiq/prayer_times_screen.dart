@@ -462,7 +462,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         );
       case Prayer.maghrib:
         return (
-          gradient: const [Color(0xFF4A1D5C), Color(0xFFA8385D), Color(0xFFE86A17)],
+          gradient: [Color(0xFF4A1D5C), Color(0xFFA8385D), ThalabTheme.foxOrange],
           skyIcon: Icons.nights_stay_outlined,
           periodBadge: 'شفق المغرب',
           accentText: const Color(0xFFFFE8D6),

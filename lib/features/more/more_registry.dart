@@ -15,6 +15,7 @@ import 'backup/backup_screen.dart';
 import 'vault/vault_screen.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/quick_utilities.dart';
+import '../../core/theme.dart';
 
 /// تصنيفات قسم «المزيد».
 enum MoreCategory {
@@ -77,7 +78,7 @@ class MoreRegistry {
       title: 'ركن الطلاب',
       subtitle: 'أهداف، جدول، وحاسبة GPA',
       icon: Icons.school_rounded,
-      color: const Color(0xFFE86A17),
+      color: ThalabTheme.foxOrange,
       keywords: const ['دراسة', 'مواد', 'معدل', 'gpa', 'جدول', 'مذاكرة'],
       open: (c) => _push(c, const StudentHubScreen()),
     ),

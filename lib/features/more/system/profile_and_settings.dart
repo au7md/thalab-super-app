@@ -7,6 +7,7 @@ import '../../../core/haptics.dart';
 import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
+import '../../../core/screen_secure.dart';
 import '../../../core/ui_kit.dart';
 import '../../rafiq/notifications_hub_screen.dart';
 import '../backup/backup_screen.dart';
@@ -28,12 +29,12 @@ class FoxAvatarOption {
   });
 }
 
-const List<FoxAvatarOption> kFoxAvatars = [
+List<FoxAvatarOption> kFoxAvatars = [
   FoxAvatarOption(
     id: 'fox_classic',
     label: 'الثعلب القيادي',
     emoji: '🦊',
-    color: Color(0xFFE86A17),
+    color: ThalabTheme.foxOrange,
     mood: FoxMood.happy,
   ),
   FoxAvatarOption(
@@ -881,6 +882,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   bool _notifMaster = true;
   bool _followRinger = true;
   bool _haptic = true;
+  bool _vaultSecure = true;
 
   @override
   void initState() {
@@ -895,6 +897,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       _notifMaster = prefs.getBool('notif_master_enabled') ?? true;
       _followRinger = prefs.getBool('adhan_follow_ringer') ?? true;
       _haptic = prefs.getBool('settings_haptic') ?? true;
+      _vaultSecure = prefs.getBool(ScreenSecure.prefKey) ?? true;
     });
   }
 
@@ -910,6 +913,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     await prefs.setBool('adhan_follow_ringer', v);
     setState(() => _followRinger = v);
     await RafiqNotificationsService.instance.resyncFromSavedLocation();
+  }
+
+  Future<void> _setVaultSecure(bool v) async {
+    await ScreenSecure.setEnabled(v);
+    setState(() => _vaultSecure = v);
   }
 
   Future<void> _setHaptic(bool v) async {
@@ -1228,6 +1236,12 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     'اهتزاز خفيف عند التسبيح والضغط والتنقل',
                     _haptic,
                     _setHaptic),
+                const Divider(height: 1),
+                _switchTile(
+                    'حماية شاشة الخزنة',
+                    'منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة',
+                    _vaultSecure,
+                    _setVaultSecure),
               ],
               3),
         ],

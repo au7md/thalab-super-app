@@ -26,8 +26,8 @@ class VerseCardTheme {
   const VerseCardTheme(this.name, this.colors, this.text, this.accent);
 }
 
-const List<VerseCardTheme> verseCardThemes = <VerseCardTheme>[
-  VerseCardTheme('ورقي', [Color(0xFFFFFBF4), Color(0xFFFFEBD2)], Color(0xFF2A2118), Color(0xFFE86A17)),
+List<VerseCardTheme> verseCardThemes = <VerseCardTheme>[
+  VerseCardTheme('ورقي', [Color(0xFFFFFBF4), Color(0xFFFFEBD2)], Color(0xFF2A2118), ThalabTheme.foxOrange),
   VerseCardTheme('رملي', [Color(0xFFFDF4DE), Color(0xFFF1D794)], Color(0xFF3A2C0F), Color(0xFF8A5A0B)),
   VerseCardTheme('سماوي', [Color(0xFFF0F7FF), Color(0xFFCFE4F8)], Color(0xFF14263B), Color(0xFF2563EB)),
   VerseCardTheme('توتي', [Color(0xFFF6F0FC), Color(0xFFE0D2F3)], Color(0xFF2B1B3D), Color(0xFF7C3AED)),

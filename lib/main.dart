@@ -187,7 +187,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
               () => _openScreen(const QuranScreen(), khatmah: true)),
           _QuickAction('الأذكار', Icons.wb_sunny_rounded, const Color(0xFFF59E0B),
               () => _openScreen(const AdhkarScreen(initialTabIndex: 0))),
-          _QuickAction('السبحة', Icons.radio_button_checked_rounded, const Color(0xFFE86A17),
+          _QuickAction('السبحة', Icons.radio_button_checked_rounded, ThalabTheme.foxOrange,
               () => _openScreen(const TasbihScreen())),
           _QuickAction('القبلة', Icons.explore_rounded, const Color(0xFF2563EB),
               () => _openScreen(const QiblaScreen())),
@@ -207,7 +207,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         ];
       case 3:
         return [
-          _QuickAction('ركن الطلاب', Icons.school_rounded, const Color(0xFFE86A17),
+          _QuickAction('ركن الطلاب', Icons.school_rounded, ThalabTheme.foxOrange,
               () => _openScreen(const StudentHubScreen())),
           _QuickAction('واحة التركيز', Icons.timer_rounded, const Color(0xFF0D9488),
               () => _openScreen(const PomodoroProScreen())),
@@ -655,7 +655,7 @@ class _RafiqTabState extends State<RafiqTab> {
         badge: 'ذكر مستمر',
         icon: Icons.self_improvement_rounded,
         tabIndex: 0,
-        gradient: const [Color(0xFFB45309), Color(0xFFE86A17)],
+        gradient: [Color(0xFFB45309), ThalabTheme.foxOrange],
       );
     }
   }
@@ -692,7 +692,7 @@ class _RafiqTabState extends State<RafiqTab> {
         );
       case Prayer.maghrib:
         return (
-          gradient: const [Color(0xFF4A1D5C), Color(0xFFA8385D), Color(0xFFE86A17)],
+          gradient: [Color(0xFF4A1D5C), Color(0xFFA8385D), ThalabTheme.foxOrange],
           skyIcon: Icons.nights_stay_outlined,
           periodBadge: 'شفق المغرب',
           accentText: const Color(0xFFFFE8D6),
@@ -1028,7 +1028,7 @@ class _RafiqTabState extends State<RafiqTab> {
       (
         label: 'السبحة',
         icon: Icons.radio_button_checked_rounded,
-        color: const Color(0xFFE86A17),
+        color: ThalabTheme.foxOrange,
         onTap: () => _open(const TasbihScreen()),
       ),
       (

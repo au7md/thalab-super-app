@@ -28,10 +28,10 @@ class _PrayerSpec {
 }
 
 class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
-  static const List<_PrayerSpec> _prayers = [
+  static List<_PrayerSpec> _prayers = [
     _PrayerSpec('fajr', 'الفجر', Icons.wb_twilight_rounded, Color(0xFF2B5876)),
     _PrayerSpec('dhuhr', 'الظهر', Icons.wb_sunny_rounded, Color(0xFFD97706)),
-    _PrayerSpec('asr', 'العصر', Icons.wb_sunny_outlined, Color(0xFFE86A17)),
+    _PrayerSpec('asr', 'العصر', Icons.wb_sunny_outlined, ThalabTheme.foxOrange),
     _PrayerSpec('maghrib', 'المغرب', Icons.nights_stay_outlined, Color(0xFF9D174D)),
     _PrayerSpec('isha', 'العشاء', Icons.dark_mode_rounded, Color(0xFF4F46E5)),
   ];
