@@ -1,0 +1,428 @@
+--- a/lib/features/rafiq/quran_screen.dart	2026-12-05 19:38:13.000000000 +0200
++++ b/lib/features/rafiq/quran_screen.dart	2026-12-05 19:51:39.740503219 +0200
+@@ -1268,7 +1268,13 @@
+   late bool _isKhatmahMode;
+   bool _isImageMushaf = true;
+   double _fontSize = 23.0;
+-  bool _isNightPaper = false;
++  /// مظهر صفحة المصحف: auto يتبع مظهر التطبيق، أو light / dark يدوياً.
++  String _readerTheme = 'auto';
++  bool get _isNight =>
++      _readerTheme == 'dark' ||
++      (_readerTheme == 'auto' &&
++          Theme.of(context).brightness == Brightness.dark);
++  Color get _accent => Theme.of(context).colorScheme.primary;
+   bool _isChromeVisible = true;
+   Set<String> _bookmarks = {};
+   Set<String> _completedPages = {};
+@@ -1295,7 +1301,8 @@
+       _docsPath = dir.path;
+       _isImageMushaf = prefs.getBool('quran_is_image_mode') ?? true;
+       _fontSize = prefs.getDouble('quran_font_size') ?? 23.0;
+-      _isNightPaper = prefs.getBool('quran_night_paper') ?? false;
++      _readerTheme = prefs.getString('quran_reader_theme') ??
++          ((prefs.getBool('quran_night_paper') ?? false) ? 'dark' : 'auto');
+       _isKhatmahMode = widget.isKhatmahMode;
+       _bookmarks = (prefs.getStringList('quran_bookmarks') ?? []).toSet();
+       _completedPages = (prefs.getStringList('quran_completed_pages') ?? []).toSet();
+@@ -1329,7 +1336,7 @@
+         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+         title: Row(
+           children: [
+-            const Icon(Icons.download_for_offline_rounded, color: ThalabTheme.foxOrange),
++            Icon(Icons.download_for_offline_rounded, color: _accent),
+             const SizedBox(width: 8),
+             Expanded(
+               child: Text(
+@@ -1362,7 +1369,7 @@
+           ),
+           ElevatedButton(
+             style: ElevatedButton.styleFrom(
+-              backgroundColor: ThalabTheme.foxOrange,
++              backgroundColor: _accent,
+               foregroundColor: Colors.white,
+               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+             ),
+@@ -1467,7 +1474,7 @@
+           ),
+           ElevatedButton(
+             style: ElevatedButton.styleFrom(
+-              backgroundColor: ThalabTheme.foxOrange,
++              backgroundColor: _accent,
+               foregroundColor: Colors.white,
+               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+             ),
+@@ -1526,7 +1533,7 @@
+                 child: SegmentedButton<bool>(
+                   showSelectedIcon: false,
+                   style: SegmentedButton.styleFrom(
+-                    selectedBackgroundColor: ThalabTheme.foxOrange,
++                    selectedBackgroundColor: _accent,
+                     selectedForegroundColor: Colors.white,
+                   ),
+                   segments: const [
+@@ -1566,7 +1573,7 @@
+                   value: _fontSize,
+                   min: 18,
+                   max: 34,
+-                  activeColor: ThalabTheme.foxOrange,
++                  activeColor: _accent,
+                   onChanged: (val) async {
+                     final prefs = await SharedPreferences.getInstance();
+                     await prefs.setDouble('quran_font_size', val);
+@@ -1575,17 +1582,48 @@
+                   },
+                 ),
+               ],
+-              SwitchListTile(
+-                contentPadding: EdgeInsets.zero,
+-                title: const Text('وضع القراءة الليلية الهادئة'),
+-                activeColor: ThalabTheme.foxOrange,
+-                value: _isNightPaper,
+-                onChanged: (val) async {
+-                  final prefs = await SharedPreferences.getInstance();
+-                  await prefs.setBool('quran_night_paper', val);
+-                  setState(() => _isNightPaper = val);
+-                  setModalState(() {});
+-                },
++              Text('مظهر الصفحة',
++                  style: TextStyle(fontWeight: FontWeight.bold, color: textColor)),
++              const SizedBox(height: 8),
++              SizedBox(
++                width: double.infinity,
++                child: SegmentedButton<String>(
++                  showSelectedIcon: false,
++                  style: SegmentedButton.styleFrom(
++                    selectedBackgroundColor: _accent,
++                    selectedForegroundColor: Colors.white,
++                  ),
++                  segments: const [
++                    ButtonSegment<String>(
++                      value: 'auto',
++                      label: Text('تلقائي'),
++                      icon: Icon(Icons.brightness_auto_rounded),
++                    ),
++                    ButtonSegment<String>(
++                      value: 'light',
++                      label: Text('فاتح'),
++                      icon: Icon(Icons.light_mode_rounded),
++                    ),
++                    ButtonSegment<String>(
++                      value: 'dark',
++                      label: Text('ليلي'),
++                      icon: Icon(Icons.dark_mode_rounded),
++                    ),
++                  ],
++                  selected: {_readerTheme},
++                  onSelectionChanged: (sel) async {
++                    final v = sel.first;
++                    final prefs = await SharedPreferences.getInstance();
++                    await prefs.setString('quran_reader_theme', v);
++                    setState(() => _readerTheme = v);
++                    setModalState(() {});
++                  },
++                ),
++              ),
++              const SizedBox(height: 4),
++              Text(
++                'التلقائي يتبع مظهر التطبيق (فاتح أو ليلي).',
++                style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+               ),
+               const SizedBox(height: 8),
+               SizedBox(
+@@ -1598,7 +1636,7 @@
+                       const SnackBar(content: Text('بدأ تنزيل صفحات المصحف المصور للعمل أوفلاين')),
+                     );
+                   },
+-                  icon: const Icon(Icons.download_for_offline_rounded, color: ThalabTheme.foxOrange),
++                  icon: Icon(Icons.download_for_offline_rounded, color: _accent),
+                   label: const Text('تنزيل كل الصفحات (604) للقراءة بدون إنترنت'),
+                 ),
+               ),
+@@ -1618,10 +1656,10 @@
+     final isBookmarked = _bookmarks.contains(_currentPage.toString());
+     final isCompleted = _completedPages.contains(_currentPage.toString());
+ 
+-    final Color paperBg = _isNightPaper
+-        ? const Color(0xFF141312)
+-        : const Color(0xFFFFFDF7);
+-    final Color appBarTextColor = _isNightPaper ? Colors.white : ThalabTheme.darkSlate;
++    final Color paperBg =
++        _isNight ? ThalabTheme.darkBackground : ThalabTheme.creamBackground;
++    final Color appBarTextColor =
++        _isNight ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+ 
+     return Scaffold(
+       backgroundColor: paperBg,
+@@ -1667,8 +1705,8 @@
+                   builder: (_, v, __) => LinearProgressIndicator(
+                     value: v,
+                     minHeight: 3,
+-                    backgroundColor: ThalabTheme.foxOrange.withOpacity(0.12),
+-                    valueColor: const AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
++                    backgroundColor: _accent.withOpacity(0.12),
++                    valueColor: AlwaysStoppedAnimation<Color>(_accent),
+                   ),
+                 ),
+               ),
+@@ -1678,13 +1716,13 @@
+                   tooltip: 'حفظ علامة مرجعية',
+                   icon: Icon(
+                     isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+-                    color: ThalabTheme.foxOrange,
++                    color: _accent,
+                   ),
+                   onPressed: _toggleBookmark,
+                 ),
+                 IconButton(
+                   tooltip: 'مشاركة الصفحة',
+-                  icon: const Icon(Icons.share_rounded, color: ThalabTheme.foxOrange),
++                  icon: Icon(Icons.share_rounded, color: _accent),
+                   onPressed: () {
+                     Share.share(
+                       'أقرأ الآن سورة ${quran.getSurahNameArabic(firstSurah)} - صفحة $_currentPage من تطبيق الثعلب.',
+@@ -1693,7 +1731,7 @@
+                 ),
+                 IconButton(
+                   tooltip: 'إعدادات العرض (مصور / نصي)',
+-                  icon: const Icon(Icons.tune_rounded, color: ThalabTheme.foxOrange),
++                  icon: Icon(Icons.tune_rounded, color: _accent),
+                   onPressed: _openDisplaySettings,
+                 ),
+               ],
+@@ -1723,9 +1761,9 @@
+               margin: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+               padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+               decoration: BoxDecoration(
+-                color: _isNightPaper ? const Color(0xFF221F1C) : Colors.white,
++                color: _isNight ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface,
+                 borderRadius: BorderRadius.circular(26),
+-                border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.18)),
++                border: Border.all(color: _accent.withOpacity(0.18)),
+                 boxShadow: [
+                   BoxShadow(
+                     color: Colors.black.withOpacity(0.14),
+@@ -1744,11 +1782,15 @@
+                     child: Container(
+                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                       decoration: BoxDecoration(
+-                        color: _isNightPaper
+-                            ? const Color(0xFF282522)
+-                            : ThalabTheme.cardSurface,
++                        color: _isNight
++                            ? ThalabTheme.darkBackground
++                            : ThalabTheme.creamBackground,
+                         borderRadius: BorderRadius.circular(18),
+-                        border: Border.all(color: ThalabTheme.softBorder),
++                        border: Border.all(
++                          color: _isNight
++                              ? ThalabTheme.darkBorder
++                              : ThalabTheme.softBorder,
++                        ),
+                       ),
+                       child: Row(
+                         mainAxisSize: MainAxisSize.min,
+@@ -1762,8 +1804,8 @@
+                             ),
+                           ),
+                           const SizedBox(width: 6),
+-                          const Icon(Icons.unfold_more_rounded,
+-                              size: 16, color: ThalabTheme.foxOrange),
++                          Icon(Icons.unfold_more_rounded,
++                              size: 16, color: _accent),
+                         ],
+                       ),
+                     ),
+@@ -1774,7 +1816,7 @@
+                       child: ElevatedButton.icon(
+                         style: ElevatedButton.styleFrom(
+                           backgroundColor:
+-                              isCompleted ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange,
++                              isCompleted ? const Color(0xFF1B8A5A) : _accent,
+                           foregroundColor: Colors.white,
+                           minimumSize: const Size(0, 46),
+                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+@@ -1824,8 +1866,8 @@
+         fit: BoxFit.contain,
+         loadingBuilder: (context, child, progress) {
+           if (progress == null) return child;
+-          return const Center(
+-            child: CircularProgressIndicator(color: ThalabTheme.foxOrange),
++          return Center(
++            child: CircularProgressIndicator(color: _accent),
+           );
+         },
+         errorBuilder: (_, __, ___) => Center(
+@@ -1834,7 +1876,7 @@
+             child: Column(
+               mainAxisAlignment: MainAxisAlignment.center,
+               children: [
+-                const Icon(Icons.wifi_off_rounded, size: 46, color: ThalabTheme.foxOrange),
++                Icon(Icons.wifi_off_rounded, size: 46, color: _accent),
+                 const SizedBox(height: 12),
+                 Text(
+                   'تعذر تحميل صورة الصفحة لعدم توفر اتصال بالإنترنت.\nيمكنك التبديل الفوري إلى النص العثماني (أميري) أو تنزيل الصفحات عند توفر الشبكة.',
+@@ -1844,7 +1886,7 @@
+                 const SizedBox(height: 16),
+                 ElevatedButton.icon(
+                   style: ElevatedButton.styleFrom(
+-                    backgroundColor: ThalabTheme.foxOrange,
++                    backgroundColor: _accent,
+                     foregroundColor: Colors.white,
+                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                   ),
+@@ -1855,7 +1897,7 @@
+                 const SizedBox(height: 8),
+                 ElevatedButton.icon(
+                   style: ElevatedButton.styleFrom(
+-                    backgroundColor: ThalabTheme.foxOrange,
++                    backgroundColor: _accent,
+                     foregroundColor: Colors.white,
+                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                   ),
+@@ -1870,12 +1912,29 @@
+       );
+     }
+ 
+-    if (_isNightPaper) {
++    // الصفحة المصوّرة بيضاء في الأصل: نلوّنها بألوان التطبيق في الوضعين.
++    // فاتح: ضرب بلون خلفية التطبيق (الأبيض يصير كريمي). ليلي: خريطة لونية
++    // تحوّل الورق الأبيض إلى خلفية التطبيق الداكنة والحبر إلى لون النص الفاتح.
++    if (_isNight) {
++      const bg = ThalabTheme.darkBackground;
++      const fg = ThalabTheme.darkTextPrimary;
++      double k(int bgC, int fgC) => (bgC - fgC) / 255.0;
++      imageWidget = ColorFiltered(
++        colorFilter: ColorFilter.matrix(<double>[
++          k(bg.red, fg.red), 0, 0, 0, fg.red.toDouble(),
++          0, k(bg.green, fg.green), 0, 0, fg.green.toDouble(),
++          0, 0, k(bg.blue, fg.blue), 0, fg.blue.toDouble(),
++          0, 0, 0, 1, 0,
++        ]),
++        child: imageWidget,
++      );
++    } else {
++      const paper = ThalabTheme.creamBackground;
+       imageWidget = ColorFiltered(
+-        colorFilter: const ColorFilter.matrix([
+-          -1, 0, 0, 0, 255,
+-          0, -1, 0, 0, 255,
+-          0, 0, -1, 0, 255,
++        colorFilter: ColorFilter.matrix(<double>[
++          paper.red / 255.0, 0, 0, 0, 0,
++          0, paper.green / 255.0, 0, 0, 0,
++          0, 0, paper.blue / 255.0, 0, 0,
+           0, 0, 0, 1, 0,
+         ]),
+         child: imageWidget,
+@@ -1888,15 +1947,15 @@
+       child: Container(
+         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+         decoration: BoxDecoration(
+-          color: _isNightPaper ? const Color(0xFF1C1A18) : const Color(0xFFFFFAF0),
++          color: _isNight ? ThalabTheme.darkBackground : ThalabTheme.creamBackground,
+           borderRadius: BorderRadius.circular(18),
+           border: Border.all(
+-            color: ThalabTheme.foxOrange.withOpacity(_isNightPaper ? 0.25 : 0.35),
++            color: _accent.withOpacity(_isNight ? 0.35 : 0.35),
+             width: 1.4,
+           ),
+           boxShadow: [
+             BoxShadow(
+-              color: Colors.black.withOpacity(_isNightPaper ? 0.25 : 0.04),
++              color: Colors.black.withOpacity(_isNight ? 0.25 : 0.04),
+               blurRadius: 10,
+               offset: const Offset(0, 3),
+             ),
+@@ -1912,8 +1971,8 @@
+ 
+   Widget _buildUthmaniTextPage(int pageNum) {
+     final segments = quran.getPageData(pageNum);
+-    final textColor = _isNightPaper ? const Color(0xFFF4EDE4) : const Color(0xFF1F1D1A);
+-    final frameBg = _isNightPaper ? const Color(0xFF23201D) : const Color(0xFFFFFAF2);
++    final textColor = _isNight ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
++    final frameBg = _isNight ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface;
+ 
+     return SingleChildScrollView(
+       padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
+@@ -1923,7 +1982,7 @@
+           color: frameBg,
+           borderRadius: BorderRadius.circular(22),
+           border: Border.all(
+-            color: ThalabTheme.foxOrange.withOpacity(0.45),
++            color: _accent.withOpacity(0.45),
+             width: 1.6,
+           ),
+         ),
+@@ -1953,7 +2012,7 @@
+                   style: GoogleFonts.amiri(
+                     fontSize: _fontSize * 0.85,
+                     fontWeight: FontWeight.bold,
+-                    color: ThalabTheme.foxOrange,
++                    color: _accent,
+                   ),
+                 ),
+               );
+@@ -1969,21 +2028,21 @@
+                     decoration: BoxDecoration(
+                       gradient: LinearGradient(
+                         colors: [
+-                          ThalabTheme.foxOrange.withOpacity(0.16),
++                          _accent.withOpacity(0.16),
+                           ThalabTheme.foxOrangeLight.withOpacity(0.08),
+                         ],
+                       ),
+                       borderRadius: BorderRadius.circular(16),
+-                      border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.4)),
++                      border: Border.all(color: _accent.withOpacity(0.4)),
+                     ),
+                     child: Row(
+                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                       children: [
+                         Text(
+                           quran.getPlaceOfRevelation(surahNum) == 'Makkah' ? 'مكية' : 'مدنية',
+-                          style: const TextStyle(
++                          style: TextStyle(
+                             fontSize: 11.5,
+-                            color: ThalabTheme.foxOrange,
++                            color: _accent,
+                             fontWeight: FontWeight.bold,
+                           ),
+                         ),
+@@ -1992,14 +2051,14 @@
+                           style: GoogleFonts.amiri(
+                             fontSize: 22,
+                             fontWeight: FontWeight.bold,
+-                            color: ThalabTheme.foxOrange,
++                            color: _accent,
+                           ),
+                         ),
+                         Text(
+                           'آياتها ${quran.getVerseCount(surahNum)}',
+-                          style: const TextStyle(
++                          style: TextStyle(
+                             fontSize: 11.5,
+-                            color: ThalabTheme.foxOrange,
++                            color: _accent,
+                             fontWeight: FontWeight.bold,
+                           ),
+                         ),
+@@ -2035,14 +2094,14 @@
+                           padding: const EdgeInsets.only(left: 6),
+                           child: ActionChip(
+                             visualDensity: VisualDensity.compact,
+-                            backgroundColor: ThalabTheme.foxOrange.withOpacity(0.08),
+-                            side: BorderSide(color: ThalabTheme.foxOrange.withOpacity(0.25)),
++                            backgroundColor: _accent.withOpacity(0.08),
++                            side: BorderSide(color: _accent.withOpacity(0.25)),
+                             label: Text(
+                               'آية ${_toArabicDigits(v)}',
+-                              style: const TextStyle(
++                              style: TextStyle(
+                                 fontSize: 11,
+                                 fontWeight: FontWeight.bold,
+-                                color: ThalabTheme.foxOrange,
++                                color: _accent,
+                               ),
+                             ),
+                             onPressed: () {
