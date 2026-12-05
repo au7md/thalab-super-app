@@ -67,7 +67,10 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     // عند إخفاء التطبيق نقفل الخزنة فوراً.
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
-      if (_unlocked && mounted) setState(() => _unlocked = false);
+      if (_unlocked && mounted) {
+        setState(() => _unlocked = false);
+        _hub.lockVault();
+      }
     }
   }
 
@@ -119,8 +122,13 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
         ),
       );
       if (ok && mounted) {
-        Haptics.mediumImpact();
-        setState(() => _unlocked = true);
+        final opened = await _hub.unlockWithStoredKey();
+        if (opened && mounted) {
+          Haptics.mediumImpact();
+          setState(() => _unlocked = true);
+        } else if (mounted) {
+          _toast('اكتب الرقم السري لفتح الملاحظات المشفّرة');
+        }
       }
     } catch (e) {
       debugPrint('Biometric auth failed: $e');
@@ -175,7 +183,16 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
         setState(() => _firstPinForCreate = pin);
         _toast('أعد إدخال الرقم للتأكيد');
       } else if (_firstPinForCreate == pin) {
+        final keptKey = _hub.vaultUnlocked;
         await _storePin(pin);
+        final opened =
+            keptKey ? await _hub.rewrapVault(pin) : await _hub.unlockVault(pin);
+        if (!opened) {
+          Haptics.heavyImpact();
+          _toast('تعذّر تجهيز تشفير الخزنة، حاول مرة أخرى');
+          return;
+        }
+        if (_bioEnabled) await _hub.storeVaultKeyForBiometrics();
         setState(() {
           _hasPin = true;
           _firstPinForCreate = null;
@@ -191,8 +208,15 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     }
 
     if (await _verifyStored(pin)) {
+      final opened = await _hub.unlockVault(pin);
+      if (!opened) {
+        Haptics.heavyImpact();
+        _toast('تعذّر فتح المحتوى المشفّر. لم يُحذف شيء، حاول مرة أخرى.');
+        return;
+      }
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_kFails, 0);
+      if (_bioEnabled) await _hub.storeVaultKeyForBiometrics();
       setState(() {
         _fails = 0;
         _unlocked = true;
@@ -223,7 +247,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
       builder: (ctx) => AlertDialog(
         title: const Text('تغيير الرقم السري'),
         content: const Text(
-          'سيُحذف الرقم الحالي وتقدر تضع رقماً جديداً. ملاحظاتك وكبسولاتك لا تتأثر.',
+          'سيُحذف الرقم الحالي وتقدر تضع رقماً جديداً. ملاحظاتك وكبسولاتك لا تتأثر: المفتاح يُعاد لفّه على الرقم الجديد.',
         ),
         actions: [
           TextButton(
@@ -253,6 +277,11 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final prefs = await SharedPreferences.getInstance();
     setState(() => _bioEnabled = !_bioEnabled);
     await prefs.setBool(_kBio, _bioEnabled);
+    if (_bioEnabled) {
+      await _hub.storeVaultKeyForBiometrics();
+    } else {
+      await _hub.clearVaultKeyForBiometrics();
+    }
     _toast(_bioEnabled ? 'تم تفعيل الفتح بالبصمة ✓' : 'تم إيقاف الفتح بالبصمة');
   }
 
