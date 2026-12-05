@@ -30,6 +30,8 @@
 
     <application
         android:label="الثعلب"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
 
