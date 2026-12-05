@@ -49,6 +49,10 @@ class RafiqNotificationsService {
   /// عدد الأيام التي تُجدوَل مسبقاً لمواقيت الصلاة.
   static const int _daysAhead = 14;
 
+  /// الأذان نفسه (منبّهات خفيفة عبر النظام الأصلي) يُجدوَل لمدة أطول حتى لا يتوقف
+  /// لو لم يُفتح التطبيق لأسابيع. تنبيهات "قبل/بعد" تبقى على _daysAhead لتفادي حدّ المنبّهات.
+  static const int _nativeDaysAhead = 30;
+
   /// اللاحقة تُغيَّر عند تعديل إعدادات القنوات، لأن أندرويد يثبّت صوت القناة
   /// وأهميتها عند أول إنشاء ولا يحدّثها لاحقاً.
   static const String _cv = 'v3';
@@ -436,7 +440,7 @@ class RafiqNotificationsService {
     final nativeEntries = <Map<String, Object>>[];
     int nativeId = _nativeIdBase;
     final followRinger = prefs.getBool('adhan_follow_ringer') ?? true;
-    for (int dayOffset = 0; dayOffset < _daysAhead; dayOffset++) {
+    for (int dayOffset = 0; dayOffset < _nativeDaysAhead; dayOffset++) {
       final date = today.add(Duration(days: dayOffset));
       final pt = PrayerTimes(coords, DateComponents.from(date), params);
 
@@ -468,7 +472,7 @@ class RafiqNotificationsService {
             .firstWhere((m) => m.id == muezzinId, orElse: () => muezzinList.first)
             .name;
 
-        if (beforeMins > 0) {
+        if (beforeMins > 0 && dayOffset < _daysAhead) {
           await _schedule(
             id: idCounter++,
             title: 'اقتربت صلاة $name يا $userName',
@@ -493,7 +497,7 @@ class RafiqNotificationsService {
           }
         }
 
-        if (afterMins > 0) {
+        if (afterMins > 0 && dayOffset < _daysAhead) {
           await _schedule(
             id: idCounter++,
             title: 'حان موعد إقامة صلاة $name',
