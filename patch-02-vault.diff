@@ -1,0 +1,826 @@
+--- a/lib/core/pin_hash.dart
++++ b/lib/core/pin_hash.dart
+@@ -1,6 +1,8 @@
+ import 'dart:convert';
+ import 'dart:math' as math;
+ 
++import 'package:flutter/foundation.dart';
++
+ /// SHA-256 خالص بـ Dart (بدون مكتبات خارجية) + تجزئة مملّحة للـ PIN.
+ class PinHash {
+   PinHash._();
+@@ -101,8 +103,7 @@
+     for (var chunk = 0; chunk < padded.length; chunk += 64) {
+       for (var i = 0; i < 16; i++) {
+         final o = chunk + i * 4;
+-        w[i] =
+-            (padded[o] << 24) |
++        w[i] = (padded[o] << 24) |
+             (padded[o + 1] << 16) |
+             (padded[o + 2] << 8) |
+             padded[o + 3];
+@@ -161,6 +162,31 @@
+     return sha256Hex(cur);
+   }
+ 
++  /// نفس hashPin لكن خارج خيط الواجهة.
++  static Future<String> hashPinAsync(String pin, String salt) =>
++      compute(_hashJob, <String>[pin, salt]);
++
++  static String _hashJob(List<String> a) => hashPin(a[0], a[1]);
++
++  /// نفس verify لكن خارج خيط الواجهة (20 ألف دورة SHA كانت تجمّد الشاشة).
++  static Future<bool> verifyAsync(
++    String pin,
++    String salt,
++    String expectedHash,
++  ) async {
++    final got = await hashPinAsync(pin, salt);
++    return _same(got, expectedHash);
++  }
++
++  static bool _same(String got, String expectedHash) {
++    if (got.length != expectedHash.length) return false;
++    var diff = 0;
++    for (var i = 0; i < got.length; i++) {
++      diff |= got.codeUnitAt(i) ^ expectedHash.codeUnitAt(i);
++    }
++    return diff == 0;
++  }
++
+   static bool verify(String pin, String salt, String expectedHash) {
+     final got = hashPin(pin, salt);
+     if (got.length != expectedHash.length) return false;
+--- a/lib/core/vault_crypto.dart
++++ b/lib/core/vault_crypto.dart
+@@ -2,6 +2,7 @@
+ import 'dart:math';
+ import 'dart:typed_data';
+ 
++import 'package:flutter/foundation.dart';
+ import 'package:pointycastle/export.dart';
+ 
+ /// تشفير محتوى الخزنة (الملاحظات وكبسولات الزمن) على الجهاز.
+@@ -38,6 +39,13 @@
+     return d.process(Uint8List.fromList(utf8.encode(pin)));
+   }
+ 
++  /// نفس deriveKey لكن في isolate منفصل حتى لا تتجمّد الواجهة أثناء كتابة الرقم.
++  static Future<Uint8List> deriveKeyAsync(String pin, String saltB64) =>
++      compute(_deriveKeyJob, <String>[pin, saltB64]);
++
++  static Uint8List _deriveKeyJob(List<String> args) =>
++      deriveKey(args[0], args[1]);
++
+   /// يشفّر نصاً ويُعيد "v1:<base64(nonce|مشفّر|tag)>".
+   static String encryptText(String plain, Uint8List key) {
+     final nonce = randomBytes(nonceLen);
+--- a/lib/core/thalab_hub_service.dart
++++ b/lib/core/thalab_hub_service.dart
+@@ -68,7 +68,7 @@
+     final wrapped = prefs.getString(_kDekWrapped);
+     final salt = prefs.getString(_kDekSalt);
+     if (wrapped != null && salt != null) {
+-      final kek = VaultCrypto.deriveKey(pin, salt);
++      final kek = await VaultCrypto.deriveKeyAsync(pin, salt);
+       final dekText = VaultCrypto.decryptText(wrapped, kek);
+       final bytes = dekText == null ? null : VaultCrypto.b64ToBytes(dekText);
+       if (bytes == null || bytes.length != VaultCrypto.keyLen) return false;
+@@ -76,7 +76,7 @@
+     } else {
+       dek = VaultCrypto.randomBytes(VaultCrypto.keyLen);
+       final newSalt = VaultCrypto.newSalt();
+-      final kek = VaultCrypto.deriveKey(pin, newSalt);
++      final kek = await VaultCrypto.deriveKeyAsync(pin, newSalt);
+       await prefs.setString(_kDekSalt, newSalt);
+       await prefs.setString(
+         _kDekWrapped,
+@@ -97,7 +97,7 @@
+     if (key == null) return false;
+     final prefs = await SharedPreferences.getInstance();
+     final newSalt = VaultCrypto.newSalt();
+-    final kek = VaultCrypto.deriveKey(newPin, newSalt);
++    final kek = await VaultCrypto.deriveKeyAsync(newPin, newSalt);
+     await prefs.setString(_kDekSalt, newSalt);
+     await prefs.setString(
+       _kDekWrapped,
+@@ -430,8 +430,7 @@
+     final lastNow = prefs.getInt('quran_last_page') ?? 1;
+     final quranToday = khatmahRead > basePages || lastNow != baseLast;
+ 
+-    final adhkarToday =
+-        (prefs.getString('adhkar_progress_date') != null) &&
++    final adhkarToday = (prefs.getString('adhkar_progress_date') != null) &&
+         ((prefs.getInt('adhkar_completed_today') ?? 0) > 0) &&
+         _isTodayAdhkarDate(prefs.getString('adhkar_progress_date') ?? '');
+ 
+@@ -489,49 +488,49 @@
+ 
+   // --- الأوسمة والشارات المفتوحة ---
+   List<Map<String, dynamic>> get badgesList => [
+-    {
+-      'id': 'first_step',
+-      'title': 'البداية القوية',
+-      'desc': 'أكمل أول جلسة تركيز أو عادة يومية',
+-      'icon': '🚀',
+-      'unlocked': pomodoroCount >= 1 || lifetimeHabitsDone >= 1,
+-    },
+-    {
+-      'id': 'focus_master',
+-      'title': 'سيد التركيز',
+-      'desc': 'اجمع 120 دقيقة من التركيز العميق',
+-      'icon': '🧠',
+-      'unlocked': totalFocusMinutes >= 120,
+-    },
+-    {
+-      'id': 'quran_companion',
+-      'title': 'رفيق القرآن',
+-      'desc': 'اقرأ 20 صفحة من الختمة المباركة',
+-      'icon': '📖',
+-      'unlocked': khatmahRead >= 20,
+-    },
+-    {
+-      'id': 'vault_keeper',
+-      'title': 'حارس الأسرار',
+-      'desc': 'احفظ 3 ملاحظات في الخزنة',
+-      'icon': '🔐',
+-      'unlocked': notes.length >= 3,
+-    },
+-    {
+-      'id': 'streak_3',
+-      'title': 'شعلة الالتزام',
+-      'desc': 'حافظ على نشاطك لمدة 3 أيام متتالية',
+-      'icon': '🔥',
+-      'unlocked': streakDays >= 3,
+-    },
+-    {
+-      'id': 'scholar',
+-      'title': 'طالب متفوق',
+-      'desc': 'أضف موادك الدراسية وابدأ خطتك',
+-      'icon': '🎓',
+-      'unlocked': subjects.isNotEmpty,
+-    },
+-  ];
++        {
++          'id': 'first_step',
++          'title': 'البداية القوية',
++          'desc': 'أكمل أول جلسة تركيز أو عادة يومية',
++          'icon': '🚀',
++          'unlocked': pomodoroCount >= 1 || lifetimeHabitsDone >= 1,
++        },
++        {
++          'id': 'focus_master',
++          'title': 'سيد التركيز',
++          'desc': 'اجمع 120 دقيقة من التركيز العميق',
++          'icon': '🧠',
++          'unlocked': totalFocusMinutes >= 120,
++        },
++        {
++          'id': 'quran_companion',
++          'title': 'رفيق القرآن',
++          'desc': 'اقرأ 20 صفحة من الختمة المباركة',
++          'icon': '📖',
++          'unlocked': khatmahRead >= 20,
++        },
++        {
++          'id': 'vault_keeper',
++          'title': 'حارس الأسرار',
++          'desc': 'احفظ 3 ملاحظات في الخزنة',
++          'icon': '🔐',
++          'unlocked': notes.length >= 3,
++        },
++        {
++          'id': 'streak_3',
++          'title': 'شعلة الالتزام',
++          'desc': 'حافظ على نشاطك لمدة 3 أيام متتالية',
++          'icon': '🔥',
++          'unlocked': streakDays >= 3,
++        },
++        {
++          'id': 'scholar',
++          'title': 'طالب متفوق',
++          'desc': 'أضف موادك الدراسية وابدأ خطتك',
++          'icon': '🎓',
++          'unlocked': subjects.isNotEmpty,
++        },
++      ];
+ 
+   int get unlockedBadgesCount =>
+       badgesList.where((b) => b['unlocked'] == true).length;
+@@ -549,9 +548,9 @@
+       subjects.fold<int>(0, (sum, s) => sum + ((s['target'] as int) * 60));
+ 
+   int get totalStudyDoneMinutes => subjects.fold<int>(
+-    0,
+-    (sum, s) => sum + ((s['doneMinutes'] as int?) ?? 0),
+-  );
++        0,
++        (sum, s) => sum + ((s['doneMinutes'] as int?) ?? 0),
++      );
+ 
+   double get studyProgress => totalStudyTargetMinutes == 0
+       ? 0.0
+@@ -567,9 +566,8 @@
+         now.month,
+         now.day,
+       ).subtract(Duration(days: i));
+-      final done = i == 0
+-          ? completedHabitsCount
+-          : (habitHistory[dayKey(d)] ?? 0);
++      final done =
++          i == 0 ? completedHabitsCount : (habitHistory[dayKey(d)] ?? 0);
+       out.add(MapEntry(d, done));
+     }
+     return out;
+@@ -775,15 +773,66 @@
+       'secretPass': secretPass ?? '',
+       'date': '${now.year}/${now.month}/${now.day}',
+       if (expiresInHours != null && expiresInHours > 0)
+-        'expiresAtMs': now
+-            .add(Duration(hours: expiresInHours))
+-            .millisecondsSinceEpoch,
++        'expiresAtMs':
++            now.add(Duration(hours: expiresInHours)).millisecondsSinceEpoch,
+     };
+     notes.insert(0, note);
+     await _saveNotes(prefs);
+     notifyListeners();
+   }
+ 
++  /// تعديل ملاحظة موجودة (بالمعرّف) مع الإبقاء على التثبيت والتاريخ.
++  Future<bool> updateNote(
++    String id,
++    String title,
++    String body, {
++    String tag = 'شخصي',
++    bool isSecretAccount = false,
++    String? secretUser,
++    String? secretPass,
++    int? expiresInHours,
++  }) async {
++    final i = notes.indexWhere((n) => '${n['id']}' == id);
++    if (i < 0) return false;
++    final prefs = await SharedPreferences.getInstance();
++    final old = notes[i];
++    final now = DateTime.now();
++    final updated = <String, dynamic>{
++      ...old,
++      'title': title.trim().isEmpty ? 'ملاحظة سريعة' : title.trim(),
++      'body': body.trim(),
++      'tag': tag,
++      'isSecretAccount': isSecretAccount,
++      'secretUser': secretUser ?? '',
++      'secretPass': secretPass ?? '',
++      'editedAt': '${now.year}/${now.month}/${now.day}',
++    };
++    updated.remove('expiresAtMs');
++    if (expiresInHours != null && expiresInHours > 0) {
++      updated['expiresAtMs'] =
++          now.add(Duration(hours: expiresInHours)).millisecondsSinceEpoch;
++    }
++    notes[i] = updated;
++    await _saveNotes(prefs);
++    notifyListeners();
++    return true;
++  }
++
++  /// مسح الخزنة بالكامل (الملاحظات، الكبسولات، المفتاح المغلّف، مفتاح البصمة).
++  /// هذا هو المسار الوحيد عند نسيان الرقم: المحتوى مشفّر ولا يوجد التفاف عليه.
++  Future<void> wipeVault() async {
++    final prefs = await SharedPreferences.getInstance();
++    await prefs.remove(_kNotes);
++    await prefs.remove(_kCapsules);
++    await prefs.remove(_kDekSalt);
++    await prefs.remove(_kDekWrapped);
++    await clearVaultKeyForBiometrics();
++    _vaultKey = null;
++    notes = [];
++    timeCapsules = [];
++    notifyListeners();
++  }
++
+   Future<void> toggleNotePin(int index) async {
+     final prefs = await SharedPreferences.getInstance();
+     notes[index]['pinned'] = !(notes[index]['pinned'] == true);
+@@ -960,8 +1009,7 @@
+         await _saveNotes(prefs);
+       }
+       if (decoded['timeCapsules'] is List && vaultUnlocked) {
+-        timeCapsules =
+-            List<Map<String, dynamic>>.from(decoded['timeCapsules']);
++        timeCapsules = List<Map<String, dynamic>>.from(decoded['timeCapsules']);
+         await _saveCapsules(prefs);
+       }
+       if (decoded['favoriteTools'] is List) {
+--- a/lib/features/more/vault/vault_screen.dart
++++ b/lib/features/more/vault/vault_screen.dart
+@@ -37,6 +37,9 @@
+   bool _ready = false;
+   bool _hasPin = false;
+   bool _unlocked = false;
++  bool _busy = false; // التحقق من الرقم جارٍ (خارج خيط الواجهة)
++  bool _changingPin = false; // تغيير الرقم بعد إثبات الهوية والخزنة مفتوحة
++  Timer? _clipTimer;
+   bool _bioEnabled = false;
+   String _entered = '';
+   String? _firstPinForCreate; // في إنشاء PIN جديد: نطلب التأكيد
+@@ -59,6 +62,7 @@
+   void dispose() {
+     WidgetsBinding.instance.removeObserver(this);
+     _lockTicker?.cancel();
++    _clipTimer?.cancel();
+     super.dispose();
+   }
+ 
+@@ -67,8 +71,12 @@
+     // عند إخفاء التطبيق نقفل الخزنة فوراً.
+     if (state == AppLifecycleState.paused ||
+         state == AppLifecycleState.inactive) {
+-      if (_unlocked && mounted) {
+-        setState(() => _unlocked = false);
++      if ((_unlocked || _changingPin) && mounted) {
++        setState(() {
++          _unlocked = false;
++          _changingPin = false;
++          _firstPinForCreate = null;
++        });
+         _hub.lockVault();
+       }
+     }
+@@ -80,8 +88,7 @@
+     final ms = prefs.getInt(_kLockUntil) ?? 0;
+     if (!mounted) return;
+     setState(() {
+-      _hasPin =
+-          prefs.getString(_kPinHash) != null ||
++      _hasPin = prefs.getString(_kPinHash) != null ||
+           prefs.getString(_kLegacyPin) != null;
+       _bioEnabled = prefs.getBool(_kBio) ?? false;
+       _fails = prefs.getInt(_kFails) ?? 0;
+@@ -110,8 +117,7 @@
+ 
+   Future<void> _biometric() async {
+     try {
+-      final can =
+-          await _localAuth.canCheckBiometrics ||
++      final can = await _localAuth.canCheckBiometrics ||
+           await _localAuth.isDeviceSupported();
+       if (!can) return;
+       final ok = await _localAuth.authenticate(
+@@ -147,7 +153,7 @@
+     final prefs = await SharedPreferences.getInstance();
+     final hash = prefs.getString(_kPinHash);
+     if (hash != null) {
+-      return PinHash.verify(pin, prefs.getString(_kPinSalt) ?? '', hash);
++      return PinHash.verifyAsync(pin, prefs.getString(_kPinSalt) ?? '', hash);
+     }
+     // ترحيل من النسخة القديمة
+     final legacy = prefs.getString(_kLegacyPin);
+@@ -162,29 +168,39 @@
+     final prefs = await SharedPreferences.getInstance();
+     final salt = PinHash.newSalt();
+     await prefs.setString(_kPinSalt, salt);
+-    await prefs.setString(_kPinHash, PinHash.hashPin(pin, salt));
++    await prefs.setString(_kPinHash, await PinHash.hashPinAsync(pin, salt));
+     await prefs.remove(_kLegacyPin);
+     await prefs.setInt(_kFails, 0);
+   }
+ 
+   Future<void> _onDigit(String d) async {
+-    if (_lockUntil != null) return;
++    if (_lockUntil != null || _busy) return;
+     if (_entered.length >= 4) return;
+     Haptics.selectionClick();
+     setState(() => _entered += d);
+     if (_entered.length < 4) return;
+ 
+     final pin = _entered;
+-    setState(() => _entered = '');
++    setState(() {
++      _entered = '';
++      _busy = true;
++    });
++    try {
++      await _handlePin(pin);
++    } finally {
++      if (mounted) setState(() => _busy = false);
++    }
++  }
+ 
+-    if (!_hasPin) {
++  Future<void> _handlePin(String pin) async {
++    if (!_hasPin || _changingPin) {
+       // إنشاء PIN: إدخال ثم تأكيد
+       if (_firstPinForCreate == null) {
+         setState(() => _firstPinForCreate = pin);
+         _toast('أعد إدخال الرقم للتأكيد');
+       } else if (_firstPinForCreate == pin) {
+         final keptKey = _hub.vaultUnlocked;
+-        await _storePin(pin);
++        // الترتيب مهم: نلفّ المفتاح أولاً، ولا نكتب الرقم الجديد إلا بعد نجاحه.
+         final opened =
+             keptKey ? await _hub.rewrapVault(pin) : await _hub.unlockVault(pin);
+         if (!opened) {
+@@ -192,9 +208,11 @@
+           _toast('تعذّر تجهيز تشفير الخزنة، حاول مرة أخرى');
+           return;
+         }
++        await _storePin(pin);
+         if (_bioEnabled) await _hub.storeVaultKeyForBiometrics();
+         setState(() {
+           _hasPin = true;
++          _changingPin = false;
+           _firstPinForCreate = null;
+           _unlocked = true;
+         });
+@@ -241,13 +259,76 @@
+     }
+   }
+ 
+-  Future<void> _resetPinDialog() async {
++  /// تغيير الرقم والخزنة مفتوحة: يلزم إثبات هوية الجهاز (بصمة أو قفل الهاتف)،
++  /// وإن لم يكن الجهاز يدعم ذلك يُطلب الرقم الحالي. لا شيء يُحذف قبل نجاح الرقم الجديد.
++  Future<void> _changePin() async {
++    var proven = false;
++    try {
++      final can = await _localAuth.canCheckBiometrics ||
++          await _localAuth.isDeviceSupported();
++      if (can) {
++        proven = await _localAuth.authenticate(
++          localizedReason: 'أكّد هويتك لتغيير رقم الخزنة',
++          options: const AuthenticationOptions(
++            biometricOnly: false,
++            stickyAuth: true,
++          ),
++        );
++      } else {
++        proven = await _askCurrentPin();
++      }
++    } catch (e) {
++      debugPrint('change pin auth: $e');
++      proven = await _askCurrentPin();
++    }
++    if (!proven || !mounted) return;
++    setState(() {
++      _changingPin = true;
++      _firstPinForCreate = null;
++      _unlocked = false; // شاشة إدخال الرقم الجديد؛ المفتاح باقٍ في الذاكرة
++    });
++  }
++
++  Future<bool> _askCurrentPin() async {
++    final c = TextEditingController();
++    final ok = await showDialog<bool>(
++      context: context,
++      builder: (ctx) => AlertDialog(
++        title: const Text('الرقم السري الحالي'),
++        content: TextField(
++          controller: c,
++          obscureText: true,
++          keyboardType: TextInputType.number,
++          maxLength: 4,
++          autofocus: true,
++        ),
++        actions: [
++          TextButton(
++            onPressed: () => Navigator.pop(ctx, false),
++            child: const Text('إلغاء'),
++          ),
++          TextButton(
++            onPressed: () => Navigator.pop(ctx, true),
++            child: const Text('تأكيد'),
++          ),
++        ],
++      ),
++    );
++    if (ok != true) return false;
++    final good = await _verifyStored(c.text);
++    if (!good) _toast('الرقم غير صحيح');
++    return good;
++  }
++
++  /// نسيت الرقم: المحتوى مشفّر بمفتاح مشتق من الرقم، فلا يوجد التفاف عليه.
++  /// الطريق الوحيد مسح الخزنة بالكامل بعد تأكيد صريح.
++  Future<void> _forgotPinDialog() async {
+     final ok = await showDialog<bool>(
+       context: context,
+       builder: (ctx) => AlertDialog(
+-        title: const Text('تغيير الرقم السري'),
++        title: const Text('نسيت الرقم السري؟'),
+         content: const Text(
+-          'سيُحذف الرقم الحالي وتقدر تضع رقماً جديداً. ملاحظاتك وكبسولاتك لا تتأثر: المفتاح يُعاد لفّه على الرقم الجديد.',
++          'لا يمكن استرجاع الرقم، وملاحظاتك مشفّرة به. الخيار الوحيد هو مسح الخزنة بالكامل (كل الملاحظات والكبسولات) ثم البدء برقم جديد. لا يمكن التراجع.',
+         ),
+         actions: [
+           TextButton(
+@@ -255,22 +336,32 @@
+             child: const Text('إلغاء'),
+           ),
+           TextButton(
++            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+             onPressed: () => Navigator.pop(ctx, true),
+-            child: const Text('متابعة'),
++            child: const Text('مسح كل شيء'),
+           ),
+         ],
+       ),
+     );
+     if (ok != true) return;
++    await _hub.wipeVault();
+     final prefs = await SharedPreferences.getInstance();
+     await prefs.remove(_kPinHash);
+     await prefs.remove(_kPinSalt);
+     await prefs.remove(_kLegacyPin);
++    await prefs.remove(_kBio);
++    await prefs.remove(_kFails);
++    await prefs.remove(_kLockUntil);
++    if (!mounted) return;
+     setState(() {
+       _hasPin = false;
+       _unlocked = false;
++      _bioEnabled = false;
++      _fails = 0;
++      _lockUntil = null;
+       _firstPinForCreate = null;
+     });
++    _toast('تم مسح الخزنة. أنشئ رقماً جديداً');
+   }
+ 
+   Future<void> _toggleBio() async {
+@@ -299,19 +390,18 @@
+ 
+   Widget _buildLock(BuildContext context) {
+     final primary = Theme.of(context).colorScheme.primary;
+-    final creating = !_hasPin;
++    final creating = !_hasPin || _changingPin;
+     final locked = _lockUntil != null;
+-    final remain = locked
+-        ? _lockUntil!.difference(DateTime.now()).inSeconds + 1
+-        : 0;
++    final remain =
++        locked ? _lockUntil!.difference(DateTime.now()).inSeconds + 1 : 0;
+ 
+     final title = locked
+         ? 'مقفولة مؤقتاً، حاول بعد $remain ث'
+         : creating
+-        ? (_firstPinForCreate == null
+-              ? 'أنشئ رقماً سرياً (4 أرقام)'
+-              : 'أعد إدخال الرقم للتأكيد')
+-        : 'أدخل الرقم السري';
++            ? (_firstPinForCreate == null
++                ? 'أنشئ رقماً سرياً (4 أرقام)'
++                : 'أعد إدخال الرقم للتأكيد')
++            : 'أدخل الرقم السري';
+ 
+     return Scaffold(
+       backgroundColor: Colors.transparent,
+@@ -333,7 +423,34 @@
+               textAlign: TextAlign.center,
+               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+             ),
+-            const SizedBox(height: 14),
++            const SizedBox(height: 10),
++            SizedBox(
++              height: 18,
++              child: _busy
++                  ? Row(
++                      mainAxisAlignment: MainAxisAlignment.center,
++                      children: [
++                        SizedBox(
++                          width: 14,
++                          height: 14,
++                          child: CircularProgressIndicator(
++                            strokeWidth: 2,
++                            color: primary,
++                          ),
++                        ),
++                        const SizedBox(width: 8),
++                        Text(
++                          'جارٍ التحقق...',
++                          style: TextStyle(
++                            fontSize: 12,
++                            color: thalabMuted(context),
++                          ),
++                        ),
++                      ],
++                    )
++                  : null,
++            ),
++            const SizedBox(height: 4),
+             Row(
+               mainAxisAlignment: MainAxisAlignment.center,
+               children: List.generate(
+@@ -395,10 +512,21 @@
+                 ),
+               ),
+             ),
+-            if (_hasPin)
++            if (_changingPin)
++              TextButton(
++                onPressed: _busy
++                    ? null
++                    : () => setState(() {
++                          _changingPin = false;
++                          _firstPinForCreate = null;
++                          _unlocked = true;
++                        }),
++                child: const Text('إلغاء تغيير الرقم'),
++              )
++            else if (_hasPin)
+               TextButton(
+-                onPressed: _resetPinDialog,
+-                child: const Text('نسيت الرقم؟ أعد التعيين'),
++                onPressed: _busy ? null : _forgotPinDialog,
++                child: const Text('نسيت الرقم؟'),
+               ),
+             const SizedBox(height: 8),
+           ],
+@@ -453,7 +581,7 @@
+               PopupMenuButton<String>(
+                 onSelected: (v) {
+                   if (v == 'bio') _toggleBio();
+-                  if (v == 'pin') _resetPinDialog();
++                  if (v == 'pin') _changePin();
+                 },
+                 itemBuilder: (_) => [
+                   PopupMenuItem(
+@@ -538,8 +666,7 @@
+     for (var i = 0; i < _hub.notes.length; i++) {
+       final n = _hub.notes[i];
+       final tagOk = _tag == 'الكل' || (n['tag'] ?? 'شخصي') == _tag;
+-      final queryOk =
+-          q.isEmpty ||
++      final queryOk = q.isEmpty ||
+           '${n['title']}'.toLowerCase().contains(q) ||
+           '${n['body']}'.toLowerCase().contains(q);
+       if (tagOk && queryOk) items.add(MapEntry(i, n));
+@@ -642,6 +769,7 @@
+               PopupMenuButton<String>(
+                 onSelected: (v) async {
+                   if (v == 'pin') await _hub.toggleNotePin(index);
++                  if (v == 'edit') _openAddNote(editIndex: index);
+                   if (v == 'del') await _confirmDeleteNote(index);
+                 },
+                 itemBuilder: (_) => [
+@@ -651,6 +779,7 @@
+                       n['pinned'] == true ? 'إلغاء التثبيت' : 'تثبيت',
+                     ),
+                   ),
++                  const PopupMenuItem(value: 'edit', child: Text('تعديل')),
+                   const PopupMenuItem(value: 'del', child: Text('حذف')),
+                 ],
+               ),
+@@ -658,9 +787,33 @@
+           ),
+           if ('${n['body']}'.isNotEmpty) ...[
+             const SizedBox(height: 6),
+-            Text(
+-              '${n['body']}',
+-              style: TextStyle(fontSize: 13, color: thalabMuted(context)),
++            InkWell(
++              borderRadius: BorderRadius.circular(8),
++              onTap: () => setState(() {
++                revealed ? _revealed.remove(id) : _revealed.add(id);
++              }),
++              child: Row(
++                children: [
++                  Expanded(
++                    child: Text(
++                      revealed ? '${n['body']}' : '••••••••••••',
++                      maxLines: revealed ? null : 1,
++                      style: TextStyle(
++                        fontSize: 13,
++                        color: thalabMuted(context),
++                        letterSpacing: revealed ? 0 : 2,
++                      ),
++                    ),
++                  ),
++                  Icon(
++                    revealed
++                        ? Icons.visibility_off_rounded
++                        : Icons.visibility_rounded,
++                    size: 16,
++                    color: thalabMuted(context),
++                  ),
++                ],
++              ),
+             ),
+           ],
+           if (isAccount) ...[
+@@ -704,9 +857,8 @@
+     String id, {
+     bool revealed = false,
+   }) {
+-    final shown = (isPass && !revealed)
+-        ? '••••••••'
+-        : (value.isEmpty ? '—' : value);
++    final shown =
++        (isPass && !revealed) ? '••••••••' : (value.isEmpty ? '—' : value);
+     return Padding(
+       padding: const EdgeInsets.only(bottom: 4),
+       child: Row(
+@@ -743,7 +895,14 @@
+               onPressed: () {
+                 Clipboard.setData(ClipboardData(text: value));
+                 Haptics.lightImpact();
+-                _toast('تم نسخ $label ✓');
++                _toast('تم نسخ $label ✓ (يُمسح من الحافظة بعد 30 ث)');
++                _clipTimer?.cancel();
++                _clipTimer = Timer(const Duration(seconds: 30), () async {
++                  final cur = await Clipboard.getData(Clipboard.kTextPlain);
++                  if (cur?.text == value) {
++                    await Clipboard.setData(const ClipboardData(text: ''));
++                  }
++                });
+               },
+             ),
+         ],
+@@ -773,14 +932,27 @@
+     if (ok == true) await _hub.removeNote(index);
+   }
+ 
+-  void _openAddNote() {
+-    final title = TextEditingController();
+-    final body = TextEditingController();
+-    final user = TextEditingController();
+-    final pass = TextEditingController();
+-    String tag = 'شخصي';
+-    bool isAccount = false;
++  void _openAddNote({int? editIndex}) {
++    final old = editIndex == null ? null : _hub.notes[editIndex];
++    final title =
++        TextEditingController(text: old == null ? '' : '${old['title']}');
++    final body =
++        TextEditingController(text: old == null ? '' : '${old['body']}');
++    final user = TextEditingController(
++      text: old == null ? '' : '${old['secretUser'] ?? ''}',
++    );
++    final pass = TextEditingController(
++      text: old == null ? '' : '${old['secretPass'] ?? ''}',
++    );
++    String tag = old == null ? 'شخصي' : '${old['tag'] ?? 'شخصي'}';
++    bool isAccount = old != null && old['isSecretAccount'] == true;
+     int? expiry;
++    final oldExp = old?['expiresAtMs'] as int?;
++    if (oldExp != null) {
++      final left =
++          ((oldExp - DateTime.now().millisecondsSinceEpoch) / 3600000).ceil();
++      expiry = left <= 1 ? 1 : (left <= 24 ? 24 : 168);
++    }
+ 
+     showModalBottomSheet(
+       context: context,
+@@ -856,8 +1028,8 @@
+                           h == null
+                               ? 'بدون تدمير ذاتي'
+                               : h == 168
+-                              ? 'تدمير بعد أسبوع'
+-                              : 'تدمير بعد $h س',
++                                  ? 'تدمير بعد أسبوع'
++                                  : 'تدمير بعد $h س',
+                         ),
+                         selected: expiry == h,
+                         onSelected: (_) => setS(() => expiry = h),
+@@ -875,18 +1047,32 @@
+                     onPressed: () async {
+                       if (title.text.trim().isEmpty && body.text.trim().isEmpty)
+                         return;
+-                      await _hub.addNote(
+-                        title.text,
+-                        body.text,
+-                        tag: tag,
+-                        isSecretAccount: isAccount,
+-                        secretUser: user.text.trim(),
+-                        secretPass: pass.text,
+-                        expiresInHours: expiry,
+-                      );
++                      if (old != null) {
++                        await _hub.updateNote(
++                          '${old['id']}',
++                          title.text,
++                          body.text,
++                          tag: tag,
++                          isSecretAccount: isAccount,
++                          secretUser: user.text.trim(),
++                          secretPass: pass.text,
++                          expiresInHours: expiry,
++                        );
++                      } else {
++                        await _hub.addNote(
++                          title.text,
++                          body.text,
++                          tag: tag,
++                          isSecretAccount: isAccount,
++                          secretUser: user.text.trim(),
++                          secretPass: pass.text,
++                          expiresInHours: expiry,
++                        );
++                      }
+                       if (ctx.mounted) Navigator.pop(ctx);
+                     },
+-                    child: const Text('حفظ في الخزنة'),
++                    child:
++                        Text(old == null ? 'حفظ في الخزنة' : 'حفظ التعديلات'),
+                   ),
+                 ),
+               ],
