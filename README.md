@@ -2,7 +2,7 @@
 
 تطبيق أندرويد واحد يجمع ما يحتاجه المسلم في يومه: مواقيت الصلاة والأذان، المصحف، الأذكار، القبلة، التقويم الهجري، ومعه مكتبة صور وفيديو ومشغّل صوتيات وأدوات يومية.
 
-مبني بـ Flutter/Dart ويعمل دون إنترنت. الاتصال الوحيد بالشبكة هو تنزيل ملفات الخطوط من Google Fonts عند أول تشغيل، ثم تُحفظ على الجهاز ويعمل التطبيق بعدها بلا اتصال. لا يوجد حساب ولا تسجيل دخول، وكل بياناتك تبقى على جهازك (التفاصيل في [سياسة الخصوصية](https://au7md.github.io/thalab-legal/)).
+مبني بـ Flutter/Dart ويعمل دون إنترنت بالكامل: الخطوط (Amiri وAmiri Quran وReadex Pro) محزومة داخل التطبيق، فلا يقوم بأي اتصال شبكي على الإطلاق. لا يوجد حساب ولا تسجيل دخول، وكل بياناتك تبقى على جهازك (التفاصيل في [سياسة الخصوصية](https://au7md.github.io/thalab-legal/)).
 
 | | |
 |---|---|
@@ -37,7 +37,7 @@ lib/
     onboarding/          شاشات أول تشغيل
     widgets/             مكوّنات خاصة بالأقسام
 android/app/src/main/    كود Kotlin (الأذان، التسجيل، قص الفيديو) و AndroidManifest
-assets/                  الأيقونات وأصوات الأذان
+assets/                  الأيقونات وأصوات الأذان والخطوط المحزومة (google_fonts/)
 tools/                   سكربتات مساعدة للبناء
 .github/workflows/       بناء الإصدارات
 ```
@@ -89,7 +89,7 @@ flutter run
 - [ ] سياسة الخصوصية منشورة على رابط عام (https://au7md.github.io/thalab-legal/)، وتعبئة نموذج Data safety إن نُشر على Play.
 - [ ] مراجعة الأذونات الحساسة: الميكروفون، المنبّهات الدقيقة، استثناء البطارية، الموقع.
 - [ ] تثبيت أن التوقيع هو نفسه في كل بناء (البصمة `8B:63:84:E9…`).
-- [ ] (اختياري) حزم الخطوط داخل التطبيق وإيقاف التنزيل وقت التشغيل، ليصبح التطبيق بلا أي اتصال شبكي.
+- [x] حزم الخطوط داخل التطبيق (assets/google_fonts) وإيقاف التنزيل وقت التشغيل (`GoogleFonts.config.allowRuntimeFetching = false`)، فأصبح التطبيق بلا أي اتصال شبكي.
 
 ## الترخيص
 
@@ -97,4 +97,4 @@ flutter run
 
 ---
 
-**About (English):** Thalab is an Islamic Android app built with Flutter: prayer times and adhan, Quran, adhkar, qibla, Hijri calendar, plus a media gallery, audio player/recorder and everyday tools. It works offline; the only network request is the one-time Google Fonts download on first run. No accounts, no ads, no analytics; all user data stays on the device.
+**About (English):** Thalab is an Islamic Android app built with Flutter: prayer times and adhan, Quran, adhkar, qibla, Hijri calendar, plus a media gallery, audio player/recorder and everyday tools. It works fully offline: the fonts are bundled in the app, so it makes no network requests at all. No accounts, no ads, no analytics; all user data stays on the device.
