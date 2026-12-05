@@ -34,6 +34,8 @@ import 'features/music/music_studio_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // الخطوط محزومة داخل التطبيق (assets/google_fonts) فلا تنزيل من الشبكة وقت التشغيل.
+  GoogleFonts.config.allowRuntimeFetching = false;
   // قبل أول إطار: الثيم فقط (قراءة سريعة) حتى لا يظهر وميض ألوان.
   // باقي التهيئة (الإشعارات والمناطق الزمنية) تعمل في الخلفية أثناء الافتتاحية،
   // فيفتح التطبيق فوراً بدل الانتظار حتى 8 ثوانٍ.
