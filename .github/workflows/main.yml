@@ -34,7 +34,7 @@ jobs:
         with:
           channel: 'stable'
           # اتركه فارغًا لآخر stable، أو عيّن المتغير FLUTTER_VERSION في إعدادات المستودع لتثبيت نسخة.
-          flutter-version: ${{ vars.FLUTTER_VERSION }}
+          flutter-version: ${{ vars.FLUTTER_VERSION || '3.50.2' }}
           cache: true
 
       - name: Record Flutter version
