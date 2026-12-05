@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
+
 /// SHA-256 خالص بـ Dart (بدون مكتبات خارجية) + تجزئة مملّحة للـ PIN.
 class PinHash {
   PinHash._();
@@ -101,8 +103,7 @@ class PinHash {
     for (var chunk = 0; chunk < padded.length; chunk += 64) {
       for (var i = 0; i < 16; i++) {
         final o = chunk + i * 4;
-        w[i] =
-            (padded[o] << 24) |
+        w[i] = (padded[o] << 24) |
             (padded[o + 1] << 16) |
             (padded[o + 2] << 8) |
             padded[o + 3];
@@ -159,6 +160,31 @@ class PinHash {
       cur = utf8.encode(sha256Hex(cur));
     }
     return sha256Hex(cur);
+  }
+
+  /// نفس hashPin لكن خارج خيط الواجهة.
+  static Future<String> hashPinAsync(String pin, String salt) =>
+      compute(_hashJob, <String>[pin, salt]);
+
+  static String _hashJob(List<String> a) => hashPin(a[0], a[1]);
+
+  /// نفس verify لكن خارج خيط الواجهة (20 ألف دورة SHA كانت تجمّد الشاشة).
+  static Future<bool> verifyAsync(
+    String pin,
+    String salt,
+    String expectedHash,
+  ) async {
+    final got = await hashPinAsync(pin, salt);
+    return _same(got, expectedHash);
+  }
+
+  static bool _same(String got, String expectedHash) {
+    if (got.length != expectedHash.length) return false;
+    var diff = 0;
+    for (var i = 0; i < got.length; i++) {
+      diff |= got.codeUnitAt(i) ^ expectedHash.codeUnitAt(i);
+    }
+    return diff == 0;
   }
 
   static bool verify(String pin, String salt, String expectedHash) {

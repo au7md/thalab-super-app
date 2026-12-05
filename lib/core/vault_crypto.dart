@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:pointycastle/export.dart';
 
 /// تشفير محتوى الخزنة (الملاحظات وكبسولات الزمن) على الجهاز.
@@ -37,6 +38,13 @@ class VaultCrypto {
       ..init(Pbkdf2Parameters(salt, iterations, keyLen));
     return d.process(Uint8List.fromList(utf8.encode(pin)));
   }
+
+  /// نفس deriveKey لكن في isolate منفصل حتى لا تتجمّد الواجهة أثناء كتابة الرقم.
+  static Future<Uint8List> deriveKeyAsync(String pin, String saltB64) =>
+      compute(_deriveKeyJob, <String>[pin, saltB64]);
+
+  static Uint8List _deriveKeyJob(List<String> args) =>
+      deriveKey(args[0], args[1]);
 
   /// يشفّر نصاً ويُعيد "v1:<base64(nonce|مشفّر|tag)>".
   static String encryptText(String plain, Uint8List key) {
