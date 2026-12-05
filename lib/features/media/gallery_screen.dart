@@ -1,9 +1,8 @@
 import 'dart:async';
-import 'dart:io';
+import '../../core/pdf_export.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:photo_manager/photo_manager.dart';
@@ -617,20 +616,18 @@ class _GalleryScreenState extends State<GalleryScreen> {
         }
       }
 
-      Directory targetDir;
-      final downloadDir = Directory('/storage/emulated/0/Download');
-      if (Platform.isAndroid && await downloadDir.exists()) {
-        targetDir = downloadDir;
-      } else {
-        targetDir = await getApplicationDocumentsDirectory();
-      }
-      final file = File('${targetDir.path}/Thalab_Images_${DateTime.now().millisecondsSinceEpoch}.pdf');
-      await file.writeAsBytes(await pdf.save());
+      final saved = await savePdfToDevice(
+        'Thalab_Images_${DateTime.now().millisecondsSinceEpoch}.pdf',
+        await pdf.save(),
+      );
+      final file = saved.file;
 
       if (mounted) {
         _clearSelection();
         _snack(
-          'تم حفظ ملف PDF في: ${file.path}',
+          saved.inDownloads
+              ? 'تم حفظ ملف PDF في: ${file.path}'
+              : 'تم حفظ ملف PDF في مجلد التطبيق — اضغط "مشاركة" لحفظه في مكان تاني',
           action: SnackBarAction(
             label: 'مشاركة',
             textColor: ThalabTheme.foxOrange,
