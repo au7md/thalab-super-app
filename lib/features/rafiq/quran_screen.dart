@@ -127,7 +127,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
 
       var consecutiveFailures = 0;
       for (int p = 1; p <= 604; p++) {
-        if (!mounted) return;
+        // يكمل التنزيل حتى لو المستخدم خرج من الشاشة (الإشعار بيقول "في الخلفية")،
+        // والتحديث على الواجهة بيحصل بس لو الشاشة لسه موجودة.
         final file = File('${quranDir.path}/page_$p.webp');
         if (await file.exists() && await file.length() > 4096) {
           if (mounted) setState(() => _downloadedOfflineCount = p);
