@@ -2095,6 +2095,40 @@ Future<void> _rememberSearch(String q) async {
   await prefs.setStringList(_kRecentSearchesKey, list);
 }
 
+/// يُبنى في isolate مرة واحدة: فهرس مطبَّع لكل آية + عنوانها ورقم صفحتها.
+/// كل عنصر نصّه المطبَّع ثم '\u0001' ثم النص الأصلي.
+Map<String, dynamic> _buildQuranSearchCorpus(Object? _) {
+  final surahNames = <String>[];
+  final surahMeta = <String>[];
+  for (var s = 1; s <= 114; s++) {
+    final nameAr = quran.getSurahNameArabic(s);
+    final isMakki = quran.getPlaceOfRevelation(s) == 'Makkah';
+    surahNames.add(_normalizeArabicQuery(nameAr));
+    surahMeta.add(
+        'سورة $nameAr\u0001${isMakki ? 'مكية' : 'مدنية'} • ${quran.getVerseCount(s)} آية\u0001${quran.getSurahPages(s).first}');
+  }
+  final verseEntry = <String>[];
+  final verseTitle = <String>[];
+  final versePage = <int>[];
+  for (var s = 1; s <= 114; s++) {
+    final nameAr = quran.getSurahNameArabic(s);
+    final count = quran.getVerseCount(s);
+    for (var v = 1; v <= count; v++) {
+      final verse = quran.getVerse(s, v, verseEndSymbol: false);
+      verseEntry.add('${_normalizeArabicQuery(verse)}\u0001$verse');
+      verseTitle.add('سورة $nameAr • آية $v');
+      versePage.add(quran.getPageNumber(s, v));
+    }
+  }
+  return {
+    'surahNames': surahNames,
+    'surahMeta': surahMeta,
+    'verseEntry': verseEntry,
+    'verseTitle': verseTitle,
+    'versePage': versePage,
+  };
+}
+
 /// واجهة البحث: حالة فارغة مفيدة (أخيراً + اقتراحات + نصيحة)، ونتائج مفلترة ومقسّمة.
 class _QuranSearchView extends StatefulWidget {
   final String query;
@@ -2139,17 +2173,103 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
     setState(() => _recent = <String>[]);
   }
 
-  /// الحساب يتم مرة واحدة لكل عبارة بحث، لا مع كل إعادة رسم (تغيير الفلتر مثلاً).
-  void _ensureComputed() {
-    if (_computedFor == widget.query) return;
-    _computedFor = widget.query;
+  /// البحث يعمل خارج خيط الواجهة: يُبنى فهرس مطبَّع لكل آية مرة واحدة في isolate
+  /// ويُخزَّن، ثم كل بحث مسح سريع في الذاكرة. قبل ذلك كان المسح كاملاً (6236 آية)
+  /// يجري داخل build على خيط الواجهة مع كل حرف يُكتب، فتتجمّد الشاشة.
+  static Map<String, dynamic>? _corpus;
+  static Future<Map<String, dynamic>>? _corpusFuture;
+
+  Timer? _debounce;
+  bool _searching = false;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _scheduleSearch() {
+    final q = widget.query;
+    if (_computedFor == q) return;
+    _computedFor = q;
+    _debounce?.cancel();
     _surahMatches = <_QuranSearchMatch>[];
     _verseMatches = <_QuranSearchMatch>[];
     _verseCapped = false;
+    final norm = _normalizeArabicQuery(q);
+    if (norm.isEmpty) {
+      _searching = false;
+      return;
+    }
+    _searching = true;
+    _debounce = Timer(const Duration(milliseconds: 220), () => _runSearch(norm, q));
+  }
 
-    final norm = _normalizeArabicQuery(widget.query);
-    if (norm.isEmpty) return;
+  Future<void> _runSearch(String norm, String forQuery) async {
+    try {
+      _corpusFuture ??= compute(_buildQuranSearchCorpus, null);
+      _corpus ??= await _corpusFuture!;
+      if (!mounted || _computedFor != forQuery) return;
+      final corpus = _corpus!;
+      final names = corpus['surahNames'] as List;
+      final metas = corpus['surahMeta'] as List;
+      final entries = corpus['verseEntry'] as List;
+      final titles = corpus['verseTitle'] as List;
+      final pages = corpus['versePage'] as List;
 
+      final surahs = <_QuranSearchMatch>[];
+      for (var i = 0; i < names.length; i++) {
+        if ((names[i] as String).contains(norm)) {
+          final meta = (metas[i] as String).split('\u0001');
+          surahs.add(_QuranSearchMatch(
+            type: 'surah',
+            title: meta[0],
+            subtitle: meta[1],
+            page: int.tryParse(meta[2]) ?? 1,
+          ));
+        }
+      }
+
+      final verses = <_QuranSearchMatch>[];
+      var capped = false;
+      for (var i = 0; i < entries.length; i++) {
+        final entry = entries[i] as String;
+        if (entry.contains(norm)) {
+          final sep = entry.indexOf('\u0001');
+          verses.add(_QuranSearchMatch(
+            type: 'verse',
+            title: titles[i] as String,
+            subtitle: sep >= 0 ? entry.substring(sep + 1) : entry,
+            page: pages[i] as int,
+          ));
+          if (verses.length >= _kVerseResultsCap) {
+            capped = true;
+            break;
+          }
+        }
+      }
+
+      setState(() {
+        _surahMatches = surahs;
+        _verseMatches = verses;
+        _verseCapped = capped;
+        _searching = false;
+      });
+    } catch (e) {
+      // لو تعذّر بناء الفهرس في isolate لأي سبب، نعود للمسح المتزامن حتى لا
+      // تبقى الشاشة بلا نتائج أبداً.
+      debugPrint('quran search isolate failed: $e');
+      if (!mounted || _computedFor != forQuery) return;
+      _ensureComputedSync(norm);
+      setState(() => _searching = false);
+    }
+  }
+
+  /// احتياطي متزامن (يُستخدم فقط لو فشل الـisolate).
+  void _ensureComputedSync(String norm) {
+    _surahMatches = <_QuranSearchMatch>[];
+    _verseMatches = <_QuranSearchMatch>[];
+    _verseCapped = false;
     for (int s = 1; s <= 114; s++) {
       final nameAr = quran.getSurahNameArabic(s);
       if (_normalizeArabicQuery(nameAr).contains(norm)) {
@@ -2162,7 +2282,6 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
         ));
       }
     }
-
     outer:
     for (int s = 1; s <= 114; s++) {
       final count = quran.getVerseCount(s);
@@ -2192,7 +2311,8 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
   @override
   Widget build(BuildContext context) {
     if (widget.query.trim().isEmpty) return _buildIdle(context);
-    _ensureComputed();
+    _scheduleSearch();
+    if (_searching) return _buildSearching(context);
 
     final showSurahs = _filter != 2;
     final showVerses = _filter != 1;
@@ -2272,6 +2392,22 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
           ),
           const SizedBox(width: 6),
           Text('($count)', style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSearching(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const CircularProgressIndicator(),
+          const SizedBox(height: 14),
+          Text(
+            'جاري البحث في المصحف...',
+            style: TextStyle(fontSize: 13, color: thalabMuted(context)),
+          ),
         ],
       ),
     );
