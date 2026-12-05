@@ -20,3 +20,7 @@ key.properties
 .DS_Store
 Thumbs.db
 __MACOSX/
+
+# ملفات الباتشات المؤقتة (تُطبَّق وتُحذف تلقائيًا، لكن لا تُرفع يدويًا)
+patch-*.zip
+DELETE_FILES.txt
