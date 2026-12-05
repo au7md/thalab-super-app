@@ -1,0 +1,23 @@
+name: apply-payload
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'payload.b64'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply payload
+        run: |
+          if [ ! -f payload.b64 ]; then echo "no payload"; exit 0; fi
+          base64 -d payload.b64 | tar xz
+          git rm -q payload.b64
+          git config user.name "thalab-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Apply test build 2 changes"
+          git push
