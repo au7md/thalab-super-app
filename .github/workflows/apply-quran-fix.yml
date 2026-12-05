@@ -1,0 +1,33 @@
+name: Apply Quran Search Fix
+
+# Applies quran-fix.patch (unified diff) on push, commits the result and pushes.
+# Runs once: the patch file is removed in the same commit, and the next push
+# finds no patch and exits without committing.
+
+on:
+  push:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Apply patch
+        run: |
+          set -e
+          if [ ! -f quran-fix.patch ]; then
+            echo "no patch file in this commit; nothing to do"
+            exit 0
+          fi
+          git apply -v quran-fix.patch
+          git rm -q quran-fix.patch
+          git config user.name "thalab-bot"
+          git config user.email "thalab-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Quran search: debounce, isolate and index the search so typing no longer freezes the screen"
+          git push
