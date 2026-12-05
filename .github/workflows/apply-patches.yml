@@ -1,0 +1,26 @@
+name: apply-patches
+on:
+  push:
+    branches: [round2-fixes]
+    paths:
+      - 'patch-*.diff'
+      - '.github/workflows/apply-patches.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patches
+        run: |
+          shopt -s nullglob
+          files=(patch-*.diff)
+          if [ ${#files[@]} -eq 0 ]; then echo "no patches"; exit 0; fi
+          for f in "${files[@]}"; do echo "applying $f"; patch -p1 --no-backup-if-mismatch < "$f"; done
+          git rm -q patch-*.diff
+          git config user.name "thalab-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Apply round 2 patches"
+          git push
