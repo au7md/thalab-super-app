@@ -1,0 +1,42 @@
+name: Fetch fonts (temporary)
+
+# One-off: downloads the Google Fonts files used by the app, checks their
+# sha256, saves them under assets/google_fonts and removes this workflow.
+on:
+  push:
+    branches: [bundle-fonts-offline]
+    paths: ['.github/workflows/fetch-fonts.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify
+        run: |
+          set -e
+          mkdir -p assets/google_fonts
+          cd assets/google_fonts
+          get() { curl -fsSL "https://fonts.gstatic.com/s/a/$2.ttf" -o "$1"; echo "$2  $1" | sha256sum -c -; }
+          get Amiri-Regular.ttf 82b49c37cfb90dd8fff8aab7508c2078bb32a200648acb2237dc02c30f4492ad
+          get Amiri-Bold.ttf 53c460187d4f6d8fa2bde7a1a6587ca6487f807c31b094037164bb58e3b2bd4c
+          get AmiriQuran-Regular.ttf 6fb463ac2d53b77b67d274bec99e39a4288a2d0a962437c7b1c1f6e9a9ee799f
+          get ReadexPro-Regular.ttf 7782ff7d5dea5d731043a6a9485f9c129227a140122a8d5b066a4139b6db2dcb
+          get ReadexPro-Medium.ttf dd123b1e15265f38bb1e7ea3130a5b50529e1dd2701fd815a7a2c5ebd773cbf7
+          get ReadexPro-Bold.ttf ea6ca5c476dff3996be03d6f357b8fc79d536b3324a74a2b8cd8d95b0c2d7cec
+          B=https://raw.githubusercontent.com/google/fonts/main/ofl
+          curl -fsSL $B/amiri/OFL.txt -o OFL-Amiri.txt
+          curl -fsSL $B/amiriquran/OFL.txt -o OFL-AmiriQuran.txt
+          curl -fsSL $B/readexpro/OFL.txt -o OFL-ReadexPro.txt
+          ls -l
+      - name: Commit fonts and remove this workflow
+        run: |
+          git rm -q .github/workflows/fetch-fonts.yml
+          git config user.name "thalab-bot"
+          git config user.email "thalab-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Bundle Google Fonts as assets (OFL fonts)"
+          git push
