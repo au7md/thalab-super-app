@@ -454,8 +454,12 @@ class RafiqNotificationsService {
         final adhanAt = _toTz(p.$3);
 
         final adhanEnabled = prefs.getBool('prayer_notif_${key}_adhan') ?? true;
-        final beforeMins = prefs.getInt('prayer_notif_${key}_before') ?? 0;
-        final afterMins = prefs.getInt('prayer_notif_${key}_after') ?? 0;
+        // نفس القيم الافتراضية المعروضة في شاشة الإشعارات (الفجر 15/20، والباقي 10/15)
+        // حتى لا يظهر في الواجهة تنبيه لا يُجدول فعلياً.
+        final beforeMins =
+            prefs.getInt('prayer_notif_${key}_before') ?? (key == 'fajr' ? 15 : 10);
+        final afterMins =
+            prefs.getInt('prayer_notif_${key}_after') ?? (key == 'fajr' ? 20 : 15);
 
         final defaultMuezzin = key == 'fajr' ? 'fajr_egypt' : 'mishary_afasy';
         final muezzinId = prefs.getString('prayer_muezzin_$key') ?? defaultMuezzin;
@@ -492,8 +496,8 @@ class RafiqNotificationsService {
         if (afterMins > 0) {
           await _schedule(
             id: idCounter++,
-            title: 'أذكار ما بعد صلاة $name',
-            body: 'تقبل الله طاعتك يا $userName — لا تنسَ أذكار دُبُر الصلاة.',
+            title: 'حان موعد إقامة صلاة $name',
+            body: 'أقم صلاتك يا $userName — سوِّ الصفوف وتقبّل الله طاعتك.',
             when: _toTz(adhanAt.add(Duration(minutes: afterMins))),
             channelId: 'rafiq_prayers_$_cv',
             channelName: 'مواقيت الصلاة - رفيق',
