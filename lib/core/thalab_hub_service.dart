@@ -996,6 +996,7 @@ class ThalabHubService extends ChangeNotifier {
           }
         }
 
+        await putInt('khatmah_pages_read', 'khatmahRead');
         await putInt('pomodoro_count', 'pomodoroCount');
         await putInt('total_focus_minutes', 'totalFocusMinutes');
         await putInt('thalab_streak_days', 'streakDays');
