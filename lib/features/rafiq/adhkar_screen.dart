@@ -752,7 +752,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                         ),
                                       Expanded(
                                         child: Container(
-                                          height: 66,
+                                          constraints: const BoxConstraints(minHeight: 66),
                                           padding: const EdgeInsets.symmetric(horizontal: 12),
                                           decoration: BoxDecoration(
                                             gradient: LinearGradient(
