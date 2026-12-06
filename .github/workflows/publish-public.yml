@@ -39,16 +39,20 @@ jobs:
 
       - name: Download the APK from the private draft release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           mkdir -p apk
-          ID=$(gh api "/repos/$GITHUB_REPOSITORY/releases?per_page=100" \
-                --jq '[.[] | select(.draft==true) | .assets[] | select(.name|test("\\.apk$"))][0].id')
-          if [ -z "$ID" ] || [ "$ID" = "null" ]; then echo "::error::no APK asset on a draft release"; exit 1; fi
+          API="https://api.github.com/repos/$GITHUB_REPOSITORY"
+          REL=$(curl -sS -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
+                "$API/releases?per_page=100")
+          echo "releases returned: $(printf '%s' "$REL" | jq 'if type=="array" then length else -1 end')"
+          printf '%s' "$REL" | jq -r 'if type=="array" then .[] | select(.draft==true) | "draft: \(.name) assets: \([.assets[].name] | join(", "))" else . end' || true
+          ID=$(printf '%s' "$REL" | jq -r '[.[] | select(.draft==true) | .assets[] | select(.name|test("\\.apk$"))][0].id // empty')
+          if [ -z "$ID" ]; then echo "::error::no APK asset on a draft release"; exit 1; fi
           echo "asset id: $ID"
-          gh api -H "Accept: application/octet-stream" \
-            "/repos/$GITHUB_REPOSITORY/releases/assets/$ID" > apk/Thalab-source.apk
+          curl -sSL -H "Authorization: Bearer $TOKEN" -H "Accept: application/octet-stream" \
+            "$API/releases/assets/$ID" -o apk/Thalab-source.apk
           ls -l apk
 
       - name: Verify the APK and rename it
