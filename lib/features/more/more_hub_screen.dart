@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/thalab_hub_service.dart';
+import '../../core/vault2_store.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import 'developer_sheet.dart';
@@ -163,7 +164,12 @@ class _MoreHubScreenState extends State<MoreHubScreen>
       case 'habits':
         return '${_hub.completedHabitsCount} من ${_hub.habits.length}';
       case 'vault':
-        return '${_hub.vaultNoteCount} ملاحظة • ${_hub.vaultCapsuleCount} كبسولة';
+        // الخزنة واحدة: لو مفتوحة نعرض عدد عناصرها الفعلي، وإلا نعرض
+        // محتوى النسخة القديمة (لو لسه فيه حاجة ما اتنقلتش).
+        final v2 = Vault2Store.instance;
+        if (v2.unlocked) return '${v2.items.length} عنصر';
+        final n = _hub.vaultNoteCount + _hub.vaultCapsuleCount;
+        return n == 0 ? '' : '$n عنصر في النسخة القديمة';
       default:
         return '';
     }
