@@ -1,0 +1,22 @@
+الثعلب 1.1.0 — APK report
+Built 2026-12-06 · archived after the public release went live
+
+Package            com.au7md.thalab_app
+versionName        1.1.0
+versionCode        7100
+APK size           56,181,991 bytes
+APK sha256         33077c539e472c01e97ba3876370e43bb4ec79bb3e554a8c1aff3ac19b5e66bd
+Signing cert sha256 8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49
+
+Published as      Thalab.apk
+Release           https://github.com/au7md/thalab/releases/tag/v1.1.0
+Download URL      https://github.com/au7md/thalab/releases/latest/download/Thalab.apk
+
+Verification (2026-12-06, after publish)
+  - aapt dump badging: package / versionName / versionCode as above
+  - apksigner verify --print-certs: cert sha256 as above
+  - public download: HTTP 200, 56,181,991 bytes, sha256 matches the line above
+  - site links (ar + en) point at releases/latest/download/Thalab.apk and show the same sha256
+
+Asset name rule: every future release must attach the APK as exactly
+"Thalab.apk" so the version-independent download URL keeps working.
