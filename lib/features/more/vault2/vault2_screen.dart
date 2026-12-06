@@ -1,0 +1,1497 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../core/fox_mascot.dart';
+import '../../../core/haptics.dart';
+import '../../../core/pin_hash.dart';
+import '../../../core/screen_secure.dart';
+import '../../../core/thalab_hub_service.dart';
+import '../../../core/ui_kit.dart';
+import '../../../core/vault2_models.dart';
+import '../../../core/vault2_store.dart';
+import 'vault2_picker.dart';
+
+// مفاتيح الخزنة القديمة (قراءة فقط، للاستيراد). لا نكتب فيها شيئاً هنا.
+const String _kOldPinHash = 'vault_pin_hash_v2';
+const String _kOldPinSalt = 'vault_pin_salt_v2';
+const String _kOldPlainPin = 'vault_pin_code';
+const String _kOldNotesCount = 'vault_notes_count';
+
+/// الخزنة الجديدة: صور وملفات وملاحظات مشفّرة، مجلدات، ورقم سري من 6 أرقام.
+///
+/// مستقلّة عن «خزنة الثعلب» القديمة تماماً: لا تقرأ مفاتيحها ولا تكتب فيها
+/// إلا في مسار الاستيراد، وهو نسخ بلا أي حذف من القديم.
+class Vault2Screen extends StatefulWidget {
+  const Vault2Screen({super.key});
+
+  @override
+  State<Vault2Screen> createState() => _Vault2ScreenState();
+}
+
+class _Vault2ScreenState extends State<Vault2Screen>
+    with WidgetsBindingObserver {
+  final _store = Vault2Store.instance;
+  final _hub = ThalabHubService.instance;
+  final _localAuth = LocalAuthentication();
+
+  bool _ready = false;
+  bool _hasPin = false;
+  bool _unlocked = false;
+  bool _busy = false;
+  bool _changing = false;
+  bool _authBusy = false;
+  // نافذة نظام مفتوحة (اختيار ملف/مشاركة): لا نقفل الخزنة بسببها.
+  bool _pauseLock = false;
+  bool _bioEnabled = false;
+  String _entered = '';
+  String? _first;
+  int _fails = 0;
+  DateTime? _lockUntil;
+  Timer? _ticker;
+  int _tab = 0; // 0 صور، 1 ملفات، 2 ملاحظات، 3 مجلدات
+  String _folder = ''; // '' الكل، 'root' بدون مجلد، أو معرّف مجلد
+  int _legacyCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    ScreenSecure.enabled().then((on) {
+      if (on) ScreenSecure.apply(true);
+    });
+    _init();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _ticker?.cancel();
+    ScreenSecure.apply(false);
+    final store = _store;
+    Future.microtask(() async {
+      store.lock();
+      await store.clearExportTemp();
+    });
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      if (_authBusy || _pauseLock) return;
+      if ((_unlocked || _changing) && mounted) {
+        setState(() {
+          _unlocked = false;
+          _changing = false;
+          _first = null;
+          _entered = '';
+        });
+        _store.lock();
+      }
+    }
+  }
+
+  Future<void> _init() async {
+    await _hub.init();
+    final prefs = await SharedPreferences.getInstance();
+    final has = await _store.hasPin();
+    final bio = await _store.biometricEnabled();
+    final fails = await _store.failCount();
+    final until = await _store.lockUntil();
+    final legacy = prefs.getInt(_kOldNotesCount) ?? 0;
+    if (!mounted) return;
+    setState(() {
+      _hasPin = has;
+      _bioEnabled = bio;
+      _fails = fails;
+      _lockUntil = until;
+      _legacyCount = legacy;
+      _ready = true;
+    });
+    _startTicker();
+    if (has && bio && until == null) _biometric();
+  }
+
+  void _startTicker() {
+    _ticker?.cancel();
+    if (_lockUntil == null) return;
+    _ticker = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
+      if (_lockUntil != null && DateTime.now().isAfter(_lockUntil!)) {
+        setState(() => _lockUntil = null);
+        t.cancel();
+      } else {
+        setState(() {});
+      }
+    });
+  }
+
+  Future<void> _biometric() async {
+    if (_authBusy) return;
+    _authBusy = true;
+    try {
+      final can = await _localAuth.canCheckBiometrics ||
+          await _localAuth.isDeviceSupported();
+      if (!can) return;
+      final ok = await _localAuth.authenticate(
+        localizedReason: 'افتح الخزنة الجديدة',
+        options: const AuthenticationOptions(
+          biometricOnly: false,
+          stickyAuth: true,
+        ),
+      );
+      if (ok && mounted) {
+        final opened = await _store.unlockWithStoredKey();
+        if (opened && mounted) {
+          Haptics.mediumImpact();
+          setState(() => _unlocked = true);
+        } else if (mounted) {
+          _toast('اكتب الرقم السري لفتح الخزنة');
+        }
+      }
+    } catch (e) {
+      debugPrint('vault2 biometric: $e');
+    } finally {
+      _authBusy = false;
+    }
+  }
+
+  void _toast(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  // ------------------------------------------------------------- الرقم السري
+  Future<void> _onDigit(String d) async {
+    if (_lockUntil != null || _busy) return;
+    if (_entered.length >= Vault2Pin.length) return;
+    Haptics.selectionClick();
+    setState(() => _entered += d);
+    if (_entered.length < Vault2Pin.length) return;
+    await _submitPin();
+  }
+
+  Future<void> _submitPin() async {
+    final pin = _entered;
+    setState(() {
+      _entered = '';
+      _busy = true;
+    });
+    try {
+      if (!_hasPin || _changing) {
+        if (_first == null) {
+          setState(() => _first = pin);
+          _toast('أعد إدخال الرقم للتأكيد');
+          return;
+        }
+        if (_first != pin) {
+          setState(() => _first = null);
+          Haptics.heavyImpact();
+          _toast('الرقمان غير متطابقين، ابدأ من جديد');
+          return;
+        }
+        final ok =
+            _changing ? await _store.changePin(pin) : await _store.setup(pin);
+        if (!ok) {
+          Haptics.heavyImpact();
+          _toast('تعذّر تجهيز الخزنة، حاول مرة أخرى');
+          return;
+        }
+        if (_bioEnabled) await _store.storeKeyForBiometrics();
+        final created = !_changing;
+        setState(() {
+          _hasPin = true;
+          _changing = false;
+          _first = null;
+          _unlocked = true;
+        });
+        Haptics.mediumImpact();
+        _toast(created ? 'تم إنشاء الخزنة الجديدة ✓' : 'تم تغيير الرقم ✓');
+        if (created && _legacyCount > 0) await _offerLegacyImport();
+        return;
+      }
+
+      final ok = await _store.unlock(pin);
+      if (ok) {
+        Haptics.mediumImpact();
+        setState(() {
+          _unlocked = true;
+          _fails = 0;
+          _lockUntil = null;
+        });
+        return;
+      }
+      Haptics.heavyImpact();
+      final fails = await _store.registerFail();
+      final until = await _store.lockUntil();
+      if (!mounted) return;
+      setState(() {
+        _fails = fails;
+        _lockUntil = until;
+      });
+      _startTicker();
+      if (until != null) {
+        _toast('محاولات كثيرة، الخزنة مقفولة مؤقتاً');
+      } else {
+        _toast(
+          'الرقم غير صحيح (${Vault2Store.maxFails - fails} محاولات متبقية)',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _changePinFlow() async {
+    final current = await _askPin('الرقم الحالي (6 أرقام)', maxLength: 6);
+    if (current == null || current.isEmpty) return;
+    final ok = await _store.unlock(current);
+    if (!ok) {
+      _toast('الرقم الحالي غير صحيح');
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _changing = true;
+      _first = null;
+      _entered = '';
+      _unlocked = false;
+    });
+    _toast('اكتب الرقم الجديد (6 أرقام)');
+  }
+
+  Future<void> _wipeFlow() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('مسح الخزنة الجديدة؟'),
+        content: const Text(
+          'هيتحذف كل شيء داخل الخزنة الجديدة: الصور والملفات والملاحظات المنقولة.\n\n'
+          'خزنة الثعلب القديمة وملاحظاتك الأصلية مش هتتأثر إطلاقاً.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('امسح الجديدة فقط'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _store.wipe();
+    if (!mounted) return;
+    setState(() {
+      _hasPin = false;
+      _unlocked = false;
+      _changing = false;
+      _first = null;
+      _entered = '';
+      _fails = 0;
+      _lockUntil = null;
+      _bioEnabled = false;
+      _tab = 0;
+      _folder = '';
+    });
+    _toast('تم مسح الخزنة الجديدة. القديمة كما هي');
+  }
+
+  Future<void> _toggleBio() async {
+    final v = !_bioEnabled;
+    setState(() => _bioEnabled = v);
+    await _store.setBiometricEnabled(v);
+    _toast(v ? 'تم تفعيل الفتح بالبصمة ✓' : 'تم إيقاف الفتح بالبصمة');
+  }
+
+  // ------------------------------------------------------------- الاستيراد من القديمة
+  Future<void> _offerLegacyImport() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('ملاحظات الخزنة القديمة'),
+        content: Text(
+          'في $_legacyCount ملاحظة في «خزنة الثعلب» القديمة.\n\n'
+          'أنقلها للخزنة الجديدة كنسخة؟ الأصل هيفضل زي ما هو في القديمة، '
+          'ومفيش حاجة هتتحذف منها.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('لاحقاً'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('انقل الآن'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await _importLegacyNotes();
+  }
+
+  Future<void> _importLegacyNotes() async {
+    final prefs = await SharedPreferences.getInstance();
+    final hash = prefs.getString(_kOldPinHash);
+    final plain = prefs.getString(_kOldPlainPin);
+    if (hash == null && plain == null) {
+      _toast('مفيش خزنة قديمة على الجهاز');
+      return;
+    }
+    final pin = await _askPin('رقم الخزنة القديمة (4 أرقام)', maxLength: 4);
+    if (pin == null || pin.isEmpty) return;
+
+    var pinOk = false;
+    if (hash != null) {
+      pinOk = await PinHash.verifyAsync(
+        pin,
+        prefs.getString(_kOldPinSalt) ?? '',
+        hash,
+      );
+    } else {
+      pinOk = plain == pin;
+    }
+    if (!pinOk) {
+      _toast('الرقم غير صحيح — لم يتغيّر شيء');
+      return;
+    }
+
+    final wasOpen = _hub.vaultUnlocked;
+    final opened = await _hub.unlockVault(pin);
+    if (!opened) {
+      _toast('تعذّر فتح الخزنة القديمة، لم يتغيّر شيء');
+      return;
+    }
+    final notes = <Map<String, dynamic>>[];
+    for (final n in _hub.notes) {
+      notes.add(Map<String, dynamic>.from(n));
+    }
+    final copied = await _store.copyLegacyNotes(notes);
+    if (!wasOpen) _hub.lockVault();
+    if (!mounted) return;
+    _toast(
+      copied > 0
+          ? 'تم نسخ $copied ملاحظة ✓ والأصل في الخزنة القديمة كما هو'
+          : 'كل الملاحظات منقولة بالفعل',
+    );
+  }
+
+  // ------------------------------------------------------------- الإضافة
+  void _showAddSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_rounded),
+              title: const Text('صورة من الجهاز'),
+              subtitle: const Text('تتشفّر وتُخزَّن داخل الخزنة'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickAndImport(imagesOnly: true);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.upload_file_rounded),
+              title: const Text('ملف من الجهاز'),
+              subtitle: const Text('حتى 40 ميجا للملف الواحد'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickAndImport(imagesOnly: false);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.sticky_note_2_rounded),
+              title: const Text('ملاحظة جديدة'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _noteEditor();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.create_new_folder_rounded),
+              title: const Text('مجلد جديد'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _folderDialog();
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickAndImport({required bool imagesOnly}) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    _pauseLock = true;
+    try {
+      final picked = await Vault2Picker.pick(imagesOnly: imagesOnly);
+      if (picked.isEmpty) return;
+      var ok = 0;
+      final errors = <String>[];
+      final target = (_folder.isEmpty || _folder == 'root') ? '' : _folder;
+      for (final f in picked) {
+        try {
+          final file = File(f.path);
+          final len = await file.length();
+          if (len > Vault2Store.maxFileBytes) {
+            errors.add('${f.name}: أكبر من 40 ميجا');
+            continue;
+          }
+          final bytes = await file.readAsBytes();
+          await _store.importBytes(
+            bytes: bytes,
+            name: f.name,
+            mime: f.mime,
+            folderId: target,
+            preferPhoto: imagesOnly,
+          );
+          ok++;
+        } catch (e) {
+          errors.add('${f.name}: $e');
+        }
+      }
+      await Vault2Picker.cleanup(picked);
+      if (!mounted) return;
+      if (ok > 0) {
+        Haptics.mediumImpact();
+        _toast('تم تشفير وحفظ $ok ملف ✓');
+      }
+      if (errors.isNotEmpty) _toast(errors.first);
+    } catch (e) {
+      if (mounted) _toast('$e');
+    } finally {
+      _pauseLock = false;
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _folderDialog() async {
+    final c = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('مجلد جديد'),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'اسم المجلد'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, c.text),
+            child: const Text('إنشاء'),
+          ),
+        ],
+      ),
+    );
+    if (name == null || name.trim().isEmpty) return;
+    final f = await _store.addFolder(name);
+    if (!mounted) return;
+    if (f == null) {
+      _toast('تعذّر إنشاء المجلد');
+    } else {
+      _toast('تم إنشاء المجلد ✓');
+    }
+  }
+
+  void _noteEditor({Vault2Item? existing}) {
+    final title = TextEditingController(text: existing?.name ?? '');
+    final body = TextEditingController(text: existing?.text ?? '');
+    String tag = existing?.tag ?? 'شخصي';
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            MediaQuery.of(ctx).viewInsets.bottom + 20,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: title,
+                  decoration: const InputDecoration(labelText: 'العنوان'),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: body,
+                  maxLines: 5,
+                  decoration: const InputDecoration(labelText: 'المحتوى'),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final t in const ['شخصي', 'حسابات', 'دراسة'])
+                      ChoiceChip(
+                        label: Text(t),
+                        selected: tag == t,
+                        onSelected: (_) => setS(() => tag = t),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () async {
+                      if (title.text.trim().isEmpty &&
+                          body.text.trim().isEmpty) {
+                        return;
+                      }
+                      Navigator.pop(ctx);
+                      if (existing == null) {
+                        final item = await _store.addNote(
+                          title.text,
+                          body.text,
+                          tag: tag,
+                          folderId: (_folder.isEmpty || _folder == 'root')
+                              ? ''
+                              : _folder,
+                        );
+                        if (mounted) {
+                          _toast(
+                            item == null ? 'تعذّر حفظ الملاحظة' : 'تم حفظ الملاحظة ✓',
+                          );
+                        }
+                      } else {
+                        final ok = await _store.updateNote(
+                          existing.id,
+                          title: title.text,
+                          body: body.text,
+                          tag: tag,
+                        );
+                        if (mounted) {
+                          _toast(ok ? 'تم التحديث ✓' : 'تعذّر التحديث');
+                        }
+                      }
+                    },
+                    child: Text(existing == null ? 'حفظ' : 'تحديث'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<String?> _askPin(String title, {int maxLength = 6}) async {
+    final c = TextEditingController();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: TextField(
+          controller: c,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          maxLength: maxLength,
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, c.text),
+            child: const Text('تأكيد'),
+          ),
+        ],
+      ),
+    );
+    return value;
+  }
+
+  // ------------------------------------------------------------- عرض العناصر
+  Future<void> _openPhoto(Vault2Item item) async {
+    final bytes = await _store.readItemBytes(item.id);
+    if (!mounted) return;
+    if (bytes == null) {
+      _toast('تعذّر فك تشفير الصورة');
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => _Vault2PhotoViewer(
+          item: item,
+          bytes: bytes,
+          onShare: () => _shareItem(item),
+          onDelete: () => _confirmDelete(item),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _shareItem(Vault2Item item) async {
+    final path = await _store.exportToTemp(item.id);
+    if (path == null) {
+      _toast('تعذّر تجهيز الملف');
+      return;
+    }
+    _pauseLock = true;
+    try {
+      await Share.shareXFiles([XFile(path)], subject: item.name);
+    } catch (e) {
+      _toast('تعذّر المشاركة');
+    } finally {
+      _pauseLock = false;
+    }
+  }
+
+  Future<void> _confirmDelete(Vault2Item item) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('حذف من الخزنة؟'),
+        content: Text('«${item.name}» هيتحذف نهائياً. لا يمكن التراجع.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final done = await _store.deleteItem(item.id);
+    if (!mounted) return;
+    _toast(done ? 'تم الحذف' : 'تعذّر الحذف');
+  }
+
+  Future<void> _itemActions(Vault2Item item) async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.ios_share_rounded),
+              title: const Text('مشاركة نسخة'),
+              subtitle: const Text('تُفكّ مؤقتاً للمشاركة فقط'),
+              onTap: () => Navigator.pop(ctx, 'share'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.drive_file_move_rounded),
+              title: const Text('نقل إلى مجلد'),
+              onTap: () => Navigator.pop(ctx, 'move'),
+            ),
+            if (item.kind == Vault2Kind.note)
+              ListTile(
+                leading: const Icon(Icons.push_pin_rounded),
+                title: Text(item.pinned ? 'إلغاء التثبيت' : 'تثبيت في الأعلى'),
+                onTap: () => Navigator.pop(ctx, 'pin'),
+              ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline_rounded,
+                  color: Colors.redAccent),
+              title: const Text('حذف'),
+              onTap: () => Navigator.pop(ctx, 'delete'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case 'share':
+        await _shareItem(item);
+        break;
+      case 'move':
+        await _moveDialog(item);
+        break;
+      case 'pin':
+        await _store.togglePin(item.id);
+        break;
+      case 'delete':
+        await _confirmDelete(item);
+        break;
+    }
+  }
+
+  Future<void> _moveDialog(Vault2Item item) async {
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('نقل إلى مجلد'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, 'root'),
+            child: const Text('بدون مجلد'),
+          ),
+          for (final f in _store.folders)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, f.id),
+              child: Text(f.name),
+            ),
+        ],
+      ),
+    );
+    if (choice == null) return;
+    final ok = await _store.moveItem(item.id, choice == 'root' ? '' : choice);
+    if (!mounted) return;
+    _toast(ok ? 'تم النقل ✓' : 'تعذّر النقل');
+  }
+
+  // ------------------------------------------------------------- الواجهة
+  @override
+  Widget build(BuildContext context) {
+    if (!_ready) {
+      return const Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (!_unlocked) return _buildLock(context);
+    return _buildVault(context);
+  }
+
+  Widget _buildLock(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final creating = !_hasPin || _changing;
+    final locked = _lockUntil != null;
+    final remain =
+        locked ? _lockUntil!.difference(DateTime.now()).inSeconds + 1 : 0;
+
+    final title = locked
+        ? 'مقفولة مؤقتاً، حاول بعد $remain ث'
+        : creating
+            ? (_first == null
+                ? (_changing
+                    ? 'اكتب الرقم الجديد (6 أرقام)'
+                    : 'أنشئ رقماً سرياً (6 أرقام)')
+                : 'أعد إدخال الرقم للتأكيد')
+            : 'أدخل الرقم السري';
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(title: const Text('الخزنة الجديدة')),
+      body: SafeArea(
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
+            FoxMascot(size: 78, mood: locked ? FoxMood.sleepy : FoxMood.idle),
+            const SizedBox(height: 12),
+            Icon(
+              locked ? Icons.lock_clock_rounded : Icons.lock_rounded,
+              color: primary,
+              size: 28,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              Vault2Pin.ruleHint(),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+            ),
+            if (_fails > 0 && !locked)
+              Text(
+                'محاولات خاطئة: $_fails من ${Vault2Store.maxFails}',
+                style: const TextStyle(fontSize: 11, color: Colors.orange),
+              ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 18,
+              child: _busy
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: primary,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'جارٍ التحقق...',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: thalabMuted(context),
+                          ),
+                        ),
+                      ],
+                    )
+                  : null,
+            ),
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(
+                Vault2Pin.length,
+                (i) => Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 6),
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i < _entered.length ? primary : Colors.transparent,
+                    border: Border.all(color: primary, width: 2),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: GridView.count(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 16,
+                  childAspectRatio: 1.6,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    for (final d in const [
+                      '1',
+                      '2',
+                      '3',
+                      '4',
+                      '5',
+                      '6',
+                      '7',
+                      '8',
+                      '9',
+                    ])
+                      _pinKey(context, d, () => _onDigit(d)),
+                    _iconKey(
+                      context,
+                      (_hasPin && _bioEnabled)
+                          ? Icons.fingerprint_rounded
+                          : Icons.circle_outlined,
+                      (_hasPin && _bioEnabled && !locked) ? _biometric : null,
+                    ),
+                    _pinKey(context, '0', () => _onDigit('0')),
+                    _iconKey(context, Icons.backspace_outlined, () {
+                      if (_entered.isNotEmpty) {
+                        setState(
+                          () => _entered = _entered.substring(
+                            0,
+                            _entered.length - 1,
+                          ),
+                        );
+                      }
+                    }),
+                  ],
+                ),
+              ),
+            ),
+            if (_changing)
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => setState(() {
+                          _changing = false;
+                          _first = null;
+                          _entered = '';
+                          _unlocked = _store.unlocked;
+                        }),
+                child: const Text('إلغاء تغيير الرقم'),
+              )
+            else
+              const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _pinKey(BuildContext context, String label, VoidCallback onTap) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Theme.of(context).cardColor,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+      onPressed: onTap,
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+
+  Widget _iconKey(BuildContext context, IconData icon, VoidCallback? onTap) {
+    return IconButton(
+      onPressed: onTap,
+      icon: Icon(
+        icon,
+        size: 28,
+        color: onTap == null
+            ? Colors.transparent
+            : Theme.of(context).colorScheme.primary,
+      ),
+    );
+  }
+
+  Widget _buildVault(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return AnimatedBuilder(
+      animation: _store,
+      builder: (context, _) {
+        return Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            title: const Text('الخزنة الجديدة'),
+            actions: [
+              IconButton(
+                tooltip: 'قفل الخزنة',
+                icon: Icon(Icons.lock_outline_rounded, color: primary),
+                onPressed: () {
+                  _store.lock();
+                  setState(() {
+                    _unlocked = false;
+                    _entered = '';
+                  });
+                },
+              ),
+              PopupMenuButton<String>(
+                onSelected: (v) {
+                  if (v == 'bio') _toggleBio();
+                  if (v == 'pin') _changePinFlow();
+                  if (v == 'legacy') _importLegacyNotes();
+                  if (v == 'wipe') _wipeFlow();
+                },
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: 'bio',
+                    child: Text(
+                      _bioEnabled ? 'إيقاف الفتح بالبصمة' : 'تفعيل الفتح بالبصمة',
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'pin',
+                    child: Text('تغيير الرقم السري'),
+                  ),
+                  const PopupMenuItem(
+                    value: 'legacy',
+                    child: Text('استيراد ملاحظات الخزنة القديمة'),
+                  ),
+                  const PopupMenuItem(
+                    value: 'wipe',
+                    child: Text('مسح الخزنة الجديدة'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          floatingActionButton: FloatingActionButton.extended(
+            backgroundColor: primary,
+            foregroundColor: Colors.white,
+            onPressed: _busy ? null : _showAddSheet,
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('إضافة'),
+          ),
+          body: Column(
+            children: [
+              _tabsRow(),
+              if (_tab != 3) _folderRow(),
+              Expanded(child: _body()),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _tabsRow() {
+    final primary = Theme.of(context).colorScheme.primary;
+    final labels = ['الصور', 'الملفات', 'الملاحظات', 'المجلدات'];
+    final icons = [
+      Icons.photo_library_rounded,
+      Icons.insert_drive_file_rounded,
+      Icons.sticky_note_2_rounded,
+      Icons.folder_rounded,
+    ];
+    final counts = [
+      _store.photoCount,
+      _store.fileCount,
+      _store.noteCount,
+      _store.folders.length,
+    ];
+    return SizedBox(
+      height: 52,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
+        itemCount: labels.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (c, i) => ChoiceChip(
+          avatar: Icon(
+            icons[i],
+            size: 16,
+            color: _tab == i ? Colors.white : primary,
+          ),
+          label: Text('${labels[i]} (${counts[i]})'),
+          selected: _tab == i,
+          showCheckmark: false,
+          selectedColor: primary,
+          labelStyle: TextStyle(
+            color: _tab == i ? Colors.white : null,
+            fontWeight: FontWeight.w700,
+          ),
+          onSelected: (_) => setState(() {
+            _tab = i;
+            if (i == 3) _folder = '';
+          }),
+        ),
+      ),
+    );
+  }
+
+  Widget _folderRow() {
+    final entries = <MapEntry<String, String>>[
+      const MapEntry<String, String>('', 'الكل'),
+      const MapEntry<String, String>('root', 'بدون مجلد'),
+      for (final f in _store.folders) MapEntry<String, String>(f.id, f.name),
+    ];
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+        itemCount: entries.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (c, i) {
+          final e = entries[i];
+          return ChoiceChip(
+            label: Text(e.value),
+            selected: _folder == e.key,
+            onSelected: (_) => setState(() => _folder = e.key),
+          );
+        },
+      ),
+    );
+  }
+
+  bool _inFolder(Vault2Item i) {
+    if (_folder.isEmpty) return true;
+    if (_folder == 'root') return i.folderId.isEmpty;
+    return i.folderId == _folder;
+  }
+
+  List<Vault2Item> _itemsOf(Vault2Kind kind) {
+    final list = _store.items
+        .where((i) => i.kind == kind && _inFolder(i))
+        .toList();
+    if (kind == Vault2Kind.note) {
+      list.sort((a, b) {
+        if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
+        return b.addedAtMs.compareTo(a.addedAtMs);
+      });
+    } else {
+      list.sort((a, b) => b.addedAtMs.compareTo(a.addedAtMs));
+    }
+    return list;
+  }
+
+  Widget _body() {
+    switch (_tab) {
+      case 0:
+        return _photosGrid(_itemsOf(Vault2Kind.photo));
+      case 1:
+        return _filesList(_itemsOf(Vault2Kind.file));
+      case 2:
+        return _notesList(_itemsOf(Vault2Kind.note));
+      default:
+        return _foldersList();
+    }
+  }
+
+  Widget _empty(String title, String subtitle) => FoxEmptyState(
+        mood: FoxMood.idle,
+        title: title,
+        subtitle: subtitle,
+      );
+
+  Widget _photosGrid(List<Vault2Item> photos) {
+    if (photos.isEmpty) {
+      return _empty('لا صور بعد', 'اضغط «إضافة» واختر صورة من الجهاز، وهتتشفّر هنا');
+    }
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+      ),
+      itemCount: photos.length,
+      itemBuilder: (c, i) {
+        final item = photos[i];
+        return GestureDetector(
+          onTap: () => _openPhoto(item),
+          onLongPress: () => _itemActions(item),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
+              color: Theme.of(context).cardColor,
+              child: FutureBuilder<Uint8List?>(
+                future: _store.readThumb(item.id),
+                builder: (c, snap) {
+                  final bytes = snap.data;
+                  if (bytes == null) {
+                    return const Center(
+                      child: Icon(Icons.lock_rounded, size: 18),
+                    );
+                  }
+                  return Image.memory(bytes, fit: BoxFit.cover);
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _filesList(List<Vault2Item> files) {
+    if (files.isEmpty) {
+      return _empty('لا ملفات بعد', 'أي ملف من الجهاز يتشفّر ويتخزّن هنا');
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+      itemCount: files.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      itemBuilder: (c, i) {
+        final item = files[i];
+        return Card(
+          margin: EdgeInsets.zero,
+          child: ListTile(
+            leading: CircleAvatar(
+              backgroundColor: Theme.of(context).colorScheme.primary
+                  .withValues(alpha: 0.12),
+              child: Icon(
+                _iconFor(item),
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+            title: Text(
+              item.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: Text(
+              '${_sizeLabel(item.size)} • ${_dateLabel(item.addedAtMs)}',
+              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+            ),
+            onTap: () => _itemActions(item),
+            onLongPress: () => _confirmDelete(item),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _notesList(List<Vault2Item> notes) {
+    if (notes.isEmpty) {
+      return _empty(
+        'لا ملاحظات هنا',
+        'تقدر تضيف ملاحظة جديدة، أو تستورد ملاحظات الخزنة القديمة من القائمة',
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+      itemCount: notes.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      itemBuilder: (c, i) {
+        final item = notes[i];
+        return Card(
+          margin: EdgeInsets.zero,
+          child: ListTile(
+            leading: Icon(
+              item.pinned
+                  ? Icons.push_pin_rounded
+                  : Icons.sticky_note_2_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            title: Text(
+              item.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(
+              item.text.trim().isEmpty
+                  ? _dateLabel(item.addedAtMs)
+                  : '${item.text.trim()}\n${_dateLabel(item.addedAtMs)}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+            ),
+            isThreeLine: item.text.trim().isNotEmpty,
+            onTap: () => _noteEditor(existing: item),
+            onLongPress: () => _itemActions(item),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _foldersList() {
+    if (_store.folders.isEmpty) {
+      return _empty('لا مجلدات بعد', 'أنشئ مجلداً من «إضافة» ونظّم صورك وملفاتك');
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+      itemCount: _store.folders.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      itemBuilder: (c, i) {
+        final f = _store.folders[i];
+        return Card(
+          margin: EdgeInsets.zero,
+          child: ListTile(
+            leading: Icon(
+              Icons.folder_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            title: Text(f.name),
+            subtitle: Text(
+              '${_store.itemsInFolder(f.id)} عنصر',
+              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+            ),
+            onTap: () => setState(() {
+              _folder = f.id;
+              _tab = 0;
+            }),
+            trailing: PopupMenuButton<String>(
+              onSelected: (v) async {
+                if (v == 'rename') {
+                  final name = await _askText('اسم المجلد', f.name);
+                  if (name != null && name.trim().isNotEmpty) {
+                    await _store.renameFolder(f.id, name);
+                  }
+                } else if (v == 'delete') {
+                  await _deleteFolderFlow(f);
+                }
+              },
+              itemBuilder: (_) => const [
+                PopupMenuItem(value: 'rename', child: Text('إعادة تسمية')),
+                PopupMenuItem(value: 'delete', child: Text('حذف المجلد')),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _deleteFolderFlow(Vault2Folder folder) async {
+    final count = _store.itemsInFolder(folder.id);
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('حذف مجلد «${folder.name}»'),
+        content: Text(
+          count == 0
+              ? 'المجلد فاضي، حذفه مش هيأثر على أي شيء.'
+              : 'فيه $count عنصر داخل المجلد. تحب تعمل إيه؟',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
+          if (count > 0)
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'move'),
+              child: const Text('انقل العناصر لبدون مجلد'),
+            ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, 'delete'),
+            child: const Text('احذف كل حاجة'),
+          ),
+        ],
+      ),
+    );
+    if (choice == null) return;
+    final ok = await _store.deleteFolder(
+      folder.id,
+      deleteItems: choice == 'delete',
+    );
+    if (!mounted) return;
+    if (!ok) {
+      _toast('تعذّر حذف المجلد');
+      return;
+    }
+    setState(() {
+      if (_folder == folder.id) _folder = '';
+    });
+    _toast('تم حذف المجلد');
+  }
+
+  Future<String?> _askText(String label, [String initial = '']) async {
+    final c = TextEditingController(text: initial);
+    final value = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(label),
+        content: TextField(controller: c, autofocus: true),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, c.text),
+            child: const Text('تم'),
+          ),
+        ],
+      ),
+    );
+    return value;
+  }
+
+  IconData _iconFor(Vault2Item item) {
+    final m = item.mime.toLowerCase();
+    final n = item.name.toLowerCase();
+    if (m.startsWith('image/')) return Icons.image_rounded;
+    if (m.startsWith('video/')) return Icons.videocam_rounded;
+    if (m.startsWith('audio/') ||
+        n.endsWith('.mp3') ||
+        n.endsWith('.m4a') ||
+        n.endsWith('.wav')) {
+      return Icons.audiotrack_rounded;
+    }
+    if (n.endsWith('.pdf')) return Icons.picture_as_pdf_rounded;
+    if (n.endsWith('.doc') || n.endsWith('.docx')) {
+      return Icons.description_rounded;
+    }
+    if (n.endsWith('.xls') || n.endsWith('.xlsx')) {
+      return Icons.table_chart_rounded;
+    }
+    if (n.endsWith('.zip') || n.endsWith('.rar') || n.endsWith('.7z')) {
+      return Icons.folder_zip_rounded;
+    }
+    return Icons.insert_drive_file_rounded;
+  }
+
+  String _sizeLabel(int bytes) {
+    if (bytes < 1024) return '$bytes بايت';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} ك.ب';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} م.ب';
+  }
+
+  String _dateLabel(int ms) {
+    if (ms <= 0) return '';
+    final d = DateTime.fromMillisecondsSinceEpoch(ms);
+    return '${d.year}/${d.month}/${d.day}';
+  }
+}
+
+/// عارض صورة داخل الخزنة (يفكّها في الذاكرة فقط).
+class _Vault2PhotoViewer extends StatelessWidget {
+  final Vault2Item item;
+  final Uint8List bytes;
+  final VoidCallback onShare;
+  final VoidCallback onDelete;
+
+  const _Vault2PhotoViewer({
+    required this.item,
+    required this.bytes,
+    required this.onShare,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: Text(
+          item.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 14),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'مشاركة نسخة',
+            icon: const Icon(Icons.ios_share_rounded),
+            onPressed: onShare,
+          ),
+          IconButton(
+            tooltip: 'حذف',
+            icon: const Icon(Icons.delete_outline_rounded),
+            onPressed: () {
+              Navigator.of(context).pop();
+              onDelete();
+            },
+          ),
+        ],
+      ),
+      body: Center(
+        child: InteractiveViewer(
+          minScale: 0.8,
+          maxScale: 5,
+          child: Image.memory(bytes),
+        ),
+      ),
+    );
+  }
+}
