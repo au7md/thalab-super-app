@@ -3,7 +3,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/vault2_crypto.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/vault2_models.dart';
+import 'package:thalab_app/core/vault2_store.dart';
 
 void main() {
   group('Vault2Crypto نص', () {
@@ -237,6 +239,130 @@ void main() {
       final third = pendingLegacyNotes(legacy, [first.first]);
       expect(third.length, 1);
       expect(third.first.legacyId, '11');
+    });
+  });
+
+  group('كبسولة الزمن', () {
+    test('الموعد يُحفظ ويُقرأ كما هو', () {
+      final item = Vault2Item(
+        id: 'c1',
+        kind: Vault2Kind.capsule,
+        name: 'رسالة',
+        addedAtMs: 1000,
+        text: 'نص',
+        openAtMs: 1893456000000,
+      );
+      final back = Vault2Item.fromJson(item.toJson());
+      expect(back.kind, Vault2Kind.capsule);
+      expect(back.openAtMs, 1893456000000);
+      expect(back.text, 'نص');
+    });
+
+    test('كبسولة قديمة تتحول بموعدها ومفتاح مستقل', () {
+      final item = itemFromLegacyCapsule(<String, dynamic>{
+        'id': '77',
+        'title': 'للمستقبل',
+        'message': 'افتكر اللحظة دي',
+        'unlockAtMs': 1893456000000,
+      });
+      expect(item, isNotNull);
+      expect(item!.kind, Vault2Kind.capsule);
+      expect(item.openAtMs, 1893456000000);
+      expect(item.legacyId, 'cap:77');
+      expect(itemFromLegacyCapsule(<String, dynamic>{}), isNull);
+    });
+
+    test('ملاحظة و7كبسولة بنفس الرقم ما يتلخبطوش', () {
+      final items = pendingLegacyItems(
+        notes: <Map<String, dynamic>>[
+          {'id': '55', 'title': 'ملاحظة', 'body': 'أ'},
+        ],
+        capsules: <Map<String, dynamic>>[
+          {'id': '55', 'title': 'كبسولة', 'message': 'ب', 'unlockAtMs': 9},
+        ],
+        current: const [],
+      );
+      expect(items.length, 2);
+      expect(items.map((i) => i.legacyId).toSet().length, 2);
+    });
+  });
+
+  group('النقل الكامل إلى الخزنة الموحّدة', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+    });
+
+    test('ينقل ملاحظات وكبسولات ويتحقق من كل عنصر', () async {
+      final store = Vault2Store.instance;
+      expect(await store.setup('123456'), isTrue);
+      final report = await store.migrateLegacy(
+        notes: <Map<String, dynamic>>[
+          {'id': '1', 'title': 'ملاحظة أولى', 'body': 'نص أول', 'tag': 'حسابات'},
+          {'id': '2', 'title': 'ملاحظة تانية', 'body': 'نص تاني', 'pinned': true},
+        ],
+        capsules: <Map<String, dynamic>>[
+          {
+            'id': '3',
+            'title': 'كبسولة',
+            'message': 'رسالة للمستقبل',
+            'unlockAtMs': 1893456000000,
+          },
+        ],
+      );
+      expect(report.ok, isTrue, reason: report.error);
+      expect(report.verified, 3);
+      expect(report.failed, 0);
+      expect(report.notesFound, 2);
+      expect(report.capsulesFound, 1);
+      expect(store.noteCount, 2);
+      expect(store.capsuleCount, 1);
+      expect(await store.legacyMigrated(), isTrue);
+    });
+
+    test('تشغيل تاني ما يكررش أي عنصر', () async {
+      final store = Vault2Store.instance;
+      await store.setup('123456');
+      final notes = <Map<String, dynamic>>[
+        {'id': '1', 'title': 'أ', 'body': 'ب'},
+      ];
+      final caps = <Map<String, dynamic>>[
+        {'id': '2', 'title': 'ج', 'message': 'د', 'unlockAtMs': 9},
+      ];
+      await store.migrateLegacy(notes: notes, capsules: caps);
+      final before = store.items.length;
+      final again = await store.migrateLegacy(notes: notes, capsules: caps);
+      expect(again.saved, isTrue);
+      expect(again.verified, 0);
+      expect(store.items.length, before);
+    });
+
+    test('مفاتيح الخزنة القديمة ما اتغيّرتش بعد النقل', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'thalab_vault_notes_json': 'OLD_NOTES_BLOB',
+        'thalab_time_capsules_json': 'OLD_CAPS_BLOB',
+        'vault_dek_wrapped_v1': 'OLD_WRAPPED',
+        'vault_pin_hash_v2': 'OLD_PIN_HASH',
+        'vault_notes_count': 2,
+        'vault_capsules_count': 1,
+      });
+      final store = Vault2Store.instance;
+      await store.setup('123456');
+      await store.migrateLegacy(
+        notes: <Map<String, dynamic>>[
+          {'id': '1', 'title': 'أ', 'body': 'ب'},
+          {'id': '2', 'title': 'ج', 'body': 'د'},
+        ],
+        capsules: <Map<String, dynamic>>[
+          {'id': '3', 'title': 'ه', 'message': 'و', 'unlockAtMs': 9},
+        ],
+      );
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('thalab_vault_notes_json'), 'OLD_NOTES_BLOB');
+      expect(prefs.getString('thalab_time_capsules_json'), 'OLD_CAPS_BLOB');
+      expect(prefs.getString('vault_dek_wrapped_v1'), 'OLD_WRAPPED');
+      expect(prefs.getString('vault_pin_hash_v2'), 'OLD_PIN_HASH');
+      expect(prefs.getInt('vault_notes_count'), 2);
+      expect(prefs.getInt('vault_capsules_count'), 1);
     });
   });
 }
