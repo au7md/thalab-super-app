@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 /// نوع عنصر داخل الخزنة الجديدة.
-enum Vault2Kind { photo, file, note }
+enum Vault2Kind { photo, file, note, capsule }
 
 /// قواعد الرقم السري الجديد (6 أرقام).
 class Vault2Pin {
@@ -68,6 +68,9 @@ class Vault2Item {
   final String tag;
   final bool pinned;
 
+  /// موعد فتح الكبسولة بالمللي ثانية (0 = ليست كبسولة زمن).
+  final int openAtMs;
+
   /// معرّف الملاحظة في الخزنة القديمة (للاستيراد بلا تكرار).
   final String legacyId;
 
@@ -82,6 +85,7 @@ class Vault2Item {
     this.text = '',
     this.tag = '',
     this.pinned = false,
+    this.openAtMs = 0,
     this.legacyId = '',
   });
 
@@ -98,6 +102,7 @@ class Vault2Item {
         'text': text,
         'tag': tag,
         'pinned': pinned,
+        'openAtMs': openAtMs,
         if (legacyId.isNotEmpty) 'legacyId': legacyId,
       };
 
@@ -108,6 +113,8 @@ class Vault2Item {
         return Vault2Kind.photo;
       case 'note':
         return Vault2Kind.note;
+      case 'capsule':
+        return Vault2Kind.capsule;
       default:
         return Vault2Kind.file;
     }
@@ -124,6 +131,7 @@ class Vault2Item {
         text: '${j['text'] ?? ''}',
         tag: '${j['tag'] ?? ''}',
         pinned: j['pinned'] == true,
+        openAtMs: (j['openAtMs'] as num?)?.toInt() ?? 0,
         legacyId: '${j['legacyId'] ?? ''}',
       );
 
@@ -133,6 +141,7 @@ class Vault2Item {
     String? text,
     String? tag,
     bool? pinned,
+    int? openAtMs,
   }) =>
       Vault2Item(
         id: id,
@@ -145,6 +154,7 @@ class Vault2Item {
         text: text ?? this.text,
         tag: tag ?? this.tag,
         pinned: pinned ?? this.pinned,
+        openAtMs: openAtMs ?? this.openAtMs,
         legacyId: legacyId,
       );
 }
@@ -242,6 +252,58 @@ List<Vault2Item> pendingLegacyNotes(
   final now = DateTime.now().millisecondsSinceEpoch;
   for (final n in legacyNotes) {
     final item = itemFromLegacyNote(n, fallbackMs: now);
+    if (item == null) continue;
+    if (seen.contains(item.legacyId)) continue;
+    seen.add(item.legacyId);
+    out.add(item);
+  }
+  return out;
+}
+
+/// يحوّل كبسولة زمن من الخزنة القديمة إلى عنصر في الخزنة الموحّدة.
+///
+/// نسخة فقط: لا يُعدّل الأصل ولا يحذفه.
+Vault2Item? itemFromLegacyCapsule(Map<String, dynamic> capsule, {int? fallbackMs}) {
+  final legacyId = '${capsule['id'] ?? ''}'.trim();
+  final title = '${capsule['title'] ?? ''}'.trim();
+  final message = '${capsule['message'] ?? ''}';
+  if (legacyId.isEmpty) return null;
+  if (title.isEmpty && message.trim().isEmpty) return null;
+  return Vault2Item(
+    id: 'legacy-cap-$legacyId',
+    kind: Vault2Kind.capsule,
+    name: title.isEmpty ? 'رسالة إلى المستقبل' : title,
+    addedAtMs: fallbackMs ?? DateTime.now().millisecondsSinceEpoch,
+    text: message,
+    openAtMs: (capsule['unlockAtMs'] as num?)?.toInt() ?? 0,
+    legacyId: 'cap:$legacyId',
+  );
+}
+
+/// كل عناصر الخزنة القديمة (ملاحظات + كبسولات) التي لم تُنقل بعد.
+///
+/// معرّف الملاحظة القديم يُحفظ كما هو (legacyId) حتى لا تتكرر الملاحظات
+/// التي نُقلت في نسخة سابقة، والكبسولات تأخذ بادئة cap: لتفريقها عنها.
+List<Vault2Item> pendingLegacyItems({
+  required List<Map<String, dynamic>> notes,
+  required List<Map<String, dynamic>> capsules,
+  required List<Vault2Item> current,
+}) {
+  final seen = <String>{
+    for (final i in current)
+      if (i.legacyId.isNotEmpty) i.legacyId,
+  };
+  final now = DateTime.now().millisecondsSinceEpoch;
+  final out = <Vault2Item>[];
+  for (final n in notes) {
+    final item = itemFromLegacyNote(n, fallbackMs: now);
+    if (item == null) continue;
+    if (seen.contains(item.legacyId)) continue;
+    seen.add(item.legacyId);
+    out.add(item);
+  }
+  for (final c in capsules) {
+    final item = itemFromLegacyCapsule(c, fallbackMs: now);
     if (item == null) continue;
     if (seen.contains(item.legacyId)) continue;
     seen.add(item.legacyId);
