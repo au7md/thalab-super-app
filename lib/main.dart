@@ -30,6 +30,7 @@ import 'features/more/academic/academic_hub.dart';
 import 'features/more/productivity/productivity_suite.dart';
 import 'features/more/focus/pomodoro_screen.dart';
 import 'features/more/vault/vault_screen.dart';
+import 'features/more/vault2/vault2_screen.dart';
 import 'features/more/system/profile_and_settings.dart';
 import 'features/media/gallery_screen.dart';
 import 'features/music/music_studio_screen.dart';
@@ -216,6 +217,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
               () => _openScreen(const IntegratedHabitScreen())),
           _QuickAction('الخزنة', Icons.lock_person_rounded, const Color(0xFF7C3AED),
               () => _openScreen(const SecureNotesVaultScreen())),
+          _QuickAction('الخزنة الجديدة', Icons.enhanced_encryption_rounded,
+              const Color(0xFF6D28D9),
+              () => _openScreen(const Vault2Screen())),
           _QuickAction('الإعدادات', Icons.settings_rounded, const Color(0xFF64748B),
               () => _openScreen(const AppSettingsScreen())),
         ];
