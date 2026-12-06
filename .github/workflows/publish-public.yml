@@ -8,14 +8,6 @@ name: Publish release to the public repo
 on:
   workflow_dispatch:
     inputs:
-      run_id:
-        description: 'رقم التشغيل اللي فيه الـAPK'
-        required: true
-        default: '47693177812'
-      artifact_name:
-        description: 'اسم الـartifact'
-        required: true
-        default: 'Thalab-1.1.0-5100-apk'
       version:
         description: 'اسم الإصدار (وملف الملاحظات release-notes/<version>.md)'
         required: true
@@ -45,13 +37,19 @@ jobs:
       - name: Checkout (for the release notes)
         uses: actions/checkout@v4
 
-      - name: Download the built APK
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ inputs.artifact_name }}
-          run-id: ${{ inputs.run_id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: apk
+      - name: Download the APK from the private draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p apk
+          ID=$(gh api "/repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+                --jq '[.[] | select(.draft==true) | .assets[] | select(.name|test("\\.apk$"))][0].id')
+          if [ -z "$ID" ] || [ "$ID" = "null" ]; then echo "::error::no APK asset on a draft release"; exit 1; fi
+          echo "asset id: $ID"
+          gh api -H "Accept: application/octet-stream" \
+            "/repos/$GITHUB_REPOSITORY/releases/assets/$ID" > apk/Thalab-source.apk
+          ls -l apk
 
       - name: Verify the APK and rename it
         run: |
