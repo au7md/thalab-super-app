@@ -132,7 +132,7 @@ jobs:
               exit 1
             fi
             echo "$UBODY" | jq '{name, size, digest, state}'
-            echo "$UP" | jq -e '.name=="Thalab.apk" and (.size > 50000000)' > /dev/null
+            echo "$UBODY" | jq -e '.name=="Thalab.apk" and (.size > 50000000)' > /dev/null
           else
             echo "Thalab.apk is already attached"
           fi
