@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,6 +16,7 @@ import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/vault2_models.dart';
 import '../../../core/vault2_store.dart';
+import '../vault/vault_screen.dart';
 import 'vault2_picker.dart';
 
 // مفاتيح الخزنة القديمة (قراءة فقط، للاستيراد). لا نكتب فيها شيئاً هنا.
@@ -22,6 +24,12 @@ const String _kOldPinHash = 'vault_pin_hash_v2';
 const String _kOldPinSalt = 'vault_pin_salt_v2';
 const String _kOldPlainPin = 'vault_pin_code';
 const String _kOldNotesCount = 'vault_notes_count';
+const String _kOldCapsCount = 'vault_capsules_count';
+const String _kOldNotesJson = 'thalab_vault_notes_json';
+const String _kOldCapsJson = 'thalab_time_capsules_json';
+const String _kOldDekSalt = 'vault_dek_salt_v1';
+const String _kOldDekWrapped = 'vault_dek_wrapped_v1';
+const String _kOldSecureDek = 'thalab_vault_dek_v1';
 
 /// الخزنة الجديدة: صور وملفات وملاحظات مشفّرة، مجلدات، ورقم سري من 6 أرقام.
 ///
@@ -57,6 +65,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
   int _tab = 0; // 0 صور، 1 ملفات، 2 ملاحظات، 3 مجلدات
   String _folder = ''; // '' الكل، 'root' بدون مجلد، أو معرّف مجلد
   int _legacyCount = 0;
+  int _legacyCapsCount = 0;
+  bool _migrationOffered = false;
 
   @override
   void initState() {
@@ -106,6 +116,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
     final fails = await _store.failCount();
     final until = await _store.lockUntil();
     final legacy = prefs.getInt(_kOldNotesCount) ?? 0;
+    final legacyCaps = prefs.getInt(_kOldCapsCount) ?? 0;
     if (!mounted) return;
     setState(() {
       _hasPin = has;
@@ -113,6 +124,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
       _fails = fails;
       _lockUntil = until;
       _legacyCount = legacy;
+      _legacyCapsCount = legacyCaps;
       _ready = true;
     });
     _startTicker();
@@ -144,7 +156,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
           await _localAuth.isDeviceSupported();
       if (!can) return;
       final ok = await _localAuth.authenticate(
-        localizedReason: 'افتح الخزنة الجديدة',
+        localizedReason: 'افتح الخزنة',
         options: const AuthenticationOptions(
           biometricOnly: false,
           stickyAuth: true,
@@ -155,6 +167,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
         if (opened && mounted) {
           Haptics.mediumImpact();
           setState(() => _unlocked = true);
+          await _maybeOfferMigration();
         } else if (mounted) {
           _toast('اكتب الرقم السري لفتح الخزنة');
         }
@@ -218,8 +231,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
           _unlocked = true;
         });
         Haptics.mediumImpact();
-        _toast(created ? 'تم إنشاء الخزنة الجديدة ✓' : 'تم تغيير الرقم ✓');
-        if (created && _legacyCount > 0) await _offerLegacyImport();
+        _toast(created ? 'تم إنشاء الخزنة ✓' : 'تم تغيير الرقم ✓');
+        if (created) await _maybeOfferMigration();
         return;
       }
 
@@ -231,6 +244,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
           _fails = 0;
           _lockUntil = null;
         });
+        await _maybeOfferMigration();
         return;
       }
       Haptics.heavyImpact();
@@ -276,10 +290,10 @@ class _Vault2ScreenState extends State<Vault2Screen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('مسح الخزنة الجديدة؟'),
+        title: const Text('مسح الخزنة؟'),
         content: const Text(
-          'هيتحذف كل شيء داخل الخزنة الجديدة: الصور والملفات والملاحظات المنقولة.\n\n'
-          'خزنة الثعلب القديمة وملاحظاتك الأصلية مش هتتأثر إطلاقاً.',
+          'هيتحذف كل شيء داخل الخزنة: الصور والملفات والملاحظات والكبسولات.\n\n'
+          'نسخة الخزنة القديمة على الجهاز مش هتتأثر إطلاقاً.',
         ),
         actions: [
           TextButton(
@@ -309,7 +323,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
       _tab = 0;
       _folder = '';
     });
-    _toast('تم مسح الخزنة الجديدة. القديمة كما هي');
+    _toast('تم مسح الخزنة. النسخة القديمة كما هي');
   }
 
   Future<void> _toggleBio() async {
@@ -319,16 +333,29 @@ class _Vault2ScreenState extends State<Vault2Screen>
     _toast(v ? 'تم تفعيل الفتح بالبصمة ✓' : 'تم إيقاف الفتح بالبصمة');
   }
 
-  // ------------------------------------------------------------- الاستيراد من القديمة
-  Future<void> _offerLegacyImport() async {
+  // ------------------------------------------------------------- النقل من القديمة
+  /// يعرض النقل مرة واحدة بعد الفتح، لو فيه محتوى قديم لسه ما اتنقلش.
+  Future<void> _maybeOfferMigration() async {
+    if (_migrationOffered || !mounted) return;
+    _migrationOffered = true;
+    final prefs = await SharedPreferences.getInstance();
+    final hasOld = prefs.getString(_kOldNotesJson) != null ||
+        prefs.getString(_kOldCapsJson) != null;
+    if (!hasOld) return;
+    if (await _store.legacyMigrated()) return;
+    final notes = prefs.getInt(_kOldNotesCount) ?? 0;
+    final caps = prefs.getInt(_kOldCapsCount) ?? 0;
+    if (notes == 0 && caps == 0) return;
+    if (!mounted) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('ملاحظات الخزنة القديمة'),
+        title: const Text('نقل الخزنة القديمة'),
         content: Text(
-          'في $_legacyCount ملاحظة في «خزنة الثعلب» القديمة.\n\n'
-          'أنقلها للخزنة الجديدة كنسخة؟ الأصل هيفضل زي ما هو في القديمة، '
-          'ومفيش حاجة هتتحذف منها.',
+          'في الخزنة القديمة $notes ملاحظة و$caps كبسولة.\n\n'
+          'أنقلهم للخزنة دي مرة واحدة؟ هطلب رقم الخزنة القديمة (4 أرقام).\n\n'
+          'الأصل هيفضل زي ما هو على الجهاز كنسخة احتياطية، '
+          'ولو حصل أي خطأ في النقل مفيش حاجة هتتغيّر.',
         ),
         actions: [
           TextButton(
@@ -342,10 +369,13 @@ class _Vault2ScreenState extends State<Vault2Screen>
         ],
       ),
     );
-    if (ok == true) await _importLegacyNotes();
+    if (ok == true) await _migrateLegacyFlow();
   }
 
-  Future<void> _importLegacyNotes() async {
+  /// نقل كل شيء: يفتح القديمة برقمها، يفك كل عنصر، يشفّره بالمفتاح الجديد،
+  /// ويتحقق من كل عنصر بعد إعادة القراءة. لا يكتب ولا يحذف من القديمة.
+  Future<void> _migrateLegacyFlow() async {
+    if (_busy) return;
     final prefs = await SharedPreferences.getInstance();
     final hash = prefs.getString(_kOldPinHash);
     final plain = prefs.getString(_kOldPlainPin);
@@ -371,24 +401,159 @@ class _Vault2ScreenState extends State<Vault2Screen>
       return;
     }
 
+    setState(() => _busy = true);
     final wasOpen = _hub.vaultUnlocked;
-    final opened = await _hub.unlockVault(pin);
-    if (!opened) {
-      _toast('تعذّر فتح الخزنة القديمة، لم يتغيّر شيء');
+    try {
+      final opened = await _hub.unlockVault(pin);
+      if (!opened) {
+        _toast('تعذّر فتح الخزنة القديمة، لم يتغيّر شيء');
+        return;
+      }
+      final notes = <Map<String, dynamic>>[
+        for (final n in _hub.notes) Map<String, dynamic>.from(n),
+      ];
+      final caps = <Map<String, dynamic>>[
+        for (final c in _hub.timeCapsules) Map<String, dynamic>.from(c),
+      ];
+      final report = await _store.migrateLegacy(notes: notes, capsules: caps);
+      if (!wasOpen) _hub.lockVault();
+      if (!mounted) return;
+      setState(() {
+        _legacyCount = 0;
+        _legacyCapsCount = 0;
+      });
+      await _showMigrationReport(report);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _showMigrationReport(Vault2MigrationReport r) async {
+    if (!mounted) return;
+    final ok = r.ok;
+    final body = ok
+        ? 'اتنقل ${r.verified} عنصر واتحقق من كل واحد بعد التشفير.\n\n'
+            'الملاحظات: ${r.notesFound} • الكبسولات: ${r.capsulesFound}\n\n'
+            'الخزنة القديمة وبياناتها زي ما هي على الجهاز كنسخة احتياطية.'
+        : '${r.error ?? 'فشل النقل'}\n\n'
+            'اتحقق من ${r.verified} عنصر'
+            '${r.failures.isEmpty ? '' : '، وفشل ${r.failed}'}.\n\n'
+            'مفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، '
+            'والخزنة دي رجعت لحالتها قبل النقل.';
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ok ? 'تم النقل والتحقق ✓' : 'النقل ما تمّش'),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(body),
+              if (r.failures.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                for (final f in r.failures.take(6))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text('• $f', style: const TextStyle(fontSize: 12)),
+                  ),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('تمام'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// فتح الخزنة القديمة كما هي (نسخة احتياطية) من داخل الخزنة الموحّدة.
+  Future<void> _openOldVault() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const SecureNotesVaultScreen()),
+    );
+    if (mounted) setState(() {});
+  }
+
+  /// حذف نسخة الخزنة القديمة بعد ما يتأكد إن كل حاجة اتنقلت.
+  Future<void> _deleteOldCopyFlow() async {
+    final migrated = await _store.legacyMigrated();
+    final prefs = await SharedPreferences.getInstance();
+    final notes = prefs.getInt(_kOldNotesCount) ?? 0;
+    final caps = prefs.getInt(_kOldCapsCount) ?? 0;
+    if (!migrated) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('مش هينفع دلوقتي'),
+          content: const Text(
+            'لسه فيه محتوى في الخزنة القديمة ما اتنقلش.\n\n'
+            'انقل كل حاجة الأول، وبعدها تقدر تحذف النسخة القديمة من هنا.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('تمام'),
+            ),
+          ],
+        ),
+      );
       return;
     }
-    final notes = <Map<String, dynamic>>[];
-    for (final n in _hub.notes) {
-      notes.add(Map<String, dynamic>.from(n));
-    }
-    final copied = await _store.copyLegacyNotes(notes);
-    if (!wasOpen) _hub.lockVault();
-    if (!mounted) return;
-    _toast(
-      copied > 0
-          ? 'تم نسخ $copied ملاحظة ✓ والأصل في الخزنة القديمة كما هو'
-          : 'كل الملاحظات منقولة بالفعل',
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('حذف نسخة الخزنة القديمة؟'),
+        content: Text(
+          'هيتحذف من الجهاز: $notes ملاحظة و$caps كبسولة في الخزنة القديمة، '
+          'مع رقمها السري القديم.\n\n'
+          'كل حاجة اتنقلت واتحقق منها في الخزنة دي بالفعل.\n\n'
+          'ده مش قابل للتراجع.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('سيبه'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('احذف القديمة'),
+          ),
+        ],
+      ),
     );
+    if (ok != true) return;
+    for (final k in const <String>[
+      _kOldNotesJson,
+      _kOldCapsJson,
+      _kOldDekSalt,
+      _kOldDekWrapped,
+      _kOldPinHash,
+      _kOldPinSalt,
+      _kOldPlainPin,
+      _kOldNotesCount,
+      _kOldCapsCount,
+    ]) {
+      await prefs.remove(k);
+    }
+    try {
+      const storage = FlutterSecureStorage();
+      await storage.delete(key: _kOldSecureDek);
+    } catch (e) {
+      debugPrint('old vault secure delete: $e');
+    }
+    _hub.lockVault();
+    if (!mounted) return;
+    setState(() {
+      _legacyCount = 0;
+      _legacyCapsCount = 0;
+    });
+    _toast('اتحذفت نسخة الخزنة القديمة');
   }
 
   // ------------------------------------------------------------- الإضافة
@@ -427,6 +592,15 @@ class _Vault2ScreenState extends State<Vault2Screen>
               onTap: () {
                 Navigator.pop(ctx);
                 _noteEditor();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.lock_clock_rounded),
+              title: const Text('كبسولة زمن'),
+              subtitle: const Text('رسالة لنفسك تُفتح في تاريخ تحدده'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _addCapsuleSheet();
               },
             ),
             ListTile(
@@ -821,7 +995,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('الخزنة الجديدة')),
+      appBar: AppBar(title: const Text('الخزنة')),
       body: SafeArea(
         child: Column(
           children: [
@@ -995,7 +1169,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
         return Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            title: const Text('الخزنة الجديدة'),
+            title: const Text('الخزنة'),
             actions: [
               IconButton(
                 tooltip: 'قفل الخزنة',
@@ -1012,7 +1186,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
                 onSelected: (v) {
                   if (v == 'bio') _toggleBio();
                   if (v == 'pin') _changePinFlow();
-                  if (v == 'legacy') _importLegacyNotes();
+                  if (v == 'old') _openOldVault();
+                  if (v == 'migrate') _migrateLegacyFlow();
+                  if (v == 'drop') _deleteOldCopyFlow();
                   if (v == 'wipe') _wipeFlow();
                 },
                 itemBuilder: (_) => [
@@ -1027,12 +1203,20 @@ class _Vault2ScreenState extends State<Vault2Screen>
                     child: Text('تغيير الرقم السري'),
                   ),
                   const PopupMenuItem(
-                    value: 'legacy',
-                    child: Text('استيراد ملاحظات الخزنة القديمة'),
+                    value: 'migrate',
+                    child: Text('نقل كل شيء من الخزنة القديمة'),
+                  ),
+                  const PopupMenuItem(
+                    value: 'old',
+                    child: Text('فتح الخزنة القديمة (نسخة احتياطية)'),
+                  ),
+                  const PopupMenuItem(
+                    value: 'drop',
+                    child: Text('حذف نسخة الخزنة القديمة'),
                   ),
                   const PopupMenuItem(
                     value: 'wipe',
-                    child: Text('مسح الخزنة الجديدة'),
+                    child: Text('مسح الخزنة'),
                   ),
                 ],
               ),
@@ -1047,8 +1231,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
           ),
           body: Column(
             children: [
+              if (_legacyCount > 0 || _legacyCapsCount > 0) _legacyBanner(),
               _tabsRow(),
-              if (_tab != 3) _folderRow(),
+              if (_tab != 4) _folderRow(),
               Expanded(child: _body()),
             ],
           ),
@@ -1057,19 +1242,52 @@ class _Vault2ScreenState extends State<Vault2Screen>
     );
   }
 
+  /// تنبيه واضح: فيه محتوى في الخزنة القديمة لسه ما اتنقلش.
+  Widget _legacyBanner() {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: primary.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.move_down_rounded, color: primary, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'في الخزنة القديمة $_legacyCount ملاحظة و$_legacyCapsCount '
+              'كبسولة لسه ما اتنقلوش',
+              style: const TextStyle(fontSize: 12, height: 1.5),
+            ),
+          ),
+          TextButton(
+            onPressed: _busy ? null : _migrateLegacyFlow,
+            child: const Text('انقل'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _tabsRow() {
     final primary = Theme.of(context).colorScheme.primary;
-    final labels = ['الصور', 'الملفات', 'الملاحظات', 'المجلدات'];
+    final labels = ['صور', 'ملفات', 'ملاحظات', 'كبسولات', 'مجلدات'];
     final icons = [
       Icons.photo_library_rounded,
       Icons.insert_drive_file_rounded,
       Icons.sticky_note_2_rounded,
+      Icons.lock_clock_rounded,
       Icons.folder_rounded,
     ];
     final counts = [
       _store.photoCount,
       _store.fileCount,
       _store.noteCount,
+      _store.capsuleCount,
       _store.folders.length,
     ];
     return SizedBox(
@@ -1095,7 +1313,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
           ),
           onSelected: (_) => setState(() {
             _tab = i;
-            if (i == 3) _folder = '';
+            if (i == 4) _folder = '';
           }),
         ),
       ),
@@ -1156,6 +1374,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
         return _filesList(_itemsOf(Vault2Kind.file));
       case 2:
         return _notesList(_itemsOf(Vault2Kind.note));
+      case 3:
+        return _capsulesList(_itemsOf(Vault2Kind.capsule));
       default:
         return _foldersList();
     }
@@ -1287,6 +1507,199 @@ class _Vault2ScreenState extends State<Vault2Screen>
           ),
         );
       },
+    );
+  }
+
+  // ------------------------------------------------------------- الكبسولات
+  String _dayLabel(int ms) {
+    if (ms <= 0) return '';
+    final d = DateTime.fromMillisecondsSinceEpoch(ms);
+    return '${d.year}/${d.month.toString().padLeft(2, '0')}/'
+        '${d.day.toString().padLeft(2, '0')}';
+  }
+
+  Widget _capsulesList(List<Vault2Item> caps) {
+    if (caps.isEmpty) {
+      return _empty(
+        'لا كبسولات بعد',
+        'اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ اللي تحدده',
+      );
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+      itemCount: caps.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      itemBuilder: (c, i) {
+        final item = caps[i];
+        final open = item.openAtMs <= 0 || now >= item.openAtMs;
+        return Card(
+          margin: EdgeInsets.zero,
+          child: ListTile(
+            leading: Icon(
+              open ? Icons.mark_email_read_rounded : Icons.lock_clock_rounded,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            title: Text(
+              item.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(
+              open
+                  ? (item.text.trim().isEmpty ? 'مفتوحة' : item.text.trim())
+                  : 'تُفتح في ${_dayLabel(item.openAtMs)}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+            ),
+            isThreeLine: open && item.text.trim().isNotEmpty,
+            onTap: () => _openCapsule(item, open),
+            onLongPress: () => _itemActions(item),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _openCapsule(Vault2Item item, bool open) async {
+    if (!open) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(item.name),
+          content: Text(
+            'الكبسولة دي مقفولة لحد ${_dayLabel(item.openAtMs)}.\n\n'
+            'مش هينفع تُقرأ قبل الميعاد.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('تمام'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(item.name),
+        content: SingleChildScrollView(
+          child: Text(
+            item.text.trim().isEmpty ? 'الكبسولة فاضية' : item.text,
+            style: const TextStyle(height: 1.7),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('تمام'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _addCapsuleSheet() {
+    final title = TextEditingController();
+    final body = TextEditingController();
+    var when = DateTime.now().add(const Duration(days: 30));
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            MediaQuery.of(ctx).viewInsets.bottom + 20,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'كبسولة زمن',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: title,
+                  decoration: const InputDecoration(labelText: 'العنوان'),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: body,
+                  maxLines: 5,
+                  decoration: const InputDecoration(labelText: 'الرسالة'),
+                ),
+                const SizedBox(height: 12),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.event_rounded),
+                  title: const Text('تُفتح في'),
+                  subtitle: Text(_dayLabel(when.millisecondsSinceEpoch)),
+                  trailing: TextButton(
+                    onPressed: () async {
+                      final picked = await showDatePicker(
+                        context: ctx,
+                        initialDate: when,
+                        firstDate: DateTime.now().add(const Duration(days: 1)),
+                        lastDate: DateTime.now().add(
+                          const Duration(days: 365 * 30),
+                        ),
+                      );
+                      if (picked != null) setS(() => when = picked);
+                    },
+                    child: const Text('اختار'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () async {
+                      if (title.text.trim().isEmpty &&
+                          body.text.trim().isEmpty) {
+                        return;
+                      }
+                      Navigator.pop(ctx);
+                      final item = await _store.addCapsule(
+                        title.text,
+                        body.text,
+                        openAtMs: when.millisecondsSinceEpoch,
+                        folderId:
+                            (_folder.isEmpty || _folder == 'root')
+                                ? ''
+                                : _folder,
+                      );
+                      if (mounted) {
+                        _toast(
+                          item == null ? 'تعذّر حفظ الكبسولة' : 'اتحفظت الكبسولة ✓',
+                        );
+                      }
+                    },
+                    child: const Text('حفظ الكبسولة'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
