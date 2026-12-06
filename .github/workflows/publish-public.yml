@@ -81,9 +81,10 @@ jobs:
           DRAFT=true
           if [ "${{ inputs.publish }}" = "true" ]; then DRAFT=false; fi
 
-          echo "token preflight — repo access:"
-          curl -sS -o /dev/null -w 'GET /repos/au7md/thalab -> %{http_code}\n' \
-            -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" "$API" || true
+          PRE=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" "$API" || true)
+          echo "token preflight — GET /repos/au7md/thalab -> $PRE"
+          echo "GET repo with the token: $PRE" >> "$GITHUB_STEP_SUMMARY"
 
           ID=$(curl -sS -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
                 "$API/releases/tags/$TAG" | jq -r '.id // empty')
@@ -96,7 +97,8 @@ jobs:
             CODE=$(printf '%s' "$RESP" | tail -1)
             BODY=$(printf '%s' "$RESP" | sed '$d')
             if [ "$CODE" != "201" ]; then
-              echo "::error::create release failed ($CODE): $BODY"
+              echo "::error::create release failed ($CODE)"
+              { echo "### create release failed ($CODE)"; echo '```'; echo "$BODY"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
               exit 1
             fi
             ID=$(printf '%s' "$BODY" | jq -r '.id // empty')
@@ -114,7 +116,8 @@ jobs:
             UCODE=$(printf '%s' "$UP" | tail -1)
             UBODY=$(printf '%s' "$UP" | sed '$d')
             if [ "$UCODE" != "201" ]; then
-              echo "::error::asset upload failed ($UCODE): $UBODY"
+              echo "::error::asset upload failed ($UCODE)"
+              { echo "### asset upload failed ($UCODE)"; echo '```'; echo "$UBODY"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
               exit 1
             fi
             echo "$UBODY" | jq '{name, size, digest, state}'
