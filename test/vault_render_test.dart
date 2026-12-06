@@ -97,6 +97,10 @@ void main() {
   });
 
   testWidgets('المزيد: مدخل خزنة واحد فقط (فاتح وغامق)', (tester) async {
+    // flutter_test بيستبدل الظلال بخطوط سوداء صلبة افتراضياً
+    // (debugDisableShadows = true)، فالكروت تطلع بإطار أسود مش موجود في
+    // التطبيق الحقيقي. نرجّع الظلال الحقيقية، ونعيدها قبل نهاية الاختبار.
+    debugDisableShadows = false;
     // «استخدمتها مؤخراً» فيها المعرّفين القديمين مع بعض، زي ما كان على جهازه.
     SharedPreferences.setMockInitialValues(<String, Object>{
       'thalab_recent_tools': <String>['vault2', 'vault', 'habits'],
@@ -117,9 +121,11 @@ void main() {
     await tester.pumpWidget(_app(const MoreHubScreen(), dark: true));
     await _settle(tester);
     await _shot(tester, 'more_dark');
+    debugDisableShadows = true;
   });
 
   testWidgets('الخزنة الموحّدة: قفل، ملاحظات، كبسولات', (tester) async {
+    debugDisableShadows = false;
     final store = Vault2Store.instance;
     await tester.runAsync(() async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -180,5 +186,6 @@ void main() {
     await _tab(tester, 'كبسولات');
     await _settle(tester);
     await _shot(tester, 'vault_capsules_dark');
+    debugDisableShadows = true;
   });
 }
