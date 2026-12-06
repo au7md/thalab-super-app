@@ -12,6 +12,7 @@ import 'productivity/productivity_suite.dart';
 import 'focus/pomodoro_screen.dart';
 import 'backup/backup_screen.dart';
 import 'vault/vault_screen.dart';
+import 'vault2/vault2_screen.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/quick_utilities.dart';
 import '../../core/theme.dart';
@@ -107,6 +108,23 @@ class MoreRegistry {
       color: const Color(0xFF7C3AED),
       keywords: const ['خزنة', 'ملاحظات', 'كلمات سر', 'كبسولة', 'سري'],
       open: (c) => _push(c, const SecureNotesVaultScreen()),
+    ),
+    MoreTool(
+      id: 'vault2',
+      title: 'الخزنة الجديدة',
+      subtitle: 'صور وملفات مشفّرة ومجلدات، رقم 6 أرقام',
+      icon: Icons.enhanced_encryption_rounded,
+      color: const Color(0xFF6D28D9),
+      keywords: const [
+        'خزنة',
+        'صور',
+        'ملفات',
+        'مجلدات',
+        'تشفير',
+        '6 أرقام',
+        'vault',
+      ],
+      open: (c) => _push(c, const Vault2Screen()),
     ),
 
     // ---------- المساحة و GIS ----------
