@@ -415,11 +415,28 @@ class ThalabHubService extends ChangeNotifier {
     }
 
     // الأدوات المفضلة والأخيرة
-    favoriteTools = prefs.getStringList('thalab_fav_tools') ?? [];
-    recentTools = prefs.getStringList('thalab_recent_tools') ?? [];
+    favoriteTools = _normalizeToolIds(
+      prefs.getStringList('thalab_fav_tools') ?? const <String>[],
+    );
+    recentTools = _normalizeToolIds(
+      prefs.getStringList('thalab_recent_tools') ?? const <String>[],
+    );
 
     _loaded = true;
     notifyListeners();
+  }
+
+  /// يوحّد معرّفات الأدوات القديمة: خزنتين بقوا خزنة واحدة ('vault')،
+  /// وبلا تكرار، حتى لا تظهر أدوات محذوفة أو مكرّرة في «استخدمتها مؤخراً».
+  static List<String> _normalizeToolIds(List<String> ids) {
+    const renamed = <String, String>{'vault2': 'vault'};
+    final out = <String>[];
+    for (final id in ids) {
+      final mapped = renamed[id] ?? id;
+      if (mapped.isEmpty || out.contains(mapped)) continue;
+      out.add(mapped);
+    }
+    return out;
   }
 
   String _legacyKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
