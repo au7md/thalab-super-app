@@ -44,6 +44,11 @@ class Vault2Store extends ChangeNotifier {
   static const String kBio = 'vault2_biometric';
   static const String kSecureDek = 'vault2_dek_secure';
 
+  /// علامة أن كل ما في الخزنة القديمة اتنقل واتحقق منه.
+  static const String kLegacyMigrated = 'vault2_legacy_migrated';
+  static const String kLegacyNotesMigrated = 'vault2_legacy_notes_migrated';
+  static const String kLegacyCapsMigrated = 'vault2_legacy_caps_migrated';
+
   static const int maxFails = 5;
   static const int maxFileBytes = 40 * 1024 * 1024; // 40 ميجا
   static const int _thumbCacheMax = 64;
@@ -58,6 +63,8 @@ class Vault2Store extends ChangeNotifier {
   int get photoCount => items.where((i) => i.kind == Vault2Kind.photo).length;
   int get fileCount => items.where((i) => i.kind == Vault2Kind.file).length;
   int get noteCount => items.where((i) => i.kind == Vault2Kind.note).length;
+  int get capsuleCount =>
+      items.where((i) => i.kind == Vault2Kind.capsule).length;
 
   Vault2Item? itemById(String id) {
     for (final i in items) {
@@ -491,6 +498,34 @@ class Vault2Store extends ChangeNotifier {
     return item;
   }
 
+  /// كبسولة زمن: رسالة لنفسك تُفتح في تاريخ محدد.
+  Future<Vault2Item?> addCapsule(
+    String title,
+    String body, {
+    required int openAtMs,
+    String folderId = '',
+  }) async {
+    if (_key == null) return null;
+    if (title.trim().isEmpty && body.trim().isEmpty) return null;
+    final item = Vault2Item(
+      id: _newId('c'),
+      kind: Vault2Kind.capsule,
+      name: title.trim().isEmpty ? 'رسالة إلى المستقبل' : title.trim(),
+      folderId: folderId,
+      addedAtMs: DateTime.now().millisecondsSinceEpoch,
+      text: body.trim(),
+      openAtMs: openAtMs,
+    );
+    final before = List<Vault2Item>.from(items);
+    items = [item, ...items];
+    if (!await saveIndex()) {
+      items = before;
+      notifyListeners();
+      return null;
+    }
+    return item;
+  }
+
   Future<bool> updateNote(
     String id, {
     String? title,
@@ -639,20 +674,138 @@ class Vault2Store extends ChangeNotifier {
   }
 
   // ------------------------------------------------------------ الترحيل
-  /// ينسخ ملاحظات الخزنة القديمة إلى هذه الخزنة.
-  /// نسخة فقط: الأصل يبقى في الخزنة القديمة كما هو، ولا يُحذف منه شيء.
+  /// هل اتنقلت كل عناصر الخزنة القديمة واتحقق منها؟
+  Future<bool> legacyMigrated() async {
+    final prefs = await _prefs;
+    return prefs.getBool(kLegacyMigrated) ?? false;
+  }
+
+  /// نسخ ملاحظات الخزنة القديمة فقط (يُبقى للتوافق مع الاستدعاءات القديمة).
   Future<int> copyLegacyNotes(List<Map<String, dynamic>> legacyNotes) async {
-    if (_key == null) return 0;
-    final fresh = pendingLegacyNotes(legacyNotes, items);
-    if (fresh.isEmpty) return 0;
+    final r = await migrateLegacy(notes: legacyNotes, capsules: const []);
+    return r.saved ? r.verified : 0;
+  }
+
+  /// ينقل كل عناصر الخزنة القديمة (ملاحظات + كبسولات) إلى الخزنة الموحّدة.
+  ///
+  /// خطوات صارمة، وأي فشل فيها لا يترك أثراً:
+  /// 1. يبني العناصر من المحتوى المفكوك أصلاً من الخزنة القديمة.
+  /// 2. يشفّرها داخل الفهرس بمفتاح الخزنة الجديد ويكتبه.
+  /// 3. يعيد قراءة الفهرس من التخزين ويفكّه بالمفتاح الجديد، ويقارن كل عنصر
+  ///    (النوع، العنوان، النص، الوسم، التثبيت، موعد الكبسولة) بالأصل حرفياً.
+  /// 4. لو أي عنصر اختلف أو ضاع: يرجع الفهرس كما كان، ولا يضع علامة النقل.
+  /// 5. لا يكتب ولا يحذف أي مفتاح من مفاتيح الخزنة القديمة إطلاقاً.
+  Future<Vault2MigrationReport> migrateLegacy({
+    required List<Map<String, dynamic>> notes,
+    required List<Map<String, dynamic>> capsules,
+  }) async {
+    final key = _key;
+    if (key == null) {
+      return const Vault2MigrationReport(
+        saved: false,
+        error: 'الخزنة مقفولة',
+      );
+    }
+    final fresh = pendingLegacyItems(
+      notes: notes,
+      capsules: capsules,
+      current: items,
+    );
+    final notesCount = fresh.where((i) => i.kind == Vault2Kind.note).length;
+    final capsCount = fresh.where((i) => i.kind == Vault2Kind.capsule).length;
+    if (fresh.isEmpty) {
+      // مفيش جديد: لو القديمة فاضية أو كله متنقل قبل كده، نختم بالنقل.
+      await _markMigrated(notesCount: 0, capsCount: 0);
+      return const Vault2MigrationReport(saved: true);
+    }
+
     final before = List<Vault2Item>.from(items);
     items = [...fresh, ...items];
-    if (!await saveIndex()) {
+    final prefs = await _prefs;
+    if (!await _saveIndex(prefs, key)) {
       items = before;
       notifyListeners();
-      return 0;
+      return const Vault2MigrationReport(
+        saved: false,
+        error: 'تعذّر حفظ الفهرس المشفّر',
+      );
     }
-    return fresh.length;
+
+    // التحقق: قراءة فعلية من التخزين وفك تشفير حقيقي بالمفتاح الجديد.
+    final raw = prefs.getString(kIndex);
+    final plain = raw == null ? null : Vault2Crypto.decryptText(raw, key);
+    if (plain == null) {
+      items = before;
+      await _saveIndex(prefs, key);
+      notifyListeners();
+      return const Vault2MigrationReport(
+        saved: false,
+        error: 'الفهرس المشفّر لم يُفك بعد الكتابة',
+      );
+    }
+    final reread = Vault2Index.parse(plain);
+    var verified = 0;
+    final failures = <String>[];
+    for (final src in fresh) {
+      final matches =
+          reread.items.where((x) => x.legacyId == src.legacyId).toList();
+      if (matches.length != 1) {
+        failures.add('«${src.name}»: مش موجود بعد الحفظ');
+        continue;
+      }
+      final got = matches.first;
+      final same = got.kind == src.kind &&
+          got.name == src.name &&
+          got.text == src.text &&
+          got.tag == src.tag &&
+          got.pinned == src.pinned &&
+          got.openAtMs == src.openAtMs;
+      if (!same) {
+        failures.add('«${src.name}»: المحتوى اختلف بعد إعادة القراءة');
+      } else {
+        verified++;
+      }
+    }
+
+    if (failures.isNotEmpty) {
+      // رجوع كامل: مفيش عناصر ناقصة ولا علامة نقل.
+      items = before;
+      await _saveIndex(prefs, key);
+      notifyListeners();
+      return Vault2MigrationReport(
+        saved: false,
+        verified: verified,
+        notesFound: notesCount,
+        capsulesFound: capsCount,
+        failures: failures,
+        error: 'فشل التحقق من ${failures.length} عنصر، رجعنا كل حاجة زي ما كانت',
+      );
+    }
+
+    await _markMigrated(notesCount: notesCount, capsCount: capsCount);
+    notifyListeners();
+    return Vault2MigrationReport(
+      saved: true,
+      verified: verified,
+      notesFound: notesCount,
+      capsulesFound: capsCount,
+    );
+  }
+
+  Future<void> _markMigrated({
+    required int notesCount,
+    required int capsCount,
+  }) async {
+    final prefs = await _prefs;
+    await prefs.setBool(kLegacyMigrated, true);
+    await prefs.setInt(
+      kLegacyNotesMigrated,
+      (prefs.getInt(kLegacyNotesMigrated) ?? 0) + notesCount,
+    );
+    await prefs.setInt(
+      kLegacyCapsMigrated,
+      (prefs.getInt(kLegacyCapsMigrated) ?? 0) + capsCount,
+    );
   }
 
   // ------------------------------------------------------------ المسح
@@ -731,4 +884,26 @@ class Vault2Store extends ChangeNotifier {
     final small = img.copyResize(decoded, width: w, height: h);
     return Uint8List.fromList(img.encodeJpg(small, quality: 72));
   }
+}
+
+/// نتيجة نقل الخزنة القديمة: أعداد حقيقية من التحقق، مش تقديرات.
+class Vault2MigrationReport {
+  final bool saved;
+  final int verified;
+  final int notesFound;
+  final int capsulesFound;
+  final List<String> failures;
+  final String? error;
+
+  const Vault2MigrationReport({
+    required this.saved,
+    this.verified = 0,
+    this.notesFound = 0,
+    this.capsulesFound = 0,
+    this.failures = const [],
+    this.error,
+  });
+
+  int get failed => failures.length;
+  bool get ok => saved && failed == 0;
 }
