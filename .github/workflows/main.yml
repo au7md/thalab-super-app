@@ -186,21 +186,26 @@ jobs:
           set -euo pipefail
           APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
-          "$BT/aapt" dump badging "$APK" > diagnostics/apk-manifest.txt
-          grep -q "versionName='$NAME'" diagnostics/apk-manifest.txt \
+          # badging: اسم الإصدار ورقم البناء
+          "$BT/aapt" dump badging "$APK" > diagnostics/apk-badging.txt
+          grep -q "versionName='$NAME'" diagnostics/apk-badging.txt \
             || { echo "::error::versionName في الـAPK لا يساوي $NAME"; exit 1; }
-          # مستقبلات الودجات لازم تكون في البيان النهائي
-          for R in ThalabPrayerWidgetReceiver ThalabPrayerDayWidgetReceiver ThalabVerseWidgetReceiver; do
-            grep -q "$R" diagnostics/apk-manifest.txt \
+          if grep -q 'application-debuggable' diagnostics/apk-badging.txt; then
+            echo "::error::APK قابل للتصحيح (debuggable)"; exit 1
+          fi
+          # xmltree: البيان المدمج فعليًا داخل الـAPK (badging لا يسرد المستقبلات)
+          "$BT/aapt" dump xmltree "$APK" AndroidManifest.xml > diagnostics/apk-manifest-tree.txt
+          for R in ThalabPrayerWidgetReceiver ThalabPrayerDayWidgetReceiver ThalabVerseWidgetReceiver ThalabWidgetRefreshReceiver; do
+            grep -q "$R" diagnostics/apk-manifest-tree.txt \
               || { echo "::error::المستقبل $R غير موجود في بيان الـAPK"; exit 1; }
           done
-          # وكلاسات الودجات لازم تكون مضمّنة في dex
-          unzip -p "$APK" 'classes*.dex' | strings > diagnostics/dex-strings.txt
-          for C in ThalabPrayerWidgetReceiver ThalabWidgetUpdater; do
-            grep -q "$C" diagnostics/dex-strings.txt \
+          # الكلاسات داخل dex
+          rm -f /tmp/all.dex; for d in $(unzip -Z1 "$APK" 'classes*.dex'); do unzip -p "$APK" "$d" >> /tmp/all.dex; done
+          for C in ThalabPrayerWidgetReceiver ThalabWidgetUpdater ThalabWidgetStore; do
+            grep -aq "$C" /tmp/all.dex \
               || { echo "::error::الكلاس $C غير موجود في dex الـAPK"; exit 1; }
           done
-          echo "APK verified: versionName=$NAME مع مستقبلات الودجات"
+          echo "APK verified: versionName=$NAME، مستقبلات الودجات في البيان، وكلاساتها في dex"
 
       - name: Rename APK
         run: mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/app/outputs/flutter-apk/Thalab-test-${{ github.run_number }}.apk

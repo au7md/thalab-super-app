@@ -184,9 +184,10 @@ jobs:
           "$BT/aapt" dump badging "$APK" > release-output/apk-manifest.txt
           grep -q "versionCode='5100' versionName='$NAME'" release-output/apk-manifest.txt
           if grep -q 'application-debuggable' release-output/apk-manifest.txt; then exit 1; fi
-          # الودجات لازم تكون في البيان النهائي
-          for R in ThalabPrayerWidgetReceiver ThalabPrayerDayWidgetReceiver ThalabVerseWidgetReceiver; do
-            grep -q "$R" release-output/apk-manifest.txt \
+          # الودجات: badging لا يسرد المستقبلات، فنقرأ البيان المدمج من الـAPK نفسه
+          "$BT/aapt" dump xmltree "$APK" AndroidManifest.xml > release-output/apk-manifest-tree.txt
+          for R in ThalabPrayerWidgetReceiver ThalabPrayerDayWidgetReceiver ThalabVerseWidgetReceiver ThalabWidgetRefreshReceiver; do
+            grep -q "$R" release-output/apk-manifest-tree.txt \
               || { echo "::error::المستقبل $R غير موجود في بيان الـAPK"; exit 1; }
           done
           jarsigner -verify -verbose -certs "$AAB" > release-output/aab-signature.txt
