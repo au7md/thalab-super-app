@@ -13,6 +13,7 @@ import '../../../core/screen_secure.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
+import '../vault2/vault2_screen.dart';
 
 const _kPinHash = 'vault_pin_hash_v2';
 const _kPinSalt = 'vault_pin_salt_v2';
@@ -651,6 +652,13 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                 onSelected: (v) {
                   if (v == 'bio') _toggleBio();
                   if (v == 'pin') _changePin();
+                  if (v == 'vault2') {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const Vault2Screen(),
+                      ),
+                    );
+                  }
                 },
                 itemBuilder: (_) => [
                   PopupMenuItem(
@@ -664,6 +672,10 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                   const PopupMenuItem(
                     value: 'pin',
                     child: Text('تغيير الرقم السري'),
+                  ),
+                  const PopupMenuItem(
+                    value: 'vault2',
+                    child: Text('الخزنة الجديدة (صور وملفات)'),
                   ),
                 ],
               ),
