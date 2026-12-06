@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thalab_app/core/thalab_background.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/core/vault2_store.dart';
 import 'package:thalab_app/features/more/more_hub_screen.dart';
@@ -63,6 +64,10 @@ Widget _app(Widget home, {required bool dark}) {
       GlobalCupertinoLocalizations.delegate,
     ],
     theme: theme,
+    // نفس اللي التطبيق بيعمله في main.dart: الخلفية المرسومة ورا كل الشاشات
+    // (الشاشات نفسها backgroundColor: transparent).
+    builder: (context, child) =>
+        ThalabBackground(child: child ?? const SizedBox.shrink()),
     home: home,
   );
 }
