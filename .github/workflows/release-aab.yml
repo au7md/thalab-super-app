@@ -12,9 +12,9 @@ on:
         required: true
         default: '1.1.0'
       version_code:
-        description: 'رقم البناء - لازم يكون أكبر من 2179 (رقم الـAPK الحالي)، ابدأ من 5100'
+        description: 'رقم البناء — لازم يكون أكبر من 7100 (رقم versionCode للـAPK المنشور 1.1.0)'
         required: true
-        default: '5100'
+        default: '7101'
       allow_debug_signing:
         description: 'السماح بالتوقيع بمفتاح debug لو أسرار التوقيع ناقصة (لا يصلح للرفع على المتجر)'
         type: boolean
