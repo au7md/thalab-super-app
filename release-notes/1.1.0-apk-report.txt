@@ -20,3 +20,13 @@ Verification (2026-12-06, after publish)
 
 Asset name rule: every future release must attach the APK as exactly
 "Thalab.apk" so the version-independent download URL keeps working.
+
+Build details from the CI aapt dump (private draft release, now removed)
+  platformBuildVersionName 16 / platformBuildVersionCode 36
+  compileSdkVersion 36
+  Receivers in the merged manifest (four widgets):
+    ThalabPrayerWidgetReceiver
+    ThalabPrayerDayWidgetReceiver
+    ThalabVerseWidgetReceiver
+    ThalabWidgetRefreshReceiver
+  Signing: V2 signer, certificate sha256 as above
