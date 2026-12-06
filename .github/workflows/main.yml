@@ -125,8 +125,9 @@ jobs:
         run: flutter pub get
 
       # اختبارات الخزنة الجديدة (تشفير، ترحيل، موديلات). تُوقف البناء لو فشلت.
+      # نستهدف ملف الاختبارات الخاص بنا لأن سقالة flutter create تضيف widget_test.dart غير صالح.
       - name: Flutter test
-        run: flutter test --reporter expanded
+        run: flutter test test/vault2_test.dart --reporter expanded
 
       # تقرير تحليل الكود: لا يوقف البناء، لكنه يُرفع كـ artifact للمراجعة.
       - name: Flutter analyze (report only)
