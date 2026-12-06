@@ -14,6 +14,7 @@ import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import 'audio_channel_hub.dart';
 import 'audio_trimmer_screen.dart';
+import 'music_controller.dart';
 
 class _Rec {
   final String id;
@@ -303,6 +304,11 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       _toast('تعذر حفظ التسجيل');
     }
     await _loadRecordings();
+    if (saved.isNotEmpty) {
+      try {
+        await MusicController.instance.loadLibrary(silent: true);
+      } catch (_) {}
+    }
   }
 
   Future<void> _discard() async {
@@ -417,6 +423,9 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       ),
     );
     if (mounted) await _loadRecordings();
+    try {
+      await MusicController.instance.loadLibrary(silent: true);
+    } catch (_) {}
   }
 
   Future<void> _rename(_Rec r) async {

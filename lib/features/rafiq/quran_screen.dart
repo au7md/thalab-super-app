@@ -43,6 +43,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
 
   bool _isDownloadingOffline = false;
   int _downloadedOfflineCount = 0;
+  /// المصحف محمّل بالكامل على الجهاز فعلاً (تم التحقق من الملفات لا من العلم فقط)
+  bool _offlineReady = false;
   Set<String> _favSurahs = {};
   int _surahFilter = 0; // 0 الكل، 1 مكية، 2 مدنية، 3 المفضلة
 
@@ -83,6 +85,35 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       _favSurahs = (prefs.getStringList('quran_fav_surahs') ?? <String>[]).toSet();
     });
     await prefs.setInt('khatmah_pages_read', _completedPagesCount);
+    await _checkOfflineReady();
+  }
+
+  /// يتحقق من وجود صفحات المصحف الـ604 على الجهاز، ويصحّح العلم لو ناقص.
+  Future<void> _checkOfflineReady() async {
+    final flagged = (await SharedPreferences.getInstance())
+            .getBool('mushaf_offline_downloaded') ??
+        false;
+    if (!flagged) {
+      if (mounted && _offlineReady) setState(() => _offlineReady = false);
+      return;
+    }
+    var have = 0;
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final quranDir = Directory('${dir.path}/$kMushafPagesDirName');
+      for (int p = 1; p <= 604; p++) {
+        final f = File('${quranDir.path}/page_$p.webp');
+        if (await f.exists() && await f.length() > 4096) have++;
+      }
+    } catch (e) {
+      debugPrint('offline check: $e');
+    }
+    final ready = have == 604;
+    if (!ready) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('mushaf_offline_downloaded', false);
+    }
+    if (mounted && ready != _offlineReady) setState(() => _offlineReady = ready);
   }
 
   Future<void> _openPage(int pageNumber, {bool? khatmahOverride}) async {
@@ -179,6 +210,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       }
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('mushaf_offline_downloaded', missing == 0);
+      if (missing == 0 && mounted) setState(() => _offlineReady = true);
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
       messenger.hideCurrentSnackBar();
@@ -727,8 +759,18 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       _TopShortcut('انتقال', Icons.input_rounded, const Color(0xFF7C3AED), _openJumpDialog),
       _TopShortcut('العلامات', Icons.bookmark_rounded, const Color(0xFFBE123C), _openBookmarksSheet),
       _TopShortcut('الورد', Icons.flag_rounded, ThalabTheme.foxOrange, _openWirdSettingsSheet),
-      _TopShortcut('بدون نت', Icons.download_for_offline_rounded, const Color(0xFF0F766E),
-          _startOfflineDownloadAll),
+      // لو المصحف محمّل بالكامل، الاختصار يتحوّل لتأكيد جاهزية العمل بدون إنترنت
+      if (_offlineReady)
+        _TopShortcut('المصحف محمّل', Icons.offline_pin_rounded,
+            const Color(0xFF0F766E), () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text('المصحف كامل (604 صفحة) محفوظ على جهازك ويعمل بدون إنترنت ✓')),
+          );
+        })
+      else
+        _TopShortcut('بدون نت', Icons.download_for_offline_rounded,
+            const Color(0xFF0F766E), _startOfflineDownloadAll),
     ];
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
@@ -1281,6 +1323,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   Set<String> _bookmarks = {};
   Set<String> _completedPages = {};
   String _docsPath = '';
+  /// المصحف محمّل بالكامل: نُخفي زر التنزيل من الإعدادات
+  bool _offlineReady = false;
   int _imgRetry = 0;
 
 
@@ -1313,6 +1357,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       _readerTheme = prefs.getString('quran_reader_theme') ??
           ((prefs.getBool('quran_night_paper') ?? false) ? 'dark' : 'auto');
       _isKhatmahMode = widget.isKhatmahMode;
+      _offlineReady = alreadyDownloaded;
       _bookmarks = (prefs.getStringList('quran_bookmarks') ?? []).toSet();
       _completedPages = (prefs.getStringList('quran_completed_pages') ?? []).toSet();
     });
@@ -1634,6 +1679,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 'التلقائي يتبع مظهر التطبيق (فاتح أو ليلي).',
                 style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
               ),
+              if (!_offlineReady) ...[
               const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
@@ -1649,6 +1695,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   label: const Text('تنزيل كل الصفحات (604) للقراءة بدون إنترنت'),
                 ),
               ),
+              ],
             ],
           ),
         ),
@@ -1980,7 +2027,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   Widget _buildUthmaniTextPage(int pageNum) {
     final segments = quran.getPageData(pageNum);
-    final textColor = _isNight ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+    // ليلي: أبيض صريح لأن الحركات الرفيعة تختفي مع الرمادي الفاتح
+    final textColor = _isNight ? Colors.white : ThalabTheme.darkSlate;
     final frameBg = _isNight ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface;
 
     return SingleChildScrollView(

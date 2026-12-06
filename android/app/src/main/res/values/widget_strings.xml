@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_prayer_desc">الصلاة القادمة مع عدّاد تنازلي</string>
+    <string name="widget_prayer_day_desc">مواقيت الصلاة لليوم كاملة</string>
+    <string name="widget_verse_desc">آية اليوم</string>
+</resources>

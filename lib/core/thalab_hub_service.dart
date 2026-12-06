@@ -22,7 +22,7 @@ class ThalabHubService extends ChangeNotifier {
   Future<void>? _running;
 
   // --- الهوية الشخصية والتخصيص ---
-  String userName = 'مستخدم الثعلب';
+  String userName = '';
   String userGender = 'ذكر';
   String userAvatarId = 'fox_classic';
   String userBio = 'أسعى للإنجاز والالتزام يوماً بعد يوم';
@@ -280,7 +280,7 @@ class ThalabHubService extends ChangeNotifier {
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
 
-    userName = prefs.getString('user_name') ?? 'مستخدم الثعلب';
+    userName = (prefs.getString('user_name') ?? '').trim();
     userGender = prefs.getString('user_gender') ?? 'ذكر';
     userAvatarId = prefs.getString('user_avatar_id') ?? 'fox_classic';
     userBio =
@@ -659,7 +659,7 @@ class ThalabHubService extends ChangeNotifier {
     required int focusGoalMin,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    userName = name.trim().isEmpty ? 'مستخدم الثعلب' : name.trim();
+    userName = name.trim();
     userGender = gender;
     userAvatarId = avatarId;
     userBio = bio.trim();

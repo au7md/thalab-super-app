@@ -16,6 +16,7 @@ import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import '../music/music_controller.dart';
 import 'media_events.dart';
 import 'photo_editor_screen.dart';
 
@@ -945,7 +946,8 @@ class _CinematicVideoPage extends StatefulWidget {
   State<_CinematicVideoPage> createState() => _CinematicVideoPageState();
 }
 
-class _CinematicVideoPageState extends State<_CinematicVideoPage> {
+class _CinematicVideoPageState extends State<_CinematicVideoPage>
+    with WidgetsBindingObserver {
   static const MethodChannel _volumeChannel =
       MethodChannel('com.au7md.thalab_app/system_volume');
 
@@ -961,11 +963,98 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
   bool _showVolumeHud = false;
   String _seekHudText = '';
 
+  // استكمال التشغيل: موضع كل فيديو محفوظ بمفتاح خاص به
+  SharedPreferences? _prefs;
+  int _lastSavedMs = 0;
+  bool _wasPlaying = false;
+  bool _restored = false;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _loadPrefs();
     _initVolume();
     _initVideo();
+  }
+
+  Future<void> _loadPrefs() async {
+    try {
+      _prefs = await SharedPreferences.getInstance();
+    } catch (e) {
+      debugPrint('video prefs: $e');
+    }
+  }
+
+  String get _posKey => 'video_pos_${widget.asset.id}';
+
+  Future<SharedPreferences?> _prefsOrLoad() async {
+    var prefs = _prefs;
+    if (prefs != null) return prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+      _prefs = prefs;
+    } catch (_) {
+      return null;
+    }
+    return prefs;
+  }
+
+  /// يحفظ موضع التشغيل الحالي (أو يمسحه عند الوصول لآخر الفيديو).
+  Future<void> _persistPosition({bool clear = false}) async {
+    final c = _controller;
+    if (c == null || !_isReady) return;
+    final prefs = await _prefsOrLoad();
+    if (prefs == null) return;
+    try {
+      if (clear) {
+        await prefs.remove(_posKey);
+        _lastSavedMs = 0;
+        return;
+      }
+      final pos = c.value.position.inMilliseconds;
+      final total = c.value.duration.inMilliseconds;
+      if (pos <= 0) return;
+      if (total > 0 && pos >= total - 1500) {
+        await prefs.remove(_posKey);
+        _lastSavedMs = 0;
+        return;
+      }
+      await prefs.setInt(_posKey, pos);
+      _lastSavedMs = pos;
+    } catch (e) {
+      debugPrint('video pos save: $e');
+    }
+  }
+
+  /// يرجّع الفيديو للموضع اللي اتقفل عليه، ولو خلص أو كان في أوله مايعملش حاجة.
+  Future<void> _restorePosition(VideoPlayerController c) async {
+    if (_restored) return;
+    _restored = true;
+    final prefs = await _prefsOrLoad();
+    if (prefs == null) return;
+    final saved = prefs.getInt(_posKey) ?? 0;
+    if (saved < 3000) return;
+    final total = c.value.duration.inMilliseconds;
+    if (total > 0 && saved >= total - 3000) {
+      await prefs.remove(_posKey);
+      return;
+    }
+    try {
+      await c.seekTo(Duration(milliseconds: saved));
+      _lastSavedMs = saved;
+    } catch (e) {
+      debugPrint('video pos restore: $e');
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      _persistPosition();
+    }
   }
 
   Future<void> _initVolume() async {
@@ -1005,11 +1094,19 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
       return;
     }
     ctrl.setLooping(_isLooping);
+    await _restorePosition(ctrl);
     if (widget.isActivePage) {
       await ctrl.play();
     }
     ctrl.addListener(() {
       if (mounted) setState(() {});
+      final v = ctrl.value;
+      if (_wasPlaying && !v.isPlaying) _persistPosition();
+      _wasPlaying = v.isPlaying;
+      if (v.isPlaying &&
+          (v.position.inMilliseconds - _lastSavedMs).abs() >= 3000) {
+        _persistPosition();
+      }
     });
 
     if (mounted) {
@@ -1022,6 +1119,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _persistPosition();
     _controller?.dispose();
     super.dispose();
   }
@@ -1245,6 +1344,17 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                           style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                       const SizedBox(width: 2),
                       IconButton(
+                        tooltip: _isLandscape ? 'عرض عمودي' : 'تدوير الشاشة',
+                        icon: Icon(
+                          _isLandscape
+                              ? Icons.stay_current_portrait_rounded
+                              : Icons.screen_rotation_rounded,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                        onPressed: _toggleOrientation,
+                      ),
+                      IconButton(
                         tooltip: 'خيارات التشغيل',
                         icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 22),
                         onPressed: _showPlayerOptions,
@@ -1313,12 +1423,18 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1E1E1E),
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-            child: Column(
+          // بالارتفاع الكامل المقيّد + تمرير: كل الخيارات تفضل متاحة في الوضع الأفقي
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(ctx).size.height * 0.82,
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1371,15 +1487,6 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.screen_rotation_rounded, color: Colors.white70),
-                  title: const Text('تدوير الشاشة', style: TextStyle(color: Colors.white)),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _toggleOrientation();
-                  },
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.lock_outline_rounded, color: Colors.white70),
                   title: const Text('قفل اللمس', style: TextStyle(color: Colors.white)),
                   onTap: () {
@@ -1388,6 +1495,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage> {
                   },
                 ),
               ],
+              ),
             ),
           ),
         ),
@@ -1839,7 +1947,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
         title: 'Thalab_Clip_${DateTime.now().millisecondsSinceEpoch}.mp4',
         relativePath: 'Movies/Thalab',
       );
-      MediaEvents.bump();
+      MediaEvents.savedAsset(saved);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('تم حفظ الفيديو المعدّل كنسخة جديدة في ألبوم Thalab ✓')),
@@ -1869,10 +1977,19 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       final out = '${audioDir.path}/Thalab_Audio_${DateTime.now().millisecondsSinceEpoch}.m4a';
       // يحترم الجزء المحدد من الفيديو (البداية/النهاية)
       final result = await _runNativeTrim(outputPath: out, audioOnly: true);
-      if (result != null && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم استخراج الصوت وحفظه في قسم الموسيقى ✓')),
-        );
+      if (result != null) {
+        // قسم الموسيقى يقرأ مجلد extracted_audios — لازم يحدّث مكتبته فورًا
+        try {
+          await MusicController.instance.loadLibrary(silent: true);
+        } catch (e) {
+          debugPrint('audio extract reload: $e');
+        }
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text('تم استخراج الصوت وحفظه في قسم الموسيقى ✓')),
+          );
+        }
       }
     } catch (e) {
       debugPrint('audio extract: $e');

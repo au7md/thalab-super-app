@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:layoutDirection="rtl">
+    <LinearLayout android:id="@+id/w_bg" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="@drawable/widget_bg_default" android:orientation="vertical"
+        android:padding="16dp" android:gravity="center_vertical">
+        <TextView android:id="@+id/w_prayer_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#FFFFFFFF" android:textSize="18sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:gravity="start" />
+        <TextView android:id="@+id/w_prayer_time" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#E6FFFFFF" android:textSize="13sp" android:maxLines="1" android:gravity="start" />
+        <TextView android:id="@+id/w_countdown_label" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:text="يتبقى" android:textColor="#CCFFFFFF" android:textSize="12sp" android:gravity="start" />
+        <Chronometer android:id="@+id/w_chrono" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#FFFFFFFF" android:textSize="40sp" android:textStyle="bold" android:gravity="start"
+            android:layoutDirection="ltr" android:textDirection="ltr" android:maxLines="1" />
+        <TextView android:id="@+id/w_day_line" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:textColor="#B3FFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:gravity="start" />
+    </LinearLayout>
+</FrameLayout>

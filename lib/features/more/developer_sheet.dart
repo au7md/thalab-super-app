@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/app_info.dart';
 import '../../core/haptics.dart';
 import '../../core/thalab_hub_service.dart';
 import '../../core/ui_kit.dart';
@@ -216,6 +217,18 @@ void showDeveloperSheet(BuildContext context) {
                           openExternalLink(context, 'https://t.me/au7md'),
                     ),
                   ],
+                ),
+                const SizedBox(height: 14),
+                Center(
+                  child: Text(
+                    'إصدار التطبيق ${AppInfo.display}',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: thalabMuted(context),
+                    ),
+                  ),
                 ),
               ],
             ),

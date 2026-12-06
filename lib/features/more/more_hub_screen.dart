@@ -201,12 +201,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             .map(MoreRegistry.byId)
             .whereType<MoreTool>()
             .toList();
-        final recents = _hub.recentTools
-            .where((id) => !_hub.favoriteTools.contains(id))
-            .map(MoreRegistry.byId)
-            .whereType<MoreTool>()
-            .take(4)
-            .toList();
 
         return Scaffold(
           backgroundColor: Colors.transparent,
@@ -257,15 +251,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 ),
                 const SizedBox(height: 10),
                 _chipWrap(favorites),
-                const SizedBox(height: 16),
-              ],
-              if (recents.isNotEmpty && !searching) ...[
-                const _SectionHeader(
-                  title: 'استخدمتها مؤخراً',
-                  icon: Icons.history_rounded,
-                ),
-                const SizedBox(height: 10),
-                _chipWrap(recents),
                 const SizedBox(height: 16),
               ],
 
@@ -357,7 +342,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                       icon: Icons.share_rounded,
                       label: 'مشاركة التطبيق',
                       onTap: () => Share.share(
-                        'تطبيق الثعلب المتكامل — أوقات الصلاة، القرآن، المعرض، الصوتيات، وأدوات الدراسة والمساحة.\nتطوير: أحمد تعلب (@au7md)',
+                        'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، '
+                        'الأذكار والقبلة، الخزنة المشفّرة، المعرض والصوتيات، وأدوات الدراسة والمساحة. '
+                        'معظم ميزاته تعمل بدون إنترنت.\n'
+                        'حمّله من هنا: https://github.com/au7md/thalab/releases/latest',
+                        subject: 'تطبيق الثعلب',
                       ),
                     ),
                   ),
@@ -434,7 +423,9 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${_greeting()}، ${_hub.userName}',
+                        _hub.userName.isEmpty
+                            ? _greeting()
+                            : '${_greeting()}، ${_hub.userName}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

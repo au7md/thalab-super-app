@@ -54,6 +54,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   // المصدر الرئيسي (كل الوسائط) بتحميل تدريجي
   AssetPathEntity? _allPath;
+  StreamSubscription<AssetEntity>? _savedSub;
+  /// أصول اتفحصت آخر دقيقتين — تفضل في القائمة حتى لو الفهرس لسه ما لحقش.
+  final Map<String, DateTime> _recentSaves = <String, DateTime>{};
   List<AssetEntity> _allAssets = [];
   int _allTotal = 0;
   bool _loadingMore = false;
@@ -125,6 +128,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     // أي تغيير في وسائط الجهاز (تصوير/حذف/حفظ من التطبيق) يحدّث المعرض بصمت
     PhotoManager.addChangeCallback(_onMediaChanged);
     MediaEvents.revision.addListener(_onRevision);
+    _savedSub = MediaEvents.savedStream.listen(_onSavedAsset);
     PhotoManager.startChangeNotify();
   }
 
@@ -134,11 +138,26 @@ class _GalleryScreenState extends State<GalleryScreen> {
     _changeDebounce?.cancel();
     PhotoManager.removeChangeCallback(_onMediaChanged);
     MediaEvents.revision.removeListener(_onRevision);
+    _savedSub?.cancel();
     PhotoManager.stopChangeNotify();
     _scroll.removeListener(_onScroll);
     _scroll.dispose();
     _searchCtrl.dispose();
     super.dispose();
+  }
+
+  /// أصل اتحفظ من محرر الصور أو استوديو الفيديو: يُدرَج في أول القائمة فورًا،
+  /// ويُحتفظ به مؤقتًا لو لسه فهرس النظام ما شافهوش في إعادة التحميل.
+  void _onSavedAsset(AssetEntity asset) {
+    if (_disposed || !mounted) return;
+    _recentSaves[asset.id] = DateTime.now();
+    if (_allAssets.any((a) => a.id == asset.id)) return;
+    setState(() {
+      _allAssets = [asset, ..._allAssets];
+      _allTotal += 1;
+      if (asset.type == AssetType.image) _imageTotal += 1;
+      if (asset.type == AssetType.video) _videoTotal += 1;
+    });
   }
 
   /// إشعار داخلي من المحررين/العارض (حفظ، نقل، نسخ) — أسرع وأضمن من إشعارات النظام.
@@ -206,6 +225,18 @@ class _GalleryScreenState extends State<GalleryScreen> {
         final want = silent ? math.max(_allAssets.length, _pageSize) : _pageSize;
         final end = math.min(total, want);
         if (end > 0) loaded = await allPath.getAssetListRange(start: 0, end: end);
+      }
+
+      // لو الفهرس لسه ما شافش أصل اتحفظ دلوقتي، نحتفظ بيه في القائمة
+      if (loaded.isNotEmpty || _recentSaves.isNotEmpty) {
+        final ids = loaded.map((a) => a.id).toSet();
+        final now = DateTime.now();
+        _recentSaves.removeWhere(
+            (_, t) => now.difference(t) > const Duration(minutes: 2));
+        final keep = _allAssets
+            .where((a) => _recentSaves.containsKey(a.id) && !ids.contains(a.id))
+            .toList();
+        if (keep.isNotEmpty) loaded = [...keep, ...loaded];
       }
 
       // عدّادات حقيقية لكل نوع (مش بس اللي اتحمّل)

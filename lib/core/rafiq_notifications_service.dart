@@ -26,6 +26,56 @@ class RafiqNotificationsService {
       MethodChannel('com.au7md.thalab_app/adhan');
   static const int _nativeIdBase = 20000;
 
+  /// قناة الودجات (ThalabWidgetChannel.kt).
+  static const MethodChannel _widgetChannel =
+      MethodChannel('com.au7md.thalab_app/widgets');
+
+  /// يدفع مواقيت الصلاة (7 أيام) للودجات. مستقل عن إعدادات الإشعارات.
+  Future<void> pushWidgetPrayers(
+      double lat, double lng, CalculationParameters params) async {
+    try {
+      final coords = Coordinates(lat, lng);
+      final today = DateTime.now();
+      final base = DateTime(today.year, today.month, today.day);
+      final slots = <Map<String, Object>>[];
+      String two(int n) => n.toString().padLeft(2, '0');
+      for (int d = 0; d < 7; d++) {
+        final date = base.add(Duration(days: d));
+        final pt = PrayerTimes(coords, DateComponents.from(date), params);
+        final day = '${date.year}-${two(date.month)}-${two(date.day)}';
+        final list = <(String, String, DateTime)>[
+          ('fajr', 'الفجر', pt.fajr),
+          ('sunrise', 'الشروق', pt.sunrise),
+          ('dhuhr', 'الظهر', pt.dhuhr),
+          ('asr', 'العصر', pt.asr),
+          ('maghrib', 'المغرب', pt.maghrib),
+          ('isha', 'العشاء', pt.isha),
+        ];
+        for (final p in list) {
+          slots.add({
+            'key': p.$1,
+            'name': p.$2,
+            'at': p.$3.millisecondsSinceEpoch,
+            'day': day,
+          });
+        }
+      }
+      await _widgetChannel.invokeMethod('savePrayers', {'slots': slots});
+    } catch (e) {
+      debugPrint('widget push prayers: $e');
+    }
+  }
+
+  /// يدفع آية اليوم للودجة.
+  static Future<void> pushWidgetVerse(String text, String reference) async {
+    try {
+      await _widgetChannel
+          .invokeMethod('saveVerse', {'text': text, 'reference': reference});
+    } catch (e) {
+      debugPrint('widget push verse: $e');
+    }
+  }
+
   /// يسجّل آخر خطأ في الجدولة (كان يُبتلع بصمت في نسخة release).
   Future<void> _logError(String where, Object e) async {
     debugPrint('Notifications [$where]: $e');
@@ -424,6 +474,9 @@ class RafiqNotificationsService {
     if (!_initialized) return;
 
     // نلغي ما سبق ثم نُعيد الجدولة كاملة بالإعدادات الحالية.
+    // الودجات تُحدَّث دائمًا، حتى لو الإشعارات مقفولة.
+    await pushWidgetPrayers(lat, lng, params);
+
     await _plugin.cancelAll();
     await _nativeCancelAll();
 

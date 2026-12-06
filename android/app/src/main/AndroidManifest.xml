@@ -97,6 +97,30 @@
             </intent-filter>
         </receiver>
 
+        <!-- ودجات الشاشة الرئيسية -->
+        <receiver android:name="com.au7md.thalab_app.ThalabPrayerWidgetReceiver" android:exported="true" android:label="الصلاة القادمة">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabPrayerDayWidgetReceiver" android:exported="true" android:label="مواقيت اليوم">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_day_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabVerseWidgetReceiver" android:exported="true" android:label="آية اليوم">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_verse_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabWidgetRefreshReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="com.au7md.thalab_app.WIDGET_REFRESH" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
     </application>
 
     <queries>

@@ -472,6 +472,12 @@ class _RafiqTabState extends State<RafiqTab> {
   void initState() {
     super.initState();
     _refreshWidgets();
+    // آية اليوم للودجة (نفس آية الشاشة الرئيسية)
+    final wv = _verseOfTheDay(DateTime.now());
+    RafiqNotificationsService.pushWidgetVerse(
+      wv.text,
+      'سورة ${quran.getSurahNameArabic(wv.surah)} • آية ${wv.verse}',
+    );
     SharedPreferences.getInstance().then((p) {
       if (!mounted) return;
       final now = DateTime.now();
@@ -937,10 +943,15 @@ class _RafiqTabState extends State<RafiqTab> {
                       '﴿${v.text}﴾',
                       textAlign: TextAlign.center,
                       textDirection: TextDirection.rtl,
+                      // الوضع الليلي: أبيض صريح وخط أكبر وتباعد أوسع حتى تبان
+                      // الحركات (التشكيل) بوضوح على الخلفية الغامقة.
                       style: GoogleFonts.amiriQuran(
-                        fontSize: 19,
-                        height: 2.0,
-                        color: theme.colorScheme.onSurface,
+                        fontSize: isDark ? 22 : 19.5,
+                        height: isDark ? 2.25 : 2.05,
+                        letterSpacing: isDark ? 0.2 : 0,
+                        color: isDark
+                            ? Colors.white
+                            : theme.colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -970,7 +981,9 @@ class _RafiqTabState extends State<RafiqTab> {
   }
 
   String _greetingLine() =>
-      _userName.isEmpty ? 'السلام عليكم ورحمة الله' : 'السلام عليكم يا $_userName';
+      _userName.isEmpty
+          ? 'السلام عليكم ورحمة الله وبركاته'
+          : 'السلام عليكم يا $_userName';
 
   String _phaseLine() {
     final h = DateTime.now().hour;

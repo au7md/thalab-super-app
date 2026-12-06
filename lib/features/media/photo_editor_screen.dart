@@ -544,7 +544,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         title: 'Thalab_Edit_$stamp.$ext',
         relativePath: 'Pictures/Thalab',
       );
-      MediaEvents.bump();
+      MediaEvents.savedAsset(saved);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم حفظ الصورة المعدّلة كنسخة جديدة في ألبوم Thalab ✓')),

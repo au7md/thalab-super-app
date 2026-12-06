@@ -88,13 +88,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   final _hub = ThalabHubService.instance;
   final TextEditingController _nameCtrl = TextEditingController();
   final TextEditingController _bioCtrl = TextEditingController();
-  final TextEditingController _facultyCtrl = TextEditingController();
+  final FocusNode _nameFocus = FocusNode();
+  final ScrollController _scroll = ScrollController();
+  final GlobalKey _sectionName = GlobalKey();
+  final GlobalKey _sectionIndicators = GlobalKey();
+  final GlobalKey _sectionBadges = GlobalKey();
+  final GlobalKey _sectionCustomize = GlobalKey();
 
   String _gender = 'ذكر';
   String _avatarId = 'fox_classic';
   int _focusGoalMin = 60;
   bool _hasChanges = false;
-  bool _editOpen = false;
 
   @override
   void initState() {
@@ -104,7 +108,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         setState(() {
           _nameCtrl.text = _hub.userName;
           _bioCtrl.text = _hub.userBio;
-          _facultyCtrl.text = _hub.userFaculty;
           _gender = _hub.userGender;
           _avatarId = _hub.userAvatarId;
           _focusGoalMin = _hub.dailyFocusGoalMinutes;
@@ -118,8 +121,28 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   void dispose() {
     _nameCtrl.dispose();
     _bioCtrl.dispose();
-    _facultyCtrl.dispose();
+    _nameFocus.dispose();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  /// يوصّل المستخدم لقسم معيّن في الصفحة بحركة ناعمة.
+  void _goTo(GlobalKey key) {
+    final ctx = key.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(ctx,
+        duration: const Duration(milliseconds: 380),
+        curve: Curves.easeOutCubic,
+        alignment: 0.02);
+  }
+
+  /// القلم: يوصّل لحقل الاسم (أعلى الصفحة تحت البطاقة) ويفتح الكتابة.
+  void _focusName() {
+    Haptics.selectionClick();
+    _goTo(_sectionName);
+    _nameFocus.requestFocus();
+    _nameCtrl.selection =
+        TextSelection(baseOffset: 0, extentOffset: _nameCtrl.text.length);
   }
 
   void _markDirty() {
@@ -135,7 +158,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       gender: _gender,
       avatarId: _avatarId,
       bio: _bioCtrl.text,
-      faculty: _facultyCtrl.text,
+      faculty: _hub.userFaculty,
       focusGoalMin: _focusGoalMin,
     );
     if (mounted) {
@@ -196,7 +219,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               IconButton(
                 tooltip: 'تعديل الملف',
                 icon: Icon(Icons.edit_rounded, color: primary),
-                onPressed: () => setState(() => _editOpen = !_editOpen),
+                onPressed: _focusName,
               ),
               IconButton(
                 tooltip: 'مشاركة بطاقة الإنجاز',
@@ -208,6 +231,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           body: Stack(
             children: [
               ListView(
+                controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(18, 8, 18, 110),
                 children: [
                   // 1. بطاقة الهوية والمستوى والالتزام
@@ -266,7 +290,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       Expanded(
                                         child: Text(
                                           _nameCtrl.text.trim().isEmpty
-                                              ? _hub.userName
+                                              ? 'أضف اسمك'
                                               : _nameCtrl.text.trim(),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -323,9 +347,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    _facultyCtrl.text.trim().isEmpty
-                                        ? _hub.userFaculty
-                                        : _facultyCtrl.text.trim(),
+                                    _bioCtrl.text.trim().isEmpty
+                                        ? 'بدون شعار بعد'
+                                        : _bioCtrl.text.trim(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -378,7 +402,61 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 18),
+                  // اسمك: أول حقل تحت البطاقة (القلم في الأعلى يوصّل له)
+                  Container(
+                    key: _sectionName,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: Theme.of(context).dividerColor),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('اسمك',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w900, fontSize: 15)),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _nameCtrl,
+                          focusNode: _nameFocus,
+                          textInputAction: TextInputAction.done,
+                          onChanged: (_) => _markDirty(),
+                          decoration: InputDecoration(
+                            labelText: 'الاسم الشخصي',
+                            hintText: 'اتركه فارغًا لو لا تريد اسمًا',
+                            prefixIcon: const Icon(Icons.person_rounded),
+                            filled: true,
+                            fillColor: Theme.of(context).scaffoldBackgroundColor,
+                            border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(16)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // اختصارات للأقسام
+                  SizedBox(
+                    height: 40,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        _shortcutChip(Icons.insights_rounded, 'المؤشرات',
+                            () => _goTo(_sectionIndicators)),
+                        _shortcutChip(Icons.emoji_events_rounded, 'الأوسمة',
+                            () => _goTo(_sectionBadges)),
+                        _shortcutChip(Icons.tune_rounded, 'التخصيص',
+                            () => _goTo(_sectionCustomize)),
+                        _shortcutChip(Icons.ios_share_rounded, 'مشاركة البطاقة',
+                            _shareAchievementCard),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
 
+                  KeyedSubtree(key: _sectionIndicators, child: Column(children: [
                   // 3. لوحة الإنجازات التفاعلية بحلقات التقدم (Circular Rings)
                   Container(
                     padding: const EdgeInsets.all(18),
@@ -464,8 +542,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 18),
-
+                  ])),
+                  KeyedSubtree(key: _sectionBadges, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   // 4. خزانة الأوسمة والشارات (Trophy Showcase)
                   Text(
                       '🏆 أوسمتك (${_hub.unlockedBadgesCount}/${_hub.badgesList.length})',
@@ -548,40 +626,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       );
                     },
                   ),
+                  ])),
                   const SizedBox(height: 20),
-
-                  // تعديل الملف الشخصي: مطويّ افتراضياً حتى لا يزدحم الملف
-                  Material(
-                    color: Theme.of(context).cardColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                      side: BorderSide(
-                        color: _editOpen
-                            ? primary.withOpacity(0.5)
-                            : Theme.of(context).dividerColor,
-                      ),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Theme(
-                      data: Theme.of(context).copyWith(
-                        dividerColor: Colors.transparent,
-                      ),
-                      child: ExpansionTile(
-                        key: ValueKey('edit_$_editOpen'),
-                        initiallyExpanded: _editOpen,
-                        onExpansionChanged: (v) => _editOpen = v,
-                        leading: Icon(Icons.edit_rounded, color: primary),
-                        title: const Text(
-                          'تعديل الملف الشخصي',
-                          style: TextStyle(fontWeight: FontWeight.w900),
-                        ),
-                        subtitle: const Text(
-                          'الاسم، شخصية الثعلب، التخصص، الهدف اليومي',
-                          style: TextStyle(fontSize: 11.5),
-                        ),
-                        childrenPadding:
-                            const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                        children: [
+                  Container(
+                    key: _sectionCustomize,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(24), border: Border.all(color: Theme.of(context).dividerColor)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           // (تعديل) اختيار شخصية الأفاتار التفاعلية
                           const Text('اختر شخصية الثعلب المعبرة عنك',
                               style: TextStyle(
@@ -649,8 +700,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               },
                             ),
                           ),
-                          const SizedBox(height: 18),
-
+                      const SizedBox(height: 14),
                           // (تعديل) تخصيص البيانات الشخصية والأهداف
                           Container(
                             padding: const EdgeInsets.all(18),
@@ -663,43 +713,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('تخصيص الملف والأهداف',
+                                const Text('الشعار والهدف اليومي',
                                     style: TextStyle(
                                         fontWeight: FontWeight.w900,
                                         fontSize: 15)),
                                 const SizedBox(height: 14),
-                                TextField(
-                                  controller: _nameCtrl,
-                                  onChanged: (_) => _markDirty(),
-                                  decoration: InputDecoration(
-                                    labelText: 'الاسم الشخصي',
-                                    prefixIcon:
-                                        const Icon(Icons.person_rounded),
-                                    filled: true,
-                                    fillColor: Theme.of(context)
-                                        .scaffoldBackgroundColor,
-                                    border: OutlineInputBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(16)),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                TextField(
-                                  controller: _facultyCtrl,
-                                  onChanged: (_) => _markDirty(),
-                                  decoration: InputDecoration(
-                                    labelText: 'التخصص أو الوظيفة',
-                                    prefixIcon:
-                                        const Icon(Icons.school_rounded),
-                                    filled: true,
-                                    fillColor: Theme.of(context)
-                                        .scaffoldBackgroundColor,
-                                    border: OutlineInputBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(16)),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
                                 TextField(
                                   controller: _bioCtrl,
                                   onChanged: (_) => _markDirty(),
@@ -792,9 +810,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
+                    ]),
                   ),
                 ],
               ),
@@ -826,6 +842,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _shortcutChip(IconData icon, String label, VoidCallback onTap) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: ActionChip(
+        avatar: Icon(icon, size: 16, color: primary),
+        label: Text(label,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+        onPressed: () {
+          Haptics.selectionClick();
+          onTap();
+        },
+      ),
     );
   }
 

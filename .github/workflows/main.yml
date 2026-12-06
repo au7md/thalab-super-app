@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version_tag:
-        description: 'غير مستخدم: النسخ التجريبية تُسمّى تلقائياً test-N ويبقى اسم الإصدار داخل التطبيق 1.0.0'
+        description: 'غير مستخدم: النسخ التجريبية تُسمّى تلقائياً test-N واسم الإصدار يُقرأ من pubspec.yaml'
         required: false
         default: 'unused'
       allow_debug_signing:
@@ -152,20 +152,55 @@ jobs:
 
       # اسم الإصدار من الوسم (v1.0.0 -> 1.0.0)، ورقم البناء يزيد تلقائياً مع كل تشغيل
       # (شرط أندرويد لقبول التحديث فوق النسخة القديمة).
+      # اسم الإصدار مصدره الوحيد pubspec.yaml — نفس الرقم يدخل في versionName
+      # وفي الـdart-define اللي التطبيق بيعرضه، فلا يمكن أن يختلفا.
+      - name: Resolve app version
+        id: ver
+        run: |
+          NAME=$(sed -n 's/^version: *//p' pubspec.yaml | head -1 | cut -d+ -f1)
+          test -n "$NAME" || { echo "::error::لا يوجد سطر version في pubspec.yaml"; exit 1; }
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "الإصدار: $NAME"
+
       - name: Build Release APK (arm64)
         env:
           VERSION_TAG: ${{ github.event.inputs.version_tag }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          NAME: ${{ steps.ver.outputs.name }}
         run: |
-          NAME="1.0.0"  # التطبيق لم يُنشر بعد: اسم الإصدار ثابت 1.0.0
           # رقم البناء = run_number + 2000، نفس القاعدة المكتوبة في README.
           # بدونه يصبح رقم البناء صغيراً (رقم التشغيل) فلا تُثبَّت النسخة الجديدة
           # فوق نسخة 1.0.0 المثبتة (رقمها 2179) ويظهر خطأ "التطبيق لم يُثبَّت".
           BUILD_NUMBER=$(( ${{ github.run_number }} + 2000 ))
           flutter build apk --release --split-per-abi --target-platform android-arm64 \
-            --build-name="$NAME" --build-number="$BUILD_NUMBER"
+            --build-name="$NAME" --build-number="$BUILD_NUMBER" \
+            --dart-define=APP_VERSION="$NAME" --dart-define=APP_BUILD="$BUILD_NUMBER"
+
+      # إثبات أن الـAPK المبني فعلاً يحمل هذا الإصدار وهذه الإضافات من الكود.
+      - name: Verify built APK matches source
+        env:
+          NAME: ${{ steps.ver.outputs.name }}
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$BT/aapt" dump badging "$APK" > diagnostics/apk-manifest.txt
+          grep -q "versionName='$NAME'" diagnostics/apk-manifest.txt \
+            || { echo "::error::versionName في الـAPK لا يساوي $NAME"; exit 1; }
+          # مستقبلات الودجات لازم تكون في البيان النهائي
+          for R in ThalabPrayerWidgetReceiver ThalabPrayerDayWidgetReceiver ThalabVerseWidgetReceiver; do
+            grep -q "$R" diagnostics/apk-manifest.txt \
+              || { echo "::error::المستقبل $R غير موجود في بيان الـAPK"; exit 1; }
+          done
+          # وكلاسات الودجات لازم تكون مضمّنة في dex
+          unzip -p "$APK" 'classes*.dex' | strings > diagnostics/dex-strings.txt
+          for C in ThalabPrayerWidgetReceiver ThalabWidgetUpdater; do
+            grep -q "$C" diagnostics/dex-strings.txt \
+              || { echo "::error::الكلاس $C غير موجود في dex الـAPK"; exit 1; }
+          done
+          echo "APK verified: versionName=$NAME مع مستقبلات الودجات"
 
       - name: Rename APK
         run: mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/app/outputs/flutter-apk/Thalab-test-${{ github.run_number }}.apk
@@ -175,6 +210,6 @@ jobs:
         with:
           tag_name: test-${{ github.run_number }}
           prerelease: true
-          name: "Test build ${{ github.run_number }} (1.0.0)"
+          name: "Test build ${{ github.run_number }} (${{ steps.ver.outputs.name }})
           body: "بناء تلقائي لتطبيق الثعلب (معمارية arm64-v8a)."
           files: build/app/outputs/flutter-apk/Thalab-test-${{ github.run_number }}.apk

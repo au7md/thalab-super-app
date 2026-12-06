@@ -141,44 +141,67 @@ jobs:
           mkdir -p android/app/src/main/res/raw
           cp assets/audio/adhan/*.mp3 android/app/src/main/res/raw/
 
+      # اسم الإصدار مصدره الوحيد pubspec.yaml، فيتطابق versionName مع اللي يعرضه التطبيق.
+      - name: Resolve app version
+        id: ver
+        run: |
+          NAME=$(sed -n 's/^version: *//p' pubspec.yaml | head -1 | cut -d+ -f1)
+          test -n "$NAME" || { echo "::error::لا يوجد سطر version في pubspec.yaml"; exit 1; }
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "الإصدار: $NAME"
+
       # Both deliverables use the same versionCode, with no ABI offset.
       - name: Build signed release APK and AAB
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          NAME: ${{ steps.ver.outputs.name }}
         run: |
-          flutter build apk --release --target-platform android-arm64 --build-name=1.0.0 --build-number=5000
-          flutter build appbundle --release --build-name=1.0.0 --build-number=5000
+          CODE=5100
+          flutter build apk --release --target-platform android-arm64 \
+            --build-name="$NAME" --build-number=$CODE \
+            --dart-define=APP_VERSION="$NAME" --dart-define=APP_BUILD="$CODE"
+          flutter build appbundle --release \
+            --build-name="$NAME" --build-number=$CODE \
+            --dart-define=APP_VERSION="$NAME" --dart-define=APP_BUILD="$CODE"
           mkdir -p release-output
-          cp build/app/outputs/flutter-apk/app-release.apk release-output/Thalab-1.0.0-5000.apk
-          cp build/app/outputs/bundle/release/app-release.aab release-output/Thalab-1.0.0-5000.aab
+          cp build/app/outputs/flutter-apk/app-release.apk "release-output/Thalab-$NAME-$CODE.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "release-output/Thalab-$NAME-$CODE.aab"
 
       - name: Verify signatures and APK version
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          NAME: ${{ steps.ver.outputs.name }}
         run: |
           set -euo pipefail
+          APK="release-output/Thalab-$NAME-5100.apk"
+          AAB="release-output/Thalab-$NAME-5100.aab"
           BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
-          "$BT/apksigner" verify --verbose --print-certs release-output/Thalab-1.0.0-5000.apk | tee release-output/apk-signature.txt
+          "$BT/apksigner" verify --verbose --print-certs "$APK" | tee release-output/apk-signature.txt
           grep -q '8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49' release-output/apk-signature.txt
-          "$BT/aapt" dump badging release-output/Thalab-1.0.0-5000.apk > release-output/apk-manifest.txt
-          grep -q "versionCode='5000' versionName='1.0.0'" release-output/apk-manifest.txt
+          "$BT/aapt" dump badging "$APK" > release-output/apk-manifest.txt
+          grep -q "versionCode='5100' versionName='$NAME'" release-output/apk-manifest.txt
           if grep -q 'application-debuggable' release-output/apk-manifest.txt; then exit 1; fi
-          jarsigner -verify -verbose -certs release-output/Thalab-1.0.0-5000.aab > release-output/aab-signature.txt
+          # الودجات لازم تكون في البيان النهائي
+          for R in ThalabPrayerWidgetReceiver ThalabPrayerDayWidgetReceiver ThalabVerseWidgetReceiver; do
+            grep -q "$R" release-output/apk-manifest.txt \
+              || { echo "::error::المستقبل $R غير موجود في بيان الـAPK"; exit 1; }
+          done
+          jarsigner -verify -verbose -certs "$AAB" > release-output/aab-signature.txt
           grep -q 'jar verified' release-output/aab-signature.txt
-          keytool -printcert -jarfile release-output/Thalab-1.0.0-5000.aab > release-output/aab-certificate.txt
+          keytool -printcert -jarfile "$AAB" > release-output/aab-certificate.txt
           grep -q '8B:63:84:E9:5A:D0:85:7E:FD:AE:B8:4F:3D:C7:CB:35:22:EE:E2:2C:C5:CD:5B:4F:6D:05:8B:5F:84:2C:BA:49' release-output/aab-certificate.txt
           cd release-output && sha256sum *.apk *.aab > SHA256SUMS.txt
 
       - name: Publish private repository release assets
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-build.5000
+          tag_name: v${{ steps.ver.outputs.name }}-build.5100
           target_commitish: ${{ github.sha }}
           prerelease: false
           make_latest: false
-          name: "Thalab 1.0.0 (5000)"
-          body: "Signed release APK and Android App Bundle. Version 1.0.0, versionCode 5000. Uses the existing Thalab signing certificate. No store publishing."
+          name: "Thalab ${{ steps.ver.outputs.name }} (5100)"
+          body: "Signed release APK and Android App Bundle. Version ${{ steps.ver.outputs.name }}, versionCode 5100. Uses the existing Thalab signing certificate. No store publishing."
           files: release-output/*

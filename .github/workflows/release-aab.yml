@@ -8,13 +8,13 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'اسم الإصدار (مثال: 1.0.1)'
+        description: 'اسم الإصدار (مثال: 1.1.0)'
         required: true
-        default: '1.0.1'
+        default: '1.1.0'
       version_code:
-        description: 'رقم البناء - لازم يكون أكبر من 2179 (رقم الـAPK الحالي)، ابدأ من 3000'
+        description: 'رقم البناء - لازم يكون أكبر من 2179 (رقم الـAPK الحالي)، ابدأ من 5100'
         required: true
-        default: '3000'
+        default: '5100'
       allow_debug_signing:
         description: 'السماح بالتوقيع بمفتاح debug لو أسرار التوقيع ناقصة (لا يصلح للرفع على المتجر)'
         type: boolean
@@ -163,7 +163,9 @@ jobs:
         run: |
           flutter build appbundle --release \
             --build-name="${{ github.event.inputs.version_name }}" \
-            --build-number="${{ github.event.inputs.version_code }}"
+            --build-number="${{ github.event.inputs.version_code }}" \
+            --dart-define=APP_VERSION="${{ github.event.inputs.version_name }}" \
+            --dart-define=APP_BUILD="${{ github.event.inputs.version_code }}"
 
       - name: Verify AAB output
         run: |
