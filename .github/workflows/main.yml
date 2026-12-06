@@ -210,6 +210,6 @@ jobs:
         with:
           tag_name: test-${{ github.run_number }}
           prerelease: true
-          name: "Test build ${{ github.run_number }} (${{ steps.ver.outputs.name }})
+          name: "Test build ${{ github.run_number }} (${{ steps.ver.outputs.name }})"
           body: "بناء تلقائي لتطبيق الثعلب (معمارية arm64-v8a)."
           files: build/app/outputs/flutter-apk/Thalab-test-${{ github.run_number }}.apk
