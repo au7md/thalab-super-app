@@ -5,7 +5,6 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../../core/haptics.dart';
 import '../../../core/thalab_hub_service.dart';
-import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 
 /// متحكم المؤقت: singleton بيفضل شغّال حتى لو خرجت من الشاشة.

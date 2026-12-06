@@ -11,6 +11,8 @@ build/
 # Android (ملفات مولّدة محليًا)
 android/.gradle/
 android/local.properties
+# مولّد بواسطة flutter build (لا يُرفع)
+android/app/src/main/java/
 android/app/release.jks
 *.jks
 *.keystore

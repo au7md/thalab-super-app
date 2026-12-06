@@ -11,7 +11,6 @@ import '../../../core/haptics.dart';
 import '../../../core/pin_hash.dart';
 import '../../../core/screen_secure.dart';
 import '../../../core/thalab_hub_service.dart';
-import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../vault2/vault2_screen.dart';
 

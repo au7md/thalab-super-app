@@ -5,6 +5,7 @@ analyzer:
     - build/**
     - test/**   # widget_test.dart يولّده flutter create ولا يخص المشروع
     - "**/*.g.dart"
+    - android/**
 
 linter:
   rules:

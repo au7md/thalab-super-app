@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../../core/haptics.dart';
 import '../../../core/thalab_hub_service.dart';
-import '../../../core/theme.dart';
-import '../../../core/ui_kit.dart';
 import '../../rafiq/adhkar_screen.dart';
 import '../../rafiq/quran_screen.dart';
 import '../focus/pomodoro_screen.dart';

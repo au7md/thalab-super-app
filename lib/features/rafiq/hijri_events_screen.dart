@@ -8,7 +8,6 @@ import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../core/rafiq_notifications_service.dart';
-import 'notifications_hub_screen.dart';
 import 'ramadan_mode_screen.dart';
 
 class HijriEvent {

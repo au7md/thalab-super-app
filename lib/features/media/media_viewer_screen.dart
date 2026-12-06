@@ -1,11 +1,8 @@
 import 'dart:async';
 import '../../core/pdf_export.dart';
 import 'dart:io';
-import 'dart:ui' show ImageFilter;
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/haptics.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:video_player/video_player.dart';
@@ -1504,49 +1501,6 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   }
 }
 
-class _PillChip extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _PillChip({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.14),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white24),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: Colors.white, size: 14),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 // =========================================================================
 // إطار القص التفاعلي ذو الـ 8 مقابض
 // =========================================================================
@@ -2567,94 +2521,6 @@ class _ToolTabBtn extends StatelessWidget {
   }
 }
 
-class _SliderRow extends StatelessWidget {
-  final String label;
-  final double value;
-  final double min;
-  final double max;
-  final ValueChanged<double> onChanged;
-
-  const _SliderRow({
-    required this.label,
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 56,
-          child: Text(label,
-              style: const TextStyle(color: Colors.white70, fontSize: 12)),
-        ),
-        Expanded(
-          child: Slider(
-            value: value,
-            min: min,
-            max: max,
-            activeColor: ThalabTheme.foxOrange,
-            inactiveColor: Colors.white24,
-            onChanged: onChanged,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ViewerActionBtn extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _ViewerActionBtn({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: [color.withOpacity(0.32), color.withOpacity(0.10)],
-                ),
-                border: Border.all(color: color.withOpacity(0.5)),
-              ),
-              child: Icon(icon, color: color, size: 22),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _InfoLine extends StatelessWidget {
   final String label;
   final String value;
@@ -2682,39 +2548,6 @@ class _InfoLine extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// عنوان شريط العرض: عداد في كبسولة، وتاريخ الصورة تحته.
-class _ViewerTitle extends StatelessWidget {
-  final int index;
-  final int total;
-  final DateTime date;
-
-  const _ViewerTitle({required this.index, required this.total, required this.date});
-
-  @override
-  Widget build(BuildContext context) {
-    final d = '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.14),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(
-            '$index من $total',
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800),
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(d, style: const TextStyle(color: Colors.white70, fontSize: 10.5)),
-      ],
     );
   }
 }
