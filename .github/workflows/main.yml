@@ -124,6 +124,10 @@ jobs:
       - name: Flutter dependencies
         run: flutter pub get
 
+      # اختبارات الخزنة الجديدة (تشفير، ترحيل، موديلات). تُوقف البناء لو فشلت.
+      - name: Flutter test
+        run: flutter test --reporter expanded
+
       # تقرير تحليل الكود: لا يوقف البناء، لكنه يُرفع كـ artifact للمراجعة.
       - name: Flutter analyze (report only)
         run: |
