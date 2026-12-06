@@ -11,7 +11,6 @@ import 'academic/academic_hub.dart';
 import 'productivity/productivity_suite.dart';
 import 'focus/pomodoro_screen.dart';
 import 'backup/backup_screen.dart';
-import 'vault/vault_screen.dart';
 import 'vault2/vault2_screen.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/quick_utilities.dart';
@@ -100,28 +99,26 @@ class MoreRegistry {
       keywords: const ['عادات', 'مهام', 'التزام', 'habit'],
       open: (c) => _push(c, const IntegratedHabitScreen()),
     ),
+    // خزنة واحدة فقط: الملاحظات والحسابات والكبسولات من القديمة + الصور
+    // والملفات والمجلدات، كلها تحت رقم سري واحد من 6 أرقام.
     MoreTool(
       id: 'vault',
-      title: 'خزنة الثعلب',
-      subtitle: 'ملاحظات وحسابات وكبسولة الزمن',
-      icon: Icons.lock_person_rounded,
-      color: const Color(0xFF7C3AED),
-      keywords: const ['خزنة', 'ملاحظات', 'كلمات سر', 'كبسولة', 'سري'],
-      open: (c) => _push(c, const SecureNotesVaultScreen()),
-    ),
-    MoreTool(
-      id: 'vault2',
-      title: 'الخزنة الجديدة',
-      subtitle: 'صور وملفات مشفّرة ومجلدات، رقم 6 أرقام',
+      title: 'الخزنة',
+      subtitle: 'ملاحظات وصور وملفات وكبسولات — رقم سري واحد',
       icon: Icons.enhanced_encryption_rounded,
       color: const Color(0xFF6D28D9),
       keywords: const [
         'خزنة',
+        'ملاحظات',
+        'حسابات',
+        'كلمات سر',
+        'كبسولة',
         'صور',
         'ملفات',
         'مجلدات',
         'تشفير',
         '6 أرقام',
+        'سري',
         'vault',
       ],
       open: (c) => _push(c, const Vault2Screen()),
