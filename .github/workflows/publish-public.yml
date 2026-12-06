@@ -39,21 +39,30 @@ jobs:
 
       - name: Download the APK from the private draft release
         env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
           mkdir -p apk
           API="https://api.github.com/repos/$GITHUB_REPOSITORY"
-          REL=$(curl -sS -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
-                "$API/releases?per_page=100")
-          echo "releases returned: $(printf '%s' "$REL" | jq 'if type=="array" then length else -1 end')"
-          printf '%s' "$REL" | jq -r 'if type=="array" then .[] | select(.draft==true) | "draft: \(.name) assets: \([.assets[].name] | join(", "))" else . end' || true
-          ID=$(printf '%s' "$REL" | jq -r '[.[] | select(.draft==true) | .assets[] | select(.name|test("\\.apk$"))][0].id // empty')
-          if [ -z "$ID" ]; then echo "::error::no APK asset on a draft release"; exit 1; fi
+          CODE=$(curl -sS -o /tmp/rel.json -w '%{http_code}' \
+                 -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/vnd.github+json" \
+                 "$API/releases?per_page=100")
+          if [ "$CODE" != "200" ]; then
+            echo "::error::releases API returned HTTP $CODE — $(jq -r '.message // "no message"' /tmp/rel.json 2>/dev/null | head -c 200)"
+            exit 1
+          fi
+          ID=$(jq -r '[.[] | select(.draft==true) | .assets[] | select(.name|test("\\.apk$"))][0].id // empty' /tmp/rel.json)
+          if [ -z "$ID" ]; then
+            echo "::error::no APK among draft releases — drafts: $(jq -r '[.[]|select(.draft==true)|.name]|join(" | ")' /tmp/rel.json | head -c 200)"
+            exit 1
+          fi
           echo "asset id: $ID"
-          curl -sSL -H "Authorization: Bearer $TOKEN" -H "Accept: application/octet-stream" \
-            "$API/releases/assets/$ID" -o apk/Thalab-source.apk
+          ACODE=$(curl -sSL -o apk/Thalab-source.apk -w '%{http_code}' \
+                  -H "Authorization: Bearer ${TOKEN}" -H "Accept: application/octet-stream" \
+                  "$API/releases/assets/$ID")
+          echo "asset download HTTP $ACODE"
           ls -l apk
+          if [ "$ACODE" != "200" ]; then echo "::error::asset download returned $ACODE"; exit 1; fi
 
       - name: Verify the APK and rename it
         run: |
