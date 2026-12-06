@@ -95,6 +95,7 @@ class MainActivity : FlutterFragmentActivity() {
         AdhanChannel.register(flutterEngine, this)
         VideoEditChannel.register(flutterEngine, this)
         MediaToolsChannel.register(flutterEngine, this)
+        Vault2Picker.register(flutterEngine, this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/screen_secure")
             .setMethodCallHandler { call, result ->
                 if (call.method == "set") {
@@ -640,6 +641,11 @@ class MainActivity : FlutterFragmentActivity() {
         muxer.stop()
         muxer.release()
         extractor.release()
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        Vault2Picker.handleResult(this, requestCode, resultCode, data)
     }
 
     override fun onRequestPermissionsResult(
