@@ -1,0 +1,78 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+
+/// ملف اختاره المستخدم من نافذة النظام (نسخة مؤقتة داخل كاش التطبيق).
+class Vault2PickedFile {
+  final String path;
+  final String name;
+  final String mime;
+  final int size;
+
+  const Vault2PickedFile({
+    required this.path,
+    required this.name,
+    required this.mime,
+    required this.size,
+  });
+}
+
+class Vault2PickerException implements Exception {
+  final String message;
+  const Vault2PickerException(this.message);
+
+  @override
+  String toString() => message;
+}
+
+/// اختيار الصور والملفات عبر نافذة أندرويد (SAF) بدون أي صلاحية تخزين.
+class Vault2Picker {
+  Vault2Picker._();
+
+  static const MethodChannel _channel =
+      MethodChannel('com.au7md.thalab_app/vault2_picker');
+
+  static Future<List<Vault2PickedFile>> pick({
+    required bool imagesOnly,
+    bool multiple = true,
+  }) async {
+    try {
+      final raw = await _channel.invokeMethod<List<dynamic>>('pick', {
+        'mime': imagesOnly ? 'image/*' : '*/*',
+        'multiple': multiple,
+      });
+      final out = <Vault2PickedFile>[];
+      for (final e in raw ?? const <dynamic>[]) {
+        if (e is! Map) continue;
+        final m = Map<String, dynamic>.from(e);
+        final path = '${m['path'] ?? ''}';
+        if (path.isEmpty) continue;
+        out.add(Vault2PickedFile(
+          path: path,
+          name: '${m['name'] ?? 'ملف'}',
+          mime: '${m['mime'] ?? ''}',
+          size: (m['size'] as num?)?.toInt() ?? 0,
+        ));
+      }
+      return out;
+    } on MissingPluginException {
+      throw const Vault2PickerException(
+        'اختيار الملفات غير متاح على هذه النسخة من التطبيق',
+      );
+    } on PlatformException catch (e) {
+      throw Vault2PickerException(e.message ?? 'تعذّر فتح مستكشف الملفات');
+    }
+  }
+
+  /// حذف النسخ المؤقتة بعد التشفير.
+  static Future<void> cleanup(List<Vault2PickedFile> files) async {
+    for (final f in files) {
+      try {
+        final file = File(f.path);
+        if (await file.exists()) await file.delete();
+      } catch (_) {
+        // نسخة مؤقتة في الكاش: تجاهل أي فشل.
+      }
+    }
+  }
+}
