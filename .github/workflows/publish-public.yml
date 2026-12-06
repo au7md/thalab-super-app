@@ -81,15 +81,25 @@ jobs:
           DRAFT=true
           if [ "${{ inputs.publish }}" = "true" ]; then DRAFT=false; fi
 
+          echo "token preflight — repo access:"
+          curl -sS -o /dev/null -w 'GET /repos/au7md/thalab -> %{http_code}\n' \
+            -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" "$API" || true
+
           ID=$(curl -sS -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
                 "$API/releases/tags/$TAG" | jq -r '.id // empty')
           if [ -z "$ID" ]; then
             jq -n --arg tag "$TAG" --arg name "الثعلب $VERSION" \
                   --rawfile body "release-notes/$VERSION.md" --argjson draft "$DRAFT" \
                   '{tag_name:$tag, name:$name, body:$body, draft:$draft}' > payload.json
-            ID=$(curl -sS -X POST -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
-                  "$API/releases" -d @payload.json | jq -r '.id // empty')
-            if [ -z "$ID" ]; then echo "::error::could not create the release"; exit 1; fi
+            RESP=$(curl -sS -w '\n%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" \
+                   -H "Accept: application/vnd.github+json" "$API/releases" -d @payload.json)
+            CODE=$(printf '%s' "$RESP" | tail -1)
+            BODY=$(printf '%s' "$RESP" | sed '$d')
+            if [ "$CODE" != "201" ]; then
+              echo "::error::create release failed ($CODE): $BODY"
+              exit 1
+            fi
+            ID=$(printf '%s' "$BODY" | jq -r '.id // empty')
             echo "created release id: $ID (draft=$DRAFT)"
           else
             echo "release already exists, id: $ID"
@@ -98,10 +108,16 @@ jobs:
           HAVE=$(curl -sS -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
                  "$API/releases/$ID/assets" | jq -r '[.[] | select(.name=="Thalab.apk")] | length')
           if [ "$HAVE" = "0" ]; then
-            UP=$(curl -sS -X POST -H "Authorization: Bearer $TOKEN" \
+            UP=$(curl -sS -w '\n%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" \
                   -H "Content-Type: application/octet-stream" --data-binary @Thalab.apk \
                   "https://uploads.github.com/repos/au7md/thalab/releases/$ID/assets?name=Thalab.apk")
-            echo "$UP" | jq '{name, size, digest, state}'
+            UCODE=$(printf '%s' "$UP" | tail -1)
+            UBODY=$(printf '%s' "$UP" | sed '$d')
+            if [ "$UCODE" != "201" ]; then
+              echo "::error::asset upload failed ($UCODE): $UBODY"
+              exit 1
+            fi
+            echo "$UBODY" | jq '{name, size, digest, state}'
             echo "$UP" | jq -e '.name=="Thalab.apk" and (.size > 50000000)' > /dev/null
           else
             echo "Thalab.apk is already attached"
