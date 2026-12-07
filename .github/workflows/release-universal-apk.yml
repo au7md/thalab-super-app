@@ -147,6 +147,11 @@ jobs:
 
       - name: Build universal release APK (arm, arm64, x64)
         env:
+          # Gradle بيقرأ بيانات التوقيع من البيئة وقت التغليف — من غيرها بيفشل بـ
+          # SigningConfig "release" is missing required property "storePassword".
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           NAME: ${{ github.event.inputs.version_name || '1.1.0' }}
           CODE: ${{ github.event.inputs.version_code || '7101' }}
         run: |
