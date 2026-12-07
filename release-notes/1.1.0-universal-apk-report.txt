@@ -1,0 +1,18 @@
+الثعلب 1.1.0 — universal APK (arm64-v8a + armeabi-v7a + x86_64)
+Built 2026-12-07T07:48Z · CI run 3
+
+Package            com.au7md.thalab_app
+versionName        1.1.0
+versionCode        7101
+APK size           107159845 bytes
+APK sha256         173a32d715bf5a54e05405766c8bffdf5cbc4e44e6a35d55b5a32b8afd669939
+ABIs               arm64-v8a armeabi-v7a x86_64 
+Signing cert sha256 8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49 (same key as 1.0.0/1.1.0)
+
+Verification in CI
+  - aapt dump badging: package / versionName / versionCode as above, not debuggable
+  - unzip: lib/{arm64-v8a,armeabi-v7a,x86_64}/libflutter.so + libapp.so present
+  - apksigner verify --print-certs: certificate sha256 matches the 1.1.0 key
+
+Not published publicly yet. Public asset Thalab.apk is replaced only by
+release-public-universal.yml after the sha256 above is confirmed.
