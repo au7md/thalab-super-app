@@ -1,0 +1,244 @@
+name: Build universal release APK (all ABIs)
+
+# يبني نسخة release واحدة تشتغل على كل الأجهزة: arm64-v8a + armeabi-v7a + x86_64.
+# مفيش نشر عام هنا: البناء بيتحقق منه ويتحفظ في إصدار تجريبي خاص (universal-7101)
+# وبيكتب تقرير في release-notes/. النشر العام بيحصل بعد كده من
+# release-public-universal.yml بعد ما البصمة تتأكد.
+#
+# خطوات البناء منسوخة من main.yml — أي تعديل هنا لازم يتطبّق هناك كمان.
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-universal-apk.yml'
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'اسم الإصدار'
+        required: true
+        default: '1.1.0'
+      version_code:
+        description: 'رقم البناء (لازم أكبر من 7100)'
+        required: true
+        default: '7101'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          flutter-version: ${{ vars.FLUTTER_VERSION || '3.50.2' }}
+          cache: true
+
+      - name: Record Flutter version
+        run: |
+          mkdir -p diagnostics
+          flutter --version | tee diagnostics/flutter-version.txt
+
+      - name: Generate Android scaffolding
+        run: flutter create --platforms=android --org com.au7md --project-name thalab_app .
+
+      - name: Enable core library desugaring (required by notifications)
+        run: |
+          sed -i 's/compileOptions {/compileOptions {\n        isCoreLibraryDesugaringEnabled = true/' android/app/build.gradle.kts
+          cat << 'GRADLE' >> android/app/build.gradle.kts
+
+          dependencies {
+              coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+          }
+          GRADLE
+          grep -q "isCoreLibraryDesugaringEnabled = true" android/app/build.gradle.kts \
+            || { echo "::error::تعديل desugaring لم يُطبَّق على build.gradle.kts"; exit 1; }
+
+      - name: Disable R8 / resource shrinking for release
+        run: |
+          sed -i '/release {/a\            isMinifyEnabled = false\n            isShrinkResources = false' android/app/build.gradle.kts
+          grep -q "isMinifyEnabled = false" android/app/build.gradle.kts \
+            || echo "::warning::لم يُطبَّق تعطيل R8 على release؛ راجع build.gradle.kts"
+
+      - name: Configure stable release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ALLOW_DEBUG_SIGNING: 'false'
+        run: python3 tools/configure_signing.py
+
+      - name: Add Media3 dependencies
+        run: |
+          cat >> android/app/build.gradle.kts << 'GRADLE'
+
+          dependencies {
+              implementation("androidx.media3:media3-transformer:1.5.1")
+              implementation("androidx.media3:media3-effect:1.5.1")
+              implementation("androidx.media3:media3-common:1.5.1")
+          }
+          GRADLE
+
+      - name: Align JVM target and compileSdk for all plugins
+        run: |
+          cat << 'GRADLE' >> android/build.gradle.kts
+
+          subprojects {
+              tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+                  compilerOptions {
+                      jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+                  }
+              }
+              plugins.withId("com.android.library") {
+                  extensions.configure<com.android.build.gradle.LibraryExtension> {
+                      compileSdk = 35
+                      compileOptions {
+                          sourceCompatibility = JavaVersion.VERSION_17
+                          targetCompatibility = JavaVersion.VERSION_17
+                      }
+                  }
+              }
+          }
+          GRADLE
+
+      - name: Generate launcher icons
+        run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
+          convert assets/images/app_logo.png -gravity center -crop 78%x78%+0+0 +repage -resize 192x192! -alpha remove -alpha off PNG24:/tmp/ic_launcher.png
+          for dir in android/app/src/main/res/mipmap-*dpi; do cp /tmp/ic_launcher.png "$dir/ic_launcher.png"; done
+
+      - name: Flutter dependencies
+        run: flutter pub get
+
+      - name: Flutter test
+        run: flutter test test/vault2_test.dart --reporter expanded
+
+      - name: Copy Adhan audio to Android raw
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          cp assets/audio/adhan/*.mp3 android/app/src/main/res/raw/
+
+      - name: Build universal release APK (arm, arm64, x64)
+        env:
+          NAME: ${{ github.event.inputs.version_name || '1.1.0' }}
+          CODE: ${{ github.event.inputs.version_code || '7101' }}
+        run: |
+          flutter build apk --release \
+            --target-platform android-arm,android-arm64,android-x64 \
+            --build-name="$NAME" --build-number="$CODE" \
+            --dart-define=APP_VERSION="$NAME" --dart-define=APP_BUILD="$CODE"
+
+      - name: Verify the APK (version, ABIs, signature)
+        env:
+          NAME: ${{ github.event.inputs.version_name || '1.1.0' }}
+          CODE: ${{ github.event.inputs.version_code || '7101' }}
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          test -s "$APK"
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          echo "build-tools: $BT"
+
+          "$BT/aapt" dump badging "$APK" > diagnostics/apk-badging.txt
+          grep -q "versionName='$NAME'" diagnostics/apk-badging.txt \
+            || { echo "::error::versionName في الـAPK لا يساوي $NAME"; exit 1; }
+          grep -q "versionCode='$CODE'" diagnostics/apk-badging.txt \
+            || { echo "::error::versionCode في الـAPK لا يساوي $CODE"; exit 1; }
+          if grep -q 'application-debuggable' diagnostics/apk-badging.txt; then
+            echo "::error::APK قابل للتصحيح (debuggable)"; exit 1
+          fi
+          echo "--- native-code from badging ---"
+          grep -o "native-code: .*" diagnostics/apk-badging.txt || true
+
+          echo "--- ABIs inside the APK ---"
+          unzip -Z1 "$APK" | grep '^lib/' | cut -d/ -f2 | sort -u | tee diagnostics/apk-abis.txt
+          for ABI in arm64-v8a armeabi-v7a x86_64; do
+            grep -qx "$ABI" diagnostics/apk-abis.txt \
+              || { echo "::error::المعمارية $ABI غير موجودة في الـAPK"; exit 1; }
+          done
+          # كل معمارية لازم يكون معاها محرك فلاتر وكود التطبيق
+          for ABI in arm64-v8a armeabi-v7a x86_64; do
+            for SO in libflutter.so libapp.so; do
+              unzip -Z1 "$APK" | grep -qx "lib/$ABI/$SO" \
+                || { echo "::error::lib/$ABI/$SO ناقص"; exit 1; }
+            done
+          done
+
+          echo "--- signature ---"
+          "$BT/apksigner" verify --print-certs "$APK" | tee diagnostics/apk-certs.txt
+          grep -q '8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49' diagnostics/apk-certs.txt \
+            || { echo "::error::شهادة التوقيع مختلفة عن شهادة 1.1.0 — التحديث مش هيتركب فوق النسخة القديمة"; exit 1; }
+
+          SUM=$(sha256sum "$APK" | cut -d' ' -f1)
+          SIZE=$(stat -c%s "$APK")
+          echo "sha256: $SUM"
+          echo "size: $SIZE"
+          {
+            echo "الثعلب $NAME — universal APK (arm64-v8a + armeabi-v7a + x86_64)"
+            echo "Built $(date -u +%Y-%m-%dT%H:%MZ) · CI run ${{ github.run_number }}"
+            echo ""
+            echo "Package            com.au7md.thalab_app"
+            echo "versionName        $NAME"
+            echo "versionCode        $CODE"
+            echo "APK size           $SIZE bytes"
+            echo "APK sha256         $SUM"
+            echo "ABIs               $(tr '\n' ' ' < diagnostics/apk-abis.txt)"
+            echo "Signing cert sha256 8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49 (same key as 1.0.0/1.1.0)"
+            echo ""
+            echo "Verification in CI"
+            echo "  - aapt dump badging: package / versionName / versionCode as above, not debuggable"
+            echo "  - unzip: lib/{arm64-v8a,armeabi-v7a,x86_64}/libflutter.so + libapp.so present"
+            echo "  - apksigner verify --print-certs: certificate sha256 matches the 1.1.0 key"
+            echo ""
+            echo "Not published publicly yet. Public asset Thalab.apk is replaced only by"
+            echo "release-public-universal.yml after the sha256 above is confirmed."
+          } > release-notes/$NAME-universal-apk-report.txt
+          cat release-notes/$NAME-universal-apk-report.txt
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: universal-apk-diagnostics
+          path: diagnostics/
+          if-no-files-found: ignore
+
+      - name: Commit the report
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release-notes/
+          git diff --cached --quiet || git commit -m "docs: universal APK report (versionCode ${{ github.event.inputs.version_code || '7101' }})"
+          git push
+
+      - name: Keep the APK on a private prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: universal-7101
+          prerelease: true
+          name: "Universal APK (all ABIs)"
+          body: "بناء شامل لكل المعماريات — للتجربة قبل استبدال الملف العام Thalab.apk."
+          files: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload the APK as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Thalab-universal-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
