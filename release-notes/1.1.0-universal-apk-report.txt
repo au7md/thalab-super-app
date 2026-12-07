@@ -16,3 +16,8 @@ Verification in CI
 
 Not published publicly yet. Public asset Thalab.apk is replaced only by
 release-public-universal.yml after the sha256 above is confirmed.
+
+Published (CI run 1)
+  Public asset      Thalab.apk on https://github.com/au7md/thalab/releases/tag/v1.1.0
+  Public download   HTTP 200, 107159845 bytes, sha256 173a32d715bf5a54e05405766c8bffdf5cbc4e44e6a35d55b5a32b8afd669939
+  README + site     sha256 and size updated (ar + en), SHA256SUMS.txt updated
