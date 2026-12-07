@@ -28,7 +28,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -52,6 +52,18 @@ jobs:
         run: |
           mkdir -p diagnostics
           flutter --version | tee diagnostics/flutter-version.txt
+
+      # كاش Gradle: أول بناء على runner جديد بينزّل AGP وKotlin وMedia3 من الصفر
+      # (ده اللي خلّى البناء الأول يعدّي 45 دقيقة ويتلغي).
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-v1-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-v1-
 
       - name: Generate Android scaffolding
         run: flutter create --platforms=android --org com.au7md --project-name thalab_app .
