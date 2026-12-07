@@ -1,0 +1,16 @@
+الثعلب 1.1.0 — split + universal APKs
+Built 2026-12-07T09:51Z · CI run 4
+
+Package            com.au7md.thalab_app
+versionName        1.1.0
+versionCode        arm64 9101 · arm32 8101 · universal 9201
+Signing cert sha256 8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49 (same key as 1.0.0/1.1.0)
+
+Thalab-arm64.apk  56181991 bytes  sha256 0479d982e00960fa50f57899322aab24dc9ea97d99fda51d0f927efb97d79a01  ABIs arm64-v8a,  vc=9101
+Thalab-arm32.apk  54866915 bytes  sha256 e57c6987b95441af4f80debe564cff4e8288b1f3e2418e5af4067a7614a06fcc  ABIs armeabi-v7a,  vc=8101
+Thalab-universal.apk  107159845 bytes  sha256 ff9d3ec0a8f85f0cd343085780649fc9c750d5604625d41dcabfd9971bd30dae  ABIs arm64-v8a,armeabi-v7a,x86_64,  vc=9201
+
+Verified in CI: versionName/versionCode, exact ABI set per file,
+libflutter.so + libapp.so per ABI, not debuggable, signing cert.
+
+Not published publicly yet.
