@@ -143,8 +143,8 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           # split-per-abi هو الطريقة الوحيدة اللي بتطلع ملف لكل معمارية لوحده.
-          # Flutter بيزود رقم ثابت على versionCode لكل معمارية: arm32 +1، arm64 +2.
-          # فالنتيجة: arm32 = 7102، arm64 = 7103.
+          # Flutter بيزود 1000 لكل معمارية على versionCode: arm32 +1000، arm64 +2000.
+          # فالنتيجة مع أساس 7101: arm32 = 8101، arm64 = 9101.
           flutter build apk --release --split-per-abi \
             --target-platform android-arm,android-arm64 \
             --build-name=1.1.0 --build-number=7101 \
@@ -164,8 +164,8 @@ jobs:
           # فوق أي نسخة تانية، من غير ما المستخدم يمسح التطبيق.
           flutter build apk --release \
             --target-platform android-arm,android-arm64,android-x64 \
-            --build-name=1.1.0 --build-number=7104 \
-            --dart-define=APP_VERSION=1.1.0 --dart-define=APP_BUILD=7104
+            --build-name=1.1.0 --build-number=9201 \
+            --dart-define=APP_VERSION=1.1.0 --dart-define=APP_BUILD=9201
           cp build/app/outputs/flutter-apk/app-release.apk /tmp/out/Thalab-universal.apk
           ls -l /tmp/out
 
@@ -196,9 +196,9 @@ jobs:
             SIZE=$(stat -c%s "$APK")
             echo "$(basename "$APK") $SIZE $SUM $(tr '\n' ',' < /tmp/abis.txt) vc=$WANT_VC" | tee -a diagnostics/apk-report-lines.txt
           }
-          check /tmp/out/Thalab-arm64.apk "arm64-v8a" 7103
-          check /tmp/out/Thalab-arm32.apk "armeabi-v7a" 7102
-          check /tmp/out/Thalab-universal.apk "arm64-v8a armeabi-v7a x86_64" 7104
+          check /tmp/out/Thalab-arm64.apk "arm64-v8a" 9101
+          check /tmp/out/Thalab-arm32.apk "armeabi-v7a" 8101
+          check /tmp/out/Thalab-universal.apk "arm64-v8a armeabi-v7a x86_64" 9201
 
           {
             echo "الثعلب 1.1.0 — split + universal APKs"
@@ -206,7 +206,7 @@ jobs:
             echo ""
             echo "Package            com.au7md.thalab_app"
             echo "versionName        1.1.0"
-            echo "versionCode        arm64 7103 · arm32 7102 · universal 7104"
+            echo "versionCode        arm64 9101 · arm32 8101 · universal 9201"
             echo "Signing cert sha256 $CERT (same key as 1.0.0/1.1.0)"
             echo ""
             while read -r NAME SIZE SUM ABIS VC; do
