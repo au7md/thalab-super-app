@@ -136,30 +136,22 @@ jobs:
           mkdir -p android/app/src/main/res/raw
           cp assets/audio/adhan/*.mp3 android/app/src/main/res/raw/
 
-      - name: Build arm64 APK (single ABI)
+      - name: Build split APKs (arm64 + arm32)
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          flutter build apk --release --target-platform android-arm64 \
+          # split-per-abi هو الطريقة الوحيدة اللي بتطلع ملف لكل معمارية لوحده.
+          # Flutter بيزود رقم ثابت على versionCode لكل معمارية: arm32 +1، arm64 +2.
+          # فالنتيجة: arm32 = 7102، arm64 = 7103.
+          flutter build apk --release --split-per-abi \
+            --target-platform android-arm,android-arm64 \
             --build-name=1.1.0 --build-number=7101 \
             --dart-define=APP_VERSION=1.1.0 --dart-define=APP_BUILD=7101
           mkdir -p /tmp/out
-          cp build/app/outputs/flutter-apk/app-release.apk /tmp/out/Thalab-arm64.apk
-          ls -l /tmp/out
-
-      - name: Build arm32 APK (single ABI)
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          flutter build apk --release --target-platform android-arm \
-            --build-name=1.1.0 --build-number=7101 \
-            --dart-define=APP_VERSION=1.1.0 --dart-define=APP_BUILD=7101
-          mkdir -p /tmp/out
-          cp build/app/outputs/flutter-apk/app-release.apk /tmp/out/Thalab-arm32.apk
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk /tmp/out/Thalab-arm64.apk
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk /tmp/out/Thalab-arm32.apk
           ls -l /tmp/out
 
       - name: Build universal APK (all ABIs)
@@ -168,10 +160,12 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          flutter build apk --release --target-platform android-arm,android-arm64,android-x64 \
-            --build-name=1.1.0 --build-number=7101 \
-            --dart-define=APP_VERSION=1.1.0 --dart-define=APP_BUILD=7101
-          mkdir -p /tmp/out
+          # النسخة العالمية برقم أعلى من التلاتة عشان تتثبت دايمًا كاحتياطي
+          # فوق أي نسخة تانية، من غير ما المستخدم يمسح التطبيق.
+          flutter build apk --release \
+            --target-platform android-arm,android-arm64,android-x64 \
+            --build-name=1.1.0 --build-number=7104 \
+            --dart-define=APP_VERSION=1.1.0 --dart-define=APP_BUILD=7104
           cp build/app/outputs/flutter-apk/app-release.apk /tmp/out/Thalab-universal.apk
           ls -l /tmp/out
 
@@ -182,11 +176,11 @@ jobs:
           CERT=8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49
           : > diagnostics/apk-report-lines.txt
           check() {
-            APK="$1"; WANT_ABIS="$2"
+            APK="$1"; WANT_ABIS="$2"; WANT_VC="$3"
             "$BT/aapt" dump badging "$APK" > "/tmp/badging-$(basename "$APK").txt"
             grep -q "versionName='1.1.0'" "/tmp/badging-$(basename "$APK").txt" || { echo "::error::$APK versionName"; exit 1; }
-            grep -q "versionCode='7101'" "/tmp/badging-$(basename "$APK").txt" || { echo "::error::$APK versionCode $(grep -o "versionCode='[0-9]*'" "/tmp/badging-$(basename "$APK").txt" | head -1)"; exit 1; }
-            echo "$(basename "$APK") $(grep -o "versionCode='[0-9]*'" "/tmp/badging-$(basename "$APK").txt" | head -1) $(grep -o "versionName='[^']*'" "/tmp/badging-$(basename "$APK").txt" | head -1)"
+            grep -q "versionCode='$WANT_VC'" "/tmp/badging-$(basename "$APK").txt" || { echo "::error::$APK versionCode $(grep -o "versionCode='[0-9]*'" "/tmp/badging-$(basename "$APK").txt" | head -1) expected $WANT_VC"; exit 1; }
+            echo "$(basename "$APK") versionCode $WANT_VC versionName 1.1.0"
             grep -q 'application-debuggable' "/tmp/badging-$(basename "$APK").txt" && { echo "::error::$APK debuggable"; exit 1; } || true
             unzip -Z1 "$APK" | grep '^lib/' | cut -d/ -f2 | sort -u > /tmp/abis.txt
             echo "$(basename "$APK") ABIs: $(tr '\n' ' ' < /tmp/abis.txt)"
@@ -200,11 +194,11 @@ jobs:
             grep -q "$CERT" /tmp/certs.txt || { echo "::error::$APK شهادة توقيع مختلفة"; exit 1; }
             SUM=$(sha256sum "$APK" | cut -d' ' -f1)
             SIZE=$(stat -c%s "$APK")
-            echo "$(basename "$APK") $SIZE $SUM $(tr '\n' ',' < /tmp/abis.txt)" | tee -a diagnostics/apk-report-lines.txt
+            echo "$(basename "$APK") $SIZE $SUM $(tr '\n' ',' < /tmp/abis.txt) vc=$WANT_VC" | tee -a diagnostics/apk-report-lines.txt
           }
-          check /tmp/out/Thalab-arm64.apk "arm64-v8a"
-          check /tmp/out/Thalab-arm32.apk "armeabi-v7a"
-          check /tmp/out/Thalab-universal.apk "arm64-v8a armeabi-v7a x86_64"
+          check /tmp/out/Thalab-arm64.apk "arm64-v8a" 7103
+          check /tmp/out/Thalab-arm32.apk "armeabi-v7a" 7102
+          check /tmp/out/Thalab-universal.apk "arm64-v8a armeabi-v7a x86_64" 7104
 
           {
             echo "الثعلب 1.1.0 — split + universal APKs"
@@ -212,11 +206,11 @@ jobs:
             echo ""
             echo "Package            com.au7md.thalab_app"
             echo "versionName        1.1.0"
-            echo "versionCode        7101"
+            echo "versionCode        arm64 7103 · arm32 7102 · universal 7104"
             echo "Signing cert sha256 $CERT (same key as 1.0.0/1.1.0)"
             echo ""
-            while read -r NAME SIZE SUM ABIS; do
-              echo "$NAME  $SIZE bytes  sha256 $SUM  ABIs $ABIS"
+            while read -r NAME SIZE SUM ABIS VC; do
+              echo "$NAME  $SIZE bytes  sha256 $SUM  ABIs $ABIS  $VC"
             done < diagnostics/apk-report-lines.txt
             echo ""
             echo "Verified in CI: versionName/versionCode, exact ABI set per file,"
