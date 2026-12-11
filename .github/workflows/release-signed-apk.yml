@@ -69,8 +69,16 @@ jobs:
       - name: Build signed release APK
         run: |
           set +e
-          flutter build apk --release > /tmp/build.log 2>&1
-          RC=$?
+          RC=1
+          for attempt in 1 2 3; do
+            echo "--- attempt $attempt ---"
+            flutter build apk --release > /tmp/build.log 2>&1
+            RC=$?
+            if [ $RC -eq 0 ]; then break; fi
+            echo "attempt $attempt failed (exit $RC)"
+            tail -5 /tmp/build.log
+            sleep 20
+          done
           tail -40 /tmp/build.log
           if [ $RC -eq 0 ]; then
             rm -f release-notes/1.1.1-build-error.txt
