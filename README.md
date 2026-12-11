@@ -107,6 +107,20 @@ flutter run
 - حد أقصى 40 ميجا للملف الواحد، والملفات الأكبر تُرفض برسالة واضحة بدل محاولة تشفيرها.
 - النسخة الاحتياطية العادية (`exportBackupJson`) **لا** تتضمن أي محتوى من الخزنتين.
 
+## البناء المحلي
+
+المشروع بيتبني من غير `flutter create` — ملفات Gradle موجودة في الريبو.
+
+```bash
+flutter pub get
+bash tools/copy_adhan_sounds.sh   # أصوات الأذان (18 ميجا) مش في الريبو
+flutter build apk --release
+```
+
+- خطوة نسخ الأذان ضرورية: `AdhanSystem.kt` بيقرأ الأصوات من `res/raw`، والملفات مستثناة من git.
+- التوقيع بيقرأ `android/key.properties` لو موجود، وإلا بيرجع لمفتاح debug.
+- `flutter analyze` لازم يفضل نضيف (صفر ملاحظات) و`flutter test test/vault2_test.dart` 25/25.
+
 ## الترخيص
 
 حقوق محفوظة — انظر [LICENSE](LICENSE).

@@ -64,10 +64,7 @@ jobs:
           flutter test test/vault2_test.dart
 
       - name: Copy adhan sounds into res/raw
-        run: |
-          mkdir -p android/app/src/main/res/raw
-          cp assets/audio/adhan/*.mp3 android/app/src/main/res/raw/
-          ls android/app/src/main/res/raw/ | wc -l
+        run: bash tools/copy_adhan_sounds.sh
 
       - name: Build signed release APK
         run: |
@@ -75,7 +72,9 @@ jobs:
           flutter build apk --release > /tmp/build.log 2>&1
           RC=$?
           tail -40 /tmp/build.log
-          if [ $RC -ne 0 ]; then
+          if [ $RC -eq 0 ]; then
+            rm -f release-notes/1.1.1-build-error.txt
+          else
             {
               echo "BUILD FAILED (exit $RC)"
               echo ""

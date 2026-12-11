@@ -78,17 +78,3 @@ kotlin {
 flutter {
     source = "../.."
 }
-
-// أصوات الأذان: AdhanSystem.kt بيقرأها من res/raw. الملفات مش في الريبو
-// (18 ميجا)، فبتنسخ في src/main/res/raw قبل دمج الموارد (وهي مستثناة في
-// .gitignore). الـCI القديم كان بيعمل النسخ ده بـcp قبل البناء.
-val copyAdhanSounds by tasks.registering(Copy::class) {
-    from(rootProject.file("../assets/audio/adhan")) {
-        include("*.mp3")
-    }
-    into(layout.projectDirectory.dir("src/main/res/raw"))
-}
-
-tasks.matching { it.name.contains("Resources") && it.name != "copyAdhanSounds" }.configureEach {
-    dependsOn(copyAdhanSounds)
-}
