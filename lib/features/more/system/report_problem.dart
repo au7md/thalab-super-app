@@ -3,9 +3,11 @@
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/app_info.dart';
+import '../../../core/ui_kit.dart';
 import '../../../core/error_log.dart';
 import '../../../core/theme.dart';
 
@@ -13,7 +15,11 @@ import '../../../core/theme.dart';
 /// الملاحظة + إصدار التطبيق + سجل الأخطاء، وبيفتحها في مشاركة النظام.
 /// **مفيش أي إرسال تلقائي** — المستخدم هو اللي بيختار يبعتها فين.
 Future<void> showReportProblemSheet(BuildContext context) async {
+  // بناخد كل حاجة من الـcontext قبل أي await.
+  final platform = defaultTargetPlatform.name;
+  final locale = Localizations.localeOf(context).toString();
   final controller = TextEditingController();
+
   final send = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -77,14 +83,10 @@ Future<void> showReportProblemSheet(BuildContext context) async {
     },
   );
 
-  if (send != true) {
-    controller.dispose();
-    return;
-  }
   final note = controller.text.trim();
   controller.dispose();
+  if (send != true) return;
 
-  final prefs = await SharedPreferences.getInstance();
   final log = await ErrorLog.instance.exportText();
   final body = StringBuffer()
     ..writeln('بلاغ عن مشكلة في تطبيق الثعلب')
@@ -93,9 +95,9 @@ Future<void> showReportProblemSheet(BuildContext context) async {
     ..writeln(note.isEmpty ? '(بدون وصف)' : note)
     ..writeln('')
     ..writeln('بيانات الجهاز:')
-    ..writeln('التطبيق: ${prefs.getString('app_version_label') ?? 'غير معروف'}')
-    ..writeln('النظام: ${Theme.of(context).platform.name}')
-    ..writeln('اللغة: ${Localizations.localeOf(context)}')
+    ..writeln('إصدار التطبيق: ${AppInfo.display}')
+    ..writeln('النظام: $platform')
+    ..writeln('اللغة: $locale')
     ..writeln('')
     ..writeln(log);
 

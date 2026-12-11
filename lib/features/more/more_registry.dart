@@ -16,6 +16,7 @@ import 'productivity/productivity_suite.dart';
 import 'focus/pomodoro_screen.dart';
 import 'backup/backup_screen.dart';
 import 'system/error_log_screen.dart';
+import 'system/report_problem.dart';
 import 'vault2/vault2_screen.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/quick_utilities.dart';
@@ -250,6 +251,16 @@ class MoreRegistry {
     ),
 
     // ---------- أدوات عامة ----------
+    MoreTool(
+      id: 'report_problem',
+      title: 'بلّغ عن مشكلة',
+      subtitle: 'اكتب اللي حصل وابعت السجل معاه',
+      icon: Icons.report_problem_rounded,
+      color: const Color(0xFFD97706),
+      category: MoreCategory.tools,
+      keywords: const ['بلاغ', 'مشكلة', 'شكوى', 'report', 'feedback'],
+      open: (c) async => showReportProblemSheet(c),
+    ),
     MoreTool(
       id: 'error_log',
       title: 'سجل الأخطاء',
