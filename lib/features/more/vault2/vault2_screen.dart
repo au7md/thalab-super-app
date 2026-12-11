@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'vault2_helpers.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -838,7 +839,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
     }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => _Vault2PhotoViewer(
+        builder: (_) => Vault2PhotoViewer(
           item: item,
           bytes: bytes,
           onShare: () => _shareItem(item),
@@ -1460,7 +1461,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
-              '${_sizeLabel(item.size)} • ${_dateLabel(item.addedAtMs)}',
+              '${vault2SizeLabel(item.size)} • ${vault2DateLabel(item.addedAtMs)}',
               style: TextStyle(fontSize: 11, color: thalabMuted(context)),
             ),
             onTap: () => _itemActions(item),
@@ -1501,8 +1502,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
             ),
             subtitle: Text(
               item.text.trim().isEmpty
-                  ? _dateLabel(item.addedAtMs)
-                  : '${item.text.trim()}\n${_dateLabel(item.addedAtMs)}',
+                  ? vault2DateLabel(item.addedAtMs)
+                  : '${item.text.trim()}\n${vault2DateLabel(item.addedAtMs)}',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12, color: thalabMuted(context)),
@@ -1517,12 +1518,6 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   // ------------------------------------------------------------- الكبسولات
-  String _dayLabel(int ms) {
-    if (ms <= 0) return '';
-    final d = DateTime.fromMillisecondsSinceEpoch(ms);
-    return '${d.year}/${d.month.toString().padLeft(2, '0')}/'
-        '${d.day.toString().padLeft(2, '0')}';
-  }
 
   Widget _capsulesList(List<Vault2Item> caps) {
     if (caps.isEmpty) {
@@ -1555,7 +1550,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
             subtitle: Text(
               open
                   ? (item.text.trim().isEmpty ? 'مفتوحة' : item.text.trim())
-                  : 'تُفتح في ${_dayLabel(item.openAtMs)}',
+                  : 'تُفتح في ${vault2DayLabel(item.openAtMs)}',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12, color: thalabMuted(context)),
@@ -1576,7 +1571,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
         builder: (ctx) => AlertDialog(
           title: Text(item.name),
           content: Text(
-            'الكبسولة دي مقفولة لحد ${_dayLabel(item.openAtMs)}.\n\n'
+            'الكبسولة دي مقفولة لحد ${vault2DayLabel(item.openAtMs)}.\n\n'
             'مش هينفع تُقرأ قبل الميعاد.',
           ),
           actions: [
@@ -1653,7 +1648,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.event_rounded),
                   title: const Text('تُفتح في'),
-                  subtitle: Text(_dayLabel(when.millisecondsSinceEpoch)),
+                  subtitle: Text(vault2DayLabel(when.millisecondsSinceEpoch)),
                   trailing: TextButton(
                     onPressed: () async {
                       final picked = await showDatePicker(
@@ -1848,69 +1843,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
     return Icons.insert_drive_file_rounded;
   }
 
-  String _sizeLabel(int bytes) {
-    if (bytes < 1024) return '$bytes بايت';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} ك.ب';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} م.ب';
-  }
 
-  String _dateLabel(int ms) {
-    if (ms <= 0) return '';
-    final d = DateTime.fromMillisecondsSinceEpoch(ms);
-    return '${d.year}/${d.month}/${d.day}';
-  }
 }
 
 /// عارض صورة داخل الخزنة (يفكّها في الذاكرة فقط).
-class _Vault2PhotoViewer extends StatelessWidget {
-  final Vault2Item item;
-  final Uint8List bytes;
-  final VoidCallback onShare;
-  final VoidCallback onDelete;
 
-  const _Vault2PhotoViewer({
-    required this.item,
-    required this.bytes,
-    required this.onShare,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        title: Text(
-          item.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 14),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'مشاركة نسخة',
-            icon: const Icon(Icons.ios_share_rounded),
-            onPressed: onShare,
-          ),
-          IconButton(
-            tooltip: 'حذف',
-            icon: const Icon(Icons.delete_outline_rounded),
-            onPressed: () {
-              Navigator.of(context).pop();
-              onDelete();
-            },
-          ),
-        ],
-      ),
-      body: Center(
-        child: InteractiveViewer(
-          minScale: 0.8,
-          maxScale: 5,
-          child: Image.memory(bytes),
-        ),
-      ),
-    );
-  }
-}
