@@ -489,6 +489,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
     final prefs = await SharedPreferences.getInstance();
     final notes = prefs.getInt(_kOldNotesCount) ?? 0;
     final caps = prefs.getInt(_kOldCapsCount) ?? 0;
+    if (!mounted) return;
     if (!migrated) {
       await showDialog<void>(
         context: context,
@@ -508,6 +509,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
       );
       return;
     }
+    if (!mounted) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(

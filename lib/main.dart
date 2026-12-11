@@ -90,8 +90,11 @@ class ThalabApp extends StatelessWidget {
               locale: const Locale('ar', 'EG'),
               supportedLocales: const [Locale('ar', 'EG')],
               localizationsDelegates: const [
+                // see the material_ui note at the top of this file
+                // ignore: deprecated_member_use
                 GlobalMaterialLocalizations.delegate,
                 GlobalWidgetsLocalizations.delegate,
+                // ignore: deprecated_member_use
                 GlobalCupertinoLocalizations.delegate,
               ],
               home: SplashScreen(

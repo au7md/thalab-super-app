@@ -98,7 +98,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // عند الرجوع لتبويب «المزيد» نحدّث الأرقام (القرآن/الأذكار/التركيز قد تغيّرت).
-    final active = TickerMode.of(context);
+    final active = TickerMode.valuesOf(context).enabled;
     if (active && !_wasActive) {
       _hub.refresh();
       _loadHijriOffset();

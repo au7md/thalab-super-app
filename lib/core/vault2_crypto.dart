@@ -47,7 +47,7 @@ class Vault2Crypto {
   static Uint8List _deriveKeyJob(List<String> args) =>
       deriveKey(args[0], args[1]);
 
-  /// يشفّر نصاً ويُعيد "v2:<base64(nonce|مشفّر|tag)>".
+  /// يشفّر نصاً ويُعيد ``v2:<base64(nonce|مشفّر|tag)>``.
   static String encryptText(String plain, Uint8List key) =>
       '$prefix${base64Encode(encryptBytes(utf8.encode(plain), key))}';
 

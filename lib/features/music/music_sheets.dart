@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:math' as math;
 
+// material_ui migration is blocked: see the note in lib/main.dart
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart' hide RepeatMode; // <--- تم إضافة hide RepeatMode هنا
 import 'package:share_plus/share_plus.dart';
 
@@ -604,7 +606,7 @@ Future<void> showQueueSheet(BuildContext context) {
                             shrinkWrap: true,
                             buildDefaultDragHandles: false,
                             itemCount: list.length,
-                            onReorder: c.moveInQueue,
+                            onReorderItem: c.moveInQueue,
                             itemBuilder: (context, i) {
                               final t = list[i];
                               final isCur = i == pos;

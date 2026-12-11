@@ -45,7 +45,7 @@ class VaultCrypto {
   static Uint8List _deriveKeyJob(List<String> args) =>
       deriveKey(args[0], args[1]);
 
-  /// يشفّر نصاً ويُعيد "v1:<base64(nonce|مشفّر|tag)>".
+  /// يشفّر نصاً ويُعيد ``v1:<base64(nonce|مشفّر|tag)>``.
   static String encryptText(String plain, Uint8List key) {
     final nonce = randomBytes(nonceLen);
     final cipher = GCMBlockCipher(AESEngine())

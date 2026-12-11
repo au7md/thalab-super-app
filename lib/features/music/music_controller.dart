@@ -511,9 +511,10 @@ class MusicController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// [newIdx] arrives already adjusted for the removed item, the way
+  /// ReorderableListView.onReorderItem passes it.
   void moveInQueue(int oldIdx, int newIdx) {
     if (_orderPos < 0) return;
-    if (newIdx > oldIdx) newIdx -= 1;
     final curQ = _order[_orderPos];
     final v = _order.removeAt(oldIdx);
     _order.insert(newIdx, v);

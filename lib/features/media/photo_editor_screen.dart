@@ -591,7 +591,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
       canPop: !_dirty || _saving,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        if (await _confirmDiscard() && mounted) Navigator.pop(context);
+        if (await _confirmDiscard() && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
         backgroundColor: const Color(0xFF101010),

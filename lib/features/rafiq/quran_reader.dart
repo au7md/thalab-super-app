@@ -684,12 +684,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     if (_isNight) {
       const bg = ThalabTheme.darkBackground;
       const fg = ThalabTheme.darkTextPrimary;
-      double k(int bgC, int fgC) => (bgC - fgC) / 255.0;
+      double k(double bgC, double fgC) => bgC - fgC;
       imageWidget = ColorFiltered(
         colorFilter: ColorFilter.matrix(<double>[
-          k(bg.red, fg.red), 0, 0, 0, fg.red.toDouble(),
-          0, k(bg.green, fg.green), 0, 0, fg.green.toDouble(),
-          0, 0, k(bg.blue, fg.blue), 0, fg.blue.toDouble(),
+          k(bg.r, fg.r), 0, 0, 0, fg.r * 255.0,
+          0, k(bg.g, fg.g), 0, 0, fg.g * 255.0,
+          0, 0, k(bg.b, fg.b), 0, fg.b * 255.0,
           0, 0, 0, 1, 0,
         ]),
         child: imageWidget,
@@ -698,9 +698,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       const paper = ThalabTheme.creamBackground;
       imageWidget = ColorFiltered(
         colorFilter: ColorFilter.matrix(<double>[
-          paper.red / 255.0, 0, 0, 0, 0,
-          0, paper.green / 255.0, 0, 0, 0,
-          0, 0, paper.blue / 255.0, 0, 0,
+          paper.r, 0, 0, 0, 0,
+          0, paper.g, 0, 0, 0,
+          0, 0, paper.b, 0, 0,
           0, 0, 0, 1, 0,
         ]),
         child: imageWidget,

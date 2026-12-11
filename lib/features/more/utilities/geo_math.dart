@@ -350,8 +350,9 @@ String fmtNum(double v, {int decimals = 4}) {
   if (v.isNaN || v.isInfinite) {
     return '—';
   }
-  if (v != 0 && (v.abs() >= 1e12 || v.abs() < 1e-6))
+  if (v != 0 && (v.abs() >= 1e12 || v.abs() < 1e-6)) {
     return v.toStringAsExponential(4);
+  }
   var s = v.toStringAsFixed(decimals);
   if (s.contains('.')) {
     s = s.replaceFirst(RegExp(r'0+$'), '');

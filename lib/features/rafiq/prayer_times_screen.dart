@@ -286,8 +286,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       }
 
       final pos = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-        timeLimit: const Duration(seconds: 10),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 10),
+        ),
       );
 
       final resolvedName = _nearestOfflineCityName(pos.latitude, pos.longitude);

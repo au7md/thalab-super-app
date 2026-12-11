@@ -19,7 +19,6 @@ import '../../core/ui_kit.dart';
 import 'audio_channel_hub.dart';
 import 'audio_trimmer_screen.dart';
 import 'music_controller.dart';
-import 'package:flutter/foundation.dart';
 
 class _Rec {
   final String id;

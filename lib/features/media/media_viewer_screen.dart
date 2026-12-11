@@ -20,7 +20,6 @@ import 'package:pdf/widgets.dart' as pw;
 import '../music/music_controller.dart';
 import 'media_events.dart';
 import 'photo_editor_screen.dart';
-import 'package:flutter/foundation.dart';
 
 part 'pro_video_studio.dart';
 
@@ -860,8 +859,8 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
       final p = _doubleTapPos;
       const scale = 2.6;
       final m = Matrix4.identity()
-        ..translate(-p.dx * (scale - 1), -p.dy * (scale - 1))
-        ..scale(scale);
+        ..translateByDouble(-p.dx * (scale - 1), -p.dy * (scale - 1), 0, 1)
+        ..scaleByDouble(scale, scale, 1, 1);
       _animateTo(m);
       _setZoomed(true);
     }
@@ -1470,7 +1469,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  activeColor: ThalabTheme.foxOrange,
+                  activeThumbColor: ThalabTheme.foxOrange,
                   title: const Text('تكرار الفيديو', style: TextStyle(color: Colors.white)),
                   value: _isLooping,
                   onChanged: (v) {
@@ -1481,7 +1480,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  activeColor: ThalabTheme.foxOrange,
+                  activeThumbColor: ThalabTheme.foxOrange,
                   title: const Text('ملء الشاشة (قص الأطراف الزائدة)', style: TextStyle(color: Colors.white)),
                   value: _isZoomFill,
                   onChanged: (v) {

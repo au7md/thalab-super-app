@@ -17,7 +17,6 @@ import '../../../core/screen_secure.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../vault2/vault2_screen.dart';
-import 'package:flutter/foundation.dart';
 
 const _kPinHash = 'vault_pin_hash_v2';
 const _kPinSalt = 'vault_pin_salt_v2';
@@ -447,11 +446,12 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   // ------------------------------------------------------------------ UI
   @override
   Widget build(BuildContext context) {
-    if (!_ready)
+    if (!_ready) {
       return const Scaffold(
         backgroundColor: Colors.transparent,
         body: Center(child: CircularProgressIndicator()),
       );
+    }
     if (!_unlocked) return _buildLock(context);
     return _buildVault(context);
   }
@@ -1130,8 +1130,10 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                       foregroundColor: Colors.white,
                     ),
                     onPressed: () async {
-                      if (title.text.trim().isEmpty && body.text.trim().isEmpty)
+                      if (title.text.trim().isEmpty &&
+                          body.text.trim().isEmpty) {
                         return;
+                      }
                       if (old != null) {
                         await _hub.updateNote(
                           '${old['id']}',

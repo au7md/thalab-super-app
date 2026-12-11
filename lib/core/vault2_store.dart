@@ -542,7 +542,7 @@ class Vault2Store extends ChangeNotifier {
         if (x.id == id)
           x.copyWith(
             name: t.isEmpty ? 'ملاحظة سريعة' : t,
-            text: body == null ? null : body.trim(),
+            text: body?.trim(),
             tag: tag,
             pinned: pinned,
             folderId: folderId,

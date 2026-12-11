@@ -60,8 +60,9 @@ class MoreTool {
     if (q.isEmpty) {
       return true;
     }
-    if (title.toLowerCase().contains(q) || subtitle.toLowerCase().contains(q))
+    if (title.toLowerCase().contains(q) || subtitle.toLowerCase().contains(q)) {
       return true;
+    }
     return keywords.any((k) => k.toLowerCase().contains(q));
   }
 }

@@ -23,7 +23,7 @@ class AudioChannelHub {
   /// أحداث أزرار إشعار التشغيل: {action: play_pause | next | prev | seekTo, positionMs?}
   Stream<Map<String, dynamic>> get mediaActions => _media.stream;
 
-  /// أحداث إشعار التسجيل: paused | resumed | stopped:<path> | cancelled
+  /// أحداث إشعار التسجيل: ``paused | resumed | stopped:<path> | cancelled``
   Stream<String> get recActions => _rec.stream;
 
   void init() {

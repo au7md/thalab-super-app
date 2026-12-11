@@ -159,7 +159,7 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
             Expanded(
               child: DropdownButtonFormField<String>(
                 isExpanded: true,
-                value: units.contains(_fromUnit) ? _fromUnit : units.first,
+                initialValue: units.contains(_fromUnit) ? _fromUnit : units.first,
                 decoration: const InputDecoration(labelText: 'من'),
                 items: units
                     .map((u) => DropdownMenuItem(value: u, child: Text(u)))
@@ -187,7 +187,7 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
             Expanded(
               child: DropdownButtonFormField<String>(
                 isExpanded: true,
-                value: units.contains(_toUnit) ? _toUnit : units.last,
+                initialValue: units.contains(_toUnit) ? _toUnit : units.last,
                 decoration: const InputDecoration(labelText: 'إلى'),
                 items: units
                     .map((u) => DropdownMenuItem(value: u, child: Text(u)))
@@ -623,7 +623,7 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
     return SwitchListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
-      activeColor: ThalabTheme.foxOrange,
+      activeThumbColor: ThalabTheme.foxOrange,
       title: Text(title, style: const TextStyle(fontSize: 13.5)),
       value: value,
       onChanged: (v) {
@@ -955,7 +955,7 @@ class _ZakatCalculatorBodyState extends State<_ZakatCalculatorBody> {
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: DropdownButtonFormField<int>(
-                  value: _karat,
+                  initialValue: _karat,
                   decoration: const InputDecoration(labelText: 'العيار'),
                   items: const [24, 21, 18]
                       .map(

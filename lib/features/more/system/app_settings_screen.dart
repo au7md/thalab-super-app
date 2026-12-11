@@ -157,7 +157,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final primary = Theme.of(context).colorScheme.primary;
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
-      activeColor: primary,
+      activeThumbColor: primary,
       title: Text(title,
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),

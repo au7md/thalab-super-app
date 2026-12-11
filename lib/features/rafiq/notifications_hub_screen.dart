@@ -32,7 +32,7 @@ class _PrayerSpec {
 }
 
 class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
-  static List<_PrayerSpec> _prayers = [
+  static final List<_PrayerSpec> _prayers = [
     _PrayerSpec('fajr', 'الفجر', Icons.wb_twilight_rounded, Color(0xFF2B5876)),
     _PrayerSpec('dhuhr', 'الظهر', Icons.wb_sunny_rounded, Color(0xFFD97706)),
     _PrayerSpec('asr', 'العصر', Icons.wb_sunny_outlined, ThalabTheme.foxOrange),
@@ -320,7 +320,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                 ),
                 Switch(
                   value: _master,
-                  activeColor: ThalabTheme.foxOrange,
+                  activeThumbColor: ThalabTheme.foxOrange,
                   onChanged: (v) {
                     Haptics.selectionClick();
                     setState(() => _master = v);
@@ -350,7 +350,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                   ),
                   Switch(
                     value: _followRinger,
-                    activeColor: ThalabTheme.foxOrange,
+                    activeThumbColor: ThalabTheme.foxOrange,
                     onChanged: (v) {
                       Haptics.selectionClick();
                       setState(() => _followRinger = v);
@@ -458,7 +458,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             ),
             trailing: Switch(
               value: _adhan[p.key] == true,
-              activeColor: ThalabTheme.foxOrange,
+              activeThumbColor: ThalabTheme.foxOrange,
               onChanged: (v) {
                 Haptics.selectionClick();
                 setState(() => _adhan[p.key] = v);
@@ -522,7 +522,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                             fontSize: 17, fontWeight: FontWeight.w900, color: p.color)),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
-                      value: currentMuezzin,
+                      initialValue: currentMuezzin,
                       isExpanded: true,
                       decoration: const InputDecoration(labelText: 'صوت المؤذن'),
                       items: muezzins
@@ -543,7 +543,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<int>(
-                            value: _beforeOptions.contains(_before[p.key]) ? _before[p.key] : 0,
+                            initialValue: _beforeOptions.contains(_before[p.key]) ? _before[p.key] : 0,
                             isExpanded: true,
                             decoration: const InputDecoration(labelText: 'تنبيه قبل الأذان'),
                             items: _beforeOptions
@@ -563,7 +563,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: DropdownButtonFormField<int>(
-                            value: _afterOptions.contains(_after[p.key]) ? _after[p.key] : 0,
+                            initialValue: _afterOptions.contains(_after[p.key]) ? _after[p.key] : 0,
                             isExpanded: true,
                             decoration: const InputDecoration(labelText: 'الإقامة بعد الأذان'),
                             items: _afterOptions
@@ -676,7 +676,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             ),
           Switch(
             value: value,
-            activeColor: ThalabTheme.foxOrange,
+            activeThumbColor: ThalabTheme.foxOrange,
             onChanged: (v) {
               Haptics.selectionClick();
               onChanged(v);

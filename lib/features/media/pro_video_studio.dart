@@ -329,7 +329,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       canPop: !_hasEdits || _exporting,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        if (await _confirmDiscard() && mounted) Navigator.pop(context);
+        if (await _confirmDiscard() && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
         backgroundColor: const Color(0xFF101010),

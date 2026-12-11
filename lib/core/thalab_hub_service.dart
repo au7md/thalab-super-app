@@ -511,12 +511,15 @@ class ThalabHubService extends ChangeNotifier {
   String get userRankTitle {
     final lvl = userLevel;
     final isFemale = userGender == 'أنثى';
-    if (lvl >= 10)
+    if (lvl >= 10) {
       return isFemale ? 'أسطورة الثعلب الذهبية' : 'أسطورة الثعلب الذهبي';
-    if (lvl >= 6)
+    }
+    if (lvl >= 6) {
       return isFemale ? 'ثعلبة الإنجاز المتألقة' : 'ثعلب الإنجاز المحترف';
-    if (lvl >= 3)
+    }
+    if (lvl >= 3) {
       return isFemale ? 'مثابرة في طريق القمة' : 'مثابر في طريق القمة';
+    }
     return isFemale ? 'مستكشفة الثعلب' : 'مستكشف الثعلب';
   }
 
@@ -991,15 +994,18 @@ class ThalabHubService extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       if (decoded['profile'] is Map) {
         final p = decoded['profile'] as Map;
-        if (p['userName'] != null)
+        if (p['userName'] != null) {
           await prefs.setString('user_name', '${p['userName']}');
-        if (p['userGender'] != null)
+        }
+        if (p['userGender'] != null) {
           await prefs.setString('user_gender', '${p['userGender']}');
+        }
         if (p['userAvatarId'] != null) {
           await prefs.setString('user_avatar_id', '${p['userAvatarId']}');
         }
-        if (p['userBio'] != null)
+        if (p['userBio'] != null) {
           await prefs.setString('user_bio', '${p['userBio']}');
+        }
         if (p['userFaculty'] != null) {
           await prefs.setString('user_faculty', '${p['userFaculty']}');
         }
