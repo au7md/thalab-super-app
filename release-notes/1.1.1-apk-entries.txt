@@ -1,19 +1,19 @@
 APK: build/app/outputs/flutter-apk/app-release.apk
--rw-r--r-- 1 runner runner 106933133 Dec 11 17:08 build/app/outputs/flutter-apk/app-release.apk
+-rw-r--r-- 1 runner runner 106933133 Dec 11 17:18 build/app/outputs/flutter-apk/app-release.apk
 
 --- res/raw state on disk after the build ---
 total 18380
--rw-r--r-- 1 runner runner  465224 Dec 11 17:00 abdul_basit.mp3
--rw-r--r-- 1 runner runner 2405983 Dec 11 17:00 fajr_egypt.mp3
--rw-r--r-- 1 runner runner 1567897 Dec 11 17:00 fajr_kuwait.mp3
--rw-r--r-- 1 runner runner 3078763 Dec 11 17:00 hamad_daghreeri.mp3
--rw-r--r-- 1 runner runner 5652008 Dec 11 17:00 hamza_majali.mp3
--rw-r--r-- 1 runner runner  472589 Dec 11 17:00 haram.mp3
--rw-r--r-- 1 runner runner     155 Dec 11 16:59 keep.xml
--rw-r--r-- 1 runner runner 1931082 Dec 11 17:00 mishary_afasy.mp3
--rw-r--r-- 1 runner runner  739896 Dec 11 17:00 mustafa_ismail.mp3
--rw-r--r-- 1 runner runner 2117341 Dec 11 17:00 nasser_qatami.mp3
--rw-r--r-- 1 runner runner  370280 Dec 11 17:00 nour_maghribi.mp3
+-rw-r--r-- 1 runner runner  465224 Dec 11 17:11 abdul_basit.mp3
+-rw-r--r-- 1 runner runner 2405983 Dec 11 17:11 fajr_egypt.mp3
+-rw-r--r-- 1 runner runner 1567897 Dec 11 17:11 fajr_kuwait.mp3
+-rw-r--r-- 1 runner runner 3078763 Dec 11 17:11 hamad_daghreeri.mp3
+-rw-r--r-- 1 runner runner 5652008 Dec 11 17:11 hamza_majali.mp3
+-rw-r--r-- 1 runner runner  472589 Dec 11 17:11 haram.mp3
+-rw-r--r-- 1 runner runner     155 Dec 11 17:10 keep.xml
+-rw-r--r-- 1 runner runner 1931082 Dec 11 17:11 mishary_afasy.mp3
+-rw-r--r-- 1 runner runner  739896 Dec 11 17:11 mustafa_ismail.mp3
+-rw-r--r-- 1 runner runner 2117341 Dec 11 17:11 nasser_qatami.mp3
+-rw-r--r-- 1 runner runner  370280 Dec 11 17:11 nour_maghribi.mp3
 
 --- entries matching mp3 or /raw ---
 res/-0.mp3
