@@ -7,7 +7,6 @@ import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'pin_hash.dart';
 import 'vault2_crypto.dart';
 import 'vault2_models.dart';
 
@@ -112,7 +111,7 @@ class Vault2Store extends ChangeNotifier {
   // ------------------------------------------------------------ الحالة
   Future<bool> hasPin() async {
     final prefs = await _prefs;
-    return prefs.getString(kPinHash) != null;
+    return prefs.getString(kWrapped) != null;
   }
 
   Future<DateTime?> lockUntil() async {
@@ -147,7 +146,7 @@ class Vault2Store extends ChangeNotifier {
   Future<bool> setup(String pin) async {
     if (!Vault2Pin.isValid(pin)) return false;
     final prefs = await _prefs;
-    if (prefs.getString(kPinHash) != null) return false;
+    if (prefs.getString(kWrapped) != null) return false;
 
     final dek = Vault2Crypto.randomBytes(Vault2Crypto.keyLen);
     final kekSalt = Vault2Crypto.newSalt();
@@ -156,9 +155,6 @@ class Vault2Store extends ChangeNotifier {
     final wrapped = Vault2Crypto.encryptText(dekB64, kek);
     // نتحقق من اللف قبل أي كتابة: لا نكتب مفتاحاً لا يمكن فكّه.
     if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) return false;
-
-    final pinSalt = PinHash.newSalt();
-    final pinHash = await PinHash.hashPinAsync(pin, pinSalt);
 
     _key = dek;
     folders = [];
@@ -169,8 +165,7 @@ class Vault2Store extends ChangeNotifier {
     }
     await prefs.setString(kKekSalt, kekSalt);
     await prefs.setString(kWrapped, wrapped);
-    await prefs.setString(kPinSalt, pinSalt);
-    await prefs.setString(kPinHash, pinHash);
+    await _dropLegacyPinHash(prefs);
     await prefs.setInt(kFails, 0);
     await prefs.remove(kLockUntil);
     notifyListeners();
@@ -189,10 +184,18 @@ class Vault2Store extends ChangeNotifier {
     if (dek == null || dek.length != Vault2Crypto.keyLen) return false;
     if (!await _loadIndex(dek, prefs)) return false;
     _key = dek;
+    await _dropLegacyPinHash(prefs);
     await prefs.setInt(kFails, 0);
     await prefs.remove(kLockUntil);
     notifyListeners();
     return true;
+  }
+
+  /// يمسح هاش PIN القديم (SHA بسيط) من التثبيتات اللي اتعملت قبل التعديل.
+  /// الحماية الحقيقية هي المفتاح المغلّف بـ PBKDF2 فقط.
+  Future<void> _dropLegacyPinHash(SharedPreferences prefs) async {
+    await prefs.remove(kPinHash);
+    await prefs.remove(kPinSalt);
   }
 
   /// فتح بعد نجاح البصمة (المفتاح محفوظ في Keystore).
@@ -233,12 +236,9 @@ class Vault2Store extends ChangeNotifier {
     final wrapped = Vault2Crypto.encryptText(dekB64, kek);
     if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) return false;
 
-    final pinSalt = PinHash.newSalt();
-    final pinHash = await PinHash.hashPinAsync(newPin, pinSalt);
     await prefs.setString(kKekSalt, salt);
     await prefs.setString(kWrapped, wrapped);
-    await prefs.setString(kPinSalt, pinSalt);
-    await prefs.setString(kPinHash, pinHash);
+    await _dropLegacyPinHash(prefs);
     if (prefs.getBool(kBio) == true) await storeKeyForBiometrics();
     notifyListeners();
     return true;

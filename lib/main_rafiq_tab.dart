@@ -569,8 +569,10 @@ class _RafiqTabState extends State<RafiqTab> {
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 18)),
-          const SizedBox(width: 8),
+          if (emoji.isNotEmpty) ...[
+            Text(emoji, style: const TextStyle(fontSize: 18)),
+            const SizedBox(width: 8),
+          ],
           Text(text, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(width: 10),
           Expanded(
@@ -1002,7 +1004,7 @@ class _RafiqTabState extends State<RafiqTab> {
           ),
         ),
         const SizedBox(height: 18),
-        _sectionTitle('✨', 'رحلتك مع رفيق'),
+        _sectionTitle('', 'رحلتك مع رفيق'),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,

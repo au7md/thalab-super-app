@@ -1140,7 +1140,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     } else if (_selectedCategory == 5) {
       msg = 'لا توجد لقطات شاشة ضمن الوسائط المحمّلة';
     } else if (_selectedCategory == 6) {
-      msg = 'ستظهر هنا الصور والفيديوهات التي تعدّلها بالثعلب ✨';
+      msg = 'ستظهر هنا الصور والفيديوهات التي تعدّلها بالثعلب';
     } else if (_selectedCategory == 4) {
       msg = 'لا توجد صور أو فيديوهات في المفضلة بعد 💛\nاضغط النجمة داخل أي صورة لإضافتها';
     } else {
