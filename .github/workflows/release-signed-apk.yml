@@ -1,0 +1,133 @@
+name: Build signed release APK
+
+# يبني APK إصدار موقّع بمفتاح 1.1.0 نفسه من أسرار المستودع، ويتحقق منه
+# (الإصدار، التوقيع، وجود أصوات الأذان) ويكتب تقرير في release-notes/.
+# لا ينشر أي إصدار عام ولا يرفع أي release — النشر خطوة منفصلة بموافقة صريحة.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/release-signed-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.2'
+          cache: true
+
+      - name: Configure release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "::error::KEYSTORE_BASE64 غير موجود في أسرار المستودع"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+          test -s android/app/release.jks || { echo "::error::ملف الـkeystore فاضي"; exit 1; }
+          cat > android/key.properties <<EOF
+          storeFile=release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+          echo "التوقيع مضبوط."
+
+      - name: Dependencies, analyze, test
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter analyze
+          flutter test test/vault2_test.dart
+
+      - name: Build signed release APK
+        run: flutter build apk --release
+
+      - name: Verify the APK
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          test -s "$APK"
+          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          echo "build-tools: $BT"
+          "$BT/aapt" dump badging "$APK" > /tmp/badging.txt
+          grep -E "^package:" /tmp/badging.txt
+          if grep -q 'application-debuggable' /tmp/badging.txt; then
+            echo "::error::الـAPK قابل للتصحيح (debuggable)"; exit 1
+          fi
+          NAME=$(grep -oE "versionName='[^']+'" /tmp/badging.txt | head -1 | cut -d"'" -f2)
+          CODE=$(grep -oE "versionCode='[^']+'" /tmp/badging.txt | head -1 | cut -d"'" -f2)
+          echo "versionName=$NAME versionCode=$CODE"
+          "$BT/apksigner" verify --print-certs "$APK" > /tmp/certs.txt
+          cat /tmp/certs.txt
+          CERT=$(grep -oE 'certificate SHA-256 digest: [0-9a-f]+' /tmp/certs.txt | head -1 | awk '{print $NF}')
+          ADHAN=$(unzip -Z1 "$APK" | grep -c '^res/raw/.*\.mp3$' || true)
+          echo "adhan mp3 in apk: $ADHAN"
+          unzip -Z1 "$APK" | grep '^res/raw/' | head -20
+          ABIS=$(unzip -Z1 "$APK" | grep '^lib/' | cut -d/ -f2 | sort -u | tr '\n' ' ')
+          echo "ABIs: $ABIS"
+          SUM=$(sha256sum "$APK" | cut -d' ' -f1)
+          SIZE=$(stat -c%s "$APK")
+          test "$ADHAN" -ge 10 || { echo "::error::أصوات الأذان ناقصة داخل الـAPK"; exit 1; }
+          {
+            echo "الثعلب $NAME — release APK موقّع"
+            echo "Built $(date -u +%Y-%m-%dT%H:%MZ) · run ${{ github.run_number }}"
+            echo ""
+            echo "Package            $(grep -oE 'package: name=.[^ ]+' /tmp/badging.txt | head -1 | cut -d"'" -f2)"
+            echo "versionName        $NAME"
+            echo "versionCode        $CODE"
+            echo "APK size           $SIZE bytes"
+            echo "APK sha256         $SUM"
+            echo "Signing cert SHA256 $CERT"
+            echo "ABIs               $ABIS"
+            echo "Adhan mp3 in APK   $ADHAN"
+            echo "debuggable         no"
+            echo ""
+            echo "Verification in CI"
+            echo "  - aapt dump badging: package/versionName/versionCode, not debuggable"
+            echo "  - apksigner verify --print-certs: certificate shown above"
+            echo "  - unzip: res/raw/*.mp3 present ($ADHAN files)"
+            echo ""
+            echo "Not published anywhere. Public release is a separate approved step."
+          } > release-notes/$NAME-apk-report.txt
+          cat release-notes/$NAME-apk-report.txt
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Thalab-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Commit the report
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release-notes/
+          git diff --cached --quiet || git commit -m "docs: signed release APK report"
+          git push
