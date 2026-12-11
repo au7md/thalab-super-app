@@ -33,4 +33,4 @@ jobs:
         run: flutter analyze
 
       - name: Tests
-        run: flutter test test/vault2_test.dart
+        run: flutter test
