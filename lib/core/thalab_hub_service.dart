@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'backup_prefs.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -947,7 +948,7 @@ class ThalabHubService extends ChangeNotifier {
     final qPrefs = await SharedPreferences.getInstance();
     final payload = {
       'app': 'Thalab Super App',
-      'version': 2,
+      'version': 3,
       'exportedAt': DateTime.now().toIso8601String(),
       'profile': {
         'userName': userName,
@@ -979,6 +980,9 @@ class ThalabHubService extends ChangeNotifier {
       // الملف نصي غير مشفّر ويمكن مشاركته، والخزنة مشفّرة برقمك فقط.
       'vaultExcluded': true,
       'favoriteTools': favoriteTools,
+      // البند 10: كل إعدادات التطبيق (مواقيت، مؤذن، أذكار، ورد، مظهر، موقع...)
+      // ما عدا أي مفتاح سرّي أو خاص بالخزنة.
+      'prefs': backupSnapshotPrefs(qPrefs),
     };
     return const JsonEncoder.withIndent('  ').convert(payload);
   }
@@ -1090,6 +1094,11 @@ class ThalabHubService extends ChangeNotifier {
           'thalab_fav_tools',
           (decoded['favoriteTools'] as List).map((e) => '$e').toList(),
         );
+      }
+      // الإعدادات الكاملة (نسخة v3 وما بعدها). بتتطبّق بعد الحقول القديمة
+      // عشان أحدث نسخة تكسب لو الملف فيه الاتنين.
+      if (decoded['prefs'] is Map) {
+        await restoreBackupPrefs(prefs, decoded['prefs'] as Map);
       }
       await init(force: true);
       return true;
