@@ -17,24 +17,12 @@ import '../../core/haptics.dart';
 import '../../core/tab_back_guard.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import 'gallery_grid.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
 
 enum _GallerySortType { newest, oldest, nameAsc, nameDesc }
-
-class _DayGroup {
-  final String label;
-  final List<int> indices;
-  _DayGroup(this.label, this.indices);
-}
-
-class _AlbumMeta {
-  final AssetPathEntity path;
-  final int count;
-  final AssetEntity? cover;
-  const _AlbumMeta(this.path, this.count, this.cover);
-}
 
 class GalleryScreen extends StatefulWidget {
   final int initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة
@@ -68,8 +56,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
   int _videoTotal = 0;
 
   // الألبومات
-  List<_AlbumMeta> _albums = [];
-  _AlbumMeta? _selectedAlbum;
+  List<AlbumMeta> _albums = [];
+  AlbumMeta? _selectedAlbum;
   List<AssetEntity> _albumAssets = [];
   int _albumTotal = 0;
 
@@ -272,13 +260,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
       });
 
       // الألبومات: عدد + غلاف مرة واحدة (بدل FutureBuilder يتكرر مع كل إعادة بناء)
-      final metas = <_AlbumMeta>[];
+      final metas = <AlbumMeta>[];
       for (final p in paths) {
         try {
           final c = await p.assetCountAsync;
           if (c == 0) continue;
           final first = await p.getAssetListRange(start: 0, end: 1);
-          metas.add(_AlbumMeta(p, c, first.isEmpty ? null : first.first));
+          metas.add(AlbumMeta(p, c, first.isEmpty ? null : first.first));
         } catch (e) {
           debugPrint('album meta: $e');
         }
@@ -340,7 +328,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     }
   }
 
-  Future<void> _openAlbum(_AlbumMeta meta) async {
+  Future<void> _openAlbum(AlbumMeta meta) async {
     setState(() {
       _selectedAlbum = meta;
       _isLoading = true;
@@ -863,7 +851,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
               onPressed: () => setState(() => _selectedAlbum = null),
             )
           : null,
-      title: Text(_inAlbumView ? _albumTitle(_selectedAlbum!) : 'المعرض الذكي'),
+      title: Text(_inAlbumView ? galleryAlbumTitle(_selectedAlbum!) : 'المعرض الذكي'),
       actions: [
         IconButton(
           tooltip: 'بحث',
@@ -923,8 +911,6 @@ class _GalleryScreenState extends State<GalleryScreen> {
     );
   }
 
-  String _albumTitle(_AlbumMeta m) => m.path.isAll ? 'كل الوسائط' : m.path.name;
-
   Widget _buildBody(List<AssetEntity> list) {
     final showAlbums = _selectedCategory == 3 && _selectedAlbum == null;
     // لو المحتوى المفلتر (فيديوهات/بحث...) أقصر من الشاشة نكمّل التحميل تلقائيًا
@@ -932,7 +918,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       if (!mounted || showAlbums || _loadingMore || !_hasMoreToLoad) return;
       if (_scroll.hasClients && _scroll.position.maxScrollExtent < 700) _loadMore();
     });
-    final groups = (!showAlbums && list.isNotEmpty && !_flatSort) ? _groupByDay(list) : <_DayGroup>[];
+    final groups = (!showAlbums && list.isNotEmpty && !_flatSort) ? _groupByDay(list) : <DayGroup>[];
 
     return Listener(
       onPointerDown: _onPointerDown,
@@ -976,7 +962,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   sliver: SliverMainAxisGroup(
                     slivers: [
                       for (final g in groups) ...[
-                        SliverToBoxAdapter(child: _dayHeader(g, list)),
+                        SliverToBoxAdapter(
+                          child: GalleryDayHeader(
+                            group: g,
+                            allSelected: _isSelectionMode &&
+                                g.indices.every((i) => _selected.containsKey(list[i].id)),
+                            selectionMode: _isSelectionMode,
+                            onToggleDay: () => _toggleDay(list, g.indices),
+                          ),
+                        ),
                         _gridSliver(list, g.indices),
                       ],
                     ],
@@ -1211,13 +1205,6 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   /// صيغة عربية صحيحة للعدد: عنصر / عنصران / 3 عناصر / 11 عنصراً
-  String _countAr(int n) {
-    if (n == 0) return 'فارغ';
-    if (n == 1) return 'عنصر واحد';
-    if (n == 2) return 'عنصران';
-    if (n >= 3 && n <= 10) return '$n عناصر';
-    return '$n عنصراً';
-  }
 
   Widget _albumsSliver() {
     if (_albums.isEmpty) {
@@ -1265,7 +1252,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _albumTitle(meta),
+                              galleryAlbumTitle(meta),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
@@ -1278,7 +1265,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
-                                _countAr(meta.count),
+                                galleryCountAr(meta.count),
                                 style: TextStyle(
                                     color: ThalabTheme.foxOrange, fontSize: 11, fontWeight: FontWeight.w700),
                               ),
@@ -1298,14 +1285,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
     );
   }
 
-  List<_DayGroup> _groupByDay(List<AssetEntity> list) {
-    final groups = <_DayGroup>[];
+  List<DayGroup> _groupByDay(List<AssetEntity> list) {
+    final groups = <DayGroup>[];
     String? lastKey;
     for (var i = 0; i < list.length; i++) {
       final d = list[i].createDateTime;
       final key = '${d.year}-${d.month}-${d.day}';
       if (key != lastKey) {
-        groups.add(_DayGroup(_dayLabel(d), <int>[]));
+        groups.add(DayGroup(galleryDayLabel(d), <int>[]));
         lastKey = key;
       }
       groups.last.indices.add(i);
@@ -1321,149 +1308,22 @@ class _GalleryScreenState extends State<GalleryScreen> {
         crossAxisSpacing: 4,
       ),
       delegate: SliverChildBuilderDelegate(
-        (context, j) => _mediaTile(list, indices[j]),
+        (context, j) => GalleryMediaTile(
+          asset: list[indices[j]],
+          isFav: _favoriteIds.contains(list[indices[j]].id),
+          isSelected: _selected.containsKey(list[indices[j]].id),
+          selectionMode: _isSelectionMode,
+          columns: _gridColumns,
+          onToggle: _toggleSelection,
+          onOpen: () => _openViewer(list, indices[j]),
+        ),
         childCount: indices.length,
       ),
     );
   }
 
-  Widget _dayHeader(_DayGroup g, List<AssetEntity> list) {
-    final allSel = _isSelectionMode && g.indices.every((i) => _selected.containsKey(list[i].id));
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onLongPress: () => _toggleDay(list, g.indices),
-      onTap: _isSelectionMode ? () => _toggleDay(list, g.indices) : null,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
-        child: Row(
-          children: [
-            Text(g.label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900)),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text('${g.indices.length}',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
-            ),
-            const SizedBox(width: 10),
-            Expanded(child: Container(height: 1.2, color: ThalabTheme.foxOrange.withValues(alpha: 0.2))),
-            if (_isSelectionMode) ...[
-              const SizedBox(width: 8),
-              Icon(
-                allSel ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                size: 22,
-                color: allSel ? ThalabTheme.foxOrange : thalabMuted(context),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 
-  String _dayLabel(DateTime d) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final day = DateTime(d.year, d.month, d.day);
-    final diff = (today.difference(day).inHours / 24).round();
-    if (diff == 0) return 'اليوم';
-    if (diff == 1) return 'أمس';
-    if (diff == 2) return 'أول أمس';
-    if (diff < 7) return 'منذ $diff أيام';
-    return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
-  }
 
-  String _formatDuration(int seconds) {
-    final h = seconds ~/ 3600;
-    final m = ((seconds % 3600) ~/ 60).toString().padLeft(2, '0');
-    final s = (seconds % 60).toString().padLeft(2, '0');
-    return h > 0 ? '$h:$m:$s' : '$m:$s';
-  }
-
-  Widget _mediaTile(List<AssetEntity> list, int index) {
-    final asset = list[index];
-    final isVideo = asset.type == AssetType.video;
-    final isFav = _favoriteIds.contains(asset.id);
-    final isSelected = _selected.containsKey(asset.id);
-    // مصغّرة أكبر لما الأعمدة قليلة
-    final thumbSize = _gridColumns <= 2 ? 480 : (_gridColumns == 3 ? 340 : 240);
-
-    return PressableScale(
-      pressedScale: 0.94,
-      haptic: false,
-      onLongPress: () => _toggleSelection(asset),
-      onTap: () {
-        if (_isSelectionMode) {
-          _toggleSelection(asset);
-        } else {
-          _openViewer(list, index);
-        }
-      },
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(11),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            AnimatedScale(
-              scale: isSelected ? 0.86 : 1.0,
-              duration: const Duration(milliseconds: 150),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(isSelected ? 10 : 0),
-                child: AssetThumb(asset: asset, size: thumbSize),
-              ),
-            ),
-            if (isVideo)
-              PositionedDirectional(
-                bottom: 5,
-                end: 5,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.68),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 13),
-                      const SizedBox(width: 2),
-                      Text(
-                        _formatDuration(asset.duration),
-                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            if (isFav && !isSelected)
-              const PositionedDirectional(
-                top: 5,
-                start: 5,
-                child: Icon(Icons.favorite_rounded, color: Colors.redAccent, size: 16,
-                    shadows: [Shadow(color: Colors.black54, blurRadius: 4)]),
-              ),
-            if (_isSelectionMode)
-              PositionedDirectional(
-                top: 5,
-                end: 5,
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isSelected ? ThalabTheme.foxOrange : Colors.black26,
-                    border: Border.all(color: Colors.white, width: 1.6),
-                  ),
-                  padding: const EdgeInsets.all(2),
-                  child: Icon(Icons.check_rounded, size: 14, color: isSelected ? Colors.white : Colors.transparent),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _PinnedBarDelegate extends SliverPersistentHeaderDelegate {
