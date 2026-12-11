@@ -1,7 +1,5 @@
 package com.au7md.thalab_app
 
-// الصوت المدمج الافتراضي — لازم يطابق AdhanSounds.bundledId في Dart.
-private const val BUNDLED_ADHAN = "haram"
 
 import android.app.AlarmManager
 import android.app.Notification
@@ -34,6 +32,9 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONArray
 import org.json.JSONObject
+
+// الصوت المدمج الافتراضي — لازم يطابق AdhanSounds.bundledId في Dart.
+private const val BUNDLED_ADHAN = "haram"
 
 // =============================================================================
 // نظام الأذان الأصلي (Native): منبه دقيق -> مستقبل -> خدمة أمامية تشغّل الصوت.
