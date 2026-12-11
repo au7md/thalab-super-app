@@ -1,0 +1,82 @@
+الثعلب — تقرير APK الإصدار
+Built 2026-12-11T17:08Z · run 8
+
+OK: الملف موجود (106933133 bytes)
+APK size           106933133 bytes
+APK sha256         7c7ee07530e2328623b86aa78622c77cb475bf0ba5ed500fc72e8edb5d482af7
+
+build-tools        /usr/local/lib/android/sdk/build-tools/37.0.0
+
+package            com.au7md.thalab_app
+versionName        1.1.1
+versionCode        2
+OK: aapt قرأ اسم الإصدار ورقمه
+OK: غير قابل للتصحيح (debuggable = لا)
+--- badging (first 5 lines) ---
+package: name='com.au7md.thalab_app' versionCode='2' versionName='1.1.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_FINE_LOCATION'
+
+signing cert       8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49
+OK: التوقيع سليم (apksigner verify)
+
+adhan mp3 in apk   0
+entries in apk: 635
+res/ entries in apk: 495
+any mp3 entry:
+  res/-0.mp3
+  res/-S.mp3
+  res/3v.mp3
+  res/Nx.mp3
+  res/U6.mp3
+  res/XX.mp3
+  res/jX.mp3
+  res/kS.mp3
+  res/sl.mp3
+  res/tA.mp3
+first 25 entries:
+  META-INF/com/android/build/gradle/app-metadata.properties
+  META-INF/version-control-info.textproto
+  assets/dexopt/baseline.prof
+  assets/dexopt/baseline.profm
+  classes.dex
+  classes2.dex
+  classes3.dex
+  classes4.dex
+  classes5.dex
+  lib/arm64-v8a/libapp.so
+  lib/arm64-v8a/libdartjni.so
+  lib/arm64-v8a/libdatastore_shared_counter.so
+  lib/arm64-v8a/libflutter.so
+  lib/armeabi-v7a/libapp.so
+  lib/armeabi-v7a/libdartjni.so
+  lib/armeabi-v7a/libdatastore_shared_counter.so
+  lib/armeabi-v7a/libflutter.so
+  lib/x86_64/libapp.so
+  lib/x86_64/libdartjni.so
+  lib/x86_64/libdatastore_shared_counter.so
+  lib/x86_64/libflutter.so
+  assets/flutter_assets/AssetManifest.bin
+  assets/flutter_assets/FontManifest.json
+  assets/flutter_assets/NOTICES.Z
+  assets/flutter_assets/NativeAssetsManifest.json
+  res/-0.mp3
+  res/-8.xml
+  res/-B.png
+  res/-N.png
+  res/-S.mp3
+  res/-p.png
+  res/0E.xml
+  res/0M.xml
+grep: write error: Broken pipe
+::error::أصوات الأذان ناقصة داخل الـAPK (وجدت 0)
+
+ABIs               arm64-v8a armeabi-v7a x86_64 
+OK: lib/arm64-v8a موجود
+OK: lib/armeabi-v7a موجود
+OK: lib/x86_64 موجود
+
+النتيجة: فيه فحوص فشلت — شوف السطور اللي قبلها.
+--- report written to release-notes/1.1.1-apk-report.txt ---

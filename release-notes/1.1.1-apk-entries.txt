@@ -1,0 +1,71 @@
+APK: build/app/outputs/flutter-apk/app-release.apk
+-rw-r--r-- 1 runner runner 106933133 Dec 11 17:08 build/app/outputs/flutter-apk/app-release.apk
+
+--- res/raw state on disk after the build ---
+total 18380
+-rw-r--r-- 1 runner runner  465224 Dec 11 17:00 abdul_basit.mp3
+-rw-r--r-- 1 runner runner 2405983 Dec 11 17:00 fajr_egypt.mp3
+-rw-r--r-- 1 runner runner 1567897 Dec 11 17:00 fajr_kuwait.mp3
+-rw-r--r-- 1 runner runner 3078763 Dec 11 17:00 hamad_daghreeri.mp3
+-rw-r--r-- 1 runner runner 5652008 Dec 11 17:00 hamza_majali.mp3
+-rw-r--r-- 1 runner runner  472589 Dec 11 17:00 haram.mp3
+-rw-r--r-- 1 runner runner     155 Dec 11 16:59 keep.xml
+-rw-r--r-- 1 runner runner 1931082 Dec 11 17:00 mishary_afasy.mp3
+-rw-r--r-- 1 runner runner  739896 Dec 11 17:00 mustafa_ismail.mp3
+-rw-r--r-- 1 runner runner 2117341 Dec 11 17:00 nasser_qatami.mp3
+-rw-r--r-- 1 runner runner  370280 Dec 11 17:00 nour_maghribi.mp3
+
+--- entries matching mp3 or /raw ---
+res/-0.mp3
+res/-S.mp3
+res/3v.mp3
+res/Nx.mp3
+res/U6.mp3
+res/XX.mp3
+res/jX.mp3
+res/kS.mp3
+res/sl.mp3
+res/tA.mp3
+
+--- total entries: 635 ---
+--- first 40 entries ---
+META-INF/com/android/build/gradle/app-metadata.properties
+META-INF/version-control-info.textproto
+assets/dexopt/baseline.prof
+assets/dexopt/baseline.profm
+classes.dex
+classes2.dex
+classes3.dex
+classes4.dex
+classes5.dex
+lib/arm64-v8a/libapp.so
+lib/arm64-v8a/libdartjni.so
+lib/arm64-v8a/libdatastore_shared_counter.so
+lib/arm64-v8a/libflutter.so
+lib/armeabi-v7a/libapp.so
+lib/armeabi-v7a/libdartjni.so
+lib/armeabi-v7a/libdatastore_shared_counter.so
+lib/armeabi-v7a/libflutter.so
+lib/x86_64/libapp.so
+lib/x86_64/libdartjni.so
+lib/x86_64/libdatastore_shared_counter.so
+lib/x86_64/libflutter.so
+assets/flutter_assets/AssetManifest.bin
+assets/flutter_assets/FontManifest.json
+assets/flutter_assets/NOTICES.Z
+assets/flutter_assets/NativeAssetsManifest.json
+assets/flutter_assets/assets/google_fonts/Amiri-Bold.ttf
+assets/flutter_assets/assets/google_fonts/Amiri-Regular.ttf
+assets/flutter_assets/assets/google_fonts/AmiriQuran-Regular.ttf
+assets/flutter_assets/assets/google_fonts/OFL-Amiri.txt
+assets/flutter_assets/assets/google_fonts/OFL-AmiriQuran.txt
+assets/flutter_assets/assets/google_fonts/OFL-ReadexPro.txt
+assets/flutter_assets/assets/google_fonts/ReadexPro-Bold.ttf
+assets/flutter_assets/assets/google_fonts/ReadexPro-Medium.ttf
+assets/flutter_assets/assets/google_fonts/ReadexPro-Regular.ttf
+assets/flutter_assets/assets/images/app_logo.png
+assets/flutter_assets/assets/images/fox_head.png
+assets/flutter_assets/fonts/MaterialIcons-Regular.otf
+assets/flutter_assets/shaders/ink_sparkle.frag
+assets/flutter_assets/shaders/stretch_effect.frag
+assets/shaders/fragment_shader_alpha_scale_es2.glsl
