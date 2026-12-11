@@ -81,20 +81,30 @@ else
 fi
 
 say ""
-ADHAN=$(unzip -Z1 "$APK" 2>/dev/null | grep -c '^res/raw/.*\.mp3$')
-say "adhan mp3 in apk   ${ADHAN:-0}"
-unzip -Z1 "$APK" 2>/dev/null | grep '^res/raw/' | head -20 | while read -r l; do say "  $l"; done
-say "entries in apk: $(unzip -Z1 "$APK" 2>/dev/null | wc -l)"
-say "res/ entries in apk: $(unzip -Z1 "$APK" 2>/dev/null | grep -c '^res/')"
-say "any mp3 entry:"
-unzip -Z1 "$APK" 2>/dev/null | grep -i "mp3" | head -12 | while read -r l; do say "  $l"; done
-say "first 25 entries:"
-unzip -Z1 "$APK" 2>/dev/null | head -25 | while read -r l; do say "  $l"; done
-unzip -Z1 "$APK" 2>/dev/null | grep '^res/' | head -8 | while read -r l; do say "  $l"; done
-if [ "${ADHAN:-0}" -ge 10 ]; then
-  pass "أصوات الأذان موجودة داخل الـAPK ($ADHAN ملف)"
+# ملاحظة: بناء الإصدار بيقصّر مسارات الموارد (res/raw/abdul_basit.mp3 -> res/-0.mp3)،
+# فالملفات مش هتظهر بالاسم الأصلي في الـzip. الفحص الصحيح: عدد ملفات mp3 في الـAPK،
+# وأسماء الموارد في جدول الموارد نفسه (اللي الكود بيوصلها بيه وقت التشغيل).
+MP3FILES=$(unzip -Z1 "$APK" 2>/dev/null | grep -c '\.mp3$')
+say "mp3 files in apk  ${MP3FILES:-0}"
+if [ "${MP3FILES:-0}" -ge 10 ]; then
+  pass "10 ملفات صوت (أو أكثر) موجودة داخل الـAPK"
 else
-  fail "أصوات الأذان ناقصة داخل الـAPK (وجدت ${ADHAN:-0})"
+  fail "ملفات الصوت ناقصة داخل الـAPK (وجدت ${MP3FILES:-0})"
+fi
+
+EXPECTED="abdul_basit fajr_egypt fajr_kuwait hamad_daghreeri hamza_majali haram mishary_afasy mustafa_ismail nasser_qatami nour_maghribi"
+if [ -n "${BT:-}" ] && [ -x "$BT/aapt" ]; then
+  "$BT/aapt" dump resources "$APK" > /tmp/res.txt 2>&1 || true
+  MISSING=""
+  for NAME in $EXPECTED; do
+    grep -q "raw/$NAME" /tmp/res.txt || MISSING="$MISSING $NAME"
+  done
+  if [ -z "$MISSING" ]; then
+    pass "كل أسماء موارد الأذان موجودة في جدول الموارد (raw/<name>)"
+  else
+    fail "أسماء موارد ناقصة:$MISSING"
+  fi
+  say "raw resource names in table: $(grep -c 'raw/' /tmp/res.txt)"
 fi
 
 say ""
