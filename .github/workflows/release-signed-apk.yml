@@ -63,8 +63,27 @@ jobs:
           flutter analyze
           flutter test test/vault2_test.dart
 
+      - name: Copy adhan sounds into res/raw
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          cp assets/audio/adhan/*.mp3 android/app/src/main/res/raw/
+          ls android/app/src/main/res/raw/ | wc -l
+
       - name: Build signed release APK
-        run: flutter build apk --release
+        run: |
+          set +e
+          flutter build apk --release > /tmp/build.log 2>&1
+          RC=$?
+          tail -40 /tmp/build.log
+          if [ $RC -ne 0 ]; then
+            {
+              echo "BUILD FAILED (exit $RC)"
+              echo ""
+              tail -80 /tmp/build.log
+            } > release-notes/1.1.1-build-error.txt
+            echo "::error::بناء الـAPK فشل — التفاصيل في release-notes/1.1.1-build-error.txt"
+          fi
+          exit $RC
 
       - name: Verify the APK
         run: |
