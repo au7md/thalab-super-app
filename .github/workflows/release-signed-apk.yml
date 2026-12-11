@@ -137,13 +137,42 @@ jobs:
           } > "$OUT"
           cat "$OUT"
 
-      - name: Upload the APKs
+      # كل معمارية artifact لوحدها: المستخدم بينزّل النسخة اللي تخصّه بس،
+      # مش zip واحد فيه الأربعة (كان 89.8 ميجا).
+      - name: Upload arm64-v8a
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Thalab-1.1.1-apks
-          path: dist/*.apk
-          if-no-files-found: warn
+          name: Thalab-1.1.1-arm64-v8a
+          path: dist/Thalab-1.1.1-arm64-v8a.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload armeabi-v7a
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Thalab-1.1.1-armeabi-v7a
+          path: dist/Thalab-1.1.1-armeabi-v7a.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload x86_64
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Thalab-1.1.1-x86_64
+          path: dist/Thalab-1.1.1-x86_64.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload universal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Thalab-1.1.1-universal
+          path: dist/Thalab-1.1.1-universal.apk
+          if-no-files-found: error
           retention-days: 7
 
       - name: Commit the report
@@ -167,4 +196,4 @@ jobs:
 
 # trigger: adhan copy fix
 
-# trigger: adhan download-on-demand (item 9, const after imports)
+# trigger: per-architecture artifacts
