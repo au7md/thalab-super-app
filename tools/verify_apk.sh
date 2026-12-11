@@ -6,6 +6,8 @@ set -uo pipefail
 
 APK=${1:-build/app/outputs/flutter-apk/app-release.apk}
 OUT=${2:-release-notes/1.1.1-apk-report.txt}
+# قائمة المعماريات المتوقعة في هذا الـAPK (للنسخ المقسومة: معمارية واحدة)
+EXPECT_ABIS=${3:-"arm64-v8a armeabi-v7a x86_64"}
 mkdir -p "$(dirname "$OUT")"
 
 FAILED=0
@@ -110,7 +112,7 @@ fi
 say ""
 ABIS=$(unzip -Z1 "$APK" 2>/dev/null | grep '^lib/' | cut -d/ -f2 | sort -u | tr '\n' ' ')
 say "ABIs               ${ABIS:-none}"
-for ABI in arm64-v8a armeabi-v7a x86_64; do
+for ABI in $EXPECT_ABIS; do
   if unzip -Z1 "$APK" 2>/dev/null | grep -qx "lib/$ABI/libflutter.so"; then
     pass "lib/$ABI موجود"
   else

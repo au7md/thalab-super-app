@@ -54,9 +54,14 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
-            // R8/resource shrinking مقفولين عن قصد (زي ما كان الـCI بيعمل)
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // R8 + تقليص الموارد. القواعد في proguard-rules.pro،
+            // وأصوات الأذان محمية بـres/raw/keep.xml (tools:keep="@raw/*").
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }

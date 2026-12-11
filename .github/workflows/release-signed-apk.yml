@@ -69,75 +69,81 @@ jobs:
           ls -l android/app/src/main/res/raw | head -4
           md5sum android/app/src/main/res/raw/*.mp3 | md5sum
 
-      - name: Build signed release APK
+      - name: Build universal + split release APKs
         run: |
           set +e
           RC=1
           for attempt in 1 2 3; do
             echo "--- attempt $attempt ---"
-            flutter build apk --release > /tmp/build.log 2>&1
+            flutter build apk --release > /tmp/build.log 2>&1 && RC=0 && break
             RC=$?
-            if [ $RC -eq 0 ]; then break; fi
-            echo "attempt $attempt failed (exit $RC)"
-            tail -5 /tmp/build.log
-            sleep 20
+            echo "universal attempt $attempt failed (exit $RC)"; tail -5 /tmp/build.log; sleep 20
           done
-          tail -40 /tmp/build.log
-          echo "--- raw dir after build ---"
-          ls -l android/app/src/main/res/raw | head -4 || true
-          md5sum android/app/src/main/res/raw/*.mp3 2>/dev/null | md5sum || true
           if [ $RC -eq 0 ]; then
+            mkdir -p dist
+            cp build/app/outputs/flutter-apk/app-release.apk dist/Thalab-1.1.1-universal.apk
+            flutter build apk --release --split-per-abi >> /tmp/build.log 2>&1 || RC=$?
+          fi
+          if [ $RC -eq 0 ]; then
+            cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk   dist/Thalab-1.1.1-arm64-v8a.apk
+            cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk dist/Thalab-1.1.1-armeabi-v7a.apk
+            cp build/app/outputs/flutter-apk/app-x86_64-release.apk      dist/Thalab-1.1.1-x86_64.apk
             rm -f release-notes/1.1.1-build-error.txt
           else
-            {
-              echo "BUILD FAILED (exit $RC)"
-              echo ""
-              tail -80 /tmp/build.log
-            } > release-notes/1.1.1-build-error.txt
+            { echo "BUILD FAILED (exit $RC)"; echo ""; tail -80 /tmp/build.log; } > release-notes/1.1.1-build-error.txt
             echo "::error::بناء الـAPK فشل — التفاصيل في release-notes/1.1.1-build-error.txt"
           fi
+          tail -20 /tmp/build.log
+          ls -l dist 2>/dev/null || true
           exit $RC
 
-      - name: Inspect the APK contents
+      - name: Verify every APK
         if: always()
         run: |
           set +e
-          APK=build/app/outputs/flutter-apk/app-release.apk
-          OUT=release-notes/1.1.1-apk-entries.txt
+          FAIL=0
+          if [ -f dist/Thalab-1.1.1-universal.apk ]; then
+            bash tools/verify_apk.sh dist/Thalab-1.1.1-universal.apk release-notes/1.1.1-apk-report-universal.txt "arm64-v8a armeabi-v7a x86_64" || FAIL=1
+          fi
+          if [ -f dist/Thalab-1.1.1-arm64-v8a.apk ]; then
+            bash tools/verify_apk.sh dist/Thalab-1.1.1-arm64-v8a.apk release-notes/1.1.1-apk-report-arm64-v8a.txt "arm64-v8a" || FAIL=1
+          fi
+          if [ -f dist/Thalab-1.1.1-armeabi-v7a.apk ]; then
+            bash tools/verify_apk.sh dist/Thalab-1.1.1-armeabi-v7a.apk release-notes/1.1.1-apk-report-armeabi-v7a.txt "armeabi-v7a" || FAIL=1
+          fi
+          if [ -f dist/Thalab-1.1.1-x86_64.apk ]; then
+            bash tools/verify_apk.sh dist/Thalab-1.1.1-x86_64.apk release-notes/1.1.1-apk-report-x86_64.txt "x86_64" || FAIL=1
+          fi
+          exit $FAIL
+
+      - name: Size summary
+        if: always()
+        run: |
+          set +e
+          OUT=release-notes/1.1.1-apk-sizes.txt
           {
-            echo "APK: $APK"
-            ls -l "$APK" || true
+            echo "أحجام نسخ 1.1.1 ($(date -u +%Y-%m-%dT%H:%MZ))"
             echo ""
-            echo "--- res/raw state on disk after the build ---"
-            ls -l android/app/src/main/res/raw || true
+            for f in dist/*.apk; do
+              [ -f "$f" ] || continue
+              printf "%-40s %12s bytes  %6.1f MB  %s\n" "$(basename "$f")" "$(stat -c%s "$f")" "$(echo "scale=2; $(stat -c%s "$f")/1048576" | bc)" "$(sha256sum "$f" | cut -d' ' -f1)"
+            done
             echo ""
-            echo "--- entries matching mp3 or /raw ---"
-            unzip -Z1 "$APK" | grep -iE 'mp3|/raw' || echo "(none)"
-            echo ""
-            echo "--- total entries: $(unzip -Z1 "$APK" | wc -l) ---"
-            echo "--- first 40 entries ---"
-            unzip -Z1 "$APK" | head -40
-          } > "$OUT" 2>&1
+            echo "ملفات lib داخل كل نسخة:"
+            for f in dist/*.apk; do
+              [ -f "$f" ] || continue
+              echo "  $(basename "$f"): $(unzip -Z1 "$f" | grep -c '^lib/') ملف"
+            done
+          } > "$OUT"
           cat "$OUT"
 
-      - name: Verify the APK
-        if: always()
-        continue-on-error: true
-        run: |
-          set +e
-          bash tools/verify_apk.sh build/app/outputs/flutter-apk/app-release.apk release-notes/1.1.1-apk-report.txt > /tmp/verify.log 2>&1
-          RC=$?
-          cat /tmp/verify.log
-          cp /tmp/verify.log release-notes/1.1.1-verify-log.txt
-          exit $RC
-
-      - name: Upload the APK
+      - name: Upload the APKs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Thalab-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
+          name: Thalab-1.1.1-apks
+          path: dist/*.apk
+          if-no-files-found: warn
           retention-days: 7
 
       - name: Commit the report
