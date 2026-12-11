@@ -1,9 +1,9 @@
 الثعلب — تقرير APK الإصدار
-Built 2026-12-11T17:29Z · run 10
+Built 2026-12-11T18:36Z · run 15
 
-OK:   الملف موجود (49334187 bytes)
-APK size           49334187 bytes
-APK sha256         44a60982046f57674b75d64770f2de617b01be565b2a56b48ede31dbdf17dcd5
+OK:   الملف موجود (31086927 bytes)
+APK size           31086927 bytes
+APK sha256         48b1b90a741688023ec55f984c1b9da4e061e9b24bcfd3d5b58d84ec43c53fd7
 
 build-tools        /usr/local/lib/android/sdk/build-tools/37.0.0
 
@@ -17,10 +17,10 @@ OK:   غير قابل للتصحيح (debuggable = لا)
 signing cert       8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49
 OK:   التوقيع سليم (apksigner verify)
 
-mp3 files in apk  10
-OK:   10 ملفات صوت (أو أكثر) موجودة داخل الـAPK
+mp3 files in apk  1
+OK:   صوت أذان مدمج واحد داخل الـAPK (تنزيل عند الطلب للباقي)
 OK:   كل أسماء موارد الأذان موجودة في جدول الموارد (raw/<name>)
-raw resource names in table: 22
+raw resource names in table: 4
 
 ABIs               armeabi-v7a 
 OK:   lib/armeabi-v7a موجود
