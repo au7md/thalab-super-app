@@ -14,20 +14,13 @@ import '../../core/theme.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/ui_kit.dart';
+import 'prayer_location_sheet.dart';
+import 'prayer_times_ui.dart';
 import 'notifications_hub_screen.dart';
 import 'qibla_screen.dart';
 import 'quran_screen.dart';
 import 'adhkar_screen.dart';
 import 'hijri_events_screen.dart';
-
-class OfflineCityPreset {
-  final String name;
-  final String country;
-  final double lat;
-  final double lng;
-
-  const OfflineCityPreset(this.name, this.country, this.lat, this.lng);
-}
 
 class PrayerTimesScreen extends StatefulWidget {
   final int initialTab;
@@ -69,7 +62,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   final GlobalKey _trackerKey = GlobalKey();
   final Set<String> _openDetails = <String>{};
 
-
   static const List<String> _hijriMonthsAr = [
     'محرم',
     'صفر',
@@ -83,43 +75,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     'شوال',
     'ذو القعدة',
     'ذو الحجة',
-  ];
-
-  static const List<OfflineCityPreset> _offlineCities = [
-    OfflineCityPreset('القاهرة', 'مصر', 30.0444, 31.2357),
-    OfflineCityPreset('الجيزة', 'مصر', 30.0131, 31.2089),
-    OfflineCityPreset('الإسكندرية', 'مصر', 31.2001, 29.9187),
-    OfflineCityPreset('القليوبية (بنها)', 'مصر', 30.4591, 31.1786),
-    OfflineCityPreset('الشرقية (الزقازيق)', 'مصر', 30.5877, 31.5020),
-    OfflineCityPreset('الدقهلية (المنصورة)', 'مصر', 31.0409, 31.3785),
-    OfflineCityPreset('الغربية (طنطا)', 'مصر', 30.7865, 31.0004),
-    OfflineCityPreset('المنوفية (شبين الكوم)', 'مصر', 30.5586, 31.0118),
-    OfflineCityPreset('البحيرة (دمنهور)', 'مصر', 31.0341, 30.4682),
-    OfflineCityPreset('كفر الشيخ', 'مصر', 31.1107, 30.9388),
-    OfflineCityPreset('دمياط', 'مصر', 31.4175, 31.8144),
-    OfflineCityPreset('بورسعيد', 'مصر', 31.2653, 32.3019),
-    OfflineCityPreset('الإسماعيلية', 'مصر', 30.5965, 32.2715),
-    OfflineCityPreset('السويس', 'مصر', 29.9668, 32.5498),
-    OfflineCityPreset('الفيوم', 'مصر', 29.3084, 30.8428),
-    OfflineCityPreset('بني سويف', 'مصر', 29.0661, 31.0994),
-    OfflineCityPreset('المنيا', 'مصر', 28.1099, 30.7503),
-    OfflineCityPreset('أسيوط', 'مصر', 27.1783, 31.1859),
-    OfflineCityPreset('سوهاج', 'مصر', 26.5591, 31.6957),
-    OfflineCityPreset('قنا', 'مصر', 26.1551, 32.7160),
-    OfflineCityPreset('الأقصر', 'مصر', 25.6872, 32.6396),
-    OfflineCityPreset('أسوان', 'مصر', 24.0889, 32.8998),
-    OfflineCityPreset('البحر الأحمر (الغردقة)', 'مصر', 27.2579, 33.8116),
-    OfflineCityPreset('الوادي الجديد (الخارجة)', 'مصر', 25.4390, 30.5586),
-    OfflineCityPreset('مطروح (مرسى مطروح)', 'مصر', 31.3543, 27.2373),
-    OfflineCityPreset('شمال سيناء (العريش)', 'مصر', 31.1321, 33.8033),
-    OfflineCityPreset('جنوب سيناء (الطور)', 'مصر', 28.2417, 33.6222),
-    OfflineCityPreset('مكة المكرمة', 'السعودية', 21.4225, 39.8262),
-    OfflineCityPreset('المدينة المنورة', 'السعودية', 24.4672, 39.6111),
-    OfflineCityPreset('الرياض', 'السعودية', 24.7136, 46.6753),
-    OfflineCityPreset('دبي', 'الإمارات', 25.2048, 55.2708),
-    OfflineCityPreset('عمّان', 'الأردن', 31.9454, 35.9284),
-    OfflineCityPreset('الكويت', 'الكويت', 29.3759, 47.9774),
-    OfflineCityPreset('الدوحة', 'قطر', 25.2854, 51.5310),
   ];
 
   @override
@@ -199,9 +154,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   String _nearestOfflineCityName(double lat, double lng) {
-    OfflineCityPreset best = _offlineCities.first;
+    OfflineCityPreset best = offlineCityPresets.first;
     double bestDist = double.infinity;
-    for (final c in _offlineCities) {
+    for (final c in offlineCityPresets) {
       final dLat = c.lat - lat;
       final dLng = c.lng - lng;
       final dist = dLat * dLat + dLng * dLng;
@@ -311,204 +266,23 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   void _openLocationSelectorSheet() {
-    String query = '';
-    showModalBottomSheet(
+    showPrayerLocationSheet(
       context: context,
-      backgroundColor: _cardBg,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          final filtered = _offlineCities
-              .where((c) => c.name.contains(query.trim()) || c.country.contains(query.trim()))
-              .toList();
-
-          return DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: 0.72,
-            maxChildSize: 0.9,
-            minChildSize: 0.45,
-            builder: (_, scrollController) => Padding(
-              padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'تحديد الموقع (أونلاين / أوفلاين)',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          color: _textColor,
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => Navigator.pop(ctx),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: ThalabTheme.foxOrange,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(0, 46),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      _updateLocationOnline();
-                    },
-                    icon: const Icon(Icons.my_location_rounded),
-                    label: const Text('تحديد موقعي تلقائياً عبر GPS'),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    decoration: InputDecoration(
-                      hintText: 'ابحث عن محافظتك أو مدينتك (بدون إنترنت)...',
-                      prefixIcon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
-                      filled: true,
-                      fillColor: _innerBg,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                    onChanged: (val) => setSheetState(() => query = val),
-                  ),
-                  const SizedBox(height: 10),
-                  Expanded(
-                    child: ListView.separated(
-                      controller: scrollController,
-                      itemCount: filtered.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 6),
-                      itemBuilder: (context, index) {
-                        final city = filtered[index];
-                        final fullLabel = '${city.name}، ${city.country}';
-                        final isSelected = _locationLabel.startsWith(fullLabel);
-                        return ListTile(
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                          tileColor: isSelected
-                              ? ThalabTheme.foxOrange.withValues(alpha: 0.12)
-                              : _innerBg,
-                          leading: Icon(
-                            Icons.location_city_rounded,
-                            color: isSelected ? ThalabTheme.foxOrange : thalabMuted(context),
-                          ),
-                          title: Text(
-                            fullLabel,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: isSelected ? ThalabTheme.foxOrange : _textColor,
-                            ),
-                          ),
-                          subtitle: Text(
-                            'إحداثيات محفوظة أوفلاين (${city.lat.toStringAsFixed(2)}, ${city.lng.toStringAsFixed(2)})',
-                            style: const TextStyle(fontSize: 11),
-                          ),
-                          trailing: isSelected
-                              ? Icon(Icons.check_circle_rounded, color: ThalabTheme.foxOrange)
-                              : null,
-                          onTap: () async {
-                            Navigator.pop(ctx);
-                            await _applyLocation(
-                              lat: city.lat,
-                              lng: city.lng,
-                              label: fullLabel,
-                              mode: 'أوفلاين',
-                            );
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+      currentLabel: _locationLabel,
+      cardBg: _cardBg,
+      innerBg: _innerBg,
+      textColor: _textColor,
+      onUseGps: _updateLocationOnline,
+      onPickCity: (city) => _applyLocation(
+        lat: city.lat,
+        lng: city.lng,
+        label: '${city.name}، ${city.country}',
+        mode: 'أوفلاين',
       ),
     );
   }
 
-  ({
-    List<Color> gradient,
-    IconData skyIcon,
-    String periodBadge,
-    Color accentText,
-  }) _prayerTheme(Prayer p) {
-    switch (p) {
-      case Prayer.fajr:
-      case Prayer.none:
-        return (
-          gradient: const [Color(0xFF1E3A5F), Color(0xFF3B6E9C), Color(0xFFD98236)],
-          skyIcon: Icons.wb_twilight_rounded,
-          periodBadge: 'نسائم الفجر',
-          accentText: const Color(0xFFFFE4C4),
-        );
-      case Prayer.sunrise:
-      case Prayer.dhuhr:
-        return (
-          gradient: const [Color(0xFF1976D2), Color(0xFF42A5F5), Color(0xFF64B5F6)],
-          skyIcon: Icons.wb_sunny_rounded,
-          periodBadge: 'ضياء الظهيرة',
-          accentText: Colors.white,
-        );
-      case Prayer.asr:
-        return (
-          gradient: const [Color(0xFFD96B14), Color(0xFFF39237), Color(0xFFF7B267)],
-          skyIcon: Icons.wb_sunny_outlined,
-          periodBadge: 'أصيل العصر',
-          accentText: Colors.white,
-        );
-      case Prayer.maghrib:
-        return (
-          gradient: [Color(0xFF4A1D5C), Color(0xFFA8385D), ThalabTheme.foxOrange],
-          skyIcon: Icons.nights_stay_outlined,
-          periodBadge: 'شفق المغرب',
-          accentText: const Color(0xFFFFE8D6),
-        );
-      case Prayer.isha:
-        return (
-          gradient: const [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF334155)],
-          skyIcon: Icons.bedtime_rounded,
-          periodBadge: 'سكون العشاء',
-          accentText: const Color(0xFFE2E8F0),
-        );
-    }
-  }
 
-  String _formatTime(DateTime? dt) {
-    if (dt == null) return '--:--';
-    final h = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
-    final m = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'م' : 'ص';
-    return '$h:$m $period';
-  }
-
-  String _arabicPrayerName(Prayer p) {
-    switch (p) {
-      case Prayer.fajr:
-        return 'الفجر';
-      case Prayer.sunrise:
-        return 'الشروق';
-      case Prayer.dhuhr:
-        return 'الظهر';
-      case Prayer.asr:
-        return 'العصر';
-      case Prayer.maghrib:
-        return 'المغرب';
-      case Prayer.isha:
-        return 'العشاء';
-      case Prayer.none:
-        return 'الفجر';
-    }
-  }
 
   Future<void> _updatePrayerLogStatus(String prayerKey, int newStatus) async {
     Haptics.selectionClick();
@@ -557,8 +331,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   static const Color _teal = Color(0xFF0F766E);
   static const Color _slate = Color(0xFF64748B);
 
-  List<_PrayerRowData> _prayerRows(PrayerTimes? pt) => <_PrayerRowData>[
-        _PrayerRowData(
+  List<PrayerRowData> _prayerRows(PrayerTimes? pt) => <PrayerRowData>[
+        PrayerRowData(
           key: 'fajr',
           prayer: Prayer.fajr,
           name: 'الفجر',
@@ -568,7 +342,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           icon: Icons.wb_twilight_rounded,
           time: pt?.fajr,
         ),
-        _PrayerRowData(
+        PrayerRowData(
           key: 'dhuhr',
           prayer: Prayer.dhuhr,
           name: 'الظهر',
@@ -578,7 +352,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           icon: Icons.wb_sunny_rounded,
           time: pt?.dhuhr,
         ),
-        _PrayerRowData(
+        PrayerRowData(
           key: 'asr',
           prayer: Prayer.asr,
           name: 'العصر',
@@ -588,7 +362,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           icon: Icons.wb_sunny_outlined,
           time: pt?.asr,
         ),
-        _PrayerRowData(
+        PrayerRowData(
           key: 'maghrib',
           prayer: Prayer.maghrib,
           name: 'المغرب',
@@ -598,7 +372,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           icon: Icons.nights_stay_outlined,
           time: pt?.maghrib,
         ),
-        _PrayerRowData(
+        PrayerRowData(
           key: 'isha',
           prayer: Prayer.isha,
           name: 'العشاء',
@@ -721,7 +495,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     required Duration remaining,
     required String hijriText,
   }) {
-    final pVisual = _prayerTheme(nextPrayer);
+    final pVisual = prayerTheme(nextPrayer);
     final accent = pVisual.accentText;
     final h = remaining.inHours.clamp(0, 23).toString().padLeft(2, '0');
     final m = (remaining.inMinutes % 60).clamp(0, 59).toString().padLeft(2, '0');
@@ -798,7 +572,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            'الصلاة القادمة: ${_arabicPrayerName(nextPrayer)}',
+                            'الصلاة القادمة: ${arabicPrayerName(nextPrayer)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -812,7 +586,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'موعد الأذان: ${_formatTime(nextTime)} • ${pVisual.periodBadge}',
+                      'موعد الأذان: ${formatPrayerTime(nextTime)} • ${pVisual.periodBadge}',
                       style: TextStyle(color: accent, fontSize: 11.5),
                     ),
                   ],
@@ -874,7 +648,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   Widget _heroPrayerPill(
-    _PrayerRowData r, {
+    PrayerRowData r, {
     required bool isNext,
     required bool isPassed,
     required Color accent,
@@ -905,7 +679,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              _formatTime(r.time),
+              formatPrayerTime(r.time),
               style: TextStyle(
                 color: Colors.white.withValues(alpha: isPassed ? 0.55 : 1),
                 fontSize: 11,
@@ -927,20 +701,20 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   // ----------------------------- الاختصارات -----------------------------
   Widget _buildShortcuts() {
-    final items = <_ShortcutData>[
-      _ShortcutData(
+    final items = <ShortcutData>[
+      ShortcutData(
         'القبلة',
         Icons.explore_rounded,
         const Color(0xFF2563EB),
         () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QiblaScreen())),
       ),
-      _ShortcutData(
+      ShortcutData(
         'المصحف',
         Icons.menu_book_rounded,
         const Color(0xFF1E7E6C),
         () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuranScreen())),
       ),
-      _ShortcutData(
+      ShortcutData(
         'الأذكار',
         Icons.wb_sunny_rounded,
         const Color(0xFFF59E0B),
@@ -949,7 +723,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           MaterialPageRoute(builder: (_) => const AdhkarScreen(initialTabIndex: 0)),
         ),
       ),
-      _ShortcutData(
+      ShortcutData(
         'التقويم',
         Icons.calendar_month_rounded,
         const Color(0xFF0F766E),
@@ -958,7 +732,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           MaterialPageRoute(builder: (_) => const HijriEventsScreen(initialTab: 0)),
         ),
       ),
-      _ShortcutData(
+      ShortcutData(
         'التنبيهات',
         Icons.notifications_active_rounded,
         const Color(0xFFBE123C),
@@ -967,13 +741,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           MaterialPageRoute(builder: (_) => const NotificationsHubScreen()),
         ),
       ),
-      _ShortcutData(
+      ShortcutData(
         'المدينة',
         Icons.edit_location_alt_rounded,
         const Color(0xFF7C3AED),
         _openLocationSelectorSheet,
       ),
-      _ShortcutData(
+      ShortcutData(
         'تحديث GPS',
         Icons.my_location_rounded,
         const Color(0xFF0369A1),
@@ -1162,7 +936,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   // ----------------------------- كارت الصلاة (مواقيت + تسجيل + سنن) -----------------------------
-  Widget _buildPrayerCard(_PrayerRowData d, int index, Prayer nextPrayer) {
+  Widget _buildPrayerCard(PrayerRowData d, int index, Prayer nextPrayer) {
     final status = _todayPrayerStatus[d.key] ?? 0;
     final sunnahDone = _todaySunnahDone[d.key] ?? false;
     final done = status > 0;
@@ -1257,7 +1031,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      _formatTime(d.time),
+                      formatPrayerTime(d.time),
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: mainColor),
                     ),
                     const SizedBox(height: 4),
@@ -1464,22 +1238,22 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         ),
         child: Column(
           children: [
-            _NaflRow(
+            NaflRow(
               title: 'صلاة الضحى (صلاة الأوابين)',
               subtitle: 'أقلها ركعتان وأفضلها 8 ركعات',
-              timeWindow: '${_formatTime(duhaStart)} — ${_formatTime(duhaEnd)}',
+              timeWindow: '${formatPrayerTime(duhaStart)} — ${formatPrayerTime(duhaEnd)}',
             ),
             const Divider(height: 18),
-            _NaflRow(
+            NaflRow(
               title: 'الثلث الأخير من الليل وقيام الليل',
               subtitle: 'وقت النزول الإلهي واستجابة الدعاء',
-              timeWindow: 'يبدأ ${_formatTime(lastThirdNight)}',
+              timeWindow: 'يبدأ ${formatPrayerTime(lastThirdNight)}',
             ),
             const Divider(height: 18),
-            _NaflRow(
+            NaflRow(
               title: 'صلاة الوتر',
               subtitle: 'من بعد العشاء حتى طلوع الفجر (ركعة أو 3 أو أكثر)',
-              timeWindow: '${_formatTime(pt?.isha)} — ${_formatTime(pt?.fajr)}',
+              timeWindow: '${formatPrayerTime(pt?.isha)} — ${formatPrayerTime(pt?.fajr)}',
             ),
           ],
         ),
@@ -1488,86 +1262,3 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 }
 
-class _PrayerRowData {
-  final String key;
-  final Prayer prayer;
-  final String name;
-  final String fard;
-  final String sunnahShort;
-  final String sunnahDetail;
-  final IconData icon;
-  final DateTime? time;
-
-  const _PrayerRowData({
-    required this.key,
-    required this.prayer,
-    required this.name,
-    required this.fard,
-    required this.sunnahShort,
-    required this.sunnahDetail,
-    required this.icon,
-    required this.time,
-  });
-}
-
-class _ShortcutData {
-  final String label;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-  final bool busy;
-
-  const _ShortcutData(this.label, this.icon, this.color, this.onTap, {this.busy = false});
-}
-
-class _NaflRow extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String timeWindow;
-
-  const _NaflRow({
-    required this.title,
-    required this.subtitle,
-    required this.timeWindow,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textColor = Theme.of(context).brightness == Brightness.dark
-        ? ThalabTheme.darkTextPrimary
-        : ThalabTheme.darkSlate;
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: textColor),
-              ),
-              const SizedBox(height: 2),
-              Text(subtitle, style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: ThalabTheme.foxOrange.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Text(
-            timeWindow,
-            style: TextStyle(
-              color: ThalabTheme.foxOrange,
-              fontWeight: FontWeight.bold,
-              fontSize: 11.5,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
