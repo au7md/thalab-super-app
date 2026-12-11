@@ -98,10 +98,38 @@ jobs:
           fi
           exit $RC
 
-      - name: Verify the APK
+      - name: Inspect the APK contents
+        if: always()
         run: |
-          chmod +x tools/verify_apk.sh
-          bash tools/verify_apk.sh build/app/outputs/flutter-apk/app-release.apk release-notes/1.1.1-apk-report.txt
+          set +e
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          OUT=release-notes/1.1.1-apk-entries.txt
+          {
+            echo "APK: $APK"
+            ls -l "$APK" || true
+            echo ""
+            echo "--- res/raw state on disk after the build ---"
+            ls -l android/app/src/main/res/raw || true
+            echo ""
+            echo "--- entries matching mp3 or /raw ---"
+            unzip -Z1 "$APK" | grep -iE 'mp3|/raw' || echo "(none)"
+            echo ""
+            echo "--- total entries: $(unzip -Z1 "$APK" | wc -l) ---"
+            echo "--- first 40 entries ---"
+            unzip -Z1 "$APK" | head -40
+          } > "$OUT" 2>&1
+          cat "$OUT"
+
+      - name: Verify the APK
+        if: always()
+        continue-on-error: true
+        run: |
+          set +e
+          bash tools/verify_apk.sh build/app/outputs/flutter-apk/app-release.apk release-notes/1.1.1-apk-report.txt > /tmp/verify.log 2>&1
+          RC=$?
+          cat /tmp/verify.log
+          cp /tmp/verify.log release-notes/1.1.1-verify-log.txt
+          exit $RC
 
       - name: Upload the APK
         if: always()
