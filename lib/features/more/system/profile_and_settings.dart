@@ -917,7 +917,6 @@ class AppSettingsScreen extends StatefulWidget {
 }
 
 class _AppSettingsScreenState extends State<AppSettingsScreen> {
-  final _hub = ThalabHubService.instance;
   bool _notifMaster = true;
   bool _followRinger = true;
   bool _haptic = true;

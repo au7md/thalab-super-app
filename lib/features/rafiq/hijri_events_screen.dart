@@ -45,13 +45,6 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
   late int _viewHijriMonth;
   int? _selectedHijriDay;
 
-  bool _masterNotifEnabled = true;
-  bool _morningAzkarNotif = true;
-  bool _eveningAzkarNotif = true;
-  bool _sleepAzkarNotif = true;
-  bool _quranWirdNotif = true;
-  int _mH = 6, _mM = 30, _eH = 17, _eM = 30, _sH = 22, _sM = 30, _wH = 20, _wM = 0;
-  bool _hijriEventsNotif = true;
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
@@ -187,42 +180,6 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     super.dispose();
   }
 
-  /// وقت بصيغة عربية 12 ساعة: 6:30 صباحاً / 5:30 مساءً
-  String _timeAr(int h, int m) {
-    final h12 = h % 12 == 0 ? 12 : h % 12;
-    final mm = m.toString().padLeft(2, '0');
-    return '$h12:$mm ${h < 12 ? 'صباحاً' : 'مساءً'}';
-  }
-
-  /// يفتح منتقي الوقت، يحفظ الاختيار، ويعيد جدولة التنبيهات فوراً.
-  Future<void> _pickReminderTime({
-    required String hourKey,
-    required String minKey,
-    required int curH,
-    required int curM,
-    required void Function(int h, int m) apply,
-  }) async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: curH, minute: curM),
-      helpText: 'اختر موعد التذكير',
-      cancelText: 'إلغاء',
-      confirmText: 'حفظ',
-      builder: (ctx, child) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: child ?? const SizedBox.shrink(),
-      ),
-    );
-    if (picked == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(hourKey, picked.hour);
-    await prefs.setInt(minKey, picked.minute);
-    if (!mounted) return;
-    setState(() => apply(picked.hour, picked.minute));
-    Haptics.selectionClick();
-    await _resyncAllNotifications();
-  }
-
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
     final offset = prefs.getInt('hijri_day_offset') ?? 0;
@@ -233,20 +190,6 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
       _viewHijriYear = adjustedH.hYear;
       _viewHijriMonth = adjustedH.hMonth;
       _selectedHijriDay = adjustedH.hDay;
-      _masterNotifEnabled = prefs.getBool('notif_master_enabled') ?? true;
-      _morningAzkarNotif = prefs.getBool('notif_azkar_morning') ?? true;
-      _eveningAzkarNotif = prefs.getBool('notif_azkar_evening') ?? true;
-      _sleepAzkarNotif = prefs.getBool('notif_azkar_sleep') ?? true;
-      _quranWirdNotif = prefs.getBool('notif_quran_wird') ?? true;
-      _hijriEventsNotif = prefs.getBool('notif_hijri_events') ?? true;
-      _mH = prefs.getInt('notif_morning_hour') ?? 6;
-      _mM = prefs.getInt('notif_morning_min') ?? 30;
-      _eH = prefs.getInt('notif_evening_hour') ?? 17;
-      _eM = prefs.getInt('notif_evening_min') ?? 30;
-      _sH = prefs.getInt('notif_sleep_hour') ?? 22;
-      _sM = prefs.getInt('notif_sleep_min') ?? 30;
-      _wH = prefs.getInt('notif_wird_hour') ?? 20;
-      _wM = prefs.getInt('notif_wird_min') ?? 0;
     });
   }
 
@@ -1035,99 +978,6 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 5),
         Text(label, style: TextStyle(fontSize: 11, color: thalabMuted(context))),
       ],
-    );
-  }
-}
-
-class _NotifToggleCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  final int index;
-  final VoidCallback? onTimeTap;
-
-  const _NotifToggleCard({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.value,
-    required this.onChanged,
-    this.index = 0,
-    this.onTimeTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return FadeSlideIn(
-      delay: Duration(milliseconds: 120 + index * 80),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOut,
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          gradient: value
-              ? LinearGradient(
-                  colors: [
-                    ThalabTheme.foxOrange.withOpacity(isDark ? 0.20 : 0.10),
-                    theme.cardColor,
-                  ],
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                )
-              : null,
-          color: value ? null : theme.cardColor,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: value
-                ? ThalabTheme.foxOrange.withOpacity(0.45)
-                : theme.dividerColor,
-            width: 1.2,
-          ),
-        ),
-        child: Row(
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 260),
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(
-                color: ThalabTheme.foxOrange.withOpacity(value ? 0.22 : 0.10),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: ThalabTheme.foxOrange, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                  Text(subtitle, style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
-                ],
-              ),
-            ),
-            if (onTimeTap != null)
-              IconButton(
-                tooltip: 'تغيير الموعد',
-                visualDensity: VisualDensity.compact,
-                onPressed: onTimeTap,
-                icon: Icon(Icons.schedule_rounded, color: ThalabTheme.foxOrange, size: 20),
-              ),
-            Switch(
-              value: value,
-              activeColor: ThalabTheme.foxOrange,
-              onChanged: (v) {
-                Haptics.selectionClick();
-                onChanged(v);
-              },
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

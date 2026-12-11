@@ -73,7 +73,6 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
   Timer? _ampTimer;
   final List<double> _waveBars = List<double>.filled(40, 0.12);
   final List<int> _bookmarksSec = <int>[];
-  String _currentLabel = '';
 
   List<_Rec> _recs = <_Rec>[];
   Map<String, String> _titles = <String, String>{};
@@ -232,7 +231,6 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       return;
     }
 
-    _currentLabel = label;
     _stopwatch
       ..reset()
       ..start();
