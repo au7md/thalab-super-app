@@ -78,3 +78,16 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// أصوات الأذان تُقرأ من res/raw عبر AdhanSystem.kt؛ الـCI القديم كان بينسخها
+// قبل البناء، فلازم البناء المحلي يعمل نفس الحاجة (الملفات مستثناة في .gitignore).
+val copyAdhanSounds by tasks.registering(Copy::class) {
+    from(rootProject.file("../assets/audio/adhan")) {
+        include("*.mp3")
+    }
+    into(layout.projectDirectory.dir("src/main/res/raw"))
+}
+
+tasks.named("preBuild") {
+    dependsOn(copyAdhanSounds)
+}

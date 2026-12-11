@@ -9,3 +9,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# أصوات الأذان تُنسخ إلى res/raw وقت البناء (مش جزء من المصدر)
+/app/src/main/res/raw/*.mp3
