@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../core/app_routes.dart';
 import 'package:adhan/adhan.dart';
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
@@ -14,7 +15,6 @@ import '../../core/haptics.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
-import 'quran_screen.dart';
 
 const int ramadanPagesTotal = 604;
 const int ramadanMonth = 9;
@@ -323,10 +323,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const QuranScreen()),
-              ),
+              onPressed: () => AppRoutes.push(context, AppRoute.quran),
               icon: const Icon(Icons.menu_book_rounded),
               label: const Text('ابدأ ورد اليوم', style: TextStyle(fontWeight: FontWeight.w800)),
             ),

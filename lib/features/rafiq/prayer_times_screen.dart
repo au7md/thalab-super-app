@@ -3,6 +3,8 @@ import 'dart:async';
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
+import '../../core/app_routes.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../../core/haptics.dart';
 import 'package:adhan/adhan.dart';
@@ -16,9 +18,6 @@ import '../../core/fox_mascot.dart';
 import '../../core/ui_kit.dart';
 import 'prayer_location_sheet.dart';
 import 'prayer_times_ui.dart';
-import 'notifications_hub_screen.dart';
-import 'qibla_screen.dart';
-import 'quran_screen.dart';
 import 'adhkar_screen.dart';
 import 'hijri_events_screen.dart';
 
@@ -420,10 +419,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           IconButton(
             tooltip: 'مركز الإشعارات وتخصيص الأذان',
             icon: Icon(Icons.notifications_active_rounded, color: ThalabTheme.foxOrange),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const NotificationsHubScreen()),
-            ),
+            onPressed: () => AppRoutes.push(context, AppRoute.notificationsHub),
           ),
         ],
       ),
@@ -706,13 +702,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         'القبلة',
         Icons.explore_rounded,
         const Color(0xFF2563EB),
-        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QiblaScreen())),
+        () => AppRoutes.push(context, AppRoute.qibla),
       ),
       ShortcutData(
         'المصحف',
         Icons.menu_book_rounded,
         const Color(0xFF1E7E6C),
-        () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuranScreen())),
+        () => AppRoutes.push(context, AppRoute.quran),
       ),
       ShortcutData(
         'الأذكار',
@@ -736,10 +732,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         'التنبيهات',
         Icons.notifications_active_rounded,
         const Color(0xFFBE123C),
-        () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const NotificationsHubScreen()),
-        ),
+        () => AppRoutes.push(context, AppRoute.notificationsHub),
       ),
       ShortcutData(
         'المدينة',

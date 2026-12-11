@@ -1,6 +1,7 @@
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
+import '../../../core/app_routes.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,8 +11,6 @@ import '../../../core/theme.dart';
 import '../../../core/screen_secure.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/prayer_settings.dart';
-import '../../rafiq/notifications_hub_screen.dart';
-import '../backup/backup_screen.dart';
 
 /// شاشة الإعدادات والتخصيص البصري والنسخ الاحتياطي (انتقلت من
 /// profile_and_settings.dart — نقل ميكانيكي بدون أي تغيير في السلوك).
@@ -451,10 +450,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 const Divider(height: 1),
                 _navTile(Icons.notifications_active_rounded, 'مركز الإشعارات',
                     'الأذان، المؤذن، الصوت، الأذكار والمناسبات', () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const NotificationsHubScreen()));
+                  AppRoutes.push(context, AppRoute.notificationsHub);
                 }),
               ],
               1),
@@ -471,10 +467,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     Icons.cloud_sync_rounded,
                     'النسخ الاحتياطي والاستعادة',
                     'تصدير بياناتك أو استرجاعها من شاشة النسخ الاحتياطي',
-                    () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                              builder: (_) => const BackupScreen()),
-                        )),
+                    () => AppRoutes.push(context, AppRoute.backup)),
               ],
               2),
           _group(

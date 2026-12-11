@@ -3,6 +3,7 @@ import 'dart:convert';
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
+import '../../../core/app_routes.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,10 +50,7 @@ class _StudentHubScreenState extends State<StudentHubScreen>
           IconButton(
             tooltip: 'مؤقت المذاكرة (بومودورو)',
             icon: Icon(Icons.timer_rounded, color: ThalabTheme.foxOrange),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const PomodoroProScreen()),
-            ),
+            onPressed: () => AppRoutes.push(context, AppRoute.pomodoro),
           ),
         ],
         bottom: TabBar(

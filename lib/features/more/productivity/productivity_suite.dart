@@ -1,13 +1,11 @@
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
+import '../../../core/app_routes.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../../../core/haptics.dart';
 import '../../../core/thalab_hub_service.dart';
-import '../../rafiq/adhkar_screen.dart';
-import '../../rafiq/quran_screen.dart';
-import '../focus/pomodoro_screen.dart';
 
 // =========================================================================
 // =========================================================================
@@ -32,14 +30,11 @@ class _IntegratedHabitScreenState extends State<IntegratedHabitScreen> {
 
   void _openLinkedTask(String? route) {
     if (route == 'adhkar') {
-      Navigator.push(
-          context, MaterialPageRoute(builder: (_) => const AdhkarScreen()));
+      AppRoutes.push(context, AppRoute.adhkar);
     } else if (route == 'quran') {
-      Navigator.push(
-          context, MaterialPageRoute(builder: (_) => const QuranScreen()));
+      AppRoutes.push(context, AppRoute.quran);
     } else if (route == 'pomodoro') {
-      Navigator.push(context,
-          MaterialPageRoute(builder: (_) => const PomodoroProScreen()));
+      AppRoutes.push(context, AppRoute.pomodoro);
     }
   }
 

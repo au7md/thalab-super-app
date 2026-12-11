@@ -3,21 +3,12 @@ import 'dart:async';
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
+import '../../core/app_routes.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../music/music_studio_screen.dart';
-import '../rafiq/adhkar_screen.dart';
-import '../rafiq/qibla_screen.dart';
-import '../rafiq/quran_screen.dart';
-import '../rafiq/tasbih_screen.dart';
-import 'academic/academic_hub.dart';
-import 'productivity/productivity_suite.dart';
-import 'focus/pomodoro_screen.dart';
-import 'backup/backup_screen.dart';
-import 'system/error_log_screen.dart';
 import 'system/report_problem.dart';
-import 'vault2/vault2_screen.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/quick_utilities.dart';
 import '../../core/theme.dart';
@@ -86,7 +77,7 @@ class MoreRegistry {
       icon: Icons.school_rounded,
       color: ThalabTheme.foxOrange,
       keywords: const ['دراسة', 'مواد', 'معدل', 'gpa', 'جدول', 'مذاكرة'],
-      open: (c) => _push(c, const StudentHubScreen()),
+      open: (c) => AppRoutes.push(c, AppRoute.studentHub),
     ),
     MoreTool(
       id: 'focus',
@@ -95,7 +86,7 @@ class MoreRegistry {
       icon: Icons.timer_rounded,
       color: const Color(0xFF0D9488),
       keywords: const ['بومودورو', 'تركيز', 'مؤقت', 'pomodoro', 'timer'],
-      open: (c) => _push(c, const PomodoroProScreen()),
+      open: (c) => AppRoutes.push(c, AppRoute.pomodoro),
     ),
     MoreTool(
       id: 'habits',
@@ -104,7 +95,7 @@ class MoreRegistry {
       icon: Icons.checklist_rounded,
       color: const Color(0xFF2563EB),
       keywords: const ['عادات', 'مهام', 'التزام', 'habit'],
-      open: (c) => _push(c, const IntegratedHabitScreen()),
+      open: (c) => AppRoutes.push(c, AppRoute.habits),
     ),
     // خزنة واحدة فقط: الملاحظات والحسابات والكبسولات من القديمة + الصور
     // والملفات والمجلدات، كلها تحت رقم سري واحد من 6 أرقام.
@@ -128,7 +119,7 @@ class MoreRegistry {
         'سري',
         'vault',
       ],
-      open: (c) => _push(c, const Vault2Screen()),
+      open: (c) => AppRoutes.push(c, AppRoute.vault2),
     ),
 
     // ---------- المساحة و GIS ----------
@@ -269,7 +260,7 @@ class MoreRegistry {
       color: const Color(0xFFBE123C),
       category: MoreCategory.tools,
       keywords: const ['خطأ', 'أخطاء', 'سجل', 'مشكلة', 'bug', 'error', 'crash'],
-      open: (c) => _push(c, const ErrorLogScreen()),
+      open: (c) => AppRoutes.push(c, AppRoute.errorLog),
     ),
     MoreTool(
       id: 'voice_studio',
@@ -320,7 +311,7 @@ class MoreRegistry {
       color: const Color(0xFF0284C7),
       category: MoreCategory.tools,
       keywords: const ['نسخ', 'احتياطي', 'استعادة', 'backup', 'json', 'تصدير'],
-      open: (c) => _push(c, const BackupScreen()),
+      open: (c) => AppRoutes.push(c, AppRoute.backup),
     ),
 
     // ---------- إسلاميات ----------
@@ -342,7 +333,7 @@ class MoreRegistry {
       color: const Color(0xFFB45309),
       category: MoreCategory.faith,
       keywords: const ['أذكار', 'صباح', 'مساء', 'دعاء'],
-      open: (c) => _push(c, const AdhkarScreen()),
+      open: (c) => AppRoutes.push(c, AppRoute.adhkar),
     ),
     MoreTool(
       id: 'tasbih',
@@ -352,7 +343,7 @@ class MoreRegistry {
       color: const Color(0xFF4F46E5),
       category: MoreCategory.faith,
       keywords: const ['تسبيح', 'سبحة', 'ذكر'],
-      open: (c) => _push(c, const TasbihScreen()),
+      open: (c) => AppRoutes.push(c, AppRoute.tasbih),
     ),
     MoreTool(
       id: 'qibla',
@@ -362,7 +353,7 @@ class MoreRegistry {
       color: const Color(0xFF0369A1),
       category: MoreCategory.faith,
       keywords: const ['قبلة', 'بوصلة', 'اتجاه'],
-      open: (c) => _push(c, const QiblaScreen()),
+      open: (c) => AppRoutes.push(c, AppRoute.qibla),
     ),
     MoreTool(
       id: 'quran',
@@ -372,7 +363,7 @@ class MoreRegistry {
       color: const Color(0xFF15803D),
       category: MoreCategory.faith,
       keywords: const ['قرآن', 'مصحف', 'ختمة', 'ورد'],
-      open: (c) => _push(c, const QuranScreen()),
+      open: (c) => AppRoutes.push(c, AppRoute.quran),
     ),
   ];
 

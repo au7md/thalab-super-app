@@ -2,6 +2,8 @@
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
+import '../../core/app_routes.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../../core/haptics.dart';
 import 'package:hijri/hijri_calendar.dart';
@@ -261,10 +263,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
             child: InkWell(
               borderRadius: BorderRadius.circular(20),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const RamadanModeScreen()),
-              ),
+              onTap: () => AppRoutes.push(context, AppRoute.ramadanMode),
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
