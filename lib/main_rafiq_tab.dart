@@ -437,6 +437,26 @@ class _RafiqTabState extends State<RafiqTab> {
     );
   }
 
+  String _greetingLine() =>
+      _userName.isEmpty
+          ? 'السلام عليكم ورحمة الله وبركاته'
+          : 'السلام عليكم يا $_userName';
+
+  String _phaseLine() {
+    final h = DateTime.now().hour;
+    if (h >= 4 && h < 7) return 'بارك الله في فجرك 🌅';
+    if (h >= 7 && h < 12) return 'صباحك نور وبركة ☀️';
+    if (h >= 12 && h < 15) return 'ظهيرة هادئة وذكر دائم 🌤️';
+    if (h >= 15 && h < 18) return 'عصرك طيّب ومبارك 🍂';
+    if (h >= 18 && h < 21) return 'مساؤك طمأنينة 🌇';
+    return 'ليلتك سكينة 🌙';
+  }
+
+  FoxMood _foxMood() {
+    final h = DateTime.now().hour;
+    return (h >= 22 || h < 4) ? FoxMood.sleepy : FoxMood.idle;
+  }
+
   Widget _sectionTitle(String emoji, String text) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
