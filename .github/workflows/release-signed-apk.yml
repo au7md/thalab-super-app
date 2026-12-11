@@ -68,54 +68,11 @@ jobs:
 
       - name: Verify the APK
         run: |
-          set -euo pipefail
-          APK=build/app/outputs/flutter-apk/app-release.apk
-          test -s "$APK"
-          BT=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
-          echo "build-tools: $BT"
-          "$BT/aapt" dump badging "$APK" > /tmp/badging.txt
-          grep -E "^package:" /tmp/badging.txt
-          if grep -q 'application-debuggable' /tmp/badging.txt; then
-            echo "::error::الـAPK قابل للتصحيح (debuggable)"; exit 1
-          fi
-          NAME=$(grep -oE "versionName='[^']+'" /tmp/badging.txt | head -1 | cut -d"'" -f2)
-          CODE=$(grep -oE "versionCode='[^']+'" /tmp/badging.txt | head -1 | cut -d"'" -f2)
-          echo "versionName=$NAME versionCode=$CODE"
-          "$BT/apksigner" verify --print-certs "$APK" > /tmp/certs.txt
-          cat /tmp/certs.txt
-          CERT=$(grep -oE 'certificate SHA-256 digest: [0-9a-f]+' /tmp/certs.txt | head -1 | awk '{print $NF}')
-          ADHAN=$(unzip -Z1 "$APK" | grep -c '^res/raw/.*\.mp3$' || true)
-          echo "adhan mp3 in apk: $ADHAN"
-          unzip -Z1 "$APK" | grep '^res/raw/' | head -20
-          ABIS=$(unzip -Z1 "$APK" | grep '^lib/' | cut -d/ -f2 | sort -u | tr '\n' ' ')
-          echo "ABIs: $ABIS"
-          SUM=$(sha256sum "$APK" | cut -d' ' -f1)
-          SIZE=$(stat -c%s "$APK")
-          test "$ADHAN" -ge 10 || { echo "::error::أصوات الأذان ناقصة داخل الـAPK"; exit 1; }
-          {
-            echo "الثعلب $NAME — release APK موقّع"
-            echo "Built $(date -u +%Y-%m-%dT%H:%MZ) · run ${{ github.run_number }}"
-            echo ""
-            echo "Package            $(grep -oE 'package: name=.[^ ]+' /tmp/badging.txt | head -1 | cut -d"'" -f2)"
-            echo "versionName        $NAME"
-            echo "versionCode        $CODE"
-            echo "APK size           $SIZE bytes"
-            echo "APK sha256         $SUM"
-            echo "Signing cert SHA256 $CERT"
-            echo "ABIs               $ABIS"
-            echo "Adhan mp3 in APK   $ADHAN"
-            echo "debuggable         no"
-            echo ""
-            echo "Verification in CI"
-            echo "  - aapt dump badging: package/versionName/versionCode, not debuggable"
-            echo "  - apksigner verify --print-certs: certificate shown above"
-            echo "  - unzip: res/raw/*.mp3 present ($ADHAN files)"
-            echo ""
-            echo "Not published anywhere. Public release is a separate approved step."
-          } > release-notes/$NAME-apk-report.txt
-          cat release-notes/$NAME-apk-report.txt
+          chmod +x tools/verify_apk.sh
+          bash tools/verify_apk.sh build/app/outputs/flutter-apk/app-release.apk release-notes/1.1.1-apk-report.txt
 
       - name: Upload the APK
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Thalab-release-apk
@@ -124,6 +81,7 @@ jobs:
           retention-days: 7
 
       - name: Commit the report
+        if: always()
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
