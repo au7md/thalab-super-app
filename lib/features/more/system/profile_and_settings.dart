@@ -6,6 +6,8 @@ import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 
+export 'app_settings_screen.dart';
+
 /// قائمة شخصيات الثعلب القابلة للاختيار في الملف الشخصي
 class FoxAvatarOption {
   final String id;
@@ -904,5 +906,3 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 // =========================================================================
 // 2. شاشة الإعدادات والتخصيص البصري والنسخ الاحتياطي
 // =========================================================================
-
-export 'app_settings_screen.dart';
