@@ -1,15 +1,15 @@
 الثعلب — تقرير APK الإصدار
-Built 2026-12-11T19:13Z · run 16
+Built 2026-12-11T19:35Z · run 18
 
 OK:   الملف موجود (33817635 bytes)
 APK size           33817635 bytes
-APK sha256         dd04bdff73b8cc63e8d1046010cfa15bd6f9d6c812f8385f9aa14dc71e40baf6
+APK sha256         e131f71f7c7d50352f11aa47a2dcf86b877224b79bfbf453bf59ef6d4551ceff
 
 build-tools        /usr/local/lib/android/sdk/build-tools/37.0.0
 
 package            com.au7md.thalab_app
 versionName        1.1.1
-versionCode        4002
+versionCode        13300
 OK:   aapt قرأ اسم الإصدار ورقمه
 OK:   غير قابل للتصحيح (debuggable = لا)
 --- badging (first 5 lines) ---
