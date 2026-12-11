@@ -84,7 +84,12 @@ say ""
 ADHAN=$(unzip -Z1 "$APK" 2>/dev/null | grep -c '^res/raw/.*\.mp3$')
 say "adhan mp3 in apk   ${ADHAN:-0}"
 unzip -Z1 "$APK" 2>/dev/null | grep '^res/raw/' | head -20 | while read -r l; do say "  $l"; done
+say "entries in apk: $(unzip -Z1 "$APK" 2>/dev/null | wc -l)"
 say "res/ entries in apk: $(unzip -Z1 "$APK" 2>/dev/null | grep -c '^res/')"
+say "any mp3 entry:"
+unzip -Z1 "$APK" 2>/dev/null | grep -i "mp3" | head -12 | while read -r l; do say "  $l"; done
+say "first 25 entries:"
+unzip -Z1 "$APK" 2>/dev/null | head -25 | while read -r l; do say "  $l"; done
 unzip -Z1 "$APK" 2>/dev/null | grep '^res/' | head -8 | while read -r l; do say "  $l"; done
 if [ "${ADHAN:-0}" -ge 10 ]; then
   pass "أصوات الأذان موجودة داخل الـAPK ($ADHAN ملف)"

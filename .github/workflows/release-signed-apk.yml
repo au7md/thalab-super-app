@@ -64,7 +64,10 @@ jobs:
           flutter test test/vault2_test.dart
 
       - name: Copy adhan sounds into res/raw
-        run: bash tools/copy_adhan_sounds.sh
+        run: |
+          bash tools/copy_adhan_sounds.sh
+          ls -l android/app/src/main/res/raw | head -4
+          md5sum android/app/src/main/res/raw/*.mp3 | md5sum
 
       - name: Build signed release APK
         run: |
@@ -80,6 +83,9 @@ jobs:
             sleep 20
           done
           tail -40 /tmp/build.log
+          echo "--- raw dir after build ---"
+          ls -l android/app/src/main/res/raw | head -4 || true
+          md5sum android/app/src/main/res/raw/*.mp3 2>/dev/null | md5sum || true
           if [ $RC -eq 0 ]; then
             rm -f release-notes/1.1.1-build-error.txt
           else
