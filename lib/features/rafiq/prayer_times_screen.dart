@@ -631,12 +631,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             Icon(icon, size: 13, color: accent),
             const SizedBox(width: 4),
           ],
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: onDark ? Colors.white : _textColor,
+          Flexible(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: onDark ? Colors.white : _textColor,
+              ),
             ),
           ),
         ],
