@@ -15,6 +15,7 @@ import 'academic/academic_hub.dart';
 import 'productivity/productivity_suite.dart';
 import 'focus/pomodoro_screen.dart';
 import 'backup/backup_screen.dart';
+import 'system/error_log_screen.dart';
 import 'vault2/vault2_screen.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/quick_utilities.dart';
@@ -249,6 +250,16 @@ class MoreRegistry {
     ),
 
     // ---------- أدوات عامة ----------
+    MoreTool(
+      id: 'error_log',
+      title: 'سجل الأخطاء',
+      subtitle: 'آخر الأخطاء على الجهاز ومشاركتها',
+      icon: Icons.bug_report_rounded,
+      color: const Color(0xFFBE123C),
+      category: MoreCategory.tools,
+      keywords: const ['خطأ', 'أخطاء', 'سجل', 'مشكلة', 'bug', 'error', 'crash'],
+      open: (c) => _push(c, const ErrorLogScreen()),
+    ),
     MoreTool(
       id: 'voice_studio',
       title: 'استوديو الصوت',
