@@ -79,8 +79,9 @@ flutter {
     source = "../.."
 }
 
-// أصوات الأذان تُقرأ من res/raw عبر AdhanSystem.kt؛ الـCI القديم كان بينسخها
-// قبل البناء، فلازم البناء المحلي يعمل نفس الحاجة (الملفات مستثناة في .gitignore).
+// أصوات الأذان: AdhanSystem.kt بيقرأها من res/raw. الملفات مش في الريبو
+// (18 ميجا)، فبتنسخ في src/main/res/raw قبل دمج الموارد (وهي مستثناة في
+// .gitignore). الـCI القديم كان بيعمل النسخ ده بـcp قبل البناء.
 val copyAdhanSounds by tasks.registering(Copy::class) {
     from(rootProject.file("../assets/audio/adhan")) {
         include("*.mp3")
@@ -88,6 +89,6 @@ val copyAdhanSounds by tasks.registering(Copy::class) {
     into(layout.projectDirectory.dir("src/main/res/raw"))
 }
 
-tasks.named("preBuild") {
+tasks.matching { it.name.contains("Resources") && it.name != "copyAdhanSounds" }.configureEach {
     dependsOn(copyAdhanSounds)
 }
