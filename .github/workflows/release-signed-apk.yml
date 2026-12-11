@@ -154,7 +154,16 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add release-notes/
           git diff --cached --quiet || git commit -m "docs: signed release APK report"
-          git push
+          # ممكن حد يدفع في نفس الوقت — نعمل rebase ونحاول تاني بدل ما التقرير يضيع.
+          for i in 1 2 3; do
+            if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push; then
+              echo "report pushed on attempt $i"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::التقرير مااتدفعش — شوفه في artifact الرن"
+          exit 0
 
 # trigger: adhan copy fix
 
