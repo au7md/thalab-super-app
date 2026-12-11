@@ -32,4 +32,15 @@ void main() {
     expect(isNewVersion(AppInfo.version), isFalse);
     expect(isNewVersion('1.0.9'), isTrue);
   });
+
+  test('رقم البناء في pubspec أعلى من أعلى رقم متثبت عند المستخدمين', () {
+    final raw = File('pubspec.yaml').readAsStringSync();
+    final m = RegExp(r'^version:\s*[0-9.]+\+([0-9]+)', multiLine: true).firstMatch(raw);
+    expect(m, isNotNull, reason: 'سطر version في pubspec لازم يكون فيه +build');
+    final build = int.parse(m!.group(1)!);
+    // 1.1.0 اتبنى بـuniversal 9201 وarm64 9101 — أي رقم أقل معناه
+    // إن أندرويد هيرفض التحديث فوق النسخة المتثبتة.
+    expect(build, greaterThan(9201),
+        reason: 'رقم البناء $build أقل من 9201: التحديث فوق 1.1.0 هيفشل');
+  });
 }
