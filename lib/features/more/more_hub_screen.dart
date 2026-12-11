@@ -12,6 +12,8 @@ import '../../core/haptics.dart';
 import '../../core/thalab_hub_service.dart';
 import '../../core/vault2_store.dart';
 import '../../core/theme.dart';
+import '../../core/update_checker.dart';
+import 'system/update_banner.dart';
 import '../../core/ui_kit.dart';
 import 'developer_sheet.dart';
 import 'more_registry.dart';
@@ -72,6 +74,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   MoreCategory? _category;
   int _hijriOffset = 0;
   bool _wasActive = true;
+  String? _newerVersion;
 
   @override
   void initState() {
@@ -79,6 +82,14 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     WidgetsBinding.instance.addObserver(this);
     _hub.init();
     _loadHijriOffset();
+    _checkForUpdate();
+  }
+
+  /// فحص هادي للنسخة الأحدث: مرة كل 24 ساعة كتير، وبيسكت لو النت مش متاح.
+  Future<void> _checkForUpdate() async {
+    final v = await UpdateChecker.newerVersion();
+    if (!mounted || v == null) return;
+    setState(() => _newerVersion = v);
   }
 
   @override
@@ -241,6 +252,16 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
             children: [
               FadeSlideIn(child: _buildHero(context)),
+              if (_newerVersion != null) ...[
+                const SizedBox(height: 10),
+                UpdateBanner(
+                  version: _newerVersion!,
+                  onDismiss: () async {
+                    await UpdateChecker.dismiss(_newerVersion!);
+                    if (mounted) setState(() => _newerVersion = null);
+                  },
+                ),
+              ],
               const SizedBox(height: 12),
               FadeSlideIn(
                 delay: const Duration(milliseconds: 90),
