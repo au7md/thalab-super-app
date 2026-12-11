@@ -1,9 +1,9 @@
 الثعلب — تقرير APK الإصدار
-Built 2026-12-11T20:54Z · run 19
+Built 2026-12-11T21:56Z · run 21
 
-OK:   الملف موجود (33817635 bytes)
-APK size           33817635 bytes
-APK sha256         4cc3c73ac53717e77560ac8e876441aae17e45ec19d3b0d1d4d8071373fa5056
+OK:   الملف موجود (33751951 bytes)
+APK size           33751951 bytes
+APK sha256         b0c42f7c22d82b1a0f7c58f6f16b9389f926b9ab9be81336282fdcb59c770959
 
 build-tools        /usr/local/lib/android/sdk/build-tools/37.0.0
 
