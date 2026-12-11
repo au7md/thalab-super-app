@@ -7,6 +7,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:adhan/adhan.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'adhan_sounds.dart';
 import 'prayer_calc.dart';
 
 class MuezzinOption {
@@ -114,6 +115,7 @@ class RafiqNotificationsService {
   Future<void> _queue = Future<void>.value();
 
   static const List<MuezzinOption> fajrMuezzins = [
+    MuezzinOption('haram', 'أذان الحرم المكي', 'مدمج في التطبيق — يعمل بدون إنترنت'),
     MuezzinOption('fajr_egypt', 'أذان الفجر — مصر', 'نبرة الفجر المصرية الأصيلة'),
     MuezzinOption('fajr_kuwait', 'أذان الفجر — الكويت', 'أذان الفجر الكويتي الهادئ'),
     MuezzinOption('default', 'تنبيه النظام الافتراضي', 'نغمة إشعار قياسية'),
@@ -359,7 +361,8 @@ class RafiqNotificationsService {
     await init();
     final prefs = await SharedPreferences.getInstance();
     final userName = await _getUserName();
-    final muezzin = muezzinId ?? prefs.getString('prayer_muezzin_dhuhr') ?? 'mishary_afasy';
+    final selected = muezzinId ?? prefs.getString('prayer_muezzin_dhuhr') ?? AdhanSounds.bundledId;
+    final muezzin = await AdhanSounds.resolvedId(selected);
     final follow = prefs.getBool('adhan_follow_ringer') ?? true;
     try {
       await _adhanChannel.invokeMethod('scheduleTest', {
@@ -518,12 +521,15 @@ class RafiqNotificationsService {
         final afterMins =
             prefs.getInt('prayer_notif_${key}_after') ?? (key == 'fajr' ? 20 : 15);
 
-        final defaultMuezzin = key == 'fajr' ? 'fajr_egypt' : 'mishary_afasy';
+        // الافتراضي هو الصوت المدمج، فأي صوت تاني محتاج تنزيل الأول.
+        const defaultMuezzin = AdhanSounds.bundledId;
         final muezzinId = prefs.getString('prayer_muezzin_$key') ?? defaultMuezzin;
-        final muezzinList = key == 'fajr' ? fajrMuezzins : generalMuezzins;
-        final muezzinName = muezzinList
-            .firstWhere((m) => m.id == muezzinId, orElse: () => muezzinList.first)
-            .name;
+        // لو الصوت المختار مش متاح على الجهاز، الأذان بيتشغّل بالمدمج — والاسم
+        // في نص الإشعار بيتبع اللي هيتشغّل فعلاً.
+        final playId = await AdhanSounds.resolvedId(muezzinId);
+        final muezzinName = muezzinId == 'default'
+            ? 'تنبيه النظام الافتراضي'
+            : AdhanSounds.nameOf(playId);
 
         if (beforeMins > 0 && dayOffset < _daysAhead) {
           await _schedule(
@@ -544,7 +550,7 @@ class RafiqNotificationsService {
               'whenMs': adhanAt.millisecondsSinceEpoch,
               'title': 'حان الآن موعد أذان $name$fajrNote',
               'body': 'أقم صلاتك يا $userName ($muezzinName)',
-              'muezzin': muezzinId == 'default' ? '' : muezzinId,
+              'muezzin': muezzinId == 'default' ? '' : playId,
               'followRinger': followRinger,
             });
           }

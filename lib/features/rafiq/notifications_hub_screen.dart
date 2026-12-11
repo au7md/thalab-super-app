@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
+import '../../core/adhan_sounds.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
@@ -58,6 +59,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
 
   String? _previewing;
   int _volumePct = 100;
+
+  /// الأصوات المتاحة على الجهاز، والتقدم لكل صوت بينزل دلوقتي.
+  Set<String> _downloaded = {AdhanSounds.bundledId};
+  final Map<String, double> _downloading = {};
   PrayerTimes? _pt;
   Timer? _ticker;
 
@@ -88,8 +93,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
       for (final p in _prayers) {
         final k = p.key;
         _adhan[k] = prefs.getBool('prayer_notif_${k}_adhan') ?? true;
-        _muezzin[k] = prefs.getString('prayer_muezzin_$k') ??
-            (k == 'fajr' ? 'fajr_egypt' : 'mishary_afasy');
+        // الافتراضي الصوت المدمج: بيشتغل من غير إنترنت ومن غير تنزيل.
+        _muezzin[k] = prefs.getString('prayer_muezzin_$k') ?? AdhanSounds.bundledId;
         _before[k] = prefs.getInt('prayer_notif_${k}_before') ?? (k == 'fajr' ? 15 : 10);
         _after[k] = prefs.getInt('prayer_notif_${k}_after') ?? (k == 'fajr' ? 20 : 15);
       }
@@ -109,6 +114,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
       _volumePct = prefs.getInt('adhan_volume_pct') ?? 100;
     });
     _recalcTimes(prefs);
+    await _refreshDownloaded();
   }
 
   void _recalcTimes(SharedPreferences prefs) {
@@ -191,6 +197,153 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
   String _timeAr(int h, int m) {
     final h12 = h % 12 == 0 ? 12 : h % 12;
     return '$h12:${m.toString().padLeft(2, '0')} ${h < 12 ? 'صباحاً' : 'مساءً'}';
+  }
+
+  Future<void> _refreshDownloaded() async {
+    final set = await AdhanSounds.downloaded();
+    if (mounted) setState(() => _downloaded = set);
+  }
+
+  /// ينزّل صوت أذان ويتحقق من بصمته، وبعدها يعيد جدولة التنبيهات
+  /// عشان المواقيت الجاية تشتغل بالصوت الجديد.
+  Future<void> _downloadSound(String id, {VoidCallback? onTick}) async {
+    if (_downloading.containsKey(id)) return;
+    Haptics.selectionClick();
+    setState(() => _downloading[id] = 0);
+    onTick?.call();
+    try {
+      await AdhanSounds.download(id, onProgress: (prog) {
+        if (mounted) setState(() => _downloading[id] = prog);
+        onTick?.call();
+      });
+      await _refreshDownloaded();
+      await RafiqNotificationsService.instance.resyncFromSavedLocation();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تم تنزيل ${AdhanSounds.nameOf(id)}')));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('التنزيل ماكملش: $e — جرّب تاني')));
+    } finally {
+      if (mounted) setState(() => _downloading.remove(id));
+      onTick?.call();
+    }
+  }
+
+  Future<void> _deleteSound(String id) async {
+    if (AdhanSounds.isBundled(id)) return;
+    Haptics.selectionClick();
+    await AdhanSounds.deleteDownload(id);
+    await _refreshDownloaded();
+    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم حذف ${AdhanSounds.nameOf(id)} من الجهاز')));
+  }
+
+  Widget _soundTile(AdhanSound s) {
+    final theme = Theme.of(context);
+    final bundled = AdhanSounds.isBundled(s.id);
+    final done = _downloaded.contains(s.id);
+    final prog = _downloading[s.id];
+    final mb = (s.bytes / (1024 * 1024)).toStringAsFixed(1);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: ThalabTheme.foxOrange.withValues(alpha: bundled ? 0.18 : 0.08),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(bundled ? Icons.verified_rounded : Icons.download_rounded,
+                size: 18,
+                color: bundled ? ThalabTheme.foxOrange : thalabMuted(context)),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.name,
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                Text(
+                  bundled
+                      ? 'مدمج — يعمل دايماً بدون إنترنت'
+                      : prog != null
+                          ? 'بينزل… ${(prog * 100).round()}%'
+                          : done
+                              ? 'متاح على الجهاز • $mb م.ب'
+                              : 'تنزيل • $mb م.ب',
+                  style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+                ),
+                if (prog != null) ...[
+                  const SizedBox(height: 4),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: prog,
+                      minHeight: 4,
+                      backgroundColor: theme.dividerColor,
+                      color: ThalabTheme.foxOrange,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (bundled)
+            const Padding(
+              padding: EdgeInsetsDirectional.only(end: 6),
+              child: Text('داخل التطبيق',
+                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700)),
+            )
+          else if (prog != null)
+            const SizedBox(
+              width: 34,
+              height: 34,
+              child: Padding(
+                padding: EdgeInsets.all(8),
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
+          else if (done)
+            IconButton(
+              tooltip: 'حذف من الجهاز',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _deleteSound(s.id),
+              icon: const Icon(Icons.delete_outline_rounded, size: 20),
+            )
+          else
+            IconButton(
+              tooltip: 'تنزيل',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _downloadSound(s.id),
+              icon: const Icon(Icons.download_rounded, size: 20),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _soundsCard() {
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'أذان واحد مدمج جوه التطبيق بيشتغل دايماً بدون إنترنت. '
+            'التسعة الباقيين بينزلوا لما تختارهم، والتنزيل بيتحقق من الملف وبيستكمل لو النت قطع. '
+            'المدمج مايتحذفش أبداً.',
+            style: TextStyle(fontSize: 11.5, height: 1.6, color: thalabMuted(context)),
+          ),
+          const SizedBox(height: 6),
+          for (final s in AdhanSounds.all) _soundTile(s),
+        ],
+      ),
+    );
   }
 
   Future<void> _previewMuezzin(String key, String muezzinId) async {
@@ -536,8 +689,41 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                         setState(() => _muezzin[p.key] = v);
                         _save('prayer_muezzin_${p.key}', v);
                         changed();
+                        // الصوت مش على الجهاز؟ ننزّله فوراً؛ لحد ما يخلص
+                        // الأذان بيشتغل بالمدمج.
+                        if (v != 'default' && !_downloaded.contains(v)) {
+                          _downloadSound(v, onTick: changed);
+                        }
                       },
                     ),
+                    if (currentMuezzin != 'default') ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Icon(
+                            _downloaded.contains(currentMuezzin)
+                                ? Icons.check_circle_rounded
+                                : Icons.cloud_download_rounded,
+                            size: 16,
+                            color: _downloaded.contains(currentMuezzin)
+                                ? ThalabTheme.foxOrange
+                                : thalabMuted(context),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              _downloading.containsKey(currentMuezzin)
+                                  ? 'بينزل… لحد ما يخلص هيشتغل أذان الحرم المدمج'
+                                  : _downloaded.contains(currentMuezzin)
+                                      ? 'الصوت متاح على الجهاز'
+                                      : 'الصوت مش محمّل — هيتنزّل لما تختاره، والمدمج بيشتغل لحد ما يخلص',
+                              style: TextStyle(
+                                  fontSize: 11, color: thalabMuted(context)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     Row(
                       children: [
@@ -746,6 +932,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                 ],
               ),
             ),
+            _sectionTitle('⬇️', 'أصوات الأذان (تنزيل عند الطلب)'),
+            _soundsCard(),
             _sectionTitle('🕌', 'الصلوات الخمس'),
             for (var i = 0; i < _prayers.length; i++) _prayerCard(i, _prayers[i]),
             _sectionTitle('📿', 'الأذكار والمناسبات'),

@@ -88,13 +88,16 @@ say ""
 # وأسماء الموارد في جدول الموارد نفسه (اللي الكود بيوصلها بيه وقت التشغيل).
 MP3FILES=$(unzip -Z1 "$APK" 2>/dev/null | grep -c '\.mp3$')
 say "mp3 files in apk  ${MP3FILES:-0}"
-if [ "${MP3FILES:-0}" -ge 10 ]; then
-  pass "10 ملفات صوت (أو أكثر) موجودة داخل الـAPK"
+# البند 9: صوت واحد مدمج بس (أذان الحرم) — الباقي بيتنزّل عند الطلب.
+if [ "${MP3FILES:-0}" -eq 1 ]; then
+  pass "صوت أذان مدمج واحد داخل الـAPK (تنزيل عند الطلب للباقي)"
+elif [ "${MP3FILES:-0}" -ge 2 ]; then
+  fail "الـAPK فيه ${MP3FILES} ملفات أذان — المفروض واحد مدمج بس"
 else
-  fail "ملفات الصوت ناقصة داخل الـAPK (وجدت ${MP3FILES:-0})"
+  fail "الصوت المدمج ناقص داخل الـAPK"
 fi
 
-EXPECTED="abdul_basit fajr_egypt fajr_kuwait hamad_daghreeri hamza_majali haram mishary_afasy mustafa_ismail nasser_qatami nour_maghribi"
+EXPECTED="haram"
 if [ -n "${BT:-}" ] && [ -x "$BT/aapt" ]; then
   "$BT/aapt" dump resources "$APK" > /tmp/res.txt 2>&1 || true
   MISSING=""

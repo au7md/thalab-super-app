@@ -18,6 +18,7 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
+import java.io.File
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -56,6 +57,9 @@ data class AdhanEntry(
     }
 
     companion object {
+        // الصوت المدمج الافتراضي — لازم يطابق AdhanSounds.bundledId في Dart
+        private const val BUNDLED_ADHAN = "haram"
+
         fun fromJson(o: JSONObject) = AdhanEntry(
             o.getInt("id"),
             o.getLong("whenMs"),
@@ -366,13 +370,8 @@ class AdhanService : Service() {
 
             val mp = MediaPlayer()
             mp.setAudioAttributes(attrs)
-            val resId = if (muezzin.isNotEmpty()) resources.getIdentifier(muezzin, "raw", packageName) else 0
-            if (resId != 0) {
-                val afd = resources.openRawResourceFd(resId)
-                mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-                afd.close()
-            } else {
-                Log.w(TAG, "raw resource not found for '" + muezzin + "' -> default sound")
+            if (!setAdhanSource(mp, muezzin)) {
+                Log.w(TAG, "no adhan source for '" + muezzin + "' -> default sound")
                 mp.setDataSource(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
             }
             mp.setOnCompletionListener { finish(keepNotification = true) }
@@ -393,6 +392,46 @@ class AdhanService : Service() {
             Log.e(TAG, "play failed", e)
             finish(keepNotification = true)
         }
+    }
+
+    /**
+     * يحدد مصدر صوت الأذان بالترتيب:
+     * 1) ملف منزَّل عند الطلب في filesDir/adhan/<id>.mp3 (البند 9)
+     * 2) مورد مدمج في res/raw (الصوت الافتراضي المدمج، أو أي صوت قديم متبقٍ)
+     * 3) الصوت المدمج الافتراضي دايماً كضمان — الأذان مايغيبش أبداً
+     * بيرجع false لو مفيش أي مصدر، وساعتها بيتشغّل نغمة النظام.
+     */
+    private fun setAdhanSource(mp: MediaPlayer, muezzin: String): Boolean {
+        if (muezzin.isNotEmpty()) {
+            val file = File(File(filesDir, "adhan"), muezzin + ".mp3")
+            if (file.exists() && file.length() > 0L) {
+                return try {
+                    mp.setDataSource(file.absolutePath)
+                    true
+                } catch (e: Exception) {
+                    Log.w(TAG, "downloaded adhan unreadable: " + file.absolutePath, e)
+                    false
+                }
+            }
+            val resId = resources.getIdentifier(muezzin, "raw", packageName)
+            if (resId != 0) return setRawSource(mp, resId)
+        }
+        val bundled = resources.getIdentifier(BUNDLED_ADHAN, "raw", packageName)
+        if (bundled != 0) {
+            Log.w(TAG, "adhan '" + muezzin + "' not available -> bundled " + BUNDLED_ADHAN)
+            return setRawSource(mp, bundled)
+        }
+        return false
+    }
+
+    private fun setRawSource(mp: MediaPlayer, resId: Int): Boolean = try {
+        val afd = resources.openRawResourceFd(resId)
+        mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+        afd.close()
+        true
+    } catch (e: Exception) {
+        Log.w(TAG, "raw adhan unreadable: " + resId, e)
+        false
     }
 
     private fun requestFocus(attrs: AudioAttributes) {
@@ -577,8 +616,16 @@ object AdhanChannel {
         out["nextAlarmMs"] = entries.minByOrNull { it.whenMs }?.whenMs ?: 0L
 
         val raw = HashMap<String, Boolean>()
-        muezzinIds.forEach { raw[it] = ctx.resources.getIdentifier(it, "raw", ctx.packageName) != 0 }
+        val files = HashMap<String, Boolean>()
+        muezzinIds.forEach {
+            raw[it] = ctx.resources.getIdentifier(it, "raw", ctx.packageName) != 0
+            val f = File(File(ctx.filesDir, "adhan"), it + ".mp3")
+            files[it] = f.exists() && f.length() > 0L
+        }
         out["rawFound"] = raw
+        out["fileFound"] = files
+        out["bundledAdhan"] =
+            ctx.resources.getIdentifier(BUNDLED_ADHAN, "raw", ctx.packageName) != 0
 
         out["device"] = Build.MANUFACTURER + " " + Build.MODEL
         out["sdk"] = Build.VERSION.SDK_INT
