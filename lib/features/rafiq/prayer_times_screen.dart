@@ -734,20 +734,25 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                             ),
                           ),
                         ),
+                        // خانة ثابتة تحت الوقت: الأرقام تفضل على خط واحد في كل الكروت
                         if (isNext) ...[
                           const SizedBox(height: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.22),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Text(
-                              'القادمة',
-                              style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900),
+                          SizedBox(
+                            height: 20,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.22),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text(
+                                'القادمة',
+                                style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900),
+                              ),
                             ),
                           ),
-                        ],
+                        ] else
+                          const SizedBox(height: 24),
                       ],
                     ),
                     ),

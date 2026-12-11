@@ -16,6 +16,7 @@ class _RafiqTabState extends State<RafiqTab> {
   String _userName = '';
   int _tasbihRounds = 0;
   bool _adhkarMissed = false;
+  bool _adhkarDone = false;
 
   static const List<String> _hijriMonthsAr = [
     'محرم',
@@ -50,6 +51,7 @@ class _RafiqTabState extends State<RafiqTab> {
       final doneToday = adhkarDate == todayDash && (p.getInt('adhkar_completed_today') ?? 0) > 0;
       setState(() {
         _userName = (p.getString('user_name') ?? '').trim();
+        _adhkarDone = doneToday;
         _adhkarMissed = now.hour >= 8 && !doneToday;
       });
     });
@@ -331,6 +333,7 @@ class _RafiqTabState extends State<RafiqTab> {
     final isDark = theme.brightness == Brightness.dark;
     final accent = ThalabTheme.foxOrange;
     final v = _verseOfTheDay(DateTime.now());
+    final surah = quran.getSurahNameArabic(v.surah);
     return FadeSlideIn(
       child: PressableScale(
         onTap: () => _open(QuranPageReaderScreen(
@@ -339,12 +342,10 @@ class _RafiqTabState extends State<RafiqTab> {
         )),
         child: Container(
           clipBehavior: Clip.antiAlias,
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 16),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                accent.withValues(alpha: isDark ? 0.20 : 0.10),
-                theme.cardColor,
-              ],
+              colors: [accent.withValues(alpha: isDark ? 0.20 : 0.12), theme.cardColor],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
@@ -354,80 +355,66 @@ class _RafiqTabState extends State<RafiqTab> {
           child: Stack(
             children: [
               PositionedDirectional(
-                start: -16,
-                top: -16,
-                child: Icon(Icons.menu_book_rounded,
-                    size: 150, color: accent.withValues(alpha: 0.08)),
+                start: -10,
+                top: 40,
+                child: Icon(Icons.menu_book_rounded, size: 150, color: accent.withValues(alpha: 0.07)),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 16, 10, 18),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(7),
-                          decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.16),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(Icons.auto_stories_rounded, size: 16, color: accent),
+              Column(
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.18),
+                          shape: BoxShape.circle,
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'آية اليوم',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 14.5,
-                              color: theme.colorScheme.onSurface,
-                            ),
+                        child: Icon(Icons.auto_stories_rounded, size: 17, color: accent),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'آية اليوم',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 15,
+                            color: theme.colorScheme.onSurface,
                           ),
                         ),
-                        IconButton(
-                          tooltip: 'مشاركة الآية',
-                          visualDensity: VisualDensity.compact,
-                          icon: Icon(Icons.share_rounded, size: 19, color: accent),
-                          onPressed: () => Share.share(
-                            '﴿${v.text}﴾\n— سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse}',
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      '﴿${v.text}﴾',
-                      textAlign: TextAlign.center,
-                      textDirection: TextDirection.rtl,
-                      // الوضع الليلي: أبيض صريح وخط أكبر وتباعد أوسع حتى تبان
-                      // الحركات (التشكيل) بوضوح على الخلفية الغامقة.
-                      style: GoogleFonts.amiriQuran(
-                        fontSize: isDark ? 22 : 19.5,
-                        height: isDark ? 2.25 : 2.05,
-                        letterSpacing: isDark ? 0.2 : 0,
-                        color: isDark
-                            ? Colors.white
-                            : theme.colorScheme.onSurface,
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        'سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse} • صفحة ${v.page}',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          color: accent,
+                      IconButton(
+                        tooltip: 'مشاركة الآية',
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(Icons.share_rounded, size: 19, color: accent),
+                        onPressed: () => Share.share(
+                          '﴿${v.text}﴾\n— سورة $surah • آية ${v.verse}',
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '﴿${v.text}﴾',
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.rtl,
+                    style: GoogleFonts.amiriQuran(
+                      fontSize: isDark ? 22 : 20,
+                      height: 2.0,
+                      color: isDark ? Colors.white : theme.colorScheme.onSurface,
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      _verseChip('سورة $surah', accent),
+                      _verseChip('آية ${v.verse}', accent),
+                      _verseChip('صفحة ${v.page}', accent),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
@@ -436,24 +423,18 @@ class _RafiqTabState extends State<RafiqTab> {
     );
   }
 
-  String _greetingLine() =>
-      _userName.isEmpty
-          ? 'السلام عليكم ورحمة الله وبركاته'
-          : 'السلام عليكم يا $_userName';
-
-  String _phaseLine() {
-    final h = DateTime.now().hour;
-    if (h >= 4 && h < 7) return 'بارك الله في فجرك 🌅';
-    if (h >= 7 && h < 12) return 'صباحك نور وبركة ☀️';
-    if (h >= 12 && h < 15) return 'ظهيرة هادئة وذكر دائم 🌤️';
-    if (h >= 15 && h < 18) return 'عصرك طيّب ومبارك 🍂';
-    if (h >= 18 && h < 21) return 'مساؤك طمأنينة 🌇';
-    return 'ليلتك سكينة 🌙';
-  }
-
-  FoxMood _foxMood() {
-    final h = DateTime.now().hour;
-    return (h >= 22 || h < 4) ? FoxMood.sleepy : FoxMood.idle;
+  Widget _verseChip(String text, Color accent) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: accent),
+      ),
+    );
   }
 
   Widget _sectionTitle(String emoji, String text) {
@@ -508,9 +489,9 @@ class _RafiqTabState extends State<RafiqTab> {
       _RafiqGridTile(
         index: 1,
         title: 'الأذكار',
-        value: _adhkarMissed ? 'لم تبدأ' : 'تمّت',
+        value: _adhkarDone ? 'تمّت' : 'لم تبدأ',
         subtitle: timely.title,
-        icon: Icons.wb_sunny_rounded,
+        icon: timely.icon,
         color: const Color(0xFFF59E0B),
         onTap: () => _open(AdhkarScreen(initialTabIndex: timely.tabIndex)),
       ),
@@ -554,31 +535,19 @@ class _RafiqTabState extends State<RafiqTab> {
 
     return Column(
       children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: tiles[0]),
-              const SizedBox(width: 12),
-              Expanded(child: tiles[1]),
-              const SizedBox(width: 12),
-              Expanded(child: tiles[2]),
-            ],
+        for (var r = 0; r < 3; r++) ...[
+          if (r > 0) const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: tiles[r * 2]),
+                const SizedBox(width: 12),
+                Expanded(child: tiles[r * 2 + 1]),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: tiles[3]),
-              const SizedBox(width: 12),
-              Expanded(child: tiles[4]),
-              const SizedBox(width: 12),
-              Expanded(child: tiles[5]),
-            ],
-          ),
-        ),
+        ],
       ],
     );
   }
@@ -903,7 +872,7 @@ class _RafiqTabState extends State<RafiqTab> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: _RafiqStatCard(
+                child: _RafiqHeroCard(
                   index: 0,
                   title: 'ختمتي',
                   value: '$khatmahPctInt%',
@@ -918,7 +887,7 @@ class _RafiqTabState extends State<RafiqTab> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _RafiqStatCard(
+                child: _RafiqHeroCard(
                   index: 1,
                   title: 'رمضان',
                   value: ramadanDays == 0 ? 'اليوم' : '$ramadanDays يوم',
@@ -938,7 +907,7 @@ class _RafiqTabState extends State<RafiqTab> {
   }
 }
 
-class _RafiqStatCard extends StatelessWidget {
+class _RafiqHeroCard extends StatelessWidget {
   final int index;
   final String title;
   final String value;
@@ -948,7 +917,7 @@ class _RafiqStatCard extends StatelessWidget {
   final double? progress;
   final VoidCallback onTap;
 
-  const _RafiqStatCard({
+  const _RafiqHeroCard({
     required this.index,
     required this.title,
     required this.value,
@@ -964,70 +933,88 @@ class _RafiqStatCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     return FadeSlideIn(
-      delay: Duration(milliseconds: 120 + index * 90),
+      delay: Duration(milliseconds: 160 + index * 90),
       child: PressableScale(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(14),
+          clipBehavior: Clip.antiAlias,
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [color.withValues(alpha: isDark ? 0.24 : 0.14), theme.cardColor],
+              colors: [color.withValues(alpha: isDark ? 0.30 : 0.18), theme.cardColor],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: color.withValues(alpha: isDark ? 0.35 : 0.28), width: 1.2),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: color.withValues(alpha: 0.32), width: 1.2),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              Row(
+              PositionedDirectional(
+                start: -18,
+                bottom: -22,
+                child: Icon(icon, size: 130, color: color.withValues(alpha: 0.12)),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.18),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, color: color, size: 20),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.22),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(icon, color: color, size: 20),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
+                  const SizedBox(height: 16),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
                     child: Text(
-                      title,
+                      value,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                      style: TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: color),
                     ),
                   ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: thalabMuted(context), fontSize: 12),
+                  ),
+                  if (progress != null) ...[
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: progress!.clamp(0.0, 1.0)),
+                        duration: const Duration(milliseconds: 900),
+                        curve: Curves.easeOutCubic,
+                        builder: (_, v, __) => LinearProgressIndicator(
+                          value: v,
+                          minHeight: 6,
+                          backgroundColor: color.withValues(alpha: 0.16),
+                          valueColor: AlwaysStoppedAnimation<Color>(color),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
-              const SizedBox(height: 12),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: color),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: thalabMuted(context), fontSize: 11),
-              ),
-              if (progress != null) ...[
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: LinearProgressIndicator(
-                    value: progress!.clamp(0.0, 1.0),
-                    minHeight: 5,
-                    backgroundColor: color.withValues(alpha: 0.16),
-                    valueColor: AlwaysStoppedAnimation<Color>(color),
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -1107,7 +1094,7 @@ class _RafiqGridTile extends StatelessWidget {
                     child: Text(
                       value,
                       maxLines: 1,
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: color),
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: color),
                     ),
                   ),
                   const SizedBox(height: 2),
