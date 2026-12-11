@@ -13,6 +13,7 @@ import 'package:quran/quran.dart' as quran;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'core/error_log.dart';
+import 'core/prayer_settings.dart';
 import 'core/theme.dart';
 import 'core/thalab_background.dart';
 import 'core/prayer_calc.dart';
@@ -46,6 +47,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // يسجّل آخر الأخطاء على الجهاز (بدون أي إرسال) عشان شاشة سجل الأخطاء.
   ErrorLog.instance.install();
+  // إعدادات المواقيت (طريقة الحساب والتعديلات) لازم تكون محمّلة قبل أول حساب.
+  await PrayerSettings.load();
   // الخطوط محزومة داخل التطبيق (assets/google_fonts) فلا تنزيل من الشبكة وقت التشغيل.
   GoogleFonts.config.allowRuntimeFetching = false;
   // قبل أول إطار: الثيم فقط (قراءة سريعة) حتى لا يظهر وميض ألوان.

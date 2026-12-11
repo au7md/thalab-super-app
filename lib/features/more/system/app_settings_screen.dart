@@ -9,6 +9,7 @@ import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/screen_secure.dart';
 import '../../../core/ui_kit.dart';
+import '../../../core/prayer_settings.dart';
 import '../../rafiq/notifications_hub_screen.dart';
 import '../backup/backup_screen.dart';
 
@@ -68,6 +69,107 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     await prefs.setBool('settings_haptic', v);
     Haptics.setEnabled(v);
     setState(() => _haptic = v);
+  }
+
+  /// صف تعديل بالدقايق لصلاة واحدة.
+  Widget _offsetRow(String key) {
+    final minutes = PrayerSettings.offsetFor(key);
+    final muted = thalabMuted(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              PrayerSettings.labelFor(key),
+              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+            ),
+          ),
+          Text(
+            minutes == 0 ? 'بدون تعديل' : '${minutes > 0 ? '+' : ''}$minutes د',
+            style: TextStyle(fontSize: 12, color: muted),
+          ),
+          IconButton(
+            tooltip: 'دقيقة أقل',
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _changeOffset(key, -1),
+            icon: const Icon(Icons.remove_circle_outline_rounded, size: 20),
+          ),
+          IconButton(
+            tooltip: 'دقيقة أكثر',
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _changeOffset(key, 1),
+            icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _changeOffset(String key, int delta) async {
+    Haptics.selectionClick();
+    await PrayerSettings.setOffset(key, PrayerSettings.offsetFor(key) + delta);
+    if (!mounted) return;
+    setState(() {});
+    // المواقيت المجدولة لازم تتحدّث فورًا بعد أي تعديل.
+    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+  }
+
+  Future<void> _changeMethod(String method) async {
+    await PrayerSettings.setMethod(method);
+    if (!mounted) return;
+    setState(() {});
+    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+  }
+
+  List<Widget> _prayerSettingsTiles() {
+    return [
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: DropdownButtonFormField<String>(
+          initialValue: PrayerSettings.methodOverride,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: 'طريقة حساب المواقيت',
+            filled: true,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+          ),
+          items: [
+            for (final m in PrayerSettings.methods)
+              DropdownMenuItem(value: m.$1, child: Text(m.$2, style: const TextStyle(fontSize: 13))),
+          ],
+          onChanged: (v) {
+            if (v != null) _changeMethod(v);
+          },
+        ),
+      ),
+      const Divider(height: 18),
+      Text(
+        'تعديل يدوي ±30 دقيقة',
+        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: thalabMuted(context)),
+      ),
+      const SizedBox(height: 4),
+      for (final k in PrayerSettings.offsetKeys) _offsetRow(k),
+      const SizedBox(height: 4),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(
+          onPressed: PrayerSettings.hasCustomisation
+              ? () async {
+                  await PrayerSettings.resetAll();
+                  if (!mounted) return;
+                  setState(() {});
+                  await RafiqNotificationsService.instance.resyncFromSavedLocation();
+                }
+              : null,
+          icon: const Icon(Icons.restart_alt_rounded, size: 18),
+          label: const Text('رجّع الإعدادات الافتراضية'),
+        ),
+      ),
+    ];
   }
 
   Widget _group(String emoji, String title, List<Widget> kids, int index) {
@@ -356,6 +458,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 }),
               ],
               1),
+          _group(
+              '🕌',
+              'مواقيت الصلاة',
+              _prayerSettingsTiles(),
+              2),
           _group(
               '💾',
               'النسخ الاحتياطي والبيانات',

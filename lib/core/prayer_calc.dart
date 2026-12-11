@@ -1,18 +1,26 @@
 import 'package:adhan/adhan.dart';
 
+import 'prayer_settings.dart';
+
 /// يختار طريقة حساب المواقيت حسب المنطقة الجغرافية.
-/// الحدود (bounding boxes) تقريبية؛ المستخدم يستطيع تجاوزها لاحقاً من الإعدادات.
+/// الحدود (bounding boxes) تقريبية؛ والمستخدم يقدر يتجاوزها من الإعدادات
+/// ([PrayerSettings.methodOverride])، وكذلك يعدّل ±دقايق لكل صلاة
+/// ([PrayerSettings.adjustments]).
 ///
 /// الترتيب مهم: الدول الصغيرة داخل حدود السعودية (الكويت/قطر/الإمارات) تُفحص أولاً،
 /// ثم مصر قبل السعودية لتفادي تداخل سيناء.
 CalculationParameters prayerParamsFor(double lat, double lng) {
-  final key = _methodKeyFor(lat, lng);
+  final key = PrayerSettings.methodOverride.isNotEmpty
+      ? PrayerSettings.methodOverride
+      : _methodKeyFor(lat, lng);
   final method = CalculationMethod.values.firstWhere(
     (m) => m.name.toLowerCase().replaceAll('_', '') == key,
     orElse: () => CalculationMethod.egyptian,
   );
   final params = method.getParameters();
   params.madhab = Madhab.shafi;
+  // تعديل المستخدم لكل صلاة — بيسري على الشاشة والإشعارات والويدجت مع بعض.
+  params.adjustments = PrayerSettings.adjustments;
   return params;
 }
 
@@ -26,4 +34,15 @@ String _methodKeyFor(double lat, double lng) {
   if (inBox(22.0, 31.7, 24.7, 34.9)) return 'egyptian';
   if (inBox(16.0, 32.5, 34.9, 56.0)) return 'ummalqura';
   return 'muslimworldleague';
+}
+
+/// اسم طريقة الحساب الفعلية المستخدمة (للعرض في الإعدادات).
+String activeMethodLabel(double lat, double lng) {
+  final key = PrayerSettings.methodOverride.isNotEmpty
+      ? PrayerSettings.methodOverride
+      : _methodKeyFor(lat, lng);
+  for (final m in PrayerSettings.methods) {
+    if (m.$1 == key) return m.$2;
+  }
+  return key;
 }
