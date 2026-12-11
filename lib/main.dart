@@ -36,6 +36,7 @@ import 'features/more/productivity/productivity_suite.dart';
 import 'features/more/focus/pomodoro_screen.dart';
 import 'features/more/vault2/vault2_screen.dart';
 import 'features/more/system/profile_and_settings.dart';
+import 'features/more/system/whats_new.dart';
 import 'features/media/gallery_screen.dart';
 import 'features/music/music_studio_screen.dart';
 
@@ -150,6 +151,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
   void initState() {
     super.initState();
     MainShellScreen.tabIndex.value = 0;
+    // «الجديد في النسخة» مرة واحدة بعد كل تحديث.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeShowWhatsNew(context);
+    });
   }
 
   void _select(int index) {
