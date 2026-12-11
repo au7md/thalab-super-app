@@ -32,7 +32,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   PrayerTimes? _prayerTimes;
   Coordinates _coords = Coordinates(30.0444, 31.2357);
   String _locationLabel = 'القاهرة، مصر';
-  String _locationMode = 'أوفلاين';
   bool _isLoadingLocation = false;
   int _hijriOffset = 0;
   Timer? _countdownTimer;
@@ -78,13 +77,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final lat = prefs.getDouble('saved_lat');
     final lng = prefs.getDouble('saved_lng');
     final savedLocName = prefs.getString('saved_loc_name');
-    final savedMode = prefs.getString('saved_loc_mode') ?? 'أوفلاين';
     final offset = prefs.getInt('hijri_day_offset') ?? 0;
 
     if (lat != null && lng != null) {
       _coords = Coordinates(lat, lng);
       _locationLabel = savedLocName ?? _nearestOfflineCityName(lat, lng);
-      _locationMode = savedMode;
     }
     _hijriOffset = offset;
 
@@ -143,7 +140,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     setState(() {
       _coords = Coordinates(lat, lng);
       _locationLabel = label;
-      _locationMode = mode;
     });
     _calculatePrayerTimes();
     await _syncNotificationsNow();
@@ -223,6 +219,60 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
   }
 
+
+
+  List<PrayerRowData> _prayerRows(PrayerTimes? pt) => <PrayerRowData>[
+        PrayerRowData(
+          key: 'fajr',
+          prayer: Prayer.fajr,
+          name: 'الفجر',
+          fard: 'ركعتان فرض',
+          sunnahShort: '2 قبلية',
+          sunnahDetail: 'سنة الفجر: ركعتان قبلية (خير من الدنيا وما فيها)',
+          icon: Icons.wb_twilight_rounded,
+          time: pt?.fajr,
+        ),
+        PrayerRowData(
+          key: 'dhuhr',
+          prayer: Prayer.dhuhr,
+          name: 'الظهر',
+          fard: '4 ركعات فرض',
+          sunnahShort: '4 قبلية • 2 بعدية',
+          sunnahDetail: 'السنن الرواتب: 4 ركعات قبلية + ركعتان بعدية (مجموع 6 سنن)',
+          icon: Icons.wb_sunny_rounded,
+          time: pt?.dhuhr,
+        ),
+        PrayerRowData(
+          key: 'asr',
+          prayer: Prayer.asr,
+          name: 'العصر',
+          fard: '4 ركعات فرض',
+          sunnahShort: '4 قبلية',
+          sunnahDetail: 'سنة غير مؤكدة: 4 ركعات قبلية (رحم الله امرأً صلى قبل العصر أربعاً)',
+          icon: Icons.wb_sunny_outlined,
+          time: pt?.asr,
+        ),
+        PrayerRowData(
+          key: 'maghrib',
+          prayer: Prayer.maghrib,
+          name: 'المغرب',
+          fard: '3 ركعات فرض',
+          sunnahShort: '2 بعدية',
+          sunnahDetail: 'السنة الراتبة: ركعتان بعدية بعد الفرض',
+          icon: Icons.nights_stay_outlined,
+          time: pt?.maghrib,
+        ),
+        PrayerRowData(
+          key: 'isha',
+          prayer: Prayer.isha,
+          name: 'العشاء',
+          fard: '4 ركعات فرض',
+          sunnahShort: '2 بعدية + الوتر',
+          sunnahDetail: 'السنة الراتبة: ركعتان بعدية + صلاة الشفع والوتر',
+          icon: Icons.bedtime_rounded,
+          time: pt?.isha,
+        ),
+      ];
 
 
   @override
