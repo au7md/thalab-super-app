@@ -1,0 +1,28 @@
+الثعلب — تقرير APK الإصدار
+Built 2026-12-11T17:29Z · run 10
+
+OK:   الملف موجود (50649263 bytes)
+APK size           50649263 bytes
+APK sha256         fd1709042639a14ec4faa80e739b2a660a14f9c46e8d2fc1d8614c8bc4569276
+
+build-tools        /usr/local/lib/android/sdk/build-tools/37.0.0
+
+package            com.au7md.thalab_app
+versionName        1.1.1
+versionCode        2002
+OK:   aapt قرأ اسم الإصدار ورقمه
+OK:   غير قابل للتصحيح (debuggable = لا)
+--- badging (first 5 lines) ---
+
+signing cert       8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cba49
+OK:   التوقيع سليم (apksigner verify)
+
+mp3 files in apk  10
+OK:   10 ملفات صوت (أو أكثر) موجودة داخل الـAPK
+OK:   كل أسماء موارد الأذان موجودة في جدول الموارد (raw/<name>)
+raw resource names in table: 22
+
+ABIs               arm64-v8a 
+OK:   lib/arm64-v8a موجود
+
+النتيجة: كل الفحوص نجحت. الـAPK غير منشور في أي مكان.
