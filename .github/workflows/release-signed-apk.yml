@@ -89,3 +89,5 @@ jobs:
           git add release-notes/
           git diff --cached --quiet || git commit -m "docs: signed release APK report"
           git push
+
+# trigger: adhan copy fix
