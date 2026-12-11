@@ -2,6 +2,10 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+// material_ui migration is blocked: google_fonts (readexProTextTheme) and
+// flutter_localizations still return package:flutter/material types, so the
+// two TextTheme/localizations classes collide. Revisit when they migrate.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';

@@ -2,6 +2,10 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
+// material_ui migration is blocked: google_fonts (readexProTextTheme) and
+// flutter_localizations still return package:flutter/material types, so the
+// two TextTheme/localizations classes collide. Revisit when they migrate.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as imglib;
 import 'package:photo_manager/photo_manager.dart';

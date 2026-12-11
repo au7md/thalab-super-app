@@ -1,3 +1,7 @@
+// material_ui migration is blocked: google_fonts (readexProTextTheme) and
+// flutter_localizations still return package:flutter/material types, so the
+// two TextTheme/localizations classes collide. Revisit when they migrate.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:share_plus/share_plus.dart';

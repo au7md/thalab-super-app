@@ -2,6 +2,10 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+// material_ui migration is blocked: google_fonts (readexProTextTheme) and
+// flutter_localizations still return package:flutter/material types, so the
+// two TextTheme/localizations classes collide. Revisit when they migrate.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'; // <--- تم إضافة هذا السطر لحل مشكلة ValueListenable
 import 'package:flutter/services.dart';
