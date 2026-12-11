@@ -154,7 +154,7 @@ class MusicController extends ChangeNotifier {
       if (has == false) {
         granted = await _hub.invoke<bool>('requestAudioPermission') ?? false;
       }
-    } catch (_) {}
+    } catch (e) { debugPrint('music_controller.dart: requestAudioPermission failed: $e'); }
     permissionDenied = !granted;
 
     final collected = <ThalabAudioTrack>[];
@@ -259,7 +259,7 @@ class MusicController extends ChangeNotifier {
       await player.setFilePath(_queue[idx].path);
       await player.setSpeed(speed);
       if (lastPos > 0) await player.seek(Duration(milliseconds: lastPos));
-    } catch (_) {}
+    } catch (e) { debugPrint('music_controller.dart: restore playback state failed: $e'); }
   }
 
   // ===================================================================
@@ -665,7 +665,7 @@ class MusicController extends ChangeNotifier {
           final f = File(t.path);
           if (await f.exists()) await f.delete();
           deletedIds.add(t.id);
-        } catch (_) {}
+        } catch (e) { debugPrint('music_controller.dart: delete recording file failed: $e'); }
       } else {
         deviceIds.add(t.id);
         devicePaths.add(t.path);
@@ -679,7 +679,7 @@ class MusicController extends ChangeNotifier {
               'paths': devicePaths,
             }) ??
             false;
-      } catch (_) {}
+      } catch (e) { debugPrint('music_controller.dart: delete device recording failed: $e'); }
       if (ok) deletedIds.addAll(deviceIds);
     }
     if (deletedIds.isEmpty) return 0;

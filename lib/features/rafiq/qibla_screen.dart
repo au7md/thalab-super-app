@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import 'package:flutter/foundation.dart';
 
 class QiblaScreen extends StatefulWidget {
   const QiblaScreen({super.key});
@@ -125,7 +126,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
               'موقعك الحالي (${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)})';
         });
       }
-    } catch (_) {
+    } catch (e) {
+      debugPrint('qibla_screen: read compass sensor failed: $e');
     } finally {
       if (mounted) setState(() => _isUpdating = false);
     }

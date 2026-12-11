@@ -15,6 +15,7 @@ import '../../core/ui_kit.dart';
 import 'audio_channel_hub.dart';
 import 'audio_trimmer_screen.dart';
 import 'music_controller.dart';
+import 'package:flutter/foundation.dart';
 
 class _Rec {
   final String id;
@@ -254,7 +255,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       var amp = 0.2;
       try {
         amp = await AudioChannelHub.channel.invokeMethod<double>('getAmplitude') ?? 0.2;
-      } catch (_) {}
+      } catch (e) { debugPrint('voice_recorder_screen.dart: getAmplitude failed: $e'); }
       if (mounted && _isRecording && !_isPaused) {
         setState(() {
           _waveBars.removeAt(0);
@@ -287,7 +288,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     String saved = '';
     try {
       saved = await AudioChannelHub.channel.invokeMethod<String>('stopRecord') ?? '';
-    } catch (_) {}
+    } catch (e) { debugPrint('voice_recorder_screen.dart: stopRecord failed: $e'); }
     _stopwatch.reset();
     if (!mounted) return;
     setState(() {
@@ -305,7 +306,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     if (saved.isNotEmpty) {
       try {
         await MusicController.instance.loadLibrary(silent: true);
-      } catch (_) {}
+      } catch (e) { debugPrint('voice_recorder_screen.dart: loadLibrary after stop failed: $e'); }
     }
   }
 
@@ -423,7 +424,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     if (mounted) await _loadRecordings();
     try {
       await MusicController.instance.loadLibrary(silent: true);
-    } catch (_) {}
+    } catch (e) { debugPrint('voice_recorder_screen.dart: loadLibrary after delete failed: $e'); }
   }
 
   Future<void> _rename(_Rec r) async {
@@ -476,7 +477,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       try {
         await File(r.path).delete();
         done = true;
-      } catch (_) {}
+      } catch (e) { debugPrint('voice_recorder_screen.dart: delete recording file failed: $e'); }
     } else {
       try {
         done = await AudioChannelHub.channel.invokeMethod<bool>('deleteAudios', <String, dynamic>{
@@ -484,7 +485,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               'paths': <String>[r.path],
             }) ??
             false;
-      } catch (_) {}
+      } catch (e) { debugPrint('voice_recorder_screen.dart: delete device recording failed: $e'); }
     }
     _toast(done ? 'تم الحذف' : 'لم يتم الحذف');
     await _loadRecordings();

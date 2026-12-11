@@ -13,6 +13,7 @@ import '../../../core/screen_secure.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../vault2/vault2_screen.dart';
+import 'package:flutter/foundation.dart';
 
 const _kPinHash = 'vault_pin_hash_v2';
 const _kPinSalt = 'vault_pin_salt_v2';
@@ -32,7 +33,7 @@ class _LockStore {
     try {
       final v = await _s.read(key: key).timeout(const Duration(seconds: 3));
       if (v != null) return int.tryParse(v) ?? 0;
-    } catch (_) {}
+    } catch (e) { debugPrint('vault_screen.dart: read secure-storage flag failed: $e'); }
     final old = prefs.getInt(key);
     if (old != null) {
       await setInt(prefs, key, old);
@@ -53,7 +54,7 @@ class _LockStore {
   static Future<void> clear(SharedPreferences prefs, String key) async {
     try {
       await _s.delete(key: key).timeout(const Duration(seconds: 3));
-    } catch (_) {}
+    } catch (e) { debugPrint('vault_screen.dart: delete secure-storage flag failed: $e'); }
     await prefs.remove(key);
   }
 }

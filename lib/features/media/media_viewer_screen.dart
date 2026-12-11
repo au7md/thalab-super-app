@@ -16,6 +16,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../music/music_controller.dart';
 import 'media_events.dart';
 import 'photo_editor_screen.dart';
+import 'package:flutter/foundation.dart';
 
 class MediaViewerScreen extends StatefulWidget {
   final List<AssetEntity> assets;
@@ -392,7 +393,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         dir ??= '${isVideo ? 'Movies' : 'Pictures'}/${p.name}';
         if (dir.endsWith('/')) dir = dir.substring(0, dir.length - 1);
         choices.add(_AlbumChoice(p.name, dir, c));
-      } catch (_) {}
+      } catch (e) { debugPrint('media_viewer_screen.dart: enumerate albums failed: $e'); }
     }
     if (!mounted) return null;
     final picked = await showModalBottomSheet<String>(
@@ -505,7 +506,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       List<String> deleted = [];
       try {
         deleted = await PhotoManager.editor.deleteWithIds([asset.id]);
-      } catch (_) {}
+      } catch (e) { debugPrint('media_viewer_screen.dart: delete photo failed: $e'); }
       if (deleted.isNotEmpty) {
         _removeItem(asset.id);
         _toast('تم النقل إلى "${dir.split('/').last}"');

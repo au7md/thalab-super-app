@@ -330,7 +330,7 @@ class ThalabHubService extends ChangeNotifier {
       try {
         final m = jsonDecode(rawHist) as Map<String, dynamic>;
         habitHistory = m.map((k, v) => MapEntry(k, (v as num).toInt()));
-      } catch (_) {}
+      } catch (e) { debugPrint('thalab_hub_service.dart: decode habit history failed: $e'); }
     }
 
     // العادات
