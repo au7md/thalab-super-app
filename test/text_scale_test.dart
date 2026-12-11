@@ -20,29 +20,34 @@ void main() {
     testWidgets('المصحف عند خط $label', (t) async {
       await renderScreen(t, const QuranScreen(), textScale: scale);
       expect(find.byType(QuranScreen), findsOneWidget);
-      expect(t.takeException(), isNull);
+      _noError(t.takeException());
       await unmountScreen(t);
     });
 
     testWidgets('الأذكار عند خط $label', (t) async {
       await renderScreen(t, const AdhkarScreen(), textScale: scale);
       expect(find.byType(AdhkarScreen), findsOneWidget);
-      expect(t.takeException(), isNull);
+      _noError(t.takeException());
       await unmountScreen(t);
     });
 
     testWidgets('المواقيت عند خط $label', (t) async {
       await renderScreen(t, const PrayerTimesScreen(), textScale: scale);
       expect(find.byType(PrayerTimesScreen), findsOneWidget);
-      expect(t.takeException(), isNull);
+      _noError(t.takeException());
       await unmountScreen(t);
     });
 
     testWidgets('المزيد عند خط $label', (t) async {
       await renderScreen(t, const MoreHubScreen(), textScale: scale);
       expect(find.byType(MoreHubScreen), findsOneWidget);
-      expect(t.takeException(), isNull);
+      _noError(t.takeException());
       await unmountScreen(t);
     });
   }
+}
+
+/// يفشل الاختبار برسالة كاملة فيها الـ widget اللي سبّب الخطأ (مش رقم بس).
+void _noError(Object? e) {
+  if (e != null) throw Exception(e.toString());
 }

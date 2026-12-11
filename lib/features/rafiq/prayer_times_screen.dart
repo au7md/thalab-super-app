@@ -346,9 +346,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         children: [
           Icon(icon, color: ThalabTheme.foxOrange, size: 18),
           const SizedBox(width: 8),
-          Text(
-            title,
-            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900, color: _textColor),
+          Flexible(
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900, color: _textColor),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -483,7 +487,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     ],
                   ),
                 ),
-                FittedBox(
+                Flexible(
+                  child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     _fmtRemaining(remaining),
@@ -495,6 +500,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       letterSpacing: 1,
                     ),
                   ),
+                ),
                 ),
               ],
             ),
@@ -712,7 +718,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         ],
                       ),
                     ),
-                    Column(
+                    Flexible(
+                      child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         FittedBox(
@@ -742,6 +749,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           ),
                         ],
                       ],
+                    ),
                     ),
                   ],
                 ),
