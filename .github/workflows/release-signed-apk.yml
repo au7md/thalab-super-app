@@ -175,6 +175,50 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      # Release واحد باسم «Thalab 1.1.1» وكل APK كـasset لوحده، **دايماً draft**.
+      # مفيش نشر: القرار لأحمد بعد ما يجرّب. الـdraft مش ظاهر للعامة.
+      - name: Create draft release with the APKs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v1.1.1"
+          NAME="Thalab 1.1.1"
+          # لو فيه draft قديم بنفس الوسم، نمسحه الأول عشان مايتكررش
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --yes --cleanup-tag || true
+          fi
+          FILES=""
+          for a in arm64-v8a armeabi-v7a x86_64 universal; do
+            f="dist/Thalab-1.1.1-$a.apk"
+            if [ -f "$f" ]; then FILES="$FILES $f"; fi
+          done
+          [ -n "$FILES" ] || { echo "::error::مفيش ملفات APK للرفع"; exit 1; }
+          # shellcheck disable=SC2086
+          gh release create "$TAG" --draft --title "$NAME" \
+            --notes "نسخة 1.1.1 — APK لكل معمارية. مسودة غير منشورة، للتجربة فقط." \
+            $FILES
+
+      - name: Verify the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          OUT=release-notes/1.1.1-release.txt
+          gh release view v1.1.1 --json isDraft,name,tagName,url,assets > /tmp/rel.json
+          DRAFT=$(jq -r '.isDraft' /tmp/rel.json)
+          {
+            echo "Release: $(jq -r '.name' /tmp/rel.json)  (tag $(jq -r '.tagName' /tmp/rel.json))"
+            echo "draft:   $DRAFT"
+            echo "url:     $(jq -r '.url' /tmp/rel.json)"
+            echo ""
+            echo "assets:"
+            jq -r '.assets[] | "  \(.name)  \(.size) bytes  \(.browser_download_url)"' /tmp/rel.json
+          } | tee "$OUT"
+          test "$DRAFT" = "true" || { echo "::error::الـrelease اتنشر — لازم يفضل draft"; exit 1; }
+          COUNT=$(jq '.assets | length' /tmp/rel.json)
+          test "$COUNT" -ge 4 || { echo "::error::assets ناقصة ($COUNT)"; exit 1; }
+
       - name: Commit the report
         if: always()
         run: |
@@ -196,4 +240,4 @@ jobs:
 
 # trigger: adhan copy fix
 
-# trigger: per-architecture artifacts
+# trigger: draft release with per-arch assets
