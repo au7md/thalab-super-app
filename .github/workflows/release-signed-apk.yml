@@ -167,4 +167,4 @@ jobs:
 
 # trigger: adhan copy fix
 
-# trigger: adhan download-on-demand (item 9)
+# trigger: adhan download-on-demand (item 9, bundled const fix)

@@ -1,5 +1,8 @@
 package com.au7md.thalab_app
 
+// الصوت المدمج الافتراضي — لازم يطابق AdhanSounds.bundledId في Dart.
+private const val BUNDLED_ADHAN = "haram"
+
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -57,9 +60,6 @@ data class AdhanEntry(
     }
 
     companion object {
-        // الصوت المدمج الافتراضي — لازم يطابق AdhanSounds.bundledId في Dart
-        private const val BUNDLED_ADHAN = "haram"
-
         fun fromJson(o: JSONObject) = AdhanEntry(
             o.getInt("id"),
             o.getLong("whenMs"),
