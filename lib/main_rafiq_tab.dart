@@ -356,8 +356,8 @@ class _RafiqTabState extends State<RafiqTab> {
               PositionedDirectional(
                 start: -16,
                 top: -16,
-                child: Icon(Icons.format_quote_rounded,
-                    size: 120, color: accent.withValues(alpha: 0.07)),
+                child: Icon(Icons.menu_book_rounded,
+                    size: 150, color: accent.withValues(alpha: 0.08)),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 16, 10, 18),
@@ -382,14 +382,6 @@ class _RafiqTabState extends State<RafiqTab> {
                               fontSize: 14.5,
                               color: theme.colorScheme.onSurface,
                             ),
-                          ),
-                        ),
-                        Text(
-                          'ص ${v.page}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: accent,
                           ),
                         ),
                         IconButton(
@@ -426,7 +418,7 @@ class _RafiqTabState extends State<RafiqTab> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        'سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse}',
+                        'سورة ${quran.getSurahNameArabic(v.surah)} • آية ${v.verse} • صفحة ${v.page}',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
@@ -1072,47 +1064,60 @@ class _RafiqGridTile extends StatelessWidget {
       child: PressableScale(
         onTap: onTap,
         child: Container(
+          clipBehavior: Clip.antiAlias,
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [color.withValues(alpha: isDark ? 0.26 : 0.16), theme.cardColor],
+              colors: [color.withValues(alpha: isDark ? 0.30 : 0.20), theme.cardColor],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: color.withValues(alpha: 0.30), width: 1.1),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: color.withValues(alpha: 0.34), width: 1.2),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.20),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: color, size: 18),
+              PositionedDirectional(
+                start: -14,
+                bottom: -20,
+                child: Icon(icon, size: 90, color: color.withValues(alpha: 0.13)),
               ),
-              const SizedBox(height: 10),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: color),
-              ),
-              const SizedBox(height: 1),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: thalabMuted(context), fontSize: 10),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.22),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(icon, color: color, size: 18),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                  ),
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: color),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: thalabMuted(context), fontSize: 10.5),
+                  ),
+                ],
               ),
             ],
           ),
