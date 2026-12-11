@@ -59,9 +59,7 @@ an issue against a plugin: https://docs.flutter.dev/release/breaking-changes/mig
 
 If you are a plugin author, please migrate your plugin to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-plugin-authors
 Caught exception: Already watching path: /home/runner/work/thalab-super-app/thalab-super-app/android
-e: file:///home/runner/work/thalab-super-app/thalab-super-app/android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt:419:47 Unresolved reference 'BUNDLED_ADHAN'.
-e: file:///home/runner/work/thalab-super-app/thalab-super-app/android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt:421:78 Unresolved reference 'BUNDLED_ADHAN'.
-e: file:///home/runner/work/thalab-super-app/thalab-super-app/android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt:628:41 Unresolved reference 'BUNDLED_ADHAN'.
+e: file:///home/runner/work/thalab-super-app/thalab-super-app/android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt:4:42 Syntax error: imports are only allowed in the beginning of file.
 
 FAILURE: Build failed with an exception.
 
@@ -76,6 +74,6 @@ Execution failed for task ':app:compileReleaseKotlin' (registered by plugin 'kot
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 6s
-Running Gradle task 'assembleRelease'...                            6.3s
+BUILD FAILED in 8s
+Running Gradle task 'assembleRelease'...                            8.5s
 Gradle task assembleRelease failed with exit code 1
