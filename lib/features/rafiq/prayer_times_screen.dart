@@ -319,9 +319,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   ),
                 ),
               ),
-              Text(
-                '${todayH.hDay} $monthName ${todayH.hYear} هـ',
-                style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+              Flexible(
+                child: Text(
+                  '${todayH.hDay} $monthName ${todayH.hYear} هـ',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+                ),
               ),
             ],
           ),
@@ -479,13 +483,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     ],
                   ),
                 ),
-                Text(
-                  _fmtRemaining(remaining),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    _fmtRemaining(remaining),
+                    maxLines: 1,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1,
+                    ),
                   ),
                 ),
               ],
@@ -521,21 +529,29 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       ),
       child: Column(
         children: [
-          Text(
-            name,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
-              color: selected ? purple : Colors.white70,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              name,
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                color: selected ? purple : Colors.white70,
+              ),
             ),
           ),
           const SizedBox(height: 3),
-          Text(
-            formatPrayerTime(time),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: selected ? purple : Colors.white,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              formatPrayerTime(time),
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: selected ? purple : Colors.white,
+              ),
             ),
           ),
         ],
@@ -697,12 +713,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(
-                          formatPrayerTime(d.time),
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: isNext ? Colors.white : pal.accent,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            formatPrayerTime(d.time),
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: isNext ? Colors.white : pal.accent,
+                            ),
                           ),
                         ),
                         if (isNext) ...[
@@ -824,10 +844,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             children: [
               Icon(icon, color: color, size: 22),
               const SizedBox(height: 10),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5)),
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5),
+              ),
               const SizedBox(height: 4),
               Text(
                 window,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11.5, color: color),
               ),
               const SizedBox(height: 4),
