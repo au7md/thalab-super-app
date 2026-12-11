@@ -1,0 +1,48 @@
+// الشاشات الأساسية بمقياس خط النظام 1.3× و1.5×.
+// أي نص بيتقطع أو Overflow يبان هنا قبل ما يشتكي منه مستخدم كبّر خط الموبايل.
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:thalab_app/features/rafiq/quran_screen.dart';
+import 'package:thalab_app/features/rafiq/adhkar_screen.dart';
+import 'package:thalab_app/features/rafiq/prayer_times_screen.dart';
+import 'package:thalab_app/features/more/more_hub_screen.dart';
+
+import 'support/screen_harness.dart';
+
+void main() {
+  setUpAll(loadFonts);
+  setUp(seedPreferences);
+
+  for (final scale in const [1.3, 1.5]) {
+    final label = '${scale}x';
+
+    testWidgets('المصحف عند خط $label', (t) async {
+      await renderScreen(t, const QuranScreen(), textScale: scale);
+      expect(find.byType(QuranScreen), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    });
+
+    testWidgets('الأذكار عند خط $label', (t) async {
+      await renderScreen(t, const AdhkarScreen(), textScale: scale);
+      expect(find.byType(AdhkarScreen), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    });
+
+    testWidgets('المواقيت عند خط $label', (t) async {
+      await renderScreen(t, const PrayerTimesScreen(), textScale: scale);
+      expect(find.byType(PrayerTimesScreen), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    });
+
+    testWidgets('المزيد عند خط $label', (t) async {
+      await renderScreen(t, const MoreHubScreen(), textScale: scale);
+      expect(find.byType(MoreHubScreen), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    });
+  }
+}

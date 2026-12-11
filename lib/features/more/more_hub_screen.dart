@@ -550,22 +550,35 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   }
 
   Widget _heroMetric(String label, String value) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w900,
-            fontSize: 13,
+    // Flexible + FittedBox: لما المستخدم يكبّر خط النظام الأرقام تصغر
+    // بدل ما تطلع بره الكارت.
+    return Flexible(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: 13,
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: const TextStyle(color: Colors.white70, fontSize: 10.5),
-        ),
-      ],
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -593,13 +606,18 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             children: [
               Icon(Icons.insights_rounded, color: primary, size: 18),
               const SizedBox(width: 6),
-              const Text(
-                'التزامك آخر 7 أيام',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+              const Flexible(
+                child: Text(
+                  'التزامك آخر 7 أيام',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 '${_hub.unlockedBadgesCount}/6 أوسمة',
+                maxLines: 1,
                 style: TextStyle(color: thalabMuted(context), fontSize: 11),
               ),
             ],
@@ -972,9 +990,13 @@ class _SectionHeader extends StatelessWidget {
       children: [
         Icon(icon, color: primary, size: 20),
         const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+          ),
         ),
         const SizedBox(width: 10),
         Expanded(
