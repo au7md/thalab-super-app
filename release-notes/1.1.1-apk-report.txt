@@ -1,9 +1,9 @@
 الثعلب — تقرير APK الإصدار
-Built 2026-12-11T16:00Z · run 2
+Built 2026-12-11T16:45Z · run 6
 
 OK:   الملف موجود (106933133 bytes)
 APK size           106933133 bytes
-APK sha256         4807ed11a6f0c525c5274e1b57d156f12dc93e92f1434a2f66e359b2267e4728
+APK sha256         8bd0596f716b1945f7e83d8fa757d69bdb3328d0a8e31ff97609c12728009e6e
 
 build-tools        /usr/local/lib/android/sdk/build-tools/37.0.0
 
@@ -18,6 +18,7 @@ signing cert       8b6384e95ad0857efdaeb84f3dc7cb3522eee22cc5cd5b4f6d058b5f842cb
 OK:   التوقيع سليم (apksigner verify)
 
 adhan mp3 in apk   0
+res/ entries in apk: 495
 FAIL: أصوات الأذان ناقصة داخل الـAPK (وجدت 0)
 
 ABIs               arm64-v8a armeabi-v7a x86_64 
