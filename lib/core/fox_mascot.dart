@@ -111,7 +111,7 @@ class _FoxMascotState extends State<FoxMascot> with SingleTickerProviderStateMix
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: ThalabTheme.foxOrange.withOpacity(0.18 + 0.14 * t),
+                            color: ThalabTheme.foxOrange.withValues(alpha: 0.18 + 0.14 * t),
                             blurRadius: s * 0.28,
                             spreadRadius: s * 0.02,
                             offset: Offset(0, s * 0.06),
@@ -153,7 +153,7 @@ class _FoxMascotState extends State<FoxMascot> with SingleTickerProviderStateMix
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.12),
+                                  color: Colors.black.withValues(alpha: 0.12),
                                   blurRadius: 8,
                                   offset: const Offset(0, 3),
                                 ),
@@ -190,10 +190,10 @@ class FoxSays extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: theme.dividerColor.withOpacity(0.5)),
+        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.5)),
         boxShadow: [
           BoxShadow(
-            color: ThalabTheme.foxOrange.withOpacity(0.08),
+            color: ThalabTheme.foxOrange.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),

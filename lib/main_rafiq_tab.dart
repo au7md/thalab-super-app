@@ -442,14 +442,14 @@ class _RafiqTabState extends State<RafiqTab> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                accent.withOpacity(isDark ? 0.20 : 0.10),
+                accent.withValues(alpha: isDark ? 0.20 : 0.10),
                 theme.cardColor,
               ],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
             borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: accent.withOpacity(0.28)),
+            border: Border.all(color: accent.withValues(alpha: 0.28)),
           ),
           child: Stack(
             children: [
@@ -457,7 +457,7 @@ class _RafiqTabState extends State<RafiqTab> {
                 start: -16,
                 top: -16,
                 child: Icon(Icons.format_quote_rounded,
-                    size: 120, color: accent.withOpacity(0.07)),
+                    size: 120, color: accent.withValues(alpha: 0.07)),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 16, 10, 18),
@@ -468,7 +468,7 @@ class _RafiqTabState extends State<RafiqTab> {
                         Container(
                           padding: const EdgeInsets.all(7),
                           decoration: BoxDecoration(
-                            color: accent.withOpacity(0.16),
+                            color: accent.withValues(alpha: 0.16),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(Icons.auto_stories_rounded, size: 16, color: accent),
@@ -522,7 +522,7 @@ class _RafiqTabState extends State<RafiqTab> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                       decoration: BoxDecoration(
-                        color: accent.withOpacity(0.12),
+                        color: accent.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -579,8 +579,8 @@ class _RafiqTabState extends State<RafiqTab> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    ThalabTheme.foxOrange.withOpacity(0.35),
-                    ThalabTheme.foxOrange.withOpacity(0.0),
+                    ThalabTheme.foxOrange.withValues(alpha: 0.35),
+                    ThalabTheme.foxOrange.withValues(alpha: 0.0),
                   ],
                   begin: AlignmentDirectional.centerStart,
                   end: AlignmentDirectional.centerEnd,
@@ -668,13 +668,13 @@ class _RafiqTabState extends State<RafiqTab> {
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
                           colors: [
-                            it.color.withOpacity(0.30),
-                            it.color.withOpacity(0.10),
+                            it.color.withValues(alpha: 0.30),
+                            it.color.withValues(alpha: 0.10),
                           ],
                           begin: Alignment.topRight,
                           end: Alignment.bottomLeft,
                         ),
-                        border: Border.all(color: it.color.withOpacity(0.42)),
+                        border: Border.all(color: it.color.withValues(alpha: 0.42)),
                       ),
                       child: Icon(it.icon, color: it.color, size: 27),
                     ),
@@ -760,7 +760,7 @@ class _RafiqTabState extends State<RafiqTab> {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: ThalabTheme.foxOrange.withOpacity(0.13),
+                    color: ThalabTheme.foxOrange.withValues(alpha: 0.13),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(Icons.notifications_active_rounded,
@@ -784,7 +784,7 @@ class _RafiqTabState extends State<RafiqTab> {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: pVisual.gradient.first.withOpacity(0.28),
+                  color: pVisual.gradient.first.withValues(alpha: 0.28),
                   blurRadius: 16,
                   offset: const Offset(0, 6),
                 ),
@@ -816,7 +816,7 @@ class _RafiqTabState extends State<RafiqTab> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.16),
+                        color: Colors.white.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -889,7 +889,7 @@ class _RafiqTabState extends State<RafiqTab> {
                     builder: (_, v, __) => LinearProgressIndicator(
                       value: v,
                       minHeight: 5,
-                      backgroundColor: Colors.white.withOpacity(0.22),
+                      backgroundColor: Colors.white.withValues(alpha: 0.22),
                       valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                     ),
                   ),
@@ -898,7 +898,7 @@ class _RafiqTabState extends State<RafiqTab> {
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.18),
+                    color: Colors.black.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Row(
@@ -933,7 +933,7 @@ class _RafiqTabState extends State<RafiqTab> {
               borderRadius: BorderRadius.circular(22),
               boxShadow: [
                 BoxShadow(
-                  color: timely.gradient.first.withOpacity(0.24),
+                  color: timely.gradient.first.withValues(alpha: 0.24),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -944,7 +944,7 @@ class _RafiqTabState extends State<RafiqTab> {
                 Container(
                   padding: const EdgeInsets.all(11),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.18),
+                    color: Colors.white.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(timely.icon, color: Colors.white, size: 26),
@@ -968,7 +968,7 @@ class _RafiqTabState extends State<RafiqTab> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.22),
+                              color: Colors.white.withValues(alpha: 0.22),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Text(
@@ -988,7 +988,7 @@ class _RafiqTabState extends State<RafiqTab> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 11.5,
                         ),
                       ),
@@ -1078,12 +1078,12 @@ class _RafiqStatCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [color.withOpacity(isDark ? 0.24 : 0.14), theme.cardColor],
+              colors: [color.withValues(alpha: isDark ? 0.24 : 0.14), theme.cardColor],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: color.withOpacity(isDark ? 0.35 : 0.28), width: 1.2),
+            border: Border.all(color: color.withValues(alpha: isDark ? 0.35 : 0.28), width: 1.2),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1093,7 +1093,7 @@ class _RafiqStatCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: color.withOpacity(0.18),
+                      color: color.withValues(alpha: 0.18),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(icon, color: color, size: 20),
@@ -1130,7 +1130,7 @@ class _RafiqStatCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: progress!.clamp(0.0, 1.0),
                     minHeight: 5,
-                    backgroundColor: color.withOpacity(0.16),
+                    backgroundColor: color.withValues(alpha: 0.16),
                     valueColor: AlwaysStoppedAnimation<Color>(color),
                   ),
                 ),
@@ -1159,7 +1159,7 @@ class _MiniPrayerSlot extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: isNext ? Colors.white.withOpacity(0.22) : Colors.transparent,
+        color: isNext ? Colors.white.withValues(alpha: 0.22) : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(

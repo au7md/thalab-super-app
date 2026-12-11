@@ -524,7 +524,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   // ───────────────────────── الواجهة ─────────────────────────
   Widget _circleBtn(IconData icon, VoidCallback? onTap, {double size = 50, Color color = Colors.white}) {
     return Material(
-      color: Colors.black.withOpacity(0.5),
+      color: Colors.black.withValues(alpha: 0.5),
       shape: const CircleBorder(side: BorderSide(color: Colors.white12)),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -614,7 +614,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.5),
+                color: Colors.black.withValues(alpha: 0.5),
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white12),
               ),
@@ -644,7 +644,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Colors.transparent, Colors.black.withOpacity(isVideo ? 0.0 : 0.55)],
+          colors: [Colors.transparent, Colors.black.withValues(alpha: isVideo ? 0.0 : 0.55)],
         ),
       ),
       child: Row(
@@ -654,7 +654,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.55),
+              color: Colors.black.withValues(alpha: 0.55),
               borderRadius: BorderRadius.circular(32),
               border: Border.all(color: Colors.white12),
             ),
@@ -755,7 +755,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.72),
+                    color: Colors.black.withValues(alpha: 0.72),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: ThalabTheme.foxOrange),
                   ),
@@ -1237,9 +1237,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.black.withOpacity(0.45),
+                      Colors.black.withValues(alpha: 0.45),
                       Colors.transparent,
-                      Colors.black.withOpacity(0.78),
+                      Colors.black.withValues(alpha: 0.78),
                     ],
                     stops: const [0.0, 0.45, 1.0],
                   ),
@@ -1251,7 +1251,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.75),
+                color: Colors.black.withValues(alpha: 0.75),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: Colors.white24),
               ),
@@ -1297,7 +1297,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.72),
+                color: Colors.black.withValues(alpha: 0.72),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Text(
@@ -1643,7 +1643,7 @@ class _CropMaskPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final dimPaint = Paint()..color = Colors.black.withOpacity(0.58);
+    final dimPaint = Paint()..color = Colors.black.withValues(alpha: 0.58);
     final outer = Path()..addRect(Offset.zero & size);
     final inner = Path()..addRect(cropRect);
     final mask = Path.combine(PathOperation.difference, outer, inner);

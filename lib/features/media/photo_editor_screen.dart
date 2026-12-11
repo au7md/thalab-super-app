@@ -294,7 +294,7 @@ class _CropMaskPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final mask = Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), Path()..addRect(crop));
-    canvas.drawPath(mask, Paint()..color = Colors.black.withOpacity(0.62));
+    canvas.drawPath(mask, Paint()..color = Colors.black.withValues(alpha: 0.62));
     canvas.drawRect(
         crop,
         Paint()

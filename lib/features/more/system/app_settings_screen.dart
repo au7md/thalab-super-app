@@ -121,7 +121,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: primary.withOpacity(0.14),
+                color: primary.withValues(alpha: 0.14),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, color: primary, size: 20),
@@ -286,7 +286,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                               horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
                             color: active
-                                ? preset.primary.withOpacity(0.16)
+                                ? preset.primary.withValues(alpha: 0.16)
                                 : Theme.of(context).scaffoldBackgroundColor,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(

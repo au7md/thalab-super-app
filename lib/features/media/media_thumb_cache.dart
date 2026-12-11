@@ -130,7 +130,7 @@ class _AssetThumbState extends State<AssetThumb> {
     if (d == null) {
       return widget.placeholder ??
           Container(
-            color: Colors.grey.withOpacity(0.16),
+            color: Colors.grey.withValues(alpha: 0.16),
             alignment: Alignment.center,
             child: Icon(
               _failed
@@ -138,7 +138,7 @@ class _AssetThumbState extends State<AssetThumb> {
                   : (widget.asset.type == AssetType.video
                       ? Icons.videocam_outlined
                       : Icons.image_outlined),
-              color: Colors.grey.withOpacity(0.55),
+              color: Colors.grey.withValues(alpha: 0.55),
               size: 20,
             ),
           );

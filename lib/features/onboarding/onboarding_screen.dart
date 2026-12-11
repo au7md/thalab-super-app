@@ -207,7 +207,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                               borderRadius: BorderRadius.circular(4),
                               color: active
                                   ? ThalabTheme.foxOrange
-                                  : theme.dividerColor.withOpacity(0.6),
+                                  : theme.dividerColor.withValues(alpha: 0.6),
                             ),
                           );
                         }),
@@ -346,7 +346,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: theme.dividerColor.withOpacity(0.5)),
+        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
@@ -355,7 +355,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             height: 54,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: ThalabTheme.foxOrange.withOpacity(0.12),
+              color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(18),
             ),
             child: Text(emoji, style: const TextStyle(fontSize: 26)),
@@ -404,11 +404,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               prefixIcon: Icon(Icons.person_rounded, color: ThalabTheme.foxOrange),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
-                borderSide: BorderSide(color: theme.dividerColor.withOpacity(0.6)),
+                borderSide: BorderSide(color: theme.dividerColor.withValues(alpha: 0.6)),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
-                borderSide: BorderSide(color: theme.dividerColor.withOpacity(0.6)),
+                borderSide: BorderSide(color: theme.dividerColor.withValues(alpha: 0.6)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
@@ -461,7 +461,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           color: selected ? ThalabTheme.foxOrange : theme.cardColor,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? ThalabTheme.foxOrange : theme.dividerColor.withOpacity(0.6),
+            color: selected ? ThalabTheme.foxOrange : theme.dividerColor.withValues(alpha: 0.6),
           ),
         ),
         child: Row(
@@ -641,7 +641,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: granted ? green.withOpacity(0.6) : theme.dividerColor.withOpacity(0.5)),
+        border: Border.all(color: granted ? green.withValues(alpha: 0.6) : theme.dividerColor.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [

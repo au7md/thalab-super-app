@@ -388,7 +388,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         return ListTile(
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           tileColor: isSelected
-                              ? ThalabTheme.foxOrange.withOpacity(0.12)
+                              ? ThalabTheme.foxOrange.withValues(alpha: 0.12)
                               : _innerBg,
                           leading: Icon(
                             Icons.location_city_rounded,
@@ -693,8 +693,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    ThalabTheme.foxOrange.withOpacity(0.35),
-                    ThalabTheme.foxOrange.withOpacity(0.0),
+                    ThalabTheme.foxOrange.withValues(alpha: 0.35),
+                    ThalabTheme.foxOrange.withValues(alpha: 0.0),
                   ],
                   begin: AlignmentDirectional.centerStart,
                   end: AlignmentDirectional.centerEnd,
@@ -734,7 +734,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: pVisual.gradient.first.withOpacity(0.3),
+            color: pVisual.gradient.first.withValues(alpha: 0.3),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -768,7 +768,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.16),
+                  color: Colors.white.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -843,7 +843,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               builder: (_, v, __) => LinearProgressIndicator(
                 value: v,
                 minHeight: 6,
-                backgroundColor: Colors.white.withOpacity(0.2),
+                backgroundColor: Colors.white.withValues(alpha: 0.2),
                 valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
               ),
             ),
@@ -878,9 +878,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 2),
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
       decoration: BoxDecoration(
-        color: isNext ? Colors.white.withOpacity(0.22) : Colors.transparent,
+        color: isNext ? Colors.white.withValues(alpha: 0.22) : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
-        border: isNext ? Border.all(color: Colors.white.withOpacity(0.5)) : null,
+        border: isNext ? Border.all(color: Colors.white.withValues(alpha: 0.5)) : null,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -901,7 +901,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             child: Text(
               _formatTime(r.time),
               style: TextStyle(
-                color: Colors.white.withOpacity(isPassed ? 0.55 : 1),
+                color: Colors.white.withValues(alpha: isPassed ? 0.55 : 1),
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
               ),
@@ -1001,14 +1001,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           gradient: LinearGradient(
-                            colors: [it.color.withOpacity(0.32), it.color.withOpacity(0.12)],
+                            colors: [it.color.withValues(alpha: 0.32), it.color.withValues(alpha: 0.12)],
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                           ),
-                          border: Border.all(color: it.color.withOpacity(0.45)),
+                          border: Border.all(color: it.color.withValues(alpha: 0.45)),
                           boxShadow: [
                             BoxShadow(
-                              color: it.color.withOpacity(0.18),
+                              color: it.color.withValues(alpha: 0.18),
                               blurRadius: 10,
                               offset: const Offset(0, 4),
                             ),
@@ -1053,12 +1053,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [ThalabTheme.foxOrange.withOpacity(0.14), _cardBg],
+            colors: [ThalabTheme.foxOrange.withValues(alpha: 0.14), _cardBg],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.3)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1088,7 +1088,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: ThalabTheme.foxOrange.withOpacity(0.14),
+                    color: ThalabTheme.foxOrange.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Row(
@@ -1145,7 +1145,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
@@ -1183,13 +1183,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         decoration: BoxDecoration(
           gradient: done
               ? LinearGradient(
-                  colors: [_green.withOpacity(0.14), _cardBg],
+                  colors: [_green.withValues(alpha: 0.14), _cardBg],
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
                 )
               : (isNext
                   ? LinearGradient(
-                      colors: [ThalabTheme.foxOrange.withOpacity(0.12), _cardBg],
+                      colors: [ThalabTheme.foxOrange.withValues(alpha: 0.12), _cardBg],
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
                     )
@@ -1198,8 +1198,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: done
-                ? _green.withOpacity(0.5)
-                : (isNext ? ThalabTheme.foxOrange.withOpacity(0.7) : _borderColor),
+                ? _green.withValues(alpha: 0.5)
+                : (isNext ? ThalabTheme.foxOrange.withValues(alpha: 0.7) : _borderColor),
             width: 1.4,
           ),
         ),
@@ -1213,7 +1213,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: done ? _green.withOpacity(0.18) : _innerBg,
+                    color: done ? _green.withValues(alpha: 0.18) : _innerBg,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -1348,7 +1348,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.14),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(9),
       ),
       child: Row(
@@ -1380,13 +1380,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             gradient: selected
-                ? LinearGradient(colors: [color, color.withOpacity(0.78)])
+                ? LinearGradient(colors: [color, color.withValues(alpha: 0.78)])
                 : null,
             color: selected ? null : _innerBg,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: selected ? color : _borderColor),
             boxShadow: selected
-                ? [BoxShadow(color: color.withOpacity(0.32), blurRadius: 10, offset: const Offset(0, 3))]
+                ? [BoxShadow(color: color.withValues(alpha: 0.32), blurRadius: 10, offset: const Offset(0, 3))]
                 : null,
           ),
           child: Text(
@@ -1454,7 +1454,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         decoration: BoxDecoration(
           color: _cardBg,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.35), width: 1.4),
+          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.35), width: 1.4),
         ),
         child: Column(
           children: [
@@ -1549,7 +1549,7 @@ class _NaflRow extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: ThalabTheme.foxOrange.withOpacity(0.1),
+            color: ThalabTheme.foxOrange.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(

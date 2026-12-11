@@ -514,7 +514,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   Widget _buildBusyOverlay() {
     return Positioned.fill(
       child: Container(
-        color: Colors.black.withOpacity(0.35),
+        color: Colors.black.withValues(alpha: 0.35),
         alignment: Alignment.center,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 22),
@@ -556,7 +556,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                 decoration: BoxDecoration(
-                  color: ThalabTheme.foxOrange.withOpacity(0.14),
+                  color: ThalabTheme.foxOrange.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -579,7 +579,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               child: _TimeBox(
                 label: 'المحدد',
                 time: AudioStudioUtils.clock(selLen),
-                cardBg: ThalabTheme.foxOrange.withOpacity(0.12),
+                cardBg: ThalabTheme.foxOrange.withValues(alpha: 0.12),
                 borderColor: ThalabTheme.foxOrange,
                 highlight: true,
               ),
@@ -720,7 +720,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.redAccent.withOpacity(0.3),
+                    color: Colors.redAccent.withValues(alpha: 0.3),
                     blurRadius: 14,
                     offset: const Offset(0, 5),
                   ),
@@ -836,7 +836,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: accent ? ThalabTheme.foxOrange.withOpacity(0.12) : Colors.transparent,
+          color: accent ? ThalabTheme.foxOrange.withValues(alpha: 0.12) : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: accent ? ThalabTheme.foxOrange : _border),
         ),
@@ -894,9 +894,9 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   decoration: BoxDecoration(
-                    color: ThalabTheme.foxOrange.withOpacity(0.12),
+                    color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.5)),
+                    border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.5)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -955,7 +955,7 @@ class _WavePainter extends CustomPainter {
     // تظليل التحديد
     canvas.drawRect(
       Rect.fromLTRB(sx, 0, ex, h),
-      Paint()..color = ThalabTheme.foxOrange.withOpacity(0.10),
+      Paint()..color = ThalabTheme.foxOrange.withValues(alpha: 0.10),
     );
 
     final inPaint = Paint()..color = ThalabTheme.foxOrange;
@@ -1096,9 +1096,9 @@ class _ActionButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.12),
+          color: color.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: color.withOpacity(0.7)),
+          border: Border.all(color: color.withValues(alpha: 0.7)),
         ),
         child: Column(
           children: [

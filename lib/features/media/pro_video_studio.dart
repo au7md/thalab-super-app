@@ -371,7 +371,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
   Widget _exportOverlay() {
     return Positioned.fill(
       child: Container(
-        color: Colors.black.withOpacity(0.78),
+        color: Colors.black.withValues(alpha: 0.78),
         alignment: Alignment.center,
         child: Container(
           width: 280,
@@ -379,7 +379,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           decoration: BoxDecoration(
             color: const Color(0xFF1E1E1E),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.4)),
+            border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.4)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -533,7 +533,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: ThalabTheme.foxOrange.withOpacity(0.16),
+              color: ThalabTheme.foxOrange.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -698,7 +698,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                 height: 50,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: ThalabTheme.foxOrange.withOpacity(0.18),
+                    color: ThalabTheme.foxOrange.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: ThalabTheme.foxOrange, width: 2.5),
                   ),
@@ -821,7 +821,7 @@ class _ToolTabBtn extends StatelessWidget {
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: ThalabTheme.foxOrange.withOpacity(0.35),
+                    color: ThalabTheme.foxOrange.withValues(alpha: 0.35),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),

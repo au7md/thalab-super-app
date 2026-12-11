@@ -344,7 +344,7 @@ class _QuickActionsSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: theme.dividerColor.withOpacity(0.6)),
+        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.6)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -381,9 +381,9 @@ class _QuickActionsSheet extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
                           decoration: BoxDecoration(
-                            color: a.color.withOpacity(0.12),
+                            color: a.color.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: a.color.withOpacity(0.28)),
+                            border: Border.all(color: a.color.withValues(alpha: 0.28)),
                           ),
                           child: Column(
                             children: [

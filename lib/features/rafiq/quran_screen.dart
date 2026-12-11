@@ -460,14 +460,14 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            ThalabTheme.foxOrange.withOpacity(0.16),
+                            ThalabTheme.foxOrange.withValues(alpha: 0.16),
                             _innerBg,
                           ],
                           begin: Alignment.topRight,
                           end: Alignment.bottomLeft,
                         ),
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+                        border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.3)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -732,7 +732,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
-        color: ThalabTheme.foxOrange.withOpacity(0.10),
+        color: ThalabTheme.foxOrange.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -795,7 +795,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                       height: 42,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: it.color.withOpacity(0.12),
+                        color: it.color.withValues(alpha: 0.12),
                       ),
                       child: Icon(it.icon, color: it.color, size: 21),
                     ),
@@ -836,7 +836,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: ThalabTheme.foxOrange.withOpacity(0.2),
+              color: ThalabTheme.foxOrange.withValues(alpha: 0.2),
               blurRadius: 12,
               offset: const Offset(0, 5),
             ),
@@ -889,7 +889,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 3,
-                backgroundColor: Colors.white.withOpacity(0.25),
+                backgroundColor: Colors.white.withValues(alpha: 0.25),
                 valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
               ),
             ),
@@ -1133,13 +1133,13 @@ class _StarBadgePainter extends CustomPainter {
       }
     }
     path.close();
-    canvas.drawPath(path, Paint()..color = filled ? color : color.withOpacity(0.12));
+    canvas.drawPath(path, Paint()..color = filled ? color : color.withValues(alpha: 0.12));
     canvas.drawPath(
       path,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.1
-        ..color = color.withOpacity(filled ? 0.0 : 0.55),
+        ..color = color.withValues(alpha: filled ? 0.0 : 0.55),
     );
   }
 
@@ -1184,7 +1184,7 @@ class _QuranRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        color: current ? accent.withOpacity(0.07) : Colors.transparent,
+        color: current ? accent.withValues(alpha: 0.07) : Colors.transparent,
         padding: const EdgeInsetsDirectional.fromSTEB(14, 9, 6, 9),
         child: Row(
           children: [

@@ -241,8 +241,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    ThalabTheme.foxOrange.withOpacity(0.35),
-                    ThalabTheme.foxOrange.withOpacity(0),
+                    ThalabTheme.foxOrange.withValues(alpha: 0.35),
+                    ThalabTheme.foxOrange.withValues(alpha: 0),
                   ],
                   begin: AlignmentDirectional.centerStart,
                   end: AlignmentDirectional.centerEnd,
@@ -279,7 +279,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           gradient: LinearGradient(
             colors: _master
                 ? [
-                    ThalabTheme.foxOrange.withOpacity(isDark ? 0.30 : 0.18),
+                    ThalabTheme.foxOrange.withValues(alpha: isDark ? 0.30 : 0.18),
                     theme.cardColor,
                   ]
                 : [theme.cardColor, theme.cardColor],
@@ -287,7 +287,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.3)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,7 +329,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: theme.scaffoldBackgroundColor.withOpacity(0.6),
+                color: theme.scaffoldBackgroundColor.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
@@ -381,7 +381,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           gradient: on
               ? LinearGradient(
                   colors: [
-                    ThalabTheme.foxOrange.withOpacity(0.06),
+                    ThalabTheme.foxOrange.withValues(alpha: 0.06),
                     theme.cardColor,
                   ],
                   begin: Alignment.topRight,
@@ -393,7 +393,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           border: Border.all(
             color: isNext && on
                 ? p.color
-                : (on ? p.color.withOpacity(0.4) : theme.dividerColor),
+                : (on ? p.color.withValues(alpha: 0.4) : theme.dividerColor),
             width: isNext && on ? 1.6 : 1,
           ),
         ),
@@ -407,7 +407,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             leading: Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: p.color.withOpacity(on ? 0.22 : 0.10),
+                color: p.color.withValues(alpha: on ? 0.22 : 0.10),
                 shape: BoxShape.circle,
               ),
               child: Icon(p.icon, color: p.color, size: 20),
@@ -611,7 +611,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
       constraints: const BoxConstraints(maxWidth: 230),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: ThalabTheme.foxOrange.withOpacity(0.10),
+        color: ThalabTheme.foxOrange.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -648,7 +648,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           Container(
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: ThalabTheme.foxOrange.withOpacity(0.10),
+              color: ThalabTheme.foxOrange.withValues(alpha: 0.10),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: ThalabTheme.foxOrange, size: 20),

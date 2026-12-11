@@ -242,7 +242,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       borderRadius: BorderRadius.circular(28),
                       boxShadow: [
                         BoxShadow(
-                          color: primary.withOpacity(0.28),
+                          color: primary.withValues(alpha: 0.28),
                           blurRadius: 20,
                           offset: const Offset(0, 8),
                         ),
@@ -266,7 +266,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     shape: BoxShape.circle,
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withOpacity(0.15),
+                                        color: Colors.black.withValues(alpha: 0.15),
                                         blurRadius: 6,
                                       ),
                                     ],
@@ -301,7 +301,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 9, vertical: 4),
                                         decoration: BoxDecoration(
-                                          color: Colors.black.withOpacity(0.22),
+                                          color: Colors.black.withValues(alpha: 0.22),
                                           borderRadius:
                                               BorderRadius.circular(12),
                                         ),
@@ -329,7 +329,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 10, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.2),
+                                      color: Colors.white.withValues(alpha: 0.2),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Text(
@@ -388,7 +388,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               child: LinearProgressIndicator(
                                 value: _hub.levelProgress,
                                 minHeight: 7,
-                                backgroundColor: Colors.black.withOpacity(0.2),
+                                backgroundColor: Colors.black.withValues(alpha: 0.2),
                                 color: Colors.white,
                               ),
                             ),
@@ -575,12 +575,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: unlocked
-                                ? primary.withOpacity(0.1)
+                                ? primary.withValues(alpha: 0.1)
                                 : Theme.of(context).cardColor,
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(
                               color: unlocked
-                                  ? primary.withOpacity(0.5)
+                                  ? primary.withValues(alpha: 0.5)
                                   : Theme.of(context).dividerColor,
                             ),
                           ),
@@ -656,7 +656,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
                                       color: selected
-                                          ? opt.color.withOpacity(0.16)
+                                          ? opt.color.withValues(alpha: 0.16)
                                           : Theme.of(context).cardColor,
                                       borderRadius: BorderRadius.circular(18),
                                       border: Border.all(
@@ -877,7 +877,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 child: CircularProgressIndicator(
                   value: progress,
                   strokeWidth: 7,
-                  backgroundColor: color.withOpacity(0.14),
+                  backgroundColor: color.withValues(alpha: 0.14),
                   color: color,
                 ),
               ),

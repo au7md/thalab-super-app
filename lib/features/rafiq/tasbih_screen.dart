@@ -336,7 +336,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: ThalabTheme.foxOrange.withOpacity(0.12),
+                    color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -515,7 +515,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                 border: Border.all(color: _borderColor, width: 1.3),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(_isDark ? 0.16 : 0.03),
+                    color: Colors.black.withValues(alpha: _isDark ? 0.16 : 0.03),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -699,7 +699,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                       builder: (_, v, __) => CircularProgressIndicator(
                         value: v,
                         strokeWidth: 4,
-                        backgroundColor: const Color(0xFFD4AF37).withOpacity(0.14),
+                        backgroundColor: const Color(0xFFD4AF37).withValues(alpha: 0.14),
                         valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD4AF37)),
                       ),
                     ),
@@ -720,7 +720,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: ThalabTheme.foxOrange.withOpacity(0.28),
+                          color: ThalabTheme.foxOrange.withValues(alpha: 0.28),
                           blurRadius: 22,
                           offset: const Offset(0, 8),
                         ),
@@ -750,7 +750,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.1),
+                            color: Colors.white.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
@@ -802,7 +802,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                 border: Border.all(color: ThalabTheme.foxOrange, width: 3),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.22),
+                    color: Colors.black.withValues(alpha: 0.22),
                     blurRadius: 20,
                     offset: const Offset(0, 10),
                   ),
@@ -883,7 +883,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                       border: Border.all(color: Colors.white24, width: 3),
                       boxShadow: [
                         BoxShadow(
-                          color: ThalabTheme.foxOrange.withOpacity(0.45),
+                          color: ThalabTheme.foxOrange.withValues(alpha: 0.45),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),
@@ -923,7 +923,7 @@ class _StatBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: highlight
-            ? ThalabTheme.foxOrange.withOpacity(0.12)
+            ? ThalabTheme.foxOrange.withValues(alpha: 0.12)
             : Theme.of(context).scaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(12),
       ),
@@ -1027,7 +1027,7 @@ class _TasbihBeadsPainter extends CustomPainter {
     final ringRadius = (size.width / 2) - 18;
 
     final stringPaint = Paint()
-      ..color = const Color(0xFFD4AF37).withOpacity(0.55)
+      ..color = const Color(0xFFD4AF37).withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2;
     canvas.drawCircle(center, ringRadius, stringPaint);

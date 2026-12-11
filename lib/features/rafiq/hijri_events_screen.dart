@@ -372,7 +372,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF163A38).withOpacity(0.25),
+                color: const Color(0xFF163A38).withValues(alpha: 0.25),
                 blurRadius: 16,
                 offset: const Offset(0, 6),
               ),
@@ -402,7 +402,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.14),
+                      color: Colors.white.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -429,7 +429,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
@@ -479,14 +479,14 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
           decoration: BoxDecoration(
             color: _cardBg,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.35), width: 1.3),
+            border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.35), width: 1.3),
           ),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: ThalabTheme.foxOrange.withOpacity(0.12),
+                  color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.brightness_3_rounded, color: ThalabTheme.foxOrange, size: 22),
@@ -515,7 +515,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: ThalabTheme.foxOrange.withOpacity(0.12),
+                  color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -557,7 +557,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isToday ? ThalabTheme.foxOrange.withOpacity(0.08) : _cardBg,
+              color: isToday ? ThalabTheme.foxOrange.withValues(alpha: 0.08) : _cardBg,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isToday ? ThalabTheme.foxOrange : _borderColor,
@@ -572,7 +572,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     Container(
                       padding: const EdgeInsets.all(9),
                       decoration: BoxDecoration(
-                        color: ThalabTheme.foxOrange.withOpacity(0.12),
+                        color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(event.icon, color: ThalabTheme.foxOrange, size: 20),
@@ -599,8 +599,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         color: isToday
                             ? ThalabTheme.foxOrange
                             : (_isDark
-                                ? const Color(0xFF235C58).withOpacity(0.35)
-                                : const Color(0xFF163A38).withOpacity(0.1)),
+                                ? const Color(0xFF235C58).withValues(alpha: 0.35)
+                                : const Color(0xFF163A38).withValues(alpha: 0.1)),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -810,9 +810,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         color: isSelected
                             ? ThalabTheme.foxOrange
                             : isToday
-                                ? const Color(0xFF163A38).withOpacity(_isDark ? 0.45 : 0.14)
+                                ? const Color(0xFF163A38).withValues(alpha: _isDark ? 0.45 : 0.14)
                                 : isWhite
-                                    ? ThalabTheme.foxOrange.withOpacity(0.1)
+                                    ? ThalabTheme.foxOrange.withValues(alpha: 0.1)
                                     : _innerBg,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
@@ -856,7 +856,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     color: _isDark ? const Color(0xFF4CA89F) : const Color(0xFF163A38),
                     label: 'اليوم',
                   ),
-                  _LegendDot(color: ThalabTheme.foxOrange.withOpacity(0.35), label: 'الأيام البيض'),
+                  _LegendDot(color: ThalabTheme.foxOrange.withValues(alpha: 0.35), label: 'الأيام البيض'),
                   _LegendDot(color: ThalabTheme.foxOrange, label: 'مناسبة دينية'),
                 ],
               ),
@@ -899,7 +899,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     margin: const EdgeInsets.only(top: 6),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: ThalabTheme.foxOrange.withOpacity(0.1),
+                      color: ThalabTheme.foxOrange.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
@@ -951,7 +951,7 @@ class _OffsetStepBtn extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.18),
+          color: Colors.white.withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Icon(icon, color: Colors.white, size: 16),

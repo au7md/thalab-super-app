@@ -389,7 +389,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
           borderRadius: BorderRadius.circular(26),
           boxShadow: [
             BoxShadow(
-              color: primary.withOpacity(0.28),
+              color: primary.withValues(alpha: 0.28),
               blurRadius: 18,
               offset: const Offset(0, 7),
             ),
@@ -492,7 +492,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             Container(
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.16),
+                color: Colors.black.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(
@@ -524,7 +524,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.22),
+        color: Colors.black.withValues(alpha: 0.22),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -622,7 +622,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                                 ? theme.dividerColor
                                 : (i == days.length - 1
                                       ? primary
-                                      : primary.withOpacity(0.5)),
+                                      : primary.withValues(alpha: 0.5)),
                             borderRadius: BorderRadius.circular(6),
                           ),
                         ),
@@ -662,9 +662,9 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: t.color.withOpacity(0.12),
+                color: t.color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: t.color.withOpacity(0.3)),
+                border: Border.all(color: t.color.withValues(alpha: 0.3)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -804,7 +804,7 @@ class _ToolTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: theme.cardColor,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: tool.color.withOpacity(0.28)),
+          border: Border.all(color: tool.color.withValues(alpha: 0.28)),
         ),
         child: Stack(
           children: [
@@ -821,7 +821,7 @@ class _ToolTile extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: tool.color.withOpacity(0.14),
+                      color: tool.color.withValues(alpha: 0.14),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(tool.icon, color: tool.color, size: 22),
@@ -870,19 +870,19 @@ class _BentoModuleCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [accent.withOpacity(isDark ? 0.22 : 0.11), theme.cardColor],
+            colors: [accent.withValues(alpha: isDark ? 0.22 : 0.11), theme.cardColor],
             begin: AlignmentDirectional.topEnd,
             end: AlignmentDirectional.bottomStart,
           ),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: accent.withOpacity(isDark ? 0.35 : 0.26)),
+          border: Border.all(color: accent.withValues(alpha: isDark ? 0.35 : 0.26)),
         ),
         child: Stack(
           children: [
             PositionedDirectional(
               start: -10,
               bottom: -14,
-              child: Icon(tool.icon, size: 74, color: accent.withOpacity(0.09)),
+              child: Icon(tool.icon, size: 74, color: accent.withValues(alpha: 0.09)),
             ),
             Padding(
               padding: const EdgeInsets.all(14),
@@ -895,7 +895,7 @@ class _BentoModuleCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: accent.withOpacity(0.16),
+                          color: accent.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(13),
                         ),
                         child: Icon(tool.icon, color: accent, size: 21),
@@ -908,7 +908,7 @@ class _BentoModuleCard extends StatelessWidget {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: accent.withOpacity(0.15),
+                            color: accent.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
@@ -978,7 +978,7 @@ class _SectionHeader extends StatelessWidget {
             height: 1.4,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [primary.withOpacity(0.35), primary.withOpacity(0.0)],
+                colors: [primary.withValues(alpha: 0.35), primary.withValues(alpha: 0.0)],
                 begin: AlignmentDirectional.centerStart,
                 end: AlignmentDirectional.centerEnd,
               ),

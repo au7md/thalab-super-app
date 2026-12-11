@@ -333,7 +333,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
       width: 58,
       padding: const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.14),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -489,7 +489,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: ThalabTheme.foxOrange,
-                side: BorderSide(color: ThalabTheme.foxOrange.withOpacity(0.5)),
+                side: BorderSide(color: ThalabTheme.foxOrange.withValues(alpha: 0.5)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),

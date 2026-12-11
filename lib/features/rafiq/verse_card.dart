@@ -85,7 +85,7 @@ class VerseCardArt extends StatelessWidget {
         ? Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: t.accent.withOpacity(0.15),
+              color: t.accent.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
@@ -111,7 +111,7 @@ class VerseCardArt extends StatelessWidget {
               width: 34,
               height: 2,
               decoration: BoxDecoration(
-                color: t.accent.withOpacity(0.5),
+                color: t.accent.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -136,7 +136,7 @@ class VerseCardArt extends StatelessWidget {
               Container(
                 width: 34,
                 height: 1.5,
-                color: t.accent.withOpacity(0.35),
+                color: t.accent.withValues(alpha: 0.35),
               ),
               const SizedBox(height: 14),
             ],
@@ -161,7 +161,7 @@ class VerseCardArt extends StatelessWidget {
         Text(
           ornate ? 'الثعلب' : 'تطبيق الثعلب',
           style: TextStyle(
-            color: ornate ? t.accent : t.text.withOpacity(0.6),
+            color: ornate ? t.accent : t.text.withValues(alpha: 0.6),
             fontWeight: ornate ? FontWeight.w900 : FontWeight.w700,
             fontSize: ornate ? 15 : 11,
           ),
@@ -191,7 +191,7 @@ class VerseCardArt extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(21),
-                      border: Border.all(color: t.accent.withOpacity(0.42), width: 1.2),
+                      border: Border.all(color: t.accent.withValues(alpha: 0.42), width: 1.2),
                     ),
                   ),
                 ),
@@ -202,7 +202,7 @@ class VerseCardArt extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(17),
-                      border: Border.all(color: t.accent.withOpacity(0.2), width: 0.8),
+                      border: Border.all(color: t.accent.withValues(alpha: 0.2), width: 0.8),
                     ),
                   ),
                 ),
@@ -220,7 +220,7 @@ class VerseCardArt extends StatelessWidget {
                       padding: const EdgeInsets.all(7),
                       child: Transform.rotate(
                         angle: 0.785,
-                        child: Container(width: 7, height: 7, color: t.accent.withOpacity(0.7)),
+                        child: Container(width: 7, height: 7, color: t.accent.withValues(alpha: 0.7)),
                       ),
                     ),
                   ),
@@ -250,7 +250,7 @@ class _Ornament extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: Container(height: 1, color: color.withOpacity(0.35))),
+        Expanded(child: Container(height: 1, color: color.withValues(alpha: 0.35))),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Transform.rotate(
@@ -258,7 +258,7 @@ class _Ornament extends StatelessWidget {
             child: Container(width: 6, height: 6, color: color),
           ),
         ),
-        Expanded(child: Container(height: 1, color: color.withOpacity(0.35))),
+        Expanded(child: Container(height: 1, color: color.withValues(alpha: 0.35))),
       ],
     );
   }

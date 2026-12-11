@@ -631,7 +631,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
             decoration: BoxDecoration(
-              color: accent.withOpacity(0.12),
+              color: accent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
@@ -733,7 +733,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                     color: accent,
                     shape: BoxShape.circle,
                     boxShadow: [
-                      BoxShadow(color: accent.withOpacity(0.35), blurRadius: 18, offset: const Offset(0, 6)),
+                      BoxShadow(color: accent.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6)),
                     ],
                   ),
                   child: Icon(
@@ -781,7 +781,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
       decoration: BoxDecoration(
-        color: isThis ? ThalabTheme.foxOrange.withOpacity(0.08) : _cardBg,
+        color: isThis ? ThalabTheme.foxOrange.withValues(alpha: 0.08) : _cardBg,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: isThis ? ThalabTheme.foxOrange : _border),
       ),

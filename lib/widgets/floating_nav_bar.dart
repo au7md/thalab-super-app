@@ -47,12 +47,12 @@ class ThalabFloatingNavBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(
-              color: ThalabTheme.foxOrange.withOpacity(0.14),
+              color: ThalabTheme.foxOrange.withValues(alpha: 0.14),
               blurRadius: 24,
               offset: const Offset(0, 8),
             ),
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withValues(alpha: 0.06),
               blurRadius: 12,
               offset: const Offset(0, 3),
             ),
@@ -84,7 +84,7 @@ class ThalabFloatingNavBar extends StatelessWidget {
                       borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(
-                          color: ThalabTheme.foxOrange.withOpacity(0.35),
+                          color: ThalabTheme.foxOrange.withValues(alpha: 0.35),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -108,7 +108,7 @@ class ThalabFloatingNavBar extends StatelessWidget {
 
   Widget _buildItem(BuildContext context, int i, bool isDark) {
     final active = i == currentIndex;
-    final inactive = isDark ? Colors.white70 : ThalabTheme.darkSlate.withOpacity(0.78);
+    final inactive = isDark ? Colors.white70 : ThalabTheme.darkSlate.withValues(alpha: 0.78);
     final color = active ? Colors.white : inactive;
 
     Widget icon = Icon(_icons[i], color: color, size: 23);

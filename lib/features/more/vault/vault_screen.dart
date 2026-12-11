@@ -823,7 +823,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: primary.withOpacity(n['pinned'] == true ? 0.5 : 0.15),
+          color: primary.withValues(alpha: n['pinned'] == true ? 0.5 : 0.15),
         ),
       ),
       child: Column(

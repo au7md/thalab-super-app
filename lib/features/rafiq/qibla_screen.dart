@@ -246,14 +246,14 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              ThalabTheme.foxOrange.withOpacity(_isDark ? 0.24 : 0.14),
+                              ThalabTheme.foxOrange.withValues(alpha: _isDark ? 0.24 : 0.14),
                               _cardBg,
                             ],
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                           ),
                           borderRadius: BorderRadius.circular(22),
-                          border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.28)),
+                          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.28)),
                         ),
                         child: Row(
                           children: [
@@ -317,13 +317,13 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                     decoration: BoxDecoration(
                       color: isAligned
-                          ? const Color(0xFF1B8A5A).withOpacity(0.15)
-                          : ThalabTheme.foxOrange.withOpacity(0.12),
+                          ? const Color(0xFF1B8A5A).withValues(alpha: 0.15)
+                          : ThalabTheme.foxOrange.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isAligned
                             ? const Color(0xFF1B8A5A)
-                            : ThalabTheme.foxOrange.withOpacity(0.4),
+                            : ThalabTheme.foxOrange.withValues(alpha: 0.4),
                       ),
                     ),
                     child: Row(
@@ -389,7 +389,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                           boxShadow: [
                             BoxShadow(
                               color: (isAligned ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange)
-                                  .withOpacity(0.16),
+                                  .withValues(alpha: 0.16),
                               blurRadius: 24,
                               offset: const Offset(0, 8),
                             ),
@@ -440,7 +440,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                     colors: [
                                       isAligned ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange,
                                       (isAligned ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange)
-                                          .withOpacity(0.25),
+                                          .withValues(alpha: 0.25),
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(4),
@@ -494,7 +494,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.amber.withOpacity(0.14),
+                        color: Colors.amber.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Row(
@@ -600,7 +600,7 @@ class _CompassDialPainter extends CustomPainter {
           ? Colors.redAccent
           : isMajor
               ? activeColor
-              : ThalabTheme.mutedSlate.withOpacity(0.35);
+              : ThalabTheme.mutedSlate.withValues(alpha: 0.35);
       tickPaint.strokeWidth = isMajor ? 2.6 : 1.3;
 
       final outerR = radius - 10;

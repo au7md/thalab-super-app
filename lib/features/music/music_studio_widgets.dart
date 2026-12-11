@@ -43,9 +43,9 @@ class _TrackTile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(12, 9, 4, 9),
         decoration: BoxDecoration(
           color: selected
-              ? ThalabTheme.foxOrange.withOpacity(0.18)
+              ? ThalabTheme.foxOrange.withValues(alpha: 0.18)
               : isCurrent
-                  ? ThalabTheme.foxOrange.withOpacity(0.1)
+                  ? ThalabTheme.foxOrange.withValues(alpha: 0.1)
                   : Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: (selected || isCurrent) ? ThalabTheme.foxOrange : border),
@@ -58,7 +58,7 @@ class _TrackTile extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(colors: colors, begin: Alignment.topLeft, end: Alignment.bottomRight),
                 borderRadius: BorderRadius.circular(14),
-                boxShadow: [BoxShadow(color: colors[0].withOpacity(0.28), blurRadius: 8, offset: const Offset(0, 3))],
+                boxShadow: [BoxShadow(color: colors[0].withValues(alpha: 0.28), blurRadius: 8, offset: const Offset(0, 3))],
               ),
               child: Center(
                 child: (!selected && isCurrent && isPlaying)
@@ -141,12 +141,12 @@ class _TopActionCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [accent.withOpacity(isDark ? 0.24 : 0.14), theme.cardColor],
+            colors: [accent.withValues(alpha: isDark ? 0.24 : 0.14), theme.cardColor],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: accent.withOpacity(isDark ? 0.34 : 0.28)),
+          border: Border.all(color: accent.withValues(alpha: isDark ? 0.34 : 0.28)),
         ),
         child: Stack(
           children: [
@@ -162,7 +162,7 @@ class _TopActionCard extends StatelessWidget {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(color: accent.withOpacity(0.18), shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: accent.withValues(alpha: 0.18), shape: BoxShape.circle),
                     child: Icon(icon, color: accent, size: 18),
                   ),
                   const Spacer(),
@@ -197,9 +197,9 @@ class _PillButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: ThalabTheme.foxOrange.withOpacity(0.12),
+          color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.5)),
+          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.5)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -237,7 +237,7 @@ class _SmartCard extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [color, color.withOpacity(0.7)],
+            colors: [color, color.withValues(alpha: 0.7)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -284,7 +284,7 @@ class _FolderMosaic extends StatelessWidget {
       width: size,
       height: size,
       padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(color: Colors.white.withOpacity(0.18), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)),
       child: picks.isEmpty
           ? Icon(Icons.folder_rounded, color: ThalabTheme.foxOrange, size: 22)
           : picks.length == 1

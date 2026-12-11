@@ -201,7 +201,7 @@ class _EmojiChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.dividerColor.withOpacity(0.5)),
+        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.5)),
       ),
       child: Text(emoji, style: const TextStyle(fontSize: 22)),
     );
@@ -222,7 +222,7 @@ class _RingsPainter extends CustomPainter {
       final paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.2
-        ..color = color.withOpacity((1 - phase) * 0.28);
+        ..color = color.withValues(alpha: (1 - phase) * 0.28);
       canvas.drawCircle(center, radius, paint);
     }
   }

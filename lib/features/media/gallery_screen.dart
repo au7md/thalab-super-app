@@ -1009,9 +1009,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.amber.withOpacity(0.16),
+        color: Colors.amber.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.amber.withOpacity(0.5)),
+        border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
@@ -1040,12 +1040,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [ThalabTheme.foxOrange.withOpacity(_isDark ? 0.22 : 0.12), _cardBg],
+            colors: [ThalabTheme.foxOrange.withValues(alpha: _isDark ? 0.22 : 0.12), _cardBg],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.28)),
+          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.28)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1105,13 +1105,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               gradient: selected
-                  ? LinearGradient(colors: [color, color.withOpacity(0.7)])
+                  ? LinearGradient(colors: [color, color.withValues(alpha: 0.7)])
                   : null,
               color: selected ? null : _cardBg,
               borderRadius: BorderRadius.circular(22),
               border: Border.all(color: selected ? Colors.transparent : _borderColor),
               boxShadow: selected
-                  ? [BoxShadow(color: color.withOpacity(0.35), blurRadius: 10, offset: const Offset(0, 3))]
+                  ? [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 3))]
                   : null,
             ),
             child: Row(
@@ -1249,7 +1249,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                           borderRadius: const BorderRadius.vertical(top: Radius.circular(21)),
                           child: meta.cover == null
                               ? Container(
-                                  color: _borderColor.withOpacity(0.3),
+                                  color: _borderColor.withValues(alpha: 0.3),
                                   child: Icon(Icons.folder_rounded, size: 42, color: ThalabTheme.foxOrange),
                                 )
                               : AssetThumb(asset: meta.cover!, size: 360),
@@ -1270,7 +1270,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                               decoration: BoxDecoration(
-                                color: ThalabTheme.foxOrange.withOpacity(0.12),
+                                color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -1338,14 +1338,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
-                color: ThalabTheme.foxOrange.withOpacity(0.12),
+                color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text('${g.indices.length}',
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
             ),
             const SizedBox(width: 10),
-            Expanded(child: Container(height: 1.2, color: ThalabTheme.foxOrange.withOpacity(0.2))),
+            Expanded(child: Container(height: 1.2, color: ThalabTheme.foxOrange.withValues(alpha: 0.2))),
             if (_isSelectionMode) ...[
               const SizedBox(width: 8),
               Icon(
@@ -1418,7 +1418,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.68),
+                    color: Colors.black.withValues(alpha: 0.68),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -1476,7 +1476,7 @@ class _PinnedBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: overlapsContent ? background.withOpacity(0.96) : Colors.transparent,
+      color: overlapsContent ? background.withValues(alpha: 0.96) : Colors.transparent,
       child: child,
     );
   }

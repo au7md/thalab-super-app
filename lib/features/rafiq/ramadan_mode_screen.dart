@@ -261,9 +261,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.10),
+        color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.35)),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Column(
         children: [
@@ -306,7 +306,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             child: LinearProgressIndicator(
               value: (dayNo / ramadanDaysCount).clamp(0.0, 1.0).toDouble(),
               minHeight: 6,
-              backgroundColor: ThalabTheme.foxOrange.withOpacity(0.14),
+              backgroundColor: ThalabTheme.foxOrange.withValues(alpha: 0.14),
               valueColor: AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
             ),
           ),
@@ -386,9 +386,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
         decoration: BoxDecoration(
-          color: done ? color : color.withOpacity(0.08),
+          color: done ? color : color.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: color.withOpacity(0.4)),
+          border: Border.all(color: color.withValues(alpha: 0.4)),
         ),
         child: Column(
           children: [

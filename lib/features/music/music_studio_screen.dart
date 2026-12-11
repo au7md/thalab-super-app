@@ -650,7 +650,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
               decoration: BoxDecoration(
                 gradient: LinearGradient(colors: colors, begin: Alignment.topLeft, end: Alignment.bottomRight),
                 borderRadius: BorderRadius.circular(22),
-                boxShadow: [BoxShadow(color: colors[0].withOpacity(0.3), blurRadius: 14, offset: const Offset(0, 6))],
+                boxShadow: [BoxShadow(color: colors[0].withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6))],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -664,7 +664,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                         onTap: () => c.playList(list, 0),
                         child: Container(
                           padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(color: Colors.white.withOpacity(0.25), shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.25), shape: BoxShape.circle),
                           child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 22),
                         ),
                       ),
@@ -678,7 +678,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                   const SizedBox(height: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                    decoration: BoxDecoration(color: Colors.white.withOpacity(0.22), borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(10)),
                     child: Text(
                       '${tracksCountAr(list.length)}${secs > 0 ? ' • ${fmtTotalArabic(secs)}' : ''}',
                       style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800),
@@ -785,12 +785,12 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [ThalabTheme.foxOrange.withOpacity(_isDark ? 0.18 : 0.09), _cardBg],
+                    colors: [ThalabTheme.foxOrange.withValues(alpha: _isDark ? 0.18 : 0.09), _cardBg],
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
                   ),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.25)),
+                  border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.25)),
                 ),
                 child: Row(
                   children: [
@@ -855,7 +855,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           color: _isDark ? ThalabTheme.darkCardSurface : ThalabTheme.darkSlate,
           borderRadius: BorderRadius.circular(22),
           border: _isDark ? Border.all(color: ThalabTheme.darkBorder) : null,
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.22), blurRadius: 16, offset: const Offset(0, 6))],
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.22), blurRadius: 16, offset: const Offset(0, 6))],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -929,7 +929,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                           ? 0.0
                           : (pos.inMilliseconds / dur.inMilliseconds).clamp(0.0, 1.0).toDouble(),
                       minHeight: 3,
-                      backgroundColor: Colors.white.withOpacity(0.18),
+                      backgroundColor: Colors.white.withValues(alpha: 0.18),
                       valueColor: AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
                     ),
                   ),

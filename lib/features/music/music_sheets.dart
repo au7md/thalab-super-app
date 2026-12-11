@@ -469,9 +469,9 @@ Future<void> showRelaxSheet(BuildContext context) {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: ThalabTheme.foxOrange.withOpacity(0.08),
+          color: ThalabTheme.foxOrange.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.35)),
+          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.35)),
         ),
         child: Row(
           children: [
@@ -822,8 +822,8 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: ThalabTheme.foxOrange.withOpacity(0.12),
-        border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.35), width: 2),
+        color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+        border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.35), width: 2),
       ),
       child: RotationTransition(
         turns: _disc,
@@ -836,7 +836,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
               end: Alignment.bottomLeft,
             ),
             boxShadow: [
-              BoxShadow(color: ThalabTheme.foxOrange.withOpacity(0.32), blurRadius: 24, offset: const Offset(0, 8)),
+              BoxShadow(color: ThalabTheme.foxOrange.withValues(alpha: 0.32), blurRadius: 24, offset: const Offset(0, 8)),
             ],
           ),
           child: Center(
@@ -880,7 +880,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                   min: 0,
                   max: maxMs,
                   activeColor: ThalabTheme.foxOrange,
-                  inactiveColor: ThalabTheme.foxOrange.withOpacity(0.18),
+                  inactiveColor: ThalabTheme.foxOrange.withValues(alpha: 0.18),
                   onChanged: (v) => setState(() => _dragMs = v),
                   onChangeEnd: (v) {
                     c.seek(Duration(milliseconds: v.round()));
@@ -920,7 +920,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: ThalabTheme.foxOrange.withOpacity(0.14),
+              color: ThalabTheme.foxOrange.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
@@ -966,7 +966,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
               color: ThalabTheme.foxOrange,
               shape: BoxShape.circle,
               boxShadow: [
-                BoxShadow(color: ThalabTheme.foxOrange.withOpacity(0.38), blurRadius: 18, offset: const Offset(0, 7)),
+                BoxShadow(color: ThalabTheme.foxOrange.withValues(alpha: 0.38), blurRadius: 18, offset: const Offset(0, 7)),
               ],
             ),
             child: ValueListenableBuilder<bool>(

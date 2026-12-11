@@ -249,7 +249,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
               decoration: BoxDecoration(
-                color: ThalabTheme.foxOrange.withOpacity(0.12),
+                color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
@@ -503,14 +503,14 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      ThalabTheme.foxOrange.withOpacity(0.18),
+                      ThalabTheme.foxOrange.withValues(alpha: 0.18),
                       _cardBg,
                     ],
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
                   ),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.3)),
+                  border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
@@ -558,7 +558,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: ThalabTheme.foxOrange.withOpacity(0.14),
+                        color: ThalabTheme.foxOrange.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -620,7 +620,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(_isDark ? 0.18 : 0.04),
+                                    color: Colors.black.withValues(alpha: _isDark ? 0.18 : 0.04),
                                     blurRadius: 16,
                                     offset: const Offset(0, 6),
                                   ),
@@ -636,7 +636,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 12, vertical: 5),
                                           decoration: BoxDecoration(
-                                            color: ThalabTheme.foxOrange.withOpacity(0.12),
+                                            color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
                                             borderRadius: BorderRadius.circular(14),
                                           ),
                                           child: Text(
@@ -766,7 +766,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                                 color: (isDone
                                                         ? const Color(0xFF2E9E6B)
                                                         : ThalabTheme.foxOrange)
-                                                    .withOpacity(0.28),
+                                                    .withValues(alpha: 0.28),
                                                 blurRadius: 14,
                                                 offset: const Offset(0, 6),
                                               ),
@@ -794,7 +794,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                                         value: v,
                                                         strokeWidth: 4,
                                                         backgroundColor:
-                                                            Colors.white.withOpacity(0.25),
+                                                            Colors.white.withValues(alpha: 0.25),
                                                         valueColor:
                                                             const AlwaysStoppedAnimation<Color>(
                                                                 Colors.white),
@@ -833,7 +833,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                                           ? 'بارك الله فيك'
                                                           : 'المتبقي: $remaining من ${item.count}',
                                                       style: TextStyle(
-                                                        color: Colors.white.withOpacity(0.88),
+                                                        color: Colors.white.withValues(alpha: 0.88),
                                                         fontSize: 11.5,
                                                       ),
                                                     ),

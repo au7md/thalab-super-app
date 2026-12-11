@@ -453,7 +453,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: appBarTextColor.withOpacity(0.6),
+                      color: appBarTextColor.withValues(alpha: 0.6),
                     ),
                   ),
                 ],
@@ -471,7 +471,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   builder: (_, v, __) => LinearProgressIndicator(
                     value: v,
                     minHeight: 3,
-                    backgroundColor: _accent.withOpacity(0.12),
+                    backgroundColor: _accent.withValues(alpha: 0.12),
                     valueColor: AlwaysStoppedAnimation<Color>(_accent),
                   ),
                 ),
@@ -529,10 +529,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               decoration: BoxDecoration(
                 color: _isNight ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface,
                 borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: _accent.withOpacity(0.18)),
+                border: Border.all(color: _accent.withValues(alpha: 0.18)),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.14),
+                    color: Colors.black.withValues(alpha: 0.14),
                     blurRadius: 18,
                     offset: const Offset(0, 6),
                   ),
@@ -716,12 +716,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           color: _isNight ? ThalabTheme.darkBackground : ThalabTheme.creamBackground,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: _accent.withOpacity(_isNight ? 0.35 : 0.35),
+            color: _accent.withValues(alpha: _isNight ? 0.35 : 0.35),
             width: 1.4,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(_isNight ? 0.25 : 0.04),
+              color: Colors.black.withValues(alpha: _isNight ? 0.25 : 0.04),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -749,7 +749,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           color: frameBg,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: _accent.withOpacity(0.45),
+            color: _accent.withValues(alpha: 0.45),
             width: 1.6,
           ),
         ),
@@ -795,12 +795,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          _accent.withOpacity(0.16),
-                          ThalabTheme.foxOrangeLight.withOpacity(0.08),
+                          _accent.withValues(alpha: 0.16),
+                          ThalabTheme.foxOrangeLight.withValues(alpha: 0.08),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: _accent.withOpacity(0.4)),
+                      border: Border.all(color: _accent.withValues(alpha: 0.4)),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -861,8 +861,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                           padding: const EdgeInsets.only(left: 6),
                           child: ActionChip(
                             visualDensity: VisualDensity.compact,
-                            backgroundColor: _accent.withOpacity(0.08),
-                            side: BorderSide(color: _accent.withOpacity(0.25)),
+                            backgroundColor: _accent.withValues(alpha: 0.08),
+                            side: BorderSide(color: _accent.withValues(alpha: 0.25)),
                             label: Text(
                               'آية ${_toArabicDigits(v)}',
                               style: TextStyle(
@@ -1324,7 +1324,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: ThalabTheme.foxOrange.withOpacity(0.12),
+                      color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -1391,12 +1391,12 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [ThalabTheme.foxOrange.withOpacity(0.14), Theme.of(context).cardColor],
+              colors: [ThalabTheme.foxOrange.withValues(alpha: 0.14), Theme.of(context).cardColor],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: ThalabTheme.foxOrange.withOpacity(0.25)),
+            border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.25)),
           ),
           child: Row(
             children: [
