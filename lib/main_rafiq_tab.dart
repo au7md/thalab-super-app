@@ -493,7 +493,7 @@ class _RafiqTabState extends State<RafiqTab> {
         subtitle: timely.title,
         icon: timely.icon,
         color: const Color(0xFFF59E0B),
-        onTap: () => _open(AdhkarScreen(initialTabIndex: timely.tabIndex)),
+        onTap: () => _open(const AdhkarHubScreen()),
       ),
       _RafiqGridTile(
         index: 2,
@@ -520,7 +520,7 @@ class _RafiqTabState extends State<RafiqTab> {
         subtitle: 'أذكار وأدعية',
         icon: Icons.auto_stories_rounded,
         color: const Color(0xFF7C3AED),
-        onTap: () => _open(const AdhkarScreen(initialTabIndex: 5)),
+        onTap: () => _open(const HisnScreen()),
       ),
       _RafiqGridTile(
         index: 5,
@@ -785,7 +785,7 @@ class _RafiqTabState extends State<RafiqTab> {
         const SizedBox(height: 14),
         InkWell(
           borderRadius: BorderRadius.circular(22),
-          onTap: () => _open(AdhkarScreen(initialTabIndex: timely.tabIndex)),
+          onTap: () => _open(const AdhkarHubScreen()),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
