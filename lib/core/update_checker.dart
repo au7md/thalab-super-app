@@ -8,7 +8,9 @@ import 'app_info.dart';
 import 'release_notes.dart';
 
 /// فحص هادي لآخر نسخة منشورة: مرة كل 24 ساعة كتير، ولو النت قطع
-/// أو الرد غريب بنسكت من غير أي إزعاج للمستخدم.
+/// أو الرد غريب بنسكت من غير أي إزعاج للمستخدم. الفحص التلقائي
+/// يقدر المستخدم يوقفه من الإعدادات ([setEnabled])، وساعتها مفيش
+/// أي طلب شبكة بيحصل من الفحص ده.
 class UpdateChecker {
   UpdateChecker._();
 
@@ -20,6 +22,18 @@ class UpdateChecker {
   static const String _kLastCheck = 'update_last_check_v1';
   static const String _kLatest = 'update_latest_v1';
   static const String _kDismissed = 'update_dismissed_v1';
+  static const String _kEnabled = 'update_check_enabled_v1';
+
+  /// هل الفحص التلقائي مفعّل؟ الافتراضي نعم، والمستخدم يقدر يوقفه.
+  static Future<bool> isEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_kEnabled) ?? true;
+  }
+
+  static Future<void> setEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kEnabled, enabled);
+  }
 
   static const Duration _every = Duration(hours: 24);
 
@@ -48,6 +62,9 @@ class UpdateChecker {
 
   /// فحص محفوظ: مابيضربش الشبكة أكتر من مرة كل 24 ساعة إلا لو [force].
   static Future<String?> latest({bool force = false}) async {
+    // إيقاف المستخدم يلغي الفحص التلقائي تمامًا؛ الفحص اليدوي
+    // الصريح (force) يفضل شغال لأنه بطلب مباشر منه.
+    if (!force && !await isEnabled()) return null;
     final prefs = await SharedPreferences.getInstance();
     final last = int.tryParse(prefs.getString(_kLastCheck) ?? '') ?? 0;
     final now = DateTime.now().millisecondsSinceEpoch;
