@@ -792,6 +792,7 @@ class _QuranScreenState extends State<QuranScreen>
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       child: ThalabCard(
+        kind: CardKind.quran,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         tint: DomainHue.quran.of(context),
         onTap: () => Navigator.of(context).push(

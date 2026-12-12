@@ -160,6 +160,7 @@ class _PrayerLogScreenState extends State<PrayerLogScreen> {
     final hue = DomainHue.calendar.of(context);
     final ratio = totalLogged / (_days * 5);
     return ThalabCard(
+      kind: CardKind.prayerLog,
       tint: hue,
       borderColor: ThalabPalette.domainBorder(DomainHue.calendar, context),
       child: Column(
@@ -212,9 +213,9 @@ class _PrayerLogScreenState extends State<PrayerLogScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: ThalabSpace.x2),
       child: ThalabCard(
+        kind: CardKind.prayerLog,
         padding: const EdgeInsets.fromLTRB(
             ThalabSpace.x3, ThalabSpace.x2, ThalabSpace.x3, ThalabSpace.x2),
-        elevated: false,
         borderColor: isToday
             ? ThalabPalette.accent(context).withValues(alpha: 0.45)
             : null,

@@ -249,6 +249,7 @@ class _MushafOfflineScreenState extends State<MushafOfflineScreen> {
   Widget _summaryCard(bool ready) {
     final progress = _have.length / kMushafPageCount;
     return ThalabCard(
+      kind: CardKind.quran,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -350,11 +351,11 @@ class _MushafOfflineScreenState extends State<MushafOfflineScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: ThalabSpace.x2),
       child: ThalabCard(
+        kind: CardKind.quran,
         padding: const EdgeInsets.symmetric(
           horizontal: ThalabSpace.x3,
           vertical: ThalabSpace.x3,
         ),
-        elevated: false,
         onTap: full || _working ? null : () => _downloadJuz(juzNumber),
         child: Row(
           children: [

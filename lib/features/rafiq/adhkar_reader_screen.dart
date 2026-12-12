@@ -253,6 +253,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   Widget _progressHeader(int total) {
     final ratio = total == 0 ? 0.0 : (_doneCount / total).clamp(0.0, 1.0);
     return ThalabCard(
+      kind: CardKind.hisn,
       padding: const EdgeInsets.all(ThalabSpace.x3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,9 +290,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
       duration: ThalabMotion.respect(context, ThalabMotion.base),
       opacity: 0.85,
       child: ThalabCard(
+        kind: CardKind.hisn,
         padding: const EdgeInsets.symmetric(
             horizontal: ThalabSpace.x3, vertical: ThalabSpace.x2),
-        elevated: false,
         child: Row(
           children: [
             Icon(Icons.check_circle_rounded, color: widget.accent, size: 20),
@@ -323,6 +324,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     final paras = _paragraphs(item.text);
     final gold = ThalabPalette.gold(context);
     return ThalabCard(
+      kind: CardKind.hisn,
       padding: const EdgeInsets.fromLTRB(
           ThalabSpace.x4, ThalabSpace.x4, ThalabSpace.x4, ThalabSpace.x4),
       radius: ThalabRadius.hero,
@@ -366,9 +368,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     return Opacity(
       opacity: 0.7,
       child: ThalabCard(
+        kind: CardKind.hisn,
         padding: const EdgeInsets.fromLTRB(
             ThalabSpace.x4, ThalabSpace.x3, ThalabSpace.x4, ThalabSpace.x3),
-        elevated: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -450,6 +452,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   Widget _finishedCard() {
     return ThalabEntrance(
       child: ThalabCard(
+        kind: CardKind.hisn,
         padding: const EdgeInsets.all(ThalabSpace.x6),
         radius: ThalabRadius.hero,
         tint: widget.accent,

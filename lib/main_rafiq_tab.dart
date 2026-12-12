@@ -808,17 +808,15 @@ class _RafiqTabState extends State<RafiqTab> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      // الاسم كامل ومصغّر لين ما يدخل العمود، بدل اختصارات
-                      // زي "أرب" و"خمي" مش بتتقري كأيام.
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          dayNames[d.date.weekday - 1],
-                          maxLines: 1,
-                          style: ThalabType.caption.copyWith(
-                            fontSize: 10,
-                            color: ThalabPalette.inkTertiary(context),
-                          ),
+                      // مقاس واحد لكل السبعة (على مقاس أطول اسم) — مش كل
+                      // ليبل بيكبر ويصغر لوحده، لأن العين بتقارنهم في صف.
+                      Text(
+                        dayNames[d.date.weekday - 1],
+                        maxLines: 1,
+                        softWrap: false,
+                        style: ThalabType.caption.copyWith(
+                          fontSize: 8.5,
+                          color: ThalabPalette.inkTertiary(context),
                         ),
                       ),
                     ],

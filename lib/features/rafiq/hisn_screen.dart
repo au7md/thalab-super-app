@@ -171,13 +171,13 @@ class _HisnScreenState extends State<HisnScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: ThalabSpace.x2),
       child: ThalabCard(
+        kind: CardKind.hisn,
         padding: const EdgeInsets.fromLTRB(
           ThalabSpace.x4,
           ThalabSpace.x3,
           ThalabSpace.x4,
           ThalabSpace.x3,
         ),
-        elevated: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
