@@ -59,6 +59,43 @@ class ThalabHubService extends ChangeNotifier {
   static const String _kDekWrapped = 'vault_dek_wrapped_v1';
   static const String _kSecureDek = 'thalab_vault_dek_v1';
 
+  /// الملح والمغلّف في قيمة واحدة ذرية (نفس سبب vault2_kek_bundle_v1):
+  /// كتابتهما منفصلين نافذة فقد عند الانقطاع بينهما.
+  static const String _kKekBundle = 'vault_kek_bundle_v1';
+
+  static (String, String)? _readVaultKekBundle(SharedPreferences prefs) {
+    final raw = prefs.getString(_kKekBundle);
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final j = jsonDecode(raw);
+        if (j is Map) {
+          final salt = '${j['salt'] ?? ''}';
+          final wrapped = '${j['wrapped'] ?? ''}';
+          if (salt.isNotEmpty && wrapped.isNotEmpty) return (salt, wrapped);
+        }
+      } catch (_) {
+        // حزمة تالفة: نرجع للمفاتيح القديمة.
+      }
+    }
+    final salt = prefs.getString(_kDekSalt);
+    final wrapped = prefs.getString(_kDekWrapped);
+    if (salt == null || wrapped == null) return null;
+    return (salt, wrapped);
+  }
+
+  static Future<void> _writeVaultKekBundle(
+    SharedPreferences prefs,
+    String salt,
+    String wrapped,
+  ) async {
+    await prefs.setString(
+      _kKekBundle,
+      jsonEncode(<String, String>{'salt': salt, 'wrapped': wrapped}),
+    );
+    await prefs.setString(_kDekSalt, salt);
+    await prefs.setString(_kDekWrapped, wrapped);
+  }
+
   Uint8List? _vaultKey;
 
   /// هل الخزنة مفتوحة الآن (المفتاح في الذاكرة)؟
@@ -69,21 +106,29 @@ class ThalabHubService extends ChangeNotifier {
   Future<bool> unlockVault(String pin) async {
     final prefs = await SharedPreferences.getInstance();
     Uint8List dek;
-    final wrapped = prefs.getString(_kDekWrapped);
-    final salt = prefs.getString(_kDekSalt);
-    if (wrapped != null && salt != null) {
+    final bundle = _readVaultKekBundle(prefs);
+    if (bundle != null) {
+      final (salt, wrapped) = bundle;
       final kek = await VaultCrypto.deriveKeyAsync(pin, salt);
       final dekText = VaultCrypto.decryptText(wrapped, kek);
       final bytes = dekText == null ? null : VaultCrypto.b64ToBytes(dekText);
       if (bytes == null || bytes.length != VaultCrypto.keyLen) return false;
       dek = bytes;
     } else {
+      // محتوى مشفّر موجود بلا مفتاح مغلّف = مفتاح مفقود؛ إنشاء مفتاح
+      // جديد فوقه يدمّره نهائيًا. نرفض الفتح ولا نكتب أي شيء.
+      // النص العادي القديم يُرحَّل بالمفتاح الجديد بأمان؛ الخطر فقط
+      // لو المحتوى مشفّر أصلًا بمفتاح مفقود.
+      final hasEncryptedContent =
+          VaultCrypto.isEncrypted(prefs.getString(_kNotes)) ||
+              VaultCrypto.isEncrypted(prefs.getString(_kCapsules));
+      if (hasEncryptedContent) return false;
       dek = VaultCrypto.randomBytes(VaultCrypto.keyLen);
       final newSalt = VaultCrypto.newSalt();
       final kek = await VaultCrypto.deriveKeyAsync(pin, newSalt);
-      await prefs.setString(_kDekSalt, newSalt);
-      await prefs.setString(
-        _kDekWrapped,
+      await _writeVaultKekBundle(
+        prefs,
+        newSalt,
         VaultCrypto.encryptText(VaultCrypto.bytesToB64(dek), kek),
       );
     }
@@ -106,11 +151,12 @@ class ThalabHubService extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final newSalt = VaultCrypto.newSalt();
     final kek = await VaultCrypto.deriveKeyAsync(newPin, newSalt);
-    await prefs.setString(_kDekSalt, newSalt);
-    await prefs.setString(
-      _kDekWrapped,
-      VaultCrypto.encryptText(VaultCrypto.bytesToB64(key), kek),
-    );
+    final wrapped = VaultCrypto.encryptText(VaultCrypto.bytesToB64(key), kek);
+    if (VaultCrypto.decryptText(wrapped, kek) !=
+        VaultCrypto.bytesToB64(key)) {
+      return false;
+    }
+    await _writeVaultKekBundle(prefs, newSalt, wrapped);
     return true;
   }
 
