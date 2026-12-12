@@ -580,7 +580,15 @@ class _RafiqTabState extends State<RafiqTab> {
                   ? 'خلصتها النهاردة'
                   : (_adhkarMissed ? 'لسه مبدأتهاش' : timely.subtitle),
               done: _adhkarDone,
-              onTap: () => _open(const AdhkarHubScreen()),
+              onTap: () {
+                final c = adhkarCategoryForNow();
+                _open(AdhkarReaderScreen(
+                  title: c.title,
+                  categoryKey: c.key,
+                  items: c.items,
+                  accent: c.color,
+                ));
+              },
             ),
             _hairline(),
             _wirdRow(

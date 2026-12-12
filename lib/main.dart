@@ -28,6 +28,7 @@ import 'core/ui_kit.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/rafiq/tasbih_screen.dart';
 import 'features/rafiq/adhkar_screen.dart';
+import 'features/rafiq/adhkar_reader_screen.dart';
 import 'features/rafiq/prayer_times_screen.dart';
 import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/quran_screen.dart';

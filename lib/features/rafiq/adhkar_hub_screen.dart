@@ -95,6 +95,20 @@ List<AdhkarCategory> adhkarCategories() {
   ];
 }
 
+/// أذكار الوقت الحالي: الصباح بعد الفجر، ثم أذكار الصلاة ظهرًا، ثم المساء،
+/// ثم أذكار النوم. مكان واحد يستخدمه مركز الأذكار والرئيسية.
+AdhkarCategory adhkarCategoryForNow([DateTime? at]) {
+  final h = (at ?? DateTime.now()).hour;
+  final key = (h >= 4 && h < 12)
+      ? 'sabah'
+      : (h >= 12 && h < 15)
+          ? 'salah'
+          : (h >= 15 && h < 20)
+              ? 'masaa'
+              : 'nawm';
+  return adhkarCategories().firstWhere((c) => c.key == key);
+}
+
 class AdhkarHubScreen extends StatefulWidget {
   const AdhkarHubScreen({super.key});
 
@@ -143,17 +157,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
   }
 
   /// بانر متغيّر حسب الوقت: صباح بعد الفجر، ظهر، مساء، ثم النوم.
-  AdhkarCategory _bannerCategory() {
-    final h = DateTime.now().hour;
-    final key = (h >= 4 && h < 12)
-        ? 'sabah'
-        : (h >= 12 && h < 15)
-            ? 'salah'
-            : (h >= 15 && h < 20)
-                ? 'masaa'
-                : 'nawm';
-    return adhkarCategories().firstWhere((c) => c.key == key);
-  }
+  AdhkarCategory _bannerCategory() => adhkarCategoryForNow();
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +193,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         '${cats.length} أقسام · $total ذكرًا',
                         style: TextStyle(
                           fontSize: 13,
-                          color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.6),
                         ),
                       ),
                     ],
@@ -264,7 +269,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
               PositionedDirectional(
                 start: -14,
                 bottom: -18,
-                child: Icon(c.icon, size: 130, color: Colors.white.withValues(alpha: 0.14)),
+                child: Icon(c.icon,
+                    size: 130, color: Colors.white.withValues(alpha: 0.14)),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,18 +303,24 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   const SizedBox(height: 8),
                   Text(
                     c.subtitle,
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 13),
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 13),
                   ),
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
                       'الآن · $done من ${c.items.length}',
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800),
                     ),
                   ),
                 ],
@@ -334,19 +346,24 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [c.color.withValues(alpha: isDark ? 0.30 : 0.18), theme.cardColor],
+              colors: [
+                c.color.withValues(alpha: isDark ? 0.30 : 0.18),
+                theme.cardColor
+              ],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: c.color.withValues(alpha: 0.32), width: 1.2),
+            border:
+                Border.all(color: c.color.withValues(alpha: 0.32), width: 1.2),
           ),
           child: Stack(
             children: [
               PositionedDirectional(
                 start: -12,
                 bottom: -16,
-                child: Icon(c.icon, size: 90, color: c.color.withValues(alpha: 0.12)),
+                child: Icon(c.icon,
+                    size: 90, color: c.color.withValues(alpha: 0.12)),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -363,7 +380,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       ),
                       const Spacer(),
                       if (complete)
-                        Icon(Icons.check_circle_rounded, color: c.color, size: 20),
+                        Icon(Icons.check_circle_rounded,
+                            color: c.color, size: 20),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -371,14 +389,18 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                     c.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w900, fontSize: 15),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     c.subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: c.color, fontSize: 11.5, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                        color: c.color,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -402,7 +424,9 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     final out = <Widget>[];
     for (final c in cats) {
       for (final it in c.items) {
-        if (it.text.contains(q) || it.reference.contains(q) || it.subChapter.contains(q)) {
+        if (it.text.contains(q) ||
+            it.reference.contains(q) ||
+            it.subChapter.contains(q)) {
           out.add(Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: PressableScale(
@@ -419,7 +443,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   children: [
                     Text(
                       c.title,
-                      style: TextStyle(color: c.color, fontSize: 11.5, fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                          color: c.color,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 6),
                     Text(
