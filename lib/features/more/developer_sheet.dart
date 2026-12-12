@@ -9,6 +9,7 @@ import '../../core/app_info.dart';
 import '../../core/haptics.dart';
 import '../../core/thalab_hub_service.dart';
 import '../../core/ui_kit.dart';
+import 'licenses_screen.dart';
 
 const MethodChannel _urlChannel = MethodChannel(
   'com.au7md.thalab_app/audio_studio',
@@ -223,6 +224,13 @@ void showDeveloperSheet(BuildContext context) {
                   ],
                 ),
                 const SizedBox(height: 14),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () => showThalabLicenses(ctx),
+                    icon: const Icon(Icons.description_rounded, size: 18),
+                    label: const Text('التراخيص والإسناد'),
+                  ),
+                ),
                 Center(
                   child: Text(
                     'إصدار التطبيق ${AppInfo.display}',
