@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/adhkar_data.dart';
-import '../../core/ui_kit.dart';
+import '../../core/design/components.dart';
+import '../../core/design/tokens.dart';
 
 /// حصن المسلم: الأذكار مجمّعة حسب الباب، مع بحث وتكبير وتصغير للنص.
 class HisnScreen extends StatefulWidget {
@@ -14,8 +15,6 @@ class HisnScreen extends StatefulWidget {
 }
 
 class _HisnScreenState extends State<HisnScreen> {
-  static const Color _brown = Color(0xFF9A4A12);
-  static const Color _gold = Color(0xFFD97706);
   String _query = '';
   double _font = 20;
 
@@ -32,7 +31,6 @@ class _HisnScreenState extends State<HisnScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final q = _query.trim();
     final chapters = _chapters();
     final visible = <MapEntry<String, List<DhikrItem>>>[];
@@ -40,7 +38,10 @@ class _HisnScreenState extends State<HisnScreen> {
       final items = q.isEmpty
           ? c.value
           : c.value
-              .where((it) => it.text.contains(q) || it.reference.contains(q) || c.key.contains(q))
+              .where((it) =>
+                  it.text.contains(q) ||
+                  it.reference.contains(q) ||
+                  c.key.contains(q))
               .toList();
       if (items.isNotEmpty) visible.add(MapEntry(c.key, items));
     }
@@ -48,169 +49,170 @@ class _HisnScreenState extends State<HisnScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('حصن المسلم')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${chapters.length} باب · $total ذكرًا',
-                  style: TextStyle(fontSize: 12.5, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+      body: SafeArea(
+        child: ListView(
+          padding:
+              const EdgeInsets.fromLTRB(ThalabSpace.x4, 0, ThalabSpace.x4, 40),
+          children: [
+            const ThalabScreenHeader(title: 'حصن المسلم'),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${chapters.length} باب · $total ذكرًا',
+                    style: ThalabType.caption.copyWith(
+                      color: ThalabPalette.inkSecondary(context),
+                    ),
+                  ),
+                ),
+                _fontButton(Icons.remove_rounded,
+                    () => setState(() => _font = (_font - 2).clamp(16, 34))),
+                const SizedBox(width: 8),
+                _fontButton(Icons.add_rounded,
+                    () => setState(() => _font = (_font + 2).clamp(16, 34))),
+              ],
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              onChanged: (v) => setState(() => _query = v),
+              style:
+                  ThalabType.body.copyWith(color: ThalabPalette.ink(context)),
+              decoration: InputDecoration(
+                hintText: 'ابحث في الأذكار أو الأبواب...',
+                hintStyle: ThalabType.body.copyWith(
+                  color: ThalabPalette.inkTertiary(context),
+                ),
+                prefixIcon: const Icon(Icons.search_rounded),
+                filled: true,
+                fillColor: ThalabPalette.surfaceSunken(context),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(ThalabRadius.pill),
+                  borderSide: BorderSide(color: ThalabPalette.line(context)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(ThalabRadius.pill),
+                  borderSide: BorderSide(color: ThalabPalette.line(context)),
                 ),
               ),
-              _fontButton(Icons.remove_rounded, () => setState(() => _font = (_font - 2).clamp(16, 34))),
-              const SizedBox(width: 8),
-              _fontButton(Icons.add_rounded, () => setState(() => _font = (_font + 2).clamp(16, 34))),
-            ],
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            onChanged: (v) => setState(() => _query = v),
-            decoration: InputDecoration(
-              hintText: 'ابحث في الأذكار أو الأبواب...',
-              prefixIcon: const Icon(Icons.search_rounded),
-              filled: true,
-              fillColor: theme.cardColor,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(22),
-                borderSide: BorderSide.none,
+            ),
+            const SizedBox(height: 14),
+            if (visible.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: Text('ما فيش نتيجة للبحث')),
               ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          if (visible.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: Text('ما فيش نتيجة للبحث')),
-            ),
-          for (final c in visible) ...[
-            _chapterHeader(c.key, c.value.length),
-            for (final it in c.value) _hisnCard(it),
-            const SizedBox(height: 8),
+            for (final c in visible) ...[
+              _chapterHeader(c.key, c.value.length),
+              for (final it in c.value) _hisnCard(it),
+              const SizedBox(height: 8),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 
   Widget _fontButton(IconData icon, VoidCallback onTap) {
-    final theme = Theme.of(context);
+    final hue = DomainHue.hisn.of(context);
     return Material(
-      color: theme.cardColor,
-      shape: const CircleBorder(side: BorderSide(color: Color(0x33D97706))),
+      color: ThalabPalette.surfaceSunken(context),
+      shape: CircleBorder(side: BorderSide(color: ThalabPalette.line(context))),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: Icon(icon, size: 20, color: _gold),
+          child: Icon(icon, size: 20, color: hue),
         ),
       ),
     );
   }
 
   Widget _chapterHeader(String name, int count) {
-    final theme = Theme.of(context);
-    return FadeSlideIn(
-      child: Container(
-        margin: const EdgeInsets.only(top: 6, bottom: 10),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [_gold.withValues(alpha: 0.22), theme.cardColor],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
+    final hue = DomainHue.hisn.of(context);
+    return Padding(
+      padding:
+          const EdgeInsets.only(top: ThalabSpace.x2, bottom: ThalabSpace.x2),
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 20,
+            decoration: BoxDecoration(
+              color: hue,
+              borderRadius: BorderRadius.circular(2),
+            ),
           ),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _gold.withValues(alpha: 0.3)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 6,
-              height: 22,
-              decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(3)),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                name,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+          const SizedBox(width: ThalabSpace.x2),
+          Expanded(
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ThalabType.h2.copyWith(
+                fontSize: 15,
+                color: ThalabPalette.ink(context),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(
-                color: _gold.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '$count',
-                style: const TextStyle(color: _brown, fontWeight: FontWeight.w900, fontSize: 12),
-              ),
-            ),
-          ],
-        ),
+          ),
+          ThalabPill(text: '$count', color: hue),
+        ],
       ),
     );
   }
 
   Widget _hisnCard(DhikrItem it) {
-    final theme = Theme.of(context);
+    final hue = DomainHue.hisn.of(context);
     final paras = it.text
         .split(RegExp(r'(\\n|\n)'))
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toList();
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _gold.withValues(alpha: 0.2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(
-                color: _brown.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '${it.count} ${it.count == 1 ? 'مرة' : 'مرات'}',
-                style: const TextStyle(color: _brown, fontSize: 11, fontWeight: FontWeight.w800),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ThalabSpace.x2),
+      child: ThalabCard(
+        padding: const EdgeInsets.fromLTRB(
+          ThalabSpace.x4,
+          ThalabSpace.x3,
+          ThalabSpace.x4,
+          ThalabSpace.x3,
+        ),
+        elevated: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ThalabPill(
+                text: '${it.count} ${it.count == 1 ? 'مرة' : 'مرات'}',
+                color: hue,
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          for (var p = 0; p < paras.length; p++) ...[
-            if (p > 0)
-              Divider(height: 18, color: _gold.withValues(alpha: 0.2)),
+            const SizedBox(height: ThalabSpace.x2),
+            for (var p = 0; p < paras.length; p++) ...[
+              if (p > 0)
+                Divider(height: 18, color: ThalabPalette.line(context)),
+              Text(
+                paras[p],
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: GoogleFonts.amiri(
+                  fontSize: _font,
+                  height: 1.9,
+                  color: ThalabPalette.ink(context),
+                ),
+              ),
+            ],
+            const SizedBox(height: ThalabSpace.x2),
             Text(
-              paras[p],
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: GoogleFonts.amiri(fontSize: _font, height: 1.9),
+              it.reference,
+              textAlign: TextAlign.end,
+              style: ThalabType.caption.copyWith(
+                color: ThalabPalette.inkTertiary(context),
+              ),
             ),
           ],
-          const SizedBox(height: 10),
-          Text(
-            it.reference,
-            textAlign: TextAlign.end,
-            style: TextStyle(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -17,6 +17,7 @@ import 'package:thalab_app/features/rafiq/qibla_screen.dart';
 import 'package:thalab_app/features/rafiq/hijri_events_screen.dart';
 import 'package:thalab_app/features/rafiq/notifications_hub_screen.dart';
 import 'package:thalab_app/features/rafiq/mushaf_offline_screen.dart';
+import 'package:thalab_app/features/rafiq/hisn_screen.dart';
 
 import 'support/screen_harness.dart' show seedPreferences;
 import 'support/screenshot_harness.dart';
@@ -53,9 +54,13 @@ void main() {
 
   shots('01-home', homeShell);
   // لقطة طويلة للرئيسية كلها من غير قص.
-  testWidgets(skip: !runGoldens, '01-home-full light',
+  testWidgets(
+      skip: !runGoldens,
+      '01-home-full light',
       (t) => capture(t, homeShell(), '01-home-full-light', height: 3000));
-  testWidgets(skip: !runGoldens, '01-home-full dark',
+  testWidgets(
+      skip: !runGoldens,
+      '01-home-full dark',
       (t) => capture(t, homeShell(), '01-home-full-dark',
           height: 3000, dark: true));
   shots('02-prayer', () => shell(const PrayerTimesScreen()));
@@ -70,6 +75,7 @@ void main() {
   shots('07-qibla', () => shell(const QiblaScreen()));
   shots('08-calendar', () => shell(const HijriEventsScreen(initialTab: 0)));
   shots('09-notifications', () => shell(const NotificationsHubScreen()));
+  shots('11-hisn', () => shell(const HisnScreen()));
   shots('10-mushaf-offline',
       () => shell(const MushafOfflineScreen(debugPages: <int>{})));
 }
