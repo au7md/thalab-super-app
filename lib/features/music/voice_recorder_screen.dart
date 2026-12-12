@@ -794,6 +794,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           Row(
             children: [
               IconButton(
+                tooltip: 'تشغيل أو إيقاف المعاينة',
                 iconSize: 38,
                 icon: Icon(
                   playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded,
