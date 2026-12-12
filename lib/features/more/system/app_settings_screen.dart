@@ -182,9 +182,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
-            color: selected
-                ? primary
-                : Theme.of(context).colorScheme.onSurface,
+            color: selected ? primary : Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),
@@ -203,14 +201,15 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           Expanded(
             child: Text(
               _prayerLabel(l10n, key),
-              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+              style:
+                  const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
             ),
           ),
           Text(
             minutes == 0
                 ? l10n.settingsOffsetNone
-                : l10n.settingsOffsetMinutes(
-                    '${minutes > 0 ? '+' : ''}$minutes'),
+                : l10n
+                    .settingsOffsetMinutes('${minutes > 0 ? '+' : ''}$minutes'),
             style: TextStyle(fontSize: 12, color: muted),
           ),
           IconButton(
@@ -277,7 +276,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       const Divider(height: 18),
       Text(
         l10n.settingsManualOffset,
-        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: thalabMuted(context)),
+        style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: thalabMuted(context)),
       ),
       const SizedBox(height: 4),
       for (final k in PrayerSettings.offsetKeys) _offsetRow(k),
@@ -290,7 +292,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   await PrayerSettings.resetAll();
                   if (!mounted) return;
                   setState(() {});
-                  await RafiqNotificationsService.instance.resyncFromSavedLocation();
+                  await RafiqNotificationsService.instance
+                      .resyncFromSavedLocation();
                 }
               : null,
           icon: const Icon(Icons.restart_alt_rounded, size: 18),
@@ -486,7 +489,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                         child: _themeCard(
                             l10n.themeLight,
                             false,
-                            mode != ThemeMode.dark,
+                            mode == ThemeMode.light,
                             () => ThemeController.instance
                                 .setTheme(ThemeMode.light)),
                       ),
@@ -498,6 +501,15 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                             mode == ThemeMode.dark,
                             () => ThemeController.instance
                                 .setTheme(ThemeMode.dark)),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _themeCard(
+                            l10n.themeSystem,
+                            ThemeController.instance.isDark,
+                            mode == ThemeMode.system,
+                            () => ThemeController.instance
+                                .setTheme(ThemeMode.system)),
                       ),
                     ],
                   ),
@@ -566,20 +578,13 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 ),
               ],
               0),
-          _group(
-              '🌐',
-              l10n.settingsLanguageGroup,
-              [_languageTiles(l10n)],
-              1),
+          _group('🌐', l10n.settingsLanguageGroup, [_languageTiles(l10n)], 1),
           _group(
               '🔔',
               l10n.settingsNotificationsGroup,
               [
-                _switchTile(
-                    l10n.settingsAllNotifications,
-                    l10n.settingsAllNotificationsSub,
-                    _notifMaster,
-                    _setMaster),
+                _switchTile(l10n.settingsAllNotifications,
+                    l10n.settingsAllNotificationsSub, _notifMaster, _setMaster),
                 const Divider(height: 1),
                 _switchTile(
                     l10n.settingsFollowRinger,
@@ -587,7 +592,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     _followRinger,
                     _setFollowRinger),
                 const Divider(height: 1),
-                _navTile(Icons.notifications_active_rounded,
+                _navTile(
+                    Icons.notifications_active_rounded,
                     l10n.settingsNotificationsCenter,
                     l10n.settingsNotificationsCenterSub, () {
                   AppRoutes.push(context, AppRoute.notificationsHub);
@@ -595,10 +601,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               ],
               1),
           _group(
-              '🕌',
-              l10n.settingsPrayerTimesGroup,
-              _prayerSettingsTiles(),
-              2),
+              '🕌', l10n.settingsPrayerTimesGroup, _prayerSettingsTiles(), 2),
           _group(
               '💾',
               l10n.settingsBackupGroup,
@@ -614,23 +617,14 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               '🎯',
               l10n.settingsExperienceGroup,
               [
-                _switchTile(
-                    l10n.settingsHaptics,
-                    l10n.settingsHapticsSub,
-                    _haptic,
-                    _setHaptic),
+                _switchTile(l10n.settingsHaptics, l10n.settingsHapticsSub,
+                    _haptic, _setHaptic),
                 const Divider(height: 1),
-                _switchTile(
-                    l10n.settingsUpdateCheck,
-                    l10n.settingsUpdateCheckSub,
-                    _updateCheck,
-                    _setUpdateCheck),
+                _switchTile(l10n.settingsUpdateCheck,
+                    l10n.settingsUpdateCheckSub, _updateCheck, _setUpdateCheck),
                 const Divider(height: 1),
-                _switchTile(
-                    l10n.settingsVaultSecure,
-                    l10n.settingsVaultSecureSub,
-                    _vaultSecure,
-                    _setVaultSecure),
+                _switchTile(l10n.settingsVaultSecure,
+                    l10n.settingsVaultSecureSub, _vaultSecure, _setVaultSecure),
               ],
               3),
         ],

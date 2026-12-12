@@ -66,7 +66,11 @@ class ThemeController {
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('app_theme_mode') ?? 'light';
-    mode.value = saved == 'dark' ? ThemeMode.dark : ThemeMode.light;
+    mode.value = switch (saved) {
+      'dark' => ThemeMode.dark,
+      'system' => ThemeMode.system,
+      _ => ThemeMode.light,
+    };
 
     final savedAccent = prefs.getString('app_accent_preset') ?? 'foxOrange';
     accent.value = ThalabAccentPreset.values.firstWhere(
@@ -80,7 +84,11 @@ class ThemeController {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
       'app_theme_mode',
-      newMode == ThemeMode.dark ? 'dark' : 'light',
+      switch (newMode) {
+        ThemeMode.dark => 'dark',
+        ThemeMode.system => 'system',
+        ThemeMode.light => 'light',
+      },
     );
   }
 
@@ -110,7 +118,12 @@ class ThemeController {
     );
   }
 
-  bool get isDark => mode.value == ThemeMode.dark;
+  /// الداكن فعليًا الآن، بما فيه وضع النظام.
+  bool get isDark =>
+      mode.value == ThemeMode.dark ||
+      (mode.value == ThemeMode.system &&
+          WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+              Brightness.dark);
   Color get primaryColor => accent.value.primary;
   Color get secondaryColor => accent.value.secondary;
   Color get onAccentColor => accent.value.onAccent;
