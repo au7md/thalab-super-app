@@ -6,7 +6,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:thalab_app/features/rafiq/quran_screen.dart';
-import 'package:thalab_app/features/rafiq/adhkar_screen.dart';
+import 'package:thalab_app/features/rafiq/adhkar_hub_screen.dart';
 import 'package:thalab_app/features/rafiq/prayer_times_screen.dart';
 import 'package:thalab_app/features/more/more_hub_screen.dart';
 
@@ -24,8 +24,8 @@ void main() {
   });
 
   testWidgets('شاشة الأذكار تفتح وتترسم', (t) async {
-    await renderScreen(t, const AdhkarScreen());
-    expect(find.byType(AdhkarScreen), findsOneWidget);
+    await renderScreen(t, const AdhkarHubScreen());
+    expect(find.byType(AdhkarHubScreen), findsOneWidget);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });

@@ -150,7 +150,7 @@ class _RafiqTabState extends State<RafiqTab> {
     String subtitle,
     String badge,
     IconData icon,
-    int tabIndex,
+    String categoryKey,
     List<Color> gradient,
   }) _getTimelyDhikrVisual() {
     final now = DateTime.now();
@@ -172,7 +172,7 @@ class _RafiqTabState extends State<RafiqTab> {
             subtitle: 'دُبُر صلاة ${fard.$1} — استغفر الله ثلاثاً وسبّح',
             badge: 'وقت الفرض الآن',
             icon: Icons.verified_rounded,
-            tabIndex: 2,
+            categoryKey: 'salah',
             gradient: const [Color(0xFF0F4C45), Color(0xFF1E7E6C)],
           );
         }
@@ -186,7 +186,7 @@ class _RafiqTabState extends State<RafiqTab> {
         subtitle: 'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور',
         badge: 'بداية اليوم',
         icon: Icons.wb_twilight_rounded,
-        tabIndex: 4,
+        categoryKey: 'istiqaz',
         gradient: const [Color(0xFF2B5876), Color(0xFF4E4376)],
       );
     } else if (hour >= 7 && hour < 12) {
@@ -195,7 +195,7 @@ class _RafiqTabState extends State<RafiqTab> {
         subtitle: 'أصبحنا وأصبح الملك لله — حصّن يومك بالذكر',
         badge: 'وِرد الصباح',
         icon: Icons.wb_sunny_rounded,
-        tabIndex: 0,
+        categoryKey: 'sabah',
         gradient: const [Color(0xFFD97706), Color(0xFFF59E0B)],
       );
     } else if (hour >= 15 && hour < 20) {
@@ -204,7 +204,7 @@ class _RafiqTabState extends State<RafiqTab> {
         subtitle: 'أمسينا وأمسى الملك لله — طمأنينة وحفظ',
         badge: 'وِرد المساء',
         icon: Icons.nights_stay_rounded,
-        tabIndex: 1,
+        categoryKey: 'masaa',
         gradient: const [Color(0xFF7C2D12), Color(0xFFC2410C)],
       );
     } else if (hour >= 20 || hour < 4) {
@@ -213,7 +213,7 @@ class _RafiqTabState extends State<RafiqTab> {
         subtitle: 'باسمك ربي وضعت جنبي وبك أرفعه — ختمة اليوم',
         badge: 'قبل المنام',
         icon: Icons.bedtime_rounded,
-        tabIndex: 3,
+        categoryKey: 'nawm',
         gradient: const [Color(0xFF1E1B4B), Color(0xFF312E81)],
       );
     } else {
@@ -222,7 +222,7 @@ class _RafiqTabState extends State<RafiqTab> {
         subtitle: 'ألا بذكر الله تطمئن القلوب — افتح باقة الأذكار',
         badge: 'ذكر مستمر',
         icon: Icons.self_improvement_rounded,
-        tabIndex: 0,
+        categoryKey: 'sabah',
         gradient: [Color(0xFFB45309), ThalabTheme.foxOrange],
       );
     }
@@ -536,11 +536,11 @@ class _RafiqTabState extends State<RafiqTab> {
       _RafiqGridTile(
         index: 4,
         title: 'مختارات من حصن المسلم',
-        value: 'كامل',
+        value: 'مختارة',
         subtitle: 'أبواب يومية مختارة',
         icon: Icons.auto_stories_rounded,
         color: const Color(0xFF7C3AED),
-        onTap: () => _open(const HisnScreen()),
+        onTap: () => _open(const AdhkarHubScreen(initialCategoryKey: 'hisn')),
       ),
       _RafiqGridTile(
         index: 5,
@@ -799,9 +799,16 @@ class _RafiqTabState extends State<RafiqTab> {
         const SizedBox(height: 16),
         _tilesGrid(),
         const SizedBox(height: 14),
-        InkWell(
+        Semantics(
+          button: true,
+          label: 'فتح ${timely.title} في مركز الأذكار',
+          onTap: () =>
+              _open(AdhkarHubScreen(initialCategoryKey: timely.categoryKey)),
+          child: ExcludeSemantics(
+            child: InkWell(
           borderRadius: BorderRadius.circular(22),
-          onTap: () => _open(const AdhkarHubScreen()),
+          onTap: () =>
+              _open(AdhkarHubScreen(initialCategoryKey: timely.categoryKey)),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
@@ -878,6 +885,8 @@ class _RafiqTabState extends State<RafiqTab> {
                 const SizedBox(width: 8),
                 const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white70, size: 16),
               ],
+            ),
+          ),
             ),
           ),
         ),
