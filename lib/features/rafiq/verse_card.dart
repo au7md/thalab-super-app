@@ -461,6 +461,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                   ),
                 ),
                 IconButton(
+                  tooltip: 'إغلاق',
                   icon: Icon(Icons.close_rounded, color: textColor),
                   onPressed: () => Navigator.pop(context),
                 ),
