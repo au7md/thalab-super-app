@@ -10,6 +10,10 @@
   "commonClose": "إغلاق",
   "commonBack": "رجوع",
   "commonSearch": "بحث",
+  "globalSearchTooltip": "بحث شامل في التطبيق",
+  "@globalSearchTooltip": {
+    "description": "تلميح وتسمية قارئ شاشة لزر مدخل البحث الشامل (رفيق والمزيد)"
+  },
   "commonSettings": "الإعدادات",
   "genderMale": "ذكر",
   "@genderMale": {

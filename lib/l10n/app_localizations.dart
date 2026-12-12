@@ -137,6 +137,12 @@ abstract class AppLocalizations {
   /// **'بحث'**
   String get commonSearch;
 
+  /// تلميح وتسمية قارئ شاشة لزر مدخل البحث الشامل (رفيق والمزيد)
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث شامل في التطبيق'**
+  String get globalSearchTooltip;
+
   /// No description provided for @commonSettings.
   ///
   /// In ar, this message translates to:
