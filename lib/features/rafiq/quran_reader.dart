@@ -98,62 +98,70 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   }
 
   void _showOfflineDownloadDialog() {
-    showDialog(
+    showModalBottomSheet<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).cardColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Row(
+      backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
+      builder: (ctx) => ThalabSheet(
+        title: 'تنزيل المصحف بدون نت',
+        subtitle: '604 صفحة مصورة بتتحفظ على الجهاز — تقرا في أي وقت',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.download_for_offline_rounded, color: _accent),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'تنزيل المصحف المصور أوفلاين',
-                style: TextStyle(
-                  fontSize: 17,
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? ThalabTheme.darkTextPrimary
-                      : ThalabTheme.darkSlate,
+            Text(
+              'الصفحات بتتنزل مرة واحدة وتفضل على الجهاز، والقراءة بعدها '
+              'ما بتحتاجش إنترنت خالص.',
+              style: TextStyle(
+                  fontSize: 13,
+                  height: 1.6,
+                  color: ThalabPalette.inkSecondary(context)),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                      foregroundColor: ThalabPalette.inkSecondary(context),
+                      side: BorderSide(color: ThalabPalette.line(context)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(ThalabRadius.inner)),
+                    ),
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const Text('لاحقاً',
+                        style: TextStyle(fontWeight: FontWeight.w800)),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _accent,
+                      foregroundColor: ThalabPalette.on(_accent),
+                      minimumSize: const Size(0, 48),
+                      shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(ThalabRadius.inner)),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      widget.onDownloadAllRequested();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text(
+                                'بدأ تنزيل صفحات المصحف في الخلفية بنجاح')),
+                      );
+                    },
+                    child: const Text('تنزيل الآن',
+                        style: TextStyle(fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
-        content: Text(
-          'هل ترغب في تنزيل صفحات المصحف الشريف المصور (604 صفحة) على جهازك الآن لتتمكن من القراءة في أي وقت بدون إنترنت؟',
-          style: TextStyle(
-            height: 1.5,
-            fontSize: 13.5,
-            color: Theme.of(context).brightness == Brightness.dark
-                ? ThalabTheme.darkTextPrimary
-                : ThalabTheme.darkSlate,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('لاحقاً (قراءة بالإنترنت)',
-                style: TextStyle(color: thalabMuted(context))),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _accent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
-            ),
-            onPressed: () {
-              Navigator.pop(ctx);
-              widget.onDownloadAllRequested();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                    content: Text('بدأ تنزيل صفحات المصحف في الخلفية بنجاح')),
-              );
-            },
-            child: const Text('تنزيل الآن'),
-          ),
-        ],
       ),
     );
   }
@@ -214,55 +222,83 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   void _openJumpToPageDialog() {
     final pageCtrl = TextEditingController(text: '$_currentPage');
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    showDialog(
+    showModalBottomSheet<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(context).cardColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text('الانتقال السريع لصفحة',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              color:
-                  isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate,
-            )),
-        content: TextField(
-          controller: pageCtrl,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(
-            hintText: 'أدخل رقم الصفحة (1 - 604)',
-            filled: true,
-            fillColor: Theme.of(context).scaffoldBackgroundColor,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
+      backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
+      isScrollControlled: true,
+      builder: (ctx) => ThalabSheet(
+        title: 'الانتقال السريع لصفحة',
+        subtitle: 'رقم الصفحة في المصحف، من 1 إلى 604',
+        padding: EdgeInsets.fromLTRB(
+            18, 8, 18, MediaQuery.of(ctx).viewInsets.bottom + 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: pageCtrl,
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+              decoration: InputDecoration(
+                hint: Text('رقم الصفحة',
+                    style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: ThalabPalette.inkTertiary(context))),
+                filled: true,
+                fillColor: ThalabPalette.surfaceSunken(context),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(ThalabRadius.inner),
+                  borderSide: BorderSide.none,
+                ),
+              ),
             ),
-          ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                      foregroundColor: ThalabPalette.inkSecondary(context),
+                      side: BorderSide(color: ThalabPalette.line(context)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(ThalabRadius.inner)),
+                    ),
+                    onPressed: () => Navigator.pop(ctx),
+                    child: const Text('إلغاء',
+                        style: TextStyle(fontWeight: FontWeight.w800)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _accent,
+                      foregroundColor: ThalabPalette.on(_accent),
+                      minimumSize: const Size(0, 48),
+                      shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(ThalabRadius.inner)),
+                    ),
+                    onPressed: () {
+                      final target = int.tryParse(pageCtrl.text.trim());
+                      if (target != null && target >= 1 && target <= 604) {
+                        Navigator.pop(ctx);
+                        _pageController.jumpToPage(target - 1);
+                      }
+                    },
+                    child: const Text('انتقال',
+                        style: TextStyle(fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('إلغاء', style: TextStyle(color: thalabMuted(context))),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _accent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-            ),
-            onPressed: () {
-              final target = int.tryParse(pageCtrl.text.trim());
-              if (target != null && target >= 1 && target <= 604) {
-                Navigator.pop(ctx);
-                _pageController.jumpToPage(target - 1);
-              }
-            },
-            child: const Text('انتقال'),
-          ),
-        ],
       ),
     );
   }

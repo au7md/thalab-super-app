@@ -297,23 +297,54 @@ class _QuranScreenState extends State<QuranScreen>
 
   Future<void> _confirmResetKhatmah(
       void Function(void Function()) setSheetState) async {
-    final ok = await showDialog<bool>(
+    final danger = ThalabPalette.danger(context);
+    final ok = await showModalBottomSheet<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('تصفير الختمة؟'),
-        content: const Text(
-            'ستُمسح علامات الإتمام لكل الصفحات، ولا يمكن التراجع عن ذلك.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('تصفير'),
-          ),
-        ],
+      backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
+      builder: (c) => ThalabSheet(
+        title: 'تصفير الختمة؟',
+        subtitle: 'علامات الإتمام لكل الصفحات هتتشال — مفيش رجوع',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                      foregroundColor: ThalabPalette.inkSecondary(context),
+                      side: BorderSide(color: ThalabPalette.line(context)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(ThalabRadius.inner)),
+                    ),
+                    onPressed: () => Navigator.pop(c, false),
+                    child: const Text('إلغاء',
+                        style: TextStyle(fontWeight: FontWeight.w800)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: danger,
+                      foregroundColor: ThalabPalette.on(danger),
+                      minimumSize: const Size(0, 48),
+                      shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(ThalabRadius.inner)),
+                    ),
+                    onPressed: () => Navigator.pop(c, true),
+                    child: const Text('تصفير',
+                        style: TextStyle(fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
     if (ok != true || !mounted) return;
