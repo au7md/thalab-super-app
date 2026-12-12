@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -37,4 +38,326 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genderFemale => 'Female';
+
+  @override
+  String get commonNext => 'Next';
+
+  @override
+  String get commonSkip => 'Skip';
+
+  @override
+  String get commonEnable => 'Enable';
+
+  @override
+  String get themeLight => '☀️ Light';
+
+  @override
+  String get themeDark => '🌙 Dark';
+
+  @override
+  String get onboardingStartNow => 'Start now 🚀';
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome to Thalab 🦊';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      'Your calm daily space: your prayers and adhkar, your photos and audio, and your smart tools — all in one place.';
+
+  @override
+  String get onboardingWelcomeFox => 'Let\'s set up the app in one minute';
+
+  @override
+  String get onboardingFeaturesTitle => 'Four sections, one companion';
+
+  @override
+  String get onboardingFeatureRafiqTitle => 'Rafiq';
+
+  @override
+  String get onboardingFeatureRafiqDesc =>
+      'Prayer times and adhan, Mushaf, adhkar, tasbih, qibla, and a Hijri calendar.';
+
+  @override
+  String get onboardingFeatureGalleryTitle => 'Gallery';
+
+  @override
+  String get onboardingFeatureGalleryDesc =>
+      'Your photos and videos, with trimming, editing, and sharing.';
+
+  @override
+  String get onboardingFeatureAudioTitle => 'Audio';
+
+  @override
+  String get onboardingFeatureAudioDesc =>
+      'Background player, voice recorder, and a trimming studio.';
+
+  @override
+  String get onboardingFeatureMoreTitle => 'More';
+
+  @override
+  String get onboardingFeatureMoreDesc =>
+      'A private vault, Pomodoro, habits, and a students\' corner.';
+
+  @override
+  String get onboardingAboutTitle => 'Let\'s get to know you';
+
+  @override
+  String get onboardingNameQuestion =>
+      'What would you like us to call you? (optional)';
+
+  @override
+  String get onboardingNameHint => 'e.g. Ahmed';
+
+  @override
+  String get onboardingGenderQuestion => 'So we can address you correctly';
+
+  @override
+  String get onboardingAppearance => 'App appearance';
+
+  @override
+  String get onboardingPermissionsTitle => 'So the adhan reaches you on time';
+
+  @override
+  String get onboardingPermissionsSubtitle =>
+      'Every permission has a clear reason, and you can change it later from “Adhan diagnostics”.';
+
+  @override
+  String get onboardingEnableAllDone => 'All the essentials are on';
+
+  @override
+  String get onboardingEnableAll => 'Enable the essentials all at once';
+
+  @override
+  String get onboardingPermNotificationsTitle => 'Notifications';
+
+  @override
+  String get onboardingPermNotificationsWhy =>
+      'So the adhan, adhkar, and reminders reach you.';
+
+  @override
+  String get onboardingPermBatteryTitle => 'Battery exemption';
+
+  @override
+  String get onboardingPermBatteryWhy =>
+      'So the system doesn\'t stop the app and make you miss the adhan.';
+
+  @override
+  String get onboardingPermBatteryButton => 'Exempt';
+
+  @override
+  String get onboardingPermAutoStartTitle => 'Auto-start';
+
+  @override
+  String get onboardingPermAutoStartWhy =>
+      'Important on Oppo, Xiaomi, and Samsung: allow background activity, then come back.';
+
+  @override
+  String get onboardingPermAutoStartButton => 'Open';
+
+  @override
+  String get onboardingPermLocationTitle => 'Location (optional)';
+
+  @override
+  String get onboardingPermLocationWhy =>
+      'For accurate prayer times and qibla; you can also pick your city manually.';
+
+  @override
+  String get onboardingMicNote =>
+      'The microphone is only requested when you first record audio.';
+
+  @override
+  String get onboardingLocationDeniedForever =>
+      'Location is permanently denied — you can pick your city manually inside the app';
+
+  @override
+  String get onboardingAutoStartFallback =>
+      'Open: Settings ← Apps ← Thalab ← Battery usage ← Allow background activity';
+
+  @override
+  String get onboardingReadyDefaultName => 'friend';
+
+  @override
+  String get onboardingReadyDone =>
+      'The essentials are set, and the adhan will reach you on time, God willing.';
+
+  @override
+  String get onboardingReadyPending =>
+      'You can finish the permissions later from “Adhan & notifications diagnostics” in the Rafiq section.';
+
+  @override
+  String get onboardingReadyDua => 'تقبّل الله طاعتكم 🌙';
+
+  @override
+  String get settingsTitle => 'Settings & customization';
+
+  @override
+  String get settingsAppearanceGroup => 'Appearance & accent color';
+
+  @override
+  String get settingsAccentLabel => 'Your preferred accent color:';
+
+  @override
+  String get settingsLanguageGroup => 'اللغة / Language';
+
+  @override
+  String get settingsLanguagePilotNote =>
+      'Experimental: English currently covers only the welcome screen and Settings; the rest of the app stays in Arabic.';
+
+  @override
+  String get settingsLanguageArabic => 'العربية';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsNotificationsGroup => 'Adhan & notifications';
+
+  @override
+  String get settingsAllNotifications => 'Enable all notifications';
+
+  @override
+  String get settingsAllNotificationsSub =>
+      'Adhan, adhkar, daily wird, and occasions';
+
+  @override
+  String get settingsFollowRinger => 'Adhan respects silent mode';
+
+  @override
+  String get settingsFollowRingerSub =>
+      'When silent or on vibrate: a notification with no adhan sound';
+
+  @override
+  String get settingsNotificationsCenter => 'Notifications center';
+
+  @override
+  String get settingsNotificationsCenterSub =>
+      'Adhan, muezzin, sound, adhkar, and occasions';
+
+  @override
+  String get settingsPrayerTimesGroup => 'Prayer times';
+
+  @override
+  String get settingsCalculationMethod => 'Calculation method';
+
+  @override
+  String get settingsManualOffset => 'Manual adjustment ±30 minutes';
+
+  @override
+  String get settingsResetDefaults => 'Restore defaults';
+
+  @override
+  String get settingsOffsetNone => 'No adjustment';
+
+  @override
+  String get settingsOffsetLess => 'One minute less';
+
+  @override
+  String get settingsOffsetMore => 'One minute more';
+
+  @override
+  String get settingsBackupGroup => 'Backup & data';
+
+  @override
+  String get settingsBackupTitle => 'Backup & restore';
+
+  @override
+  String get settingsBackupSub =>
+      'Export or restore your data from the backup screen';
+
+  @override
+  String get settingsExperienceGroup => 'Experience';
+
+  @override
+  String get settingsHaptics => 'Interactive haptics';
+
+  @override
+  String get settingsHapticsSub =>
+      'A light vibration for tasbih, taps, and navigation';
+
+  @override
+  String get settingsUpdateCheck => 'Check for updates automatically';
+
+  @override
+  String get settingsUpdateCheckSub =>
+      'A quiet check for the latest version, at most once every 24 hours when you open “More”';
+
+  @override
+  String get settingsVaultSecure => 'Vault screen protection';
+
+  @override
+  String get settingsVaultSecureSub =>
+      'Block screenshots and hide the vault in the recent-apps list';
+
+  @override
+  String get prayerFajr => 'Fajr';
+
+  @override
+  String get prayerSunrise => 'Sunrise';
+
+  @override
+  String get prayerDhuhr => 'Dhuhr';
+
+  @override
+  String get prayerAsr => 'Asr';
+
+  @override
+  String get prayerMaghrib => 'Maghrib';
+
+  @override
+  String get prayerIsha => 'Isha';
+
+  @override
+  String get methodAuto => 'Automatic by location';
+
+  @override
+  String get methodEgyptian => 'Egyptian General Authority of Survey';
+
+  @override
+  String get methodUmmAlQura => 'Umm al-Qura — Makkah';
+
+  @override
+  String get methodMuslimWorldLeague => 'Muslim World League';
+
+  @override
+  String get methodKarachi => 'University of Islamic Sciences — Karachi';
+
+  @override
+  String get methodDubai => 'Dubai';
+
+  @override
+  String get methodKuwait => 'Kuwait';
+
+  @override
+  String get methodQatar => 'Qatar';
+
+  @override
+  String get methodTurkey => 'Turkey';
+
+  @override
+  String get methodNorthAmerica => 'ISNA — North America';
+
+  @override
+  String get accentFoxOrange => 'Fox orange';
+
+  @override
+  String get accentRoyalBlue => 'Royal blue';
+
+  @override
+  String get accentEmerald => 'Emerald green';
+
+  @override
+  String get accentAmethyst => 'Luxury amethyst';
+
+  @override
+  String get accentCrimson => 'Warm crimson';
+
+  @override
+  String onboardingReadyTitle(String name) {
+    return 'You\'re all set, $name!';
+  }
+
+  @override
+  String settingsOffsetMinutes(String value) {
+    return '$value min';
+  }
 }
