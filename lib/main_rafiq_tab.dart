@@ -539,7 +539,7 @@ class _RafiqTabState extends State<RafiqTab> {
                 ),
               ],
             ),
-            const SizedBox(height: ThalabSpace.x3),
+            const SizedBox(height: ThalabSpace.x2),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -576,7 +576,7 @@ class _RafiqTabState extends State<RafiqTab> {
                 )),
               ],
             ),
-            const SizedBox(height: ThalabSpace.x3),
+            const SizedBox(height: ThalabSpace.x2),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -630,10 +630,12 @@ class _RafiqTabState extends State<RafiqTab> {
     return ThalabPressable(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
           color: ThalabPalette.surfaceSunken(context),
           borderRadius: BorderRadius.circular(ThalabRadius.inner),
+          // حدود خفيفة: الخلايا تبقى أربع أهداف منفصلة، مش لوح واحد.
+          border: Border.all(color: ThalabPalette.line(context)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -929,13 +931,13 @@ class _RafiqTabState extends State<RafiqTab> {
             onTap: () => _open(const PrayerTimesScreen(initialTab: 0)),
           ),
         ),
-        const SizedBox(height: ThalabSpace.x4),
+        const SizedBox(height: ThalabSpace.x3),
         _wirdCard(timely, khatmahPctInt, hijriFullText),
         const SizedBox(height: ThalabSpace.x3),
         _verseOfDayCard(),
-        const SizedBox(height: ThalabSpace.x5),
+        const SizedBox(height: ThalabSpace.x3),
         const ThalabSectionHeader('أدواتك',
-            padding: EdgeInsets.only(bottom: ThalabSpace.x2)),
+            padding: EdgeInsets.only(bottom: ThalabSpace.x1)),
         _tilesGrid(),
         const SizedBox(height: ThalabSpace.x3),
         _ramadanRow(ramadanDays),
@@ -1201,7 +1203,7 @@ class _PrayerHero extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: ThalabSpace.x3),
+            const SizedBox(height: ThalabSpace.x2),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

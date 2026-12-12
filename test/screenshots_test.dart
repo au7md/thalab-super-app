@@ -19,6 +19,8 @@ import 'package:thalab_app/features/rafiq/notifications_hub_screen.dart';
 import 'package:thalab_app/features/rafiq/mushaf_offline_screen.dart';
 import 'package:thalab_app/features/rafiq/hisn_screen.dart';
 import 'package:thalab_app/features/rafiq/prayer_log_screen.dart';
+import 'package:quran/quran.dart' as quran;
+import 'package:thalab_app/features/rafiq/verse_card.dart';
 
 import 'support/screen_harness.dart' show seedPreferences;
 import 'support/screenshot_harness.dart';
@@ -78,6 +80,16 @@ void main() {
   shots('09-notifications', () => shell(const NotificationsHubScreen()));
   shots('12-prayer-log',
       () => shell(PrayerLogScreen(debugToday: DateTime(2026, 12, 12))));
+  // كارت الآية: بيتولّد كـwidget مباشرة (مش bottom sheet) عشان اللقطة تشتغل
+  // من غير modal، ولإن ده نفس اللي بيتعرض للمستخدم في شيت المشاركة.
+  shots(
+      '13-verse-sheet',
+      () => shell(VerseShareSheet(
+            surahNum: 36,
+            surahName: 'يس',
+            verseNum: 28,
+            verseText: quran.getVerse(36, 28, verseEndSymbol: false),
+          )));
   shots('11-hisn', () => shell(const HisnScreen()));
   shots('10-mushaf-offline',
       () => shell(const MushafOfflineScreen(debugPages: <int>{})));
