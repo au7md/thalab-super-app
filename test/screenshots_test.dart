@@ -119,6 +119,25 @@ void main() {
             ),
           )));
 
+  // شيت إضافة ذكر مخصص: بيتفتح بضغطة على الزرار زي المستخدم بالظبط،
+  // فاللقطة بتشمل السكافي والحركة الحقيقية.
+  for (final dark in [false, true]) {
+    testWidgets(skip: !runGoldens, '22-tasbih-add ${dark ? "dark" : "light"}',
+        (t) async {
+      await renderScreen(t, shell(const TasbihScreen()), dark: dark);
+      await t.pump(const Duration(seconds: 5));
+      await t.tap(find.byTooltip('إضافة ذكر مخصص'));
+      // الشاشة فيها نبضة مستمرة، فبنمشي وقت ثابت بدل pumpAndSettle.
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 500));
+      await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+              'screens/22-tasbih-add-${dark ? "dark" : "light"}.png'));
+      await unmountScreen(t);
+    });
+  }
+
   // كارت الآية: بيتولّد كـwidget مباشرة (مش bottom sheet) عشان اللقطة تشتغل
   // من غير modal، ولإن ده نفس اللي بيتعرض للمستخدم في شيت المشاركة.
   shots(

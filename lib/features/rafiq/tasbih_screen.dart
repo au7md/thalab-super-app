@@ -227,27 +227,22 @@ class _TasbihScreenState extends State<TasbihScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: _cardBg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
+      backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
       builder: (ctx) => StatefulBuilder(
-        builder: (context, setSheetState) => Padding(
+        builder: (context, setSheetState) => ThalabSheet(
+          title: 'إضافة ذكر خاص',
+          subtitle: 'الذكر بيتحفظ على الجهاز ويفضل معاك بعد ما تقفل التطبيق',
           padding: EdgeInsets.fromLTRB(
-            20,
-            20,
-            20,
+            18,
+            8,
+            18,
             MediaQuery.of(context).viewInsets.bottom + 24,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'إضافة ذِكر أو ورد خاص للسبحة',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
               TextField(
                 controller: textController,
                 maxLines: 2,
@@ -263,10 +258,11 @@ class _TasbihScreenState extends State<TasbihScreen>
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'الهدف المطلوب للحلقة:',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-              ),
+              Text('الهدف المطلوب للحلقة',
+                  style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: ThalabPalette.inkSecondary(context))),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -287,13 +283,13 @@ class _TasbihScreenState extends State<TasbihScreen>
                 }).toList(),
               ),
               const SizedBox(height: 16),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
+              FilledButton(
+                style: FilledButton.styleFrom(
                   backgroundColor: ThalabPalette.accent(context),
                   foregroundColor: ThalabPalette.onAccent(context),
                   minimumSize: const Size(0, 48),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(ThalabRadius.inner),
                   ),
                 ),
                 onPressed: () async {
@@ -333,16 +329,15 @@ class _TasbihScreenState extends State<TasbihScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: _cardBg,
-      shape: const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(ThalabRadius.hero)),
-      ),
-      builder: (ctx) => Padding(
+      backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
+      builder: (ctx) => ThalabSheet(
+        title: 'عدد حبات الحلقة',
+        subtitle: 'الهدف اللي بتوقف عنده الحلقة وتُحسب لك دورة كاملة',
         padding: EdgeInsets.fromLTRB(
-          20,
-          20,
-          20,
+          18,
+          8,
+          18,
           MediaQuery.of(ctx).viewInsets.bottom + 26,
         ),
         child: Column(
@@ -352,10 +347,11 @@ class _TasbihScreenState extends State<TasbihScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'تحديد عدد حبات الحلقة (الهدف)',
-                  style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.bold),
-                ),
+                Text('الهدف الحالي',
+                    style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        color: ThalabPalette.inkSecondary(context))),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
