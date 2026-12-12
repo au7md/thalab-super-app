@@ -41,9 +41,13 @@ void main() {
 
   /// كل شاشة بتتولّد نهار وليل، لأن قرارات التباين بتظهر في الوضع الليلي.
   void shots(String id, Widget Function() build) {
-    testWidgets(skip: !runGoldens, '$id light',
+    testWidgets(
+        skip: !runGoldens,
+        '$id light',
         (t) => capture(t, build(), '$id-light'));
-    testWidgets(skip: !runGoldens, '$id dark',
+    testWidgets(
+        skip: !runGoldens,
+        '$id dark',
         (t) => capture(t, build(), '$id-dark', dark: true));
   }
 
@@ -60,5 +64,6 @@ void main() {
   shots('07-qibla', () => shell(const QiblaScreen()));
   shots('08-calendar', () => shell(const HijriEventsScreen(initialTab: 0)));
   shots('09-notifications', () => shell(const NotificationsHubScreen()));
-  shots('10-mushaf-offline', () => shell(const MushafOfflineScreen()));
+  shots('10-mushaf-offline',
+      () => shell(const MushafOfflineScreen(debugPages: <int>{})));
 }

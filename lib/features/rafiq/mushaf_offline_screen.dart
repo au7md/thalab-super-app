@@ -33,12 +33,18 @@ String mushafPageUrl(int page) =>
   return (from: from, to: to);
 }
 
-/// إجمالي الحجم التقديري لعشرات الصفحات بالميجا.
-String pagesSizeLabel(int pages) =>
-    (pages * kMushafPageKb / 1024).toStringAsFixed(1);
+/// الحجم التقديري لعدد صفحات بالميجا. فوق 10 ميجا بنقرّب لرقم صحيح عشان
+/// الرقم يبقى مفهوم ("85 ميجا") بدل كسر مش مفيد.
+String pagesSizeLabel(int pages) {
+  final mb = pages * kMushafPageKb / 1024;
+  return mb >= 10 ? mb.round().toString() : mb.toStringAsFixed(1);
+}
 
 class MushafOfflineScreen extends StatefulWidget {
-  const MushafOfflineScreen({super.key});
+  /// صفحات جاهزة تُحقن في الاختبارات/اللقطات بدل قراءة القرص.
+  final Set<int>? debugPages;
+
+  const MushafOfflineScreen({super.key, this.debugPages});
 
   @override
   State<MushafOfflineScreen> createState() => _MushafOfflineScreenState();
@@ -57,6 +63,12 @@ class _MushafOfflineScreenState extends State<MushafOfflineScreen> {
   @override
   void initState() {
     super.initState();
+    final seeded = widget.debugPages;
+    if (seeded != null) {
+      _have.addAll(seeded);
+      _loading = false;
+      return;
+    }
     _scan();
   }
 
@@ -71,9 +83,13 @@ class _MushafOfflineScreenState extends State<MushafOfflineScreen> {
     try {
       final dir = await _pagesDir();
       final have = <int>{};
-      for (var p = 1; p <= kMushafPageCount; p++) {
-        final f = File('${dir.path}/page_$p.webp');
-        if (await f.exists() && await f.length() > 4096) have.add(p);
+      // التنزيل بيكتب ملف مؤقت وينقلّه بعد ما يكمل، فأي ملف بالاسم النهائي
+      // يعتبر صفحة كاملة. قراءة الدليل مرة واحدة أسرع من 604 استعلام.
+      final pattern = RegExp(r'^page_(\d+)\.webp$');
+      await for (final entity in dir.list(followLinks: false)) {
+        final name = entity.path.split(Platform.pathSeparator).last;
+        final match = pattern.firstMatch(name);
+        if (match != null) have.add(int.parse(match.group(1)!));
       }
       if (!mounted) return;
       setState(() {
@@ -359,7 +375,7 @@ class _MushafOfflineScreenState extends State<MushafOfflineScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'صفحة ${range.from}–${range.to} • ${pagesSizeLabel(total)} ميجا',
+                    'صفحة ${range.from} إلى ${range.to} • ${pagesSizeLabel(total)} ميجا',
                     style: ThalabType.caption.copyWith(
                       color: ThalabPalette.inkSecondary(context),
                     ),
