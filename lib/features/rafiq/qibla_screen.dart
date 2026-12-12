@@ -10,6 +10,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/fox_mascot.dart';
+import '../../core/design/tokens.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 
@@ -29,7 +30,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
   Color get _innerBg => Theme.of(context).scaffoldBackgroundColor;
-  Color get _textColor => _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+  Color get _textColor =>
+      _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
   static const double _kaabaLat = 21.422487;
   static const double _kaabaLng = 39.826206;
@@ -93,7 +95,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('يرجى تفعيل الموقع (GPS) أو اختيار مدينتك من القائمة'),
+              content:
+                  Text('يرجى تفعيل الموقع (GPS) أو اختيار مدينتك من القائمة'),
             ),
           );
         }
@@ -104,7 +107,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
       if (perm == LocationPermission.denied) {
         perm = await Geolocator.requestPermission();
       }
-      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+      if (perm == LocationPermission.denied ||
+          perm == LocationPermission.deniedForever) {
         return;
       }
 
@@ -164,10 +168,14 @@ class _QiblaScreenState extends State<QiblaScreen> {
                 itemBuilder: (context, idx) {
                   final c = _quickCities[idx];
                   return ListTile(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
                     tileColor: _innerBg,
-                    leading: Icon(Icons.location_city_rounded, color: ThalabTheme.foxOrange),
-                    title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    leading: Icon(Icons.location_city_rounded,
+                        color: DomainHue.qibla.of(context)),
+                    title: Text(c.name,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 14)),
                     onTap: () async {
                       final prefs = await SharedPreferences.getInstance();
                       await prefs.setDouble('saved_lat', c.lat);
@@ -197,13 +205,15 @@ class _QiblaScreenState extends State<QiblaScreen> {
     final qiblaDirection = Qibla(_coords).direction;
     final distanceKm = _distanceToKaabaKm(_coords.latitude, _coords.longitude);
 
-    return Scaffold(backgroundColor: Colors.transparent, 
+    return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('اتجاه القبلة'),
         actions: [
           IconButton(
             tooltip: 'اختيار المدينة أوفلاين',
-            icon: Icon(Icons.edit_location_alt_rounded, color: ThalabTheme.foxOrange),
+            icon: Icon(Icons.edit_location_alt_rounded,
+                color: DomainHue.qibla.of(context)),
             onPressed: _openCityPickerSheet,
           ),
           IconButton(
@@ -212,9 +222,11 @@ class _QiblaScreenState extends State<QiblaScreen> {
                 ? SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange),
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: DomainHue.qibla.of(context)),
                   )
-                : Icon(Icons.my_location_rounded, color: ThalabTheme.foxOrange),
+                : Icon(Icons.my_location_rounded,
+                    color: DomainHue.qibla.of(context)),
             onPressed: _refreshLocation,
           ),
         ],
@@ -251,14 +263,19 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              ThalabTheme.foxOrange.withValues(alpha: _isDark ? 0.24 : 0.14),
+                              DomainHue.qibla
+                                  .of(context)
+                                  .withValues(alpha: _isDark ? 0.24 : 0.14),
                               _cardBg,
                             ],
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                           ),
                           borderRadius: BorderRadius.circular(22),
-                          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.28)),
+                          border: Border.all(
+                              color: DomainHue.qibla
+                                  .of(context)
+                                  .withValues(alpha: 0.28)),
                         ),
                         child: Row(
                           children: [
@@ -274,20 +291,25 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                 children: [
                                   const Text(
                                     'اتجاه القبلة',
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800),
                                   ),
                                   const SizedBox(height: 3),
                                   Row(
                                     children: [
                                       Icon(Icons.location_on_rounded,
-                                          size: 14, color: ThalabTheme.foxOrange),
+                                          size: 14,
+                                          color: DomainHue.qibla.of(context)),
                                       const SizedBox(width: 4),
                                       Flexible(
                                         child: Text(
                                           _locationLabel,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+                                          style: TextStyle(
+                                              fontSize: 12,
+                                              color: thalabMuted(context)),
                                         ),
                                       ),
                                     ],
@@ -296,9 +318,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
                               decoration: BoxDecoration(
-                                color: ThalabTheme.foxOrange,
+                                color: DomainHue.qibla.of(context),
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Text(
@@ -316,19 +339,22 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
-
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 250),
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 10),
                     decoration: BoxDecoration(
                       color: isAligned
-                          ? const Color(0xFF1B8A5A).withValues(alpha: 0.15)
-                          : ThalabTheme.foxOrange.withValues(alpha: 0.12),
+                          ? ThalabPalette.success(context)
+                              .withValues(alpha: 0.15)
+                          : DomainHue.qibla.of(context).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isAligned
-                            ? const Color(0xFF1B8A5A)
-                            : ThalabTheme.foxOrange.withValues(alpha: 0.4),
+                            ? ThalabPalette.success(context)
+                            : DomainHue.qibla
+                                .of(context)
+                                .withValues(alpha: 0.4),
                       ),
                     ),
                     child: Row(
@@ -341,31 +367,34 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                 : (normalizedDiff > 0
                                     ? Icons.turn_right_rounded
                                     : Icons.turn_left_rounded),
-                            color: isAligned ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange,
+                            color: isAligned
+                                ? ThalabPalette.success(context)
+                                : DomainHue.qibla.of(context),
                             size: 20,
                           ),
                         if (hasCompass) const SizedBox(width: 8),
                         Flexible(
                           child: Text(
-                      !hasCompass
-                          ? 'زاوية القبلة: ${qiblaDirection.toStringAsFixed(1)}° من الشمال'
-                          : isAligned
-                              ? 'أنت الآن باتجاه الكعبة المشرفة تماماً ✓'
-                              : normalizedDiff > 0
-                                  ? 'أدِر الهاتف لليمين بمقدار ${normalizedDiff.abs().toStringAsFixed(0)}°'
-                                  : 'أدِر الهاتف لليسار بمقدار ${normalizedDiff.abs().toStringAsFixed(0)}°',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: isAligned ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange,
-                      ),
+                            !hasCompass
+                                ? 'زاوية القبلة: ${qiblaDirection.toStringAsFixed(1)}° من الشمال'
+                                : isAligned
+                                    ? 'أنت الآن باتجاه الكعبة المشرفة تماماً ✓'
+                                    : normalizedDiff > 0
+                                        ? 'أدِر الهاتف لليمين بمقدار ${normalizedDiff.abs().toStringAsFixed(0)}°'
+                                        : 'أدِر الهاتف لليسار بمقدار ${normalizedDiff.abs().toStringAsFixed(0)}°',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: isAligned
+                                  ? ThalabPalette.success(context)
+                                  : DomainHue.qibla.of(context),
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 28),
-
                   Stack(
                     alignment: Alignment.center,
                     children: [
@@ -375,7 +404,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
                           width: 4,
                           height: 18,
                           decoration: BoxDecoration(
-                            color: isAligned ? const Color(0xFF1B8A5A) : _textColor,
+                            color: isAligned
+                                ? ThalabPalette.success(context)
+                                : _textColor,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -388,12 +419,16 @@ class _QiblaScreenState extends State<QiblaScreen> {
                           shape: BoxShape.circle,
                           color: _cardBg,
                           border: Border.all(
-                            color: isAligned ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange,
+                            color: isAligned
+                                ? ThalabPalette.success(context)
+                                : DomainHue.qibla.of(context),
                             width: isAligned ? 6 : 4.5,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: (isAligned ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange)
+                              color: (isAligned
+                                      ? ThalabPalette.success(context)
+                                      : DomainHue.qibla.of(context))
                                   .withValues(alpha: 0.16),
                               blurRadius: 24,
                               offset: const Offset(0, 8),
@@ -403,13 +438,13 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         child: CustomPaint(
                           painter: _CompassDialPainter(
                             headingDeg: hasCompass ? heading : 0.0,
-                            activeColor:
-                                isAligned ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange,
+                            activeColor: isAligned
+                                ? ThalabPalette.success(context)
+                                : DomainHue.qibla.of(context),
                             textColor: _textColor,
                           ),
                         ),
                       ),
-
                       Padding(
                         padding: const EdgeInsets.only(top: 10),
                         child: Transform.rotate(
@@ -421,11 +456,11 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                 padding: const EdgeInsets.all(11),
                                 decoration: BoxDecoration(
                                   color: isAligned
-                                      ? const Color(0xFF1B8A5A)
+                                      ? ThalabPalette.success(context)
                                       : const Color(0xFF1E1E1E),
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: const Color(0xFFD4AF37),
+                                    color: ThalabPalette.gold(context),
                                     width: 2,
                                   ),
                                 ),
@@ -443,8 +478,12 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
                                     colors: [
-                                      isAligned ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange,
-                                      (isAligned ? const Color(0xFF1B8A5A) : ThalabTheme.foxOrange)
+                                      isAligned
+                                          ? ThalabPalette.success(context)
+                                          : DomainHue.qibla.of(context),
+                                      (isAligned
+                                              ? ThalabPalette.success(context)
+                                              : DomainHue.qibla.of(context))
                                           .withValues(alpha: 0.25),
                                     ],
                                   ),
@@ -456,7 +495,6 @@ class _QiblaScreenState extends State<QiblaScreen> {
                           ),
                         ),
                       ),
-
                       Padding(
                         padding: const EdgeInsets.only(top: 10),
                         child: Container(
@@ -472,7 +510,6 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     ],
                   ),
                   const SizedBox(height: 24),
-
                   Row(
                     children: [
                       Expanded(
@@ -493,7 +530,6 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-
                   if (lowAccuracy)
                     Container(
                       margin: const EdgeInsets.only(bottom: 12),
@@ -504,7 +540,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       ),
                       child: const Row(
                         children: [
-                          Icon(Icons.warning_amber_rounded, color: Colors.amber),
+                          Icon(Icons.warning_amber_rounded,
+                              color: Colors.amber),
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -515,11 +552,13 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         ],
                       ),
                     ),
-
                   Text(
                     'ضع الهاتف أفقياً بعيداً عن المعادن وأدِره حتى ينطبق رمز الكعبة مع المؤشر العلوي ويهتز الهاتف',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12.5, color: thalabMuted(context), height: 1.5),
+                    style: TextStyle(
+                        fontSize: 12.5,
+                        color: thalabMuted(context),
+                        height: 1.5),
                   ),
                 ],
               ),
@@ -545,7 +584,8 @@ class _QiblaInfoTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return FadeSlideIn(child: Container(
+    return FadeSlideIn(
+        child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
@@ -556,17 +596,23 @@ class _QiblaInfoTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: ThalabTheme.foxOrange, size: 22),
+          Icon(icon, color: DomainHue.qibla.of(context), size: 22),
           const SizedBox(width: 10),
-          Flexible(child: Column(
+          Flexible(
+              child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+              Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style:
+                      TextStyle(fontSize: 11.5, color: thalabMuted(context))),
               Text(
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
             ],
           )),
@@ -626,7 +672,10 @@ class _CompassDialPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: text,
+          // خط صريح: الرسّام مش جوه شجرة الويدجتس، فمن غير family بيقع على
+          // خط النظام وبيظهر مربّعات للحروف.
           style: TextStyle(
+            fontFamily: 'ReadexPro',
             color: deg == 0 ? Colors.redAccent : textColor,
             fontWeight: FontWeight.bold,
             fontSize: 14,
