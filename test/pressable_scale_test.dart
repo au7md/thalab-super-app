@@ -30,7 +30,7 @@ void main() {
       ),
     ));
 
-    final node = t.getSemantics(find.byType(PressableScale));
+    final node = t.getSemantics(find.bySemanticsLabel(RegExp('الأذكار')));
     expect(node.flagsCollection.isButton, isTrue);
     expect(node.flagsCollection.isEnabled, Tristate.isTrue);
     expect(node.label, contains('الأذكار'));
@@ -82,7 +82,7 @@ void main() {
       ),
     ));
 
-    final node = t.getSemantics(find.byType(PressableScale));
+    final node = t.getSemantics(find.bySemanticsLabel('غير متاح'));
     expect(node.flagsCollection.isButton, isTrue);
     expect(node.flagsCollection.isEnabled, Tristate.isFalse);
     expect(node.hasAction(SemanticsAction.tap), isFalse);
@@ -101,7 +101,7 @@ void main() {
       ),
     ));
 
-    final node = t.getSemantics(find.byType(PressableScale));
+    final node = t.getSemantics(find.bySemanticsLabel('صورة'));
     expect(node.flagsCollection.isEnabled, Tristate.isTrue);
     expect(node.hasAction(SemanticsAction.tap), isFalse);
     expect(node.hasAction(SemanticsAction.longPress), isTrue);
