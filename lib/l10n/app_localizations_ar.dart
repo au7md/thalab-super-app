@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -358,4 +359,79 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get themeSystem => '📱 حسب النظام';
+
+  @override
+  String get gallerySearchHint => 'ابحث بالاسم أو المجلد أو الشهر أو النوع…';
+
+  @override
+  String get gallerySearchEnd => 'إنهاء البحث';
+
+  @override
+  String get gallerySearchClear => 'مسح البحث';
+
+  @override
+  String get gallerySortTooltip => 'ترتيب الوسائط';
+
+  @override
+  String get gallerySortNewest => 'الأحدث أولاً';
+
+  @override
+  String get gallerySortOldest => 'الأقدم أولاً';
+
+  @override
+  String get gallerySortNameAsc => 'الاسم أبجدياً (أ - ي)';
+
+  @override
+  String get gallerySortNameDesc => 'الاسم أبجدياً (ي - أ)';
+
+  @override
+  String get gallerySortLargest => 'الأكبر أبعادًا أولاً';
+
+  @override
+  String get gallerySortLongest => 'الأطول فيديو أولاً';
+
+  @override
+  String get galleryFilterAll => 'الكل';
+
+  @override
+  String get galleryFilterImages => 'صور';
+
+  @override
+  String get galleryFilterVideos => 'فيديو';
+
+  @override
+  String get galleryFilterToday => 'اليوم';
+
+  @override
+  String get galleryFilterLastWeek => 'آخر 7 أيام';
+
+  @override
+  String get galleryFilterThisMonth => 'هذا الشهر';
+
+  @override
+  String get galleryFilterThisYear => 'هذه السنة';
+
+  @override
+  String get galleryFilterPortrait => 'طولية';
+
+  @override
+  String get galleryFilterLandscape => 'عرضية';
+
+  @override
+  String get galleryFilterSquare => 'مربعة';
+
+  @override
+  String get galleryFilterFavorites => 'المفضلة فقط';
+
+  @override
+  String get galleryFilterClear => 'مسح الفلاتر';
+
+  @override
+  String gallerySearchResults(int count) {
+    return '$count نتيجة';
+  }
+
+  @override
+  String get gallerySearchNoResults =>
+      'لا نتائج مطابقة — جرّب كلمة أخرى أو امسح الفلاتر';
 }
