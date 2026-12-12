@@ -1008,6 +1008,8 @@ class _QuranScreenState extends State<QuranScreen>
     required int juz,
   }) {
     final percent = (progress * 100).round();
+    // حبر الشريط بيتحسب من أفتح درجة في التدرّج مش أبيض مفترض.
+    final ink = ThalabPalette.on(ThalabPalette.accentBright(context));
     return GestureDetector(
       onTap: () => _openPage(_lastPage, khatmahOverride: _isKhatmahMode),
       child: Container(
@@ -1037,10 +1039,9 @@ class _QuranScreenState extends State<QuranScreen>
                 Container(
                   width: 38,
                   height: 38,
-                  decoration: const BoxDecoration(
-                      color: Colors.white, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: ink, shape: BoxShape.circle),
                   child: Icon(Icons.play_arrow_rounded,
-                      color: ThalabPalette.accent(context), size: 24),
+                      color: ThalabPalette.accentBright(context), size: 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1052,7 +1053,7 @@ class _QuranScreenState extends State<QuranScreen>
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.amiri(
-                          color: Colors.white,
+                          color: ink,
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                           height: 1.2,
@@ -1062,8 +1063,7 @@ class _QuranScreenState extends State<QuranScreen>
                         '${_isKhatmahMode ? 'الختمة • ' : ''}ص $_lastPage • الجزء $juz • ورد اليوم $pagesPerDay ص',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: Colors.white70, fontSize: 10.5),
+                        style: TextStyle(color: ink, fontSize: 10.5),
                       ),
                     ],
                   ),
@@ -1083,8 +1083,8 @@ class _QuranScreenState extends State<QuranScreen>
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 3,
-                backgroundColor: Colors.white.withValues(alpha: 0.25),
-                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                backgroundColor: ink.withValues(alpha: 0.25),
+                valueColor: AlwaysStoppedAnimation<Color>(ink),
               ),
             ),
           ],

@@ -666,15 +666,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         _ => 'آخر صلوات اليوم، أربع ركعات، ووقتها يمتد حتى طلوع الفجر.',
       };
 
-  Widget _pill(String text, Color accent, bool onDark, {IconData? icon}) {
+  Widget _pill(String text, Color accent, {IconData? icon}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: onDark
-            ? Colors.white.withValues(alpha: 0.2)
-            : (_isDark
-                ? Colors.white.withValues(alpha: 0.10)
-                : Colors.white.withValues(alpha: 0.7)),
+        // الكارت سطح فاتح ملوّن، فالشيب بياخد تنت من لون الصلاة مش أبيض.
+        color: accent.withValues(alpha: _isDark ? 0.18 : 0.12),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -690,7 +687,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: onDark ? Colors.white : _textColor,
+                color: _textColor,
               ),
             ),
           ),
@@ -827,9 +824,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 _pill(
                   'من ${formatPrayerTime(d.time)} ${_windowEndLabel(d.key)}$endText',
                   accent,
-                  isNext,
                 ),
-                _pill(_sunnahLine(d.key), accent, isNext),
+                _pill(_sunnahLine(d.key), accent),
               ],
             ),
           ],

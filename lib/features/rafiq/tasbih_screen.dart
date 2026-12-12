@@ -1063,7 +1063,9 @@ class _StyleToggleBtn extends StatelessWidget {
             Icon(
               icon,
               size: 16,
-              color: selected ? Colors.white : ThalabTheme.mutedSlate,
+              color: selected
+                  ? ThalabPalette.onAccent(context)
+                  : ThalabTheme.mutedSlate,
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -1075,7 +1077,7 @@ class _StyleToggleBtn extends StatelessWidget {
                   fontSize: 11.5,
                   fontWeight: FontWeight.bold,
                   color: selected
-                      ? Colors.white
+                      ? ThalabPalette.onAccent(context)
                       : (isDark
                           ? ThalabTheme.darkTextPrimary
                           : ThalabTheme.darkSlate),
