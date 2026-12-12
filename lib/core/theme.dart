@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'design_tokens.dart';
 import 'page_transitions.dart';
 
 /// ألوان التمييز القابلة للاختيار، مع لون المقدمة الصحيح فوق كلٍّ منها.
@@ -119,6 +120,7 @@ class ThemeController {
 class ThalabTheme {
   static const Color creamBackground = Color(0xFFFFF8F0);
   static const Color cardSurface = Color(0xFFFFFFFF);
+
   /// لون التمييز الحالي (يتبع الأكسنت الذي اختاره المستخدم في الإعدادات).
   static Color get foxOrange => ThemeController.instance.accent.value.primary;
   static Color get foxOrangeLight =>
@@ -146,119 +148,278 @@ class ThalabTheme {
   static Color dynamicPrimary(BuildContext context) =>
       Theme.of(context).colorScheme.primary;
 
-  static ThemeData get lightTheme => buildLightTheme(ThemeController.instance.accent.value);
-  static ThemeData get darkTheme => buildDarkTheme(ThemeController.instance.accent.value);
+  static ThemeData get lightTheme =>
+      buildLightTheme(ThemeController.instance.accent.value);
+  static ThemeData get darkTheme =>
+      buildDarkTheme(ThemeController.instance.accent.value);
 
   static ThemeData buildLightTheme(ThalabAccentPreset preset) {
     final baseTextTheme = GoogleFonts.readexProTextTheme();
 
-    return ThemeData(
-      useMaterial3: true,
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: {
-          TargetPlatform.android: ThalabPageTransitionsBuilder(),
-          TargetPlatform.iOS: ThalabPageTransitionsBuilder(),
-        },
-      ),
-      brightness: Brightness.light,
-      scaffoldBackgroundColor: creamBackground,
-      cardColor: cardSurface,
-      dividerColor: softBorder,
-      primaryColor: preset.primary,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: preset.primary,
-        primary: preset.primary,
-        onPrimary: preset.onAccent,
-        secondary: preset.secondary,
-        onSecondary: preset.onAccentSecondary,
-        brightness: Brightness.light,
-        surface: creamBackground,
-        onSurface: darkSlate,
-      ),
-      textTheme: baseTextTheme.copyWith(
-        bodyLarge: baseTextTheme.bodyLarge?.copyWith(color: darkSlate, height: 1.6),
-        bodyMedium: baseTextTheme.bodyMedium?.copyWith(color: darkSlate, height: 1.5),
-        titleLarge: baseTextTheme.titleLarge?.copyWith(
-          color: darkSlate,
-          fontWeight: FontWeight.bold,
+    return _withComponentThemes(
+        ThemeData(
+          useMaterial3: true,
+          pageTransitionsTheme: const PageTransitionsTheme(
+            builders: {
+              TargetPlatform.android: ThalabPageTransitionsBuilder(),
+              TargetPlatform.iOS: ThalabPageTransitionsBuilder(),
+            },
+          ),
+          brightness: Brightness.light,
+          scaffoldBackgroundColor: creamBackground,
+          cardColor: cardSurface,
+          dividerColor: softBorder,
+          primaryColor: preset.primary,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: preset.primary,
+            primary: preset.primary,
+            onPrimary: preset.onAccent,
+            secondary: preset.secondary,
+            onSecondary: preset.onAccentSecondary,
+            brightness: Brightness.light,
+            surface: creamBackground,
+            onSurface: darkSlate,
+          ),
+          textTheme: baseTextTheme.copyWith(
+            bodyLarge: baseTextTheme.bodyLarge
+                ?.copyWith(color: darkSlate, height: 1.6),
+            bodyMedium: baseTextTheme.bodyMedium
+                ?.copyWith(color: darkSlate, height: 1.5),
+            titleLarge: baseTextTheme.titleLarge?.copyWith(
+              color: darkSlate,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          appBarTheme: AppBarTheme(
+            backgroundColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            centerTitle: true,
+            systemOverlayStyle: const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: Brightness.dark,
+              statusBarBrightness: Brightness.light,
+              systemNavigationBarColor: creamBackground,
+              systemNavigationBarIconBrightness: Brightness.dark,
+            ),
+            titleTextStyle: GoogleFonts.readexPro(
+              color: darkSlate,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
+            iconTheme: const IconThemeData(color: darkSlate),
+          ),
         ),
-      ),
-      appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          statusBarBrightness: Brightness.light,
-          systemNavigationBarColor: creamBackground,
-          systemNavigationBarIconBrightness: Brightness.dark,
-        ),
-        titleTextStyle: GoogleFonts.readexPro(
-          color: darkSlate,
-          fontSize: 19,
-          fontWeight: FontWeight.bold,
-        ),
-        iconTheme: const IconThemeData(color: darkSlate),
-      ),
-    );
+        preset);
   }
 
   static ThemeData buildDarkTheme(ThalabAccentPreset preset) {
-    final baseTextTheme = GoogleFonts.readexProTextTheme(ThemeData.dark().textTheme);
+    final baseTextTheme =
+        GoogleFonts.readexProTextTheme(ThemeData.dark().textTheme);
 
-    return ThemeData(
-      useMaterial3: true,
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: {
-          TargetPlatform.android: ThalabPageTransitionsBuilder(),
-          TargetPlatform.iOS: ThalabPageTransitionsBuilder(),
-        },
-      ),
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: darkBackground,
-      cardColor: darkCardSurface,
-      dividerColor: darkBorder,
-      primaryColor: preset.primary,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: preset.primary,
-        primary: preset.primary,
-        onPrimary: preset.onAccent,
-        secondary: preset.secondary,
-        onSecondary: preset.onAccentSecondary,
-        brightness: Brightness.dark,
-        surface: darkBackground,
-        onSurface: darkTextPrimary,
-      ),
-      textTheme: baseTextTheme.copyWith(
-        bodyLarge: baseTextTheme.bodyLarge?.copyWith(color: darkTextPrimary, height: 1.6),
-        bodyMedium: baseTextTheme.bodyMedium?.copyWith(color: darkTextPrimary, height: 1.5),
-        titleLarge: baseTextTheme.titleLarge?.copyWith(
-          color: darkTextPrimary,
-          fontWeight: FontWeight.bold,
+    return _withComponentThemes(
+        ThemeData(
+          useMaterial3: true,
+          pageTransitionsTheme: const PageTransitionsTheme(
+            builders: {
+              TargetPlatform.android: ThalabPageTransitionsBuilder(),
+              TargetPlatform.iOS: ThalabPageTransitionsBuilder(),
+            },
+          ),
+          brightness: Brightness.dark,
+          scaffoldBackgroundColor: darkBackground,
+          cardColor: darkCardSurface,
+          dividerColor: darkBorder,
+          primaryColor: preset.primary,
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: preset.primary,
+            primary: preset.primary,
+            onPrimary: preset.onAccent,
+            secondary: preset.secondary,
+            onSecondary: preset.onAccentSecondary,
+            brightness: Brightness.dark,
+            surface: darkBackground,
+            onSurface: darkTextPrimary,
+          ),
+          textTheme: baseTextTheme.copyWith(
+            bodyLarge: baseTextTheme.bodyLarge
+                ?.copyWith(color: darkTextPrimary, height: 1.6),
+            bodyMedium: baseTextTheme.bodyMedium
+                ?.copyWith(color: darkTextPrimary, height: 1.5),
+            titleLarge: baseTextTheme.titleLarge?.copyWith(
+              color: darkTextPrimary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          appBarTheme: AppBarTheme(
+            backgroundColor: Colors.transparent,
+            scrolledUnderElevation: 0,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            centerTitle: true,
+            systemOverlayStyle: const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: Brightness.light,
+              statusBarBrightness: Brightness.dark,
+              systemNavigationBarColor: darkBackground,
+              systemNavigationBarIconBrightness: Brightness.light,
+            ),
+            titleTextStyle: GoogleFonts.readexPro(
+              color: darkTextPrimary,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
+            iconTheme: const IconThemeData(color: darkTextPrimary),
+          ),
         ),
-      ),
-      appBarTheme: AppBarTheme(
-        backgroundColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
+        preset);
+  }
+
+  /// ثيمات مكونات موحدة من رموز التصميم: قبلها كانت البطاقات والأزرار
+  /// والحوارات والحقول تأخذ افتراضيات Material من لون البذرة، فتبدو
+  /// كل شاشة ترقّع شكلها يدويًا. القيم من الأسلوب الغالب فعليًا في
+  /// التطبيق (زوايا 16–28، زر أساسي بلون التمييز ومقدمة onAccent).
+  static ThemeData _withComponentThemes(
+      ThemeData base, ThalabAccentPreset preset) {
+    final isDark = base.brightness == Brightness.dark;
+    final cardBg = isDark ? darkCardSurface : cardSurface;
+    final border = isDark ? darkBorder : softBorder;
+    final text = isDark ? darkTextPrimary : darkSlate;
+    final muted = isDark ? darkTextMuted : mutedSlate;
+    final buttonShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(ThalabRadius.md),
+    );
+    return base.copyWith(
+      cardTheme: CardThemeData(
+        color: cardBg,
         elevation: 0,
-        centerTitle: true,
-        systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-          systemNavigationBarColor: darkBackground,
-          systemNavigationBarIconBrightness: Brightness.light,
+        shape: RoundedRectangleBorder(
+          borderRadius: ThalabRadius.cardAll,
+          side: BorderSide(color: border),
         ),
-        titleTextStyle: GoogleFonts.readexPro(
-          color: darkTextPrimary,
-          fontSize: 19,
-          fontWeight: FontWeight.bold,
+        margin: EdgeInsets.zero,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: preset.primary,
+          foregroundColor: preset.onAccent,
+          minimumSize: const Size(0, 48),
+          shape: buttonShape,
+          textStyle: const TextStyle(
+            fontSize: ThalabType.bodyLg,
+            fontWeight: ThalabType.bold,
+          ),
         ),
-        iconTheme: const IconThemeData(color: darkTextPrimary),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: preset.primary,
+          minimumSize: const Size(0, 46),
+          side: BorderSide(color: border),
+          shape: buttonShape,
+          textStyle: const TextStyle(
+            fontSize: ThalabType.body,
+            fontWeight: ThalabType.bold,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: preset.primary,
+          textStyle: const TextStyle(
+            fontSize: ThalabType.body,
+            fontWeight: ThalabType.bold,
+          ),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: isDark ? darkBackground : creamBackground,
+        hintStyle: TextStyle(color: muted, fontSize: ThalabType.body),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(ThalabRadius.md),
+          borderSide: BorderSide(color: border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(ThalabRadius.md),
+          borderSide: BorderSide(color: border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(ThalabRadius.md),
+          borderSide: BorderSide(color: preset.primary, width: 1.6),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: cardBg,
+        shape: RoundedRectangleBorder(borderRadius: ThalabRadius.cardAll),
+        titleTextStyle: TextStyle(
+          color: text,
+          fontSize: ThalabType.title,
+          fontWeight: ThalabType.heavy,
+        ),
+        contentTextStyle: TextStyle(
+          color: text,
+          fontSize: ThalabType.body,
+          height: 1.6,
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: cardBg,
+        shape: const RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(ThalabRadius.sheet)),
+        ),
+        showDragHandle: true,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: isDark ? darkCardSurface : darkSlate,
+        contentTextStyle: TextStyle(
+          color: isDark ? darkTextPrimary : Colors.white,
+          fontSize: ThalabType.body,
+          fontWeight: ThalabType.medium,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: ThalabRadius.mdAll),
+        behavior: SnackBarBehavior.floating,
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        backgroundColor: cardBg,
+        selectedColor: preset.primary.withValues(alpha: 0.16),
+        side: BorderSide(color: border),
+        shape: RoundedRectangleBorder(borderRadius: ThalabRadius.pillAll),
+        labelStyle: TextStyle(
+          color: text,
+          fontSize: ThalabType.bodySm,
+          fontWeight: ThalabType.bold,
+        ),
+      ),
+      sliderTheme: base.sliderTheme.copyWith(
+        activeTrackColor: preset.primary,
+        thumbColor: preset.primary,
+        inactiveTrackColor: preset.primary.withValues(alpha: 0.2),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? preset.onAccent : muted,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? preset.primary : border,
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: preset.primary,
+      ),
+      dividerTheme: DividerThemeData(color: border, thickness: 1),
+      listTileTheme: ListTileThemeData(
+        iconColor: preset.primary,
+        titleTextStyle: TextStyle(
+          color: text,
+          fontSize: ThalabType.bodyLg,
+          fontWeight: ThalabType.bold,
+        ),
+        subtitleTextStyle: TextStyle(color: muted, fontSize: ThalabType.bodySm),
       ),
     );
   }
