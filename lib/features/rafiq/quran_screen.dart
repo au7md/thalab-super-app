@@ -128,8 +128,9 @@ class _QuranScreenState extends State<QuranScreen>
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('mushaf_offline_downloaded', false);
     }
-    if (mounted && ready != _offlineReady)
+    if (mounted && ready != _offlineReady) {
       setState(() => _offlineReady = ready);
+    }
   }
 
   Future<void> _openPage(int pageNumber, {bool? khatmahOverride}) async {
