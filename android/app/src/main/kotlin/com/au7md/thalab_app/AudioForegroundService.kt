@@ -39,6 +39,8 @@ class AudioForegroundService : Service() {
         @Volatile var activeMode: String = ""
 
         fun start(ctx: Context, mode: String) {
+            // التسجيل يكسب: تشغيل موسيقى أثناء التسجيل لا يخطف إشعاره.
+            if (mode == MODE_PLAY && running && activeMode == MODE_REC) return
             try {
                 val i = Intent(ctx, AudioForegroundService::class.java)
                     .setAction(ACTION_START)
