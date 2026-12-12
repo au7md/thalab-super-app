@@ -3,7 +3,9 @@
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../core/design_tokens.dart';
 import '../core/haptics.dart';
+import '../core/motion.dart';
 import '../core/theme.dart';
 
 /// التبويب السفلي: شريط عائم بمؤشر منزلق يتحرك بسلاسة بين الأقسام الأربعة،
@@ -37,7 +39,12 @@ class ThalabFloatingNavBar extends StatelessWidget {
     final idx = currentIndex.clamp(0, 3);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 12 + bottomInset * 0.6),
+      padding: EdgeInsets.fromLTRB(
+        ThalabSpacing.xxxl,
+        0,
+        ThalabSpacing.xxxl,
+        ThalabSpacing.xl + bottomInset * 0.6,
+      ),
       child: Container(
         height: 68,
         decoration: BoxDecoration(
@@ -48,19 +55,8 @@ class ThalabFloatingNavBar extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
-          borderRadius: BorderRadius.circular(30),
-          boxShadow: [
-            BoxShadow(
-              color: ThalabTheme.foxOrange.withValues(alpha: 0.14),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          borderRadius: ThalabRadius.navAll,
+          boxShadow: ThalabElevation.floatingBar(ThalabTheme.foxOrange),
           border: Border.all(
             color: isDark ? ThalabTheme.darkBorder : Colors.white,
             width: 2,
@@ -70,29 +66,28 @@ class ThalabFloatingNavBar extends StatelessWidget {
           children: [
             // المؤشر المنزلق (يحترم RTL: القسم الأول عند اليمين)
             AnimatedAlign(
-              duration: const Duration(milliseconds: 340),
-              curve: Curves.easeOutCubic,
+              duration:
+                  ThalabMotion.effective(context, ThalabMotion.navIndicator),
+              curve: ThalabMotion.enter,
               alignment: AlignmentDirectional(-1 + 2 * idx / 3, 0),
               child: FractionallySizedBox(
                 widthFactor: 0.25,
                 heightFactor: 1,
                 child: Padding(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(ThalabSpacing.sm),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+                        colors: [
+                          ThalabTheme.foxOrange,
+                          ThalabTheme.foxOrangeLight
+                        ],
                         begin: Alignment.topRight,
                         end: Alignment.bottomLeft,
                       ),
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: ThalabTheme.foxOrange.withValues(alpha: 0.35),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                      borderRadius: ThalabRadius.cardAll,
+                      boxShadow:
+                          ThalabElevation.accentGlow(ThalabTheme.foxOrange),
                     ),
                   ),
                 ),
@@ -112,10 +107,11 @@ class ThalabFloatingNavBar extends StatelessWidget {
 
   Widget _buildItem(BuildContext context, int i, bool isDark) {
     final active = i == currentIndex;
-    final inactive = isDark ? Colors.white70 : ThalabTheme.darkSlate.withValues(alpha: 0.78);
+    final inactive =
+        isDark ? Colors.white70 : ThalabTheme.darkSlate.withValues(alpha: 0.78);
     final color = active ? Colors.white : inactive;
 
-    Widget icon = Icon(_icons[i], color: color, size: 23);
+    Widget icon = Icon(_icons[i], color: color, size: ThalabIconSize.md);
     if (i == 0) {
       // رفيق: أثر الثعلب مع هلال صغير
       icon = Stack(
@@ -157,17 +153,17 @@ class ThalabFloatingNavBar extends StatelessWidget {
             children: [
               AnimatedScale(
                 scale: active ? 1.12 : 1.0,
-                duration: const Duration(milliseconds: 240),
+                duration: ThalabMotion.effective(context, ThalabMotion.navItem),
                 curve: Curves.easeOutBack,
                 child: icon,
               ),
               const SizedBox(height: 3),
               AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 240),
+                duration: ThalabMotion.effective(context, ThalabMotion.navItem),
                 style: TextStyle(
                   color: color,
-                  fontSize: 11.5,
-                  fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                  fontSize: ThalabType.captionLg,
+                  fontWeight: active ? ThalabType.bold : ThalabType.medium,
                 ),
                 child: Text(_labels[i], maxLines: 1),
               ),
