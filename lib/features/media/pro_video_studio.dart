@@ -466,6 +466,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                 style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
               IconButton(
+                tooltip:
+                    _controller.value.isPlaying ? 'إيقاف مؤقت' : 'تشغيل',
                 icon: Icon(
                   _controller.value.isPlaying
                       ? Icons.pause_circle_filled_rounded

@@ -772,7 +772,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
       final allSel = list.isNotEmpty && list.every((a) => _selected.containsKey(a.id));
       return AppBar(
         backgroundColor: Colors.transparent,
-        leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: _clearSelection),
+        leading: IconButton(
+          tooltip: 'إلغاء التحديد',
+          icon: const Icon(Icons.close_rounded),
+          onPressed: _clearSelection,
+        ),
         title: Text('محدد (${_selected.length})'),
         actions: [
           IconButton(
@@ -816,7 +820,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
     if (_searching) {
       return AppBar(
         backgroundColor: Colors.transparent,
-        leading: IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: _stopSearch),
+        leading: IconButton(
+          tooltip: 'إنهاء البحث',
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: _stopSearch,
+        ),
         title: TextField(
           controller: _searchCtrl,
           autofocus: true,
@@ -833,6 +841,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         actions: [
           if (_query.isNotEmpty)
             IconButton(
+              tooltip: 'مسح البحث',
               icon: const Icon(Icons.close_rounded),
               onPressed: () => setState(() {
                 _query = '';
@@ -847,6 +856,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       backgroundColor: Colors.transparent,
       leading: _inAlbumView
           ? IconButton(
+              tooltip: 'رجوع',
               icon: const Icon(Icons.arrow_back_rounded),
               onPressed: () => setState(() => _selectedAlbum = null),
             )
