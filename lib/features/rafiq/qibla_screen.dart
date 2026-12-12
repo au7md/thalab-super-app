@@ -10,6 +10,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/fox_mascot.dart';
+import '../../core/design/components.dart';
 import '../../core/design/tokens.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
@@ -255,86 +256,67 @@ class _QiblaScreenState extends State<QiblaScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   FadeSlideIn(
-                    child: PressableScale(
+                    child: ThalabCard(
+                      kind: CardKind.qibla,
+                      padding: const EdgeInsets.all(14),
                       onTap: _openCityPickerSheet,
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              DomainHue.qibla
-                                  .of(context)
-                                  .withValues(alpha: _isDark ? 0.24 : 0.14),
-                              _cardBg,
-                            ],
-                            begin: Alignment.topRight,
-                            end: Alignment.bottomLeft,
+                      child: Row(
+                        children: [
+                          FoxMascot(
+                            size: 56,
+                            mood: isAligned ? FoxMood.happy : FoxMood.praying,
+                            showBadge: false,
                           ),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                              color: DomainHue.qibla
-                                  .of(context)
-                                  .withValues(alpha: 0.28)),
-                        ),
-                        child: Row(
-                          children: [
-                            FoxMascot(
-                              size: 56,
-                              mood: isAligned ? FoxMood.happy : FoxMood.praying,
-                              showBadge: false,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'اتجاه القبلة',
-                                    style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w800),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Row(
-                                    children: [
-                                      Icon(Icons.location_on_rounded,
-                                          size: 14,
-                                          color: DomainHue.qibla.of(context)),
-                                      const SizedBox(width: 4),
-                                      Flexible(
-                                        child: Text(
-                                          _locationLabel,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                              fontSize: 12,
-                                              color: thalabMuted(context)),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: DomainHue.qibla.of(context),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Text(
-                                '${qiblaDirection.toStringAsFixed(0)}°',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 14,
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'اتجاه القبلة',
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800),
                                 ),
+                                const SizedBox(height: 3),
+                                Row(
+                                  children: [
+                                    Icon(Icons.location_on_rounded,
+                                        size: 14,
+                                        color: DomainHue.qibla.of(context)),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        _locationLabel,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                            fontSize: 12,
+                                            color: thalabMuted(context)),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: DomainHue.qibla.of(context),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Text(
+                              '${qiblaDirection.toStringAsFixed(0)}°',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 14,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -583,17 +565,10 @@ class _QiblaInfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return FadeSlideIn(
-        child: Container(
+        child: ThalabCard(
+      kind: CardKind.qibla,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder,
-        ),
-      ),
       child: Row(
         children: [
           Icon(icon, color: DomainHue.qibla.of(context), size: 22),
@@ -605,14 +580,16 @@ class _QiblaInfoTile extends StatelessWidget {
               Text(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style:
-                      TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+                  style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: ThalabPalette.inkTertiary(context))),
               Text(
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style:
-                    const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                    fontSize: 17, fontWeight: FontWeight.w800, height: 1.15),
               ),
             ],
           )),
