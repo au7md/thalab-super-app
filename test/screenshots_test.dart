@@ -18,6 +18,7 @@ import 'package:thalab_app/features/rafiq/hijri_events_screen.dart';
 import 'package:thalab_app/features/rafiq/notifications_hub_screen.dart';
 import 'package:thalab_app/features/rafiq/mushaf_offline_screen.dart';
 import 'package:thalab_app/features/rafiq/hisn_screen.dart';
+import 'package:thalab_app/features/rafiq/prayer_log_screen.dart';
 
 import 'support/screen_harness.dart' show seedPreferences;
 import 'support/screenshot_harness.dart';
@@ -75,6 +76,8 @@ void main() {
   shots('07-qibla', () => shell(const QiblaScreen()));
   shots('08-calendar', () => shell(const HijriEventsScreen(initialTab: 0)));
   shots('09-notifications', () => shell(const NotificationsHubScreen()));
+  shots('12-prayer-log',
+      () => shell(PrayerLogScreen(debugToday: DateTime(2026, 12, 12))));
   shots('11-hisn', () => shell(const HisnScreen()));
   shots('10-mushaf-offline',
       () => shell(const MushafOfflineScreen(debugPages: <int>{})));

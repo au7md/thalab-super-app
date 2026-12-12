@@ -17,6 +17,7 @@ class _RafiqTabState extends State<RafiqTab> {
   int _tasbihRounds = 0;
   bool _adhkarMissed = false;
   bool _adhkarDone = false;
+  int _prayerLoggedToday = 0;
 
   static const List<String> _hijriMonthsAr = [
     'محرم',
@@ -54,6 +55,8 @@ class _RafiqTabState extends State<RafiqTab> {
         _userName = (p.getString('user_name') ?? '').trim();
         _adhkarDone = doneToday;
         _adhkarMissed = now.hour >= 8 && !doneToday;
+        _prayerLoggedToday =
+            loggedCount(decodePrayerLog(p.getString(prayerLogKey(now))));
       });
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -521,6 +524,7 @@ class _RafiqTabState extends State<RafiqTab> {
       _khatmahRead > 0,
       _adhkarDone,
       _tasbihRounds > 0,
+      _prayerLoggedToday > 0,
     ].where((e) => e).length;
 
     return ThalabEntrance(
@@ -546,7 +550,7 @@ class _RafiqTabState extends State<RafiqTab> {
                 ),
                 const SizedBox(width: ThalabSpace.x2),
                 ThalabPill(
-                  text: '$doneCount من 3',
+                  text: '$doneCount من 4',
                   color: doneCount == 3
                       ? accent
                       : ThalabPalette.inkSecondary(context),
@@ -600,6 +604,23 @@ class _RafiqTabState extends State<RafiqTab> {
                   : 'ابدأ أول دورة',
               done: _tasbihRounds > 0,
               onTap: () => _open(const TasbihScreen()),
+            ),
+            _hairline(),
+            _wirdRow(
+              icon: Icons.event_available_rounded,
+              color: DomainHue.calendar.of(context),
+              title: 'سجل الصلاة',
+              detail: _prayerLoggedToday > 0
+                  ? '$_prayerLoggedToday من 5 صلوات النهاردة'
+                  : 'سجّل صلوات النهاردة',
+              done: _prayerLoggedToday > 0,
+              onTap: () async {
+                await _open(const PrayerLogScreen());
+                final prefs = await SharedPreferences.getInstance();
+                final v = loggedCount(decodePrayerLog(
+                    prefs.getString(prayerLogKey(DateTime.now()))));
+                if (mounted) setState(() => _prayerLoggedToday = v);
+              },
             ),
           ],
         ),
