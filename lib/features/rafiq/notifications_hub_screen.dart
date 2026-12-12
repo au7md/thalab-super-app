@@ -665,7 +665,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      showDragHandle: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
       builder: (sheetCtx) => StatefulBuilder(
         builder: (sheetCtx, setSheet) {
           final currentMuezzin = muezzins.any((m) => m.id == _muezzin[p.key])
@@ -677,148 +678,139 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             setSheet(() {});
           }
 
-          return SafeArea(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                  18, 4, 18, 18 + MediaQuery.of(sheetCtx).viewInsets.bottom),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('تخصيص أذان ${p.name}',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w900,
-                            color: p.color)),
-                    const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
-                      initialValue: currentMuezzin,
-                      isExpanded: true,
-                      decoration:
-                          const InputDecoration(labelText: 'صوت المؤذن'),
-                      items: muezzins
-                          .map((m) => DropdownMenuItem(
-                                value: m.id,
-                                child: Text(m.name,
-                                    overflow: TextOverflow.ellipsis),
-                              ))
-                          .toList(),
-                      onChanged: (v) {
-                        if (v == null) return;
-                        setState(() => _muezzin[p.key] = v);
-                        _save('prayer_muezzin_${p.key}', v);
-                        changed();
-                        // الصوت مش على الجهاز؟ ننزّله فوراً؛ لحد ما يخلص
-                        // الأذان بيشتغل بالمدمج.
-                        if (v != 'default' && !_downloaded.contains(v)) {
-                          _downloadSound(v, onTick: changed);
-                        }
-                      },
-                    ),
-                    if (currentMuezzin != 'default') ...[
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Icon(
-                            _downloaded.contains(currentMuezzin)
-                                ? Icons.check_circle_rounded
-                                : Icons.cloud_download_rounded,
-                            size: 16,
-                            color: _downloaded.contains(currentMuezzin)
-                                ? ThalabPalette.accent(context)
-                                : thalabMuted(context),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              _downloading.containsKey(currentMuezzin)
-                                  ? 'بينزل… لحد ما يخلص هيشتغل أذان الحرم المدمج'
-                                  : _downloaded.contains(currentMuezzin)
-                                      ? 'الصوت متاح على الجهاز'
-                                      : 'الصوت مش محمّل — هيتنزّل لما تختاره، والمدمج بيشتغل لحد ما يخلص',
-                              style: TextStyle(
-                                  fontSize: 11, color: thalabMuted(context)),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    const SizedBox(height: 12),
+          return ThalabSheet(
+            title: 'تخصيص أذان ${p.name}',
+            subtitle: 'الصوت والتنبيه والإقامة في مكان واحد',
+            padding: EdgeInsets.fromLTRB(
+                18, 8, 18, 18 + MediaQuery.of(sheetCtx).viewInsets.bottom),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DropdownButtonFormField<String>(
+                    initialValue: currentMuezzin,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'صوت المؤذن'),
+                    items: muezzins
+                        .map((m) => DropdownMenuItem(
+                              value: m.id,
+                              child:
+                                  Text(m.name, overflow: TextOverflow.ellipsis),
+                            ))
+                        .toList(),
+                    onChanged: (v) {
+                      if (v == null) return;
+                      setState(() => _muezzin[p.key] = v);
+                      _save('prayer_muezzin_${p.key}', v);
+                      changed();
+                      // الصوت مش على الجهاز؟ ننزّله فوراً؛ لحد ما يخلص
+                      // الأذان بيشتغل بالمدمج.
+                      if (v != 'default' && !_downloaded.contains(v)) {
+                        _downloadSound(v, onTick: changed);
+                      }
+                    },
+                  ),
+                  if (currentMuezzin != 'default') ...[
+                    const SizedBox(height: 6),
                     Row(
                       children: [
-                        Expanded(
-                          child: DropdownButtonFormField<int>(
-                            initialValue:
-                                _beforeOptions.contains(_before[p.key])
-                                    ? _before[p.key]
-                                    : 0,
-                            isExpanded: true,
-                            decoration: const InputDecoration(
-                                labelText: 'تنبيه قبل الأذان'),
-                            items: _beforeOptions
-                                .map((v) => DropdownMenuItem(
-                                      value: v,
-                                      child: Text(v == 0 ? 'بدون' : '$v دقيقة'),
-                                    ))
-                                .toList(),
-                            onChanged: (v) {
-                              if (v == null) return;
-                              setState(() => _before[p.key] = v);
-                              _save('prayer_notif_${p.key}_before', v);
-                              changed();
-                            },
-                          ),
+                        Icon(
+                          _downloaded.contains(currentMuezzin)
+                              ? Icons.check_circle_rounded
+                              : Icons.cloud_download_rounded,
+                          size: 16,
+                          color: _downloaded.contains(currentMuezzin)
+                              ? ThalabPalette.accent(context)
+                              : thalabMuted(context),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 6),
                         Expanded(
-                          child: DropdownButtonFormField<int>(
-                            initialValue: _afterOptions.contains(_after[p.key])
-                                ? _after[p.key]
-                                : 0,
-                            isExpanded: true,
-                            decoration: const InputDecoration(
-                                labelText: 'الإقامة بعد الأذان'),
-                            items: _afterOptions
-                                .map((v) => DropdownMenuItem(
-                                      value: v,
-                                      child: Text(v == 0 ? 'بدون' : '$v دقيقة'),
-                                    ))
-                                .toList(),
-                            onChanged: (v) {
-                              if (v == null) return;
-                              setState(() => _after[p.key] = v);
-                              _save('prayer_notif_${p.key}_after', v);
-                              changed();
-                            },
+                          child: Text(
+                            _downloading.containsKey(currentMuezzin)
+                                ? 'بينزل… لحد ما يخلص هيشتغل أذان الحرم المدمج'
+                                : _downloaded.contains(currentMuezzin)
+                                    ? 'الصوت متاح على الجهاز'
+                                    : 'الصوت مش محمّل — هيتنزّل لما تختاره، والمدمج بيشتغل لحد ما يخلص',
+                            style: TextStyle(
+                                fontSize: 11, color: thalabMuted(context)),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: p.color,
-                        minimumSize: const Size(0, 48),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
-                      ),
-                      onPressed: () async {
-                        await _previewMuezzin(p.key, currentMuezzin);
-                        setSheet(() {});
-                      },
-                      icon: Icon(isPreviewing
-                          ? Icons.stop_circle_rounded
-                          : Icons.play_circle_fill_rounded),
-                      label: Text(
-                          isPreviewing
-                              ? 'إيقاف المعاينة'
-                              : 'استماع إلى هذا المؤذن',
-                          style: const TextStyle(fontWeight: FontWeight.w800)),
-                    ),
                   ],
-                ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<int>(
+                          initialValue: _beforeOptions.contains(_before[p.key])
+                              ? _before[p.key]
+                              : 0,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                              labelText: 'تنبيه قبل الأذان'),
+                          items: _beforeOptions
+                              .map((v) => DropdownMenuItem(
+                                    value: v,
+                                    child: Text(v == 0 ? 'بدون' : '$v دقيقة'),
+                                  ))
+                              .toList(),
+                          onChanged: (v) {
+                            if (v == null) return;
+                            setState(() => _before[p.key] = v);
+                            _save('prayer_notif_${p.key}_before', v);
+                            changed();
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: DropdownButtonFormField<int>(
+                          initialValue: _afterOptions.contains(_after[p.key])
+                              ? _after[p.key]
+                              : 0,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                              labelText: 'الإقامة بعد الأذان'),
+                          items: _afterOptions
+                              .map((v) => DropdownMenuItem(
+                                    value: v,
+                                    child: Text(v == 0 ? 'بدون' : '$v دقيقة'),
+                                  ))
+                              .toList(),
+                          onChanged: (v) {
+                            if (v == null) return;
+                            setState(() => _after[p.key] = v);
+                            _save('prayer_notif_${p.key}_after', v);
+                            changed();
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: p.color,
+                      minimumSize: const Size(0, 48),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                    onPressed: () async {
+                      await _previewMuezzin(p.key, currentMuezzin);
+                      setSheet(() {});
+                    },
+                    icon: Icon(isPreviewing
+                        ? Icons.stop_circle_rounded
+                        : Icons.play_circle_fill_rounded),
+                    label: Text(
+                        isPreviewing
+                            ? 'إيقاف المعاينة'
+                            : 'استماع إلى هذا المؤذن',
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
+                  ),
+                ],
               ),
             ),
           );

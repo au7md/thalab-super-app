@@ -92,7 +92,7 @@ class ThalabPalette {
   /// حبر ثالث للنص الصغير (تسميات توضيحية). لازم يعدّي 4.5 على السطح —
   /// كان #9A8F84 = 2.7 نهاري و#7E7871 = 3.94 ليلي، فاتصلح الاتنين.
   static Color inkTertiary(BuildContext c) =>
-      _dark(c) ? const Color(0xFF9A938B) : const Color(0xFF7A6F65);
+      _dark(c) ? const Color(0xFF9A938B) : const Color(0xFF74695F);
 
   /// لون التمييز الحالي (بيتبع اختيار المستخدم في الإعدادات).
   static Color accent(BuildContext c) => Theme.of(c).colorScheme.primary;

@@ -92,9 +92,12 @@ void main() {
     expect(failures, isEmpty, reason: 'حالات تحت 4.5: ${failures.join(' | ')}');
   });
   test('الحبر الثالث بيعدّي 4.5 على السطح في الوضعين', () {
+    // على السطح وفوق السطح الغاطس (خلفية الحقول) — الاتنين في العقد.
     final pairs = <String, (Color, Color)>{
-      'tertiary نهاري': (const Color(0xFFFFFFFF), const Color(0xFF7A6F65)),
-      'tertiary ليلي': (const Color(0xFF1A1B1F), const Color(0xFF9A938B)),
+      'tertiary نهاري/سطح': (const Color(0xFFFFFFFF), const Color(0xFF74695F)),
+      'tertiary نهاري/غاطس': (const Color(0xFFFBF4EA), const Color(0xFF74695F)),
+      'tertiary ليلي/سطح': (const Color(0xFF1A1B1F), const Color(0xFF9A938B)),
+      'tertiary ليلي/غاطس': (const Color(0xFF22242A), const Color(0xFF9A938B)),
     };
     final failures = <String>[];
     pairs.forEach((name, pair) {
