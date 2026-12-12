@@ -1,4 +1,6 @@
 // ignore_for_file: deprecated_member_use
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -39,13 +41,37 @@ class _WirdLogScreenState extends State<WirdLogScreen> {
     _load();
   }
 
+  /// سجل العادات الموجود أصلًا في التطبيق (thalab_habit_history_json) هو أصدق
+  /// مصدر لتاريخ الورد: يوم ← عدد العادات المنجزة. بنقراه بدل ما نبني تاريخ تاني.
+  Map<String, int> _habitHistory(SharedPreferences prefs) {
+    final raw = prefs.getString('thalab_habit_history_json');
+    if (raw == null || raw.isEmpty) return const <String, int>{};
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      return m.map((k, v) => MapEntry(k, (v as num).toInt()));
+    } catch (_) {
+      return const <String, int>{};
+    }
+  }
+
+  String _dayKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
+
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
+    final history = _habitHistory(prefs);
     final days = <int>[];
     for (var i = 29; i >= 0; i--) {
       final day = _today.subtract(Duration(days: i));
-      days.add(
-          loggedCount(decodePrayerLog(prefs.getString(prayerLogKey(day)))));
+      final habits = history[_dayKey(day)];
+      final prayers =
+          loggedCount(decodePrayerLog(prefs.getString(prayerLogKey(day))));
+      // ما بنفقدش يوم من التاريخ: يوم مالوش سجل عادات بياخد إشارة سجل الصلاة
+      // بدل ما يتصفّر، فيبقى الخط متصل ومفيش تصفير للسلسلة.
+      if (habits != null && habits > 0) {
+        days.add(habits);
+      } else {
+        days.add(prayers > 0 ? 1 : 0);
+      }
     }
     if (!mounted) return;
     setState(() {
@@ -57,7 +83,8 @@ class _WirdLogScreenState extends State<WirdLogScreen> {
     });
   }
 
-  /// السلسلة: أيام متتالية (لحد النهاردة) فيها صلاة واحدة مسجلة على الأقل.
+  /// السلسلة: أيام متتالية (لحد النهاردة) فيها ورد مسجل — من سجل العادات،
+  /// ولو اليوم أقدم من سجل العادات بنعتمد على سجل الصلاة.
   int get _streak {
     var streak = 0;
     for (var i = _last30.length - 1; i >= 0; i--) {
@@ -125,7 +152,7 @@ class _WirdLogScreenState extends State<WirdLogScreen> {
                 _heatGrid(ink),
                 const SizedBox(height: ThalabSpace.x3),
                 Text(
-                  'كل مربع يوم، ولونه على قد الصلوات اللي سجلتها فيه.',
+                  'كل مربع يوم، ولونه على قد وردك فيه: عاداتك المسجلة، أو صلاة سجلتها في الأيام الأقدم.',
                   style: ThalabType.caption
                       .copyWith(color: ThalabPalette.inkTertiary(context)),
                 ),
