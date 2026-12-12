@@ -24,6 +24,12 @@ abstract final class ThalabMotion {
   /// خطوة تتابع الظهور بين عنصر والذي يليه.
   static const Duration stagger = Duration(milliseconds: 150);
 
+  /// انزلاق مؤشر شريط التنقل بين الأقسام.
+  static const Duration navIndicator = Duration(milliseconds: 340);
+
+  /// تكبير أيقونة/نص تبويب التنقل عند التفعيل.
+  static const Duration navItem = Duration(milliseconds: 240);
+
   /// منحنى الدخول الأساسي: بداية سريعة ونهاية ناعمة.
   static const Curve enter = Curves.easeOutCubic;
 

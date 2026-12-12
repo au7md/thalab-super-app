@@ -5,6 +5,7 @@ import 'dart:async';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'design_tokens.dart';
 import 'fox_mascot.dart';
 import 'haptics.dart';
 import 'motion.dart';
@@ -217,31 +218,38 @@ class FoxEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+        padding: const EdgeInsets.symmetric(horizontal: ThalabSpacing.hero),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             FadeSlideIn(child: FoxMascot(size: 112, mood: mood)),
-            const SizedBox(height: 18),
+            const SizedBox(height: ThalabSpacing.huge),
             FadeSlideIn(
               delay: ThalabMotion.stagger,
               child: Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                style: const TextStyle(
+                  fontSize: ThalabType.title,
+                  fontWeight: ThalabType.bold,
+                ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: ThalabSpacing.sm),
             FadeSlideIn(
               delay: ThalabMotion.stagger * 2,
               child: Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, height: 1.6, color: thalabMuted(context)),
+                style: TextStyle(
+                  fontSize: ThalabType.body,
+                  height: 1.6,
+                  color: thalabMuted(context),
+                ),
               ),
             ),
             if (action != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: ThalabSpacing.xxxl),
               FadeSlideIn(delay: ThalabMotion.stagger * 3, child: action!),
             ],
           ],
