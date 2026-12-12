@@ -11,7 +11,6 @@ import '../../core/prayer_calc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../core/design/tokens.dart';
 import '../../core/theme.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
@@ -538,7 +537,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               child: Row(
                 children: [
                   for (final t in tabs)
-                    Expanded(child: _heroTab(t.$1, t.$2, t.$3 == nextPrayer)),
+                    Expanded(
+                        child: _heroTab(
+                            t.$1,
+                            t.$2,
+                            t.$3 == nextPrayer,
+                            // الشيب المختارة خلفيتها بيضاء في الثيمين،
+                            // فنصها لازم يفضل غامق مش حبر الثيم.
+                            Color.lerp(pv.gradient.last, Colors.black, 0.55)!)),
                 ],
               ),
             ),
@@ -548,10 +554,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
   }
 
-  Widget _heroTab(String name, DateTime? time, bool selected) {
-    // نص التاب المختار بحبر التطبيق مش بنفسجي ثابت: البنفسجي كان بيخانق
-    // تدرّج الهيرو اللي بيتبع لون السما.
-    final ink = ThalabPalette.ink(context);
+  Widget _heroTab(String name, DateTime? time, bool selected, Color ink) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       padding: const EdgeInsets.symmetric(vertical: 8),

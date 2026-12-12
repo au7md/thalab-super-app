@@ -11,6 +11,7 @@ import 'package:adhan/adhan.dart';
 import '../../core/prayer_calc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/fox_mascot.dart';
+import '../../core/design/components.dart';
 import '../../core/design/tokens.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
@@ -272,16 +273,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             child: InkWell(
               borderRadius: BorderRadius.circular(20),
               onTap: () => AppRoutes.push(context, AppRoute.ramadanMode),
-              child: Container(
+              child: ThalabCard(
+                kind: CardKind.calendar,
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF0F4C45), Color(0xFF1E7E6C)],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                ),
                 child: Row(
                   children: [
                     const FoxMascot(
@@ -291,9 +285,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('وضع رمضان',
+                          Text('وضع رمضان',
                               style: TextStyle(
-                                  color: Colors.white,
+                                  color: ThalabPalette.ink(context),
                                   fontWeight: FontWeight.w900,
                                   fontSize: 15)),
                           const SizedBox(height: 2),
@@ -301,14 +295,15 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                             todayH.hMonth == ramadanMonth
                                 ? 'اليوم ${todayH.hDay} من رمضان • الإمساكية والورد والعبادات'
                                 : 'متبقي ${ramadanDaysUntil(todayH, _hijriOffset)} يوم على رمضان • الإمساكية والعبادات',
-                            style: const TextStyle(
-                                color: Colors.white70, fontSize: 11.5),
+                            style: TextStyle(
+                                color: ThalabPalette.inkSecondary(context),
+                                fontSize: 11.5),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white70, size: 16),
+                    Icon(Icons.arrow_back_ios_new_rounded,
+                        color: ThalabPalette.inkTertiary(context), size: 16),
                   ],
                 ),
               ),
@@ -378,23 +373,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 28),
       children: [
-        Container(
+        ThalabCard(
+          kind: CardKind.calendar,
           padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF163A38), Color(0xFF235C58)],
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-            ),
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF163A38).withValues(alpha: 0.25),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -410,11 +391,13 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         showBadge: false,
                       ),
                       const SizedBox(width: 8),
-                      const Flexible(
+                      Flexible(
                           child: Text(
                         'التاريخ الهجري اليوم',
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: Colors.white70, fontSize: 12.5),
+                        style: TextStyle(
+                            color: ThalabPalette.inkSecondary(context),
+                            fontSize: 12.5),
                       )),
                     ],
                   )),
@@ -422,13 +405,15 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.14),
+                      color: DomainHue.calendar
+                          .of(context)
+                          .withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       _formatGregorianAr(gToday),
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: DomainHue.calendar.of(context),
                         fontSize: 11.5,
                         fontWeight: FontWeight.bold,
                       ),
@@ -439,10 +424,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               const SizedBox(height: 8),
               Text(
                 '${todayH.hDay} $todayMonthName ${todayH.hYear} هـ',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: ThalabPalette.ink(context),
                   fontSize: 25,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 14),
@@ -450,17 +435,20 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(14),
+                  color: ThalabPalette.surfaceSunken(context),
+                  borderRadius: BorderRadius.circular(ThalabRadius.inner),
+                  border: Border.all(color: ThalabPalette.line(context)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Flexible(
+                    Flexible(
                         child: Text(
                       'تعديل فرق الهلال:',
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                      style: TextStyle(
+                          color: ThalabPalette.inkSecondary(context),
+                          fontSize: 12),
                     )),
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -477,9 +465,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                                 : (_hijriOffset > 0
                                     ? '+$_hijriOffset يوم'
                                     : '$_hijriOffset يوم'),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
+                            style: TextStyle(
+                              color: ThalabPalette.ink(context),
+                              fontWeight: FontWeight.w800,
                               fontSize: 12.5,
                             ),
                           ),
@@ -497,15 +485,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
           ),
         ),
         const SizedBox(height: 12),
-        Container(
+        ThalabCard(
+          kind: CardKind.calendar,
           padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-            color: _cardBg,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-                color: DomainHue.calendar.of(context).withValues(alpha: 0.35),
-                width: 1.3),
-          ),
           child: Row(
             children: [
               Container(
@@ -581,89 +563,80 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
           final gTarget = HijriCalendar()
               .hijriToGregorian(targetYear, event.month, event.day);
 
-          return Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: isToday
-                  ? DomainHue.calendar.of(context).withValues(alpha: 0.08)
-                  : _cardBg,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: isToday ? DomainHue.calendar.of(context) : _borderColor,
-                width: isToday ? 1.8 : 1.3,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(
-                        color: DomainHue.calendar
-                            .of(context)
-                            .withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12),
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: ThalabCard(
+              kind: CardKind.calendar,
+              padding: const EdgeInsets.all(16),
+              tint: isToday ? DomainHue.calendar.of(context) : null,
+              borderColor: isToday ? DomainHue.calendar.of(context) : null,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                          color: DomainHue.calendar
+                              .of(context)
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(event.icon,
+                            color: DomainHue.calendar.of(context), size: 20),
                       ),
-                      child: Icon(event.icon,
-                          color: DomainHue.calendar.of(context), size: 20),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            event.title,
-                            style: const TextStyle(
-                                fontSize: 15.5, fontWeight: FontWeight.bold),
-                          ),
-                          Text(
-                            '${event.day} $eventMonthName • يوافق ${_formatGregorianAr(gTarget)}',
-                            style: TextStyle(
-                                fontSize: 11, color: thalabMuted(context)),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: isToday
-                            ? DomainHue.calendar.of(context)
-                            : (_isDark
-                                ? const Color(0xFF235C58)
-                                    .withValues(alpha: 0.35)
-                                : const Color(0xFF163A38)
-                                    .withValues(alpha: 0.1)),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        badgeText,
-                        style: TextStyle(
-                          color: isToday
-                              ? Colors.white
-                              : (_isDark
-                                  ? const Color(0xFF7FD1C8)
-                                  : const Color(0xFF163A38)),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 11.5,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              event.title,
+                              style: const TextStyle(
+                                  fontSize: 15.5, fontWeight: FontWeight.bold),
+                            ),
+                            Text(
+                              '${event.day} $eventMonthName • يوافق ${_formatGregorianAr(gTarget)}',
+                              style: TextStyle(
+                                  fontSize: 11, color: thalabMuted(context)),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  event.description,
-                  style: const TextStyle(fontSize: 12.5, height: 1.45),
-                ),
-                // حقل الفضل مش بيتعرض: نص ديني بلا مرجع. البيانات محفوظة
-                // زي ما هي، ويرجع يظهر أول ما يبقى له مرجع.
-              ],
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: isToday
+                              ? DomainHue.calendar.of(context)
+                              : DomainHue.calendar
+                                  .of(context)
+                                  .withValues(alpha: _isDark ? 0.28 : 0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          badgeText,
+                          style: TextStyle(
+                            color: isToday
+                                ? Colors.white
+                                : DomainHue.calendar.of(context),
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    event.description,
+                    style: const TextStyle(fontSize: 12.5, height: 1.45),
+                  ),
+                  // حقل الفضل مش بيتعرض: نص ديني بلا مرجع. البيانات محفوظة
+                  // زي ما هي، ويرجع يظهر أول ما يبقى له مرجع.
+                ],
+              ),
             ),
           );
         }),
@@ -691,13 +664,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
       children: [
-        Container(
+        ThalabCard(
+          kind: CardKind.calendar,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: _cardBg,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: _borderColor, width: 1.3),
-          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -778,13 +747,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
           ),
         ),
         const SizedBox(height: 10),
-        Container(
+        ThalabCard(
+          kind: CardKind.calendar,
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: _cardBg,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: _borderColor, width: 1.3),
-          ),
           child: Column(
             children: [
               Row(
@@ -844,21 +809,22 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         color: isSelected
                             ? DomainHue.calendar.of(context)
                             : isToday
-                                ? const Color(0xFF163A38)
-                                    .withValues(alpha: _isDark ? 0.45 : 0.14)
+                                ? DomainHue.calendar
+                                    .of(context)
+                                    .withValues(alpha: _isDark ? 0.42 : 0.16)
                                 : isWhite
                                     ? DomainHue.calendar
                                         .of(context)
                                         .withValues(alpha: 0.1)
                                     : _innerBg,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(ThalabRadius.inner),
                         border: Border.all(
                           color: isToday
-                              ? (_isDark
-                                  ? const Color(0xFF4CA89F)
-                                  : const Color(0xFF163A38))
+                              ? DomainHue.calendar.of(context)
                               : hasEvent
-                                  ? DomainHue.calendar.of(context)
+                                  ? DomainHue.calendar
+                                      .of(context)
+                                      .withValues(alpha: 0.55)
                                   : Colors.transparent,
                           width: 1.4,
                         ),
@@ -894,9 +860,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   _LegendDot(
-                    color: _isDark
-                        ? const Color(0xFF4CA89F)
-                        : const Color(0xFF163A38),
+                    color: DomainHue.calendar.of(context),
                     label: 'اليوم',
                   ),
                   _LegendDot(
@@ -913,13 +877,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
           ),
         ),
         const SizedBox(height: 12),
-        Container(
+        ThalabCard(
+          kind: CardKind.calendar,
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: _cardBg,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: _borderColor, width: 1.3),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1006,10 +966,10 @@ class _OffsetStepBtn extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.18),
+          color: DomainHue.calendar.of(context).withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(icon, color: Colors.white, size: 16),
+        child: Icon(icon, color: DomainHue.calendar.of(context), size: 16),
       ),
     );
   }
