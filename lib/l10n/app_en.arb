@@ -1,0 +1,13 @@
+{
+  "@@locale": "en",
+  "appTitle": "Thalab",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonDelete": "Delete",
+  "commonClose": "Close",
+  "commonBack": "Back",
+  "commonSearch": "Search",
+  "commonSettings": "Settings",
+  "genderMale": "Male",
+  "genderFemale": "Female"
+}
