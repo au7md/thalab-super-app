@@ -48,10 +48,12 @@ class MainActivity : FlutterFragmentActivity() {
     // نتائج الأذونات المعلّقة: الـ Dart ينتظر ردّ المستخدم على نافذة الإذن
     private var pendingRecPermResult: MethodChannel.Result? = null
     private var pendingAudioPermResult: MethodChannel.Result? = null
+    private var pendingDeleteResult: MethodChannel.Result? = null
 
     companion object {
         private const val REQ_REC_PERMS = 501
         private const val REQ_AUDIO_PERMS = 502
+        private const val REQ_DELETE_AUDIOS = 503
     }
 
     private fun hasMicPermission(): Boolean =
@@ -340,9 +342,78 @@ class MainActivity : FlutterFragmentActivity() {
                         result.error("EDIT_ERR", e.message, null)
                     }
                 }
+                "getWaveform" -> {
+                    val path = call.argument<String>("path") ?: ""
+                    val bars = (call.argument<Int>("bars") ?: 64).coerceIn(1, 512)
+                    // فك الترميز على خيط خلفي: الملفات الطويلة ما تجمّدش الواجهة.
+                    Thread {
+                        val wave = try {
+                            AudioStudioTools.computeWaveform(path, bars).toList()
+                        } catch (_: Exception) {
+                            List(bars) { 0.0 }
+                        }
+                        runOnUiThread { result.success(wave) }
+                    }.start()
+                }
+                "deleteAudios" -> {
+                    val ids = call.argument<List<String>>("ids") ?: emptyList()
+                    val paths = call.argument<List<String>>("paths") ?: emptyList()
+                    deleteDeviceAudios(ids, paths, result)
+                }
                 else -> result.notImplemented()
             }
         }
+    }
+
+    /**
+     * حذف ملفات صوتية من مكتبة الجهاز. اللي التطبيق مالكه بيتمسح مباشرة،
+     * والباقي في أندرويد 11+ محتاج موافقة المستخدم بنافذة النظام
+     * (createDeleteRequest) — من غيرها الحذف كان بيفشل دايمًا بصمت.
+     */
+    private fun deleteDeviceAudios(
+        ids: List<String>,
+        paths: List<String>,
+        result: MethodChannel.Result
+    ) {
+        val remaining = ArrayList<Uri>()
+        var deletedAny = false
+        for (id in ids) {
+            val uri = Uri.withAppendedPath(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id
+            )
+            val rows = try {
+                contentResolver.delete(uri, null, null)
+            } catch (_: Exception) {
+                0
+            }
+            if (rows > 0) deletedAny = true else remaining.add(uri)
+        }
+        // ملفات على مسار يقدر التطبيق يوصله مباشرة (تسجيلاته الخاصة).
+        for (path in paths) {
+            try {
+                val f = File(path)
+                if (f.exists() && f.delete()) deletedAny = true
+            } catch (_: Exception) {
+            }
+        }
+        if (remaining.isEmpty()) {
+            result.success(deletedAny)
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                pendingDeleteResult?.success(false)
+                pendingDeleteResult = result
+                val pending = MediaStore.createDeleteRequest(contentResolver, remaining)
+                startIntentSenderForResult(
+                    pending.intentSender, REQ_DELETE_AUDIOS, null, 0, 0, 0
+                )
+                return
+            } catch (_: Exception) {
+                pendingDeleteResult = null
+            }
+        }
+        result.success(deletedAny)
     }
 
     private fun initMediaSession() {
@@ -646,6 +717,10 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_DELETE_AUDIOS) {
+            pendingDeleteResult?.success(resultCode == RESULT_OK)
+            pendingDeleteResult = null
+        }
         Vault2Picker.handleResult(this, requestCode, resultCode, data)
     }
 
