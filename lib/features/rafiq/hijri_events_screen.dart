@@ -532,8 +532,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     const SizedBox(height: 2),
                     Text(
                       isMonOrThu
-                          ? 'اليوم يُستحب صيامه (سنة الإثنين والخميس)'
-                          : 'صيام ثلاثة أيام من كل شهر يعدل صيام الدهر كله',
+                          ? 'النهاردة ${gToday.weekday == DateTime.monday ? "إثنين" : "خميس"}'
+                          : 'ثلاثة أيام في وسط كل شهر هجري',
                       style: TextStyle(
                           fontSize: 11.5, color: thalabMuted(context)),
                     ),
@@ -661,24 +661,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   event.description,
                   style: const TextStyle(fontSize: 12.5, height: 1.45),
                 ),
-                const SizedBox(height: 6),
-                Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: _innerBg,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    event.virtue,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: thalabMuted(context),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
+                // حقل الفضل مش بيتعرض: نص ديني بلا مرجع. البيانات محفوظة
+                // زي ما هي، ويرجع يظهر أول ما يبقى له مرجع.
               ],
             ),
           );
@@ -989,7 +973,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   selectedDaySafe == 14 ||
                   selectedDaySafe == 15)
                 Text(
-                  'يوم من الأيام البيض المباركة — يُستحب صيامه.',
+                  'يوم من الأيام البيض (13 - 15 من الشهر الهجري).',
                   style: TextStyle(
                       fontSize: 13,
                       color: DomainHue.calendar.of(context),
@@ -997,7 +981,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 )
               else
                 Text(
-                  'يوم عادي من الشهر الهجري — اغتنمه بالذكر وتلاوة الورد القرآني.',
+                  'يوم من أيام الشهر الهجري.',
                   style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
                 ),
             ],
