@@ -85,6 +85,7 @@ object Vault2Picker {
         val cacheDir = File(activity.cacheDir, "vault2_import")
         cacheDir.mkdirs()
         for (uri in uris) {
+            var dest: File? = null
             try {
                 var name = "ملف"
                 activity.contentResolver.query(uri, null, null, null, null)?.use { c ->
@@ -97,7 +98,7 @@ object Vault2Picker {
                     }
                 }
                 val safeName = name.replace('/', '_').replace('\\', '_')
-                val dest = File(cacheDir, UUID.randomUUID().toString() + "_" + safeName)
+                dest = File(cacheDir, UUID.randomUUID().toString() + "_" + safeName)
                 val input = activity.contentResolver.openInputStream(uri)
                 if (input == null) continue
                 input.use { inp ->
@@ -105,13 +106,15 @@ object Vault2Picker {
                 }
                 val mime = activity.contentResolver.getType(uri) ?: ""
                 val entry = HashMap<String, Any>()
-                entry["path"] = dest.absolutePath
+                entry["path"] = dest!!.absolutePath
                 entry["name"] = name
-                entry["size"] = dest.length()
+                entry["size"] = dest!!.length()
                 entry["mime"] = mime
                 out.add(entry)
             } catch (e: Exception) {
-                // ملف تعذّرت قراءته: نتخطاه بدل إفشال الباقي.
+                // ملف تعذّرت قراءته: نتخطاه، ونحذف النسخة الجزئية
+                // الصريحة بدل تركها في الكاش.
+                try { dest?.delete() } catch (_: Exception) {}
             }
         }
         res.success(out)

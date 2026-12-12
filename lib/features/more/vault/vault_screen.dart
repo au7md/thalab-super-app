@@ -111,7 +111,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final fails = await VaultLockStore.getInt(prefs, _kFails);
     if (!mounted) return;
     setState(() {
-      _hasPin = prefs.getString(_kPinHash) != null ||
+      _hasPin = ThalabHubService.vaultPinRecord(prefs) != null ||
+          prefs.getString(_kPinHash) != null ||
           prefs.getString(_kLegacyPin) != null;
       _bioEnabled = prefs.getBool(_kBio) ?? false;
       _fails = fails;
@@ -178,6 +179,10 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   // ------------------------------------------------------------ PIN logic
   Future<bool> _verifyStored(String pin) async {
     final prefs = await SharedPreferences.getInstance();
+    final record = ThalabHubService.vaultPinRecord(prefs);
+    if (record != null) {
+      return PinHash.verifyAsync(pin, record.$1, record.$2);
+    }
     final hash = prefs.getString(_kPinHash);
     if (hash != null) {
       return PinHash.verifyAsync(pin, prefs.getString(_kPinSalt) ?? '', hash);
@@ -226,16 +231,19 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
         setState(() => _firstPinForCreate = pin);
         _toast('أعد إدخال الرقم للتأكيد');
       } else if (_firstPinForCreate == pin) {
-        final keptKey = _hub.vaultUnlocked;
-        // الترتيب مهم: نلفّ المفتاح أولاً، ولا نكتب الرقم الجديد إلا بعد نجاحه.
-        final opened =
-            keptKey ? await _hub.rewrapVault(pin) : await _hub.unlockVault(pin);
+        // كتابة ذرية واحدة: مغلّف المفتاح وبصمة الرقم معًا، فلا حالة
+        // ممزقة بينهما عند انقطاع الطاقة أو قتل التطبيق.
+        final pinSalt = PinHash.newSalt();
+        final pinHash = await PinHash.hashPinAsync(pin, pinSalt);
+        final opened = await _hub.setVaultPin(pin, pinSalt, pinHash);
         if (!opened) {
           Haptics.heavyImpact();
           _toast('تعذّر تجهيز تشفير الخزنة، حاول مرة أخرى');
           return;
         }
-        await _storePin(pin);
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove(_kLegacyPin);
+        await VaultLockStore.setInt(prefs, _kFails, 0);
         if (_bioEnabled) await _hub.storeVaultKeyForBiometrics();
         setState(() {
           _hasPin = true;

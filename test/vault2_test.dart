@@ -336,6 +336,32 @@ void main() {
       expect(store.items.length, before);
     });
 
+    test('رقم ضعيف مكرّر مرفوض في الإنشاء والتغيير', () async {
+      final store = Vault2Store.instance;
+      expect(await store.setup('000000'), isFalse);
+      expect(await store.setup('135790'), isTrue);
+      expect(await store.changePin('111111'), isFalse);
+      expect(await store.changePin('246801'), isTrue);
+      store.lock();
+      expect(await store.unlock('135790'), isFalse);
+      expect(await store.unlock('246801'), isTrue);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(Vault2Store.kKekBundle), isNotNull,
+          reason: 'الملح والمغلّف لازم يتكتبوا حزمة ذرية واحدة');
+    });
+
+    test('إنشاء فوق فهرس موجود بلا مفتاح مرفوض', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        Vault2Store.kIndex: 'v2:existing-encrypted-index',
+      });
+      final store = Vault2Store.instance;
+      store.lock();
+      expect(await store.setup('135790'), isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(Vault2Store.kIndex),
+          'v2:existing-encrypted-index');
+    });
+
     test('مفاتيح الخزنة القديمة ما اتغيّرتش بعد النقل', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         'thalab_vault_notes_json': 'OLD_NOTES_BLOB',
