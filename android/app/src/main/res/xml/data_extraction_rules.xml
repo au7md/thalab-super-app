@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- أندرويد 12+: allowBackup="false" يوقف النسخ السحابي، لكنه لا يوقف
+     النقل المباشر بين جهازين عند كل المصنّعين. هذه القواعد تستثني كل
+     البيانات من الاثنين، بما فيها الخزنة (تفضيلات وملفات).
+     النسخة الاحتياطية داخل التطبيق هي طريق الترحيل المقصود. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </device-transfer>
+</data-extraction-rules>

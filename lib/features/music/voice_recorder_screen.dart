@@ -483,11 +483,12 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       } catch (e) { debugPrint('voice_recorder_screen.dart: delete recording file failed: $e'); }
     } else {
       try {
-        done = await AudioChannelHub.channel.invokeMethod<bool>('deleteAudios', <String, dynamic>{
-              'ids': <String>[r.id],
-              'paths': <String>[r.path],
-            }) ??
-            false;
+        final removed = await AudioChannelHub.channel
+            .invokeMethod<List<dynamic>>('deleteAudios', <String, dynamic>{
+          'ids': <String>[r.id],
+          'paths': <String>[r.path],
+        });
+        done = removed != null && removed.map((e) => e.toString()).contains(r.id);
       } catch (e) { debugPrint('voice_recorder_screen.dart: delete device recording failed: $e'); }
     }
     _toast(done ? 'تم الحذف' : 'لم يتم الحذف');

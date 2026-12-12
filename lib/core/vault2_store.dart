@@ -36,6 +36,12 @@ class Vault2Store extends ChangeNotifier {
   static const String kPinSalt = 'vault2_pin_salt';
   static const String kKekSalt = 'vault2_kek_salt';
   static const String kWrapped = 'vault2_dek_wrapped';
+
+  /// الملح والمفتاح المغلّف في قيمة واحدة: كتابتهما مفتاحين منفصلين
+  /// كانت نافذة فقد — انقطاع بينهما يترك ملحًا جديدًا مع مغلّف قديم
+  /// فلا يفتح الرقم القديم ولا الجديد. الحزمة تُكتب أولًا دفعة واحدة،
+  /// والمفاتيح القديمة تُحدَّث بعدها للتوافق مع الرجوع لإصدار أقدم.
+  static const String kKekBundle = 'vault2_kek_bundle_v1';
   static const String kIndex = 'vault2_index_v1';
   static const String kFails = 'vault2_fail_count';
   static const String kLockUntil = 'vault2_lock_until_ms';
@@ -83,6 +89,42 @@ class Vault2Store extends ChangeNotifier {
 
   Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
 
+  /// يقرأ (الملح، المغلّف) من الحزمة الذرية، أو من المفاتيح القديمة
+  /// لتثبيتات ما قبل الحزمة.
+  static (String, String)? _readKekBundle(SharedPreferences prefs) {
+    final raw = prefs.getString(kKekBundle);
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final j = jsonDecode(raw);
+        if (j is Map) {
+          final salt = '${j['salt'] ?? ''}';
+          final wrapped = '${j['wrapped'] ?? ''}';
+          if (salt.isNotEmpty && wrapped.isNotEmpty) return (salt, wrapped);
+        }
+      } catch (_) {
+        // حزمة تالفة: نرجع للمفاتيح القديمة بدل القفل النهائي.
+      }
+    }
+    final salt = prefs.getString(kKekSalt);
+    final wrapped = prefs.getString(kWrapped);
+    if (salt == null || wrapped == null) return null;
+    return (salt, wrapped);
+  }
+
+  /// يكتب الحزمة الذرية أولًا، ثم المفاتيح القديمة للتوافق الرجعي.
+  static Future<void> _writeKekBundle(
+    SharedPreferences prefs,
+    String salt,
+    String wrapped,
+  ) async {
+    await prefs.setString(
+      kKekBundle,
+      jsonEncode(<String, String>{'salt': salt, 'wrapped': wrapped}),
+    );
+    await prefs.setString(kKekSalt, salt);
+    await prefs.setString(kWrapped, wrapped);
+  }
+
   // ------------------------------------------------------------ مسارات
   Future<Directory> _rootDir() async {
     final base = await getApplicationSupportDirectory();
@@ -111,7 +153,7 @@ class Vault2Store extends ChangeNotifier {
   // ------------------------------------------------------------ الحالة
   Future<bool> hasPin() async {
     final prefs = await _prefs;
-    return prefs.getString(kWrapped) != null;
+    return _readKekBundle(prefs) != null;
   }
 
   Future<DateTime?> lockUntil() async {
@@ -144,9 +186,13 @@ class Vault2Store extends ChangeNotifier {
   // ------------------------------------------------------------ الإنشاء والفتح
   /// أول مرة: ينشئ مفتاحاً جديداً ويغلّفه بالرقم السري. لا يمسّ أي بيانات قديمة.
   Future<bool> setup(String pin) async {
-    if (!Vault2Pin.isValid(pin)) return false;
+    if (!Vault2Pin.isValid(pin) || Vault2Pin.isWeak(pin)) return false;
     final prefs = await _prefs;
-    if (prefs.getString(kWrapped) != null) return false;
+    if (_readKekBundle(prefs) != null) return false;
+    // فهرس موجود بلا مفتاح مغلّف = محتوى حقيقي فقد مفتاحه؛ إنشاء
+    // مفتاح جديد فوقه يمسحه نهائيًا، فنرفض بدل التدمير الصامت.
+    final existingIndex = prefs.getString(kIndex);
+    if (existingIndex != null && existingIndex.isNotEmpty) return false;
 
     final dek = Vault2Crypto.randomBytes(Vault2Crypto.keyLen);
     final kekSalt = Vault2Crypto.newSalt();
@@ -163,8 +209,7 @@ class Vault2Store extends ChangeNotifier {
       _key = null;
       return false;
     }
-    await prefs.setString(kKekSalt, kekSalt);
-    await prefs.setString(kWrapped, wrapped);
+    await _writeKekBundle(prefs, kekSalt, wrapped);
     await _dropLegacyPinHash(prefs);
     await prefs.setInt(kFails, 0);
     await prefs.remove(kLockUntil);
@@ -175,15 +220,18 @@ class Vault2Store extends ChangeNotifier {
   /// فتح بالرقم السري. يفشل بهدوء لو الرقم غلط (لا حذف ولا تعديل).
   Future<bool> unlock(String pin) async {
     final prefs = await _prefs;
-    final salt = prefs.getString(kKekSalt);
-    final wrapped = prefs.getString(kWrapped);
-    if (salt == null || wrapped == null) return false;
+    final bundle = _readKekBundle(prefs);
+    if (bundle == null) return false;
+    final (salt, wrapped) = bundle;
     final kek = await Vault2Crypto.deriveKeyAsync(pin, salt);
     final dekText = Vault2Crypto.decryptText(wrapped, kek);
     final dek = dekText == null ? null : Vault2Crypto.b64ToBytes(dekText);
     if (dek == null || dek.length != Vault2Crypto.keyLen) return false;
     if (!await _loadIndex(dek, prefs)) return false;
     _key = dek;
+    if (prefs.getString(kKekBundle) == null) {
+      await _writeKekBundle(prefs, salt, wrapped);
+    }
     await _dropLegacyPinHash(prefs);
     await prefs.setInt(kFails, 0);
     await prefs.remove(kLockUntil);
@@ -218,6 +266,8 @@ class Vault2Store extends ChangeNotifier {
   }
 
   void lock() {
+    // أي نسخة مشاركة صريحة في الكاش تتمسح مع القفل، لا عند الفتح الجاي.
+    clearExportTemp();
     _key = null;
     folders = [];
     items = [];
@@ -228,7 +278,9 @@ class Vault2Store extends ChangeNotifier {
   /// تغيير الرقم: يعيد لفّ نفس المفتاح برقم جديد، فلا يُعاد تشفير أي ملف.
   Future<bool> changePin(String newPin) async {
     final key = _key;
-    if (key == null || !Vault2Pin.isValid(newPin)) return false;
+    if (key == null || !Vault2Pin.isValid(newPin) || Vault2Pin.isWeak(newPin)) {
+      return false;
+    }
     final prefs = await _prefs;
     final salt = Vault2Crypto.newSalt();
     final kek = await Vault2Crypto.deriveKeyAsync(newPin, salt);
@@ -236,8 +288,7 @@ class Vault2Store extends ChangeNotifier {
     final wrapped = Vault2Crypto.encryptText(dekB64, kek);
     if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) return false;
 
-    await prefs.setString(kKekSalt, salt);
-    await prefs.setString(kWrapped, wrapped);
+    await _writeKekBundle(prefs, salt, wrapped);
     await _dropLegacyPinHash(prefs);
     if (prefs.getBool(kBio) == true) await storeKeyForBiometrics();
     notifyListeners();
@@ -653,6 +704,8 @@ class Vault2Store extends ChangeNotifier {
     if (item == null) return null;
     final bytes = await readItemBytes(id);
     if (bytes == null) return null;
+    // نسخة صريحة واحدة في الكاش في أي وقت: امسح أي تصدير سابق أولًا.
+    await clearExportTemp();
     final base = await getTemporaryDirectory();
     final dir = Directory('${base.path}/thalab_vault2_export');
     if (!await dir.exists()) await dir.create(recursive: true);
@@ -816,6 +869,7 @@ class Vault2Store extends ChangeNotifier {
       kPinSalt,
       kKekSalt,
       kWrapped,
+      kKekBundle,
       kIndex,
       kFails,
       kLockUntil,

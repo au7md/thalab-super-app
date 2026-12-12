@@ -43,4 +43,22 @@ void main() {
     expect(build, greaterThan(9201),
         reason: 'رقم البناء $build أقل من 9201: التحديث فوق 1.1.0 هيفشل');
   });
+
+  test('أرضية ما بعد 1.1.1 فوق أعلى كود مقسوم', () {
+    final raw = File('pubspec.yaml').readAsStringSync();
+    final m = RegExp(r'^version:\s*([0-9.]+)\+([0-9]+)', multiLine: true)
+        .firstMatch(raw);
+    expect(m, isNotNull, reason: 'سطر version في pubspec لازم يكون X.Y.Z+BUILD');
+    final version = m!.group(1)!;
+    final build = int.parse(m.group(2)!);
+    // أكواد 1.1.1 المقسومة الفعلية (تقارير release-notes): الأساس 9300
+    // هو الـuniversal، والمقسوم بيضيف +1000/+2000/+4000 حسب المعمارية
+    // فبيطلع 10300/11300/13300. أي إصدار بعد 1.1.1 أساسه لازم يعدّي
+    // 13300، وإلا الـuniversal الجديد مش هيحدّث فوق نسخة مقسومة متثبتة.
+    if (version != '1.1.1') {
+      expect(build, greaterThan(13300),
+          reason:
+              'رقم البناء $build للإصدار $version لازم يعدّي 13300 (أعلى كود مقسوم في 1.1.1)');
+    }
+  });
 }
