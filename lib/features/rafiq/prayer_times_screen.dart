@@ -785,7 +785,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
-                            color: isNext ? Colors.white : pal.accent,
+                            // كارت الصلاة الجاية بقى سطح فاتح ملوّن، فالنص
+                            // الغامق هو الصح — الأبيض كان بقايا التصميم القديم.
+                            color: pal.accent,
                           ),
                         ),
                       ),

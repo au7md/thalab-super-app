@@ -94,6 +94,9 @@ String arabicPrayerName(Prayer p) {
 }
 
 PrayerVisual prayerTheme(Prayer p) {
+  // كل درجة في التدرّج لازم تعدّي 4.5:1 مع نص الهيرو (أبيض دافي)، عشان أي
+  // مكان يقف فيه النص يفضل مقروء. الألوان اتغمقت بالحساب مش بالعين.
+  const skyInk = Color(0xFFF6ECEE);
   switch (p) {
     case Prayer.fajr:
     case Prayer.none:
@@ -101,41 +104,45 @@ PrayerVisual prayerTheme(Prayer p) {
         gradient: const [
           Color(0xFF1E3A5F),
           Color(0xFF3B6E9C),
-          Color(0xFFD98236)
+          Color(0xFFA25818)
         ],
         skyIcon: Icons.wb_twilight_rounded,
         periodBadge: 'نسائم الفجر',
-        accentText: const Color(0xFFFFE4C4),
+        accentText: skyInk,
       );
     case Prayer.sunrise:
     case Prayer.dhuhr:
       return (
         gradient: const [
-          Color(0xFF1976D2),
-          Color(0xFF42A5F5),
-          Color(0xFF64B5F6)
+          Color(0xFF0F5FA8),
+          Color(0xFF176CC0),
+          Color(0xFF1B6EB2)
         ],
         skyIcon: Icons.wb_sunny_rounded,
         periodBadge: 'ضياء الظهيرة',
-        accentText: Colors.white,
+        accentText: skyInk,
       );
     case Prayer.asr:
       return (
         gradient: const [
-          Color(0xFFD96B14),
-          Color(0xFFF39237),
-          Color(0xFFF7B267)
+          Color(0xFFA95310),
+          Color(0xFF9F5918),
+          Color(0xFF9B5C17)
         ],
         skyIcon: Icons.wb_sunny_outlined,
         periodBadge: 'أصيل العصر',
-        accentText: Colors.white,
+        accentText: skyInk,
       );
     case Prayer.maghrib:
       return (
-        gradient: [Color(0xFF4A1D5C), Color(0xFFA8385D), ThalabTheme.foxOrange],
+        gradient: const [
+          Color(0xFF4A1D5C),
+          Color(0xFFA8385D),
+          Color(0xFFAE4F11)
+        ],
         skyIcon: Icons.nights_stay_outlined,
         periodBadge: 'شفق المغرب',
-        accentText: const Color(0xFFFFE8D6),
+        accentText: skyInk,
       );
     case Prayer.isha:
       return (
@@ -146,7 +153,7 @@ PrayerVisual prayerTheme(Prayer p) {
         ],
         skyIcon: Icons.bedtime_rounded,
         periodBadge: 'سكون العشاء',
-        accentText: const Color(0xFFE2E8F0),
+        accentText: skyInk,
       );
   }
 }

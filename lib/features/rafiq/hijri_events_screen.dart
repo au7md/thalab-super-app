@@ -51,7 +51,7 @@ const List<HijriEvent> kHijriEvents = [
     month: 1,
     day: 10,
     description:
-        'اليوم العاشر من شهر الله المحرم، يُستحب صيامه وصيام يوم قبله.',
+        'اليوم العاشر من شهر الله المحرم، يُستحب صيامه وصيام يوم قبله (متفق عليه).',
     virtue: 'صيامه يكفّر السنة الماضية كما صحّ عن النبي ﷺ.',
     icon: Icons.water_drop_rounded,
   ),
@@ -59,7 +59,9 @@ const List<HijriEvent> kHijriEvents = [
     title: 'ليلة النصف من شعبان',
     month: 8,
     day: 15,
-    description: 'ليلة مباركة يطّلع الله فيها على خلقه فيغفر للمستغفرين.',
+    // الوصف القديم كان فيه دعوى مغفرة ليلة النصف بلا مرجع، فبقى وصف تقويمي محايد.
+    description:
+        'الليلة الخامسة عشرة من شهر شعبان، وهي الليلة الوسطى من الشهر.',
     virtue: 'يُستحب فيها الدعاء والاستغفار وصيام الأيام البيض.',
     icon: Icons.nights_stay_rounded,
   ),
@@ -91,7 +93,7 @@ const List<HijriEvent> kHijriEvents = [
     title: 'يوم عرفة',
     month: 12,
     day: 9,
-    description: 'أعظم أيام العام وموقف الحج الأكبر في التاسع من ذي الحجة.',
+    description: 'الوقوف بعرفة في التاسع من ذي الحجة، وهو ركن الحج الأعظم.',
     virtue: 'صيامه يكفّر السنة الماضية والباقية لغير الحاج.',
     icon: Icons.wb_sunny_rounded,
   ),
@@ -99,7 +101,8 @@ const List<HijriEvent> kHijriEvents = [
     title: 'عيد الأضحى المبارك',
     month: 12,
     day: 10,
-    description: 'يوم النحر الأكبر وأيام التشريق المباركة (10 - 13 ذو الحجة).',
+    description:
+        'يوم النحر في العاشر من ذي الحجة، وأيام التشريق في 11 - 13 منه.',
     virtue: 'أعظم الأيام عند الله يوم النحر ثم يوم القرّ.',
     icon: Icons.favorite_rounded,
   ),

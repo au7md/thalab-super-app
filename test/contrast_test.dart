@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:thalab_app/core/design/tokens.dart';
 import 'package:thalab_app/core/theme.dart';
+import 'package:thalab_app/features/rafiq/prayer_times_ui.dart';
+import 'package:adhan/adhan.dart' show Prayer;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -39,6 +41,22 @@ void main() {
     // ignore: avoid_print
     print(lines.join('\n'));
     expect(failures, isEmpty, reason: 'سطوح تحت 4.5: ${failures.join(' | ')}');
+  });
+  test('نص هيرو الصلاة بيعدّي 4.5 على كل درجة في تدرّج كل وقت', () {
+    const heroWhite = Color(0xFFFDFAF6);
+    final failures = <String>[];
+    for (final p in Prayer.values) {
+      final v = prayerTheme(p);
+      for (final stop in v.gradient) {
+        final a = ThalabPalette.contrastRatio(stop, heroWhite);
+        final b = ThalabPalette.contrastRatio(stop, v.accentText);
+        final worst = a < b ? a : b;
+        if (worst < 4.5) {
+          failures.add('$p ${_hex(stop)} ${worst.toStringAsFixed(2)}:1');
+        }
+      }
+    }
+    expect(failures, isEmpty, reason: 'درجات تحت 4.5: ${failures.join(' | ')}');
   });
 }
 

@@ -1194,9 +1194,9 @@ class _QuranScreenState extends State<QuranScreen>
                           quran.getPlaceOfRevelation(surahNum) == 'Makkah';
                       final pages = quran.getSurahPages(surahNum);
                       final startPage = pages.first;
-                      final accent = isMakki
-                          ? ThalabPalette.accent(context)
-                          : DomainHue.quran.of(context);
+                      // لون واحد لكل السور: الفرق مكية/مدنية في النص تحت
+                      // الاسم، مش في لون الشارة. الشارة الكاملة للسورة الحالية بس.
+                      final accent = ThalabPalette.accent(context);
 
                       return _QuranRow(
                         number: '$surahNum',
@@ -1209,7 +1209,7 @@ class _QuranScreenState extends State<QuranScreen>
                         current: pages.contains(_lastPage),
                         textColor: _textColor,
                         mutedColor: thalabMuted(context),
-                        dotColor: accent,
+                        dotColor: null,
                         isFav: _favSurahs.contains('$surahNum'),
                         onFav: () => _toggleFavSurah(surahNum),
                         onTap: () =>
@@ -1393,10 +1393,10 @@ class _QuranRow extends StatelessWidget {
                             color: accent,
                             borderRadius: BorderRadius.circular(7),
                           ),
-                          child: const Text(
+                          child: Text(
                             'أنت هنا',
                             style: TextStyle(
-                                color: Colors.white,
+                                color: ThalabPalette.on(accent),
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w800),
                           ),
