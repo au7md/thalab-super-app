@@ -660,7 +660,7 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ThalabTheme.foxOrange,
-                  foregroundColor: Colors.white,
+                  foregroundColor: ThalabTheme.onAccent,
                 ),
                 onPressed: () => copyWithToast(context, _password),
                 icon: const Icon(Icons.copy_rounded, size: 16),

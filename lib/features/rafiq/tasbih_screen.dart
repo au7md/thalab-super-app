@@ -274,7 +274,7 @@ class _TasbihScreenState extends State<TasbihScreen>
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ThalabTheme.foxOrange,
-                  foregroundColor: Colors.white,
+                  foregroundColor: ThalabTheme.onAccent,
                   minimumSize: const Size(0, 48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -405,7 +405,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ThalabTheme.foxOrange,
-                    foregroundColor: Colors.white,
+                    foregroundColor: ThalabTheme.onAccent,
                     minimumSize: const Size(84, 48),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),

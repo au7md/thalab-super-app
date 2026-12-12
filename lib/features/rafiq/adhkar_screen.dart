@@ -292,7 +292,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: ThalabTheme.foxOrange,
-                      foregroundColor: Colors.white,
+                      foregroundColor: ThalabTheme.onAccent,
                     ),
                     onPressed: () {
                       Navigator.pop(ctx);
@@ -398,7 +398,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: selected ? Colors.white : _textColor,
+                      color: selected ? ThalabTheme.onAccent : _textColor,
                     ),
                   ),
                   selected: selected,
@@ -477,7 +477,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: isSubSelected ? Colors.white : _textColor,
+                        color: isSubSelected ? ThalabTheme.onAccentSecondary : _textColor,
                       ),
                     ),
                     selected: isSubSelected,

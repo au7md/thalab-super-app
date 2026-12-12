@@ -9,7 +9,6 @@ import '../../core/fox_mascot.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
-import '../../core/user_gender.dart';
 
 /// الترحيب: 5 خطوات (مرحباً، الأقسام، عنك، الأذونات، جاهز).
 class OnboardingScreen extends StatefulWidget {
@@ -25,7 +24,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   final PageController _pc = PageController();
   final TextEditingController _name = TextEditingController();
   int _page = 0;
-  UserGender _gender = UserGender.male;
+  String _gender = 'ذكر';
 
   // حالة الأذونات
   bool _notifOk = false;
@@ -101,7 +100,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   Future<void> _finish() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_name', _name.text.trim());
-    await prefs.setString('user_gender', _gender.storageValue);
+    await prefs.setString('user_gender', _gender);
     await prefs.setBool('first_launch_v1.7', false);
     await prefs.setBool('perm_flow_done_v2', true);
     if (!mounted) return;
@@ -249,7 +248,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     final prefs = await SharedPreferences.getInstance();
     if (_name.text.trim().isNotEmpty) {
       await prefs.setString('user_name', _name.text.trim());
-      await prefs.setString('user_gender', _gender.storageValue);
+      await prefs.setString('user_gender', _gender);
     }
     await prefs.setBool('first_launch_v1.7', false);
     await prefs.setBool('perm_flow_done_v2', true);
@@ -426,9 +425,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: _choice('👨', 'ذكر', _gender == UserGender.male, () => setState(() => _gender = UserGender.male))),
+              Expanded(child: _choice('👨', 'ذكر', _gender == 'ذكر', () => setState(() => _gender = 'ذكر'))),
               const SizedBox(width: 10),
-              Expanded(child: _choice('👩', 'أنثى', _gender == UserGender.female, () => setState(() => _gender = UserGender.female))),
+              Expanded(child: _choice('👩', 'أنثى', _gender == 'أنثى', () => setState(() => _gender = 'أنثى'))),
             ],
           ),
           const SizedBox(height: 20),
@@ -568,7 +567,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
                 backgroundColor: ThalabTheme.foxOrange,
-                foregroundColor: Colors.white,
+                foregroundColor: ThalabTheme.onAccent,
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               ),

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/app_info.dart';
 import '../../core/haptics.dart';
+import '../../core/theme.dart';
 import '../../core/thalab_hub_service.dart';
 import '../../core/ui_kit.dart';
 
@@ -154,7 +155,7 @@ void showDeveloperSheet(BuildContext context) {
                       ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: primary,
-                          foregroundColor: Colors.white,
+                          foregroundColor: ThalabTheme.onAccent,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),

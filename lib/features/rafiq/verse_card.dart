@@ -673,7 +673,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: ThalabTheme.foxOrange,
-                      foregroundColor: Colors.white,
+                      foregroundColor: ThalabTheme.onAccent,
                       minimumSize: const Size(0, 50),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),

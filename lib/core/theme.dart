@@ -8,17 +8,50 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'page_transitions.dart';
 
+/// ألوان التمييز القابلة للاختيار، مع لون المقدمة الصحيح فوق كلٍّ منها.
+///
+/// [onAccent] هو لون النص/الأيقونة فوق سطح بلون [primary]، و
+/// [onAccentSecondary] فوق سطح بلون [secondary]. اختير كلٌّ منهما ليحقق
+/// تباين WCAG AA للنص العادي (≥ 4.5:1) مقابل لونه — الأبيض وحده لا
+/// يكفي: تباينه فوق البرتقالي 3.23:1 وفوق الزمردي 3.77:1 وفوق كل
+/// الألوان الثانوية الفاتحة أقل من 2.8:1، لذا المقدمة الداكنة
+/// (0xFF121316) هي الصحيحة هناك. يحرس ذلك اختبار
+/// `test/accent_contrast_test.dart`.
+///
+/// ملحوظة التدرّجات: سطح متدرّج من [primary] إلى [secondary] لا يوجد
+/// لون مقدمة واحد يحقق 4.5:1 فوق طرفيه معًا في الأزرق والبنفسجي
+/// والياقوتي (الأبيض ينهار فوق الطرف الفاتح، والداكن ينخفض فوق
+/// الأساسي إلى 3.3–4.0:1). أسطح التدرّج لم تُهجَّر بعد وتحتاج قرارًا
+/// بصريًا (تغميق الطرف الفاتح أو خلفية مصمتة) قبل اعتمادها.
 enum ThalabAccentPreset {
-  foxOrange('برتقالي الثعلب', Color(0xFFE86A17), Color(0xFFFF8C3B)),
-  royalBlue('الأزرق الملكي', Color(0xFF2563EB), Color(0xFF60A5FA)),
-  emerald('الأخضر الزمردي', Color(0xFF059669), Color(0xFF34D399)),
-  amethyst('البنفسجي الفاخر', Color(0xFF7C3AED), Color(0xFFA78BFA)),
-  crimson('الياقوتي الدافئ', Color(0xFFE11D48), Color(0xFFFB7185));
+  foxOrange('برتقالي الثعلب', Color(0xFFE86A17), Color(0xFFFF8C3B),
+      Color(0xFF121316), Color(0xFF121316)),
+  royalBlue('الأزرق الملكي', Color(0xFF2563EB), Color(0xFF60A5FA),
+      Color(0xFFFFFFFF), Color(0xFF121316)),
+  emerald('الأخضر الزمردي', Color(0xFF059669), Color(0xFF34D399),
+      Color(0xFF121316), Color(0xFF121316)),
+  amethyst('البنفسجي الفاخر', Color(0xFF7C3AED), Color(0xFFA78BFA),
+      Color(0xFFFFFFFF), Color(0xFF121316)),
+  crimson('الياقوتي الدافئ', Color(0xFFE11D48), Color(0xFFFB7185),
+      Color(0xFFFFFFFF), Color(0xFF121316));
 
   final String label;
   final Color primary;
   final Color secondary;
-  const ThalabAccentPreset(this.label, this.primary, this.secondary);
+
+  /// لون النص/الأيقونة فوق سطح بلون [primary] (تباين ≥ 4.5:1).
+  final Color onAccent;
+
+  /// لون النص/الأيقونة فوق سطح بلون [secondary] (تباين ≥ 4.5:1).
+  final Color onAccentSecondary;
+
+  const ThalabAccentPreset(
+    this.label,
+    this.primary,
+    this.secondary,
+    this.onAccent,
+    this.onAccentSecondary,
+  );
 }
 
 class ThemeController {
@@ -79,6 +112,8 @@ class ThemeController {
   bool get isDark => mode.value == ThemeMode.dark;
   Color get primaryColor => accent.value.primary;
   Color get secondaryColor => accent.value.secondary;
+  Color get onAccentColor => accent.value.onAccent;
+  Color get onAccentSecondaryColor => accent.value.onAccentSecondary;
 }
 
 class ThalabTheme {
@@ -88,6 +123,15 @@ class ThalabTheme {
   static Color get foxOrange => ThemeController.instance.accent.value.primary;
   static Color get foxOrangeLight =>
       ThemeController.instance.accent.value.secondary;
+
+  /// لون النص/الأيقونة فوق سطح بلون التمييز الحالي [foxOrange].
+  /// استخدمه بدل `Colors.white` فوق الأكسنت: الأبيض يفشل في تباين
+  /// AA فوق البرتقالي والزمردي (انظر [ThalabAccentPreset]).
+  static Color get onAccent => ThemeController.instance.accent.value.onAccent;
+
+  /// لون النص/الأيقونة فوق سطح بلون التمييز الثانوي [foxOrangeLight].
+  static Color get onAccentSecondary =>
+      ThemeController.instance.accent.value.onAccentSecondary;
   static const Color darkSlate = Color(0xFF22252A);
   static const Color mutedSlate = Color(0xFF6B7280);
   static const Color softBorder = Color(0xFFF2E6D8);
@@ -124,7 +168,9 @@ class ThalabTheme {
       colorScheme: ColorScheme.fromSeed(
         seedColor: preset.primary,
         primary: preset.primary,
+        onPrimary: preset.onAccent,
         secondary: preset.secondary,
+        onSecondary: preset.onAccentSecondary,
         brightness: Brightness.light,
         surface: creamBackground,
         onSurface: darkSlate,
@@ -179,7 +225,9 @@ class ThalabTheme {
       colorScheme: ColorScheme.fromSeed(
         seedColor: preset.primary,
         primary: preset.primary,
+        onPrimary: preset.onAccent,
         secondary: preset.secondary,
+        onSecondary: preset.onAccentSecondary,
         brightness: Brightness.dark,
         surface: darkBackground,
         onSurface: darkTextPrimary,

@@ -15,6 +15,7 @@ import '../../../core/fox_mascot.dart';
 import '../../../core/haptics.dart';
 import '../../../core/pin_hash.dart';
 import '../../../core/screen_secure.dart';
+import '../../../core/theme.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../vault2/vault2_screen.dart';
@@ -674,14 +675,14 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           floatingActionButton: _tab == 0
               ? FloatingActionButton.extended(
                   backgroundColor: primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: ThalabTheme.onAccent,
                   onPressed: _openAddNote,
                   icon: const Icon(Icons.add_rounded),
                   label: const Text('إضافة'),
                 )
               : FloatingActionButton.extended(
                   backgroundColor: primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: ThalabTheme.onAccent,
                   onPressed: _openAddCapsule,
                   icon: const Icon(Icons.hourglass_top_rounded),
                   label: const Text('كبسولة جديدة'),
@@ -1113,7 +1114,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Theme.of(context).colorScheme.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: ThalabTheme.onAccent,
                     ),
                     onPressed: () async {
                       if (title.text.trim().isEmpty &&
@@ -1308,7 +1309,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Theme.of(context).colorScheme.primary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: ThalabTheme.onAccent,
                   ),
                   onPressed: () async {
                     if (date == null || msg.text.trim().isEmpty) return;

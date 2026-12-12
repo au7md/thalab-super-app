@@ -164,7 +164,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: ThalabTheme.foxOrange,
-              foregroundColor: Colors.white,
+              foregroundColor: ThalabTheme.onAccent,
             ),
             onPressed: () async {
               final name = nameCtrl.text.trim();
@@ -226,7 +226,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: ThalabTheme.foxOrange,
-                foregroundColor: Colors.white,
+                foregroundColor: ThalabTheme.onAccent,
               ),
               onPressed: () async {
                 final name = nameCtrl.text.trim();
@@ -365,7 +365,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
           backgroundColor: Colors.transparent,
           floatingActionButton: FloatingActionButton.extended(
             backgroundColor: ThalabTheme.foxOrange,
-            foregroundColor: Colors.white,
+            foregroundColor: ThalabTheme.onAccent,
             onPressed: _addSubjectDialog,
             icon: const Icon(Icons.add_rounded),
             label: const Text('إضافة مادة'),
