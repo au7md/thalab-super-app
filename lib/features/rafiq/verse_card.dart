@@ -520,7 +520,8 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
               ),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 22),
+                  padding: EdgeInsets.fromLTRB(16, 6, 16,
+                      22 + MediaQuery.of(context).viewPadding.bottom),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: _stage == 0
@@ -867,22 +868,22 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
         borderRadius: BorderRadius.circular(ThalabRadius.hero),
         border: Border.all(color: ThalabPalette.line(context)),
       ),
-      child: Stack(
-        alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Center(child: art),
           if (editable) ...[
-            PositionedDirectional(
-              bottom: 0,
-              start: 0,
-              child: _toggleChip('اسم الآية', _showRef,
-                  () => _update(() => _showRef = !_showRef)),
-            ),
-            PositionedDirectional(
-              bottom: 0,
-              end: 0,
-              child: _toggleChip('اسم التطبيق', _showApp,
-                  () => _update(() => _showApp = !_showApp)),
+            const SizedBox(height: ThalabSpace.x2),
+            // الشيبس تحت الإطار بالكامل: ما تقطعش حدود الكارت.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _toggleChip('اسم الآية', _showRef,
+                    () => _update(() => _showRef = !_showRef)),
+                const SizedBox(width: ThalabSpace.x2),
+                _toggleChip('اسم التطبيق', _showApp,
+                    () => _update(() => _showApp = !_showApp)),
+              ],
             ),
           ],
         ],

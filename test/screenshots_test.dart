@@ -21,6 +21,7 @@ import 'package:thalab_app/features/rafiq/hisn_screen.dart';
 import 'package:thalab_app/features/rafiq/prayer_log_screen.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:thalab_app/features/rafiq/verse_card.dart';
+import 'package:thalab_app/features/rafiq/wird_log_screen.dart';
 
 import 'support/screen_harness.dart'
     show seedPreferences, renderScreen, unmountScreen;
@@ -115,6 +116,7 @@ void main() {
       await unmountScreen(t);
     });
   }
+  shots('14-wird-log', () => shell(const WirdLogScreen()));
   shots('11-hisn', () => shell(const HisnScreen()));
   shots('10-mushaf-offline',
       () => shell(const MushafOfflineScreen(debugPages: <int>{})));

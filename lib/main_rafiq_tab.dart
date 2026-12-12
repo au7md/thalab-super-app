@@ -514,30 +514,37 @@ class _RafiqTabState extends State<RafiqTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Text(
-                  'ورد اليوم',
-                  style: ThalabType.h2.copyWith(
-                    fontSize: 16,
-                    color: ThalabPalette.ink(context),
+            // الهيدر بيفتح سجل الورد والتقدّم: الورد ليه متابعة، مش عدّاد بس.
+            ThalabPressable(
+              onTap: () => _open(const WirdLogScreen()),
+              child: Row(
+                children: [
+                  Text(
+                    'ورد اليوم',
+                    style: ThalabType.h2.copyWith(
+                      fontSize: 16,
+                      color: ThalabPalette.ink(context),
+                    ),
                   ),
-                ),
-                const SizedBox(width: ThalabSpace.x2),
-                ThalabPill(
-                  text: '$doneCount من 4',
-                  color: doneCount == 3
-                      ? accent
-                      : ThalabPalette.inkSecondary(context),
-                ),
-                const Spacer(),
-                Text(
-                  hijriText,
-                  style: ThalabType.caption.copyWith(
-                    color: ThalabPalette.inkTertiary(context),
+                  const SizedBox(width: ThalabSpace.x2),
+                  ThalabPill(
+                    text: '$doneCount من 4',
+                    color: doneCount == 3
+                        ? accent
+                        : ThalabPalette.inkSecondary(context),
                   ),
-                ),
-              ],
+                  const Spacer(),
+                  Text(
+                    hijriText,
+                    style: ThalabType.caption.copyWith(
+                      color: ThalabPalette.inkTertiary(context),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(Icons.insights_rounded,
+                      size: 16, color: ThalabPalette.inkTertiary(context)),
+                ],
+              ),
             ),
             const SizedBox(height: ThalabSpace.x2),
             Row(
