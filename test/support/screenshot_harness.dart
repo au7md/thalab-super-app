@@ -61,8 +61,13 @@ void mockPlatformChannels() {
 }
 
 /// يلتقط الشاشة كاملة كـPNG.
-Future<void> capture(WidgetTester t, Widget screen, String name) async {
-  await renderScreen(t, screen);
+Future<void> capture(
+  WidgetTester t,
+  Widget screen,
+  String name, {
+  bool dark = false,
+}) async {
+  await renderScreen(t, screen, dark: dark);
   // الرسائل المنبثقة (زي تذكير تفعيل الإشعارات) بتغطي الشاشة، فبنسيبها تختفي
   // قبل اللقطة عشان الصورة تعرض الشاشة نفسها.
   await t.pump(const Duration(seconds: 5));

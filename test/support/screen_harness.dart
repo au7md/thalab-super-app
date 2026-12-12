@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:thalab_app/core/design/tokens.dart';
 import 'package:thalab_app/core/theme.dart';
 
 /// يحمّل خطوط الريبو تحت الأسماء اللي google_fonts بيسجّلها، عشان الاختبار
@@ -61,9 +62,10 @@ void seedPreferences() {
   });
 }
 
-Widget appFor(Widget home, {double textScale = 1.0}) {
-  final theme = ThalabTheme.lightTheme.copyWith(
-    textTheme: ThalabTheme.lightTheme.textTheme.apply(fontFamily: 'ReadexPro'),
+Widget appFor(Widget home, {double textScale = 1.0, bool dark = false}) {
+  final base = dark ? ThalabTheme.darkTheme : ThalabTheme.lightTheme;
+  final theme = base.copyWith(
+    textTheme: base.textTheme.apply(fontFamily: 'ReadexPro'),
   );
   return MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -75,15 +77,42 @@ Widget appFor(Widget home, {double textScale = 1.0}) {
       GlobalWidgetsLocalizations.delegate,
       GlobalCupertinoLocalizations.delegate,
     ],
-    builder: textScale == 1.0
-        ? null
-        : (context, child) => MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: TextScaler.linear(textScale)),
-              child: child ?? const SizedBox.shrink(),
-            ),
+    // الخلفية بتيجي من توكنز التطبيق عشان اللقطة تعرض سطح الشاشة الحقيقي
+    // بدل شفافية بتظهر سودا.
+    builder: (context, child) {
+      Widget body = child ?? const SizedBox.shrink();
+      if (textScale != 1.0) {
+        body = MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: body,
+        );
+      }
+      return Container(
+        decoration: BoxDecoration(gradient: ThalabPalette.background(context)),
+        child: body,
+      );
+    },
     home: home,
   );
+}
+
+/// يحمّل صور الأصول (التميمة/اللوجو) قبل اللقطة، وإلا بتظهر دواير فاضية.
+Future<void> precacheAppImages(WidgetTester tester) async {
+  final context = tester.element(find.byType(MaterialApp));
+  await tester.runAsync(() async {
+    for (final asset in const [
+      'assets/images/fox_head.png',
+      'assets/images/app_logo.png',
+    ]) {
+      try {
+        await precacheImage(AssetImage(asset), context);
+      } catch (_) {
+        // الأصل مش موجود في الاختبار؛ بنكمل من غيره.
+      }
+    }
+  });
+  await tester.pump();
 }
 
 /// يرسم الشاشة على مقاس موبايل حديث، ويترك الإطارات تستقر.
@@ -91,13 +120,18 @@ Future<void> renderScreen(
   WidgetTester tester,
   Widget screen, {
   double textScale = 1.0,
+  bool dark = false,
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(appFor(screen, textScale: textScale));
+  await tester.pumpWidget(appFor(screen, textScale: textScale, dark: dark));
   for (var i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+  await precacheAppImages(tester);
+  for (var i = 0; i < 3; i++) {
     await tester.pump(const Duration(milliseconds: 200));
   }
 }

@@ -38,20 +38,25 @@ void main() {
   setUpAll(prepareScreenshots);
   setUp(seedPreferences);
 
-  testWidgets(skip: !runGoldens, '01 home', (t) => capture(t, homeShell(), '01-home'));
-  testWidgets(skip: !runGoldens, '02 prayer', (t) => capture(t, shell(const PrayerTimesScreen()), '02-prayer'));
-  testWidgets(skip: !runGoldens, '03 adhkar hub', (t) => capture(t, shell(const AdhkarHubScreen()), '03-adhkar-hub'));
-  testWidgets(skip: !runGoldens, '04 adhkar reader', (t) {
+  /// كل شاشة بتتولّد نهار وليل، لأن قرارات التباين بتظهر في الوضع الليلي.
+  void shots(String id, Widget Function() build) {
+    testWidgets(skip: !runGoldens, '$id light',
+        (t) => capture(t, build(), '$id-light'));
+    testWidgets(skip: !runGoldens, '$id dark',
+        (t) => capture(t, build(), '$id-dark', dark: true));
+  }
+
+  shots('01-home', homeShell);
+  shots('02-prayer', () => shell(const PrayerTimesScreen()));
+  shots('03-adhkar-hub', () => shell(const AdhkarHubScreen()));
+  shots('04-adhkar-reader', () {
     final c = adhkarCategories().first;
-    return capture(
-      t,
-      shell(AdhkarReaderScreen(title: c.title, categoryKey: c.key, items: c.items, accent: c.color)),
-      '04-adhkar-reader',
-    );
+    return shell(AdhkarReaderScreen(
+        title: c.title, categoryKey: c.key, items: c.items, accent: c.color));
   });
-  testWidgets(skip: !runGoldens, '05 quran', (t) => capture(t, shell(const QuranScreen()), '05-quran'));
-  testWidgets(skip: !runGoldens, '06 tasbih', (t) => capture(t, shell(const TasbihScreen()), '06-tasbih'));
-  testWidgets(skip: !runGoldens, '07 qibla', (t) => capture(t, shell(const QiblaScreen()), '07-qibla'));
-  testWidgets(skip: !runGoldens, '08 calendar', (t) => capture(t, shell(const HijriEventsScreen(initialTab: 0)), '08-calendar'));
-  testWidgets(skip: !runGoldens, '09 notifications', (t) => capture(t, shell(const NotificationsHubScreen()), '09-notifications'));
+  shots('05-quran', () => shell(const QuranScreen()));
+  shots('06-tasbih', () => shell(const TasbihScreen()));
+  shots('07-qibla', () => shell(const QiblaScreen()));
+  shots('08-calendar', () => shell(const HijriEventsScreen(initialTab: 0)));
+  shots('09-notifications', () => shell(const NotificationsHubScreen()));
 }

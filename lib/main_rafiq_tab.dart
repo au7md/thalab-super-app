@@ -1022,15 +1022,16 @@ class _RafiqGridTile extends StatelessWidget {
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Row(
               children: [
-                ThalabIconChip(icon: icon, color: color, size: 30),
+                ThalabIconChip(icon: icon, color: color, size: 28),
                 const SizedBox(width: ThalabSpace.x2),
                 Expanded(
                   child: Text(
                     title,
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ThalabType.label.copyWith(
                       fontSize: 13,
@@ -1043,34 +1044,24 @@ class _RafiqGridTile extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      value,
-                      maxLines: 1,
-                      style: ThalabType.number
-                          .copyWith(fontSize: numeric ? 20 : 13, color: color),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ThalabType.caption.copyWith(
-                      color: ThalabPalette.inkSecondary(context),
-                      fontSize: 10.5,
-                    ),
-                  ),
-                ),
-              ],
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ThalabType.number.copyWith(
+                fontSize: numeric ? 20 : 13,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ThalabType.caption.copyWith(
+                color: ThalabPalette.inkSecondary(context),
+                fontSize: 10.5,
+              ),
             ),
           ],
         ),
@@ -1078,7 +1069,6 @@ class _RafiqGridTile extends StatelessWidget {
     );
   }
 }
-
 class _MiniPrayerSlot extends StatelessWidget {
   final String name;
   final String time;
