@@ -119,11 +119,11 @@ class MainActivity : FlutterFragmentActivity() {
             addAction("THALAB_MEDIA_PLAY_PAUSE")
             addAction("THALAB_MEDIA_NEXT")
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(actionReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            registerReceiver(actionReceiver, filter)
-        }
+        // NOT_EXPORTED على كل الإصدارات (ContextCompat يغطي ما قبل API 33):
+        // بدونها أي تطبيق يقدر يبعت THALAB_REC_CANCEL ويلغي التسجيل.
+        ContextCompat.registerReceiver(
+            this, actionReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED
+        )
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/system_volume")
             .setMethodCallHandler { call, result ->
