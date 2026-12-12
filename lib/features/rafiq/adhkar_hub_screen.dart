@@ -309,9 +309,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   Text(
                     c.subtitle,
                     style: TextStyle(
-                        color:
-                            ThalabPalette.on(c.color).withValues(alpha: 0.88),
-                        fontSize: 13),
+                        color: ThalabPalette.on(c.color), fontSize: 13),
                   ),
                   const SizedBox(height: 12),
                   Container(

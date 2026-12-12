@@ -121,6 +121,19 @@ class ThalabPalette {
   /// النص/الأيقونة فوق لون التمييز نفسه.
   static Color onAccent(BuildContext c) => on(accent(c));
 
+  /// نص مخفّف فوق سطح مليان: الشفافية بتتحدّد بالحساب. لو الألفا المطلوبة
+  /// بتكسر 4.5 بنرفعها لأقل قيمة عدّاية — فالشفافية ما بتكسرش التباين أبداً.
+  static Color fadedInk(Color fill, double alpha, {double min = 4.5}) {
+    final base = on(fill);
+    var a = alpha.clamp(0.0, 1.0);
+    while (a < 1.0) {
+      final c = Color.alphaBlend(base.withValues(alpha: a), fill);
+      if (contrastRatio(c, fill) >= min) return c;
+      a = (a + 0.02).clamp(0.0, 1.0);
+    }
+    return base;
+  }
+
   /// لون التمييز لما يبقى هو النص أو الأيقونة على سطح الصفحة.
   /// على الفاتح بنغمّقه لحد ما يبقى مقروء، وعلى الغامق بنفتّحه لو كان غامق.
   static Color accentInk(BuildContext c) {

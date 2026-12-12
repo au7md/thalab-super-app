@@ -7,8 +7,9 @@ import 'package:thalab_app/core/release_notes.dart';
 void main() {
   test('الإصدار الافتراضي في AppInfo يطابق pubspec.yaml', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
-    final match = RegExp(r'^version:\s*([0-9]+\.[0-9]+\.[0-9]+)', multiLine: true)
-        .firstMatch(pubspec);
+    final match =
+        RegExp(r'^version:\s*([0-9]+\.[0-9]+\.[0-9]+)', multiLine: true)
+            .firstMatch(pubspec);
     expect(match, isNotNull, reason: 'مفيش سطر version في pubspec.yaml');
     expect(AppInfo.version, match!.group(1),
         reason: 'ارفع الإصدار في pubspec.yaml وlib/core/app_info.dart مع بعض');
@@ -35,7 +36,8 @@ void main() {
 
   test('رقم البناء في pubspec أعلى من أعلى رقم متثبت عند المستخدمين', () {
     final raw = File('pubspec.yaml').readAsStringSync();
-    final m = RegExp(r'^version:\s*[0-9.]+\+([0-9]+)', multiLine: true).firstMatch(raw);
+    final m = RegExp(r'^version:\s*[0-9.]+\+([0-9]+)', multiLine: true)
+        .firstMatch(raw);
     expect(m, isNotNull, reason: 'سطر version في pubspec لازم يكون فيه +build');
     final build = int.parse(m!.group(1)!);
     // 1.1.0 اتبنى بـuniversal 9201 وarm64 9101 — أي رقم أقل معناه

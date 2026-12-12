@@ -10,7 +10,8 @@ import 'screen_harness.dart';
 /// خط الأيقونات مش محزوم في التطبيق (بيجي من Flutter نفسه)، فبنحمّله من SDK.
 Future<void> loadIconFont() async {
   final sdk = Platform.environment['FLUTTER_ROOT'] ?? '/downloads/flutter';
-  final f = File('$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final f =
+      File('$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (!f.existsSync()) {
     // ignore: avoid_print
     print('WARNING: MaterialIcons font not found at ${f.path}');
@@ -56,7 +57,8 @@ void mockPlatformChannels() {
     'flutter_timezone',
     'plugins.flutter.io/share',
   ]) {
-    messenger.setMockMethodCallHandler(MethodChannel(name), (call) async => null);
+    messenger.setMockMethodCallHandler(
+        MethodChannel(name), (call) async => null);
   }
 }
 
@@ -73,6 +75,7 @@ Future<void> capture(
   // قبل اللقطة عشان الصورة تعرض الشاشة نفسها.
   await t.pump(const Duration(seconds: 5));
   await t.pump(const Duration(milliseconds: 400));
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('screens/$name.png'));
+  await expectLater(
+      find.byType(MaterialApp), matchesGoldenFile('screens/$name.png'));
   await unmountScreen(t);
 }

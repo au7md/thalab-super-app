@@ -513,7 +513,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     Text(
                       isWhiteDay
                           ? 'اليوم من الأيام البيض المباركة (${todayH.hDay} $todayMonthName)'
-                          : 'الأيام البيض القادمة (13، 14، 15 $todayMonthName)',
+                          : 'الأيام البيض القادمة: 13 و14 و15 $todayMonthName',
                       style: const TextStyle(
                           fontWeight: FontWeight.bold, fontSize: 13.5),
                     ),

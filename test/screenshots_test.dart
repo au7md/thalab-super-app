@@ -87,6 +87,24 @@ void main() {
   shots('09-notifications', () => shell(const NotificationsHubScreen()));
   shots('12-prayer-log',
       () => shell(PrayerLogScreen(debugToday: DateTime(2026, 12, 12))));
+  // شيت اختيار مدينة القبلة (بيتولّد كـwidget مباشرة، نفس اللي بيتعرض للمستخدم).
+  shots(
+      '21-qibla-cities',
+      () => shell(Align(
+            alignment: Alignment.bottomCenter,
+            child: QiblaCitySheet(
+              cities: const [
+                (name: 'القاهرة، مصر', lat: 30.0444, lng: 31.2357),
+                (name: 'الإسكندرية، مصر', lat: 31.2001, lng: 29.9187),
+                (name: 'الجيزة، مصر', lat: 30.0131, lng: 31.2089),
+                (name: 'المنصورة، مصر', lat: 31.0409, lng: 31.3785),
+                (name: 'مكة المكرمة، السعودية', lat: 21.4225, lng: 39.8262),
+              ],
+              selectedName: 'القاهرة، مصر',
+              onPick: (_) {},
+            ),
+          )));
+
   // كارت الآية: بيتولّد كـwidget مباشرة (مش bottom sheet) عشان اللقطة تشتغل
   // من غير modal، ولإن ده نفس اللي بيتعرض للمستخدم في شيت المشاركة.
   shots(

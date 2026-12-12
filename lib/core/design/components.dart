@@ -376,6 +376,71 @@ class ThalabSegment extends StatelessWidget {
   }
 }
 
+/// شيت سفلي موحّد: مقبض سحب، زوايا hero، عنوان، وحشوة واحدة.
+/// كل شيتات رفيق بتتبني منه عشان ما يبقاش كل شيت بمقاسه.
+class ThalabSheet extends StatelessWidget {
+  final String? title;
+  final String? subtitle;
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  const ThalabSheet({
+    super.key,
+    this.title,
+    this.subtitle,
+    required this.child,
+    this.padding = const EdgeInsets.fromLTRB(18, 8, 18, 24),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: ThalabPalette.surface(context),
+        borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(ThalabRadius.hero)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: padding,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  margin: const EdgeInsets.only(top: 8, bottom: 12),
+                  decoration: BoxDecoration(
+                    color: ThalabPalette.line(context),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              if (title != null)
+                Text(title!,
+                    style: TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w900,
+                        color: ThalabPalette.ink(context))),
+              if (subtitle != null) ...[
+                const SizedBox(height: 3),
+                Text(subtitle!,
+                    style: TextStyle(
+                        fontSize: 11.5,
+                        color: ThalabPalette.inkTertiary(context))),
+              ],
+              if (title != null) const SizedBox(height: 12),
+              child,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// شريط تقدّم رفيع بلون النطاق.
 class ThalabProgressBar extends StatelessWidget {
   final double value;

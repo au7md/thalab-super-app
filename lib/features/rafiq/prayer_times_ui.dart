@@ -93,67 +93,59 @@ String arabicPrayerName(Prayer p) {
   }
 }
 
-PrayerVisual prayerTheme(Prayer p) {
-  // كل درجة في التدرّج لازم تعدّي 4.5:1 مع نص الهيرو (أبيض دافي)، عشان أي
-  // مكان يقف فيه النص يفضل مقروء. الألوان اتغمقت بالحساب مش بالعين.
-  const skyInk = Color(0xFFF6ECEE);
+PrayerVisual prayerTheme(Prayer p, {bool dark = false}) {
+  // قاعدة التباين: ممنوع نقلل التشبّع عشان نكسب تباين. النهاري = سماء مشبعة
+  // فاتحة وحبر غامق، الليلي = نفس الدرجة اللونية أغمق وأكثر تشبّعاً ونص فاتح.
+  const lightInk = Color(0xFF1A1A1A);
+  const darkInk = Color(0xFFFDFAF6);
+  final ink = dark ? darkInk : lightInk;
   switch (p) {
     case Prayer.fajr:
     case Prayer.none:
       return (
-        gradient: const [
-          Color(0xFF1E3A5F),
-          Color(0xFF3B6E9C),
-          Color(0xFFA25818)
-        ],
+        gradient: dark
+            ? const [Color(0xFF6E2311), Color(0xFF813813), Color(0xFF8D4D15)]
+            : const [Color(0xFFF8674A), Color(0xFFFB864B), Color(0xFFFEA54C)],
         skyIcon: Icons.wb_twilight_rounded,
         periodBadge: 'نسائم الفجر',
-        accentText: skyInk,
+        accentText: ink,
       );
     case Prayer.sunrise:
     case Prayer.dhuhr:
       return (
-        gradient: const [
-          Color(0xFF0F5FA8),
-          Color(0xFF176CC0),
-          Color(0xFF1B6EB2)
-        ],
+        gradient: dark
+            ? const [Color(0xFF0D4156), Color(0xFF13517E), Color(0xFF1A5DAF)]
+            : const [Color(0xFF48A0BD), Color(0xFF59AEEB), Color(0xFF61A3FF)],
         skyIcon: Icons.wb_sunny_rounded,
         periodBadge: 'ضياء الظهيرة',
-        accentText: skyInk,
+        accentText: ink,
       );
     case Prayer.asr:
       return (
-        gradient: const [
-          Color(0xFFA95310),
-          Color(0xFF9F5918),
-          Color(0xFF9B5C17)
-        ],
+        gradient: dark
+            ? const [Color(0xFF622D0F), Color(0xFF734211), Color(0xFF7D5613)]
+            : const [Color(0xFFE27944), Color(0xFFE49444), Color(0xFFE6B045)],
         skyIcon: Icons.wb_sunny_outlined,
         periodBadge: 'أصيل العصر',
-        accentText: skyInk,
+        accentText: ink,
       );
     case Prayer.maghrib:
       return (
-        gradient: const [
-          Color(0xFF4A1D5C),
-          Color(0xFFA8385D),
-          Color(0xFFAE4F11)
-        ],
+        gradient: dark
+            ? const [Color(0xFF73173A), Color(0xFF951E3C), Color(0xFFB32435)]
+            : const [Color(0xFFDD739F), Color(0xFFF8819F), Color(0xFFFF858F)],
         skyIcon: Icons.nights_stay_outlined,
         periodBadge: 'شفق المغرب',
-        accentText: skyInk,
+        accentText: ink,
       );
     case Prayer.isha:
       return (
-        gradient: const [
-          Color(0xFF0F172A),
-          Color(0xFF1E293B),
-          Color(0xFF334155)
-        ],
+        gradient: dark
+            ? const [Color(0xFF123A7A), Color(0xFF1B42B6), Color(0xFF263FFD)]
+            : const [Color(0xFF7497C8), Color(0xFF8BA4EF), Color(0xFF949DFF)],
         skyIcon: Icons.bedtime_rounded,
         periodBadge: 'سكون العشاء',
-        accentText: skyInk,
+        accentText: ink,
       );
   }
 }

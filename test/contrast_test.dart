@@ -42,21 +42,51 @@ void main() {
     print(lines.join('\n'));
     expect(failures, isEmpty, reason: 'سطوح تحت 4.5: ${failures.join(' | ')}');
   });
-  test('نص هيرو الصلاة بيعدّي 4.5 على كل درجة في تدرّج كل وقت', () {
-    const heroWhite = Color(0xFFFDFAF6);
+  test('نص هيرو الصلاة بيعدّي 4.5 على كل درجة، نهارًا وليلًا', () {
     final failures = <String>[];
-    for (final p in Prayer.values) {
-      final v = prayerTheme(p);
-      for (final stop in v.gradient) {
-        final a = ThalabPalette.contrastRatio(stop, heroWhite);
-        final b = ThalabPalette.contrastRatio(stop, v.accentText);
-        final worst = a < b ? a : b;
-        if (worst < 4.5) {
-          failures.add('$p ${_hex(stop)} ${worst.toStringAsFixed(2)}:1');
+    for (final dark in [false, true]) {
+      for (final p in Prayer.values) {
+        final v = prayerTheme(p, dark: dark);
+        for (final stop in v.gradient) {
+          final r = ThalabPalette.contrastRatio(stop, v.accentText);
+          if (r < 4.5) {
+            failures.add('$p ${dark ? 'ليلي' : 'نهاري'} ${_hex(stop)} '
+                '${r.toStringAsFixed(2)}:1');
+          }
         }
       }
     }
     expect(failures, isEmpty, reason: 'درجات تحت 4.5: ${failures.join(' | ')}');
+  });
+
+  test('الحالات المعطّلة والمخفّفة بتعدّي 4.5 كمان', () {
+    final pairs = <String, (Color, Color)>{
+      'disabled نهاري': (const Color(0xFFFBF4EA), const Color(0xFF6F655B)),
+      'disabled ليلي': (const Color(0xFF22242A), const Color(0xFFABA49C)),
+    };
+    final failures = <String>[];
+    pairs.forEach((name, pair) {
+      final r = ThalabPalette.contrastRatio(pair.$1, pair.$2);
+      if (r < 4.5) failures.add('$name ${r.toStringAsFixed(2)}:1');
+    });
+
+    for (final fill in [
+      for (final preset in ThalabAccentPreset.values) ...[
+        ThalabTheme.buildLightTheme(preset).colorScheme.primary,
+        ThalabTheme.buildDarkTheme(preset).colorScheme.primary,
+      ],
+      for (final hue in DomainHue.values) ...[hue.light, hue.dark],
+    ]) {
+      // أي شفافية مطلوبة: fadedInk بيرفعها لأقل قيمة عدّاية.
+      for (final a in [0.35, 0.5, 0.7, 0.82, 0.9]) {
+        final faded = ThalabPalette.fadedInk(fill, a);
+        final r = ThalabPalette.contrastRatio(faded, fill);
+        if (r < 4.5) {
+          failures.add('مخفّف ${_hex(fill)}@$a ${r.toStringAsFixed(2)}:1');
+        }
+      }
+    }
+    expect(failures, isEmpty, reason: 'حالات تحت 4.5: ${failures.join(' | ')}');
   });
 }
 

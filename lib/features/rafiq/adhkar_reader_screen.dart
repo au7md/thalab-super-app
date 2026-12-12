@@ -542,7 +542,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ThalabType.caption.copyWith(
-                      color: Colors.white.withValues(alpha: 0.85),
+                      color: Colors.white,
                     ),
                   ),
                 ],

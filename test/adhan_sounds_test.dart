@@ -22,7 +22,8 @@ void main() {
     for (final s in AdhanSounds.all) {
       expect(ids.add(s.id), isTrue, reason: 'معرّف مكرر: ${s.id}');
       expect(s.sha256.length, 64, reason: s.id);
-      expect(RegExp(r'^[0-9a-f]{64}$').hasMatch(s.sha256), isTrue, reason: s.id);
+      expect(RegExp(r'^[0-9a-f]{64}$').hasMatch(s.sha256), isTrue,
+          reason: s.id);
       expect(s.bytes, greaterThan(0), reason: s.id);
       expect(s.name.trim(), isNotEmpty);
     }
@@ -42,12 +43,14 @@ void main() {
   });
 
   test('صوت مش منزَّل بيرجع للمدمج في resolvedId', () async {
-    expect(await AdhanSounds.resolvedId('nasser_qatami'), AdhanSounds.bundledId);
+    expect(
+        await AdhanSounds.resolvedId('nasser_qatami'), AdhanSounds.bundledId);
   });
 
   test('ملف بحجم مطابق بيتعامل كمنزَّل، والحجم الغلط لا', () async {
     final s = AdhanSounds.byId('nasser_qatami')!;
-    final f = File('${tmp.path}/${s.id}.mp3')..writeAsBytesSync(List.filled(10, 1));
+    final f = File('${tmp.path}/${s.id}.mp3')
+      ..writeAsBytesSync(List.filled(10, 1));
     expect(await AdhanSounds.isDownloaded(s.id), isFalse); // الحجم مش مطابق
     f.writeAsBytesSync(List.filled(s.bytes, 0));
     expect(await AdhanSounds.isDownloaded(s.id), isTrue);

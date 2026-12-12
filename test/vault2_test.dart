@@ -297,8 +297,18 @@ void main() {
       expect(await store.setup('123456'), isTrue);
       final report = await store.migrateLegacy(
         notes: <Map<String, dynamic>>[
-          {'id': '1', 'title': 'ملاحظة أولى', 'body': 'نص أول', 'tag': 'حسابات'},
-          {'id': '2', 'title': 'ملاحظة تانية', 'body': 'نص تاني', 'pinned': true},
+          {
+            'id': '1',
+            'title': 'ملاحظة أولى',
+            'body': 'نص أول',
+            'tag': 'حسابات'
+          },
+          {
+            'id': '2',
+            'title': 'ملاحظة تانية',
+            'body': 'نص تاني',
+            'pinned': true
+          },
         ],
         capsules: <Map<String, dynamic>>[
           {

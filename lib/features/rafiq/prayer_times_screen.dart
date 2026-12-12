@@ -320,16 +320,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  'باقي ${_fmtRemaining(remaining)} على أذان ${_nextPrayerLabel(nextPrayer)}',
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFFD97706),
-                  ),
-                ),
-              ),
+              // العدّاد موجود في الهيرو فوق؛ مش بنكرره هنا.
               Flexible(
                 child: Text(
                   '${todayH.hDay} $monthName ${todayH.hYear} هـ',
@@ -461,7 +452,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   Widget _buildDesignHero(PrayerTimes? pt, Prayer nextPrayer,
       DateTime? nextTime, Duration remaining) {
-    final pv = prayerTheme(nextPrayer);
+    final pv = prayerTheme(nextPrayer, dark: _isDark);
     final tabs = <(String, DateTime?, Prayer)>[
       ('الفجر', pt?.fajr, Prayer.fajr),
       ('الظهر', pt?.dhuhr, Prayer.dhuhr),
@@ -498,8 +489,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     children: [
                       Text(
                         'الصلاة القادمة: ${_nextPrayerLabel(nextPrayer)}',
-                        style: const TextStyle(
-                            color: Colors.white,
+                        style: TextStyle(
+                            color: pv.accentText,
                             fontSize: 15,
                             fontWeight: FontWeight.bold),
                       ),
@@ -517,8 +508,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     child: Text(
                       _fmtRemaining(remaining),
                       maxLines: 1,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: pv.accentText,
                         fontSize: 24,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 1,
@@ -545,7 +536,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                             t.$3 == nextPrayer,
                             // الشيب المختارة خلفيتها بيضاء في الثيمين،
                             // فنصها لازم يفضل غامق مش حبر الثيم.
-                            Color.lerp(pv.gradient.last, Colors.black, 0.55)!)),
+                            Color.lerp(pv.gradient.last, Colors.black, 0.55)!,
+                            // وغير المختارة بتاخد حبر الهيرو نفسه (فاتح أو
+                            // غامق حسب الثيم) مش أبيض ثابت.
+                            pv.accentText)),
                 ],
               ),
             ),
@@ -555,7 +549,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
   }
 
-  Widget _heroTab(String name, DateTime? time, bool selected, Color ink) {
+  Widget _heroTab(
+      String name, DateTime? time, bool selected, Color ink, Color onHero) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -573,7 +568,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
-                color: selected ? ink : Colors.white70,
+                color: selected ? ink : onHero,
               ),
             ),
           ),
@@ -586,7 +581,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: selected ? ink : Colors.white,
+                color: selected ? ink : onHero,
               ),
             ),
           ),

@@ -30,7 +30,6 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _innerBg => Theme.of(context).scaffoldBackgroundColor;
   Color get _textColor =>
       _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
@@ -146,57 +145,25 @@ class _QiblaScreenState extends State<QiblaScreen> {
   void _openCityPickerSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: _cardBg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text(
-              'اختيار المدينة أوفلاين للقبلة',
-              style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 290,
-              child: ListView.separated(
-                itemCount: _quickCities.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 6),
-                itemBuilder: (context, idx) {
-                  final c = _quickCities[idx];
-                  return ListTile(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                    tileColor: _innerBg,
-                    leading: Icon(Icons.location_city_rounded,
-                        color: DomainHue.qibla.of(context)),
-                    title: Text(c.name,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 14)),
-                    onTap: () async {
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.setDouble('saved_lat', c.lat);
-                      await prefs.setDouble('saved_lng', c.lng);
-                      await prefs.setString('saved_loc_name', c.name);
-                      await prefs.setString('saved_loc_mode', 'أوفلاين');
-                      if (mounted) {
-                        setState(() {
-                          _coords = Coordinates(c.lat, c.lng);
-                          _locationLabel = c.name;
-                        });
-                      }
-                      if (ctx.mounted) Navigator.pop(ctx);
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => QiblaCitySheet(
+        cities: _quickCities,
+        selectedName: _locationLabel,
+        onPick: (c) async {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setDouble('saved_lat', c.lat);
+          await prefs.setDouble('saved_lng', c.lng);
+          await prefs.setString('saved_loc_name', c.name);
+          await prefs.setString('saved_loc_mode', 'أوفلاين');
+          if (mounted) {
+            setState(() {
+              _coords = Coordinates(c.lat, c.lng);
+              _locationLabel = c.name;
+            });
+          }
+          if (ctx.mounted) Navigator.pop(ctx);
+        },
       ),
     );
   }
@@ -676,4 +643,74 @@ class _CompassDialPainter extends CustomPainter {
       oldDelegate.headingDeg != headingDeg ||
       oldDelegate.activeColor != activeColor ||
       oldDelegate.textColor != textColor;
+}
+
+/// شيت اختيار مدينة القبلة أوفلاين — مستقل عشان يتلقط ويتأكد بصريًا.
+typedef QuickCity = ({String name, double lat, double lng});
+
+class QiblaCitySheet extends StatelessWidget {
+  final List<QuickCity> cities;
+  final String selectedName;
+  final ValueChanged<QuickCity> onPick;
+  const QiblaCitySheet({
+    super.key,
+    required this.cities,
+    required this.selectedName,
+    required this.onPick,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final hue = DomainHue.qibla.of(context);
+    return ThalabSheet(
+      title: 'اختيار المدينة أوفلاين للقبلة',
+      subtitle: 'المدينة بتتحفظ على الجهاز، فالقبلة بتشتغل من غير إنترنت',
+      child: SizedBox(
+        height: 300,
+        child: ListView.separated(
+          itemCount: cities.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 6),
+          itemBuilder: (context, idx) {
+            final c = cities[idx];
+            final selected = c.name == selectedName;
+            return Material(
+              color: selected
+                  ? hue.withValues(alpha: 0.12)
+                  : ThalabPalette.surfaceSunken(context),
+              borderRadius: BorderRadius.circular(ThalabRadius.inner),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(ThalabRadius.inner),
+                onTap: () => onPick(c),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                  child: Row(
+                    children: [
+                      ThalabIconChip(
+                          icon: Icons.location_city_rounded,
+                          color: hue,
+                          size: 32,
+                          filled: selected),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(c.name,
+                            style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: ThalabPalette.ink(context))),
+                      ),
+                      if (selected) ...[
+                        const SizedBox(width: 6),
+                        Icon(Icons.check_rounded, size: 17, color: hue),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
 }
