@@ -772,6 +772,7 @@ class _LevelingBodyState extends State<_LevelingBody> {
                   SizedBox(
                     width: 40,
                     child: IconButton(
+                      tooltip: 'إزالة الصف',
                       padding: EdgeInsets.zero,
                       icon: const Icon(
                         Icons.close_rounded,

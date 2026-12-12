@@ -550,6 +550,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                           ? Icons.fingerprint_rounded
                           : Icons.circle_outlined,
                       (_hasPin && _bioEnabled && !locked) ? _biometric : null,
+                      (_hasPin && _bioEnabled) ? 'فتح بالبصمة' : null,
                     ),
                     _pinKey(context, '0', () => _onDigit('0')),
                     _iconKey(context, Icons.backspace_outlined, () {
@@ -561,7 +562,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                           ),
                         );
                       }
-                    }),
+                    }, 'حذف رقم'),
                   ],
                 ),
               ),
@@ -604,8 +605,10 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     );
   }
 
-  Widget _iconKey(BuildContext context, IconData icon, VoidCallback? onTap) {
+  Widget _iconKey(BuildContext context, IconData icon, VoidCallback? onTap,
+      String? tooltip) {
     return IconButton(
+      tooltip: tooltip,
       onPressed: onTap,
       icon: Icon(
         icon,
@@ -1231,6 +1234,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                 ),
               ),
               IconButton(
+                tooltip: 'حذف الكبسولة',
                 icon: const Icon(
                   Icons.delete_outline_rounded,
                   color: Colors.redAccent,
