@@ -7,10 +7,53 @@ import '../../core/design_tokens.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import '../../l10n/app_localizations.dart';
 import '../more/more_registry.dart';
 import '../rafiq/adhkar_hub_screen.dart';
 import '../rafiq/adhkar_reader_screen.dart';
 import '../rafiq/quran_screen.dart';
+
+/// مدخل البحث الشامل الدائري لأي قسم (حاليًا رأس «رفيق» بجانب زر
+/// الإشعارات، بنفس حجمه ولونه وحركته). افتراضيًا يفتح [GlobalSearchScreen]
+/// على ملّاح السياق الحالي؛ و[onPressed] تتيح للقسم المضيف تمرير فتحه
+/// الخاص (مثل تحديث ودجات رفيق عند الرجوع من نتيجة بحث).
+/// نتائج البحث نفسها روابط عميقة تدفع شاشاتها على الملّاح الحالي،
+/// فتعمل من أي قسم بلا اعتماد على سياق «المزيد».
+class GlobalSearchEntryButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+
+  const GlobalSearchEntryButton({super.key, this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    final label = AppLocalizations.of(context).globalSearchTooltip;
+    return Tooltip(
+      message: label,
+      child: PressableScale(
+        semanticLabel: label,
+        onTap: onPressed ??
+            () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const GlobalSearchScreen(),
+                  ),
+                ),
+        child: Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            color: ThalabTheme.foxOrange.withValues(alpha: 0.13),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.search_rounded,
+            color: ThalabTheme.foxOrange,
+            size: ThalabIconSize.md,
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// بحث شامل واحد لكل التطبيق: أدوات ووحدات «المزيد»، أقسام الأذكار
 /// وأذكارها، وسور القرآن — بنتائج مجمّعة وبحث عربي متسامح مع التشكيل.

@@ -31,6 +31,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonSearch => 'بحث';
 
   @override
+  String get globalSearchTooltip => 'بحث شامل في التطبيق';
+
+  @override
   String get commonSettings => 'الإعدادات';
 
   @override

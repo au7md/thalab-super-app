@@ -35,6 +35,7 @@ import 'features/rafiq/qibla_screen.dart';
 import 'features/rafiq/hijri_events_screen.dart';
 import 'features/rafiq/adhkar_hub_screen.dart';
 import 'features/rafiq/hisn_screen.dart';
+import 'features/search/global_search_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/more/academic/academic_hub.dart';
 import 'features/more/productivity/productivity_suite.dart';
