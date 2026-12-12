@@ -9,6 +9,7 @@ import '../../../core/haptics.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
+import '../../../core/user_gender.dart';
 
 export 'app_settings_screen.dart';
 
@@ -95,7 +96,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   final GlobalKey _sectionBadges = GlobalKey();
   final GlobalKey _sectionCustomize = GlobalKey();
 
-  String _gender = 'ذكر';
+  UserGender _gender = UserGender.male;
   String _avatarId = 'fox_classic';
   int _focusGoalMin = 60;
   bool _hasChanges = false;
@@ -743,10 +744,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     Expanded(
                                       child: ChoiceChip(
                                         label: const Center(child: Text('ذكر')),
-                                        selected: _gender == 'ذكر',
+                                        selected: _gender == UserGender.male,
                                         selectedColor: primary,
                                         labelStyle: TextStyle(
-                                          color: _gender == 'ذكر'
+                                          color: _gender == UserGender.male
                                               ? Colors.white
                                               : Theme.of(context)
                                                   .colorScheme
@@ -754,7 +755,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                           fontWeight: FontWeight.bold,
                                         ),
                                         onSelected: (_) {
-                                          setState(() => _gender = 'ذكر');
+                                          setState(() => _gender = UserGender.male);
                                           _markDirty();
                                         },
                                       ),
@@ -764,10 +765,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       child: ChoiceChip(
                                         label:
                                             const Center(child: Text('أنثى')),
-                                        selected: _gender == 'أنثى',
+                                        selected: _gender == UserGender.female,
                                         selectedColor: primary,
                                         labelStyle: TextStyle(
-                                          color: _gender == 'أنثى'
+                                          color: _gender == UserGender.female
                                               ? Colors.white
                                               : Theme.of(context)
                                                   .colorScheme
@@ -775,7 +776,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                           fontWeight: FontWeight.bold,
                                         ),
                                         onSelected: (_) {
-                                          setState(() => _gender = 'أنثى');
+                                          setState(() => _gender = UserGender.female);
                                           _markDirty();
                                         },
                                       ),
