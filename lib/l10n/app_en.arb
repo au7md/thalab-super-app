@@ -7,6 +7,7 @@
   "commonClose": "Close",
   "commonBack": "Back",
   "commonSearch": "Search",
+  "globalSearchTooltip": "Search the whole app",
   "commonSettings": "Settings",
   "genderMale": "Male",
   "genderFemale": "Female",

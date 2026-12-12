@@ -30,6 +30,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSearch => 'Search';
 
   @override
+  String get globalSearchTooltip => 'Search the whole app';
+
+  @override
   String get commonSettings => 'Settings';
 
   @override
