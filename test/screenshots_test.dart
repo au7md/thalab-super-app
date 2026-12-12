@@ -15,6 +15,7 @@ import 'package:thalab_app/features/rafiq/quran_screen.dart';
 import 'package:thalab_app/features/rafiq/tasbih_screen.dart';
 import 'package:thalab_app/features/rafiq/qibla_screen.dart';
 import 'package:thalab_app/features/rafiq/hijri_events_screen.dart';
+import 'package:thalab_app/features/rafiq/ramadan_mode_screen.dart';
 import 'package:thalab_app/features/rafiq/notifications_hub_screen.dart';
 import 'package:thalab_app/features/rafiq/mushaf_offline_screen.dart';
 import 'package:thalab_app/features/rafiq/hisn_screen.dart';
@@ -125,6 +126,7 @@ void main() {
   shots('16-learn', () => shell(const LearnScreen()));
   shots('17-duas', () => shell(const DuasScreen()));
   shots('18-event-prep', () => shell(const EventPrepScreen()));
+  shots('19-ramadan', () => shell(const RamadanModeScreen()));
   // المركز طويل: لقطة كاملة عشان بلاطات التذكير تبان كلها.
   testWidgets(
       skip: !runGoldens,

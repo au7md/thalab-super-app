@@ -10,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design/components.dart';
+import '../../core/design/tokens.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/prayer_calc.dart';
@@ -24,7 +26,8 @@ const int ramadanDaysCount = 30;
 int ramadanDaysUntil(HijriCalendar today, int hijriOffset) {
   final now = DateTime.now().add(Duration(days: hijriOffset));
   var targetYear = today.hYear;
-  if (ramadanMonth < today.hMonth || (ramadanMonth == today.hMonth && 1 < today.hDay)) {
+  if (ramadanMonth < today.hMonth ||
+      (ramadanMonth == today.hMonth && 1 < today.hDay)) {
     targetYear++;
   }
   final g = HijriCalendar().hijriToGregorian(targetYear, ramadanMonth, 1);
@@ -47,7 +50,11 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   Timer? _ticker;
   bool _loaded = false;
 
-  final Map<String, bool> _today = {'fast': false, 'qiyam': false, 'sadaqa': false};
+  final Map<String, bool> _today = {
+    'fast': false,
+    'qiyam': false,
+    'sadaqa': false
+  };
   int _fastDays = 0, _qiyamDays = 0, _sadaqaDays = 0;
 
   @override
@@ -73,11 +80,16 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     final offset = prefs.getInt('hijri_day_offset') ?? 0;
-    final lat = prefs.getDouble('saved_lat') ?? prefs.getDouble('prayer_lat') ?? 30.0444;
-    final lng = prefs.getDouble('saved_lng') ?? prefs.getDouble('prayer_lng') ?? 31.2357;
+    final lat = prefs.getDouble('saved_lat') ??
+        prefs.getDouble('prayer_lat') ??
+        30.0444;
+    final lng = prefs.getDouble('saved_lng') ??
+        prefs.getDouble('prayer_lng') ??
+        31.2357;
     final params = prayerParamsFor(lat, lng);
     params.madhab = Madhab.shafi;
-    final pt = PrayerTimes(Coordinates(lat, lng), DateComponents.from(DateTime.now()), params);
+    final pt = PrayerTimes(
+        Coordinates(lat, lng), DateComponents.from(DateTime.now()), params);
 
     final h = _hijriNow(offset);
     final todayKey = _dayKey(h);
@@ -131,7 +143,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     if (now.isBefore(pt.maghrib)) {
       return (label: 'متبقي على الإفطار', target: pt.maghrib);
     }
-    return (label: 'متبقي على الإمساك', target: pt.fajr.add(const Duration(days: 1)));
+    return (
+      label: 'متبقي على الإمساك',
+      target: pt.fajr.add(const Duration(days: 1))
+    );
   }
 
   String _countdown(DateTime target) {
@@ -141,12 +156,6 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     return '$h:$m';
   }
 
-  Color get _cardBg => Theme.of(context).cardColor;
-  Color get _borderColor {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
-  }
-
   @override
   Widget build(BuildContext context) {
     final h = _hijriNow(_hijriOffset);
@@ -154,16 +163,19 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     final dayNo = h.hDay;
     final daysLeft = ramadanDaysUntil(h, _hijriOffset);
     final perDay = (ramadanPagesTotal / ramadanDaysCount).ceil();
-    final int startPage =
-        inRamadan ? ((dayNo - 1) * perDay + 1).clamp(1, ramadanPagesTotal).toInt() : 1;
-    final int endPage =
-        inRamadan ? (dayNo * perDay).clamp(1, ramadanPagesTotal).toInt() : perDay;
+    final int startPage = inRamadan
+        ? ((dayNo - 1) * perDay + 1).clamp(1, ramadanPagesTotal).toInt()
+        : 1;
+    final int endPage = inRamadan
+        ? (dayNo * perDay).clamp(1, ramadanPagesTotal).toInt()
+        : perDay;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('وضع رمضان')),
       body: !_loaded
-          ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+          ? Center(
+              child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
               children: [
@@ -184,16 +196,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     final title = inRamadan
         ? 'اليوم $dayNo من رمضان'
         : (daysLeft <= 0 ? 'رمضان كريم' : 'متبقي $daysLeft يوم على رمضان');
-    return Container(
+    return ThalabCard(
+      kind: CardKind.calendar,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0F4C45), Color(0xFF1E7E6C)],
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-        ),
-        borderRadius: BorderRadius.circular(24),
-      ),
       child: Row(
         children: [
           const FoxMascot(size: 56, mood: FoxMood.praying, showBadge: false),
@@ -203,14 +208,17 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style: const TextStyle(
-                        color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+                    style: TextStyle(
+                        color: ThalabPalette.ink(context),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900)),
                 const SizedBox(height: 4),
                 Text(
                   inRamadan
                       ? 'تقبّل الله صيامك وقيامك'
                       : 'استعد لرمضان بنيّة صادقة وورد ثابت',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  style: TextStyle(
+                      color: ThalabPalette.inkSecondary(context), fontSize: 12),
                 ),
               ],
             ),
@@ -223,13 +231,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   Widget _imsakiaCard() {
     final next = _nextEvent();
     final pt = _pt!;
-    return Container(
+    return ThalabCard(
+      kind: CardKind.calendar,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: _cardBg,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: _borderColor),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -238,9 +242,13 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _timeTile('الإمساك (الفجر)', _fmt(pt.fajr), ThalabTheme.foxOrange)),
+              Expanded(
+                  child: _timeTile(
+                      'الإمساك (الفجر)', _fmt(pt.fajr), ThalabTheme.foxOrange)),
               const SizedBox(width: 10),
-              Expanded(child: _timeTile('الإفطار (المغرب)', _fmt(pt.maghrib), const Color(0xFF1E7E6C))),
+              Expanded(
+                  child: _timeTile('الإفطار (المغرب)', _fmt(pt.maghrib),
+                      DomainHue.calendar.of(context))),
             ],
           ),
           const SizedBox(height: 14),
@@ -248,11 +256,14 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             child: Column(
               children: [
                 Text(next.label,
-                    style: TextStyle(fontSize: 12, color: thalabMuted(context))),
+                    style:
+                        TextStyle(fontSize: 12, color: thalabMuted(context))),
                 const SizedBox(height: 4),
                 Text(_countdown(next.target),
                     style: const TextStyle(
-                        fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+                        fontSize: 30,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.2)),
               ],
             ),
           ),
@@ -266,28 +277,29 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        borderRadius: BorderRadius.circular(ThalabRadius.inner),
+        border: Border.all(color: color.withValues(alpha: 0.32)),
       ),
       child: Column(
         children: [
-          Text(label, style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+          Text(label,
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: ThalabPalette.inkTertiary(context))),
           const SizedBox(height: 4),
           Text(value,
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: color)),
+              style: TextStyle(
+                  fontSize: 19, fontWeight: FontWeight.w800, color: color)),
         ],
       ),
     );
   }
 
   Widget _wirdCard(int startPage, int endPage, int perDay, int dayNo) {
-    return Container(
+    return ThalabCard(
+      kind: CardKind.quran,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: _cardBg,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: _borderColor),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -295,7 +307,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             children: [
               const Expanded(
                 child: Text('ورد اليوم من الختمة',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                    style:
+                        TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
               ),
               Text('$dayNo / $ramadanDaysCount',
                   style: TextStyle(fontSize: 12, color: thalabMuted(context))),
@@ -321,11 +334,13 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               style: FilledButton.styleFrom(
                 backgroundColor: ThalabTheme.foxOrange,
                 minimumSize: const Size(0, 48),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
               ),
               onPressed: () => AppRoutes.push(context, AppRoute.quran),
               icon: const Icon(Icons.menu_book_rounded),
-              label: const Text('ابدأ ورد اليوم', style: TextStyle(fontWeight: FontWeight.w800)),
+              label: const Text('ابدأ ورد اليوم',
+                  style: TextStyle(fontWeight: FontWeight.w800)),
             ),
           ),
         ],
@@ -335,17 +350,28 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
 
   Widget _trackerCard(int dayNo) {
     final items = <({String key, String label, IconData icon, int total})>[
-      (key: 'fast', label: 'الصيام', icon: Icons.restaurant_rounded, total: _fastDays),
-      (key: 'qiyam', label: 'القيام', icon: Icons.nightlight_round, total: _qiyamDays),
-      (key: 'sadaqa', label: 'الصدقة', icon: Icons.volunteer_activism_rounded, total: _sadaqaDays),
-    ];
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: _cardBg,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: _borderColor),
+      (
+        key: 'fast',
+        label: 'الصيام',
+        icon: Icons.restaurant_rounded,
+        total: _fastDays
       ),
+      (
+        key: 'qiyam',
+        label: 'القيام',
+        icon: Icons.nightlight_round,
+        total: _qiyamDays
+      ),
+      (
+        key: 'sadaqa',
+        label: 'الصدقة',
+        icon: Icons.volunteer_activism_rounded,
+        total: _sadaqaDays
+      ),
+    ];
+    return ThalabCard(
+      kind: CardKind.calendar,
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -380,15 +406,15 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    final color = ThalabTheme.foxOrange;
+    final color = ThalabPalette.accent(context);
     return InkWell(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(ThalabRadius.inner),
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
         decoration: BoxDecoration(
           color: done ? color : color.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(ThalabRadius.inner),
           border: Border.all(color: color.withValues(alpha: 0.4)),
         ),
         child: Column(
@@ -413,16 +439,13 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   }
 
   Widget _beforeRamadanNote() {
-    return Container(
+    return ThalabCard(
+      kind: CardKind.calendar,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: _cardBg,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: _borderColor),
-      ),
       child: Text(
         'الورد اليومي ومتتبع الصيام والقيام والصدقة بيفتحوا تلقائياً أول يوم في رمضان.',
-        style: TextStyle(fontSize: 12.5, height: 1.6, color: thalabMuted(context)),
+        style:
+            TextStyle(fontSize: 12.5, height: 1.6, color: thalabMuted(context)),
       ),
     );
   }
