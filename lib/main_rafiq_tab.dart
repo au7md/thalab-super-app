@@ -634,6 +634,13 @@ class _RafiqTabState extends State<RafiqTab> {
                 ),
               ),
               const SizedBox(width: 8),
+              // مدخل البحث الشامل من رفيق نفسه (نفس شاشة مدخل «المزيد»)؛
+              // _open تحدّث الودجات عند الرجوع، فلو وصل لصفحة مصحف من
+              // نتيجة بحث انعكس تقدّم الختمة فورًا.
+              GlobalSearchEntryButton(
+                onPressed: () => _open(const GlobalSearchScreen()),
+              ),
+              const SizedBox(width: 8),
               PressableScale(
                 onTap: () => _open(const NotificationsHubScreen()),
                 child: Container(
