@@ -9,16 +9,13 @@ import '../../core/haptics.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/design_tokens.dart';
 import '../../core/fox_mascot.dart';
+import '../../core/motion.dart';
+import '../../core/tasbih_stats.dart';
+import '../../l10n/app_localizations.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
-
-class _TasbihPhraseItem {
-  final String text;
-  final int target;
-
-  const _TasbihPhraseItem({required this.text, required this.target});
-}
 
 class TasbihScreen extends StatefulWidget {
   const TasbihScreen({super.key});
@@ -37,11 +34,13 @@ class _TasbihScreenState extends State<TasbihScreen>
   int _selectedStyleIndex = 0;
   bool _vibrationEnabled = true;
   bool _celebrating = false;
+  bool _loaded = false;
   int _todayTasbih = 0;
+  List<int> _last7Days = const [];
   Timer? _celebrateTimer;
 
   late AnimationController _beadAnimController;
-  final List<_TasbihPhraseItem> _customPhrases = [];
+  final List<TasbihPhrase> _customPhrases = [];
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
@@ -49,20 +48,20 @@ class _TasbihScreenState extends State<TasbihScreen>
   Color get _borderColor => _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
   Color get _textColor => _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
-  static const List<_TasbihPhraseItem> _defaultPhrases = [
-    _TasbihPhraseItem(text: 'سُبْحَانَ اللَّهِ', target: 33),
-    _TasbihPhraseItem(text: 'الْحَمْدُ لِلَّهِ', target: 33),
-    _TasbihPhraseItem(text: 'اللَّهُ أَكْبَرُ', target: 34),
-    _TasbihPhraseItem(text: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ', target: 100),
-    _TasbihPhraseItem(text: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ', target: 100),
-    _TasbihPhraseItem(text: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ', target: 100),
-    _TasbihPhraseItem(text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ', target: 100),
-    _TasbihPhraseItem(text: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', target: 100),
+  static const List<TasbihPhrase> _defaultPhrases = [
+    TasbihPhrase(text: 'سُبْحَانَ اللَّهِ', target: 33),
+    TasbihPhrase(text: 'الْحَمْدُ لِلَّهِ', target: 33),
+    TasbihPhrase(text: 'اللَّهُ أَكْبَرُ', target: 34),
+    TasbihPhrase(text: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ', target: 100),
+    TasbihPhrase(text: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ', target: 100),
+    TasbihPhrase(text: 'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ', target: 100),
+    TasbihPhrase(text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ', target: 100),
+    TasbihPhrase(text: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', target: 100),
   ];
 
   static const List<int> _presetTargets = [33, 34, 99, 100, 500, 1000];
 
-  List<_TasbihPhraseItem> get _allPhrases => [
+  List<TasbihPhrase> get _allPhrases => [
         ..._defaultPhrases,
         ..._customPhrases,
       ];
@@ -86,100 +85,96 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   Future<void> _loadTasbihData() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedCustom = prefs.getStringList('tasbih_custom_phrases') ?? [];
-    final List<_TasbihPhraseItem> parsedCustom = [];
-    for (final item in savedCustom) {
-      final sep = item.lastIndexOf('::');
-      if (sep > 0) {
-        final txt = item.substring(0, sep);
-        final tgt = int.tryParse(item.substring(sep + 2)) ?? 33;
-        parsedCustom.add(_TasbihPhraseItem(text: txt, target: tgt));
-      }
-    }
-
+    if (!mounted) return;
+    final parsedCustom = TasbihPhrase.decodeCustomList(
+        prefs.getStringList('tasbih_custom_phrases') ?? []);
     setState(() {
       _customPhrases
         ..clear()
         ..addAll(parsedCustom);
-      _selectedStyleIndex = prefs.getInt('tasbih_style_idx') ?? 0;
+      _selectedStyleIndex = (prefs.getInt('tasbih_style_idx') ?? 0).clamp(0, 1);
       _vibrationEnabled = prefs.getBool('tasbih_vibration') ?? true;
       _selectedPhraseIndex = (prefs.getInt('tasbih_phrase_idx') ?? 0)
           .clamp(0, _allPhrases.length - 1);
-      final target = prefs.getInt('tasbih_custom_target') ??
-          _allPhrases[_selectedPhraseIndex].target;
-      _tasbihTarget = target > 0 ? target : 33;
-
+      _tasbihTarget = TasbihPhrase.sanitizeTarget(
+        prefs.getInt('tasbih_custom_target'),
+        fallback: _allPhrases[_selectedPhraseIndex].target,
+      );
       final savedCurrent = prefs.getInt('tasbih_current') ?? 0;
-      _tasbihCount = savedCurrent >= _tasbihTarget ? 0 : savedCurrent;
+      _tasbihCount =
+          (savedCurrent < 0 || savedCurrent >= _tasbihTarget) ? 0 : savedCurrent;
       _completedRounds = prefs.getInt('tasbih_rounds') ?? 0;
       _totalLifetimeTasbih = prefs.getInt('tasbih_lifetime') ?? 0;
       final now = DateTime.now();
       _todayTasbih = prefs.getInt(_dayKey(now)) ?? 0;
+      _last7Days = TasbihStats.lastDays(prefs.getInt, now: now);
+      _loaded = true;
     });
   }
 
   /// مفتاح حفظ عدد اليوم.
-  String _dayKey(DateTime d) => 'tasbih_daily_${d.year}_${d.month}_${d.day}';
+  String _dayKey(DateTime d) => TasbihStats.dayKey(d);
 
   Future<void> _incrementTasbih() async {
-    _beadAnimController.forward(from: 0.0);
-    if (_vibrationEnabled) {
-      Haptics.lightImpact();
+    if (!_loaded) return; // ضغطة قبل قراءة الحفظ كانت ستصفّر إحصاء اليوم
+    if (ThalabMotion.reduced(context)) {
+      _beadAnimController.value = 0;
+    } else {
+      _beadAnimController.forward(from: 0.0);
     }
+    // الاهتزاز المحلي للسبحة فوق مفتاح الإعدادات العام داخل Haptics:
+    // إيقاف أيٍّ منهما يوقف الاهتزاز.
+    if (_vibrationEnabled) Haptics.lightImpact();
 
-    final prefs = await SharedPreferences.getInstance();
-    bool roundJustCompleted = false;
-
-    final todayKey = _dayKey(DateTime.now());
-    final newToday = (prefs.getInt(todayKey) ?? 0) + 1;
-    await prefs.setInt(todayKey, newToday);
-    setState(() {
-      _todayTasbih = newToday;
-    });
-
+    // الحالة أولًا وبشكل متزامن: الضغطات السريعة لا تضيع بين قراءات
+    // SharedPreferences المتداخلة، والحفظ يتبع الحالة لا العكس.
+    final step = TasbihStats.step(_tasbihCount, _tasbihTarget);
+    final phrases = _allPhrases;
+    final nextIdx = step.roundCompleted
+        ? (_selectedPhraseIndex + 1) % phrases.length
+        : _selectedPhraseIndex;
     setState(() {
       _totalLifetimeTasbih++;
-      if (_tasbihCount + 1 >= _tasbihTarget) {
-        _tasbihCount = 0;
+      _todayTasbih++;
+      if (_last7Days.isNotEmpty) {
+        _last7Days = [..._last7Days.take(6), _todayTasbih];
+      }
+      if (step.roundCompleted) {
+        // الدورات تراكمية ولا تُصفَّر بالانتقال التلقائي للذكر التالي
+        // (كانت تُصفَّر فور إتمامها فلا تظهر أبدًا في الإحصاء).
         _completedRounds++;
-        roundJustCompleted = true;
+        _selectedPhraseIndex = nextIdx;
+        _tasbihTarget = phrases[nextIdx].target;
+        _tasbihCount = 0;
+        _celebrating = true;
       } else {
-        _tasbihCount++;
+        _tasbihCount = step.count;
       }
     });
 
-    if (roundJustCompleted) {
+    if (step.roundCompleted) {
       if (_vibrationEnabled) Haptics.heavyImpact();
       _celebrateTimer?.cancel();
-      setState(() => _celebrating = true);
       _celebrateTimer = Timer(const Duration(milliseconds: 3200), () {
         if (mounted) setState(() => _celebrating = false);
       });
-
-      // إتمام الذكر ينقل تلقائياً للذكر التالي في القائمة (ويعود للأول بعد آخر ذكر).
-      final phrases = _allPhrases;
-      final nextIdx = (_selectedPhraseIndex + 1) % phrases.length;
-      final nextTarget = phrases[nextIdx].target;
-      setState(() {
-        _selectedPhraseIndex = nextIdx;
-        _tasbihTarget = nextTarget;
-        _tasbihCount = 0;
-        _completedRounds = 0;
-      });
-      await prefs.setInt('tasbih_phrase_idx', nextIdx);
-      await prefs.setInt('tasbih_custom_target', nextTarget);
-      await prefs.setInt('tasbih_current', 0);
-      await prefs.setInt('tasbih_rounds', 0);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تم إتمام الذكر، ننتقل إلى: ${phrases[nextIdx].text}')),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)
+                .tasbihCompletedNext(phrases[nextIdx].text)),
+          ),
         );
       }
     }
 
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_dayKey(DateTime.now()), _todayTasbih);
     await prefs.setInt('tasbih_current', _tasbihCount);
     await prefs.setInt('tasbih_rounds', _completedRounds);
     await prefs.setInt('tasbih_lifetime', _totalLifetimeTasbih);
+    await prefs.setInt('tasbih_phrase_idx', _selectedPhraseIndex);
+    await prefs.setInt('tasbih_custom_target', _tasbihTarget);
   }
 
   Future<void> _resetTasbih() async {
@@ -197,6 +192,7 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   Future<void> _applyNewTarget(int newTarget) async {
     if (newTarget <= 0) return;
+    newTarget = TasbihPhrase.sanitizeTarget(newTarget);
     final prefs = await SharedPreferences.getInstance();
     setState(() {
       _tasbihTarget = newTarget;
@@ -206,55 +202,77 @@ class _TasbihScreenState extends State<TasbihScreen>
     await prefs.setInt('tasbih_current', 0);
   }
 
-  void _openAddCustomPhraseDialog() {
-    final textController = TextEditingController();
-    int selectedTarget = 33;
+  /// ورقة إضافة ذكر مخصص أو تحريره/حذفه ([editCustomIndex] موضعه في
+  /// قائمة المخصصة). النص من المستخدم وحده؛ لا محتوى جاهز يُضاف.
+  void _openCustomPhraseSheet({int? editCustomIndex}) {
+    final editing =
+        editCustomIndex != null ? _customPhrases[editCustomIndex] : null;
+    final textController = TextEditingController(text: editing?.text ?? '');
+    int selectedTarget = editing?.target ?? 33;
+    final l10n = AppLocalizations.of(context);
+
+    Future<void> persistCustom() async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        'tasbih_custom_phrases',
+        _customPhrases.map((e) => e.encodeCustom()).toList(),
+      );
+      await prefs.setInt('tasbih_phrase_idx', _selectedPhraseIndex);
+      await prefs.setInt('tasbih_custom_target', _tasbihTarget);
+      await prefs.setInt('tasbih_current', _tasbihCount);
+      await prefs.setInt('tasbih_rounds', _completedRounds);
+    }
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(ThalabRadius.sheet)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (context, setSheetState) => Padding(
           padding: EdgeInsets.fromLTRB(
-            20,
-            20,
-            20,
-            MediaQuery.of(context).viewInsets.bottom + 24,
+            ThalabSpacing.mega,
+            ThalabSpacing.mega,
+            ThalabSpacing.mega,
+            MediaQuery.of(context).viewInsets.bottom + ThalabSpacing.page,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'إضافة ذِكر أو ورد خاص للسبحة',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              Text(
+                editing == null
+                    ? l10n.tasbihCustomSheetTitle
+                    : l10n.tasbihCustomEditTitle,
+                style: const TextStyle(
+                    fontSize: ThalabType.title, fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: ThalabSpacing.xl),
               TextField(
                 controller: textController,
                 maxLines: 2,
                 decoration: InputDecoration(
-                  hintText: 'اكتب الذكر هنا (مثال: رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ)...',
+                  hintText: l10n.tasbihCustomHint,
                   filled: true,
                   fillColor: _innerBg,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: ThalabRadius.mdAll,
                     borderSide: BorderSide.none,
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              const Text(
-                'الهدف المطلوب للحلقة:',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+              const SizedBox(height: ThalabSpacing.xl),
+              Text(
+                l10n.tasbihGoalForRound,
+                style: const TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: ThalabSpacing.md),
               Wrap(
-                spacing: 8,
+                spacing: ThalabSpacing.md,
                 children: _presetTargets.map((t) {
                   final active = selectedTarget == t;
                   return ChoiceChip(
@@ -263,46 +281,68 @@ class _TasbihScreenState extends State<TasbihScreen>
                     selectedColor: ThalabTheme.foxOrange,
                     backgroundColor: _innerBg,
                     labelStyle: TextStyle(
-                      color: active ? Colors.white : _textColor,
+                      color: active ? ThalabTheme.onAccent : _textColor,
                       fontWeight: FontWeight.bold,
                     ),
                     onSelected: (_) => setSheetState(() => selectedTarget = t),
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: ThalabSpacing.xxxl),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ThalabTheme.foxOrange,
                   foregroundColor: ThalabTheme.onAccent,
                   minimumSize: const Size(0, 48),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: ThalabRadius.mdAll,
                   ),
                 ),
                 onPressed: () async {
                   final txt = textController.text.trim();
                   if (txt.isEmpty) return;
-                  final prefs = await SharedPreferences.getInstance();
                   setState(() {
-                    _customPhrases.add(_TasbihPhraseItem(text: txt, target: selectedTarget));
-                    _selectedPhraseIndex = _allPhrases.length - 1;
+                    final phrase =
+                        TasbihPhrase(text: txt, target: selectedTarget);
+                    if (editCustomIndex != null) {
+                      _customPhrases[editCustomIndex] = phrase;
+                      _selectedPhraseIndex =
+                          _defaultPhrases.length + editCustomIndex;
+                    } else {
+                      _customPhrases.add(phrase);
+                      _selectedPhraseIndex = _allPhrases.length - 1;
+                    }
                     _tasbihTarget = selectedTarget;
                     _tasbihCount = 0;
-                    _completedRounds = 0;
                   });
-                  final encoded = _customPhrases
-                      .map((e) => '${e.text}::${e.target}')
-                      .toList();
-                  await prefs.setStringList('tasbih_custom_phrases', encoded);
-                  await prefs.setInt('tasbih_phrase_idx', _selectedPhraseIndex);
-                  await prefs.setInt('tasbih_custom_target', _tasbihTarget);
-                  await prefs.setInt('tasbih_current', 0);
-                  await prefs.setInt('tasbih_rounds', 0);
+                  await persistCustom();
                   if (ctx.mounted) Navigator.pop(ctx);
                 },
-                child: const Text('حفظ وبدء التسبيح', style: TextStyle(fontWeight: FontWeight.bold)),
+                child: Text(
+                  editing == null
+                      ? l10n.tasbihSaveAndStart
+                      : l10n.tasbihSaveChanges,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
+              if (editCustomIndex != null) ...[
+                const SizedBox(height: ThalabSpacing.md),
+                TextButton.icon(
+                  onPressed: () async {
+                    setState(() {
+                      _customPhrases.removeAt(editCustomIndex);
+                      // بعد الحذف نرجع لأول ذكر افتراضي بهدفه.
+                      _selectedPhraseIndex = 0;
+                      _tasbihTarget = _defaultPhrases.first.target;
+                      _tasbihCount = 0;
+                    });
+                    await persistCustom();
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  },
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  label: Text(l10n.tasbihDeleteCustom),
+                ),
+              ],
             ],
           ),
         ),
@@ -312,12 +352,13 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   void _openTargetSelectorSheet() {
     final customTargetController = TextEditingController();
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(ThalabRadius.sheet)),
       ),
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(
@@ -333,9 +374,12 @@ class _TasbihScreenState extends State<TasbihScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'تحديد عدد حبات الحلقة (الهدف)',
-                  style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.bold),
+                Flexible(
+                  child: Text(
+                    l10n.tasbihTargetSheetTitle,
+                    style: const TextStyle(
+                        fontSize: 16.5, fontWeight: FontWeight.bold),
+                  ),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -344,7 +388,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    'الحالي: $_tasbihTarget',
+                    l10n.tasbihCurrentTarget('$_tasbihTarget'),
                     style: TextStyle(
                       color: ThalabTheme.foxOrange,
                       fontWeight: FontWeight.bold,
@@ -364,10 +408,10 @@ class _TasbihScreenState extends State<TasbihScreen>
                   label: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     child: Text(
-                      '$target تسبيحة',
+                      l10n.tasbihTargetCount('$target'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: isSelected ? Colors.white : _textColor,
+                        color: isSelected ? ThalabTheme.onAccent : _textColor,
                       ),
                     ),
                   ),
@@ -390,7 +434,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     decoration: InputDecoration(
-                      hintText: 'أو اكتب هدفاً مخصصاً (مثل 70)...',
+                      hintText: l10n.tasbihCustomTargetHint,
                       filled: true,
                       fillColor: _innerBg,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -416,7 +460,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                       if (ctx.mounted) Navigator.pop(ctx);
                     }
                   },
-                  child: const Text('تطبيق', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: Text(l10n.tasbihApply, style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
@@ -430,14 +474,17 @@ class _TasbihScreenState extends State<TasbihScreen>
   Widget build(BuildContext context) {
     final phrases = _allPhrases;
     final currentPhrase = phrases[_selectedPhraseIndex].text;
-    final progress = (_tasbihCount / _tasbihTarget).clamp(0.0, 1.0);
+    final progress = TasbihStats.progress(_tasbihCount, _tasbihTarget);
+    final l10n = AppLocalizations.of(context);
+    final selectedCustomIndex =
+        _selectedPhraseIndex - _defaultPhrases.length;
 
     return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(
-        title: const Text('السبحة الإلكترونية'),
+        title: Text(l10n.tasbihTitle),
         actions: [
           IconButton(
-            tooltip: _vibrationEnabled ? 'إيقاف الاهتزاز' : 'تفعيل الاهتزاز',
+            tooltip: _vibrationEnabled ? l10n.tasbihVibrationOff : l10n.tasbihVibrationOn,
             icon: Icon(
               _vibrationEnabled ? Icons.vibration_rounded : Icons.smartphone_rounded,
               color: _vibrationEnabled ? ThalabTheme.foxOrange : thalabMuted(context),
@@ -448,10 +495,17 @@ class _TasbihScreenState extends State<TasbihScreen>
               await prefs.setBool('tasbih_vibration', _vibrationEnabled);
             },
           ),
+          if (selectedCustomIndex >= 0)
+            IconButton(
+              tooltip: l10n.tasbihEditCustom,
+              icon: Icon(Icons.edit_outlined, color: ThalabTheme.foxOrange),
+              onPressed: () =>
+                  _openCustomPhraseSheet(editCustomIndex: selectedCustomIndex),
+            ),
           IconButton(
-            tooltip: 'إضافة ذكر مخصص',
+            tooltip: l10n.tasbihAddCustom,
             icon: Icon(Icons.add_circle_outline_rounded, color: ThalabTheme.foxOrange),
-            onPressed: _openAddCustomPhraseDialog,
+            onPressed: () => _openCustomPhraseSheet(),
           ),
         ],
       ),
@@ -472,13 +526,13 @@ class _TasbihScreenState extends State<TasbihScreen>
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, idx) {
                   final selected = _selectedPhraseIndex == idx;
-                  return ChoiceChip(
+                  final chip = ChoiceChip(
                     label: Text(
                       phrases[idx].text,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: selected ? Colors.white : _textColor,
+                        color: selected ? ThalabTheme.onAccent : _textColor,
                       ),
                     ),
                     selected: selected,
@@ -497,13 +551,18 @@ class _TasbihScreenState extends State<TasbihScreen>
                         _selectedPhraseIndex = idx;
                         _tasbihTarget = newTarget;
                         _tasbihCount = 0;
-                        _completedRounds = 0;
                       });
                       await prefs.setInt('tasbih_phrase_idx', idx);
                       await prefs.setInt('tasbih_custom_target', newTarget);
                       await prefs.setInt('tasbih_current', 0);
-                      await prefs.setInt('tasbih_rounds', 0);
                     },
+                  );
+                  // ضغطة مطولة على ذكر مخصص تفتح تحريره/حذفه.
+                  if (idx < _defaultPhrases.length) return chip;
+                  return GestureDetector(
+                    onLongPress: () => _openCustomPhraseSheet(
+                        editCustomIndex: idx - _defaultPhrases.length),
+                    child: chip,
                   );
                 },
               ),
@@ -553,24 +612,31 @@ class _TasbihScreenState extends State<TasbihScreen>
                     spacing: 8,
                     children: [
                       _StatBadge(
-                        label: 'الدورات',
+                        label: l10n.tasbihRounds,
                         value: '$_completedRounds',
                       ),
-                      InkWell(
+                      Semantics(
+                        button: true,
+                        label: l10n.tasbihGoalSemantics(
+                            '$_tasbihCount', '$_tasbihTarget'),
+                        child: InkWell(
                         onTap: _openTargetSelectorSheet,
-                        borderRadius: BorderRadius.circular(12),
-                        child: _StatBadge(
-                          label: 'الهدف (اضغط)',
+                        borderRadius: ThalabRadius.smAll,
+                        child: ExcludeSemantics(
+                          child: _StatBadge(
+                          label: l10n.tasbihGoalTap,
                           value: '$_tasbihCount / $_tasbihTarget',
                           highlight: true,
+                          ),
+                        ),
                         ),
                       ),
                       _StatBadge(
-                        label: 'اليوم',
+                        label: l10n.tasbihToday,
                         value: '$_todayTasbih',
                       ),
                       _StatBadge(
-                        label: 'الإجمالي العام',
+                        label: l10n.tasbihLifetime,
                         value: '$_totalLifetimeTasbih',
                       ),
                     ],
@@ -579,7 +645,9 @@ class _TasbihScreenState extends State<TasbihScreen>
               ),
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: ThalabSpacing.xl),
+            _buildProgressAndHistory(l10n),
+            const SizedBox(height: ThalabSpacing.xl),
 
             Container(
               padding: const EdgeInsets.all(4),
@@ -592,7 +660,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                 children: [
                   Expanded(
                     child: _StyleToggleBtn(
-                      title: 'سبحة الخرز التفاعلية',
+                      title: l10n.tasbihStyleBeads,
                       icon: Icons.blur_circular_rounded,
                       selected: _selectedStyleIndex == 0,
                       onTap: () async {
@@ -604,7 +672,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                   ),
                   Expanded(
                     child: _StyleToggleBtn(
-                      title: 'خاتم التسبيح الرقمي',
+                      title: l10n.tasbihStyleRing,
                       icon: Icons.watch_rounded,
                       selected: _selectedStyleIndex == 1,
                       onTap: () async {
@@ -641,7 +709,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                   ),
                   onPressed: _resetTasbih,
                   icon: const Icon(Icons.refresh_rounded, size: 19),
-                  label: const Text('تصفير العداد', style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(l10n.tasbihReset, style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
                 const SizedBox(width: 12),
                 OutlinedButton.icon(
@@ -653,7 +721,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                   ),
                   onPressed: _openTargetSelectorSheet,
                   icon: Icon(Icons.flag_rounded, size: 19, color: ThalabTheme.foxOrange),
-                  label: Text('الهدف: $_tasbihTarget',
+                  label: Text(l10n.tasbihGoalButton('$_tasbihTarget'),
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
@@ -662,14 +730,134 @@ class _TasbihScreenState extends State<TasbihScreen>
         ),
       ),
       ))),
-        if (_celebrating) Positioned.fill(child: FoxConfetti()),
+        if (_celebrating && !ThalabMotion.reduced(context))
+          Positioned.fill(child: FoxConfetti()),
         ],
       ),
     );
   }
 
+  /// تقدّم الهدف الحالي وسجل آخر ٧ أيام من مفاتيح اليوم المحفوظة أصلًا.
+  Widget _buildProgressAndHistory(AppLocalizations l10n) {
+    final week = _last7Days.length == 7 ? _last7Days : List.filled(7, 0);
+    final total = TasbihStats.sum(week);
+    final best = TasbihStats.bestDay(week);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+          horizontal: ThalabSpacing.xxxl, vertical: ThalabSpacing.xl),
+      decoration: BoxDecoration(
+        color: _cardBg,
+        borderRadius: ThalabRadius.cardAll,
+        border: Border.all(color: _borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                l10n.tasbihProgressLine(
+                  '${TasbihStats.progressPercent(_tasbihCount, _tasbihTarget)}',
+                  '${TasbihStats.remaining(_tasbihCount, _tasbihTarget)}',
+                ),
+                style: TextStyle(
+                    fontSize: ThalabType.bodySm,
+                    fontWeight: FontWeight.bold,
+                    color: _textColor),
+              ),
+              Text(
+                l10n.tasbihWeekTotal('$total'),
+                style: TextStyle(
+                    fontSize: ThalabType.bodySm,
+                    color: thalabMuted(context)),
+              ),
+            ],
+          ),
+          const SizedBox(height: ThalabSpacing.md),
+          ClipRRect(
+            borderRadius: ThalabRadius.pillAll,
+            child: LinearProgressIndicator(
+              value: TasbihStats.progress(_tasbihCount, _tasbihTarget),
+              minHeight: 6,
+              backgroundColor:
+                  ThalabTheme.foxOrange.withValues(alpha: 0.14),
+              valueColor:
+                  AlwaysStoppedAnimation(ThalabTheme.foxOrange),
+            ),
+          ),
+          const SizedBox(height: ThalabSpacing.xl),
+          Semantics(
+            label: l10n.tasbihHistorySemantics('$total', '$best'),
+            child: ExcludeSemantics(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (var i = 0; i < week.length; i++)
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Text('${week[i]}',
+                              style: TextStyle(
+                                  fontSize: ThalabType.caption,
+                                  fontWeight: i == week.length - 1
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                  color: _textColor)),
+                          const SizedBox(height: ThalabSpacing.xs),
+                          AnimatedContainer(
+                            duration: ThalabMotion.effective(
+                                context, ThalabMotion.navItem),
+                            curve: ThalabMotion.enter,
+                            height: best == 0
+                                ? 4
+                                : 4 + 36 * (week[i] / best),
+                            margin: const EdgeInsets.symmetric(
+                                horizontal: ThalabSpacing.xs),
+                            decoration: BoxDecoration(
+                              color: i == week.length - 1
+                                  ? ThalabTheme.foxOrange
+                                  : ThalabTheme.foxOrange
+                                      .withValues(alpha: 0.35),
+                              borderRadius: ThalabRadius.pillAll,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: ThalabSpacing.sm),
+          Text(l10n.tasbihLast7Days,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: ThalabType.caption,
+                  color: thalabMuted(context))),
+        ],
+      ),
+    );
+  }
+
+  /// غلاف وصول للعدّاد: زر واحد يعلن الذكر والعدد والهدف.
+  Widget _counterSemantics(Widget child) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      label: l10n.tasbihCounterSemantics(
+        _allPhrases[_selectedPhraseIndex].text,
+        '$_tasbihCount',
+        '$_tasbihTarget',
+      ),
+      onTap: _incrementTasbih,
+      child: ExcludeSemantics(child: child),
+    );
+  }
+
   Widget _buildBeadedRosaryWidget(double progress) {
-    return GestureDetector(
+    return _counterSemantics(GestureDetector(
       onTap: _incrementTasbih,
       child: AnimatedBuilder(
         animation: _beadAnimController,
@@ -698,8 +886,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                     height: 192,
                     child: TweenAnimationBuilder<double>(
                       tween: Tween<double>(begin: 0, end: progress.clamp(0.0, 1.0).toDouble()),
-                      duration: const Duration(milliseconds: 320),
-                      curve: Curves.easeOutCubic,
+                      duration: ThalabMotion.effective(context, ThalabMotion.navIndicator),
+                      curve: ThalabMotion.enter,
                       builder: (_, v, __) => CircularProgressIndicator(
                         value: v,
                         strokeWidth: 4,
@@ -734,7 +922,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 180),
+                          duration: ThalabMotion.effective(context, ThalabMotion.press),
                           transitionBuilder: (child, anim) => FadeTransition(
                             opacity: anim,
                             child: ScaleTransition(scale: anim, child: child),
@@ -767,8 +955,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
-                          'المس للتسبيح',
+                        Text(
+                          AppLocalizations.of(context).tasbihTapToCount,
                           style: TextStyle(color: Colors.white70, fontSize: 11.5),
                         ),
                       ],
@@ -780,11 +968,11 @@ class _TasbihScreenState extends State<TasbihScreen>
           );
         },
       ),
-    );
+    ));
   }
 
   Widget _buildDigitalRingCounterWidget(double progress) {
-    return GestureDetector(
+    return _counterSemantics(GestureDetector(
       onTap: _incrementTasbih,
       child: AnimatedBuilder(
         animation: _beadAnimController,
@@ -905,7 +1093,7 @@ class _TasbihScreenState extends State<TasbihScreen>
           );
         },
       ),
-    );
+    ));
   }
 }
 
@@ -923,7 +1111,10 @@ class _StatBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
+    return Semantics(
+      label: '$label: $value',
+      child: ExcludeSemantics(
+        child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: highlight
@@ -950,6 +1141,8 @@ class _StatBadge extends StatelessWidget {
           ),
         ],
       ),
+        ),
+      ),
     );
   }
 }
@@ -970,11 +1163,16 @@ class _StyleToggleBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return InkWell(
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: title,
+      child: ExcludeSemantics(
+        child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: ThalabRadius.smAll,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: ThalabMotion.effective(context, ThalabMotion.navItem),
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
         decoration: BoxDecoration(
           color: selected ? ThalabTheme.foxOrange : Colors.transparent,
@@ -986,7 +1184,7 @@ class _StyleToggleBtn extends StatelessWidget {
             Icon(
               icon,
               size: 16,
-              color: selected ? Colors.white : ThalabTheme.mutedSlate,
+              color: selected ? ThalabTheme.onAccent : ThalabTheme.mutedSlate,
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -998,12 +1196,14 @@ class _StyleToggleBtn extends StatelessWidget {
                   fontSize: 11.5,
                   fontWeight: FontWeight.bold,
                   color: selected
-                      ? Colors.white
+                      ? ThalabTheme.onAccent
                       : (isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate),
                 ),
               ),
             ),
           ],
+        ),
+      ),
         ),
       ),
     );

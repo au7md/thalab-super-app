@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ];
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// اسم التطبيق
@@ -136,12 +136,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بحث'**
   String get commonSearch;
-
-  /// تلميح وتسمية قارئ شاشة لزر مدخل البحث الشامل (رفيق والمزيد)
-  ///
-  /// In ar, this message translates to:
-  /// **'بحث شامل في التطبيق'**
-  String get globalSearchTooltip;
 
   /// No description provided for @commonSettings.
   ///
@@ -749,6 +743,204 @@ abstract class AppLocalizations {
   /// **'{value} د'**
   String settingsOffsetMinutes(String value);
 
+  /// No description provided for @tasbihTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبحة الإلكترونية'**
+  String get tasbihTitle;
+
+  /// No description provided for @tasbihVibrationOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الاهتزاز'**
+  String get tasbihVibrationOff;
+
+  /// No description provided for @tasbihVibrationOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الاهتزاز'**
+  String get tasbihVibrationOn;
+
+  /// No description provided for @tasbihAddCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ذكر مخصص'**
+  String get tasbihAddCustom;
+
+  /// No description provided for @tasbihEditCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحرير الذكر المخصص'**
+  String get tasbihEditCustom;
+
+  /// No description provided for @tasbihCustomSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ذِكر أو ورد خاص للسبحة'**
+  String get tasbihCustomSheetTitle;
+
+  /// No description provided for @tasbihCustomEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحرير الذكر المخصص'**
+  String get tasbihCustomEditTitle;
+
+  /// No description provided for @tasbihCustomHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الذكر هنا (مثال: رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ)...'**
+  String get tasbihCustomHint;
+
+  /// No description provided for @tasbihGoalForRound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف المطلوب للحلقة:'**
+  String get tasbihGoalForRound;
+
+  /// No description provided for @tasbihSaveAndStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ وبدء التسبيح'**
+  String get tasbihSaveAndStart;
+
+  /// No description provided for @tasbihSaveChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديل'**
+  String get tasbihSaveChanges;
+
+  /// No description provided for @tasbihDeleteCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الذكر المخصص'**
+  String get tasbihDeleteCustom;
+
+  /// No description provided for @tasbihTargetSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد عدد حبات الحلقة (الهدف)'**
+  String get tasbihTargetSheetTitle;
+
+  /// No description provided for @tasbihCurrentTarget.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي: {target}'**
+  String tasbihCurrentTarget(String target);
+
+  /// No description provided for @tasbihTargetCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{target} تسبيحة'**
+  String tasbihTargetCount(String target);
+
+  /// No description provided for @tasbihCustomTargetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو اكتب هدفاً مخصصاً (مثل 70)...'**
+  String get tasbihCustomTargetHint;
+
+  /// No description provided for @tasbihApply.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق'**
+  String get tasbihApply;
+
+  /// No description provided for @tasbihCompletedNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إتمام الذكر، ننتقل إلى: {phrase}'**
+  String tasbihCompletedNext(String phrase);
+
+  /// No description provided for @tasbihRounds.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدورات'**
+  String get tasbihRounds;
+
+  /// No description provided for @tasbihGoalTap.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف (اضغط)'**
+  String get tasbihGoalTap;
+
+  /// No description provided for @tasbihToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get tasbihToday;
+
+  /// No description provided for @tasbihLifetime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي العام'**
+  String get tasbihLifetime;
+
+  /// No description provided for @tasbihStyleBeads.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبحة الخرز التفاعلية'**
+  String get tasbihStyleBeads;
+
+  /// No description provided for @tasbihStyleRing.
+  ///
+  /// In ar, this message translates to:
+  /// **'خاتم التسبيح الرقمي'**
+  String get tasbihStyleRing;
+
+  /// No description provided for @tasbihReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفير العداد'**
+  String get tasbihReset;
+
+  /// No description provided for @tasbihGoalButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف: {target}'**
+  String tasbihGoalButton(String target);
+
+  /// No description provided for @tasbihTapToCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المس للتسبيح'**
+  String get tasbihTapToCount;
+
+  /// No description provided for @tasbihProgressLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنجزت {percent}٪ — متبقٍّ {remaining}'**
+  String tasbihProgressLine(String percent, String remaining);
+
+  /// No description provided for @tasbihLast7Days.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ٧ أيام'**
+  String get tasbihLast7Days;
+
+  /// No description provided for @tasbihWeekTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع الأسبوع: {total}'**
+  String tasbihWeekTotal(String total);
+
+  /// No description provided for @tasbihCounterSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{phrase}، العدّاد {count} من {target}، اضغط للتسبيح'**
+  String tasbihCounterSemantics(String phrase, String count, String target);
+
+  /// No description provided for @tasbihGoalSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف {count} من {target}، اضغط لتغيير الهدف'**
+  String tasbihGoalSemantics(String count, String target);
+
+  /// No description provided for @tasbihHistorySemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسبيح آخر سبعة أيام، مجموع الأسبوع {total}، وأعلى يوم {best}'**
+  String tasbihHistorySemantics(String total, String best);
+
   /// No description provided for @themeSystem.
   ///
   /// In ar, this message translates to:
@@ -783,8 +975,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

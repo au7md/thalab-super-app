@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -28,9 +29,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonSearch => 'بحث';
-
-  @override
-  String get globalSearchTooltip => 'بحث شامل في التطبيق';
 
   @override
   String get commonSettings => 'الإعدادات';
@@ -357,6 +355,124 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String settingsOffsetMinutes(String value) {
     return '$value د';
+  }
+
+  @override
+  String get tasbihTitle => 'السبحة الإلكترونية';
+
+  @override
+  String get tasbihVibrationOff => 'إيقاف الاهتزاز';
+
+  @override
+  String get tasbihVibrationOn => 'تفعيل الاهتزاز';
+
+  @override
+  String get tasbihAddCustom => 'إضافة ذكر مخصص';
+
+  @override
+  String get tasbihEditCustom => 'تحرير الذكر المخصص';
+
+  @override
+  String get tasbihCustomSheetTitle => 'إضافة ذِكر أو ورد خاص للسبحة';
+
+  @override
+  String get tasbihCustomEditTitle => 'تحرير الذكر المخصص';
+
+  @override
+  String get tasbihCustomHint =>
+      'اكتب الذكر هنا (مثال: رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ)...';
+
+  @override
+  String get tasbihGoalForRound => 'الهدف المطلوب للحلقة:';
+
+  @override
+  String get tasbihSaveAndStart => 'حفظ وبدء التسبيح';
+
+  @override
+  String get tasbihSaveChanges => 'حفظ التعديل';
+
+  @override
+  String get tasbihDeleteCustom => 'حذف الذكر المخصص';
+
+  @override
+  String get tasbihTargetSheetTitle => 'تحديد عدد حبات الحلقة (الهدف)';
+
+  @override
+  String tasbihCurrentTarget(String target) {
+    return 'الحالي: $target';
+  }
+
+  @override
+  String tasbihTargetCount(String target) {
+    return '$target تسبيحة';
+  }
+
+  @override
+  String get tasbihCustomTargetHint => 'أو اكتب هدفاً مخصصاً (مثل 70)...';
+
+  @override
+  String get tasbihApply => 'تطبيق';
+
+  @override
+  String tasbihCompletedNext(String phrase) {
+    return 'تم إتمام الذكر، ننتقل إلى: $phrase';
+  }
+
+  @override
+  String get tasbihRounds => 'الدورات';
+
+  @override
+  String get tasbihGoalTap => 'الهدف (اضغط)';
+
+  @override
+  String get tasbihToday => 'اليوم';
+
+  @override
+  String get tasbihLifetime => 'الإجمالي العام';
+
+  @override
+  String get tasbihStyleBeads => 'سبحة الخرز التفاعلية';
+
+  @override
+  String get tasbihStyleRing => 'خاتم التسبيح الرقمي';
+
+  @override
+  String get tasbihReset => 'تصفير العداد';
+
+  @override
+  String tasbihGoalButton(String target) {
+    return 'الهدف: $target';
+  }
+
+  @override
+  String get tasbihTapToCount => 'المس للتسبيح';
+
+  @override
+  String tasbihProgressLine(String percent, String remaining) {
+    return 'أنجزت $percent٪ — متبقٍّ $remaining';
+  }
+
+  @override
+  String get tasbihLast7Days => 'آخر ٧ أيام';
+
+  @override
+  String tasbihWeekTotal(String total) {
+    return 'مجموع الأسبوع: $total';
+  }
+
+  @override
+  String tasbihCounterSemantics(String phrase, String count, String target) {
+    return '$phrase، العدّاد $count من $target، اضغط للتسبيح';
+  }
+
+  @override
+  String tasbihGoalSemantics(String count, String target) {
+    return 'الهدف $count من $target، اضغط لتغيير الهدف';
+  }
+
+  @override
+  String tasbihHistorySemantics(String total, String best) {
+    return 'تسبيح آخر سبعة أيام، مجموع الأسبوع $total، وأعلى يوم $best';
   }
 
   @override

@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -28,9 +29,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonSearch => 'Search';
-
-  @override
-  String get globalSearchTooltip => 'Search the whole app';
 
   @override
   String get commonSettings => 'Settings';
@@ -361,6 +359,123 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String settingsOffsetMinutes(String value) {
     return '$value min';
+  }
+
+  @override
+  String get tasbihTitle => 'Electronic tasbih';
+
+  @override
+  String get tasbihVibrationOff => 'Turn vibration off';
+
+  @override
+  String get tasbihVibrationOn => 'Turn vibration on';
+
+  @override
+  String get tasbihAddCustom => 'Add a custom dhikr';
+
+  @override
+  String get tasbihEditCustom => 'Edit custom dhikr';
+
+  @override
+  String get tasbihCustomSheetTitle => 'Add your own dhikr to the tasbih';
+
+  @override
+  String get tasbihCustomEditTitle => 'Edit custom dhikr';
+
+  @override
+  String get tasbihCustomHint => 'Write your dhikr here…';
+
+  @override
+  String get tasbihGoalForRound => 'Goal for one round:';
+
+  @override
+  String get tasbihSaveAndStart => 'Save and start';
+
+  @override
+  String get tasbihSaveChanges => 'Save changes';
+
+  @override
+  String get tasbihDeleteCustom => 'Delete custom dhikr';
+
+  @override
+  String get tasbihTargetSheetTitle => 'Set the round goal';
+
+  @override
+  String tasbihCurrentTarget(String target) {
+    return 'Current: $target';
+  }
+
+  @override
+  String tasbihTargetCount(String target) {
+    return '$target counts';
+  }
+
+  @override
+  String get tasbihCustomTargetHint => 'Or type a custom goal (e.g. 70)…';
+
+  @override
+  String get tasbihApply => 'Apply';
+
+  @override
+  String tasbihCompletedNext(String phrase) {
+    return 'Dhikr completed, moving to: $phrase';
+  }
+
+  @override
+  String get tasbihRounds => 'Rounds';
+
+  @override
+  String get tasbihGoalTap => 'Goal (tap)';
+
+  @override
+  String get tasbihToday => 'Today';
+
+  @override
+  String get tasbihLifetime => 'All-time total';
+
+  @override
+  String get tasbihStyleBeads => 'Interactive bead tasbih';
+
+  @override
+  String get tasbihStyleRing => 'Digital ring counter';
+
+  @override
+  String get tasbihReset => 'Reset counter';
+
+  @override
+  String tasbihGoalButton(String target) {
+    return 'Goal: $target';
+  }
+
+  @override
+  String get tasbihTapToCount => 'Tap to count';
+
+  @override
+  String tasbihProgressLine(String percent, String remaining) {
+    return '$percent% done — $remaining left';
+  }
+
+  @override
+  String get tasbihLast7Days => 'Last 7 days';
+
+  @override
+  String tasbihWeekTotal(String total) {
+    return 'Week total: $total';
+  }
+
+  @override
+  String tasbihCounterSemantics(String phrase, String count, String target) {
+    return '$phrase, counter $count of $target, tap to count';
+  }
+
+  @override
+  String tasbihGoalSemantics(String count, String target) {
+    return 'Goal $count of $target, tap to change the goal';
+  }
+
+  @override
+  String tasbihHistorySemantics(String total, String best) {
+    return 'Tasbih over the last seven days, week total $total, best day $best';
   }
 
   @override
