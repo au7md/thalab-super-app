@@ -11,6 +11,7 @@ import '../../core/prayer_calc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/design/tokens.dart';
 import '../../core/theme.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
@@ -69,8 +70,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
   Color get _innerBg => Theme.of(context).scaffoldBackgroundColor;
-  Color get _borderColor => _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
-  Color get _textColor => _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+  Color get _borderColor =>
+      _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
+  Color get _textColor =>
+      _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
   Future<void> _initAllData() async {
     final prefs = await SharedPreferences.getInstance();
@@ -156,7 +159,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           _locationWarned = true;
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('خدمة الموقع غير مفعّلة — يمكنك اختيار محافظتك أوفلاين من القائمة'),
+              content: Text(
+                  'خدمة الموقع غير مفعّلة — يمكنك اختيار محافظتك أوفلاين من القائمة'),
             ),
           );
         }
@@ -171,7 +175,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           permission == LocationPermission.deniedForever) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('تم رفض إذن الموقع — اختر محافظتك يدوياً أوفلاين')),
+            const SnackBar(
+                content:
+                    Text('تم رفض إذن الموقع — اختر محافظتك يدوياً أوفلاين')),
           );
         }
         return;
@@ -188,13 +194,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       await _applyLocation(
         lat: pos.latitude,
         lng: pos.longitude,
-        label: '$resolvedName (${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)})',
+        label:
+            '$resolvedName (${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)})',
         mode: 'GPS مباشر',
       );
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذر التحديد التلقائي حالياً — تم الإبقاء على وضع الأوفلاين')),
+          const SnackBar(
+              content: Text(
+                  'تعذر التحديد التلقائي حالياً — تم الإبقاء على وضع الأوفلاين')),
         );
       }
     } finally {
@@ -219,8 +228,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
   }
 
-
-
   List<PrayerRowData> _prayerRows(PrayerTimes? pt) => <PrayerRowData>[
         PrayerRowData(
           key: 'fajr',
@@ -238,7 +245,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           name: 'الظهر',
           fard: '4 ركعات فرض',
           sunnahShort: '4 قبلية • 2 بعدية',
-          sunnahDetail: 'السنن الرواتب: 4 ركعات قبلية + ركعتان بعدية (مجموع 6 سنن)',
+          sunnahDetail:
+              'السنن الرواتب: 4 ركعات قبلية + ركعتان بعدية (مجموع 6 سنن)',
           icon: Icons.wb_sunny_rounded,
           time: pt?.dhuhr,
         ),
@@ -248,7 +256,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           name: 'العصر',
           fard: '4 ركعات فرض',
           sunnahShort: '4 قبلية',
-          sunnahDetail: 'سنة غير مؤكدة: 4 ركعات قبلية (رحم الله امرأً صلى قبل العصر أربعاً)',
+          sunnahDetail:
+              'سنة غير مؤكدة: 4 ركعات قبلية (رحم الله امرأً صلى قبل العصر أربعاً)',
           icon: Icons.wb_sunny_outlined,
           time: pt?.asr,
         ),
@@ -274,7 +283,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         ),
       ];
 
-
   @override
   Widget build(BuildContext context) {
     final pt = _prayerTimes;
@@ -283,8 +291,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     if (nextPrayer == Prayer.none && pt != null) {
       nextTime = pt.fajr.add(const Duration(days: 1));
     }
-    final remaining = nextTime != null ? nextTime.difference(DateTime.now()) : Duration.zero;
-    final todayH = HijriCalendar.fromDate(DateTime.now().add(Duration(days: _hijriOffset)));
+    final remaining =
+        nextTime != null ? nextTime.difference(DateTime.now()) : Duration.zero;
+    final todayH = HijriCalendar.fromDate(
+        DateTime.now().add(Duration(days: _hijriOffset)));
     final monthName = _hijriMonthsAr[(todayH.hMonth - 1).clamp(0, 11)];
     final rows = _prayerRows(pt);
 
@@ -295,7 +305,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         actions: [
           IconButton(
             tooltip: 'مركز الإشعارات وتخصيص الأذان',
-            icon: Icon(Icons.notifications_active_rounded, color: ThalabTheme.foxOrange),
+            icon: Icon(Icons.notifications_active_rounded,
+                color: ThalabTheme.foxOrange),
             onPressed: () => AppRoutes.push(context, AppRoute.notificationsHub),
           ),
         ],
@@ -330,8 +341,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          for (var i = 0; i < rows.length; i++) _buildPrayerCard(rows[i], i, nextPrayer, pt),
-          _sectionHeader('النوافل والأوقات المباركة', Icons.volunteer_activism_rounded),
+          for (var i = 0; i < rows.length; i++)
+            _buildPrayerCard(rows[i], i, nextPrayer, pt),
+          _sectionHeader(
+              'النوافل والأوقات المباركة', Icons.volunteer_activism_rounded),
           _buildNawafil(pt),
         ],
       ),
@@ -351,7 +364,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900, color: _textColor),
+              style: TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w900,
+                  color: _textColor),
             ),
           ),
           const SizedBox(width: 10),
@@ -407,17 +423,20 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.location_on_rounded, size: 18, color: Color(0xFFEA580C)),
+                  const Icon(Icons.location_on_rounded,
+                      size: 18, color: Color(0xFFEA580C)),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       _locationLabel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w800, fontSize: 13),
                     ),
                   ),
-                  Icon(Icons.keyboard_arrow_down_rounded, color: thalabMuted(context)),
+                  Icon(Icons.keyboard_arrow_down_rounded,
+                      color: thalabMuted(context)),
                 ],
               ),
             ),
@@ -432,14 +451,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               color: const Color(0xFFEA580C).withValues(alpha: 0.14),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.my_location_rounded, color: Color(0xFFEA580C), size: 20),
+            child: const Icon(Icons.my_location_rounded,
+                color: Color(0xFFEA580C), size: 20),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildDesignHero(PrayerTimes? pt, Prayer nextPrayer, DateTime? nextTime, Duration remaining) {
+  Widget _buildDesignHero(PrayerTimes? pt, Prayer nextPrayer,
+      DateTime? nextTime, Duration remaining) {
     final pv = prayerTheme(nextPrayer);
     final tabs = <(String, DateTime?, Prayer)>[
       ('الفجر', pt?.fajr, Prayer.fajr),
@@ -477,7 +498,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     children: [
                       Text(
                         'الصلاة القادمة: ${_nextPrayerLabel(nextPrayer)}',
-                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -489,18 +513,18 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 ),
                 Flexible(
                   child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    _fmtRemaining(remaining),
-                    maxLines: 1,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1,
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _fmtRemaining(remaining),
+                      maxLines: 1,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1,
+                      ),
                     ),
                   ),
-                ),
                 ),
               ],
             ),
@@ -525,7 +549,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   Widget _heroTab(String name, DateTime? time, bool selected) {
-    const purple = Color(0xFF4A1D5C);
+    // نص التاب المختار بحبر التطبيق مش بنفسجي ثابت: البنفسجي كان بيخانق
+    // تدرّج الهيرو اللي بيتبع لون السما.
+    final ink = ThalabPalette.ink(context);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -543,7 +569,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
-                color: selected ? purple : Colors.white70,
+                color: selected ? ink : Colors.white70,
               ),
             ),
           ),
@@ -556,7 +582,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: selected ? purple : Colors.white,
+                color: selected ? ink : Colors.white,
               ),
             ),
           ),
@@ -569,15 +595,30 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   ({List<Color> bg, Color accent}) _prayerPalette(String key) {
     switch (key) {
       case 'fajr':
-        return (bg: const [Color(0xFFE6EEFB), Color(0xFFF7F9FD)], accent: const Color(0xFF2B5CA8));
+        return (
+          bg: const [Color(0xFFE6EEFB), Color(0xFFF7F9FD)],
+          accent: const Color(0xFF2B5CA8)
+        );
       case 'dhuhr':
-        return (bg: const [Color(0xFFFFF1D6), Color(0xFFFFFBF2)], accent: const Color(0xFFB7791F));
+        return (
+          bg: const [Color(0xFFFFF1D6), Color(0xFFFFFBF2)],
+          accent: const Color(0xFFB7791F)
+        );
       case 'asr':
-        return (bg: const [Color(0xFFFDE4D0), Color(0xFFFFF7F0)], accent: const Color(0xFFC2410C));
+        return (
+          bg: const [Color(0xFFFDE4D0), Color(0xFFFFF7F0)],
+          accent: const Color(0xFFC2410C)
+        );
       case 'maghrib':
-        return (bg: const [Color(0xFFE9E2F3), Color(0xFFF8F5FC)], accent: const Color(0xFF6B2D7A));
+        return (
+          bg: const [Color(0xFFE9E2F3), Color(0xFFF8F5FC)],
+          accent: const Color(0xFF6B2D7A)
+        );
       default:
-        return (bg: const [Color(0xFFE7EAF7), Color(0xFFF5F6FB)], accent: const Color(0xFF3730A3));
+        return (
+          bg: const [Color(0xFFE7EAF7), Color(0xFFF5F6FB)],
+          accent: const Color(0xFF3730A3)
+        );
     }
   }
 
@@ -614,10 +655,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       };
 
   String _prayerDescription(String key) => switch (key) {
-        'fajr' => 'أول صلوات اليوم، ركعتان قبل طلوع الشمس، وينتهي وقتها بشروقها.',
-        'dhuhr' => 'أربع ركعات بعد زوال الشمس عن وسط السماء، وأول صلوات النهار.',
+        'fajr' =>
+          'أول صلوات اليوم، ركعتان قبل طلوع الشمس، وينتهي وقتها بشروقها.',
+        'dhuhr' =>
+          'أربع ركعات بعد زوال الشمس عن وسط السماء، وأول صلوات النهار.',
         'asr' => 'أربع ركعات في آخر النهار، ووقتها ينتهي بغروب الشمس.',
-        'maghrib' => 'ثلاث ركعات بعد غروب الشمس مباشرة، وأقصر أوقات الصلوات في اليوم.',
+        'maghrib' =>
+          'ثلاث ركعات بعد غروب الشمس مباشرة، وأقصر أوقات الصلوات في اليوم.',
         _ => 'آخر صلوات اليوم، أربع ركعات، ووقتها يمتد حتى طلوع الفجر.',
       };
 
@@ -627,7 +671,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       decoration: BoxDecoration(
         color: onDark
             ? Colors.white.withValues(alpha: 0.2)
-            : (_isDark ? Colors.white.withValues(alpha: 0.10) : Colors.white.withValues(alpha: 0.7)),
+            : (_isDark
+                ? Colors.white.withValues(alpha: 0.10)
+                : Colors.white.withValues(alpha: 0.7)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -652,16 +698,24 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
   }
 
-  Widget _buildPrayerCard(PrayerRowData d, int index, Prayer nextPrayer, PrayerTimes? pt) {
+  Widget _buildPrayerCard(
+      PrayerRowData d, int index, Prayer nextPrayer, PrayerTimes? pt) {
     final isNext = d.prayer == nextPrayer;
     final pal = _prayerPalette(d.key);
-    final fg = isNext ? Colors.white : _textColor;
-    final accent = isNext ? Colors.white : pal.accent;
-    final muted = isNext ? Colors.white.withValues(alpha: 0.8) : thalabMuted(context);
+    final fg = _textColor;
+    final accent = pal.accent;
+    final muted = thalabMuted(context);
     final end = _windowEnd(d.key, pt);
     final endText = end == null ? '' : ' ${formatPrayerTime(end)}';
+    // الكارت الجاي مش بيتقلب لون غامق تاني: بياخد نفس سطح الصلاة،
+    // وبيتميز بحد بلونها وشيب «القادمة» — عشان ما يتخانقش مع الهيرو.
     final List<Color> bgColors = isNext
-        ? const [Color(0xFF4A1D5C), Color(0xFFA8385D)]
+        ? [
+            Color.alphaBlend(
+                pal.accent.withValues(alpha: _isDark ? 0.24 : 0.12),
+                _isDark ? _cardBg : pal.bg.last),
+            _isDark ? _cardBg : pal.bg.last,
+          ]
         : (_isDark ? [_cardBg, _cardBg] : pal.bg);
 
     return FadeSlideIn(
@@ -678,8 +732,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: isNext ? const Color(0xFFE8A46B) : _borderColor,
-            width: 1.2,
+            color: isNext ? pal.accent.withValues(alpha: 0.55) : _borderColor,
+            width: isNext ? 1.6 : 1.2,
           ),
         ),
         child: Stack(
@@ -687,7 +741,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             PositionedDirectional(
               start: -12,
               bottom: -18,
-              child: Icon(d.icon, size: 110, color: accent.withValues(alpha: 0.12)),
+              child: Icon(d.icon,
+                  size: 110, color: accent.withValues(alpha: 0.12)),
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -697,9 +752,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: isNext
-                            ? Colors.white.withValues(alpha: 0.18)
-                            : pal.accent.withValues(alpha: 0.14),
+                        color: pal.accent.withValues(alpha: 0.14),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(d.icon, color: accent, size: 22),
@@ -711,50 +764,58 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         children: [
                           Text(
                             d.name,
-                            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: fg),
+                            style: TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w900,
+                                color: fg),
                           ),
                           const SizedBox(height: 2),
-                          Text(d.fard, style: TextStyle(fontSize: 11.5, color: muted)),
+                          Text(d.fard,
+                              style: TextStyle(fontSize: 11.5, color: muted)),
                         ],
                       ),
                     ),
                     Flexible(
                       child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            formatPrayerTime(d.time),
-                            maxLines: 1,
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w900,
-                              color: isNext ? Colors.white : pal.accent,
-                            ),
-                          ),
-                        ),
-                        // خانة ثابتة تحت الوقت: الأرقام تفضل على خط واحد في كل الكروت
-                        if (isNext) ...[
-                          const SizedBox(height: 4),
-                          SizedBox(
-                            height: 20,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.22),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Text(
-                                'القادمة',
-                                style: TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w900),
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              formatPrayerTime(d.time),
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
+                                color: isNext ? Colors.white : pal.accent,
                               ),
                             ),
                           ),
-                        ] else
-                          const SizedBox(height: 24),
-                      ],
-                    ),
+                          // خانة ثابتة تحت الوقت: الأرقام تفضل على خط واحد في كل الكروت
+                          if (isNext) ...[
+                            const SizedBox(height: 4),
+                            SizedBox(
+                              height: 20,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 9, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: pal.accent,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Text(
+                                  'القادمة',
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w900),
+                                ),
+                              ),
+                            ),
+                          ] else
+                            const SizedBox(height: 24),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -774,7 +835,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       isNext,
                     ),
                     for (final c in _sunnahChips(d.key))
-                      _pill(c, accent, isNext, icon: Icons.add_circle_outline_rounded),
+                      _pill(c, accent, isNext,
+                          icon: Icons.add_circle_outline_rounded),
                   ],
                 ),
               ],
@@ -792,7 +854,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     if (pt != null) {
       final nextFajr = pt.fajr.add(const Duration(days: 1));
       final nightDuration = nextFajr.difference(pt.maghrib);
-      lastThirdNight = nextFajr.subtract(Duration(minutes: (nightDuration.inMinutes / 3).round()));
+      lastThirdNight = nextFajr
+          .subtract(Duration(minutes: (nightDuration.inMinutes / 3).round()));
     }
     return FadeSlideIn(
       child: IntrinsicHeight(
@@ -834,7 +897,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
   }
 
-  Widget _naflCard(String title, String subtitle, String window, IconData icon, Color color) {
+  Widget _naflCard(String title, String subtitle, String window, IconData icon,
+      Color color) {
     return Container(
       clipBehavior: Clip.antiAlias,
       padding: const EdgeInsets.all(12),
@@ -863,19 +927,22 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5),
+                style: const TextStyle(
+                    fontWeight: FontWeight.w900, fontSize: 13.5),
               ),
               const SizedBox(height: 4),
               Text(
                 window,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11.5, color: color),
+                style: TextStyle(
+                    fontWeight: FontWeight.w800, fontSize: 11.5, color: color),
               ),
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: TextStyle(fontSize: 10.5, height: 1.4, color: thalabMuted(context)),
+                style: TextStyle(
+                    fontSize: 10.5, height: 1.4, color: thalabMuted(context)),
               ),
             ],
           ),
