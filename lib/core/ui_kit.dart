@@ -1,10 +1,13 @@
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
+import 'dart:async';
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'fox_mascot.dart';
 import 'haptics.dart';
+import 'motion.dart';
 import 'theme.dart';
 
 /// لون النص الفرعي المتوافق مع الوضعين.
@@ -16,10 +19,10 @@ Color thalabMuted(BuildContext context) =>
 /// انتقال تلاشي + تكبير خفيف (للانتقال من الافتتاحية).
 Route<T> fadeScaleRoute<T>(WidgetBuilder builder) {
   return PageRouteBuilder<T>(
-    transitionDuration: const Duration(milliseconds: 550),
+    transitionDuration: ThalabMotion.page,
     pageBuilder: (context, _, __) => builder(context),
     transitionsBuilder: (_, anim, __, child) {
-      final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+      final curved = CurvedAnimation(parent: anim, curve: ThalabMotion.enter);
       return FadeTransition(
         opacity: curved,
         child: ScaleTransition(
@@ -109,8 +112,8 @@ class _PressableScaleState extends State<PressableScale> {
         onLongPress: widget.onLongPress,
         child: AnimatedScale(
           scale: _down ? widget.pressedScale : 1.0,
-          duration: const Duration(milliseconds: 110),
-          curve: Curves.easeOut,
+          duration: ThalabMotion.effective(context, ThalabMotion.press),
+          curve: ThalabMotion.micro,
           // مع تسمية صريحة لا تُقرأ نصوص المحتوى مرة ثانية بجانبها.
           child: widget.semanticLabel == null
               ? widget.child
@@ -151,7 +154,7 @@ class FadeSlideIn extends StatefulWidget {
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.duration = const Duration(milliseconds: 520),
+    this.duration = ThalabMotion.entrance,
     this.from = const Offset(0, 0.10),
   });
 
@@ -161,25 +164,34 @@ class FadeSlideIn extends StatefulWidget {
 
 class _FadeSlideInState extends State<FadeSlideIn> {
   bool _show = false;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    Future.delayed(widget.delay, () {
+    _timer = Timer(widget.delay, () {
       if (mounted) setState(() => _show = true);
     });
   }
 
   @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final reduced = ThalabMotion.reduced(context);
+    final duration = ThalabMotion.effective(context, widget.duration);
     return AnimatedOpacity(
-      opacity: _show ? 1 : 0,
-      duration: widget.duration,
-      curve: Curves.easeOut,
+      opacity: (_show || reduced) ? 1 : 0,
+      duration: duration,
+      curve: ThalabMotion.micro,
       child: AnimatedSlide(
-        offset: _show ? Offset.zero : widget.from,
-        duration: widget.duration,
-        curve: Curves.easeOutCubic,
+        offset: (_show || reduced) ? Offset.zero : widget.from,
+        duration: duration,
+        curve: ThalabMotion.enter,
         child: widget.child,
       ),
     );
@@ -212,7 +224,7 @@ class FoxEmptyState extends StatelessWidget {
             FadeSlideIn(child: FoxMascot(size: 112, mood: mood)),
             const SizedBox(height: 18),
             FadeSlideIn(
-              delay: const Duration(milliseconds: 150),
+              delay: ThalabMotion.stagger,
               child: Text(
                 title,
                 textAlign: TextAlign.center,
@@ -221,7 +233,7 @@ class FoxEmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             FadeSlideIn(
-              delay: const Duration(milliseconds: 300),
+              delay: ThalabMotion.stagger * 2,
               child: Text(
                 subtitle,
                 textAlign: TextAlign.center,
@@ -230,7 +242,7 @@ class FoxEmptyState extends StatelessWidget {
             ),
             if (action != null) ...[
               const SizedBox(height: 16),
-              FadeSlideIn(delay: const Duration(milliseconds: 450), child: action!),
+              FadeSlideIn(delay: ThalabMotion.stagger * 3, child: action!),
             ],
           ],
         ),
