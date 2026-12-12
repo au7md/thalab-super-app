@@ -767,7 +767,7 @@ class _RafiqTabState extends State<RafiqTab> {
         onTap: () => _open(const HisnScreen()),
       ),
       _RafiqGridTile(
-        index: 3,
+        index: 4,
         title: 'التقويم',
         value: '${todayH.hDay}',
         subtitle: '$monthName ${todayH.hYear} هـ',
@@ -775,18 +775,28 @@ class _RafiqTabState extends State<RafiqTab> {
         color: const Color(0xFF0F766E),
         onTap: () => _open(const HijriEventsScreen(initialTab: 0)),
       ),
+      _RafiqGridTile(
+        index: 3,
+        title: 'تعلّم',
+        value: 'اسم اليوم',
+        subtitle: 'أسماء الله الحسنى',
+        icon: Icons.school_rounded,
+        color: const Color(0xFF7A3E8F),
+        onTap: () => _open(const LearnScreen()),
+      ),
     ];
 
-    // دوك صغير كثيف: الأربع أدوات في صف واحد بدل أربع مستطيلات كبيرة.
-    // اللون جاي من شيبس الأيقونة والقيمة، والسطح محايد.
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < tiles.length; i++) ...[
-          if (i > 0) const SizedBox(width: ThalabSpace.x2),
-          Expanded(child: tiles[i]),
-        ],
-      ],
+    // دوك صغير كثيف: أدوات صغيرة في شريط أفقي، اللون من شيبس الأيقونة
+    // والقيمة، والسطح محايد. الشريط بيتزحلق بدل ما الأدوات تكبر.
+    return SizedBox(
+      height: 104,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.zero,
+        itemCount: tiles.length,
+        separatorBuilder: (_, __) => const SizedBox(width: ThalabSpace.x2),
+        itemBuilder: (_, i) => SizedBox(width: 84, child: tiles[i]),
+      ),
     );
   }
 
