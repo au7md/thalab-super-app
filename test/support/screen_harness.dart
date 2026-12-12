@@ -130,6 +130,11 @@ Future<void> renderScreen(
   for (var i = 0; i < 5; i++) {
     await tester.pump(const Duration(milliseconds: 200));
   }
+  // بعض الشاشات بتقرا من الملفات (تحميل المصحف مثلًا)، فبنسمح للـIO الحقيقي
+  // يخلص قبل اللقطة بدل ما نلتقط شاشة تحميل.
+  await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 250)));
+  await tester.pump();
   await precacheAppImages(tester);
   for (var i = 0; i < 3; i++) {
     await tester.pump(const Duration(milliseconds: 200));
