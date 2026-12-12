@@ -35,6 +35,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   int _doneCount = 0;
   int _tap = 0;
   double _font = 22;
+  bool _doneOpen = false;
 
   String get _dateKey {
     final n = DateTime.now();
@@ -133,8 +134,36 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               children: [
                 _progressHeader(total),
                 const SizedBox(height: 14),
-                for (var i = 0; i < total; i++) _card(i, total),
-                if (finished) _finishedCard(),
+                // الذكر الحالي دايمًا في أول الشاشة، ويتبدّل بحركة لما يتقري
+                if (finished)
+                  _finishedCard()
+                else
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 450),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeIn,
+                    transitionBuilder: (child, anim) => FadeTransition(
+                      opacity: anim,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.18),
+                          end: Offset.zero,
+                        ).animate(anim),
+                        child: child,
+                      ),
+                    ),
+                    child: KeyedSubtree(
+                      key: ValueKey('current_$_doneCount'),
+                      child: _currentCard(_doneCount, total),
+                    ),
+                  ),
+                const SizedBox(height: 14),
+                for (var i = _doneCount + 1; i < total; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _upcomingCard(i, widget.items[i], total),
+                  ),
+                if (_doneCount > 0) _doneSection(),
               ],
             ),
       bottomNavigationBar: (!_loaded || finished)
@@ -145,6 +174,64 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                 child: _counterBar(),
               ),
             ),
+    );
+  }
+
+  /// الأذكار المقروءة: مطوية في سطر واحد، وتتفتح لو المستخدم عايز يراجعها.
+  Widget _doneSection() {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => setState(() => _doneOpen = !_doneOpen),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: theme.cardColor,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: widget.accent.withValues(alpha: 0.25)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.check_circle_rounded, color: widget.accent, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'تم قراءة $_doneCount ${_doneCount == 1 ? 'ذكر' : 'أذكار'}',
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                    ),
+                  ),
+                  AnimatedRotation(
+                    turns: _doneOpen ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 300),
+                    child: Icon(Icons.expand_more_rounded, color: widget.accent),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: _doneOpen
+                ? Column(
+                    children: [
+                      const SizedBox(height: 10),
+                      for (var i = 0; i < _doneCount; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _doneCard(i, widget.items[i]),
+                        ),
+                    ],
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
+      ),
     );
   }
 
@@ -191,35 +278,6 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  /// كارت الذكر: مقروء (مصغّر وأبيض) / حالي (ذهبي كامل) / قادم (أبيض باهت).
-  Widget _card(int i, int total) {
-    final item = widget.items[i];
-    final state = i < _doneCount ? 'done' : (i == _doneCount ? 'current' : 'upcoming');
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 420),
-      switchInCurve: Curves.easeOutBack,
-      switchOutCurve: Curves.easeIn,
-      transitionBuilder: (child, anim) => FadeTransition(
-        opacity: anim,
-        child: SlideTransition(
-          position: Tween<Offset>(begin: const Offset(0, 0.12), end: Offset.zero).animate(anim),
-          child: child,
-        ),
-      ),
-      child: KeyedSubtree(
-        key: ValueKey('${state}_$i'),
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: state == 'done'
-              ? _doneCard(i, item)
-              : state == 'current'
-                  ? _currentCard(i, item, total)
-                  : _upcomingCard(i, item, total),
-        ),
       ),
     );
   }

@@ -536,8 +536,8 @@ class _RafiqTabState extends State<RafiqTab> {
       _RafiqGridTile(
         index: 4,
         title: 'حصن المسلم',
-        value: 'اليوم والليلة',
-        subtitle: 'أذكار وأدعية',
+        value: 'كامل',
+        subtitle: 'أذكار اليوم والليلة',
         icon: Icons.auto_stories_rounded,
         color: const Color(0xFF7C3AED),
         onTap: () => _open(const HisnScreen()),
@@ -545,8 +545,8 @@ class _RafiqTabState extends State<RafiqTab> {
       _RafiqGridTile(
         index: 5,
         title: 'التقويم',
-        value: '${todayH.hDay} $monthName',
-        subtitle: '${todayH.hYear} هـ',
+        value: '${todayH.hDay}',
+        subtitle: '$monthName ${todayH.hYear} هـ',
         icon: Icons.calendar_month_rounded,
         color: const Color(0xFF0F766E),
         onTap: () => _open(const HijriEventsScreen(initialTab: 0)),
@@ -1105,16 +1105,18 @@ class _RafiqGridTile extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Flexible(
+                        flex: 3,
                         child: Text(
                           title,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, height: 1.2),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       // الرقم جمب الكلمة مش تحتها
                       Flexible(
+                        flex: 2,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.centerEnd,
