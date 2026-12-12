@@ -7,10 +7,11 @@
 | | |
 |---|---|
 | اسم الحزمة | `com.au7md.thalab_app` |
-| الإصدار | `1.1.0` |
+| الإصدار في الكود | `1.1.1` (بناء `9300`) — من `pubspec.yaml` |
+| آخر إصدار منشور | `1.1.0` |
 | أقل إصدار أندرويد | 7.0 (API 24) |
 | هدف الإصدار | Android 16 (API 36) |
-| Flutter | 3.50.2 (مثبّت في متغير المستودع `FLUTTER_VERSION`) |
+| Flutter | 3.50.2 (مثبّت في ملفات الـworkflow) |
 
 ## الأقسام
 
@@ -19,9 +20,11 @@
 | **رفيق** | مواقيت الصلاة والأذان، المصحف، الأذكار، السبحة، اتجاه القبلة، التقويم الهجري |
 | **المعرض** | تصفّح الصور والفيديو، المفضلة، المشاركة، تصدير PDF |
 | **الصوتيات** | مشغّل موسيقى وقوائم تشغيل، تسجيل صوتي، قص المقاطع |
-| **المزيد** | أدوات سريعة، ركن الطلاب، بومودورو، متتبع العادات، خزنة الثعلب، الخزنة الجديدة، الإعدادات |
+| **المزيد** | أدوات سريعة، ركن الطلاب، بومودورو، متتبع العادات، الخزنة الموحّدة، الإعدادات |
 
 شاشة تعريفية عند أول تشغيل، وواجهة عربية بالكامل مع دعم RTL.
+
+طريقة العمل والقرارات في [`docs/WORKFLOW.md`](docs/WORKFLOW.md)، وقواعد المساهمة في [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## هيكل المشروع
 
@@ -42,14 +45,12 @@ tools/                   سكربتات مساعدة للبناء
 .github/workflows/       بناء الإصدارات
 ```
 
-ملفات Gradle **ليست** في المستودع: يولدها البناء بـ `flutter create` (انظر أدناه)، فلا تعدّل شيئًا منها هنا.
+ملفات Gradle و`AndroidManifest.xml` موجودة في المستودع تحت `android/` — عدّلها هناك مباشرة، ومفيش حاجة لـ`flutter create`.
 
 ## التشغيل محليًا
 
 ```bash
 flutter pub get
-# مرة واحدة: توليد ملفات أندرويد (لا تكتب فوق AndroidManifest أو MainActivity)
-flutter create --platforms=android --org com.au7md --project-name thalab_app .
 flutter run
 ```
 
@@ -59,17 +60,16 @@ flutter run
 
 كل بناء يتم من **Actions** بضغطة، وليس من جهاز:
 
-| المخرج | الـworkflow | الناتج |
-|---|---|---|
-| APK للتثبيت المباشر | `Build Thalab APK to Release` | ملف APK في **Releases** كنسخة تجريبية (pre-release) باسم `Test build N (1.1.0)` ووسم `test-N` |
-| AAB لمتجر جوجل بلاي | `Build Thalab AAB for Google Play` | ملف `.aab` كـ artifact في صفحة التشغيل |
+| الـworkflow | إيه اللي بيعمله |
+|---|---|
+| `CI` | على كل PR وكل دفع على `main`: `flutter analyze` + `flutter test` + فحص تنسيق استشاري + حارس ملفات (توقيع/zip/ملفات كبيرة). ده الفحص المطلوب قبل أي دمج. |
+| `Build signed release APK` | بإيد من تبويب Actions: يبني نسخة موقّعة (universal + نسخة لكل معمارية)، يتحقق منها، ويعمل **draft release** غير منشور. |
 
-### قواعد أرقام الإصدارات (مهمة)
-- **مصدر اسم الإصدار الوحيد هو `version:` في `pubspec.yaml`.** الـworkflows تقرأه منه وتستخدمه في `--build-name` وفي `--dart-define=APP_VERSION`، فاسم الإصدار في الـAPK وفي شاشة «عن المطور» داخل التطبيق لا يمكن أن يختلفا. لا تكتب رقم الإصدار يدويًا في أي ملف آخر.
-- **APK:** رقم البناء = رقم التشغيل (`run_number`) + 2000 لأن البناء مقسّم حسب المعمارية (arm64). إصدار 1.0.0 رقمه **2179**.
-- **AAB:** رقم البناء يُدخل يدويًا، ولازم يكون **أكبر من 2179** حتى يستطيع من ثبّت الـAPK أن يحدّث من المتجر. ابدأ من **5100**.
-- النسخ التجريبية تحمل وسم `test-N` (رقم التشغيل) وتُنشر كـ pre-release، وتُرفع فقط عند النشر الحقيقي.
-- كل بناء يتحقق من الـAPK نفسه: `versionName` المطلوب، ووجود مستقبلات الودجات في البيان، ووجود كلاسات الودجات في dex.
+### قواعد أرقام الإصدارات
+- **مصدر الإصدار الوحيد `version: X.Y.Z+BUILD` في `pubspec.yaml`.** الـworkflow بيقراه من هناك ويستخدمه في `--dart-define=APP_VERSION`/`APP_BUILD` وفي أسماء الملفات والـrelease، فمفيش رقم إصدار مكتوب بالإيد في أي ملف تاني.
+- **رقم البناء لازم يبقى أكبر من أعلى رقم متثبت عند المستخدمين**، وإلا أندرويد بيرفض التحديث فوق النسخة القديمة. مثال: 1.1.0 نزل بـ`9101` (arm64) و`9201` (universal)، فـ1.1.1 طلع بـ`9300`.
+- الـrelease بيتعمل **draft** دايمًا؛ النشر قرار أحمد بعد التجربة (التفاصيل في [`docs/RELEASE.md`](docs/RELEASE.md)).
+- تقارير البناء والتحقق بتتكتب في `release-notes/` وتترفع كـartifact في صفحة التشغيل — مش كوميت على `main`.
 
 ### أسرار التوقيع
 تُضبط مرة واحدة في **Settings → Secrets and variables → Actions**:
@@ -79,15 +79,9 @@ flutter run
 - بدونها يفشل البناء (إلا إذا فعّلت `allow_debug_signing`، والتوقيع بـdebug لا يسمح بالتحديث فوق نسخة مثبتة ولا يُقبل في المتاجر).
 - ملف الـkeystore نفسه **لا** يُرفع للمستودع أبدًا، وهو مضاف إلى `.gitignore`. احتفظ بنسخة منه ومن كلمات السر خارج الجهاز: بلا هذا الملف لا يمكن تحديث التطبيق بعد النشر.
 
-## تعديل الكود بالباتشات
-
-ارفع `patch-*.zip` في جذر المستودع ثم شغّل **Apply Patch**؛ يفكّ الملف فوق المشروع ويحفظه كـcommit على `main`، ويحذف الـzip. ملف `DELETE_FILES.txt` (مسار في كل سطر) يحذف ملفات. الـworkflow لا يلمس `.github/`.
-
-> تنبيه: هذا المسار يكتب على `main` مباشرة بلا مراجعة. استخدمه للتعديلات الصغيرة المعروفة فقط.
-
 ## قبل النشر على المتاجر
 
-- [ ] بناء AAB ورفعه أول مرة (رقم أكبر من 2179).
+- [ ] بناء AAB ورفعه أول مرة على Play (رقم البناء لازم يبقى أكبر من آخر رقم نزل للمستخدمين).
 - [ ] سياسة الخصوصية منشورة على رابط عام (https://au7md.github.io/thalab-legal/)، وتعبئة نموذج Data safety إن نُشر على Play.
 - [ ] مراجعة الأذونات الحساسة: الميكروفون، المنبّهات الدقيقة، استثناء البطارية، الموقع.
 - [ ] تثبيت أن التوقيع هو نفسه في كل بناء (البصمة `8B:63:84:E9…`).
@@ -95,9 +89,9 @@ flutter run
 - [x] صفحات المصحف المصوّرة تُنزَّل من GitHub Pages لمستودع [thalab-legal](https://github.com/au7md/thalab-legal) بصيغة WebP (‏1024px، ‏604 صفحة، تُبنى في CI من ملفات SVG لمصحف مجمع الملك فهد عبر quranpedia/quran-svg). حقوق الرسم لمجمع الملك فهد، ورخصة مساهمة quran.ws هي CC BY 4.0، والتفاصيل في [mushaf/NOTICE.md](https://github.com/au7md/thalab-legal/blob/main/mushaf/NOTICE.md). لا اعتماد على Quran.com.
 - [x] محتوى الخزنة (الملاحظات السرية وكبسولات الزمن) محفوظ **مشفّراً على الجهاز** بـAES-256-GCM، والمفتاح مشتق من رقم الخزنة عبر PBKDF2-HMAC-SHA256 (60 ألف دورة) ويُعاد لفّه عند تغيير الرقم بدل إعادة كتابة الملاحظات. عند أول فتح بعد التحديث يُرحَّل المحتوى القديم تلقائياً بلا فقد، وأي فشل في الفك لا يحذف شيئاً. فتح البصمة يحفظ المفتاح في تخزين Android الآمن (Keystore) ويُحذف عند إيقاف البصمة. لا شيء يخرج من الجهاز.
 
-## الخزنة الجديدة (صور وملفات)
+## الخزنة (ملاحظات وصور وملفات)
 
-قسم مستقل عن «خزنة الثعلب» القديمة، برقم سري من **6 أرقام**:
+خزنة واحدة في «المزيد» برقم سري من **6 أرقام**، فيها الملاحظات والحسابات والكبسولات والصور والملفات:
 
 - صور وملفات تختارها من الجهاز عبر نافذة النظام (بدون أي صلاحية تخزين)، تُشفَّر **قبل** حفظها على القرص بمفتاح مشتق من رقمك عبر PBKDF2-HMAC-SHA256 (100 ألف دورة) وAES-256-GCM، وتُقرأ نسخة مؤقتة عند المشاركة فقط ثم تُحذف.
 - مجلدات لتنظيم العناصر، ونقل أي عنصر بين المجلدات.
@@ -113,13 +107,13 @@ flutter run
 
 ```bash
 flutter pub get
-bash tools/copy_adhan_sounds.sh   # أصوات الأذان (18 ميجا) مش في الريبو
+bash tools/copy_adhan_sounds.sh   # ينسخ صوت الأذان المدمج إلى res/raw
 flutter build apk --release
 ```
 
-- خطوة نسخ الأذان ضرورية: `AdhanSystem.kt` بيقرأ الأصوات من `res/raw`، والملفات مستثناة من git.
+- خطوة نسخ الأذان ضرورية: `AdhanSystem.kt` بيقرأ الصوت من `res/raw`، والملف المنسوخ مش متتبَّع في git. الأصوات الاختيارية الباقية في `adhan_remote/` وبتتنزّل من داخل التطبيق.
 - التوقيع بيقرأ `android/key.properties` لو موجود، وإلا بيرجع لمفتاح debug.
-- `flutter analyze` لازم يفضل نضيف (صفر ملاحظات) و`flutter test test/vault2_test.dart` 25/25.
+- `flutter analyze` لازم يفضل نضيف و`flutter test` أخضر — نفس اللي الـCI بيعمله.
 
 ## الترخيص
 
@@ -127,4 +121,4 @@ flutter build apk --release
 
 ---
 
-**About (English):** Thalab is an Islamic Android app built with Flutter: prayer times and adhan, Quran, adhkar, qibla, Hijri calendar, plus a media gallery, audio player/recorder and everyday tools. Most features work offline: fonts are bundled and prayer times, adhan, adhkar and qibla are computed on the device. The app declares the INTERNET permission for two things only: a one-time, user-initiated download of the 604 illustrated Quran page images (about 54 MB, from android.quran.com / files.quran.app), stored on the device afterwards, and streaming the optional ambient focus sounds from cdn.pixabay.com. Social links open in the browser only when tapped. No accounts, no ads, no analytics; all user data stays on the device. No accounts, no ads, no analytics; all user data stays on the device.
+**About (English):** Thalab is an Islamic Android app built with Flutter: prayer times and adhan, Quran, adhkar, qibla, Hijri calendar, plus a media gallery, audio player/recorder and everyday tools. Most features work offline: fonts are bundled and prayer times, adhan, adhkar and qibla are computed on the device. The app declares the INTERNET permission for two things only: a one-time, user-initiated download of the 604 illustrated Quran page images from the project's own GitHub Pages, stored on the device afterwards, and streaming the optional ambient focus sounds from cdn.pixabay.com. Social links open in the browser only when tapped. No accounts, no ads, no analytics; all user data stays on the device.

@@ -5,7 +5,7 @@
 set -uo pipefail
 
 APK=${1:-build/app/outputs/flutter-apk/app-release.apk}
-OUT=${2:-release-notes/1.1.1-apk-report.txt}
+OUT=${2:-release-notes/apk-report.txt}
 # قائمة المعماريات المتوقعة في هذا الـAPK (للنسخ المقسومة: معمارية واحدة)
 EXPECT_ABIS=${3:-"arm64-v8a armeabi-v7a x86_64"}
 mkdir -p "$(dirname "$OUT")"
@@ -60,7 +60,7 @@ if [ -n "${BT:-}" ] && [ -x "$BT/aapt" ]; then
   say "--- badging (first 5 lines) ---"
   head -5 /tmp/badging.txt | while read -r l; do say "$l"; done
 else
-  NAME="1.1.1"
+  NAME=""
   fail "aapt غير موجود، لا يمكن قراءة badging"
 fi
 
