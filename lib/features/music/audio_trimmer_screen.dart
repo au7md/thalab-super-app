@@ -688,8 +688,9 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTapUp: (d) {
-              if (w > 0)
+              if (w > 0) {
                 _seekTo((d.localPosition.dx / w).clamp(0.0, 1.0) * _total);
+              }
             },
             onPanStart: (d) => _onPanStart(d, w),
             onPanUpdate: (d) => _onPanUpdate(d, w),

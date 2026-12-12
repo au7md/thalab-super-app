@@ -576,8 +576,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     final bottomPad =
         (Navigator.canPop(context) ? 24.0 : 110.0) + (hasMini ? 76.0 : 0.0);
     if (_tab == 1 && _folder == null) return _buildFolders(bottomPad);
-    if (_tab == 3 && _playlist == null && _smart == null)
+    if (_tab == 3 && _playlist == null && _smart == null) {
       return _buildPlaylists(bottomPad);
+    }
     if (tracks.isEmpty) return _buildEmpty();
     return RefreshIndicator(
       color: ThalabTheme.foxOrange,

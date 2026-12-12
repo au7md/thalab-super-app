@@ -127,8 +127,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
 
   Future<void> _askLocation() async {
     var p = await Geolocator.checkPermission();
-    if (p == LocationPermission.denied)
+    if (p == LocationPermission.denied) {
       p = await Geolocator.requestPermission();
+    }
     if (p == LocationPermission.deniedForever) {
       _toast('الموقع مرفوض نهائياً — يمكنك اختيار مدينتك يدوياً داخل التطبيق');
     }

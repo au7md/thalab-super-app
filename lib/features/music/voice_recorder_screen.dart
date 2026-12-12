@@ -106,8 +106,9 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     _prevPosSub = _preview.positionStream.listen((p) => _prevPos.value = p);
     SharedPreferences.getInstance().then((prefs) {
       final q = prefs.getInt('rec_quality_idx') ?? 1;
-      if (mounted)
+      if (mounted) {
         setState(() => _qualityIdx = q.clamp(0, _qualities.length - 1));
+      }
     });
     _loadRecordings();
   }
@@ -141,8 +142,9 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     final seenNames = <String>{};
     try {
       var granted = await _hub.invoke<bool>('hasAudioPermission') ?? true;
-      if (!granted)
+      if (!granted) {
         granted = await _hub.invoke<bool>('requestAudioPermission') ?? false;
+      }
       if (granted) {
         final raw = await AudioChannelHub.channel
             .invokeMethod<List<dynamic>>('getDeviceAudios');

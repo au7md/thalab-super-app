@@ -520,8 +520,9 @@ class MusicController extends ChangeNotifier {
   }
 
   void removeFromQueueAt(int orderIdx) {
-    if (orderIdx < 0 || orderIdx >= _order.length || orderIdx == _orderPos)
+    if (orderIdx < 0 || orderIdx >= _order.length || orderIdx == _orderPos) {
       return;
+    }
     final qIdx = _order[orderIdx];
     _queue.removeAt(qIdx);
     _order.removeAt(orderIdx);

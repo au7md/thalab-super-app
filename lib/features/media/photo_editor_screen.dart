@@ -280,11 +280,13 @@ Rect _resizeRect(Rect r, int hx, int hy, Offset d, Size b, double? ratio) {
   const minS = 48.0;
   double l = r.left, t = r.top, rt = r.right, bt = r.bottom;
   if (hx == -1) l = (l + d.dx).clamp(0.0, math.max(0.0, rt - minS)).toDouble();
-  if (hx == 1)
+  if (hx == 1) {
     rt = (rt + d.dx).clamp(math.min(b.width, l + minS), b.width).toDouble();
+  }
   if (hy == -1) t = (t + d.dy).clamp(0.0, math.max(0.0, bt - minS)).toDouble();
-  if (hy == 1)
+  if (hy == 1) {
     bt = (bt + d.dy).clamp(math.min(b.height, t + minS), b.height).toDouble();
+  }
   if (ratio != null) {
     double w = rt - l, h = bt - t;
     if (hy == 0) {
@@ -305,8 +307,9 @@ Rect _resizeRect(Rect r, int hx, int hy, Offset d, Size b, double? ratio) {
         bt = t + h;
       }
     }
-    if (l < -0.5 || t < -0.5 || rt > b.width + 0.5 || bt > b.height + 0.5)
+    if (l < -0.5 || t < -0.5 || rt > b.width + 0.5 || bt > b.height + 0.5) {
       return r;
+    }
     if ((rt - l) < minS || (bt - t) < minS) return r;
   }
   return Rect.fromLTRB(l, t, rt, bt);

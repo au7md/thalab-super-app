@@ -234,8 +234,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
         final want =
             silent ? math.max(_allAssets.length, _pageSize) : _pageSize;
         final end = math.min(total, want);
-        if (end > 0)
+        if (end > 0) {
           loaded = await allPath.getAssetListRange(start: 0, end: end);
+        }
       }
 
       // لو الفهرس لسه ما شافش أصل اتحفظ دلوقتي، نحتفظ بيه في القائمة
@@ -950,8 +951,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
           icon: Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
           color: _cardBg,
           onSelected: (v) {
-            if (v == 'cols')
+            if (v == 'cols') {
               _setColumns(_gridColumns >= 5 ? 2 : _gridColumns + 1);
+            }
             if (v == 'refresh') _loadAssets();
             if (v == 'select') {
               setState(() => _isSelectionMode = true);
@@ -993,8 +995,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
     // لو المحتوى المفلتر (فيديوهات/بحث...) أقصر من الشاشة نكمّل التحميل تلقائيًا
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || showAlbums || _loadingMore || !_hasMoreToLoad) return;
-      if (_scroll.hasClients && _scroll.position.maxScrollExtent < 700)
+      if (_scroll.hasClients && _scroll.position.maxScrollExtent < 700) {
         _loadMore();
+      }
     });
     final groups = (!showAlbums && list.isNotEmpty && !_flatSort)
         ? _groupByDay(list)
@@ -1299,8 +1302,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
               ),
               onPressed: () async {
                 final ps = await PhotoManager.requestPermissionExtend();
-                if (!ps.isAuth && !ps.hasAccess)
+                if (!ps.isAuth && !ps.hasAccess) {
                   await PhotoManager.openSetting();
+                }
                 _loadAssets();
               },
               icon: const Icon(Icons.lock_open_rounded),
