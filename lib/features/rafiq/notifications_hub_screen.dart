@@ -415,17 +415,19 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
     );
   }
 
-  Widget _card({required Widget child, EdgeInsetsGeometry? padding}) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: padding ?? const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: theme.dividerColor),
+  Widget _card({
+    required Widget child,
+    EdgeInsetsGeometry? padding,
+    CardKind? kind,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: ThalabCard(
+        kind: kind,
+        radius: 22,
+        padding: padding ?? const EdgeInsets.all(14),
+        child: child,
       ),
-      child: child,
     );
   }
 
@@ -869,18 +871,21 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
     required bool value,
     required ValueChanged<bool> onChanged,
     VoidCallback? onTimeTap,
+    CardKind? kind,
   }) {
+    final accent = kind?.color(context) ?? ThalabTheme.foxOrange;
     return _card(
+      kind: kind,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: ThalabTheme.foxOrange.withValues(alpha: 0.10),
+              color: accent.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: ThalabTheme.foxOrange, size: 20),
+            child: Icon(icon, color: accent, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -901,12 +906,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               tooltip: 'تغيير الموعد',
               visualDensity: VisualDensity.compact,
               onPressed: onTimeTap,
-              icon: Icon(Icons.schedule_rounded,
-                  color: ThalabTheme.foxOrange, size: 20),
+              icon: Icon(Icons.schedule_rounded, color: accent, size: 20),
             ),
           Switch(
             value: value,
-            activeThumbColor: ThalabTheme.foxOrange,
+            activeThumbColor: accent,
             onChanged: (v) {
               Haptics.selectionClick();
               onChanged(v);
@@ -991,6 +995,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             _reminderTile(
               title: 'أذكار الصباح',
               subtitle: 'يومياً ${_timeAr(_mH, _mM)}',
+              kind: CardKind.hisn,
               icon: Icons.wb_sunny_outlined,
               value: _azkarMorning,
               onChanged: (v) {
@@ -1006,6 +1011,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             _reminderTile(
               title: 'أذكار المساء',
               subtitle: 'يومياً ${_timeAr(_eH, _eM)}',
+              kind: CardKind.hisn,
               icon: Icons.nights_stay_outlined,
               value: _azkarEvening,
               onChanged: (v) {
@@ -1021,6 +1027,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             _reminderTile(
               title: 'أذكار النوم',
               subtitle: 'يومياً ${_timeAr(_sH, _sM)}',
+              kind: CardKind.hisn,
               icon: Icons.dark_mode_outlined,
               value: _azkarSleep,
               onChanged: (v) {
@@ -1036,6 +1043,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             _reminderTile(
               title: 'الورد القرآني اليومي',
               subtitle: 'يومياً ${_timeAr(_wH, _wM)} لمتابعة الختمة',
+              kind: CardKind.quran,
               icon: Icons.menu_book_rounded,
               value: _wird,
               onChanged: (v) {
@@ -1051,6 +1059,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             _reminderTile(
               title: 'المناسبات الهجرية والأيام البيض',
               subtitle: 'عاشوراء، رمضان، عرفة، والعيدين',
+              kind: CardKind.calendar,
               icon: Icons.event_available_rounded,
               value: _hijriEvents,
               onChanged: (v) {

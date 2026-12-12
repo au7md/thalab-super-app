@@ -125,6 +125,13 @@ void main() {
   shots('16-learn', () => shell(const LearnScreen()));
   shots('17-duas', () => shell(const DuasScreen()));
   shots('18-event-prep', () => shell(const EventPrepScreen()));
+  // المركز طويل: لقطة كاملة عشان بلاطات التذكير تبان كلها.
+  testWidgets(
+      skip: !runGoldens,
+      '09b-notifications-full light',
+      (t) => capture(t, shell(const NotificationsHubScreen()),
+          '09b-notifications-full-light',
+          height: 4200));
   shots('11-hisn', () => shell(const HisnScreen()));
   shots('10-mushaf-offline',
       () => shell(const MushafOfflineScreen(debugPages: <int>{})));
