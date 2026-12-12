@@ -1,6 +1,6 @@
 Release: Thalab 1.1.1  (tag v1.1.1)
 draft:   true
-url:     https://github.com/au7md/thalab-super-app/releases/tag/untagged-cfa9167fb7cf284ec986
+url:     https://github.com/au7md/thalab-super-app/releases/tag/untagged-788288f8635254e4be15
 
 assets:
   Thalab-1.1.1-arm64-v8a.apk  32385463 bytes  null
