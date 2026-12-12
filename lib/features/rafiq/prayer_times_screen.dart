@@ -281,7 +281,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final nextPrayer = pt?.nextPrayer() ?? Prayer.none;
     DateTime? nextTime = pt?.timeForPrayer(nextPrayer);
     if (nextPrayer == Prayer.none && pt != null) {
-      nextTime = pt.fajr.add(const Duration(days: 1));
+      nextTime = tomorrowFajr(pt, DateTime.now());
     }
     final remaining = nextTime != null ? nextTime.difference(DateTime.now()) : Duration.zero;
     final todayH = HijriCalendar.fromDate(DateTime.now().add(Duration(days: _hijriOffset)));
@@ -601,7 +601,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       case 'maghrib':
         return pt.isha;
       default:
-        return pt.fajr.add(const Duration(days: 1));
+        return tomorrowFajr(pt, DateTime.now());
     }
   }
 
@@ -790,7 +790,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final duhaEnd = pt?.dhuhr.subtract(const Duration(minutes: 15));
     DateTime? lastThirdNight;
     if (pt != null) {
-      final nextFajr = pt.fajr.add(const Duration(days: 1));
+      final nextFajr = tomorrowFajr(pt, DateTime.now());
       final nightDuration = nextFajr.difference(pt.maghrib);
       lastThirdNight = nextFajr.subtract(Duration(minutes: (nightDuration.inMinutes / 3).round()));
     }

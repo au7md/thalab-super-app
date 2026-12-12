@@ -46,3 +46,13 @@ String activeMethodLabel(double lat, double lng) {
   }
   return key;
 }
+
+/// فجر الغد محسوبًا فعليًا لتاريخ الغد، لا فجر اليوم + 24 ساعة
+/// (يختلف بدقيقة تقريبًا يوميًا، وبساعة كاملة عشية انتقال التوقيت الصيفي).
+/// بناء تاريخ الغد بالمكوّنات يزيل أيضًا هشاشة الإضافة المطلقة قرب
+/// منتصف ليل الانتقال.
+DateTime tomorrowFajr(PrayerTimes today, DateTime now) => PrayerTimes(
+      today.coordinates,
+      DateComponents.from(DateTime(now.year, now.month, now.day + 1)),
+      today.calculationParameters,
+    ).fajr;

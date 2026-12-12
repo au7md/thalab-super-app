@@ -20,7 +20,10 @@ const int ramadanPagesTotal = 604;
 const int ramadanMonth = 9;
 const int ramadanDaysCount = 30;
 
-/// أيام متبقية على أول رمضان (صفر لو رمضان الآن).
+/// أيام متبقية على أول رمضان القادم.
+/// صفر في أول رمضان نفسه فقط؛ وداخل رمضان بعد يومه الأول (أو بعده)
+/// تُحسب حتى رمضان العام التالي، فعلى المستدعي فحص الشهر بنفسه
+/// إن أراد معاملة «رمضان الآن» معاملة خاصة.
 int ramadanDaysUntil(HijriCalendar today, int hijriOffset) {
   final now = DateTime.now().add(Duration(days: hijriOffset));
   var targetYear = today.hYear;
@@ -131,7 +134,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     if (now.isBefore(pt.maghrib)) {
       return (label: 'متبقي على الإفطار', target: pt.maghrib);
     }
-    return (label: 'متبقي على الإمساك', target: pt.fajr.add(const Duration(days: 1)));
+    return (label: 'متبقي على الإمساك', target: tomorrowFajr(pt, now));
   }
 
   String _countdown(DateTime target) {
