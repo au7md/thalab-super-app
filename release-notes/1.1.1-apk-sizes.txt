@@ -1,4 +1,12 @@
-أحجام نسخ 1.1.1 (2026-12-12T05:44Z)
+أحجام نسخ 1.1.1 (2026-12-12T06:31Z)
 
+Thalab-1.1.1-arm64-v8a.apk                   32385511 bytes    30.9 MB  6d754a0afc80b392d7dccbf112b827c47f93f04cce9e161972947c33cdf3539a
+Thalab-1.1.1-armeabi-v7a.apk                 31135971 bytes    29.7 MB  d22f74e3ee9e1f6fbe325a5d02a4af5c99a3d26d8523d5b8ef9876cc8985ba96
+Thalab-1.1.1-universal.apk                   83559973 bytes    79.7 MB  e50b1ddbe3561ae301a4cd494f0032758f8f7e666ccf3b423c5cf8ab8f90bbaf
+Thalab-1.1.1-x86_64.apk                      33817531 bytes    32.2 MB  8ac0adb9d63e9b32e982c640017abe9da79d9509f34009bf9b1301f6a8d2134e
 
 ملفات lib داخل كل نسخة:
+  Thalab-1.1.1-arm64-v8a.apk: 4 ملف
+  Thalab-1.1.1-armeabi-v7a.apk: 4 ملف
+  Thalab-1.1.1-universal.apk: 12 ملف
+  Thalab-1.1.1-x86_64.apk: 4 ملف
