@@ -89,16 +89,22 @@ class _PressableScaleState extends State<PressableScale> {
   @override
   Widget build(BuildContext context) {
     Widget result = Semantics(
+      container: true,
       button: true,
       enabled: _enabled,
       label: widget.semanticLabel,
       onTap: widget.onTap == null ? null : _handleTap,
       onLongPress: widget.onLongPress,
       child: GestureDetector(
+        // عقدة الزر الدلالية أعلاه هي المعلنة؛ عقدة GestureDetector
+        // الخاصة كانت ستفصل التسمية عن الزر.
+        excludeFromSemantics: true,
         behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _set(true),
-        onTapUp: (_) => _set(false),
-        onTapCancel: () => _set(false),
+        // بلا onTap لا نركّب معالجات لمس أصلًا، وإلا ظهر إجراء نقر
+        // دلالي مضلل لزر معطّل أو ضغط مطوّل فقط.
+        onTapDown: widget.onTap == null ? null : (_) => _set(true),
+        onTapUp: widget.onTap == null ? null : (_) => _set(false),
+        onTapCancel: widget.onTap == null ? null : () => _set(false),
         onTap: widget.onTap == null ? null : _handleTap,
         onLongPress: widget.onLongPress,
         child: AnimatedScale(
@@ -112,10 +118,6 @@ class _PressableScaleState extends State<PressableScale> {
         ),
       ),
     );
-    // بلا تسمية صريحة: نصوص البطاقة نفسها هي تسمية الزر المدمجة.
-    if (widget.semanticLabel == null) {
-      result = MergeSemantics(child: result);
-    }
     return FocusableActionDetector(
       enabled: _enabled,
       mouseCursor: _enabled ? SystemMouseCursors.click : MouseCursor.defer,

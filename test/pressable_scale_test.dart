@@ -1,6 +1,8 @@
 // دلالات PressableScale: زر معلن لقارئ الشاشة، قابل للتفعيل دلاليًا
 // وبلوحة المفاتيح، ومعطّل معلن عند غياب أي إجراء — من غير تغيير بصري.
 
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -35,11 +37,11 @@ void main() {
     expect(node.flagsCollection.isEnabled, Tristate.isTrue);
     expect(node.label, contains('الأذكار'));
     expect(node.label, contains('أذكار الصباح والمساء'));
-    expect(node.hasAction(SemanticsAction.tap), isTrue);
-    expect(node.hasAction(SemanticsAction.longPress), isFalse);
+    expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    expect(node.getSemanticsData().hasAction(SemanticsAction.longPress), isFalse);
 
     t.semantics.performAction(
-      find.bySemanticsLabel(RegExp('الأذكار')),
+      find.semantics.byLabel(RegExp('الأذكار')),
       SemanticsAction.tap,
     );
     await t.pump();
@@ -62,10 +64,10 @@ void main() {
     final node = t.getSemantics(find.bySemanticsLabel('الإشعارات'));
     expect(node.label, 'الإشعارات');
     expect(node.flagsCollection.isButton, isTrue);
-    expect(node.hasAction(SemanticsAction.tap), isTrue);
+    expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
 
     t.semantics.performAction(
-      find.bySemanticsLabel('الإشعارات'),
+      find.semantics.byLabel('الإشعارات'),
       SemanticsAction.tap,
     );
     await t.pump();
@@ -85,8 +87,8 @@ void main() {
     final node = t.getSemantics(find.bySemanticsLabel('غير متاح'));
     expect(node.flagsCollection.isButton, isTrue);
     expect(node.flagsCollection.isEnabled, Tristate.isFalse);
-    expect(node.hasAction(SemanticsAction.tap), isFalse);
-    expect(node.hasAction(SemanticsAction.longPress), isFalse);
+    expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+    expect(node.getSemanticsData().hasAction(SemanticsAction.longPress), isFalse);
     handle.dispose();
   });
 
@@ -103,11 +105,11 @@ void main() {
 
     final node = t.getSemantics(find.bySemanticsLabel('صورة'));
     expect(node.flagsCollection.isEnabled, Tristate.isTrue);
-    expect(node.hasAction(SemanticsAction.tap), isFalse);
-    expect(node.hasAction(SemanticsAction.longPress), isTrue);
+    expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+    expect(node.getSemanticsData().hasAction(SemanticsAction.longPress), isTrue);
 
     t.semantics.performAction(
-      find.bySemanticsLabel('صورة'),
+      find.semantics.byLabel('صورة'),
       SemanticsAction.longPress,
     );
     await t.pump();
