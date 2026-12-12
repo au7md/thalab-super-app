@@ -5,7 +5,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/adhkar_data.dart';
 import '../../core/ui_kit.dart';
 
-/// حصن المسلم: الأذكار مجمّعة حسب الباب، مع بحث وتكبير وتصغير للنص.
+/// مختارات من حصن المسلم (أبواب يومية مختارة، لا الكتاب كاملًا):
+/// الأذكار مجمّعة حسب الباب، مع بحث وتكبير وتصغير للنص.
 class HisnScreen extends StatefulWidget {
   const HisnScreen({super.key});
 
@@ -48,7 +49,7 @@ class _HisnScreenState extends State<HisnScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('حصن المسلم')),
+      appBar: AppBar(title: const Text('مختارات من حصن المسلم')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
         children: [

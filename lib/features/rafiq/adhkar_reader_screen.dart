@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_data.dart';
+import '../../core/adhkar_progress.dart';
 import '../../core/haptics.dart';
 import '../../core/ui_kit.dart';
 
@@ -62,7 +63,12 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
 
   Future<void> _save(int v) async {
     final p = await SharedPreferences.getInstance();
-    await p.setInt(_storeKey, v);
+    // حفظ موحّد: بانر رفيق وعادة الأذكار يحتسبان قراءة هذا القارئ.
+    await AdhkarProgress.recordCategoryDone(
+      p,
+      categoryKey: widget.categoryKey,
+      doneCount: v,
+    );
   }
 
   void _tapCurrent() {
@@ -154,7 +160,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                     ),
                     child: KeyedSubtree(
                       key: ValueKey('current_$_doneCount'),
-                      child: _currentCard(_doneCount, widget.items[_doneCount], total),
+                      child: _currentCard(
+                          _doneCount, widget.items[_doneCount], total),
                     ),
                   ),
                 const SizedBox(height: 14),
@@ -192,22 +199,26 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               decoration: BoxDecoration(
                 color: theme.cardColor,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: widget.accent.withValues(alpha: 0.25)),
+                border:
+                    Border.all(color: widget.accent.withValues(alpha: 0.25)),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.check_circle_rounded, color: widget.accent, size: 18),
+                  Icon(Icons.check_circle_rounded,
+                      color: widget.accent, size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'تم قراءة $_doneCount ${_doneCount == 1 ? 'ذكر' : 'أذكار'}',
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w800, fontSize: 13),
                     ),
                   ),
                   AnimatedRotation(
                     turns: _doneOpen ? 0.5 : 0,
                     duration: const Duration(milliseconds: 300),
-                    child: Icon(Icons.expand_more_rounded, color: widget.accent),
+                    child:
+                        Icon(Icons.expand_more_rounded, color: widget.accent),
                   ),
                 ],
               ),
@@ -253,12 +264,14 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               Expanded(
                 child: Text(
                   'تم $_doneCount من $total',
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, fontSize: 13.5),
                 ),
               ),
               Text(
                 '${(ratio * 100).round()}%',
-                style: TextStyle(fontWeight: FontWeight.w900, color: widget.accent),
+                style: TextStyle(
+                    fontWeight: FontWeight.w900, color: widget.accent),
               ),
             ],
           ),
@@ -300,7 +313,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             Expanded(
               child: Text(
                 'الذكر ${i + 1} · تمّ',
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: Color(0xFF5B4A2A)),
+                style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    color: Color(0xFF5B4A2A)),
               ),
             ),
             Text(
@@ -327,7 +343,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         ),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
-          BoxShadow(color: _gold1.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8)),
+          BoxShadow(
+              color: _gold1.withValues(alpha: 0.35),
+              blurRadius: 18,
+              offset: const Offset(0, 8)),
         ],
       ),
       child: Column(
@@ -338,18 +357,21 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               Expanded(
                 child: Text(
                   'الذكر ${i + 1} من $total',
-                  style: const TextStyle(color: _ink, fontWeight: FontWeight.w900, fontSize: 13),
+                  style: const TextStyle(
+                      color: _ink, fontWeight: FontWeight.w900, fontSize: 13),
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.45),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   '${item.count} ${item.count == 1 ? 'مرة' : 'مرات'}',
-                  style: const TextStyle(color: _ink, fontSize: 11.5, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                      color: _ink, fontSize: 11.5, fontWeight: FontWeight.w800),
                 ),
               ),
             ],
@@ -384,7 +406,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
           children: [
             Text(
               'الذكر ${i + 1} من $total',
-              style: TextStyle(color: muted, fontSize: 12, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                  color: muted, fontSize: 12, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
             if (paras.isNotEmpty)
@@ -393,7 +416,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.amiri(fontSize: _font * 0.85, height: 1.9, color: muted),
+                style: GoogleFonts.amiri(
+                    fontSize: _font * 0.85, height: 1.9, color: muted),
               ),
           ],
         ),
@@ -424,12 +448,16 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Expanded(child: Container(height: 1, color: _ink.withValues(alpha: 0.2))),
+          Expanded(
+              child: Container(height: 1, color: _ink.withValues(alpha: 0.2))),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text('✦', style: TextStyle(color: _ink.withValues(alpha: 0.5), fontSize: 12)),
+            child: Text('✦',
+                style: TextStyle(
+                    color: _ink.withValues(alpha: 0.5), fontSize: 12)),
           ),
-          Expanded(child: Container(height: 1, color: _ink.withValues(alpha: 0.2))),
+          Expanded(
+              child: Container(height: 1, color: _ink.withValues(alpha: 0.2))),
         ],
       ),
     );
@@ -459,12 +487,16 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             const SizedBox(height: 8),
             const Text(
               'أتممت هذه الأذكار',
-              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: 10),
             TextButton(
               onPressed: _reset,
-              child: const Text('إعادة من البداية', style: TextStyle(color: Colors.white)),
+              child: const Text('إعادة من البداية',
+                  style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -487,7 +519,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             gradient: const LinearGradient(colors: [_gold1, _gold2]),
             borderRadius: BorderRadius.circular(22),
             boxShadow: [
-              BoxShadow(color: _gold1.withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6)),
+              BoxShadow(
+                  color: _gold1.withValues(alpha: 0.3),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6)),
             ],
           ),
           child: Row(
@@ -502,7 +537,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                 ),
                 child: Text(
                   '$remaining',
-                  style: const TextStyle(color: _ink, fontSize: 20, fontWeight: FontWeight.w900),
+                  style: const TextStyle(
+                      color: _ink, fontSize: 20, fontWeight: FontWeight.w900),
                 ),
               ),
               const SizedBox(width: 14),
@@ -513,13 +549,17 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   children: [
                     const Text(
                       'اضغط للتسبيح',
-                      style: TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w900),
+                      style: TextStyle(
+                          color: _ink,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900),
                     ),
                     Text(
                       'الذكر ${_doneCount + 1} · المتبقي $remaining من ${item.count}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: _ink.withValues(alpha: 0.75), fontSize: 11.5),
+                      style: TextStyle(
+                          color: _ink.withValues(alpha: 0.75), fontSize: 11.5),
                     ),
                   ],
                 ),

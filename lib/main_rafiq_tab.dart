@@ -535,9 +535,9 @@ class _RafiqTabState extends State<RafiqTab> {
       ),
       _RafiqGridTile(
         index: 4,
-        title: 'حصن المسلم',
+        title: 'مختارات من حصن المسلم',
         value: 'كامل',
-        subtitle: 'أذكار اليوم والليلة',
+        subtitle: 'أبواب يومية مختارة',
         icon: Icons.auto_stories_rounded,
         color: const Color(0xFF7C3AED),
         onTap: () => _open(const HisnScreen()),
