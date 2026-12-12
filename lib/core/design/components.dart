@@ -232,28 +232,34 @@ class ThalabScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Row مش Stack: الرجوع على اليمين والأدوات على الشمال بمساحة محفوظة،
+    // فالعنوان في النص ومفيش حاجة بتتقص لو الأدوات كتير.
     return SizedBox(
       height: 52,
-      child: Stack(
-        alignment: Alignment.center,
+      child: Row(
         children: [
-          Text(title,
-              style: ThalabType.h2.copyWith(color: ThalabPalette.ink(context))),
           if (showBack)
-            PositionedDirectional(
-              start: ThalabSpace.x1,
-              child: IconButton(
-                tooltip: 'رجوع',
-                icon: Icon(Icons.arrow_forward_rounded,
-                    color: ThalabPalette.ink(context)),
-                onPressed: () => Navigator.maybePop(context),
-              ),
+            IconButton(
+              tooltip: 'رجوع',
+              icon: Icon(Icons.arrow_forward_rounded,
+                  color: ThalabPalette.ink(context)),
+              onPressed: () => Navigator.maybePop(context),
+            )
+          else
+            const SizedBox(width: 48),
+          Expanded(
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ThalabType.h2.copyWith(color: ThalabPalette.ink(context)),
             ),
-          if (actions.isNotEmpty)
-            PositionedDirectional(
-              end: ThalabSpace.x1,
-              child: Row(mainAxisSize: MainAxisSize.min, children: actions),
-            ),
+          ),
+          if (actions.isEmpty)
+            const SizedBox(width: 48)
+          else
+            Row(mainAxisSize: MainAxisSize.min, children: actions),
         ],
       ),
     );
