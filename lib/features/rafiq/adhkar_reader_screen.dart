@@ -154,7 +154,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                     ),
                     child: KeyedSubtree(
                       key: ValueKey('current_$_doneCount'),
-                      child: _currentCard(_doneCount, total),
+                      child: _currentCard(_doneCount, widget.items[_doneCount], total),
                     ),
                   ),
                 const SizedBox(height: 14),
