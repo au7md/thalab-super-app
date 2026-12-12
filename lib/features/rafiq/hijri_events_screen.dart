@@ -10,7 +10,6 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:adhan/adhan.dart';
 import '../../core/prayer_calc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../core/fox_mascot.dart';
 import '../../core/design/components.dart';
 import '../../core/design/tokens.dart';
 import '../../core/theme.dart';
@@ -281,8 +280,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
-                    const FoxMascot(
-                        size: 42, mood: FoxMood.praying, showBadge: false),
+                    ThalabIconChip(
+                        icon: Icons.nights_stay_rounded,
+                        color: DomainHue.calendar.of(context),
+                        size: 42),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
@@ -297,7 +298,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           Text(
                             todayH.hMonth == ramadanMonth
                                 ? 'اليوم ${todayH.hDay} من رمضان • الإمساكية والورد والعبادات'
-                                : 'متبقي ${ramadanDaysUntil(todayH, _hijriOffset)} يوم على رمضان • الإمساكية والعبادات',
+                                : 'متبقي ${ramadanDaysUntil(todayH, _hijriOffset)} يوم على رمضان • مواقيت اليوم والاستعداد',
                             style: TextStyle(
                                 color: ThalabPalette.inkSecondary(context),
                                 fontSize: 11.5),
@@ -390,10 +391,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   Flexible(
                       child: Row(
                     children: [
-                      FoxMascot(
+                      ThalabIconChip(
+                        icon: Icons.nights_stay_rounded,
+                        color: DomainHue.calendar.of(context),
                         size: 34,
-                        mood: isWhiteDay ? FoxMood.happy : FoxMood.praying,
-                        showBadge: false,
                       ),
                       const SizedBox(width: 8),
                       Flexible(

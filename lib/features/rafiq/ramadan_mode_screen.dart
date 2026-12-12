@@ -12,7 +12,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/components.dart';
 import '../../core/design/tokens.dart';
-import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/ui_kit.dart';
@@ -133,19 +132,19 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   }
 
   /// الوقت المتبقي للإمساك أو الإفطار، مع اسم الحدث.
-  ({String label, DateTime target}) _nextEvent() {
+  ({String label, DateTime target}) _nextEvent({bool fasting = true}) {
     final pt = _pt!;
     final now = DateTime.now();
+    // برّه رمضان مفيش إمساك ولا إفطار، فالعدّاد بيقول اسم الوقت اللي جاي.
+    final fajrLabel = fasting ? 'متبقي على الإمساك' : 'متبقي على الفجر';
+    final maghribLabel = fasting ? 'متبقي على الإفطار' : 'متبقي على المغرب';
     if (now.isBefore(pt.fajr)) {
-      return (label: 'متبقي على الإمساك', target: pt.fajr);
+      return (label: fajrLabel, target: pt.fajr);
     }
     if (now.isBefore(pt.maghrib)) {
-      return (label: 'متبقي على الإفطار', target: pt.maghrib);
+      return (label: maghribLabel, target: pt.maghrib);
     }
-    return (
-      label: 'متبقي على الإمساك',
-      target: pt.fajr.add(const Duration(days: 1))
-    );
+    return (label: fajrLabel, target: pt.fajr.add(const Duration(days: 1)));
   }
 
   String _countdown(DateTime target) {
@@ -181,12 +180,25 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               children: [
                 _header(inRamadan, dayNo, daysLeft),
                 const SizedBox(height: 12),
-                if (_pt != null) _imsakiaCard(),
+                if (_pt != null) _imsakiaCard(inRamadan),
                 const SizedBox(height: 12),
-                if (inRamadan) _wirdCard(startPage, endPage, perDay, dayNo),
-                if (inRamadan) const SizedBox(height: 12),
-                if (inRamadan) _trackerCard(dayNo),
-                if (!inRamadan) _beforeRamadanNote(),
+                if (!inRamadan) ...[
+                  _readinessCard(),
+                  const SizedBox(height: 12),
+                ],
+                if (inRamadan)
+                  _wirdCard(startPage, endPage, perDay, dayNo)
+                else
+                  _locked(
+                      _wirdCard(1, perDay, perDay, 1),
+                      'ورد الختمة بيفتح أول يوم رمضان، وبيتقسم على 30 يوم '
+                      'من صفحة 1 لـ$perDay'),
+                const SizedBox(height: 12),
+                if (inRamadan)
+                  _trackerCard(dayNo)
+                else
+                  _locked(_trackerCard(1),
+                      'متتبع الصيام والقيام والصدقة بيفتح أول يوم رمضان'),
               ],
             ),
     );
@@ -201,7 +213,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       padding: const EdgeInsets.all(18),
       child: Row(
         children: [
-          const FoxMascot(size: 56, mood: FoxMood.praying, showBadge: false),
+          ThalabIconChip(
+              icon: Icons.nights_stay_rounded,
+              color: DomainHue.calendar.of(context),
+              size: 56),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -228,8 +243,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     );
   }
 
-  Widget _imsakiaCard() {
-    final next = _nextEvent();
+  /// جوه رمضان دي إمساكية اليوم؛ برّه رمضان الأرقام هي مواقيت النهارده،
+  /// فالعنوان بيقول كده بصراحة بدل ما يدّعي إنها إمساكية.
+  Widget _imsakiaCard(bool inRamadan) {
+    final next = _nextEvent(fasting: inRamadan);
     final pt = _pt!;
     return ThalabCard(
       kind: CardKind.calendar,
@@ -237,18 +254,19 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('الإمساكية',
-              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+          Text(inRamadan ? 'الإمساكية' : 'مواقيت اليوم',
+              style:
+                  const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
-                  child: _timeTile('الإمساك (الفجر)', _fmt(pt.fajr),
-                      ThalabPalette.accent(context))),
+                  child: _timeTile(inRamadan ? 'الإمساك (الفجر)' : 'الفجر',
+                      _fmt(pt.fajr), ThalabPalette.accent(context))),
               const SizedBox(width: 10),
               Expanded(
-                  child: _timeTile('الإفطار (المغرب)', _fmt(pt.maghrib),
-                      DomainHue.calendar.of(context))),
+                  child: _timeTile(inRamadan ? 'الإفطار (المغرب)' : 'المغرب',
+                      _fmt(pt.maghrib), DomainHue.calendar.of(context))),
             ],
           ),
           const SizedBox(height: 14),
@@ -442,14 +460,107 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     );
   }
 
-  Widget _beforeRamadanNote() {
+  /// حاجة لسه مفتتحتش: بتظهر بشكلها الحقيقي بس باهتة، وتحتها سبب واضح
+  /// بدل ما تختفي وتسيب الشاشة نصها فاضي.
+  Widget _locked(Widget child, String reason) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Opacity(opacity: 0.45, child: IgnorePointer(child: child)),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: 8, start: 6),
+          child: Row(
+            children: [
+              Icon(Icons.lock_clock_rounded,
+                  size: 13, color: ThalabPalette.inkTertiary(context)),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  reason,
+                  style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.5,
+                      color: ThalabPalette.inkTertiary(context)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// استعداد رمضان: حاجات حقيقية تتعمل دلوقتي، مش مكان فاضي.
+  Widget _readinessCard() {
+    final hue = DomainHue.calendar.of(context);
+    final rows = <({IconData icon, String title, String sub, AppRoute to})>[
+      (
+        icon: Icons.menu_book_rounded,
+        title: 'وردك من القرآن',
+        sub: 'اختار هدف الختمة قبل ما الشهر يبدأ',
+        to: AppRoute.quran
+      ),
+      (
+        icon: Icons.auto_stories_rounded,
+        title: 'أذكار الصباح والمساء',
+        sub: 'ثبّت ورد الأذكار من دلوقتي',
+        to: AppRoute.adhkar
+      ),
+      (
+        icon: Icons.notifications_active_rounded,
+        title: 'تنبيهات رمضان',
+        sub: 'السحور والإفطار قبل معادهم',
+        to: AppRoute.notificationsHub
+      ),
+    ];
     return ThalabCard(
       kind: CardKind.calendar,
-      padding: const EdgeInsets.all(16),
-      child: Text(
-        'الورد اليومي ومتتبع الصيام والقيام والصدقة بيفتحوا تلقائياً أول يوم في رمضان.',
-        style:
-            TextStyle(fontSize: 12.5, height: 1.6, color: thalabMuted(context)),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('استعدادك لرمضان',
+              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+          const SizedBox(height: 4),
+          Text('ثلاث حاجات تخلصها دلوقتي وتبقى جاهز أول يوم',
+              style: TextStyle(
+                  fontSize: 11.5, color: ThalabPalette.inkTertiary(context))),
+          const SizedBox(height: 8),
+          for (final r in rows)
+            InkWell(
+              borderRadius: BorderRadius.circular(ThalabRadius.inner),
+              onTap: () => AppRoutes.push(context, r.to),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                child: Row(
+                  children: [
+                    ThalabIconChip(icon: r.icon, color: hue, size: 34),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(r.title,
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  color: ThalabPalette.ink(context))),
+                          Text(r.sub,
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  color: ThalabPalette.inkTertiary(context))),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_left_rounded,
+                        textDirection: TextDirection.ltr,
+                        size: 18,
+                        color: ThalabPalette.inkTertiary(context)),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

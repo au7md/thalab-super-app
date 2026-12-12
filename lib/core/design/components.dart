@@ -219,8 +219,8 @@ class ThalabIconChip extends StatelessWidget {
         color: background ?? (filled ? color : color.withValues(alpha: 0.14)),
         borderRadius: BorderRadius.circular(size * 0.33),
       ),
-      child:
-          Icon(icon, color: filled ? Colors.white : color, size: size * 0.53),
+      child: Icon(icon,
+          color: filled ? ThalabPalette.on(color) : color, size: size * 0.53),
     );
   }
 }
