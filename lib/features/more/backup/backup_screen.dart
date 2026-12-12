@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -27,9 +28,12 @@ class _BackupScreenState extends State<BackupScreen> {
   final _pasteCtrl = TextEditingController();
   bool _busy = false;
   String? _lastInfo;
+  Timer? _clipTimer;
 
   @override
   void dispose() {
+    // مؤقّت مسح الحافظة مش بيتلغي هنا قصدًا: النسخة نص عادي،
+    // ولازم تتمسح حتى لو المستخدم ساب الشاشة قبل الدقيقتين.
     _pasteCtrl.dispose();
     super.dispose();
   }
@@ -51,21 +55,29 @@ class _BackupScreenState extends State<BackupScreen> {
     setState(() => _busy = true);
     try {
       final json = await _hub.exportBackupJson();
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/${_fileName()}');
-      await file.writeAsString(json, flush: true);
       Haptics.mediumImpact();
       setState(
         () => _lastInfo =
             'آخر نسخة: ${DateTime.now().hour.toString().padLeft(2, '0')}:${DateTime.now().minute.toString().padLeft(2, '0')}  •  ${(json.length / 1024).toStringAsFixed(1)} كيلوبايت',
       );
       if (share) {
+        // الملف المؤقت بيتكتب بس عند المشاركة، مش عند النسخ للحافظة.
+        final dir = await getTemporaryDirectory();
+        final file = File('${dir.path}/${_fileName()}');
+        await file.writeAsString(json, flush: true);
         await Share.shareXFiles([
           XFile(file.path),
         ], subject: 'نسخة احتياطية - تطبيق الثعلب');
       } else {
         await Clipboard.setData(ClipboardData(text: json));
-        _toast('تم نسخ البيانات للحافظة ✓');
+        _toast('تم نسخ البيانات للحافظة ✓ (تُمسح تلقائيًا بعد دقيقتين)');
+        _clipTimer?.cancel();
+        _clipTimer = Timer(const Duration(minutes: 2), () async {
+          final cur = await Clipboard.getData(Clipboard.kTextPlain);
+          if (cur?.text == json) {
+            await Clipboard.setData(const ClipboardData(text: ''));
+          }
+        });
       }
     } catch (e) {
       _toast('تعذر إنشاء النسخة: $e');
@@ -186,7 +198,7 @@ class _BackupScreenState extends State<BackupScreen> {
           ),
           const SizedBox(height: 14),
           Text(
-            'يشمل: الملف الشخصي، الإحصائيات، العادات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل الخزنة (الملاحظات والحسابات والكبسولات): هي مشفّرة برقمك السري، والنسخة ملف نصي عادي. لو تحتاجها احتفظ بها داخل التطبيق.',
+            'يشمل: الملف الشخصي، الإحصائيات، العادات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل الخزنة (الملاحظات والحسابات والكبسولات): هي مشفّرة برقمك السري، والنسخة ملف نصي عادي. لو تحتاجها احتفظ بها داخل التطبيق.\nتنبيه: النسخة غير مشفّرة، وقد تشمل موقعك المحفوظ وتاريخ ميلادك إن أدخلته. احفظها في مكان آمن ولا تشاركها إلا مع نفسك.',
             style: TextStyle(color: thalabMuted(context), fontSize: 12),
           ),
           const SizedBox(height: 12),

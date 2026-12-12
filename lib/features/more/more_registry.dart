@@ -306,7 +306,7 @@ class MoreRegistry {
     MoreTool(
       id: 'backup',
       title: 'النسخ الاحتياطي',
-      subtitle: 'تصدير واستعادة كل بياناتك',
+      subtitle: 'تصدير واستعادة بياناتك (من غير الخزنة)',
       icon: Icons.cloud_sync_rounded,
       color: const Color(0xFF0284C7),
       category: MoreCategory.tools,
