@@ -94,12 +94,14 @@ class _TrackTile extends StatelessWidget {
             ),
             if (!selectionMode) ...[
               IconButton(
+                tooltip: 'المفضلة',
                 visualDensity: VisualDensity.compact,
                 icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                     size: 20, color: isFav ? Colors.redAccent : thalabMuted(context)),
                 onPressed: onFav,
               ),
               IconButton(
+                tooltip: 'خيارات إضافية',
                 visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.more_vert_rounded, size: 20, color: thalabMuted(context)),
                 onPressed: onMenu,

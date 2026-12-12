@@ -272,7 +272,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       leading: _inSubView
-          ? IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: _backOut)
+          ? IconButton(tooltip: 'رجوع', icon: const Icon(Icons.arrow_back_rounded), onPressed: _backOut)
           : null,
       title: Text(_title),
       actions: [
@@ -333,7 +333,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   PreferredSizeWidget _buildSelectionBar() {
     final sel = _selectedTracks();
     return AppBar(
-      leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => setState(_selected.clear)),
+      leading: IconButton(tooltip: 'إلغاء التحديد', icon: const Icon(Icons.close_rounded), onPressed: () => setState(_selected.clear)),
       title: Text('تم تحديد ${_selected.length}'),
       actions: [
         IconButton(
@@ -446,6 +446,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           prefixIcon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
           suffixIcon: _query.isNotEmpty
               ? IconButton(
+                  tooltip: 'مسح البحث',
                   icon: const Icon(Icons.clear_rounded, size: 18),
                   onPressed: () {
                     _search.clear();
@@ -895,18 +896,20 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                   ),
                 ),
                 IconButton(
+                  tooltip: 'المقطع السابق',
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 24),
                   onPressed: c.previous,
                 ),
                 ValueListenableBuilder<bool>(
                   valueListenable: c.playing,
-                  builder: (context, p, _) => IconButton(
+                  builder: (context, p, _) => IconButton( tooltip: 'تشغيل أو إيقاف مؤقت',
                     icon: Icon(p ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.white, size: 30),
                     onPressed: c.togglePlay,
                   ),
                 ),
                 IconButton(
+                  tooltip: 'المقطع التالي',
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 24),
                   onPressed: () => c.next(),
