@@ -28,3 +28,4 @@ patch-*.zip
 
 # مخرجات فشل المقارنة البصرية (تُولَّد محليًا)
 test/failures/
+test/screens/
