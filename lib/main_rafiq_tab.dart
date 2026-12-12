@@ -559,9 +559,6 @@ class _RafiqTabState extends State<RafiqTab> {
                       color: ThalabPalette.inkTertiary(context),
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  Icon(Icons.insights_rounded,
-                      size: 16, color: ThalabPalette.inkTertiary(context)),
                 ],
               ),
             ),
@@ -750,7 +747,15 @@ class _RafiqTabState extends State<RafiqTab> {
     final now = DateTime.now();
     String key(DateTime d) =>
         '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-    const dayNames = ['اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
+    const dayNames = [
+      'الإثنين',
+      'الثلاثاء',
+      'الأربعاء',
+      'الخميس',
+      'الجمعة',
+      'السبت',
+      'الأحد',
+    ];
     final days = <({DateTime date, int done})>[];
     for (var i = 6; i >= 0; i--) {
       final d =
@@ -780,9 +785,6 @@ class _RafiqTabState extends State<RafiqTab> {
               ),
               const SizedBox(width: ThalabSpace.x2),
               ThalabPill(text: '$full من 7 أيام', color: hue),
-              const Spacer(),
-              Icon(Icons.insights_rounded,
-                  size: 16, color: ThalabPalette.inkTertiary(context)),
             ],
           ),
           const SizedBox(height: ThalabSpace.x3),
@@ -806,11 +808,17 @@ class _RafiqTabState extends State<RafiqTab> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        dayNames[d.date.weekday - 1],
-                        style: ThalabType.caption.copyWith(
-                          fontSize: 10,
-                          color: ThalabPalette.inkTertiary(context),
+                      // الاسم كامل ومصغّر لين ما يدخل العمود، بدل اختصارات
+                      // زي "أرب" و"خمي" مش بتتقري كأيام.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          dayNames[d.date.weekday - 1],
+                          maxLines: 1,
+                          style: ThalabType.caption.copyWith(
+                            fontSize: 10,
+                            color: ThalabPalette.inkTertiary(context),
+                          ),
                         ),
                       ),
                     ],

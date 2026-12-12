@@ -66,7 +66,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     'ذو القعدة',
     'ذو الحجة',
   ];
-  static const _dayLetters = ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'];
 
   final _hub = ThalabHubService.instance;
   final _searchCtrl = TextEditingController();
@@ -268,7 +267,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 child: _buildWeekCard(context),
               ),
               const SizedBox(height: 18),
-
               if (favorites.isNotEmpty) ...[
                 const _SectionHeader(
                   title: 'المفضلة',
@@ -278,7 +276,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 _chipWrap(favorites),
                 const SizedBox(height: 16),
               ],
-
               if (!searching) ...[
                 const _SectionHeader(
                   title: 'منظومة الإنتاجية والدراسة',
@@ -292,7 +289,10 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   crossAxisCount: 2,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  childAspectRatio: 1.25 / MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5),
+                  childAspectRatio: 1.25 /
+                      MediaQuery.textScalerOf(context)
+                          .scale(1.0)
+                          .clamp(1.0, 1.5),
                   children: [
                     for (final m in modules)
                       _BentoModuleCard(
@@ -304,7 +304,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 ),
                 const SizedBox(height: 20),
               ],
-
               _SectionHeader(
                 title: searching ? 'نتائج البحث' : 'صندوق الأدوات',
                 icon: Icons.handyman_rounded,
@@ -338,7 +337,10 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   crossAxisCount: 3,
                   mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
-                  childAspectRatio: 0.95 / MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5),
+                  childAspectRatio: 0.95 /
+                      MediaQuery.textScalerOf(context)
+                          .scale(1.0)
+                          .clamp(1.0, 1.5),
                   children: [
                     for (final t in gridTools)
                       _ToolTile(
@@ -359,7 +361,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   ),
                 ),
               const SizedBox(height: 20),
-
               Row(
                 children: [
                   Expanded(
@@ -611,7 +612,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
     final days = _hub.habitsLastDays(7);
-    final total = _hub.habits.isEmpty ? 1 : _hub.habits.length;
+    final goal = _hub.dailyHabitsGoal < 1 ? 1 : _hub.dailyHabitsGoal;
+    final fullDays = days.where((d) => d.value >= goal).length;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
@@ -643,50 +645,27 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 62,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (var i = 0; i < days.length; i++)
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 450),
-                          curve: Curves.easeOutCubic,
-                          width: 16,
-                          height:
-                              6 + 34 * (days[i].value / total).clamp(0.0, 1.0),
-                          decoration: BoxDecoration(
-                            color: days[i].value == 0
-                                ? theme.dividerColor
-                                : (i == days.length - 1
-                                      ? primary
-                                      : primary.withValues(alpha: 0.5)),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _dayLetters[days[i].key.weekday - 1],
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: i == days.length - 1
-                                ? FontWeight.w900
-                                : FontWeight.w500,
-                            color: i == days.length - 1
-                                ? primary
-                                : thalabMuted(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+          const SizedBox(height: 10),
+          // سبعة أعمدة تانية هنا كانت بتكرر نفس اللي في الرئيسية، وبتتكسر
+          // مع تكبير الخط. بقى سطر واحد بنفس الرقم، والتاريخ الكامل للحالة
+          // في سجل الورد.
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'أكملت $fullDays من آخر 7 أيام',
+                  style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+                ),
+              ),
+              Text(
+                'سجل الورد',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: primary,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -913,19 +892,24 @@ class _BentoModuleCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [accent.withValues(alpha: isDark ? 0.22 : 0.11), theme.cardColor],
+            colors: [
+              accent.withValues(alpha: isDark ? 0.22 : 0.11),
+              theme.cardColor
+            ],
             begin: AlignmentDirectional.topEnd,
             end: AlignmentDirectional.bottomStart,
           ),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: accent.withValues(alpha: isDark ? 0.35 : 0.26)),
+          border:
+              Border.all(color: accent.withValues(alpha: isDark ? 0.35 : 0.26)),
         ),
         child: Stack(
           children: [
             PositionedDirectional(
               start: -10,
               bottom: -14,
-              child: Icon(tool.icon, size: 74, color: accent.withValues(alpha: 0.09)),
+              child: Icon(tool.icon,
+                  size: 74, color: accent.withValues(alpha: 0.09)),
             ),
             Padding(
               padding: const EdgeInsets.all(14),
@@ -1025,7 +1009,10 @@ class _SectionHeader extends StatelessWidget {
             height: 1.4,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [primary.withValues(alpha: 0.35), primary.withValues(alpha: 0.0)],
+                colors: [
+                  primary.withValues(alpha: 0.35),
+                  primary.withValues(alpha: 0.0)
+                ],
                 begin: AlignmentDirectional.centerStart,
                 end: AlignmentDirectional.centerEnd,
               ),
