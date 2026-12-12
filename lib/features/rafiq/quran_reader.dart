@@ -275,6 +275,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
       builder: (_) => VerseShareSheet(
         surahNum: surahNum,
         surahName: quran.getSurahNameArabic(surahNum),
@@ -290,23 +291,17 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Theme.of(context).cardColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
+      backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
       builder: (_) => StatefulBuilder(
-        builder: (context, setModalState) => Padding(
-          padding: const EdgeInsets.fromLTRB(22, 20, 22, 32),
+        builder: (context, setModalState) => ThalabSheet(
+          title: 'إعدادات عرض المصحف',
+          subtitle: 'حجم الصفحة والوضع الليلي والعلامات',
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('إعدادات عرض المصحف',
-                  style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: textColor)),
-              const SizedBox(height: 14),
               Row(
                 children: [
                   Icon(Icons.image_outlined, size: 18, color: _accent),

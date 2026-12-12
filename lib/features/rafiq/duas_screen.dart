@@ -265,6 +265,7 @@ class _DuasScreenState extends State<DuasScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
       builder: (ctx) {
         final ink = ThalabPalette.ink(ctx);
         return DraggableScrollableSheet(
