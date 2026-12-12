@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 
 /// ملف اختاره المستخدم من نافذة النظام (نسخة مؤقتة داخل كاش التطبيق).
 class Vault2PickedFile {
@@ -62,6 +63,18 @@ class Vault2Picker {
     } on PlatformException catch (e) {
       throw Vault2PickerException(e.message ?? 'تعذّر فتح مستكشف الملفات');
     }
+  }
+
+  /// مسح أي نسخ استيراد صريحة متبقية من جلسة قُتلت في المنتصف.
+  static Future<void> sweepStale() async {
+    try {
+      final tmp = await getTemporaryDirectory();
+      // مجلد الكاش الأصلي بجوار مجلد المؤقتات في أندرويد.
+      final cache = Directory('${tmp.parent.path}/cache/vault2_import');
+      if (await cache.exists()) await cache.delete(recursive: true);
+      final alt = Directory('${tmp.path}/vault2_import');
+      if (await alt.exists()) await alt.delete(recursive: true);
+    } catch (_) {}
   }
 
   /// حذف النسخ المؤقتة بعد التشفير.

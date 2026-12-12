@@ -86,14 +86,53 @@ class ThalabHubService extends ChangeNotifier {
   static Future<void> _writeVaultKekBundle(
     SharedPreferences prefs,
     String salt,
-    String wrapped,
-  ) async {
-    await prefs.setString(
-      _kKekBundle,
-      jsonEncode(<String, String>{'salt': salt, 'wrapped': wrapped}),
-    );
+    String wrapped, {
+    String? pinSalt,
+    String? pinHash,
+  }) async {
+    // الحزمة قد تحمل ملح/بصمة الرقم أيضًا: تغيير الرقم كان 4 كتابات
+    // (ملح DEK، مغلّف، ملح الرقم، بصمته) وكل انقطاع بينها قفل نهائي.
+    // كتابة واحدة هنا هي نقطة الالتزام، والباقي توافق رجعي فقط.
+    final bundle = <String, String>{'salt': salt, 'wrapped': wrapped};
+    if (pinSalt != null && pinHash != null) {
+      bundle['pinSalt'] = pinSalt;
+      bundle['pinHash'] = pinHash;
+    } else {
+      // حافظ على بيانات الرقم الحالية إن وُجدت.
+      final raw = prefs.getString(_kKekBundle);
+      if (raw != null) {
+        try {
+          final j = jsonDecode(raw);
+          if (j is Map && j['pinSalt'] != null && j['pinHash'] != null) {
+            bundle['pinSalt'] = '${j['pinSalt']}';
+            bundle['pinHash'] = '${j['pinHash']}';
+          }
+        } catch (_) {}
+      }
+    }
+    await prefs.setString(_kKekBundle, jsonEncode(bundle));
     await prefs.setString(_kDekSalt, salt);
     await prefs.setString(_kDekWrapped, wrapped);
+    if (bundle['pinSalt'] != null) {
+      await prefs.setString('vault_pin_salt_v2', bundle['pinSalt']!);
+      await prefs.setString('vault_pin_hash_v2', bundle['pinHash']!);
+    }
+  }
+
+  /// ملح/بصمة الرقم من الحزمة الذرية إن وُجدا (الشاشة تفضّلهما على
+  /// المفاتيح القديمة المنفصلة).
+  static (String, String)? vaultPinRecord(SharedPreferences prefs) {
+    final raw = prefs.getString(_kKekBundle);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final j = jsonDecode(raw);
+      if (j is Map) {
+        final salt = '${j['pinSalt'] ?? ''}';
+        final hash = '${j['pinHash'] ?? ''}';
+        if (salt.isNotEmpty && hash.isNotEmpty) return (salt, hash);
+      }
+    } catch (_) {}
+    return null;
   }
 
   Uint8List? _vaultKey;
@@ -157,6 +196,62 @@ class ThalabHubService extends ChangeNotifier {
       return false;
     }
     await _writeVaultKekBundle(prefs, newSalt, wrapped);
+    return true;
+  }
+
+  /// تعيين/تغيير الرقم في كتابة ذرية واحدة: مغلّف DEK وملح/بصمة
+  /// الرقم معًا. الشاشة تحسب البصمة وتمرّرها؛ لا كتابة منفصلة بعدها.
+  Future<bool> setVaultPin(
+    String pin,
+    String pinSalt,
+    String pinHash,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final Uint8List dek;
+    if (_vaultKey != null) {
+      dek = _vaultKey!;
+    } else {
+      final bundle = _readVaultKekBundle(prefs);
+      if (bundle != null) {
+        final kek = await VaultCrypto.deriveKeyAsync(pin, bundle.$1);
+        final dekText = VaultCrypto.decryptText(bundle.$2, kek);
+        final bytes =
+            dekText == null ? null : VaultCrypto.b64ToBytes(dekText);
+        if (bytes == null || bytes.length != VaultCrypto.keyLen) {
+          return false;
+        }
+        dek = bytes;
+      } else {
+        final hasEncryptedContent =
+            VaultCrypto.isEncrypted(prefs.getString(_kNotes)) ||
+                VaultCrypto.isEncrypted(prefs.getString(_kCapsules));
+        if (hasEncryptedContent) return false;
+        dek = VaultCrypto.randomBytes(VaultCrypto.keyLen);
+      }
+    }
+    final newSalt = VaultCrypto.newSalt();
+    final kek = await VaultCrypto.deriveKeyAsync(pin, newSalt);
+    final wrapped = VaultCrypto.encryptText(VaultCrypto.bytesToB64(dek), kek);
+    if (VaultCrypto.decryptText(wrapped, kek) !=
+        VaultCrypto.bytesToB64(dek)) {
+      return false;
+    }
+    await _writeVaultKekBundle(
+      prefs,
+      newSalt,
+      wrapped,
+      pinSalt: pinSalt,
+      pinHash: pinHash,
+    );
+    final okNotes = await _loadNotesWith(dek, prefs);
+    final okCaps = await _loadCapsulesWith(dek, prefs);
+    if (!okNotes || !okCaps) return false;
+    _vaultKey = dek;
+    vaultNoteCount = notes.length;
+    vaultCapsuleCount = timeCapsules.length;
+    await prefs.setInt('vault_notes_count', vaultNoteCount);
+    await prefs.setInt('vault_capsules_count', vaultCapsuleCount);
+    notifyListeners();
     return true;
   }
 

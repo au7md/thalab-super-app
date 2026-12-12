@@ -114,6 +114,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Future<void> _init() async {
+    await Vault2Picker.sweepStale();
     await _hub.init();
     final prefs = await SharedPreferences.getInstance();
     final has = await _store.hasPin();
@@ -629,8 +630,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
     if (_busy) return;
     setState(() => _busy = true);
     _pauseLock = true;
+    var picked = const <Vault2PickedFile>[];
     try {
-      final picked = await Vault2Picker.pick(imagesOnly: imagesOnly);
+      picked = await Vault2Picker.pick(imagesOnly: imagesOnly);
       if (picked.isEmpty) return;
       var ok = 0;
       final errors = <String>[];
@@ -656,7 +658,6 @@ class _Vault2ScreenState extends State<Vault2Screen>
           errors.add('${f.name}: $e');
         }
       }
-      await Vault2Picker.cleanup(picked);
       if (!mounted) return;
       if (ok > 0) {
         Haptics.mediumImpact();
@@ -666,6 +667,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
     } catch (e) {
       if (mounted) _toast('$e');
     } finally {
+      // النسخ الصريحة تُحذف مهما حدث أثناء الاستيراد.
+      await Vault2Picker.cleanup(picked);
       _pauseLock = false;
       if (mounted) setState(() => _busy = false);
     }
