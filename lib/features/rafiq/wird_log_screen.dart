@@ -191,7 +191,7 @@ class _WirdLogScreenState extends State<WirdLogScreen> {
                 const SizedBox(height: ThalabSpace.x3),
                 _statCard(
                   ink,
-                  'أيام سجلت فيها',
+                  'أيام فيها ورد',
                   '$_daysLogged',
                   'من ${_last30.length} يوم',
                   DomainHue.quran.of(context),
@@ -253,7 +253,7 @@ class _WirdLogScreenState extends State<WirdLogScreen> {
                   const SizedBox(height: 2),
                   Text(
                     _streak == 0
-                        ? 'سجّل صلاة واحدة على الأقل عشان السلسلة تبدأ.'
+                        ? 'ابدأ ورد النهاردة. أي ركن واحد يكفي عشان السلسلة تبدأ.'
                         : 'كمّل بكرة وما تكسرهاش.',
                     style: ThalabType.caption
                         .copyWith(color: ThalabPalette.inkTertiary(context)),
