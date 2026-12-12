@@ -1072,52 +1072,62 @@ class _RafiqGridTile extends StatelessWidget {
         onTap: onTap,
         child: Container(
           clipBehavior: Clip.antiAlias,
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [color.withValues(alpha: isDark ? 0.30 : 0.20), theme.cardColor],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(color: color.withValues(alpha: 0.34), width: 1.2),
           ),
           child: Stack(
             children: [
+              // الأيقونة الشفافة جمب العنوان في نفس السطر
               PositionedDirectional(
-                start: -14,
-                bottom: -20,
-                child: Icon(icon, size: 90, color: color.withValues(alpha: 0.13)),
+                end: -8,
+                top: -10,
+                child: Icon(icon, size: 74, color: color.withValues(alpha: 0.14)),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(7),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.22),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, color: color, size: 18),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.22),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(icon, color: color, size: 16),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      // الرقم جمب الكلمة مش تحتها
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Text(
+                            value,
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: color),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      value,
-                      maxLines: 1,
-                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: color),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
                   Text(
                     subtitle,
                     maxLines: 1,

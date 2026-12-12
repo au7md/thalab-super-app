@@ -417,49 +417,57 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   Widget _counterBar() {
     final item = widget.items[_doneCount];
     final remaining = item.count - _tap;
-    return PressableScale(
-      onTap: _tapCurrent,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [_gold1, _gold2]),
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: [
-            BoxShadow(color: _gold1.withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6)),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.35),
-                shape: BoxShape.circle,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: _tapCurrent,
+        child: Container(
+          height: 76,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [_gold1, _gold2]),
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(color: _gold1.withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6)),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 50,
+                height: 50,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.35),
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  '$remaining',
+                  style: const TextStyle(color: _ink, fontSize: 20, fontWeight: FontWeight.w900),
+                ),
               ),
-              child: Text(
-                '$remaining',
-                style: const TextStyle(color: _ink, fontSize: 20, fontWeight: FontWeight.w900),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'اضغط للتسبيح',
+                      style: TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w900),
+                    ),
+                    Text(
+                      'الذكر ${_doneCount + 1} · المتبقي $remaining من ${item.count}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: _ink.withValues(alpha: 0.75), fontSize: 11.5),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'اضغط للتسبيح',
-                    style: TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w900),
-                  ),
-                  Text(
-                    'الذكر ${_doneCount + 1} · المتبقي $remaining من ${item.count}',
-                    style: TextStyle(color: _ink.withValues(alpha: 0.75), fontSize: 11.5),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
