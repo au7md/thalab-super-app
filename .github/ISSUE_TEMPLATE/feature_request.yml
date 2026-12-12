@@ -1,0 +1,37 @@
+name: ميزة جديدة (Feature)
+description: فكرة أو تحسين عايزين نضيفه
+labels: ["type: feature", "status: needs-info"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: المشكلة أو الاحتياج
+      description: إيه اللي ناقص دلوقتي، ومين بيتأثر بيه
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: الفكرة المقترحة
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: القسم
+      options: [رفيق, المعرض, الصوتيات, المزيد, الأساسات (core), أندرويد]
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: بدائل اتفكرت فيها
+    validations:
+      required: false
+  - type: textarea
+    id: done
+    attributes:
+      label: إزاي نعرف إنها خلصت
+      description: معايير قبول واضحة
+    validations:
+      required: true

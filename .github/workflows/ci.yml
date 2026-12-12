@@ -1,13 +1,22 @@
 name: CI
 
-# حماية من الانحدار: تحليل واختبارات على كل دفعة.
+# حماية من الانحدار: تحليل واختبارات على كل دفعة وكل PR.
 # لا يبني APK — بناء الإصدار الموقّع له workflow منفصل (release-signed-apk.yml).
 
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'release-notes/**'
   pull_request:
   workflow_dispatch:
+
+# دفعة جديدة على نفس الفرع بتلغي اللي قبلها — توفير وقت ومحاولات مكررة.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -33,4 +42,71 @@ jobs:
         run: flutter analyze
 
       - name: Tests
-        run: flutter test
+        run: flutter test --coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+          retention-days: 14
+
+  format-check:
+    # استشاري فقط دلوقتي: الشكل مش موحّد في المشروع كله،
+    # وبعد تمريرة تنسيق واحدة هيتحول لبابة إجبارية. الوظيفة دي مش بتفشل أبدًا.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.2'
+          cache: true
+      - name: Report formatting drift
+        run: |
+          set +e
+          dart format --output=none --set-exit-if-changed lib test
+          rc=$?
+          if [ "$rc" -eq 1 ]; then
+            echo "::warning::في ملفات محتاجة تنسيق (استشاري دلوقتي، مش بوابة)"
+          fi
+          exit 0
+
+  repo-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: No signing material or patch zips tracked
+        run: |
+          set -euo pipefail
+          bad=$(git ls-files | grep -Ei '\.(jks|keystore)$|(^|/)key\.properties$|(^|/)patch-.*\.zip$' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::ملفات ممنوعة في المستودع (توقيع أو patch):"
+            echo "$bad"
+            exit 1
+          fi
+
+      - name: No new file above 10 MB
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          big=""
+          for f in $(git diff --name-only --diff-filter=A "origin/${{ github.base_ref }}"...HEAD); do
+            [ -f "$f" ] || continue
+            s=$(stat -c%s "$f")
+            if [ "$s" -gt 10485760 ]; then big="$big$f ($((s/1048576)) MB)"$'\n'; fi
+          done
+          if [ -n "$big" ]; then
+            echo "::error::ملفات جديدة أكبر من 10 ميجا — خليها release asset مش في git:"
+            printf "%s" "$big"
+            exit 1
+          fi

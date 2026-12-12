@@ -1,0 +1,59 @@
+name: عيب (Bug)
+description: حاجة المفروض تشتغل وبتشتغلش، أو بتشتغل غلط
+labels: ["type: bug", "status: needs-info"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        اكتب بالعربي أو الإنجليزي، المهم التفاصيل. لقطة شاشة أو تسجيل بيوفر وقت كبير.
+  - type: textarea
+    id: what
+    attributes:
+      label: إيه اللي بيحصل
+      description: وصف مباشر للمشكلة
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: إيه اللي المفروض يحصل
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: خطوات التكرار
+      placeholder: |
+        1. افتح ...
+        2. اضغط ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: إصدار التطبيق
+      placeholder: 1.1.1 (9300)
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: الجهاز وأندرويد
+      placeholder: Redmi Note 12 / Android 14
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: القسم
+      options: [رفيق, المعرض, الصوتيات, المزيد, الأساسات (core), أندرويد, مش متأكد]
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: لقطات / سجلات
+      description: اسحب الصور هنا. لو فيه سجل خطأ من التطبيق، الصقه.
+    validations:
+      required: false
