@@ -49,6 +49,9 @@ class MainActivity : FlutterFragmentActivity() {
     private var pendingRecPermResult: MethodChannel.Result? = null
     private var pendingAudioPermResult: MethodChannel.Result? = null
     private var pendingDeleteResult: MethodChannel.Result? = null
+    private var pendingDeletedIds: ArrayList<String> = ArrayList()
+    private var pendingDeleteQueue: ArrayList<Pair<String, Uri>> = ArrayList()
+    private var pendingDeleteBatchIds: ArrayList<String> = ArrayList()
 
     companion object {
         private const val REQ_REC_PERMS = 501
@@ -163,6 +166,7 @@ class MainActivity : FlutterFragmentActivity() {
                     val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                     nm.cancel(9092)
                     mediaSession?.isActive = false
+                    AudioForegroundService.stop(this, AudioForegroundService.MODE_PLAY)
                     result.success(true)
                 }
                 "openExternalUrl" -> {
@@ -335,11 +339,45 @@ class MainActivity : FlutterFragmentActivity() {
                     val mode = call.argument<String>("mode") ?: "keep"
                     val startMs = (call.argument<Int>("startMs") ?: 0).toLong()
                     val endMs = (call.argument<Int>("endMs") ?: 0).toLong()
-                    try {
-                        editAudioTrack(srcPath, dstPath, mode, startMs * 1000L, endMs * 1000L)
-                        result.success(true)
-                    } catch (e: Exception) {
-                        result.error("EDIT_ERR", e.message, null)
+                    when {
+                        !File(srcPath).exists() ->
+                            result.error("EDIT_ERR", "الملف غير موجود", null)
+                        AudioStudioTools.isAacSource(srcPath) -> {
+                            // نسخ مضغوط سريع لكنه قد يطول مع الملفات الكبيرة:
+                            // خيط خلفي حتى لا تتجمد الواجهة.
+                            Thread {
+                                try {
+                                    editAudioTrack(
+                                        srcPath, dstPath, mode,
+                                        startMs * 1000L, endMs * 1000L
+                                    )
+                                    runOnUiThread { result.success(true) }
+                                } catch (e: Exception) {
+                                    try { File(dstPath).delete() } catch (_: Exception) {}
+                                    runOnUiThread {
+                                        result.error("EDIT_ERR", e.message, null)
+                                    }
+                                }
+                            }.start()
+                        }
+                        mode == "keep" -> {
+                            // غير AAC (MP3/WAV/FLAC...): تحويل Media3 إلى M4A.
+                            AudioStudioTools.transcodeToM4a(
+                                this, srcPath, dstPath, startMs, endMs
+                            ) { ok, err ->
+                                if (ok) {
+                                    result.success(true)
+                                } else {
+                                    try { File(dstPath).delete() } catch (_: Exception) {}
+                                    result.error("EDIT_ERR", err, null)
+                                }
+                            }
+                        }
+                        else -> result.error(
+                            "EDIT_ERR",
+                            "حذف جزء من ملف غير AAC غير مدعوم بعد — قصّ الأطراف يعمل",
+                            null
+                        )
                     }
                 }
                 "getWaveform" -> {
@@ -375,9 +413,12 @@ class MainActivity : FlutterFragmentActivity() {
         paths: List<String>,
         result: MethodChannel.Result
     ) {
-        val remaining = ArrayList<Uri>()
-        var deletedAny = false
+        // العقد: قائمة المعرّفات المحذوفة فعلًا، لا bool الكل أو لا شيء —
+        // الدفعة المختلطة (ملكنا + غيرنا) لازم تبلّغ عن جزئها الناجح.
+        val deleted = ArrayList<String>()
+        val remaining = ArrayList<Pair<String, Uri>>()
         for (id in ids) {
+            if (id.toLongOrNull() == null) continue
             val uri = Uri.withAppendedPath(
                 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id
             )
@@ -386,34 +427,78 @@ class MainActivity : FlutterFragmentActivity() {
             } catch (_: Exception) {
                 0
             }
-            if (rows > 0) deletedAny = true else remaining.add(uri)
+            if (rows > 0) deleted.add(id) else remaining.add(id to uri)
         }
         // ملفات على مسار يقدر التطبيق يوصله مباشرة (تسجيلاته الخاصة).
         for (path in paths) {
             try {
                 val f = File(path)
-                if (f.exists() && f.delete()) deletedAny = true
+                if (f.exists()) f.delete()
             } catch (_: Exception) {
             }
         }
         if (remaining.isEmpty()) {
-            result.success(deletedAny)
+            result.success(deleted)
             return
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            try {
-                pendingDeleteResult?.success(false)
-                pendingDeleteResult = result
-                val pending = MediaStore.createDeleteRequest(contentResolver, remaining)
-                startIntentSenderForResult(
-                    pending.intentSender, REQ_DELETE_AUDIOS, null, 0, 0, 0
-                )
-                return
-            } catch (_: Exception) {
-                pendingDeleteResult = null
+        when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> {
+                try {
+                    pendingDeleteResult?.success(ArrayList<String>())
+                    pendingDeleteResult = result
+                    pendingDeletedIds = deleted
+                    pendingDeleteBatchIds =
+                        ArrayList(remaining.map { it.first })
+                    val pending = MediaStore.createDeleteRequest(
+                        contentResolver, remaining.map { it.second }
+                    )
+                    startIntentSenderForResult(
+                        pending.intentSender, REQ_DELETE_AUDIOS, null, 0, 0, 0
+                    )
+                } catch (_: Exception) {
+                    pendingDeleteResult = null
+                    result.success(deleted)
+                }
             }
+            Build.VERSION.SDK_INT == Build.VERSION_CODES.Q -> {
+                // أندرويد 10: موافقة لكل ملف عبر RecoverableSecurityException،
+                // بالتسلسل واحدًا واحدًا.
+                pendingDeleteResult?.success(ArrayList<String>())
+                pendingDeleteResult = result
+                pendingDeletedIds = deleted
+                pendingDeleteQueue = ArrayList(remaining)
+                requestNextRecoverableDelete()
+            }
+            else -> result.success(deleted)
         }
-        result.success(deletedAny)
+    }
+
+    private fun requestNextRecoverableDelete() {
+        val next = pendingDeleteQueue.firstOrNull()
+        if (next == null) {
+            pendingDeleteResult?.success(pendingDeletedIds)
+            pendingDeleteResult = null
+            return
+        }
+        try {
+            contentResolver.delete(next.second, null, null)
+            pendingDeletedIds.add(next.first)
+            pendingDeleteQueue.removeAt(0)
+            requestNextRecoverableDelete()
+        } catch (e: android.app.RecoverableSecurityException) {
+            try {
+                startIntentSenderForResult(
+                    e.userAction.actionIntent.intentSender,
+                    REQ_DELETE_AUDIOS, null, 0, 0, 0
+                )
+            } catch (_: Exception) {
+                pendingDeleteQueue.removeAt(0)
+                requestNextRecoverableDelete()
+            }
+        } catch (_: Exception) {
+            pendingDeleteQueue.removeAt(0)
+            requestNextRecoverableDelete()
+        }
     }
 
     private fun initMediaSession() {
@@ -500,8 +585,17 @@ class MainActivity : FlutterFragmentActivity() {
                 .setMediaSession(session.sessionToken)
                 .setShowActionsInCompactView(0, 1, 2))
 
+        val notification = builder.build()
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(9092, builder.build())
+        nm.notify(9092, notification)
+        // خدمة أمامية أثناء التشغيل حتى لا يقتل النظام العملية في الخلفية؛
+        // عند الإيقاف المؤقت تنفصل وتبقى الإشعار ظاهرة.
+        AudioForegroundService.playNotification = notification
+        if (isPlaying) {
+            AudioForegroundService.start(this, AudioForegroundService.MODE_PLAY)
+        } else {
+            AudioForegroundService.detach(this, AudioForegroundService.MODE_PLAY)
+        }
     }
 
     private fun pauseRecordingInternal() {
@@ -718,8 +812,27 @@ class MainActivity : FlutterFragmentActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQ_DELETE_AUDIOS) {
-            pendingDeleteResult?.success(resultCode == RESULT_OK)
-            pendingDeleteResult = null
+            if (pendingDeleteQueue.isNotEmpty()) {
+                // أندرويد 10: الموافقة على ملف واحد، نعيد حذفه ثم نكمل الطابور.
+                val current = pendingDeleteQueue.removeAt(0)
+                if (resultCode == RESULT_OK) {
+                    try {
+                        if (contentResolver.delete(current.second, null, null) > 0) {
+                            pendingDeletedIds.add(current.first)
+                        }
+                    } catch (_: Exception) {
+                    }
+                }
+                requestNextRecoverableDelete()
+            } else {
+                // أندرويد 11+: النظام حذف الدفعة كلها عند الموافقة.
+                if (resultCode == RESULT_OK) {
+                    pendingDeletedIds.addAll(pendingDeleteBatchIds)
+                }
+                pendingDeleteBatchIds = ArrayList()
+                pendingDeleteResult?.success(pendingDeletedIds)
+                pendingDeleteResult = null
+            }
         }
         Vault2Picker.handleResult(this, requestCode, resultCode, data)
     }
