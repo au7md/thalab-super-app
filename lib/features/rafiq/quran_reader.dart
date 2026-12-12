@@ -1542,6 +1542,7 @@ class _QuranSmartSearchDelegate extends SearchDelegate<void> {
   @override
   Widget? buildLeading(BuildContext context) {
     return IconButton(
+      tooltip: 'رجوع',
       icon: const Icon(Icons.arrow_forward_rounded),
       onPressed: () => close(context, null),
     );

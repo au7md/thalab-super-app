@@ -436,6 +436,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                 prefixIcon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
+                        tooltip: 'مسح البحث',
                         icon: const Icon(Icons.clear_rounded, size: 18),
                         onPressed: () {
                           _searchController.clear();

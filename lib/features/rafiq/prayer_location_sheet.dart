@@ -55,6 +55,7 @@ Future<void> showPrayerLocationSheet({
                         ),
                       ),
                       IconButton(
+                        tooltip: 'إغلاق',
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () => Navigator.pop(ctx),
                       ),
