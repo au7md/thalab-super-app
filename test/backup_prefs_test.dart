@@ -13,6 +13,10 @@ void main() {
     expect(isBackupSecretKey('thalab_time_capsules_json'), isTrue);
     expect(isBackupSecretKey('thalab_vault_notes_json'), isTrue);
     expect(isBackupSecretKey('thalab_vault_dek_v1'), isTrue);
+    // مفاتيح محلية للجهاز: سجل أخطاء ومسار ملف، لا مكان لها في نسخة نصية
+    expect(isBackupSecretKey('error_log_v1'), isTrue);
+    expect(isBackupSecretKey('notif_last_error'), isTrue);
+    expect(isBackupSecretKey('last_audio_path'), isTrue);
     // إعدادات عادية لازم تعدّي — ومنها مفاتيح thalab_*_json الشرعية
     expect(isBackupSecretKey('thalab_habits_v2_json'), isFalse);
     expect(isBackupSecretKey('thalab_habit_history_json'), isFalse);
@@ -37,6 +41,9 @@ void main() {
       'thalab_time_capsules_json': 'encrypted-capsules',
       'thalab_vault_notes_json': 'encrypted-notes',
       'thalab_habits_v2_json': '[{"name":"قراءة"}]',
+      'error_log_v1': '[{"msg":"boom"}]',
+      'notif_last_error': '[2026-01-01] adhan: failed',
+      'last_audio_path': '/storage/emulated/0/Music/track.mp3',
     });
     final prefs = await SharedPreferences.getInstance();
     final snap = backupSnapshotPrefs(prefs);
@@ -52,6 +59,10 @@ void main() {
     expect(snap.containsKey('thalab_vault_notes_json'), isFalse);
     // مفاتيح شرعية بنفس النمط لازم تفضل تتصدّر
     expect(snap['thalab_habits_v2_json'], '[{"name":"قراءة"}]');
+    // مفاتيح محلية للجهاز لا تتصدّر
+    expect(snap.containsKey('error_log_v1'), isFalse);
+    expect(snap.containsKey('notif_last_error'), isFalse);
+    expect(snap.containsKey('last_audio_path'), isFalse);
   });
 
   test('الاسترجاع بيرجّع القيم ويرفض المفاتيح السرّية', () async {
@@ -68,6 +79,10 @@ void main() {
       // وإلا هتكتب فوق كبسولات الجهاز ده بمفتاح مختلف وتقفل الخزنة.
       'thalab_time_capsules_json': 'foreign-encrypted-capsules',
       'thalab_vault_notes_json': 'foreign-encrypted-notes',
+      // نسخة قديمة فيها سجل/مسار جهاز تاني: تتجاهل ولا تكتب فوق الحالي
+      'error_log_v1': '[{"msg":"foreign"}]',
+      'notif_last_error': 'foreign-error',
+      'last_audio_path': '/foreign/path/track.mp3',
     });
     expect(applied, 5);
     expect(prefs.getString('prayer_muezzin_isha'), 'nasser_qatami');
@@ -78,6 +93,9 @@ void main() {
     expect(prefs.getString('vault_pin_hash_v2'), isNull);
     expect(prefs.getString('thalab_time_capsules_json'), isNull);
     expect(prefs.getString('thalab_vault_notes_json'), isNull);
+    expect(prefs.getString('error_log_v1'), isNull);
+    expect(prefs.getString('notif_last_error'), isNull);
+    expect(prefs.getString('last_audio_path'), isNull);
   });
 
   test('دورة كاملة: تصدير ثم استرجاع بيرجّع نفس القيم', () async {

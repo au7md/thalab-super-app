@@ -175,8 +175,9 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         if (list.any((v) => v > 0.05)) return list;
       }
     } catch (e) { debugPrint('audio_trimmer_screen.dart: read waveform peaks failed: $e'); }
-    final rng = math.Random(path.hashCode);
-    return List<double>.generate(_bars, (_) => 0.2 + rng.nextDouble() * 0.8);
+    // بديل صادق: خط مستوٍ بدل موجة عشوائية مزيفة توهم المستخدم
+    // إنها شكل الصوت الحقيقي.
+    return List<double>.filled(_bars, 0.12);
   }
 
   // ------------------------------------------------------------------

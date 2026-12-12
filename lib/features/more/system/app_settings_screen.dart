@@ -11,6 +11,7 @@ import '../../../core/theme.dart';
 import '../../../core/screen_secure.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/prayer_settings.dart';
+import '../../../core/update_checker.dart';
 
 /// شاشة الإعدادات والتخصيص البصري والنسخ الاحتياطي (انتقلت من
 /// profile_and_settings.dart — نقل ميكانيكي بدون أي تغيير في السلوك).
@@ -26,6 +27,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   bool _followRinger = true;
   bool _haptic = true;
   bool _vaultSecure = true;
+  bool _updateCheck = true;
 
   @override
   void initState() {
@@ -42,6 +44,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       _haptic = prefs.getBool('settings_haptic') ?? true;
       _vaultSecure = prefs.getBool(ScreenSecure.prefKey) ?? true;
     });
+    final updateCheck = await UpdateChecker.isEnabled();
+    if (mounted) setState(() => _updateCheck = updateCheck);
   }
 
   Future<void> _setMaster(bool v) async {
@@ -61,6 +65,11 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   Future<void> _setVaultSecure(bool v) async {
     await ScreenSecure.setEnabled(v);
     setState(() => _vaultSecure = v);
+  }
+
+  Future<void> _setUpdateCheck(bool v) async {
+    await UpdateChecker.setEnabled(v);
+    if (mounted) setState(() => _updateCheck = v);
   }
 
   Future<void> _setHaptic(bool v) async {
@@ -479,6 +488,12 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     'اهتزاز خفيف عند التسبيح والضغط والتنقل',
                     _haptic,
                     _setHaptic),
+                const Divider(height: 1),
+                _switchTile(
+                    'فحص التحديثات تلقائيًا',
+                    'فحص هادئ لأحدث إصدار مرة كل 24 ساعة كحد أقصى عند فتح «المزيد»',
+                    _updateCheck,
+                    _setUpdateCheck),
                 const Divider(height: 1),
                 _switchTile(
                     'حماية شاشة الخزنة',
