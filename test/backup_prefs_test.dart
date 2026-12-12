@@ -9,7 +9,14 @@ void main() {
     expect(isBackupSecretKey('vault_biometric_enabled'), isTrue);
     expect(isBackupSecretKey('pin_salt'), isTrue);
     expect(isBackupSecretKey('some_token'), isTrue);
-    // إعدادات عادية لازم تعدّي
+    // محتوى الخزنة القديمة: أسماؤه مش بتبدأ بـvault وكانت بتفلت
+    expect(isBackupSecretKey('thalab_time_capsules_json'), isTrue);
+    expect(isBackupSecretKey('thalab_vault_notes_json'), isTrue);
+    expect(isBackupSecretKey('thalab_vault_dek_v1'), isTrue);
+    // إعدادات عادية لازم تعدّي — ومنها مفاتيح thalab_*_json الشرعية
+    expect(isBackupSecretKey('thalab_habits_v2_json'), isFalse);
+    expect(isBackupSecretKey('thalab_habit_history_json'), isFalse);
+    expect(isBackupSecretKey('thalab_exams_json'), isFalse);
     expect(isBackupSecretKey('prayer_muezzin_fajr'), isFalse);
     expect(isBackupSecretKey('prayer_method_override'), isFalse);
     expect(isBackupSecretKey('saved_lat'), isFalse);
@@ -27,6 +34,9 @@ void main() {
       'quran_bookmarks': <String>['2:255', '18:10'],
       'vault_pin_hash_v2': 'deadbeef',
       'vault2_dek_wrapped': 'cipher',
+      'thalab_time_capsules_json': 'encrypted-capsules',
+      'thalab_vault_notes_json': 'encrypted-notes',
+      'thalab_habits_v2_json': '[{"name":"قراءة"}]',
     });
     final prefs = await SharedPreferences.getInstance();
     final snap = backupSnapshotPrefs(prefs);
@@ -38,6 +48,10 @@ void main() {
     expect(snap['quran_bookmarks'], ['2:255', '18:10']);
     expect(snap.containsKey('vault_pin_hash_v2'), isFalse);
     expect(snap.containsKey('vault2_dek_wrapped'), isFalse);
+    expect(snap.containsKey('thalab_time_capsules_json'), isFalse);
+    expect(snap.containsKey('thalab_vault_notes_json'), isFalse);
+    // مفاتيح شرعية بنفس النمط لازم تفضل تتصدّر
+    expect(snap['thalab_habits_v2_json'], '[{"name":"قراءة"}]');
   });
 
   test('الاسترجاع بيرجّع القيم ويرفض المفاتيح السرّية', () async {
@@ -50,6 +64,10 @@ void main() {
       'user_name': 'أحمد',
       'quran_fav_surahs': ['الفاتحة', 'يس'],
       'vault_pin_hash_v2': 'hack',
+      // نسخة قديمة فيها كبسولات من جهاز تاني: لازم تتجاهل،
+      // وإلا هتكتب فوق كبسولات الجهاز ده بمفتاح مختلف وتقفل الخزنة.
+      'thalab_time_capsules_json': 'foreign-encrypted-capsules',
+      'thalab_vault_notes_json': 'foreign-encrypted-notes',
     });
     expect(applied, 5);
     expect(prefs.getString('prayer_muezzin_isha'), 'nasser_qatami');
@@ -58,6 +76,8 @@ void main() {
     expect(prefs.getString('user_name'), 'أحمد');
     expect(prefs.getStringList('quran_fav_surahs'), ['الفاتحة', 'يس']);
     expect(prefs.getString('vault_pin_hash_v2'), isNull);
+    expect(prefs.getString('thalab_time_capsules_json'), isNull);
+    expect(prefs.getString('thalab_vault_notes_json'), isNull);
   });
 
   test('دورة كاملة: تصدير ثم استرجاع بيرجّع نفس القيم', () async {
