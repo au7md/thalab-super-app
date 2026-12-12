@@ -258,3 +258,71 @@ class FoxEmptyState extends StatelessWidget {
     );
   }
 }
+
+/// حالة تحميل موحدة: مؤشر بلون التمييز + نص اختياري، بدل مؤشرات عارية
+/// مبعثرة في كل شاشة.
+class ThalabLoading extends StatelessWidget {
+  final String? label;
+
+  const ThalabLoading({super.key, this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircularProgressIndicator(color: ThalabTheme.foxOrange),
+          if (label != null) ...[
+            const SizedBox(height: ThalabSpacing.xxxl),
+            Text(
+              label!,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: ThalabType.body,
+                color: thalabMuted(context),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// حالة خطأ موحدة: الثعلب + رسالة + زر إعادة محاولة اختياري.
+class FoxErrorState extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final VoidCallback? onRetry;
+
+  const FoxErrorState({
+    super.key,
+    this.title = 'حدث خطأ',
+    required this.subtitle,
+    this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FoxEmptyState(
+      mood: FoxMood.sleepy,
+      title: title,
+      subtitle: subtitle,
+      action: onRetry == null
+          ? null
+          : ElevatedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: const Text('إعادة المحاولة'),
+            ),
+    );
+  }
+}
+
+/// تنبيه قصير موحّد (بدل دوال _toast المكررة في الشاشات).
+void thalabToast(BuildContext context, String message) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+}
