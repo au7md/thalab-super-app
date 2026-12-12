@@ -13,7 +13,7 @@ enum DomainHue {
   qibla(Color(0xFF3B4FB0), Color(0xFF8A9BF0)),
   hisn(Color(0xFF7A3E8F), Color(0xFFC08AD8)),
   duas(Color(0xFF55607A), Color(0xFF9AA8C4)),
-  calendar(Color(0xFF2E6B4F), Color(0xFF6FBF92)),
+  calendar(Color(0xFF8A3B2A), Color(0xFFE09A85)),
   learn(Color(0xFF9C3D63), Color(0xFFD98BA8));
 
   final Color light;

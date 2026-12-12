@@ -43,7 +43,7 @@ class _EventPrepScreenState extends State<EventPrepScreen> {
       _pagesRead = prefs.getInt('khatmah_pages_read') ?? 0;
       _planPages = prefs.getInt(kPlanPagesKey) ?? 4;
       _reminderOn = prefs.getBool('notif_hijri_events') ?? true;
-      _hijriOffset = prefs.getInt('hijri_offset_days') ?? 0;
+      _hijriOffset = prefs.getInt('hijri_day_offset') ?? 0;
       _loading = false;
     });
   }
@@ -137,10 +137,22 @@ class _EventPrepScreenState extends State<EventPrepScreen> {
                                 icon: event.icon, color: hue, size: 34),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(
-                                event.title,
-                                style: ThalabType.h2
-                                    .copyWith(fontSize: 17, color: ink),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    event.title,
+                                    style: ThalabType.h2
+                                        .copyWith(fontSize: 17, color: ink),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    '${event.day} ${_hijriMonthName(event.month)}',
+                                    style: ThalabType.caption.copyWith(
+                                      color: ThalabPalette.inkTertiary(context),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -166,26 +178,10 @@ class _EventPrepScreenState extends State<EventPrepScreen> {
                                 ),
                               ),
                             ),
-                            const Spacer(),
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: Text(
-                                '${event.day} ${_hijriMonthName(event.month)}',
-                                style: ThalabType.caption.copyWith(
-                                  color: ThalabPalette.inkTertiary(context),
-                                ),
-                              ),
-                            ),
                           ],
                         ),
-                        const SizedBox(height: 10),
-                        Text(
-                          event.virtue,
-                          style: ThalabType.caption.copyWith(
-                            color: ThalabPalette.inkSecondary(context),
-                            height: 1.7,
-                          ),
-                        ),
+                        // مفيش سطر فضل هنا: المناسبة والعدّاد والخطة كفاية،
+                        // وأي نص عن فضل اليوم لازم ييجي بمرجعه مش لوحده.
                       ],
                     ),
                   ),

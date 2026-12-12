@@ -769,14 +769,6 @@ class _RafiqTabState extends State<RafiqTab> {
         onTap: () => _open(const HijriEventsScreen(initialTab: 0)),
       ),
       _RafiqGridTile(
-        index: 5,
-        title: 'الأدعية',
-        value: 'المواقف',
-        subtitle: 'سفر • طعام • كرب',
-        kind: CardKind.duas,
-        onTap: () => _open(const DuasScreen()),
-      ),
-      _RafiqGridTile(
         index: 3,
         title: 'تعلّم',
         value: 'اسم اليوم',
@@ -784,6 +776,14 @@ class _RafiqTabState extends State<RafiqTab> {
         // لون تعلّم مستقل: مش لون حصن المسلم.
         kind: CardKind.learn,
         onTap: () => _open(const LearnScreen()),
+      ),
+      _RafiqGridTile(
+        index: 5,
+        title: 'الأدعية',
+        value: 'المواقف',
+        subtitle: 'سفر • طعام • كرب',
+        kind: CardKind.duas,
+        onTap: () => _open(const DuasScreen()),
       ),
     ];
 
