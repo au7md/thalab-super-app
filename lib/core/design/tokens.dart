@@ -26,7 +26,8 @@ enum DomainHue {
 class ThalabPalette {
   ThalabPalette._();
 
-  static bool _dark(BuildContext c) => Theme.of(c).brightness == Brightness.dark;
+  static bool _dark(BuildContext c) =>
+      Theme.of(c).brightness == Brightness.dark;
 
   // خلفيات
   static Color bgTop(BuildContext c) =>
@@ -68,6 +69,16 @@ class ThalabPalette {
   /// تدرّج سطح نطاق: نفس الصيغة لكل الألوان.
   static Color domainTint(DomainHue hue, BuildContext c) =>
       hue.of(c).withValues(alpha: _dark(c) ? 0.30 : 0.12);
+
+  /// تعبئة سطح نطاق للبطاقات. في النهار بنحتاج نسبة أعلى شوية لأن الخلفية
+  /// كريمي والبطاقة بيضاء، فالتعبئة الخفيفة كانت بتذوب والحدود لوحدها كانت
+  /// شايلة الشكل كله.
+  static Color domainSurface(DomainHue hue, BuildContext c) =>
+      hue.of(c).withValues(alpha: _dark(c) ? 0.22 : 0.14);
+
+  /// حدّ سطح نطاق، مربوط بنفس درجة التعبئة.
+  static Color domainBorder(DomainHue hue, BuildContext c) =>
+      hue.of(c).withValues(alpha: _dark(c) ? 0.34 : 0.32);
 
   /// خلفية شيبس الأيقونة داخل البطاقات.
   static Color domainChip(DomainHue hue, BuildContext c) =>
@@ -113,9 +124,15 @@ class ThalabType {
   ThalabType._();
 
   static const TextStyle display = TextStyle(
-      fontSize: 28, height: 34 / 28, fontWeight: FontWeight.w900, letterSpacing: -0.4);
+      fontSize: 28,
+      height: 34 / 28,
+      fontWeight: FontWeight.w900,
+      letterSpacing: -0.4);
   static const TextStyle h1 = TextStyle(
-      fontSize: 22, height: 30 / 22, fontWeight: FontWeight.w900, letterSpacing: -0.3);
+      fontSize: 22,
+      height: 30 / 22,
+      fontWeight: FontWeight.w900,
+      letterSpacing: -0.3);
   static const TextStyle h2 =
       TextStyle(fontSize: 17, height: 26 / 17, fontWeight: FontWeight.w900);
   static const TextStyle body =
@@ -174,7 +191,10 @@ class ThalabShadow {
     BoxShadow(color: Color(0x0E462D14), blurRadius: 20, offset: Offset(0, 8)),
   ];
   static List<BoxShadow> hero(Color base) => [
-        BoxShadow(color: base.withValues(alpha: 0.26), blurRadius: 26, offset: const Offset(0, 10)),
+        BoxShadow(
+            color: base.withValues(alpha: 0.26),
+            blurRadius: 26,
+            offset: const Offset(0, 10)),
       ];
 }
 
@@ -208,7 +228,8 @@ class ThalabMotion {
   static const Curve spring = Curves.easeOutBack;
 
   static Duration delayFor(int index) {
-    final i = index < 0 ? 0 : (index >= staggerLimit ? staggerLimit - 1 : index);
+    final i =
+        index < 0 ? 0 : (index >= staggerLimit ? staggerLimit - 1 : index);
     return stagger * i;
   }
 

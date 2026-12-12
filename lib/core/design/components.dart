@@ -39,7 +39,13 @@ class ThalabCard extends StatelessWidget {
             : LinearGradient(
                 begin: AlignmentDirectional.topEnd,
                 end: AlignmentDirectional.bottomStart,
-                colors: [tint!.withValues(alpha: 0.10), Colors.transparent],
+                colors: [
+                  tint!.withValues(
+                      alpha: Theme.of(context).brightness == Brightness.dark
+                          ? 0.20
+                          : 0.13),
+                  Colors.transparent,
+                ],
               ),
       ),
       child: child,
@@ -175,7 +181,8 @@ class ThalabSectionHeader extends StatelessWidget {
     this.title, {
     super.key,
     this.trailing,
-    this.padding = const EdgeInsets.only(top: ThalabSpace.x4, bottom: ThalabSpace.x2),
+    this.padding =
+        const EdgeInsets.only(top: ThalabSpace.x4, bottom: ThalabSpace.x2),
   });
 
   @override
@@ -185,8 +192,8 @@ class ThalabSectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Text(title,
-              style: ThalabType.h2.copyWith(
-                  fontSize: 15, color: ThalabPalette.ink(context))),
+              style: ThalabType.h2
+                  .copyWith(fontSize: 15, color: ThalabPalette.ink(context))),
           const SizedBox(width: ThalabSpace.x2),
           Expanded(
             child: Container(
@@ -201,7 +208,10 @@ class ThalabSectionHeader extends StatelessWidget {
               ),
             ),
           ),
-          if (trailing != null) ...[const SizedBox(width: ThalabSpace.x2), trailing!],
+          if (trailing != null) ...[
+            const SizedBox(width: ThalabSpace.x2),
+            trailing!
+          ],
         ],
       ),
     );
@@ -227,7 +237,8 @@ class ThalabScreenHeader extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Text(title, style: ThalabType.h2.copyWith(color: ThalabPalette.ink(context))),
+          Text(title,
+              style: ThalabType.h2.copyWith(color: ThalabPalette.ink(context))),
           if (showBack)
             PositionedDirectional(
               start: ThalabSpace.x1,
@@ -282,7 +293,9 @@ class ThalabSegment extends StatelessWidget {
                   curve: ThalabMotion.standard,
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
-                    color: i == index ? ThalabPalette.accent(context) : Colors.transparent,
+                    color: i == index
+                        ? ThalabPalette.accent(context)
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(ThalabRadius.inner - 2),
                   ),
                   child: Text(

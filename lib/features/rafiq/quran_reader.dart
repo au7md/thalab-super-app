@@ -673,6 +673,21 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   icon: const Icon(Icons.refresh_rounded),
                   label: const Text('إعادة المحاولة'),
                 ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _accent,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MushafOfflineScreen(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.cloud_download_rounded),
+                  label: const Text('نزّل المصحف كامل للعمل بدون نت'),
+                ),
               ],
             ),
           ),
