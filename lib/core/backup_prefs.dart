@@ -55,10 +55,22 @@ const Set<String> _vaultContentKeys = <String>{
   'vault2_legacy_caps_migrated',
 };
 
-/// هل المفتاح ده سرّي (وممنوع يدخل النسخة الاحتياطية)؟
+/// مفاتيح محلية للجهاز لا تدخل النسخة الاحتياطية: سجل الأخطاء وآخر
+/// خطأ إشعارات قد يحملان تفاصيل تشغيلية، وآخر مسار صوتي مسار ملف على
+/// هذا الجهاز بعينه — لا قيمة له على جهاز آخر ولا معنى لمشاركته في
+/// ملف نصي غير مشفّر. استبعادها من الاستيراد أيضًا يمنع نسخة قديمة
+/// من الكتابة فوق سجل/مسار الجهاز الحالي.
+const Set<String> _deviceLocalKeys = <String>{
+  'error_log_v1',
+  'notif_last_error',
+  'last_audio_path',
+};
+
+/// هل المفتاح ده ممنوع يدخل النسخة الاحتياطية (سرّي أو محلي للجهاز)؟
 bool isBackupSecretKey(String key) {
   final k = key.toLowerCase();
   if (_vaultContentKeys.contains(k)) return true;
+  if (_deviceLocalKeys.contains(k)) return true;
   for (final p in _secretPrefixes) {
     if (k.startsWith(p) || k.contains('_$p')) return true;
   }
