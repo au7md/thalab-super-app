@@ -6,6 +6,8 @@ import '../../../core/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/haptics.dart';
+import '../../../core/locale_controller.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/screen_secure.dart';
@@ -79,8 +81,119 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     setState(() => _haptic = v);
   }
 
+  /// تسميات موضعية لما يظهر داخل الإعدادات من بيانات النواة (أسماء الصلوات
+  /// وطرق الحساب وألوان الثيم): القيم المخزنة مفاتيح ثابتة، والعرض من ARB،
+  /// وأي مفتاح مستقبلي غير معروف يرجع لتسميته العربية الأصلية.
+  String _prayerLabel(AppLocalizations l10n, String key) => switch (key) {
+        'fajr' => l10n.prayerFajr,
+        'sunrise' => l10n.prayerSunrise,
+        'dhuhr' => l10n.prayerDhuhr,
+        'asr' => l10n.prayerAsr,
+        'maghrib' => l10n.prayerMaghrib,
+        'isha' => l10n.prayerIsha,
+        _ => PrayerSettings.labelFor(key),
+      };
+
+  String _methodLabel(AppLocalizations l10n, String value, String fallback) =>
+      switch (value) {
+        '' => l10n.methodAuto,
+        'egyptian' => l10n.methodEgyptian,
+        'ummalqura' => l10n.methodUmmAlQura,
+        'muslimworldleague' => l10n.methodMuslimWorldLeague,
+        'karachi' => l10n.methodKarachi,
+        'dubai' => l10n.methodDubai,
+        'kuwait' => l10n.methodKuwait,
+        'qatar' => l10n.methodQatar,
+        'turkey' => l10n.methodTurkey,
+        'northamerica' => l10n.methodNorthAmerica,
+        _ => fallback,
+      };
+
+  String _accentLabel(AppLocalizations l10n, ThalabAccentPreset preset) =>
+      switch (preset) {
+        ThalabAccentPreset.foxOrange => l10n.accentFoxOrange,
+        ThalabAccentPreset.royalBlue => l10n.accentRoyalBlue,
+        ThalabAccentPreset.emerald => l10n.accentEmerald,
+        ThalabAccentPreset.amethyst => l10n.accentAmethyst,
+        ThalabAccentPreset.crimson => l10n.accentCrimson,
+      };
+
+  /// اختيار اللغة (تجريبي): الإنجليزية تغطي الترحيب والإعدادات فقط حاليًا،
+  /// والتنبيه تحت الاختيار يقول ذلك صراحة حتى لا يفاجأ المستخدم بباقي
+  /// التطبيق عربيًا. الافتراضي عربي، والاختيار محفوظ في LocaleController.
+  Widget _languageTiles(AppLocalizations l10n) {
+    return ValueListenableBuilder<Locale>(
+      valueListenable: LocaleController.instance.locale,
+      builder: (_, current, __) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _languageChoice(
+                  l10n.settingsLanguageArabic,
+                  current.languageCode != 'en',
+                  () => LocaleController.instance
+                      .setLocale(LocaleController.arabic),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _languageChoice(
+                  l10n.settingsLanguageEnglish,
+                  current.languageCode == 'en',
+                  () => LocaleController.instance
+                      .setLocale(LocaleController.english),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.settingsLanguagePilotNote,
+            style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _languageChoice(String label, bool selected, VoidCallback onTap) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return PressableScale(
+      onTap: onTap,
+      semanticLabel: label,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected
+              ? primary.withValues(alpha: 0.16)
+              : Theme.of(context).scaffoldBackgroundColor,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? primary : Theme.of(context).dividerColor,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            color: selected
+                ? primary
+                : Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ),
+    );
+  }
+
   /// صف تعديل بالدقايق لصلاة واحدة.
   Widget _offsetRow(String key) {
+    final l10n = AppLocalizations.of(context);
     final minutes = PrayerSettings.offsetFor(key);
     final muted = thalabMuted(context);
     return Padding(
@@ -89,22 +202,25 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         children: [
           Expanded(
             child: Text(
-              PrayerSettings.labelFor(key),
+              _prayerLabel(l10n, key),
               style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
             ),
           ),
           Text(
-            minutes == 0 ? 'بدون تعديل' : '${minutes > 0 ? '+' : ''}$minutes د',
+            minutes == 0
+                ? l10n.settingsOffsetNone
+                : l10n.settingsOffsetMinutes(
+                    '${minutes > 0 ? '+' : ''}$minutes'),
             style: TextStyle(fontSize: 12, color: muted),
           ),
           IconButton(
-            tooltip: 'دقيقة أقل',
+            tooltip: l10n.settingsOffsetLess,
             visualDensity: VisualDensity.compact,
             onPressed: () => _changeOffset(key, -1),
             icon: const Icon(Icons.remove_circle_outline_rounded, size: 20),
           ),
           IconButton(
-            tooltip: 'دقيقة أكثر',
+            tooltip: l10n.settingsOffsetMore,
             visualDensity: VisualDensity.compact,
             onPressed: () => _changeOffset(key, 1),
             icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
@@ -131,6 +247,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   }
 
   List<Widget> _prayerSettingsTiles() {
+    final l10n = AppLocalizations.of(context);
     return [
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -138,7 +255,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           initialValue: PrayerSettings.methodOverride,
           isExpanded: true,
           decoration: InputDecoration(
-            labelText: 'طريقة حساب المواقيت',
+            labelText: l10n.settingsCalculationMethod,
             filled: true,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -147,7 +264,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           ),
           items: [
             for (final m in PrayerSettings.methods)
-              DropdownMenuItem(value: m.$1, child: Text(m.$2, style: const TextStyle(fontSize: 13))),
+              DropdownMenuItem(
+                  value: m.$1,
+                  child: Text(_methodLabel(l10n, m.$1, m.$2),
+                      style: const TextStyle(fontSize: 13))),
           ],
           onChanged: (v) {
             if (v != null) _changeMethod(v);
@@ -156,7 +276,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       ),
       const Divider(height: 18),
       Text(
-        'تعديل يدوي ±30 دقيقة',
+        l10n.settingsManualOffset,
         style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: thalabMuted(context)),
       ),
       const SizedBox(height: 4),
@@ -174,7 +294,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 }
               : null,
           icon: const Icon(Icons.restart_alt_rounded, size: 18),
-          label: const Text('رجّع الإعدادات الافتراضية'),
+          label: Text(l10n.settingsResetDefaults),
         ),
       ),
     ];
@@ -254,8 +374,12 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 ],
               ),
             ),
-            Icon(Icons.chevron_left_rounded,
-                color: thalabMuted(context), textDirection: TextDirection.ltr),
+            Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_right_rounded,
+                color: thalabMuted(context),
+                textDirection: TextDirection.ltr),
           ],
         ),
       ),
@@ -343,15 +467,16 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('الإعدادات والتخصيص')),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
         children: [
           _group(
               '🎨',
-              'المظهر والهوية اللونية',
+              l10n.settingsAppearanceGroup,
               [
                 ValueListenableBuilder<ThemeMode>(
                   valueListenable: ThemeController.instance.mode,
@@ -359,7 +484,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                     children: [
                       Expanded(
                         child: _themeCard(
-                            '☀️ فاتح',
+                            l10n.themeLight,
                             false,
                             mode != ThemeMode.dark,
                             () => ThemeController.instance
@@ -368,7 +493,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: _themeCard(
-                            '🌙 ليلي',
+                            l10n.themeDark,
                             true,
                             mode == ThemeMode.dark,
                             () => ThemeController.instance
@@ -378,7 +503,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text('لون الثيم المفضل للتطبيق:',
+                Text(l10n.settingsAccentLabel,
                     style:
                         TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                 const SizedBox(height: 10),
@@ -423,7 +548,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                preset.label,
+                                _accentLabel(l10n, preset),
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
@@ -442,62 +567,68 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               ],
               0),
           _group(
+              '🌐',
+              l10n.settingsLanguageGroup,
+              [_languageTiles(l10n)],
+              1),
+          _group(
               '🔔',
-              'الأذان والتنبيهات',
+              l10n.settingsNotificationsGroup,
               [
                 _switchTile(
-                    'تفعيل كل التنبيهات',
-                    'الأذان والأذكار والورد والمناسبات',
+                    l10n.settingsAllNotifications,
+                    l10n.settingsAllNotificationsSub,
                     _notifMaster,
                     _setMaster),
                 const Divider(height: 1),
                 _switchTile(
-                    'الأذان يحترم وضع الصامت',
-                    'عند الصامت أو الاهتزاز: إشعار بدون صوت أذان',
+                    l10n.settingsFollowRinger,
+                    l10n.settingsFollowRingerSub,
                     _followRinger,
                     _setFollowRinger),
                 const Divider(height: 1),
-                _navTile(Icons.notifications_active_rounded, 'مركز الإشعارات',
-                    'الأذان، المؤذن، الصوت، الأذكار والمناسبات', () {
+                _navTile(Icons.notifications_active_rounded,
+                    l10n.settingsNotificationsCenter,
+                    l10n.settingsNotificationsCenterSub, () {
                   AppRoutes.push(context, AppRoute.notificationsHub);
                 }),
               ],
               1),
           _group(
               '🕌',
-              'مواقيت الصلاة',
+              l10n.settingsPrayerTimesGroup,
               _prayerSettingsTiles(),
               2),
           _group(
               '💾',
-              'النسخ الاحتياطي والبيانات',
+              l10n.settingsBackupGroup,
               [
                 _navTile(
                     Icons.cloud_sync_rounded,
-                    'النسخ الاحتياطي والاستعادة',
-                    'تصدير بياناتك أو استرجاعها من شاشة النسخ الاحتياطي',
+                    l10n.settingsBackupTitle,
+                    l10n.settingsBackupSub,
                     () => AppRoutes.push(context, AppRoute.backup)),
               ],
               2),
           _group(
               '🎯',
-              'التجربة',
+              l10n.settingsExperienceGroup,
               [
                 _switchTile(
-                    'الاهتزاز التفاعلي',
-                    'اهتزاز خفيف عند التسبيح والضغط والتنقل',
+                    l10n.settingsHaptics,
+                    l10n.settingsHapticsSub,
                     _haptic,
                     _setHaptic),
                 const Divider(height: 1),
                 _switchTile(
-                    'فحص التحديثات تلقائيًا',
-                    'فحص هادئ لأحدث إصدار مرة كل 24 ساعة كحد أقصى عند فتح «المزيد»',
+                    l10n.settingsUpdateCheck,
+                    l10n.settingsUpdateCheckSub,
                     _updateCheck,
                     _setUpdateCheck),
                 const Divider(height: 1),
                 _switchTile(
-                    'حماية شاشة الخزنة',
-                    'منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة',
+                    l10n.settingsVaultSecure,
+                    l10n.settingsVaultSecureSub,
                     _vaultSecure,
                     _setVaultSecure),
               ],
