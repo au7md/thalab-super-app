@@ -138,6 +138,7 @@ object AudioStudioTools {
     }
 
     private var active: Transformer? = null
+    private var activeDone: ((Boolean, String?) -> Unit)? = null
 
     /**
      * يحوّل/يقص أي ملف صوتي (MP3, WAV, OGG, FLAC, ...) إلى M4A (AAC) بمكتبة Media3 الرسمية.
@@ -155,6 +156,9 @@ object AudioStudioTools {
             active?.cancel()
         } catch (_: Exception) {
         }
+        // إلغاء تصدير سابق لازم يرد على منتظره، لا يعلّقه للأبد.
+        activeDone?.invoke(false, "أُلغي بتصدير جديد")
+        activeDone = null
         try {
             val itemBuilder = MediaItem.Builder().setUri(Uri.fromFile(File(input)))
             if (endMs > startMs) {
@@ -164,11 +168,14 @@ object AudioStudioTools {
                     .build()
                 itemBuilder.setClippingConfiguration(clip)
             }
-            val edited = EditedMediaItem.Builder(itemBuilder.build()).build()
+            val edited = EditedMediaItem.Builder(itemBuilder.build())
+                .setRemoveVideo(true)
+                .build()
             val transformer = Transformer.Builder(context)
                 .addListener(object : Transformer.Listener {
                     override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                         active = null
+                        activeDone = null
                         onDone(true, null)
                     }
 
@@ -178,14 +185,17 @@ object AudioStudioTools {
                         exportException: ExportException
                     ) {
                         active = null
+                        activeDone = null
                         onDone(false, exportException.message ?: "فشل التحويل")
                     }
                 })
                 .build()
             active = transformer
+            activeDone = onDone
             transformer.start(edited, output)
         } catch (e: Exception) {
             active = null
+            activeDone = null
             onDone(false, e.message ?: "فشل التحويل")
         }
     }

@@ -673,15 +673,17 @@ class MusicController extends ChangeNotifier {
       }
     }
     if (deviceIds.isNotEmpty) {
-      var ok = false;
       try {
-        ok = await AudioChannelHub.channel.invokeMethod<bool>('deleteAudios', <String, dynamic>{
-              'ids': deviceIds,
-              'paths': devicePaths,
-            }) ??
-            false;
+        // العقد: قائمة المحذوف فعلًا — الدفعة المختلطة قد تنجح جزئيًا.
+        final removed = await AudioChannelHub.channel
+            .invokeMethod<List<dynamic>>('deleteAudios', <String, dynamic>{
+          'ids': deviceIds,
+          'paths': devicePaths,
+        });
+        if (removed != null) {
+          deletedIds.addAll(removed.map((e) => e.toString()));
+        }
       } catch (e) { debugPrint('music_controller.dart: delete device recording failed: $e'); }
-      if (ok) deletedIds.addAll(deviceIds);
     }
     if (deletedIds.isEmpty) return 0;
 
