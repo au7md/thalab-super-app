@@ -6,6 +6,11 @@ name: Build signed release APK
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_draft:
+        description: 'ينشئ draft release بالأصول (مسودة غير منشورة). افتراضيًا لأ: artifacts بس.'
+        type: boolean
+        default: false
   push:
     paths:
       - '.github/workflows/release-signed-apk.yml'
@@ -178,6 +183,9 @@ jobs:
       # Release واحد باسم «Thalab 1.1.1» وكل APK كـasset لوحده، **دايماً draft**.
       # مفيش نشر: القرار لأحمد بعد ما يجرّب. الـdraft مش ظاهر للعامة.
       - name: Create draft release with the APKs
+        # مش بيشتغل غير لو طلبنا الـdraft صريح. الافتراضي: artifacts بس،
+        # عشان مايتعملش أي release من غير موافقة أحمد.
+        if: ${{ inputs.publish_draft == true }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -200,6 +208,7 @@ jobs:
             $FILES
 
       - name: Verify the draft release
+        if: ${{ inputs.publish_draft == true }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
