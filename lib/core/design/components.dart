@@ -39,12 +39,14 @@ class ThalabCard extends StatelessWidget {
             : LinearGradient(
                 begin: AlignmentDirectional.topEnd,
                 end: AlignmentDirectional.bottomStart,
+                // نفس اللون بشفافية صفر، مش Colors.transparent: التدرّج إلى
+                // "شفاف أسود" هو اللي كان بيخلّي أسطح البطاقات طينية على الجهاز.
                 colors: [
                   tint!.withValues(
                       alpha: Theme.of(context).brightness == Brightness.dark
-                          ? 0.20
-                          : 0.13),
-                  Colors.transparent,
+                          ? 0.22
+                          : 0.16),
+                  tint!.withValues(alpha: 0),
                 ],
               ),
       ),
@@ -150,12 +152,17 @@ class ThalabIconChip extends StatelessWidget {
   final Color color;
   final double size;
   final Color? background;
+
+  /// لما تكون true الشيبس بيتلوّن بالكامل بلون المجال وأيقونته تبقى بيضاء:
+  /// علامة إن الحاجة دي اتخلصت، مش زينة.
+  final bool filled;
   const ThalabIconChip({
     super.key,
     required this.icon,
     required this.color,
     this.size = 34,
     this.background,
+    this.filled = false,
   });
 
   @override
@@ -164,10 +171,11 @@ class ThalabIconChip extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: background ?? color.withValues(alpha: 0.14),
+        color: background ?? (filled ? color : color.withValues(alpha: 0.14)),
         borderRadius: BorderRadius.circular(size * 0.33),
       ),
-      child: Icon(icon, color: color, size: size * 0.53),
+      child:
+          Icon(icon, color: filled ? Colors.white : color, size: size * 0.53),
     );
   }
 }
