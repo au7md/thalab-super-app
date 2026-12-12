@@ -10,6 +10,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'adhan_sounds.dart';
 import 'prayer_calc.dart';
 
+/// أول موعد يومي قادم بتوقيت الحائط المحلي.
+///
+/// بناء الغد بالمكوّنات (اليوم + 1) لا بإضافة 24 ساعة مطلقة: الإضافة المطلقة
+/// تنزاح ساعة كاملة عشية انتقال التوقيت الصيفي، ومع التكرار اليومي يثبت
+/// الانزياح حتى إعادة المزامنة التالية.
+@visibleForTesting
+tz.TZDateTime nextDailyOccurrence(
+    tz.Location loc, tz.TZDateTime now, int hour, int minute) {
+  var first = tz.TZDateTime(loc, now.year, now.month, now.day, hour, minute);
+  if (!first.isAfter(now)) {
+    first = tz.TZDateTime(loc, now.year, now.month, now.day + 1, hour, minute);
+  }
+  return first;
+}
+
 class MuezzinOption {
   final String id;
   final String name;
@@ -41,7 +56,7 @@ class RafiqNotificationsService {
       final slots = <Map<String, Object>>[];
       String two(int n) => n.toString().padLeft(2, '0');
       for (int d = 0; d < 7; d++) {
-        final date = base.add(Duration(days: d));
+        final date = DateTime(base.year, base.month, base.day + d);
         final pt = PrayerTimes(coords, DateComponents.from(date), params);
         final day = '${date.year}-${two(date.month)}-${two(date.day)}';
         final list = <(String, String, DateTime)>[
@@ -497,7 +512,7 @@ class RafiqNotificationsService {
     int nativeId = _nativeIdBase;
     final followRinger = prefs.getBool('adhan_follow_ringer') ?? true;
     for (int dayOffset = 0; dayOffset < _nativeDaysAhead; dayOffset++) {
-      final date = today.add(Duration(days: dayOffset));
+      final date = DateTime(today.year, today.month, today.day + dayOffset);
       final pt = PrayerTimes(coords, DateComponents.from(date), params);
 
       final prayers = <(String, String, DateTime)>[
@@ -613,7 +628,8 @@ class RafiqNotificationsService {
     // ---- المناسبات الهجرية ----
     if (prefs.getBool('notif_hijri_events') ?? true) {
       final hijriOffset = prefs.getInt('hijri_day_offset') ?? 0;
-      final todayH = HijriCalendar.fromDate(now.add(Duration(days: hijriOffset)));
+      final todayH = HijriCalendar.fromDate(
+            DateTime(now.year, now.month, now.day + hijriOffset));
 
       // (شهر، يوم، الاسم، عدد أيام التذكير المسبق)
       // مثال: تاسوعاء في 9 محرم، يُذكَّر قبلها بيوم لأن نصّ الإشعار يقول "غداً".
@@ -642,8 +658,8 @@ class RafiqNotificationsService {
           targetYear++;
         }
         final gDate = HijriCalendar().hijriToGregorian(targetYear, month, day);
-        final notifyAt = DateTime(gDate.year, gDate.month, gDate.day, 8)
-            .subtract(Duration(days: hijriOffset + daysBefore));
+        final notifyAt = DateTime(
+            gDate.year, gDate.month, gDate.day - hijriOffset - daysBefore, 8);
 
         if (notifyAt.isAfter(now) && notifyAt.difference(now).inDays <= 60) {
           final timing = daysBefore > 0 ? 'تبدأ المناسبة غداً' : 'اغتنم فضل اليوم';
@@ -673,10 +689,7 @@ class RafiqNotificationsService {
   }) async {
     if (!_initialized) return;
     final now = tz.TZDateTime.now(tz.local);
-    var first = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
-    if (first.isBefore(now)) {
-      first = first.add(const Duration(days: 1));
-    }
+    final first = nextDailyOccurrence(tz.local, now, hour, minute);
 
     await _schedule(
       id: id,
