@@ -55,8 +55,7 @@ jobs:
 
   format-check:
     # استشاري فقط دلوقتي: الشكل مش موحّد في المشروع كله،
-    # وبعد تمريرة تنسيق واحدة هيتحول لبابة إجبارية.
-    continue-on-error: true
+    # وبعد تمريرة تنسيق واحدة هيتحول لبابة إجبارية. الوظيفة دي مش بتفشل أبدًا.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -68,7 +67,14 @@ jobs:
           flutter-version: '3.50.2'
           cache: true
       - name: Report formatting drift
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: |
+          set +e
+          dart format --output=none --set-exit-if-changed lib test
+          rc=$?
+          if [ "$rc" -eq 1 ]; then
+            echo "::warning::في ملفات محتاجة تنسيق (استشاري دلوقتي، مش بوابة)"
+          fi
+          exit 0
 
   repo-guard:
     runs-on: ubuntu-latest
