@@ -121,8 +121,9 @@ Future<void> renderScreen(
   Widget screen, {
   double textScale = 1.0,
   bool dark = false,
+  double height = 2340,
 }) async {
-  tester.view.physicalSize = const Size(1080, 2340);
+  tester.view.physicalSize = Size(1080, height);
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
 

@@ -66,8 +66,9 @@ Future<void> capture(
   Widget screen,
   String name, {
   bool dark = false,
+  double height = 2340,
 }) async {
-  await renderScreen(t, screen, dark: dark);
+  await renderScreen(t, screen, dark: dark, height: height);
   // الرسائل المنبثقة (زي تذكير تفعيل الإشعارات) بتغطي الشاشة، فبنسيبها تختفي
   // قبل اللقطة عشان الصورة تعرض الشاشة نفسها.
   await t.pump(const Duration(seconds: 5));

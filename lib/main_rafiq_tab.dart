@@ -502,33 +502,200 @@ class _RafiqTabState extends State<RafiqTab> {
     return (h >= 22 || h < 4) ? FoxMood.sleepy : FoxMood.idle;
   }
 
-  Widget _sectionTitle(String emoji, String text) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
-      child: Row(
-        children: [
-          if (emoji.isNotEmpty) ...[
-            Text(emoji, style: const TextStyle(fontSize: 18)),
-            const SizedBox(width: 8),
-          ],
-          Text(text,
-              style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              height: 1.4,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    ThalabTheme.foxOrange.withValues(alpha: 0.35),
-                    ThalabTheme.foxOrange.withValues(alpha: 0.0),
-                  ],
-                  begin: AlignmentDirectional.centerStart,
-                  end: AlignmentDirectional.centerEnd,
+  /// ورد اليوم: العمود الفقري لرفيق. تلات أركان، كل ركن بيقول حالته
+  /// الحقيقية وبيودّي لمكانه — مش بطاقة زيادة، ده اللي بيربط القسم ببعضه.
+  Widget _wirdCard(
+    ({
+      List<Color> gradient,
+      IconData icon,
+      String title,
+      String badge,
+      String subtitle,
+      int tabIndex
+    }) timely,
+    int khatmahPct,
+    String hijriText,
+  ) {
+    final accent = ThalabPalette.accent(context);
+    final quranHue = DomainHue.quran.of(context);
+    final doneCount = [
+      _khatmahRead > 0,
+      _adhkarDone,
+      _tasbihRounds > 0,
+    ].where((e) => e).length;
+
+    return ThalabEntrance(
+      index: 0,
+      child: ThalabCard(
+        padding: const EdgeInsets.fromLTRB(
+          ThalabSpace.x4,
+          ThalabSpace.x4,
+          ThalabSpace.x4,
+          ThalabSpace.x2,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  'ورد اليوم',
+                  style: ThalabType.h2.copyWith(
+                    fontSize: 16,
+                    color: ThalabPalette.ink(context),
+                  ),
                 ),
+                const SizedBox(width: ThalabSpace.x2),
+                ThalabPill(
+                  text: '$doneCount من 3',
+                  color: doneCount == 3
+                      ? accent
+                      : ThalabPalette.inkSecondary(context),
+                ),
+                const Spacer(),
+                Text(
+                  hijriText,
+                  style: ThalabType.caption.copyWith(
+                    color: ThalabPalette.inkTertiary(context),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: ThalabSpace.x1),
+            _wirdRow(
+              icon: Icons.menu_book_rounded,
+              color: quranHue,
+              title: 'ورد القرآن',
+              detail: _khatmahRead > 0
+                  ? 'ختمتك $khatmahPct% • $_khatmahRead من 604 صفحة'
+                  : 'ابدأ ختمتك',
+              done: _khatmahRead > 0,
+              onTap: () => _open(const QuranScreen(), isKhatmah: true),
+            ),
+            _hairline(),
+            _wirdRow(
+              icon: timely.icon,
+              color: DomainHue.adhkar.of(context),
+              title: timely.title,
+              detail: _adhkarDone
+                  ? 'خلصتها النهاردة'
+                  : (_adhkarMissed ? 'لسه مبدأتهاش' : timely.subtitle),
+              done: _adhkarDone,
+              onTap: () => _open(const AdhkarHubScreen()),
+            ),
+            _hairline(),
+            _wirdRow(
+              icon: Icons.fingerprint_rounded,
+              color: DomainHue.tasbih.of(context),
+              title: 'السبحة',
+              detail: _tasbihRounds > 0
+                  ? '$_tasbihRounds دورة النهاردة'
+                  : 'ابدأ أول دورة',
+              done: _tasbihRounds > 0,
+              onTap: () => _open(const TasbihScreen()),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _hairline() => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Container(height: 1, color: ThalabPalette.line(context)),
+      );
+
+  Widget _wirdRow({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String detail,
+    required bool done,
+    required VoidCallback onTap,
+  }) {
+    return ThalabPressable(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            ThalabIconChip(icon: icon, color: color, size: 34),
+            const SizedBox(width: ThalabSpace.x3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ThalabType.body.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: ThalabPalette.ink(context),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    detail,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ThalabType.caption.copyWith(
+                      color: ThalabPalette.inkSecondary(context),
+                    ),
+                  ),
+                ],
               ),
             ),
+            const SizedBox(width: ThalabSpace.x2),
+            Icon(
+              done ? Icons.check_circle_rounded : Icons.circle_outlined,
+              size: 20,
+              color: done ? color : ThalabPalette.lineStrong(context),
+            ),
+            const SizedBox(width: 4),
+            Icon(
+              Icons.arrow_back_ios_new_rounded,
+              size: 12,
+              color: ThalabPalette.inkTertiary(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// رمضان: سطر واحد بيفضل ظاهر طول السنة، وبيفتح التقويم على المناسبات.
+  Widget _ramadanRow(int days) {
+    return ThalabCard(
+      padding:
+          const EdgeInsets.symmetric(horizontal: ThalabSpace.x4, vertical: 10),
+      elevated: false,
+      onTap: () => _open(const HijriEventsScreen(initialTab: 1)),
+      child: Row(
+        children: [
+          ThalabIconChip(
+            icon: Icons.nightlight_round,
+            color: DomainHue.calendar.of(context),
+            size: 30,
+          ),
+          const SizedBox(width: ThalabSpace.x3),
+          Expanded(
+            child: Text(
+              days == 0
+                  ? 'رمضان كريم — الشهر جاي النهاردة'
+                  : 'باقي $days يوم على رمضان',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ThalabType.bodySm.copyWith(
+                fontWeight: FontWeight.w700,
+                color: ThalabPalette.ink(context),
+              ),
+            ),
+          ),
+          Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 12,
+            color: ThalabPalette.inkTertiary(context),
           ),
         ],
       ),
@@ -769,223 +936,17 @@ class _RafiqTabState extends State<RafiqTab> {
           onTap: () => _open(const PrayerTimesScreen(initialTab: 0)),
         ),
         const SizedBox(height: 16),
-        _tilesGrid(),
-        const SizedBox(height: 14),
-        ThalabPressable(
-          onTap: () => _open(const AdhkarHubScreen()),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: timely.gradient,
-                begin: Alignment.centerRight,
-                end: Alignment.centerLeft,
-              ),
-              borderRadius: BorderRadius.circular(22),
-              boxShadow: [
-                BoxShadow(
-                  color: timely.gradient.first.withValues(alpha: 0.24),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(11),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(timely.icon, color: Colors.white, size: 26),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            timely.title,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.22),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              _adhkarMissed ? 'لم تبدأ بعد' : timely.badge,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        timely.subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
-                          fontSize: 11.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Icon(Icons.arrow_forward_ios_rounded,
-                    color: Colors.white70, size: 16),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 18),
-        _sectionTitle('', 'رحلتك مع رفيق'),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _RafiqHeroCard(
-                  index: 0,
-                  title: 'ختمتي',
-                  value: '$khatmahPctInt%',
-                  subtitle: _khatmahRead > 0
-                      ? 'قرأت $_khatmahRead من 604 صفحة'
-                      : 'ابدأ ختمتك اليوم',
-                  icon: Icons.menu_book_rounded,
-                  color: const Color(0xFF1E7E6C),
-                  progress: khatmahPctInt / 100,
-                  onTap: () => _open(const QuranScreen(), isKhatmah: true),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _RafiqHeroCard(
-                  index: 1,
-                  title: 'رمضان',
-                  value: ramadanDays == 0 ? 'اليوم' : '$ramadanDays يوم',
-                  subtitle: ramadanDays == 0 ? 'رمضان كريم' : 'على بداية رمضان',
-                  icon: Icons.nightlight_round,
-                  color: const Color(0xFFB45309),
-                  onTap: () => _open(const HijriEventsScreen(initialTab: 1)),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: ThalabSpace.x4),
+        _wirdCard(timely, khatmahPctInt, hijriFullText),
+        const SizedBox(height: ThalabSpace.x3),
         _verseOfDayCard(),
+        const SizedBox(height: ThalabSpace.x5),
+        const ThalabSectionHeader('أدواتك',
+            padding: EdgeInsets.only(bottom: ThalabSpace.x2)),
+        _tilesGrid(),
+        const SizedBox(height: ThalabSpace.x3),
+        _ramadanRow(ramadanDays),
       ],
-    );
-  }
-}
-
-class _RafiqHeroCard extends StatelessWidget {
-  final int index;
-  final String title;
-  final String value;
-  final String subtitle;
-  final IconData icon;
-  final Color color;
-  final double? progress;
-  final VoidCallback onTap;
-
-  const _RafiqHeroCard({
-    required this.index,
-    required this.title,
-    required this.value,
-    required this.subtitle,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-    this.progress,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ThalabEntrance(
-      index: index,
-      child: ThalabCard(
-        tint: color,
-        borderColor: color.withValues(alpha: 0.26),
-        onTap: onTap,
-        child: Stack(
-          children: [
-            PositionedDirectional(
-              start: -18,
-              bottom: -22,
-              child:
-                  Icon(icon, size: 110, color: color.withValues(alpha: 0.10)),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    ThalabIconChip(icon: icon, color: color, size: 32),
-                    const SizedBox(width: ThalabSpace.x2),
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: ThalabType.label.copyWith(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: ThalabPalette.ink(context),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: ThalabSpace.x3),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    value,
-                    maxLines: 1,
-                    style: ThalabType.number.copyWith(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
-                      color: color,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: ThalabType.caption.copyWith(
-                    color: ThalabPalette.inkSecondary(context),
-                  ),
-                ),
-                if (progress != null) ...[
-                  const SizedBox(height: ThalabSpace.x3),
-                  ThalabProgressBar(value: progress!, color: color, height: 6),
-                ],
-              ],
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -1069,6 +1030,7 @@ class _RafiqGridTile extends StatelessWidget {
     );
   }
 }
+
 class _MiniPrayerSlot extends StatelessWidget {
   final String name;
   final String time;

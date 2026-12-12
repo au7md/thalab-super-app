@@ -52,6 +52,12 @@ void main() {
   }
 
   shots('01-home', homeShell);
+  // لقطة طويلة للرئيسية كلها من غير قص.
+  testWidgets(skip: !runGoldens, '01-home-full light',
+      (t) => capture(t, homeShell(), '01-home-full-light', height: 3000));
+  testWidgets(skip: !runGoldens, '01-home-full dark',
+      (t) => capture(t, homeShell(), '01-home-full-dark',
+          height: 3000, dark: true));
   shots('02-prayer', () => shell(const PrayerTimesScreen()));
   shots('03-adhkar-hub', () => shell(const AdhkarHubScreen()));
   shots('04-adhkar-reader', () {
