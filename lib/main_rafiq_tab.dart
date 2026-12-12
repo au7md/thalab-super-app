@@ -9,6 +9,9 @@ class RafiqTab extends StatefulWidget {
 
 class _RafiqTabState extends State<RafiqTab> {
   int _khatmahRead = 0;
+
+  /// هدف الخطة اليومي من شاشة خطة الورد.
+  int _planPages = 4;
   int _hijriOffset = 0;
   String _locationName = 'القاهرة، مصر';
   PrayerTimes? _prayerTimes;
@@ -140,6 +143,7 @@ class _RafiqTabState extends State<RafiqTab> {
     if (!mounted) return;
     setState(() {
       _khatmahRead = prefs.getInt('khatmah_pages_read') ?? 0;
+      _planPages = prefs.getInt('wird_plan_pages') ?? 4;
       _tasbihRounds = prefs.getInt('tasbih_rounds') ?? 0;
       _hijriOffset = prefs.getInt('hijri_day_offset') ?? 0;
       _locationName = locLabel;
@@ -557,7 +561,7 @@ class _RafiqTabState extends State<RafiqTab> {
                   title: 'ورد القرآن',
                   detail: _khatmahRead > 0
                       ? 'ختمتك $khatmahPct% • $_khatmahRead من 604 صفحة'
-                      : 'ابدأ ختمتك',
+                      : 'هدفك $_planPages صفحات النهاردة',
                   done: _khatmahRead > 0,
                   onTap: () => _open(const QuranScreen(), isKhatmah: true),
                 )),

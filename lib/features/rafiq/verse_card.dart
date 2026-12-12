@@ -485,9 +485,14 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                         onTap: () => setState(() => _stage = 0),
                         child: Padding(
                           padding: const EdgeInsets.only(left: 2, right: 10),
-                          child: Icon(Icons.arrow_forward_rounded,
-                              size: 22,
-                              color: ThalabPalette.inkSecondary(context)),
+                          // سهم الرجوع لازم يشاور لليمين في RTL. بنثبّت
+                          // الاتجاه صريح بدل الاعتماد على قلب الأيقونة.
+                          child: Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: Icon(Icons.arrow_forward_rounded,
+                                size: 22,
+                                color: ThalabPalette.inkSecondary(context)),
+                          ),
                         ),
                       ),
                     Expanded(

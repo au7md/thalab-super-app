@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/design/components.dart';
 import '../../core/design/tokens.dart';
 import 'prayer_log_screen.dart';
+import 'wird_plan_screen.dart';
 
 /// سجل الورد والتقدّم: كل رقم في الشاشة دي جاي من بيانات حقيقية اتسجلت فعلًا.
 /// مسجل الصلاة محفوظ لكل يوم، والختمة والسبحة إجماليات محفوظة.
@@ -71,6 +72,23 @@ class _WirdLogScreenState extends State<WirdLogScreen> {
 
   int get _monthLogged => _last30.fold(0, (a, b) => a + b);
 
+  /// أطول سلسلة أيام متصلة فيها تسجيل، من نفس الـ30 يوم.
+  int get _longest {
+    var best = 0;
+    var run = 0;
+    for (final d in _last30) {
+      if (d > 0) {
+        run++;
+        if (run > best) best = run;
+      } else {
+        run = 0;
+      }
+    }
+    return best;
+  }
+
+  int get _daysLogged => _last30.where((d) => d > 0).length;
+
   @override
   Widget build(BuildContext context) {
     final ink = ThalabPalette.ink(context);
@@ -82,6 +100,16 @@ class _WirdLogScreenState extends State<WirdLogScreen> {
         centerTitle: false,
         title: Text('سجل الورد والتقدّم',
             style: ThalabType.h2.copyWith(color: ink)),
+        actions: [
+          // الخطة جنب السجل: الهدف والتقدّم في نفس المكان.
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const WirdPlanScreen())),
+            icon: const Icon(Icons.flag_rounded, size: 16),
+            label: const Text('خطة الورد'),
+          ),
+          const SizedBox(width: 6),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
@@ -124,6 +152,22 @@ class _WirdLogScreenState extends State<WirdLogScreen> {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: ThalabSpace.x3),
+                _statCard(
+                  ink,
+                  'أطول سلسلة',
+                  '$_longest',
+                  'يوم ورا بعض',
+                  ThalabPalette.accent(context),
+                ),
+                const SizedBox(height: ThalabSpace.x3),
+                _statCard(
+                  ink,
+                  'أيام سجلت فيها',
+                  '$_daysLogged',
+                  'من ${_last30.length} يوم',
+                  DomainHue.quran.of(context),
                 ),
                 if (_adhkarDone > 0) ...[
                   const SizedBox(height: ThalabSpace.x3),
