@@ -127,6 +127,13 @@ void main() {
   shots('17-duas', () => shell(const DuasScreen()));
   shots('18-event-prep', () => shell(const EventPrepScreen()));
   shots('19-ramadan', () => shell(const RamadanModeScreen()));
+  // قارئ المصحف: صفحة أولى، عشان الكروم يبان ويبقى ليه خط أساس.
+  shots(
+      '20-reader',
+      () => shell(QuranPageReaderScreen(
+            initialPage: 1,
+            onDownloadAllRequested: () {},
+          )));
   // المركز طويل: لقطة كاملة عشان بلاطات التذكير تبان كلها.
   testWidgets(
       skip: !runGoldens,

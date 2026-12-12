@@ -84,6 +84,7 @@ class ThemeController {
 class ThalabTheme {
   static const Color creamBackground = Color(0xFFFFF8F0);
   static const Color cardSurface = Color(0xFFFFFFFF);
+
   /// لون التمييز الحالي (يتبع الأكسنت الذي اختاره المستخدم في الإعدادات).
   static Color get foxOrange => ThemeController.instance.accent.value.primary;
   static Color get foxOrangeLight =>
@@ -102,8 +103,10 @@ class ThalabTheme {
   static Color dynamicPrimary(BuildContext context) =>
       Theme.of(context).colorScheme.primary;
 
-  static ThemeData get lightTheme => buildLightTheme(ThemeController.instance.accent.value);
-  static ThemeData get darkTheme => buildDarkTheme(ThemeController.instance.accent.value);
+  static ThemeData get lightTheme =>
+      buildLightTheme(ThemeController.instance.accent.value);
+  static ThemeData get darkTheme =>
+      buildDarkTheme(ThemeController.instance.accent.value);
 
   static ThemeData buildLightTheme(ThalabAccentPreset preset) {
     final baseTextTheme = GoogleFonts.readexProTextTheme();
@@ -133,8 +136,10 @@ class ThalabTheme {
         onSurface: darkSlate,
       ),
       textTheme: baseTextTheme.copyWith(
-        bodyLarge: baseTextTheme.bodyLarge?.copyWith(color: darkSlate, height: 1.6),
-        bodyMedium: baseTextTheme.bodyMedium?.copyWith(color: darkSlate, height: 1.5),
+        bodyLarge:
+            baseTextTheme.bodyLarge?.copyWith(color: darkSlate, height: 1.6),
+        bodyMedium:
+            baseTextTheme.bodyMedium?.copyWith(color: darkSlate, height: 1.5),
         titleLarge: baseTextTheme.titleLarge?.copyWith(
           color: darkSlate,
           fontWeight: FontWeight.bold,
@@ -164,7 +169,8 @@ class ThalabTheme {
   }
 
   static ThemeData buildDarkTheme(ThalabAccentPreset preset) {
-    final baseTextTheme = GoogleFonts.readexProTextTheme(ThemeData.dark().textTheme);
+    final baseTextTheme =
+        GoogleFonts.readexProTextTheme(ThemeData.dark().textTheme);
 
     return ThemeData(
       useMaterial3: true,
@@ -191,8 +197,10 @@ class ThalabTheme {
         onSurface: darkTextPrimary,
       ),
       textTheme: baseTextTheme.copyWith(
-        bodyLarge: baseTextTheme.bodyLarge?.copyWith(color: darkTextPrimary, height: 1.6),
-        bodyMedium: baseTextTheme.bodyMedium?.copyWith(color: darkTextPrimary, height: 1.5),
+        bodyLarge: baseTextTheme.bodyLarge
+            ?.copyWith(color: darkTextPrimary, height: 1.6),
+        bodyMedium: baseTextTheme.bodyMedium
+            ?.copyWith(color: darkTextPrimary, height: 1.5),
         titleLarge: baseTextTheme.titleLarge?.copyWith(
           color: darkTextPrimary,
           fontWeight: FontWeight.bold,

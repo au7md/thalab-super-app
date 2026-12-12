@@ -22,19 +22,22 @@ class FocusTimerController extends ChangeNotifier {
       'id': 'rain',
       'label': 'مطر هادئ',
       'icon': '🌧️',
-      'url': 'https://cdn.pixabay.com/download/audio/2022/05/13/audio_257112ce99.mp3',
+      'url':
+          'https://cdn.pixabay.com/download/audio/2022/05/13/audio_257112ce99.mp3',
     },
     {
       'id': 'forest',
       'label': 'غابة',
       'icon': '🌿',
-      'url': 'https://cdn.pixabay.com/download/audio/2021/09/06/audio_37906725a5.mp3',
+      'url':
+          'https://cdn.pixabay.com/download/audio/2021/09/06/audio_37906725a5.mp3',
     },
     {
       'id': 'fire',
       'label': 'موقد دافئ',
       'icon': '🔥',
-      'url': 'https://cdn.pixabay.com/download/audio/2022/03/10/audio_c8c8a73467.mp3',
+      'url':
+          'https://cdn.pixabay.com/download/audio/2022/03/10/audio_c8c8a73467.mp3',
     },
   ];
 
@@ -447,14 +450,14 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
   }
 
   Widget _box(Color card, Color border, {required Widget child}) => Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: card,
-      borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: border),
-    ),
-    child: child,
-  );
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: card,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: border),
+        ),
+        child: child,
+      );
 
   Widget _presetRow(
     List<int> presets,

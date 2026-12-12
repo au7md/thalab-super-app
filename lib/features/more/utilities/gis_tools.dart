@@ -13,10 +13,10 @@ import 'tool_kit.dart';
 /// أدوات المساحة و GIS (تُفتح عبر QuickUtilitiesSheet.present).
 class GisTools {
   static void showUtm(BuildContext c) => QuickUtilitiesSheet.present(
-    c,
-    'UTM ⇄ إحداثيات جغرافية',
-    const _UtmBody(),
-  );
+        c,
+        'UTM ⇄ إحداثيات جغرافية',
+        const _UtmBody(),
+      );
 
   static void showBearingDistance(BuildContext c) =>
       QuickUtilitiesSheet.present(
@@ -26,19 +26,19 @@ class GisTools {
       );
 
   static void showPolygonArea(BuildContext c) => QuickUtilitiesSheet.present(
-    c,
-    'مساحة ومحيط قطعة أرض',
-    const _PolygonBody(),
-  );
+        c,
+        'مساحة ومحيط قطعة أرض',
+        const _PolygonBody(),
+      );
 
   static void showScale(BuildContext c) =>
       QuickUtilitiesSheet.present(c, 'حاسبة مقياس الرسم', const _ScaleBody());
 
   static void showLeveling(BuildContext c) => QuickUtilitiesSheet.present(
-    c,
-    'جدول الميزانية (Leveling)',
-    const _LevelingBody(),
-  );
+        c,
+        'جدول الميزانية (Leveling)',
+        const _LevelingBody(),
+      );
 }
 
 // =========================================================================
@@ -224,27 +224,28 @@ class _BearingBodyState extends State<_BearingBody> {
   }
 
   Widget _num(TextEditingController c, String label) => TextField(
-    controller: c,
-    keyboardType: const TextInputType.numberWithOptions(
-      decimal: true,
-      signed: true,
-    ),
-    onChanged: (_) => setState(() {}),
-    decoration: toolInput(context, label),
-  );
+        controller: c,
+        keyboardType: const TextInputType.numberWithOptions(
+          decimal: true,
+          signed: true,
+        ),
+        onChanged: (_) => setState(() {}),
+        decoration: toolInput(context, label),
+      );
 
   Widget _pair(
     TextEditingController x,
     String lx,
     TextEditingController y,
     String ly,
-  ) => Row(
-    children: [
-      Expanded(child: _num(x, lx)),
-      const SizedBox(width: 8),
-      Expanded(child: _num(y, ly)),
-    ],
-  );
+  ) =>
+      Row(
+        children: [
+          Expanded(child: _num(x, lx)),
+          const SizedBox(width: 8),
+          Expanded(child: _num(y, ly)),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -501,17 +502,15 @@ class _ScaleBodyState extends State<_ScaleBody> {
 
   void _fromMap() {
     final v = parseNum(_mapCm.text);
-    _groundM.text = (v == null || _n <= 0)
-        ? ''
-        : fmtNum(v * _n / 100, decimals: 4);
+    _groundM.text =
+        (v == null || _n <= 0) ? '' : fmtNum(v * _n / 100, decimals: 4);
     setState(() {});
   }
 
   void _fromGround() {
     final v = parseNum(_groundM.text);
-    _mapCm.text = (v == null || _n <= 0)
-        ? ''
-        : fmtNum(v * 100 / _n, decimals: 4);
+    _mapCm.text =
+        (v == null || _n <= 0) ? '' : fmtNum(v * 100 / _n, decimals: 4);
     setState(() {});
   }
 
@@ -519,9 +518,8 @@ class _ScaleBodyState extends State<_ScaleBody> {
   Widget build(BuildContext context) {
     final n = _n;
     final mapArea = parseNum(_mapArea.text);
-    final groundArea = (mapArea != null && n > 0)
-        ? mapArea * n * n / 10000
-        : null;
+    final groundArea =
+        (mapArea != null && n > 0) ? mapArea * n * n / 10000 : null;
 
     return Column(
       children: [

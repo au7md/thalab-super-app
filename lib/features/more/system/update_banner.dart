@@ -29,11 +29,13 @@ class UpdateBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: ThalabTheme.foxOrange.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.35)),
+        border:
+            Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.system_update_rounded, size: 20, color: Color(0xFFE86A17)),
+          const Icon(Icons.system_update_rounded,
+              size: 20, color: Color(0xFFE86A17)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -42,7 +44,8 @@ class UpdateBanner extends StatelessWidget {
               children: [
                 Text(
                   'نسخة $version متاحة',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w800),
                 ),
                 Text(
                   'التحديث بينزّل من صفحة الإصدارات.',
@@ -55,7 +58,8 @@ class UpdateBanner extends StatelessWidget {
             tooltip: 'انسخ رابط التحميل',
             icon: const Icon(Icons.link_rounded, size: 20),
             onPressed: () async {
-              await Clipboard.setData(const ClipboardData(text: UpdateChecker.releasesUrl));
+              await Clipboard.setData(
+                  const ClipboardData(text: UpdateChecker.releasesUrl));
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('اتنسخ رابط صفحة الإصدارات')),

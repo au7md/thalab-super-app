@@ -775,7 +775,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
                         );
                         if (mounted) {
                           _toast(
-                            item == null ? 'تعذّر حفظ الملاحظة' : 'تم حفظ الملاحظة ✓',
+                            item == null
+                                ? 'تعذّر حفظ الملاحظة'
+                                : 'تم حفظ الملاحظة ✓',
                           );
                         }
                       } else {
@@ -1202,7 +1204,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
                   PopupMenuItem(
                     value: 'bio',
                     child: Text(
-                      _bioEnabled ? 'إيقاف الفتح بالبصمة' : 'تفعيل الفتح بالبصمة',
+                      _bioEnabled
+                          ? 'إيقاف الفتح بالبصمة'
+                          : 'تفعيل الفتح بالبصمة',
                     ),
                   ),
                   const PopupMenuItem(
@@ -1359,9 +1363,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   List<Vault2Item> _itemsOf(Vault2Kind kind) {
-    final list = _store.items
-        .where((i) => i.kind == kind && _inFolder(i))
-        .toList();
+    final list =
+        _store.items.where((i) => i.kind == kind && _inFolder(i)).toList();
     if (kind == Vault2Kind.note) {
       list.sort((a, b) {
         if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
@@ -1396,7 +1399,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
 
   Widget _photosGrid(List<Vault2Item> photos) {
     if (photos.isEmpty) {
-      return _empty('لا صور بعد', 'اضغط «إضافة» واختر صورة من الجهاز، وهتتشفّر هنا');
+      return _empty(
+          'لا صور بعد', 'اضغط «إضافة» واختر صورة من الجهاز، وهتتشفّر هنا');
     }
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
@@ -1448,8 +1452,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
           margin: EdgeInsets.zero,
           child: ListTile(
             leading: CircleAvatar(
-              backgroundColor: Theme.of(context).colorScheme.primary
-                  .withValues(alpha: 0.12),
+              backgroundColor:
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
               child: Icon(
                 _iconFor(item),
                 color: Theme.of(context).colorScheme.primary,
@@ -1682,14 +1686,15 @@ class _Vault2ScreenState extends State<Vault2Screen>
                         title.text,
                         body.text,
                         openAtMs: when.millisecondsSinceEpoch,
-                        folderId:
-                            (_folder.isEmpty || _folder == 'root')
-                                ? ''
-                                : _folder,
+                        folderId: (_folder.isEmpty || _folder == 'root')
+                            ? ''
+                            : _folder,
                       );
                       if (mounted) {
                         _toast(
-                          item == null ? 'تعذّر حفظ الكبسولة' : 'اتحفظت الكبسولة ✓',
+                          item == null
+                              ? 'تعذّر حفظ الكبسولة'
+                              : 'اتحفظت الكبسولة ✓',
                         );
                       }
                     },
@@ -1706,7 +1711,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
 
   Widget _foldersList() {
     if (_store.folders.isEmpty) {
-      return _empty('لا مجلدات بعد', 'أنشئ مجلداً من «إضافة» ونظّم صورك وملفاتك');
+      return _empty(
+          'لا مجلدات بعد', 'أنشئ مجلداً من «إضافة» ونظّم صورك وملفاتك');
     }
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
@@ -1842,9 +1848,6 @@ class _Vault2ScreenState extends State<Vault2Screen>
     }
     return Icons.insert_drive_file_rounded;
   }
-
-
 }
 
 /// عارض صورة داخل الخزنة (يفكّها في الذاكرة فقط).
-

@@ -33,7 +33,8 @@ Future<void> maybeShowWhatsNew(BuildContext context) async {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       title: Row(
         children: [
-          Icon(Icons.auto_awesome_rounded, color: ThalabTheme.foxOrange, size: 22),
+          Icon(Icons.auto_awesome_rounded,
+              color: ThalabTheme.foxOrange, size: 22),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

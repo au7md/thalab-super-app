@@ -49,6 +49,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     if (_items.isEmpty) return 0;
     return i.clamp(0, _items.length - 1).toInt();
   }
+
   Set<String> _favoriteIds = {};
 
   @override
@@ -117,15 +118,20 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         title: const Text('حذف من الجهاز؟',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
         content: Text(
-          isVideo ? 'سيتم حذف هذا الفيديو نهائيًا من جهازك.' : 'سيتم حذف هذه الصورة نهائيًا من جهازك.',
+          isVideo
+              ? 'سيتم حذف هذا الفيديو نهائيًا من جهازك.'
+              : 'سيتم حذف هذه الصورة نهائيًا من جهازك.',
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('إلغاء')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('حذف',
-                style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -180,7 +186,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
 
   Future<void> _showMediaDetails(AssetEntity asset) async {
     final file = await asset.file;
-    final sizeBytes = file != null && await file.exists() ? await file.length() : 0;
+    final sizeBytes =
+        file != null && await file.exists() ? await file.length() : 0;
     final sizeMb = (sizeBytes / (1024 * 1024)).toStringAsFixed(2);
     final dt = asset.createDateTime;
     final dateStr =
@@ -203,8 +210,12 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
             const SizedBox(height: 14),
             _InfoLine(label: 'الاسم', value: asset.title ?? '-'),
-            _InfoLine(label: 'النوع', value: asset.type == AssetType.video ? 'فيديو' : 'صورة'),
-            _InfoLine(label: 'الأبعاد', value: '${asset.width} × ${asset.height} بكسل'),
+            _InfoLine(
+                label: 'النوع',
+                value: asset.type == AssetType.video ? 'فيديو' : 'صورة'),
+            _InfoLine(
+                label: 'الأبعاد',
+                value: '${asset.width} × ${asset.height} بكسل'),
             _InfoLine(label: 'الحجم', value: '$sizeMb ميجابايت'),
             _InfoLine(label: 'تاريخ الالتقاط', value: dateStr),
             if (asset.type == AssetType.video)
@@ -248,10 +259,21 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   }
 
   // ───────────────────────── أدوات مساعدة ─────────────────────────
-  static const MethodChannel _toolsChannel = MethodChannel('com.au7md.thalab_app/media_tools');
+  static const MethodChannel _toolsChannel =
+      MethodChannel('com.au7md.thalab_app/media_tools');
   static const List<String> _months = [
-    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
   ];
 
   bool _slideshow = false;
@@ -320,7 +342,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
 
   Future<void> _useAs(AssetEntity asset) async {
     try {
-      await _toolsChannel.invokeMethod('useAs', {'id': asset.id, 'video': false});
+      await _toolsChannel
+          .invokeMethod('useAs', {'id': asset.id, 'video': false});
     } on PlatformException catch (e) {
       _toast(e.message ?? 'تعذّر فتح الخيار');
     }
@@ -385,9 +408,10 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   // ───── نسخ / نقل إلى ألبوم ─────
   Future<String?> _pickAlbumDir(AssetEntity asset) async {
     final isVideo = asset.type == AssetType.video;
-    final paths = (await PhotoManager.getAssetPathList(type: RequestType.common))
-        .where((p) => !p.isAll)
-        .toList();
+    final paths =
+        (await PhotoManager.getAssetPathList(type: RequestType.common))
+            .where((p) => !p.isAll)
+            .toList();
     final choices = <_AlbumChoice>[];
     for (final p in paths) {
       try {
@@ -398,7 +422,9 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         dir ??= '${isVideo ? 'Movies' : 'Pictures'}/${p.name}';
         if (dir.endsWith('/')) dir = dir.substring(0, dir.length - 1);
         choices.add(_AlbumChoice(p.name, dir, c));
-      } catch (e) { debugPrint('media_viewer_screen.dart: enumerate albums failed: $e'); }
+      } catch (e) {
+        debugPrint('media_viewer_screen.dart: enumerate albums failed: $e');
+      }
     }
     if (!mounted) return null;
     final picked = await showModalBottomSheet<String>(
@@ -409,7 +435,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
           borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
       builder: (ctx) => SafeArea(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
+          constraints:
+              BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
           child: ListView(
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(8, 14, 8, 14),
@@ -417,7 +444,10 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               const Padding(
                 padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Text('اختر الألبوم',
-                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold)),
               ),
               ListTile(
                 leading: CircleAvatar(
@@ -425,17 +455,21 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                   child: Icon(Icons.add_rounded, color: Colors.white),
                 ),
                 title: const Text('ألبوم جديد',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                    style: TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.w700)),
                 onTap: () => Navigator.pop(ctx, '__new__'),
               ),
               for (final c in choices)
                 ListTile(
                   leading: const CircleAvatar(
                     backgroundColor: Color(0xFF333333),
-                    child: Icon(Icons.photo_album_rounded, color: Colors.white70),
+                    child:
+                        Icon(Icons.photo_album_rounded, color: Colors.white70),
                   ),
-                  title: Text(c.name, style: const TextStyle(color: Colors.white)),
-                  subtitle: Text('${c.count}', style: const TextStyle(color: Colors.white54)),
+                  title:
+                      Text(c.name, style: const TextStyle(color: Colors.white)),
+                  subtitle: Text('${c.count}',
+                      style: const TextStyle(color: Colors.white54)),
                   onTap: () => Navigator.pop(ctx, c.dir),
                 ),
             ],
@@ -449,25 +483,30 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     String? name;
     try {
       name = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: const Text('اسم الألبوم الجديد', style: TextStyle(color: Colors.white)),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(hintText: 'مثال: رحلة الصيف'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('إنشاء', style: TextStyle(fontWeight: FontWeight.bold)),
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF1E1E1E),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          title: const Text('اسم الألبوم الجديد',
+              style: TextStyle(color: Colors.white)),
+          content: TextField(
+            controller: ctrl,
+            autofocus: true,
+            style: const TextStyle(color: Colors.white),
+            decoration: const InputDecoration(hintText: 'مثال: رحلة الصيف'),
           ),
-        ],
-      ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('إلغاء')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+              child: const Text('إنشاء',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
       );
     } finally {
       ctrl.dispose();
@@ -489,7 +528,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       } else {
         final bytes = await a.originBytes;
         if (bytes == null) return false;
-        await PhotoManager.editor.saveImage(bytes, filename: name, title: name, relativePath: dir);
+        await PhotoManager.editor
+            .saveImage(bytes, filename: name, title: name, relativePath: dir);
       }
       return true;
     } catch (e) {
@@ -511,7 +551,9 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       List<String> deleted = [];
       try {
         deleted = await PhotoManager.editor.deleteWithIds([asset.id]);
-      } catch (e) { debugPrint('media_viewer_screen.dart: delete photo failed: $e'); }
+      } catch (e) {
+        debugPrint('media_viewer_screen.dart: delete photo failed: $e');
+      }
       if (deleted.isNotEmpty) {
         _removeItem(asset.id);
         _toast('تم النقل إلى "${dir.split('/').last}"');
@@ -525,19 +567,24 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   }
 
   // ───────────────────────── الواجهة ─────────────────────────
-  Widget _circleBtn(IconData icon, VoidCallback? onTap, {double size = 50, Color color = Colors.white}) {
+  Widget _circleBtn(IconData icon, VoidCallback? onTap,
+      {double size = 50, Color color = Colors.white}) {
     return Material(
       color: Colors.black.withValues(alpha: 0.5),
       shape: const CircleBorder(side: BorderSide(color: Colors.white12)),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: SizedBox(width: size, height: size, child: Icon(icon, color: color, size: 24)),
+        child: SizedBox(
+            width: size,
+            height: size,
+            child: Icon(icon, color: color, size: 24)),
       ),
     );
   }
 
-  PopupMenuItem<String> _menuItem(String value, IconData icon, String text, {Color? color}) {
+  PopupMenuItem<String> _menuItem(String value, IconData icon, String text,
+      {Color? color}) {
     return PopupMenuItem<String>(
       value: value,
       height: 50,
@@ -545,7 +592,11 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         children: [
           Icon(icon, color: color ?? Colors.white70, size: 21),
           const SizedBox(width: 14),
-          Text(text, style: TextStyle(color: color ?? Colors.white, fontSize: 14.5, fontWeight: FontWeight.w600)),
+          Text(text,
+              style: TextStyle(
+                  color: color ?? Colors.white,
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600)),
         ],
       ),
     );
@@ -582,7 +633,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     final dt = a.createDateTime;
     final isImage = a.type == AssetType.image;
     return Container(
-      padding: EdgeInsets.fromLTRB(14, MediaQuery.of(context).padding.top + 8, 14, 22),
+      padding: EdgeInsets.fromLTRB(
+          14, MediaQuery.of(context).padding.top + 8, 14, 22),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -592,7 +644,9 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       ),
       child: Row(
         children: [
-          _circleBtn(Icons.arrow_back_rounded, () => Navigator.maybePop(context), size: 44),
+          _circleBtn(
+              Icons.arrow_back_rounded, () => Navigator.maybePop(context),
+              size: 44),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -600,10 +654,17 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(_dateLabel(dt),
-                    style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
-                Text('${_timeLabel(dt)}  •  ${_safeIndex(_currentIndex) + 1} من ${_items.length}',
-                    style: const TextStyle(color: Colors.white60, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                Text(
+                    '${_timeLabel(dt)}  •  ${_safeIndex(_currentIndex) + 1} من ${_items.length}',
+                    style: const TextStyle(
+                        color: Colors.white60,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -611,7 +672,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             tooltip: 'المزيد',
             offset: const Offset(0, 52),
             color: const Color(0xFF2B2B2B),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             onSelected: (v) => _onMenu(v, a),
             child: Container(
               width: 44,
@@ -625,13 +687,21 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             ),
             itemBuilder: (_) => [
               _menuItem('copyAlbum', Icons.copy_rounded, 'نسخ إلى ألبوم'),
-              _menuItem('moveAlbum', Icons.drive_file_move_outline, 'نقل إلى ألبوم'),
+              _menuItem(
+                  'moveAlbum', Icons.drive_file_move_outline, 'نقل إلى ألبوم'),
               const PopupMenuDivider(height: 1),
-              if (isImage) _menuItem('pdf', Icons.picture_as_pdf_outlined, 'تحويل إلى PDF'),
-              if (isImage) _menuItem('useAs', Icons.wallpaper_rounded, 'استخدام كخلفية / صورة جهة اتصال'),
-              if (isImage) _menuItem('slideshow', Icons.slideshow_rounded, 'عرض الشرائح'),
-              _menuItem('openWith', Icons.open_in_new_rounded, 'فتح بواسطة تطبيق آخر'),
-              _menuItem('copyName', Icons.drive_file_rename_outline_rounded, 'نسخ اسم الملف'),
+              if (isImage)
+                _menuItem(
+                    'pdf', Icons.picture_as_pdf_outlined, 'تحويل إلى PDF'),
+              if (isImage)
+                _menuItem('useAs', Icons.wallpaper_rounded,
+                    'استخدام كخلفية / صورة جهة اتصال'),
+              if (isImage)
+                _menuItem('slideshow', Icons.slideshow_rounded, 'عرض الشرائح'),
+              _menuItem('openWith', Icons.open_in_new_rounded,
+                  'فتح بواسطة تطبيق آخر'),
+              _menuItem('copyName', Icons.drive_file_rename_outline_rounded,
+                  'نسخ اسم الملف'),
             ],
           ),
         ],
@@ -642,12 +712,16 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   Widget _bottomBar(AssetEntity a, bool isFav) {
     final isVideo = a.type == AssetType.video;
     return Container(
-      padding: EdgeInsets.fromLTRB(16, 18, 16, 14 + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(
+          16, 18, 16, 14 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Colors.transparent, Colors.black.withValues(alpha: isVideo ? 0.0 : 0.55)],
+          colors: [
+            Colors.transparent,
+            Colors.black.withValues(alpha: isVideo ? 0.0 : 0.55)
+          ],
         ),
       ),
       child: Row(
@@ -667,7 +741,10 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                 IconButton(
                   iconSize: 25,
                   tooltip: isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
-                  icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  icon: Icon(
+                      isFav
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
                       color: isFav ? Colors.redAccent : Colors.white),
                   onPressed: () => _toggleFavorite(a),
                 ),
@@ -675,20 +752,24 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                 IconButton(
                   iconSize: 25,
                   tooltip: isVideo ? 'قص وتحرير الفيديو' : 'قص وتحرير الصورة',
-                  icon: Icon(isVideo ? Icons.content_cut_rounded : Icons.edit_outlined, color: Colors.white),
+                  icon: Icon(
+                      isVideo ? Icons.content_cut_rounded : Icons.edit_outlined,
+                      color: Colors.white),
                   onPressed: () => _openEditor(a),
                 ),
                 const SizedBox(width: 4),
                 IconButton(
                   iconSize: 25,
                   tooltip: 'حذف',
-                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.white),
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      color: Colors.white),
                   onPressed: () => _deleteCurrent(a),
                 ),
               ],
             ),
           ),
-          _circleBtn(Icons.info_outline_rounded, () => _showMediaDetails(a), size: 52),
+          _circleBtn(Icons.info_outline_rounded, () => _showMediaDetails(a),
+              size: 52),
         ],
       ),
     );
@@ -729,7 +810,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                   hasPrevious: index > 0,
                   hasNext: index + 1 < _items.length,
                   onToggleChrome: _onPageTap,
-                  onToggleLock: () => setState(() => _isScreenLocked = !_isScreenLocked),
+                  onToggleLock: () =>
+                      setState(() => _isScreenLocked = !_isScreenLocked),
                   onPrevious: _goToPrevious,
                   onNext: _goToNext,
                   onOpenEditor: () => _openEditor(asset),
@@ -748,7 +830,11 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
           if (showChrome)
             Positioned(top: 0, left: 0, right: 0, child: _topBar(currentAsset)),
           if (showChrome)
-            Positioned(bottom: 0, left: 0, right: 0, child: _bottomBar(currentAsset, isFav)),
+            Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: _bottomBar(currentAsset, isFav)),
           if (_isScreenLocked)
             Positioned(
               top: MediaQuery.of(context).padding.top + 12,
@@ -756,7 +842,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               child: GestureDetector(
                 onTap: () => setState(() => _isScreenLocked = false),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.72),
                     borderRadius: BorderRadius.circular(20),
@@ -765,9 +852,11 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.lock_rounded, color: ThalabTheme.foxOrange, size: 18),
+                      Icon(Icons.lock_rounded,
+                          color: ThalabTheme.foxOrange, size: 18),
                       SizedBox(width: 6),
-                      Text('اضغط لفتح القفل', style: TextStyle(color: Colors.white, fontSize: 12)),
+                      Text('اضغط لفتح القفل',
+                          style: TextStyle(color: Colors.white, fontSize: 12)),
                     ],
                   ),
                 ),
@@ -817,7 +906,8 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
   @override
   void initState() {
     super.initState();
-    _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 260))
+    _anim = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 260))
       ..addListener(() {
         if (_tween != null) _tc.value = _tween!.value;
       });
@@ -1189,7 +1279,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   Widget build(BuildContext context) {
     if (_failed) {
       return const Center(
-        child: Text('تعذّر تشغيل هذا الفيديو', style: TextStyle(color: Colors.white70)),
+        child: Text('تعذّر تشغيل هذا الفيديو',
+            style: TextStyle(color: Colors.white70)),
       );
     }
     if (!_isReady || _controller == null) {
@@ -1199,7 +1290,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     }
 
     final val = _controller!.value;
-    final maxMs = val.duration.inMilliseconds.toDouble().clamp(1.0, double.infinity);
+    final maxMs =
+        val.duration.inMilliseconds.toDouble().clamp(1.0, double.infinity);
     final posMs = val.position.inMilliseconds.toDouble().clamp(0.0, maxMs);
 
     return GestureDetector(
@@ -1231,7 +1323,6 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
               ),
             ),
           ),
-
           if (widget.chromeVisible && !widget.isLocked)
             IgnorePointer(
               child: Container(
@@ -1249,7 +1340,6 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 ),
               ),
             ),
-
           if (_showVolumeHud)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
@@ -1279,7 +1369,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                         value: _currentVolume,
                         minHeight: 6,
                         backgroundColor: Colors.white24,
-                        valueColor: AlwaysStoppedAnimation(ThalabTheme.foxOrange),
+                        valueColor:
+                            AlwaysStoppedAnimation(ThalabTheme.foxOrange),
                       ),
                     ),
                   ),
@@ -1295,7 +1386,6 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 ],
               ),
             ),
-
           if (_seekHudText.isNotEmpty)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
@@ -1312,7 +1402,6 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 ),
               ),
             ),
-
           if (widget.chromeVisible && !widget.isLocked)
             Positioned(
               left: 18,
@@ -1324,13 +1413,18 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                   Row(
                     children: [
                       Text(_fmt(val.position),
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold)),
                       Expanded(
                         child: SliderTheme(
                           data: SliderTheme.of(context).copyWith(
                             trackHeight: 2.5,
-                            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.5),
-                            overlayShape: const RoundSliderOverlayShape(overlayRadius: 15),
+                            thumbShape: const RoundSliderThumbShape(
+                                enabledThumbRadius: 6.5),
+                            overlayShape: const RoundSliderOverlayShape(
+                                overlayRadius: 15),
                             activeTrackColor: ThalabTheme.foxOrange,
                             inactiveTrackColor: Colors.white24,
                             thumbColor: Colors.white,
@@ -1339,12 +1433,16 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                             value: posMs,
                             min: 0,
                             max: maxMs,
-                            onChanged: (v) => _controller!.seekTo(Duration(milliseconds: v.toInt())),
+                            onChanged: (v) => _controller!
+                                .seekTo(Duration(milliseconds: v.toInt())),
                           ),
                         ),
                       ),
                       Text(_fmt(val.duration),
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold)),
                       const SizedBox(width: 2),
                       IconButton(
                         tooltip: _isLandscape ? 'عرض عمودي' : 'تدوير الشاشة',
@@ -1359,7 +1457,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                       ),
                       IconButton(
                         tooltip: 'خيارات التشغيل',
-                        icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 22),
+                        icon: const Icon(Icons.tune_rounded,
+                            color: Colors.white, size: 22),
                         onPressed: _showPlayerOptions,
                       ),
                     ],
@@ -1369,9 +1468,11 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                     children: [
                       IconButton(
                         iconSize: 26,
-                        color: widget.hasPrevious ? Colors.white : Colors.white30,
+                        color:
+                            widget.hasPrevious ? Colors.white : Colors.white30,
                         icon: const Icon(Icons.skip_previous_rounded),
-                        onPressed: widget.hasPrevious ? widget.onPrevious : null,
+                        onPressed:
+                            widget.hasPrevious ? widget.onPrevious : null,
                       ),
                       IconButton(
                         iconSize: 30,
@@ -1380,7 +1481,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                         onPressed: () => _seekRelative(-10),
                       ),
                       GestureDetector(
-                        onTap: () => val.isPlaying ? _controller!.pause() : _controller!.play(),
+                        onTap: () => val.isPlaying
+                            ? _controller!.pause()
+                            : _controller!.play(),
                         child: Container(
                           width: 60,
                           height: 60,
@@ -1390,11 +1493,16 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [ThalabTheme.foxOrangeLight, ThalabTheme.foxOrange],
+                              colors: [
+                                ThalabTheme.foxOrangeLight,
+                                ThalabTheme.foxOrange
+                              ],
                             ),
                           ),
                           child: Icon(
-                            val.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                            val.isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
                             color: Colors.white,
                             size: 36,
                           ),
@@ -1427,7 +1535,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
       context: context,
       backgroundColor: const Color(0xFF1E1E1E),
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheet) => SafeArea(
           // بالارتفاع الكامل المقيّد + تمرير: كل الخيارات تفضل متاحة في الوضع الأفقي
@@ -1438,66 +1547,76 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
               child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('خيارات التشغيل',
-                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 14),
-                const Text('سرعة التشغيل', style: TextStyle(color: Colors.white60, fontSize: 12.5)),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final sp in const [0.5, 0.75, 1.0, 1.25, 1.5, 2.0])
-                      ChoiceChip(
-                        label: Text('${sp}x',
-                            style: TextStyle(
-                                color: _playbackSpeed == sp ? Colors.white : Colors.white70,
-                                fontWeight: FontWeight.bold)),
-                        selected: _playbackSpeed == sp,
-                        selectedColor: ThalabTheme.foxOrange,
-                        backgroundColor: const Color(0xFF2B2B2B),
-                        showCheckmark: false,
-                        onSelected: (_) {
-                          setState(() => _playbackSpeed = sp);
-                          _controller?.setPlaybackSpeed(sp);
-                          setSheet(() {});
-                        },
-                      ),
-                  ],
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  activeThumbColor: ThalabTheme.foxOrange,
-                  title: const Text('تكرار الفيديو', style: TextStyle(color: Colors.white)),
-                  value: _isLooping,
-                  onChanged: (v) {
-                    setState(() => _isLooping = v);
-                    _controller?.setLooping(v);
-                    setSheet(() {});
-                  },
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  activeThumbColor: ThalabTheme.foxOrange,
-                  title: const Text('ملء الشاشة (قص الأطراف الزائدة)', style: TextStyle(color: Colors.white)),
-                  value: _isZoomFill,
-                  onChanged: (v) {
-                    setState(() => _isZoomFill = v);
-                    setSheet(() {});
-                  },
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.lock_outline_rounded, color: Colors.white70),
-                  title: const Text('قفل اللمس', style: TextStyle(color: Colors.white)),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    widget.onToggleLock();
-                  },
-                ),
-              ],
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('خيارات التشغيل',
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 14),
+                  const Text('سرعة التشغيل',
+                      style: TextStyle(color: Colors.white60, fontSize: 12.5)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final sp in const [0.5, 0.75, 1.0, 1.25, 1.5, 2.0])
+                        ChoiceChip(
+                          label: Text('${sp}x',
+                              style: TextStyle(
+                                  color: _playbackSpeed == sp
+                                      ? Colors.white
+                                      : Colors.white70,
+                                  fontWeight: FontWeight.bold)),
+                          selected: _playbackSpeed == sp,
+                          selectedColor: ThalabTheme.foxOrange,
+                          backgroundColor: const Color(0xFF2B2B2B),
+                          showCheckmark: false,
+                          onSelected: (_) {
+                            setState(() => _playbackSpeed = sp);
+                            _controller?.setPlaybackSpeed(sp);
+                            setSheet(() {});
+                          },
+                        ),
+                    ],
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    activeThumbColor: ThalabTheme.foxOrange,
+                    title: const Text('تكرار الفيديو',
+                        style: TextStyle(color: Colors.white)),
+                    value: _isLooping,
+                    onChanged: (v) {
+                      setState(() => _isLooping = v);
+                      _controller?.setLooping(v);
+                      setSheet(() {});
+                    },
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    activeThumbColor: ThalabTheme.foxOrange,
+                    title: const Text('ملء الشاشة (قص الأطراف الزائدة)',
+                        style: TextStyle(color: Colors.white)),
+                    value: _isZoomFill,
+                    onChanged: (v) {
+                      setState(() => _isZoomFill = v);
+                      setSheet(() {});
+                    },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.lock_outline_rounded,
+                        color: Colors.white70),
+                    title: const Text('قفل اللمس',
+                        style: TextStyle(color: Colors.white)),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      widget.onToggleLock();
+                    },
+                  ),
+                ],
               ),
             ),
           ),
@@ -1601,14 +1720,22 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
                 child: Container(color: Colors.transparent),
               ),
             ),
-            _buildHandle(rect.left, rect.top, (d) => _updateEdge(dLeft: d.dx / w, dTop: d.dy / h)),
-            _buildHandle(rect.right, rect.top, (d) => _updateEdge(dRight: d.dx / w, dTop: d.dy / h)),
-            _buildHandle(rect.left, rect.bottom, (d) => _updateEdge(dLeft: d.dx / w, dBottom: d.dy / h)),
-            _buildHandle(rect.right, rect.bottom, (d) => _updateEdge(dRight: d.dx / w, dBottom: d.dy / h)),
-            _buildHandle(rect.center.dx, rect.top, (d) => _updateEdge(dTop: d.dy / h)),
-            _buildHandle(rect.center.dx, rect.bottom, (d) => _updateEdge(dBottom: d.dy / h)),
-            _buildHandle(rect.left, rect.center.dy, (d) => _updateEdge(dLeft: d.dx / w)),
-            _buildHandle(rect.right, rect.center.dy, (d) => _updateEdge(dRight: d.dx / w)),
+            _buildHandle(rect.left, rect.top,
+                (d) => _updateEdge(dLeft: d.dx / w, dTop: d.dy / h)),
+            _buildHandle(rect.right, rect.top,
+                (d) => _updateEdge(dRight: d.dx / w, dTop: d.dy / h)),
+            _buildHandle(rect.left, rect.bottom,
+                (d) => _updateEdge(dLeft: d.dx / w, dBottom: d.dy / h)),
+            _buildHandle(rect.right, rect.bottom,
+                (d) => _updateEdge(dRight: d.dx / w, dBottom: d.dy / h)),
+            _buildHandle(
+                rect.center.dx, rect.top, (d) => _updateEdge(dTop: d.dy / h)),
+            _buildHandle(rect.center.dx, rect.bottom,
+                (d) => _updateEdge(dBottom: d.dy / h)),
+            _buildHandle(
+                rect.left, rect.center.dy, (d) => _updateEdge(dLeft: d.dx / w)),
+            _buildHandle(rect.right, rect.center.dy,
+                (d) => _updateEdge(dRight: d.dx / w)),
           ],
         );
       },
@@ -1631,7 +1758,9 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
               color: Colors.white,
               shape: BoxShape.circle,
               border: Border.all(color: ThalabTheme.foxOrange, width: 2.5),
-              boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 4)],
+              boxShadow: const [
+                BoxShadow(color: Colors.black54, blurRadius: 4)
+              ],
             ),
           ),
         ),

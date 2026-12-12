@@ -13,8 +13,7 @@ class Vault2Pin {
   static bool isValid(String pin) => RegExp(r'^\d{6}$').hasMatch(pin);
 
   /// أرقام مكرّرة كلها (000000 / 111111) أسهل تخميناً من غيرها.
-  static bool isWeak(String pin) =>
-      RegExp(r'^(\d)\1{5}$').hasMatch(pin);
+  static bool isWeak(String pin) => RegExp(r'^(\d)\1{5}$').hasMatch(pin);
 
   /// وصف قصير يُعرض تحت حقل الرقم.
   static String ruleHint() => '6 أرقام، وتجنّب رقم مكرّر بالكامل';
@@ -210,7 +209,8 @@ class Vault2Index {
     return const Vault2Index();
   }
 
-  Vault2Index copyWith({List<Vault2Folder>? folders, List<Vault2Item>? items}) =>
+  Vault2Index copyWith(
+          {List<Vault2Folder>? folders, List<Vault2Item>? items}) =>
       Vault2Index(
         folders: folders ?? this.folders,
         items: items ?? this.items,
@@ -263,7 +263,8 @@ List<Vault2Item> pendingLegacyNotes(
 /// يحوّل كبسولة زمن من الخزنة القديمة إلى عنصر في الخزنة الموحّدة.
 ///
 /// نسخة فقط: لا يُعدّل الأصل ولا يحذفه.
-Vault2Item? itemFromLegacyCapsule(Map<String, dynamic> capsule, {int? fallbackMs}) {
+Vault2Item? itemFromLegacyCapsule(Map<String, dynamic> capsule,
+    {int? fallbackMs}) {
   final legacyId = '${capsule['id'] ?? ''}'.trim();
   final title = '${capsule['title'] ?? ''}'.trim();
   final message = '${capsule['message'] ?? ''}';

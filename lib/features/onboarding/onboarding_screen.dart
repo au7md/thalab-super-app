@@ -19,7 +19,8 @@ class OnboardingScreen extends StatefulWidget {
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBindingObserver {
+class _OnboardingScreenState extends State<OnboardingScreen>
+    with WidgetsBindingObserver {
   static const int _pages = 5;
   final PageController _pc = PageController();
   final TextEditingController _name = TextEditingController();
@@ -62,8 +63,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
         _notifOk = d['notificationsEnabled'] == true;
         _batteryOk = d['batteryIgnored'] == true;
         _device = ((d['device'] ?? '') as String).toLowerCase();
-        _locationOk =
-            lp == LocationPermission.always || lp == LocationPermission.whileInUse;
+        _locationOk = lp == LocationPermission.always ||
+            lp == LocationPermission.whileInUse;
       });
     } catch (e) {
       debugPrint('onboarding:64: $e');
@@ -71,7 +72,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   bool get _needsAutoStart {
-    const brands = ['oppo', 'realme', 'oneplus', 'xiaomi', 'redmi', 'poco', 'vivo', 'huawei', 'honor', 'samsung'];
+    const brands = [
+      'oppo',
+      'realme',
+      'oneplus',
+      'xiaomi',
+      'redmi',
+      'poco',
+      'vivo',
+      'huawei',
+      'honor',
+      'samsung'
+    ];
     return brands.any((b) => _device.contains(b));
   }
 
@@ -115,7 +127,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
   Future<void> _askLocation() async {
     var p = await Geolocator.checkPermission();
-    if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
+    if (p == LocationPermission.denied)
+      p = await Geolocator.requestPermission();
     if (p == LocationPermission.deniedForever) {
       _toast('الموقع مرفوض نهائياً — يمكنك اختيار مدينتك يدوياً داخل التطبيق');
     }
@@ -123,14 +136,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   Future<void> _askBattery() async {
-    await RafiqNotificationsService.instance.nativeAction('openBatterySettings');
+    await RafiqNotificationsService.instance
+        .nativeAction('openBatterySettings');
   }
 
   Future<void> _askAutoStart() async {
     final svc = RafiqNotificationsService.instance;
     final ok = await svc.nativeAction('openAutoStart');
     if (!ok) {
-      _toast('افتح: الإعدادات ← التطبيقات ← الثعلب ← استخدام البطارية ← السماح بالنشاط في الخلفية');
+      _toast(
+          'افتح: الإعدادات ← التطبيقات ← الثعلب ← استخدام البطارية ← السماح بالنشاط في الخلفية');
       await svc.nativeAction('openAppSettings');
     }
     if (mounted) setState(() => _autoStartDone = true);
@@ -168,76 +183,80 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             ),
           ),
           child: SafeArea(
-          child: Column(
-            children: [
-              _skipRow(muted),
-              Expanded(
-                child: PageView(
-                  controller: _pc,
-                  onPageChanged: (i) => setState(() => _page = i),
-                  children: [
-                    _welcomePage(muted),
-                    _featuresPage(muted),
-                    _aboutPage(muted),
-                    _permissionsPage(muted),
-                    _readyPage(muted),
-                  ],
+            child: Column(
+              children: [
+                _skipRow(muted),
+                Expanded(
+                  child: PageView(
+                    controller: _pc,
+                    onPageChanged: (i) => setState(() => _page = i),
+                    children: [
+                      _welcomePage(muted),
+                      _featuresPage(muted),
+                      _aboutPage(muted),
+                      _permissionsPage(muted),
+                      _readyPage(muted),
+                    ],
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 84,
-                      child: _page > 0
-                          ? TextButton(
-                              onPressed: () => _go(_page - 1),
-                              child: Text('رجوع', style: TextStyle(color: muted)),
-                            )
-                          : null,
-                    ),
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(_pages, (i) {
-                          final active = i == _page;
-                          return AnimatedContainer(
-                            duration: const Duration(milliseconds: 260),
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            width: active ? 22 : 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(4),
-                              color: active
-                                  ? ThalabTheme.foxOrange
-                                  : theme.dividerColor.withValues(alpha: 0.6),
-                            ),
-                          );
-                        }),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 84,
+                        child: _page > 0
+                            ? TextButton(
+                                onPressed: () => _go(_page - 1),
+                                child: Text('رجوع',
+                                    style: TextStyle(color: muted)),
+                              )
+                            : null,
                       ),
-                    ),
-                    SizedBox(
-                      width: 132,
-                      child: FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: ThalabTheme.foxOrange,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                        ),
-                        onPressed: _next,
-                        child: Text(
-                          isLast ? 'ابدأ الآن 🚀' : 'التالي',
-                          style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white),
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(_pages, (i) {
+                            final active = i == _page;
+                            return AnimatedContainer(
+                              duration: const Duration(milliseconds: 260),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              width: active ? 22 : 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(4),
+                                color: active
+                                    ? ThalabTheme.foxOrange
+                                    : theme.dividerColor.withValues(alpha: 0.6),
+                              ),
+                            );
+                          }),
                         ),
                       ),
-                    ),
-                  ],
+                      SizedBox(
+                        width: 132,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: ThalabTheme.foxOrange,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(18)),
+                          ),
+                          onPressed: _next,
+                          child: Text(
+                            isLast ? 'ابدأ الآن 🚀' : 'التالي',
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );
@@ -282,13 +301,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   Widget _title(String t) => Text(
         t,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, height: 1.4),
+        style: const TextStyle(
+            fontSize: 26, fontWeight: FontWeight.w900, height: 1.4),
       );
 
   Widget _sub(String t, Color muted) => Text(
         t,
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 14.5, color: muted, height: 1.7, fontWeight: FontWeight.w500),
+        style: TextStyle(
+            fontSize: 14.5,
+            color: muted,
+            height: 1.7,
+            fontWeight: FontWeight.w500),
       );
 
   // 0) مرحباً
@@ -300,11 +324,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
         children: [
           const FoxMascot(size: 170, mood: FoxMood.happy),
           const SizedBox(height: 30),
-          FadeSlideIn(delay: const Duration(milliseconds: 200), child: _title('أهلاً بك في الثعلب 🦊')),
+          FadeSlideIn(
+              delay: const Duration(milliseconds: 200),
+              child: _title('أهلاً بك في الثعلب 🦊')),
           const SizedBox(height: 10),
           FadeSlideIn(
             delay: const Duration(milliseconds: 380),
-            child: _sub('مساحتك اليومية الهادئة: صلاتك وأذكارك، صورك وصوتياتك، وأدواتك الذكية في مكان واحد.', muted),
+            child: _sub(
+                'مساحتك اليومية الهادئة: صلاتك وأذكارك، صورك وصوتياتك، وأدواتك الذكية في مكان واحد.',
+                muted),
           ),
           const SizedBox(height: 22),
           const FadeSlideIn(
@@ -369,9 +397,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                Text(title,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 16)),
                 const SizedBox(height: 3),
-                Text(desc, style: TextStyle(color: muted, fontSize: 12.5, height: 1.5)),
+                Text(desc,
+                    style:
+                        TextStyle(color: muted, fontSize: 12.5, height: 1.5)),
               ],
             ),
           ),
@@ -389,11 +421,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Center(child: FoxMascot(size: 92, mood: _name.text.trim().isEmpty ? FoxMood.idle : FoxMood.happy)),
+          Center(
+              child: FoxMascot(
+                  size: 92,
+                  mood: _name.text.trim().isEmpty
+                      ? FoxMood.idle
+                      : FoxMood.happy)),
           const SizedBox(height: 14),
           Center(child: _title('دعنا نتعرف عليك')),
           const SizedBox(height: 22),
-          const Text('بماذا تحب أن نناديك؟ (اختياري)', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('بماذا تحب أن نناديك؟ (اختياري)',
+              style: TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           TextField(
             controller: _name,
@@ -405,33 +443,43 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               hintText: 'مثال: أحمد',
               filled: true,
               fillColor: theme.cardColor,
-              prefixIcon: Icon(Icons.person_rounded, color: ThalabTheme.foxOrange),
+              prefixIcon:
+                  Icon(Icons.person_rounded, color: ThalabTheme.foxOrange),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
-                borderSide: BorderSide(color: theme.dividerColor.withValues(alpha: 0.6)),
+                borderSide: BorderSide(
+                    color: theme.dividerColor.withValues(alpha: 0.6)),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
-                borderSide: BorderSide(color: theme.dividerColor.withValues(alpha: 0.6)),
+                borderSide: BorderSide(
+                    color: theme.dividerColor.withValues(alpha: 0.6)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
-                borderSide: BorderSide(color: ThalabTheme.foxOrange, width: 1.6),
+                borderSide:
+                    BorderSide(color: ThalabTheme.foxOrange, width: 1.6),
               ),
             ),
           ),
           const SizedBox(height: 20),
-          const Text('لضبط صيغة الخطاب', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('لضبط صيغة الخطاب',
+              style: TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: _choice('👨', 'ذكر', _gender == 'ذكر', () => setState(() => _gender = 'ذكر'))),
+              Expanded(
+                  child: _choice('👨', 'ذكر', _gender == 'ذكر',
+                      () => setState(() => _gender = 'ذكر'))),
               const SizedBox(width: 10),
-              Expanded(child: _choice('👩', 'أنثى', _gender == 'أنثى', () => setState(() => _gender = 'أنثى'))),
+              Expanded(
+                  child: _choice('👩', 'أنثى', _gender == 'أنثى',
+                      () => setState(() => _gender = 'أنثى'))),
             ],
           ),
           const SizedBox(height: 20),
-          const Text('مظهر التطبيق', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('مظهر التطبيق',
+              style: TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           ValueListenableBuilder<ThemeMode>(
             valueListenable: ThemeController.instance.mode,
@@ -454,7 +502,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     );
   }
 
-  Widget _choice(String emoji, String label, bool selected, VoidCallback onTap) {
+  Widget _choice(
+      String emoji, String label, bool selected, VoidCallback onTap) {
     final theme = Theme.of(context);
     return PressableScale(
       onTap: onTap,
@@ -465,7 +514,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           color: selected ? ThalabTheme.foxOrange : theme.cardColor,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? ThalabTheme.foxOrange : theme.dividerColor.withValues(alpha: 0.6),
+            color: selected
+                ? ThalabTheme.foxOrange
+                : theme.dividerColor.withValues(alpha: 0.6),
           ),
         ),
         child: Row(
@@ -486,7 +537,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     );
   }
 
-  Widget _themeCard(String label, bool dark, bool selected, VoidCallback onTap) {
+  Widget _themeCard(
+      String label, bool dark, bool selected, VoidCallback onTap) {
     final bg = dark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground;
     final card = dark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface;
     final line = dark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
@@ -541,7 +593,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 13,
-                color: dark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate,
+                color:
+                    dark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate,
               ),
             ),
           ],
@@ -560,7 +613,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           const SizedBox(height: 12),
           _title('لنضمن وصول الأذان في وقته'),
           const SizedBox(height: 8),
-          _sub('كل إذن له سبب واضح، ويمكنك تغييره لاحقاً من «تشخيص الأذان».', muted),
+          _sub('كل إذن له سبب واضح، ويمكنك تغييره لاحقاً من «تشخيص الأذان».',
+              muted),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -569,9 +623,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                 backgroundColor: ThalabTheme.foxOrange,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18)),
               ),
-              onPressed: (_notifOk && _batteryOk && _locationOk) ? null : _enableAll,
+              onPressed:
+                  (_notifOk && _batteryOk && _locationOk) ? null : _enableAll,
               icon: Icon(
                 (_notifOk && _batteryOk && _locationOk)
                     ? Icons.check_circle_rounded
@@ -607,7 +663,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             _permRow(
               emoji: '🚀',
               title: 'التشغيل التلقائي',
-              why: 'مهم في أوبو وشاومي وسامسونج: فعّل النشاط في الخلفية ثم ارجع.',
+              why:
+                  'مهم في أوبو وشاومي وسامسونج: فعّل النشاط في الخلفية ثم ارجع.',
               granted: _autoStartDone,
               button: 'فتح',
               onTap: _askAutoStart,
@@ -621,7 +678,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             onTap: _askLocation,
           ),
           const SizedBox(height: 8),
-          Text('المايكروفون يُطلب فقط عند أول تسجيل صوت.', style: TextStyle(color: muted, fontSize: 12)),
+          Text('المايكروفون يُطلب فقط عند أول تسجيل صوت.',
+              style: TextStyle(color: muted, fontSize: 12)),
         ],
       ),
     );
@@ -645,7 +703,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: granted ? green.withValues(alpha: 0.6) : theme.dividerColor.withValues(alpha: 0.5)),
+        border: Border.all(
+            color: granted
+                ? green.withValues(alpha: 0.6)
+                : theme.dividerColor.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
@@ -655,9 +716,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+                Text(title,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 14.5)),
                 const SizedBox(height: 2),
-                Text(why, style: TextStyle(color: muted, fontSize: 12, height: 1.45)),
+                Text(why,
+                    style: TextStyle(color: muted, fontSize: 12, height: 1.45)),
               ],
             ),
           ),
@@ -665,11 +729,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             child: granted
-                ? const Icon(Icons.check_circle_rounded, key: ValueKey('ok'), color: green, size: 28)
+                ? const Icon(Icons.check_circle_rounded,
+                    key: ValueKey('ok'), color: green, size: 28)
                 : FilledButton.tonal(
                     key: const ValueKey('btn'),
                     onPressed: onTap,
-                    child: Text(button, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text(button,
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
                   ),
           ),
         ],

@@ -9,24 +9,24 @@ import '../../../core/vault2_models.dart';
 
 /// دوال وعناصر مساعدة لشاشة الخزنة 2 (البند 7: تقسيم الملفات الكبيرة).
 
-  String vault2DayLabel(int ms) {
-    if (ms <= 0) return '';
-    final d = DateTime.fromMillisecondsSinceEpoch(ms);
-    return '${d.year}/${d.month.toString().padLeft(2, '0')}/'
-        '${d.day.toString().padLeft(2, '0')}';
-  }
+String vault2DayLabel(int ms) {
+  if (ms <= 0) return '';
+  final d = DateTime.fromMillisecondsSinceEpoch(ms);
+  return '${d.year}/${d.month.toString().padLeft(2, '0')}/'
+      '${d.day.toString().padLeft(2, '0')}';
+}
 
-  String vault2SizeLabel(int bytes) {
-    if (bytes < 1024) return '$bytes بايت';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} ك.ب';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} م.ب';
-  }
+String vault2SizeLabel(int bytes) {
+  if (bytes < 1024) return '$bytes بايت';
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} ك.ب';
+  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} م.ب';
+}
 
-  String vault2DateLabel(int ms) {
-    if (ms <= 0) return '';
-    final d = DateTime.fromMillisecondsSinceEpoch(ms);
-    return '${d.year}/${d.month}/${d.day}';
-  }
+String vault2DateLabel(int ms) {
+  if (ms <= 0) return '';
+  final d = DateTime.fromMillisecondsSinceEpoch(ms);
+  return '${d.year}/${d.month}/${d.day}';
+}
 
 class Vault2PhotoViewer extends StatelessWidget {
   final Vault2Item item;

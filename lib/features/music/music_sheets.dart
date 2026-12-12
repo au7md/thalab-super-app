@@ -3,7 +3,8 @@ import 'dart:math' as math;
 
 // material_ui migration is blocked: see the note in lib/main.dart
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart' hide RepeatMode; // <--- تم إضافة hide RepeatMode هنا
+import 'package:flutter/material.dart'
+    hide RepeatMode; // <--- تم إضافة hide RepeatMode هنا
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/fox_mascot.dart';
@@ -14,8 +15,8 @@ import 'audio_trimmer_screen.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
 
-RoundedRectangleBorder _sheetShape([double r = 28]) =>
-    RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(r)));
+RoundedRectangleBorder _sheetShape([double r = 28]) => RoundedRectangleBorder(
+    borderRadius: BorderRadius.vertical(top: Radius.circular(r)));
 
 Widget _handle(BuildContext context) => Center(
       child: Container(
@@ -47,11 +48,13 @@ Future<void> showTrackMenu(
     isScrollControlled: true,
     useSafeArea: true,
     builder: (ctx) {
-      Widget item(IconData icon, String label, VoidCallback onTap, {Color? color}) {
+      Widget item(IconData icon, String label, VoidCallback onTap,
+          {Color? color}) {
         return ListTile(
           dense: true,
           leading: Icon(icon, color: color ?? ThalabTheme.foxOrange),
-          title: Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: color)),
+          title: Text(label,
+              style: TextStyle(fontWeight: FontWeight.w700, color: color)),
           onTap: () {
             Navigator.pop(ctx);
             onTap();
@@ -77,7 +80,8 @@ Future<void> showTrackMenu(
                       gradient: LinearGradient(colors: colors),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(Icons.music_note_rounded, color: Colors.white),
+                    child: const Icon(Icons.music_note_rounded,
+                        color: Colors.white),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -87,38 +91,57 @@ Future<void> showTrackMenu(
                         Text(c.titleOf(track),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5)),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w900, fontSize: 14.5)),
                         const SizedBox(height: 2),
-                        Text('${track.folder} • ${fmtClockSeconds(track.durationSeconds)}',
-                            style: TextStyle(color: thalabMuted(ctx), fontSize: 11.5)),
+                        Text(
+                            '${track.folder} • ${fmtClockSeconds(track.durationSeconds)}',
+                            style: TextStyle(
+                                color: thalabMuted(ctx), fontSize: 11.5)),
                       ],
                     ),
                   ),
                 ],
               ),
               const Divider(height: 22),
-              item(Icons.skip_next_rounded, 'تشغيل بعد الحالي', () => c.playNext(track)),
-              item(Icons.queue_music_rounded, 'إضافة لنهاية الطابور', () => c.addToQueue(track)),
-              item(Icons.playlist_add_rounded, 'إضافة لقائمة تشغيل',
-                  () => showAddToPlaylistSheet(context, <ThalabAudioTrack>[track])),
+              item(Icons.skip_next_rounded, 'تشغيل بعد الحالي',
+                  () => c.playNext(track)),
+              item(Icons.queue_music_rounded, 'إضافة لنهاية الطابور',
+                  () => c.addToQueue(track)),
+              item(
+                  Icons.playlist_add_rounded,
+                  'إضافة لقائمة تشغيل',
+                  () => showAddToPlaylistSheet(
+                      context, <ThalabAudioTrack>[track])),
               if (inPlaylist != null)
                 item(Icons.playlist_remove_rounded, 'إزالة من "$inPlaylist"',
                     () => c.removeFromPlaylist(inPlaylist, track.id)),
-              item(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                  isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة', () => c.toggleFavorite(track.id),
+              item(
+                  isFav
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
+                  () => c.toggleFavorite(track.id),
                   color: isFav ? Colors.redAccent : null),
-              item(Icons.content_cut_rounded, 'قص وتحرير', () => openTrimmerFor(context, track)),
-              item(Icons.edit_rounded, 'إعادة تسمية', () => showRenameDialog(context, track)),
-              item(Icons.share_rounded, 'مشاركة', () => Share.shareXFiles([XFile(track.path)])),
-              item(Icons.drive_file_move_rounded, 'حفظ نسخة في Music/Thalab Recordings', () async {
-                final n = await c.exportToMusicFolder(<ThalabAudioTrack>[track]);
+              item(Icons.content_cut_rounded, 'قص وتحرير',
+                  () => openTrimmerFor(context, track)),
+              item(Icons.edit_rounded, 'إعادة تسمية',
+                  () => showRenameDialog(context, track)),
+              item(Icons.share_rounded, 'مشاركة',
+                  () => Share.shareXFiles([XFile(track.path)])),
+              item(Icons.drive_file_move_rounded,
+                  'حفظ نسخة في Music/Thalab Recordings', () async {
+                final n =
+                    await c.exportToMusicFolder(<ThalabAudioTrack>[track]);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(n > 0 ? 'تم الحفظ ✓' : 'تعذر الحفظ')),
+                    SnackBar(
+                        content: Text(n > 0 ? 'تم الحفظ ✓' : 'تعذر الحفظ')),
                   );
                 }
               }),
-              item(Icons.info_outline_rounded, 'تفاصيل المقطع', () => showTrackInfo(context, track)),
+              item(Icons.info_outline_rounded, 'تفاصيل المقطع',
+                  () => showTrackInfo(context, track)),
               item(Icons.delete_outline_rounded, 'حذف من الجهاز',
                   () => confirmDeleteTracks(context, <ThalabAudioTrack>[track]),
                   color: Colors.redAccent),
@@ -130,14 +153,16 @@ Future<void> showTrackMenu(
   );
 }
 
-Future<void> openTrimmerFor(BuildContext context, ThalabAudioTrack track) async {
+Future<void> openTrimmerFor(
+    BuildContext context, ThalabAudioTrack track) async {
   final c = MusicController.instance;
   await c.pause();
   if (!context.mounted) return;
   final saved = await Navigator.push<bool>(
     context,
     MaterialPageRoute<bool>(
-      builder: (_) => AudioTrimmerStudioScreen(filePath: track.path, initialTitle: c.titleOf(track)),
+      builder: (_) => AudioTrimmerStudioScreen(
+          filePath: track.path, initialTitle: c.titleOf(track)),
     ),
   );
   if (saved == true) await c.loadLibrary(silent: true);
@@ -146,7 +171,8 @@ Future<void> openTrimmerFor(BuildContext context, ThalabAudioTrack track) async 
 // =====================================================================
 // إعادة التسمية / الحذف / التفاصيل
 // =====================================================================
-Future<void> showRenameDialog(BuildContext context, ThalabAudioTrack track) async {
+Future<void> showRenameDialog(
+    BuildContext context, ThalabAudioTrack track) async {
   final c = MusicController.instance;
   final ctrl = TextEditingController(text: c.titleOf(track));
   final res = await showDialog<String>(
@@ -164,8 +190,11 @@ Future<void> showRenameDialog(BuildContext context, ThalabAudioTrack track) asyn
       ),
       actions: [
         if (c.customTitles.containsKey(track.id))
-          TextButton(onPressed: () => Navigator.pop(ctx, '\u0000reset'), child: const Text('الاسم الأصلي')),
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, '\u0000reset'),
+              child: const Text('الاسم الأصلي')),
+        TextButton(
+            onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
           onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
@@ -182,18 +211,22 @@ Future<void> showRenameDialog(BuildContext context, ThalabAudioTrack track) asyn
   }
 }
 
-Future<bool> confirmDeleteTracks(BuildContext context, List<ThalabAudioTrack> list) async {
+Future<bool> confirmDeleteTracks(
+    BuildContext context, List<ThalabAudioTrack> list) async {
   final c = MusicController.instance;
   final messenger = ScaffoldMessenger.of(context);
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(list.length == 1 ? 'حذف المقطع؟' : 'حذف ${list.length} مقاطع؟'),
+      title:
+          Text(list.length == 1 ? 'حذف المقطع؟' : 'حذف ${list.length} مقاطع؟'),
       content: Text(list.length == 1
           ? 'سيُحذف "${c.titleOf(list.first)}" من جهازك نهائياً.'
           : 'ستُحذف المقاطع المحددة من جهازك نهائياً.'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('إلغاء')),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
           onPressed: () => Navigator.pop(ctx, true),
@@ -206,7 +239,9 @@ Future<bool> confirmDeleteTracks(BuildContext context, List<ThalabAudioTrack> li
   Haptics.mediumImpact();
   final n = await c.deleteTracks(list);
   messenger.showSnackBar(
-    SnackBar(content: Text(n > 0 ? 'تم حذف $n ✓' : 'لم يتم الحذف (ربما رفضت الإذن)')),
+    SnackBar(
+        content:
+            Text(n > 0 ? 'تم حذف $n ✓' : 'لم يتم الحذف (ربما رفضت الإذن)')),
   );
   return n > 0;
 }
@@ -232,7 +267,12 @@ Future<void> showTrackInfo(BuildContext context, ThalabAudioTrack t) {
     ['المدة', fmtClockSeconds(t.durationSeconds)],
     ['الحجم', sizeText],
     ['المجلد', t.folder],
-    ['المصدر', t.sourceType == 'device' ? 'مكتبة الجهاز' : (t.sourceType == 'recording' ? 'تسجيل الثعلب' : 'مستخرج من فيديو')],
+    [
+      'المصدر',
+      t.sourceType == 'device'
+          ? 'مكتبة الجهاز'
+          : (t.sourceType == 'recording' ? 'تسجيل الثعلب' : 'مستخرج من فيديو')
+    ],
     ['أُضيف في', '${added.year}/${two(added.month)}/${two(added.day)}'],
     ['مرات التشغيل', '$plays'],
     ['المكان', t.path],
@@ -256,8 +296,15 @@ Future<void> showTrackInfo(BuildContext context, ThalabAudioTrack t) {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(width: 92, child: Text(r[0], style: TextStyle(fontSize: 12, color: thalabMuted(ctx)))),
-                    Expanded(child: Text(r[1], style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700))),
+                    SizedBox(
+                        width: 92,
+                        child: Text(r[0],
+                            style: TextStyle(
+                                fontSize: 12, color: thalabMuted(ctx)))),
+                    Expanded(
+                        child: Text(r[1],
+                            style: const TextStyle(
+                                fontSize: 12.5, fontWeight: FontWeight.w700))),
                   ],
                 ),
               ),
@@ -271,7 +318,8 @@ Future<void> showTrackInfo(BuildContext context, ThalabAudioTrack t) {
 // =====================================================================
 // إضافة لقائمة تشغيل
 // =====================================================================
-Future<void> showAddToPlaylistSheet(BuildContext context, List<ThalabAudioTrack> list) {
+Future<void> showAddToPlaylistSheet(
+    BuildContext context, List<ThalabAudioTrack> list) {
   final c = MusicController.instance;
   final messenger = ScaffoldMessenger.of(context);
   return showModalBottomSheet<void>(
@@ -285,7 +333,8 @@ Future<void> showAddToPlaylistSheet(BuildContext context, List<ThalabAudioTrack>
         final names = c.playlists.keys.toList();
         return SafeArea(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
+            constraints:
+                BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
               child: Column(
@@ -297,25 +346,33 @@ Future<void> showAddToPlaylistSheet(BuildContext context, List<ThalabAudioTrack>
                     children: [
                       Expanded(
                         child: Text(
-                          list.length == 1 ? 'إضافة إلى قائمة تشغيل' : 'إضافة ${list.length} مقاطع لقائمة',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                          list.length == 1
+                              ? 'إضافة إلى قائمة تشغيل'
+                              : 'إضافة ${list.length} مقاطع لقائمة',
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w900),
                         ),
                       ),
                       TextButton.icon(
                         onPressed: () async {
-                          final name = await _askName(ctx, 'قائمة تشغيل جديدة', '', 'مثال: تلاوات خاشعة، تركيز، سفر…');
+                          final name = await _askName(ctx, 'قائمة تشغيل جديدة',
+                              '', 'مثال: تلاوات خاشعة، تركيز، سفر…');
                           if (name == null || name.isEmpty) return;
                           final ok = await c.createPlaylist(name);
                           if (!ok) {
-                            messenger.showSnackBar(const SnackBar(content: Text('الاسم مستخدم بالفعل')));
+                            messenger.showSnackBar(const SnackBar(
+                                content: Text('الاسم مستخدم بالفعل')));
                             return;
                           }
                           await c.addToPlaylist(name, list.map((t) => t.id));
-                          messenger.showSnackBar(SnackBar(content: Text('أُضيفت إلى "$name" ✓')));
+                          messenger.showSnackBar(
+                              SnackBar(content: Text('أُضيفت إلى "$name" ✓')));
                           if (ctx.mounted) Navigator.pop(ctx);
                         },
-                        icon: Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
-                        label: Text('جديدة', style: TextStyle(color: ThalabTheme.foxOrange)),
+                        icon: Icon(Icons.add_rounded,
+                            color: ThalabTheme.foxOrange),
+                        label: Text('جديدة',
+                            style: TextStyle(color: ThalabTheme.foxOrange)),
                       ),
                     ],
                   ),
@@ -337,18 +394,24 @@ Future<void> showAddToPlaylistSheet(BuildContext context, List<ThalabAudioTrack>
                           final all = list.every((t) => ids.contains(t.id));
                           return ListTile(
                             leading: Icon(
-                              all ? Icons.check_circle_rounded : Icons.queue_music_rounded,
+                              all
+                                  ? Icons.check_circle_rounded
+                                  : Icons.queue_music_rounded,
                               color: ThalabTheme.foxOrange,
                             ),
-                            title: Text(n, style: const TextStyle(fontWeight: FontWeight.w800)),
+                            title: Text(n,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w800)),
                             subtitle: Text(tracksCountAr(ids.length)),
                             onTap: () async {
                               if (list.length == 1 && all) {
                                 await c.removeFromPlaylist(n, list.first.id);
-                                messenger.showSnackBar(SnackBar(content: Text('أُزيلت من "$n"')));
+                                messenger.showSnackBar(
+                                    SnackBar(content: Text('أُزيلت من "$n"')));
                               } else {
                                 await c.addToPlaylist(n, list.map((t) => t.id));
-                                messenger.showSnackBar(SnackBar(content: Text('أُضيفت إلى "$n" ✓')));
+                                messenger.showSnackBar(SnackBar(
+                                    content: Text('أُضيفت إلى "$n" ✓')));
                               }
                               if (ctx.mounted) Navigator.pop(ctx);
                             },
@@ -366,15 +429,20 @@ Future<void> showAddToPlaylistSheet(BuildContext context, List<ThalabAudioTrack>
   );
 }
 
-Future<String?> _askName(BuildContext context, String title, String initial, String hint) {
+Future<String?> _askName(
+    BuildContext context, String title, String initial, String hint) {
   final ctrl = TextEditingController(text: initial);
   return showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
-      content: TextField(controller: ctrl, autofocus: true, decoration: InputDecoration(hintText: hint)),
+      content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          decoration: InputDecoration(hintText: hint)),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+        TextButton(
+            onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
           onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
@@ -386,7 +454,10 @@ Future<String?> _askName(BuildContext context, String title, String initial, Str
 }
 
 Future<String?> askPlaylistName(BuildContext context, {String initial = ''}) =>
-    _askName(context, initial.isEmpty ? 'قائمة تشغيل جديدة' : 'إعادة تسمية القائمة', initial,
+    _askName(
+        context,
+        initial.isEmpty ? 'قائمة تشغيل جديدة' : 'إعادة تسمية القائمة',
+        initial,
         'مثال: تلاوات خاشعة، تركيز، سفر…');
 
 // =====================================================================
@@ -405,7 +476,8 @@ Future<void> showSleepSheet(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           children: [
             _handle(ctx),
-            const Text('مؤقّت النوم', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+            const Text('مؤقّت النوم',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
             const SizedBox(height: 4),
             Text('يتوقف التشغيل بهدوء مع خفوت تدريجي في آخر 20 ثانية',
                 style: TextStyle(color: thalabMuted(ctx), fontSize: 12.5)),
@@ -417,7 +489,8 @@ Future<void> showSleepSheet(BuildContext context) {
               children: [
                 for (final m in <int>[10, 15, 30, 45, 60, 90])
                   ActionChip(
-                    label: Text('$m دقيقة', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    label: Text('$m دقيقة',
+                        style: const TextStyle(fontWeight: FontWeight.w800)),
                     onPressed: () {
                       c.startSleep(m, 'مؤقّت النوم');
                       Navigator.pop(ctx);
@@ -425,7 +498,8 @@ Future<void> showSleepSheet(BuildContext context) {
                   ),
                 ActionChip(
                   avatar: const Icon(Icons.stop_circle_outlined, size: 18),
-                  label: const Text('حتى نهاية المقطع', style: TextStyle(fontWeight: FontWeight.w800)),
+                  label: const Text('حتى نهاية المقطع',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
                   onPressed: () {
                     c.startSleepAtTrackEnd();
                     Navigator.pop(ctx);
@@ -434,7 +508,8 @@ Future<void> showSleepSheet(BuildContext context) {
               ],
             ),
             AnimatedBuilder(
-              animation: Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),
+              animation:
+                  Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),
               builder: (context, _) {
                 if (!c.sleepActive) return const SizedBox.shrink();
                 return Padding(
@@ -444,8 +519,10 @@ Future<void> showSleepSheet(BuildContext context) {
                       c.cancelSleep();
                       Navigator.pop(ctx);
                     },
-                    icon: const Icon(Icons.timer_off_rounded, color: Colors.redAccent),
-                    label: const Text('إيقاف المؤقّت الحالي', style: TextStyle(color: Colors.redAccent)),
+                    icon: const Icon(Icons.timer_off_rounded,
+                        color: Colors.redAccent),
+                    label: const Text('إيقاف المؤقّت الحالي',
+                        style: TextStyle(color: Colors.redAccent)),
                   ),
                 );
               },
@@ -462,7 +539,8 @@ Future<void> showSleepSheet(BuildContext context) {
 // =====================================================================
 Future<void> showRelaxSheet(BuildContext context) {
   final c = MusicController.instance;
-  Widget preset(BuildContext ctx, String title, IconData icon, VoidCallback onTap) {
+  Widget preset(
+      BuildContext ctx, String title, IconData icon, VoidCallback onTap) {
     return PressableScale(
       onTap: () {
         onTap();
@@ -473,7 +551,8 @@ Future<void> showRelaxSheet(BuildContext context) {
         decoration: BoxDecoration(
           color: ThalabTheme.foxOrange.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.35)),
+          border:
+              Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.35)),
         ),
         child: Row(
           children: [
@@ -481,7 +560,9 @@ Future<void> showRelaxSheet(BuildContext context) {
             const SizedBox(width: 8),
             Expanded(
               child: Text(title,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5), maxLines: 2),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w800, fontSize: 12.5),
+                  maxLines: 2),
             ),
           ],
         ),
@@ -505,7 +586,9 @@ Future<void> showRelaxSheet(BuildContext context) {
               children: [
                 Icon(Icons.spa_rounded, color: ThalabTheme.foxOrange),
                 SizedBox(width: 8),
-                Text('وضع التركيز والاسترخاء', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                Text('وضع التركيز والاسترخاء',
+                    style:
+                        TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
               ],
             ),
             const SizedBox(height: 4),
@@ -523,8 +606,12 @@ Future<void> showRelaxSheet(BuildContext context) {
                 children: [
                   preset(ctx, 'جلسة تركيز (25 د)', Icons.bolt_rounded,
                       () => c.startSleep(25, 'جلسة تركيز', autoPlay: true)),
-                  preset(ctx, 'استماع قبل النوم (30 د)', Icons.nights_stay_rounded,
-                      () => c.startSleep(30, 'استماع قبل النوم', autoPlay: true)),
+                  preset(
+                      ctx,
+                      'استماع قبل النوم (30 د)',
+                      Icons.nights_stay_rounded,
+                      () =>
+                          c.startSleep(30, 'استماع قبل النوم', autoPlay: true)),
                   preset(ctx, 'قراءة هادئة (45 د)', Icons.menu_book_rounded,
                       () => c.startSleep(45, 'قراءة هادئة', autoPlay: true)),
                   preset(ctx, 'تشغيل عشوائي مستمر', Icons.shuffle_rounded, () {
@@ -536,7 +623,8 @@ Future<void> showRelaxSheet(BuildContext context) {
               ),
             ),
             AnimatedBuilder(
-              animation: Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),
+              animation:
+                  Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),
               builder: (context, _) {
                 if (!c.sleepActive) return const SizedBox.shrink();
                 return TextButton.icon(
@@ -544,8 +632,10 @@ Future<void> showRelaxSheet(BuildContext context) {
                     c.cancelSleep();
                     Navigator.pop(ctx);
                   },
-                  icon: const Icon(Icons.timer_off_rounded, color: Colors.redAccent),
-                  label: const Text('إيقاف المؤقّت الحالي', style: TextStyle(color: Colors.redAccent)),
+                  icon: const Icon(Icons.timer_off_rounded,
+                      color: Colors.redAccent),
+                  label: const Text('إيقاف المؤقّت الحالي',
+                      style: TextStyle(color: Colors.redAccent)),
                 );
               },
             ),
@@ -573,7 +663,8 @@ Future<void> showQueueSheet(BuildContext context) {
         final pos = c.currentOrderPos;
         return SafeArea(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.82),
+            constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(ctx).size.height * 0.82),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
               child: Column(
@@ -584,17 +675,20 @@ Future<void> showQueueSheet(BuildContext context) {
                     children: [
                       Expanded(
                         child: Text('قائمة التشغيل الحالية (${list.length})',
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.w900)),
                       ),
                       if (list.length > 1)
                         TextButton(
                           onPressed: c.clearQueueExceptCurrent,
-                          child: const Text('مسح الباقي', style: TextStyle(color: Colors.redAccent)),
+                          child: const Text('مسح الباقي',
+                              style: TextStyle(color: Colors.redAccent)),
                         ),
                     ],
                   ),
                   Text('اسحب المقبض لإعادة الترتيب، وإضغط على مقطع للقفز إليه.',
-                      style: TextStyle(color: thalabMuted(ctx), fontSize: 11.5)),
+                      style:
+                          TextStyle(color: thalabMuted(ctx), fontSize: 11.5)),
                   const SizedBox(height: 8),
                   Flexible(
                     child: list.isEmpty
@@ -618,11 +712,14 @@ Future<void> showQueueSheet(BuildContext context) {
                                   width: 38,
                                   height: 38,
                                   decoration: BoxDecoration(
-                                    gradient: LinearGradient(colors: audioCoverColors(t.title)),
+                                    gradient: LinearGradient(
+                                        colors: audioCoverColors(t.title)),
                                     borderRadius: BorderRadius.circular(11),
                                   ),
                                   child: Icon(
-                                    isCur ? Icons.graphic_eq_rounded : Icons.music_note_rounded,
+                                    isCur
+                                        ? Icons.graphic_eq_rounded
+                                        : Icons.music_note_rounded,
                                     color: Colors.white,
                                     size: 20,
                                   ),
@@ -632,9 +729,11 @@ Future<void> showQueueSheet(BuildContext context) {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       fontWeight: FontWeight.w800,
-                                      color: isCur ? ThalabTheme.foxOrange : null,
+                                      color:
+                                          isCur ? ThalabTheme.foxOrange : null,
                                     )),
-                                subtitle: Text(fmtClockSeconds(t.durationSeconds),
+                                subtitle: Text(
+                                    fmtClockSeconds(t.durationSeconds),
                                     style: const TextStyle(fontSize: 11)),
                                 onTap: () => c.jumpToOrderPos(i),
                                 trailing: Row(
@@ -642,7 +741,8 @@ Future<void> showQueueSheet(BuildContext context) {
                                   children: [
                                     if (!isCur)
                                       IconButton(
-                                        icon: const Icon(Icons.close_rounded, size: 20),
+                                        icon: const Icon(Icons.close_rounded,
+                                            size: 20),
                                         onPressed: () => c.removeFromQueueAt(i),
                                       ),
                                     ReorderableDragStartListener(
@@ -688,7 +788,8 @@ class _FullPlayer extends StatefulWidget {
   State<_FullPlayer> createState() => _FullPlayerState();
 }
 
-class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderStateMixin {
+class _FullPlayerState extends State<_FullPlayer>
+    with SingleTickerProviderStateMixin {
   final MusicController c = MusicController.instance;
   late final AnimationController _disc;
   double? _dragMs;
@@ -696,7 +797,8 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
   @override
   void initState() {
     super.initState();
-    _disc = AnimationController(vsync: this, duration: const Duration(seconds: 14));
+    _disc =
+        AnimationController(vsync: this, duration: const Duration(seconds: 14));
     c.playing.addListener(_syncDisc);
     _syncDisc();
   }
@@ -730,7 +832,9 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
         builder: (context, _) {
           final t = c.current;
           if (t == null) {
-            return const SizedBox(height: 200, child: Center(child: Text('لا يوجد مقطع قيد التشغيل')));
+            return const SizedBox(
+                height: 200,
+                child: Center(child: Text('لا يوجد مقطع قيد التشغيل')));
           }
           final isFav = c.favorites.contains(t.id);
           return SingleChildScrollView(
@@ -741,23 +845,29 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                 Row(
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 32),
+                      icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                          size: 32),
                       onPressed: () => Navigator.pop(context),
                     ),
                     Expanded(
                       child: Column(
                         children: [
-                          const Text('قيد التشغيل', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5)),
+                          const Text('قيد التشغيل',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w900, fontSize: 13.5)),
                           Text(t.folder,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: ThalabTheme.foxOrange, fontSize: 11.5)),
+                              style: TextStyle(
+                                  color: ThalabTheme.foxOrange,
+                                  fontSize: 11.5)),
                         ],
                       ),
                     ),
                     IconButton(
                       tooltip: 'قص وتحرير',
-                      icon: Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange),
+                      icon: Icon(Icons.content_cut_rounded,
+                          color: ThalabTheme.foxOrange),
                       onPressed: () {
                         final nav = Navigator.of(context);
                         nav.pop();
@@ -773,31 +883,43 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, height: 1.4)),
+                    style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w900,
+                        height: 1.4)),
                 const SizedBox(height: 4),
                 Text(t.subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: thalabMuted(context), fontSize: 12.5)),
+                    style:
+                        TextStyle(color: thalabMuted(context), fontSize: 12.5)),
                 const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton(
-                      icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                          color: isFav ? Colors.redAccent : thalabMuted(context)),
+                      icon: Icon(
+                          isFav
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          color:
+                              isFav ? Colors.redAccent : thalabMuted(context)),
                       onPressed: () => c.toggleFavorite(t.id),
                     ),
                     IconButton(
-                      icon: Icon(Icons.playlist_add_rounded, color: ThalabTheme.foxOrange),
-                      onPressed: () => showAddToPlaylistSheet(context, <ThalabAudioTrack>[t]),
+                      icon: Icon(Icons.playlist_add_rounded,
+                          color: ThalabTheme.foxOrange),
+                      onPressed: () => showAddToPlaylistSheet(
+                          context, <ThalabAudioTrack>[t]),
                     ),
                     IconButton(
-                      icon: Icon(Icons.share_rounded, color: thalabMuted(context)),
+                      icon: Icon(Icons.share_rounded,
+                          color: thalabMuted(context)),
                       onPressed: () => Share.shareXFiles([XFile(t.path)]),
                     ),
                     IconButton(
-                      icon: Icon(Icons.info_outline_rounded, color: thalabMuted(context)),
+                      icon: Icon(Icons.info_outline_rounded,
+                          color: thalabMuted(context)),
                       onPressed: () => showTrackInfo(context, t),
                     ),
                   ],
@@ -825,7 +947,8 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
-        border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.35), width: 2),
+        border: Border.all(
+            color: ThalabTheme.foxOrange.withValues(alpha: 0.35), width: 2),
       ),
       child: RotationTransition(
         turns: _disc,
@@ -838,7 +961,10 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
               end: Alignment.bottomLeft,
             ),
             boxShadow: [
-              BoxShadow(color: ThalabTheme.foxOrange.withValues(alpha: 0.32), blurRadius: 24, offset: const Offset(0, 8)),
+              BoxShadow(
+                  color: ThalabTheme.foxOrange.withValues(alpha: 0.32),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8)),
             ],
           ),
           child: Center(
@@ -851,7 +977,8 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
               ),
               child: AnimatedBuilder(
                 animation: _disc,
-                builder: (_, child) => Transform.rotate(angle: -_disc.value * 2 * math.pi, child: child),
+                builder: (_, child) => Transform.rotate(
+                    angle: -_disc.value * 2 * math.pi, child: child),
                 child: const _FoxBadge(),
               ),
             ),
@@ -869,13 +996,16 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
         builder: (context, _) {
           final total = c.duration.value.inMilliseconds.toDouble();
           final maxMs = total < 1 ? 1.0 : total;
-          final cur = (_dragMs ?? c.position.value.inMilliseconds.toDouble()).clamp(0.0, maxMs).toDouble();
+          final cur = (_dragMs ?? c.position.value.inMilliseconds.toDouble())
+              .clamp(0.0, maxMs)
+              .toDouble();
           return Column(
             children: [
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(
                   trackHeight: 4,
-                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                  thumbShape:
+                      const RoundSliderThumbShape(enabledThumbRadius: 7),
                 ),
                 child: Slider(
                   value: cur,
@@ -896,9 +1026,11 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(fmtClockSeconds((cur / 1000).floor()),
-                        style: TextStyle(fontSize: 12, color: thalabMuted(context))),
+                        style: TextStyle(
+                            fontSize: 12, color: thalabMuted(context))),
                     Text(fmtClockSeconds((maxMs / 1000).floor()),
-                        style: TextStyle(fontSize: 12, color: thalabMuted(context))),
+                        style: TextStyle(
+                            fontSize: 12, color: thalabMuted(context))),
                   ],
                 ),
               ),
@@ -928,12 +1060,15 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.bedtime_rounded, size: 16, color: ThalabTheme.foxOrange),
+                Icon(Icons.bedtime_rounded,
+                    size: 16, color: ThalabTheme.foxOrange),
                 const SizedBox(width: 6),
                 Text(txt,
                     textDirection: TextDirection.ltr,
                     style: TextStyle(
-                        color: ThalabTheme.foxOrange, fontSize: 12, fontWeight: FontWeight.w800)),
+                        color: ThalabTheme.foxOrange,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800)),
               ],
             ),
           ),
@@ -943,12 +1078,15 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
   }
 
   Widget _buildMainTransport() {
-    final repeatIcon = c.repeat == RepeatMode.one ? Icons.repeat_one_rounded : Icons.repeat_rounded;
+    final repeatIcon = c.repeat == RepeatMode.one
+        ? Icons.repeat_one_rounded
+        : Icons.repeat_rounded;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         IconButton(
-          icon: Icon(Icons.shuffle_rounded, color: c.shuffle ? ThalabTheme.foxOrange : thalabMuted(context)),
+          icon: Icon(Icons.shuffle_rounded,
+              color: c.shuffle ? ThalabTheme.foxOrange : thalabMuted(context)),
           onPressed: c.toggleShuffle,
         ),
         IconButton(
@@ -968,7 +1106,10 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
               color: ThalabTheme.foxOrange,
               shape: BoxShape.circle,
               boxShadow: [
-                BoxShadow(color: ThalabTheme.foxOrange.withValues(alpha: 0.38), blurRadius: 18, offset: const Offset(0, 7)),
+                BoxShadow(
+                    color: ThalabTheme.foxOrange.withValues(alpha: 0.38),
+                    blurRadius: 18,
+                    offset: const Offset(0, 7)),
               ],
             ),
             child: ValueListenableBuilder<bool>(
@@ -987,7 +1128,10 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
           onPressed: () => c.next(),
         ),
         IconButton(
-          icon: Icon(repeatIcon, color: c.repeat != RepeatMode.off ? ThalabTheme.foxOrange : thalabMuted(context)),
+          icon: Icon(repeatIcon,
+              color: c.repeat != RepeatMode.off
+                  ? ThalabTheme.foxOrange
+                  : thalabMuted(context)),
           onPressed: c.cycleRepeat,
         ),
       ],
@@ -1017,12 +1161,17 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: c.speed == 1.0 ? ThalabTheme.softBorder : ThalabTheme.foxOrange),
+              border: Border.all(
+                  color: c.speed == 1.0
+                      ? ThalabTheme.softBorder
+                      : ThalabTheme.foxOrange),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.speed_rounded, size: 18, color: c.speed == 1.0 ? null : ThalabTheme.foxOrange),
+                Icon(Icons.speed_rounded,
+                    size: 18,
+                    color: c.speed == 1.0 ? null : ThalabTheme.foxOrange),
                 const SizedBox(width: 4),
                 Text('${c.speed}x',
                     textDirection: TextDirection.ltr,
@@ -1036,7 +1185,9 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
         ),
         IconButton(
           tooltip: 'مؤقّت النوم',
-          icon: Icon(Icons.bedtime_rounded, color: c.sleepActive ? ThalabTheme.foxOrange : thalabMuted(context)),
+          icon: Icon(Icons.bedtime_rounded,
+              color:
+                  c.sleepActive ? ThalabTheme.foxOrange : thalabMuted(context)),
           onPressed: () => showSleepSheet(context),
         ),
         IconButton(
@@ -1060,6 +1211,7 @@ class _FoxBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(child: FoxMascot(size: 56, mood: FoxMood.happy, showBadge: false));
+    return const Center(
+        child: FoxMascot(size: 56, mood: FoxMood.happy, showBadge: false));
   }
 }

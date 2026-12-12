@@ -270,7 +270,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     shape: BoxShape.circle,
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.15),
+                                        color: Colors.black
+                                            .withValues(alpha: 0.15),
                                         blurRadius: 6,
                                       ),
                                     ],
@@ -305,7 +306,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 9, vertical: 4),
                                         decoration: BoxDecoration(
-                                          color: Colors.black.withValues(alpha: 0.22),
+                                          color: Colors.black
+                                              .withValues(alpha: 0.22),
                                           borderRadius:
                                               BorderRadius.circular(12),
                                         ),
@@ -333,7 +335,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 10, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.2),
+                                      color:
+                                          Colors.white.withValues(alpha: 0.2),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Text(
@@ -367,7 +370,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Flexible(child: Text(
+                                Flexible(
+                                    child: Text(
                                   'نقاط الخبرة: ${_hub.totalXp} XP',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -377,7 +381,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       fontWeight: FontWeight.bold),
                                 )),
                                 const SizedBox(width: 8),
-                                Flexible(child: Text(
+                                Flexible(
+                                    child: Text(
                                   'متبقي ${_hub.xpToNextLevel} XP للمستوى ${_hub.userLevel + 1}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -392,7 +397,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               child: LinearProgressIndicator(
                                 value: _hub.levelProgress,
                                 minHeight: 7,
-                                backgroundColor: Colors.black.withValues(alpha: 0.2),
+                                backgroundColor:
+                                    Colors.black.withValues(alpha: 0.2),
                                 color: Colors.white,
                               ),
                             ),
@@ -428,7 +434,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             hintText: 'اتركه فارغًا لو لا تريد اسمًا',
                             prefixIcon: const Icon(Icons.person_rounded),
                             filled: true,
-                            fillColor: Theme.of(context).scaffoldBackgroundColor,
+                            fillColor:
+                                Theme.of(context).scaffoldBackgroundColor,
                             border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16)),
                           ),
@@ -456,183 +463,216 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   ),
                   const SizedBox(height: 18),
 
-                  KeyedSubtree(key: _sectionIndicators, child: Column(children: [
-                  // 3. لوحة الإنجازات التفاعلية بحلقات التقدم (Circular Rings)
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: Theme.of(context).dividerColor),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Flexible(child: Text('مؤشرات الإنجاز الحية',
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w900, fontSize: 15))),
-                            TextButton.icon(
-                              onPressed: _shareAchievementCard,
-                              icon: Icon(Icons.share_rounded,
-                                  size: 16, color: primary),
-                              label: Text('مشاركة البطاقة',
-                                  style: TextStyle(
-                                      color: primary,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold)),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _circularMetric(
-                              label: 'الختمة',
-                              valueText: '${_hub.khatmahRead}/604',
-                              progress: khatmahPct,
-                              color: const Color(0xFF059669),
-                            ),
-                            _circularMetric(
-                              label: 'العادات',
-                              valueText:
-                                  '${_hub.completedHabitsCount}/${_hub.habits.length}',
-                              progress: habitsPct,
-                              color: primary,
-                            ),
-                            _circularMetric(
-                              label: 'تركيز اليوم',
-                              valueText: '${_hub.focusTodayMinutes}/$_focusGoalMin د',
-                              progress: focusTodayPct,
-                              color: const Color(0xFF2563EB),
-                            ),
-                          ],
-                        ),
-                        const Divider(height: 24),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(child: Text('جلسات التركيز المكتملة:',
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: thalabMuted(context)))),
-                            Text('${_hub.pomodoroCount} جلسة',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: primary)),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(child: Text('الأوسمة والشارات المفتوحة:',
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: thalabMuted(context)))),
-                            Text(
-                                '${_hub.unlockedBadgesCount} / ${_hub.badgesList.length} وسام',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: primary)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  ])),
-                  KeyedSubtree(key: _sectionBadges, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  // 4. خزانة الأوسمة والشارات (Trophy Showcase)
-                  Text(
-                      '🏆 أوسمتك (${_hub.unlockedBadgesCount}/${_hub.badgesList.length})',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 14.5)),
-                  const SizedBox(height: 10),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      mainAxisExtent: 104 * MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.6),
-                    ),
-                    itemCount: _hub.badgesList.length,
-                    itemBuilder: (ctx, i) {
-                      final b = _hub.badgesList[i];
-                      final unlocked = b['unlocked'] == true;
-                      return GestureDetector(
-                        onTap: () {
-                          Haptics.selectionClick();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                '${b['icon']} ${b['title']}: ${b['desc']} ${unlocked ? "(مفتوح ✓)" : "(مقفل 🔒)"}',
-                              ),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
+                  KeyedSubtree(
+                      key: _sectionIndicators,
+                      child: Column(children: [
+                        // 3. لوحة الإنجازات التفاعلية بحلقات التقدم (Circular Rings)
+                        Container(
+                          padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                            color: unlocked
-                                ? primary.withValues(alpha: 0.1)
-                                : Theme.of(context).cardColor,
-                            borderRadius: BorderRadius.circular(18),
+                            color: Theme.of(context).cardColor,
+                            borderRadius: BorderRadius.circular(24),
                             border: Border.all(
-                              color: unlocked
-                                  ? primary.withValues(alpha: 0.5)
-                                  : Theme.of(context).dividerColor,
-                            ),
+                                color: Theme.of(context).dividerColor),
                           ),
                           child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Opacity(
-                                opacity: unlocked ? 1.0 : 0.35,
-                                child: Text(b['icon'],
-                                    style: const TextStyle(fontSize: 28)),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Flexible(
+                                      child: Text('مؤشرات الإنجاز الحية',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.w900,
+                                              fontSize: 15))),
+                                  TextButton.icon(
+                                    onPressed: _shareAchievementCard,
+                                    icon: Icon(Icons.share_rounded,
+                                        size: 16, color: primary),
+                                    label: Text('مشاركة البطاقة',
+                                        style: TextStyle(
+                                            color: primary,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold)),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceAround,
+                                children: [
+                                  _circularMetric(
+                                    label: 'الختمة',
+                                    valueText: '${_hub.khatmahRead}/604',
+                                    progress: khatmahPct,
+                                    color: const Color(0xFF059669),
+                                  ),
+                                  _circularMetric(
+                                    label: 'العادات',
+                                    valueText:
+                                        '${_hub.completedHabitsCount}/${_hub.habits.length}',
+                                    progress: habitsPct,
+                                    color: primary,
+                                  ),
+                                  _circularMetric(
+                                    label: 'تركيز اليوم',
+                                    valueText:
+                                        '${_hub.focusTodayMinutes}/$_focusGoalMin د',
+                                    progress: focusTodayPct,
+                                    color: const Color(0xFF2563EB),
+                                  ),
+                                ],
+                              ),
+                              const Divider(height: 24),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Flexible(
+                                      child: Text('جلسات التركيز المكتملة:',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                              color: thalabMuted(context)))),
+                                  Text('${_hub.pomodoroCount} جلسة',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: primary)),
+                                ],
                               ),
                               const SizedBox(height: 6),
-                              Text(
-                                b['title'],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                  color: unlocked
-                                      ? Theme.of(context).colorScheme.onSurface
-                                      : thalabMuted(context),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                unlocked ? 'مفتوح' : 'مقفل',
-                                style: TextStyle(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.bold,
-                                  color:
-                                      unlocked ? primary : thalabMuted(context),
-                                ),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Flexible(
+                                      child: Text('الأوسمة والشارات المفتوحة:',
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                              color: thalabMuted(context)))),
+                                  Text(
+                                      '${_hub.unlockedBadgesCount} / ${_hub.badgesList.length} وسام',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: primary)),
+                                ],
                               ),
                             ],
                           ),
                         ),
-                      );
-                    },
-                  ),
-                  ])),
+                      ])),
+                  KeyedSubtree(
+                      key: _sectionBadges,
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // 4. خزانة الأوسمة والشارات (Trophy Showcase)
+                            Text(
+                                '🏆 أوسمتك (${_hub.unlockedBadgesCount}/${_hub.badgesList.length})',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14.5)),
+                            const SizedBox(height: 10),
+                            GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
+                                mainAxisExtent: 104 *
+                                    MediaQuery.textScalerOf(context)
+                                        .scale(1.0)
+                                        .clamp(1.0, 1.6),
+                              ),
+                              itemCount: _hub.badgesList.length,
+                              itemBuilder: (ctx, i) {
+                                final b = _hub.badgesList[i];
+                                final unlocked = b['unlocked'] == true;
+                                return GestureDetector(
+                                  onTap: () {
+                                    Haptics.selectionClick();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          '${b['icon']} ${b['title']}: ${b['desc']} ${unlocked ? "(مفتوح ✓)" : "(مقفل 🔒)"}',
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: unlocked
+                                          ? primary.withValues(alpha: 0.1)
+                                          : Theme.of(context).cardColor,
+                                      borderRadius: BorderRadius.circular(18),
+                                      border: Border.all(
+                                        color: unlocked
+                                            ? primary.withValues(alpha: 0.5)
+                                            : Theme.of(context).dividerColor,
+                                      ),
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Opacity(
+                                          opacity: unlocked ? 1.0 : 0.35,
+                                          child: Text(b['icon'],
+                                              style: const TextStyle(
+                                                  fontSize: 28)),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          b['title'],
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w800,
+                                            color: unlocked
+                                                ? Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurface
+                                                : thalabMuted(context),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          unlocked ? 'مفتوح' : 'مقفل',
+                                          style: TextStyle(
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.bold,
+                                            color: unlocked
+                                                ? primary
+                                                : thalabMuted(context),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ])),
                   const SizedBox(height: 20),
                   Container(
                     key: _sectionCustomize,
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(24), border: Border.all(color: Theme.of(context).dividerColor)),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    decoration: BoxDecoration(
+                        color: Theme.of(context).cardColor,
+                        borderRadius: BorderRadius.circular(24),
+                        border:
+                            Border.all(color: Theme.of(context).dividerColor)),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           // (تعديل) اختيار شخصية الأفاتار التفاعلية
                           const Text('اختر شخصية الثعلب المعبرة عنك',
                               style: TextStyle(
@@ -700,7 +740,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               },
                             ),
                           ),
-                      const SizedBox(height: 14),
+                          const SizedBox(height: 14),
                           // (تعديل) تخصيص البيانات الشخصية والأهداف
                           Container(
                             padding: const EdgeInsets.all(18),
@@ -810,7 +850,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ],
                             ),
                           ),
-                    ]),
+                        ]),
                   ),
                 ],
               ),

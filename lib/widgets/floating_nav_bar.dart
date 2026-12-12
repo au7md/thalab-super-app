@@ -81,7 +81,10 @@ class ThalabFloatingNavBar extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+                        colors: [
+                          ThalabTheme.foxOrange,
+                          ThalabTheme.foxOrangeLight
+                        ],
                         begin: Alignment.topRight,
                         end: Alignment.bottomLeft,
                       ),
@@ -112,7 +115,8 @@ class ThalabFloatingNavBar extends StatelessWidget {
 
   Widget _buildItem(BuildContext context, int i, bool isDark) {
     final active = i == currentIndex;
-    final inactive = isDark ? Colors.white70 : ThalabTheme.darkSlate.withValues(alpha: 0.78);
+    final inactive =
+        isDark ? Colors.white70 : ThalabTheme.darkSlate.withValues(alpha: 0.78);
     final color = active ? Colors.white : inactive;
 
     Widget icon = Icon(_icons[i], color: color, size: 23);

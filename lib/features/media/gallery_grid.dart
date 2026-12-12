@@ -24,34 +24,35 @@ class AlbumMeta {
   const AlbumMeta(this.path, this.count, this.cover);
 }
 
-  String galleryDayLabel(DateTime d) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final day = DateTime(d.year, d.month, d.day);
-    final diff = (today.difference(day).inHours / 24).round();
-    if (diff == 0) return 'اليوم';
-    if (diff == 1) return 'أمس';
-    if (diff == 2) return 'أول أمس';
-    if (diff < 7) return 'منذ $diff أيام';
-    return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
-  }
+String galleryDayLabel(DateTime d) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final day = DateTime(d.year, d.month, d.day);
+  final diff = (today.difference(day).inHours / 24).round();
+  if (diff == 0) return 'اليوم';
+  if (diff == 1) return 'أمس';
+  if (diff == 2) return 'أول أمس';
+  if (diff < 7) return 'منذ $diff أيام';
+  return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+}
 
-  String galleryFormatDuration(int seconds) {
-    final h = seconds ~/ 3600;
-    final m = ((seconds % 3600) ~/ 60).toString().padLeft(2, '0');
-    final s = (seconds % 60).toString().padLeft(2, '0');
-    return h > 0 ? '$h:$m:$s' : '$m:$s';
-  }
+String galleryFormatDuration(int seconds) {
+  final h = seconds ~/ 3600;
+  final m = ((seconds % 3600) ~/ 60).toString().padLeft(2, '0');
+  final s = (seconds % 60).toString().padLeft(2, '0');
+  return h > 0 ? '$h:$m:$s' : '$m:$s';
+}
 
-  String galleryCountAr(int n) {
-    if (n == 0) return 'فارغ';
-    if (n == 1) return 'عنصر واحد';
-    if (n == 2) return 'عنصران';
-    if (n >= 3 && n <= 10) return '$n عناصر';
-    return '$n عنصراً';
-  }
+String galleryCountAr(int n) {
+  if (n == 0) return 'فارغ';
+  if (n == 1) return 'عنصر واحد';
+  if (n == 2) return 'عنصران';
+  if (n >= 3 && n <= 10) return '$n عناصر';
+  return '$n عنصراً';
+}
 
-  String galleryAlbumTitle(AlbumMeta m) => m.path.isAll ? 'كل الوسائط' : m.path.name;
+String galleryAlbumTitle(AlbumMeta m) =>
+    m.path.isAll ? 'كل الوسائط' : m.path.name;
 
 /// رأس اليوم في شبكة المعرض (البند 7: تقسيم الملفات الكبيرة).
 class GalleryDayHeader extends StatelessWidget {
@@ -78,7 +79,9 @@ class GalleryDayHeader extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
         child: Row(
           children: [
-            Text(group.label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900)),
+            Text(group.label,
+                style: const TextStyle(
+                    fontSize: 14.5, fontWeight: FontWeight.w900)),
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -87,16 +90,25 @@ class GalleryDayHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text('${group.indices.length}',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
+                  style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: ThalabTheme.foxOrange)),
             ),
             const SizedBox(width: 10),
-            Expanded(child: Container(height: 1.2, color: ThalabTheme.foxOrange.withValues(alpha: 0.2))),
+            Expanded(
+                child: Container(
+                    height: 1.2,
+                    color: ThalabTheme.foxOrange.withValues(alpha: 0.2))),
             if (selectionMode) ...[
               const SizedBox(width: 8),
               Icon(
-                allSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                allSelected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked_rounded,
                 size: 22,
-                color: allSelected ? ThalabTheme.foxOrange : thalabMuted(context),
+                color:
+                    allSelected ? ThalabTheme.foxOrange : thalabMuted(context),
               ),
             ],
           ],
@@ -162,7 +174,8 @@ class GalleryMediaTile extends StatelessWidget {
                 bottom: 5,
                 end: 5,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.68),
                     borderRadius: BorderRadius.circular(8),
@@ -170,11 +183,15 @@ class GalleryMediaTile extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 13),
+                      const Icon(Icons.play_arrow_rounded,
+                          color: Colors.white, size: 13),
                       const SizedBox(width: 2),
                       Text(
                         galleryFormatDuration(asset.duration),
-                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -184,7 +201,9 @@ class GalleryMediaTile extends StatelessWidget {
               const PositionedDirectional(
                 top: 5,
                 start: 5,
-                child: Icon(Icons.favorite_rounded, color: Colors.redAccent, size: 16,
+                child: Icon(Icons.favorite_rounded,
+                    color: Colors.redAccent,
+                    size: 16,
                     shadows: [Shadow(color: Colors.black54, blurRadius: 4)]),
               ),
             if (selectionMode)
@@ -198,7 +217,9 @@ class GalleryMediaTile extends StatelessWidget {
                     border: Border.all(color: Colors.white, width: 1.6),
                   ),
                   padding: const EdgeInsets.all(2),
-                  child: Icon(Icons.check_rounded, size: 14, color: isSelected ? Colors.white : Colors.transparent),
+                  child: Icon(Icons.check_rounded,
+                      size: 14,
+                      color: isSelected ? Colors.white : Colors.transparent),
                 ),
               ),
           ],

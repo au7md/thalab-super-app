@@ -159,7 +159,8 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
             Expanded(
               child: DropdownButtonFormField<String>(
                 isExpanded: true,
-                initialValue: units.contains(_fromUnit) ? _fromUnit : units.first,
+                initialValue:
+                    units.contains(_fromUnit) ? _fromUnit : units.first,
                 decoration: const InputDecoration(labelText: 'من'),
                 items: units
                     .map((u) => DropdownMenuItem(value: u, child: Text(u)))
@@ -263,8 +264,8 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
       _output = _kind == 1
           ? formatLatDms(dd)
           : _kind == 2
-          ? formatLonDms(dd)
-          : formatDms(dd);
+              ? formatLonDms(dd)
+              : formatDms(dd);
     } else {
       final rawDeg = _degCtrl.text.trim();
       final d = parseNum(rawDeg);
@@ -746,15 +747,15 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
     final sentences = text.isEmpty
         ? 0
         : text
-              .split(RegExp(r'[.!؟?!۔\n]+'))
-              .where((s) => s.trim().isNotEmpty)
-              .length;
+            .split(RegExp(r'[.!؟?!۔\n]+'))
+            .where((s) => s.trim().isNotEmpty)
+            .length;
     final paragraphs = text.isEmpty
         ? 0
         : text
-              .split(RegExp(r'\n\s*\n|\n'))
-              .where((s) => s.trim().isNotEmpty)
-              .length;
+            .split(RegExp(r'\n\s*\n|\n'))
+            .where((s) => s.trim().isNotEmpty)
+            .length;
     final readSec = (words / 180.0 * 60).ceil();
     final speakSec = (words / 130.0 * 60).ceil();
 

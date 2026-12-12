@@ -323,7 +323,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 borderRadius: BorderRadius.circular(14),
               ),
               indicatorSize: TabBarIndicatorSize.tab,
-              labelColor: Colors.white,
+              labelColor: ThalabPalette.onAccent(context),
               unselectedLabelColor: _textColor,
               labelStyle:
                   const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
@@ -619,7 +619,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           badgeText,
                           style: TextStyle(
                             color: isToday
-                                ? Colors.white
+                                ? ThalabPalette.onAccent(context)
                                 : DomainHue.calendar.of(context),
                             fontWeight: FontWeight.w800,
                             fontSize: 11.5,
@@ -837,7 +837,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                             style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.bold,
-                              color: isSelected ? Colors.white : _textColor,
+                              color: isSelected
+                                  ? ThalabPalette.onAccent(context)
+                                  : _textColor,
                             ),
                           ),
                           Text(
@@ -845,7 +847,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                             style: TextStyle(
                               fontSize: 9.5,
                               color: isSelected
-                                  ? Colors.white70
+                                  ? ThalabPalette.onAccent(context)
+                                      .withValues(alpha: 0.75)
                                   : thalabMuted(context),
                             ),
                           ),

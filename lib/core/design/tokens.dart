@@ -98,6 +98,31 @@ class ThalabPalette {
   static Color accentSoft(BuildContext c) =>
       accent(c).withValues(alpha: _dark(c) ? 0.14 : 0.10);
 
+  /// النص/الأيقونة اللي بتتحط فوق لون التمييز نفسه (زرار أو شيب مليان).
+  /// بنحسبها من سطوع اللون بدل ما نفترض أبيض: لو المستخدم اختار لون فاتح
+  /// (أصفر مثلاً) الأبيض عليه بيختفي، فبنقلب النص لحبر غامق.
+  static Color onAccent(BuildContext c) {
+    final a = accent(c);
+    return a.computeLuminance() > 0.5
+        ? const Color(0xFF241F1B)
+        : const Color(0xFFFDFAF6);
+  }
+
+  /// لون التمييز لما يبقى هو النص أو الأيقونة على سطح الصفحة.
+  /// على الفاتح بنغمّقه لحد ما يبقى مقروء، وعلى الغامق بنفتّحه لو كان غامق.
+  static Color accentInk(BuildContext c) {
+    final a = accent(c);
+    if (_dark(c)) {
+      if (a.computeLuminance() >= 0.30) return a;
+      return Color.lerp(a, Colors.white, 0.45)!;
+    }
+    var out = a;
+    for (var i = 0; i < 12 && out.computeLuminance() > 0.20; i++) {
+      out = Color.lerp(out, Colors.black, 0.10)!;
+    }
+    return out;
+  }
+
   /// الذهبي: للنص القرآني والأذكار بس. مش للتفاعل.
   static Color gold(BuildContext c) =>
       _dark(c) ? const Color(0xFFD3A45E) : const Color(0xFFA97C36);

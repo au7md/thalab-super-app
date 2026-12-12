@@ -41,7 +41,28 @@ List<double> _mulM(List<double> a, List<double> b) {
 
 List<double> _satM(double s) {
   final ir = (1 - s) * 0.2126, ig = (1 - s) * 0.7152, ib = (1 - s) * 0.0722;
-  return [ir + s, ig, ib, 0, 0, ir, ig + s, ib, 0, 0, ir, ig, ib + s, 0, 0, 0, 0, 0, 1, 0];
+  return [
+    ir + s,
+    ig,
+    ib,
+    0,
+    0,
+    ir,
+    ig + s,
+    ib,
+    0,
+    0,
+    ir,
+    ig,
+    ib + s,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+  ];
 }
 
 List<double> _contrastM(double c) {
@@ -55,10 +76,40 @@ List<double> _brightM(double b) {
 }
 
 List<double> _warmM(double w) {
-  return [1 + 0.18 * w, 0, 0, 0, 0, 0, 1 + 0.04 * w, 0, 0, 0, 0, 0, 1 - 0.18 * w, 0, 0, 0, 0, 0, 1, 0];
+  return [
+    1 + 0.18 * w,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1 + 0.04 * w,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1 - 0.18 * w,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+  ];
 }
 
-const List<String> _filterNames = ['أصلي', 'دافئ', 'بارد', 'سينمائي', 'أبيض وأسود', 'حيوي', 'قديم', 'باهت'];
+const List<String> _filterNames = [
+  'أصلي',
+  'دافئ',
+  'بارد',
+  'سينمائي',
+  'أبيض وأسود',
+  'حيوي',
+  'قديم',
+  'باهت'
+];
 
 List<double> _filterMatrix(int idx) {
   switch (idx) {
@@ -69,14 +120,56 @@ List<double> _filterMatrix(int idx) {
     case 3:
       return _mulM(
         _contrastM(1.15),
-        _mulM(_satM(0.88), [0.97, 0, 0.03, 0, -4, 0, 1, 0.02, 0, 0, 0.04, 0.02, 1.08, 0, 6, 0, 0, 0, 1, 0]),
+        _mulM(_satM(0.88), [
+          0.97,
+          0,
+          0.03,
+          0,
+          -4,
+          0,
+          1,
+          0.02,
+          0,
+          0,
+          0.04,
+          0.02,
+          1.08,
+          0,
+          6,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]),
       );
     case 4:
       return _mulM(_contrastM(1.1), _satM(0));
     case 5:
       return _mulM(_contrastM(1.08), _satM(1.45));
     case 6:
-      return [0.393, 0.769, 0.189, 0, 0, 0.349, 0.686, 0.168, 0, 0, 0.272, 0.534, 0.131, 0, 0, 0, 0, 0, 1, 0];
+      return [
+        0.393,
+        0.769,
+        0.189,
+        0,
+        0,
+        0.349,
+        0.686,
+        0.168,
+        0,
+        0,
+        0.272,
+        0.534,
+        0.131,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ];
     case 7:
       return _mulM(_brightM(0.05), _mulM(_contrastM(0.85), _satM(0.85)));
     default:
@@ -164,7 +257,9 @@ class _FilterThumbPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final side = math.min(img.width, img.height).toDouble();
     final src = Rect.fromCenter(
-        center: Offset(img.width / 2, img.height / 2), width: side, height: side);
+        center: Offset(img.width / 2, img.height / 2),
+        width: side,
+        height: side);
     canvas.drawImageRect(
       img,
       src,
@@ -176,7 +271,8 @@ class _FilterThumbPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _FilterThumbPainter o) => o.img != img || o.filterIdx != filterIdx;
+  bool shouldRepaint(covariant _FilterThumbPainter o) =>
+      o.img != img || o.filterIdx != filterIdx;
 }
 
 // ───────────── إطار القص (نسبة الأبعاد بالبكسل الحقيقي) ─────────────
@@ -184,9 +280,11 @@ Rect _resizeRect(Rect r, int hx, int hy, Offset d, Size b, double? ratio) {
   const minS = 48.0;
   double l = r.left, t = r.top, rt = r.right, bt = r.bottom;
   if (hx == -1) l = (l + d.dx).clamp(0.0, math.max(0.0, rt - minS)).toDouble();
-  if (hx == 1) rt = (rt + d.dx).clamp(math.min(b.width, l + minS), b.width).toDouble();
+  if (hx == 1)
+    rt = (rt + d.dx).clamp(math.min(b.width, l + minS), b.width).toDouble();
   if (hy == -1) t = (t + d.dy).clamp(0.0, math.max(0.0, bt - minS)).toDouble();
-  if (hy == 1) bt = (bt + d.dy).clamp(math.min(b.height, t + minS), b.height).toDouble();
+  if (hy == 1)
+    bt = (bt + d.dy).clamp(math.min(b.height, t + minS), b.height).toDouble();
   if (ratio != null) {
     double w = rt - l, h = bt - t;
     if (hy == 0) {
@@ -207,7 +305,8 @@ Rect _resizeRect(Rect r, int hx, int hy, Offset d, Size b, double? ratio) {
         bt = t + h;
       }
     }
-    if (l < -0.5 || t < -0.5 || rt > b.width + 0.5 || bt > b.height + 0.5) return r;
+    if (l < -0.5 || t < -0.5 || rt > b.width + 0.5 || bt > b.height + 0.5)
+      return r;
     if ((rt - l) < minS || (bt - t) < minS) return r;
   }
   return Rect.fromLTRB(l, t, rt, bt);
@@ -226,11 +325,11 @@ class _CropOverlay extends StatelessWidget {
     required this.onChanged,
   });
 
-  Rect get _px => Rect.fromLTRB(
-      norm.left * size.width, norm.top * size.height, norm.right * size.width, norm.bottom * size.height);
+  Rect get _px => Rect.fromLTRB(norm.left * size.width, norm.top * size.height,
+      norm.right * size.width, norm.bottom * size.height);
 
-  Rect _toNorm(Rect r) => Rect.fromLTRB(
-      r.left / size.width, r.top / size.height, r.right / size.width, r.bottom / size.height);
+  Rect _toNorm(Rect r) => Rect.fromLTRB(r.left / size.width,
+      r.top / size.height, r.right / size.width, r.bottom / size.height);
 
   @override
   Widget build(BuildContext context) {
@@ -245,7 +344,8 @@ class _CropOverlay extends StatelessWidget {
         height: 44,
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
-          onPanUpdate: (d) => onChanged(_toNorm(_resizeRect(rect, hx, hy, d.delta, size, ratio))),
+          onPanUpdate: (d) => onChanged(
+              _toNorm(_resizeRect(rect, hx, hy, d.delta, size, ratio))),
           child: Center(
             child: Container(
               width: 16,
@@ -254,7 +354,9 @@ class _CropOverlay extends StatelessWidget {
                 color: Colors.white,
                 shape: BoxShape.circle,
                 border: Border.all(color: ThalabTheme.foxOrange, width: 2.5),
-                boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 4)],
+                boxShadow: const [
+                  BoxShadow(color: Colors.black54, blurRadius: 4)
+                ],
               ),
             ),
           ),
@@ -265,15 +367,21 @@ class _CropOverlay extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        IgnorePointer(child: CustomPaint(size: size, painter: _CropMaskPainter(rect))),
+        IgnorePointer(
+            child: CustomPaint(size: size, painter: _CropMaskPainter(rect))),
         Positioned.fromRect(
           rect: rect,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onPanUpdate: (d) {
-              final nl = (rect.left + d.delta.dx).clamp(0.0, size.width - rect.width).toDouble();
-              final nt = (rect.top + d.delta.dy).clamp(0.0, size.height - rect.height).toDouble();
-              onChanged(_toNorm(Rect.fromLTWH(nl, nt, rect.width, rect.height)));
+              final nl = (rect.left + d.delta.dx)
+                  .clamp(0.0, size.width - rect.width)
+                  .toDouble();
+              final nt = (rect.top + d.delta.dy)
+                  .clamp(0.0, size.height - rect.height)
+                  .toDouble();
+              onChanged(
+                  _toNorm(Rect.fromLTWH(nl, nt, rect.width, rect.height)));
             },
             child: const SizedBox.expand(),
           ),
@@ -297,8 +405,10 @@ class _CropMaskPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final mask = Path.combine(PathOperation.difference, Path()..addRect(Offset.zero & size), Path()..addRect(crop));
-    canvas.drawPath(mask, Paint()..color = Colors.black.withValues(alpha: 0.62));
+    final mask = Path.combine(PathOperation.difference,
+        Path()..addRect(Offset.zero & size), Path()..addRect(crop));
+    canvas.drawPath(
+        mask, Paint()..color = Colors.black.withValues(alpha: 0.62));
     canvas.drawRect(
         crop,
         Paint()
@@ -362,7 +472,15 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
   double _warmth = 0; // -1..1
   int _filterIdx = 0;
 
-  static const List<String> _aspectLabels = ['حر', 'أصلي', '1:1', '4:3', '3:4', '16:9', '9:16'];
+  static const List<String> _aspectLabels = [
+    'حر',
+    'أصلي',
+    '1:1',
+    '4:3',
+    '3:4',
+    '16:9',
+    '9:16'
+  ];
 
   @override
   void initState() {
@@ -416,7 +534,10 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
   _EditParams get _params => _EditParams(_quarter, _angle, _flip, _matrix);
 
   bool get _cropIsFull =>
-      _crop.left <= 0.001 && _crop.top <= 0.001 && _crop.right >= 0.999 && _crop.bottom >= 0.999;
+      _crop.left <= 0.001 &&
+      _crop.top <= 0.001 &&
+      _crop.right >= 0.999 &&
+      _crop.bottom >= 0.999;
 
   bool get _dirty =>
       _quarter != 0 ||
@@ -471,7 +592,8 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         nh = 1;
         nw = r / fa;
       }
-      _crop = Rect.fromCenter(center: const Offset(0.5, 0.5), width: nw, height: nh);
+      _crop = Rect.fromCenter(
+          center: const Offset(0.5, 0.5), width: nw, height: nh);
     });
   }
 
@@ -518,7 +640,8 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
       final ch = math.max(1, crop.height.round());
 
       final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, cw.toDouble(), ch.toDouble()));
+      final canvas =
+          Canvas(recorder, Rect.fromLTWH(0, 0, cw.toDouble(), ch.toDouble()));
       canvas.translate(-crop.left, -crop.top);
       _paintEdit(canvas, img, p, FilterQuality.high);
       final pic = recorder.endRecording();
@@ -533,9 +656,11 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         encoded = bd!.buffer.asUint8List(bd.offsetInBytes, bd.lengthInBytes);
         ext = 'png';
       } else {
-        final bd = await out.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
+        final bd =
+            await out.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
         final raw = bd!.buffer.asUint8List(bd.offsetInBytes, bd.lengthInBytes);
-        encoded = await compute(_encodeJpgIsolate, {'bytes': raw, 'w': cw, 'h': ch});
+        encoded =
+            await compute(_encodeJpgIsolate, {'bytes': raw, 'w': cw, 'h': ch});
         ext = 'jpg';
       }
       out.dispose();
@@ -550,13 +675,16 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
       MediaEvents.savedAsset(saved);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم حفظ الصورة المعدّلة كنسخة جديدة في ألبوم Thalab ✓')),
+        const SnackBar(
+            content:
+                Text('تم حفظ الصورة المعدّلة كنسخة جديدة في ألبوم Thalab ✓')),
       );
       Navigator.pop<AssetEntity?>(context, saved);
     } catch (e) {
       debugPrint('photo editor save: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذّر حفظ الصورة: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('تعذّر حفظ الصورة: $e')));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -569,14 +697,19 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: const Text('تجاهل التعديلات؟', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+        title: const Text('تجاهل التعديلات؟',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
         content: const Text('لديك تعديلات غير محفوظة وستضيع لو خرجت الآن.',
             style: TextStyle(color: Colors.white70)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('متابعة التعديل')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('متابعة التعديل')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('تجاهل', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+            child: const Text('تجاهل',
+                style: TextStyle(
+                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -598,7 +731,8 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         appBar: AppBar(
           backgroundColor: const Color(0xFF101010),
           iconTheme: const IconThemeData(color: Colors.white),
-          title: const Text('استوديو تحرير الصورة', style: TextStyle(color: Colors.white, fontSize: 16)),
+          title: const Text('استوديو تحرير الصورة',
+              style: TextStyle(color: Colors.white, fontSize: 16)),
           actions: [
             GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -613,7 +747,9 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Icon(
-                    _compare ? Icons.visibility_rounded : Icons.visibility_outlined,
+                    _compare
+                        ? Icons.visibility_rounded
+                        : Icons.visibility_outlined,
                     color: _compare ? ThalabTheme.foxOrange : Colors.white70,
                   ),
                 ),
@@ -630,20 +766,27 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                   ? SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange))
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: ThalabTheme.foxOrange))
                   : Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
               label: Text(
                 _saving ? 'جاري الحفظ...' : 'حفظ',
-                style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold, fontSize: 15),
+                style: TextStyle(
+                    color: ThalabTheme.foxOrange,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15),
               ),
             ),
           ],
         ),
         body: _loadFailed
             ? const Center(
-                child: Text('تعذّر فتح الصورة للتحرير', style: TextStyle(color: Colors.white70)))
+                child: Text('تعذّر فتح الصورة للتحرير',
+                    style: TextStyle(color: Colors.white70)))
             : _img == null
-                ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                ? Center(
+                    child:
+                        CircularProgressIndicator(color: ThalabTheme.foxOrange))
                 : Column(
                     children: [
                       Expanded(child: _buildPreview(_img!)),
@@ -661,14 +804,14 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         final aw = math.max(40.0, c.maxWidth - pad * 2);
         final ah = math.max(40.0, c.maxHeight - pad * 2);
         final showCropUi = _tab == 0 && !_compare;
-        final params = _compare ? _EditParams(0, 0, false, _identityM()) : _params;
+        final params =
+            _compare ? _EditParams(0, 0, false, _identityM()) : _params;
         final f = params.frameSize(img);
 
         // في تبويب القص نعرض الإطار كاملًا؛ في غيره نعرض النتيجة المقصوصة
         final showFull = showCropUi || _compare;
-        final cropSize = showFull
-            ? f
-            : Size(_crop.width * f.width, _crop.height * f.height);
+        final cropSize =
+            showFull ? f : Size(_crop.width * f.width, _crop.height * f.height);
         final aspect = cropSize.width / cropSize.height;
         var w = math.min(aw, ah * aspect);
         var h = w / aspect;
@@ -683,7 +826,8 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
               children: [
                 Positioned.fill(
                   child: RepaintBoundary(
-                    child: CustomPaint(painter: _EditPainter(img, params, _crop, showFull)),
+                    child: CustomPaint(
+                        painter: _EditPainter(img, params, _crop, showFull)),
                   ),
                 ),
                 if (showCropUi)
@@ -705,7 +849,8 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
 
   Widget _buildPanel(ui.Image img) {
     return Container(
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 14 + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(
+          16, 12, 16, 14 + MediaQuery.of(context).padding.bottom),
       decoration: const BoxDecoration(
         color: Color(0xFF1A1A1A),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -713,7 +858,12 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_tab == 0) _cropTools() else if (_tab == 1) _adjustTools() else _filterTools(img),
+          if (_tab == 0)
+            _cropTools()
+          else if (_tab == 1)
+            _adjustTools()
+          else
+            _filterTools(img),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -742,7 +892,8 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           gradient: sel
-              ? LinearGradient(colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight])
+              ? LinearGradient(
+                  colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight])
               : null,
           borderRadius: BorderRadius.circular(18),
         ),
@@ -751,7 +902,9 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
           children: [
             Icon(icon, color: c, size: 22),
             const SizedBox(height: 4),
-            Text(label, style: TextStyle(color: c, fontSize: 11.5, fontWeight: FontWeight.w800)),
+            Text(label,
+                style: TextStyle(
+                    color: c, fontSize: 11.5, fontWeight: FontWeight.w800)),
           ],
         ),
       ),
@@ -772,17 +925,24 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
             ),
             IconButton(
               tooltip: 'قلب أفقي',
-              icon: Icon(Icons.flip_rounded, color: _flip ? ThalabTheme.foxOrange : Colors.white),
+              icon: Icon(Icons.flip_rounded,
+                  color: _flip ? ThalabTheme.foxOrange : Colors.white),
               onPressed: () => setState(() => _flip = !_flip),
             ),
             GestureDetector(
               onTap: () => setState(() => _angle = 0),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(14)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                decoration: BoxDecoration(
+                    color: Colors.white10,
+                    borderRadius: BorderRadius.circular(14)),
                 child: Text(
                   '\u200E${_angle.round()}°',
-                  style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.bold, fontSize: 13),
+                  style: TextStyle(
+                      color: ThalabTheme.foxOrange,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13),
                 ),
               ),
             ),
@@ -816,7 +976,9 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                 label: Text(
                   _aspectLabels[i],
                   style: TextStyle(
-                      color: active ? Colors.white : Colors.white70, fontSize: 12, fontWeight: FontWeight.bold),
+                      color: active ? Colors.white : Colors.white70,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold),
                 ),
                 selected: active,
                 selectedColor: ThalabTheme.foxOrange,
@@ -832,11 +994,15 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
   }
 
   Widget _adjustTools() {
-    Widget row(String label, double v, double min, double max, double neutral, ValueChanged<double> on) {
+    Widget row(String label, double v, double min, double max, double neutral,
+        ValueChanged<double> on) {
       final pct = (((v - neutral) / (max - min)) * 200).round();
       return Row(
         children: [
-          SizedBox(width: 62, child: Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12))),
+          SizedBox(
+              width: 62,
+              child: Text(label,
+                  style: const TextStyle(color: Colors.white70, fontSize: 12))),
           Expanded(
             child: Directionality(
               textDirection: TextDirection.ltr,
@@ -869,9 +1035,12 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        row('السطوع', _brightness, -0.4, 0.4, 0, (v) => setState(() => _brightness = v)),
-        row('التباين', _contrast, 0.6, 1.5, 1, (v) => setState(() => _contrast = v)),
-        row('التشبع', _saturation, 0, 1.8, 1, (v) => setState(() => _saturation = v)),
+        row('السطوع', _brightness, -0.4, 0.4, 0,
+            (v) => setState(() => _brightness = v)),
+        row('التباين', _contrast, 0.6, 1.5, 1,
+            (v) => setState(() => _contrast = v)),
+        row('التشبع', _saturation, 0, 1.8, 1,
+            (v) => setState(() => _saturation = v)),
         row('الدفء', _warmth, -1, 1, 0, (v) => setState(() => _warmth = v)),
       ],
     );
@@ -900,7 +1069,10 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                   padding: const EdgeInsets.all(2.5),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: active ? ThalabTheme.foxOrange : Colors.transparent, width: 2),
+                    border: Border.all(
+                        color:
+                            active ? ThalabTheme.foxOrange : Colors.transparent,
+                        width: 2),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),

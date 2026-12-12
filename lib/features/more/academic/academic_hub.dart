@@ -129,7 +129,8 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
     if (d == null) return 0;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    return (DateTime(d.year, d.month, d.day).difference(today).inHours / 24).round();
+    return (DateTime(d.year, d.month, d.day).difference(today).inHours / 24)
+        .round();
   }
 
   void _addSubjectDialog() {
@@ -257,9 +258,8 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
 
   Widget _examsSection(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final upcoming = _exams
-        .where((e) => _daysLeft('${e['date']}') >= 0)
-        .toList();
+    final upcoming =
+        _exams.where((e) => _daysLeft('${e['date']}') >= 0).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -329,8 +329,8 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
     final color = days <= 3
         ? Colors.redAccent
         : days <= 10
-        ? Colors.orange
-        : ThalabTheme.foxOrange;
+            ? Colors.orange
+            : ThalabTheme.foxOrange;
     return Container(
       width: 58,
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -379,7 +379,8 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
                 const FoxEmptyState(
                   mood: FoxMood.studying,
                   title: 'ابدأ رحلتك الدراسية 📚',
-                  subtitle: 'أضف موادك وحدّد ساعات المذاكرة المستهدفة، واربطها بمؤقت بومودورو مباشرة.',
+                  subtitle:
+                      'أضف موادك وحدّد ساعات المذاكرة المستهدفة، واربطها بمؤقت بومودورو مباشرة.',
                 )
               else
                 for (var i = 0; i < subjects.length; i++) ...[
@@ -491,7 +492,8 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: ThalabTheme.foxOrange,
-                side: BorderSide(color: ThalabTheme.foxOrange.withValues(alpha: 0.5)),
+                side: BorderSide(
+                    color: ThalabTheme.foxOrange.withValues(alpha: 0.5)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),

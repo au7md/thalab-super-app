@@ -34,7 +34,8 @@ class _TrackTile extends StatelessWidget {
     final colors = track.sourceType == 'recording'
         ? <Color>[ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight]
         : audioCoverColors(track.title);
-    final dur = track.durationSeconds > 0 ? fmtClockSeconds(track.durationSeconds) : '';
+    final dur =
+        track.durationSeconds > 0 ? fmtClockSeconds(track.durationSeconds) : '';
     return InkWell(
       borderRadius: BorderRadius.circular(18),
       onTap: onTap,
@@ -48,7 +49,8 @@ class _TrackTile extends StatelessWidget {
                   ? ThalabTheme.foxOrange.withValues(alpha: 0.1)
                   : Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: (selected || isCurrent) ? ThalabTheme.foxOrange : border),
+          border: Border.all(
+              color: (selected || isCurrent) ? ThalabTheme.foxOrange : border),
         ),
         child: Row(
           children: [
@@ -56,9 +58,17 @@ class _TrackTile extends StatelessWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: colors, begin: Alignment.topLeft, end: Alignment.bottomRight),
+                gradient: LinearGradient(
+                    colors: colors,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight),
                 borderRadius: BorderRadius.circular(14),
-                boxShadow: [BoxShadow(color: colors[0].withValues(alpha: 0.28), blurRadius: 8, offset: const Offset(0, 3))],
+                boxShadow: [
+                  BoxShadow(
+                      color: colors[0].withValues(alpha: 0.28),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3))
+                ],
               ),
               child: Center(
                 child: (!selected && isCurrent && isPlaying)
@@ -66,7 +76,9 @@ class _TrackTile extends StatelessWidget {
                     : Icon(
                         selected
                             ? Icons.check_circle_rounded
-                            : (track.sourceType == 'recording' ? Icons.mic_rounded : Icons.music_note_rounded),
+                            : (track.sourceType == 'recording'
+                                ? Icons.mic_rounded
+                                : Icons.music_note_rounded),
                         color: Colors.white,
                       ),
               ),
@@ -88,20 +100,26 @@ class _TrackTile extends StatelessWidget {
                   Text('${track.folder}${dur.isEmpty ? '' : ' • $dur'}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+                      style:
+                          TextStyle(fontSize: 11, color: thalabMuted(context))),
                 ],
               ),
             ),
             if (!selectionMode) ...[
               IconButton(
                 visualDensity: VisualDensity.compact,
-                icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                    size: 20, color: isFav ? Colors.redAccent : thalabMuted(context)),
+                icon: Icon(
+                    isFav
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    size: 20,
+                    color: isFav ? Colors.redAccent : thalabMuted(context)),
                 onPressed: onFav,
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
-                icon: Icon(Icons.more_vert_rounded, size: 20, color: thalabMuted(context)),
+                icon: Icon(Icons.more_vert_rounded,
+                    size: 20, color: thalabMuted(context)),
                 onPressed: onMenu,
               ),
             ] else
@@ -141,19 +159,25 @@ class _TopActionCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [accent.withValues(alpha: isDark ? 0.24 : 0.14), theme.cardColor],
+            colors: [
+              accent.withValues(alpha: isDark ? 0.24 : 0.14),
+              theme.cardColor
+            ],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: accent.withValues(alpha: isDark ? 0.34 : 0.28)),
+          border:
+              Border.all(color: accent.withValues(alpha: isDark ? 0.34 : 0.28)),
         ),
         child: Stack(
           children: [
             PositionedDirectional(
               start: -6,
               bottom: -12,
-              child: Opacity(opacity: 0.16, child: Text(emoji, style: const TextStyle(fontSize: 58))),
+              child: Opacity(
+                  opacity: 0.16,
+                  child: Text(emoji, style: const TextStyle(fontSize: 58))),
             ),
             Padding(
               padding: const EdgeInsets.all(12),
@@ -162,14 +186,22 @@ class _TopActionCard extends StatelessWidget {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(color: accent.withValues(alpha: 0.18), shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.18),
+                        shape: BoxShape.circle),
                     child: Icon(icon, color: accent, size: 18),
                   ),
                   const Spacer(),
-                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
-                  Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: thalabMuted(context), fontSize: 10.5)),
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w800, fontSize: 13.5)),
+                  Text(subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: thalabMuted(context), fontSize: 10.5)),
                 ],
               ),
             ),
@@ -184,7 +216,8 @@ class _PillButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  const _PillButton({required this.icon, required this.label, required this.onTap});
+  const _PillButton(
+      {required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +232,8 @@ class _PillButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.5)),
+          border:
+              Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.5)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -207,7 +241,10 @@ class _PillButton extends StatelessWidget {
             Icon(icon, size: 18, color: ThalabTheme.foxOrange),
             const SizedBox(width: 4),
             Text(label,
-                style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.w800, fontSize: 12)),
+                style: TextStyle(
+                    color: ThalabTheme.foxOrange,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12)),
           ],
         ),
       ),
@@ -251,9 +288,13 @@ class _SmartCard extends StatelessWidget {
             Text(title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 13)),
             const SizedBox(height: 2),
-            Text(tracksCountAr(count), style: const TextStyle(color: Colors.white70, fontSize: 11)),
+            Text(tracksCountAr(count),
+                style: const TextStyle(color: Colors.white70, fontSize: 11)),
           ],
         ),
       ),
@@ -274,7 +315,10 @@ class _FolderMosaic extends StatelessWidget {
           child: Container(
             margin: const EdgeInsets.all(1.5),
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: c, begin: Alignment.topLeft, end: Alignment.bottomRight),
+              gradient: LinearGradient(
+                  colors: c,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight),
               borderRadius: BorderRadius.circular(5),
             ),
           ),
@@ -284,7 +328,9 @@ class _FolderMosaic extends StatelessWidget {
       width: size,
       height: size,
       padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.18),
+          borderRadius: BorderRadius.circular(12)),
       child: picks.isEmpty
           ? Icon(Icons.folder_rounded, color: ThalabTheme.foxOrange, size: 22)
           : picks.length == 1
@@ -293,7 +339,8 @@ class _FolderMosaic extends StatelessWidget {
                     gradient: LinearGradient(colors: picks.first),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.music_note_rounded, color: Colors.white, size: 20),
+                  child: const Icon(Icons.music_note_rounded,
+                      color: Colors.white, size: 20),
                 )
               : Column(
                   children: [
@@ -313,13 +360,16 @@ class _EqualizerBars extends StatefulWidget {
   State<_EqualizerBars> createState() => _EqualizerBarsState();
 }
 
-class _EqualizerBarsState extends State<_EqualizerBars> with SingleTickerProviderStateMixin {
+class _EqualizerBarsState extends State<_EqualizerBars>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c;
 
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat();
+    _c = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900))
+      ..repeat();
   }
 
   @override
@@ -337,12 +387,15 @@ class _EqualizerBarsState extends State<_EqualizerBars> with SingleTickerProvide
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: List<Widget>.generate(4, (i) {
-            final h = 6 + 16 * (0.5 + 0.5 * math.sin(2 * math.pi * (_c.value + i * 0.23)));
+            final h = 6 +
+                16 *
+                    (0.5 + 0.5 * math.sin(2 * math.pi * (_c.value + i * 0.23)));
             return Container(
               width: 4,
               height: h,
               margin: const EdgeInsets.symmetric(horizontal: 1.5),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(2)),
+              decoration: BoxDecoration(
+                  color: Colors.white, borderRadius: BorderRadius.circular(2)),
             );
           }),
         );

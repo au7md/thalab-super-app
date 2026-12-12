@@ -40,7 +40,8 @@ Future<void> showReportProblemSheet(BuildContext context) async {
             const SizedBox(height: 6),
             Text(
               'اكتب اللي حصل. الرسالة هتتفتح في مشاركة الموبايل ومعاها سجل الأخطاء — مفيش حاجة بتتبعت لوحدها.',
-              style: TextStyle(fontSize: 12.5, color: thalabMuted(ctx), height: 1.5),
+              style: TextStyle(
+                  fontSize: 12.5, color: thalabMuted(ctx), height: 1.5),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -49,7 +50,8 @@ Future<void> showReportProblemSheet(BuildContext context) async {
               maxLines: 6,
               autofocus: true,
               decoration: InputDecoration(
-                hintText: 'مثال: لما بفتح المصحف وبضغط على السورة التطبيق بيقفل',
+                hintText:
+                    'مثال: لما بفتح المصحف وبضغط على السورة التطبيق بيقفل',
                 filled: true,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -69,7 +71,8 @@ Future<void> showReportProblemSheet(BuildContext context) async {
                 const SizedBox(width: 10),
                 Expanded(
                   child: FilledButton.icon(
-                    style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
+                    style: FilledButton.styleFrom(
+                        backgroundColor: ThalabTheme.foxOrange),
                     onPressed: () => Navigator.pop(ctx, true),
                     icon: const Icon(Icons.ios_share_rounded, size: 18),
                     label: const Text('تجهيز الرسالة'),

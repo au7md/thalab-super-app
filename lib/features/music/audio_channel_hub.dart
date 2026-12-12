@@ -95,7 +95,9 @@ class AudioStudioUtils {
       if (list is List) {
         return list.map((e) => (e as num).toInt()).toList()..sort();
       }
-    } catch (e) { debugPrint('audio_channel_hub.dart: read audio bookmarks failed: $e'); }
+    } catch (e) {
+      debugPrint('audio_channel_hub.dart: read audio bookmarks failed: $e');
+    }
     return <int>[];
   }
 
@@ -109,7 +111,9 @@ class AudioStudioUtils {
           : Map<String, dynamic>.from(jsonDecode(raw) as Map);
       map[bookmarkKey(path)] = seconds;
       await prefs.setString('audio_bookmarks', jsonEncode(map));
-    } catch (e) { debugPrint('audio_channel_hub.dart: save audio bookmark failed: $e'); }
+    } catch (e) {
+      debugPrint('audio_channel_hub.dart: save audio bookmark failed: $e');
+    }
   }
 
   static Future<Map<String, String>> loadCustomTitles() async {
@@ -128,6 +132,8 @@ class AudioStudioUtils {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('audio_custom_titles', jsonEncode(titles));
-    } catch (e) { debugPrint('audio_channel_hub.dart: save custom titles failed: $e'); }
+    } catch (e) {
+      debugPrint('audio_channel_hub.dart: save custom titles failed: $e');
+    }
   }
 }

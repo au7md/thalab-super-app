@@ -368,7 +368,12 @@ class Vault2Store extends ChangeNotifier {
     folders = folders.where((f) => f.id != id).toList();
     items = [
       for (final i in items)
-        if (i.folderId != id) i else if (!deleteItems) i.copyWith(folderId: '') else i,
+        if (i.folderId != id)
+          i
+        else if (!deleteItems)
+          i.copyWith(folderId: '')
+        else
+          i,
     ];
     if (deleteItems) {
       items = items.where((i) => i.folderId != id).toList();
@@ -777,7 +782,8 @@ class Vault2Store extends ChangeNotifier {
         notesFound: notesCount,
         capsulesFound: capsCount,
         failures: failures,
-        error: 'فشل التحقق من ${failures.length} عنصر، رجعنا كل حاجة زي ما كانت',
+        error:
+            'فشل التحقق من ${failures.length} عنصر، رجعنا كل حاجة زي ما كانت',
       );
     }
 

@@ -21,8 +21,10 @@ class MusicController extends ChangeNotifier {
   final AudioChannelHub _hub = AudioChannelHub.instance;
 
   // حالات عالية التكرار (لا تعيد بناء الشاشة كلها)
-  final ValueNotifier<Duration> position = ValueNotifier<Duration>(Duration.zero);
-  final ValueNotifier<Duration> duration = ValueNotifier<Duration>(Duration.zero);
+  final ValueNotifier<Duration> position =
+      ValueNotifier<Duration>(Duration.zero);
+  final ValueNotifier<Duration> duration =
+      ValueNotifier<Duration>(Duration.zero);
   final ValueNotifier<bool> playing = ValueNotifier<bool>(false);
   final ValueNotifier<int> sleepLeft = ValueNotifier<int>(0);
   final ValueNotifier<String> sleepLabel = ValueNotifier<String>('');
@@ -60,9 +62,11 @@ class MusicController extends ChangeNotifier {
   bool sleepAtTrackEnd = false;
   double _fadeVol = 1.0;
 
-  ThalabAudioTrack? get current =>
-      (_orderPos >= 0 && _orderPos < _order.length) ? _queue[_order[_orderPos]] : null;
-  List<ThalabAudioTrack> get queueInPlayOrder => _order.map((i) => _queue[i]).toList();
+  ThalabAudioTrack? get current => (_orderPos >= 0 && _orderPos < _order.length)
+      ? _queue[_order[_orderPos]]
+      : null;
+  List<ThalabAudioTrack> get queueInPlayOrder =>
+      _order.map((i) => _queue[i]).toList();
   int get currentOrderPos => _orderPos;
   bool get hasQueue => _queue.isNotEmpty;
 
@@ -110,10 +114,12 @@ class MusicController extends ChangeNotifier {
 
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    favorites = (prefs.getStringList('audio_favorite_ids') ?? <String>[]).toSet();
+    favorites =
+        (prefs.getStringList('audio_favorite_ids') ?? <String>[]).toSet();
     recentIds = prefs.getStringList('audio_recent_ids') ?? <String>[];
     shuffle = prefs.getBool('audio_shuffle') ?? false;
-    repeat = RepeatMode.values[(prefs.getInt('audio_repeat_mode') ?? 0).clamp(0, 2)];
+    repeat =
+        RepeatMode.values[(prefs.getInt('audio_repeat_mode') ?? 0).clamp(0, 2)];
     speed = prefs.getDouble('audio_speed') ?? 1.0;
 
     Map<String, dynamic> decode(String key) {
@@ -128,11 +134,14 @@ class MusicController extends ChangeNotifier {
 
     playlists = decode('audio_custom_playlists')
         .map((k, v) => MapEntry(k, List<String>.from(v as List)));
-    customTitles = decode('audio_custom_titles').map((k, v) => MapEntry(k, v.toString()));
-    playCounts = decode('audio_play_counts').map((k, v) => MapEntry(k, (v as num).toInt()));
+    customTitles =
+        decode('audio_custom_titles').map((k, v) => MapEntry(k, v.toString()));
+    playCounts = decode('audio_play_counts')
+        .map((k, v) => MapEntry(k, (v as num).toInt()));
     _resume
       ..clear()
-      ..addAll(decode('audio_resume_positions').map((k, v) => MapEntry(k, (v as num).toInt())));
+      ..addAll(decode('audio_resume_positions')
+          .map((k, v) => MapEntry(k, (v as num).toInt())));
   }
 
   Future<void> _saveJson(String key, Object value) async {
@@ -143,7 +152,8 @@ class MusicController extends ChangeNotifier {
   // ===================================================================
   // المكتبة
   // ===================================================================
-  Future<void> loadLibrary({bool restoreLast = false, bool silent = false}) async {
+  Future<void> loadLibrary(
+      {bool restoreLast = false, bool silent = false}) async {
     if (!silent) {
       isLoading = true;
       notifyListeners();
@@ -154,7 +164,9 @@ class MusicController extends ChangeNotifier {
       if (has == false) {
         granted = await _hub.invoke<bool>('requestAudioPermission') ?? false;
       }
-    } catch (e) { debugPrint('music_controller.dart: requestAudioPermission failed: $e'); }
+    } catch (e) {
+      debugPrint('music_controller.dart: requestAudioPermission failed: $e');
+    }
     permissionDenied = !granted;
 
     final collected = <ThalabAudioTrack>[];
@@ -163,7 +175,8 @@ class MusicController extends ChangeNotifier {
 
     if (granted) {
       try {
-        final raw = await AudioChannelHub.channel.invokeMethod<List<dynamic>>('getDeviceAudios');
+        final raw = await AudioChannelHub.channel
+            .invokeMethod<List<dynamic>>('getDeviceAudios');
         for (final item in raw ?? <dynamic>[]) {
           if (item is! Map) continue;
           final path = item['path']?.toString() ?? '';
@@ -177,7 +190,9 @@ class MusicController extends ChangeNotifier {
             title: cleanAudioTitle(item['title']?.toString() ?? 'ملف صوتي'),
             subtitle: isRec
                 ? 'تسجيلات الثعلب'
-                : ((artist.isEmpty || artist == '<unknown>' || artist == folder) ? folder : artist),
+                : ((artist.isEmpty || artist == '<unknown>' || artist == folder)
+                    ? folder
+                    : artist),
             folder: folder,
             path: path,
             durationSeconds: (item['durationSec'] as num?)?.toInt() ?? 0,
@@ -259,13 +274,16 @@ class MusicController extends ChangeNotifier {
       await player.setFilePath(_queue[idx].path);
       await player.setSpeed(speed);
       if (lastPos > 0) await player.seek(Duration(milliseconds: lastPos));
-    } catch (e) { debugPrint('music_controller.dart: restore playback state failed: $e'); }
+    } catch (e) {
+      debugPrint('music_controller.dart: restore playback state failed: $e');
+    }
   }
 
   // ===================================================================
   // التشغيل والطابور
   // ===================================================================
-  Future<void> playList(List<ThalabAudioTrack> list, int index, {bool forceShuffle = false}) async {
+  Future<void> playList(List<ThalabAudioTrack> list, int index,
+      {bool forceShuffle = false}) async {
     if (list.isEmpty) return;
     final i = index.clamp(0, list.length - 1);
     _queue = List<ThalabAudioTrack>.from(list);
@@ -284,7 +302,8 @@ class MusicController extends ChangeNotifier {
 
   Future<void> playShuffled(List<ThalabAudioTrack> list) async {
     if (list.isEmpty) return;
-    await playList(list, math.Random().nextInt(list.length), forceShuffle: true);
+    await playList(list, math.Random().nextInt(list.length),
+        forceShuffle: true);
   }
 
   void _buildShuffle(int firstQueueIndex) {
@@ -297,7 +316,8 @@ class MusicController extends ChangeNotifier {
     _orderPos = 0;
   }
 
-  Future<void> _playOrderPos(int pos, {bool autoplay = true, Duration? startAt}) async {
+  Future<void> _playOrderPos(int pos,
+      {bool autoplay = true, Duration? startAt}) async {
     if (pos < 0 || pos >= _order.length) return;
     _orderPos = pos;
     final t = _queue[_order[pos]];
@@ -500,7 +520,8 @@ class MusicController extends ChangeNotifier {
   }
 
   void removeFromQueueAt(int orderIdx) {
-    if (orderIdx < 0 || orderIdx >= _order.length || orderIdx == _orderPos) return;
+    if (orderIdx < 0 || orderIdx >= _order.length || orderIdx == _orderPos)
+      return;
     final qIdx = _order[orderIdx];
     _queue.removeAt(qIdx);
     _order.removeAt(orderIdx);
@@ -619,19 +640,27 @@ class MusicController extends ChangeNotifier {
 
   List<ThalabAudioTrack> playlistTracks(String name) {
     final byId = <String, ThalabAudioTrack>{for (final t in tracks) t.id: t};
-    return (playlists[name] ?? <String>[]).map((id) => byId[id]).whereType<ThalabAudioTrack>().toList();
+    return (playlists[name] ?? <String>[])
+        .map((id) => byId[id])
+        .whereType<ThalabAudioTrack>()
+        .toList();
   }
 
-  List<ThalabAudioTrack> get favoriteTracks => tracks.where((t) => favorites.contains(t.id)).toList();
+  List<ThalabAudioTrack> get favoriteTracks =>
+      tracks.where((t) => favorites.contains(t.id)).toList();
 
   List<ThalabAudioTrack> get recentTracks {
     final byId = <String, ThalabAudioTrack>{for (final t in tracks) t.id: t};
-    return recentIds.map((id) => byId[id]).whereType<ThalabAudioTrack>().toList();
+    return recentIds
+        .map((id) => byId[id])
+        .whereType<ThalabAudioTrack>()
+        .toList();
   }
 
   List<ThalabAudioTrack> get topTracks {
     final list = tracks.where((t) => (playCounts[t.id] ?? 0) > 0).toList();
-    list.sort((a, b) => (playCounts[b.id] ?? 0).compareTo(playCounts[a.id] ?? 0));
+    list.sort(
+        (a, b) => (playCounts[b.id] ?? 0).compareTo(playCounts[a.id] ?? 0));
     return list.take(50).toList();
   }
 
@@ -666,7 +695,9 @@ class MusicController extends ChangeNotifier {
           final f = File(t.path);
           if (await f.exists()) await f.delete();
           deletedIds.add(t.id);
-        } catch (e) { debugPrint('music_controller.dart: delete recording file failed: $e'); }
+        } catch (e) {
+          debugPrint('music_controller.dart: delete recording file failed: $e');
+        }
       } else {
         deviceIds.add(t.id);
         devicePaths.add(t.path);
@@ -675,12 +706,15 @@ class MusicController extends ChangeNotifier {
     if (deviceIds.isNotEmpty) {
       var ok = false;
       try {
-        ok = await AudioChannelHub.channel.invokeMethod<bool>('deleteAudios', <String, dynamic>{
+        ok = await AudioChannelHub.channel
+                .invokeMethod<bool>('deleteAudios', <String, dynamic>{
               'ids': deviceIds,
               'paths': devicePaths,
             }) ??
             false;
-      } catch (e) { debugPrint('music_controller.dart: delete device recording failed: $e'); }
+      } catch (e) {
+        debugPrint('music_controller.dart: delete device recording failed: $e');
+      }
       if (ok) deletedIds.addAll(deviceIds);
     }
     if (deletedIds.isEmpty) return 0;
@@ -706,7 +740,8 @@ class MusicController extends ChangeNotifier {
     var n = 0;
     for (final t in list) {
       try {
-        final out = await AudioChannelHub.channel.invokeMethod<String>('exportToMusicFolder', <String, dynamic>{
+        final out = await AudioChannelHub.channel
+                .invokeMethod<String>('exportToMusicFolder', <String, dynamic>{
               'srcPath': t.path,
               'title': AudioStudioUtils.safeFileName(titleOf(t)),
               'subFolder': 'Thalab Recordings',
@@ -789,7 +824,8 @@ class MusicController extends ChangeNotifier {
     recentIds.insert(0, t.id);
     if (recentIds.length > 40) recentIds = recentIds.sublist(0, 40);
     _saveJson('audio_play_counts', playCounts);
-    SharedPreferences.getInstance().then((p) => p.setStringList('audio_recent_ids', recentIds));
+    SharedPreferences.getInstance()
+        .then((p) => p.setStringList('audio_recent_ids', recentIds));
   }
 
   Future<void> _persistSession(ThalabAudioTrack t) async {

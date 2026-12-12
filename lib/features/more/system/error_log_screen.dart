@@ -49,8 +49,12 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
         title: const Text('مسح السجل؟'),
         content: const Text('هيتشال كل الأخطاء المسجلة على الجهاز. مفيش رجوع.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('امسح')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('إلغاء')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('امسح')),
         ],
       ),
     );
@@ -88,11 +92,15 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.verified_rounded, size: 56, color: ThalabTheme.foxOrange),
+                        Icon(Icons.verified_rounded,
+                            size: 56, color: ThalabTheme.foxOrange),
                         const SizedBox(height: 14),
                         Text(
                           'مفيش أخطاء مسجلة',
-                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: muted),
+                          style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              color: muted),
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -124,18 +132,23 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
                           e['m'] ?? '',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                          style: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w700),
                         ),
                         subtitle: Text(
                           '${e['t'] ?? ''} · ${e['k'] ?? ''}',
                           style: TextStyle(fontSize: 11, color: muted),
                         ),
-                        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                        childrenPadding:
+                            const EdgeInsets.fromLTRB(16, 0, 16, 14),
                         expandedCrossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SelectableText(
                             e['s'] ?? '',
-                            style: const TextStyle(fontSize: 11, height: 1.4, fontFamily: 'monospace'),
+                            style: const TextStyle(
+                                fontSize: 11,
+                                height: 1.4,
+                                fontFamily: 'monospace'),
                           ),
                         ],
                       ),

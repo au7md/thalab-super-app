@@ -1042,7 +1042,7 @@ class _QuranScreenState extends State<QuranScreen>
           borderRadius: BorderRadius.circular(ThalabRadius.inner - 2),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
-        labelColor: Colors.white,
+        labelColor: ThalabPalette.onAccent(context),
         unselectedLabelColor: _textColor,
         labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
         unselectedLabelStyle:
@@ -1095,8 +1095,8 @@ class _QuranScreenState extends State<QuranScreen>
                 Icon(icon,
                     size: 14,
                     color: selected
-                        ? Colors.white
-                        : ThalabPalette.accent(context)),
+                        ? ThalabPalette.onAccent(context)
+                        : ThalabPalette.accentInk(context)),
                 const SizedBox(width: 4),
               ],
               Text(

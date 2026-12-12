@@ -1012,7 +1012,9 @@ class _StatBadge extends StatelessWidget {
               fontSize: 17,
               fontWeight: FontWeight.w800,
               height: 1.1,
-              color: highlight ? accent : ThalabPalette.ink(context),
+              color: highlight
+                  ? ThalabPalette.accentInk(context)
+                  : ThalabPalette.ink(context),
             ),
           ),
         ],

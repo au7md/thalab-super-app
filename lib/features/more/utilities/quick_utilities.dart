@@ -22,10 +22,10 @@ class QuickUtilitiesSheet {
       present(context, 'محول الوحدات والمساحة', const _UnitConverterBody());
 
   static void showCoordConverter(BuildContext context) => present(
-    context,
-    'محول الإحداثيات (DD ⇄ DMS)',
-    const _CoordinateConverterBody(),
-  );
+        context,
+        'محول الإحداثيات (DD ⇄ DMS)',
+        const _CoordinateConverterBody(),
+      );
 
   static void showAgeCalculator(BuildContext context) =>
       present(context, 'حاسبة العمر الدقيق', const _AgeCalculatorBody());

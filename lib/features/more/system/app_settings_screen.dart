@@ -81,7 +81,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           Expanded(
             child: Text(
               PrayerSettings.labelFor(key),
-              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+              style:
+                  const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
             ),
           ),
           Text(
@@ -138,7 +139,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           ),
           items: [
             for (final m in PrayerSettings.methods)
-              DropdownMenuItem(value: m.$1, child: Text(m.$2, style: const TextStyle(fontSize: 13))),
+              DropdownMenuItem(
+                  value: m.$1,
+                  child: Text(m.$2, style: const TextStyle(fontSize: 13))),
           ],
           onChanged: (v) {
             if (v != null) _changeMethod(v);
@@ -148,7 +151,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       const Divider(height: 18),
       Text(
         'تعديل يدوي ±30 دقيقة',
-        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: thalabMuted(context)),
+        style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: thalabMuted(context)),
       ),
       const SizedBox(height: 4),
       for (final k in PrayerSettings.offsetKeys) _offsetRow(k),
@@ -161,7 +167,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   await PrayerSettings.resetAll();
                   if (!mounted) return;
                   setState(() {});
-                  await RafiqNotificationsService.instance.resyncFromSavedLocation();
+                  await RafiqNotificationsService.instance
+                      .resyncFromSavedLocation();
                 }
               : null,
           icon: const Icon(Icons.restart_alt_rounded, size: 18),
@@ -454,11 +461,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 }),
               ],
               1),
-          _group(
-              '🕌',
-              'مواقيت الصلاة',
-              _prayerSettingsTiles(),
-              2),
+          _group('🕌', 'مواقيت الصلاة', _prayerSettingsTiles(), 2),
           _group(
               '💾',
               'النسخ الاحتياطي والبيانات',

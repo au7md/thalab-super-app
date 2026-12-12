@@ -32,26 +32,62 @@ class AdhanSounds {
   static Directory? testDirOverride;
 
   static const List<AdhanSound> all = [
-    AdhanSound('haram', 'أذان الحرم المكي', 'مدمج في التطبيق — يعمل بدون إنترنت',
-        472589, '36801fa91f55edf641c86fc5db8154c79177b043ba4efc290f78ff91ea94999e'),
-    AdhanSound('nour_maghribi', 'الشيخ نور الدين المغربي', 'أداء مغربي متميز',
-        370280, '26b78496858579f904c4350c18315b9c4bf95b252875c7a2c0f40f8b5a151957'),
-    AdhanSound('abdul_basit', 'الشيخ عبد الباسط عبد الصمد', 'الأذان الكلاسيكي الأصيل',
-        465224, '2f97e880c0a51a5eedfb7623bdff8507b0a55dba9e84f3792a56a2a989bb816c'),
-    AdhanSound('mustafa_ismail', 'الشيخ مصطفى إسماعيل', 'مقامات مصرية عريقة',
-        739896, 'd769f18083cb05c2a26183d0a8495d4ecd76f60da4fc7013aa71ff313da69992'),
-    AdhanSound('fajr_kuwait', 'أذان الفجر — الكويت', 'نبرة الفجر الكويتية الهادئة',
-        1567897, 'e025f8cf040e6490edc3aef1dc13b5883339b6b9481092b4bed00b7b54087d5a'),
-    AdhanSound('mishary_afasy', 'الشيخ مشاري العفاسي', 'أذان هادئ وعذب',
-        1931082, '7889fb396f7d29debf1258c4d522d43fe680c786a9d9f06d4542d22cebe58fb8'),
-    AdhanSound('nasser_qatami', 'الشيخ ناصر القطامي', 'نبرة خاشعة ومميزة',
-        2117341, '77c9e53d0ad753d61fd0122d211291892e826a64c139422dc274c968c860c3cc'),
-    AdhanSound('fajr_egypt', 'أذان الفجر — مصر', 'نبرة الفجر المصرية الأصيلة',
-        2405983, '64e952de75f623576ec0348724d2089412dfb396a0486047378e5f70773373d1'),
-    AdhanSound('hamad_daghreeri', 'الشيخ حمد الدغريري', 'أداء ندي ومؤثر',
-        3078763, '5b04d2330248fc265358f9c04f1097d09f57e7a394bbd5c50d795368fb02a7f1'),
-    AdhanSound('hamza_majali', 'الشيخ حمزة المجالي', 'صوت جهوري خاشع',
-        5652008, '24a3f58012c60cfe681e801dc30701d36bca35bcbe57182776d015d309a00797'),
+    AdhanSound(
+        'haram',
+        'أذان الحرم المكي',
+        'مدمج في التطبيق — يعمل بدون إنترنت',
+        472589,
+        '36801fa91f55edf641c86fc5db8154c79177b043ba4efc290f78ff91ea94999e'),
+    AdhanSound(
+        'nour_maghribi',
+        'الشيخ نور الدين المغربي',
+        'أداء مغربي متميز',
+        370280,
+        '26b78496858579f904c4350c18315b9c4bf95b252875c7a2c0f40f8b5a151957'),
+    AdhanSound(
+        'abdul_basit',
+        'الشيخ عبد الباسط عبد الصمد',
+        'الأذان الكلاسيكي الأصيل',
+        465224,
+        '2f97e880c0a51a5eedfb7623bdff8507b0a55dba9e84f3792a56a2a989bb816c'),
+    AdhanSound(
+        'mustafa_ismail',
+        'الشيخ مصطفى إسماعيل',
+        'مقامات مصرية عريقة',
+        739896,
+        'd769f18083cb05c2a26183d0a8495d4ecd76f60da4fc7013aa71ff313da69992'),
+    AdhanSound(
+        'fajr_kuwait',
+        'أذان الفجر — الكويت',
+        'نبرة الفجر الكويتية الهادئة',
+        1567897,
+        'e025f8cf040e6490edc3aef1dc13b5883339b6b9481092b4bed00b7b54087d5a'),
+    AdhanSound(
+        'mishary_afasy',
+        'الشيخ مشاري العفاسي',
+        'أذان هادئ وعذب',
+        1931082,
+        '7889fb396f7d29debf1258c4d522d43fe680c786a9d9f06d4542d22cebe58fb8'),
+    AdhanSound(
+        'nasser_qatami',
+        'الشيخ ناصر القطامي',
+        'نبرة خاشعة ومميزة',
+        2117341,
+        '77c9e53d0ad753d61fd0122d211291892e826a64c139422dc274c968c860c3cc'),
+    AdhanSound(
+        'fajr_egypt',
+        'أذان الفجر — مصر',
+        'نبرة الفجر المصرية الأصيلة',
+        2405983,
+        '64e952de75f623576ec0348724d2089412dfb396a0486047378e5f70773373d1'),
+    AdhanSound(
+        'hamad_daghreeri',
+        'الشيخ حمد الدغريري',
+        'أداء ندي ومؤثر',
+        3078763,
+        '5b04d2330248fc265358f9c04f1097d09f57e7a394bbd5c50d795368fb02a7f1'),
+    AdhanSound('hamza_majali', 'الشيخ حمزة المجالي', 'صوت جهوري خاشع', 5652008,
+        '24a3f58012c60cfe681e801dc30701d36bca35bcbe57182776d015d309a00797'),
   ];
 
   static AdhanSound? byId(String id) {
@@ -137,7 +173,8 @@ class AdhanSounds {
 
     final length = await part.length();
     if (length != s.bytes) {
-      throw FileSystemException('حجم الملف غير مطابق بعد التنزيل ($length ≠ ${s.bytes})');
+      throw FileSystemException(
+          'حجم الملف غير مطابق بعد التنزيل ($length ≠ ${s.bytes})');
     }
     final digest = await _sha256OfFile(part);
     if (digest != s.sha256) {
@@ -151,7 +188,8 @@ class AdhanSounds {
 
   static Future<void> _fetch(File part, AdhanSound s, int have,
       void Function(double)? onProgress) async {
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 20);
     try {
       final req = await client.getUrl(Uri.parse('$_base/${s.id}.mp3'));
       if (have > 0) req.headers.set(HttpHeaders.rangeHeader, 'bytes=$have-');
@@ -162,7 +200,8 @@ class AdhanSounds {
       }
       final append = res.statusCode == 206 && have > 0;
       var received = append ? have : 0;
-      final sink = part.openWrite(mode: append ? FileMode.append : FileMode.write);
+      final sink =
+          part.openWrite(mode: append ? FileMode.append : FileMode.write);
       try {
         await for (final chunk in res) {
           sink.add(chunk);

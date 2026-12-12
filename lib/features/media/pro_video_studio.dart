@@ -27,8 +27,17 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
   double _progress = 0;
   String _exportLabel = '';
 
-  static const List<String> _aspectLabels = ['حر', 'أصلي', '1:1', '4:3', '3:4', '16:9', '9:16'];
-  static const _videoEditChannel = MethodChannel('com.au7md.thalab_app/video_edit');
+  static const List<String> _aspectLabels = [
+    'حر',
+    'أصلي',
+    '1:1',
+    '4:3',
+    '3:4',
+    '16:9',
+    '9:16'
+  ];
+  static const _videoEditChannel =
+      MethodChannel('com.au7md.thalab_app/video_edit');
 
   @override
   void initState() {
@@ -52,7 +61,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       if (mounted) setState(() => _initFailed = true);
       return;
     }
-    final secs = (_controller.value.duration.inMilliseconds / 1000.0).clamp(1.0, double.infinity);
+    final secs = (_controller.value.duration.inMilliseconds / 1000.0)
+        .clamp(1.0, double.infinity);
     await _controller.play();
     _controller.addListener(() {
       if (!mounted) return;
@@ -135,7 +145,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
         h = 1;
         w = nr;
       }
-      _videoCropRect = Rect.fromCenter(center: const Offset(0.5, 0.5), width: w, height: h);
+      _videoCropRect =
+          Rect.fromCenter(center: const Offset(0.5, 0.5), width: w, height: h);
     });
   }
 
@@ -155,7 +166,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       _videoCropRect.bottom >= 0.999;
 
   bool get _hasTrim => _startSec > 0.05 || _endSec < _totalSec - 0.05;
-  bool get _hasEdits => _hasTrim || !_cropIsFull || _quarter != 0 || _flipVideoH;
+  bool get _hasEdits =>
+      _hasTrim || !_cropIsFull || _quarter != 0 || _flipVideoH;
 
   // ───── التصدير عبر Media3 ─────
   Future<String?> _runNativeTrim({
@@ -164,7 +176,12 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
   }) async {
     try {
       final crop = (!audioOnly && !_cropIsFull)
-          ? [_videoCropRect.left, _videoCropRect.top, _videoCropRect.right, _videoCropRect.bottom]
+          ? [
+              _videoCropRect.left,
+              _videoCropRect.top,
+              _videoCropRect.right,
+              _videoCropRect.bottom
+            ]
           : null;
       return await _videoEditChannel.invokeMethod<String>('trim', {
         'input': widget.videoFile.path,
@@ -213,7 +230,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
     File? tmpFile;
     try {
       final dir = await getTemporaryDirectory();
-      final out = '${dir.path}/Thalab_Clip_${DateTime.now().millisecondsSinceEpoch}.mp4';
+      final out =
+          '${dir.path}/Thalab_Clip_${DateTime.now().millisecondsSinceEpoch}.mp4';
       final result = await _runNativeTrim(outputPath: out, audioOnly: false);
       if (result == null) return;
       tmpFile = File(result);
@@ -225,14 +243,17 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       MediaEvents.savedAsset(saved);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تم حفظ الفيديو المعدّل كنسخة جديدة في ألبوم Thalab ✓')),
+          const SnackBar(
+              content:
+                  Text('تم حفظ الفيديو المعدّل كنسخة جديدة في ألبوم Thalab ✓')),
         );
         Navigator.pop<AssetEntity?>(context, saved);
       }
     } catch (e) {
       debugPrint('studio export: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذّر حفظ الفيديو: $e')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('تعذّر حفظ الفيديو: $e')));
       }
     } finally {
       try {
@@ -249,7 +270,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       final dir = await getApplicationDocumentsDirectory();
       final audioDir = Directory('${dir.path}/extracted_audios');
       if (!await audioDir.exists()) await audioDir.create(recursive: true);
-      final out = '${audioDir.path}/Thalab_Audio_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      final out =
+          '${audioDir.path}/Thalab_Audio_${DateTime.now().millisecondsSinceEpoch}.m4a';
       // يحترم الجزء المحدد من الفيديو (البداية/النهاية)
       final result = await _runNativeTrim(outputPath: out, audioOnly: true);
       if (result != null) {
@@ -295,11 +317,14 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
         content: const Text('لديك تعديلات غير محفوظة وستضيع لو خرجت الآن.',
             style: TextStyle(color: Colors.white70)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('متابعة التعديل')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('متابعة التعديل')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('تجاهل',
-                style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -314,7 +339,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       child: Transform(
         alignment: Alignment.center,
         transform: Matrix4.diagonal3Values(_flipVideoH ? -1.0 : 1.0, 1.0, 1.0),
-        child: AspectRatio(aspectRatio: _srcAspect, child: VideoPlayer(_controller)),
+        child: AspectRatio(
+            aspectRatio: _srcAspect, child: VideoPlayer(_controller)),
       ),
     );
   }
@@ -322,7 +348,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
   @override
   Widget build(BuildContext context) {
     final currentPosSec = _ready
-        ? (_controller.value.position.inMilliseconds / 1000.0).clamp(0.0, _totalSec)
+        ? (_controller.value.position.inMilliseconds / 1000.0)
+            .clamp(0.0, _totalSec)
         : 0.0;
 
     return PopScope(
@@ -357,9 +384,12 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           children: [
             _initFailed
                 ? const Center(
-                    child: Text('تعذّر فتح هذا الفيديو للتحرير', style: TextStyle(color: Colors.white70)))
+                    child: Text('تعذّر فتح هذا الفيديو للتحرير',
+                        style: TextStyle(color: Colors.white70)))
                 : !_ready
-                    ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                    ? Center(
+                        child: CircularProgressIndicator(
+                            color: ThalabTheme.foxOrange))
                     : _buildEditor(currentPosSec),
             if (_exporting) _exportOverlay(),
           ],
@@ -379,15 +409,20 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           decoration: BoxDecoration(
             color: const Color(0xFF1E1E1E),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.4)),
+            border:
+                Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.4)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const FoxMascot(size: 64, mood: FoxMood.listening, showBadge: false),
+              const FoxMascot(
+                  size: 64, mood: FoxMood.listening, showBadge: false),
               const SizedBox(height: 14),
               Text(_exportLabel,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15)),
               const SizedBox(height: 14),
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
@@ -399,12 +434,16 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(_progress > 0 ? '\u200E${(_progress * 100).round()}%' : 'يتم التحضير...',
+              Text(
+                  _progress > 0
+                      ? '\u200E${(_progress * 100).round()}%'
+                      : 'يتم التحضير...',
                   style: const TextStyle(color: Colors.white60, fontSize: 12)),
               const SizedBox(height: 10),
               TextButton(
                 onPressed: _cancelExport,
-                child: const Text('إلغاء', style: TextStyle(color: Colors.redAccent)),
+                child: const Text('إلغاء',
+                    style: TextStyle(color: Colors.redAccent)),
               ),
             ],
           ),
@@ -426,7 +465,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                     ? _InteractiveCropFrame(
                         normalizedRect: _videoCropRect,
                         lockedAspectRatio: _normRatio,
-                        onRectChanged: (r) => setState(() => _videoCropRect = r),
+                        onRectChanged: (r) =>
+                            setState(() => _videoCropRect = r),
                         child: ClipRect(child: _videoContent()),
                       )
                     : Stack(
@@ -474,14 +514,18 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                   size: 36,
                 ),
                 onPressed: () {
-                  _controller.value.isPlaying ? _controller.pause() : _controller.play();
+                  _controller.value.isPlaying
+                      ? _controller.pause()
+                      : _controller.play();
                 },
               ),
               IconButton(
                 tooltip: 'إعادة من بداية التحديد',
-                icon: const Icon(Icons.replay_rounded, color: Colors.white70, size: 22),
+                icon: const Icon(Icons.replay_rounded,
+                    color: Colors.white70, size: 22),
                 onPressed: () {
-                  _controller.seekTo(Duration(milliseconds: (_startSec * 1000).toInt()));
+                  _controller.seekTo(
+                      Duration(milliseconds: (_startSec * 1000).toInt()));
                   _controller.play();
                 },
               ),
@@ -489,7 +533,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           ),
         ),
         Container(
-          padding: EdgeInsets.fromLTRB(18, 14, 18, 18 + MediaQuery.of(context).padding.bottom),
+          padding: EdgeInsets.fromLTRB(
+              18, 14, 18, 18 + MediaQuery.of(context).padding.bottom),
           decoration: const BoxDecoration(
             color: Color(0xFF1A1A1A),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -524,7 +569,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
   }
 
   List<Widget> _trimTools() {
-    final currentPosSec = (_controller.value.position.inMilliseconds / 1000.0).clamp(0.0, _totalSec);
+    final currentPosSec = (_controller.value.position.inMilliseconds / 1000.0)
+        .clamp(0.0, _totalSec);
     return [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -570,10 +616,12 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
             foregroundColor: Colors.white,
             side: const BorderSide(color: Colors.white24),
             minimumSize: const Size(0, 44),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
           onPressed: _exporting ? null : _exportAudio,
-          icon: Icon(Icons.audiotrack_rounded, color: ThalabTheme.foxOrange, size: 19),
+          icon: Icon(Icons.audiotrack_rounded,
+              color: ThalabTheme.foxOrange, size: 19),
           label: const Text('استخراج الصوت (من الجزء المحدد)'),
         ),
       ),
@@ -687,11 +735,11 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: List.generate(
                     18,
-                    (_) => Container(width: 1.5, height: 22, color: Colors.white12),
+                    (_) => Container(
+                        width: 1.5, height: 22, color: Colors.white12),
                   ),
                 ),
               ),
-
               Positioned(
                 left: startX,
                 width: (endX - startX + handleW * 2).clamp(handleW * 2, w),
@@ -700,11 +748,11 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: ThalabTheme.foxOrange.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: ThalabTheme.foxOrange, width: 2.5),
+                    border:
+                        Border.all(color: ThalabTheme.foxOrange, width: 2.5),
                   ),
                 ),
               ),
-
               Positioned(
                 left: playheadX.clamp(handleW, w - handleW),
                 child: Container(
@@ -713,11 +761,12 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(2),
-                    boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 3)],
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black54, blurRadius: 3)
+                    ],
                   ),
                 ),
               ),
-
               Positioned(
                 left: startX,
                 width: handleW + 8,
@@ -725,20 +774,21 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                 child: GestureDetector(
                   onHorizontalDragUpdate: (d) {
                     final deltaSec = (d.delta.dx / usableW) * totalSeconds;
-                    final nextStart = (startSeconds + deltaSec).clamp(0.0, endSeconds - 1.0);
+                    final nextStart =
+                        (startSeconds + deltaSec).clamp(0.0, endSeconds - 1.0);
                     onChanged(nextStart, endSeconds);
                   },
                   child: Container(
                     decoration: BoxDecoration(
                       color: ThalabTheme.foxOrange,
-                      borderRadius: BorderRadius.horizontal(left: Radius.circular(10)),
+                      borderRadius:
+                          BorderRadius.horizontal(left: Radius.circular(10)),
                     ),
                     child: const Icon(Icons.drag_indicator_rounded,
                         color: Colors.white, size: 15),
                   ),
                 ),
               ),
-
               Positioned(
                 left: endX + handleW - 8,
                 width: handleW + 8,
@@ -746,13 +796,15 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                 child: GestureDetector(
                   onHorizontalDragUpdate: (d) {
                     final deltaSec = (d.delta.dx / usableW) * totalSeconds;
-                    final nextEnd = (endSeconds + deltaSec).clamp(startSeconds + 1.0, totalSeconds);
+                    final nextEnd = (endSeconds + deltaSec)
+                        .clamp(startSeconds + 1.0, totalSeconds);
                     onChanged(startSeconds, nextEnd);
                   },
                   child: Container(
                     decoration: BoxDecoration(
                       color: ThalabTheme.foxOrange,
-                      borderRadius: BorderRadius.horizontal(right: Radius.circular(10)),
+                      borderRadius:
+                          BorderRadius.horizontal(right: Radius.circular(10)),
                     ),
                     child: const Icon(Icons.drag_indicator_rounded,
                         color: Colors.white, size: 15),
@@ -776,10 +828,13 @@ class _TimeBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text('$label: ', style: const TextStyle(color: Colors.white60, fontSize: 12)),
+        Text('$label: ',
+            style: const TextStyle(color: Colors.white60, fontSize: 12)),
         Text(time,
             style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 13)),
       ],
     );
   }
@@ -834,7 +889,8 @@ class _ToolTabBtn extends StatelessWidget {
             Icon(icon, color: c, size: 22),
             const SizedBox(height: 4),
             Text(label,
-                style: TextStyle(color: c, fontSize: 11.5, fontWeight: FontWeight.w800)),
+                style: TextStyle(
+                    color: c, fontSize: 11.5, fontWeight: FontWeight.w800)),
           ],
         ),
       ),
@@ -858,7 +914,8 @@ class _InfoLine extends StatelessWidget {
             width: 105,
             child: Text(
               '$label:',
-              style: const TextStyle(color: ThalabTheme.mutedSlate, fontSize: 13),
+              style:
+                  const TextStyle(color: ThalabTheme.mutedSlate, fontSize: 13),
             ),
           ),
           Expanded(

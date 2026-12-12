@@ -331,7 +331,9 @@ class ThalabHubService extends ChangeNotifier {
       try {
         final m = jsonDecode(rawHist) as Map<String, dynamic>;
         habitHistory = m.map((k, v) => MapEntry(k, (v as num).toInt()));
-      } catch (e) { debugPrint('thalab_hub_service.dart: decode habit history failed: $e'); }
+      } catch (e) {
+        debugPrint('thalab_hub_service.dart: decode habit history failed: $e');
+      }
     }
 
     // العادات
@@ -967,7 +969,8 @@ class ThalabHubService extends ChangeNotifier {
         'sadaqahDuaCount': sadaqahDuaCount,
       },
       'quran': {
-        'completedPages': qPrefs.getStringList('quran_completed_pages') ?? <String>[],
+        'completedPages':
+            qPrefs.getStringList('quran_completed_pages') ?? <String>[],
         'bookmarks': qPrefs.getStringList('quran_bookmarks') ?? <String>[],
         'favSurahs': qPrefs.getStringList('quran_fav_surahs') ?? <String>[],
         'lastPage': qPrefs.getInt('quran_last_page') ?? 1,

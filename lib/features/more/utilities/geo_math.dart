@@ -58,8 +58,7 @@ Utm latLonToUtm(double lat, double lon, {int? zone}) {
   final aa = (lam - lam0) * cosP;
   final m = _meridianArc(phi);
 
-  final x =
-      _k0 *
+  final x = _k0 *
           n *
           (aa +
               (1 - t + c) * math.pow(aa, 3) / 6 +
@@ -67,8 +66,7 @@ Utm latLonToUtm(double lat, double lon, {int? zone}) {
                   math.pow(aa, 5) /
                   120) +
       500000.0;
-  var y =
-      _k0 *
+  var y = _k0 *
       (m +
           n *
               tanP *
@@ -96,8 +94,7 @@ LatLon utmToLatLon(Utm u) {
   final mu = m / (_a * (1 - _e2 / 4 - 3 * e4 / 64 - 5 * e6 / 256));
   final sq = math.sqrt(1 - _e2);
   final e1 = (1 - sq) / (1 + sq);
-  final phi1 =
-      mu +
+  final phi1 = mu +
       (3 * e1 / 2 - 27 * math.pow(e1, 3) / 32) * math.sin(2 * mu) +
       (21 * e1 * e1 / 16 - 55 * math.pow(e1, 4) / 32) * math.sin(4 * mu) +
       (151 * math.pow(e1, 3) / 96) * math.sin(6 * mu) +
@@ -112,8 +109,7 @@ LatLon utmToLatLon(Utm u) {
   final r1 = _a * (1 - _e2) / math.pow(1 - _e2 * sinP * sinP, 1.5);
   final d = x / (n1 * _k0);
 
-  final phi =
-      phi1 -
+  final phi = phi1 -
       (n1 * tanP / r1) *
           (d * d / 2 -
               (5 + 3 * t1 + 10 * c1 - 4 * c1 * c1 - 9 * _ep2) *
@@ -127,8 +123,7 @@ LatLon utmToLatLon(Utm u) {
                       3 * c1 * c1) *
                   math.pow(d, 6) /
                   720);
-  final lam =
-      lam0 +
+  final lam = lam0 +
       (d -
               (1 + 2 * t1 + c1) * math.pow(d, 3) / 6 +
               (5 - 2 * c1 + 28 * t1 - 3 * c1 * c1 + 8 * _ep2 + 24 * t1 * t1) *
@@ -199,8 +194,7 @@ const double earthRadiusMeters = 6371008.8;
 double haversineMeters(LatLon p1, LatLon p2) {
   final dLat = degToRad(p2.lat - p1.lat);
   final dLon = degToRad(p2.lon - p1.lon);
-  final a =
-      math.pow(math.sin(dLat / 2), 2) +
+  final a = math.pow(math.sin(dLat / 2), 2) +
       math.cos(degToRad(p1.lat)) *
           math.cos(degToRad(p2.lat)) *
           math.pow(math.sin(dLon / 2), 2);
@@ -215,16 +209,15 @@ double initialBearingDeg(LatLon p1, LatLon p2) {
   final phi2 = degToRad(p2.lat);
   final dLon = degToRad(p2.lon - p1.lon);
   final y = math.sin(dLon) * math.cos(phi2);
-  final x =
-      math.cos(phi1) * math.sin(phi2) -
+  final x = math.cos(phi1) * math.sin(phi2) -
       math.sin(phi1) * math.cos(phi2) * math.cos(dLon);
   return normalizeDeg(radToDeg(math.atan2(y, x)));
 }
 
 /// المسافة والسمت في المستوى (إحداثيات E,N بالمتر).
 double planarDistance(double e1, double n1, double e2, double n2) => math.sqrt(
-  math.pow(e2 - e1, 2).toDouble() + math.pow(n2 - n1, 2).toDouble(),
-);
+      math.pow(e2 - e1, 2).toDouble() + math.pow(n2 - n1, 2).toDouble(),
+    );
 
 double planarAzimuthDeg(double e1, double n1, double e2, double n2) =>
     normalizeDeg(radToDeg(math.atan2(e2 - e1, n2 - n1)));

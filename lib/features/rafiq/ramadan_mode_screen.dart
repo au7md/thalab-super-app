@@ -422,7 +422,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         child: Column(
           children: [
             Icon(done ? Icons.check_circle_rounded : icon,
-                color: done ? Colors.white : color, size: 26),
+                color: done ? ThalabPalette.onAccent(context) : color,
+                size: 26),
             const SizedBox(height: 6),
             Text(label,
                 style: TextStyle(

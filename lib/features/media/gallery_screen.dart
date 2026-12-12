@@ -25,7 +25,8 @@ import 'media_viewer_screen.dart';
 enum _GallerySortType { newest, oldest, nameAsc, nameDesc }
 
 class GalleryScreen extends StatefulWidget {
-  final int initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة
+  final int
+      initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة
   const GalleryScreen({super.key, this.initialCategoryIndex = 0});
 
   @override
@@ -47,6 +48,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   // المصدر الرئيسي (كل الوسائط) بتحميل تدريجي
   AssetPathEntity? _allPath;
   StreamSubscription<AssetEntity>? _savedSub;
+
   /// أصول اتفحصت آخر دقيقتين — تفضل في القائمة حتى لو الفهرس لسه ما لحقش.
   final Map<String, DateTime> _recentSaves = <String, DateTime>{};
   List<AssetEntity> _allAssets = [];
@@ -86,10 +88,20 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _borderColor => _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
-  Color get _textColor => _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+  Color get _borderColor =>
+      _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
+  Color get _textColor =>
+      _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
-  static final List<String> _categories = ['الكل', 'الصور', 'الفيديوهات', 'الألبومات', 'المفضلة', 'لقطات الشاشة', 'تعديلات الثعلب'];
+  static final List<String> _categories = [
+    'الكل',
+    'الصور',
+    'الفيديوهات',
+    'الألبومات',
+    'المفضلة',
+    'لقطات الشاشة',
+    'تعديلات الثعلب'
+  ];
   static final List<Color> _categoryColors = [
     ThalabTheme.foxOrange,
     Color(0xFF1E7E6C),
@@ -114,7 +126,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedCategory = widget.initialCategoryIndex.clamp(0, _categories.length - 1);
+    _selectedCategory =
+        widget.initialCategoryIndex.clamp(0, _categories.length - 1);
     _scroll.addListener(_onScroll);
     _loadAssets();
     // أي تغيير في وسائط الجهاز (تصوير/حذف/حفظ من التطبيق) يحدّث المعرض بصمت
@@ -182,7 +195,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
     }
     final prefs = await SharedPreferences.getInstance();
     final savedFavs = (prefs.getStringList(_favKey) ?? []).toSet();
-    final savedCols = (prefs.getInt('gallery_grid_cols') ?? 3).clamp(2, 6).toInt();
+    final savedCols =
+        (prefs.getInt('gallery_grid_cols') ?? 3).clamp(2, 6).toInt();
     final savedSortIdx = prefs.getInt('gallery_sort_type') ?? 0;
 
     final ps = await PhotoManager.requestPermissionExtend();
@@ -191,7 +205,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
       setState(() {
         _favoriteIds = savedFavs;
         _gridColumns = savedCols;
-        _sortType = _GallerySortType.values[savedSortIdx.clamp(0, _GallerySortType.values.length - 1)];
+        _sortType = _GallerySortType
+            .values[savedSortIdx.clamp(0, _GallerySortType.values.length - 1)];
         _hasPermission = false;
         _isLoading = false;
       });
@@ -200,7 +215,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
     try {
       final filter = FilterOptionGroup(
-        orders: [const OrderOption(type: OrderOptionType.createDate, asc: false)],
+        orders: [
+          const OrderOption(type: OrderOptionType.createDate, asc: false)
+        ],
       );
       final paths = await PhotoManager.getAssetPathList(
         type: RequestType.common,
@@ -214,9 +231,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
       List<AssetEntity> loaded = [];
       if (allPath != null) {
         total = await allPath.assetCountAsync;
-        final want = silent ? math.max(_allAssets.length, _pageSize) : _pageSize;
+        final want =
+            silent ? math.max(_allAssets.length, _pageSize) : _pageSize;
         final end = math.min(total, want);
-        if (end > 0) loaded = await allPath.getAssetListRange(start: 0, end: end);
+        if (end > 0)
+          loaded = await allPath.getAssetListRange(start: 0, end: end);
       }
 
       // لو الفهرس لسه ما شافش أصل اتحفظ دلوقتي، نحتفظ بيه في القائمة
@@ -248,7 +267,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
       setState(() {
         _favoriteIds = savedFavs;
         _gridColumns = savedCols;
-        _sortType = _GallerySortType.values[savedSortIdx.clamp(0, _GallerySortType.values.length - 1)];
+        _sortType = _GallerySortType
+            .values[savedSortIdx.clamp(0, _GallerySortType.values.length - 1)];
         _hasPermission = true;
         _isLimited = ps == PermissionState.limited;
         _allPath = allPath;
@@ -280,7 +300,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
       setState(() {
         _albums = metas;
         if (_selectedAlbum != null) {
-          final still = metas.where((m) => m.path.id == _selectedAlbum!.path.id);
+          final still =
+              metas.where((m) => m.path.id == _selectedAlbum!.path.id);
           _selectedAlbum = still.isEmpty ? null : still.first;
         }
       });
@@ -394,7 +415,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   bool get _inAlbumView => _selectedCategory == 3 && _selectedAlbum != null;
   bool get _flatSort =>
-      _sortType == _GallerySortType.nameAsc || _sortType == _GallerySortType.nameDesc;
+      _sortType == _GallerySortType.nameAsc ||
+      _sortType == _GallerySortType.nameDesc;
 
   List<AssetEntity> get _displayedAssets {
     List<AssetEntity> base;
@@ -414,11 +436,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
         case 5:
           base = _allAssets.where((a) {
             final t = (a.title ?? '').toLowerCase();
-            return t.contains('screenshot') || t.contains('screen_shot') || t.contains('لقطة');
+            return t.contains('screenshot') ||
+                t.contains('screen_shot') ||
+                t.contains('لقطة');
           }).toList();
           break;
         case 6:
-          base = _allAssets.where((a) => (a.title ?? '').startsWith('Thalab_')).toList();
+          base = _allAssets
+              .where((a) => (a.title ?? '').startsWith('Thalab_'))
+              .toList();
           break;
         default:
           base = List<AssetEntity>.from(_allAssets);
@@ -426,7 +452,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
     }
     final q = _query.trim().toLowerCase();
     if (q.isNotEmpty) {
-      base = base.where((a) => (a.title ?? '').toLowerCase().contains(q)).toList();
+      base =
+          base.where((a) => (a.title ?? '').toLowerCase().contains(q)).toList();
     }
     switch (_sortType) {
       case _GallerySortType.newest:
@@ -436,10 +463,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
         base.sort((a, b) => a.createDateTime.compareTo(b.createDateTime));
         break;
       case _GallerySortType.nameAsc:
-        base.sort((a, b) => (a.title ?? '').toLowerCase().compareTo((b.title ?? '').toLowerCase()));
+        base.sort((a, b) => (a.title ?? '')
+            .toLowerCase()
+            .compareTo((b.title ?? '').toLowerCase()));
         break;
       case _GallerySortType.nameDesc:
-        base.sort((a, b) => (b.title ?? '').toLowerCase().compareTo((a.title ?? '').toLowerCase()));
+        base.sort((a, b) => (b.title ?? '')
+            .toLowerCase()
+            .compareTo((a.title ?? '').toLowerCase()));
         break;
     }
     return base;
@@ -469,7 +500,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   void _selectAll(List<AssetEntity> list) {
     setState(() {
-      final allSelected = list.isNotEmpty && list.every((a) => _selected.containsKey(a.id));
+      final allSelected =
+          list.isNotEmpty && list.every((a) => _selected.containsKey(a.id));
       if (allSelected) {
         for (final a in list) {
           _selected.remove(a.id);
@@ -505,7 +537,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   bool get _onlyImagesSelected =>
-      _selected.isNotEmpty && _selected.values.every((a) => a.type == AssetType.image);
+      _selected.isNotEmpty &&
+      _selected.values.every((a) => a.type == AssetType.image);
 
   bool get _allSelectedAreFav =>
       _selected.isNotEmpty && _selected.keys.every(_favoriteIds.contains);
@@ -514,7 +547,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg), action: action, duration: const Duration(seconds: 3)));
+      ..showSnackBar(SnackBar(
+          content: Text(msg),
+          action: action,
+          duration: const Duration(seconds: 3)));
   }
 
   Future<void> _toggleFavoriteSelected() async {
@@ -561,17 +597,22 @@ class _GalleryScreenState extends State<GalleryScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: _cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: const Text('حذف من الجهاز؟', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: const Text('حذف من الجهاز؟',
+            style: TextStyle(fontWeight: FontWeight.w900)),
         content: Text(
           ids.length == 1
               ? 'سيتم حذف هذا العنصر نهائيًا من جهازك.'
               : 'سيتم حذف ${ids.length} عنصرًا نهائيًا من جهازك.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('إلغاء')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+            child: const Text('حذف',
+                style: TextStyle(
+                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -606,7 +647,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   Future<void> _exportSelectedImagesToPdf() async {
     if (_isExportingPdf) return;
-    final selected = _selected.values.where((a) => a.type == AssetType.image).toList()
+    final selected = _selected.values
+        .where((a) => a.type == AssetType.image)
+        .toList()
       ..sort((a, b) => a.createDateTime.compareTo(b.createDateTime));
     if (selected.isEmpty) return;
     const maxPdfImages = 60;
@@ -626,14 +669,16 @@ class _GalleryScreenState extends State<GalleryScreen> {
         final scale = longest > maxSide ? maxSide / longest : 1.0;
         final tw = (w * scale).round().clamp(1, maxSide).toInt();
         final th = (h * scale).round().clamp(1, maxSide).toInt();
-        final bytes = await asset.thumbnailDataWithSize(ThumbnailSize(tw, th), quality: 85);
+        final bytes = await asset.thumbnailDataWithSize(ThumbnailSize(tw, th),
+            quality: 85);
         if (bytes != null) {
           final image = pw.MemoryImage(bytes);
           pdf.addPage(
             pw.Page(
               pageFormat: PdfPageFormat.a4,
               margin: const pw.EdgeInsets.all(16),
-              build: (_) => pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
+              build: (_) =>
+                  pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
             ),
           );
         }
@@ -669,7 +714,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => MediaViewerScreen(assets: list, initialIndex: initialIndex),
+        builder: (_) =>
+            MediaViewerScreen(assets: list, initialIndex: initialIndex),
       ),
     );
     // تحديث بصمت: بدون سبينر ولا قفز في التمرير
@@ -716,7 +762,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
   void _onPointerMove(PointerMoveEvent e) {
     if (!_pointers.containsKey(e.pointer)) return;
     _pointers[e.pointer] = e.position;
-    if (_pointers.length == 2 && _pinchStartDist != null && _pinchStartDist! > 10) {
+    if (_pointers.length == 2 &&
+        _pinchStartDist != null &&
+        _pinchStartDist! > 10) {
       final ratio = _pinchDistance() / _pinchStartDist!;
       final target = (_pinchStartCols / ratio).round().clamp(2, 6).toInt();
       if (target != _gridColumns) {
@@ -739,7 +787,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final list = (_selectedCategory == 3 && _selectedAlbum == null) ? <AssetEntity>[] : _displayedAssets;
+    final list = (_selectedCategory == 3 && _selectedAlbum == null)
+        ? <AssetEntity>[]
+        : _displayedAssets;
     final canPopNow = !(_isSelectionMode || _searching || _inAlbumView);
     TabBackGuard.mark(1, !canPopNow);
 
@@ -759,7 +809,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
         backgroundColor: Colors.transparent,
         appBar: _buildAppBar(list),
         body: _isLoading
-            ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+            ? Center(
+                child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
             : !_hasPermission
                 ? _buildPermissionPlaceholder()
                 : _buildBody(list),
@@ -769,15 +820,18 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   PreferredSizeWidget _buildAppBar(List<AssetEntity> list) {
     if (_isSelectionMode) {
-      final allSel = list.isNotEmpty && list.every((a) => _selected.containsKey(a.id));
+      final allSel =
+          list.isNotEmpty && list.every((a) => _selected.containsKey(a.id));
       return AppBar(
         backgroundColor: Colors.transparent,
-        leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: _clearSelection),
+        leading: IconButton(
+            icon: const Icon(Icons.close_rounded), onPressed: _clearSelection),
         title: Text('محدد (${_selected.length})'),
         actions: [
           IconButton(
             tooltip: allSel ? 'إلغاء تحديد الكل' : 'تحديد الكل',
-            icon: Icon(allSel ? Icons.deselect_rounded : Icons.select_all_rounded,
+            icon: Icon(
+                allSel ? Icons.deselect_rounded : Icons.select_all_rounded,
                 color: ThalabTheme.foxOrange),
             onPressed: () => _selectAll(list),
           ),
@@ -788,14 +842,18 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   ? SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange))
-                  : Icon(Icons.picture_as_pdf_rounded, color: ThalabTheme.foxOrange),
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: ThalabTheme.foxOrange))
+                  : Icon(Icons.picture_as_pdf_rounded,
+                      color: ThalabTheme.foxOrange),
               onPressed: _isExportingPdf ? null : _exportSelectedImagesToPdf,
             ),
           IconButton(
             tooltip: _allSelectedAreFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
             icon: Icon(
-                _allSelectedAreFav ? Icons.favorite_border_rounded : Icons.favorite_rounded,
+                _allSelectedAreFav
+                    ? Icons.favorite_border_rounded
+                    : Icons.favorite_rounded,
                 color: Colors.redAccent),
             onPressed: _toggleFavoriteSelected,
           ),
@@ -806,7 +864,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
           ),
           IconButton(
             tooltip: 'حذف المحدد',
-            icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+            icon: const Icon(Icons.delete_outline_rounded,
+                color: Colors.redAccent),
             onPressed: _deleteSelected,
           ),
         ],
@@ -816,7 +875,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
     if (_searching) {
       return AppBar(
         backgroundColor: Colors.transparent,
-        leading: IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: _stopSearch),
+        leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded), onPressed: _stopSearch),
         title: TextField(
           controller: _searchCtrl,
           autofocus: true,
@@ -851,7 +911,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
               onPressed: () => setState(() => _selectedAlbum = null),
             )
           : null,
-      title: Text(_inAlbumView ? galleryAlbumTitle(_selectedAlbum!) : 'المعرض الذكي'),
+      title: Text(
+          _inAlbumView ? galleryAlbumTitle(_selectedAlbum!) : 'المعرض الذكي'),
       actions: [
         IconButton(
           tooltip: 'بحث',
@@ -867,22 +928,30 @@ class _GalleryScreenState extends State<GalleryScreen> {
             setState(() => _sortType = val);
             final prefs = await SharedPreferences.getInstance();
             await prefs.setInt('gallery_sort_type', val.index);
-            if (val == _GallerySortType.nameAsc || val == _GallerySortType.nameDesc) {
+            if (val == _GallerySortType.nameAsc ||
+                val == _GallerySortType.nameDesc) {
               _loadEverything(); // الترتيب بالاسم يحتاج كل العناصر
             }
           },
           itemBuilder: (_) => const [
-            PopupMenuItem(value: _GallerySortType.newest, child: Text('الأحدث أولاً')),
-            PopupMenuItem(value: _GallerySortType.oldest, child: Text('الأقدم أولاً')),
-            PopupMenuItem(value: _GallerySortType.nameAsc, child: Text('الاسم أبجدياً (أ - ي)')),
-            PopupMenuItem(value: _GallerySortType.nameDesc, child: Text('الاسم أبجدياً (ي - أ)')),
+            PopupMenuItem(
+                value: _GallerySortType.newest, child: Text('الأحدث أولاً')),
+            PopupMenuItem(
+                value: _GallerySortType.oldest, child: Text('الأقدم أولاً')),
+            PopupMenuItem(
+                value: _GallerySortType.nameAsc,
+                child: Text('الاسم أبجدياً (أ - ي)')),
+            PopupMenuItem(
+                value: _GallerySortType.nameDesc,
+                child: Text('الاسم أبجدياً (ي - أ)')),
           ],
         ),
         PopupMenuButton<String>(
           icon: Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
           color: _cardBg,
           onSelected: (v) {
-            if (v == 'cols') _setColumns(_gridColumns >= 5 ? 2 : _gridColumns + 1);
+            if (v == 'cols')
+              _setColumns(_gridColumns >= 5 ? 2 : _gridColumns + 1);
             if (v == 'refresh') _loadAssets();
             if (v == 'select') {
               setState(() => _isSelectionMode = true);
@@ -891,7 +960,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
           itemBuilder: (_) => [
             const PopupMenuItem(
               value: 'select',
-              child: Row(children: [Icon(Icons.checklist_rounded, size: 20), SizedBox(width: 10), Text('تحديد')]),
+              child: Row(children: [
+                Icon(Icons.checklist_rounded, size: 20),
+                SizedBox(width: 10),
+                Text('تحديد')
+              ]),
             ),
             PopupMenuItem(
               value: 'cols',
@@ -903,7 +976,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
             ),
             const PopupMenuItem(
               value: 'refresh',
-              child: Row(children: [Icon(Icons.refresh_rounded, size: 20), SizedBox(width: 10), Text('تحديث المعرض')]),
+              child: Row(children: [
+                Icon(Icons.refresh_rounded, size: 20),
+                SizedBox(width: 10),
+                Text('تحديث المعرض')
+              ]),
             ),
           ],
         ),
@@ -916,9 +993,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
     // لو المحتوى المفلتر (فيديوهات/بحث...) أقصر من الشاشة نكمّل التحميل تلقائيًا
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || showAlbums || _loadingMore || !_hasMoreToLoad) return;
-      if (_scroll.hasClients && _scroll.position.maxScrollExtent < 700) _loadMore();
+      if (_scroll.hasClients && _scroll.position.maxScrollExtent < 700)
+        _loadMore();
     });
-    final groups = (!showAlbums && list.isNotEmpty && !_flatSort) ? _groupByDay(list) : <DayGroup>[];
+    final groups = (!showAlbums && list.isNotEmpty && !_flatSort)
+        ? _groupByDay(list)
+        : <DayGroup>[];
 
     return Listener(
       onPointerDown: _onPointerDown,
@@ -938,12 +1018,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 : const AlwaysScrollableScrollPhysics(),
             slivers: [
               if (_isLimited) SliverToBoxAdapter(child: _limitedBanner()),
-              if (!_inAlbumView && !_searching) SliverToBoxAdapter(child: _statsCard()),
+              if (!_inAlbumView && !_searching)
+                SliverToBoxAdapter(child: _statsCard()),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _PinnedBarDelegate(
                   height: 58,
-                  background: _isDark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground,
+                  background: _isDark
+                      ? ThalabTheme.darkBackground
+                      : ThalabTheme.creamBackground,
                   child: _categoryBar(),
                 ),
               ),
@@ -954,7 +1037,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
               else if (_flatSort)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 120),
-                  sliver: _gridSliver(list, List<int>.generate(list.length, (i) => i)),
+                  sliver: _gridSliver(
+                      list, List<int>.generate(list.length, (i) => i)),
                 )
               else
                 SliverPadding(
@@ -966,7 +1050,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
                           child: GalleryDayHeader(
                             group: g,
                             allSelected: _isSelectionMode &&
-                                g.indices.every((i) => _selected.containsKey(list[i].id)),
+                                g.indices.every(
+                                    (i) => _selected.containsKey(list[i].id)),
                             selectionMode: _isSelectionMode,
                             onToggleDay: () => _toggleDay(list, g.indices),
                           ),
@@ -984,7 +1069,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
                       child: SizedBox(
                         width: 22,
                         height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange),
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: ThalabTheme.foxOrange),
                       ),
                     ),
                   ),
@@ -1024,7 +1110,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
               await PhotoManager.presentLimited();
               _loadAssets(silent: true);
             },
-            child: const Text('إدارة', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text('إدارة',
+                style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -1038,12 +1125,16 @@ class _GalleryScreenState extends State<GalleryScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [ThalabTheme.foxOrange.withValues(alpha: _isDark ? 0.22 : 0.12), _cardBg],
+            colors: [
+              ThalabTheme.foxOrange.withValues(alpha: _isDark ? 0.22 : 0.12),
+              _cardBg
+            ],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.28)),
+          border:
+              Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.28)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1103,19 +1194,27 @@ class _GalleryScreenState extends State<GalleryScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               gradient: selected
-                  ? LinearGradient(colors: [color, color.withValues(alpha: 0.7)])
+                  ? LinearGradient(
+                      colors: [color, color.withValues(alpha: 0.7)])
                   : null,
               color: selected ? null : _cardBg,
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: selected ? Colors.transparent : _borderColor),
+              border: Border.all(
+                  color: selected ? Colors.transparent : _borderColor),
               boxShadow: selected
-                  ? [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 3))]
+                  ? [
+                      BoxShadow(
+                          color: color.withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3))
+                    ]
                   : null,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(_categoryIcons[idx], size: 18, color: selected ? Colors.white : color),
+                Icon(_categoryIcons[idx],
+                    size: 18, color: selected ? Colors.white : color),
                 const SizedBox(width: 6),
                 Text(
                   _categories[idx],
@@ -1142,7 +1241,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
     } else if (_selectedCategory == 6) {
       msg = 'ستظهر هنا الصور والفيديوهات التي تعدّلها بالثعلب';
     } else if (_selectedCategory == 4) {
-      msg = 'لا توجد صور أو فيديوهات في المفضلة بعد 💛\nاضغط النجمة داخل أي صورة لإضافتها';
+      msg =
+          'لا توجد صور أو فيديوهات في المفضلة بعد 💛\nاضغط النجمة داخل أي صورة لإضافتها';
     } else {
       msg = 'لا توجد وسائط في هذا القسم';
     }
@@ -1157,7 +1257,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
             Text(
               msg,
               textAlign: TextAlign.center,
-              style: TextStyle(color: thalabMuted(context), fontSize: 14, height: 1.6, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                  color: thalabMuted(context),
+                  fontSize: 14,
+                  height: 1.6,
+                  fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -1180,23 +1284,28 @@ class _GalleryScreenState extends State<GalleryScreen> {
             Text(
               'لعرض صورك وفيديوهاتك وتنظيم الألبومات وتحريرها مباشرة داخل تطبيق الثعلب، يرجى منح صلاحية الوصول للوسائط.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: thalabMuted(context), fontSize: 13, height: 1.5),
+              style: TextStyle(
+                  color: thalabMuted(context), fontSize: 13, height: 1.5),
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: ThalabTheme.foxOrange,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
               ),
               onPressed: () async {
                 final ps = await PhotoManager.requestPermissionExtend();
-                if (!ps.isAuth && !ps.hasAccess) await PhotoManager.openSetting();
+                if (!ps.isAuth && !ps.hasAccess)
+                  await PhotoManager.openSetting();
                 _loadAssets();
               },
               icon: const Icon(Icons.lock_open_rounded),
-              label: const Text('منح الصلاحية الآن', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text('منح الصلاحية الآن',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -1237,11 +1346,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
                     children: [
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(21)),
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(21)),
                           child: meta.cover == null
                               ? Container(
                                   color: _borderColor.withValues(alpha: 0.3),
-                                  child: Icon(Icons.folder_rounded, size: 42, color: ThalabTheme.foxOrange),
+                                  child: Icon(Icons.folder_rounded,
+                                      size: 42, color: ThalabTheme.foxOrange),
                                 )
                               : AssetThumb(asset: meta.cover!, size: 360),
                         ),
@@ -1255,19 +1366,24 @@ class _GalleryScreenState extends State<GalleryScreen> {
                               galleryAlbumTitle(meta),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 13.5),
                             ),
                             const SizedBox(height: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 9, vertical: 3),
                               decoration: BoxDecoration(
-                                color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+                                color: ThalabTheme.foxOrange
+                                    .withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
                                 galleryCountAr(meta.count),
                                 style: TextStyle(
-                                    color: ThalabTheme.foxOrange, fontSize: 11, fontWeight: FontWeight.w700),
+                                    color: ThalabTheme.foxOrange,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700),
                               ),
                             ),
                           ],
@@ -1321,16 +1437,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
       ),
     );
   }
-
-
-
 }
 
 class _PinnedBarDelegate extends SliverPersistentHeaderDelegate {
   final double height;
   final Color background;
   final Widget child;
-  _PinnedBarDelegate({required this.height, required this.background, required this.child});
+  _PinnedBarDelegate(
+      {required this.height, required this.background, required this.child});
 
   @override
   double get minExtent => height;
@@ -1338,16 +1452,21 @@ class _PinnedBarDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: overlapsContent ? background.withValues(alpha: 0.96) : Colors.transparent,
+      color: overlapsContent
+          ? background.withValues(alpha: 0.96)
+          : Colors.transparent,
       child: child,
     );
   }
 
   @override
   bool shouldRebuild(covariant _PinnedBarDelegate old) =>
-      old.child != child || old.background != background || old.height != height;
+      old.child != child ||
+      old.background != background ||
+      old.height != height;
 }
 
 class _MiniStatChip extends StatelessWidget {
@@ -1377,10 +1496,13 @@ class _MiniStatChip extends StatelessWidget {
               children: [
                 Icon(icon, size: 16, color: ThalabTheme.foxOrange),
                 const SizedBox(width: 4),
-                Text(count, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                Text(count,
+                    style: const TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w900)),
               ],
             ),
-            Text(label, style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+            Text(label,
+                style: TextStyle(fontSize: 11, color: thalabMuted(context))),
           ],
         ),
       ),

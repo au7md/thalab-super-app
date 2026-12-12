@@ -35,7 +35,8 @@ class ErrorLog {
     };
   }
 
-  Future<void> record(String message, StackTrace? stack, {String kind = 'error'}) async {
+  Future<void> record(String message, StackTrace? stack,
+      {String kind = 'error'}) async {
     try {
       final entry = <String, String>{
         't': DateTime.now().toIso8601String(),

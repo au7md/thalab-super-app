@@ -29,7 +29,8 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _rings;
   String _name = '';
   bool _precached = false;
@@ -37,7 +38,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
-    _rings = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))
+    _rings = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 2600))
       ..repeat();
     _go();
   }
@@ -74,13 +76,17 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     // لو تأخرت التهيئة عن الحدّ الأقصى نكمل الفتح ثم نعيد جدولة الأذان فور اكتمالها.
     if (!bootFinished) {
-      boot.then((_) => RafiqNotificationsService.instance.resyncFromSavedLocation()).catchError((_) {});
+      boot
+          .then((_) =>
+              RafiqNotificationsService.instance.resyncFromSavedLocation())
+          .catchError((_) {});
     }
 
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
-      fadeScaleRoute((ctx) => isFirst ? widget.onboardingBuilder(ctx) : widget.homeBuilder(ctx)),
+      fadeScaleRoute((ctx) =>
+          isFirst ? widget.onboardingBuilder(ctx) : widget.homeBuilder(ctx)),
     );
   }
 
@@ -121,7 +127,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       animation: _rings,
                       builder: (_, __) => CustomPaint(
                         size: const Size(260, 260),
-                        painter: _RingsPainter(_rings.value, ThalabTheme.foxOrange),
+                        painter:
+                            _RingsPainter(_rings.value, ThalabTheme.foxOrange),
                       ),
                     ),
                     TweenAnimationBuilder<double>(
@@ -132,10 +139,15 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                         opacity: v.clamp(0.0, 1.0),
                         child: Transform.rotate(
                           angle: (1 - v) * -0.5,
-                          child: Transform.scale(scale: 0.5 + 0.5 * v, child: child),
+                          child: Transform.scale(
+                              scale: 0.5 + 0.5 * v, child: child),
                         ),
                       ),
-                      child: const FoxMascot(size: 150, mood: FoxMood.idle, showBadge: false, emblem: true),
+                      child: const FoxMascot(
+                          size: 150,
+                          mood: FoxMood.idle,
+                          showBadge: false,
+                          emblem: true),
                     ),
                   ],
                 ),
@@ -152,18 +164,29 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               FadeSlideIn(
                 delay: const Duration(milliseconds: 450),
                 child: Text(
-                  _name.isEmpty ? 'رفيقك اليومي المتكامل' : 'أهلاً بعودتك يا $_name',
-                  style: TextStyle(fontSize: 15, color: muted, fontWeight: FontWeight.w600),
+                  _name.isEmpty
+                      ? 'رفيقك اليومي المتكامل'
+                      : 'أهلاً بعودتك يا $_name',
+                  style: TextStyle(
+                      fontSize: 15, color: muted, fontWeight: FontWeight.w600),
                 ),
               ),
               const SizedBox(height: 22),
               const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  FadeSlideIn(delay: Duration(milliseconds: 600), child: _EmojiChip('🕌')),
-                  FadeSlideIn(delay: Duration(milliseconds: 700), child: _EmojiChip('📸')),
-                  FadeSlideIn(delay: Duration(milliseconds: 800), child: _EmojiChip('🎧')),
-                  FadeSlideIn(delay: Duration(milliseconds: 900), child: _EmojiChip('🧰')),
+                  FadeSlideIn(
+                      delay: Duration(milliseconds: 600),
+                      child: _EmojiChip('🕌')),
+                  FadeSlideIn(
+                      delay: Duration(milliseconds: 700),
+                      child: _EmojiChip('📸')),
+                  FadeSlideIn(
+                      delay: Duration(milliseconds: 800),
+                      child: _EmojiChip('🎧')),
+                  FadeSlideIn(
+                      delay: Duration(milliseconds: 900),
+                      child: _EmojiChip('🧰')),
                 ],
               ),
               const Spacer(flex: 3),

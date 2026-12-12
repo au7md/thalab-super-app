@@ -49,7 +49,8 @@ class FoxMascot extends StatefulWidget {
   State<FoxMascot> createState() => _FoxMascotState();
 }
 
-class _FoxMascotState extends State<FoxMascot> with SingleTickerProviderStateMixin {
+class _FoxMascotState extends State<FoxMascot>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c;
 
   Duration _durationFor(FoxMood m) {
@@ -115,7 +116,8 @@ class _FoxMascotState extends State<FoxMascot> with SingleTickerProviderStateMix
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: ThalabTheme.foxOrange.withValues(alpha: 0.18 + 0.14 * t),
+                            color: ThalabTheme.foxOrange
+                                .withValues(alpha: 0.18 + 0.14 * t),
                             blurRadius: s * 0.28,
                             spreadRadius: s * 0.02,
                             offset: Offset(0, s * 0.06),
@@ -206,7 +208,8 @@ class FoxSays extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.6),
+        style: const TextStyle(
+            fontSize: 14, fontWeight: FontWeight.w600, height: 1.6),
       ),
     );
   }
@@ -229,7 +232,8 @@ class _Particle {
   _Particle(this.x, this.delay, this.size, this.drift, this.emoji);
 }
 
-class _FoxConfettiState extends State<FoxConfetti> with SingleTickerProviderStateMixin {
+class _FoxConfettiState extends State<FoxConfetti>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c;
   late final List<_Particle> _ps;
 
@@ -248,7 +252,8 @@ class _FoxConfettiState extends State<FoxConfetti> with SingleTickerProviderStat
         emojis[r.nextInt(emojis.length)],
       ),
     );
-    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600))
+    _c = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 3600))
       ..forward();
   }
 
@@ -268,7 +273,8 @@ class _FoxConfettiState extends State<FoxConfetti> with SingleTickerProviderStat
             builder: (context, _) {
               return Stack(
                 children: _ps.map((p) {
-                  final local = ((_c.value - p.delay) / (1 - p.delay)).clamp(0.0, 1.0);
+                  final local =
+                      ((_c.value - p.delay) / (1 - p.delay)).clamp(0.0, 1.0);
                   final y = -30 + local * (box.maxHeight + 60);
                   final x = p.x * box.maxWidth + p.drift * box.maxWidth * local;
                   return Positioned(

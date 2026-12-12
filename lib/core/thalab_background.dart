@@ -63,7 +63,10 @@ class _CalmBackdropPainter extends CustomPainter {
         r,
         Paint()
           ..shader = RadialGradient(
-            colors: [color.withValues(alpha: alpha), color.withValues(alpha: 0)],
+            colors: [
+              color.withValues(alpha: alpha),
+              color.withValues(alpha: 0)
+            ],
           ).createShader(Rect.fromCircle(center: c, radius: r)),
       );
     }
@@ -104,7 +107,8 @@ class _CalmBackdropPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = (dark ? Colors.white : accent).withValues(alpha: dark ? 0.035 : 0.05),
+        ..color = (dark ? Colors.white : accent)
+            .withValues(alpha: dark ? 0.035 : 0.05),
     );
   }
 

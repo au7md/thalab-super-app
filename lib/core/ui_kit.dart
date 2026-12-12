@@ -159,7 +159,8 @@ class FoxEmptyState extends StatelessWidget {
               child: Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                style:
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
               ),
             ),
             const SizedBox(height: 6),
@@ -168,12 +169,14 @@ class FoxEmptyState extends StatelessWidget {
               child: Text(
                 subtitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, height: 1.6, color: thalabMuted(context)),
+                style: TextStyle(
+                    fontSize: 13, height: 1.6, color: thalabMuted(context)),
               ),
             ),
             if (action != null) ...[
               const SizedBox(height: 16),
-              FadeSlideIn(delay: const Duration(milliseconds: 450), child: action!),
+              FadeSlideIn(
+                  delay: const Duration(milliseconds: 450), child: action!),
             ],
           ],
         ),

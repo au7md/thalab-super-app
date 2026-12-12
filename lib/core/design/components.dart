@@ -363,7 +363,7 @@ class ThalabSegment extends StatelessWidget {
                     style: ThalabType.bodySm.copyWith(
                       fontWeight: FontWeight.w800,
                       color: i == index
-                          ? Colors.white
+                          ? ThalabPalette.onAccent(context)
                           : ThalabPalette.inkSecondary(context),
                     ),
                   ),

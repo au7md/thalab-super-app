@@ -31,7 +31,6 @@ const _maxFails = 5;
 /// عدّاد المحاولات الخاطئة ومدة القفل في التخزين الآمن (Keystore) بدل
 /// SharedPreferences العادية. مع ترحيل تلقائي من المكان القديم.
 
-
 /// خزنة الثعلب: قفل PIN مُجزّأ (مملّح) + حماية من التخمين + بصمة + ملاحظات وحسابات وكبسولات زمن.
 class SecureNotesVaultScreen extends StatefulWidget {
   const SecureNotesVaultScreen({super.key});
@@ -51,7 +50,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   bool _busy = false; // التحقق من الرقم جارٍ (خارج خيط الواجهة)
   bool _changingPin = false; // تغيير الرقم بعد إثبات الهوية والخزنة مفتوحة
   Timer? _clipTimer;
-  bool _authBusy = false; // نافذة البصمة/قفل الهاتف مفتوحة: لا نقفل الخزنة بسببها
+  bool _authBusy =
+      false; // نافذة البصمة/قفل الهاتف مفتوحة: لا نقفل الخزنة بسببها
   bool _bioEnabled = false;
   String _entered = '';
   String? _firstPinForCreate; // في إنشاء PIN جديد: نطلب التأكيد
@@ -277,7 +277,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
       // مدة القفل تتضاعف مع كل مجموعة محاولات خاطئة (30 ث، 60 ث، ...)
       final rounds = (_fails ~/ _maxFails);
       final until = DateTime.now().add(Duration(seconds: 30 * rounds));
-      await VaultLockStore.setInt(prefs, _kLockUntil, until.millisecondsSinceEpoch);
+      await VaultLockStore.setInt(
+          prefs, _kLockUntil, until.millisecondsSinceEpoch);
       setState(() => _lockUntil = until);
       _startTicker();
       _toast('محاولات كثيرة، الخزنة مقفولة مؤقتاً');

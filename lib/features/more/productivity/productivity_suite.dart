@@ -54,7 +54,8 @@ class _IntegratedHabitScreenState extends State<IntegratedHabitScreen> {
         final total = _hub.habits.length;
         final pct = _hub.habitsProgress;
 
-        return Scaffold(backgroundColor: Colors.transparent, 
+        return Scaffold(
+          backgroundColor: Colors.transparent,
           appBar: AppBar(title: const Text('متتبع العادات والمهام')),
           body: Column(
             children: [
@@ -139,9 +140,8 @@ class _IntegratedHabitScreenState extends State<IntegratedHabitScreen> {
                         color: Theme.of(context).cardColor,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
-                          color: done
-                              ? primary
-                              : Theme.of(context).dividerColor,
+                          color:
+                              done ? primary : Theme.of(context).dividerColor,
                         ),
                       ),
                       child: ListTile(
