@@ -1,0 +1,37 @@
+name: بند شغل (Work item)
+description: وحدة شغل داخل مرحلة في خريطة الشغل
+labels: ["type: chore"]
+body:
+  - type: dropdown
+    id: phase
+    attributes:
+      label: المرحلة
+      options: [M0 تهيئة, M1 الأساسات, M2 رفيق, M3 المعرض, M4 الصوتيات, M5 المزيد, M6 الإصدار]
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: الهدف
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: النطاق
+      description: الملفات أو الشاشات المعنية، وإيه اللي برة النطاق
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: معايير القبول
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: المخاطر والرجوع
+      description: لو الحاجة دي باظت، إزاي نرجع؟
+    validations:
+      required: false
