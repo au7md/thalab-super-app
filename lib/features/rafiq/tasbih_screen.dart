@@ -264,24 +264,34 @@ class _TasbihScreenState extends State<TasbihScreen>
                       fontWeight: FontWeight.w800,
                       color: ThalabPalette.inkSecondary(context))),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: _presetTargets.map((t) {
-                  final active = selectedTarget == t;
-                  return ChoiceChip(
-                    label: Text('$t'),
-                    selected: active,
-                    selectedColor: ThalabPalette.accent(context),
-                    backgroundColor: ThalabPalette.surfaceSunken(context),
-                    labelStyle: TextStyle(
-                      color:
-                          active ? ThalabPalette.onAccent(context) : _textColor,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    onSelected: (_) => setSheetState(() => selectedTarget = t),
-                  );
-                }).toList(),
-              ),
+              LayoutBuilder(builder: (context, cons) {
+                // ستة اختيارات في شبكة 3×2 متساوية بدل wrap بيخلي واحد لوحده.
+                final w = (cons.maxWidth - 16) / 3;
+                return Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _presetTargets.map((t) {
+                    final active = selectedTarget == t;
+                    return SizedBox(
+                      width: w,
+                      child: ChoiceChip(
+                        label: Text('$t'),
+                        selected: active,
+                        selectedColor: ThalabPalette.accent(context),
+                        backgroundColor: ThalabPalette.surfaceSunken(context),
+                        labelStyle: TextStyle(
+                          color: active
+                              ? ThalabPalette.onAccent(context)
+                              : _textColor,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        onSelected: (_) =>
+                            setSheetState(() => selectedTarget = t),
+                      ),
+                    );
+                  }).toList(),
+                );
+              }),
               const SizedBox(height: 16),
               FilledButton(
                 style: FilledButton.styleFrom(
@@ -372,35 +382,41 @@ class _TasbihScreenState extends State<TasbihScreen>
               ],
             ),
             const SizedBox(height: 14),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: _presetTargets.map((target) {
-                final isSelected = _tasbihTarget == target;
-                return ChoiceChip(
-                  label: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    child: Text(
-                      '$target تسبيحة',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: isSelected
-                            ? ThalabPalette.onAccent(context)
-                            : _textColor,
+            LayoutBuilder(builder: (context, cons) {
+              final w = (cons.maxWidth - 20) / 3;
+              return Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: _presetTargets.map((target) {
+                  final isSelected = _tasbihTarget == target;
+                  return SizedBox(
+                    width: w,
+                    child: ChoiceChip(
+                      label: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        child: Text(
+                          '$target تسبيحة',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: isSelected
+                                ? ThalabPalette.onAccent(context)
+                                : _textColor,
+                          ),
+                        ),
                       ),
+                      selected: isSelected,
+                      selectedColor: ThalabPalette.accent(context),
+                      backgroundColor: ThalabPalette.surfaceSunken(context),
+                      onSelected: (_) async {
+                        await _applyNewTarget(target);
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      },
                     ),
-                  ),
-                  selected: isSelected,
-                  selectedColor: ThalabPalette.accent(context),
-                  backgroundColor: ThalabPalette.surfaceSunken(context),
-                  onSelected: (_) async {
-                    await _applyNewTarget(target);
-                    if (ctx.mounted) Navigator.pop(ctx);
-                  },
-                );
-              }).toList(),
-            ),
+                  );
+                }).toList(),
+              );
+            }),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -557,16 +573,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                 horizontal: 16, vertical: 14),
                             child: Column(
                               children: [
-                                FoxMascot(
-                                  size: 62,
-                                  mood: _celebrating
-                                      ? FoxMood.happy
-                                      : (_completedRounds > 0
-                                          ? FoxMood.idle
-                                          : FoxMood.praying),
-                                  showBadge: false,
-                                ),
-                                const SizedBox(height: 8),
+                                // الذكر هو البطل هنا: مفيش ماسكوت فوقه.
                                 Text(
                                   currentPhrase,
                                   textAlign: TextAlign.center,

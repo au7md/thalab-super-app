@@ -138,6 +138,28 @@ void main() {
     });
   }
 
+  // شيتات القرآن: بتتفتح من الاختصارات زي المستخدم.
+  for (final spec in [
+    ('23-quran-jump', 'انتقال'),
+    ('24-quran-bookmarks', 'العلامات')
+  ]) {
+    for (final dark in [false, true]) {
+      testWidgets(skip: !runGoldens, '${spec.$1} ${dark ? "dark" : "light"}',
+          (t) async {
+        await renderScreen(t, shell(const QuranScreen()), dark: dark);
+        await t.pump(const Duration(seconds: 5));
+        await t.tap(find.text(spec.$2).first);
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 500));
+        await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile(
+                'screens/${spec.$1}-${dark ? "dark" : "light"}.png'));
+        await unmountScreen(t);
+      });
+    }
+  }
+
   // كارت الآية: بيتولّد كـwidget مباشرة (مش bottom sheet) عشان اللقطة تشتغل
   // من غير modal، ولإن ده نفس اللي بيتعرض للمستخدم في شيت المشاركة.
   shots(

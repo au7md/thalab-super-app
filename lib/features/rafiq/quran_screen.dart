@@ -332,11 +332,9 @@ class _QuranScreenState extends State<QuranScreen>
   void _openWirdSettingsSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: _cardBg,
+      backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
       builder: (ctx) => StatefulBuilder(
         builder: (context, setSheetState) {
           final int done = _completedPagesCount;
@@ -352,45 +350,18 @@ class _QuranScreenState extends State<QuranScreen>
           final startData = quran.getPageData(startPage).first;
           final endData = quran.getPageData(endPage).last;
 
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(22, 14, 22, 30),
+          return ThalabSheet(
+            title: 'ختمتك للقرآن',
+            subtitle: finished
+                ? 'خلصت الختمة — تقبّل الله'
+                : 'هدفك اليومي وحالة الختمة الحالية',
+            padding: EdgeInsets.fromLTRB(
+                18, 8, 18, MediaQuery.of(context).viewInsets.bottom + 24),
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Center(
-                    child: Container(
-                      width: 42,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: _borderColor,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      FoxMascot(
-                        size: 40,
-                        mood: finished ? FoxMood.happy : FoxMood.praying,
-                        showBadge: false,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'ختمتك للقرآن',
-                          style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w900,
-                            color: _textColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
                   Center(
                     child: SizedBox(
                       width: 120,
@@ -603,26 +574,30 @@ class _QuranScreenState extends State<QuranScreen>
     final sorted = _bookmarkedPages.map(int.parse).toList()..sort();
     showModalBottomSheet(
       context: context,
-      backgroundColor: _cardBg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
-      builder: (_) => Padding(
-        padding: const EdgeInsets.all(20),
+      backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
+      builder: (_) => ThalabSheet(
+        title: 'العلامات المرجعية',
+        subtitle: sorted.isEmpty
+            ? 'لسه مفيش صفحات متعلَّمة'
+            : '${sorted.length} صفحة محفوظة — اضغط عليها تروح لها',
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('العلامات المرجعية المحفوظة',
-                style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: _textColor)),
-            const SizedBox(height: 12),
             if (sorted.isEmpty)
               Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text('لا توجد علامات مرجعية محفوظة بعد',
-                    style: TextStyle(color: thalabMuted(context))),
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Column(
+                  children: [
+                    Icon(Icons.bookmark_border_rounded,
+                        size: 34, color: ThalabPalette.inkTertiary(context)),
+                    const SizedBox(height: 8),
+                    Text('علّم أي صفحة وإحنا نحفظها لك هنا',
+                        style: TextStyle(
+                            fontSize: 12.5,
+                            color: ThalabPalette.inkSecondary(context))),
+                  ],
+                ),
               )
             else
               Wrap(
@@ -708,8 +683,11 @@ class _QuranScreenState extends State<QuranScreen>
 
   void _openJumpDialog() {
     final ctrl = TextEditingController();
-    showDialog<void>(
+    showModalBottomSheet<void>(
       context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
+      isScrollControlled: true,
       builder: (ctx) {
         void go() {
           final raw = ctrl.text.trim().replaceAllMapped(
@@ -722,43 +700,71 @@ class _QuranScreenState extends State<QuranScreen>
           _openPage(n.clamp(1, 604), khatmahOverride: false);
         }
 
-        return AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text('الانتقال إلى صفحة',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
-          content: TextField(
-            controller: ctrl,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-            decoration: InputDecoration(
-              hintText: '1 – 604',
-              filled: true,
-              fillColor: _innerBg,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide.none,
+        return ThalabSheet(
+          title: 'الانتقال إلى صفحة',
+          subtitle: 'من 1 إلى 604 — رقم الصفحة في المصحف',
+          padding: EdgeInsets.fromLTRB(
+              18, 8, 18, MediaQuery.of(ctx).viewInsets.bottom + 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: ctrl,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                style:
+                    const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+                decoration: InputDecoration(
+                  // نطاق رقمي: لازم LTR عشان ما يتقلبش لـ«604 – 1».
+                  hint: const Text('1 – 604', textDirection: TextDirection.ltr),
+                  filled: true,
+                  fillColor: ThalabPalette.surfaceSunken(context),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(ThalabRadius.inner),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                onSubmitted: (_) => go(),
               ),
-            ),
-            onSubmitted: (_) => go(),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        foregroundColor: ThalabPalette.inkSecondary(context),
+                        side: BorderSide(color: ThalabPalette.line(context)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(ThalabRadius.inner)),
+                      ),
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('إلغاء',
+                          style: TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: ThalabPalette.accent(context),
+                        foregroundColor: ThalabPalette.onAccent(context),
+                        minimumSize: const Size(0, 48),
+                        shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(ThalabRadius.inner)),
+                      ),
+                      onPressed: go,
+                      child: const Text('انتقال',
+                          style: TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('إلغاء')),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: ThalabPalette.accent(context),
-                foregroundColor: ThalabPalette.onAccent(context),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
-              ),
-              onPressed: go,
-              child: const Text('انتقال'),
-            ),
-          ],
         );
       },
     );
