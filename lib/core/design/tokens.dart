@@ -88,8 +88,11 @@ class ThalabPalette {
       _dark(c) ? const Color(0xFFF4EFE9) : const Color(0xFF241F1B);
   static Color inkSecondary(BuildContext c) =>
       _dark(c) ? const Color(0xFFABA49C) : const Color(0xFF6F655B);
+
+  /// حبر ثالث للنص الصغير (تسميات توضيحية). لازم يعدّي 4.5 على السطح —
+  /// كان #9A8F84 = 2.7 نهاري و#7E7871 = 3.94 ليلي، فاتصلح الاتنين.
   static Color inkTertiary(BuildContext c) =>
-      _dark(c) ? const Color(0xFF7E7871) : const Color(0xFF9A8F84);
+      _dark(c) ? const Color(0xFF9A938B) : const Color(0xFF7A6F65);
 
   /// لون التمييز الحالي (بيتبع اختيار المستخدم في الإعدادات).
   static Color accent(BuildContext c) => Theme.of(c).colorScheme.primary;
@@ -97,6 +100,10 @@ class ThalabPalette {
       _dark(c) ? const Color(0xFFFFB078) : const Color(0xFFFF8A3D);
   static Color accentSoft(BuildContext c) =>
       accent(c).withValues(alpha: _dark(c) ? 0.14 : 0.10);
+
+  /// سكافي المودال: بيغمّق اللي ورا الشيت عشان يقرأ كمودال مش كبانل ملزوق.
+  static Color scrim(BuildContext c) =>
+      _dark(c) ? const Color(0x99000000) : const Color(0x52241F1B);
 
   /// نسبة تباين WCAG بين لونين (1 لأقل، 21 لأعلى). 4.5 هو حد النص العادي.
   static double contrastRatio(Color a, Color b) {

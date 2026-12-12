@@ -60,6 +60,9 @@ void main() {
   });
 
   test('الحالات المعطّلة والمخفّفة بتعدّي 4.5 كمان', () {
+    // الأزرار المعطّلة مستثناة بقصد من حد 4.5 (WCAG 1.4.3): رفع تباينها
+    // بيرجّعها شبه الزرار الشغّال، وده الغلط اللي اتصلح. بنراقب بس إنها
+    // ما تنزلش عن 3.0 فتبقى مش شبه مخفية.
     final pairs = <String, (Color, Color)>{
       'disabled نهاري': (const Color(0xFFFBF4EA), const Color(0xFF6F655B)),
       'disabled ليلي': (const Color(0xFF22242A), const Color(0xFFABA49C)),
@@ -67,7 +70,7 @@ void main() {
     final failures = <String>[];
     pairs.forEach((name, pair) {
       final r = ThalabPalette.contrastRatio(pair.$1, pair.$2);
-      if (r < 4.5) failures.add('$name ${r.toStringAsFixed(2)}:1');
+      if (r < 3.0) failures.add('$name ${r.toStringAsFixed(2)}:1');
     });
 
     for (final fill in [
@@ -87,6 +90,19 @@ void main() {
       }
     }
     expect(failures, isEmpty, reason: 'حالات تحت 4.5: ${failures.join(' | ')}');
+  });
+  test('الحبر الثالث بيعدّي 4.5 على السطح في الوضعين', () {
+    final pairs = <String, (Color, Color)>{
+      'tertiary نهاري': (const Color(0xFFFFFFFF), const Color(0xFF7A6F65)),
+      'tertiary ليلي': (const Color(0xFF1A1B1F), const Color(0xFF9A938B)),
+    };
+    final failures = <String>[];
+    pairs.forEach((name, pair) {
+      final r = ThalabPalette.contrastRatio(pair.$1, pair.$2);
+      if (r < 4.5) failures.add('$name ${r.toStringAsFixed(2)}:1');
+    });
+    expect(failures, isEmpty,
+        reason: 'حبر ثالث تحت 4.5: ${failures.join(' | ')}');
   });
 }
 

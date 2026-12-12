@@ -4,6 +4,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:thalab_app/core/design/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:thalab_app/main.dart' show RafiqTab;
@@ -35,6 +36,20 @@ import 'support/screenshot_harness.dart';
 Widget shell(Widget child) => Material(
       type: MaterialType.transparency,
       child: child,
+    );
+
+/// إطار شيت مودال حقيقي: خلفية الصفحة + السكافي + الشيت في الآخر.
+/// من غيره اللقطة بتطلع من غير تعتيم فالشيت بيقرأ كبانل ملزوق.
+Widget sheetFrame(Widget sheet) => Builder(
+      builder: (context) => Stack(
+        children: [
+          Positioned.fill(
+              child: ColoredBox(color: ThalabPalette.bgTop(context))),
+          Positioned.fill(
+              child: ColoredBox(color: ThalabPalette.scrim(context))),
+          Align(alignment: Alignment.bottomCenter, child: sheet),
+        ],
+      ),
     );
 
 Widget homeShell() => Scaffold(
@@ -90,9 +105,8 @@ void main() {
   // شيت اختيار مدينة القبلة (بيتولّد كـwidget مباشرة، نفس اللي بيتعرض للمستخدم).
   shots(
       '21-qibla-cities',
-      () => shell(Align(
-            alignment: Alignment.bottomCenter,
-            child: QiblaCitySheet(
+      () => shell(sheetFrame(
+            QiblaCitySheet(
               cities: const [
                 (name: 'القاهرة، مصر', lat: 30.0444, lng: 31.2357),
                 (name: 'الإسكندرية، مصر', lat: 31.2001, lng: 29.9187),

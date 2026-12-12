@@ -146,6 +146,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
       isScrollControlled: true,
       builder: (ctx) => QiblaCitySheet(
         cities: _quickCities,
@@ -663,7 +664,7 @@ class QiblaCitySheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final hue = DomainHue.qibla.of(context);
     return ThalabSheet(
-      title: 'اختيار المدينة أوفلاين للقبلة',
+      title: 'اختيار مدينة القبلة',
       subtitle: 'المدينة بتتحفظ على الجهاز، فالقبلة بتشتغل من غير إنترنت',
       child: SizedBox(
         height: 300,

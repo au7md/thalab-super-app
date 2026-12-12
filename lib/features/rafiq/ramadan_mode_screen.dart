@@ -342,13 +342,19 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
           const SizedBox(height: 12),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: (dayNo / ramadanDaysCount).clamp(0.0, 1.0).toDouble(),
-              minHeight: 6,
-              backgroundColor:
-                  ThalabPalette.accent(context).withValues(alpha: 0.14),
-              valueColor:
-                  AlwaysStoppedAnimation<Color>(ThalabPalette.accent(context)),
+            // مسار محايد + اتجاه RTL صريح: في العربي التعبئة بتبدأ من اليمين،
+            // ومسار بلون الأكسنت الباهت كان بيقرأ كأن الشريط مليان.
+            // مسار محايد + RTL صريح: في العربي التعبئة بتبدأ من اليمين،
+            // ومسار بلون الأكسنت الباهت كان بيقرأ كأن الشريط مليان.
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: LinearProgressIndicator(
+                value: (dayNo / ramadanDaysCount).clamp(0.0, 1.0).toDouble(),
+                minHeight: 6,
+                backgroundColor: ThalabPalette.line(context),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                    ThalabPalette.accent(context)),
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -370,8 +376,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                   ? () => AppRoutes.push(context, AppRoute.quran)
                   : null,
               icon: const Icon(Icons.menu_book_rounded),
-              label: Text(enabled ? 'ابدأ ورد اليوم' : 'متاح أول يوم رمضان',
-                  style: const TextStyle(fontWeight: FontWeight.w800)),
+              // السبب مكتوب فوق في سطر القفل؛ الزرار بيسمّي الفعل بس.
+              label: const Text('ابدأ ورد اليوم',
+                  style: TextStyle(fontWeight: FontWeight.w800)),
             ),
           ),
         ],

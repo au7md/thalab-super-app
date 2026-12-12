@@ -1465,7 +1465,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                ThalabPalette.accent(context).withValues(alpha: 0.14),
+                ThalabPalette.line(context),
                 Theme.of(context).cardColor
               ],
               begin: Alignment.topRight,
