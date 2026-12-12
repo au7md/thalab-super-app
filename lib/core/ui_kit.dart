@@ -126,6 +126,12 @@ class _PressableScaleState extends State<PressableScale> {
             return null;
           },
         ),
+        ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+          onInvoke: (_) {
+            _activate();
+            return null;
+          },
+        ),
       },
       child: result,
     );

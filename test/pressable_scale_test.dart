@@ -1,8 +1,6 @@
 // دلالات PressableScale: زر معلن لقارئ الشاشة، قابل للتفعيل دلاليًا
 // وبلوحة المفاتيح، ومعطّل معلن عند غياب أي إجراء — من غير تغيير بصري.
 
-import 'dart:ui' show Tristate;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -128,9 +126,9 @@ void main() {
     ));
 
     await t.sendKeyEvent(LogicalKeyboardKey.tab);
-    await t.pump();
+    await t.pumpAndSettle();
     await t.sendKeyEvent(LogicalKeyboardKey.enter);
-    await t.pump();
+    await t.pumpAndSettle();
     expect(taps, 1);
   });
 
@@ -151,7 +149,7 @@ void main() {
     final scale = t.widget<AnimatedScale>(find.byType(AnimatedScale));
     expect(scale.scale, 0.95);
     await gesture.up();
-    await t.pump();
+    await t.pumpAndSettle();
     expect(taps, 1);
     final restored = t.widget<AnimatedScale>(find.byType(AnimatedScale));
     expect(restored.scale, 1.0);
