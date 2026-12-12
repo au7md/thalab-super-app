@@ -134,7 +134,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: _accent,
-              foregroundColor: Colors.white,
+              foregroundColor: ThalabTheme.onAccent,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             onPressed: () {
@@ -239,7 +239,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: _accent,
-              foregroundColor: Colors.white,
+              foregroundColor: ThalabTheme.onAccent,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             onPressed: () {
@@ -653,7 +653,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _accent,
-                    foregroundColor: Colors.white,
+                    foregroundColor: ThalabTheme.onAccent,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: () => setState(() => _imgRetry++),
@@ -664,7 +664,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _accent,
-                    foregroundColor: Colors.white,
+                    foregroundColor: ThalabTheme.onAccent,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: () => setState(() => _isImageMushaf = false),

@@ -65,7 +65,7 @@ Future<void> showPrayerLocationSheet({
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: ThalabTheme.foxOrange,
-                      foregroundColor: Colors.white,
+                      foregroundColor: ThalabTheme.onAccent,
                       minimumSize: const Size(0, 46),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
