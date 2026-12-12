@@ -7,6 +7,7 @@ import 'dart:math' as math;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import '../../core/haptics.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -18,6 +19,8 @@ import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import 'verse_card.dart';
+import 'verse_library.dart';
+import 'verse_library_screen.dart';
 
 part 'quran_reader.dart';
 
@@ -38,7 +41,8 @@ class QuranScreen extends StatefulWidget {
   State<QuranScreen> createState() => _QuranScreenState();
 }
 
-class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStateMixin {
+class _QuranScreenState extends State<QuranScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   int _lastPage = 1;
   int _khatmahGoalDays = 30;
@@ -49,6 +53,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
 
   bool _isDownloadingOffline = false;
   int _downloadedOfflineCount = 0;
+
   /// المصحف محمّل بالكامل على الجهاز فعلاً (تم التحقق من الملفات لا من العلم فقط)
   bool _offlineReady = false;
   Set<String> _favSurahs = {};
@@ -71,8 +76,10 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
   Color get _innerBg => Theme.of(context).scaffoldBackgroundColor;
-  Color get _borderColor => _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
-  Color get _textColor => _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+  Color get _borderColor =>
+      _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
+  Color get _textColor =>
+      _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
   Future<void> _loadProgress() async {
     final prefs = await SharedPreferences.getInstance();
@@ -88,7 +95,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       _bookmarkedPages = savedBookmarks.toSet();
       _completedPagesSet = savedCompleted.toSet();
       _completedPagesCount = _completedPagesSet.length;
-      _favSurahs = (prefs.getStringList('quran_fav_surahs') ?? <String>[]).toSet();
+      _favSurahs =
+          (prefs.getStringList('quran_fav_surahs') ?? <String>[]).toSet();
     });
     await prefs.setInt('khatmah_pages_read', _completedPagesCount);
     await _checkOfflineReady();
@@ -96,8 +104,9 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
 
   /// يتحقق من وجود صفحات المصحف الـ604 على الجهاز، ويصحّح العلم لو ناقص.
   Future<void> _checkOfflineReady() async {
-    final flagged = (await SharedPreferences.getInstance())
-            .getBool('mushaf_offline_downloaded') ??
+    final flagged = (await SharedPreferences.getInstance()).getBool(
+          'mushaf_offline_downloaded',
+        ) ??
         false;
     if (!flagged) {
       if (mounted && _offlineReady) setState(() => _offlineReady = false);
@@ -119,7 +128,9 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('mushaf_offline_downloaded', false);
     }
-    if (mounted && ready != _offlineReady) setState(() => _offlineReady = ready);
+    if (mounted && ready != _offlineReady) {
+      setState(() => _offlineReady = ready);
+    }
   }
 
   Future<void> _openPage(int pageNumber, {bool? khatmahOverride}) async {
@@ -154,7 +165,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       _downloadedOfflineCount = 0;
     });
 
-    final client = HttpClient()..connectionTimeout = const Duration(seconds: 10);
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 10);
     try {
       final dir = await getApplicationDocumentsDirectory();
       final quranDir = Directory('${dir.path}/$kMushafPagesDirName');
@@ -175,7 +187,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
         var ok = false;
         for (int attempt = 0; attempt < 3 && !ok; attempt++) {
           try {
-            final req = await client.getUrl(url).timeout(const Duration(seconds: 15));
+            final req =
+                await client.getUrl(url).timeout(const Duration(seconds: 15));
             final res = await req.close().timeout(const Duration(seconds: 30));
             if (res.statusCode == 200) {
               // اكتب في ملف مؤقت ثم أعد التسمية حتى لا تبقى صفحة ناقصة.
@@ -222,14 +235,23 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       messenger.hideCurrentSnackBar();
       if (missing == 0) {
         messenger.showSnackBar(
-          const SnackBar(content: Text('تم تنزيل المصحف كاملًا (604 صفحة) وسيعمل الآن بدون إنترنت.')),
+          const SnackBar(
+            content: Text(
+              'تم تنزيل المصحف كاملًا (604 صفحة) وسيعمل الآن بدون إنترنت.',
+            ),
+          ),
         );
       } else {
         messenger.showSnackBar(
           SnackBar(
             duration: const Duration(seconds: 10),
-            content: Text('تعذّر تنزيل $missing صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.'),
-            action: SnackBarAction(label: 'إعادة المحاولة', onPressed: _startOfflineDownloadAll),
+            content: Text(
+              'تعذّر تنزيل $missing صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.',
+            ),
+            action: SnackBarAction(
+              label: 'إعادة المحاولة',
+              onPressed: _startOfflineDownloadAll,
+            ),
           ),
         );
       }
@@ -279,12 +301,16 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
     );
   }
 
-  Future<void> _confirmResetKhatmah(void Function(void Function()) setSheetState) async {
+  Future<void> _confirmResetKhatmah(
+    void Function(void Function()) setSheetState,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('تصفير الختمة؟'),
-        content: const Text('ستُمسح علامات الإتمام لكل الصفحات، ولا يمكن التراجع عن ذلك.'),
+        content: const Text(
+          'ستُمسح علامات الإتمام لكل الصفحات، ولا يمكن التراجع عن ذلك.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
@@ -324,7 +350,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
           final int done = _completedPagesCount;
           final int remaining = (604 - done).clamp(0, 604);
           final int pagesPerDay = (604 / _khatmahGoalDays).ceil();
-          final int daysLeft = remaining == 0 ? 0 : (remaining / pagesPerDay).ceil();
+          final int daysLeft =
+              remaining == 0 ? 0 : (remaining / pagesPerDay).ceil();
           final double pct = (done / 604).clamp(0.0, 1.0).toDouble();
           final bool finished = remaining == 0;
 
@@ -389,7 +416,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                                 strokeWidth: 9,
                                 backgroundColor: _borderColor,
                                 valueColor: AlwaysStoppedAnimation<Color>(
-                                    ThalabTheme.foxOrange),
+                                  ThalabTheme.foxOrange,
+                                ),
                               ),
                             ),
                           ),
@@ -406,7 +434,10 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                               ),
                               Text(
                                 finished ? 'ختمة مكتملة' : 'من الختمة',
-                                style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: thalabMuted(context),
+                                ),
                               ),
                             ],
                           ),
@@ -427,7 +458,11 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                   const SizedBox(height: 18),
                   Text(
                     'المدة المستهدفة',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: _textColor),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                      color: _textColor,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -471,7 +506,9 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                           end: Alignment.bottomLeft,
                         ),
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: ThalabTheme.foxOrange.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -480,27 +517,46 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('ورد اليوم ($pagesPerDay ص)',
-                                    style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+                                Text(
+                                  'ورد اليوم ($pagesPerDay ص)',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: thalabMuted(context),
+                                  ),
+                                ),
                                 Text(
                                   '${quran.getSurahNameArabic(startData['surah'])} : ${startData['start']}',
                                   style: TextStyle(
-                                      fontWeight: FontWeight.w800, fontSize: 13.5, color: _textColor),
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 13.5,
+                                    color: _textColor,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                          Icon(Icons.arrow_back_rounded, color: ThalabTheme.foxOrange),
+                          Icon(
+                            Icons.arrow_back_rounded,
+                            color: ThalabTheme.foxOrange,
+                          ),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text('إلى (ص $endPage)',
-                                    style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+                                Text(
+                                  'إلى (ص $endPage)',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: thalabMuted(context),
+                                  ),
+                                ),
                                 Text(
                                   '${quran.getSurahNameArabic(endData['surah'])} : ${endData['end']}',
                                   style: TextStyle(
-                                      fontWeight: FontWeight.w800, fontSize: 13.5, color: _textColor),
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 13.5,
+                                    color: _textColor,
+                                  ),
                                 ),
                               ],
                             ),
@@ -517,7 +573,9 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                             backgroundColor: ThalabTheme.foxOrange,
                             foregroundColor: ThalabTheme.onAccent,
                             minimumSize: const Size(0, 50),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
                           ),
                           onPressed: finished
                               ? null
@@ -525,9 +583,15 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                                   Navigator.pop(ctx);
                                   _openPage(startPage, khatmahOverride: true);
                                 },
-                          icon: Icon(finished ? Icons.emoji_events_rounded : Icons.play_arrow_rounded),
+                          icon: Icon(
+                            finished
+                                ? Icons.emoji_events_rounded
+                                : Icons.play_arrow_rounded,
+                          ),
                           label: Text(
-                            finished ? 'ختمت القرآن، بارك الله فيك' : 'ابدأ ورد اليوم (ص $startPage)',
+                            finished
+                                ? 'ختمت القرآن، بارك الله فيك'
+                                : 'ابدأ ورد اليوم (ص $startPage)',
                             style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ),
@@ -537,9 +601,13 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.redAccent,
                           minimumSize: const Size(0, 50),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18),
+                          ),
                         ),
-                        onPressed: done == 0 ? null : () => _confirmResetKhatmah(setSheetState),
+                        onPressed: done == 0
+                            ? null
+                            : () => _confirmResetKhatmah(setSheetState),
                         child: const Text('تصفير'),
                       ),
                     ],
@@ -566,14 +634,22 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('العلامات المرجعية المحفوظة',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: _textColor)),
+            Text(
+              'العلامات المرجعية المحفوظة',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: _textColor,
+              ),
+            ),
             const SizedBox(height: 12),
             if (sorted.isEmpty)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
-                child: Text('لا توجد علامات مرجعية محفوظة بعد',
-                    style: TextStyle(color: thalabMuted(context))),
+                child: Text(
+                  'لا توجد علامات مرجعية محفوظة بعد',
+                  style: TextStyle(color: thalabMuted(context)),
+                ),
               )
             else
               Wrap(
@@ -582,7 +658,11 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                 children: sorted.map((p) {
                   final surahNum = quran.getPageData(p).first['surah'] as int;
                   return ActionChip(
-                    avatar: Icon(Icons.bookmark_rounded, size: 16, color: ThalabTheme.foxOrange),
+                    avatar: Icon(
+                      Icons.bookmark_rounded,
+                      size: 16,
+                      color: ThalabTheme.foxOrange,
+                    ),
                     label: Text('ص $p (${quran.getSurahNameArabic(surahNum)})'),
                     onPressed: () {
                       Navigator.pop(context);
@@ -602,13 +682,12 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
     final lastPageSurah = quran.getPageData(_lastPage).first['surah'] as int;
     final lastSurahName = quran.getSurahNameArabic(lastPageSurah);
     final int pagesPerDay = (604 / _khatmahGoalDays).ceil();
-    final double progress = (_completedPagesCount / 604).clamp(0.0, 1.0).toDouble();
+    final double progress =
+        (_completedPagesCount / 604).clamp(0.0, 1.0).toDouble();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(_isKhatmahMode ? 'الختمة' : 'المصحف'),
-      ),
+      appBar: AppBar(title: Text(_isKhatmahMode ? 'الختمة' : 'المصحف')),
       body: Column(
         children: [
           Padding(
@@ -632,10 +711,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
           Expanded(
             child: TabBarView(
               controller: _tabController,
-              children: [
-                _buildSurahsList(),
-                _buildJuzList(),
-              ],
+              children: [_buildSurahsList(), _buildJuzList()],
             ),
           ),
         ],
@@ -669,8 +745,13 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
         }
 
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text('الانتقال إلى صفحة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: const Text(
+            'الانتقال إلى صفحة',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+          ),
           content: TextField(
             controller: ctrl,
             autofocus: true,
@@ -689,12 +770,17 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
             onSubmitted: (_) => go(),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('إلغاء'),
+            ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: ThalabTheme.foxOrange,
                 foregroundColor: ThalabTheme.onAccent,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
               onPressed: go,
               child: const Text('انتقال'),
@@ -744,13 +830,20 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
           SizedBox(
             width: 16,
             height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: ThalabTheme.foxOrange,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'جاري التنزيل للقراءة بدون إنترنت: $_downloadedOfflineCount / 604',
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: _textColor),
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: _textColor,
+              ),
             ),
           ),
         ],
@@ -761,22 +854,65 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
   /// كل الاختصارات في شريط واحد أعلى الشاشة.
   Widget _buildShortcutsBar() {
     final items = <_TopShortcut>[
-      _TopShortcut('بحث', Icons.search_rounded, const Color(0xFF2563EB), _openSearch),
-      _TopShortcut('انتقال', Icons.input_rounded, const Color(0xFF7C3AED), _openJumpDialog),
-      _TopShortcut('العلامات', Icons.bookmark_rounded, const Color(0xFFBE123C), _openBookmarksSheet),
-      _TopShortcut('الورد', Icons.flag_rounded, ThalabTheme.foxOrange, _openWirdSettingsSheet),
+      _TopShortcut(
+        'بحث',
+        Icons.search_rounded,
+        const Color(0xFF2563EB),
+        _openSearch,
+      ),
+      _TopShortcut(
+        'انتقال',
+        Icons.input_rounded,
+        const Color(0xFF7C3AED),
+        _openJumpDialog,
+      ),
+      _TopShortcut(
+        'العلامات',
+        Icons.bookmark_rounded,
+        const Color(0xFFBE123C),
+        _openBookmarksSheet,
+      ),
+      _TopShortcut(
+        'آياتي',
+        Icons.auto_stories_rounded,
+        const Color(0xFF0F766E),
+        () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => VerseLibraryScreen(
+              onOpenPage: (page) => _openPage(page, khatmahOverride: false),
+            ),
+          ),
+        ),
+      ),
+      _TopShortcut(
+        'الورد',
+        Icons.flag_rounded,
+        ThalabTheme.foxOrange,
+        _openWirdSettingsSheet,
+      ),
       // لو المصحف محمّل بالكامل، الاختصار يتحوّل لتأكيد جاهزية العمل بدون إنترنت
       if (_offlineReady)
-        _TopShortcut('المصحف محمّل', Icons.offline_pin_rounded,
-            const Color(0xFF0F766E), () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-                content: Text('المصحف كامل (604 صفحة) محفوظ على جهازك ويعمل بدون إنترنت ✓')),
-          );
-        })
+        _TopShortcut(
+          'المصحف محمّل',
+          Icons.offline_pin_rounded,
+          const Color(0xFF0F766E),
+          () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'المصحف كامل (604 صفحة) محفوظ على جهازك ويعمل بدون إنترنت ✓',
+                ),
+              ),
+            );
+          },
+        )
       else
-        _TopShortcut('بدون نت', Icons.download_for_offline_rounded,
-            const Color(0xFF0F766E), _startOfflineDownloadAll),
+        _TopShortcut(
+          'بدون نت',
+          Icons.download_for_offline_rounded,
+          const Color(0xFF0F766E),
+          _startOfflineDownloadAll,
+        ),
     ];
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
@@ -808,7 +944,11 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                       it.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: _textColor),
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: _textColor,
+                      ),
                     ),
                   ],
                 ),
@@ -853,8 +993,15 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                 Container(
                   width: 38,
                   height: 38,
-                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: Icon(Icons.play_arrow_rounded, color: ThalabTheme.foxOrange, size: 24),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.play_arrow_rounded,
+                    color: ThalabTheme.foxOrange,
+                    size: 24,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -876,14 +1023,21 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                         '${_isKhatmahMode ? 'الختمة • ' : ''}ص $_lastPage • الجزء $juz • ورد اليوم $pagesPerDay ص',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 10.5,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 Text(
                   '$percent%',
-                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ],
             ),
@@ -921,7 +1075,10 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
         labelColor: Colors.white,
         unselectedLabelColor: _textColor,
         labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
         dividerColor: Colors.transparent,
         splashFactory: NoSplash.splashFactory,
         tabs: const [
@@ -959,13 +1116,19 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
           decoration: BoxDecoration(
             color: selected ? ThalabTheme.foxOrange : _cardBg,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: selected ? ThalabTheme.foxOrange : _borderColor),
+            border: Border.all(
+              color: selected ? ThalabTheme.foxOrange : _borderColor,
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 14, color: selected ? Colors.white : const Color(0xFFF59E0B)),
+                Icon(
+                  icon,
+                  size: 14,
+                  color: selected ? Colors.white : const Color(0xFFF59E0B),
+                ),
                 const SizedBox(width: 4),
               ],
               Text(
@@ -985,7 +1148,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
 
   Widget _buildSurahsList() {
     final all = List<int>.generate(114, (i) => i + 1);
-    final makkiCount = all.where((n) => quran.getPlaceOfRevelation(n) == 'Makkah').length;
+    final makkiCount =
+        all.where((n) => quran.getPlaceOfRevelation(n) == 'Makkah').length;
     final filtered = all.where((n) {
       switch (_surahFilter) {
         case 1:
@@ -1010,7 +1174,12 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
               _filterChip('الكل', 0, 114),
               _filterChip('مكية', 1, makkiCount),
               _filterChip('مدنية', 2, 114 - makkiCount),
-              _filterChip('المفضلة', 3, _favSurahs.length, icon: Icons.star_rounded),
+              _filterChip(
+                'المفضلة',
+                3,
+                _favSurahs.length,
+                icon: Icons.star_rounded,
+              ),
             ],
           ),
         ),
@@ -1023,16 +1192,27 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const FoxMascot(size: 70, mood: FoxMood.praying, showBadge: false),
+                        const FoxMascot(
+                          size: 70,
+                          mood: FoxMood.praying,
+                          showBadge: false,
+                        ),
                         const SizedBox(height: 10),
                         Text(
                           'لا توجد سور مفضلة بعد',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _textColor),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: _textColor,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'اضغط النجمة بجانب أي سورة لإضافتها هنا',
-                          style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: thalabMuted(context),
+                          ),
                         ),
                       ],
                     ),
@@ -1042,21 +1222,26 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                   ListView.separated(
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     itemCount: filtered.length,
-                    separatorBuilder: (_, __) => Divider(height: 1, indent: 74, color: _borderColor),
+                    separatorBuilder: (_, __) =>
+                        Divider(height: 1, indent: 74, color: _borderColor),
                     itemBuilder: (context, index) {
                       final surahNum = filtered[index];
                       final nameAr = quran.getSurahNameArabic(surahNum);
                       final versesCount = quran.getVerseCount(surahNum);
-                      final isMakki = quran.getPlaceOfRevelation(surahNum) == 'Makkah';
+                      final isMakki =
+                          quran.getPlaceOfRevelation(surahNum) == 'Makkah';
                       final pages = quran.getSurahPages(surahNum);
                       final startPage = pages.first;
-                      final accent = isMakki ? ThalabTheme.foxOrange : const Color(0xFF0F766E);
+                      final accent = isMakki
+                          ? ThalabTheme.foxOrange
+                          : const Color(0xFF0F766E);
 
                       return _QuranRow(
                         number: '$surahNum',
                         title: 'سورة $nameAr',
                         amiriTitle: true,
-                        meta: '${isMakki ? 'مكية' : 'مدنية'} • $versesCount آية',
+                        meta:
+                            '${isMakki ? 'مكية' : 'مدنية'} • $versesCount آية',
                         trailing: 'ص $startPage',
                         accent: accent,
                         current: pages.contains(_lastPage),
@@ -1065,7 +1250,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                         dotColor: accent,
                         isFav: _favSurahs.contains('$surahNum'),
                         onFav: () => _toggleFavSurah(surahNum),
-                        onTap: () => _openPage(startPage, khatmahOverride: false),
+                        onTap: () =>
+                            _openPage(startPage, khatmahOverride: false),
                       );
                     },
                   ),
@@ -1081,7 +1267,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
       ListView.separated(
         padding: const EdgeInsets.symmetric(vertical: 6),
         itemCount: 30,
-        separatorBuilder: (_, __) => Divider(height: 1, indent: 74, color: _borderColor),
+        separatorBuilder: (_, __) =>
+            Divider(height: 1, indent: 74, color: _borderColor),
         itemBuilder: (context, index) {
           final juzNum = index + 1;
           final juzSurahs = quran.getSurahAndVersesFromJuz(juzNum);
@@ -1093,7 +1280,8 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
             number: '$juzNum',
             title: 'الجزء $juzNum',
             amiriTitle: false,
-            meta: 'يبدأ من سورة ${quran.getSurahNameArabic(firstSurah)} • آية $firstVerse',
+            meta:
+                'يبدأ من سورة ${quran.getSurahNameArabic(firstSurah)} • آية $firstVerse',
             trailing: 'ص $page',
             accent: ThalabTheme.foxOrange,
             current: juzNum == juzNow,
@@ -1137,7 +1325,10 @@ class _StarBadgePainter extends CustomPainter {
       }
     }
     path.close();
-    canvas.drawPath(path, Paint()..color = filled ? color : color.withValues(alpha: 0.12));
+    canvas.drawPath(
+      path,
+      Paint()..color = filled ? color : color.withValues(alpha: 0.12),
+    );
     canvas.drawPath(
       path,
       Paint()
@@ -1148,7 +1339,8 @@ class _StarBadgePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _StarBadgePainter old) => old.color != color || old.filled != filled;
+  bool shouldRepaint(covariant _StarBadgePainter old) =>
+      old.color != color || old.filled != filled;
 }
 
 /// صف موحّد للسور والأجزاء ونتائج البحث.
@@ -1222,21 +1414,36 @@ class _QuranRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: amiriTitle
-                              ? GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.bold, color: textColor)
-                              : TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: textColor),
+                              ? GoogleFonts.amiri(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: textColor,
+                                )
+                              : TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                  color: textColor,
+                                ),
                         ),
                       ),
                       if (current) ...[
                         const SizedBox(width: 6),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: accent,
                             borderRadius: BorderRadius.circular(7),
                           ),
                           child: const Text(
                             'أنت هنا',
-                            style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
                       ],
@@ -1249,7 +1456,10 @@ class _QuranRow extends StatelessWidget {
                         Container(
                           width: 6,
                           height: 6,
-                          decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                            color: dotColor,
+                            shape: BoxShape.circle,
+                          ),
                         ),
                         const SizedBox(width: 5),
                       ],
@@ -1269,7 +1479,11 @@ class _QuranRow extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               trailing,
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: mutedColor),
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: mutedColor,
+              ),
             ),
             if (onFav != null)
               IconButton(
@@ -1291,7 +1505,6 @@ class _QuranRow extends StatelessWidget {
     );
   }
 }
-
 
 // =========================================================================
 // قارئ صفحات المصحف (مُصحح بالكامل للوضع الفاتح والليلي)
