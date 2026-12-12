@@ -16,6 +16,7 @@ import '../../core/update_checker.dart';
 import 'system/update_banner.dart';
 import '../../core/ui_kit.dart';
 import 'developer_sheet.dart';
+import '../search/global_search_screen.dart';
 import 'more_registry.dart';
 import 'system/profile_and_settings.dart';
 
@@ -223,6 +224,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             title: const Text('المزيد'),
             actions: [
               IconButton(
+                tooltip: 'بحث شامل في التطبيق',
+                icon: Icon(Icons.search_rounded, color: primary),
+                onPressed: () => _pushAndRefresh(const GlobalSearchScreen()),
+              ),
+              IconButton(
                 tooltip: 'الإعدادات والتخصيص والنسخ الاحتياطي',
                 icon: Icon(Icons.settings_rounded, color: primary),
                 onPressed: () => _pushAndRefresh(const AppSettingsScreen()),
@@ -268,7 +274,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 child: _buildWeekCard(context),
               ),
               const SizedBox(height: 18),
-
               if (favorites.isNotEmpty) ...[
                 const _SectionHeader(
                   title: 'المفضلة',
@@ -278,7 +283,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 _chipWrap(favorites),
                 const SizedBox(height: 16),
               ],
-
               if (!searching) ...[
                 const _SectionHeader(
                   title: 'منظومة الإنتاجية والدراسة',
@@ -292,7 +296,10 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   crossAxisCount: 2,
                   mainAxisSpacing: 12,
                   crossAxisSpacing: 12,
-                  childAspectRatio: 1.25 / MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5),
+                  childAspectRatio: 1.25 /
+                      MediaQuery.textScalerOf(context)
+                          .scale(1.0)
+                          .clamp(1.0, 1.5),
                   children: [
                     for (final m in modules)
                       _BentoModuleCard(
@@ -304,7 +311,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 ),
                 const SizedBox(height: 20),
               ],
-
               _SectionHeader(
                 title: searching ? 'نتائج البحث' : 'صندوق الأدوات',
                 icon: Icons.handyman_rounded,
@@ -338,7 +344,10 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   crossAxisCount: 3,
                   mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
-                  childAspectRatio: 0.95 / MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5),
+                  childAspectRatio: 0.95 /
+                      MediaQuery.textScalerOf(context)
+                          .scale(1.0)
+                          .clamp(1.0, 1.5),
                   children: [
                     for (final t in gridTools)
                       _ToolTile(
@@ -359,7 +368,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   ),
                 ),
               const SizedBox(height: 20),
-
               Row(
                 children: [
                   Expanded(
@@ -664,8 +672,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                             color: days[i].value == 0
                                 ? theme.dividerColor
                                 : (i == days.length - 1
-                                      ? primary
-                                      : primary.withValues(alpha: 0.5)),
+                                    ? primary
+                                    : primary.withValues(alpha: 0.5)),
                             borderRadius: BorderRadius.circular(6),
                           ),
                         ),
@@ -914,19 +922,24 @@ class _BentoModuleCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [accent.withValues(alpha: isDark ? 0.22 : 0.11), theme.cardColor],
+            colors: [
+              accent.withValues(alpha: isDark ? 0.22 : 0.11),
+              theme.cardColor
+            ],
             begin: AlignmentDirectional.topEnd,
             end: AlignmentDirectional.bottomStart,
           ),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: accent.withValues(alpha: isDark ? 0.35 : 0.26)),
+          border:
+              Border.all(color: accent.withValues(alpha: isDark ? 0.35 : 0.26)),
         ),
         child: Stack(
           children: [
             PositionedDirectional(
               start: -10,
               bottom: -14,
-              child: Icon(tool.icon, size: 74, color: accent.withValues(alpha: 0.09)),
+              child: Icon(tool.icon,
+                  size: 74, color: accent.withValues(alpha: 0.09)),
             ),
             Padding(
               padding: const EdgeInsets.all(14),
@@ -1026,7 +1039,10 @@ class _SectionHeader extends StatelessWidget {
             height: 1.4,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [primary.withValues(alpha: 0.35), primary.withValues(alpha: 0.0)],
+                colors: [
+                  primary.withValues(alpha: 0.35),
+                  primary.withValues(alpha: 0.0)
+                ],
                 begin: AlignmentDirectional.centerStart,
                 end: AlignmentDirectional.centerEnd,
               ),

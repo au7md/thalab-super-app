@@ -1,0 +1,225 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:quran/quran.dart' as quran;
+
+import '../../core/arabic_text.dart';
+import '../../core/design_tokens.dart';
+import '../../core/fox_mascot.dart';
+import '../../core/theme.dart';
+import '../../core/ui_kit.dart';
+import '../more/more_registry.dart';
+import '../rafiq/adhkar_hub_screen.dart';
+import '../rafiq/adhkar_reader_screen.dart';
+import '../rafiq/quran_screen.dart';
+
+/// بحث شامل واحد لكل التطبيق: أدوات ووحدات «المزيد»، أقسام الأذكار
+/// وأذكارها، وسور القرآن — بنتائج مجمّعة وبحث عربي متسامح مع التشكيل.
+/// بحث نص الآيات نفسه موجود داخل شاشة القرآن (فهرس isolate) ويبقى هناك.
+class GlobalSearchScreen extends StatefulWidget {
+  const GlobalSearchScreen({super.key});
+
+  @override
+  State<GlobalSearchScreen> createState() => _GlobalSearchScreenState();
+}
+
+class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
+  String _query = '';
+
+  List<MoreTool> get _tools => MoreRegistry.all
+      .where((t) =>
+          arabicContains(t.title, _query) ||
+          arabicContains(t.subtitle, _query) ||
+          t.keywords.any((k) => arabicContains(k, _query)))
+      .toList();
+
+  List<AdhkarCategory> get _adhkarCats => adhkarCategories()
+      .where((c) =>
+          arabicContains(c.title, _query) ||
+          c.items.any((i) =>
+              arabicContains(i.text, _query) ||
+              arabicContains(i.subChapter, _query)))
+      .toList();
+
+  List<int> get _surahs => [
+        for (var s = 1; s <= 114; s++)
+          if (arabicContains(quran.getSurahNameArabic(s), _query)) s,
+      ];
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _query.trim();
+    final tools = q.isEmpty ? <MoreTool>[] : _tools;
+    final cats = q.isEmpty ? <AdhkarCategory>[] : _adhkarCats;
+    final surahs = q.isEmpty ? <int>[] : _surahs;
+    final empty =
+        q.isNotEmpty && tools.isEmpty && cats.isEmpty && surahs.isEmpty;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('بحث شامل',
+            style: TextStyle(fontWeight: FontWeight.w900)),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(ThalabSpacing.xxxl,
+                ThalabSpacing.md, ThalabSpacing.xxxl, ThalabSpacing.md),
+            child: TextField(
+              autofocus: true,
+              onChanged: (v) => setState(() => _query = v),
+              decoration: const InputDecoration(
+                hintText: 'ابحث عن أداة أو ذكر أو سورة…',
+                prefixIcon: Icon(Icons.search_rounded),
+              ),
+            ),
+          ),
+          Expanded(
+            child: q.isEmpty
+                ? const FoxEmptyState(
+                    mood: FoxMood.studying,
+                    title: 'ابحث في كل الثعلب',
+                    subtitle:
+                        'أدوات المزيد، أقسام الأذكار، وسور القرآن — من مكان واحد وبلا تشكيل.',
+                  )
+                : empty
+                    ? const FoxEmptyState(
+                        mood: FoxMood.sleepy,
+                        title: 'لا نتائج',
+                        subtitle: 'جرّب كلمة أخرى أو جزءًا من الاسم.',
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.fromLTRB(
+                            ThalabSpacing.xxxl, 0, ThalabSpacing.xxxl, 32),
+                        children: [
+                          if (surahs.isNotEmpty) ...[
+                            _header('سور القرآن', Icons.menu_book_rounded),
+                            for (final s in surahs.take(12))
+                              _tile(
+                                icon: Icons.auto_stories_rounded,
+                                color: ThalabTheme.foxOrange,
+                                title: 'سورة ${quran.getSurahNameArabic(s)}',
+                                subtitle:
+                                    '${quran.getVerseCount(s)} آية • صفحة ${quran.getSurahPages(s).first}',
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => QuranPageReaderScreen(
+                                      initialPage: quran.getSurahPages(s).first,
+                                      onDownloadAllRequested: () {},
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                          if (cats.isNotEmpty) ...[
+                            _header('الأذكار', Icons.favorite_rounded),
+                            for (final c in cats)
+                              _tile(
+                                icon: c.icon,
+                                color: c.color,
+                                title: c.title,
+                                subtitle: '${c.items.length} ذكرًا',
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => AdhkarReaderScreen(
+                                      title: c.title,
+                                      categoryKey: c.key,
+                                      items: c.items,
+                                      accent: c.color,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                          if (tools.isNotEmpty) ...[
+                            _header('الأدوات والوحدات', Icons.handyman_rounded),
+                            for (final t in tools)
+                              _tile(
+                                icon: t.icon,
+                                color: t.color,
+                                title: t.title,
+                                subtitle: t.subtitle,
+                                onTap: () => t.open(context),
+                              ),
+                          ],
+                        ],
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(String title, IconData icon) {
+    return Padding(
+      padding:
+          const EdgeInsets.fromLTRB(0, ThalabSpacing.xxxl, 0, ThalabSpacing.md),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: ThalabTheme.foxOrange),
+          const SizedBox(width: ThalabSpacing.md),
+          Text(title,
+              style: const TextStyle(
+                  fontSize: ThalabType.bodyLg, fontWeight: ThalabType.heavy)),
+        ],
+      ),
+    );
+  }
+
+  Widget _tile({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ThalabSpacing.md),
+      child: PressableScale(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(ThalabSpacing.xl),
+          decoration: BoxDecoration(
+            color:
+                isDark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface,
+            borderRadius: ThalabRadius.lgAll,
+            border: Border.all(
+                color:
+                    isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(ThalabSpacing.lg),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: color, size: 20),
+              ),
+              const SizedBox(width: ThalabSpacing.xl),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: const TextStyle(
+                            fontWeight: ThalabType.bold,
+                            fontSize: ThalabType.bodyLg)),
+                    Text(subtitle,
+                        style: TextStyle(
+                            fontSize: ThalabType.bodySm,
+                            color: thalabMuted(context))),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 15, color: thalabMuted(context)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
