@@ -12,6 +12,8 @@ import '../../core/haptics.dart';
 import '../../core/adhan_sounds.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/rafiq_notifications_service.dart';
+import '../../core/design/components.dart';
+import '../../core/design/tokens.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 
@@ -37,7 +39,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
     _PrayerSpec('fajr', 'الفجر', Icons.wb_twilight_rounded, Color(0xFF2B5876)),
     _PrayerSpec('dhuhr', 'الظهر', Icons.wb_sunny_rounded, Color(0xFFD97706)),
     _PrayerSpec('asr', 'العصر', Icons.wb_sunny_outlined, ThalabTheme.foxOrange),
-    _PrayerSpec('maghrib', 'المغرب', Icons.nights_stay_outlined, Color(0xFF9D174D)),
+    _PrayerSpec(
+        'maghrib', 'المغرب', Icons.nights_stay_outlined, Color(0xFF9D174D)),
     _PrayerSpec('isha', 'العشاء', Icons.dark_mode_rounded, Color(0xFF4F46E5)),
   ];
   static const List<int> _beforeOptions = [0, 5, 10, 15, 30];
@@ -55,7 +58,14 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
   bool _azkarSleep = true;
   bool _wird = true;
   bool _hijriEvents = true;
-  int _mH = 6, _mM = 30, _eH = 17, _eM = 30, _sH = 22, _sM = 30, _wH = 20, _wM = 0;
+  int _mH = 6,
+      _mM = 30,
+      _eH = 17,
+      _eM = 30,
+      _sH = 22,
+      _sM = 30,
+      _wH = 20,
+      _wM = 0;
 
   String? _previewing;
   int _volumePct = 100;
@@ -94,9 +104,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
         final k = p.key;
         _adhan[k] = prefs.getBool('prayer_notif_${k}_adhan') ?? true;
         // الافتراضي الصوت المدمج: بيشتغل من غير إنترنت ومن غير تنزيل.
-        _muezzin[k] = prefs.getString('prayer_muezzin_$k') ?? AdhanSounds.bundledId;
-        _before[k] = prefs.getInt('prayer_notif_${k}_before') ?? (k == 'fajr' ? 15 : 10);
-        _after[k] = prefs.getInt('prayer_notif_${k}_after') ?? (k == 'fajr' ? 20 : 15);
+        _muezzin[k] =
+            prefs.getString('prayer_muezzin_$k') ?? AdhanSounds.bundledId;
+        _before[k] =
+            prefs.getInt('prayer_notif_${k}_before') ?? (k == 'fajr' ? 15 : 10);
+        _after[k] =
+            prefs.getInt('prayer_notif_${k}_after') ?? (k == 'fajr' ? 20 : 15);
       }
       _azkarMorning = prefs.getBool('notif_azkar_morning') ?? true;
       _azkarEvening = prefs.getBool('notif_azkar_evening') ?? true;
@@ -118,11 +131,16 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
   }
 
   void _recalcTimes(SharedPreferences prefs) {
-    final lat = prefs.getDouble('saved_lat') ?? prefs.getDouble('prayer_lat') ?? 30.0444;
-    final lng = prefs.getDouble('saved_lng') ?? prefs.getDouble('prayer_lng') ?? 31.2357;
+    final lat = prefs.getDouble('saved_lat') ??
+        prefs.getDouble('prayer_lat') ??
+        30.0444;
+    final lng = prefs.getDouble('saved_lng') ??
+        prefs.getDouble('prayer_lng') ??
+        31.2357;
     final params = prayerParamsFor(lat, lng);
     params.madhab = Madhab.shafi;
-    final pt = PrayerTimes(Coordinates(lat, lng), DateComponents.from(DateTime.now()), params);
+    final pt = PrayerTimes(
+        Coordinates(lat, lng), DateComponents.from(DateTime.now()), params);
     if (mounted) setState(() => _pt = pt);
   }
 
@@ -255,10 +273,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: ThalabTheme.foxOrange.withValues(alpha: bundled ? 0.18 : 0.08),
+              color: ThalabTheme.foxOrange
+                  .withValues(alpha: bundled ? 0.18 : 0.08),
               shape: BoxShape.circle,
             ),
-            child: Icon(bundled ? Icons.verified_rounded : Icons.download_rounded,
+            child: Icon(
+                bundled ? Icons.verified_rounded : Icons.download_rounded,
                 size: 18,
                 color: bundled ? ThalabTheme.foxOrange : thalabMuted(context)),
           ),
@@ -268,7 +288,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(s.name,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w800)),
                 Text(
                   bundled
                       ? 'مدمج — يعمل دايماً بدون إنترنت'
@@ -298,7 +319,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             const Padding(
               padding: EdgeInsetsDirectional.only(end: 6),
               child: Text('داخل التطبيق',
-                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700)),
+                  style:
+                      TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700)),
             )
           else if (prog != null)
             const SizedBox(
@@ -337,7 +359,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             'أذان واحد مدمج جوه التطبيق بيشتغل دايماً بدون إنترنت. '
             'التسعة الباقيين بينزلوا لما تختارهم، والتنزيل بيتحقق من الملف وبيستكمل لو النت قطع. '
             'المدمج مايتحذفش أبداً.',
-            style: TextStyle(fontSize: 11.5, height: 1.6, color: thalabMuted(context)),
+            style: TextStyle(
+                fontSize: 11.5, height: 1.6, color: thalabMuted(context)),
           ),
           const SizedBox(height: 6),
           for (final s in AdhanSounds.all) _soundTile(s),
@@ -353,7 +376,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
       setState(() => _previewing = null);
       return;
     }
-    final ok = await RafiqNotificationsService.instance.nativeAction('playNow', {
+    final ok =
+        await RafiqNotificationsService.instance.nativeAction('playNow', {
       'title': 'معاينة الأذان',
       'body': _nameOf(muezzinId),
       'muezzin': muezzinId == 'default' ? '' : muezzinId,
@@ -382,33 +406,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
 
   // ---------------------------------------------------------------- UI
 
-  Widget _sectionTitle(String emoji, String title) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 18, 4, 10),
-      child: Row(
-        children: [
-          Text(title,
-              style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w900)),
-          const SizedBox(width: 8),
-          Text(emoji, style: const TextStyle(fontSize: 15)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              height: 1.4,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    ThalabTheme.foxOrange.withValues(alpha: 0.35),
-                    ThalabTheme.foxOrange.withValues(alpha: 0),
-                  ],
-                  begin: AlignmentDirectional.centerStart,
-                  end: AlignmentDirectional.centerEnd,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+  /// عنوان قسم موحّد بلا إيموجي: نص + خط رفيع للطرف.
+  Widget _sectionTitle(String title) {
+    return ThalabSectionHeader(
+      title,
+      padding:
+          const EdgeInsets.only(top: ThalabSpace.x4, bottom: ThalabSpace.x2),
     );
   }
 
@@ -436,7 +439,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           gradient: LinearGradient(
             colors: _master
                 ? [
-                    ThalabTheme.foxOrange.withValues(alpha: isDark ? 0.30 : 0.18),
+                    ThalabTheme.foxOrange
+                        .withValues(alpha: isDark ? 0.30 : 0.18),
                     theme.cardColor,
                   ]
                 : [theme.cardColor, theme.cardColor],
@@ -444,7 +448,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.3)),
+          border:
+              Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.3)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -462,11 +467,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text('مركز الإشعارات',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w900)),
                       const SizedBox(height: 3),
                       Text(
                         _master ? _nextAdhanLine() : 'كل التنبيهات موقوفة الآن',
-                        style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
+                        style: TextStyle(
+                            fontSize: 12.5, color: thalabMuted(context)),
                       ),
                     ],
                   ),
@@ -491,14 +498,18 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.vibration_rounded, color: ThalabTheme.foxOrange, size: 20),
+                  Icon(Icons.vibration_rounded,
+                      color: ThalabTheme.foxOrange, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       _followRinger
                           ? 'احترام الصامت مفعّل: لو الموبايل صامت، الأذان يظهر إشعاراً بدون صوت، ويكمل فور تحويله لعادي.'
                           : 'الأذان يتشغّل بالصوت حتى لو الموبايل صامت.',
-                      style: TextStyle(fontSize: 11.5, height: 1.5, color: thalabMuted(context)),
+                      style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.5,
+                          color: thalabMuted(context)),
                     ),
                   ),
                   Switch(
@@ -526,8 +537,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
     final muezzins = p.key == 'fajr'
         ? RafiqNotificationsService.fajrMuezzins
         : RafiqNotificationsService.generalMuezzins;
-    final currentMuezzin =
-        muezzins.any((m) => m.id == _muezzin[p.key]) ? _muezzin[p.key]! : muezzins.first.id;
+    final currentMuezzin = muezzins.any((m) => m.id == _muezzin[p.key])
+        ? _muezzin[p.key]!
+        : muezzins.first.id;
 
     return FadeSlideIn(
       delay: Duration(milliseconds: 60 + index * 70),
@@ -557,7 +569,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
         child: Theme(
           data: theme.copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
-            tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+            tilePadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
             childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
             shape: const RoundedRectangleBorder(side: BorderSide.none),
             collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
@@ -572,18 +585,22 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             title: Row(
               children: [
                 Text(p.name,
-                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w900, fontSize: 15)),
                 if (isNext && on) ...[
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                       color: p.color,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Text('الجاي',
                         style: TextStyle(
-                            color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold)),
                   ),
                 ],
               ],
@@ -592,7 +609,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _adhan[p.key] == true ? 'الأذان مفعّل • اضغط للتخصيص' : 'الأذان متوقف',
+                  _adhan[p.key] == true
+                      ? 'الأذان مفعّل • اضغط للتخصيص'
+                      : 'الأذان متوقف',
                   style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
                 ),
                 const SizedBox(height: 6),
@@ -604,7 +623,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                         _nameOf(_muezzin[p.key] ?? currentMuezzin)),
                     _miniChip(Icons.notifications_none_rounded,
                         'تنبيه قبل ${_before[p.key] ?? 0} د'),
-                    _miniChip(Icons.timer_outlined, 'إقامة بعد ${_after[p.key] ?? 0} د'),
+                    _miniChip(Icons.timer_outlined,
+                        'إقامة بعد ${_after[p.key] ?? 0} د'),
                   ],
                 ),
               ],
@@ -626,7 +646,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                     foregroundColor: p.color,
                     side: BorderSide(color: p.color),
                     minimumSize: const Size(0, 44),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: () => _openPrayerSheet(p),
                   icon: const Icon(Icons.tune_rounded),
@@ -652,8 +673,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
       showDragHandle: true,
       builder: (sheetCtx) => StatefulBuilder(
         builder: (sheetCtx, setSheet) {
-          final currentMuezzin =
-              muezzins.any((m) => m.id == _muezzin[p.key]) ? _muezzin[p.key]! : muezzins.first.id;
+          final currentMuezzin = muezzins.any((m) => m.id == _muezzin[p.key])
+              ? _muezzin[p.key]!
+              : muezzins.first.id;
           final isPreviewing = _previewing == currentMuezzin;
           void changed() {
             setState(() {});
@@ -672,16 +694,20 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                     Text('تخصيص أذان ${p.name}',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w900, color: p.color)),
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                            color: p.color)),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
                       initialValue: currentMuezzin,
                       isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'صوت المؤذن'),
+                      decoration:
+                          const InputDecoration(labelText: 'صوت المؤذن'),
                       items: muezzins
                           .map((m) => DropdownMenuItem(
                                 value: m.id,
-                                child: Text(m.name, overflow: TextOverflow.ellipsis),
+                                child: Text(m.name,
+                                    overflow: TextOverflow.ellipsis),
                               ))
                           .toList(),
                       onChanged: (v) {
@@ -729,9 +755,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<int>(
-                            initialValue: _beforeOptions.contains(_before[p.key]) ? _before[p.key] : 0,
+                            initialValue:
+                                _beforeOptions.contains(_before[p.key])
+                                    ? _before[p.key]
+                                    : 0,
                             isExpanded: true,
-                            decoration: const InputDecoration(labelText: 'تنبيه قبل الأذان'),
+                            decoration: const InputDecoration(
+                                labelText: 'تنبيه قبل الأذان'),
                             items: _beforeOptions
                                 .map((v) => DropdownMenuItem(
                                       value: v,
@@ -749,9 +779,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: DropdownButtonFormField<int>(
-                            initialValue: _afterOptions.contains(_after[p.key]) ? _after[p.key] : 0,
+                            initialValue: _afterOptions.contains(_after[p.key])
+                                ? _after[p.key]
+                                : 0,
                             isExpanded: true,
-                            decoration: const InputDecoration(labelText: 'الإقامة بعد الأذان'),
+                            decoration: const InputDecoration(
+                                labelText: 'الإقامة بعد الأذان'),
                             items: _afterOptions
                                 .map((v) => DropdownMenuItem(
                                       value: v,
@@ -773,7 +806,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                       style: FilledButton.styleFrom(
                         backgroundColor: p.color,
                         minimumSize: const Size(0, 48),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14)),
                       ),
                       onPressed: () async {
                         await _previewMuezzin(p.key, currentMuezzin);
@@ -782,7 +816,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                       icon: Icon(isPreviewing
                           ? Icons.stop_circle_rounded
                           : Icons.play_circle_fill_rounded),
-                      label: Text(isPreviewing ? 'إيقاف المعاينة' : 'استماع إلى هذا المؤذن',
+                      label: Text(
+                          isPreviewing
+                              ? 'إيقاف المعاينة'
+                              : 'استماع إلى هذا المؤذن',
                           style: const TextStyle(fontWeight: FontWeight.w800)),
                     ),
                   ],
@@ -815,7 +852,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  fontSize: 11, fontWeight: FontWeight.w700, color: ThalabTheme.foxOrange),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: ThalabTheme.foxOrange),
             ),
           ),
         ],
@@ -848,8 +887,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
-                Text(subtitle, style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+                Text(title,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 14)),
+                Text(subtitle,
+                    style:
+                        TextStyle(fontSize: 11.5, color: thalabMuted(context))),
               ],
             ),
           ),
@@ -858,7 +901,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               tooltip: 'تغيير الموعد',
               visualDensity: VisualDensity.compact,
               onPressed: onTimeTap,
-              icon: Icon(Icons.schedule_rounded, color: ThalabTheme.foxOrange, size: 20),
+              icon: Icon(Icons.schedule_rounded,
+                  color: ThalabTheme.foxOrange, size: 20),
             ),
           Switch(
             value: value,
@@ -897,22 +941,25 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
           children: [
             _hero(),
-            _sectionTitle('🔊', 'صوت الأذان'),
+            _sectionTitle('صوت الأذان'),
             _card(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.volume_up_rounded, color: ThalabTheme.foxOrange),
+                      Icon(Icons.volume_up_rounded,
+                          color: ThalabTheme.foxOrange),
                       const SizedBox(width: 10),
                       const Expanded(
                         child: Text('مستوى صوت المؤذن',
-                            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                            style: TextStyle(
+                                fontWeight: FontWeight.w800, fontSize: 14)),
                       ),
                       Text('$_volumePct%',
                           style: TextStyle(
-                              fontWeight: FontWeight.w900, color: ThalabTheme.foxOrange)),
+                              fontWeight: FontWeight.w900,
+                              color: ThalabTheme.foxOrange)),
                     ],
                   ),
                   Slider(
@@ -927,16 +974,20 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                   ),
                   Text(
                     'يُطبَّق على الأذان الفعلي والمعاينة. لو الموبايل صامت أثناء الأذان يكتم الصوت، ويرجع لما يرجع عادي ويكمل.',
-                    style: TextStyle(fontSize: 11.5, height: 1.5, color: thalabMuted(context)),
+                    style: TextStyle(
+                        fontSize: 11.5,
+                        height: 1.5,
+                        color: thalabMuted(context)),
                   ),
                 ],
               ),
             ),
-            _sectionTitle('⬇️', 'أصوات الأذان (تنزيل عند الطلب)'),
+            _sectionTitle('أصوات الأذان (تنزيل عند الطلب)'),
             _soundsCard(),
-            _sectionTitle('🕌', 'الصلوات الخمس'),
-            for (var i = 0; i < _prayers.length; i++) _prayerCard(i, _prayers[i]),
-            _sectionTitle('📿', 'الأذكار والمناسبات'),
+            _sectionTitle('الصلوات الخمس'),
+            for (var i = 0; i < _prayers.length; i++)
+              _prayerCard(i, _prayers[i]),
+            _sectionTitle('الأذكار والمناسبات'),
             _reminderTile(
               title: 'أذكار الصباح',
               subtitle: 'يومياً ${_timeAr(_mH, _mM)}',
@@ -946,8 +997,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                 setState(() => _azkarMorning = v);
                 _save('notif_azkar_morning', v);
               },
-              onTimeTap: () => _pickTime('notif_morning_hour', 'notif_morning_min', _mH, _mM,
-                  (h, m) {
+              onTimeTap: () => _pickTime(
+                  'notif_morning_hour', 'notif_morning_min', _mH, _mM, (h, m) {
                 _mH = h;
                 _mM = m;
               }),
@@ -961,8 +1012,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                 setState(() => _azkarEvening = v);
                 _save('notif_azkar_evening', v);
               },
-              onTimeTap: () => _pickTime('notif_evening_hour', 'notif_evening_min', _eH, _eM,
-                  (h, m) {
+              onTimeTap: () => _pickTime(
+                  'notif_evening_hour', 'notif_evening_min', _eH, _eM, (h, m) {
                 _eH = h;
                 _eM = m;
               }),
@@ -976,7 +1027,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                 setState(() => _azkarSleep = v);
                 _save('notif_azkar_sleep', v);
               },
-              onTimeTap: () => _pickTime('notif_sleep_hour', 'notif_sleep_min', _sH, _sM, (h, m) {
+              onTimeTap: () => _pickTime(
+                  'notif_sleep_hour', 'notif_sleep_min', _sH, _sM, (h, m) {
                 _sH = h;
                 _sM = m;
               }),
@@ -990,7 +1042,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                 setState(() => _wird = v);
                 _save('notif_quran_wird', v);
               },
-              onTimeTap: () => _pickTime('notif_wird_hour', 'notif_wird_min', _wH, _wM, (h, m) {
+              onTimeTap: () => _pickTime(
+                  'notif_wird_hour', 'notif_wird_min', _wH, _wM, (h, m) {
                 _wH = h;
                 _wM = m;
               }),
@@ -1005,7 +1058,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                 _save('notif_hijri_events', v);
               },
             ),
-            _sectionTitle('🛠️', 'اختبار وتشخيص'),
+            _sectionTitle('اختبار وتشخيص'),
             _card(
               child: Column(
                 children: [
@@ -1021,7 +1074,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                             .sendTestScheduledAdhan(delaySeconds: 5);
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                            content: Text('أغلق الشاشة، والأذان التجريبي بعد 5 ثوانٍ')));
+                            content: Text(
+                                'أغلق الشاشة، والأذان التجريبي بعد 5 ثوانٍ')));
                       },
                       icon: const Icon(Icons.timer_rounded),
                       label: const Text('أذان تجريبي بعد 5 ثوانٍ',
@@ -1038,10 +1092,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                         minimumSize: const Size(0, 46),
                       ),
                       onPressed: () async {
-                        await RafiqNotificationsService.instance.resyncFromSavedLocation();
+                        await RafiqNotificationsService.instance
+                            .resyncFromSavedLocation();
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('تمت إعادة جدولة كل التنبيهات')));
+                            const SnackBar(
+                                content: Text('تمت إعادة جدولة كل التنبيهات')));
                       },
                       icon: const Icon(Icons.sync_rounded),
                       label: const Text('إعادة جدولة كل التنبيهات',
