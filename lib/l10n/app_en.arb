@@ -107,5 +107,6 @@
   "accentAmethyst": "Luxury amethyst",
   "accentCrimson": "Warm crimson",
   "onboardingReadyTitle": "You're all set, {name}!",
-  "settingsOffsetMinutes": "{value} min"
+  "settingsOffsetMinutes": "{value} min",
+  "themeSystem": "📱 System"
 }
