@@ -528,18 +528,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               margin: const EdgeInsets.fromLTRB(14, 0, 14, 12),
               padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
               decoration: BoxDecoration(
-                color: _isNight
-                    ? ThalabTheme.darkCardSurface
-                    : ThalabTheme.cardSurface,
-                borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: _accent.withValues(alpha: 0.18)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.14),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+                color: ThalabPalette.surface(context),
+                borderRadius: BorderRadius.circular(ThalabRadius.hero),
+                border: Border.all(color: ThalabPalette.line(context)),
+                boxShadow: ThalabShadow.card,
               ),
               child: Row(
                 mainAxisAlignment: _isKhatmahMode
@@ -553,15 +545,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 10),
                       decoration: BoxDecoration(
-                        color: _isNight
-                            ? ThalabTheme.darkBackground
-                            : ThalabTheme.creamBackground,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: _isNight
-                              ? ThalabTheme.darkBorder
-                              : ThalabTheme.softBorder,
-                        ),
+                        color: ThalabPalette.surfaceSunken(context),
+                        borderRadius: BorderRadius.circular(ThalabRadius.inner),
+                        border: Border.all(color: ThalabPalette.line(context)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -588,10 +574,11 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor:
                               isCompleted ? const Color(0xFF1B8A5A) : _accent,
-                          foregroundColor: Colors.white,
+                          foregroundColor: ThalabPalette.onAccent(context),
                           minimumSize: const Size(0, 46),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18)),
+                              borderRadius:
+                                  BorderRadius.circular(ThalabRadius.pill)),
                         ),
                         onPressed: _markPageAndAdvance,
                         onLongPress: _unmarkCurrentPage,
@@ -765,21 +752,15 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           color: _isNight
               ? ThalabTheme.darkBackground
               : ThalabTheme.creamBackground,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(ThalabRadius.card),
           border: Border.all(
-            color: _accent.withValues(alpha: _isNight ? 0.35 : 0.35),
+            color: ThalabPalette.accent(context).withValues(alpha: 0.30),
             width: 1.4,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: _isNight ? 0.25 : 0.04),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          boxShadow: ThalabShadow.card,
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(ThalabRadius.inner),
           child: Center(child: imageWidget),
         ),
       ),
