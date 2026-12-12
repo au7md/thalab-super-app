@@ -871,20 +871,18 @@ class _QuranScreenState extends State<QuranScreen>
 
   /// كل الاختصارات في شريط واحد أعلى الشاشة.
   Widget _buildShortcutsBar() {
+    // كل الاختصارات بلون نطاق واحد: كان فيهم أزرق وبنفسجي وأحمر
+    // وأخضر في نفس الشريط، فالشريط كان بيبان زي لوحة ألوان.
+    final hue = DomainHue.quran.of(context);
     final items = <_TopShortcut>[
+      _TopShortcut('بحث', Icons.search_rounded, hue, _openSearch),
+      _TopShortcut('انتقال', Icons.input_rounded, hue, _openJumpDialog),
       _TopShortcut(
-          'بحث', Icons.search_rounded, const Color(0xFF2563EB), _openSearch),
-      _TopShortcut('انتقال', Icons.input_rounded, const Color(0xFF7C3AED),
-          _openJumpDialog),
-      _TopShortcut('العلامات', Icons.bookmark_rounded, const Color(0xFFBE123C),
-          _openBookmarksSheet),
-      _TopShortcut('الورد', Icons.flag_rounded, ThalabTheme.foxOrange,
-          _openWirdSettingsSheet),
+          'العلامات', Icons.bookmark_rounded, hue, _openBookmarksSheet),
+      _TopShortcut('الورد', Icons.flag_rounded, hue, _openWirdSettingsSheet),
       // لو المصحف محمّل بالكامل، الاختصار يتحوّل لتأكيد جاهزية العمل بدون إنترنت
       if (_offlineReady)
-        _TopShortcut(
-            'المصحف محمّل', Icons.offline_pin_rounded, const Color(0xFF0F766E),
-            () {
+        _TopShortcut('المصحف محمّل', Icons.offline_pin_rounded, hue, () {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
                 content: Text(
@@ -892,16 +890,12 @@ class _QuranScreenState extends State<QuranScreen>
           );
         })
       else
-        _TopShortcut('بدون نت', Icons.download_for_offline_rounded,
-            const Color(0xFF0F766E), _startOfflineDownloadAll),
+        _TopShortcut('بدون نت', Icons.download_for_offline_rounded, hue,
+            _startOfflineDownloadAll),
     ];
-    return Container(
+    return ThalabCard(
+      kind: CardKind.quran,
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-      decoration: BoxDecoration(
-        color: _cardBg,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: _borderColor),
-      ),
       child: Row(
         children: [
           for (final it in items)
@@ -1033,15 +1027,15 @@ class _QuranScreenState extends State<QuranScreen>
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: _cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _borderColor),
+        color: ThalabPalette.surfaceSunken(context),
+        borderRadius: BorderRadius.circular(ThalabRadius.inner + 2),
+        border: Border.all(color: ThalabPalette.line(context)),
       ),
       child: TabBar(
         controller: _tabController,
         indicator: BoxDecoration(
-          color: ThalabTheme.foxOrange,
-          borderRadius: BorderRadius.circular(12),
+          color: ThalabPalette.accent(context),
+          borderRadius: BorderRadius.circular(ThalabRadius.inner - 2),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
         labelColor: Colors.white,
@@ -1066,8 +1060,9 @@ class _QuranScreenState extends State<QuranScreen>
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: _cardBg,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: _borderColor),
+          borderRadius: BorderRadius.circular(ThalabRadius.card),
+          border: Border.all(color: ThalabPalette.line(context)),
+          boxShadow: ThalabShadow.card,
         ),
         child: child,
       ),
@@ -1095,7 +1090,9 @@ class _QuranScreenState extends State<QuranScreen>
               if (icon != null) ...[
                 Icon(icon,
                     size: 14,
-                    color: selected ? Colors.white : const Color(0xFFF59E0B)),
+                    color: selected
+                        ? Colors.white
+                        : ThalabPalette.accent(context)),
                 const SizedBox(width: 4),
               ],
               Text(
@@ -1190,8 +1187,8 @@ class _QuranScreenState extends State<QuranScreen>
                       final pages = quran.getSurahPages(surahNum);
                       final startPage = pages.first;
                       final accent = isMakki
-                          ? ThalabTheme.foxOrange
-                          : const Color(0xFF0F766E);
+                          ? ThalabPalette.accent(context)
+                          : DomainHue.quran.of(context);
 
                       return _QuranRow(
                         number: '$surahNum',
