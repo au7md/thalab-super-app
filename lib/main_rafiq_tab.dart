@@ -592,11 +592,7 @@ class _RafiqTabState extends State<RafiqTab> {
     final nextPrayer = pt?.nextPrayer() ?? Prayer.none;
     DateTime? nextTime = pt?.timeForPrayer(nextPrayer);
     if (nextPrayer == Prayer.none && pt != null) {
-      nextTime = PrayerTimes(
-        pt.coordinates,
-        DateComponents.from(DateTime.now().add(const Duration(days: 1))),
-        pt.calculationParameters,
-      ).fajr;
+      nextTime = tomorrowFajr(pt, DateTime.now());
     }
     final remaining = nextTime != null ? nextTime.difference(DateTime.now()) : Duration.zero;
     final remHours = remaining.inHours.clamp(0, 23).toString().padLeft(2, '0');
