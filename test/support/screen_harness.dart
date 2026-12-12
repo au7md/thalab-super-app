@@ -93,8 +93,37 @@ Widget appFor(Widget home, {double textScale = 1.0, bool dark = false}) {
         child: body,
       );
     },
-    home: home,
+    // الشاشات المدفوعة بتترسم في اللقطات على إنها الجذر، فسهم الرجوع التلقائي
+    // بتاع الـAppBar مش بيظهر. بنلف الشاشة في مسار مدفوع عشان اللقطة تطابق
+    // اللي المستخدم بيشوفه فعلاً.
+    home: _PushedScreen(child: home),
   );
+}
+
+class _PushedScreen extends StatefulWidget {
+  const _PushedScreen({required this.child});
+  final Widget child;
+  @override
+  State<_PushedScreen> createState() => _PushedScreenState();
+}
+
+class _PushedScreenState extends State<_PushedScreen> {
+  bool _pushed = false;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_pushed) return;
+    _pushed = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => widget.child),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: SizedBox.shrink());
 }
 
 /// يحمّل صور الأصول (التميمة/اللوجو) قبل اللقطة، وإلا بتظهر دواير فاضية.
@@ -133,8 +162,8 @@ Future<void> renderScreen(
   }
   // بعض الشاشات بتقرا من الملفات (تحميل المصحف مثلًا)، فبنسمح للـIO الحقيقي
   // يخلص قبل اللقطة بدل ما نلتقط شاشة تحميل.
-  await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 250)));
+  await tester
+      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
   await tester.pump();
   await precacheAppImages(tester);
   for (var i = 0; i < 3; i++) {
@@ -146,7 +175,8 @@ Future<void> renderScreen(
 /// لما خطوط النظام تتغير)، عشان الاختبار مايفشلش بـ"animation is still running".
 Future<void> unmountScreen(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+  await tester
+      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
   for (var i = 0; i < 5; i++) {
     await tester.pump(const Duration(milliseconds: 400));
   }
