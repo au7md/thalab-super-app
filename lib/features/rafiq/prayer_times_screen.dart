@@ -801,10 +801,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                               color: pal.accent,
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Text(
+                            child: Text(
                               'القادمة',
                               style: TextStyle(
-                                  color: Colors.white,
+                                  color: ThalabPalette.on(pal.accent),
                                   fontSize: 10.5,
                                   fontWeight: FontWeight.w900),
                             ),

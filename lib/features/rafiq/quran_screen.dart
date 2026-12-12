@@ -463,7 +463,9 @@ class _QuranScreenState extends State<QuranScreen>
                         label: Text(
                           '$days يوم',
                           style: TextStyle(
-                            color: selected ? Colors.white : _textColor,
+                            color: selected
+                                ? ThalabPalette.onAccent(context)
+                                : _textColor,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -551,7 +553,7 @@ class _QuranScreenState extends State<QuranScreen>
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: ThalabPalette.accent(context),
-                            foregroundColor: Colors.white,
+                            foregroundColor: ThalabPalette.onAccent(context),
                             minimumSize: const Size(0, 50),
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(18)),
@@ -749,7 +751,7 @@ class _QuranScreenState extends State<QuranScreen>
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: ThalabPalette.accent(context),
-                foregroundColor: Colors.white,
+                foregroundColor: ThalabPalette.onAccent(context),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14)),
               ),
@@ -829,8 +831,9 @@ class _QuranScreenState extends State<QuranScreen>
               ),
             ),
             Icon(
-              Icons.arrow_back_ios_new_rounded,
-              size: 14,
+              Icons.chevron_left_rounded,
+              textDirection: TextDirection.ltr,
+              size: 18,
               color: ThalabPalette.inkTertiary(context),
             ),
           ],
@@ -1104,7 +1107,8 @@ class _QuranScreenState extends State<QuranScreen>
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w800,
-                  color: selected ? Colors.white : _textColor,
+                  color:
+                      selected ? ThalabPalette.onAccent(context) : _textColor,
                 ),
               ),
             ],
@@ -1349,7 +1353,7 @@ class _QuranRow extends StatelessWidget {
                   child: Text(
                     number,
                     style: TextStyle(
-                      color: current ? Colors.white : accent,
+                      color: current ? ThalabPalette.on(accent) : accent,
                       fontWeight: FontWeight.w900,
                       fontSize: number.length > 2 ? 11.5 : 13.5,
                     ),

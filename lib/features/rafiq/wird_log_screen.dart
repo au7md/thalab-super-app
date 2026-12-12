@@ -345,7 +345,7 @@ class _WirdLogScreenState extends State<WirdLogScreen> {
               style: ThalabType.caption.copyWith(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w900,
-                  color: _last30[i] > 2 ? Colors.white : hue),
+                  color: _last30[i] > 2 ? ThalabPalette.on(hue) : hue),
             ),
           ),
       ],

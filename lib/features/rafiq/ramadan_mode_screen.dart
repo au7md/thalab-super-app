@@ -422,19 +422,20 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         child: Column(
           children: [
             Icon(done ? Icons.check_circle_rounded : icon,
-                color: done ? ThalabPalette.onAccent(context) : color,
-                size: 26),
+                color: done ? ThalabPalette.on(color) : color, size: 26),
             const SizedBox(height: 6),
             Text(label,
                 style: TextStyle(
                     fontWeight: FontWeight.w900,
-                    color: done ? Colors.white : null,
+                    color: done ? ThalabPalette.on(color) : null,
                     fontSize: 13)),
             const SizedBox(height: 2),
             Text(subtitle,
                 style: TextStyle(
                     fontSize: 10.5,
-                    color: done ? Colors.white70 : thalabMuted(context))),
+                    color: done
+                        ? ThalabPalette.on(color).withValues(alpha: 0.82)
+                        : thalabMuted(context))),
           ],
         ),
       ),

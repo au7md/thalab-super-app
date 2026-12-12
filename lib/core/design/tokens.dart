@@ -8,7 +8,7 @@ import '../theme.dart';
 /// ألوان النطاقات (أقسام رفيق). لون واحد لكل نطاق، وبيستخدم في الشيبس والعداد بس.
 enum DomainHue {
   quran(Color(0xFF1E6F63), Color(0xFF4FB3A2)),
-  adhkar(Color(0xFFC07414), Color(0xFFE0A24A)),
+  adhkar(Color(0xFFA36311), Color(0xFFE0A24A)),
   tasbih(Color(0xFF5F7A1A), Color(0xFFA9C46B)),
   qibla(Color(0xFF3B4FB0), Color(0xFF8A9BF0)),
   hisn(Color(0xFF7A3E8F), Color(0xFFC08AD8)),
@@ -98,15 +98,28 @@ class ThalabPalette {
   static Color accentSoft(BuildContext c) =>
       accent(c).withValues(alpha: _dark(c) ? 0.14 : 0.10);
 
-  /// النص/الأيقونة اللي بتتحط فوق لون التمييز نفسه (زرار أو شيب مليان).
-  /// بنحسبها من سطوع اللون بدل ما نفترض أبيض: لو المستخدم اختار لون فاتح
-  /// (أصفر مثلاً) الأبيض عليه بيختفي، فبنقلب النص لحبر غامق.
-  static Color onAccent(BuildContext c) {
-    final a = accent(c);
-    return a.computeLuminance() > 0.5
-        ? const Color(0xFF241F1B)
-        : const Color(0xFFFDFAF6);
+  /// نسبة تباين WCAG بين لونين (1 لأقل، 21 لأعلى). 4.5 هو حد النص العادي.
+  static double contrastRatio(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    final hi = la > lb ? la : lb;
+    final lo = la > lb ? lb : la;
+    return (hi + 0.05) / (lo + 0.05);
   }
+
+  /// أنسب لون نص فوق أي سطح مليان (لون تمييز، لون نطاق، أحمر تنبيه):
+  /// بنقارن تباين الأبيض الدافي والحبر الغامق وناخد الأعلى فعليًا.
+  /// مش بنفترض أبيض، لأن سطح فاتح زي السالمون في الوضع الليلي بيضيّع الأبيض.
+  static Color on(Color fill) {
+    const warmWhite = Color(0xFFFDFAF6);
+    const ink = Color(0xFF241F1B);
+    return contrastRatio(fill, warmWhite) >= contrastRatio(fill, ink)
+        ? warmWhite
+        : ink;
+  }
+
+  /// النص/الأيقونة فوق لون التمييز نفسه.
+  static Color onAccent(BuildContext c) => on(accent(c));
 
   /// لون التمييز لما يبقى هو النص أو الأيقونة على سطح الصفحة.
   /// على الفاتح بنغمّقه لحد ما يبقى مقروء، وعلى الغامق بنفتّحه لو كان غامق.

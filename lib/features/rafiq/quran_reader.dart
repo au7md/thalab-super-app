@@ -348,7 +348,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   showSelectedIcon: false,
                   style: SegmentedButton.styleFrom(
                     selectedBackgroundColor: _accent,
-                    selectedForegroundColor: Colors.white,
+                    selectedForegroundColor: ThalabPalette.on(_accent),
                   ),
                   segments: const [
                     ButtonSegment<String>(
@@ -1349,7 +1349,9 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
-                  color: _filter == i ? Colors.white : _textOf(context),
+                  color: _filter == i
+                      ? ThalabPalette.onAccent(context)
+                      : _textOf(context),
                 ),
               ),
             ),

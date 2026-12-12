@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
+import '../../core/design/tokens.dart';
 import '../../core/ui_kit.dart';
 import '../../core/adhkar_data.dart';
 
@@ -298,7 +299,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: ThalabTheme.foxOrange,
-                      foregroundColor: Colors.white,
+                      foregroundColor: ThalabPalette.on(ThalabTheme.foxOrange),
                     ),
                     onPressed: () {
                       Navigator.pop(ctx);
@@ -372,7 +373,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                 showSelectedIcon: false,
                 style: SegmentedButton.styleFrom(
                   selectedBackgroundColor: ThalabTheme.foxOrange,
-                  selectedForegroundColor: Colors.white,
+                  selectedForegroundColor:
+                      ThalabPalette.on(ThalabTheme.foxOrange),
                 ),
                 segments: const [
                   ButtonSegment<bool>(
@@ -409,7 +411,9 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: selected ? Colors.white : _textColor,
+                      color: selected
+                          ? ThalabPalette.on(ThalabTheme.foxOrange)
+                          : _textColor,
                     ),
                   ),
                   selected: selected,
@@ -492,7 +496,9 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: isSubSelected ? Colors.white : _textColor,
+                        color: isSubSelected
+                            ? ThalabPalette.on(ThalabTheme.foxOrangeLight)
+                            : _textColor,
                       ),
                     ),
                     selected: isSubSelected,

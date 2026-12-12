@@ -47,7 +47,6 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _innerBg => Theme.of(context).scaffoldBackgroundColor;
   Color get _borderColor =>
       _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
   Color get _textColor =>
@@ -256,9 +255,9 @@ class _TasbihScreenState extends State<TasbihScreen>
                   hintText:
                       'اكتب الذكر هنا (مثال: رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ)...',
                   filled: true,
-                  fillColor: _innerBg,
+                  fillColor: ThalabPalette.surfaceSunken(context),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(ThalabRadius.inner),
                     borderSide: BorderSide.none,
                   ),
                 ),
@@ -277,9 +276,10 @@ class _TasbihScreenState extends State<TasbihScreen>
                     label: Text('$t'),
                     selected: active,
                     selectedColor: ThalabPalette.accent(context),
-                    backgroundColor: _innerBg,
+                    backgroundColor: ThalabPalette.surfaceSunken(context),
                     labelStyle: TextStyle(
-                      color: active ? Colors.white : _textColor,
+                      color:
+                          active ? ThalabPalette.onAccent(context) : _textColor,
                       fontWeight: FontWeight.bold,
                     ),
                     onSelected: (_) => setSheetState(() => selectedTarget = t),
@@ -290,7 +290,7 @@ class _TasbihScreenState extends State<TasbihScreen>
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ThalabPalette.accent(context),
-                  foregroundColor: Colors.white,
+                  foregroundColor: ThalabPalette.onAccent(context),
                   minimumSize: const Size(0, 48),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -335,7 +335,8 @@ class _TasbihScreenState extends State<TasbihScreen>
       isScrollControlled: true,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(ThalabRadius.hero)),
       ),
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(
@@ -366,7 +367,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                   child: Text(
                     'الحالي: $_tasbihTarget',
                     style: TextStyle(
-                      color: ThalabPalette.accent(context),
+                      color: ThalabPalette.accentInk(context),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -388,13 +389,15 @@ class _TasbihScreenState extends State<TasbihScreen>
                       '$target تسبيحة',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: isSelected ? Colors.white : _textColor,
+                        color: isSelected
+                            ? ThalabPalette.onAccent(context)
+                            : _textColor,
                       ),
                     ),
                   ),
                   selected: isSelected,
                   selectedColor: ThalabPalette.accent(context),
-                  backgroundColor: _innerBg,
+                  backgroundColor: ThalabPalette.surfaceSunken(context),
                   onSelected: (_) async {
                     await _applyNewTarget(target);
                     if (ctx.mounted) Navigator.pop(ctx);
@@ -413,11 +416,11 @@ class _TasbihScreenState extends State<TasbihScreen>
                     decoration: InputDecoration(
                       hintText: 'أو اكتب هدفاً مخصصاً (مثل 70)...',
                       filled: true,
-                      fillColor: _innerBg,
+                      fillColor: ThalabPalette.surfaceSunken(context),
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 12),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(ThalabRadius.inner),
                         borderSide: BorderSide.none,
                       ),
                     ),
@@ -427,7 +430,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ThalabPalette.accent(context),
-                    foregroundColor: Colors.white,
+                    foregroundColor: ThalabPalette.onAccent(context),
                     minimumSize: const Size(84, 48),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14)),
@@ -512,8 +515,9 @@ class _TasbihScreenState extends State<TasbihScreen>
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color:
-                                          selected ? Colors.white : _textColor,
+                                      color: selected
+                                          ? ThalabPalette.onAccent(context)
+                                          : _textColor,
                                     ),
                                   ),
                                   selected: selected,

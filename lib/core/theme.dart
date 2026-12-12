@@ -11,7 +11,7 @@ import 'page_transitions.dart';
 enum ThalabAccentPreset {
   foxOrange('برتقالي الثعلب', Color(0xFFE86A17), Color(0xFFFF8C3B)),
   royalBlue('الأزرق الملكي', Color(0xFF2563EB), Color(0xFF60A5FA)),
-  emerald('الأخضر الزمردي', Color(0xFF059669), Color(0xFF34D399)),
+  emerald('الأخضر الزمردي', Color(0xFF047857), Color(0xFF34D399)),
   amethyst('البنفسجي الفاخر', Color(0xFF7C3AED), Color(0xFFA78BFA)),
   crimson('الياقوتي الدافئ', Color(0xFFE11D48), Color(0xFFFB7185));
 

@@ -728,7 +728,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: ThalabPalette.accent(context),
-                foregroundColor: Colors.white,
+                foregroundColor: ThalabPalette.onAccent(context),
                 elevation: 0,
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
@@ -740,7 +740,8 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
               },
               child: Text('تطبيق',
                   style: ThalabType.bodySm.copyWith(
-                      fontWeight: FontWeight.w900, color: Colors.white)),
+                      fontWeight: FontWeight.w900,
+                      color: ThalabPalette.onAccent(context))),
             ),
           ),
         ],
@@ -976,7 +977,7 @@ class _Segmented extends StatelessWidget {
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
                       color: i == selected
-                          ? Colors.white
+                          ? ThalabPalette.onAccent(context)
                           : ThalabPalette.ink(context),
                     ),
                   ),

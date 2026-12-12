@@ -272,7 +272,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 start: -14,
                 bottom: -18,
                 child: Icon(c.icon,
-                    size: 130, color: Colors.white.withValues(alpha: 0.14)),
+                    size: 130,
+                    color: ThalabPalette.on(c.color).withValues(alpha: 0.16)),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,10 +283,12 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
+                          color:
+                              ThalabPalette.on(c.color).withValues(alpha: 0.22),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(c.icon, color: Colors.white, size: 22),
+                        child: Icon(c.icon,
+                            color: ThalabPalette.on(c.color), size: 22),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -293,8 +296,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                           c.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: ThalabPalette.on(c.color),
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
                           ),
@@ -306,7 +309,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   Text(
                     c.subtitle,
                     style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
+                        color:
+                            ThalabPalette.on(c.color).withValues(alpha: 0.88),
                         fontSize: 13),
                   ),
                   const SizedBox(height: 12),
@@ -314,13 +318,13 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: ThalabPalette.on(c.color).withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
                       'الآن · $done من ${c.items.length}',
-                      style: const TextStyle(
-                          color: Colors.white,
+                      style: TextStyle(
+                          color: ThalabPalette.on(c.color),
                           fontSize: 12,
                           fontWeight: FontWeight.w800),
                     ),
