@@ -646,12 +646,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     }
   }
 
-  List<String> _sunnahChips(String key) => switch (key) {
-        'fajr' => const ['سنة قبلية 2'],
-        'dhuhr' => const ['سنة قبلية 4', 'سنة بعدية 2'],
-        'asr' => const ['لا سنة راتبة قبلها أو بعدها'],
-        'maghrib' => const ['سنة بعدية 2'],
-        _ => const ['سنة بعدية 2'],
+  /// السنن الرواتب التابعة لكل فرض، بجملة واحدة مفهومة بدل أرقام
+  /// ملزوقة في شرايب («سنة قبلية 2») كانت بتتقري كأنها زرار إضافة.
+  String _sunnahLine(String key) => switch (key) {
+        'fajr' => 'السنة: ركعتان قبل الفرض',
+        'dhuhr' => 'السنة: أربع ركعات قبل الفرض وركعتان بعده',
+        'asr' => 'مفيش سنة راتبة قبل العصر أو بعده',
+        'maghrib' => 'السنة: ركعتان بعد الفرض',
+        _ => 'السنة: ركعتان بعد الفرض، والوتر بعدها',
       };
 
   String _prayerDescription(String key) => switch (key) {
@@ -736,109 +738,97 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             width: isNext ? 1.6 : 1.2,
           ),
         ),
-        child: Stack(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PositionedDirectional(
-              start: -12,
-              bottom: -18,
-              child: Icon(d.icon,
-                  size: 110, color: accent.withValues(alpha: 0.12)),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: pal.accent.withValues(alpha: 0.14),
-                        shape: BoxShape.circle,
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: pal.accent.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(d.icon, color: accent, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        d.name,
+                        style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w900,
+                            color: fg),
                       ),
-                      child: Icon(d.icon, color: accent, size: 22),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            d.name,
-                            style: TextStyle(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w900,
-                                color: fg),
+                      const SizedBox(height: 2),
+                      Text(d.fard,
+                          style: TextStyle(fontSize: 11.5, color: muted)),
+                    ],
+                  ),
+                ),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          formatPrayerTime(d.time),
+                          maxLines: 1,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: isNext ? Colors.white : pal.accent,
                           ),
-                          const SizedBox(height: 2),
-                          Text(d.fard,
-                              style: TextStyle(fontSize: 11.5, color: muted)),
-                        ],
+                        ),
                       ),
-                    ),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              formatPrayerTime(d.time),
-                              maxLines: 1,
+                      // خانة ثابتة تحت الوقت: الأرقام تفضل على خط واحد في كل الكروت
+                      if (isNext) ...[
+                        const SizedBox(height: 4),
+                        SizedBox(
+                          height: 20,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 9, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: pal.accent,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Text(
+                              'القادمة',
                               style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                color: isNext ? Colors.white : pal.accent,
-                              ),
+                                  color: Colors.white,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w900),
                             ),
                           ),
-                          // خانة ثابتة تحت الوقت: الأرقام تفضل على خط واحد في كل الكروت
-                          if (isNext) ...[
-                            const SizedBox(height: 4),
-                            SizedBox(
-                              height: 20,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 9, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: pal.accent,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Text(
-                                  'القادمة',
-                                  style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w900),
-                                ),
-                              ),
-                            ),
-                          ] else
-                            const SizedBox(height: 24),
-                        ],
-                      ),
-                    ),
-                  ],
+                        ),
+                      ] else
+                        const SizedBox(height: 24),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  _prayerDescription(d.key),
-                  style: TextStyle(fontSize: 12.5, height: 1.6, color: muted),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              _prayerDescription(d.key),
+              style: TextStyle(fontSize: 12.5, height: 1.6, color: muted),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _pill(
+                  'من ${formatPrayerTime(d.time)} ${_windowEndLabel(d.key)}$endText',
+                  accent,
+                  isNext,
                 ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _pill(
-                      'من ${formatPrayerTime(d.time)} ${_windowEndLabel(d.key)}$endText',
-                      accent,
-                      isNext,
-                    ),
-                    for (final c in _sunnahChips(d.key))
-                      _pill(c, accent, isNext,
-                          icon: Icons.add_circle_outline_rounded),
-                  ],
-                ),
+                _pill(_sunnahLine(d.key), accent, isNext),
               ],
             ),
           ],
