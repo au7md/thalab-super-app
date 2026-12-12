@@ -642,6 +642,7 @@ Future<void> showQueueSheet(BuildContext context) {
                                   children: [
                                     if (!isCur)
                                       IconButton(
+                                        tooltip: 'إزالة من قائمة التشغيل',
                                         icon: const Icon(Icons.close_rounded, size: 20),
                                         onPressed: () => c.removeFromQueueAt(i),
                                       ),
@@ -741,6 +742,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                 Row(
                   children: [
                     IconButton(
+                      tooltip: 'إغلاق',
                       icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 32),
                       onPressed: () => Navigator.pop(context),
                     ),
@@ -784,19 +786,23 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton(
+                      tooltip: 'المفضلة',
                       icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                           color: isFav ? Colors.redAccent : thalabMuted(context)),
                       onPressed: () => c.toggleFavorite(t.id),
                     ),
                     IconButton(
+                      tooltip: 'إضافة إلى قائمة تشغيل',
                       icon: Icon(Icons.playlist_add_rounded, color: ThalabTheme.foxOrange),
                       onPressed: () => showAddToPlaylistSheet(context, <ThalabAudioTrack>[t]),
                     ),
                     IconButton(
+                      tooltip: 'مشاركة',
                       icon: Icon(Icons.share_rounded, color: thalabMuted(context)),
                       onPressed: () => Share.shareXFiles([XFile(t.path)]),
                     ),
                     IconButton(
+                      tooltip: 'معلومات المقطع',
                       icon: Icon(Icons.info_outline_rounded, color: thalabMuted(context)),
                       onPressed: () => showTrackInfo(context, t),
                     ),
@@ -948,10 +954,12 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         IconButton(
+          tooltip: 'التشغيل العشوائي',
           icon: Icon(Icons.shuffle_rounded, color: c.shuffle ? ThalabTheme.foxOrange : thalabMuted(context)),
           onPressed: c.toggleShuffle,
         ),
         IconButton(
+          tooltip: 'المقطع السابق',
           iconSize: 38,
           icon: const Icon(Icons.skip_previous_rounded),
           onPressed: c.previous,
@@ -982,11 +990,13 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
           ),
         ),
         IconButton(
+          tooltip: 'المقطع التالي',
           iconSize: 38,
           icon: const Icon(Icons.skip_next_rounded),
           onPressed: () => c.next(),
         ),
         IconButton(
+          tooltip: 'تكرار التشغيل',
           icon: Icon(repeatIcon, color: c.repeat != RepeatMode.off ? ThalabTheme.foxOrange : thalabMuted(context)),
           onPressed: c.cycleRepeat,
         ),
