@@ -11,6 +11,7 @@ import '../../core/prayer_calc.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/design/tokens.dart';
 import '../../core/theme.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
@@ -305,7 +306,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           IconButton(
             tooltip: 'مركز الإشعارات وتخصيص الأذان',
             icon: Icon(Icons.notifications_active_rounded,
-                color: ThalabTheme.foxOrange),
+                color: ThalabPalette.accent(context)),
             onPressed: () => AppRoutes.push(context, AppRoute.notificationsHub),
           ),
         ],
@@ -356,7 +357,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       padding: const EdgeInsets.fromLTRB(4, 20, 4, 12),
       child: Row(
         children: [
-          Icon(icon, color: ThalabTheme.foxOrange, size: 18),
+          Icon(icon, color: ThalabPalette.accent(context), size: 18),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
@@ -376,8 +377,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    ThalabTheme.foxOrange.withValues(alpha: 0.35),
-                    ThalabTheme.foxOrange.withValues(alpha: 0.0),
+                    ThalabPalette.accent(context).withValues(alpha: 0.35),
+                    ThalabPalette.accent(context).withValues(alpha: 0.0),
                   ],
                   begin: AlignmentDirectional.centerStart,
                   end: AlignmentDirectional.centerEnd,

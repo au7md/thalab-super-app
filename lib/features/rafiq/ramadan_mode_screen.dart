@@ -15,7 +15,6 @@ import '../../core/design/tokens.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/prayer_calc.dart';
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 
 const int ramadanPagesTotal = 604;
@@ -175,7 +174,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       appBar: AppBar(title: const Text('وضع رمضان')),
       body: !_loaded
           ? Center(
-              child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+              child: CircularProgressIndicator(
+                  color: ThalabPalette.accent(context)))
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
               children: [
@@ -243,8 +243,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
           Row(
             children: [
               Expanded(
-                  child: _timeTile(
-                      'الإمساك (الفجر)', _fmt(pt.fajr), ThalabTheme.foxOrange)),
+                  child: _timeTile('الإمساك (الفجر)', _fmt(pt.fajr),
+                      ThalabPalette.accent(context))),
               const SizedBox(width: 10),
               Expanded(
                   child: _timeTile('الإفطار (المغرب)', _fmt(pt.maghrib),
@@ -323,8 +323,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             child: LinearProgressIndicator(
               value: (dayNo / ramadanDaysCount).clamp(0.0, 1.0).toDouble(),
               minHeight: 6,
-              backgroundColor: ThalabTheme.foxOrange.withValues(alpha: 0.14),
-              valueColor: AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
+              backgroundColor:
+                  ThalabPalette.accent(context).withValues(alpha: 0.14),
+              valueColor:
+                  AlwaysStoppedAnimation<Color>(ThalabPalette.accent(context)),
             ),
           ),
           const SizedBox(height: 14),
@@ -332,7 +334,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: ThalabTheme.foxOrange,
+                backgroundColor: ThalabPalette.accent(context),
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14)),

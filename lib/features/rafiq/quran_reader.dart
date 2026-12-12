@@ -850,7 +850,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                       gradient: LinearGradient(
                         colors: [
                           _accent.withValues(alpha: 0.16),
-                          ThalabTheme.foxOrangeLight.withValues(alpha: 0.08),
+                          ThalabPalette.accentBright(context)
+                              .withValues(alpha: 0.08),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(16),
@@ -1274,7 +1275,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
                     amiriTitle: true,
                     meta: surahs[i].subtitle,
                     trailing: 'ص ${surahs[i].page}',
-                    accent: ThalabTheme.foxOrange,
+                    accent: ThalabPalette.accent(context),
                     current: false,
                     textColor: _textOf(context),
                     mutedColor: thalabMuted(context),
@@ -1353,12 +1354,13 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(
                 color: _filter == i
-                    ? ThalabTheme.foxOrange
+                    ? ThalabPalette.accent(context)
                     : Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color:
-                      _filter == i ? ThalabTheme.foxOrange : _borderOf(context),
+                  color: _filter == i
+                      ? ThalabPalette.accent(context)
+                      : _borderOf(context),
                 ),
               ),
               child: Text(
@@ -1404,7 +1406,8 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+                      color:
+                          ThalabPalette.accent(context).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -1412,7 +1415,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
-                        color: ThalabTheme.foxOrange,
+                        color: ThalabPalette.accent(context),
                       ),
                     ),
                   ),
@@ -1479,7 +1482,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                ThalabTheme.foxOrange.withValues(alpha: 0.14),
+                ThalabPalette.accent(context).withValues(alpha: 0.14),
                 Theme.of(context).cardColor
               ],
               begin: Alignment.topRight,
@@ -1487,7 +1490,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
             ),
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-                color: ThalabTheme.foxOrange.withValues(alpha: 0.25)),
+                color: ThalabPalette.accent(context).withValues(alpha: 0.25)),
           ),
           child: Row(
             children: [
@@ -1583,7 +1586,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
           child: Row(
             children: [
               Icon(Icons.lightbulb_outline_rounded,
-                  color: ThalabTheme.foxOrange, size: 20),
+                  color: ThalabPalette.accent(context), size: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -1613,7 +1616,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: ThalabTheme.foxOrange),
+            Icon(icon, size: 14, color: ThalabPalette.accent(context)),
             const SizedBox(width: 6),
             Text(
               text,
@@ -1648,7 +1651,7 @@ class _QuranSmartSearchDelegate extends SearchDelegate<void> {
       if (query.isNotEmpty)
         IconButton(
           tooltip: 'مسح',
-          icon: Icon(Icons.clear_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.clear_rounded, color: ThalabPalette.accent(context)),
           onPressed: () => query = '',
         ),
     ];

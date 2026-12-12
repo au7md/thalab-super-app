@@ -34,8 +34,10 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
   Color get _innerBg => Theme.of(context).scaffoldBackgroundColor;
-  Color get _borderColor => _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
-  Color get _textColor => _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+  Color get _borderColor =>
+      _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
+  Color get _textColor =>
+      _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
   static const List<String> _tabs = [
     'الصباح',
@@ -105,7 +107,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
   Future<void> _persistProgress() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('adhkar_progress_date', _todayDateKey);
-    final encoded = _progress.entries.map((e) => '${e.key}:${e.value}').toList();
+    final encoded =
+        _progress.entries.map((e) => '${e.key}:${e.value}').toList();
     await prefs.setStringList('adhkar_progress_items', encoded);
     final totalDone = _progress.values.where((v) => v > 0).length;
     await prefs.setInt('adhkar_completed_today', totalDone);
@@ -269,7 +272,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             Text(
               item.meaning,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 15.5, height: 1.7, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                  fontSize: 15.5, height: 1.7, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 18),
             Row(
@@ -277,13 +281,15 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () {
-                      Clipboard.setData(ClipboardData(text: '${item.name}: ${item.meaning}'));
+                      Clipboard.setData(
+                          ClipboardData(text: '${item.name}: ${item.meaning}'));
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('تم نسخ الاسم ومعناه')),
                       );
                     },
-                    icon: Icon(Icons.copy_rounded, color: ThalabTheme.foxOrange),
+                    icon:
+                        Icon(Icons.copy_rounded, color: ThalabTheme.foxOrange),
                     label: const Text('نسخ'),
                   ),
                 ),
@@ -296,7 +302,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                     ),
                     onPressed: () {
                       Navigator.pop(ctx);
-                      Share.share('من أسماء الله الحسنى: ﴿${item.name}﴾\n${item.meaning}');
+                      Share.share(
+                          'من أسماء الله الحسنى: ﴿${item.name}﴾\n${item.meaning}');
                     },
                     icon: const Icon(Icons.share_rounded),
                     label: const Text('مشاركة'),
@@ -313,7 +320,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
   /// المجموعة الحالية: أذكار اليوم (0-4) أو المكتبة (5-8).
   bool get _inDailyGroup => _selectedTab <= 4;
 
-  List<int> _groupTabs() => _inDailyGroup ? const [0, 1, 2, 3, 4] : const [5, 6, 7, 8];
+  List<int> _groupTabs() =>
+      _inDailyGroup ? const [0, 1, 2, 3, 4] : const [5, 6, 7, 8];
 
   void _selectTab(int idx) {
     setState(() {
@@ -341,7 +349,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
       }
     }
 
-    return Scaffold(backgroundColor: Colors.transparent, 
+    return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(isNamesTab ? 'أسماء الله الحسنى' : 'الأذكار وحصن المسلم'),
         actions: [
@@ -368,12 +377,14 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                 segments: const [
                   ButtonSegment<bool>(
                     value: true,
-                    label: Text('أذكار اليوم', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: Text('أذكار اليوم',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
                     icon: Icon(Icons.wb_sunny_outlined),
                   ),
                   ButtonSegment<bool>(
                     value: false,
-                    label: Text('المكتبة', style: TextStyle(fontWeight: FontWeight.bold)),
+                    label: Text('المكتبة',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
                     icon: Icon(Icons.auto_stories_outlined),
                   ),
                 ],
@@ -432,8 +443,10 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                 hintText: isNamesTab
                     ? 'ابحث باسم من أسماء الله أو معناه...'
                     : 'ابحث في الأذكار أو الأدعية أو الأبواب...',
-                hintStyle: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
-                prefixIcon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
+                hintStyle:
+                    TextStyle(fontSize: 12.5, color: thalabMuted(context)),
+                prefixIcon:
+                    Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
                         icon: const Icon(Icons.clear_rounded, size: 18),
@@ -448,7 +461,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                     : null,
                 filled: true,
                 fillColor: _cardBg,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 14),
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 0, horizontal: 14),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                   borderSide: BorderSide(color: _borderColor),
@@ -464,7 +478,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             SizedBox(
               height: 40,
               child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 scrollDirection: Axis.horizontal,
                 itemCount: _hisnSubChapters().length,
                 separatorBuilder: (_, __) => const SizedBox(width: 6),
@@ -514,7 +529,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                     end: Alignment.bottomLeft,
                   ),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.3)),
+                  border: Border.all(
+                      color: ThalabTheme.foxOrange.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
@@ -534,7 +550,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                             (items.isNotEmpty && completedCount == items.length)
                                 ? 'أحسنت، أتممت هذا القسم'
                                 : 'المنجز اليوم $completedCount من ${items.length}',
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+                            style: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w800),
                           ),
                           const SizedBox(height: 8),
                           ClipRRect(
@@ -542,7 +559,9 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                             child: TweenAnimationBuilder<double>(
                               tween: Tween<double>(
                                 begin: 0,
-                                end: items.isEmpty ? 0.0 : completedCount / items.length,
+                                end: items.isEmpty
+                                    ? 0.0
+                                    : completedCount / items.length,
                               ),
                               duration: const Duration(milliseconds: 600),
                               curve: Curves.easeOutCubic,
@@ -550,8 +569,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                 value: v,
                                 minHeight: 7,
                                 backgroundColor: _borderColor,
-                                valueColor:
-                                    AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                    ThalabTheme.foxOrange),
                               ),
                             ),
                           ),
@@ -560,13 +579,16 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                     ),
                     const SizedBox(width: 12),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
                         color: ThalabTheme.foxOrange.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        items.isEmpty ? '0/0' : '${_currentCardIndex + 1}/${items.length}',
+                        items.isEmpty
+                            ? '0/0'
+                            : '${_currentCardIndex + 1}/${items.length}',
                         style: TextStyle(
                           fontSize: 12,
                           color: ThalabTheme.foxOrange,
@@ -588,21 +610,25 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                               ? 'لم تُضف أي أذكار للمفضلة بعد — اضغط على أيقونة القلب لحفظ الذكر'
                               : 'لا توجد نتائج مطابقة لبحثك',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: thalabMuted(context), fontSize: 14),
+                          style: TextStyle(
+                              color: thalabMuted(context), fontSize: 14),
                         ),
                       ),
                     )
                   : PageView.builder(
                       controller: _pageController,
                       itemCount: items.length,
-                      onPageChanged: (idx) => setState(() => _currentCardIndex = idx),
+                      onPageChanged: (idx) =>
+                          setState(() => _currentCardIndex = idx),
                       itemBuilder: (context, index) {
                         final item = items[index];
                         final key = _keyFor(_selectedTab, item.text);
                         final currentCount = _progress[key] ?? 0;
-                        final remaining = (item.count - currentCount).clamp(0, item.count);
+                        final remaining =
+                            (item.count - currentCount).clamp(0, item.count);
                         final isDone = remaining == 0;
-                        final isFav = _favoriteKeys.contains(item.text.hashCode.toString());
+                        final isFav = _favoriteKeys
+                            .contains(item.text.hashCode.toString());
 
                         return Padding(
                           padding: const EdgeInsets.fromLTRB(6, 4, 6, 18),
@@ -613,7 +639,9 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                               padding: const EdgeInsets.all(20),
                               decoration: BoxDecoration(
                                 color: isDone
-                                    ? (_isDark ? const Color(0xFF162B22) : const Color(0xFFF1F9F4))
+                                    ? (_isDark
+                                        ? const Color(0xFF162B22)
+                                        : const Color(0xFFF1F9F4))
                                     : _cardBg,
                                 borderRadius: BorderRadius.circular(28),
                                 border: Border.all(
@@ -624,7 +652,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: _isDark ? 0.18 : 0.04),
+                                    color: Colors.black.withValues(
+                                        alpha: _isDark ? 0.18 : 0.04),
                                     blurRadius: 16,
                                     offset: const Offset(0, 6),
                                   ),
@@ -633,15 +662,18 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                               child: Column(
                                 children: [
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Flexible(
                                         child: Container(
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 12, vertical: 5),
                                           decoration: BoxDecoration(
-                                            color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
-                                            borderRadius: BorderRadius.circular(14),
+                                            color: ThalabTheme.foxOrange
+                                                .withValues(alpha: 0.12),
+                                            borderRadius:
+                                                BorderRadius.circular(14),
                                           ),
                                           child: Text(
                                             item.subChapter.isNotEmpty
@@ -661,22 +693,27 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           IconButton(
-                                            tooltip: isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
+                                            tooltip: isFav
+                                                ? 'إزالة من المفضلة'
+                                                : 'إضافة للمفضلة',
                                             icon: Icon(
                                               isFav
                                                   ? Icons.favorite_rounded
-                                                  : Icons.favorite_border_rounded,
+                                                  : Icons
+                                                      .favorite_border_rounded,
                                               size: 20,
                                               color: isFav
                                                   ? Colors.redAccent
                                                   : thalabMuted(context),
                                             ),
-                                            onPressed: () => _toggleFavorite(item.text),
+                                            onPressed: () =>
+                                                _toggleFavorite(item.text),
                                           ),
                                           IconButton(
                                             tooltip: 'مشاركة الذكر',
                                             icon: Icon(Icons.share_rounded,
-                                                size: 19, color: thalabMuted(context)),
+                                                size: 19,
+                                                color: thalabMuted(context)),
                                             onPressed: () {
                                               Share.share(
                                                 '${item.text}\n\n(${item.reference}) — تطبيق الثعلب',
@@ -686,13 +723,18 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                           IconButton(
                                             tooltip: 'نسخ الذكر',
                                             icon: Icon(Icons.copy_rounded,
-                                                size: 19, color: thalabMuted(context)),
+                                                size: 19,
+                                                color: thalabMuted(context)),
                                             onPressed: () {
-                                              Clipboard.setData(ClipboardData(text: item.text));
-                                              ScaffoldMessenger.of(context).showSnackBar(
+                                              Clipboard.setData(ClipboardData(
+                                                  text: item.text));
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
                                                 const SnackBar(
-                                                  content: Text('تم نسخ الذكر بنجاح'),
-                                                  duration: Duration(seconds: 1),
+                                                  content: Text(
+                                                      'تم نسخ الذكر بنجاح'),
+                                                  duration:
+                                                      Duration(seconds: 1),
                                                 ),
                                               );
                                             },
@@ -723,7 +765,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                                 horizontal: 14, vertical: 8),
                                             decoration: BoxDecoration(
                                               color: _innerBg,
-                                              borderRadius: BorderRadius.circular(14),
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
                                             ),
                                             child: Text(
                                               item.reference,
@@ -745,30 +788,42 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                       if (index > 0)
                                         IconButton(
                                           tooltip: 'السابق',
-                                          icon: Icon(Icons.arrow_back_ios_new_rounded,
+                                          icon: Icon(
+                                              Icons.arrow_back_ios_new_rounded,
                                               color: ThalabTheme.foxOrange),
                                           onPressed: () {
                                             _pageController.previousPage(
-                                              duration: const Duration(milliseconds: 280),
+                                              duration: const Duration(
+                                                  milliseconds: 280),
                                               curve: Curves.easeOut,
                                             );
                                           },
                                         ),
                                       Expanded(
                                         child: Container(
-                                          constraints: const BoxConstraints(minHeight: 66),
-                                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                                          constraints: const BoxConstraints(
+                                              minHeight: 66),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 12),
                                           decoration: BoxDecoration(
                                             gradient: LinearGradient(
                                               colors: isDone
-                                                  ? const [Color(0xFF2E9E6B), Color(0xFF238558)]
-                                                  : [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+                                                  ? const [
+                                                      Color(0xFF2E9E6B),
+                                                      Color(0xFF238558)
+                                                    ]
+                                                  : [
+                                                      ThalabTheme.foxOrange,
+                                                      ThalabTheme.foxOrangeLight
+                                                    ],
                                             ),
-                                            borderRadius: BorderRadius.circular(22),
+                                            borderRadius:
+                                                BorderRadius.circular(22),
                                             boxShadow: [
                                               BoxShadow(
                                                 color: (isDone
-                                                        ? const Color(0xFF2E9E6B)
+                                                        ? const Color(
+                                                            0xFF2E9E6B)
                                                         : ThalabTheme.foxOrange)
                                                     .withValues(alpha: 0.28),
                                                 blurRadius: 14,
@@ -784,23 +839,29 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                                 child: Stack(
                                                   alignment: Alignment.center,
                                                   children: [
-                                                    TweenAnimationBuilder<double>(
+                                                    TweenAnimationBuilder<
+                                                        double>(
                                                       tween: Tween<double>(
                                                         begin: 0,
                                                         end: item.count == 0
                                                             ? 0.0
-                                                            : currentCount / item.count,
+                                                            : currentCount /
+                                                                item.count,
                                                       ),
-                                                      duration: const Duration(milliseconds: 260),
+                                                      duration: const Duration(
+                                                          milliseconds: 260),
                                                       curve: Curves.easeOut,
                                                       builder: (_, v, __) =>
                                                           CircularProgressIndicator(
                                                         value: v,
                                                         strokeWidth: 4,
-                                                        backgroundColor:
-                                                            Colors.white.withValues(alpha: 0.25),
+                                                        backgroundColor: Colors
+                                                            .white
+                                                            .withValues(
+                                                                alpha: 0.25),
                                                         valueColor:
-                                                            const AlwaysStoppedAnimation<Color>(
+                                                            const AlwaysStoppedAnimation<
+                                                                    Color>(
                                                                 Colors.white),
                                                       ),
                                                     ),
@@ -808,7 +869,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                                       '$currentCount',
                                                       style: const TextStyle(
                                                         color: Colors.white,
-                                                        fontWeight: FontWeight.w900,
+                                                        fontWeight:
+                                                            FontWeight.w900,
                                                         fontSize: 14,
                                                       ),
                                                     ),
@@ -818,8 +880,10 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                               const SizedBox(width: 12),
                                               Expanded(
                                                 child: Column(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
                                                       isDone
@@ -828,7 +892,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                                       style: const TextStyle(
                                                         color: Colors.white,
                                                         fontSize: 13.5,
-                                                        fontWeight: FontWeight.w800,
+                                                        fontWeight:
+                                                            FontWeight.w800,
                                                       ),
                                                     ),
                                                     const SizedBox(height: 2),
@@ -837,7 +902,9 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                                           ? 'بارك الله فيك'
                                                           : 'المتبقي: $remaining من ${item.count}',
                                                       style: TextStyle(
-                                                        color: Colors.white.withValues(alpha: 0.88),
+                                                        color: Colors.white
+                                                            .withValues(
+                                                                alpha: 0.88),
                                                         fontSize: 11.5,
                                                       ),
                                                     ),
@@ -858,11 +925,13 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                                       if (index + 1 < items.length)
                                         IconButton(
                                           tooltip: 'التالي',
-                                          icon: Icon(Icons.arrow_forward_ios_rounded,
+                                          icon: Icon(
+                                              Icons.arrow_forward_ios_rounded,
                                               color: ThalabTheme.foxOrange),
                                           onPressed: () {
                                             _pageController.nextPage(
-                                              duration: const Duration(milliseconds: 280),
+                                              duration: const Duration(
+                                                  milliseconds: 280),
                                               curve: Curves.easeOut,
                                             );
                                           },
@@ -887,7 +956,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     final q = _normalize(_searchQuery);
     final filtered = AdhkarRepository.namesOfAllah.where((n) {
       if (q.isEmpty) return true;
-      return _normalize(n.name).contains(q) || _normalize(n.meaning).contains(q);
+      return _normalize(n.name).contains(q) ||
+          _normalize(n.meaning).contains(q);
     }).toList();
 
     return GridView.builder(

@@ -281,7 +281,7 @@ class _QuranScreenState extends State<QuranScreen>
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w900,
-                color: ThalabTheme.foxOrange,
+                color: ThalabPalette.accent(context),
               ),
             ),
             const SizedBox(height: 2),
@@ -408,7 +408,7 @@ class _QuranScreenState extends State<QuranScreen>
                                 strokeWidth: 9,
                                 backgroundColor: _borderColor,
                                 valueColor: AlwaysStoppedAnimation<Color>(
-                                    ThalabTheme.foxOrange),
+                                    ThalabPalette.accent(context)),
                               ),
                             ),
                           ),
@@ -468,7 +468,7 @@ class _QuranScreenState extends State<QuranScreen>
                           ),
                         ),
                         selected: selected,
-                        selectedColor: ThalabTheme.foxOrange,
+                        selectedColor: ThalabPalette.accent(context),
                         backgroundColor: _innerBg,
                         side: BorderSide(color: _borderColor),
                         onSelected: (_) async {
@@ -488,7 +488,8 @@ class _QuranScreenState extends State<QuranScreen>
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            ThalabTheme.foxOrange.withValues(alpha: 0.16),
+                            ThalabPalette.accent(context)
+                                .withValues(alpha: 0.16),
                             _innerBg,
                           ],
                           begin: Alignment.topRight,
@@ -496,8 +497,8 @@ class _QuranScreenState extends State<QuranScreen>
                         ),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
-                            color:
-                                ThalabTheme.foxOrange.withValues(alpha: 0.3)),
+                            color: ThalabPalette.accent(context)
+                                .withValues(alpha: 0.3)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -521,7 +522,7 @@ class _QuranScreenState extends State<QuranScreen>
                             ),
                           ),
                           Icon(Icons.arrow_back_rounded,
-                              color: ThalabTheme.foxOrange),
+                              color: ThalabPalette.accent(context)),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
@@ -549,7 +550,7 @@ class _QuranScreenState extends State<QuranScreen>
                       Expanded(
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: ThalabTheme.foxOrange,
+                            backgroundColor: ThalabPalette.accent(context),
                             foregroundColor: Colors.white,
                             minimumSize: const Size(0, 50),
                             shape: RoundedRectangleBorder(
@@ -629,7 +630,7 @@ class _QuranScreenState extends State<QuranScreen>
                   final surahNum = quran.getPageData(p).first['surah'] as int;
                   return ActionChip(
                     avatar: Icon(Icons.bookmark_rounded,
-                        size: 16, color: ThalabTheme.foxOrange),
+                        size: 16, color: ThalabPalette.accent(context)),
                     label: Text('ص $p (${quran.getSurahNameArabic(surahNum)})'),
                     onPressed: () {
                       Navigator.pop(context);
@@ -747,7 +748,7 @@ class _QuranScreenState extends State<QuranScreen>
                 child: const Text('إلغاء')),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: ThalabTheme.foxOrange,
+                backgroundColor: ThalabPalette.accent(context),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14)),
@@ -843,7 +844,7 @@ class _QuranScreenState extends State<QuranScreen>
       margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
-        color: ThalabTheme.foxOrange.withValues(alpha: 0.10),
+        color: ThalabPalette.accent(context).withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -852,7 +853,7 @@ class _QuranScreenState extends State<QuranScreen>
             width: 16,
             height: 16,
             child: CircularProgressIndicator(
-                strokeWidth: 2, color: ThalabTheme.foxOrange),
+                strokeWidth: 2, color: ThalabPalette.accent(context)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -947,14 +948,17 @@ class _QuranScreenState extends State<QuranScreen>
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+            colors: [
+              ThalabPalette.accent(context),
+              ThalabPalette.accentBright(context)
+            ],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: ThalabTheme.foxOrange.withValues(alpha: 0.2),
+              color: ThalabPalette.accent(context).withValues(alpha: 0.2),
               blurRadius: 12,
               offset: const Offset(0, 5),
             ),
@@ -970,7 +974,7 @@ class _QuranScreenState extends State<QuranScreen>
                   decoration: const BoxDecoration(
                       color: Colors.white, shape: BoxShape.circle),
                   child: Icon(Icons.play_arrow_rounded,
-                      color: ThalabTheme.foxOrange, size: 24),
+                      color: ThalabPalette.accent(context), size: 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1079,10 +1083,10 @@ class _QuranScreenState extends State<QuranScreen>
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: selected ? ThalabTheme.foxOrange : _cardBg,
+            color: selected ? ThalabPalette.accent(context) : _cardBg,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-                color: selected ? ThalabTheme.foxOrange : _borderColor),
+                color: selected ? ThalabPalette.accent(context) : _borderColor),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1237,7 +1241,7 @@ class _QuranScreenState extends State<QuranScreen>
             meta:
                 'يبدأ من سورة ${quran.getSurahNameArabic(firstSurah)} • آية $firstVerse',
             trailing: 'ص $page',
-            accent: ThalabTheme.foxOrange,
+            accent: ThalabPalette.accent(context),
             current: juzNum == juzNow,
             textColor: _textColor,
             mutedColor: thalabMuted(context),

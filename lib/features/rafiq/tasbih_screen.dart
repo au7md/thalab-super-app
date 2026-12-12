@@ -276,7 +276,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                   return ChoiceChip(
                     label: Text('$t'),
                     selected: active,
-                    selectedColor: ThalabTheme.foxOrange,
+                    selectedColor: ThalabPalette.accent(context),
                     backgroundColor: _innerBg,
                     labelStyle: TextStyle(
                       color: active ? Colors.white : _textColor,
@@ -289,7 +289,7 @@ class _TasbihScreenState extends State<TasbihScreen>
               const SizedBox(height: 16),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: ThalabTheme.foxOrange,
+                  backgroundColor: ThalabPalette.accent(context),
                   foregroundColor: Colors.white,
                   minimumSize: const Size(0, 48),
                   shape: RoundedRectangleBorder(
@@ -359,13 +359,14 @@ class _TasbihScreenState extends State<TasbihScreen>
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+                    color:
+                        ThalabPalette.accent(context).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     'الحالي: $_tasbihTarget',
                     style: TextStyle(
-                      color: ThalabTheme.foxOrange,
+                      color: ThalabPalette.accent(context),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -392,7 +393,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                     ),
                   ),
                   selected: isSelected,
-                  selectedColor: ThalabTheme.foxOrange,
+                  selectedColor: ThalabPalette.accent(context),
                   backgroundColor: _innerBg,
                   onSelected: (_) async {
                     await _applyNewTarget(target);
@@ -425,7 +426,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                 const SizedBox(width: 10),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: ThalabTheme.foxOrange,
+                    backgroundColor: ThalabPalette.accent(context),
                     foregroundColor: Colors.white,
                     minimumSize: const Size(84, 48),
                     shape: RoundedRectangleBorder(
@@ -468,7 +469,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                   ? Icons.vibration_rounded
                   : Icons.smartphone_rounded,
               color: _vibrationEnabled
-                  ? ThalabTheme.foxOrange
+                  ? ThalabPalette.accent(context)
                   : thalabMuted(context),
             ),
             onPressed: () async {
@@ -480,7 +481,7 @@ class _TasbihScreenState extends State<TasbihScreen>
           IconButton(
             tooltip: 'إضافة ذكر مخصص',
             icon: Icon(Icons.add_circle_outline_rounded,
-                color: ThalabTheme.foxOrange),
+                color: ThalabPalette.accent(context)),
             onPressed: _openAddCustomPhraseDialog,
           ),
         ],
@@ -516,13 +517,13 @@ class _TasbihScreenState extends State<TasbihScreen>
                                     ),
                                   ),
                                   selected: selected,
-                                  selectedColor: ThalabTheme.foxOrange,
+                                  selectedColor: ThalabPalette.accent(context),
                                   backgroundColor: _cardBg,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(18),
                                     side: BorderSide(
                                       color: selected
-                                          ? ThalabTheme.foxOrange
+                                          ? ThalabPalette.accent(context)
                                           : _borderColor,
                                     ),
                                   ),
@@ -663,9 +664,10 @@ class _TasbihScreenState extends State<TasbihScreen>
                             children: [
                               OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: ThalabTheme.foxOrange,
-                                  side:
-                                      BorderSide(color: ThalabTheme.foxOrange),
+                                  foregroundColor:
+                                      ThalabPalette.accent(context),
+                                  side: BorderSide(
+                                      color: ThalabPalette.accent(context)),
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 18, vertical: 11),
                                   shape: RoundedRectangleBorder(
@@ -692,7 +694,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                                 ),
                                 onPressed: _openTargetSelectorSheet,
                                 icon: Icon(Icons.flag_rounded,
-                                    size: 19, color: ThalabTheme.foxOrange),
+                                    size: 19,
+                                    color: ThalabPalette.accent(context)),
                                 label: Text('الهدف: $_tasbihTarget',
                                     style: const TextStyle(
                                         fontWeight: FontWeight.bold)),
@@ -731,7 +734,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                       totalBeads: 33,
                       activeCount: _tasbihCount,
                       animPhase: _beadAnimController.value,
-                      primaryColor: ThalabTheme.foxOrange,
+                      primaryColor: ThalabPalette.accent(context),
                       secondaryColor: const Color(0xFFD97724),
                     ),
                   ),
@@ -769,7 +772,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: ThalabTheme.foxOrange.withValues(alpha: 0.28),
+                          color: ThalabPalette.accent(context)
+                              .withValues(alpha: 0.28),
                           blurRadius: 22,
                           offset: const Offset(0, 8),
                         ),
@@ -851,7 +855,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                   end: Alignment.bottomCenter,
                 ),
                 borderRadius: BorderRadius.circular(48),
-                border: Border.all(color: ThalabTheme.foxOrange, width: 3),
+                border:
+                    Border.all(color: ThalabPalette.accent(context), width: 3),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.22),
@@ -919,7 +924,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                       value: progress,
                       minHeight: 6,
                       backgroundColor: Colors.white12,
-                      valueColor: AlwaysStoppedAnimation(ThalabTheme.foxOrange),
+                      valueColor:
+                          AlwaysStoppedAnimation(ThalabPalette.accent(context)),
                     ),
                   ),
                   Container(
@@ -929,8 +935,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
                         colors: [
-                          ThalabTheme.foxOrange,
-                          ThalabTheme.foxOrangeLight
+                          ThalabPalette.accent(context),
+                          ThalabPalette.accentBright(context)
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -938,7 +944,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                       border: Border.all(color: Colors.white24, width: 3),
                       boxShadow: [
                         BoxShadow(
-                          color: ThalabTheme.foxOrange.withValues(alpha: 0.45),
+                          color: ThalabPalette.accent(context)
+                              .withValues(alpha: 0.45),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),

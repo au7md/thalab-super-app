@@ -273,14 +273,16 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: ThalabTheme.foxOrange
+              color: ThalabPalette.accent(context)
                   .withValues(alpha: bundled ? 0.18 : 0.08),
               shape: BoxShape.circle,
             ),
             child: Icon(
                 bundled ? Icons.verified_rounded : Icons.download_rounded,
                 size: 18,
-                color: bundled ? ThalabTheme.foxOrange : thalabMuted(context)),
+                color: bundled
+                    ? ThalabPalette.accent(context)
+                    : thalabMuted(context)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -308,7 +310,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                       value: prog,
                       minHeight: 4,
                       backgroundColor: theme.dividerColor,
-                      color: ThalabTheme.foxOrange,
+                      color: ThalabPalette.accent(context),
                     ),
                   ),
                 ],
@@ -441,7 +443,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
           gradient: LinearGradient(
             colors: _master
                 ? [
-                    ThalabTheme.foxOrange
+                    ThalabPalette.accent(context)
                         .withValues(alpha: isDark ? 0.30 : 0.18),
                     theme.cardColor,
                   ]
@@ -450,8 +452,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(26),
-          border:
-              Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.3)),
+          border: Border.all(
+              color: ThalabPalette.accent(context).withValues(alpha: 0.3)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -482,7 +484,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                 ),
                 Switch(
                   value: _master,
-                  activeThumbColor: ThalabTheme.foxOrange,
+                  activeThumbColor: ThalabPalette.accent(context),
                   onChanged: (v) {
                     Haptics.selectionClick();
                     setState(() => _master = v);
@@ -501,7 +503,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               child: Row(
                 children: [
                   Icon(Icons.vibration_rounded,
-                      color: ThalabTheme.foxOrange, size: 20),
+                      color: ThalabPalette.accent(context), size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -516,7 +518,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                   ),
                   Switch(
                     value: _followRinger,
-                    activeThumbColor: ThalabTheme.foxOrange,
+                    activeThumbColor: ThalabPalette.accent(context),
                     onChanged: (v) {
                       Haptics.selectionClick();
                       setState(() => _followRinger = v);
@@ -622,7 +624,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                 ),
                 trailing: Switch(
                   value: _adhan[p.key] == true,
-                  activeThumbColor: ThalabTheme.foxOrange,
+                  activeThumbColor: ThalabPalette.accent(context),
                   onChanged: (v) {
                     Haptics.selectionClick();
                     setState(() => _adhan[p.key] = v);
@@ -725,7 +727,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                                 : Icons.cloud_download_rounded,
                             size: 16,
                             color: _downloaded.contains(currentMuezzin)
-                                ? ThalabTheme.foxOrange
+                                ? ThalabPalette.accent(context)
                                 : thalabMuted(context),
                           ),
                           const SizedBox(width: 6),
@@ -831,13 +833,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
       constraints: const BoxConstraints(maxWidth: 230),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: ThalabTheme.foxOrange.withValues(alpha: 0.10),
+        color: ThalabPalette.accent(context).withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: ThalabTheme.foxOrange),
+          Icon(icon, size: 13, color: ThalabPalette.accent(context)),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
@@ -847,7 +849,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
               style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: ThalabTheme.foxOrange),
+                  color: ThalabPalette.accent(context)),
             ),
           ),
         ],
@@ -864,7 +866,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
     VoidCallback? onTimeTap,
     CardKind? kind,
   }) {
-    final accent = kind?.color(context) ?? ThalabTheme.foxOrange;
+    final accent = kind?.color(context) ?? ThalabPalette.accent(context);
     return _card(
       kind: kind,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -944,7 +946,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                   Row(
                     children: [
                       Icon(Icons.volume_up_rounded,
-                          color: ThalabTheme.foxOrange),
+                          color: ThalabPalette.accent(context)),
                       const SizedBox(width: 10),
                       const Expanded(
                         child: Text('مستوى صوت المؤذن',
@@ -954,7 +956,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                       Text('$_volumePct%',
                           style: TextStyle(
                               fontWeight: FontWeight.w900,
-                              color: ThalabTheme.foxOrange)),
+                              color: ThalabPalette.accent(context))),
                     ],
                   ),
                   Slider(
@@ -962,7 +964,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                     min: 0,
                     max: 100,
                     divisions: 20,
-                    activeColor: ThalabTheme.foxOrange,
+                    activeColor: ThalabPalette.accent(context),
                     label: '$_volumePct%',
                     onChanged: (v) => setState(() => _volumePct = v.round()),
                     onChangeEnd: (v) => _save('adhan_volume_pct', v.round()),
@@ -1066,7 +1068,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                     width: double.infinity,
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: ThalabTheme.foxOrange,
+                        backgroundColor: ThalabPalette.accent(context),
                         minimumSize: const Size(0, 46),
                       ),
                       onPressed: () async {
@@ -1087,8 +1089,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: ThalabTheme.foxOrange,
-                        side: BorderSide(color: ThalabTheme.foxOrange),
+                        foregroundColor: ThalabPalette.accent(context),
+                        side: BorderSide(color: ThalabPalette.accent(context)),
                         minimumSize: const Size(0, 46),
                       ),
                       onPressed: () async {
