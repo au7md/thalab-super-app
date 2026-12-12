@@ -781,7 +781,8 @@ class _RafiqTabState extends State<RafiqTab> {
         value: 'اسم اليوم',
         subtitle: 'أسماء الله الحسنى',
         icon: Icons.school_rounded,
-        color: const Color(0xFF7A3E8F),
+        // لون مستقل لتعلّم: مش لون حصن المسلم.
+        color: const Color(0xFF9C3D63),
         onTap: () => _open(const LearnScreen()),
       ),
     ];
@@ -789,13 +790,13 @@ class _RafiqTabState extends State<RafiqTab> {
     // دوك صغير كثيف: أدوات صغيرة في شريط أفقي، اللون من شيبس الأيقونة
     // والقيمة، والسطح محايد. الشريط بيتزحلق بدل ما الأدوات تكبر.
     return SizedBox(
-      height: 104,
+      height: 118,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.zero,
         itemCount: tiles.length,
         separatorBuilder: (_, __) => const SizedBox(width: ThalabSpace.x2),
-        itemBuilder: (_, i) => SizedBox(width: 84, child: tiles[i]),
+        itemBuilder: (_, i) => SizedBox(width: 76, child: tiles[i]),
       ),
     );
   }
@@ -1015,7 +1016,7 @@ class _RafiqGridTile extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 title,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: ThalabType.label.copyWith(

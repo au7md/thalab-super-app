@@ -48,7 +48,8 @@ class _LearnScreenState extends State<LearnScreen> {
   @override
   Widget build(BuildContext context) {
     final ink = ThalabPalette.ink(context);
-    final hue = DomainHue.hisn.of(context);
+    // لون تعلّم الخاص، مش لون حصن المسلم.
+    final hue = const Color(0xFF9C3D63);
     final current = _names[_index];
 
     return Scaffold(
@@ -110,8 +111,13 @@ class _LearnScreenState extends State<LearnScreen> {
                           alignment: AlignmentDirectional.centerEnd,
                           child: TextButton.icon(
                             onPressed: _next,
-                            icon: Icon(Icons.arrow_back_rounded,
-                                size: 16, color: hue),
+                            // التالي في RTL بيشاور لليسار. بنثبّت الاتجاه
+                            // صريح بدل ما نعتمد على قلب الأيقونة.
+                            icon: Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: Icon(Icons.arrow_back_rounded,
+                                  size: 16, color: hue),
+                            ),
                             label: Text('الاسم اللي بعده',
                                 style: ThalabType.label.copyWith(
                                     fontWeight: FontWeight.w800, color: hue)),
