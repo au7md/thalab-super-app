@@ -4,6 +4,8 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+
 /// انتقال موحّد بين كل الشاشات: تلاشي + انزلاق خفيف يحترم اتجاه RTL.
 class ThalabPageTransitionsBuilder extends PageTransitionsBuilder {
   const ThalabPageTransitionsBuilder();
@@ -18,8 +20,8 @@ class ThalabPageTransitionsBuilder extends PageTransitionsBuilder {
   ) {
     final curved = CurvedAnimation(
       parent: animation,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
+      curve: ThalabMotion.enter,
+      reverseCurve: ThalabMotion.exit,
     );
     return FadeTransition(
       opacity: curved,
