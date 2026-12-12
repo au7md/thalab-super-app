@@ -1,0 +1,16 @@
+{
+  "@@locale": "ar",
+  "appTitle": "الثعلب",
+  "@appTitle": { "description": "اسم التطبيق" },
+  "commonCancel": "إلغاء",
+  "commonSave": "حفظ",
+  "commonDelete": "حذف",
+  "commonClose": "إغلاق",
+  "commonBack": "رجوع",
+  "commonSearch": "بحث",
+  "commonSettings": "الإعدادات",
+  "genderMale": "ذكر",
+  "@genderMale": { "description": "تسمية عرض فقط؛ القيمة المخزنة هي UserGender.male" },
+  "genderFemale": "أنثى",
+  "@genderFemale": { "description": "تسمية عرض فقط؛ القيمة المخزنة هي UserGender.female" }
+}
