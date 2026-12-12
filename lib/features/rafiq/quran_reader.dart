@@ -22,6 +22,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   late bool _isKhatmahMode;
   bool _isImageMushaf = true;
   double _fontSize = 23.0;
+
   /// مظهر صفحة المصحف: auto يتبع مظهر التطبيق، أو light / dark يدوياً.
   String _readerTheme = 'auto';
   bool get _isNight =>
@@ -33,10 +34,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   Set<String> _bookmarks = {};
   Set<String> _completedPages = {};
   String _docsPath = '';
+
   /// المصحف محمّل بالكامل: نُخفي زر التنزيل من الإعدادات
   bool _offlineReady = false;
   int _imgRetry = 0;
-
 
   @override
   void initState() {
@@ -56,20 +57,24 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   Future<void> _initReaderPrefs() async {
     final dir = await getApplicationDocumentsDirectory();
     final prefs = await SharedPreferences.getInstance();
-    final askedOffline = prefs.getBool('mushaf_asked_offline_download') ?? false;
-    final alreadyDownloaded = prefs.getBool('mushaf_offline_downloaded') ?? false;
+    final askedOffline =
+        prefs.getBool('mushaf_asked_offline_download') ?? false;
+    final alreadyDownloaded =
+        prefs.getBool('mushaf_offline_downloaded') ?? false;
 
     if (!mounted) return;
     setState(() {
       _docsPath = dir.path;
-      _isImageMushaf = prefs.getBool('quran_is_image_mode') ?? true;
+      // وضع واحد بس: صفحات مصوّرة (النص العثماني اتشال).
+      _isImageMushaf = true;
       _fontSize = prefs.getDouble('quran_font_size') ?? 23.0;
       _readerTheme = prefs.getString('quran_reader_theme') ??
           ((prefs.getBool('quran_night_paper') ?? false) ? 'dark' : 'auto');
       _isKhatmahMode = widget.isKhatmahMode;
       _offlineReady = alreadyDownloaded;
       _bookmarks = (prefs.getStringList('quran_bookmarks') ?? []).toSet();
-      _completedPages = (prefs.getStringList('quran_completed_pages') ?? []).toSet();
+      _completedPages =
+          (prefs.getStringList('quran_completed_pages') ?? []).toSet();
     });
 
     // بعد تحديث مصدر الصور: احذف مجلد PNG القديم (كان من Quran.com) مرة واحدة.
@@ -135,13 +140,15 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: _accent,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
             ),
             onPressed: () {
               Navigator.pop(ctx);
               widget.onDownloadAllRequested();
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('بدأ تنزيل صفحات المصحف في الخلفية بنجاح')),
+                const SnackBar(
+                    content: Text('بدأ تنزيل صفحات المصحف في الخلفية بنجاح')),
               );
             },
             child: const Text('تنزيل الآن'),
@@ -176,7 +183,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final key = _currentPage.toString();
     if (!_completedPages.contains(key)) {
       setState(() => _completedPages.add(key));
-      await prefs.setStringList('quran_completed_pages', _completedPages.toList());
+      await prefs.setStringList(
+          'quran_completed_pages', _completedPages.toList());
       await prefs.setInt('khatmah_pages_read', _completedPages.length);
     }
     if (_currentPage < 604 && _pageController.hasClients) {
@@ -194,7 +202,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     if (!_completedPages.contains(key)) return;
     Haptics.lightImpact();
     setState(() => _completedPages.remove(key));
-    await prefs.setStringList('quran_completed_pages', _completedPages.toList());
+    await prefs.setStringList(
+        'quran_completed_pages', _completedPages.toList());
     await prefs.setInt('khatmah_pages_read', _completedPages.length);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -215,7 +224,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
-              color: isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate,
+              color:
+                  isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate,
             )),
         content: TextField(
           controller: pageCtrl,
@@ -240,7 +250,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: _accent,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
             ),
             onPressed: () {
               final target = int.tryParse(pageCtrl.text.trim());
@@ -275,7 +286,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   void _openDisplaySettings() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+    final textColor =
+        isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).cardColor,
@@ -290,49 +302,29 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('إعدادات عرض المصحف',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: textColor)),
+                  style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: textColor)),
               const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<bool>(
-                  showSelectedIcon: false,
-                  style: SegmentedButton.styleFrom(
-                    selectedBackgroundColor: _accent,
-                    selectedForegroundColor: Colors.white,
+              Row(
+                children: [
+                  Icon(Icons.image_outlined, size: 18, color: _accent),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'المصحف مصوّر: صفحات كما هي في المصحف المطبوع، وتقدر تحدّد آية وتشاركها.',
+                      style: TextStyle(
+                          fontSize: 12.5, color: thalabMuted(context)),
+                    ),
                   ),
-                  segments: const [
-                    ButtonSegment<bool>(
-                      value: true,
-                      label: Text('المصور', style: TextStyle(fontWeight: FontWeight.bold)),
-                      icon: Icon(Icons.image_outlined),
-                    ),
-                    ButtonSegment<bool>(
-                      value: false,
-                      label: Text('العثماني', style: TextStyle(fontWeight: FontWeight.bold)),
-                      icon: Icon(Icons.text_fields_rounded),
-                    ),
-                  ],
-                  selected: {_isImageMushaf},
-                  onSelectionChanged: (sel) async {
-                    final v = sel.first;
-                    final prefs = await SharedPreferences.getInstance();
-                    await prefs.setBool('quran_is_image_mode', v);
-                    setState(() => _isImageMushaf = v);
-                    setModalState(() {});
-                  },
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _isImageMushaf
-                    ? 'المصور: صفحات المصحف كما هي في المصحف المطبوع.'
-                    : 'العثماني: نص قابل للتحديد والنسخ، ويمكن تكبير حجمه.',
-                style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+                ],
               ),
               const SizedBox(height: 14),
               if (!_isImageMushaf) ...[
                 Text('حجم الخط العثماني: ${_fontSize.toInt()}',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: textColor)),
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold, color: textColor)),
                 Slider(
                   value: _fontSize,
                   min: 18,
@@ -347,7 +339,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 ),
               ],
               Text('مظهر الصفحة',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: textColor)),
+                  style:
+                      TextStyle(fontWeight: FontWeight.bold, color: textColor)),
               const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,
@@ -390,21 +383,25 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
               ),
               if (!_offlineReady) ...[
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    widget.onDownloadAllRequested();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('بدأ تنزيل صفحات المصحف المصور للعمل أوفلاين')),
-                    );
-                  },
-                  icon: Icon(Icons.download_for_offline_rounded, color: _accent),
-                  label: const Text('تنزيل كل الصفحات (604) للقراءة بدون إنترنت'),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      widget.onDownloadAllRequested();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text(
+                                'بدأ تنزيل صفحات المصحف المصور للعمل أوفلاين')),
+                      );
+                    },
+                    icon: Icon(Icons.download_for_offline_rounded,
+                        color: _accent),
+                    label: const Text(
+                        'تنزيل كل الصفحات (604) للقراءة بدون إنترنت'),
+                  ),
                 ),
-              ),
               ],
             ],
           ),
@@ -437,34 +434,36 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 behavior: HitTestBehavior.opaque,
                 onTap: _openJumpToPageDialog,
                 child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'سورة ${quran.getSurahNameArabic(firstSurah)}',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: appBarTextColor,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'سورة ${quran.getSurahNameArabic(firstSurah)}',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: appBarTextColor,
+                      ),
                     ),
-                  ),
-                  Text(
-                    'الجزء $juzNumber  •  صفحة \u2066$_currentPage / 604\u2069',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: appBarTextColor.withValues(alpha: 0.6),
+                    Text(
+                      'الجزء $juzNumber  •  صفحة \u2066$_currentPage / 604\u2069',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: appBarTextColor.withValues(alpha: 0.6),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               ),
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(3),
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(
                     begin: 0,
-                    end: (_completedPages.length / 604).clamp(0.0, 1.0).toDouble(),
+                    end: (_completedPages.length / 604)
+                        .clamp(0.0, 1.0)
+                        .toDouble(),
                   ),
                   duration: const Duration(milliseconds: 700),
                   curve: Curves.easeOutCubic,
@@ -481,7 +480,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 IconButton(
                   tooltip: 'حفظ علامة مرجعية',
                   icon: Icon(
-                    isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                    isBookmarked
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
                     color: _accent,
                   ),
                   onPressed: _toggleBookmark,
@@ -527,7 +528,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               margin: const EdgeInsets.fromLTRB(14, 0, 14, 12),
               padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
               decoration: BoxDecoration(
-                color: _isNight ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface,
+                color: _isNight
+                    ? ThalabTheme.darkCardSurface
+                    : ThalabTheme.cardSurface,
                 borderRadius: BorderRadius.circular(26),
                 border: Border.all(color: _accent.withValues(alpha: 0.18)),
                 boxShadow: [
@@ -539,14 +542,16 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 ],
               ),
               child: Row(
-                mainAxisAlignment:
-                    _isKhatmahMode ? MainAxisAlignment.start : MainAxisAlignment.center,
+                mainAxisAlignment: _isKhatmahMode
+                    ? MainAxisAlignment.start
+                    : MainAxisAlignment.center,
                 children: [
                   InkWell(
                     borderRadius: BorderRadius.circular(18),
                     onTap: _openJumpToPageDialog,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 10),
                       decoration: BoxDecoration(
                         color: _isNight
                             ? ThalabTheme.darkBackground
@@ -585,14 +590,17 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                               isCompleted ? const Color(0xFF1B8A5A) : _accent,
                           foregroundColor: Colors.white,
                           minimumSize: const Size(0, 46),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18)),
                         ),
                         onPressed: _markPageAndAdvance,
                         onLongPress: _unmarkCurrentPage,
                         icon: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 250),
                           child: Icon(
-                            isCompleted ? Icons.check_circle_rounded : Icons.task_alt_rounded,
+                            isCompleted
+                                ? Icons.check_circle_rounded
+                                : Icons.task_alt_rounded,
                             key: ValueKey('icon_$isCompleted'),
                             size: 20,
                           ),
@@ -600,9 +608,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                         label: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 250),
                           child: Text(
-                            isCompleted ? 'تمت قراءة الصفحة ✓' : 'إتمام الصفحة في الختمة',
+                            isCompleted
+                                ? 'تمت قراءة الصفحة ✓'
+                                : 'إتمام الصفحة في الختمة',
                             key: ValueKey('label_$isCompleted'),
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 13.5),
                           ),
                         ),
                       ),
@@ -647,29 +658,20 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 Text(
                   'تعذر تحميل صورة الصفحة لعدم توفر اتصال بالإنترنت.\nيمكنك التبديل الفوري إلى النص العثماني (أميري) أو تنزيل الصفحات عند توفر الشبكة.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13.5, height: 1.6, color: thalabMuted(context)),
+                  style: TextStyle(
+                      fontSize: 13.5, height: 1.6, color: thalabMuted(context)),
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _accent,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: () => setState(() => _imgRetry++),
                   icon: const Icon(Icons.refresh_rounded),
                   label: const Text('إعادة المحاولة'),
-                ),
-                const SizedBox(height: 8),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _accent,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  onPressed: () => setState(() => _isImageMushaf = false),
-                  icon: const Icon(Icons.text_fields_rounded),
-                  label: const Text('التحويل للنص العثماني الآن'),
                 ),
               ],
             ),
@@ -687,10 +689,26 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       double k(double bgC, double fgC) => bgC - fgC;
       imageWidget = ColorFiltered(
         colorFilter: ColorFilter.matrix(<double>[
-          k(bg.r, fg.r), 0, 0, 0, fg.r * 255.0,
-          0, k(bg.g, fg.g), 0, 0, fg.g * 255.0,
-          0, 0, k(bg.b, fg.b), 0, fg.b * 255.0,
-          0, 0, 0, 1, 0,
+          k(bg.r, fg.r),
+          0,
+          0,
+          0,
+          fg.r * 255.0,
+          0,
+          k(bg.g, fg.g),
+          0,
+          0,
+          fg.g * 255.0,
+          0,
+          0,
+          k(bg.b, fg.b),
+          0,
+          fg.b * 255.0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]),
         child: imageWidget,
       );
@@ -698,10 +716,26 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       const paper = ThalabTheme.creamBackground;
       imageWidget = ColorFiltered(
         colorFilter: ColorFilter.matrix(<double>[
-          paper.r, 0, 0, 0, 0,
-          0, paper.g, 0, 0, 0,
-          0, 0, paper.b, 0, 0,
-          0, 0, 0, 1, 0,
+          paper.r,
+          0,
+          0,
+          0,
+          0,
+          0,
+          paper.g,
+          0,
+          0,
+          0,
+          0,
+          0,
+          paper.b,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
         ]),
         child: imageWidget,
       );
@@ -713,7 +747,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: _isNight ? ThalabTheme.darkBackground : ThalabTheme.creamBackground,
+          color: _isNight
+              ? ThalabTheme.darkBackground
+              : ThalabTheme.creamBackground,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: _accent.withValues(alpha: _isNight ? 0.35 : 0.35),
@@ -739,7 +775,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final segments = quran.getPageData(pageNum);
     // ليلي: أبيض صريح لأن الحركات الرفيعة تختفي مع الرمادي الفاتح
     final textColor = _isNight ? Colors.white : ThalabTheme.darkSlate;
-    final frameBg = _isNight ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface;
+    final frameBg =
+        _isNight ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
@@ -762,7 +799,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
             final List<InlineSpan> verseSpans = [];
             for (int v = startVerse; v <= endVerse; v++) {
-              final verseText = quran.getVerse(surahNum, v, verseEndSymbol: false);
+              final verseText =
+                  quran.getVerse(surahNum, v, verseEndSymbol: false);
               verseSpans.add(
                 TextSpan(
                   text: '$verseText ',
@@ -791,7 +829,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 if (startVerse == 1) ...[
                   Container(
                     margin: const EdgeInsets.only(bottom: 10, top: 4),
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 16),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
@@ -806,7 +845,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          quran.getPlaceOfRevelation(surahNum) == 'Makkah' ? 'مكية' : 'مدنية',
+                          quran.getPlaceOfRevelation(surahNum) == 'Makkah'
+                              ? 'مكية'
+                              : 'مدنية',
                           style: TextStyle(
                             fontSize: 11.5,
                             color: _accent,
@@ -862,7 +903,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                           child: ActionChip(
                             visualDensity: VisualDensity.compact,
                             backgroundColor: _accent.withValues(alpha: 0.08),
-                            side: BorderSide(color: _accent.withValues(alpha: 0.25)),
+                            side: BorderSide(
+                                color: _accent.withValues(alpha: 0.25)),
                             label: Text(
                               'آية ${_toArabicDigits(v)}',
                               style: TextStyle(
@@ -872,7 +914,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                               ),
                             ),
                             onPressed: () {
-                              final txt = quran.getVerse(surahNum, v, verseEndSymbol: false);
+                              final txt = quran.getVerse(surahNum, v,
+                                  verseEndSymbol: false);
                               _showVerseActionsSheet(surahNum, v, txt);
                             },
                           ),
@@ -919,7 +962,15 @@ class _QuranSearchMatch {
 
 const String _kRecentSearchesKey = 'quran_recent_searches';
 const int _kVerseResultsCap = 60;
-const List<String> _kPopularSurahs = ['الفاتحة', 'الكهف', 'يس', 'الرحمن', 'الملك', 'الإخلاص', 'الكوثر'];
+const List<String> _kPopularSurahs = [
+  'الفاتحة',
+  'الكهف',
+  'يس',
+  'الرحمن',
+  'الملك',
+  'الإخلاص',
+  'الكوثر'
+];
 
 /// تطبيع للبحث العربي: يتجاهل التشكيل وفروق الهمزات والتاء المربوطة.
 String _normalizeArabicQuery(String input) {
@@ -1014,7 +1065,8 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
   Future<void> _loadRecent() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => _recent = prefs.getStringList(_kRecentSearchesKey) ?? <String>[]);
+    setState(
+        () => _recent = prefs.getStringList(_kRecentSearchesKey) ?? <String>[]);
   }
 
   Future<void> _clearRecent() async {
@@ -1053,7 +1105,8 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
       return;
     }
     _searching = true;
-    _debounce = Timer(const Duration(milliseconds: 220), () => _runSearch(norm, q));
+    _debounce =
+        Timer(const Duration(milliseconds: 220), () => _runSearch(norm, q));
   }
 
   Future<void> _runSearch(String norm, String forQuery) async {
@@ -1128,7 +1181,8 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
         _surahMatches.add(_QuranSearchMatch(
           type: 'surah',
           title: 'سورة $nameAr',
-          subtitle: '${isMakki ? 'مكية' : 'مدنية'} • ${quran.getVerseCount(s)} آية',
+          subtitle:
+              '${isMakki ? 'مكية' : 'مدنية'} • ${quran.getVerseCount(s)} آية',
           page: quran.getSurahPages(s).first,
         ));
       }
@@ -1197,7 +1251,8 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
             child: Column(
               children: [
                 for (int i = 0; i < surahs.length; i++) ...[
-                  if (i > 0) Divider(height: 1, indent: 70, color: _borderOf(context)),
+                  if (i > 0)
+                    Divider(height: 1, indent: 70, color: _borderOf(context)),
                   _QuranRow(
                     number: '${i + 1}',
                     title: surahs[i].title,
@@ -1224,13 +1279,15 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
     );
   }
 
-  Color _borderOf(BuildContext context) => Theme.of(context).brightness == Brightness.dark
-      ? ThalabTheme.darkBorder
-      : ThalabTheme.softBorder;
+  Color _borderOf(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? ThalabTheme.darkBorder
+          : ThalabTheme.softBorder;
 
-  Color _textOf(BuildContext context) => Theme.of(context).brightness == Brightness.dark
-      ? ThalabTheme.darkTextPrimary
-      : ThalabTheme.darkSlate;
+  Color _textOf(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? ThalabTheme.darkTextPrimary
+          : ThalabTheme.darkSlate;
 
   Widget _sectionLabel(BuildContext context, String text, int count) {
     return Padding(
@@ -1239,10 +1296,14 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
         children: [
           Text(
             text,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: _textOf(context)),
+            style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+                color: _textOf(context)),
           ),
           const SizedBox(width: 6),
-          Text('($count)', style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+          Text('($count)',
+              style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
         ],
       ),
     );
@@ -1276,10 +1337,13 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(
-                color: _filter == i ? ThalabTheme.foxOrange : Theme.of(context).cardColor,
+                color: _filter == i
+                    ? ThalabTheme.foxOrange
+                    : Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: _filter == i ? ThalabTheme.foxOrange : _borderOf(context),
+                  color:
+                      _filter == i ? ThalabTheme.foxOrange : _borderOf(context),
                 ),
               ),
               child: Text(
@@ -1322,7 +1386,8 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
@@ -1339,14 +1404,18 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
                   const Spacer(),
                   Text(
                     'ص ${m.page}',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: thalabMuted(context)),
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: thalabMuted(context)),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
               Text(
                 m.subtitle,
-                style: GoogleFonts.amiri(fontSize: 18, height: 1.9, color: _textOf(context)),
+                style: GoogleFonts.amiri(
+                    fontSize: 18, height: 1.9, color: _textOf(context)),
               ),
               const SizedBox(height: 6),
               Text(
@@ -1370,7 +1439,10 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
           Text(
             'لا توجد نتائج لـ «${widget.query.trim()}»',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: _textOf(context)),
+            style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: _textOf(context)),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1391,16 +1463,21 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [ThalabTheme.foxOrange.withValues(alpha: 0.14), Theme.of(context).cardColor],
+              colors: [
+                ThalabTheme.foxOrange.withValues(alpha: 0.14),
+                Theme.of(context).cardColor
+              ],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.25)),
+            border: Border.all(
+                color: ThalabTheme.foxOrange.withValues(alpha: 0.25)),
           ),
           child: Row(
             children: [
-              const FoxMascot(size: 52, mood: FoxMood.praying, showBadge: false),
+              const FoxMascot(
+                  size: 52, mood: FoxMood.praying, showBadge: false),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -1408,12 +1485,18 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
                   children: [
                     Text(
                       'ابحث في القرآن الكريم',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _textOf(context)),
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                          color: _textOf(context)),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       'اكتب اسم سورة، أو كلمة من آية، وستظهر النتائج فوراً.',
-                      style: TextStyle(fontSize: 11.5, height: 1.5, color: thalabMuted(context)),
+                      style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.5,
+                          color: thalabMuted(context)),
                     ),
                   ],
                 ),
@@ -1427,14 +1510,20 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
             children: [
               Text(
                 'عمليات بحث أخيرة',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: _textOf(context)),
+                style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: _textOf(context)),
               ),
               const Spacer(),
               GestureDetector(
                 onTap: _clearRecent,
                 child: Text(
                   'مسح',
-                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: thalabMuted(context)),
+                  style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: thalabMuted(context)),
                 ),
               ),
             ],
@@ -1445,14 +1534,18 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
             runSpacing: 8,
             children: [
               for (final q in _recent)
-                _chip(context, q, Icons.history_rounded, () => widget.onUseQuery(q)),
+                _chip(context, q, Icons.history_rounded,
+                    () => widget.onUseQuery(q)),
             ],
           ),
         ],
         const SizedBox(height: 22),
         Text(
           'سور مقترحة',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: _textOf(context)),
+          style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w900,
+              color: _textOf(context)),
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -1460,7 +1553,8 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
           runSpacing: 8,
           children: [
             for (final s in _kPopularSurahs)
-              _chip(context, 'سورة $s', Icons.auto_stories_rounded, () => widget.onUseQuery(s)),
+              _chip(context, 'سورة $s', Icons.auto_stories_rounded,
+                  () => widget.onUseQuery(s)),
           ],
         ),
         const SizedBox(height: 22),
@@ -1473,12 +1567,14 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
           ),
           child: Row(
             children: [
-              Icon(Icons.lightbulb_outline_rounded, color: ThalabTheme.foxOrange, size: 20),
+              Icon(Icons.lightbulb_outline_rounded,
+                  color: ThalabTheme.foxOrange, size: 20),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'للبحث عن آية، اكتب كلمة واحدة من نصها، مثل «الصلاة» أو «النور». اضغط مطولاً على أي آية لنسخها.',
-                  style: TextStyle(fontSize: 11.5, height: 1.6, color: thalabMuted(context)),
+                  style: TextStyle(
+                      fontSize: 11.5, height: 1.6, color: thalabMuted(context)),
                 ),
               ),
             ],
@@ -1488,7 +1584,8 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
     );
   }
 
-  Widget _chip(BuildContext context, String text, IconData icon, VoidCallback onTap) {
+  Widget _chip(
+      BuildContext context, String text, IconData icon, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1505,7 +1602,10 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
             const SizedBox(width: 6),
             Text(
               text,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _textOf(context)),
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: _textOf(context)),
             ),
           ],
         ),

@@ -371,16 +371,13 @@ class _RafiqTabState extends State<RafiqTab> {
           clipBehavior: Clip.antiAlias,
           padding: const EdgeInsets.fromLTRB(16, 12, 12, 16),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                accent.withValues(alpha: isDark ? 0.20 : 0.12),
-                theme.cardColor
-              ],
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
+            // سطح محايد، والذهبي محجوز لنص الآية نفسها عشان تبقى أعلى حاجة
+            // تباينًا على الشاشة.
+            color: ThalabPalette.surface(context),
+            borderRadius: BorderRadius.circular(ThalabRadius.hero),
+            border: Border.all(
+              color: ThalabPalette.gold(context).withValues(alpha: 0.38),
             ),
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: accent.withValues(alpha: 0.28)),
           ),
           child: Stack(
             children: [
@@ -431,10 +428,9 @@ class _RafiqTabState extends State<RafiqTab> {
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.rtl,
                     style: GoogleFonts.amiriQuran(
-                      fontSize: isDark ? 22 : 20,
+                      fontSize: isDark ? 23 : 21,
                       height: 2.0,
-                      color:
-                          isDark ? Colors.white : theme.colorScheme.onSurface,
+                      color: ThalabPalette.gold(context),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -443,9 +439,12 @@ class _RafiqTabState extends State<RafiqTab> {
                     spacing: 8,
                     runSpacing: 6,
                     children: [
-                      _verseChip('سورة $surah', accent),
-                      _verseChip('آية ${v.verse}', accent),
-                      _verseChip('صفحة ${v.page}', accent),
+                      _verseChip(
+                          'سورة $surah', ThalabPalette.inkSecondary(context)),
+                      _verseChip('آية ${v.verse}',
+                          ThalabPalette.inkSecondary(context)),
+                      _verseChip('صفحة ${v.page}',
+                          ThalabPalette.inkSecondary(context)),
                     ],
                   ),
                 ],
@@ -709,7 +708,6 @@ class _RafiqTabState extends State<RafiqTab> {
     final monthName = _hijriMonthsAr[(todayH.hMonth - 1).clamp(0, 11)];
     final coords = _prayerTimes?.coordinates;
     final bearing = coords == null ? 0.0 : Qibla(coords).direction;
-    final timely = _getTimelyDhikrVisual();
 
     final tiles = <_RafiqGridTile>[
       _RafiqGridTile(
@@ -723,24 +721,6 @@ class _RafiqTabState extends State<RafiqTab> {
       ),
       _RafiqGridTile(
         index: 1,
-        title: 'الأذكار',
-        value: _adhkarDone ? 'تمّت' : 'لم تبدأ',
-        subtitle: timely.title,
-        icon: timely.icon,
-        color: const Color(0xFFF59E0B),
-        onTap: () => _open(const AdhkarHubScreen()),
-      ),
-      _RafiqGridTile(
-        index: 2,
-        title: 'السبحة',
-        value: '$_tasbihRounds',
-        subtitle: _tasbihRounds == 0 ? 'ابدأ أول دورة' : 'دورة مكتملة',
-        icon: Icons.radio_button_checked_rounded,
-        color: ThalabTheme.foxOrange,
-        onTap: () => _open(const TasbihScreen()),
-      ),
-      _RafiqGridTile(
-        index: 3,
         title: 'القبلة',
         value: '${bearing.round()}°',
         subtitle: _cardinalArabic(bearing),
@@ -749,7 +729,7 @@ class _RafiqTabState extends State<RafiqTab> {
         onTap: () => _open(const QiblaScreen()),
       ),
       _RafiqGridTile(
-        index: 4,
+        index: 2,
         title: 'حصن المسلم',
         value: 'كامل',
         subtitle: 'أذكار اليوم والليلة',
@@ -758,7 +738,7 @@ class _RafiqTabState extends State<RafiqTab> {
         onTap: () => _open(const HisnScreen()),
       ),
       _RafiqGridTile(
-        index: 5,
+        index: 3,
         title: 'التقويم',
         value: '${todayH.hDay}',
         subtitle: '$monthName ${todayH.hYear} هـ',
@@ -770,7 +750,7 @@ class _RafiqTabState extends State<RafiqTab> {
 
     return Column(
       children: [
-        for (var r = 0; r < 3; r++) ...[
+        for (var r = 0; r < (tiles.length + 1) ~/ 2; r++) ...[
           if (r > 0) const SizedBox(height: 12),
           IntrinsicHeight(
             child: Row(
@@ -778,7 +758,11 @@ class _RafiqTabState extends State<RafiqTab> {
               children: [
                 Expanded(child: tiles[r * 2]),
                 const SizedBox(width: 12),
-                Expanded(child: tiles[r * 2 + 1]),
+                Expanded(
+                  child: r * 2 + 1 < tiles.length
+                      ? tiles[r * 2 + 1]
+                      : const SizedBox.shrink(),
+                ),
               ],
             ),
           ),

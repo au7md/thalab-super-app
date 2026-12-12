@@ -223,9 +223,18 @@ class _MushafOfflineScreenState extends State<MushafOfflineScreen> {
                         children: [
                           _summaryCard(ready),
                           const SizedBox(height: ThalabSpace.x4),
-                          ThalabSectionHeader('نزّل جزء جزء',
-                              padding: const EdgeInsets.only(
-                                  bottom: ThalabSpace.x2)),
+                          const ThalabSectionHeader('نزّل جزء جزء',
+                              padding: EdgeInsets.only(bottom: ThalabSpace.x2)),
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(bottom: ThalabSpace.x2),
+                            child: Text(
+                              'الجزء اللي بيبدأ في نص صفحة بيشترك في صفحة واحدة مع اللي قبله، والصفحة بتتحسب مرة واحدة في الحجم الكلي.',
+                              style: ThalabType.caption.copyWith(
+                                color: ThalabPalette.inkTertiary(context),
+                              ),
+                            ),
+                          ),
                           for (var j = 1; j <= 30; j++) _juzRow(j),
                         ],
                       ),
@@ -330,7 +339,11 @@ class _MushafOfflineScreenState extends State<MushafOfflineScreen> {
 
   Widget _juzRow(int juzNumber) {
     final range = juzPageRange(juzNumber);
-    final total = range.to - range.from + 1;
+    // الجزء ممكن يبدأ في نص صفحة، فالصفحة دي بتتحسب مع الجزء اللي قبله
+    // عشان مجموع الأجزاء يفضل 604 صفحة بالظبط.
+    final previousEnd = juzNumber > 1 ? juzPageRange(juzNumber - 1).to : 0;
+    final sharedStart = juzNumber > 1 && previousEnd == range.from;
+    final total = range.to - range.from + 1 - (sharedStart ? 1 : 0);
     final have = _haveInRange(range.from, range.to);
     final full = have == total;
     final accent = DomainHue.quran.of(context);
@@ -375,7 +388,9 @@ class _MushafOfflineScreenState extends State<MushafOfflineScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'صفحة ${range.from} إلى ${range.to} • ${pagesSizeLabel(total)} ميجا',
+                    sharedStart
+                        ? 'يبدأ في صفحة ${range.from} • ${pagesSizeLabel(total)} ميجا'
+                        : 'صفحة ${range.from} إلى ${range.to} • ${pagesSizeLabel(total)} ميجا',
                     style: ThalabType.caption.copyWith(
                       color: ThalabPalette.inkSecondary(context),
                     ),
