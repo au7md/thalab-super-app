@@ -776,6 +776,15 @@ class _RafiqTabState extends State<RafiqTab> {
         onTap: () => _open(const HijriEventsScreen(initialTab: 0)),
       ),
       _RafiqGridTile(
+        index: 5,
+        title: 'الأدعية',
+        value: 'المواقف',
+        subtitle: 'سفر • طعام • كرب',
+        icon: Icons.volunteer_activism_rounded,
+        color: const Color(0xFF55607A),
+        onTap: () => _open(const DuasScreen()),
+      ),
+      _RafiqGridTile(
         index: 3,
         title: 'تعلّم',
         value: 'اسم اليوم',
@@ -1014,15 +1023,24 @@ class _RafiqGridTile extends StatelessWidget {
                 child: Icon(icon, color: color, size: 20),
               ),
               const SizedBox(height: 6),
-              Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: ThalabType.label.copyWith(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  color: ThalabPalette.ink(context),
+              // خانة الاسم محجوزة لسطرين دايماً، عشان القيم في الصف كله
+              // تقعد على خط واحد حتى لو اسم واحد بس اللي بيلف.
+              SizedBox(
+                height: 30,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: ThalabType.label.copyWith(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      height: 1.3,
+                      color: ThalabPalette.ink(context),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 2),

@@ -33,6 +33,7 @@ import 'features/rafiq/prayer_log_screen.dart';
 import 'features/rafiq/prayer_times_screen.dart';
 import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/quran_screen.dart';
+import 'features/rafiq/duas_screen.dart';
 import 'features/rafiq/learn_screen.dart';
 import 'features/rafiq/wird_log_screen.dart';
 import 'features/rafiq/qibla_screen.dart';

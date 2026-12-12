@@ -12,6 +12,7 @@ enum DomainHue {
   tasbih(Color(0xFFE4661A), Color(0xFFFF9A54)),
   qibla(Color(0xFF3B4FB0), Color(0xFF8A9BF0)),
   hisn(Color(0xFF7A3E8F), Color(0xFFC08AD8)),
+  duas(Color(0xFF55607A), Color(0xFF9AA8C4)),
   calendar(Color(0xFF2E6B4F), Color(0xFF6FBF92));
 
   final Color light;
