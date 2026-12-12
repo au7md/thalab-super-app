@@ -308,6 +308,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
                     ),
                   ),
                   IconButton(
+                    tooltip: 'حذف الامتحان',
                     icon: const Icon(
                       Icons.delete_outline_rounded,
                       color: Colors.redAccent,
@@ -429,6 +430,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
                 ),
               ),
               IconButton(
+                tooltip: 'حذف المادة',
                 icon: const Icon(
                   Icons.delete_outline_rounded,
                   color: Colors.redAccent,
@@ -652,6 +654,7 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
                   ),
                   const SizedBox(width: 8),
                   IconButton.filled(
+                    tooltip: 'إضافة المهمة',
                     style: IconButton.styleFrom(backgroundColor: primary),
                     onPressed: _addTask,
                     icon: const Icon(Icons.add_rounded, color: Colors.white),
@@ -701,6 +704,7 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
                               ),
                             ),
                             IconButton(
+                              tooltip: 'حذف المهمة',
                               icon: const Icon(
                                 Icons.delete_outline_rounded,
                                 color: Colors.redAccent,

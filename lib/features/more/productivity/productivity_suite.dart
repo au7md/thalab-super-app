@@ -111,6 +111,7 @@ class _IntegratedHabitScreenState extends State<IntegratedHabitScreen> {
                     ),
                     const SizedBox(width: 8),
                     IconButton.filled(
+                      tooltip: 'إضافة العادة',
                       style: IconButton.styleFrom(backgroundColor: primary),
                       onPressed: () {
                         final t = _ctrl.text.trim();
@@ -173,6 +174,7 @@ class _IntegratedHabitScreenState extends State<IntegratedHabitScreen> {
                                         fontWeight: FontWeight.bold)),
                               ),
                             IconButton(
+                              tooltip: 'حذف العادة',
                               icon: const Icon(Icons.delete_outline_rounded,
                                   color: Colors.redAccent, size: 20),
                               onPressed: () => _hub.removeHabit(i),

@@ -741,6 +741,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
         suffixIcon: _query.isEmpty
             ? null
             : IconButton(
+                tooltip: 'مسح البحث',
                 icon: const Icon(Icons.close_rounded),
                 onPressed: () {
                   _searchCtrl.clear();
