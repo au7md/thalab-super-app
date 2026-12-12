@@ -9,7 +9,7 @@ import '../theme.dart';
 enum DomainHue {
   quran(Color(0xFF1E6F63), Color(0xFF4FB3A2)),
   adhkar(Color(0xFFC07414), Color(0xFFE0A24A)),
-  tasbih(Color(0xFFE4661A), Color(0xFFFF9A54)),
+  tasbih(Color(0xFF5F7A1A), Color(0xFFA9C46B)),
   qibla(Color(0xFF3B4FB0), Color(0xFF8A9BF0)),
   hisn(Color(0xFF7A3E8F), Color(0xFFC08AD8)),
   duas(Color(0xFF55607A), Color(0xFF9AA8C4)),

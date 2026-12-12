@@ -19,6 +19,9 @@ class ThalabCard extends StatelessWidget {
   final VoidCallback? onTap;
   final CardKind? kind;
 
+  /// بصمة لون جاهزة لما الكارت مش تابع لنطاق ثابت (زي كارت صلاة بلونه).
+  final Color? signature;
+
   const ThalabCard({
     super.key,
     required this.child,
@@ -29,30 +32,31 @@ class ThalabCard extends StatelessWidget {
     this.elevated = true,
     this.onTap,
     this.kind,
+    this.signature,
   });
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final signature = kind?.color(context) ?? tint;
+    final sig = kind?.color(context) ?? signature ?? tint;
     final surface = ThalabPalette.surface(context);
     final body = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: signature == null ? surface : null,
+        color: sig == null ? surface : null,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
           color: borderColor ??
-              (signature == null
+              (sig == null
                   ? ThalabPalette.line(context)
-                  : signature.withValues(alpha: dark ? 0.34 : 0.20)),
+                  : sig.withValues(alpha: dark ? 0.34 : 0.20)),
         ),
         boxShadow: elevated
-            ? (kind == null
+            ? (sig == null
                 ? ThalabShadow.card
-                : ThalabShadow.signature(signature!, dark: dark))
+                : ThalabShadow.signature(sig, dark: dark))
             : null,
-        gradient: signature == null
+        gradient: sig == null
             ? null
             : LinearGradient(
                 begin: AlignmentDirectional.topEnd,
@@ -61,13 +65,13 @@ class ThalabCard extends StatelessWidget {
                 // التدرّج لشفاف أسود هو اللي بيطلّع أسطح طينية.
                 colors: [
                   Color.alphaBlend(
-                      signature.withValues(alpha: dark ? 0.20 : 0.13), surface),
+                      sig.withValues(alpha: dark ? 0.20 : 0.13), surface),
                   Color.alphaBlend(
-                      signature.withValues(alpha: dark ? 0.05 : 0.03), surface),
+                      sig.withValues(alpha: dark ? 0.05 : 0.03), surface),
                 ],
               ),
       ),
-      child: kind == null
+      child: sig == null
           ? child
           : Stack(
               children: [

@@ -545,119 +545,110 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
 
     return FadeSlideIn(
       delay: Duration(milliseconds: 60 + index * 70),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 260),
-        margin: const EdgeInsets.only(bottom: 10),
-        decoration: BoxDecoration(
-          gradient: on
-              ? LinearGradient(
-                  colors: [
-                    ThalabTheme.foxOrange.withValues(alpha: 0.06),
-                    theme.cardColor,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: AnimatedOpacity(
+          duration: const Duration(milliseconds: 200),
+          opacity: on ? 1 : 0.8,
+          child: ThalabCard(
+            // كل صلاة بلونها: البصمة هنا هي لون الصلاة نفسها.
+            signature: p.color,
+            radius: 22,
+            padding: EdgeInsets.zero,
+            child: Theme(
+              data: theme.copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                shape: const RoundedRectangleBorder(side: BorderSide.none),
+                collapsedShape:
+                    const RoundedRectangleBorder(side: BorderSide.none),
+                leading: Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: p.color.withValues(alpha: on ? 0.22 : 0.10),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(p.icon, color: p.color, size: 20),
+                ),
+                title: Row(
+                  children: [
+                    Text(p.name,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w900, fontSize: 15)),
+                    if (isNext && on) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: p.color,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Text('الجاي',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold)),
+                      ),
+                    ],
                   ],
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                )
-              : null,
-          color: on ? null : theme.cardColor,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: isNext && on
-                ? p.color
-                : (on ? p.color.withValues(alpha: 0.4) : theme.dividerColor),
-            width: isNext && on ? 1.6 : 1,
-          ),
-        ),
-        child: Theme(
-          data: theme.copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            tilePadding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-            childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-            shape: const RoundedRectangleBorder(side: BorderSide.none),
-            collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
-            leading: Container(
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(
-                color: p.color.withValues(alpha: on ? 0.22 : 0.10),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(p.icon, color: p.color, size: 20),
-            ),
-            title: Row(
-              children: [
-                Text(p.name,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w900, fontSize: 15)),
-                if (isNext && on) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: p.color,
-                      borderRadius: BorderRadius.circular(10),
+                ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _adhan[p.key] == true
+                          ? 'الأذان مفعّل • اضغط للتخصيص'
+                          : 'الأذان متوقف',
+                      style: TextStyle(
+                          fontSize: 11.5, color: thalabMuted(context)),
                     ),
-                    child: const Text('الجاي',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        _miniChip(Icons.record_voice_over_rounded,
+                            _nameOf(_muezzin[p.key] ?? currentMuezzin)),
+                        _miniChip(Icons.notifications_none_rounded,
+                            'تنبيه قبل ${_before[p.key] ?? 0} د'),
+                        _miniChip(Icons.timer_outlined,
+                            'إقامة بعد ${_after[p.key] ?? 0} د'),
+                      ],
+                    ),
+                  ],
+                ),
+                trailing: Switch(
+                  value: _adhan[p.key] == true,
+                  activeThumbColor: ThalabTheme.foxOrange,
+                  onChanged: (v) {
+                    Haptics.selectionClick();
+                    setState(() => _adhan[p.key] = v);
+                    _save('prayer_notif_${p.key}_adhan', v);
+                  },
+                ),
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: p.color,
+                        side: BorderSide(color: p.color),
+                        minimumSize: const Size(0, 44),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14)),
+                      ),
+                      onPressed: () => _openPrayerSheet(p),
+                      icon: const Icon(Icons.tune_rounded),
+                      label: const Text('تخصيص المؤذن والتنبيهات',
+                          style: TextStyle(fontWeight: FontWeight.w800)),
+                    ),
                   ),
                 ],
-              ],
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _adhan[p.key] == true
-                      ? 'الأذان مفعّل • اضغط للتخصيص'
-                      : 'الأذان متوقف',
-                  style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    _miniChip(Icons.record_voice_over_rounded,
-                        _nameOf(_muezzin[p.key] ?? currentMuezzin)),
-                    _miniChip(Icons.notifications_none_rounded,
-                        'تنبيه قبل ${_before[p.key] ?? 0} د'),
-                    _miniChip(Icons.timer_outlined,
-                        'إقامة بعد ${_after[p.key] ?? 0} د'),
-                  ],
-                ),
-              ],
-            ),
-            trailing: Switch(
-              value: _adhan[p.key] == true,
-              activeThumbColor: ThalabTheme.foxOrange,
-              onChanged: (v) {
-                Haptics.selectionClick();
-                setState(() => _adhan[p.key] = v);
-                _save('prayer_notif_${p.key}_adhan', v);
-              },
-            ),
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: p.color,
-                    side: BorderSide(color: p.color),
-                    minimumSize: const Size(0, 44),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
-                  onPressed: () => _openPrayerSheet(p),
-                  icon: const Icon(Icons.tune_rounded),
-                  label: const Text('تخصيص المؤذن والتنبيهات',
-                      style: TextStyle(fontWeight: FontWeight.w800)),
-                ),
               ),
-            ],
+            ),
           ),
         ),
       ),
