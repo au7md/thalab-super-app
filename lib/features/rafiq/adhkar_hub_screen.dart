@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_data.dart';
+import '../../core/design/components.dart';
+import '../../core/design/tokens.dart';
 import '../../core/ui_kit.dart';
 import 'adhkar_reader_screen.dart';
 
@@ -339,32 +341,33 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     final complete = done >= c.items.length && c.items.isNotEmpty;
     return FadeSlideIn(
       delay: Duration(milliseconds: 120 + index * 80),
-      child: PressableScale(
+      child: ThalabPressable(
         onTap: () => _open(c),
         child: Container(
           clipBehavior: Clip.antiAlias,
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
+            // نفس لغة الكارت الجديدة: تدرّج من لون القسم على السطح، حد
+            // شعري بلونه، وظل بنيته — بس هنا محتاجين Clip للشكل المائي.
             gradient: LinearGradient(
               colors: [
-                c.color.withValues(alpha: isDark ? 0.30 : 0.18),
-                theme.cardColor
+                Color.alphaBlend(
+                    c.color.withValues(alpha: isDark ? 0.26 : 0.16),
+                    theme.cardColor),
+                Color.alphaBlend(
+                    c.color.withValues(alpha: isDark ? 0.07 : 0.04),
+                    theme.cardColor),
               ],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(ThalabRadius.card),
             border:
                 Border.all(color: c.color.withValues(alpha: 0.32), width: 1.2),
+            boxShadow: ThalabShadow.signature(c.color, dark: isDark),
           ),
           child: Stack(
             children: [
-              PositionedDirectional(
-                start: -12,
-                bottom: -16,
-                child: Icon(c.icon,
-                    size: 90, color: c.color.withValues(alpha: 0.12)),
-              ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -406,9 +409,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   Text(
                     '$done من ${c.items.length}',
                     style: TextStyle(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                      color:
+                          theme.colorScheme.onSurface.withValues(alpha: 0.72),
                       fontSize: 11,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ],
