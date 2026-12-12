@@ -32,12 +32,22 @@ Route<T> fadeScaleRoute<T>(WidgetBuilder builder) {
 }
 
 /// يضيف ضغطة "ارتداد" لأي عنصر قابل للنقر.
+///
+/// دلاليًا هو زر: TalkBack وSwitch Access يعلنانه زرًا ويفعّلانه من
+/// إجراء النقر الدلالي، ولوحة المفاتيح تصل إليه بالتنقل وتفعّله بـ
+/// Enter/Space (ActivateIntent). بلا [semanticLabel] تُدمج نصوص [child]
+/// في تسمية الزر؛ ومعه تصبح التسمية هي المعلنة وحدها (للمحتوى
+/// الأيقوني/المصوّر الذي لا نص له). غياب [onTap] و[onLongPress] معًا
+/// يعني زرًا معطّلًا معلنًا كذلك.
 class PressableScale extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final double pressedScale;
   final bool haptic;
+
+  /// تسمية قارئ الشاشة الصريحة؛ عند غيابها تُستخرج من نصوص [child].
+  final String? semanticLabel;
 
   const PressableScale({
     super.key,
@@ -46,6 +56,7 @@ class PressableScale extends StatefulWidget {
     this.onLongPress,
     this.pressedScale = 0.95,
     this.haptic = true,
+    this.semanticLabel,
   });
 
   @override
@@ -59,26 +70,72 @@ class _PressableScaleState extends State<PressableScale> {
     if (_down != v && mounted) setState(() => _down = v);
   }
 
+  bool get _enabled => widget.onTap != null || widget.onLongPress != null;
+
+  void _handleTap() {
+    if (widget.haptic) Haptics.selectionClick();
+    widget.onTap?.call();
+  }
+
+  /// تفعيل لوحة المفاتيح: النقر إن وجد، وإلا الضغط المطوّل وحده.
+  void _activate() {
+    if (widget.onTap != null) {
+      _handleTap();
+    } else {
+      widget.onLongPress?.call();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: (_) => _set(true),
-      onTapUp: (_) => _set(false),
-      onTapCancel: () => _set(false),
-      onTap: widget.onTap == null
-          ? null
-          : () {
-              if (widget.haptic) Haptics.selectionClick();
-              widget.onTap!();
-            },
+    Widget result = Semantics(
+      container: true,
+      button: true,
+      enabled: _enabled,
+      label: widget.semanticLabel,
+      onTap: widget.onTap == null ? null : _handleTap,
       onLongPress: widget.onLongPress,
-      child: AnimatedScale(
-        scale: _down ? widget.pressedScale : 1.0,
-        duration: const Duration(milliseconds: 110),
-        curve: Curves.easeOut,
-        child: widget.child,
+      child: GestureDetector(
+        // عقدة الزر الدلالية أعلاه هي المعلنة؛ عقدة GestureDetector
+        // الخاصة كانت ستفصل التسمية عن الزر.
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.opaque,
+        // بلا onTap لا نركّب معالجات لمس أصلًا، وإلا ظهر إجراء نقر
+        // دلالي مضلل لزر معطّل أو ضغط مطوّل فقط.
+        onTapDown: widget.onTap == null ? null : (_) => _set(true),
+        onTapUp: widget.onTap == null ? null : (_) => _set(false),
+        onTapCancel: widget.onTap == null ? null : () => _set(false),
+        onTap: widget.onTap == null ? null : _handleTap,
+        onLongPress: widget.onLongPress,
+        child: AnimatedScale(
+          scale: _down ? widget.pressedScale : 1.0,
+          duration: const Duration(milliseconds: 110),
+          curve: Curves.easeOut,
+          // مع تسمية صريحة لا تُقرأ نصوص المحتوى مرة ثانية بجانبها.
+          child: widget.semanticLabel == null
+              ? widget.child
+              : ExcludeSemantics(child: widget.child),
+        ),
       ),
+    );
+    return FocusableActionDetector(
+      enabled: _enabled,
+      mouseCursor: _enabled ? SystemMouseCursors.click : MouseCursor.defer,
+      actions: <Type, Action<Intent>>{
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            _activate();
+            return null;
+          },
+        ),
+        ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+          onInvoke: (_) {
+            _activate();
+            return null;
+          },
+        ),
+      },
+      child: result,
     );
   }
 }
