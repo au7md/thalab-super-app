@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'user_gender.dart';
 import 'vault_crypto.dart';
 
 /// خدمة البيانات المركزية والتكامل بين أقسام التطبيق (رفيق، الإنتاجية، الدراسة، الأدوات)
@@ -23,7 +24,7 @@ class ThalabHubService extends ChangeNotifier {
 
   // --- الهوية الشخصية والتخصيص ---
   String userName = '';
-  String userGender = 'ذكر';
+  UserGender userGender = UserGender.male;
   String userAvatarId = 'fox_classic';
   String userBio = 'أسعى للإنجاز والالتزام يوماً بعد يوم';
   String userFaculty = 'طالب ومجتهد في الثعلب';
@@ -432,7 +433,12 @@ class ThalabHubService extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
 
     userName = (prefs.getString('user_name') ?? '').trim();
-    userGender = prefs.getString('user_gender') ?? 'ذكر';
+    final storedGender = prefs.getString('user_gender');
+    userGender = UserGender.fromStorage(storedGender);
+    if (UserGender.needsMigration(storedGender)) {
+      // ترحيل القيمة العربية القديمة للرمز الثابت مرة واحدة.
+      await prefs.setString('user_gender', userGender.storageValue);
+    }
     userAvatarId = prefs.getString('user_avatar_id') ?? 'fox_classic';
     userBio =
         prefs.getString('user_bio') ?? 'أسعى للإنجاز والالتزام يوماً بعد يوم';
@@ -662,7 +668,7 @@ class ThalabHubService extends ChangeNotifier {
 
   String get userRankTitle {
     final lvl = userLevel;
-    final isFemale = userGender == 'أنثى';
+    final isFemale = userGender.isFemale;
     if (lvl >= 10) {
       return isFemale ? 'أسطورة الثعلب الذهبية' : 'أسطورة الثعلب الذهبي';
     }
@@ -806,7 +812,7 @@ class ThalabHubService extends ChangeNotifier {
   // --- إدارة الملف الشخصي الموسع ---
   Future<void> updateProfileExtended({
     required String name,
-    required String gender,
+    required UserGender gender,
     required String avatarId,
     required String bio,
     required String faculty,
@@ -821,7 +827,7 @@ class ThalabHubService extends ChangeNotifier {
     dailyFocusGoalMinutes = focusGoalMin.clamp(15, 480);
 
     await prefs.setString('user_name', userName);
-    await prefs.setString('user_gender', userGender);
+    await prefs.setString('user_gender', userGender.storageValue);
     await prefs.setString('user_avatar_id', userAvatarId);
     await prefs.setString('user_bio', userBio);
     await prefs.setString('user_faculty', userFaculty);
@@ -829,7 +835,7 @@ class ThalabHubService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> updateProfile(String name, String gender) async {
+  Future<void> updateProfile(String name, UserGender gender) async {
     await updateProfileExtended(
       name: name,
       gender: gender,
@@ -1103,7 +1109,7 @@ class ThalabHubService extends ChangeNotifier {
       'exportedAt': DateTime.now().toIso8601String(),
       'profile': {
         'userName': userName,
-        'userGender': userGender,
+        'userGender': userGender.storageValue,
         'userAvatarId': userAvatarId,
         'userBio': userBio,
         'userFaculty': userFaculty,
@@ -1153,7 +1159,11 @@ class ThalabHubService extends ChangeNotifier {
           await prefs.setString('user_name', '${p['userName']}');
         }
         if (p['userGender'] != null) {
-          await prefs.setString('user_gender', '${p['userGender']}');
+          // نسخة قديمة قد تحمل «ذكر»/«أنثى»؛ تُطبَّع للرمز الثابت.
+          await prefs.setString(
+            'user_gender',
+            UserGender.fromStorage(p['userGender']).storageValue,
+          );
         }
         if (p['userAvatarId'] != null) {
           await prefs.setString('user_avatar_id', '${p['userAvatarId']}');
@@ -1250,6 +1260,14 @@ class ThalabHubService extends ChangeNotifier {
       // عشان أحدث نسخة تكسب لو الملف فيه الاتنين.
       if (decoded['prefs'] is Map) {
         await restoreBackupPrefs(prefs, decoded['prefs'] as Map);
+        // لقطة الإعدادات قد تحمل قيمة الجنس العربية القديمة؛ تُطبَّع بعدها.
+        final restoredGender = prefs.getString('user_gender');
+        if (restoredGender != null) {
+          await prefs.setString(
+            'user_gender',
+            UserGender.fromStorage(restoredGender).storageValue,
+          );
+        }
       }
       await init(force: true);
       return true;
