@@ -226,6 +226,14 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
 
   Future<void> _handlePin(String pin) async {
     if (!_hasPin || _changingPin) {
+      // إنشاء/تغيير فقط: الرقم المكرّر بالكامل سهل التخمين فيُرفض
+      // فورًا؛ فتح خزنة برقم ضعيف موجود أصلًا لا يتأثر.
+      if (ThalabHubService.isWeakVaultPin(pin)) {
+        setState(() => _firstPinForCreate = null);
+        Haptics.heavyImpact();
+        _toast('رقم مكرّر بالكامل سهل التخمين، اختر رقمًا آخر');
+        return;
+      }
       // إنشاء PIN: إدخال ثم تأكيد
       if (_firstPinForCreate == null) {
         setState(() => _firstPinForCreate = pin);

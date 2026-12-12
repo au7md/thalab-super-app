@@ -135,6 +135,13 @@ class ThalabHubService extends ChangeNotifier {
     return null;
   }
 
+  /// رقم خزنة قديمة ضعيف: 4 أرقام مكرّرة كلها (0000 / 1111)، بنفس
+  /// منطق Vault2Pin.isWeak في الخزنة الجديدة مضبوطًا على طول 4.
+  /// يُرفض عند التعيين/التغيير فقط؛ رقم ضعيف موجود أصلًا يفضل يفتح
+  /// الخزنة (unlockVault لا يفحصه) حتى لا يُقفل صاحبها برّه.
+  static bool isWeakVaultPin(String pin) =>
+      RegExp(r'^(\d)\1{3}$').hasMatch(pin);
+
   Uint8List? _vaultKey;
 
   /// هل الخزنة مفتوحة الآن (المفتاح في الذاكرة)؟
@@ -186,7 +193,7 @@ class ThalabHubService extends ChangeNotifier {
   /// إعادة لفّ المفتاح برقم سري جديد (تغيير الرقم بدون فقد أي ملاحظة).
   Future<bool> rewrapVault(String newPin) async {
     final key = _vaultKey;
-    if (key == null) return false;
+    if (key == null || isWeakVaultPin(newPin)) return false;
     final prefs = await SharedPreferences.getInstance();
     final newSalt = VaultCrypto.newSalt();
     final kek = await VaultCrypto.deriveKeyAsync(newPin, newSalt);
@@ -206,6 +213,9 @@ class ThalabHubService extends ChangeNotifier {
     String pinSalt,
     String pinHash,
   ) async {
+    // تعيين/تغيير فقط: الرقم الضعيف المكرّر مرفوض قبل أي كتابة،
+    // فلا تتغيّر حالة الخزنة الحالية عند الرفض.
+    if (isWeakVaultPin(pin)) return false;
     final prefs = await SharedPreferences.getInstance();
     final Uint8List dek;
     if (_vaultKey != null) {
