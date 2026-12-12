@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/haptics.dart';
+import '../../../core/theme.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 
@@ -208,7 +209,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: ThalabTheme.onAccent,
                   ),
                   onPressed: _busy ? null : () => _export(share: true),
                   icon: const Icon(Icons.share_rounded, size: 18),

@@ -515,7 +515,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: ThalabTheme.foxOrange,
-                            foregroundColor: Colors.white,
+                            foregroundColor: ThalabTheme.onAccent,
                             minimumSize: const Size(0, 50),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                           ),
@@ -693,7 +693,7 @@ class _QuranScreenState extends State<QuranScreen> with SingleTickerProviderStat
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: ThalabTheme.foxOrange,
-                foregroundColor: Colors.white,
+                foregroundColor: ThalabTheme.onAccent,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
               onPressed: go,

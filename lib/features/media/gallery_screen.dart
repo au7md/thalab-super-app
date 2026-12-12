@@ -1196,7 +1196,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: ThalabTheme.foxOrange,
-                foregroundColor: Colors.white,
+                foregroundColor: ThalabTheme.onAccent,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),

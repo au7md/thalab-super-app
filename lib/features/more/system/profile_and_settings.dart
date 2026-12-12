@@ -826,7 +826,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: ThalabTheme.onAccent,
                     elevation: 8,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(

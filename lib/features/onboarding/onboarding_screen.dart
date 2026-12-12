@@ -577,7 +577,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
                 backgroundColor: ThalabTheme.foxOrange,
-                foregroundColor: Colors.white,
+                foregroundColor: ThalabTheme.onAccent,
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               ),

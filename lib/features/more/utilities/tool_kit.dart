@@ -212,7 +212,7 @@ class ToolModeSwitch extends StatelessWidget {
               labelStyle: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: selected == i ? Colors.white : onSurface,
+                color: selected == i ? ThalabTheme.onAccent : onSurface,
               ),
               onSelected: (_) {
                 Haptics.selectionClick();

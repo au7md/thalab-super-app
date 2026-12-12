@@ -18,6 +18,7 @@ import '../../../core/haptics.dart';
 import '../../../core/pin_hash.dart';
 import '../../../core/screen_secure.dart';
 import '../../../core/thalab_hub_service.dart';
+import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/vault2_models.dart';
 import '../../../core/vault2_store.dart';
@@ -759,7 +760,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Theme.of(context).colorScheme.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: ThalabTheme.onAccent,
                     ),
                     onPressed: () async {
                       if (title.text.trim().isEmpty &&
@@ -1237,7 +1238,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
           ),
           floatingActionButton: FloatingActionButton.extended(
             backgroundColor: primary,
-            foregroundColor: Colors.white,
+            foregroundColor: ThalabTheme.onAccent,
             onPressed: _busy ? null : _showAddSheet,
             icon: const Icon(Icons.add_rounded),
             label: const Text('إضافة'),
@@ -1676,7 +1677,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Theme.of(context).colorScheme.primary,
-                      foregroundColor: Colors.white,
+                      foregroundColor: ThalabTheme.onAccent,
                     ),
                     onPressed: () async {
                       if (title.text.trim().isEmpty &&
