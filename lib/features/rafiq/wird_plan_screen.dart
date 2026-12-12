@@ -90,6 +90,7 @@ class _WirdPlanScreenState extends State<WirdPlanScreen> {
                 ThalabEntrance(
                   index: 0,
                   child: ThalabCard(
+                    kind: CardKind.wird,
                     padding: const EdgeInsets.all(ThalabSpace.x4),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,6 +145,7 @@ class _WirdPlanScreenState extends State<WirdPlanScreen> {
                 ThalabEntrance(
                   index: 4,
                   child: ThalabCard(
+                    kind: CardKind.wird,
                     padding: const EdgeInsets.all(ThalabSpace.x4),
                     child: Row(
                       children: [
@@ -158,18 +160,16 @@ class _WirdPlanScreenState extends State<WirdPlanScreen> {
                             children: [
                               Text('الصلاة',
                                   style: ThalabType.bodySm.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      color: ink)),
+                                      fontWeight: FontWeight.w800, color: ink)),
                               Text('خمس صلوات، بتتسجل من سجل الصلاة',
                                   style: ThalabType.caption.copyWith(
-                                      color: ThalabPalette.inkSecondary(
-                                          context))),
+                                      color:
+                                          ThalabPalette.inkSecondary(context))),
                             ],
                           ),
                         ),
                         Text('5',
-                            style:
-                                ThalabType.number.copyWith(color: calHue)),
+                            style: ThalabType.number.copyWith(color: calHue)),
                       ],
                     ),
                   ),
@@ -178,6 +178,7 @@ class _WirdPlanScreenState extends State<WirdPlanScreen> {
                 ThalabEntrance(
                   index: 5,
                   child: ThalabCard(
+                    kind: CardKind.wird,
                     padding: const EdgeInsets.all(ThalabSpace.x4),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,6 +224,7 @@ class _WirdPlanScreenState extends State<WirdPlanScreen> {
     return ThalabEntrance(
       index: index,
       child: ThalabCard(
+        kind: CardKind.wird,
         padding: const EdgeInsets.fromLTRB(
             ThalabSpace.x4, ThalabSpace.x3, ThalabSpace.x2, ThalabSpace.x3),
         child: Row(
@@ -234,8 +236,8 @@ class _WirdPlanScreenState extends State<WirdPlanScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: ThalabType.bodySm.copyWith(
-                          fontWeight: FontWeight.w800, color: ink)),
+                      style: ThalabType.bodySm
+                          .copyWith(fontWeight: FontWeight.w800, color: ink)),
                   Text(unit,
                       style: ThalabType.caption.copyWith(
                           color: ThalabPalette.inkSecondary(context))),

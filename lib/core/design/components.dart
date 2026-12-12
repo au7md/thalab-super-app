@@ -5,6 +5,10 @@ import 'package:flutter/material.dart';
 import 'tokens.dart';
 
 /// بطاقة قياسية: سطح + خط + نصف قطر البطاقة + ظل خفيف.
+///
+/// لو اتبعت `kind` الكارت بياخد بصمة قسمه: تدرّج خفيف من لون القسم، حد
+/// شعري بلونه، وحرف فاتح على الحرف العلوي — فالواحد يعرف نوع الكارت من
+/// شكله قبل ما يقرا عنوانه، من غير ما الأقسام تتخانق على الألوان.
 class ThalabCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -13,6 +17,7 @@ class ThalabCard extends StatelessWidget {
   final Color? borderColor;
   final bool elevated;
   final VoidCallback? onTap;
+  final CardKind? kind;
 
   const ThalabCard({
     super.key,
@@ -23,34 +28,70 @@ class ThalabCard extends StatelessWidget {
     this.borderColor,
     this.elevated = true,
     this.onTap,
+    this.kind,
   });
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final signature = kind?.color(context) ?? tint;
+    final surface = ThalabPalette.surface(context);
     final body = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: ThalabPalette.surface(context),
+        color: signature == null ? surface : null,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor ?? ThalabPalette.line(context)),
-        boxShadow: elevated ? ThalabShadow.card : null,
-        gradient: tint == null
+        border: Border.all(
+          color: borderColor ??
+              (signature == null
+                  ? ThalabPalette.line(context)
+                  : signature.withValues(alpha: dark ? 0.34 : 0.20)),
+        ),
+        boxShadow: elevated
+            ? (kind == null
+                ? ThalabShadow.card
+                : ThalabShadow.signature(signature!, dark: dark))
+            : null,
+        gradient: signature == null
             ? null
             : LinearGradient(
                 begin: AlignmentDirectional.topEnd,
                 end: AlignmentDirectional.bottomStart,
-                // نفس اللون بشفافية صفر، مش Colors.transparent: التدرّج إلى
-                // "شفاف أسود" هو اللي كان بيخلّي أسطح البطاقات طينية على الجهاز.
+                // من لون القسم على السطح، مش من لون لنفسه بشفافية صفر:
+                // التدرّج لشفاف أسود هو اللي بيطلّع أسطح طينية.
                 colors: [
-                  tint!.withValues(
-                      alpha: Theme.of(context).brightness == Brightness.dark
-                          ? 0.22
-                          : 0.16),
-                  tint!.withValues(alpha: 0),
+                  Color.alphaBlend(
+                      signature.withValues(alpha: dark ? 0.20 : 0.13), surface),
+                  Color.alphaBlend(
+                      signature.withValues(alpha: dark ? 0.05 : 0.03), surface),
                 ],
               ),
       ),
-      child: child,
+      child: kind == null
+          ? child
+          : Stack(
+              children: [
+                child,
+                // حرف فاتح رفيع فوق: البطاقة تبان مرتفعة عن الخلفية.
+                Positioned(
+                  top: 0,
+                  left: radius * 0.6,
+                  right: radius * 0.6,
+                  child: Container(
+                    height: 1,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.white.withValues(alpha: 0),
+                          Colors.white.withValues(alpha: dark ? 0.10 : 0.55),
+                          Colors.white.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
     if (onTap == null) return body;
     return ThalabPressable(onTap: onTap!, child: body);

@@ -35,6 +35,75 @@ class HijriEvent {
   });
 }
 
+/// كل المناسبات اللي التطبيق بيعرفها (تُستخدم في التقويم وفي الاستعداد).
+const List<HijriEvent> kHijriEvents = [
+  HijriEvent(
+    title: 'رأس السنة الهجرية',
+    month: 1,
+    day: 1,
+    description: 'بداية العام الهجري الجديد وذكرى الهجرة النبوية الشريفة.',
+    virtue: 'محاسبة النفس وتجديد النية لعام مليء بالطاعات.',
+    icon: Icons.nights_stay_rounded,
+  ),
+  HijriEvent(
+    title: 'يوم عاشوراء',
+    month: 1,
+    day: 10,
+    description:
+        'اليوم العاشر من شهر الله المحرم، يُستحب صيامه وصيام يوم قبله.',
+    virtue: 'صيامه يكفّر السنة الماضية كما صحّ عن النبي ﷺ.',
+    icon: Icons.water_drop_rounded,
+  ),
+  HijriEvent(
+    title: 'ليلة النصف من شعبان',
+    month: 8,
+    day: 15,
+    description: 'ليلة مباركة يطّلع الله فيها على خلقه فيغفر للمستغفرين.',
+    virtue: 'يُستحب فيها الدعاء والاستغفار وصيام الأيام البيض.',
+    icon: Icons.nights_stay_rounded,
+  ),
+  HijriEvent(
+    title: 'بداية شهر رمضان المبارك',
+    month: 9,
+    day: 1,
+    description: 'أول أيام شهر الصيام والقيام وتلاوة القرآن الكريم.',
+    virtue: 'تُفتح فيه أبواب الجنة وتُغلق أبواب النار وتُصفّد الشياطين.',
+    icon: Icons.mosque_rounded,
+  ),
+  HijriEvent(
+    title: 'العشر الأواخر وليلة القدر',
+    month: 9,
+    day: 21,
+    description: 'تحرّي ليلة القدر في الليالي الوترية من العشر الأواخر.',
+    virtue: 'ليلة القدر خير من ألف شهر، من قامها إيماناً واحتساباً غُفر له.',
+    icon: Icons.star_rounded,
+  ),
+  HijriEvent(
+    title: 'عيد الفطر المبارك',
+    month: 10,
+    day: 1,
+    description: 'يوم الجائزة والفرح وصلة الأرحام بعد إتمام صيام شهر رمضان.',
+    virtue: 'يُسنّ إخراج زكاة الفطر قبل صلاة العيد والتكبير.',
+    icon: Icons.celebration_rounded,
+  ),
+  HijriEvent(
+    title: 'يوم عرفة',
+    month: 12,
+    day: 9,
+    description: 'أعظم أيام العام وموقف الحج الأكبر في التاسع من ذي الحجة.',
+    virtue: 'صيامه يكفّر السنة الماضية والباقية لغير الحاج.',
+    icon: Icons.wb_sunny_rounded,
+  ),
+  HijriEvent(
+    title: 'عيد الأضحى المبارك',
+    month: 12,
+    day: 10,
+    description: 'يوم النحر الأكبر وأيام التشريق المباركة (10 - 13 ذو الحجة).',
+    virtue: 'أعظم الأيام عند الله يوم النحر ثم يوم القرّ.',
+    icon: Icons.favorite_rounded,
+  ),
+];
+
 class HijriEventsScreen extends StatefulWidget {
   final int initialTab;
   const HijriEventsScreen({super.key, this.initialTab = 0});
@@ -98,75 +167,6 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     'الأربعاء',
     'الخميس',
     'الجمعة',
-  ];
-
-  static const List<HijriEvent> _events = [
-    HijriEvent(
-      title: 'رأس السنة الهجرية',
-      month: 1,
-      day: 1,
-      description: 'بداية العام الهجري الجديد وذكرى الهجرة النبوية الشريفة.',
-      virtue: 'محاسبة النفس وتجديد النية لعام مليء بالطاعات.',
-      icon: Icons.nights_stay_rounded,
-    ),
-    HijriEvent(
-      title: 'يوم عاشوراء',
-      month: 1,
-      day: 10,
-      description:
-          'اليوم العاشر من شهر الله المحرم، يُستحب صيامه وصيام يوم قبله.',
-      virtue: 'صيامه يكفّر السنة الماضية كما صحّ عن النبي ﷺ.',
-      icon: Icons.water_drop_rounded,
-    ),
-    HijriEvent(
-      title: 'ليلة النصف من شعبان',
-      month: 8,
-      day: 15,
-      description: 'ليلة مباركة يطّلع الله فيها على خلقه فيغفر للمستغفرين.',
-      virtue: 'يُستحب فيها الدعاء والاستغفار وصيام الأيام البيض.',
-      icon: Icons.nights_stay_rounded,
-    ),
-    HijriEvent(
-      title: 'بداية شهر رمضان المبارك',
-      month: 9,
-      day: 1,
-      description: 'أول أيام شهر الصيام والقيام وتلاوة القرآن الكريم.',
-      virtue: 'تُفتح فيه أبواب الجنة وتُغلق أبواب النار وتُصفّد الشياطين.',
-      icon: Icons.mosque_rounded,
-    ),
-    HijriEvent(
-      title: 'العشر الأواخر وليلة القدر',
-      month: 9,
-      day: 21,
-      description: 'تحرّي ليلة القدر في الليالي الوترية من العشر الأواخر.',
-      virtue: 'ليلة القدر خير من ألف شهر، من قامها إيماناً واحتساباً غُفر له.',
-      icon: Icons.star_rounded,
-    ),
-    HijriEvent(
-      title: 'عيد الفطر المبارك',
-      month: 10,
-      day: 1,
-      description: 'يوم الجائزة والفرح وصلة الأرحام بعد إتمام صيام شهر رمضان.',
-      virtue: 'يُسنّ إخراج زكاة الفطر قبل صلاة العيد والتكبير.',
-      icon: Icons.celebration_rounded,
-    ),
-    HijriEvent(
-      title: 'يوم عرفة',
-      month: 12,
-      day: 9,
-      description: 'أعظم أيام العام وموقف الحج الأكبر في التاسع من ذي الحجة.',
-      virtue: 'صيامه يكفّر السنة الماضية والباقية لغير الحاج.',
-      icon: Icons.wb_sunny_rounded,
-    ),
-    HijriEvent(
-      title: 'عيد الأضحى المبارك',
-      month: 12,
-      day: 10,
-      description:
-          'يوم النحر الأكبر وأيام التشريق المباركة (10 - 13 ذو الحجة).',
-      virtue: 'أعظم الأيام عند الله يوم النحر ثم يوم القرّ.',
-      icon: Icons.favorite_rounded,
-    ),
   ];
 
   @override
@@ -257,7 +257,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     final adjustedNow = DateTime.now().add(Duration(days: _hijriOffset));
     final todayH = HijriCalendar.fromDate(adjustedNow);
     final todayMonthName = _hijriMonthsAr[(todayH.hMonth - 1).clamp(0, 11)];
-    final sortedEvents = [..._events]
+    final sortedEvents = [...kHijriEvents]
       ..sort((a, b) => _daysUntil(todayH, a).compareTo(_daysUntil(todayH, b)));
 
     return Scaffold(
@@ -700,7 +700,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
         .hijriToGregorian(_viewHijriYear, _viewHijriMonth, selectedDaySafe)
         .subtract(Duration(days: _hijriOffset));
 
-    final matchingEvents = _events
+    final matchingEvents = kHijriEvents
         .where((e) => e.month == _viewHijriMonth && e.day == selectedDaySafe)
         .toList();
 
@@ -844,7 +844,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       hDay == todayH.hDay;
                   final isSelected = hDay == selectedDaySafe;
                   final isWhite = hDay == 13 || hDay == 14 || hDay == 15;
-                  final hasEvent = _events
+                  final hasEvent = kHijriEvents
                       .any((e) => e.month == _viewHijriMonth && e.day == hDay);
 
                   return InkWell(

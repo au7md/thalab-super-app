@@ -509,6 +509,7 @@ class _RafiqTabState extends State<RafiqTab> {
     return ThalabEntrance(
       index: 2,
       child: ThalabCard(
+        kind: CardKind.wird,
         padding: const EdgeInsets.fromLTRB(
           ThalabSpace.x4,
           ThalabSpace.x4,
@@ -698,7 +699,8 @@ class _RafiqTabState extends State<RafiqTab> {
       padding:
           const EdgeInsets.symmetric(horizontal: ThalabSpace.x4, vertical: 10),
       elevated: false,
-      onTap: () => _open(const HijriEventsScreen(initialTab: 1)),
+      // كارت العدّاد بقى مدخل الاستعداد: الأيام + خطة الاستعداد في شاشة واحدة.
+      onTap: () => _open(const EventPrepScreen()),
       child: Row(
         children: [
           ThalabIconChip(
@@ -720,11 +722,6 @@ class _RafiqTabState extends State<RafiqTab> {
               ),
             ),
           ),
-          Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 12,
-            color: ThalabPalette.inkTertiary(context),
-          ),
         ],
       ),
     );
@@ -744,8 +741,7 @@ class _RafiqTabState extends State<RafiqTab> {
         title: 'المصحف',
         value: '$_khatmahRead',
         subtitle: 'من 604 صفحة',
-        icon: Icons.menu_book_rounded,
-        color: const Color(0xFF1E7E6C),
+        kind: CardKind.quran,
         onTap: () => _open(const QuranScreen(), isKhatmah: false),
       ),
       _RafiqGridTile(
@@ -753,8 +749,7 @@ class _RafiqTabState extends State<RafiqTab> {
         title: 'القبلة',
         value: '${bearing.round()}°',
         subtitle: _cardinalArabic(bearing),
-        icon: Icons.explore_rounded,
-        color: const Color(0xFF2563EB),
+        kind: CardKind.qibla,
         onTap: () => _open(const QiblaScreen()),
       ),
       _RafiqGridTile(
@@ -762,8 +757,7 @@ class _RafiqTabState extends State<RafiqTab> {
         title: 'حصن المسلم',
         value: 'كامل',
         subtitle: 'أذكار اليوم والليلة',
-        icon: Icons.auto_stories_rounded,
-        color: const Color(0xFF7C3AED),
+        kind: CardKind.hisn,
         onTap: () => _open(const HisnScreen()),
       ),
       _RafiqGridTile(
@@ -771,8 +765,7 @@ class _RafiqTabState extends State<RafiqTab> {
         title: 'التقويم',
         value: '${todayH.hDay}',
         subtitle: '$monthName ${todayH.hYear} هـ',
-        icon: Icons.calendar_month_rounded,
-        color: const Color(0xFF0F766E),
+        kind: CardKind.calendar,
         onTap: () => _open(const HijriEventsScreen(initialTab: 0)),
       ),
       _RafiqGridTile(
@@ -780,8 +773,7 @@ class _RafiqTabState extends State<RafiqTab> {
         title: 'الأدعية',
         value: 'المواقف',
         subtitle: 'سفر • طعام • كرب',
-        icon: Icons.volunteer_activism_rounded,
-        color: const Color(0xFF55607A),
+        kind: CardKind.duas,
         onTap: () => _open(const DuasScreen()),
       ),
       _RafiqGridTile(
@@ -789,9 +781,8 @@ class _RafiqTabState extends State<RafiqTab> {
         title: 'تعلّم',
         value: 'اسم اليوم',
         subtitle: 'أسماء الله الحسنى',
-        icon: Icons.school_rounded,
-        // لون مستقل لتعلّم: مش لون حصن المسلم.
-        color: const Color(0xFF9C3D63),
+        // لون تعلّم مستقل: مش لون حصن المسلم.
+        kind: CardKind.learn,
         onTap: () => _open(const LearnScreen()),
       ),
     ];
@@ -982,8 +973,7 @@ class _RafiqGridTile extends StatelessWidget {
   final String title;
   final String value;
   final String subtitle;
-  final IconData icon;
-  final Color color;
+  final CardKind kind;
   final VoidCallback onTap;
 
   const _RafiqGridTile({
@@ -991,8 +981,7 @@ class _RafiqGridTile extends StatelessWidget {
     required this.title,
     required this.value,
     required this.subtitle,
-    required this.icon,
-    required this.color,
+    required this.kind,
     required this.onTap,
   });
 
@@ -1000,63 +989,60 @@ class _RafiqGridTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ThalabEntrance(
       index: 4 + index,
-      child: ThalabPressable(
+      child: ThalabCard(
+        kind: kind,
+        padding:
+            const EdgeInsets.symmetric(vertical: ThalabSpace.x3, horizontal: 4),
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-              vertical: ThalabSpace.x3, horizontal: 4),
-          decoration: BoxDecoration(
-            color: ThalabPalette.surface(context),
-            borderRadius: BorderRadius.circular(ThalabRadius.card),
-            border: Border.all(color: ThalabPalette.line(context)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Builder(builder: (context) {
+              final color = kind.color(context);
+              return Container(
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(ThalabRadius.inner),
                 ),
-                child: Icon(icon, color: color, size: 20),
-              ),
-              const SizedBox(height: 6),
-              // خانة الاسم محجوزة لسطرين دايماً، عشان القيم في الصف كله
-              // تقعد على خط واحد حتى لو اسم واحد بس اللي بيلف.
-              SizedBox(
-                height: 30,
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: ThalabType.label.copyWith(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      height: 1.3,
-                      color: ThalabPalette.ink(context),
-                    ),
+                child: Icon(kind.icon, color: color, size: 20),
+              );
+            }),
+            const SizedBox(height: 6),
+            // خانة الاسم محجوزة لسطرين دايماً، عشان القيم في الصف كله
+            // تقعد على خط واحد حتى لو اسم واحد بس اللي بيلف.
+            SizedBox(
+              height: 30,
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: ThalabType.label.copyWith(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    height: 1.3,
+                    color: ThalabPalette.ink(context),
                   ),
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: ThalabType.caption.copyWith(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w800,
-                  color: color,
-                ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: ThalabType.caption.copyWith(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+                color: kind.color(context),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

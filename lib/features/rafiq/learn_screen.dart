@@ -67,13 +67,10 @@ class _LearnScreenState extends State<LearnScreen> {
               children: [
                 ThalabEntrance(
                   index: 0,
-                  child: Container(
+                  child: ThalabCard(
+                    kind: CardKind.learn,
+                    radius: ThalabRadius.hero,
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-                    decoration: BoxDecoration(
-                      color: hue.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(ThalabRadius.hero),
-                      border: Border.all(color: hue.withValues(alpha: 0.35)),
-                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

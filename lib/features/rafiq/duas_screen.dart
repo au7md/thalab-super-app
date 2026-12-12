@@ -218,6 +218,7 @@ class _DuasScreenState extends State<DuasScreen> {
     final ink = ThalabPalette.ink(context);
     final firstLine = entry.item.text.split('\n').first;
     return ThalabCard(
+      kind: CardKind.duas,
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       onTap: () => _openDua(entry, hue),
       child: Row(
@@ -253,9 +254,6 @@ class _DuasScreenState extends State<DuasScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          Icon(Icons.arrow_back_rounded,
-              size: 16, color: ThalabPalette.inkTertiary(context)),
         ],
       ),
     );

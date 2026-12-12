@@ -13,7 +13,8 @@ enum DomainHue {
   qibla(Color(0xFF3B4FB0), Color(0xFF8A9BF0)),
   hisn(Color(0xFF7A3E8F), Color(0xFFC08AD8)),
   duas(Color(0xFF55607A), Color(0xFF9AA8C4)),
-  calendar(Color(0xFF2E6B4F), Color(0xFF6FBF92));
+  calendar(Color(0xFF2E6B4F), Color(0xFF6FBF92)),
+  learn(Color(0xFF9C3D63), Color(0xFFD98BA8));
 
   final Color light;
   final Color dark;
@@ -21,6 +22,42 @@ enum DomainHue {
 
   Color of(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? dark : light;
+}
+
+/// بصمة كل نوع كارت: لون القسم + أيقونته. الكارت بياخد شخصيته من هنا،
+/// مش من لون مكتوب بالإيد جوه الشاشة.
+enum CardKind {
+  wird,
+  quran,
+  qibla,
+  hisn,
+  calendar,
+  duas,
+  learn,
+  tasbih,
+  prayerLog;
+
+  DomainHue? get _hue => switch (this) {
+        CardKind.wird => null,
+        CardKind.prayerLog => DomainHue.calendar,
+        _ => DomainHue.values.byName(name),
+      };
+
+  /// لون الكارت: الورد بياخد لون التمييز لأنه عمود اليوم، والباقي لون نطاقه.
+  Color color(BuildContext context) =>
+      _hue?.of(context) ?? ThalabPalette.accent(context);
+
+  IconData get icon => switch (this) {
+        CardKind.wird => Icons.wb_twilight_rounded,
+        CardKind.quran => Icons.menu_book_rounded,
+        CardKind.qibla => Icons.explore_rounded,
+        CardKind.hisn => Icons.auto_stories_rounded,
+        CardKind.calendar => Icons.calendar_month_rounded,
+        CardKind.duas => Icons.volunteer_activism_rounded,
+        CardKind.learn => Icons.school_rounded,
+        CardKind.tasbih => Icons.fingerprint_rounded,
+        CardKind.prayerLog => Icons.event_available_rounded,
+      };
 }
 
 /// أدوار الألوان. كل حاجة بترجع من هنا بدل hex متفرق.
@@ -191,6 +228,18 @@ class ThalabShadow {
     BoxShadow(color: Color(0x0D462D14), blurRadius: 2, offset: Offset(0, 1)),
     BoxShadow(color: Color(0x0E462D14), blurRadius: 20, offset: Offset(0, 8)),
   ];
+
+  /// ظل أعمق شوية للكارت اللي ليه بصمة قسم: يبان مرتفع مش ملزوق.
+  static List<BoxShadow> signature(Color base, {bool dark = false}) => [
+        BoxShadow(
+            color: base.withValues(alpha: dark ? 0.20 : 0.14),
+            blurRadius: 18,
+            offset: const Offset(0, 8)),
+        BoxShadow(
+            color: Color(dark ? 0x33000000 : 0x0D462D14),
+            blurRadius: 3,
+            offset: const Offset(0, 1)),
+      ];
   static List<BoxShadow> hero(Color base) => [
         BoxShadow(
             color: base.withValues(alpha: 0.26),

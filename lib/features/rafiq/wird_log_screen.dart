@@ -216,6 +216,7 @@ class _WirdLogScreenState extends State<WirdLogScreen> {
     return ThalabEntrance(
       index: 0,
       child: ThalabCard(
+        kind: CardKind.wird,
         padding: const EdgeInsets.all(ThalabSpace.x4),
         child: Row(
           children: [
@@ -273,6 +274,7 @@ class _WirdLogScreenState extends State<WirdLogScreen> {
     return ThalabEntrance(
       index: 1,
       child: ThalabCard(
+        kind: CardKind.wird,
         padding: const EdgeInsets.all(ThalabSpace.x4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,6 +355,7 @@ class _WirdLogScreenState extends State<WirdLogScreen> {
   Widget _statCard(
       Color ink, String title, String value, String sub, Color hue) {
     return ThalabCard(
+      kind: CardKind.wird,
       padding: const EdgeInsets.all(ThalabSpace.x4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
