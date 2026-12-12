@@ -17,9 +17,46 @@ const List<String> _secretPrefixes = <String>[
   'dekbak_',
 ];
 
+/// مفاتيح الخزنتين صراحةً، عشان الحماية ما تبقاش رهينة صدفة تسمية:
+/// كبسولات الخزنة القديمة أسماؤها مش بتبدأ بـvault فكانت بتفلت من
+/// مرشّح البادئات وبتتصدّر في النسخة الاحتياطية (وقد تكون نصًا عاديًا
+/// قبل أول فتح/ترحيل). قائمة صريحة مقصودة: نمط واسع زي
+/// thalab_*_json كان هيستبعد مفاتيح شرعية (العادات والامتحانات).
+const Set<String> _vaultContentKeys = <String>{
+  // الخزنة القديمة
+  'thalab_time_capsules_json',
+  'thalab_vault_notes_json',
+  'thalab_vault_dek_v1',
+  'vault_dek_salt_v1',
+  'vault_dek_wrapped_v1',
+  'vault_pin_hash_v2',
+  'vault_pin_salt_v2',
+  'vault_pin_code',
+  'vault_biometric_enabled',
+  'vault_fail_count',
+  'vault_lock_until_ms',
+  'vault_notes_count',
+  'vault_capsules_count',
+  'vault_screen_secure',
+  // الخزنة الجديدة
+  'vault2_pin_hash',
+  'vault2_pin_salt',
+  'vault2_kek_salt',
+  'vault2_dek_wrapped',
+  'vault2_dek_secure',
+  'vault2_index_v1',
+  'vault2_fail_count',
+  'vault2_lock_until_ms',
+  'vault2_biometric',
+  'vault2_legacy_migrated',
+  'vault2_legacy_notes_migrated',
+  'vault2_legacy_caps_migrated',
+};
+
 /// هل المفتاح ده سرّي (وممنوع يدخل النسخة الاحتياطية)؟
 bool isBackupSecretKey(String key) {
   final k = key.toLowerCase();
+  if (_vaultContentKeys.contains(k)) return true;
   for (final p in _secretPrefixes) {
     if (k.startsWith(p) || k.contains('_$p')) return true;
   }
