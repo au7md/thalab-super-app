@@ -13,6 +13,8 @@ import 'package:quran/quran.dart' as quran;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'core/error_log.dart';
+import 'core/locale_controller.dart';
+import 'l10n/app_localizations.dart';
 import 'core/prayer_settings.dart';
 import 'core/theme.dart';
 import 'core/thalab_background.dart';
@@ -58,6 +60,7 @@ Future<void> main() async {
   // فيفتح التطبيق فوراً بدل الانتظار حتى 8 ثوانٍ.
   try {
     await ThemeController.instance.load().timeout(const Duration(seconds: 2));
+    await LocaleController.instance.load().timeout(const Duration(seconds: 2));
   } catch (e) {
     debugPrint('Theme load failed: $e');
   }
@@ -88,7 +91,10 @@ class ThalabApp extends StatelessWidget {
         return ValueListenableBuilder<ThalabAccentPreset>(
           valueListenable: ThemeController.instance.accent,
           builder: (_, currentAccent, __) {
-            return MaterialApp(
+            return ValueListenableBuilder<Locale>(
+              valueListenable: LocaleController.instance.locale,
+              builder: (_, currentLocale, __) {
+                return MaterialApp(
               title: 'الثعلب',
               debugShowCheckedModeBanner: false,
               theme: ThalabTheme.buildLightTheme(currentAccent),
@@ -96,9 +102,10 @@ class ThalabApp extends StatelessWidget {
               themeMode: currentMode,
               builder: (context, child) =>
                   ThalabBackground(child: child ?? const SizedBox.shrink()),
-              locale: const Locale('ar', 'EG'),
-              supportedLocales: const [Locale('ar', 'EG')],
+              locale: currentLocale,
+              supportedLocales: LocaleController.supported,
               localizationsDelegates: const [
+                AppLocalizations.delegate,
                 // see the material_ui note at the top of this file
                 // ignore: deprecated_member_use
                 GlobalMaterialLocalizations.delegate,
@@ -113,6 +120,8 @@ class ThalabApp extends StatelessWidget {
                   homeBuilder: (_) => const MainShellScreen(),
                 ),
               ),
+                );
+              },
             );
           },
         );

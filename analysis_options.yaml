@@ -5,6 +5,7 @@ analyzer:
     - build/**
     - test/**   # widget_test.dart يولّده flutter create ولا يخص المشروع
     - "**/*.g.dart"
+    - "lib/l10n/app_localizations*.dart"   # كود مولّد من gen-l10n؛ المصدر هو ملفات ARB
     - android/**
 
 linter:
