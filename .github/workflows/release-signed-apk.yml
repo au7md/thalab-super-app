@@ -1,14 +1,12 @@
 name: Build signed release APK
 
 # يبني APK إصدار موقّع بمفتاح 1.1.0 نفسه من أسرار المستودع، ويتحقق منه
-# (الإصدار، التوقيع، وجود أصوات الأذان) ويكتب تقرير في release-notes/.
+# (الإصدار، التوقيع، صوت الأذان المدمج) ويكتب تقاريره في release-notes/ ويرفعها كـartifact.
 # لا ينشر أي إصدار عام ولا يرفع أي release — النشر خطوة منفصلة بموافقة صريحة.
+# الإصدار ورقم البناء يُقرآن من pubspec.yaml، ومش مكتوبين في الملف ده.
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/release-signed-apk.yml'
 
 permissions:
   contents: write
@@ -20,6 +18,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Read version from pubspec.yaml
+        id: ver
+        run: |
+          set -euo pipefail
+          RAW=$(grep -E '^version:' pubspec.yaml | head -1 | awk '{print $2}')
+          NAME=${RAW%%+*}
+          CODE=${RAW##*+}
+          if [ -z "$RAW" ] || [ "$NAME" = "$RAW" ] || [ -z "$CODE" ]; then
+            echo "::error::صيغة version في pubspec.yaml لازم تكون X.Y.Z+BUILD (المقروء: '$RAW')"
+            exit 1
+          fi
+          echo "VERSION_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          echo "version=$NAME" >> "$GITHUB_OUTPUT"
+          echo "build=$CODE" >> "$GITHUB_OUTPUT"
+          echo "الإصدار من pubspec.yaml: $NAME (بناء $CODE)"
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -75,23 +90,23 @@ jobs:
           RC=1
           for attempt in 1 2 3; do
             echo "--- attempt $attempt ---"
-            flutter build apk --release --dart-define=APP_VERSION=1.1.1 --dart-define=APP_BUILD=9300 > /tmp/build.log 2>&1 && RC=0 && break
+            flutter build apk --release --dart-define=APP_VERSION="$VERSION_NAME" --dart-define=APP_BUILD="$VERSION_CODE" > /tmp/build.log 2>&1 && RC=0 && break
             RC=$?
             echo "universal attempt $attempt failed (exit $RC)"; tail -5 /tmp/build.log; sleep 20
           done
           if [ $RC -eq 0 ]; then
             mkdir -p dist
-            cp build/app/outputs/flutter-apk/app-release.apk dist/Thalab-1.1.1-universal.apk
-            flutter build apk --release --split-per-abi --dart-define=APP_VERSION=1.1.1 --dart-define=APP_BUILD=9300 >> /tmp/build.log 2>&1 || RC=$?
+            cp build/app/outputs/flutter-apk/app-release.apk "dist/Thalab-$VERSION_NAME-universal.apk"
+            flutter build apk --release --split-per-abi --dart-define=APP_VERSION="$VERSION_NAME" --dart-define=APP_BUILD="$VERSION_CODE" >> /tmp/build.log 2>&1 || RC=$?
           fi
           if [ $RC -eq 0 ]; then
-            cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk   dist/Thalab-1.1.1-arm64-v8a.apk
-            cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk dist/Thalab-1.1.1-armeabi-v7a.apk
-            cp build/app/outputs/flutter-apk/app-x86_64-release.apk      dist/Thalab-1.1.1-x86_64.apk
-            rm -f release-notes/1.1.1-build-error.txt
+            cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk   "dist/Thalab-$VERSION_NAME-arm64-v8a.apk"
+            cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "dist/Thalab-$VERSION_NAME-armeabi-v7a.apk"
+            cp build/app/outputs/flutter-apk/app-x86_64-release.apk      "dist/Thalab-$VERSION_NAME-x86_64.apk"
+            rm -f "release-notes/$VERSION_NAME-build-error.txt"
           else
-            { echo "BUILD FAILED (exit $RC)"; echo ""; tail -80 /tmp/build.log; } > release-notes/1.1.1-build-error.txt
-            echo "::error::بناء الـAPK فشل — التفاصيل في release-notes/1.1.1-build-error.txt"
+            { echo "BUILD FAILED (exit $RC)"; echo ""; tail -80 /tmp/build.log; } > "release-notes/$VERSION_NAME-build-error.txt"
+            echo "::error::بناء الـAPK فشل — التفاصيل في release-notes/$VERSION_NAME-build-error.txt"
           fi
           tail -20 /tmp/build.log
           ls -l dist 2>/dev/null || true
@@ -102,17 +117,17 @@ jobs:
         run: |
           set +e
           FAIL=0
-          if [ -f dist/Thalab-1.1.1-universal.apk ]; then
-            bash tools/verify_apk.sh dist/Thalab-1.1.1-universal.apk release-notes/1.1.1-apk-report-universal.txt "arm64-v8a armeabi-v7a x86_64" || FAIL=1
+          if [ -f "dist/Thalab-$VERSION_NAME-universal.apk" ]; then
+            bash tools/verify_apk.sh "dist/Thalab-$VERSION_NAME-universal.apk" "release-notes/$VERSION_NAME-apk-report-universal.txt" "arm64-v8a armeabi-v7a x86_64" || FAIL=1
           fi
-          if [ -f dist/Thalab-1.1.1-arm64-v8a.apk ]; then
-            bash tools/verify_apk.sh dist/Thalab-1.1.1-arm64-v8a.apk release-notes/1.1.1-apk-report-arm64-v8a.txt "arm64-v8a" || FAIL=1
+          if [ -f "dist/Thalab-$VERSION_NAME-arm64-v8a.apk" ]; then
+            bash tools/verify_apk.sh "dist/Thalab-$VERSION_NAME-arm64-v8a.apk" "release-notes/$VERSION_NAME-apk-report-arm64-v8a.txt" "arm64-v8a" || FAIL=1
           fi
-          if [ -f dist/Thalab-1.1.1-armeabi-v7a.apk ]; then
-            bash tools/verify_apk.sh dist/Thalab-1.1.1-armeabi-v7a.apk release-notes/1.1.1-apk-report-armeabi-v7a.txt "armeabi-v7a" || FAIL=1
+          if [ -f "dist/Thalab-$VERSION_NAME-armeabi-v7a.apk" ]; then
+            bash tools/verify_apk.sh "dist/Thalab-$VERSION_NAME-armeabi-v7a.apk" "release-notes/$VERSION_NAME-apk-report-armeabi-v7a.txt" "armeabi-v7a" || FAIL=1
           fi
-          if [ -f dist/Thalab-1.1.1-x86_64.apk ]; then
-            bash tools/verify_apk.sh dist/Thalab-1.1.1-x86_64.apk release-notes/1.1.1-apk-report-x86_64.txt "x86_64" || FAIL=1
+          if [ -f "dist/Thalab-$VERSION_NAME-x86_64.apk" ]; then
+            bash tools/verify_apk.sh "dist/Thalab-$VERSION_NAME-x86_64.apk" "release-notes/$VERSION_NAME-apk-report-x86_64.txt" "x86_64" || FAIL=1
           fi
           exit $FAIL
 
@@ -120,9 +135,9 @@ jobs:
         if: always()
         run: |
           set +e
-          OUT=release-notes/1.1.1-apk-sizes.txt
+          OUT="release-notes/$VERSION_NAME-apk-sizes.txt"
           {
-            echo "أحجام نسخ 1.1.1 ($(date -u +%Y-%m-%dT%H:%MZ))"
+            echo "أحجام نسخ $VERSION_NAME ($(date -u +%Y-%m-%dT%H:%MZ))"
             echo ""
             for f in dist/*.apk; do
               [ -f "$f" ] || continue
@@ -143,8 +158,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Thalab-1.1.1-arm64-v8a
-          path: dist/Thalab-1.1.1-arm64-v8a.apk
+          name: Thalab-${{ steps.ver.outputs.version }}-arm64-v8a
+          path: dist/Thalab-${{ steps.ver.outputs.version }}-arm64-v8a.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -152,8 +167,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Thalab-1.1.1-armeabi-v7a
-          path: dist/Thalab-1.1.1-armeabi-v7a.apk
+          name: Thalab-${{ steps.ver.outputs.version }}-armeabi-v7a
+          path: dist/Thalab-${{ steps.ver.outputs.version }}-armeabi-v7a.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -161,8 +176,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Thalab-1.1.1-x86_64
-          path: dist/Thalab-1.1.1-x86_64.apk
+          name: Thalab-${{ steps.ver.outputs.version }}-x86_64
+          path: dist/Thalab-${{ steps.ver.outputs.version }}-x86_64.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -170,33 +185,45 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Thalab-1.1.1-universal
-          path: dist/Thalab-1.1.1-universal.apk
+          name: Thalab-${{ steps.ver.outputs.version }}-universal
+          path: dist/Thalab-${{ steps.ver.outputs.version }}-universal.apk
           if-no-files-found: error
           retention-days: 7
 
-      # Release واحد باسم «Thalab 1.1.1» وكل APK كـasset لوحده، **دايماً draft**.
+      # تقارير البناء والتحقق: artifact في صفحة التشغيل.
+      # مش كوميت على main — main مقفول على الدفع المباشر، والتقارير مش محتاجة تاريخ git.
+      - name: Upload build reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-reports-${{ steps.ver.outputs.version }}
+          path: |
+            release-notes/${{ steps.ver.outputs.version }}-*
+          if-no-files-found: warn
+          retention-days: 30
+
+      # Release واحد باسم «Thalab X.Y.Z» وكل APK كـasset لوحده، **دايماً draft**.
       # مفيش نشر: القرار لأحمد بعد ما يجرّب. الـdraft مش ظاهر للعامة.
       - name: Create draft release with the APKs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          TAG="v1.1.1"
-          NAME="Thalab 1.1.1"
+          TAG="v$VERSION_NAME"
+          NAME="Thalab $VERSION_NAME"
           # لو فيه draft قديم بنفس الوسم، نمسحه الأول عشان مايتكررش
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release delete "$TAG" --yes --cleanup-tag || true
           fi
           FILES=""
           for a in arm64-v8a armeabi-v7a x86_64 universal; do
-            f="dist/Thalab-1.1.1-$a.apk"
+            f="dist/Thalab-$VERSION_NAME-$a.apk"
             if [ -f "$f" ]; then FILES="$FILES $f"; fi
           done
           [ -n "$FILES" ] || { echo "::error::مفيش ملفات APK للرفع"; exit 1; }
           # shellcheck disable=SC2086
           gh release create "$TAG" --draft --title "$NAME" \
-            --notes "نسخة 1.1.1 — APK لكل معمارية. مسودة غير منشورة، للتجربة فقط." \
+            --notes "نسخة $VERSION_NAME — APK لكل معمارية. مسودة غير منشورة، للتجربة فقط." \
             $FILES
 
       - name: Verify the draft release
@@ -204,8 +231,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          OUT=release-notes/1.1.1-release.txt
-          gh release view v1.1.1 --json isDraft,name,tagName,url,assets > /tmp/rel.json
+          OUT="release-notes/$VERSION_NAME-release.txt"
+          gh release view "v$VERSION_NAME" --json isDraft,name,tagName,url,assets > /tmp/rel.json
           DRAFT=$(jq -r '.isDraft' /tmp/rel.json)
           {
             echo "Release: $(jq -r '.name' /tmp/rel.json)  (tag $(jq -r '.tagName' /tmp/rel.json))"
@@ -219,25 +246,11 @@ jobs:
           COUNT=$(jq '.assets | length' /tmp/rel.json)
           test "$COUNT" -ge 4 || { echo "::error::assets ناقصة ($COUNT)"; exit 1; }
 
-      - name: Commit the report
+      - name: Upload release report
         if: always()
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add release-notes/
-          git diff --cached --quiet || git commit -m "docs: signed release APK report"
-          # ممكن حد يدفع في نفس الوقت — نعمل rebase ونحاول تاني بدل ما التقرير يضيع.
-          for i in 1 2 3; do
-            if git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push; then
-              echo "report pushed on attempt $i"
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "::warning::التقرير مااتدفعش — شوفه في artifact الرن"
-          exit 0
-
-# trigger: adhan copy fix
-
-# trigger: versionCode above 1.1.0 (9300)
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-report-${{ steps.ver.outputs.version }}
+          path: release-notes/${{ steps.ver.outputs.version }}-release.txt
+          if-no-files-found: warn
+          retention-days: 30
