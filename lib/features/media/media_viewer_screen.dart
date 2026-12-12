@@ -1368,12 +1368,14 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       IconButton(
+                        tooltip: 'السابق',
                         iconSize: 26,
                         color: widget.hasPrevious ? Colors.white : Colors.white30,
                         icon: const Icon(Icons.skip_previous_rounded),
                         onPressed: widget.hasPrevious ? widget.onPrevious : null,
                       ),
                       IconButton(
+                        tooltip: 'رجوع 10 ثوانٍ',
                         iconSize: 30,
                         color: Colors.white,
                         icon: const Icon(Icons.replay_10_rounded),
@@ -1401,12 +1403,14 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                         ),
                       ),
                       IconButton(
+                        tooltip: 'تقدّم 10 ثوانٍ',
                         iconSize: 30,
                         color: Colors.white,
                         icon: const Icon(Icons.forward_10_rounded),
                         onPressed: () => _seekRelative(10),
                       ),
                       IconButton(
+                        tooltip: 'التالي',
                         iconSize: 26,
                         color: widget.hasNext ? Colors.white : Colors.white30,
                         icon: const Icon(Icons.skip_next_rounded),
