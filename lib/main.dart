@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.

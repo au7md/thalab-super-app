@@ -22,6 +22,10 @@ class _RafiqTabState extends State<RafiqTab> {
   bool _adhkarDone = false;
   int _prayerLoggedToday = 0;
 
+  /// آخر أيام الورد من سجل العادات: 'yyyy-MM-dd' -> عدد العادات المنجزة.
+  Map<String, int> _habitHistory = {};
+  int _habitGoal = 3;
+
   static const List<String> _hijriMonthsAr = [
     'محرم',
     'صفر',
@@ -60,6 +64,16 @@ class _RafiqTabState extends State<RafiqTab> {
         _adhkarMissed = now.hour >= 8 && !doneToday;
         _prayerLoggedToday =
             loggedCount(decodePrayerLog(p.getString(prayerLogKey(now))));
+        _habitGoal = p.getInt('daily_habits_goal') ?? 3;
+        final rawHist = p.getString('thalab_habit_history_json');
+        if (rawHist != null && rawHist.isNotEmpty) {
+          try {
+            final m = jsonDecode(rawHist) as Map<String, dynamic>;
+            _habitHistory = m.map((k, v) => MapEntry(k, (v as num).toInt()));
+          } catch (_) {
+            _habitHistory = {};
+          }
+        }
       });
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -728,6 +742,87 @@ class _RafiqTabState extends State<RafiqTab> {
   }
 
   /// شبكة الوصول السريع: 3 بلاطات في كل صف، كل بلاطة تعرض حالتها الحالية.
+  /// أسبوعك مع الورد: سبعة أعمدة لآخر سبعة أيام من سجل العادات الحقيقي،
+  /// مقابل هدف اليوم. الأيام مش عدّاد تاني لليوم — النهاردة في كارت الورد،
+  /// وهنا الشكل العام للأسبوع.
+  Widget _weekCard() {
+    final hue = CardKind.wird.color(context);
+    final now = DateTime.now();
+    String key(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    const dayNames = ['اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت', 'أحد'];
+    final days = <({DateTime date, int done})>[];
+    for (var i = 6; i >= 0; i--) {
+      final d =
+          DateTime(now.year, now.month, now.day).subtract(Duration(days: i));
+      days.add((date: d, done: _habitHistory[key(d)] ?? 0));
+    }
+    final full =
+        days.where((d) => d.done >= _habitGoal && _habitGoal > 0).length;
+    final goal = _habitGoal < 1 ? 1 : _habitGoal;
+
+    return ThalabCard(
+      kind: CardKind.wird,
+      padding: const EdgeInsets.fromLTRB(
+          ThalabSpace.x4, ThalabSpace.x3, ThalabSpace.x4, ThalabSpace.x3),
+      onTap: () => _open(const WirdLogScreen()),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'أسبوعك مع الورد',
+                style: ThalabType.h2.copyWith(
+                  fontSize: 15,
+                  color: ThalabPalette.ink(context),
+                ),
+              ),
+              const SizedBox(width: ThalabSpace.x2),
+              ThalabPill(text: '$full من 7 أيام', color: hue),
+              const Spacer(),
+              Icon(Icons.insights_rounded,
+                  size: 16, color: ThalabPalette.inkTertiary(context)),
+            ],
+          ),
+          const SizedBox(height: ThalabSpace.x3),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final d in days)
+                Expanded(
+                  child: Column(
+                    children: [
+                      Container(
+                        height: 8 + (34 * (d.done / goal).clamp(0.0, 1.0)),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          color: d.done == 0
+                              ? ThalabPalette.surfaceSunken(context)
+                              : hue.withValues(
+                                  alpha: d.done >= goal ? 0.95 : 0.45),
+                          borderRadius:
+                              BorderRadius.circular(ThalabRadius.pill),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        dayNames[d.date.weekday - 1],
+                        style: ThalabType.caption.copyWith(
+                          fontSize: 10,
+                          color: ThalabPalette.inkTertiary(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _tilesGrid() {
     final todayH = HijriCalendar.fromDate(
         DateTime.now().add(Duration(days: _hijriOffset)));
@@ -963,6 +1058,8 @@ class _RafiqTabState extends State<RafiqTab> {
         _tilesGrid(),
         const SizedBox(height: ThalabSpace.x3),
         _ramadanRow(ramadanDays),
+        const SizedBox(height: ThalabSpace.x3),
+        _weekCard(),
       ],
     );
   }

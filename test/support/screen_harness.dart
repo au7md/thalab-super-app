@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:thalab_app/core/design/tokens.dart';
@@ -53,7 +55,25 @@ Future<void> loadFonts() async {
 
 /// قيم التخزين اللي الشاشات بتقراها في أول بناء.
 void seedPreferences() {
+  // أسبوع تجريبي لسجل العادات عشان عمود الأسبوع في اللقطة يبان بمعنى.
+  final now = DateTime.now();
+  String key(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  final week = <String, int>{
+    for (var i = 6; i >= 0; i--)
+      key(DateTime(now.year, now.month, now.day).subtract(Duration(days: i))): [
+        3,
+        2,
+        3,
+        1,
+        3,
+        2,
+        1
+      ][6 - i],
+  };
   SharedPreferences.setMockInitialValues(<String, Object>{
+    'thalab_habit_history_json': jsonEncode(week),
+    'daily_habits_goal': 3,
     'mushaf_offline_downloaded': true,
     'mushaf_asked_offline_download': true,
     'mushaf_legacy_png_cleared': true,
