@@ -6,9 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/fox_mascot.dart';
+import '../../l10n/app_localizations.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import '../../core/user_gender.dart';
 
 /// الترحيب: 5 خطوات (مرحباً، الأقسام، عنك، الأذونات، جاهز).
 class OnboardingScreen extends StatefulWidget {
@@ -24,7 +26,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   final PageController _pc = PageController();
   final TextEditingController _name = TextEditingController();
   int _page = 0;
-  String _gender = 'ذكر';
+  UserGender _gender = UserGender.male;
 
   // حالة الأذونات
   bool _notifOk = false;
@@ -100,7 +102,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   Future<void> _finish() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('user_name', _name.text.trim());
-    await prefs.setString('user_gender', _gender);
+    await prefs.setString('user_gender', _gender.storageValue);
     await prefs.setBool('first_launch_v1.7', false);
     await prefs.setBool('perm_flow_done_v2', true);
     if (!mounted) return;
@@ -114,10 +116,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   Future<void> _askLocation() async {
+    final l10n = AppLocalizations.of(context);
     var p = await Geolocator.checkPermission();
     if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
     if (p == LocationPermission.deniedForever) {
-      _toast('الموقع مرفوض نهائياً — يمكنك اختيار مدينتك يدوياً داخل التطبيق');
+      _toast(l10n.onboardingLocationDeniedForever);
     }
     await _refreshPerms();
   }
@@ -127,10 +130,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   Future<void> _askAutoStart() async {
+    final l10n = AppLocalizations.of(context);
     final svc = RafiqNotificationsService.instance;
     final ok = await svc.nativeAction('openAutoStart');
     if (!ok) {
-      _toast('افتح: الإعدادات ← التطبيقات ← الثعلب ← استخدام البطارية ← السماح بالنشاط في الخلفية');
+      _toast(l10n.onboardingAutoStartFallback);
       await svc.nativeAction('openAppSettings');
     }
     if (mounted) setState(() => _autoStartDone = true);
@@ -146,6 +150,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final muted = thalabMuted(context);
     final isLast = _page == _pages - 1;
 
@@ -193,7 +198,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                       child: _page > 0
                           ? TextButton(
                               onPressed: () => _go(_page - 1),
-                              child: Text('رجوع', style: TextStyle(color: muted)),
+                              child: Text(l10n.commonBack, style: TextStyle(color: muted)),
                             )
                           : null,
                     ),
@@ -227,7 +232,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                         ),
                         onPressed: _next,
                         child: Text(
-                          isLast ? 'ابدأ الآن 🚀' : 'التالي',
+                          isLast ? l10n.onboardingStartNow : l10n.commonNext,
                           style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white),
                         ),
                       ),
@@ -248,7 +253,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     final prefs = await SharedPreferences.getInstance();
     if (_name.text.trim().isNotEmpty) {
       await prefs.setString('user_name', _name.text.trim());
-      await prefs.setString('user_gender', _gender);
+      await prefs.setString('user_gender', _gender.storageValue);
     }
     await prefs.setBool('first_launch_v1.7', false);
     await prefs.setBool('perm_flow_done_v2', true);
@@ -257,6 +262,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   Widget _skipRow(Color muted) {
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       height: 48,
       child: Align(
@@ -269,7 +275,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             child: TextButton(
               onPressed: _page < _pages - 1 ? _skip : null,
               child: Text(
-                'تخطي',
+                l10n.commonSkip,
                 style: TextStyle(color: muted, fontWeight: FontWeight.w700),
               ),
             ),
@@ -293,6 +299,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
   // 0) مرحباً
   Widget _welcomePage(Color muted) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Column(
@@ -300,16 +307,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
         children: [
           const FoxMascot(size: 170, mood: FoxMood.happy),
           const SizedBox(height: 30),
-          FadeSlideIn(delay: const Duration(milliseconds: 200), child: _title('أهلاً بك في الثعلب 🦊')),
+          FadeSlideIn(delay: const Duration(milliseconds: 200), child: _title(l10n.onboardingWelcomeTitle)),
           const SizedBox(height: 10),
           FadeSlideIn(
             delay: const Duration(milliseconds: 380),
-            child: _sub('مساحتك اليومية الهادئة: صلاتك وأذكارك، صورك وصوتياتك، وأدواتك الذكية في مكان واحد.', muted),
+            child: _sub(l10n.onboardingWelcomeSubtitle, muted),
           ),
           const SizedBox(height: 22),
-          const FadeSlideIn(
-            delay: Duration(milliseconds: 600),
-            child: FoxSays('هيا نجهّز التطبيق في دقيقة واحدة'),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 600),
+            child: FoxSays(l10n.onboardingWelcomeFox),
           ),
         ],
       ),
@@ -318,11 +325,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
   // 1) الأقسام
   Widget _featuresPage(Color muted) {
-    const items = [
-      ('🕌', 'رفيق', 'مواقيت وأذان، مصحف، أذكار، سبحة، قبلة، وتقويم هجري.'),
-      ('📸', 'المعرض', 'صورك وفيديوهاتك مع قص وتحرير ومشاركة.'),
-      ('🎧', 'الصوتيات', 'مشغل بالخلفية، مسجّل صوت، واستوديو قص.'),
-      ('🧰', 'المزيد', 'خزنة سرية، بومودورو، عادات، وركن الطلاب.'),
+    final l10n = AppLocalizations.of(context);
+    final items = [
+      ('🕌', l10n.onboardingFeatureRafiqTitle, l10n.onboardingFeatureRafiqDesc),
+      ('📸', l10n.onboardingFeatureGalleryTitle, l10n.onboardingFeatureGalleryDesc),
+      ('🎧', l10n.onboardingFeatureAudioTitle, l10n.onboardingFeatureAudioDesc),
+      ('🧰', l10n.onboardingFeatureMoreTitle, l10n.onboardingFeatureMoreDesc),
     ];
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 12),
@@ -330,7 +338,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
         children: [
           const FoxMascot(size: 84, mood: FoxMood.idle, showBadge: false),
           const SizedBox(height: 14),
-          _title('أربعة أقسام، رفيق واحد'),
+          _title(l10n.onboardingFeaturesTitle),
           const SizedBox(height: 18),
           for (var i = 0; i < items.length; i++)
             FadeSlideIn(
@@ -382,6 +390,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
   // 2) عنك
   Widget _aboutPage(Color muted) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -391,9 +400,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
         children: [
           Center(child: FoxMascot(size: 92, mood: _name.text.trim().isEmpty ? FoxMood.idle : FoxMood.happy)),
           const SizedBox(height: 14),
-          Center(child: _title('دعنا نتعرف عليك')),
+          Center(child: _title(l10n.onboardingAboutTitle)),
           const SizedBox(height: 22),
-          const Text('بماذا تحب أن نناديك؟ (اختياري)', style: TextStyle(fontWeight: FontWeight.w800)),
+          Text(l10n.onboardingNameQuestion, style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           TextField(
             controller: _name,
@@ -402,7 +411,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             textCapitalization: TextCapitalization.words,
             onSubmitted: (_) => FocusScope.of(context).unfocus(),
             decoration: InputDecoration(
-              hintText: 'مثال: أحمد',
+              hintText: l10n.onboardingNameHint,
               filled: true,
               fillColor: theme.cardColor,
               prefixIcon: Icon(Icons.person_rounded, color: ThalabTheme.foxOrange),
@@ -421,29 +430,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             ),
           ),
           const SizedBox(height: 20),
-          const Text('لضبط صيغة الخطاب', style: TextStyle(fontWeight: FontWeight.w800)),
+          Text(l10n.onboardingGenderQuestion, style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: _choice('👨', 'ذكر', _gender == 'ذكر', () => setState(() => _gender = 'ذكر'))),
+              Expanded(child: _choice('👨', l10n.genderMale, _gender == UserGender.male, () => setState(() => _gender = UserGender.male))),
               const SizedBox(width: 10),
-              Expanded(child: _choice('👩', 'أنثى', _gender == 'أنثى', () => setState(() => _gender = 'أنثى'))),
+              Expanded(child: _choice('👩', l10n.genderFemale, _gender == UserGender.female, () => setState(() => _gender = UserGender.female))),
             ],
           ),
           const SizedBox(height: 20),
-          const Text('مظهر التطبيق', style: TextStyle(fontWeight: FontWeight.w800)),
+          Text(l10n.onboardingAppearance, style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           ValueListenableBuilder<ThemeMode>(
             valueListenable: ThemeController.instance.mode,
             builder: (_, mode, __) => Row(
               children: [
                 Expanded(
-                  child: _themeCard('☀️ فاتح', false, mode != ThemeMode.dark,
+                  child: _themeCard(l10n.themeLight, false, mode != ThemeMode.dark,
                       () => ThemeController.instance.setTheme(ThemeMode.light)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: _themeCard('🌙 ليلي', true, mode == ThemeMode.dark,
+                  child: _themeCard(l10n.themeDark, true, mode == ThemeMode.dark,
                       () => ThemeController.instance.setTheme(ThemeMode.dark)),
                 ),
               ],
@@ -552,15 +561,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
   // 3) الأذونات
   Widget _permissionsPage(Color muted) {
+    final l10n = AppLocalizations.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
       child: Column(
         children: [
           const FoxMascot(size: 84, mood: FoxMood.praying),
           const SizedBox(height: 12),
-          _title('لنضمن وصول الأذان في وقته'),
+          _title(l10n.onboardingPermissionsTitle),
           const SizedBox(height: 8),
-          _sub('كل إذن له سبب واضح، ويمكنك تغييره لاحقاً من «تشخيص الأذان».', muted),
+          _sub(l10n.onboardingPermissionsSubtitle, muted),
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -580,8 +590,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               ),
               label: Text(
                 (_notifOk && _batteryOk && _locationOk)
-                    ? 'كل الأساسيات مفعّلة'
-                    : 'تفعيل الأساسيات دفعة واحدة',
+                    ? l10n.onboardingEnableAllDone
+                    : l10n.onboardingEnableAll,
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
@@ -589,39 +599,39 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           const SizedBox(height: 14),
           _permRow(
             emoji: '🔔',
-            title: 'الإشعارات',
-            why: 'ليصلك الأذان والأذكار والتذكيرات.',
+            title: l10n.onboardingPermNotificationsTitle,
+            why: l10n.onboardingPermNotificationsWhy,
             granted: _notifOk,
-            button: 'تفعيل',
+            button: l10n.commonEnable,
             onTap: _askNotif,
           ),
           _permRow(
             emoji: '🔋',
-            title: 'استثناء البطارية',
-            why: 'حتى لا يوقف النظام التطبيق ويفوتك الأذان.',
+            title: l10n.onboardingPermBatteryTitle,
+            why: l10n.onboardingPermBatteryWhy,
             granted: _batteryOk,
-            button: 'استثناء',
+            button: l10n.onboardingPermBatteryButton,
             onTap: _askBattery,
           ),
           if (_needsAutoStart)
             _permRow(
               emoji: '🚀',
-              title: 'التشغيل التلقائي',
-              why: 'مهم في أوبو وشاومي وسامسونج: فعّل النشاط في الخلفية ثم ارجع.',
+              title: l10n.onboardingPermAutoStartTitle,
+              why: l10n.onboardingPermAutoStartWhy,
               granted: _autoStartDone,
-              button: 'فتح',
+              button: l10n.onboardingPermAutoStartButton,
               onTap: _askAutoStart,
             ),
           _permRow(
             emoji: '📍',
-            title: 'الموقع (اختياري)',
-            why: 'لدقة المواقيت والقبلة، ويمكنك اختيار مدينتك يدوياً.',
+            title: l10n.onboardingPermLocationTitle,
+            why: l10n.onboardingPermLocationWhy,
             granted: _locationOk,
-            button: 'تفعيل',
+            button: l10n.commonEnable,
             onTap: _askLocation,
           ),
           const SizedBox(height: 8),
-          Text('المايكروفون يُطلب فقط عند أول تسجيل صوت.', style: TextStyle(color: muted, fontSize: 12)),
+          Text(l10n.onboardingMicNote, style: TextStyle(color: muted, fontSize: 12)),
         ],
       ),
     );
@@ -679,7 +689,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
   // 4) جاهز
   Widget _readyPage(Color muted) {
-    final name = _name.text.trim().isEmpty ? 'صديقي' : _name.text.trim();
+    final l10n = AppLocalizations.of(context);
+    final name = _name.text.trim().isEmpty ? l10n.onboardingReadyDefaultName : _name.text.trim();
     final done = [_notifOk, _batteryOk, _locationOk].where((e) => e).length;
     return Stack(
       children: [
@@ -691,16 +702,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             children: [
               const FoxMascot(size: 160, mood: FoxMood.happy),
               const SizedBox(height: 26),
-              _title('جاهز يا $name!'),
+              _title(l10n.onboardingReadyTitle(name)),
               const SizedBox(height: 10),
               _sub(
                 done >= 2
-                    ? 'ضبطنا الأساسيات، وسيصلك الأذان في وقته بإذن الله.'
-                    : 'يمكنك إكمال الأذونات لاحقاً من «تشخيص الأذان والإشعارات» في قسم رفيق.',
+                    ? l10n.onboardingReadyDone
+                    : l10n.onboardingReadyPending,
                 muted,
               ),
               const SizedBox(height: 18),
-              const FoxSays('تقبّل الله طاعتكم 🌙'),
+              FoxSays(l10n.onboardingReadyDua),
             ],
           ),
         ),

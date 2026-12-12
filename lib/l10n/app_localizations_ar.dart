@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -37,4 +38,322 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get genderFemale => 'أنثى';
+
+  @override
+  String get commonNext => 'التالي';
+
+  @override
+  String get commonSkip => 'تخطي';
+
+  @override
+  String get commonEnable => 'تفعيل';
+
+  @override
+  String get themeLight => '☀️ فاتح';
+
+  @override
+  String get themeDark => '🌙 ليلي';
+
+  @override
+  String get onboardingStartNow => 'ابدأ الآن 🚀';
+
+  @override
+  String get onboardingWelcomeTitle => 'أهلاً بك في الثعلب 🦊';
+
+  @override
+  String get onboardingWelcomeSubtitle =>
+      'مساحتك اليومية الهادئة: صلاتك وأذكارك، صورك وصوتياتك، وأدواتك الذكية في مكان واحد.';
+
+  @override
+  String get onboardingWelcomeFox => 'هيا نجهّز التطبيق في دقيقة واحدة';
+
+  @override
+  String get onboardingFeaturesTitle => 'أربعة أقسام، رفيق واحد';
+
+  @override
+  String get onboardingFeatureRafiqTitle => 'رفيق';
+
+  @override
+  String get onboardingFeatureRafiqDesc =>
+      'مواقيت وأذان، مصحف، أذكار، سبحة، قبلة، وتقويم هجري.';
+
+  @override
+  String get onboardingFeatureGalleryTitle => 'المعرض';
+
+  @override
+  String get onboardingFeatureGalleryDesc =>
+      'صورك وفيديوهاتك مع قص وتحرير ومشاركة.';
+
+  @override
+  String get onboardingFeatureAudioTitle => 'الصوتيات';
+
+  @override
+  String get onboardingFeatureAudioDesc =>
+      'مشغل بالخلفية، مسجّل صوت، واستوديو قص.';
+
+  @override
+  String get onboardingFeatureMoreTitle => 'المزيد';
+
+  @override
+  String get onboardingFeatureMoreDesc =>
+      'خزنة سرية، بومودورو، عادات، وركن الطلاب.';
+
+  @override
+  String get onboardingAboutTitle => 'دعنا نتعرف عليك';
+
+  @override
+  String get onboardingNameQuestion => 'بماذا تحب أن نناديك؟ (اختياري)';
+
+  @override
+  String get onboardingNameHint => 'مثال: أحمد';
+
+  @override
+  String get onboardingGenderQuestion => 'لضبط صيغة الخطاب';
+
+  @override
+  String get onboardingAppearance => 'مظهر التطبيق';
+
+  @override
+  String get onboardingPermissionsTitle => 'لنضمن وصول الأذان في وقته';
+
+  @override
+  String get onboardingPermissionsSubtitle =>
+      'كل إذن له سبب واضح، ويمكنك تغييره لاحقاً من «تشخيص الأذان».';
+
+  @override
+  String get onboardingEnableAllDone => 'كل الأساسيات مفعّلة';
+
+  @override
+  String get onboardingEnableAll => 'تفعيل الأساسيات دفعة واحدة';
+
+  @override
+  String get onboardingPermNotificationsTitle => 'الإشعارات';
+
+  @override
+  String get onboardingPermNotificationsWhy =>
+      'ليصلك الأذان والأذكار والتذكيرات.';
+
+  @override
+  String get onboardingPermBatteryTitle => 'استثناء البطارية';
+
+  @override
+  String get onboardingPermBatteryWhy =>
+      'حتى لا يوقف النظام التطبيق ويفوتك الأذان.';
+
+  @override
+  String get onboardingPermBatteryButton => 'استثناء';
+
+  @override
+  String get onboardingPermAutoStartTitle => 'التشغيل التلقائي';
+
+  @override
+  String get onboardingPermAutoStartWhy =>
+      'مهم في أوبو وشاومي وسامسونج: فعّل النشاط في الخلفية ثم ارجع.';
+
+  @override
+  String get onboardingPermAutoStartButton => 'فتح';
+
+  @override
+  String get onboardingPermLocationTitle => 'الموقع (اختياري)';
+
+  @override
+  String get onboardingPermLocationWhy =>
+      'لدقة المواقيت والقبلة، ويمكنك اختيار مدينتك يدوياً.';
+
+  @override
+  String get onboardingMicNote => 'المايكروفون يُطلب فقط عند أول تسجيل صوت.';
+
+  @override
+  String get onboardingLocationDeniedForever =>
+      'الموقع مرفوض نهائياً — يمكنك اختيار مدينتك يدوياً داخل التطبيق';
+
+  @override
+  String get onboardingAutoStartFallback =>
+      'افتح: الإعدادات ← التطبيقات ← الثعلب ← استخدام البطارية ← السماح بالنشاط في الخلفية';
+
+  @override
+  String get onboardingReadyDefaultName => 'صديقي';
+
+  @override
+  String get onboardingReadyDone =>
+      'ضبطنا الأساسيات، وسيصلك الأذان في وقته بإذن الله.';
+
+  @override
+  String get onboardingReadyPending =>
+      'يمكنك إكمال الأذونات لاحقاً من «تشخيص الأذان والإشعارات» في قسم رفيق.';
+
+  @override
+  String get onboardingReadyDua => 'تقبّل الله طاعتكم 🌙';
+
+  @override
+  String get settingsTitle => 'الإعدادات والتخصيص';
+
+  @override
+  String get settingsAppearanceGroup => 'المظهر والهوية اللونية';
+
+  @override
+  String get settingsAccentLabel => 'لون الثيم المفضل للتطبيق:';
+
+  @override
+  String get settingsLanguageGroup => 'اللغة / Language';
+
+  @override
+  String get settingsLanguagePilotNote =>
+      'تجريبي: الترجمة الإنجليزية تشمل حاليًا شاشة الترحيب والإعدادات فقط، وباقي التطبيق بالعربية.';
+
+  @override
+  String get settingsLanguageArabic => 'العربية';
+
+  @override
+  String get settingsLanguageEnglish => 'English';
+
+  @override
+  String get settingsNotificationsGroup => 'الأذان والتنبيهات';
+
+  @override
+  String get settingsAllNotifications => 'تفعيل كل التنبيهات';
+
+  @override
+  String get settingsAllNotificationsSub => 'الأذان والأذكار والورد والمناسبات';
+
+  @override
+  String get settingsFollowRinger => 'الأذان يحترم وضع الصامت';
+
+  @override
+  String get settingsFollowRingerSub =>
+      'عند الصامت أو الاهتزاز: إشعار بدون صوت أذان';
+
+  @override
+  String get settingsNotificationsCenter => 'مركز الإشعارات';
+
+  @override
+  String get settingsNotificationsCenterSub =>
+      'الأذان، المؤذن، الصوت، الأذكار والمناسبات';
+
+  @override
+  String get settingsPrayerTimesGroup => 'مواقيت الصلاة';
+
+  @override
+  String get settingsCalculationMethod => 'طريقة حساب المواقيت';
+
+  @override
+  String get settingsManualOffset => 'تعديل يدوي ±30 دقيقة';
+
+  @override
+  String get settingsResetDefaults => 'رجّع الإعدادات الافتراضية';
+
+  @override
+  String get settingsOffsetNone => 'بدون تعديل';
+
+  @override
+  String get settingsOffsetLess => 'دقيقة أقل';
+
+  @override
+  String get settingsOffsetMore => 'دقيقة أكثر';
+
+  @override
+  String get settingsBackupGroup => 'النسخ الاحتياطي والبيانات';
+
+  @override
+  String get settingsBackupTitle => 'النسخ الاحتياطي والاستعادة';
+
+  @override
+  String get settingsBackupSub =>
+      'تصدير بياناتك أو استرجاعها من شاشة النسخ الاحتياطي';
+
+  @override
+  String get settingsExperienceGroup => 'التجربة';
+
+  @override
+  String get settingsHaptics => 'الاهتزاز التفاعلي';
+
+  @override
+  String get settingsHapticsSub => 'اهتزاز خفيف عند التسبيح والضغط والتنقل';
+
+  @override
+  String get settingsUpdateCheck => 'فحص التحديثات تلقائيًا';
+
+  @override
+  String get settingsUpdateCheckSub =>
+      'فحص هادئ لأحدث إصدار مرة كل 24 ساعة كحد أقصى عند فتح «المزيد»';
+
+  @override
+  String get settingsVaultSecure => 'حماية شاشة الخزنة';
+
+  @override
+  String get settingsVaultSecureSub =>
+      'منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة';
+
+  @override
+  String get prayerFajr => 'الفجر';
+
+  @override
+  String get prayerSunrise => 'الشروق';
+
+  @override
+  String get prayerDhuhr => 'الظهر';
+
+  @override
+  String get prayerAsr => 'العصر';
+
+  @override
+  String get prayerMaghrib => 'المغرب';
+
+  @override
+  String get prayerIsha => 'العشاء';
+
+  @override
+  String get methodAuto => 'تلقائي حسب الموقع';
+
+  @override
+  String get methodEgyptian => 'الهيئة المصرية العامة للمساحة';
+
+  @override
+  String get methodUmmAlQura => 'أم القرى — مكة المكرمة';
+
+  @override
+  String get methodMuslimWorldLeague => 'رابطة العالم الإسلامي';
+
+  @override
+  String get methodKarachi => 'جامعة العلوم الإسلامية — كراتشي';
+
+  @override
+  String get methodDubai => 'دبي';
+
+  @override
+  String get methodKuwait => 'الكويت';
+
+  @override
+  String get methodQatar => 'قطر';
+
+  @override
+  String get methodTurkey => 'تركيا';
+
+  @override
+  String get methodNorthAmerica => 'ISNA — أمريكا الشمالية';
+
+  @override
+  String get accentFoxOrange => 'برتقالي الثعلب';
+
+  @override
+  String get accentRoyalBlue => 'الأزرق الملكي';
+
+  @override
+  String get accentEmerald => 'الأخضر الزمردي';
+
+  @override
+  String get accentAmethyst => 'البنفسجي الفاخر';
+
+  @override
+  String get accentCrimson => 'الياقوتي الدافئ';
+
+  @override
+  String onboardingReadyTitle(String name) {
+    return 'جاهز يا $name!';
+  }
+
+  @override
+  String settingsOffsetMinutes(String value) {
+    return '$value د';
+  }
 }

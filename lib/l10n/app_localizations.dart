@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ];
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// اسم التطبيق
@@ -154,6 +154,594 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أنثى'**
   String get genderFemale;
+
+  /// No description provided for @commonNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get commonNext;
+
+  /// No description provided for @commonSkip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي'**
+  String get commonSkip;
+
+  /// No description provided for @commonEnable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get commonEnable;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'☀️ فاتح'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In ar, this message translates to:
+  /// **'🌙 ليلي'**
+  String get themeDark;
+
+  /// No description provided for @onboardingStartNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الآن 🚀'**
+  String get onboardingStartNow;
+
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بك في الثعلب 🦊'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحتك اليومية الهادئة: صلاتك وأذكارك، صورك وصوتياتك، وأدواتك الذكية في مكان واحد.'**
+  String get onboardingWelcomeSubtitle;
+
+  /// No description provided for @onboardingWelcomeFox.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيا نجهّز التطبيق في دقيقة واحدة'**
+  String get onboardingWelcomeFox;
+
+  /// No description provided for @onboardingFeaturesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أربعة أقسام، رفيق واحد'**
+  String get onboardingFeaturesTitle;
+
+  /// No description provided for @onboardingFeatureRafiqTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيق'**
+  String get onboardingFeatureRafiqTitle;
+
+  /// No description provided for @onboardingFeatureRafiqDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت وأذان، مصحف، أذكار، سبحة، قبلة، وتقويم هجري.'**
+  String get onboardingFeatureRafiqDesc;
+
+  /// No description provided for @onboardingFeatureGalleryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعرض'**
+  String get onboardingFeatureGalleryTitle;
+
+  /// No description provided for @onboardingFeatureGalleryDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورك وفيديوهاتك مع قص وتحرير ومشاركة.'**
+  String get onboardingFeatureGalleryDesc;
+
+  /// No description provided for @onboardingFeatureAudioTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوتيات'**
+  String get onboardingFeatureAudioTitle;
+
+  /// No description provided for @onboardingFeatureAudioDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشغل بالخلفية، مسجّل صوت، واستوديو قص.'**
+  String get onboardingFeatureAudioDesc;
+
+  /// No description provided for @onboardingFeatureMoreTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get onboardingFeatureMoreTitle;
+
+  /// No description provided for @onboardingFeatureMoreDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'خزنة سرية، بومودورو، عادات، وركن الطلاب.'**
+  String get onboardingFeatureMoreDesc;
+
+  /// No description provided for @onboardingAboutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعنا نتعرف عليك'**
+  String get onboardingAboutTitle;
+
+  /// No description provided for @onboardingNameQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'بماذا تحب أن نناديك؟ (اختياري)'**
+  String get onboardingNameQuestion;
+
+  /// No description provided for @onboardingNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: أحمد'**
+  String get onboardingNameHint;
+
+  /// No description provided for @onboardingGenderQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'لضبط صيغة الخطاب'**
+  String get onboardingGenderQuestion;
+
+  /// No description provided for @onboardingAppearance.
+  ///
+  /// In ar, this message translates to:
+  /// **'مظهر التطبيق'**
+  String get onboardingAppearance;
+
+  /// No description provided for @onboardingPermissionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لنضمن وصول الأذان في وقته'**
+  String get onboardingPermissionsTitle;
+
+  /// No description provided for @onboardingPermissionsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل إذن له سبب واضح، ويمكنك تغييره لاحقاً من «تشخيص الأذان».'**
+  String get onboardingPermissionsSubtitle;
+
+  /// No description provided for @onboardingEnableAllDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأساسيات مفعّلة'**
+  String get onboardingEnableAllDone;
+
+  /// No description provided for @onboardingEnableAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الأساسيات دفعة واحدة'**
+  String get onboardingEnableAll;
+
+  /// No description provided for @onboardingPermNotificationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get onboardingPermNotificationsTitle;
+
+  /// No description provided for @onboardingPermNotificationsWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليصلك الأذان والأذكار والتذكيرات.'**
+  String get onboardingPermNotificationsWhy;
+
+  /// No description provided for @onboardingPermBatteryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استثناء البطارية'**
+  String get onboardingPermBatteryTitle;
+
+  /// No description provided for @onboardingPermBatteryWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى لا يوقف النظام التطبيق ويفوتك الأذان.'**
+  String get onboardingPermBatteryWhy;
+
+  /// No description provided for @onboardingPermBatteryButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'استثناء'**
+  String get onboardingPermBatteryButton;
+
+  /// No description provided for @onboardingPermAutoStartTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشغيل التلقائي'**
+  String get onboardingPermAutoStartTitle;
+
+  /// No description provided for @onboardingPermAutoStartWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهم في أوبو وشاومي وسامسونج: فعّل النشاط في الخلفية ثم ارجع.'**
+  String get onboardingPermAutoStartWhy;
+
+  /// No description provided for @onboardingPermAutoStartButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح'**
+  String get onboardingPermAutoStartButton;
+
+  /// No description provided for @onboardingPermLocationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع (اختياري)'**
+  String get onboardingPermLocationTitle;
+
+  /// No description provided for @onboardingPermLocationWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'لدقة المواقيت والقبلة، ويمكنك اختيار مدينتك يدوياً.'**
+  String get onboardingPermLocationWhy;
+
+  /// No description provided for @onboardingMicNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'المايكروفون يُطلب فقط عند أول تسجيل صوت.'**
+  String get onboardingMicNote;
+
+  /// No description provided for @onboardingLocationDeniedForever.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع مرفوض نهائياً — يمكنك اختيار مدينتك يدوياً داخل التطبيق'**
+  String get onboardingLocationDeniedForever;
+
+  /// No description provided for @onboardingAutoStartFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح: الإعدادات ← التطبيقات ← الثعلب ← استخدام البطارية ← السماح بالنشاط في الخلفية'**
+  String get onboardingAutoStartFallback;
+
+  /// No description provided for @onboardingReadyDefaultName.
+  ///
+  /// In ar, this message translates to:
+  /// **'صديقي'**
+  String get onboardingReadyDefaultName;
+
+  /// No description provided for @onboardingReadyDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضبطنا الأساسيات، وسيصلك الأذان في وقته بإذن الله.'**
+  String get onboardingReadyDone;
+
+  /// No description provided for @onboardingReadyPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك إكمال الأذونات لاحقاً من «تشخيص الأذان والإشعارات» في قسم رفيق.'**
+  String get onboardingReadyPending;
+
+  /// دعاء — محتوى ديني يبقى عربيًا في كل اللغات
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبّل الله طاعتكم 🌙'**
+  String get onboardingReadyDua;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات والتخصيص'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsAppearanceGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر والهوية اللونية'**
+  String get settingsAppearanceGroup;
+
+  /// No description provided for @settingsAccentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون الثيم المفضل للتطبيق:'**
+  String get settingsAccentLabel;
+
+  /// No description provided for @settingsLanguageGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة / Language'**
+  String get settingsLanguageGroup;
+
+  /// No description provided for @settingsLanguagePilotNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجريبي: الترجمة الإنجليزية تشمل حاليًا شاشة الترحيب والإعدادات فقط، وباقي التطبيق بالعربية.'**
+  String get settingsLanguagePilotNote;
+
+  /// No description provided for @settingsLanguageArabic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get settingsLanguageArabic;
+
+  /// No description provided for @settingsLanguageEnglish.
+  ///
+  /// In ar, this message translates to:
+  /// **'English'**
+  String get settingsLanguageEnglish;
+
+  /// No description provided for @settingsNotificationsGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان والتنبيهات'**
+  String get settingsNotificationsGroup;
+
+  /// No description provided for @settingsAllNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل كل التنبيهات'**
+  String get settingsAllNotifications;
+
+  /// No description provided for @settingsAllNotificationsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان والأذكار والورد والمناسبات'**
+  String get settingsAllNotificationsSub;
+
+  /// No description provided for @settingsFollowRinger.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان يحترم وضع الصامت'**
+  String get settingsFollowRinger;
+
+  /// No description provided for @settingsFollowRingerSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الصامت أو الاهتزاز: إشعار بدون صوت أذان'**
+  String get settingsFollowRingerSub;
+
+  /// No description provided for @settingsNotificationsCenter.
+  ///
+  /// In ar, this message translates to:
+  /// **'مركز الإشعارات'**
+  String get settingsNotificationsCenter;
+
+  /// No description provided for @settingsNotificationsCenterSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان، المؤذن، الصوت، الأذكار والمناسبات'**
+  String get settingsNotificationsCenterSub;
+
+  /// No description provided for @settingsPrayerTimesGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت الصلاة'**
+  String get settingsPrayerTimesGroup;
+
+  /// No description provided for @settingsCalculationMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة حساب المواقيت'**
+  String get settingsCalculationMethod;
+
+  /// No description provided for @settingsManualOffset.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل يدوي ±30 دقيقة'**
+  String get settingsManualOffset;
+
+  /// No description provided for @settingsResetDefaults.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّع الإعدادات الافتراضية'**
+  String get settingsResetDefaults;
+
+  /// No description provided for @settingsOffsetNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون تعديل'**
+  String get settingsOffsetNone;
+
+  /// No description provided for @settingsOffsetLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقيقة أقل'**
+  String get settingsOffsetLess;
+
+  /// No description provided for @settingsOffsetMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقيقة أكثر'**
+  String get settingsOffsetMore;
+
+  /// No description provided for @settingsBackupGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ الاحتياطي والبيانات'**
+  String get settingsBackupGroup;
+
+  /// No description provided for @settingsBackupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ الاحتياطي والاستعادة'**
+  String get settingsBackupTitle;
+
+  /// No description provided for @settingsBackupSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير بياناتك أو استرجاعها من شاشة النسخ الاحتياطي'**
+  String get settingsBackupSub;
+
+  /// No description provided for @settingsExperienceGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'التجربة'**
+  String get settingsExperienceGroup;
+
+  /// No description provided for @settingsHaptics.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاهتزاز التفاعلي'**
+  String get settingsHaptics;
+
+  /// No description provided for @settingsHapticsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اهتزاز خفيف عند التسبيح والضغط والتنقل'**
+  String get settingsHapticsSub;
+
+  /// No description provided for @settingsUpdateCheck.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص التحديثات تلقائيًا'**
+  String get settingsUpdateCheck;
+
+  /// No description provided for @settingsUpdateCheckSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص هادئ لأحدث إصدار مرة كل 24 ساعة كحد أقصى عند فتح «المزيد»'**
+  String get settingsUpdateCheckSub;
+
+  /// No description provided for @settingsVaultSecure.
+  ///
+  /// In ar, this message translates to:
+  /// **'حماية شاشة الخزنة'**
+  String get settingsVaultSecure;
+
+  /// No description provided for @settingsVaultSecureSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة'**
+  String get settingsVaultSecureSub;
+
+  /// No description provided for @prayerFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفجر'**
+  String get prayerFajr;
+
+  /// No description provided for @prayerSunrise.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروق'**
+  String get prayerSunrise;
+
+  /// No description provided for @prayerDhuhr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الظهر'**
+  String get prayerDhuhr;
+
+  /// No description provided for @prayerAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'العصر'**
+  String get prayerAsr;
+
+  /// No description provided for @prayerMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'المغرب'**
+  String get prayerMaghrib;
+
+  /// No description provided for @prayerIsha.
+  ///
+  /// In ar, this message translates to:
+  /// **'العشاء'**
+  String get prayerIsha;
+
+  /// No description provided for @methodAuto.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي حسب الموقع'**
+  String get methodAuto;
+
+  /// No description provided for @methodEgyptian.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهيئة المصرية العامة للمساحة'**
+  String get methodEgyptian;
+
+  /// No description provided for @methodUmmAlQura.
+  ///
+  /// In ar, this message translates to:
+  /// **'أم القرى — مكة المكرمة'**
+  String get methodUmmAlQura;
+
+  /// No description provided for @methodMuslimWorldLeague.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابطة العالم الإسلامي'**
+  String get methodMuslimWorldLeague;
+
+  /// No description provided for @methodKarachi.
+  ///
+  /// In ar, this message translates to:
+  /// **'جامعة العلوم الإسلامية — كراتشي'**
+  String get methodKarachi;
+
+  /// No description provided for @methodDubai.
+  ///
+  /// In ar, this message translates to:
+  /// **'دبي'**
+  String get methodDubai;
+
+  /// No description provided for @methodKuwait.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكويت'**
+  String get methodKuwait;
+
+  /// No description provided for @methodQatar.
+  ///
+  /// In ar, this message translates to:
+  /// **'قطر'**
+  String get methodQatar;
+
+  /// No description provided for @methodTurkey.
+  ///
+  /// In ar, this message translates to:
+  /// **'تركيا'**
+  String get methodTurkey;
+
+  /// No description provided for @methodNorthAmerica.
+  ///
+  /// In ar, this message translates to:
+  /// **'ISNA — أمريكا الشمالية'**
+  String get methodNorthAmerica;
+
+  /// No description provided for @accentFoxOrange.
+  ///
+  /// In ar, this message translates to:
+  /// **'برتقالي الثعلب'**
+  String get accentFoxOrange;
+
+  /// No description provided for @accentRoyalBlue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأزرق الملكي'**
+  String get accentRoyalBlue;
+
+  /// No description provided for @accentEmerald.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخضر الزمردي'**
+  String get accentEmerald;
+
+  /// No description provided for @accentAmethyst.
+  ///
+  /// In ar, this message translates to:
+  /// **'البنفسجي الفاخر'**
+  String get accentAmethyst;
+
+  /// No description provided for @accentCrimson.
+  ///
+  /// In ar, this message translates to:
+  /// **'الياقوتي الدافئ'**
+  String get accentCrimson;
+
+  /// No description provided for @onboardingReadyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز يا {name}!'**
+  String onboardingReadyTitle(String name);
+
+  /// No description provided for @settingsOffsetMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} د'**
+  String settingsOffsetMinutes(String value);
 }
 
 class _AppLocalizationsDelegate
@@ -183,8 +771,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }
