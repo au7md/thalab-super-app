@@ -22,7 +22,8 @@ import 'package:thalab_app/features/rafiq/prayer_log_screen.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:thalab_app/features/rafiq/verse_card.dart';
 
-import 'support/screen_harness.dart' show seedPreferences;
+import 'support/screen_harness.dart'
+    show seedPreferences, renderScreen, unmountScreen;
 import 'support/screenshot_harness.dart';
 
 Widget shell(Widget child) => Material(
@@ -90,6 +91,30 @@ void main() {
             verseNum: 28,
             verseText: quran.getVerse(36, 28, verseEndSymbol: false),
           )));
+  // المرحلة التانية من كارت الآية: محرّر الكارت (بيتفتح بالضغط على تحرير).
+  for (final dark in [false, true]) {
+    testWidgets(
+        skip: !runGoldens,
+        '13b-verse-editor ${dark ? "dark" : "light"}', (t) async {
+      await renderScreen(
+          t,
+          shell(VerseShareSheet(
+            surahNum: 36,
+            surahName: 'يس',
+            verseNum: 28,
+            verseText: quran.getVerse(36, 28, verseEndSymbol: false),
+          )),
+          dark: dark);
+      await t.pump(const Duration(seconds: 5));
+      await t.tap(find.text('تحرير'));
+      await t.pump(const Duration(milliseconds: 500));
+      await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+              'screens/13b-verse-editor-${dark ? "dark" : "light"}.png'));
+      await unmountScreen(t);
+    });
+  }
   shots('11-hisn', () => shell(const HisnScreen()));
   shots('10-mushaf-offline',
       () => shell(const MushafOfflineScreen(debugPages: <int>{})));
