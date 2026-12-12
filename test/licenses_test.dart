@@ -22,6 +22,7 @@ void main() {
       'خط Amiri',
       'خط Amiri Quran',
       'خط Readex Pro',
+      'نص القرآن الكريم',
       'صور صفحات المصحف',
       'تسجيلات الأذان',
       'أصوات الأجواء',
@@ -37,6 +38,10 @@ void main() {
         .join('\n');
 
     expect(textOf('خط Amiri'), contains('SIL Open Font License'));
+    expect(textOf('نص القرآن الكريم'), contains('quran'));
+    expect(textOf('نص القرآن الكريم'), contains('1.3.3'));
+    // الصدق في الإسناد: لا نسبة لطبعة غير موثقة في الحزمة.
+    expect(textOf('نص القرآن الكريم'), contains('لا توثّق مصدر'));
     expect(textOf('صور صفحات المصحف'), contains('CC BY 4.0'));
     expect(textOf('صور صفحات المصحف'), contains('quran.ws'));
     expect(textOf('أصوات الأجواء'), contains('Pixabay'));
