@@ -110,6 +110,9 @@ class ThalabTheme {
 
     return ThemeData(
       useMaterial3: true,
+      // الخط الافتراضي لكل نص مش محدد بخط صريح (شريط التنقّل، أزرار، تلميحات).
+      // من غيره النص ده بيقع على خط النظام فيبان مختلف عن باقي التطبيق.
+      fontFamily: 'ReadexPro',
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: ThalabPageTransitionsBuilder(),
@@ -165,6 +168,9 @@ class ThalabTheme {
 
     return ThemeData(
       useMaterial3: true,
+      // الخط الافتراضي لكل نص مش محدد بخط صريح (شريط التنقّل، أزرار، تلميحات).
+      // من غيره النص ده بيقع على خط النظام فيبان مختلف عن باقي التطبيق.
+      fontFamily: 'ReadexPro',
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
           TargetPlatform.android: ThalabPageTransitionsBuilder(),

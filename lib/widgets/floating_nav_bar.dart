@@ -164,7 +164,12 @@ class ThalabFloatingNavBar extends StatelessWidget {
               const SizedBox(height: 3),
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 240),
-                style: TextStyle(
+                // الستايل بيتبني من ثيم التطبيق مش من TextStyle فاضي، عشان
+                // الخط يبقى نفس خط باقي الشاشة (من غير كده النص بيقع على
+                // خط النظام ويبان مختلف).
+                style: (Theme.of(context).textTheme.labelMedium ??
+                        const TextStyle())
+                    .copyWith(
                   color: color,
                   fontSize: 11.5,
                   fontWeight: active ? FontWeight.w800 : FontWeight.w600,

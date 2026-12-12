@@ -66,6 +66,7 @@ Widget appFor(Widget home, {double textScale = 1.0}) {
     textTheme: ThalabTheme.lightTheme.textTheme.apply(fontFamily: 'ReadexPro'),
   );
   return MaterialApp(
+    debugShowCheckedModeBanner: false,
     theme: theme,
     locale: const Locale('ar', 'EG'),
     supportedLocales: const [Locale('ar', 'EG')],
