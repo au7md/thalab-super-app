@@ -578,9 +578,9 @@ class _QuranScreenState extends State<QuranScreen>
       barrierColor: ThalabPalette.scrim(context),
       builder: (_) => ThalabSheet(
         title: 'العلامات المرجعية',
-        subtitle: sorted.isEmpty
-            ? 'لسه مفيش صفحات متعلَّمة'
-            : '${sorted.length} صفحة محفوظة — اضغط عليها تروح لها',
+        // التوضيح بيحمل العدد بس؛ والحالة الفاضية بتحمل الرسالة كاملة —
+        // عشان الحالة الواحدة ما تبقاش ليها صوتين.
+        subtitle: sorted.isEmpty ? null : '${sorted.length} صفحة محفوظة',
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -592,9 +592,16 @@ class _QuranScreenState extends State<QuranScreen>
                     Icon(Icons.bookmark_border_rounded,
                         size: 34, color: ThalabPalette.inkTertiary(context)),
                     const SizedBox(height: 8),
-                    Text('علّم أي صفحة وإحنا نحفظها لك هنا',
+                    Text('لسه مفيش صفحات متعلَّمة',
                         style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                            color: ThalabPalette.ink(context))),
+                    const SizedBox(height: 3),
+                    Text('علّم أي صفحة من القارئ وإحنا نحفظها لك هنا',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 12,
                             color: ThalabPalette.inkSecondary(context))),
                   ],
                 ),
@@ -688,85 +695,104 @@ class _QuranScreenState extends State<QuranScreen>
       backgroundColor: Colors.transparent,
       barrierColor: ThalabPalette.scrim(context),
       isScrollControlled: true,
-      builder: (ctx) {
-        void go() {
-          final raw = ctrl.text.trim().replaceAllMapped(
-                RegExp('[٠-٩]'),
-                (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
-              );
-          final n = int.tryParse(raw);
-          if (n == null) return;
-          Navigator.pop(ctx);
-          _openPage(n.clamp(1, 604), khatmahOverride: false);
-        }
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          // صفحة صحيحة = رقم بين 1 و604 (بأرقام عربية أو هندية).
+          int? pageOf() {
+            final raw = ctrl.text.trim().replaceAllMapped(
+                  RegExp('[\u0660-\u0669]'),
+                  (m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
+                );
+            final n = int.tryParse(raw);
+            if (n == null || n < 1 || n > 604) return null;
+            return n;
+          }
 
-        return ThalabSheet(
-          title: 'الانتقال إلى صفحة',
-          subtitle: 'من 1 إلى 604 — رقم الصفحة في المصحف',
-          padding: EdgeInsets.fromLTRB(
-              18, 8, 18, MediaQuery.of(ctx).viewInsets.bottom + 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: ctrl,
-                autofocus: true,
-                keyboardType: TextInputType.number,
-                textAlign: TextAlign.center,
-                style:
-                    const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
-                decoration: InputDecoration(
-                  // نطاق رقمي: لازم LTR عشان ما يتقلبش لـ«604 – 1».
-                  hint: const Text('1 – 604', textDirection: TextDirection.ltr),
-                  filled: true,
-                  fillColor: ThalabPalette.surfaceSunken(context),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(ThalabRadius.inner),
-                    borderSide: BorderSide.none,
+          void go() {
+            final n = pageOf();
+            if (n == null) return;
+            Navigator.pop(ctx);
+            _openPage(n, khatmahOverride: false);
+          }
+
+          final page = pageOf();
+          return ThalabSheet(
+            title: 'الانتقال إلى صفحة',
+            subtitle: 'رقم الصفحة في المصحف، من 1 إلى 604',
+            padding: EdgeInsets.fromLTRB(
+                18, 8, 18, MediaQuery.of(ctx).viewInsets.bottom + 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: ctrl,
+                  autofocus: true,
+                  keyboardType: TextInputType.number,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 22, fontWeight: FontWeight.w900),
+                  onChanged: (_) => setSheetState(() {}),
+                  decoration: InputDecoration(
+                    hint: Text('رقم الصفحة',
+                        style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: ThalabPalette.inkTertiary(context))),
+                    filled: true,
+                    fillColor: ThalabPalette.surfaceSunken(context),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(ThalabRadius.inner),
+                      borderSide: BorderSide.none,
+                    ),
                   ),
+                  onSubmitted: (_) => go(),
                 ),
-                onSubmitted: (_) => go(),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 48),
-                        foregroundColor: ThalabPalette.inkSecondary(context),
-                        side: BorderSide(color: ThalabPalette.line(context)),
-                        shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(ThalabRadius.inner)),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 48),
+                          foregroundColor: ThalabPalette.inkSecondary(context),
+                          side: BorderSide(color: ThalabPalette.line(context)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(ThalabRadius.inner)),
+                        ),
+                        onPressed: () => Navigator.pop(ctx),
+                        child: const Text('إلغاء',
+                            style: TextStyle(fontWeight: FontWeight.w800)),
                       ),
-                      onPressed: () => Navigator.pop(ctx),
-                      child: const Text('إلغاء',
-                          style: TextStyle(fontWeight: FontWeight.w800)),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: ThalabPalette.accent(context),
-                        foregroundColor: ThalabPalette.onAccent(context),
-                        minimumSize: const Size(0, 48),
-                        shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(ThalabRadius.inner)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: page == null
+                              ? ThalabPalette.surfaceSunken(context)
+                              : ThalabPalette.accent(context),
+                          foregroundColor: page == null
+                              ? ThalabPalette.inkSecondary(context)
+                              : ThalabPalette.onAccent(context),
+                          minimumSize: const Size(0, 48),
+                          shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(ThalabRadius.inner)),
+                        ),
+                        // معطّل لحد ما يكون فيه رقم صفحة صحيح.
+                        onPressed: page == null ? null : go,
+                        child: const Text('انتقال',
+                            style: TextStyle(fontWeight: FontWeight.w800)),
                       ),
-                      onPressed: go,
-                      child: const Text('انتقال',
-                          style: TextStyle(fontWeight: FontWeight.w800)),
                     ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 

@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
+import '../../core/design/components.dart';
 import '../../core/design/tokens.dart';
 import '../../core/ui_kit.dart';
 import '../../core/adhkar_data.dart';
@@ -245,75 +246,17 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
   void _showNameDetailSheet(dynamic item) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: _cardBg,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(22, 22, 22, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-              decoration: BoxDecoration(
-                color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                item.name,
-                style: GoogleFonts.amiri(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: ThalabTheme.foxOrange,
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              item.meaning,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontSize: 15.5, height: 1.7, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      Clipboard.setData(
-                          ClipboardData(text: '${item.name}: ${item.meaning}'));
-                      Navigator.pop(ctx);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('تم نسخ الاسم ومعناه')),
-                      );
-                    },
-                    icon:
-                        Icon(Icons.copy_rounded, color: ThalabTheme.foxOrange),
-                    label: const Text('نسخ'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: ThalabTheme.foxOrange,
-                      foregroundColor: ThalabPalette.on(ThalabTheme.foxOrange),
-                    ),
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      Share.share(
-                          'من أسماء الله الحسنى: ﴿${item.name}﴾\n${item.meaning}');
-                    },
-                    icon: const Icon(Icons.share_rounded),
-                    label: const Text('مشاركة'),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+      backgroundColor: Colors.transparent,
+      barrierColor: ThalabPalette.scrim(context),
+      builder: (ctx) => AdhkarNameSheet(
+        name: item.name as String,
+        meaning: item.meaning as String,
+        onDone: () => Navigator.pop(ctx),
+        onCopied: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تم نسخ الاسم ومعناه')),
+          );
+        },
       ),
     );
   }
@@ -1015,6 +958,104 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+/// شيت اسم من أسماء الله الحسنى: الاسم، معناه، ونسخ/مشاركة.
+class AdhkarNameSheet extends StatelessWidget {
+  final String name;
+  final String meaning;
+  final VoidCallback onDone;
+  final VoidCallback onCopied;
+  const AdhkarNameSheet({
+    super.key,
+    required this.name,
+    required this.meaning,
+    required this.onDone,
+    required this.onCopied,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = ThalabPalette.accent(context);
+    return ThalabSheet(
+      title: 'من أسماء الله الحسنى',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+            decoration: BoxDecoration(
+              color: ThalabPalette.accentSoft(context),
+              borderRadius: BorderRadius.circular(ThalabRadius.pill),
+            ),
+            child: Text(
+              name,
+              style: GoogleFonts.amiri(
+                fontSize: 32,
+                fontWeight: FontWeight.bold,
+                color: ThalabPalette.accentInk(context),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            meaning,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                fontSize: 15.5,
+                height: 1.7,
+                fontWeight: FontWeight.w600,
+                color: ThalabPalette.ink(context)),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    side: BorderSide(color: ThalabPalette.lineStrong(context)),
+                    foregroundColor: ThalabPalette.accentInk(context),
+                    shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(ThalabRadius.inner)),
+                  ),
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: '$name: $meaning'));
+                    onDone();
+                    onCopied();
+                  },
+                  icon: Icon(Icons.copy_rounded, color: accent),
+                  label: const Text('نسخ',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: accent,
+                    foregroundColor: ThalabPalette.on(accent),
+                    minimumSize: const Size(0, 48),
+                    shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(ThalabRadius.inner)),
+                  ),
+                  onPressed: () {
+                    onDone();
+                    Share.share('من أسماء الله الحسنى: $name\n$meaning');
+                  },
+                  icon: const Icon(Icons.share_rounded),
+                  label: const Text('مشاركة',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
