@@ -38,6 +38,7 @@ object VideoEditChannel {
 
     private var channel: MethodChannel? = null
     private var active: Transformer? = null
+    private var activeOutput: String? = null
     private var pending: MethodChannel.Result? = null
     private val handler = Handler(Looper.getMainLooper())
 
@@ -57,8 +58,12 @@ object VideoEditChannel {
     }
 
     private fun cancelActive(message: String) {
+        val wasActive = active != null
         active?.cancel()
         active = null
+        // ملف جزئي من تصدير ملغي لا يبقى على القرص كأنه ناتج صالح.
+        if (wasActive) activeOutput?.let { runCatching { File(it).delete() } }
+        activeOutput = null
         pending?.error("cancelled", message, null)
         pending = null
     }
@@ -73,7 +78,7 @@ object VideoEditChannel {
         val flip = call.argument<Boolean>("flip") ?: false
         val crop = call.argument<List<Number>>("crop")
 
-        if (input == null || output == null || endMs <= startMs) {
+        if (input == null || output == null || startMs < 0 || endMs <= startMs) {
             result.error("bad_args", "معاملات القص غير صحيحة", null)
             return
         }
@@ -105,10 +110,10 @@ object VideoEditChannel {
                 videoEffects.add(ScaleAndRotateTransformation.Builder().setRotationDegrees(ccw).build())
             }
             if (crop != null && crop.size == 4) {
-                val l = crop[0].toFloat()
-                val t = crop[1].toFloat()
-                val r = crop[2].toFloat()
-                val b = crop[3].toFloat()
+                val l = crop[0].toFloat().coerceIn(0f, 1f)
+                val t = crop[1].toFloat().coerceIn(0f, 1f)
+                val r = crop[2].toFloat().coerceIn(0f, 1f)
+                val b = crop[3].toFloat().coerceIn(0f, 1f)
                 if (r - l > 0.01f && b - t > 0.01f && (l > 0.001f || t > 0.001f || r < 0.999f || b < 0.999f)) {
                     // إحداثيات NDC: x من -1 لـ 1، و y لأعلى
                     videoEffects.add(Crop(-1f + 2f * l, -1f + 2f * r, 1f - 2f * b, 1f - 2f * t))
@@ -126,6 +131,7 @@ object VideoEditChannel {
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
                     active = null
+                    activeOutput = null
                     val p = pending
                     pending = null
                     p?.success(output)
@@ -137,6 +143,8 @@ object VideoEditChannel {
                     exportException: ExportException
                 ) {
                     active = null
+                    activeOutput?.let { runCatching { File(it).delete() } }
+                    activeOutput = null
                     val p = pending
                     pending = null
                     p?.error("export_failed", exportException.message ?: "فشل التصدير", null)
@@ -145,9 +153,19 @@ object VideoEditChannel {
             .build()
 
         active = transformer
+        activeOutput = output
         pending = result
         // Transformer لازم يبدأ على Looper الرئيسي، وده متحقق لأن الـ MethodChannel على الـ main thread.
-        transformer.start(edited, output)
+        try {
+            transformer.start(edited, output)
+        } catch (e: Exception) {
+            active = null
+            activeOutput = null
+            pending = null
+            runCatching { File(output).delete() }
+            result.error("export_failed", e.message ?: "فشل التصدير", null)
+            return
+        }
         startProgress(transformer)
     }
 
@@ -156,7 +174,8 @@ object VideoEditChannel {
         val tick = object : Runnable {
             override fun run() {
                 if (active !== t) return
-                if (t.getProgress(holder) != Transformer.PROGRESS_STATE_NOT_STARTED) {
+                // UNAVAILABLE تعني لا نسبة موثوقة بعد؛ لا نرسل رقمًا وهميًا.
+                if (t.getProgress(holder) == Transformer.PROGRESS_STATE_AVAILABLE) {
                     channel?.invokeMethod("progress", holder.progress)
                 }
                 handler.postDelayed(this, 300)

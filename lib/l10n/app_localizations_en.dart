@@ -4205,4 +4205,115 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get passwordNotStored =>
       'Generated on your device only; never stored, logged, or backed up.';
+
+  @override
+  String get videoStudioTitle => 'Video editor studio';
+
+  @override
+  String get videoStudioOpenFailed =>
+      'This video could not be opened for editing';
+
+  @override
+  String get videoStudioNoEdits => 'There are no edits to save';
+
+  @override
+  String get videoStudioTooShort => 'The selected duration is too short';
+
+  @override
+  String get videoStudioProcessing => 'Processing video...';
+
+  @override
+  String get videoStudioExtractingAudio => 'Extracting audio...';
+
+  @override
+  String get videoStudioSaved =>
+      'Edited video saved as a new copy in the Thalab album ✓';
+
+  @override
+  String get videoStudioSaveFailed => 'The video could not be saved';
+
+  @override
+  String get videoStudioAudioSaved =>
+      'Audio extracted and saved in the Music section ✓';
+
+  @override
+  String get videoStudioAudioFailed => 'The audio could not be extracted';
+
+  @override
+  String get videoStudioExportFailed => 'The operation could not be completed';
+
+  @override
+  String get videoStudioExportCancelled => 'Export cancelled';
+
+  @override
+  String get videoStudioDiscardTitle => 'Discard edits?';
+
+  @override
+  String get videoStudioDiscardBody =>
+      'You have unsaved edits that will be lost if you leave now.';
+
+  @override
+  String get videoStudioKeepEditing => 'Keep editing';
+
+  @override
+  String get videoStudioDiscard => 'Discard';
+
+  @override
+  String get videoStudioPreparing => 'Preparing...';
+
+  @override
+  String get videoStudioPause => 'Pause';
+
+  @override
+  String get videoStudioPlay => 'Play';
+
+  @override
+  String get videoStudioRestartSelection => 'Restart from selection start';
+
+  @override
+  String get videoStudioTrimTab => 'Trim';
+
+  @override
+  String get videoStudioCropTab => 'Crop';
+
+  @override
+  String get videoStudioStart => 'Start';
+
+  @override
+  String get videoStudioEnd => 'End';
+
+  @override
+  String videoStudioDuration(String time) {
+    return 'Duration: $time';
+  }
+
+  @override
+  String get videoStudioExtractAudio => 'Extract audio (from selected part)';
+
+  @override
+  String get videoStudioResetFrame => 'Reset frame';
+
+  @override
+  String get videoStudioRotateLeft => 'Rotate left';
+
+  @override
+  String get videoStudioRotateRight => 'Rotate right';
+
+  @override
+  String get videoStudioFlipHorizontal => 'Flip horizontally';
+
+  @override
+  String get videoStudioAspectFree => 'Free';
+
+  @override
+  String get videoStudioAspectOriginal => 'Original';
+
+  @override
+  String get videoStudioTrimStartHandle => 'Trim start handle';
+
+  @override
+  String get videoStudioTrimEndHandle => 'Trim end handle';
+
+  @override
+  String get videoStudioExportProgress => 'Export progress';
 }

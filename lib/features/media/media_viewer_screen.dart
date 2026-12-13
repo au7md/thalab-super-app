@@ -19,6 +19,7 @@ import '../../core/motion.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'media_file_info.dart';
+import 'video_studio_logic.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../music/music_controller.dart';

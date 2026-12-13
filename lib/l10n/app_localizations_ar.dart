@@ -4178,4 +4178,114 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get passwordNotStored =>
       'تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.';
+
+  @override
+  String get videoStudioTitle => 'استوديو تحرير الفيديو';
+
+  @override
+  String get videoStudioOpenFailed => 'تعذّر فتح هذا الفيديو للتحرير';
+
+  @override
+  String get videoStudioNoEdits => 'لا توجد تعديلات لحفظها';
+
+  @override
+  String get videoStudioTooShort => 'المدة المحددة قصيرة جدًا';
+
+  @override
+  String get videoStudioProcessing => 'جاري معالجة الفيديو...';
+
+  @override
+  String get videoStudioExtractingAudio => 'جاري استخراج الصوت...';
+
+  @override
+  String get videoStudioSaved =>
+      'تم حفظ الفيديو المعدّل كنسخة جديدة في ألبوم Thalab ✓';
+
+  @override
+  String get videoStudioSaveFailed => 'تعذّر حفظ الفيديو';
+
+  @override
+  String get videoStudioAudioSaved =>
+      'تم استخراج الصوت وحفظه في قسم الموسيقى ✓';
+
+  @override
+  String get videoStudioAudioFailed => 'تعذّر استخراج الصوت';
+
+  @override
+  String get videoStudioExportFailed => 'تعذّر إتمام العملية';
+
+  @override
+  String get videoStudioExportCancelled => 'تم إلغاء التصدير';
+
+  @override
+  String get videoStudioDiscardTitle => 'تجاهل التعديلات؟';
+
+  @override
+  String get videoStudioDiscardBody =>
+      'لديك تعديلات غير محفوظة وستضيع لو خرجت الآن.';
+
+  @override
+  String get videoStudioKeepEditing => 'متابعة التعديل';
+
+  @override
+  String get videoStudioDiscard => 'تجاهل';
+
+  @override
+  String get videoStudioPreparing => 'يتم التحضير...';
+
+  @override
+  String get videoStudioPause => 'إيقاف مؤقت';
+
+  @override
+  String get videoStudioPlay => 'تشغيل';
+
+  @override
+  String get videoStudioRestartSelection => 'إعادة من بداية التحديد';
+
+  @override
+  String get videoStudioTrimTab => 'قص المدة';
+
+  @override
+  String get videoStudioCropTab => 'قص الأطراف';
+
+  @override
+  String get videoStudioStart => 'البداية';
+
+  @override
+  String get videoStudioEnd => 'النهاية';
+
+  @override
+  String videoStudioDuration(String time) {
+    return 'المدة: $time';
+  }
+
+  @override
+  String get videoStudioExtractAudio => 'استخراج الصوت (من الجزء المحدد)';
+
+  @override
+  String get videoStudioResetFrame => 'إعادة الإطار';
+
+  @override
+  String get videoStudioRotateLeft => 'تدوير لليسار';
+
+  @override
+  String get videoStudioRotateRight => 'تدوير لليمين';
+
+  @override
+  String get videoStudioFlipHorizontal => 'قلب أفقي';
+
+  @override
+  String get videoStudioAspectFree => 'حر';
+
+  @override
+  String get videoStudioAspectOriginal => 'أصلي';
+
+  @override
+  String get videoStudioTrimStartHandle => 'مقبض بداية القص';
+
+  @override
+  String get videoStudioTrimEndHandle => 'مقبض نهاية القص';
+
+  @override
+  String get videoStudioExportProgress => 'تقدم التصدير';
 }

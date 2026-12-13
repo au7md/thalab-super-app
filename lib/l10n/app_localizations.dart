@@ -7385,6 +7385,216 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.'**
   String get passwordNotStored;
+
+  /// No description provided for @videoStudioTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استوديو تحرير الفيديو'**
+  String get videoStudioTitle;
+
+  /// No description provided for @videoStudioOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح هذا الفيديو للتحرير'**
+  String get videoStudioOpenFailed;
+
+  /// No description provided for @videoStudioNoEdits.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تعديلات لحفظها'**
+  String get videoStudioNoEdits;
+
+  /// No description provided for @videoStudioTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة المحددة قصيرة جدًا'**
+  String get videoStudioTooShort;
+
+  /// No description provided for @videoStudioProcessing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري معالجة الفيديو...'**
+  String get videoStudioProcessing;
+
+  /// No description provided for @videoStudioExtractingAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري استخراج الصوت...'**
+  String get videoStudioExtractingAudio;
+
+  /// No description provided for @videoStudioSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الفيديو المعدّل كنسخة جديدة في ألبوم Thalab ✓'**
+  String get videoStudioSaved;
+
+  /// No description provided for @videoStudioSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الفيديو'**
+  String get videoStudioSaveFailed;
+
+  /// No description provided for @videoStudioAudioSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استخراج الصوت وحفظه في قسم الموسيقى ✓'**
+  String get videoStudioAudioSaved;
+
+  /// No description provided for @videoStudioAudioFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر استخراج الصوت'**
+  String get videoStudioAudioFailed;
+
+  /// No description provided for @videoStudioExportFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إتمام العملية'**
+  String get videoStudioExportFailed;
+
+  /// No description provided for @videoStudioExportCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إلغاء التصدير'**
+  String get videoStudioExportCancelled;
+
+  /// No description provided for @videoStudioDiscardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل التعديلات؟'**
+  String get videoStudioDiscardTitle;
+
+  /// No description provided for @videoStudioDiscardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك تعديلات غير محفوظة وستضيع لو خرجت الآن.'**
+  String get videoStudioDiscardBody;
+
+  /// No description provided for @videoStudioKeepEditing.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة التعديل'**
+  String get videoStudioKeepEditing;
+
+  /// No description provided for @videoStudioDiscard.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل'**
+  String get videoStudioDiscard;
+
+  /// No description provided for @videoStudioPreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتم التحضير...'**
+  String get videoStudioPreparing;
+
+  /// No description provided for @videoStudioPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get videoStudioPause;
+
+  /// No description provided for @videoStudioPlay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل'**
+  String get videoStudioPlay;
+
+  /// No description provided for @videoStudioRestartSelection.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة من بداية التحديد'**
+  String get videoStudioRestartSelection;
+
+  /// No description provided for @videoStudioTrimTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'قص المدة'**
+  String get videoStudioTrimTab;
+
+  /// No description provided for @videoStudioCropTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'قص الأطراف'**
+  String get videoStudioCropTab;
+
+  /// No description provided for @videoStudioStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'البداية'**
+  String get videoStudioStart;
+
+  /// No description provided for @videoStudioEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهاية'**
+  String get videoStudioEnd;
+
+  /// No description provided for @videoStudioDuration.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة: {time}'**
+  String videoStudioDuration(String time);
+
+  /// No description provided for @videoStudioExtractAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخراج الصوت (من الجزء المحدد)'**
+  String get videoStudioExtractAudio;
+
+  /// No description provided for @videoStudioResetFrame.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإطار'**
+  String get videoStudioResetFrame;
+
+  /// No description provided for @videoStudioRotateLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدوير لليسار'**
+  String get videoStudioRotateLeft;
+
+  /// No description provided for @videoStudioRotateRight.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدوير لليمين'**
+  String get videoStudioRotateRight;
+
+  /// No description provided for @videoStudioFlipHorizontal.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلب أفقي'**
+  String get videoStudioFlipHorizontal;
+
+  /// No description provided for @videoStudioAspectFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'حر'**
+  String get videoStudioAspectFree;
+
+  /// No description provided for @videoStudioAspectOriginal.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصلي'**
+  String get videoStudioAspectOriginal;
+
+  /// No description provided for @videoStudioTrimStartHandle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبض بداية القص'**
+  String get videoStudioTrimStartHandle;
+
+  /// No description provided for @videoStudioTrimEndHandle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبض نهاية القص'**
+  String get videoStudioTrimEndHandle;
+
+  /// No description provided for @videoStudioExportProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدم التصدير'**
+  String get videoStudioExportProgress;
 }
 
 class _AppLocalizationsDelegate
