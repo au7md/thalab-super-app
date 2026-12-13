@@ -34,6 +34,9 @@ import 'features/rafiq/qibla_screen.dart';
 import 'features/rafiq/hijri_events_screen.dart';
 import 'features/rafiq/ramadan_mode_screen.dart';
 import 'features/rafiq/adhkar_hub_screen.dart';
+import 'features/rafiq/verse_library.dart';
+import 'features/rafiq/verse_library_screen.dart';
+import 'core/motion.dart';
 import 'features/search/global_search_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/more/academic/academic_hub.dart';
@@ -95,31 +98,31 @@ class ThalabApp extends StatelessWidget {
               valueListenable: LocaleController.instance.locale,
               builder: (_, currentLocale, __) {
                 return MaterialApp(
-              title: 'الثعلب',
-              debugShowCheckedModeBanner: false,
-              theme: ThalabTheme.buildLightTheme(currentAccent),
-              darkTheme: ThalabTheme.buildDarkTheme(currentAccent),
-              themeMode: currentMode,
-              builder: (context, child) =>
-                  ThalabBackground(child: child ?? const SizedBox.shrink()),
-              locale: currentLocale,
-              supportedLocales: LocaleController.supported,
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                // see the material_ui note at the top of this file
-                // ignore: deprecated_member_use
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                // ignore: deprecated_member_use
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              home: SplashScreen(
-                boot: boot,
-                homeBuilder: (_) => const MainShellScreen(),
-                onboardingBuilder: (_) => OnboardingScreen(
-                  homeBuilder: (_) => const MainShellScreen(),
-                ),
-              ),
+                  title: 'الثعلب',
+                  debugShowCheckedModeBanner: false,
+                  theme: ThalabTheme.buildLightTheme(currentAccent),
+                  darkTheme: ThalabTheme.buildDarkTheme(currentAccent),
+                  themeMode: currentMode,
+                  builder: (context, child) =>
+                      ThalabBackground(child: child ?? const SizedBox.shrink()),
+                  locale: currentLocale,
+                  supportedLocales: LocaleController.supported,
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    // see the material_ui note at the top of this file
+                    // ignore: deprecated_member_use
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    // ignore: deprecated_member_use
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                  home: SplashScreen(
+                    boot: boot,
+                    homeBuilder: (_) => const MainShellScreen(),
+                    onboardingBuilder: (_) => OnboardingScreen(
+                      homeBuilder: (_) => const MainShellScreen(),
+                    ),
+                  ),
                 );
               },
             );
@@ -189,7 +192,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
       return;
     }
     final now = DateTime.now();
-    if (_lastBack != null && now.difference(_lastBack!) < const Duration(seconds: 2)) {
+    if (_lastBack != null &&
+        now.difference(_lastBack!) < const Duration(seconds: 2)) {
       SystemNavigator.pop();
       return;
     }
@@ -213,41 +217,74 @@ class _MainShellScreenState extends State<MainShellScreen> {
     switch (tab) {
       case 0:
         return [
-          _QuickAction('المصحف', Icons.menu_book_rounded, const Color(0xFF1E7E6C),
+          _QuickAction(
+              'المصحف',
+              Icons.menu_book_rounded,
+              const Color(0xFF1E7E6C),
               () => _openScreen(const QuranScreen(), khatmah: false)),
-          _QuickAction('ختمتي', Icons.auto_stories_rounded, const Color(0xFF0F766E),
+          _QuickAction(
+              'ختمتي',
+              Icons.auto_stories_rounded,
+              const Color(0xFF0F766E),
               () => _openScreen(const QuranScreen(), khatmah: true)),
-          _QuickAction('الأذكار', Icons.wb_sunny_rounded, const Color(0xFFF59E0B),
+          _QuickAction(
+              'الأذكار',
+              Icons.wb_sunny_rounded,
+              const Color(0xFFF59E0B),
               () => _openScreen(const AdhkarHubScreen())),
-          _QuickAction('السبحة', Icons.radio_button_checked_rounded, ThalabTheme.foxOrange,
-              () => _openScreen(const TasbihScreen())),
+          _QuickAction('السبحة', Icons.radio_button_checked_rounded,
+              ThalabTheme.foxOrange, () => _openScreen(const TasbihScreen())),
           _QuickAction('القبلة', Icons.explore_rounded, const Color(0xFF2563EB),
               () => _openScreen(const QiblaScreen())),
-          _QuickAction('المواقيت', Icons.access_time_filled_rounded, const Color(0xFF0369A1),
+          _QuickAction(
+              'المواقيت',
+              Icons.access_time_filled_rounded,
+              const Color(0xFF0369A1),
               () => _openScreen(const PrayerTimesScreen(initialTab: 0))),
         ];
       case 2:
         return [
-          _QuickAction('المفضلة', Icons.favorite_rounded, const Color(0xFFE11D48),
+          _QuickAction(
+              'المفضلة',
+              Icons.favorite_rounded,
+              const Color(0xFFE11D48),
               () => _openScreen(const MusicStudioScreen(initialTabIndex: 2))),
-          _QuickAction('قوائم التشغيل', Icons.queue_music_rounded, const Color(0xFF7C3AED),
+          _QuickAction(
+              'قوائم التشغيل',
+              Icons.queue_music_rounded,
+              const Color(0xFF7C3AED),
               () => _openScreen(const MusicStudioScreen(initialTabIndex: 3))),
-          _QuickAction('المجلدات', Icons.folder_rounded, const Color(0xFF2563EB),
+          _QuickAction(
+              'المجلدات',
+              Icons.folder_rounded,
+              const Color(0xFF2563EB),
               () => _openScreen(const MusicStudioScreen(initialTabIndex: 1))),
           _QuickAction('التسجيلات', Icons.mic_rounded, const Color(0xFF0D9488),
               () => _openScreen(const MusicStudioScreen(initialTabIndex: 4))),
         ];
       case 3:
         return [
-          _QuickAction('ركن الطلاب', Icons.school_rounded, ThalabTheme.foxOrange,
+          _QuickAction(
+              'ركن الطلاب',
+              Icons.school_rounded,
+              ThalabTheme.foxOrange,
               () => _openScreen(const StudentHubScreen())),
-          _QuickAction('واحة التركيز', Icons.timer_rounded, const Color(0xFF0D9488),
+          _QuickAction(
+              'واحة التركيز',
+              Icons.timer_rounded,
+              const Color(0xFF0D9488),
               () => _openScreen(const PomodoroProScreen())),
-          _QuickAction('العادات', Icons.checklist_rounded, const Color(0xFF2563EB),
+          _QuickAction(
+              'العادات',
+              Icons.checklist_rounded,
+              const Color(0xFF2563EB),
               () => _openScreen(const IntegratedHabitScreen())),
           _QuickAction('الخزنة', Icons.enhanced_encryption_rounded,
               const Color(0xFF6D28D9), () => _openScreen(const Vault2Screen())),
-          _QuickAction('الإعدادات', Icons.settings_rounded, const Color(0xFF64748B),
+          _QuickAction(
+              'الإعدادات',
+              Icons.settings_rounded,
+              const Color(0xFF64748B),
               () => _openScreen(const AppSettingsScreen())),
         ];
       default:
@@ -258,8 +295,18 @@ class _MainShellScreenState extends State<MainShellScreen> {
   void _showQuickActions(int tab) {
     final actions = _quickActionsFor(tab);
     if (actions.isEmpty) return;
-    const titles = ['اختصارات رفيق', '', 'اختصارات الموسيقى', 'اختصارات المزيد'];
-    const moods = [FoxMood.praying, FoxMood.camera, FoxMood.listening, FoxMood.studying];
+    const titles = [
+      'اختصارات رفيق',
+      '',
+      'اختصارات الموسيقى',
+      'اختصارات المزيد'
+    ];
+    const moods = [
+      FoxMood.praying,
+      FoxMood.camera,
+      FoxMood.listening,
+      FoxMood.studying
+    ];
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -301,7 +348,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
                           duration: const Duration(milliseconds: 280),
                           curve: Curves.easeOutCubic,
                           child: AnimatedSlide(
-                            offset: _selectedIndex == i ? Offset.zero : const Offset(0, 0.025),
+                            offset: _selectedIndex == i
+                                ? Offset.zero
+                                : const Offset(0, 0.025),
                             duration: const Duration(milliseconds: 320),
                             curve: Curves.easeOutCubic,
                             child: _pages[i],
@@ -320,7 +369,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
                     duration: const Duration(milliseconds: 220),
                     child: Center(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 9),
                         decoration: BoxDecoration(
                           color: theme.brightness == Brightness.dark
                               ? const Color(0xFF2C2F36)
@@ -329,7 +379,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
                         ),
                         child: const Text(
                           'اضغط مرة أخرى للخروج 🦊',
-                          style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700),
                         ),
                       ),
                     ),
@@ -391,7 +444,9 @@ class _QuickActionsSheet extends StatelessWidget {
             children: [
               FoxMascot(size: 40, mood: mood, showBadge: false),
               const SizedBox(width: 10),
-              Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+              Text(title,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w900)),
             ],
           ),
           const SizedBox(height: 14),
@@ -408,11 +463,13 @@ class _QuickActionsSheet extends StatelessWidget {
                       child: PressableScale(
                         onTap: () => onPick(a),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 14, horizontal: 6),
                           decoration: BoxDecoration(
                             color: a.color.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: a.color.withValues(alpha: 0.28)),
+                            border: Border.all(
+                                color: a.color.withValues(alpha: 0.28)),
                           ),
                           child: Column(
                             children: [
@@ -423,7 +480,8 @@ class _QuickActionsSheet extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                                style: const TextStyle(
+                                    fontSize: 12, fontWeight: FontWeight.w800),
                               ),
                             ],
                           ),
@@ -464,5 +522,10 @@ class _QuickActionsSheet extends StatelessWidget {
     }
     target -= count;
   }
-  return (surah: 1, verse: 1, text: quran.getVerse(1, 1, verseEndSymbol: false), page: 1);
+  return (
+    surah: 1,
+    verse: 1,
+    text: quran.getVerse(1, 1, verseEndSymbol: false),
+    page: 1
+  );
 }
