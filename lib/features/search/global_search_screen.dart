@@ -5,9 +5,11 @@ import 'package:quran/quran.dart' as quran;
 import '../../core/arabic_text.dart';
 import '../../core/design_tokens.dart';
 import '../../core/fox_mascot.dart';
+import '../../core/thalab_hub_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
+import '../more/more_hub_widgets.dart';
 import '../more/more_registry.dart';
 import '../rafiq/adhkar_hub_screen.dart';
 import '../rafiq/adhkar_reader_screen.dart';
@@ -67,6 +69,15 @@ class GlobalSearchScreen extends StatefulWidget {
 
 class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    // نجوم المفضلة تعكس المحفوظ حتى لو فُتح البحث من رفيق قبل «المزيد».
+    ThalabHubService.instance.init().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
 
   List<MoreTool> get _tools => MoreRegistry.all
       .where((t) =>
@@ -182,7 +193,23 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                                 color: t.color,
                                 title: t.title,
                                 subtitle: t.subtitle,
-                                onTap: () => t.open(context),
+                                // الفتح من البحث استعمال حقيقي: يدخل
+                                // «استخدمتها مؤخرًا» مثل الفتح من «المزيد».
+                                onTap: () {
+                                  ThalabHubService.instance
+                                      .registerToolUse(t.id);
+                                  t.open(context);
+                                },
+                                trailing: MoreFavoriteStarButton(
+                                  tool: t,
+                                  isFavorite: ThalabHubService.instance
+                                      .isFavoriteTool(t.id),
+                                  onPressed: () async {
+                                    await ThalabHubService.instance
+                                        .toggleFavoriteTool(t.id);
+                                    if (mounted) setState(() {});
+                                  },
+                                ),
                               ),
                           ],
                         ],
@@ -215,6 +242,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    Widget? trailing,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
@@ -257,6 +285,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   ],
                 ),
               ),
+              if (trailing != null) trailing,
               Icon(Icons.arrow_back_ios_new_rounded,
                   size: 15, color: thalabMuted(context)),
             ],

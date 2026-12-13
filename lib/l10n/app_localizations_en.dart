@@ -1363,4 +1363,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String galleryGroupHeaderSemantic(String label, String count) {
     return '$label, $count';
   }
+
+  @override
+  String get moreFavoritesTitle => 'Favorites';
+
+  @override
+  String get moreFavoritesEmptyTitle => 'No favorite tools yet';
+
+  @override
+  String get moreFavoritesEmptyHint =>
+      'Tap a tool\'s star, or long-press it, to pin it up here.';
+
+  @override
+  String get moreRecentsTitle => 'Recently used';
+
+  @override
+  String get moreRecentsClear => 'Clear';
+
+  @override
+  String get moreRecentsCleared => 'Recently used tools cleared';
+
+  @override
+  String get moreFavoriteState => 'Favorite';
+
+  @override
+  String get morePinHint =>
+      'Tap the star or long-press any tool to pin it to Favorites';
+
+  @override
+  String moreFavoriteAdd(String tool) {
+    return 'Add “$tool” to favorites';
+  }
+
+  @override
+  String moreFavoriteRemove(String tool) {
+    return 'Remove “$tool” from favorites';
+  }
+
+  @override
+  String moreFavoriteAdded(String tool) {
+    return '“$tool” added to favorites';
+  }
+
+  @override
+  String moreFavoriteRemoved(String tool) {
+    return '“$tool” removed from favorites';
+  }
 }

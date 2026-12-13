@@ -2452,6 +2452,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{label}، {count}'**
   String galleryGroupHeaderSemantic(String label, String count);
+
+  /// No description provided for @moreFavoritesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة'**
+  String get moreFavoritesTitle;
+
+  /// No description provided for @moreFavoritesEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أدوات مفضلة بعد'**
+  String get moreFavoritesEmptyTitle;
+
+  /// No description provided for @moreFavoritesEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط نجمة أي أداة أو اضغطها مطولًا لتثبيتها هنا في الأعلى.'**
+  String get moreFavoritesEmptyHint;
+
+  /// No description provided for @moreRecentsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدمتها مؤخرًا'**
+  String get moreRecentsTitle;
+
+  /// No description provided for @moreRecentsClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح'**
+  String get moreRecentsClear;
+
+  /// No description provided for @moreRecentsCleared.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُسحت الأدوات الأخيرة'**
+  String get moreRecentsCleared;
+
+  /// No description provided for @moreFavoriteState.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفضلة'**
+  String get moreFavoriteState;
+
+  /// No description provided for @morePinHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط النجمة أو اضغط مطولًا على أي أداة لتثبيتها في المفضلة'**
+  String get morePinHint;
+
+  /// No description provided for @moreFavoriteAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة «{tool}» إلى المفضلة'**
+  String moreFavoriteAdd(String tool);
+
+  /// No description provided for @moreFavoriteRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة «{tool}» من المفضلة'**
+  String moreFavoriteRemove(String tool);
+
+  /// No description provided for @moreFavoriteAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيفت «{tool}» إلى المفضلة'**
+  String moreFavoriteAdded(String tool);
+
+  /// No description provided for @moreFavoriteRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيلت «{tool}» من المفضلة'**
+  String moreFavoriteRemoved(String tool);
 }
 
 class _AppLocalizationsDelegate

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'tool_organization.dart';
 import 'user_gender.dart';
 import 'vault_crypto.dart';
 
@@ -571,29 +572,16 @@ class ThalabHubService extends ChangeNotifier {
       await _loadCapsulesWith(key, prefs);
     }
 
-    // الأدوات المفضلة والأخيرة
-    favoriteTools = _normalizeToolIds(
-      prefs.getStringList('thalab_fav_tools') ?? const <String>[],
+    // الأدوات المفضلة والأخيرة (القواعد في ToolOrganization)
+    favoriteTools = ToolOrganization.normalizeFavorites(
+      prefs.getStringList(ToolOrganization.favoritesKey) ?? const <String>[],
     );
-    recentTools = _normalizeToolIds(
-      prefs.getStringList('thalab_recent_tools') ?? const <String>[],
+    recentTools = ToolOrganization.normalizeRecents(
+      prefs.getStringList(ToolOrganization.recentsKey) ?? const <String>[],
     );
 
     _loaded = true;
     notifyListeners();
-  }
-
-  /// يوحّد معرّفات الأدوات القديمة: خزنتين بقوا خزنة واحدة ('vault')،
-  /// وبلا تكرار، حتى لا تظهر أدوات محذوفة أو مكرّرة في «استخدمتها مؤخراً».
-  static List<String> _normalizeToolIds(List<String> ids) {
-    const renamed = <String, String>{'vault2': 'vault'};
-    final out = <String>[];
-    for (final id in ids) {
-      final mapped = renamed[id] ?? id;
-      if (mapped.isEmpty || out.contains(mapped)) continue;
-      out.add(mapped);
-    }
-    return out;
   }
 
   String _legacyKey(DateTime d) => '${d.year}-${d.month}-${d.day}';
@@ -1075,27 +1063,44 @@ class ThalabHubService extends ChangeNotifier {
   }
 
   // --- الأدوات المفضلة والأخيرة ---
-  bool isFavoriteTool(String id) => favoriteTools.contains(id);
+  // القواعد النقية في ToolOrganization؛ هنا التخزين والإشعار فقط.
+  // قبل أي كتابة ننتظر التحميل: الفتح من البحث الشامل في رفيق قد
+  // يسبق أول init، والكتابة فوق قوائم فارغة في الذاكرة كانت ستمسح
+  // مفضلة/أخيرة محفوظة على الجهاز.
+  Future<void> _ensureToolsLoaded() async {
+    final running = _running;
+    if (running != null) {
+      await running;
+    } else {
+      await init();
+    }
+  }
+
+  bool isFavoriteTool(String id) =>
+      ToolOrganization.isFavorite(favoriteTools, id);
 
   Future<void> toggleFavoriteTool(String id) async {
+    await _ensureToolsLoaded();
+    favoriteTools = ToolOrganization.toggleFavorite(favoriteTools, id);
     final prefs = await SharedPreferences.getInstance();
-    if (favoriteTools.contains(id)) {
-      favoriteTools.remove(id);
-    } else {
-      favoriteTools.add(id);
-    }
-    await prefs.setStringList('thalab_fav_tools', favoriteTools);
+    await prefs.setStringList(ToolOrganization.favoritesKey, favoriteTools);
     notifyListeners();
   }
 
   Future<void> registerToolUse(String id) async {
+    await _ensureToolsLoaded();
+    recentTools = ToolOrganization.registerRecent(recentTools, id);
     final prefs = await SharedPreferences.getInstance();
-    recentTools.remove(id);
-    recentTools.insert(0, id);
-    if (recentTools.length > 6) {
-      recentTools = recentTools.sublist(0, 6);
-    }
-    await prefs.setStringList('thalab_recent_tools', recentTools);
+    await prefs.setStringList(ToolOrganization.recentsKey, recentTools);
+    notifyListeners();
+  }
+
+  /// مسح «استخدمتها مؤخرًا» كلها بطلب صريح من المستخدم.
+  Future<void> clearRecentTools() async {
+    await _ensureToolsLoaded();
+    recentTools = <String>[];
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(ToolOrganization.recentsKey, recentTools);
     notifyListeners();
   }
 
@@ -1252,8 +1257,10 @@ class ThalabHubService extends ChangeNotifier {
       }
       if (decoded['favoriteTools'] is List) {
         await prefs.setStringList(
-          'thalab_fav_tools',
-          (decoded['favoriteTools'] as List).map((e) => '$e').toList(),
+          ToolOrganization.favoritesKey,
+          ToolOrganization.normalizeFavorites(
+            (decoded['favoriteTools'] as List).map((e) => '$e'),
+          ),
         );
       }
       // الإعدادات الكاملة (نسخة v3 وما بعدها). بتتطبّق بعد الحقول القديمة
