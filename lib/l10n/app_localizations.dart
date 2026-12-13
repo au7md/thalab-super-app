@@ -5520,6 +5520,168 @@ abstract class AppLocalizations {
   /// **'إطار القص: اسحب لتحريكه'**
   String get editorCropMove;
 
+  /// No description provided for @editorTabDraw.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسم ونص'**
+  String get editorTabDraw;
+
+  /// No description provided for @editorToolBrush.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرشاة'**
+  String get editorToolBrush;
+
+  /// No description provided for @editorToolCover.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get editorToolCover;
+
+  /// No description provided for @editorToolText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص'**
+  String get editorToolText;
+
+  /// No description provided for @editorToolBlur.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمويه'**
+  String get editorToolBlur;
+
+  /// No description provided for @editorBrushSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الفرشاة'**
+  String get editorBrushSize;
+
+  /// No description provided for @editorTextSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم النص'**
+  String get editorTextSize;
+
+  /// No description provided for @editorColorLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون {name}'**
+  String editorColorLabel(String name);
+
+  /// No description provided for @editorColorWhite.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبيض'**
+  String get editorColorWhite;
+
+  /// No description provided for @editorColorBlack.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسود'**
+  String get editorColorBlack;
+
+  /// No description provided for @editorColorOrange.
+  ///
+  /// In ar, this message translates to:
+  /// **'برتقالي'**
+  String get editorColorOrange;
+
+  /// No description provided for @editorColorRed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحمر'**
+  String get editorColorRed;
+
+  /// No description provided for @editorColorYellow.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصفر'**
+  String get editorColorYellow;
+
+  /// No description provided for @editorColorGreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخضر'**
+  String get editorColorGreen;
+
+  /// No description provided for @editorColorBlue.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزرق'**
+  String get editorColorBlue;
+
+  /// No description provided for @editorColorPurple.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنفسجي'**
+  String get editorColorPurple;
+
+  /// No description provided for @editorAddText.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة نص'**
+  String get editorAddText;
+
+  /// No description provided for @editorEditText.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل النص'**
+  String get editorEditText;
+
+  /// No description provided for @editorDeleteText.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف النص'**
+  String get editorDeleteText;
+
+  /// No description provided for @editorTextDialogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص على الصورة'**
+  String get editorTextDialogTitle;
+
+  /// No description provided for @editorTextHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب النص هنا'**
+  String get editorTextHint;
+
+  /// No description provided for @editorClearAnnotations.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الرسم والنص والتمويه'**
+  String get editorClearAnnotations;
+
+  /// No description provided for @editorDrawHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب على الصورة للرسم. كل خطوة تدخل التراجع والإعادة.'**
+  String get editorDrawHint;
+
+  /// No description provided for @editorCoverHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب فوق ما تريد إخفاءه: خط معتم يغطي المحتوى كليًا عند الحفظ.'**
+  String get editorCoverHint;
+
+  /// No description provided for @editorBlurHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب مستطيلًا فوق ما تريد تمويهه. التمويه يُدمج في النسخة المحفوظة.'**
+  String get editorBlurHint;
+
+  /// No description provided for @editorTextToolHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقر على الصورة لإضافة نص، واسحب نصًا موجودًا لتحريكه.'**
+  String get editorTextToolHint;
+
+  /// No description provided for @editorDrawCanvas.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة الرسم فوق الصورة: اسحب للرسم أو التمويه حسب الأداة المختارة'**
+  String get editorDrawCanvas;
+
   /// No description provided for @commonAdd.
   ///
   /// In ar, this message translates to:

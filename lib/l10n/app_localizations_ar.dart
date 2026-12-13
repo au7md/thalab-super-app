@@ -3128,6 +3128,94 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editorCropMove => 'إطار القص: اسحب لتحريكه';
 
   @override
+  String get editorTabDraw => 'رسم ونص';
+
+  @override
+  String get editorToolBrush => 'فرشاة';
+
+  @override
+  String get editorToolCover => 'إخفاء';
+
+  @override
+  String get editorToolText => 'نص';
+
+  @override
+  String get editorToolBlur => 'تمويه';
+
+  @override
+  String get editorBrushSize => 'حجم الفرشاة';
+
+  @override
+  String get editorTextSize => 'حجم النص';
+
+  @override
+  String editorColorLabel(String name) {
+    return 'لون $name';
+  }
+
+  @override
+  String get editorColorWhite => 'أبيض';
+
+  @override
+  String get editorColorBlack => 'أسود';
+
+  @override
+  String get editorColorOrange => 'برتقالي';
+
+  @override
+  String get editorColorRed => 'أحمر';
+
+  @override
+  String get editorColorYellow => 'أصفر';
+
+  @override
+  String get editorColorGreen => 'أخضر';
+
+  @override
+  String get editorColorBlue => 'أزرق';
+
+  @override
+  String get editorColorPurple => 'بنفسجي';
+
+  @override
+  String get editorAddText => 'إضافة نص';
+
+  @override
+  String get editorEditText => 'تعديل النص';
+
+  @override
+  String get editorDeleteText => 'حذف النص';
+
+  @override
+  String get editorTextDialogTitle => 'نص على الصورة';
+
+  @override
+  String get editorTextHint => 'اكتب النص هنا';
+
+  @override
+  String get editorClearAnnotations => 'مسح الرسم والنص والتمويه';
+
+  @override
+  String get editorDrawHint =>
+      'اسحب على الصورة للرسم. كل خطوة تدخل التراجع والإعادة.';
+
+  @override
+  String get editorCoverHint =>
+      'اسحب فوق ما تريد إخفاءه: خط معتم يغطي المحتوى كليًا عند الحفظ.';
+
+  @override
+  String get editorBlurHint =>
+      'اسحب مستطيلًا فوق ما تريد تمويهه. التمويه يُدمج في النسخة المحفوظة.';
+
+  @override
+  String get editorTextToolHint =>
+      'انقر على الصورة لإضافة نص، واسحب نصًا موجودًا لتحريكه.';
+
+  @override
+  String get editorDrawCanvas =>
+      'لوحة الرسم فوق الصورة: اسحب للرسم أو التمويه حسب الأداة المختارة';
+
+  @override
   String get commonAdd => 'إضافة';
 
   @override

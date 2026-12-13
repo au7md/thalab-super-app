@@ -20,7 +20,7 @@ import 'photo_editor_logic.dart';
 
 // ═════════════════════════════════════════════════════════════════════
 // محرر الصور: قص حقيقي + تدوير + قلب + سطوع/تباين/تشبع/دفء + فلاتر
-// + تراجع/إعادة لكل خطوة.
+// + رسم وإخفاء ونص وتمويه يُدمج عند الحفظ + تراجع/إعادة لكل خطوة.
 // كل شيء يُرسم من البكسلات الأصلية (نفس الدالة للمعاينة والحفظ) فالمعاينة = النتيجة.
 // الحفظ دائمًا نسخة جديدة في ألبوم Thalab؛ الأصل لا يُمسّ، والنسخة بلا
 // بيانات وصفية/موقع (إعادة الترميز تنزعها) — ويُقال ذلك للمستخدم صراحة.
@@ -58,11 +58,125 @@ void _paintEdit(
   c.restore();
 }
 
+/// يرسم التعليقات في فضاء الإطار (نفس فضاء _paintEdit)، فتُقصّ مع
+/// القص وتُدمج في الحفظ كما تظهر في المعاينة حرفيًا. ألوانها لا تمر
+/// بمصفوفة الفلاتر: ما اختاره المستخدم هو ما يُحفظ.
+void _paintAnnotations(
+  Canvas c,
+  ui.Image img,
+  PhotoEditState s,
+  List<PhotoAnnotation> annotations,
+  FilterQuality quality, {
+  String? fontFamily,
+  int? selectedIndex,
+}) {
+  if (annotations.isEmpty) return;
+  final f = s.frameSize(Size(img.width.toDouble(), img.height.toDouble()));
+  Offset px(Offset n) => Offset(n.dx * f.width, n.dy * f.height);
+  for (var i = 0; i < annotations.length; i++) {
+    final a = annotations[i];
+    switch (a.kind) {
+      case PhotoAnnotationKind.stroke:
+      case PhotoAnnotationKind.cover:
+        final paint = Paint()
+          ..color = Color(a.colorValue)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.0, a.width * f.width)
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..isAntiAlias = true;
+        if (a.points.length == 1) {
+          c.drawCircle(
+            px(a.points.first),
+            paint.strokeWidth / 2,
+            Paint()..color = Color(a.colorValue),
+          );
+        } else {
+          final path = Path()
+            ..moveTo(px(a.points.first).dx, px(a.points.first).dy);
+          for (final pt in a.points.skip(1)) {
+            path.lineTo(px(pt).dx, px(pt).dy);
+          }
+          c.drawPath(path, paint);
+        }
+      case PhotoAnnotationKind.blur:
+        final rect = Rect.fromLTRB(
+          a.rect.left * f.width,
+          a.rect.top * f.height,
+          a.rect.right * f.width,
+          a.rect.bottom * f.height,
+        );
+        if (rect.width <= 0 || rect.height <= 0) break;
+        // التمويه من بكسلات الصورة المعدّلة نفسها: نقصّ المستطيل ونعيد
+        // رسم التعديل داخله مموَّهًا. طبقة أوسع من المستطيل حتى لا
+        // تظهر حواف شفافة من خارج منطقة التمويه.
+        final sigma = math.max(6.0, f.width * 0.018);
+        c.save();
+        c.clipRect(rect);
+        c.saveLayer(
+          rect.inflate(sigma * 3),
+          Paint()
+            ..imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+        );
+        _paintEdit(c, img, s, quality);
+        c.restore();
+        c.restore();
+      case PhotoAnnotationKind.text:
+        final fontPx = math.max(8.0, a.fontSize * f.width);
+        final tp = TextPainter(
+          text: TextSpan(
+            text: a.text,
+            style: TextStyle(
+              color: Color(a.colorValue),
+              fontSize: fontPx,
+              fontWeight: FontWeight.w800,
+              fontFamily: fontFamily,
+              height: 1.25,
+              shadows: const [
+                Shadow(
+                    color: Colors.black54, blurRadius: 6, offset: Offset(0, 2)),
+              ],
+            ),
+          ),
+          textDirection: annotationTextIsRtl(a.text)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          textAlign: TextAlign.center,
+        )..layout(maxWidth: f.width * 0.92);
+        final origin = px(a.center) - Offset(tp.width / 2, tp.height / 2);
+        tp.paint(c, origin);
+        if (i == selectedIndex) {
+          final box = (origin & tp.size).inflate(fontPx * 0.18);
+          c.drawRRect(
+            RRect.fromRectAndRadius(box, Radius.circular(fontPx * 0.2)),
+            Paint()
+              ..color = ThalabTheme.foxOrange
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = math.max(1.5, f.width * 0.003),
+          );
+        }
+        tp.dispose();
+    }
+  }
+}
+
+enum _DrawTool { brush, cover, text, blur }
+
 class _EditPainter extends CustomPainter {
   final ui.Image img;
   final PhotoEditState state;
   final bool showFull;
-  _EditPainter(this.img, this.state, this.showFull);
+  final PhotoAnnotation? draft;
+  final String? fontFamily;
+  final int? selectedText;
+  _EditPainter(
+    this.img,
+    this.state,
+    this.showFull, {
+    this.draft,
+    this.fontFamily,
+    this.selectedText,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -83,12 +197,26 @@ class _EditPainter extends CustomPainter {
     canvas.scale(scale);
     canvas.translate(-crop.left, -crop.top);
     _paintEdit(canvas, img, state, FilterQuality.medium);
+    _paintAnnotations(
+      canvas,
+      img,
+      state,
+      [...state.annotations, if (draft != null) draft!],
+      FilterQuality.medium,
+      fontFamily: fontFamily,
+      selectedIndex: selectedText,
+    );
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant _EditPainter o) =>
-      o.img != img || o.state != state || o.showFull != showFull;
+      o.img != img ||
+      o.state != state ||
+      o.showFull != showFull ||
+      o.draft != draft ||
+      o.fontFamily != fontFamily ||
+      o.selectedText != selectedText;
 }
 
 class _FilterThumbPainter extends CustomPainter {
@@ -290,6 +418,20 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
   bool _compare = false;
   int _tab = 0;
 
+  // أدوات الرسم/النص: اختيارات واجهة لا تدخل السجل؛ ما يدخله هو
+  // التعليق المكتمل وحده، خطوة واحدة لكل سحبة/نص.
+  _DrawTool _tool = _DrawTool.brush;
+  int _brushColorIdx = 2; // برتقالي الثعلب
+  int _coverColorIdx = 1; // أسود
+  int _textColorIdx = 0; // أبيض
+  double _brushWidth = 0.012;
+  double _coverWidth = 0.035;
+  double _textFont = 0.07;
+  PhotoAnnotation? _draft;
+  Offset? _dragStart;
+  int? _selectedText;
+  bool _draggingText = false;
+
   final PhotoEditHistory _history = PhotoEditHistory();
   PhotoEditState _state = PhotoEditState.initial;
 
@@ -357,7 +499,11 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
     final s = _history.undo();
     if (s != null) {
       Haptics.selectionClick();
-      setState(() => _state = s);
+      setState(() {
+        _state = s;
+        _selectedText = null;
+        _draft = null;
+      });
     }
   }
 
@@ -365,7 +511,11 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
     final s = _history.redo();
     if (s != null) {
       Haptics.selectionClick();
-      setState(() => _state = s);
+      setState(() {
+        _state = s;
+        _selectedText = null;
+        _draft = null;
+      });
     }
   }
 
@@ -374,6 +524,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
     final img = _img;
     if (img == null || _saving) return;
     final l10n = AppLocalizations.of(context);
+    final fontFamily = Theme.of(context).textTheme.bodyLarge?.fontFamily;
     final plan = PhotoSavePlan.forSave(
       sourcePath: widget.imageFile.path,
       dirty: _dirty,
@@ -442,6 +593,16 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
       }
       canvas.translate(-cropPx.left, -cropPx.top);
       _paintEdit(canvas, img, _state, FilterQuality.high);
+      // الرسم/النص/التمويه يُدمج في البكسلات قبل الترميز: النسخة
+      // المحفوظة مسطّحة بلا طبقات وبلا EXIF، كأي حفظ آخر هنا.
+      _paintAnnotations(
+        canvas,
+        img,
+        _state,
+        _state.annotations,
+        FilterQuality.high,
+        fontFamily: fontFamily,
+      );
       final pic = recorder.endRecording();
       final out = await pic.toImage(width, height);
       pic.dispose();
@@ -614,7 +775,11 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
               icon: const Icon(Icons.restore_rounded, color: Colors.white70),
               // إعادة الضبط خطوة في السجل: التراجع يسترجع ما قبلها.
               onPressed: _dirty && !_saving
-                  ? () => _commit(PhotoEditState.initial)
+                  ? () {
+                      _selectedText = null;
+                      _draft = null;
+                      _commit(PhotoEditState.initial);
+                    }
                   : null,
             ),
             TextButton.icon(
@@ -680,6 +845,8 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         final aw = math.max(40.0, c.maxWidth - pad * 2);
         final ah = math.max(40.0, c.maxHeight - pad * 2);
         final showCropUi = _tab == 0 && !_compare;
+        final showDrawUi = _tab == 3 && !_compare;
+        final fontFamily = Theme.of(context).textTheme.bodyLarge?.fontFamily;
         final state = _compare ? PhotoEditState.initial : _state;
         final f = state.frameSize(_imgSize);
 
@@ -703,10 +870,18 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                 Positioned.fill(
                   child: RepaintBoundary(
                     child: CustomPaint(
-                      painter: _EditPainter(img, state, showFull),
+                      painter: _EditPainter(
+                        img,
+                        state,
+                        showFull,
+                        draft: showDrawUi ? _draft : null,
+                        fontFamily: fontFamily,
+                        selectedText: showDrawUi ? _selectedText : null,
+                      ),
                     ),
                   ),
                 ),
+                if (showDrawUi) Positioned.fill(child: _drawOverlay(disp)),
                 if (showCropUi)
                   Positioned.fill(
                     child: _CropOverlay(
@@ -741,12 +916,25 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_tab == 0)
-            _cropTools()
-          else if (_tab == 1)
-            _adjustTools()
-          else
-            _filterTools(img),
+          AnimatedSize(
+            duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+            curve: ThalabMotion.micro,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+              switchInCurve: ThalabMotion.enter,
+              switchOutCurve: ThalabMotion.exit,
+              child: KeyedSubtree(
+                key: ValueKey(_tab),
+                child: switch (_tab) {
+                  0 => _cropTools(),
+                  1 => _adjustTools(),
+                  3 => _drawTools(),
+                  _ => _filterTools(img),
+                },
+              ),
+            ),
+          ),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -758,6 +946,8 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
               Expanded(
                   child: _tabBtn(
                       2, Icons.filter_vintage_rounded, l10n.editorTabFilters)),
+              Expanded(
+                  child: _tabBtn(3, Icons.brush_rounded, l10n.editorTabDraw)),
             ],
           ),
           const SizedBox(height: 8),
@@ -782,6 +972,475 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
     );
   }
 
+  // ───── الرسم والنص والتمويه ─────
+
+  int get _toolColorIdx => switch (_tool) {
+        _DrawTool.brush => _brushColorIdx,
+        _DrawTool.cover => _coverColorIdx,
+        _DrawTool.text => _textColorIdx,
+        _DrawTool.blur => 0,
+      };
+
+  void _setToolColor(int idx) {
+    setState(() {
+      switch (_tool) {
+        case _DrawTool.brush:
+          _brushColorIdx = idx;
+        case _DrawTool.cover:
+          _coverColorIdx = idx;
+        case _DrawTool.text:
+          _textColorIdx = idx;
+          final sel = _selectedText;
+          if (sel != null && sel < _state.annotations.length) {
+            _commit(
+              _state.replaceAnnotation(
+                sel,
+                _state.annotations[sel].copyWith(
+                  colorValue: annotationPalette[idx],
+                ),
+              ),
+            );
+          }
+        case _DrawTool.blur:
+          break;
+      }
+    });
+  }
+
+  /// من نقطة عرض داخل المعاينة (المقصوصة) إلى إحداثيات الإطار المُطبَّعة.
+  Offset _toFrameNorm(Offset local, Size disp) => clampNormPoint(
+        Offset(
+          _state.crop.left + local.dx / disp.width * _state.crop.width,
+          _state.crop.top + local.dy / disp.height * _state.crop.height,
+        ),
+      );
+
+  Widget _drawOverlay(Size disp) {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      label: l10n.editorDrawCanvas,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (d) {
+          if (_tool != _DrawTool.text) return;
+          final p = _toFrameNorm(d.localPosition, disp);
+          final tol = math.max(
+            44 / disp.width * _state.crop.width,
+            44 / disp.height * _state.crop.height,
+          );
+          final hit = hitTextAnnotation(_state.annotations, p, tol);
+          if (hit != null) {
+            Haptics.selectionClick();
+            setState(() {
+              _selectedText = hit;
+              _textFont = _state.annotations[hit].fontSize;
+              final ci = annotationPalette.indexOf(
+                _state.annotations[hit].colorValue,
+              );
+              if (ci >= 0) _textColorIdx = ci;
+            });
+          } else {
+            _editTextDialog(at: p);
+          }
+        },
+        onPanStart: (d) {
+          final p = _toFrameNorm(d.localPosition, disp);
+          switch (_tool) {
+            case _DrawTool.brush:
+            case _DrawTool.cover:
+              setState(() {
+                _dragStart = p;
+                _draft = PhotoAnnotation.stroke(
+                  points: [p],
+                  colorValue: annotationPalette[_toolColorIdx],
+                  width: _tool == _DrawTool.cover ? _coverWidth : _brushWidth,
+                  cover: _tool == _DrawTool.cover,
+                );
+              });
+            case _DrawTool.blur:
+              setState(() {
+                _dragStart = p;
+                _draft = PhotoAnnotation.blur(rect: Rect.fromPoints(p, p));
+              });
+            case _DrawTool.text:
+              final tol = math.max(
+                44 / disp.width * _state.crop.width,
+                44 / disp.height * _state.crop.height,
+              );
+              final hit = hitTextAnnotation(_state.annotations, p, tol);
+              setState(() {
+                _selectedText = hit;
+                _draggingText = hit != null;
+              });
+          }
+        },
+        onPanUpdate: (d) {
+          final p = _toFrameNorm(d.localPosition, disp);
+          switch (_tool) {
+            case _DrawTool.brush:
+            case _DrawTool.cover:
+              final draft = _draft;
+              if (draft == null) return;
+              setState(
+                () => _draft = draft.copyWith(points: [...draft.points, p]),
+              );
+            case _DrawTool.blur:
+              final start = _dragStart;
+              if (start == null) return;
+              setState(
+                () => _draft = PhotoAnnotation.blur(
+                  rect: Rect.fromLTRB(
+                    math.min(start.dx, p.dx),
+                    math.min(start.dy, p.dy),
+                    math.max(start.dx, p.dx),
+                    math.max(start.dy, p.dy),
+                  ),
+                ),
+              );
+            case _DrawTool.text:
+              final sel = _selectedText;
+              if (!_draggingText || sel == null) return;
+              _live(
+                _state.replaceAnnotation(
+                  sel,
+                  _state.annotations[sel].copyWith(center: p),
+                ),
+              );
+          }
+        },
+        onPanEnd: (_) => _finishDrawGesture(),
+        onPanCancel: _finishDrawGesture,
+        child: const SizedBox.expand(),
+      ),
+    );
+  }
+
+  /// نهاية السحبة خطوة سجل واحدة؛ المسودة غير الصالحة (تمويه ضئيل)
+  /// تُرمى بصمت لأنها لمسة لا قصد، والتلميح في اللوحة يشرح الأداة.
+  void _finishDrawGesture() {
+    switch (_tool) {
+      case _DrawTool.brush:
+      case _DrawTool.cover:
+        final draft = _draft;
+        if (draft != null) {
+          _commit(
+            _state.withAnnotation(
+              draft.copyWith(points: simplifyStrokePoints(draft.points)),
+            ),
+          );
+        }
+      case _DrawTool.blur:
+        final draft = _draft;
+        if (draft != null && draft.isValid) {
+          _commit(_state.withAnnotation(draft));
+        }
+      case _DrawTool.text:
+        if (_draggingText) _commit();
+    }
+    setState(() {
+      _draft = null;
+      _dragStart = null;
+      _draggingText = false;
+    });
+  }
+
+  Future<void> _editTextDialog({int? index, Offset? at}) async {
+    final existing = index == null ? null : _state.annotations[index];
+    final result = await showDialog<String>(
+      context: context,
+      builder: (_) => _TextAnnotationDialog(
+        initial: existing?.text ?? '',
+        isNew: index == null,
+      ),
+    );
+    if (!mounted || result == null || result.trim().isEmpty) return;
+    final text = result.trim();
+    if (index != null && existing != null) {
+      _commit(_state.replaceAnnotation(index, existing.copyWith(text: text)));
+      setState(() => _selectedText = index);
+    } else {
+      final center = at ??
+          Offset(
+            _state.crop.left + _state.crop.width / 2,
+            _state.crop.top + _state.crop.height / 2,
+          );
+      final newIndex = _state.annotations.length;
+      _commit(
+        _state.withAnnotation(
+          PhotoAnnotation.text(
+            text: text,
+            center: clampNormPoint(center),
+            colorValue: annotationPalette[_textColorIdx],
+            fontSize: _textFont,
+          ),
+        ),
+      );
+      setState(() => _selectedText = newIndex);
+    }
+  }
+
+  Widget _drawTools() {
+    final l10n = AppLocalizations.of(context);
+    final colorNames = [
+      l10n.editorColorWhite,
+      l10n.editorColorBlack,
+      l10n.editorColorOrange,
+      l10n.editorColorRed,
+      l10n.editorColorYellow,
+      l10n.editorColorGreen,
+      l10n.editorColorBlue,
+      l10n.editorColorPurple,
+    ];
+    final hint = switch (_tool) {
+      _DrawTool.brush => l10n.editorDrawHint,
+      _DrawTool.cover => l10n.editorCoverHint,
+      _DrawTool.text => l10n.editorTextToolHint,
+      _DrawTool.blur => l10n.editorBlurHint,
+    };
+    final sel = _selectedText;
+    final hasSelectedText = sel != null &&
+        sel < _state.annotations.length &&
+        _state.annotations[sel].kind == PhotoAnnotationKind.text;
+
+    Widget toolBtn(_DrawTool tool, IconData icon, String label) {
+      final active = _tool == tool;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: active,
+          label: label,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () {
+              Haptics.selectionClick();
+              setState(() {
+                _tool = tool;
+                _draft = null;
+                if (tool != _DrawTool.text) _selectedText = null;
+              });
+            },
+            child: AnimatedContainer(
+              duration: ThalabMotion.effective(context, ThalabMotion.press),
+              curve: ThalabMotion.micro,
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              decoration: BoxDecoration(
+                color: active ? ThalabTheme.foxOrange : Colors.white10,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: ExcludeSemantics(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 19, color: Colors.white),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            toolBtn(_DrawTool.brush, Icons.brush_rounded, l10n.editorToolBrush),
+            const SizedBox(width: 8),
+            toolBtn(
+              _DrawTool.cover,
+              Icons.visibility_off_rounded,
+              l10n.editorToolCover,
+            ),
+            const SizedBox(width: 8),
+            toolBtn(
+              _DrawTool.text,
+              Icons.text_fields_rounded,
+              l10n.editorToolText,
+            ),
+            const SizedBox(width: 8),
+            toolBtn(_DrawTool.blur, Icons.blur_on_rounded, l10n.editorToolBlur),
+          ],
+        ),
+        if (_tool != _DrawTool.blur) ...[
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (var i = 0; i < annotationPalette.length; i++)
+                Semantics(
+                  button: true,
+                  selected: _toolColorIdx == i,
+                  label: l10n.editorColorLabel(colorNames[i]),
+                  child: GestureDetector(
+                    onTap: () {
+                      Haptics.selectionClick();
+                      _setToolColor(i);
+                    },
+                    child: AnimatedContainer(
+                      duration: ThalabMotion.effective(
+                        context,
+                        ThalabMotion.press,
+                      ),
+                      curve: ThalabMotion.micro,
+                      width: _toolColorIdx == i ? 34 : 28,
+                      height: _toolColorIdx == i ? 34 : 28,
+                      decoration: BoxDecoration(
+                        color: Color(annotationPalette[i]),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: _toolColorIdx == i
+                              ? ThalabTheme.foxOrange
+                              : Colors.white24,
+                          width: _toolColorIdx == i ? 3 : 1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          _annotationSizeSlider(l10n),
+        ],
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                hint,
+                style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+              ),
+            ),
+            if (_tool == _DrawTool.text)
+              TextButton.icon(
+                onPressed: () => _editTextDialog(),
+                icon: const Icon(Icons.add_rounded, size: 17),
+                label: Text(l10n.editorAddText),
+              ),
+            if (_tool == _DrawTool.text && hasSelectedText) ...[
+              IconButton(
+                tooltip: l10n.editorEditText,
+                icon: const Icon(Icons.edit_rounded, color: Colors.white70),
+                onPressed: () => _editTextDialog(index: sel),
+              ),
+              IconButton(
+                tooltip: l10n.editorDeleteText,
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: Colors.redAccent,
+                ),
+                onPressed: () {
+                  _commit(_state.removeAnnotation(sel));
+                  setState(() => _selectedText = null);
+                },
+              ),
+            ],
+            if (_state.annotations.isNotEmpty)
+              IconButton(
+                tooltip: l10n.editorClearAnnotations,
+                icon: const Icon(
+                  Icons.layers_clear_rounded,
+                  color: Colors.white70,
+                ),
+                onPressed: () {
+                  _commit(_state.withoutAnnotations());
+                  setState(() => _selectedText = null);
+                },
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _annotationSizeSlider(AppLocalizations l10n) {
+    final isText = _tool == _DrawTool.text;
+    final value = switch (_tool) {
+      _DrawTool.brush => _brushWidth,
+      _DrawTool.cover => _coverWidth,
+      _DrawTool.text => _textFont,
+      _DrawTool.blur => _brushWidth,
+    };
+    final label = isText ? l10n.editorTextSize : l10n.editorBrushSize;
+    final pct = (value * 100).toStringAsFixed(1);
+    return Row(
+      children: [
+        SizedBox(
+          width: 72,
+          child: Text(
+            label,
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
+          ),
+        ),
+        Expanded(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Semantics(
+              label: label,
+              child: Slider(
+                value: value,
+                min: isText ? annotationMinFont : annotationMinWidth,
+                max: isText ? annotationMaxFont : annotationMaxWidth,
+                activeColor: ThalabTheme.foxOrange,
+                inactiveColor: Colors.white24,
+                semanticFormatterCallback: (_) => '$pct%',
+                onChanged: (v) {
+                  setState(() {
+                    switch (_tool) {
+                      case _DrawTool.brush:
+                        _brushWidth = v;
+                      case _DrawTool.cover:
+                        _coverWidth = v;
+                      case _DrawTool.text:
+                        _textFont = v;
+                        final sel = _selectedText;
+                        if (sel != null && sel < _state.annotations.length) {
+                          _state = _state.replaceAnnotation(
+                            sel,
+                            _state.annotations[sel].copyWith(fontSize: v),
+                          );
+                        }
+                      case _DrawTool.blur:
+                        break;
+                    }
+                  });
+                },
+                onChangeEnd: (_) {
+                  if (isText && _selectedText != null) _commit();
+                },
+              ),
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 44,
+          child: Text(
+            '\u200E$pct%',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: ThalabTheme.foxOrange,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _tabBtn(int i, IconData icon, String label) {
     final sel = _tab == i;
     final c = sel ? Colors.white : Colors.white60;
@@ -793,7 +1452,11 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         borderRadius: BorderRadius.circular(18),
         onTap: () {
           Haptics.selectionClick();
-          setState(() => _tab = i);
+          setState(() {
+            _tab = i;
+            _draft = null;
+            _dragStart = null;
+          });
         },
         child: AnimatedContainer(
           duration: ThalabMotion.effective(context, ThalabMotion.navItem),
@@ -864,7 +1527,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                 Icons.flip_rounded,
                 color: _state.flip ? ThalabTheme.foxOrange : Colors.white,
               ),
-              onPressed: () => _commit(_state.copyWith(flip: !_state.flip)),
+              onPressed: () => _commit(_state.flipped()),
             ),
             Semantics(
               button: true,
@@ -1134,6 +1797,72 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+/// حوار نص التعليق؛ يملك متحكم النص ويحرّره مع إغلاق الحوار نفسه،
+/// لا بعد عودة المستقبل مباشرة (حركة الخروج ما تزال تستخدمه).
+class _TextAnnotationDialog extends StatefulWidget {
+  final String initial;
+  final bool isNew;
+  const _TextAnnotationDialog({required this.initial, required this.isNew});
+
+  @override
+  State<_TextAnnotationDialog> createState() => _TextAnnotationDialogState();
+}
+
+class _TextAnnotationDialogState extends State<_TextAnnotationDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initial,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      backgroundColor: const Color(0xFF1E1E1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      title: Text(
+        l10n.editorTextDialogTitle,
+        style:
+            const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
+      ),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLines: 3,
+        minLines: 1,
+        maxLength: 200,
+        style: const TextStyle(color: Colors.white),
+        decoration: InputDecoration(
+          hintText: l10n.editorTextHint,
+          hintStyle: const TextStyle(color: Colors.white38),
+        ),
+        onSubmitted: (v) => Navigator.pop(context, v),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.commonCancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, _controller.text),
+          child: Text(
+            widget.isNew ? l10n.editorAddText : l10n.editorEditText,
+            style: TextStyle(
+              color: ThalabTheme.foxOrange,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

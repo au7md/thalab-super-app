@@ -221,6 +221,175 @@ void main() {
     });
   });
 
+  group('التعليقات: رسم ونص وتمويه وإخفاء', () {
+    const stroke = PhotoAnnotation.stroke(
+      points: [Offset(0.1, 0.2), Offset(0.5, 0.6)],
+      colorValue: 0xFFFF7A1A,
+      width: 0.01,
+    );
+    const text = PhotoAnnotation.text(
+      text: 'سلام',
+      center: Offset(0.25, 0.75),
+      colorValue: 0xFFFFFFFF,
+      fontSize: 0.07,
+    );
+
+    test('الإضافة تجعل الحالة متسخة، وغير الصالح يُرفض بلا تغيير', () {
+      final s = PhotoEditState.initial.withAnnotation(stroke);
+      expect(s.isDirty, isTrue);
+      expect(s.annotations, [stroke]);
+      expect(
+        s.withAnnotation(
+          const PhotoAnnotation.text(
+            text: '   ',
+            center: Offset(0.5, 0.5),
+            colorValue: 0,
+            fontSize: 0.07,
+          ),
+        ),
+        s,
+      );
+      expect(
+        s.withAnnotation(
+          const PhotoAnnotation.blur(rect: Rect.fromLTWH(0.1, 0.1, 0.01, 0.5)),
+        ),
+        s,
+      );
+      expect(s.withoutAnnotations().isDirty, isFalse);
+      expect(s.removeAnnotation(0).annotations, isEmpty);
+      expect(s.removeAnnotation(9), s);
+      expect(s.replaceAnnotation(0, text).annotations, [text]);
+      expect(s.replaceAnnotation(9, text), s);
+    });
+
+    test('المساواة والبصمة تشملان النقاط والنص', () {
+      const same = PhotoAnnotation.stroke(
+        points: [Offset(0.1, 0.2), Offset(0.5, 0.6)],
+        colorValue: 0xFFFF7A1A,
+        width: 0.01,
+      );
+      expect(same, stroke);
+      expect(same.hashCode, stroke.hashCode);
+      expect(
+        PhotoEditState.initial.withAnnotation(same),
+        PhotoEditState.initial.withAnnotation(stroke),
+      );
+      expect(text.copyWith(text: 'أهلًا'), isNot(text));
+    });
+
+    test('تخفيف النقاط يحفظ الطرفين ويسقط المتقارب', () {
+      final pts = [
+        const Offset(0, 0),
+        const Offset(0.0005, 0),
+        const Offset(0.001, 0),
+        const Offset(0.5, 0.5),
+        const Offset(0.5005, 0.5),
+        const Offset(1, 1),
+      ];
+      expect(simplifyStrokePoints(pts), [
+        const Offset(0, 0),
+        const Offset(0.5, 0.5),
+        const Offset(1, 1),
+      ]);
+      expect(simplifyStrokePoints(const [Offset(0.2, 0.2)]), [
+        const Offset(0.2, 0.2),
+      ]);
+      expect(clampNormPoint(const Offset(-1, 2)), const Offset(0, 1));
+    });
+
+    test('مستطيل التمويه: معكوس السحب صالح، والضئيل مرفوض', () {
+      expect(
+        normalizedBlurRect(const Offset(0.8, 0.7), const Offset(0.2, 0.3)),
+        const Rect.fromLTRB(0.2, 0.3, 0.8, 0.7),
+      );
+      expect(
+        normalizedBlurRect(const Offset(0.5, 0.5), const Offset(0.51, 0.9)),
+        isNull,
+      );
+      expect(
+        normalizedBlurRect(const Offset(-1, -1), const Offset(2, 2)),
+        const Rect.fromLTRB(0, 0, 1, 1),
+      );
+    });
+
+    test('اتجاه النص وإصابة النص الأعلى رسمًا', () {
+      expect(annotationTextIsRtl('سلام'), isTrue);
+      expect(annotationTextIsRtl('123 سلام'), isTrue);
+      expect(annotationTextIsRtl('Hello سلام'), isFalse);
+      expect(annotationTextIsRtl('123'), isFalse);
+      const top = PhotoAnnotation.text(
+        text: 'فوق',
+        center: Offset(0.5, 0.5),
+        colorValue: 0,
+        fontSize: 0.07,
+      );
+      const under = PhotoAnnotation.text(
+        text: 'تحت',
+        center: Offset(0.5, 0.5),
+        colorValue: 0,
+        fontSize: 0.07,
+      );
+      expect(
+          hitTextAnnotation(
+              [under, stroke, top], const Offset(0.52, 0.5), 0.05),
+          2);
+      expect(hitTextAnnotation([under], const Offset(0.9, 0.9), 0.05), isNull);
+    });
+
+    test('التدوير الربعي ينقل التعليقات ويعيد ضبط حجمها النسبي', () {
+      const size = Size(200, 100);
+      final s = PhotoEditState.initial
+          .withAnnotation(stroke)
+          .withAnnotation(text)
+          .withAnnotation(
+            const PhotoAnnotation.blur(rect: Rect.fromLTRB(0.1, 0.2, 0.4, 0.6)),
+          );
+      final r = s.rotated(1, size);
+      // (x,y) ← (1-y,x)، وعرض الإطار 200←100 فالحجم النسبي يتضاعف
+      // ليبقى السمك وحجم الخط بالبكسل كما هما.
+      expect(r.annotations[0].points[0].dx, closeTo(0.8, 1e-9));
+      expect(r.annotations[0].points[0].dy, closeTo(0.1, 1e-9));
+      expect(r.annotations[0].points[1].dx, closeTo(0.4, 1e-9));
+      expect(r.annotations[0].points[1].dy, closeTo(0.5, 1e-9));
+      expect(r.annotations[0].width, closeTo(0.02, 1e-9));
+      expect(r.annotations[1].center.dx, closeTo(0.25, 1e-9));
+      expect(r.annotations[1].center.dy, closeTo(0.25, 1e-9));
+      expect(r.annotations[1].fontSize, closeTo(0.14, 1e-9));
+      expect(r.annotations[2].rect.left, closeTo(0.4, 1e-9));
+      expect(r.annotations[2].rect.top, closeTo(0.1, 1e-9));
+      expect(r.annotations[2].rect.right, closeTo(0.8, 1e-9));
+      expect(r.annotations[2].rect.bottom, closeTo(0.4, 1e-9));
+      var back = s;
+      for (var i = 0; i < 4; i++) {
+        back = back.rotated(1, size);
+      }
+      expect(back.annotations[0].points[0].dx, closeTo(0.1, 1e-9));
+      expect(back.annotations[0].points[1].dy, closeTo(0.6, 1e-9));
+      expect(back.annotations[0].width, closeTo(stroke.width, 1e-9));
+    });
+
+    test('القلب يعكس الإحداثيات ويبقي النص مقروءًا، ومرتان تعيدان الأصل', () {
+      final s = PhotoEditState.initial.withAnnotation(text);
+      final f = s.flipped();
+      expect(f.flip, isTrue);
+      expect(f.annotations.single.center, const Offset(0.75, 0.75));
+      expect(f.annotations.single.text, 'سلام');
+      expect(f.flipped(), s);
+    });
+
+    test('التعليقات خطوات في سجل التراجع والإعادة كأي تعديل', () {
+      final h = PhotoEditHistory();
+      h.commit(PhotoEditState.initial.withAnnotation(stroke));
+      h.commit(h.current.withAnnotation(text));
+      expect(h.current.annotations.length, 2);
+      expect(h.undo()!.annotations, [stroke]);
+      expect(h.undo()!.annotations, isEmpty);
+      expect(h.redo()!.annotations, [stroke]);
+      h.commit(h.current.withoutAnnotations());
+      expect(h.canRedo, isFalse);
+    });
+  });
+
   group('شاشة المحرر', () {
     late File png;
 
@@ -292,6 +461,59 @@ void main() {
       await t.tap(find.byIcon(Icons.redo_rounded));
       await t.pump();
       expect(btn(Icons.undo_rounded).onPressed, isNotNull);
+    });
+
+    testWidgets('تبويب الرسم: سحبة فرشاة تدخل التراجع والإعادة', (t) async {
+      await pumpEditor(t);
+      await t.tap(find.text('رسم ونص'));
+      await t.pumpAndSettle();
+      expect(find.text('فرشاة'), findsOneWidget);
+      expect(find.text('إخفاء'), findsOneWidget);
+      expect(find.text('تمويه'), findsOneWidget);
+      IconButton btn(IconData icon) => t.widget<IconButton>(
+            find.ancestor(
+              of: find.byIcon(icon),
+              matching: find.byType(IconButton),
+            ),
+          );
+      expect(btn(Icons.undo_rounded).onPressed, isNull);
+      final canvas = find.bySemanticsLabel(
+        'لوحة الرسم فوق الصورة: اسحب للرسم أو التمويه حسب الأداة المختارة',
+      );
+      expect(canvas, findsOneWidget);
+      await t.timedDrag(
+        canvas,
+        const Offset(90, 45),
+        const Duration(milliseconds: 300),
+      );
+      await t.pumpAndSettle();
+      expect(btn(Icons.undo_rounded).onPressed, isNotNull);
+      await t.tap(find.byIcon(Icons.undo_rounded));
+      await t.pump();
+      expect(btn(Icons.redo_rounded).onPressed, isNotNull);
+    });
+
+    testWidgets('إضافة نص من اللوحة تظهر أدوات تعديله وحذفه', (t) async {
+      await pumpEditor(t);
+      await t.tap(find.text('رسم ونص'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('نص'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('إضافة نص'));
+      await t.pumpAndSettle();
+      expect(find.text('نص على الصورة'), findsOneWidget);
+      await t.enterText(find.byType(TextField), 'أهلًا بالعالم');
+      await t.tap(find.text('إضافة نص').last);
+      await t.pumpAndSettle();
+      expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
+      final undo = t.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.undo_rounded),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(undo.onPressed, isNotNull);
     });
 
     testWidgets('الحفظ بلا تعديلات يطلب تأكيدًا صريحًا قبل إعادة الترميز',

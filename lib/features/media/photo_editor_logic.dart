@@ -11,27 +11,27 @@ import 'dart:math' as math;
 
 // ───────────── مصفوفات الألوان (4×5) ─────────────
 List<double> identityMatrix() => [
-  1,
-  0,
-  0,
-  0,
-  0,
-  0,
-  1,
-  0,
-  0,
-  0,
-  0,
-  0,
-  1,
-  0,
-  0,
-  0,
-  0,
-  0,
-  1,
-  0,
-];
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+    ];
 
 /// نتيجة = تطبيق b أولًا ثم a
 List<double> multiplyMatrix(List<double> a, List<double> b) {
@@ -123,6 +123,256 @@ List<double> filterMatrix(int idx) {
 /// نسب القص الجاهزة: 0 حر، 1 أصلي، ثم 1:1، 4:3، 3:4، 16:9، 9:16.
 const int cropAspectCount = 7;
 
+// ───────────── التعليقات: رسم ونص وتمويه وإخفاء ─────────────
+
+/// نوع التعليق المرسوم فوق الصورة. «الإخفاء» خط معتم يغطي المحتوى
+/// كليًا (أقوى خصوصية من التمويه)، و«التمويه» مستطيل يُرسم مموَّهًا
+/// من بكسلات الصورة نفسها عند الحفظ والمعاينة معًا.
+enum PhotoAnnotationKind { stroke, cover, text, blur }
+
+/// تعليق واحد بإحداثيات مُطبَّعة 0..1 على إطار ما بعد التدوير الربعي
+/// (نفس فضاء القص)، حتى يلتصق بالمحتوى عند القص، ويتحوّل مع التدوير
+/// الربعي والقلب، ويُقصّ ما خرج منه عن منطقة القص عند الحفظ.
+/// العرض وحجم الخط نسبيان لعرض الإطار، فالنتيجة واحدة في المعاينة
+/// والحفظ مهما اختلف حجم العرض. التدوير الدقيق لا يحرّك التعليقات:
+/// النص يبقى أفقيًا مقروءًا، وهو سلوك معلن لا مفاجأة.
+class PhotoAnnotation {
+  final PhotoAnnotationKind kind;
+
+  /// نقاط الخط (stroke/cover) مُطبَّعة على الإطار.
+  final List<Offset> points;
+
+  /// لون الخط/النص/الإخفاء ARGB. التمويه لا لون له.
+  final int colorValue;
+
+  /// عرض الخط نسبةً لعرض الإطار.
+  final double width;
+
+  /// نص التعليق (text فقط).
+  final String text;
+
+  /// مركز النص مُطبَّعًا على الإطار.
+  final Offset center;
+
+  /// حجم خط النص نسبةً لعرض الإطار.
+  final double fontSize;
+
+  /// مستطيل التمويه مُطبَّعًا على الإطار.
+  final Rect rect;
+
+  const PhotoAnnotation._({
+    required this.kind,
+    this.points = const [],
+    this.colorValue = 0xFFFFFFFF,
+    this.width = 0.012,
+    this.text = '',
+    this.center = const Offset(0.5, 0.5),
+    this.fontSize = 0.07,
+    this.rect = Rect.zero,
+  });
+
+  const PhotoAnnotation.stroke({
+    required List<Offset> points,
+    required int colorValue,
+    required double width,
+    bool cover = false,
+  }) : this._(
+          kind: cover ? PhotoAnnotationKind.cover : PhotoAnnotationKind.stroke,
+          points: points,
+          colorValue: colorValue,
+          width: width,
+        );
+
+  const PhotoAnnotation.text({
+    required String text,
+    required Offset center,
+    required int colorValue,
+    required double fontSize,
+  }) : this._(
+          kind: PhotoAnnotationKind.text,
+          text: text,
+          center: center,
+          colorValue: colorValue,
+          fontSize: fontSize,
+        );
+
+  const PhotoAnnotation.blur({required Rect rect})
+      : this._(kind: PhotoAnnotationKind.blur, rect: rect);
+
+  /// أصغر ضلع لمستطيل تمويه مُطبَّعًا؛ الأصغر منه لمسة لا قصد.
+  static const double minBlurSide = 0.03;
+
+  bool get isValid => switch (kind) {
+        PhotoAnnotationKind.stroke ||
+        PhotoAnnotationKind.cover =>
+          points.isNotEmpty && width > 0,
+        PhotoAnnotationKind.text => text.trim().isNotEmpty && fontSize > 0,
+        PhotoAnnotationKind.blur =>
+          rect.width >= minBlurSide && rect.height >= minBlurSide,
+      };
+
+  PhotoAnnotation copyWith({
+    List<Offset>? points,
+    int? colorValue,
+    double? width,
+    String? text,
+    Offset? center,
+    double? fontSize,
+    Rect? rect,
+  }) =>
+      PhotoAnnotation._(
+        kind: kind,
+        points: points ?? this.points,
+        colorValue: colorValue ?? this.colorValue,
+        width: width ?? this.width,
+        text: text ?? this.text,
+        center: center ?? this.center,
+        fontSize: fontSize ?? this.fontSize,
+        rect: rect ?? this.rect,
+      );
+
+  /// نقل كل الإحداثيات بدالة، وضرب الأحجام النسبية في [sizeScale]
+  /// (عند تبدّل عرض الإطار بالتدوير الربعي يبقى الحجم بالبكسل ثابتًا).
+  PhotoAnnotation transformed(
+    Offset Function(Offset) map,
+    double sizeScale,
+  ) {
+    final a = map(rect.topLeft);
+    final b = map(rect.bottomRight);
+    return copyWith(
+      points: [for (final p in points) map(p)],
+      center: map(center),
+      rect: Rect.fromLTRB(
+        math.min(a.dx, b.dx),
+        math.min(a.dy, b.dy),
+        math.max(a.dx, b.dx),
+        math.max(a.dy, b.dy),
+      ),
+      width: width * sizeScale,
+      fontSize: fontSize * sizeScale,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (other is! PhotoAnnotation ||
+        other.kind != kind ||
+        other.colorValue != colorValue ||
+        other.width != width ||
+        other.text != text ||
+        other.center != center ||
+        other.fontSize != fontSize ||
+        other.rect != rect ||
+        other.points.length != points.length) {
+      return false;
+    }
+    for (var i = 0; i < points.length; i++) {
+      if (other.points[i] != points[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        kind,
+        Object.hashAll(points),
+        colorValue,
+        width,
+        text,
+        center,
+        fontSize,
+        rect,
+      );
+}
+
+/// لوحة ألوان الرسم/النص (ARGB). الأسماء في ملفات ARB بنفس الترتيب.
+const List<int> annotationPalette = [
+  0xFFFFFFFF, // أبيض
+  0xFF111111, // أسود
+  0xFFFF7A1A, // برتقالي الثعلب
+  0xFFE53935, // أحمر
+  0xFFFDD835, // أصفر
+  0xFF43A047, // أخضر
+  0xFF1E88E5, // أزرق
+  0xFF8E24AA, // بنفسجي
+];
+
+/// حدود أحجام الأدوات نسبةً لعرض الإطار.
+const double annotationMinWidth = 0.003;
+const double annotationMaxWidth = 0.06;
+const double annotationMinFont = 0.03;
+const double annotationMaxFont = 0.18;
+
+Offset clampNormPoint(Offset p) =>
+    Offset(p.dx.clamp(0.0, 1.0).toDouble(), p.dy.clamp(0.0, 1.0).toDouble());
+
+/// تخفيف نقاط السحب: إسقاط ما قرب من آخر نقطة محفوظة حتى لا تتضخم
+/// الحالة بآلاف النقاط، مع إبقاء أول نقطة وآخرها دائمًا.
+List<Offset> simplifyStrokePoints(
+  List<Offset> points, {
+  double minDistance = 0.0015,
+}) {
+  if (points.length <= 2) return List.of(points);
+  final out = <Offset>[points.first];
+  for (var i = 1; i < points.length - 1; i++) {
+    if ((points[i] - out.last).distance >= minDistance) out.add(points[i]);
+  }
+  out.add(points.last);
+  return out;
+}
+
+/// مستطيل تمويه من نقطتي سحب، أو null إن كان أصغر من أن يكون قصدًا.
+Rect? normalizedBlurRect(Offset a, Offset b) {
+  final p = clampNormPoint(a);
+  final q = clampNormPoint(b);
+  final r = Rect.fromLTRB(
+    math.min(p.dx, q.dx),
+    math.min(p.dy, q.dy),
+    math.max(p.dx, q.dx),
+    math.max(p.dy, q.dy),
+  );
+  return (r.width >= PhotoAnnotation.minBlurSide &&
+          r.height >= PhotoAnnotation.minBlurSide)
+      ? r
+      : null;
+}
+
+/// اتجاه رسم النص من أول حرف قوي الاتجاه: العبرية/العربية يمين-ليسار.
+bool annotationTextIsRtl(String text) {
+  for (final rune in text.runes) {
+    if ((rune >= 0x0590 && rune <= 0x08FF) ||
+        (rune >= 0xFB1D && rune <= 0xFDFF) ||
+        (rune >= 0xFE70 && rune <= 0xFEFF)) {
+      return true;
+    }
+    if ((rune >= 0x41 && rune <= 0x5A) || (rune >= 0x61 && rune <= 0x7A)) {
+      return false;
+    }
+  }
+  return false;
+}
+
+/// فهرس أقرب نص مركزه ضمن [tolerance] من [point] (الأعلى رسمًا أولًا
+/// عند التساوي)، أو null. التسامح مُطبَّع على الإطار.
+int? hitTextAnnotation(
+  List<PhotoAnnotation> annotations,
+  Offset point,
+  double tolerance,
+) {
+  int? best;
+  var bestDist = tolerance;
+  for (var i = annotations.length - 1; i >= 0; i--) {
+    final a = annotations[i];
+    if (a.kind != PhotoAnnotationKind.text) continue;
+    final d = (a.center - point).distance;
+    if (d <= tolerance && (best == null || d < bestDist)) {
+      best = i;
+      bestDist = d;
+    }
+  }
+  return best;
+}
+
 class PhotoEditState {
   final int quarter; // تدوير ربعي 0..3
   final double angleDeg; // تدوير دقيق -45..45
@@ -134,6 +384,7 @@ class PhotoEditState {
   final double saturation; // 0..1.8، المحايد 1
   final double warmth; // -1..1، المحايد 0
   final int filterIdx;
+  final List<PhotoAnnotation> annotations; // رسم/نص/تمويه فوق الإطار
 
   const PhotoEditState({
     this.quarter = 0,
@@ -146,6 +397,7 @@ class PhotoEditState {
     this.saturation = 1,
     this.warmth = 0,
     this.filterIdx = 0,
+    this.annotations = const [],
   });
 
   static const PhotoEditState initial = PhotoEditState();
@@ -161,18 +413,21 @@ class PhotoEditState {
     double? saturation,
     double? warmth,
     int? filterIdx,
-  }) => PhotoEditState(
-    quarter: quarter ?? this.quarter,
-    angleDeg: angleDeg ?? this.angleDeg,
-    flip: flip ?? this.flip,
-    crop: crop ?? this.crop,
-    aspectIdx: aspectIdx ?? this.aspectIdx,
-    brightness: brightness ?? this.brightness,
-    contrast: contrast ?? this.contrast,
-    saturation: saturation ?? this.saturation,
-    warmth: warmth ?? this.warmth,
-    filterIdx: filterIdx ?? this.filterIdx,
-  );
+    List<PhotoAnnotation>? annotations,
+  }) =>
+      PhotoEditState(
+        quarter: quarter ?? this.quarter,
+        angleDeg: angleDeg ?? this.angleDeg,
+        flip: flip ?? this.flip,
+        crop: crop ?? this.crop,
+        aspectIdx: aspectIdx ?? this.aspectIdx,
+        brightness: brightness ?? this.brightness,
+        contrast: contrast ?? this.contrast,
+        saturation: saturation ?? this.saturation,
+        warmth: warmth ?? this.warmth,
+        filterIdx: filterIdx ?? this.filterIdx,
+        annotations: annotations ?? this.annotations,
+      );
 
   bool get cropIsFull =>
       crop.left <= 0.001 &&
@@ -266,10 +521,59 @@ class PhotoEditState {
         transposed.right,
       );
     }
-    final next = copyWith(quarter: q, crop: transposed);
+    // التعليقات تتحوّل بنفس خطوات القص، وحجمها النسبي يُعاد ضبطه
+    // على عرض الإطار الجديد حتى يبقى سمك الخط وحجم النص بالبكسل ثابتًا.
+    final oldFrameW = frameSize(imageSize).width;
+    final newFrameW =
+        (q.isOdd ? Size(imageSize.height, imageSize.width) : imageSize).width;
+    final sizeScale = newFrameW == 0 ? 1.0 : oldFrameW / newFrameW;
+    Offset rotatePoint(Offset pt) {
+      var r = pt;
+      for (var i = 0; i < steps; i++) {
+        r = Offset(1 - r.dy, r.dx);
+      }
+      return r;
+    }
+
+    final next = copyWith(
+      quarter: q,
+      crop: transposed,
+      annotations: [
+        for (final a in annotations) a.transformed(rotatePoint, sizeScale),
+      ],
+    );
     if (aspectIdx == 0) return next;
     return next.withAspect(aspectIdx, imageSize);
   }
+
+  /// قلب أفقي: الصورة تنعكس، والتعليقات تنعكس إحداثياتها لتبقى ملتصقة
+  /// بالمحتوى، أما النص نفسه فيبقى مقروءًا لا معكوسًا.
+  PhotoEditState flipped() => copyWith(
+        flip: !flip,
+        annotations: [
+          for (final a in annotations)
+            a.transformed((p) => Offset(1 - p.dx, p.dy), 1),
+        ],
+      );
+
+  /// إضافة تعليق صالح؛ غير الصالح (نص فارغ/تمويه ضئيل) لا يغيّر شيئًا.
+  PhotoEditState withAnnotation(PhotoAnnotation a) =>
+      a.isValid ? copyWith(annotations: [...annotations, a]) : this;
+
+  PhotoEditState replaceAnnotation(int index, PhotoAnnotation a) {
+    if (index < 0 || index >= annotations.length || !a.isValid) return this;
+    final next = [...annotations];
+    next[index] = a;
+    return copyWith(annotations: next);
+  }
+
+  PhotoEditState removeAnnotation(int index) {
+    if (index < 0 || index >= annotations.length) return this;
+    return copyWith(annotations: [...annotations]..removeAt(index));
+  }
+
+  PhotoEditState withoutAnnotations() =>
+      annotations.isEmpty ? this : copyWith(annotations: const []);
 
   @override
   bool operator ==(Object other) =>
@@ -283,21 +587,31 @@ class PhotoEditState {
       other.contrast == contrast &&
       other.saturation == saturation &&
       other.warmth == warmth &&
-      other.filterIdx == filterIdx;
+      other.filterIdx == filterIdx &&
+      _annotationsEqual(other.annotations, annotations);
 
   @override
   int get hashCode => Object.hash(
-    quarter,
-    angleDeg,
-    flip,
-    crop,
-    aspectIdx,
-    brightness,
-    contrast,
-    saturation,
-    warmth,
-    filterIdx,
-  );
+        quarter,
+        angleDeg,
+        flip,
+        crop,
+        aspectIdx,
+        brightness,
+        contrast,
+        saturation,
+        warmth,
+        filterIdx,
+        Object.hashAll(annotations),
+      );
+}
+
+bool _annotationsEqual(List<PhotoAnnotation> a, List<PhotoAnnotation> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }
 
 /// التصاق المنزلق بمحايده قربَه، حتى يعود «غير معدَّل» فعلًا بدل
@@ -312,7 +626,7 @@ double snapNeutral(double value, double neutral, double epsilon) =>
 /// الإعادة، والسقف يحمي الذاكرة في جلسات طويلة.
 class PhotoEditHistory {
   PhotoEditHistory([PhotoEditState start = PhotoEditState.initial])
-    : _states = [start];
+      : _states = [start];
 
   static const int maxStates = 50;
 
