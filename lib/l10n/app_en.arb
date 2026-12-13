@@ -1240,5 +1240,256 @@
   "habitsStreak": "{days}-day streak",
   "habitsStreakNone": "No streak yet — complete a habit today to start",
   "habitsLast7": "Last 7 days",
-  "habitsAutoNote": "Quran, adhkar and focus habits complete automatically when you actually do them in their sections. Habit reminders are not scheduled yet."
+  "habitsAutoNote": "Quran, adhkar and focus habits complete automatically when you actually do them in their sections. Habit reminders are not scheduled yet.",
+  "commonCopyResult": "Copy result",
+  "gisUtmTitle": "UTM ⇄ geographic coordinates",
+  "gisBearingTitle": "Distance & azimuth",
+  "gisPolygonTitle": "Land plot area & perimeter",
+  "gisScaleTitle": "Map scale calculator",
+  "gisLevelingTitle": "Leveling table",
+  "gisLat": "Latitude (Lat)",
+  "gisLon": "Longitude (Lon)",
+  "gisExampleBeniSuef": "Example: Beni Suef",
+  "gisZone": "Zone",
+  "gisEasting": "Easting (m)",
+  "gisNorthing": "Northing (m)",
+  "gisNorthHemisphere": "Northern hemisphere N",
+  "gisSouthHemisphere": "Southern S",
+  "gisUtmRangeWarning": "UTM covers 80°S to 84°N, longitude -180 to 180",
+  "gisZoneRangeWarning": "Zone must be a whole number between 1 and 60",
+  "gisEastingWarning": "Easting looks wrong (usually 100000 to 900000)",
+  "gisNorthingWarning": "Northing looks wrong (0 to 10000000)",
+  "gisUtmResult": "UTM coordinates (WGS84)",
+  "gisGeoResult": "Geographic coordinates (WGS84)",
+  "gisZoneCentralMeridian": "Zone {zone}  •  central meridian {meridian}°",
+  "@gisZoneCentralMeridian": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "meridian": {
+        "type": "String"
+      }
+    }
+  },
+  "gisUtmHint": "Egypt is mostly in zones 35N and 36N. The conversion itself is millimetre-accurate for the same WGS84 datum, but real accuracy is limited by the input coordinates and their original datum.",
+  "gisModeGeographic": "Geographic",
+  "gisModePlanar": "Planar E,N",
+  "gisModeForward": "Point from azimuth",
+  "gisP1Lat": "Point 1: Lat",
+  "gisP1Lon": "Point 1: Lon",
+  "gisP2Lat": "Point 2: Lat",
+  "gisP2Lon": "Point 2: Lon",
+  "gisP1E": "Point 1: E",
+  "gisP1N": "Point 1: N",
+  "gisP2E": "Point 2: E",
+  "gisP2N": "Point 2: N",
+  "gisStartE": "Start point: E",
+  "gisStartN": "Start point: N",
+  "gisAzimuthDecimal": "Azimuth (decimal degrees)",
+  "gisDistanceM": "Distance (m)",
+  "gisGeodesicDistance": "Geodesic distance (WGS84)",
+  "gisSphericalDistance": "Approximate distance (spherical)",
+  "gisHorizontalDistance": "Horizontal distance",
+  "gisNewPoint": "New point coordinates",
+  "gisAzimuthLine": "Azimuth: {dms}  ({deg}°)",
+  "@gisAzimuthLine": {
+    "placeholders": {
+      "dms": {
+        "type": "String"
+      },
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "gisBackAzimuthLine": "Back azimuth: {dms}",
+  "@gisBackAzimuthLine": {
+    "placeholders": {
+      "dms": {
+        "type": "String"
+      }
+    }
+  },
+  "gisKm": "{value} km",
+  "@gisKm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gisM": "{value} m",
+  "@gisM": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gisLatRangeWarning": "Latitude must be between -90 and 90",
+  "gisLonRangeWarning": "Longitude must be between -180 and 180",
+  "gisSamePointWarning": "The two points are identical: zero distance, no defined azimuth",
+  "gisNegativeDistanceWarning": "Distance cannot be negative",
+  "gisBearingHint": "Azimuth is clockwise from north (0–360°). Geographic mode uses Vincenty's formula on the WGS84 ellipsoid; near antipodal points it falls back to a labelled spherical approximation.",
+  "gisModePlanarEN": "Planar (E N in metres)",
+  "gisModeGeoLatLon": "Geographic (Lat Lon)",
+  "gisBoundaryPoints": "Boundary points in order (one per line)",
+  "gisLineInvalid": "Line {line} is invalid: write two numbers per line",
+  "@gisLineInvalid": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "gisGeoPointsWarning": "In geographic mode write Lat Lon per line (Lat -80 to 84 for UTM)",
+  "gisNeedPoints": "Enter at least {remaining} more point(s) to compute area (now: {current}).",
+  "@gisNeedPoints": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "gisArea": "Area",
+  "gisAreaValue": "{value} m²",
+  "@gisAreaValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gisFeddanParts": "{feddan} feddan  {qirat} qirat  {sahm} sahm",
+  "@gisFeddanParts": {
+    "placeholders": {
+      "feddan": {
+        "type": "String"
+      },
+      "qirat": {
+        "type": "String"
+      },
+      "sahm": {
+        "type": "String"
+      }
+    }
+  },
+  "gisAreaSub": "Hectares: {hectare}  •  Perimeter: {perimeter} m  •  {points} points",
+  "@gisAreaSub": {
+    "placeholders": {
+      "hectare": {
+        "type": "String"
+      },
+      "perimeter": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "gisPolygonHintGeo": "Area is computed after projecting to UTM (first point's zone): a projected area with scale distortion up to ~0.04% at zone edges, only as accurate as your points.",
+  "gisPolygonHintPlanar": "Do not repeat the first point at the end; the polygon closes automatically. Order points around the boundary, not across it.",
+  "gisSelfIntersectWarning": "Warning: the boundary crosses itself — the shown figure is a misleading net area. Check the point order around the boundary.",
+  "gisProjectName": "Project name (to save points)",
+  "gisSaveProject": "Save as project",
+  "gisSavedProjects": "Saved projects",
+  "gisNoProjects": "No saved projects yet",
+  "gisLoadProject": "Load {name}",
+  "@gisLoadProject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gisDeleteProject": "Delete {name}",
+  "@gisDeleteProject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gisProjectSaved": "Project saved ✓",
+  "gisProjectDeleted": "Project deleted",
+  "gisProjectNeedsNamePoints": "Enter a name and at least 3 valid points to save",
+  "gisExportCsv": "Export CSV",
+  "gisExportGpx": "Export GPX",
+  "gisGpxGeoOnly": "GPX is for geographic coordinates only; planar exports as CSV",
+  "gisExportFailed": "Export failed",
+  "gisGpsAddPoint": "Add my GPS point",
+  "gisGpsBusy": "Locating…",
+  "gisGpsAccuracy": "GPS point added with reported accuracy ±{accuracy} m — phone accuracy, not survey equipment",
+  "@gisGpsAccuracy": {
+    "placeholders": {
+      "accuracy": {
+        "type": "String"
+      }
+    }
+  },
+  "gisGpsLowAccuracy": "Point added but reported accuracy is poor (±{accuracy} m): do not rely on it for land boundaries",
+  "@gisGpsLowAccuracy": {
+    "placeholders": {
+      "accuracy": {
+        "type": "String"
+      }
+    }
+  },
+  "gisGpsServiceOff": "Device location service is off",
+  "gisGpsDenied": "Location permission denied",
+  "gisGpsDeniedForever": "Location permission permanently denied — enable it in app settings",
+  "gisOpenSettings": "Open settings",
+  "gisGpsFailed": "Could not get location",
+  "gisProjectsBackupHint": "Saved projects are excluded from the unencrypted backup (sensitive boundary coordinates); export CSV/GPX to keep or move them.",
+  "gisScaleDenominator": "Scale denominator (1 : ?)",
+  "gisMapLength": "Length on map",
+  "gisGroundLength": "Length on ground",
+  "gisMapArea": "Area on map",
+  "gisGroundArea": "Ground area",
+  "gisCm": "cm",
+  "gisCm2": "cm²",
+  "gisMetreSuffix": "m",
+  "gisScaleHint": "Length: map cm × denominator ÷ 100 = metres. Area scales with the square of the denominator.",
+  "gisNegativeWarning": "Negative values make no sense here",
+  "gisBmRl": "Benchmark level BM (RL)",
+  "gisClosingRl": "Known closing level (optional)",
+  "gisPointName": "Point",
+  "gisRemoveRow": "Remove row",
+  "gisAddPoint": "Add point",
+  "gisLastLevel": "Last point level",
+  "gisLevelValue": "{value} m",
+  "@gisLevelValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gisArithmeticCheckOk": "Arithmetic check ✓ ΣBS − ΣFS = last − first level (not a field closure)",
+  "gisArithmeticCheckBad": "Arithmetic difference {diff}: check readings and incomplete rows",
+  "@gisArithmeticCheckBad": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "gisMisclosure": "Misclosure: {value} m (computed − known)",
+  "@gisMisclosure": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gisIncompleteRows": "Incomplete rows broke the chain (missing FS or change-point BS) — later results are unreliable",
+  "gisLevelingStartHint": "Enter the BM level and BS reading, then FS readings",
+  "gisLevelingHint": "BS is the backsight and FS the foresight; put a BS on the change-point row to move the instrument. Entering a known closing level gives the true misclosure.",
+  "gisProjectsFull": "Saved-project limit reached; delete or export one first",
+  "gisExportNeedsPoints": "Enter at least 3 valid points to export"
 }

@@ -3362,4 +3362,391 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get habitsAutoNote =>
       'Quran, adhkar and focus habits complete automatically when you actually do them in their sections. Habit reminders are not scheduled yet.';
+
+  @override
+  String get commonCopyResult => 'Copy result';
+
+  @override
+  String get gisUtmTitle => 'UTM ⇄ geographic coordinates';
+
+  @override
+  String get gisBearingTitle => 'Distance & azimuth';
+
+  @override
+  String get gisPolygonTitle => 'Land plot area & perimeter';
+
+  @override
+  String get gisScaleTitle => 'Map scale calculator';
+
+  @override
+  String get gisLevelingTitle => 'Leveling table';
+
+  @override
+  String get gisLat => 'Latitude (Lat)';
+
+  @override
+  String get gisLon => 'Longitude (Lon)';
+
+  @override
+  String get gisExampleBeniSuef => 'Example: Beni Suef';
+
+  @override
+  String get gisZone => 'Zone';
+
+  @override
+  String get gisEasting => 'Easting (m)';
+
+  @override
+  String get gisNorthing => 'Northing (m)';
+
+  @override
+  String get gisNorthHemisphere => 'Northern hemisphere N';
+
+  @override
+  String get gisSouthHemisphere => 'Southern S';
+
+  @override
+  String get gisUtmRangeWarning =>
+      'UTM covers 80°S to 84°N, longitude -180 to 180';
+
+  @override
+  String get gisZoneRangeWarning =>
+      'Zone must be a whole number between 1 and 60';
+
+  @override
+  String get gisEastingWarning =>
+      'Easting looks wrong (usually 100000 to 900000)';
+
+  @override
+  String get gisNorthingWarning => 'Northing looks wrong (0 to 10000000)';
+
+  @override
+  String get gisUtmResult => 'UTM coordinates (WGS84)';
+
+  @override
+  String get gisGeoResult => 'Geographic coordinates (WGS84)';
+
+  @override
+  String gisZoneCentralMeridian(String zone, String meridian) {
+    return 'Zone $zone  •  central meridian $meridian°';
+  }
+
+  @override
+  String get gisUtmHint =>
+      'Egypt is mostly in zones 35N and 36N. The conversion itself is millimetre-accurate for the same WGS84 datum, but real accuracy is limited by the input coordinates and their original datum.';
+
+  @override
+  String get gisModeGeographic => 'Geographic';
+
+  @override
+  String get gisModePlanar => 'Planar E,N';
+
+  @override
+  String get gisModeForward => 'Point from azimuth';
+
+  @override
+  String get gisP1Lat => 'Point 1: Lat';
+
+  @override
+  String get gisP1Lon => 'Point 1: Lon';
+
+  @override
+  String get gisP2Lat => 'Point 2: Lat';
+
+  @override
+  String get gisP2Lon => 'Point 2: Lon';
+
+  @override
+  String get gisP1E => 'Point 1: E';
+
+  @override
+  String get gisP1N => 'Point 1: N';
+
+  @override
+  String get gisP2E => 'Point 2: E';
+
+  @override
+  String get gisP2N => 'Point 2: N';
+
+  @override
+  String get gisStartE => 'Start point: E';
+
+  @override
+  String get gisStartN => 'Start point: N';
+
+  @override
+  String get gisAzimuthDecimal => 'Azimuth (decimal degrees)';
+
+  @override
+  String get gisDistanceM => 'Distance (m)';
+
+  @override
+  String get gisGeodesicDistance => 'Geodesic distance (WGS84)';
+
+  @override
+  String get gisSphericalDistance => 'Approximate distance (spherical)';
+
+  @override
+  String get gisHorizontalDistance => 'Horizontal distance';
+
+  @override
+  String get gisNewPoint => 'New point coordinates';
+
+  @override
+  String gisAzimuthLine(String dms, String deg) {
+    return 'Azimuth: $dms  ($deg°)';
+  }
+
+  @override
+  String gisBackAzimuthLine(String dms) {
+    return 'Back azimuth: $dms';
+  }
+
+  @override
+  String gisKm(String value) {
+    return '$value km';
+  }
+
+  @override
+  String gisM(String value) {
+    return '$value m';
+  }
+
+  @override
+  String get gisLatRangeWarning => 'Latitude must be between -90 and 90';
+
+  @override
+  String get gisLonRangeWarning => 'Longitude must be between -180 and 180';
+
+  @override
+  String get gisSamePointWarning =>
+      'The two points are identical: zero distance, no defined azimuth';
+
+  @override
+  String get gisNegativeDistanceWarning => 'Distance cannot be negative';
+
+  @override
+  String get gisBearingHint =>
+      'Azimuth is clockwise from north (0–360°). Geographic mode uses Vincenty\'s formula on the WGS84 ellipsoid; near antipodal points it falls back to a labelled spherical approximation.';
+
+  @override
+  String get gisModePlanarEN => 'Planar (E N in metres)';
+
+  @override
+  String get gisModeGeoLatLon => 'Geographic (Lat Lon)';
+
+  @override
+  String get gisBoundaryPoints => 'Boundary points in order (one per line)';
+
+  @override
+  String gisLineInvalid(String line) {
+    return 'Line $line is invalid: write two numbers per line';
+  }
+
+  @override
+  String get gisGeoPointsWarning =>
+      'In geographic mode write Lat Lon per line (Lat -80 to 84 for UTM)';
+
+  @override
+  String gisNeedPoints(String remaining, String current) {
+    return 'Enter at least $remaining more point(s) to compute area (now: $current).';
+  }
+
+  @override
+  String get gisArea => 'Area';
+
+  @override
+  String gisAreaValue(String value) {
+    return '$value m²';
+  }
+
+  @override
+  String gisFeddanParts(String feddan, String qirat, String sahm) {
+    return '$feddan feddan  $qirat qirat  $sahm sahm';
+  }
+
+  @override
+  String gisAreaSub(String hectare, String perimeter, String points) {
+    return 'Hectares: $hectare  •  Perimeter: $perimeter m  •  $points points';
+  }
+
+  @override
+  String get gisPolygonHintGeo =>
+      'Area is computed after projecting to UTM (first point\'s zone): a projected area with scale distortion up to ~0.04% at zone edges, only as accurate as your points.';
+
+  @override
+  String get gisPolygonHintPlanar =>
+      'Do not repeat the first point at the end; the polygon closes automatically. Order points around the boundary, not across it.';
+
+  @override
+  String get gisSelfIntersectWarning =>
+      'Warning: the boundary crosses itself — the shown figure is a misleading net area. Check the point order around the boundary.';
+
+  @override
+  String get gisProjectName => 'Project name (to save points)';
+
+  @override
+  String get gisSaveProject => 'Save as project';
+
+  @override
+  String get gisSavedProjects => 'Saved projects';
+
+  @override
+  String get gisNoProjects => 'No saved projects yet';
+
+  @override
+  String gisLoadProject(String name) {
+    return 'Load $name';
+  }
+
+  @override
+  String gisDeleteProject(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String get gisProjectSaved => 'Project saved ✓';
+
+  @override
+  String get gisProjectDeleted => 'Project deleted';
+
+  @override
+  String get gisProjectNeedsNamePoints =>
+      'Enter a name and at least 3 valid points to save';
+
+  @override
+  String get gisExportCsv => 'Export CSV';
+
+  @override
+  String get gisExportGpx => 'Export GPX';
+
+  @override
+  String get gisGpxGeoOnly =>
+      'GPX is for geographic coordinates only; planar exports as CSV';
+
+  @override
+  String get gisExportFailed => 'Export failed';
+
+  @override
+  String get gisGpsAddPoint => 'Add my GPS point';
+
+  @override
+  String get gisGpsBusy => 'Locating…';
+
+  @override
+  String gisGpsAccuracy(String accuracy) {
+    return 'GPS point added with reported accuracy ±$accuracy m — phone accuracy, not survey equipment';
+  }
+
+  @override
+  String gisGpsLowAccuracy(String accuracy) {
+    return 'Point added but reported accuracy is poor (±$accuracy m): do not rely on it for land boundaries';
+  }
+
+  @override
+  String get gisGpsServiceOff => 'Device location service is off';
+
+  @override
+  String get gisGpsDenied => 'Location permission denied';
+
+  @override
+  String get gisGpsDeniedForever =>
+      'Location permission permanently denied — enable it in app settings';
+
+  @override
+  String get gisOpenSettings => 'Open settings';
+
+  @override
+  String get gisGpsFailed => 'Could not get location';
+
+  @override
+  String get gisProjectsBackupHint =>
+      'Saved projects are excluded from the unencrypted backup (sensitive boundary coordinates); export CSV/GPX to keep or move them.';
+
+  @override
+  String get gisScaleDenominator => 'Scale denominator (1 : ?)';
+
+  @override
+  String get gisMapLength => 'Length on map';
+
+  @override
+  String get gisGroundLength => 'Length on ground';
+
+  @override
+  String get gisMapArea => 'Area on map';
+
+  @override
+  String get gisGroundArea => 'Ground area';
+
+  @override
+  String get gisCm => 'cm';
+
+  @override
+  String get gisCm2 => 'cm²';
+
+  @override
+  String get gisMetreSuffix => 'm';
+
+  @override
+  String get gisScaleHint =>
+      'Length: map cm × denominator ÷ 100 = metres. Area scales with the square of the denominator.';
+
+  @override
+  String get gisNegativeWarning => 'Negative values make no sense here';
+
+  @override
+  String get gisBmRl => 'Benchmark level BM (RL)';
+
+  @override
+  String get gisClosingRl => 'Known closing level (optional)';
+
+  @override
+  String get gisPointName => 'Point';
+
+  @override
+  String get gisRemoveRow => 'Remove row';
+
+  @override
+  String get gisAddPoint => 'Add point';
+
+  @override
+  String get gisLastLevel => 'Last point level';
+
+  @override
+  String gisLevelValue(String value) {
+    return '$value m';
+  }
+
+  @override
+  String get gisArithmeticCheckOk =>
+      'Arithmetic check ✓ ΣBS − ΣFS = last − first level (not a field closure)';
+
+  @override
+  String gisArithmeticCheckBad(String diff) {
+    return 'Arithmetic difference $diff: check readings and incomplete rows';
+  }
+
+  @override
+  String gisMisclosure(String value) {
+    return 'Misclosure: $value m (computed − known)';
+  }
+
+  @override
+  String get gisIncompleteRows =>
+      'Incomplete rows broke the chain (missing FS or change-point BS) — later results are unreliable';
+
+  @override
+  String get gisLevelingStartHint =>
+      'Enter the BM level and BS reading, then FS readings';
+
+  @override
+  String get gisLevelingHint =>
+      'BS is the backsight and FS the foresight; put a BS on the change-point row to move the instrument. Entering a known closing level gives the true misclosure.';
+
+  @override
+  String get gisProjectsFull =>
+      'Saved-project limit reached; delete or export one first';
+
+  @override
+  String get gisExportNeedsPoints => 'Enter at least 3 valid points to export';
 }
