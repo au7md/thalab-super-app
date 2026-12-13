@@ -899,4 +899,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String qiblaDialSemantics(String angle, String direction) {
     return 'بوصلة القبلة: زاوية القبلة $angle درجة نحو $direction';
   }
+
+  @override
+  String get recorderChapters => 'فصول التسجيل';
+
+  @override
+  String recorderChapterAt(String time) {
+    return 'فصل عند $time — اضغط للانتقال إليه';
+  }
+
+  @override
+  String get recorderAddChapterHere => 'أضف فصلًا هنا';
+
+  @override
+  String recorderChapterAdded(String time) {
+    return 'أُضيف فصل عند $time';
+  }
+
+  @override
+  String get recorderChapterExists => 'يوجد فصل عند هذا الموضع أصلًا';
+
+  @override
+  String get recorderDeleteChapterTitle => 'حذف الفصل؟';
+
+  @override
+  String recorderDeleteChapterBody(String time) {
+    return 'سيُحذف فصل $time من هذا التسجيل. التسجيل نفسه لن يتأثر.';
+  }
+
+  @override
+  String get recorderChaptersHint =>
+      'اضغط فصلًا للانتقال إليه، واضغطه مطولًا لحذفه';
 }

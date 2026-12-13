@@ -904,4 +904,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String qiblaDialSemantics(String angle, String direction) {
     return 'Qibla compass: qibla angle $angle degrees toward $direction';
   }
+
+  @override
+  String get recorderChapters => 'Recording chapters';
+
+  @override
+  String recorderChapterAt(String time) {
+    return 'Chapter at $time — tap to jump to it';
+  }
+
+  @override
+  String get recorderAddChapterHere => 'Add chapter here';
+
+  @override
+  String recorderChapterAdded(String time) {
+    return 'Chapter added at $time';
+  }
+
+  @override
+  String get recorderChapterExists =>
+      'A chapter already exists at this position';
+
+  @override
+  String get recorderDeleteChapterTitle => 'Delete chapter?';
+
+  @override
+  String recorderDeleteChapterBody(String time) {
+    return 'The chapter at $time will be removed from this recording. The recording itself is unaffected.';
+  }
+
+  @override
+  String get recorderChaptersHint =>
+      'Tap a chapter to jump to it, long-press to delete it';
 }

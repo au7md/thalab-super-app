@@ -284,5 +284,34 @@
   "qiblaDirSW": "south-west",
   "qiblaDirW": "west",
   "qiblaDirNW": "north-west",
-  "qiblaDialSemantics": "Qibla compass: qibla angle {angle} degrees toward {direction}"
+  "qiblaDialSemantics": "Qibla compass: qibla angle {angle} degrees toward {direction}",
+  "recorderChapters": "Recording chapters",
+  "recorderChapterAt": "Chapter at {time} — tap to jump to it",
+  "@recorderChapterAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "recorderAddChapterHere": "Add chapter here",
+  "recorderChapterAdded": "Chapter added at {time}",
+  "@recorderChapterAdded": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "recorderChapterExists": "A chapter already exists at this position",
+  "recorderDeleteChapterTitle": "Delete chapter?",
+  "recorderDeleteChapterBody": "The chapter at {time} will be removed from this recording. The recording itself is unaffected.",
+  "@recorderDeleteChapterBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "recorderChaptersHint": "Tap a chapter to jump to it, long-press to delete it"
 }
