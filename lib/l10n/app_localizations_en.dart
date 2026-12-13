@@ -3149,6 +3149,94 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorCropMove => 'Crop frame: drag to move it';
 
   @override
+  String get editorTabDraw => 'Draw & text';
+
+  @override
+  String get editorToolBrush => 'Brush';
+
+  @override
+  String get editorToolCover => 'Cover';
+
+  @override
+  String get editorToolText => 'Text';
+
+  @override
+  String get editorToolBlur => 'Blur';
+
+  @override
+  String get editorBrushSize => 'Brush size';
+
+  @override
+  String get editorTextSize => 'Text size';
+
+  @override
+  String editorColorLabel(String name) {
+    return '$name color';
+  }
+
+  @override
+  String get editorColorWhite => 'White';
+
+  @override
+  String get editorColorBlack => 'Black';
+
+  @override
+  String get editorColorOrange => 'Orange';
+
+  @override
+  String get editorColorRed => 'Red';
+
+  @override
+  String get editorColorYellow => 'Yellow';
+
+  @override
+  String get editorColorGreen => 'Green';
+
+  @override
+  String get editorColorBlue => 'Blue';
+
+  @override
+  String get editorColorPurple => 'Purple';
+
+  @override
+  String get editorAddText => 'Add text';
+
+  @override
+  String get editorEditText => 'Edit text';
+
+  @override
+  String get editorDeleteText => 'Delete text';
+
+  @override
+  String get editorTextDialogTitle => 'Text on photo';
+
+  @override
+  String get editorTextHint => 'Type your text here';
+
+  @override
+  String get editorClearAnnotations => 'Clear drawing, text and blur';
+
+  @override
+  String get editorDrawHint =>
+      'Drag on the photo to draw. Every step works with undo and redo.';
+
+  @override
+  String get editorCoverHint =>
+      'Drag over what you want to hide: an opaque stroke fully covers it in the saved copy.';
+
+  @override
+  String get editorBlurHint =>
+      'Drag a rectangle over what you want to blur. The blur is flattened into the saved copy.';
+
+  @override
+  String get editorTextToolHint =>
+      'Tap the photo to add text, or drag existing text to move it.';
+
+  @override
+  String get editorDrawCanvas =>
+      'Drawing canvas over the photo: drag to draw or blur with the selected tool';
+
+  @override
   String get commonAdd => 'Add';
 
   @override

@@ -2055,6 +2055,40 @@
   "editorFilterLabel": "فلتر {name}",
   "editorCropHandle": "مقبض قص: اسحب لتغيير حجم إطار القص",
   "editorCropMove": "إطار القص: اسحب لتحريكه",
+  "editorTabDraw": "رسم ونص",
+  "editorToolBrush": "فرشاة",
+  "editorToolCover": "إخفاء",
+  "editorToolText": "نص",
+  "editorToolBlur": "تمويه",
+  "editorBrushSize": "حجم الفرشاة",
+  "editorTextSize": "حجم النص",
+  "editorColorLabel": "لون {name}",
+  "editorColorWhite": "أبيض",
+  "editorColorBlack": "أسود",
+  "editorColorOrange": "برتقالي",
+  "editorColorRed": "أحمر",
+  "editorColorYellow": "أصفر",
+  "editorColorGreen": "أخضر",
+  "editorColorBlue": "أزرق",
+  "editorColorPurple": "بنفسجي",
+  "editorAddText": "إضافة نص",
+  "editorEditText": "تعديل النص",
+  "editorDeleteText": "حذف النص",
+  "editorTextDialogTitle": "نص على الصورة",
+  "editorTextHint": "اكتب النص هنا",
+  "editorClearAnnotations": "مسح الرسم والنص والتمويه",
+  "editorDrawHint": "اسحب على الصورة للرسم. كل خطوة تدخل التراجع والإعادة.",
+  "editorCoverHint": "اسحب فوق ما تريد إخفاءه: خط معتم يغطي المحتوى كليًا عند الحفظ.",
+  "editorBlurHint": "اسحب مستطيلًا فوق ما تريد تمويهه. التمويه يُدمج في النسخة المحفوظة.",
+  "editorTextToolHint": "انقر على الصورة لإضافة نص، واسحب نصًا موجودًا لتحريكه.",
+  "editorDrawCanvas": "لوحة الرسم فوق الصورة: اسحب للرسم أو التمويه حسب الأداة المختارة",
+  "@editorColorLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@editorResetValue": {
     "placeholders": {
       "label": {
