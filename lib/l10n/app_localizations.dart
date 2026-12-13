@@ -1828,6 +1828,108 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الصلاة القادمة {name}، موعد الأذان {time}'**
   String prayerNextSemantics(String name, String time);
+
+  /// No description provided for @hijriTabEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'المناسبات'**
+  String get hijriTabEvents;
+
+  /// No description provided for @hijriTabCalendar.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقويم الشهري'**
+  String get hijriTabCalendar;
+
+  /// No description provided for @hijriTabConverter.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحوّل'**
+  String get hijriTabConverter;
+
+  /// No description provided for @hijriConverterGregorianToHijri.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميلادي ← هجري'**
+  String get hijriConverterGregorianToHijri;
+
+  /// No description provided for @hijriConverterHijriToGregorian.
+  ///
+  /// In ar, this message translates to:
+  /// **'هجري ← ميلادي'**
+  String get hijriConverterHijriToGregorian;
+
+  /// No description provided for @hijriConverterPickGregorian.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر التاريخ الميلادي'**
+  String get hijriConverterPickGregorian;
+
+  /// No description provided for @hijriConverterYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'السنة الهجرية'**
+  String get hijriConverterYear;
+
+  /// No description provided for @hijriConverterMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر الهجري'**
+  String get hijriConverterMonth;
+
+  /// No description provided for @hijriConverterDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get hijriConverterDay;
+
+  /// No description provided for @hijriConverterResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date}'**
+  String hijriConverterResult(String date);
+
+  /// No description provided for @hijriConverterOffsetNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحوّل يعرض تحويل جدول أم القرى كما هو، دون تطبيق تعديل فرق الهلال اليدوي المستخدم في باقي الشاشة.'**
+  String get hijriConverterOffsetNote;
+
+  /// ملحوظة مصدر صادقة: جدول أم القرى لا رصد محلي
+  ///
+  /// In ar, this message translates to:
+  /// **'مصدر التواريخ: جدول تقويم أم القرى الرسمي (عبر حزمة hijri)، وليس رصدًا محليًا للهلال؛ قد يختلف الإعلان في بلدك يومًا، ويمكنك ضبط «فرق الهلال» أعلاه. النطاق المدعوم: 1356–1500هـ.'**
+  String get hijriSourceNote;
+
+  /// No description provided for @hijriOffsetDecrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص فرق الهلال يومًا'**
+  String get hijriOffsetDecrease;
+
+  /// No description provided for @hijriOffsetIncrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة فرق الهلال يومًا'**
+  String get hijriOffsetIncrease;
+
+  /// No description provided for @hijriPrevMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر السابق'**
+  String get hijriPrevMonth;
+
+  /// No description provided for @hijriNextMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر التالي'**
+  String get hijriNextMonth;
+
+  /// No description provided for @hijriBackToToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة لليوم'**
+  String get hijriBackToToday;
 }
 
 class _AppLocalizationsDelegate
