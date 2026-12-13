@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../features/more/focus/focus_stats.dart';
+import 'backup_crypto.dart';
 import 'backup_prefs.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -18,6 +19,25 @@ import 'vault_crypto.dart';
 /// - عادات «القرآن» و«الأذكار» تكتمل تلقائياً عند قراءتها فعلاً من شاشات رفيق.
 /// - تركيز اليوم (مرتبط بهدف التركيز اليومي) + تتبّع الأدوات المفضلة والأخيرة.
 /// - نقاط الخبرة لا تُكرَّر بتبديل العادة (لا مزرعة نقاط).
+
+/// نتيجة استيراد نسخة احتياطية، بدقة تكفي لرسالة صادقة في الواجهة.
+/// في كل حالات الفشل لم يُكتب أي شيء: الفك والتحقق الكامل قبل الاستعادة.
+enum BackupImportResult {
+  success,
+
+  /// ليس ملف نسخة من الثعلب، أو بنيته غير صالحة.
+  invalidFile,
+
+  /// نسخة مشفّرة ولم تُقدَّم كلمة مرور.
+  passwordRequired,
+
+  /// كلمة مرور خاطئة أو ملف مُعدَّل.
+  wrongPasswordOrTampered,
+
+  /// نسخة مشفّرة بإصدار/خوارزمية لا يعرفها هذا الإصدار.
+  unsupportedEncrypted,
+}
+
 class ThalabHubService extends ChangeNotifier {
   ThalabHubService._();
   static final ThalabHubService instance = ThalabHubService._();
@@ -1215,13 +1235,55 @@ class ThalabHubService extends ChangeNotifier {
     return const JsonEncoder.withIndent('  ').convert(payload);
   }
 
-  /// استيراد نسخة احتياطية كاملة من نص JSON
-  Future<bool> importBackupJson(String jsonStr) async {
-    try {
-      final decoded = jsonDecode(jsonStr) as Map<String, dynamic>;
-      if (decoded['app'] != 'Thalab Super App') {
-        return false;
+  /// تصدير نفس النسخة العادية مشفّرة بكلمة مرور المستخدم.
+  ///
+  /// التشفير يلفّ ناتج [exportBackupJson] نفسه، فاستبعاد الخزنة
+  /// والأسرار (backup_prefs.dart) يسري على النسخة المشفّرة حرفيًا،
+  /// ولا يوجد مسار تصدير موازٍ قد يتسرب منه سر. كلمة المرور لا
+  /// تُخزَّن ولا تُسجَّل؛ نسيانها يعني النسخة غير قابلة للاستعادة.
+  Future<String> exportEncryptedBackupJson(String password) async {
+    final plain = await exportBackupJson();
+    return BackupCrypto.encryptBackupJsonAsync(plain, password);
+  }
+
+  /// استيراد نسخة احتياطية كاملة من نص JSON (عادية أو مشفّرة).
+  Future<bool> importBackupJson(String jsonStr, {String? password}) async =>
+      (await importBackup(jsonStr, password: password)) ==
+      BackupImportResult.success;
+
+  /// استيراد بنتيجة مفصّلة للواجهة.
+  ///
+  /// النسخة المشفّرة تُفك بالكامل وتُتحقق بنية حمولتها قبل كتابة أي
+  /// قيمة، فكلمة مرور خاطئة أو ملف مُعدَّل أو بنية فاسدة لا تترك
+  /// استعادة جزئية. النسخ العادية القديمة تظل تُستورد كما هي.
+  Future<BackupImportResult> importBackup(
+    String jsonStr, {
+    String? password,
+  }) async {
+    var plain = jsonStr;
+    if (BackupCrypto.isEncryptedBackupJson(jsonStr)) {
+      if (password == null || password.isEmpty) {
+        return BackupImportResult.passwordRequired;
       }
+      try {
+        plain = await BackupCrypto.decryptBackupJsonAsync(jsonStr, password);
+      } on BackupCryptoException catch (e) {
+        return switch (e.error) {
+          BackupCryptoError.wrongPasswordOrTampered =>
+            BackupImportResult.wrongPasswordOrTampered,
+          BackupCryptoError.unsupported =>
+            BackupImportResult.unsupportedEncrypted,
+          _ => BackupImportResult.invalidFile,
+        };
+      }
+    }
+    try {
+      final decodedRaw = jsonDecode(plain);
+      if (decodedRaw is! Map<String, dynamic> ||
+          !_isValidBackupPayload(decodedRaw)) {
+        return BackupImportResult.invalidFile;
+      }
+      final decoded = decodedRaw;
 
       final prefs = await SharedPreferences.getInstance();
       if (decoded['profile'] is Map) {
@@ -1343,9 +1405,47 @@ class ThalabHubService extends ChangeNotifier {
         }
       }
       await init(force: true);
-      return true;
+      return BackupImportResult.success;
     } catch (_) {
-      return false;
+      return BackupImportResult.invalidFile;
     }
+  }
+
+  /// تحقق بنيوي كامل من حمولة النسخة قبل كتابة أي قيمة.
+  ///
+  /// الحقول الغائبة مقبولة (نسخ أقدم)، لكن الحاضر منها يجب أن يكون
+  /// بالنوع المتوقع، وإلا رُفض الملف كله بدل استعادة نصف صالحة قد
+  /// ترمي في المنتصف بعد كتابة جزء من البيانات.
+  static bool _isValidBackupPayload(Map<String, dynamic> d) {
+    if (d['app'] != 'Thalab Super App') return false;
+    if (d['version'] != null && d['version'] is! num) return false;
+    for (final k in const [
+      'profile',
+      'stats',
+      'quran',
+      'habitHistory',
+      'schedule',
+      'prefs'
+    ]) {
+      if (d[k] != null && d[k] is! Map) return false;
+    }
+    for (final k in const ['habits', 'subjects', 'favoriteTools']) {
+      if (d[k] != null && d[k] is! List) return false;
+    }
+    // قوائم الخزنة القديمة تُحوَّل لـList<Map> عند الاستيراد،
+    // فعناصرها يجب أن تكون خرائط فعلاً قبل أي كتابة.
+    for (final k in const ['notes', 'timeCapsules']) {
+      final v = d[k];
+      if (v != null && (v is! List || v.any((e) => e is! Map))) return false;
+    }
+    final quran = d['quran'];
+    if (quran is Map) {
+      for (final k in const ['completedPages', 'bookmarks', 'favSurahs']) {
+        if (quran[k] != null && quran[k] is! List) return false;
+      }
+    }
+    // القيم المفردة الشاذة داخل الأقسام (إحصائية نصية مثلاً) يتخطاها
+    // منطق الاستعادة بأمان كما كان، فلا نرفض نسخة قديمة بسببها.
+    return true;
   }
 }

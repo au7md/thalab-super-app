@@ -3880,4 +3880,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String vaultCapsuleOpensInDays(int days) {
     return 'تُفتح بعد $days يوم';
   }
+
+  @override
+  String get backupEncryptTitle => 'تشفير النسخة بكلمة مرور';
+
+  @override
+  String get backupEncryptSubtitle =>
+      'حماية إضافية لو هتحفظ النسخة أو تبعتها بره جهازك';
+
+  @override
+  String get backupPasswordLabel => 'كلمة مرور النسخة';
+
+  @override
+  String get backupPasswordConfirmLabel => 'تأكيد كلمة المرور';
+
+  @override
+  String get backupPasswordHint => '8 أحرف على الأقل — اختر كلمة قوية تتذكرها';
+
+  @override
+  String get backupPasswordTooShort => 'كلمة المرور قصيرة: 8 أحرف على الأقل';
+
+  @override
+  String get backupPasswordMismatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get backupPasswordWarning =>
+      'تنبيه مهم: كلمة المرور لا تُحفظ في التطبيق ولا عندنا. لو نسيتها فلن يمكن استعادة هذه النسخة أبدًا، ولا توجد طريقة لاسترجاعها.';
+
+  @override
+  String get backupShowPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get backupHidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get backupEncryptedDetected => 'هذه نسخة مشفّرة بكلمة مرور';
+
+  @override
+  String get backupRestorePasswordTitle => 'كلمة مرور النسخة المشفّرة';
+
+  @override
+  String get backupRestorePasswordBody =>
+      'أدخل كلمة المرور التي اخترتها عند إنشاء هذه النسخة. لن تُحفظ.';
+
+  @override
+  String get backupWrongPassword =>
+      'كلمة المرور خاطئة أو الملف مُعدَّل — لم تُستعد أي بيانات';
+
+  @override
+  String get backupUnsupportedEncrypted =>
+      'هذه النسخة المشفّرة من إصدار أحدث — حدّث التطبيق ثم حاول مجددًا';
+
+  @override
+  String get backupEncryptedNote =>
+      'النسخة المشفّرة تحمل نفس محتوى العادية (من غير الخزنة والأسرار)، لكن لا تُقرأ إلا بكلمة مرورك.';
 }
