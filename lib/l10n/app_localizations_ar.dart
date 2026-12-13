@@ -5448,4 +5448,154 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get musicM3uDefaultName => 'قائمة مستوردة';
+
+  @override
+  String galleryMemoryYearsAgo(String years) {
+    return 'قبل $years سنة';
+  }
+
+  @override
+  String get musicLyrics => 'الكلمات';
+
+  @override
+  String get musicLyricsAttach => 'إرفاق كلمات';
+
+  @override
+  String get musicLyricsReplace => 'استبدال الكلمات';
+
+  @override
+  String get musicLyricsFromFile => 'من ملف ‎.lrc‎ أو ‎.txt‎';
+
+  @override
+  String get musicLyricsPaste => 'لصق أو كتابة نص';
+
+  @override
+  String get musicLyricsEdit => 'تعديل النص';
+
+  @override
+  String get musicLyricsRemove => 'إزالة الكلمات';
+
+  @override
+  String get musicLyricsRemoveTitle => 'إزالة كلمات هذا المقطع؟';
+
+  @override
+  String get musicLyricsRemoveBody =>
+      'ستُحذف الكلمات المرفقة من الثعلب فقط، ولن يمسّ ذلك ملف المقطع ولا ملف الكلمات الأصلي على جهازك.';
+
+  @override
+  String get musicLyricsEmptyTitle => 'لا كلمات مرفقة بعد';
+
+  @override
+  String get musicLyricsEmptyBody =>
+      'الثعلب لا يجلب كلمات من الإنترنت ولا يخترعها. أرفق ملف ‎.lrc‎ متزامنًا أو ‎.txt‎ من جهازك، أو الصق النص بنفسك، وسيبقى محفوظًا لهذا المقطع على جهازك.';
+
+  @override
+  String get musicLyricsSynced => 'متزامنة مع التشغيل';
+
+  @override
+  String get musicLyricsPlain => 'نص غير متزامن';
+
+  @override
+  String musicLyricsSourceFile(String name) {
+    return 'من ملف: $name';
+  }
+
+  @override
+  String musicLyricsSiblingFound(String name) {
+    return 'وجدنا ملف كلمات بجوار هذا المقطع: $name';
+  }
+
+  @override
+  String get musicLyricsSiblingAttach => 'إرفاقه بهذا المقطع';
+
+  @override
+  String get musicLyricsSaved => 'حُفظت الكلمات لهذا المقطع ✓';
+
+  @override
+  String get musicLyricsRemoved => 'أُزيلت الكلمات';
+
+  @override
+  String get musicLyricsInvalidFile => 'اختر ملف ‎.lrc‎ أو ‎.txt‎ فقط';
+
+  @override
+  String get musicLyricsTooLarge =>
+      'الملف أو النص أكبر من الحد المسموح للكلمات';
+
+  @override
+  String get musicLyricsUnreadable =>
+      'تعذّرت قراءة الملف كنص — جرّب ملفًا بترميز UTF-8';
+
+  @override
+  String get musicLyricsEmptyText => 'النص فارغ — الصق الكلمات أولًا';
+
+  @override
+  String get musicLyricsPasteHint =>
+      'الصق الكلمات هنا…\nللتزامن استخدم صيغة LRC مثل:\n[00:12.00] السطر الأول\n[00:18.50] السطر الثاني';
+
+  @override
+  String get musicLyricsBackupNote =>
+      'تُحفظ على جهازك وتدخل نسختك الاحتياطية التي تصدّرها بنفسك (كلمات التسجيلات الداخلية تبقى على الجهاز).';
+
+  @override
+  String get musicLyricsTapSeek => 'اضغط سطرًا موقّتًا للانتقال إليه';
+
+  @override
+  String get musicLyricsPlayToFollow => 'شغّل هذا المقطع لتتبّع السطر الحالي';
+
+  @override
+  String musicLyricsLineSemantics(String text, String time) {
+    return '$text، عند $time';
+  }
+
+  @override
+  String musicLyricsCurrentLine(String text) {
+    return 'السطر الحالي: $text';
+  }
+
+  @override
+  String get musicEq => 'المعادل الصوتي';
+
+  @override
+  String get musicEqEnable => 'تفعيل المعادل';
+
+  @override
+  String get musicEqNote =>
+      'النطاقات ومدى الكسب من جهازك نفسه، ويُطبَّق على مشغّل الموسيقى فقط. إعداداتك محفوظة على الجهاز وتدخل نسختك الاحتياطية.';
+
+  @override
+  String get musicEqUnavailable => 'المعادل غير متاح على هذا الجهاز أو النظام.';
+
+  @override
+  String get musicEqWaiting =>
+      'بانتظار نطاقات جهازك… إن لم يكن مقطع محمّلًا، شغّل مقطعًا ثم أعد فتح المعادل.';
+
+  @override
+  String get musicEqRetry => 'إعادة المحاولة';
+
+  @override
+  String get musicEqOffHint =>
+      'فعّل المعادل أو اختر ضبطة جاهزة لتعديل النطاقات.';
+
+  @override
+  String get musicEqPresetFlat => 'مسطّح';
+
+  @override
+  String get musicEqPresetBass => 'جهير';
+
+  @override
+  String get musicEqPresetTreble => 'حاد';
+
+  @override
+  String get musicEqPresetVocal => 'صوت بشري';
+
+  @override
+  String get musicEqPresetSoft => 'هادئ';
+
+  @override
+  String get musicEqReset => 'تصفير النطاقات';
+
+  @override
+  String musicEqBandSemantics(String freq, String gain) {
+    return 'نطاق $freq، الكسب $gain';
+  }
 }

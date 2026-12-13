@@ -5486,4 +5486,157 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicM3uDefaultName => 'Imported playlist';
+
+  @override
+  String galleryMemoryYearsAgo(String years) {
+    return '$years years ago';
+  }
+
+  @override
+  String get musicLyrics => 'Lyrics';
+
+  @override
+  String get musicLyricsAttach => 'Attach lyrics';
+
+  @override
+  String get musicLyricsReplace => 'Replace lyrics';
+
+  @override
+  String get musicLyricsFromFile => 'From a .lrc or .txt file';
+
+  @override
+  String get musicLyricsPaste => 'Paste or write text';
+
+  @override
+  String get musicLyricsEdit => 'Edit text';
+
+  @override
+  String get musicLyricsRemove => 'Remove lyrics';
+
+  @override
+  String get musicLyricsRemoveTitle => 'Remove this track\'s lyrics?';
+
+  @override
+  String get musicLyricsRemoveBody =>
+      'The attached lyrics will be deleted from Thalab only. Your track file and the original lyrics file on your device stay untouched.';
+
+  @override
+  String get musicLyricsEmptyTitle => 'No lyrics attached yet';
+
+  @override
+  String get musicLyricsEmptyBody =>
+      'Thalab never fetches lyrics online or invents them. Attach a synced .lrc or a .txt file from your device, or paste the text yourself, and it stays saved for this track on your device.';
+
+  @override
+  String get musicLyricsSynced => 'Synced with playback';
+
+  @override
+  String get musicLyricsPlain => 'Plain text, not synced';
+
+  @override
+  String musicLyricsSourceFile(String name) {
+    return 'From file: $name';
+  }
+
+  @override
+  String musicLyricsSiblingFound(String name) {
+    return 'Found a lyrics file next to this track: $name';
+  }
+
+  @override
+  String get musicLyricsSiblingAttach => 'Attach it to this track';
+
+  @override
+  String get musicLyricsSaved => 'Lyrics saved for this track ✓';
+
+  @override
+  String get musicLyricsRemoved => 'Lyrics removed';
+
+  @override
+  String get musicLyricsInvalidFile => 'Choose a .lrc or .txt file only';
+
+  @override
+  String get musicLyricsTooLarge =>
+      'The file or text is larger than the lyrics limit';
+
+  @override
+  String get musicLyricsUnreadable =>
+      'Could not read the file as text — try a UTF-8 file';
+
+  @override
+  String get musicLyricsEmptyText =>
+      'The text is empty — paste the lyrics first';
+
+  @override
+  String get musicLyricsPasteHint =>
+      'Paste the lyrics here…\nFor sync, use LRC format like:\n[00:12.00] First line\n[00:18.50] Second line';
+
+  @override
+  String get musicLyricsBackupNote =>
+      'Saved on your device and included in the backup you export yourself (lyrics for internal recordings stay on the device).';
+
+  @override
+  String get musicLyricsTapSeek => 'Tap a timed line to jump to it';
+
+  @override
+  String get musicLyricsPlayToFollow =>
+      'Play this track to follow the current line';
+
+  @override
+  String musicLyricsLineSemantics(String text, String time) {
+    return '$text, at $time';
+  }
+
+  @override
+  String musicLyricsCurrentLine(String text) {
+    return 'Current line: $text';
+  }
+
+  @override
+  String get musicEq => 'Equalizer';
+
+  @override
+  String get musicEqEnable => 'Enable equalizer';
+
+  @override
+  String get musicEqNote =>
+      'Bands and gain range come from your device itself, applied to the music player only. Your settings are saved on the device and included in your backup.';
+
+  @override
+  String get musicEqUnavailable =>
+      'The equalizer is not available on this device or system.';
+
+  @override
+  String get musicEqWaiting =>
+      'Waiting for your device\'s bands… if no track is loaded, play a track, then reopen the equalizer.';
+
+  @override
+  String get musicEqRetry => 'Try again';
+
+  @override
+  String get musicEqOffHint =>
+      'Turn the equalizer on, or pick a preset, to adjust the bands.';
+
+  @override
+  String get musicEqPresetFlat => 'Flat';
+
+  @override
+  String get musicEqPresetBass => 'Bass';
+
+  @override
+  String get musicEqPresetTreble => 'Treble';
+
+  @override
+  String get musicEqPresetVocal => 'Vocal';
+
+  @override
+  String get musicEqPresetSoft => 'Soft';
+
+  @override
+  String get musicEqReset => 'Reset bands';
+
+  @override
+  String musicEqBandSemantics(String freq, String gain) {
+    return '$freq band, gain $gain';
+  }
 }

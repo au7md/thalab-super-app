@@ -13,6 +13,7 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'audio_trimmer_screen.dart';
 import 'music_controller.dart';
+import 'music_lyrics_eq_sheet.dart';
 import 'music_models.dart';
 import 'music_stats_view.dart';
 
@@ -125,6 +126,17 @@ Future<void> showTrackMenu(
                   color: isFav ? Colors.redAccent : null),
               item(Icons.content_cut_rounded, 'قص وتحرير', () => openTrimmerFor(context, track)),
               item(Icons.edit_rounded, 'إعادة تسمية', () => showRenameDialog(context, track)),
+              item(
+                  c.hasLyrics(track.id)
+                      ? Icons.lyrics_rounded
+                      : Icons.lyrics_outlined,
+                  c.hasLyrics(track.id)
+                      ? AppLocalizations.of(ctx).musicLyrics
+                      : AppLocalizations.of(ctx).musicLyricsAttach,
+                  () => showLyricsSheet(context, track)),
+              item(Icons.equalizer_rounded,
+                  AppLocalizations.of(ctx).musicEq,
+                  () => showEqualizerSheet(context)),
               item(Icons.share_rounded, 'مشاركة', () => Share.shareXFiles([XFile(track.path)])),
               item(Icons.drive_file_move_rounded, 'حفظ نسخة في Music/Thalab Recordings', () async {
                 final n = await c.exportToMusicFolder(<ThalabAudioTrack>[track]);
@@ -843,6 +855,17 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                       icon: Icon(Icons.info_outline_rounded, color: thalabMuted(context)),
                       onPressed: () => showTrackInfo(context, t),
                     ),
+                    IconButton(
+                      tooltip: AppLocalizations.of(context).musicLyrics,
+                      icon: Icon(
+                          c.hasLyrics(t.id)
+                              ? Icons.lyrics_rounded
+                              : Icons.lyrics_outlined,
+                          color: c.hasLyrics(t.id)
+                              ? ThalabTheme.foxOrange
+                              : thalabMuted(context)),
+                      onPressed: () => showLyricsSheet(context, t),
+                    ),
                   ],
                 ),
                 _buildSeek(),
@@ -1087,6 +1110,14 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
           tooltip: 'مؤقّت النوم',
           icon: Icon(Icons.bedtime_rounded, color: c.sleepActive ? ThalabTheme.foxOrange : thalabMuted(context)),
           onPressed: () => showSleepSheet(context),
+        ),
+        IconButton(
+          tooltip: AppLocalizations.of(context).musicEq,
+          icon: Icon(Icons.equalizer_rounded,
+              color: c.eqSettings.enabled
+                  ? ThalabTheme.foxOrange
+                  : thalabMuted(context)),
+          onPressed: () => showEqualizerSheet(context),
         ),
         IconButton(
           tooltip: 'الطابور',

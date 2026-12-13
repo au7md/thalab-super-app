@@ -9575,6 +9575,264 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قائمة مستوردة'**
   String get musicM3uDefaultName;
+
+  /// No description provided for @galleryMemoryYearsAgo.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل {years} سنة'**
+  String galleryMemoryYearsAgo(String years);
+
+  /// No description provided for @musicLyrics.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات'**
+  String get musicLyrics;
+
+  /// No description provided for @musicLyricsAttach.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرفاق كلمات'**
+  String get musicLyricsAttach;
+
+  /// No description provided for @musicLyricsReplace.
+  ///
+  /// In ar, this message translates to:
+  /// **'استبدال الكلمات'**
+  String get musicLyricsReplace;
+
+  /// No description provided for @musicLyricsFromFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'من ملف ‎.lrc‎ أو ‎.txt‎'**
+  String get musicLyricsFromFile;
+
+  /// No description provided for @musicLyricsPaste.
+  ///
+  /// In ar, this message translates to:
+  /// **'لصق أو كتابة نص'**
+  String get musicLyricsPaste;
+
+  /// No description provided for @musicLyricsEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل النص'**
+  String get musicLyricsEdit;
+
+  /// No description provided for @musicLyricsRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الكلمات'**
+  String get musicLyricsRemove;
+
+  /// No description provided for @musicLyricsRemoveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة كلمات هذا المقطع؟'**
+  String get musicLyricsRemoveTitle;
+
+  /// No description provided for @musicLyricsRemoveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف الكلمات المرفقة من الثعلب فقط، ولن يمسّ ذلك ملف المقطع ولا ملف الكلمات الأصلي على جهازك.'**
+  String get musicLyricsRemoveBody;
+
+  /// No description provided for @musicLyricsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا كلمات مرفقة بعد'**
+  String get musicLyricsEmptyTitle;
+
+  /// No description provided for @musicLyricsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب لا يجلب كلمات من الإنترنت ولا يخترعها. أرفق ملف ‎.lrc‎ متزامنًا أو ‎.txt‎ من جهازك، أو الصق النص بنفسك، وسيبقى محفوظًا لهذا المقطع على جهازك.'**
+  String get musicLyricsEmptyBody;
+
+  /// No description provided for @musicLyricsSynced.
+  ///
+  /// In ar, this message translates to:
+  /// **'متزامنة مع التشغيل'**
+  String get musicLyricsSynced;
+
+  /// No description provided for @musicLyricsPlain.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص غير متزامن'**
+  String get musicLyricsPlain;
+
+  /// No description provided for @musicLyricsSourceFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'من ملف: {name}'**
+  String musicLyricsSourceFile(String name);
+
+  /// No description provided for @musicLyricsSiblingFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجدنا ملف كلمات بجوار هذا المقطع: {name}'**
+  String musicLyricsSiblingFound(String name);
+
+  /// No description provided for @musicLyricsSiblingAttach.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرفاقه بهذا المقطع'**
+  String get musicLyricsSiblingAttach;
+
+  /// No description provided for @musicLyricsSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت الكلمات لهذا المقطع ✓'**
+  String get musicLyricsSaved;
+
+  /// No description provided for @musicLyricsRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيلت الكلمات'**
+  String get musicLyricsRemoved;
+
+  /// No description provided for @musicLyricsInvalidFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ملف ‎.lrc‎ أو ‎.txt‎ فقط'**
+  String get musicLyricsInvalidFile;
+
+  /// No description provided for @musicLyricsTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف أو النص أكبر من الحد المسموح للكلمات'**
+  String get musicLyricsTooLarge;
+
+  /// No description provided for @musicLyricsUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت قراءة الملف كنص — جرّب ملفًا بترميز UTF-8'**
+  String get musicLyricsUnreadable;
+
+  /// No description provided for @musicLyricsEmptyText.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص فارغ — الصق الكلمات أولًا'**
+  String get musicLyricsEmptyText;
+
+  /// No description provided for @musicLyricsPasteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق الكلمات هنا…\nللتزامن استخدم صيغة LRC مثل:\n[00:12.00] السطر الأول\n[00:18.50] السطر الثاني'**
+  String get musicLyricsPasteHint;
+
+  /// No description provided for @musicLyricsBackupNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحفظ على جهازك وتدخل نسختك الاحتياطية التي تصدّرها بنفسك (كلمات التسجيلات الداخلية تبقى على الجهاز).'**
+  String get musicLyricsBackupNote;
+
+  /// No description provided for @musicLyricsTapSeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط سطرًا موقّتًا للانتقال إليه'**
+  String get musicLyricsTapSeek;
+
+  /// No description provided for @musicLyricsPlayToFollow.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل هذا المقطع لتتبّع السطر الحالي'**
+  String get musicLyricsPlayToFollow;
+
+  /// No description provided for @musicLyricsLineSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{text}، عند {time}'**
+  String musicLyricsLineSemantics(String text, String time);
+
+  /// No description provided for @musicLyricsCurrentLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'السطر الحالي: {text}'**
+  String musicLyricsCurrentLine(String text);
+
+  /// No description provided for @musicEq.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعادل الصوتي'**
+  String get musicEq;
+
+  /// No description provided for @musicEqEnable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل المعادل'**
+  String get musicEqEnable;
+
+  /// No description provided for @musicEqNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'النطاقات ومدى الكسب من جهازك نفسه، ويُطبَّق على مشغّل الموسيقى فقط. إعداداتك محفوظة على الجهاز وتدخل نسختك الاحتياطية.'**
+  String get musicEqNote;
+
+  /// No description provided for @musicEqUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعادل غير متاح على هذا الجهاز أو النظام.'**
+  String get musicEqUnavailable;
+
+  /// No description provided for @musicEqWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار نطاقات جهازك… إن لم يكن مقطع محمّلًا، شغّل مقطعًا ثم أعد فتح المعادل.'**
+  String get musicEqWaiting;
+
+  /// No description provided for @musicEqRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get musicEqRetry;
+
+  /// No description provided for @musicEqOffHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل المعادل أو اختر ضبطة جاهزة لتعديل النطاقات.'**
+  String get musicEqOffHint;
+
+  /// No description provided for @musicEqPresetFlat.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسطّح'**
+  String get musicEqPresetFlat;
+
+  /// No description provided for @musicEqPresetBass.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهير'**
+  String get musicEqPresetBass;
+
+  /// No description provided for @musicEqPresetTreble.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاد'**
+  String get musicEqPresetTreble;
+
+  /// No description provided for @musicEqPresetVocal.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت بشري'**
+  String get musicEqPresetVocal;
+
+  /// No description provided for @musicEqPresetSoft.
+  ///
+  /// In ar, this message translates to:
+  /// **'هادئ'**
+  String get musicEqPresetSoft;
+
+  /// No description provided for @musicEqReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفير النطاقات'**
+  String get musicEqReset;
+
+  /// No description provided for @musicEqBandSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'نطاق {freq}، الكسب {gain}'**
+  String musicEqBandSemantics(String freq, String gain);
 }
 
 class _AppLocalizationsDelegate
