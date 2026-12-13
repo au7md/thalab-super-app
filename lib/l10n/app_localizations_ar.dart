@@ -1398,4 +1398,188 @@ class AppLocalizationsAr extends AppLocalizations {
   String moreFavoriteRemoved(String tool) {
     return 'أُزيلت «$tool» من المفضلة';
   }
+
+  @override
+  String get rafiqHomeGreeting => 'السلام عليكم ورحمة الله وبركاته';
+
+  @override
+  String rafiqHomeGreetingNamed(String name) {
+    return 'السلام عليكم يا $name';
+  }
+
+  @override
+  String get rafiqHomePhaseFajr => 'بارك الله في فجرك 🌅';
+
+  @override
+  String get rafiqHomePhaseMorning => 'صباحك نور وبركة ☀️';
+
+  @override
+  String get rafiqHomePhaseMidday => 'ظهيرة هادئة وذكر دائم 🌤️';
+
+  @override
+  String get rafiqHomePhaseAfternoon => 'عصرك طيّب ومبارك 🍂';
+
+  @override
+  String get rafiqHomePhaseEvening => 'مساؤك طمأنينة 🌇';
+
+  @override
+  String get rafiqHomePhaseNight => 'ليلتك سكينة 🌙';
+
+  @override
+  String get rafiqHomeNotifications => 'الإشعارات والأذان';
+
+  @override
+  String get rafiqHomeEnableNotificationsSnack =>
+      'فعّل الإشعارات من إعدادات الهاتف حتى يصلك الأذان في وقته';
+
+  @override
+  String rafiqHomeNextPrayer(String name) {
+    return 'الصلاة القادمة: $name';
+  }
+
+  @override
+  String rafiqHomeAdhanAt(String time, String period) {
+    return 'موعد الأذان: $time • $period';
+  }
+
+  @override
+  String get rafiqHomeRemainingToAdhan => 'متبقي على الأذان';
+
+  @override
+  String get rafiqHomePeriodFajr => 'نسائم الفجر';
+
+  @override
+  String get rafiqHomePeriodMidday => 'ضياء الظهيرة';
+
+  @override
+  String get rafiqHomePeriodAsr => 'أصيل العصر';
+
+  @override
+  String get rafiqHomePeriodMaghrib => 'شفق المغرب';
+
+  @override
+  String get rafiqHomePeriodIsha => 'سكون العشاء';
+
+  @override
+  String get rafiqHomeAm => 'ص';
+
+  @override
+  String get rafiqHomePm => 'م';
+
+  @override
+  String get rafiqHomeQuickAccess => 'وصول سريع';
+
+  @override
+  String get rafiqHomeJourney => 'رحلتك مع رفيق';
+
+  @override
+  String get rafiqHomeTileMushaf => 'المصحف';
+
+  @override
+  String rafiqHomeOfPages(int total) {
+    return 'من $total صفحة';
+  }
+
+  @override
+  String get rafiqHomeTileAdhkar => 'الأذكار';
+
+  @override
+  String get rafiqHomeAdhkarDone => 'تمّت';
+
+  @override
+  String get rafiqHomeAdhkarNotStarted => 'لم تبدأ';
+
+  @override
+  String get rafiqHomeTileTasbeeh => 'السبحة';
+
+  @override
+  String get rafiqHomeTasbeehStartFirst => 'ابدأ أول دورة';
+
+  @override
+  String get rafiqHomeTasbeehRoundsDone => 'دورة مكتملة';
+
+  @override
+  String get rafiqHomeTileQibla => 'القبلة';
+
+  @override
+  String get rafiqHomeDirN => 'شمال';
+
+  @override
+  String get rafiqHomeDirNE => 'شمال شرق';
+
+  @override
+  String get rafiqHomeDirE => 'شرق';
+
+  @override
+  String get rafiqHomeDirSE => 'جنوب شرق';
+
+  @override
+  String get rafiqHomeDirS => 'جنوب';
+
+  @override
+  String get rafiqHomeDirSW => 'جنوب غرب';
+
+  @override
+  String get rafiqHomeDirW => 'غرب';
+
+  @override
+  String get rafiqHomeDirNW => 'شمال غرب';
+
+  @override
+  String get rafiqHomeTileHisn => 'مختارات من حصن المسلم';
+
+  @override
+  String get rafiqHomeHisnValue => 'مختارات';
+
+  @override
+  String get rafiqHomeHisnSubtitle => 'أبواب يومية مختارة';
+
+  @override
+  String get rafiqHomeTileCalendar => 'التقويم';
+
+  @override
+  String rafiqHomeHijriDate(int day, String month, int year) {
+    return '$day $month $year هـ';
+  }
+
+  @override
+  String get rafiqHomeTileMyVerses => 'آياتي';
+
+  @override
+  String get rafiqHomeMyVersesSubtitle => 'محفوظة ومظللة وملاحظاتك';
+
+  @override
+  String get rafiqHomeMyKhatma => 'ختمتي';
+
+  @override
+  String rafiqHomeKhatmaRead(int read, int total) {
+    return 'قرأت $read من $total صفحة';
+  }
+
+  @override
+  String get rafiqHomeKhatmaStart => 'ابدأ ختمتك اليوم';
+
+  @override
+  String get rafiqHomeVerseOfDay => 'آية اليوم';
+
+  @override
+  String get rafiqHomeShareVerse => 'مشاركة الآية';
+
+  @override
+  String rafiqHomeSurahChip(String name) {
+    return 'سورة $name';
+  }
+
+  @override
+  String rafiqHomeVerseChip(int verse) {
+    return 'آية $verse';
+  }
+
+  @override
+  String rafiqHomePageChip(int page) {
+    return 'صفحة $page';
+  }
+
+  @override
+  String get rafiqHomeAdhkarNotStartedYet => 'لم تبدأ بعد';
 }

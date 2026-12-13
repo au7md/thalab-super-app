@@ -963,5 +963,135 @@
         "type": "String"
       }
     }
-  }
+  },
+  "rafiqHomeGreeting": "السلام عليكم ورحمة الله وبركاته",
+  "rafiqHomeGreetingNamed": "السلام عليكم يا {name}",
+  "@rafiqHomeGreetingNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqHomePhaseFajr": "بارك الله في فجرك 🌅",
+  "rafiqHomePhaseMorning": "صباحك نور وبركة ☀️",
+  "rafiqHomePhaseMidday": "ظهيرة هادئة وذكر دائم 🌤️",
+  "rafiqHomePhaseAfternoon": "عصرك طيّب ومبارك 🍂",
+  "rafiqHomePhaseEvening": "مساؤك طمأنينة 🌇",
+  "rafiqHomePhaseNight": "ليلتك سكينة 🌙",
+  "rafiqHomeNotifications": "الإشعارات والأذان",
+  "rafiqHomeEnableNotificationsSnack": "فعّل الإشعارات من إعدادات الهاتف حتى يصلك الأذان في وقته",
+  "rafiqHomeNextPrayer": "الصلاة القادمة: {name}",
+  "@rafiqHomeNextPrayer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqHomeAdhanAt": "موعد الأذان: {time} • {period}",
+  "@rafiqHomeAdhanAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqHomeRemainingToAdhan": "متبقي على الأذان",
+  "rafiqHomePeriodFajr": "نسائم الفجر",
+  "rafiqHomePeriodMidday": "ضياء الظهيرة",
+  "rafiqHomePeriodAsr": "أصيل العصر",
+  "rafiqHomePeriodMaghrib": "شفق المغرب",
+  "rafiqHomePeriodIsha": "سكون العشاء",
+  "rafiqHomeAm": "ص",
+  "rafiqHomePm": "م",
+  "rafiqHomeQuickAccess": "وصول سريع",
+  "rafiqHomeJourney": "رحلتك مع رفيق",
+  "rafiqHomeTileMushaf": "المصحف",
+  "rafiqHomeOfPages": "من {total} صفحة",
+  "@rafiqHomeOfPages": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rafiqHomeTileAdhkar": "الأذكار",
+  "rafiqHomeAdhkarDone": "تمّت",
+  "rafiqHomeAdhkarNotStarted": "لم تبدأ",
+  "rafiqHomeTileTasbeeh": "السبحة",
+  "rafiqHomeTasbeehStartFirst": "ابدأ أول دورة",
+  "rafiqHomeTasbeehRoundsDone": "دورة مكتملة",
+  "rafiqHomeTileQibla": "القبلة",
+  "rafiqHomeDirN": "شمال",
+  "rafiqHomeDirNE": "شمال شرق",
+  "rafiqHomeDirE": "شرق",
+  "rafiqHomeDirSE": "جنوب شرق",
+  "rafiqHomeDirS": "جنوب",
+  "rafiqHomeDirSW": "جنوب غرب",
+  "rafiqHomeDirW": "غرب",
+  "rafiqHomeDirNW": "شمال غرب",
+  "rafiqHomeTileHisn": "مختارات من حصن المسلم",
+  "rafiqHomeHisnValue": "مختارات",
+  "rafiqHomeHisnSubtitle": "أبواب يومية مختارة",
+  "rafiqHomeTileCalendar": "التقويم",
+  "rafiqHomeHijriDate": "{day} {month} {year} هـ",
+  "@rafiqHomeHijriDate": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "rafiqHomeTileMyVerses": "آياتي",
+  "rafiqHomeMyVersesSubtitle": "محفوظة ومظللة وملاحظاتك",
+  "rafiqHomeMyKhatma": "ختمتي",
+  "rafiqHomeKhatmaRead": "قرأت {read} من {total} صفحة",
+  "@rafiqHomeKhatmaRead": {
+    "placeholders": {
+      "read": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "rafiqHomeKhatmaStart": "ابدأ ختمتك اليوم",
+  "rafiqHomeVerseOfDay": "آية اليوم",
+  "rafiqHomeShareVerse": "مشاركة الآية",
+  "rafiqHomeSurahChip": "سورة {name}",
+  "@rafiqHomeSurahChip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqHomeVerseChip": "آية {verse}",
+  "@rafiqHomeVerseChip": {
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "rafiqHomePageChip": "صفحة {page}",
+  "@rafiqHomePageChip": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "rafiqHomeAdhkarNotStartedYet": "لم تبدأ بعد"
 }

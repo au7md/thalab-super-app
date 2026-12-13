@@ -2524,6 +2524,336 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أُزيلت «{tool}» من المفضلة'**
   String moreFavoriteRemoved(String tool);
+
+  /// No description provided for @rafiqHomeGreeting.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلام عليكم ورحمة الله وبركاته'**
+  String get rafiqHomeGreeting;
+
+  /// No description provided for @rafiqHomeGreetingNamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلام عليكم يا {name}'**
+  String rafiqHomeGreetingNamed(String name);
+
+  /// No description provided for @rafiqHomePhaseFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'بارك الله في فجرك 🌅'**
+  String get rafiqHomePhaseFajr;
+
+  /// No description provided for @rafiqHomePhaseMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحك نور وبركة ☀️'**
+  String get rafiqHomePhaseMorning;
+
+  /// No description provided for @rafiqHomePhaseMidday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ظهيرة هادئة وذكر دائم 🌤️'**
+  String get rafiqHomePhaseMidday;
+
+  /// No description provided for @rafiqHomePhaseAfternoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'عصرك طيّب ومبارك 🍂'**
+  String get rafiqHomePhaseAfternoon;
+
+  /// No description provided for @rafiqHomePhaseEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساؤك طمأنينة 🌇'**
+  String get rafiqHomePhaseEvening;
+
+  /// No description provided for @rafiqHomePhaseNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلتك سكينة 🌙'**
+  String get rafiqHomePhaseNight;
+
+  /// No description provided for @rafiqHomeNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات والأذان'**
+  String get rafiqHomeNotifications;
+
+  /// No description provided for @rafiqHomeEnableNotificationsSnack.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل الإشعارات من إعدادات الهاتف حتى يصلك الأذان في وقته'**
+  String get rafiqHomeEnableNotificationsSnack;
+
+  /// No description provided for @rafiqHomeNextPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة القادمة: {name}'**
+  String rafiqHomeNextPrayer(String name);
+
+  /// No description provided for @rafiqHomeAdhanAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الأذان: {time} • {period}'**
+  String rafiqHomeAdhanAt(String time, String period);
+
+  /// No description provided for @rafiqHomeRemainingToAdhan.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي على الأذان'**
+  String get rafiqHomeRemainingToAdhan;
+
+  /// No description provided for @rafiqHomePeriodFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسائم الفجر'**
+  String get rafiqHomePeriodFajr;
+
+  /// No description provided for @rafiqHomePeriodMidday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضياء الظهيرة'**
+  String get rafiqHomePeriodMidday;
+
+  /// No description provided for @rafiqHomePeriodAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصيل العصر'**
+  String get rafiqHomePeriodAsr;
+
+  /// No description provided for @rafiqHomePeriodMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'شفق المغرب'**
+  String get rafiqHomePeriodMaghrib;
+
+  /// No description provided for @rafiqHomePeriodIsha.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكون العشاء'**
+  String get rafiqHomePeriodIsha;
+
+  /// No description provided for @rafiqHomeAm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ص'**
+  String get rafiqHomeAm;
+
+  /// No description provided for @rafiqHomePm.
+  ///
+  /// In ar, this message translates to:
+  /// **'م'**
+  String get rafiqHomePm;
+
+  /// No description provided for @rafiqHomeQuickAccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصول سريع'**
+  String get rafiqHomeQuickAccess;
+
+  /// No description provided for @rafiqHomeJourney.
+  ///
+  /// In ar, this message translates to:
+  /// **'رحلتك مع رفيق'**
+  String get rafiqHomeJourney;
+
+  /// No description provided for @rafiqHomeTileMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف'**
+  String get rafiqHomeTileMushaf;
+
+  /// No description provided for @rafiqHomeOfPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {total} صفحة'**
+  String rafiqHomeOfPages(int total);
+
+  /// No description provided for @rafiqHomeTileAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار'**
+  String get rafiqHomeTileAdhkar;
+
+  /// No description provided for @rafiqHomeAdhkarDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّت'**
+  String get rafiqHomeAdhkarDone;
+
+  /// No description provided for @rafiqHomeAdhkarNotStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تبدأ'**
+  String get rafiqHomeAdhkarNotStarted;
+
+  /// No description provided for @rafiqHomeTileTasbeeh.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبحة'**
+  String get rafiqHomeTileTasbeeh;
+
+  /// No description provided for @rafiqHomeTasbeehStartFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ أول دورة'**
+  String get rafiqHomeTasbeehStartFirst;
+
+  /// No description provided for @rafiqHomeTasbeehRoundsDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورة مكتملة'**
+  String get rafiqHomeTasbeehRoundsDone;
+
+  /// No description provided for @rafiqHomeTileQibla.
+  ///
+  /// In ar, this message translates to:
+  /// **'القبلة'**
+  String get rafiqHomeTileQibla;
+
+  /// No description provided for @rafiqHomeDirN.
+  ///
+  /// In ar, this message translates to:
+  /// **'شمال'**
+  String get rafiqHomeDirN;
+
+  /// No description provided for @rafiqHomeDirNE.
+  ///
+  /// In ar, this message translates to:
+  /// **'شمال شرق'**
+  String get rafiqHomeDirNE;
+
+  /// No description provided for @rafiqHomeDirE.
+  ///
+  /// In ar, this message translates to:
+  /// **'شرق'**
+  String get rafiqHomeDirE;
+
+  /// No description provided for @rafiqHomeDirSE.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنوب شرق'**
+  String get rafiqHomeDirSE;
+
+  /// No description provided for @rafiqHomeDirS.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنوب'**
+  String get rafiqHomeDirS;
+
+  /// No description provided for @rafiqHomeDirSW.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنوب غرب'**
+  String get rafiqHomeDirSW;
+
+  /// No description provided for @rafiqHomeDirW.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرب'**
+  String get rafiqHomeDirW;
+
+  /// No description provided for @rafiqHomeDirNW.
+  ///
+  /// In ar, this message translates to:
+  /// **'شمال غرب'**
+  String get rafiqHomeDirNW;
+
+  /// No description provided for @rafiqHomeTileHisn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مختارات من حصن المسلم'**
+  String get rafiqHomeTileHisn;
+
+  /// No description provided for @rafiqHomeHisnValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مختارات'**
+  String get rafiqHomeHisnValue;
+
+  /// No description provided for @rafiqHomeHisnSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبواب يومية مختارة'**
+  String get rafiqHomeHisnSubtitle;
+
+  /// No description provided for @rafiqHomeTileCalendar.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقويم'**
+  String get rafiqHomeTileCalendar;
+
+  /// No description provided for @rafiqHomeHijriDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {month} {year} هـ'**
+  String rafiqHomeHijriDate(int day, String month, int year);
+
+  /// No description provided for @rafiqHomeTileMyVerses.
+  ///
+  /// In ar, this message translates to:
+  /// **'آياتي'**
+  String get rafiqHomeTileMyVerses;
+
+  /// No description provided for @rafiqHomeMyVersesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظة ومظللة وملاحظاتك'**
+  String get rafiqHomeMyVersesSubtitle;
+
+  /// No description provided for @rafiqHomeMyKhatma.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمتي'**
+  String get rafiqHomeMyKhatma;
+
+  /// No description provided for @rafiqHomeKhatmaRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرأت {read} من {total} صفحة'**
+  String rafiqHomeKhatmaRead(int read, int total);
+
+  /// No description provided for @rafiqHomeKhatmaStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ ختمتك اليوم'**
+  String get rafiqHomeKhatmaStart;
+
+  /// No description provided for @rafiqHomeVerseOfDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية اليوم'**
+  String get rafiqHomeVerseOfDay;
+
+  /// No description provided for @rafiqHomeShareVerse.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الآية'**
+  String get rafiqHomeShareVerse;
+
+  /// No description provided for @rafiqHomeSurahChip.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name}'**
+  String rafiqHomeSurahChip(String name);
+
+  /// No description provided for @rafiqHomeVerseChip.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية {verse}'**
+  String rafiqHomeVerseChip(int verse);
+
+  /// No description provided for @rafiqHomePageChip.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {page}'**
+  String rafiqHomePageChip(int page);
+
+  /// No description provided for @rafiqHomeAdhkarNotStartedYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تبدأ بعد'**
+  String get rafiqHomeAdhkarNotStartedYet;
 }
 
 class _AppLocalizationsDelegate
