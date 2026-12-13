@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -203,6 +204,58 @@ void main() {
       expect(find.bySemanticsLabel('الأذان يحترم وضع الصامت'), findsOneWidget);
 
       semantics.dispose();
+      await unmount(tester);
+    });
+
+    testWidgets('صوت مستورد يظهر بجانب المدمجة مع استيراد ومعاينة وحذف', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      // صوت مستورد موجود فعلًا: ملف في مجلد الأذان + بياناته.
+      final dir = AdhanSounds.testDirOverride!;
+      File('${dir.path}/user_1_1.mp3').writeAsBytesSync(List.filled(6000, 3));
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        UserAdhanSounds.prefsKey: jsonEncode([
+          {
+            'id': 'user_1_1',
+            'name': 'أذان مسجدنا',
+            'ext': 'mp3',
+            'bytes': 6000,
+            'addedMs': 1,
+          },
+        ]),
+        'prayer_muezzin_dhuhr': 'user_1_1',
+      });
+      UserAdhanSounds.resetCacheForTest();
+      // قراءة ملف الصوت IO حقيقي: تُحمَّل داخل runAsync قبل البناء،
+      // والشاشة تعرض الذاكرة فورًا ثم تتحقق من القرص.
+      await tester.runAsync(() => UserAdhanSounds.load(force: true));
+      await pumpHub(tester, const Locale('ar', 'EG'));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 150)));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.scrollUntilVisible(find.text('أصواتي المستوردة'), 300);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('استيراد صوت أذان من جهازي'), findsOneWidget);
+      expect(find.textContaining('لا تدخل النسخة الاحتياطية'), findsOneWidget);
+      expect(
+        find.textContaining('مساحة أصوات الأذان على الجهاز'),
+        findsOneWidget,
+      );
+      // أزرار الصوت المستورد موسومة (tooltip = تسمية قارئ الشاشة،
+      // نفس نمط أزرار التنزيل والحذف في البطاقة).
+      expect(find.byTooltip('معاينة أذان مسجدنا'), findsOneWidget);
+      expect(find.byTooltip('إعادة تسمية أذان مسجدنا'), findsOneWidget);
+      expect(find.byTooltip('حذف أذان مسجدنا من الجهاز'), findsOneWidget);
+
+      // وفي بطاقة الصلاة يظهر اختيار الظهر باسم الصوت لا معرّفه.
+      await tester.scrollUntilVisible(find.text('الصلوات الخمس'), 300);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('أذان مسجدنا'), findsWidgets);
+
+      semantics.dispose();
+      UserAdhanSounds.resetCacheForTest();
       await unmount(tester);
     });
 

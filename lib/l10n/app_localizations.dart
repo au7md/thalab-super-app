@@ -4409,6 +4409,144 @@ abstract class AppLocalizations {
   /// **'تم حذف {name} من الجهاز'**
   String notifSoundDeleted(String name);
 
+  /// No description provided for @notifUserSoundsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصواتي المستوردة'**
+  String get notifUserSoundsTitle;
+
+  /// No description provided for @notifUserSoundsIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'استورد صوت أذان من جهازك وسيُحفظ داخل التطبيق ويظهر في قائمة المؤذن لكل صلاة. الأصوات المستوردة لا تدخل النسخة الاحتياطية، وحقوق استخدامها مسؤوليتك.'**
+  String get notifUserSoundsIntro;
+
+  /// No description provided for @notifUserSoundImport.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد صوت أذان من جهازي'**
+  String get notifUserSoundImport;
+
+  /// No description provided for @notifUserSoundDefaultName.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت أذان مستورد'**
+  String get notifUserSoundDefaultName;
+
+  /// No description provided for @notifUserSoundNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوتك المستورد • {size}'**
+  String notifUserSoundNote(String size);
+
+  /// No description provided for @notifUserSoundOptionNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوتك المستورد • {size}'**
+  String notifUserSoundOptionNote(String size);
+
+  /// No description provided for @notifSoundsStorageTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة أصوات الأذان على الجهاز: {size}'**
+  String notifSoundsStorageTotal(String size);
+
+  /// No description provided for @notifSizeMb.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} م.ب'**
+  String notifSizeMb(String size);
+
+  /// No description provided for @notifSizeKb.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} ك.ب'**
+  String notifSizeKb(String size);
+
+  /// No description provided for @notifSizeBytes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} بايت'**
+  String notifSizeBytes(String size);
+
+  /// No description provided for @notifUserSoundImported.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استيراد {name} — اختره من قائمة المؤذن لأي صلاة'**
+  String notifUserSoundImported(String name);
+
+  /// No description provided for @notifUserSoundRenamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إعادة التسمية إلى {name}'**
+  String notifUserSoundRenamed(String name);
+
+  /// No description provided for @notifUserSoundRenameTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تسمية {name}'**
+  String notifUserSoundRenameTooltip(String name);
+
+  /// No description provided for @notifUserSoundRenameTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الصوت'**
+  String get notifUserSoundRenameTitle;
+
+  /// No description provided for @notifUserSoundPreviewTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة {name}'**
+  String notifUserSoundPreviewTooltip(String name);
+
+  /// No description provided for @notifUserSoundDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {name}؟'**
+  String notifUserSoundDeleteTitle(String name);
+
+  /// No description provided for @notifUserSoundDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع لأذان الحرم المدمج.'**
+  String get notifUserSoundDeleteBody;
+
+  /// No description provided for @notifUserSoundErrUnsupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيغة غير مدعومة — اختر ملفًا صوتيًا بصيغة MP3 أو M4A أو AAC أو OGG أو WAV أو FLAC'**
+  String get notifUserSoundErrUnsupported;
+
+  /// No description provided for @notifUserSoundErrTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف أكبر من الحد المسموح ({max} م.ب)'**
+  String notifUserSoundErrTooLarge(String max);
+
+  /// No description provided for @notifUserSoundErrTooSmall.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف صغير جدًا أو تالف — اختر تسجيل أذان حقيقيًا'**
+  String get notifUserSoundErrTooSmall;
+
+  /// No description provided for @notifUserSoundErrTooMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت للحد الأقصى ({max} صوتًا مستوردًا) — احذف صوتًا أولًا'**
+  String notifUserSoundErrTooMany(String max);
+
+  /// No description provided for @notifUserSoundErrEmptyName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم لا يمكن أن يكون فارغًا'**
+  String get notifUserSoundErrEmptyName;
+
+  /// No description provided for @notifUserSoundErrFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر استيراد الصوت — جرّب ملفًا آخر'**
+  String get notifUserSoundErrFailed;
+
   /// No description provided for @notifPrayersSection.
   ///
   /// In ar, this message translates to:

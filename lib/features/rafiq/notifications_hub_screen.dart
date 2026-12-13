@@ -16,6 +16,7 @@ import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
+import '../more/vault2/vault2_picker.dart';
 
 /// مركز الإشعارات الموحد: كل تنبيهات رفيق في مكان واحد.
 /// يقرأ ويكتب نفس مفاتيح SharedPreferences اللي بتقراها الجدولة، فمفيش نسخ متكررة.
@@ -78,6 +79,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   /// الأصوات المتاحة على الجهاز، والتقدم لكل صوت بينزل دلوقتي.
   Set<String> _downloaded = {AdhanSounds.bundledId};
   final Map<String, double> _downloading = {};
+
+  /// أصوات الأذان المستوردة من المستخدم وحجم كل الأصوات على الجهاز.
+  List<UserAdhanSound> _userSounds = const [];
+  int _soundsStorageBytes = 0;
+  bool _importingUserSound = false;
   PrayerTimes? _pt;
   PrayerTimes? _ptTomorrow;
   Timer? _ticker;
@@ -90,6 +96,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   @override
   void initState() {
     super.initState();
+    // أصوات مستوردة معروفة من تحميل سابق تظهر فورًا بلا وميض،
+    // ثم _refreshDownloaded يتحقق من القرص ويحدّث.
+    _userSounds = UserAdhanSounds.cached;
+    _downloaded = {
+      AdhanSounds.bundledId,
+      ..._userSounds.map((u) => u.id),
+    };
     WidgetsBinding.instance.addObserver(this);
     _load();
     _refreshDiagnostics();
@@ -283,8 +296,197 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   }
 
   Future<void> _refreshDownloaded() async {
+    final user = await UserAdhanSounds.load(force: true);
     final set = await AdhanSounds.downloaded();
-    if (mounted) setState(() => _downloaded = set);
+    final storage = await AdhanSounds.downloadedBytes();
+    if (mounted) {
+      setState(() {
+        _userSounds = user;
+        _downloaded = set;
+        _soundsStorageBytes = storage;
+      });
+    }
+  }
+
+  /// خيارات المؤذن لصلاة: المدمجة/المنزَّلة كما هي، وبجانبها أصوات
+  /// المستخدم المستوردة (للفجر وباقي الصلوات على حد سواء).
+  List<MuezzinOption> _muezzinOptions(AppLocalizations l10n, String key) {
+    final base = key == 'fajr'
+        ? RafiqNotificationsService.fajrMuezzins
+        : RafiqNotificationsService.generalMuezzins;
+    return [
+      ...base,
+      for (final u in _userSounds)
+        MuezzinOption(
+          u.id,
+          u.name,
+          l10n.notifUserSoundOptionNote(_formatSize(l10n, u.bytes)),
+        ),
+    ];
+  }
+
+  String _formatSize(AppLocalizations l10n, int bytes) {
+    if (bytes >= 1024 * 1024) {
+      return l10n.notifSizeMb((bytes / (1024 * 1024)).toStringAsFixed(1));
+    }
+    if (bytes >= 1024) {
+      return l10n.notifSizeKb((bytes / 1024).toStringAsFixed(0));
+    }
+    return l10n.notifSizeBytes('$bytes');
+  }
+
+  String _userSoundError(AppLocalizations l10n, Object e) {
+    if (e is Vault2PickerException && e.code == 'too_large') {
+      return l10n.notifUserSoundErrTooLarge(
+        '${UserAdhanSounds.maxBytes ~/ (1024 * 1024)}',
+      );
+    }
+    if (e is UserAdhanException) {
+      return switch (e.error) {
+        UserAdhanError.unsupportedType => l10n.notifUserSoundErrUnsupported,
+        UserAdhanError.tooLarge => l10n.notifUserSoundErrTooLarge(
+          '${UserAdhanSounds.maxBytes ~/ (1024 * 1024)}',
+        ),
+        UserAdhanError.tooSmall => l10n.notifUserSoundErrTooSmall,
+        UserAdhanError.tooMany => l10n.notifUserSoundErrTooMany(
+          '${UserAdhanSounds.maxCount}',
+        ),
+        UserAdhanError.emptyName => l10n.notifUserSoundErrEmptyName,
+        UserAdhanError.notFound ||
+        UserAdhanError.copyFailed => l10n.notifUserSoundErrFailed,
+      };
+    }
+    return l10n.notifUserSoundErrFailed;
+  }
+
+  /// استيراد صوت أذان خاص عبر نافذة ملفات النظام (SAF بلا صلاحية
+  /// تخزين)، ثم نسخة داخل تخزين التطبيق — الأصل على الجهاز لا يُمس.
+  Future<void> _importUserSound() async {
+    if (_importingUserSound) return;
+    final l10n = AppLocalizations.of(context);
+    Haptics.selectionClick();
+    setState(() => _importingUserSound = true);
+    List<Vault2PickedFile> picked = const [];
+    try {
+      picked = await Vault2Picker.pick(
+        imagesOnly: false,
+        multiple: false,
+        mimeType: 'audio/*',
+        maxBytes: UserAdhanSounds.maxBytes,
+      );
+      if (picked.isEmpty || !mounted) return;
+      final file = picked.first;
+      final sound = await UserAdhanSounds.importFile(
+        sourcePath: file.path,
+        originalName: file.name,
+        mime: file.mime,
+        fallbackName: l10n.notifUserSoundDefaultName,
+      );
+      await _refreshDownloaded();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.notifUserSoundImported(sound.name))),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(_userSoundError(l10n, e))));
+    } finally {
+      await Vault2Picker.cleanup(picked);
+      if (mounted) setState(() => _importingUserSound = false);
+    }
+  }
+
+  Future<void> _renameUserSound(UserAdhanSound sound) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController(text: sound.name);
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: Text(l10n.notifUserSoundRenameTitle),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: UserAdhanSounds.maxNameLength,
+          textInputAction: TextInputAction.done,
+          decoration: InputDecoration(
+            labelText: l10n.notifUserSoundRenameTitle,
+          ),
+          onSubmitted: (v) => Navigator.of(dialogCtx).pop(v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(controller.text),
+            child: Text(l10n.commonSave),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (newName == null || !mounted) return;
+    try {
+      final renamed = await UserAdhanSounds.rename(sound.id, newName);
+      await _refreshDownloaded();
+      // الاسم الجديد لازم يوصل لنص إشعارات الأذان المجدولة.
+      await RafiqNotificationsService.instance.resyncFromSavedLocation();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.notifUserSoundRenamed(renamed.name))),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(_userSoundError(l10n, e))));
+    }
+  }
+
+  Future<void> _deleteUserSound(UserAdhanSound sound) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: Text(l10n.notifUserSoundDeleteTitle(sound.name)),
+        content: Text(l10n.notifUserSoundDeleteBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(true),
+            child: Text(l10n.commonDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    if (_previewing == sound.id) {
+      await RafiqNotificationsService.instance.nativeAction('stop');
+      if (mounted) setState(() => _previewing = null);
+    }
+    await UserAdhanSounds.delete(sound.id);
+    // أي صلاة كانت تستخدمه ترجع للمدمج صراحة، لا اختيار معلّق.
+    final prefs = await SharedPreferences.getInstance();
+    for (final prayer in _prayers) {
+      if (_muezzin[prayer.key] == sound.id) {
+        _muezzin[prayer.key] = AdhanSounds.bundledId;
+        await prefs.setString(
+          'prayer_muezzin_${prayer.key}',
+          AdhanSounds.bundledId,
+        );
+      }
+    }
+    await _refreshDownloaded();
+    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.notifSoundDeleted(sound.name))));
   }
 
   /// ينزّل صوت أذان ويتحقق من بصمته، وبعدها يعيد جدولة التنبيهات
@@ -432,10 +634,124 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           ),
           const SizedBox(height: 6),
           for (final s in AdhanSounds.all) _soundTile(l10n, s),
+          const Divider(height: 24),
+          Text(
+            l10n.notifUserSoundsTitle,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.notifUserSoundsIntro,
+            style: TextStyle(
+              fontSize: 11.5,
+              height: 1.6,
+              color: thalabMuted(context),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              onPressed: _importingUserSound ? null : _importUserSound,
+              icon: _importingUserSound
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.audio_file_rounded),
+              label: Text(
+                l10n.notifUserSoundImport,
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+          for (final u in _userSounds) _userSoundTile(l10n, u),
+          const SizedBox(height: 8),
+          Text(
+            l10n.notifSoundsStorageTotal(
+              _formatSize(l10n, _soundsStorageBytes),
+            ),
+            style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+          ),
         ],
       ),
     );
   }
+
+  Widget _userSoundTile(AppLocalizations l10n, UserAdhanSound u) {
+    final previewing = _previewing == u.id;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.person_rounded,
+              size: 18,
+              color: ThalabTheme.foxOrange,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  u.name,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  l10n.notifUserSoundNote(_formatSize(l10n, u.bytes)),
+                  style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: previewing
+                ? l10n.notifPreviewStop
+                : l10n.notifUserSoundPreviewTooltip(u.name),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _previewMuezzin('', u.id),
+            icon: Icon(
+              previewing
+                  ? Icons.stop_circle_rounded
+                  : Icons.play_circle_outline_rounded,
+              size: 22,
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.notifUserSoundRenameTooltip(u.name),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _renameUserSound(u),
+            icon: const Icon(Icons.edit_outlined, size: 20),
+          ),
+          IconButton(
+            tooltip: l10n.notifSoundDeleteTooltip(u.name),
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _deleteUserSound(u),
+            icon: const Icon(Icons.delete_outline_rounded, size: 20),
+          ),
+        ],
+      ),
+    );
+  }
+
 
   Future<void> _previewMuezzin(String key, String muezzinId) async {
     final l10n = AppLocalizations.of(context);
@@ -889,9 +1205,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final theme = Theme.of(context);
     final on = _adhan[p.key] == true && _master;
     final isNext = _nextPrayerKey() == p.key;
-    final muezzins = p.key == 'fajr'
-        ? RafiqNotificationsService.fajrMuezzins
-        : RafiqNotificationsService.generalMuezzins;
+    final muezzins = _muezzinOptions(l10n, p.key);
     final currentMuezzin = muezzins.any((m) => m.id == _muezzin[p.key])
         ? _muezzin[p.key]!
         : muezzins.first.id;
@@ -1031,9 +1345,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   /// شيت التخصيص: المؤذن + التنبيه قبل + الإقامة + معاينة، في مكان واحد بدل تمدد الكارت.
   Future<void> _openPrayerSheet(AppLocalizations l10n, _PrayerSpec p) async {
-    final muezzins = p.key == 'fajr'
-        ? RafiqNotificationsService.fajrMuezzins
-        : RafiqNotificationsService.generalMuezzins;
+    final muezzins = _muezzinOptions(l10n, p.key);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -1084,7 +1396,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                         changed();
                         // الصوت مش على الجهاز؟ ننزّله فوراً؛ لحد ما يخلص
                         // الأذان بيشتغل بالمدمج.
-                        if (v != 'default' && !_downloaded.contains(v)) {
+                        if (v != 'default' &&
+                            !UserAdhanSounds.isUserId(v) &&
+                            !_downloaded.contains(v)) {
                           _downloadSound(v, onTick: changed);
                         }
                       },

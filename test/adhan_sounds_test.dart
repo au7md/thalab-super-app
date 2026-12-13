@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/adhan_sounds.dart';
 
 void main() {
@@ -9,10 +10,15 @@ void main() {
   setUp(() async {
     tmp = await Directory.systemTemp.createTemp('adhan_sounds_test');
     AdhanSounds.testDirOverride = tmp;
+    // عزل عن أصوات مستوردة من ملفات اختبار أخرى تعمل بالتوازي:
+    // downloadedBytes يجمعها بحق، فلا بد من تفضيلات فارغة هنا.
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    UserAdhanSounds.resetCacheForTest();
   });
 
   tearDown(() async {
     AdhanSounds.testDirOverride = null;
+    UserAdhanSounds.resetCacheForTest();
     if (await tmp.exists()) await tmp.delete(recursive: true);
   });
 

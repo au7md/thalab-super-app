@@ -40,6 +40,29 @@ private const val BUNDLED_ADHAN = "haram"
 // نغمة إشعار قصيرة، لا الأذان الكامل.
 private const val DEFAULT_SOUND = "__default__"
 
+/**
+ * امتدادات ملفات الأذان على الجهاز: المنزَّلة mp3 دائمًا، والمستوردة
+ * من المستخدم بصيغتها الحقيقية (نفس قائمة UserAdhanSounds في Dart).
+ */
+private val ADHAN_FILE_EXTENSIONS = listOf("mp3", "m4a", "aac", "ogg", "wav", "flac")
+
+/**
+ * ملف صوت أذان على الجهاز لمعرّف مؤذن، أو null. المعرّف يأتي من
+ * إعدادات محفوظة/نسخة مستوردة، فأي معرّف فيه فواصل مسار يُرفض حتى
+ * لا يقرأ التشغيل ملفًا خارج مجلد الأذان.
+ */
+private fun adhanFileOnDevice(filesDir: File, muezzin: String): File? {
+    if (muezzin.isEmpty() || muezzin.contains('/') || muezzin.contains('\\') ||
+        muezzin.contains("..")
+    ) return null
+    val dir = File(filesDir, "adhan")
+    for (ext in ADHAN_FILE_EXTENSIONS) {
+        val f = File(dir, muezzin + "." + ext)
+        if (f.exists() && f.length() > 0L) return f
+    }
+    return null
+}
+
 // =============================================================================
 // نظام الأذان الأصلي (Native): منبه دقيق -> مستقبل -> خدمة أمامية تشغّل الصوت.
 // يحترم وضع الصامت/الاهتزاز عبر AudioManager.ringerMode وقناة الإشعارات.
@@ -402,7 +425,8 @@ class AdhanService : Service() {
     /**
      * يحدد مصدر صوت الأذان بالترتيب:
      * 0) اختيار «تنبيه النظام الافتراضي» الصريح: نغمة إشعار قصيرة
-     * 1) ملف منزَّل عند الطلب في filesDir/adhan/<id>.mp3 (البند 9)
+     * 1) ملف على الجهاز في filesDir/adhan/<id>.<ext>: منزَّل عند
+     *    الطلب (mp3) أو مستورد من المستخدم بصيغته الحقيقية
      * 2) مورد مدمج في res/raw (الصوت الافتراضي المدمج، أو أي صوت قديم متبقٍ)
      * 3) الصوت المدمج الافتراضي دايماً كضمان — الأذان مايغيبش أبداً
      * بيرجع false لو مفيش أي مصدر، وساعتها بيتشغّل نغمة النظام.
@@ -421,13 +445,14 @@ class AdhanService : Service() {
             }
         }
         if (muezzin.isNotEmpty()) {
-            val file = File(File(filesDir, "adhan"), muezzin + ".mp3")
-            if (file.exists() && file.length() > 0L) {
+            // منزَّل عند الطلب أو مستورد من المستخدم — نفس المجلد.
+            val file = adhanFileOnDevice(filesDir, muezzin)
+            if (file != null) {
                 try {
                     mp.setDataSource(file.absolutePath)
                     return true
                 } catch (e: Exception) {
-                    Log.w(TAG, "downloaded adhan unreadable: " + file.absolutePath, e)
+                    Log.w(TAG, "adhan file unreadable: " + file.absolutePath, e)
                     resetPlayer(mp, attrs)
                 }
             }
@@ -647,8 +672,7 @@ object AdhanChannel {
         val files = HashMap<String, Boolean>()
         muezzinIds.forEach {
             raw[it] = ctx.resources.getIdentifier(it, "raw", ctx.packageName) != 0
-            val f = File(File(ctx.filesDir, "adhan"), it + ".mp3")
-            files[it] = f.exists() && f.length() > 0L
+            files[it] = adhanFileOnDevice(ctx.filesDir, it) != null
         }
         out["rawFound"] = raw
         out["fileFound"] = files
