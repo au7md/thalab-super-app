@@ -2854,6 +2854,246 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم تبدأ بعد'**
   String get rafiqHomeAdhkarNotStartedYet;
+
+  /// No description provided for @galleryViewerShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get galleryViewerShare;
+
+  /// No description provided for @galleryViewerShareOriginal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الأصل'**
+  String get galleryViewerShareOriginal;
+
+  /// No description provided for @galleryViewerShareOriginalSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف كما هو، وقد يحتوي بيانات الموقع والجهاز وتاريخ الالتقاط'**
+  String get galleryViewerShareOriginalSub;
+
+  /// No description provided for @galleryViewerShareSafe.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة آمنة بدون بيانات الموقع'**
+  String get galleryViewerShareSafe;
+
+  /// No description provided for @galleryViewerShareSafeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة جديدة بلا موقع ولا بيانات وصفية، بجودة عالية قريبة من الأصل'**
+  String get galleryViewerShareSafeSub;
+
+  /// No description provided for @galleryViewerShareSafeUnavailableVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاحة للفيديو: لا يمكن نزع بياناته داخل التطبيق، فانتبه قبل مشاركة الأصل'**
+  String get galleryViewerShareSafeUnavailableVideo;
+
+  /// No description provided for @galleryViewerShareSafeUnavailableGif.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاحة للصور المتحركة حتى لا تفقد حركتها'**
+  String get galleryViewerShareSafeUnavailableGif;
+
+  /// No description provided for @galleryViewerSharePreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري تجهيز النسخة الآمنة…'**
+  String get galleryViewerSharePreparing;
+
+  /// No description provided for @galleryViewerShareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تجهيز الملف للمشاركة'**
+  String get galleryViewerShareFailed;
+
+  /// No description provided for @galleryViewerShareSafeFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تجهيز النسخة الآمنة، ولم يُشارك الأصل'**
+  String get galleryViewerShareSafeFailed;
+
+  /// No description provided for @galleryViewerInfoTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الملف'**
+  String get galleryViewerInfoTitle;
+
+  /// No description provided for @galleryViewerInfoName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get galleryViewerInfoName;
+
+  /// No description provided for @galleryViewerInfoType.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get galleryViewerInfoType;
+
+  /// No description provided for @galleryViewerInfoTypeImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة'**
+  String get galleryViewerInfoTypeImage;
+
+  /// No description provided for @galleryViewerInfoTypeVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو'**
+  String get galleryViewerInfoTypeVideo;
+
+  /// No description provided for @galleryViewerInfoDimensions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأبعاد'**
+  String get galleryViewerInfoDimensions;
+
+  /// No description provided for @galleryViewerInfoSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم'**
+  String get galleryViewerInfoSize;
+
+  /// No description provided for @galleryViewerInfoDuration.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة'**
+  String get galleryViewerInfoDuration;
+
+  /// No description provided for @galleryViewerInfoCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الإنشاء'**
+  String get galleryViewerInfoCreated;
+
+  /// No description provided for @galleryViewerInfoModified.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر تعديل'**
+  String get galleryViewerInfoModified;
+
+  /// No description provided for @galleryViewerInfoAlbum.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألبوم / المجلد'**
+  String get galleryViewerInfoAlbum;
+
+  /// No description provided for @galleryViewerInfoPath.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسار'**
+  String get galleryViewerInfoPath;
+
+  /// No description provided for @galleryViewerInfoLocationWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الملف يحتوي بيانات موقع في بياناته الوصفية — استخدم «المشاركة الآمنة» قبل إرساله'**
+  String get galleryViewerInfoLocationWarning;
+
+  /// No description provided for @galleryViewerInfoCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get galleryViewerInfoCopy;
+
+  /// No description provided for @galleryViewerInfoCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ'**
+  String get galleryViewerInfoCopied;
+
+  /// No description provided for @galleryViewerUnitByte.
+  ///
+  /// In ar, this message translates to:
+  /// **'بايت'**
+  String get galleryViewerUnitByte;
+
+  /// No description provided for @galleryViewerUnitKilobyte.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيلوبايت'**
+  String get galleryViewerUnitKilobyte;
+
+  /// No description provided for @galleryViewerUnitMegabyte.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميجابايت'**
+  String get galleryViewerUnitMegabyte;
+
+  /// No description provided for @galleryViewerUnitGigabyte.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيجابايت'**
+  String get galleryViewerUnitGigabyte;
+
+  /// No description provided for @galleryViewerMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get galleryViewerMore;
+
+  /// No description provided for @galleryViewerFavoriteAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة للمفضلة'**
+  String get galleryViewerFavoriteAdd;
+
+  /// No description provided for @galleryViewerFavoriteRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من المفضلة'**
+  String get galleryViewerFavoriteRemove;
+
+  /// No description provided for @galleryViewerEditPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'قص وتحرير الصورة'**
+  String get galleryViewerEditPhoto;
+
+  /// No description provided for @galleryViewerEditVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'قص وتحرير الفيديو'**
+  String get galleryViewerEditVideo;
+
+  /// No description provided for @galleryViewerUnlock.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لفتح القفل'**
+  String get galleryViewerUnlock;
+
+  /// No description provided for @galleryViewerPlay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل'**
+  String get galleryViewerPlay;
+
+  /// No description provided for @galleryViewerPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get galleryViewerPause;
+
+  /// No description provided for @galleryViewerSeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'موضع التشغيل'**
+  String get galleryViewerSeek;
+
+  /// No description provided for @galleryViewerPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة'**
+  String get galleryViewerPhoto;
+
+  /// No description provided for @galleryViewerCounter.
+  ///
+  /// In ar, this message translates to:
+  /// **'{current} من {total}'**
+  String galleryViewerCounter(int current, int total);
 }
 
 class _AppLocalizationsDelegate

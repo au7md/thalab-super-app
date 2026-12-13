@@ -1593,4 +1593,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rafiqHomeAdhkarNotStartedYet => 'Not started yet';
+
+  @override
+  String get galleryViewerShare => 'Share';
+
+  @override
+  String get galleryViewerShareOriginal => 'Share original';
+
+  @override
+  String get galleryViewerShareOriginalSub =>
+      'The file as-is; it may contain location, device and capture-time data';
+
+  @override
+  String get galleryViewerShareSafe => 'Safe share without location data';
+
+  @override
+  String get galleryViewerShareSafeSub =>
+      'A fresh copy with no location or metadata, at near-original quality';
+
+  @override
+  String get galleryViewerShareSafeUnavailableVideo =>
+      'Not available for video: its metadata can\'t be removed in-app, so take care before sharing the original';
+
+  @override
+  String get galleryViewerShareSafeUnavailableGif =>
+      'Not available for animated images, so they keep their motion';
+
+  @override
+  String get galleryViewerSharePreparing => 'Preparing the safe copy…';
+
+  @override
+  String get galleryViewerShareFailed =>
+      'Couldn\'t prepare the file for sharing';
+
+  @override
+  String get galleryViewerShareSafeFailed =>
+      'Couldn\'t prepare the safe copy; the original was not shared';
+
+  @override
+  String get galleryViewerInfoTitle => 'File details';
+
+  @override
+  String get galleryViewerInfoName => 'Name';
+
+  @override
+  String get galleryViewerInfoType => 'Type';
+
+  @override
+  String get galleryViewerInfoTypeImage => 'Image';
+
+  @override
+  String get galleryViewerInfoTypeVideo => 'Video';
+
+  @override
+  String get galleryViewerInfoDimensions => 'Dimensions';
+
+  @override
+  String get galleryViewerInfoSize => 'Size';
+
+  @override
+  String get galleryViewerInfoDuration => 'Duration';
+
+  @override
+  String get galleryViewerInfoCreated => 'Created';
+
+  @override
+  String get galleryViewerInfoModified => 'Last modified';
+
+  @override
+  String get galleryViewerInfoAlbum => 'Album / folder';
+
+  @override
+  String get galleryViewerInfoPath => 'Path';
+
+  @override
+  String get galleryViewerInfoLocationWarning =>
+      'This file contains location data in its metadata — use Safe share before sending it';
+
+  @override
+  String get galleryViewerInfoCopy => 'Copy';
+
+  @override
+  String get galleryViewerInfoCopied => 'Copied';
+
+  @override
+  String get galleryViewerUnitByte => 'bytes';
+
+  @override
+  String get galleryViewerUnitKilobyte => 'KB';
+
+  @override
+  String get galleryViewerUnitMegabyte => 'MB';
+
+  @override
+  String get galleryViewerUnitGigabyte => 'GB';
+
+  @override
+  String get galleryViewerMore => 'More';
+
+  @override
+  String get galleryViewerFavoriteAdd => 'Add to favorites';
+
+  @override
+  String get galleryViewerFavoriteRemove => 'Remove from favorites';
+
+  @override
+  String get galleryViewerEditPhoto => 'Crop and edit photo';
+
+  @override
+  String get galleryViewerEditVideo => 'Trim and edit video';
+
+  @override
+  String get galleryViewerUnlock => 'Tap to unlock';
+
+  @override
+  String get galleryViewerPlay => 'Play';
+
+  @override
+  String get galleryViewerPause => 'Pause';
+
+  @override
+  String get galleryViewerSeek => 'Playback position';
+
+  @override
+  String get galleryViewerPhoto => 'Photo';
+
+  @override
+  String galleryViewerCounter(int current, int total) {
+    return '$current of $total';
+  }
 }

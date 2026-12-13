@@ -847,7 +847,16 @@ class _ToolTabBtn extends StatelessWidget {
 class _InfoLine extends StatelessWidget {
   final String label;
   final String value;
-  const _InfoLine({required this.label, required this.value});
+
+  /// زر نسخ اختياري (لالاسم والمسار) بتسمية موطّنة من المستدعي.
+  final String? copyLabel;
+  final VoidCallback? onCopy;
+  const _InfoLine({
+    required this.label,
+    required this.value,
+    this.copyLabel,
+    this.onCopy,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -860,15 +869,23 @@ class _InfoLine extends StatelessWidget {
             width: 105,
             child: Text(
               '$label:',
-              style: const TextStyle(color: ThalabTheme.mutedSlate, fontSize: 13),
+              style:
+                  const TextStyle(color: ThalabTheme.mutedSlate, fontSize: 13),
             ),
           ),
           Expanded(
-            child: Text(
+            child: SelectableText(
               value,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
           ),
+          if (onCopy != null)
+            IconButton(
+              tooltip: copyLabel,
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.copy_rounded, size: 18),
+              onPressed: onCopy,
+            ),
         ],
       ),
     );

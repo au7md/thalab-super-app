@@ -1093,5 +1093,55 @@
       }
     }
   },
-  "rafiqHomeAdhkarNotStartedYet": "لم تبدأ بعد"
+  "rafiqHomeAdhkarNotStartedYet": "لم تبدأ بعد",
+  "galleryViewerShare": "مشاركة",
+  "galleryViewerShareOriginal": "مشاركة الأصل",
+  "galleryViewerShareOriginalSub": "الملف كما هو، وقد يحتوي بيانات الموقع والجهاز وتاريخ الالتقاط",
+  "galleryViewerShareSafe": "مشاركة آمنة بدون بيانات الموقع",
+  "galleryViewerShareSafeSub": "نسخة جديدة بلا موقع ولا بيانات وصفية، بجودة عالية قريبة من الأصل",
+  "galleryViewerShareSafeUnavailableVideo": "غير متاحة للفيديو: لا يمكن نزع بياناته داخل التطبيق، فانتبه قبل مشاركة الأصل",
+  "galleryViewerShareSafeUnavailableGif": "غير متاحة للصور المتحركة حتى لا تفقد حركتها",
+  "galleryViewerSharePreparing": "جاري تجهيز النسخة الآمنة…",
+  "galleryViewerShareFailed": "تعذّر تجهيز الملف للمشاركة",
+  "galleryViewerShareSafeFailed": "تعذّر تجهيز النسخة الآمنة، ولم يُشارك الأصل",
+  "galleryViewerInfoTitle": "تفاصيل الملف",
+  "galleryViewerInfoName": "الاسم",
+  "galleryViewerInfoType": "النوع",
+  "galleryViewerInfoTypeImage": "صورة",
+  "galleryViewerInfoTypeVideo": "فيديو",
+  "galleryViewerInfoDimensions": "الأبعاد",
+  "galleryViewerInfoSize": "الحجم",
+  "galleryViewerInfoDuration": "المدة",
+  "galleryViewerInfoCreated": "تاريخ الإنشاء",
+  "galleryViewerInfoModified": "آخر تعديل",
+  "galleryViewerInfoAlbum": "الألبوم / المجلد",
+  "galleryViewerInfoPath": "المسار",
+  "galleryViewerInfoLocationWarning": "هذا الملف يحتوي بيانات موقع في بياناته الوصفية — استخدم «المشاركة الآمنة» قبل إرساله",
+  "galleryViewerInfoCopy": "نسخ",
+  "galleryViewerInfoCopied": "تم النسخ",
+  "galleryViewerUnitByte": "بايت",
+  "galleryViewerUnitKilobyte": "كيلوبايت",
+  "galleryViewerUnitMegabyte": "ميجابايت",
+  "galleryViewerUnitGigabyte": "جيجابايت",
+  "galleryViewerMore": "المزيد",
+  "galleryViewerFavoriteAdd": "إضافة للمفضلة",
+  "galleryViewerFavoriteRemove": "إزالة من المفضلة",
+  "galleryViewerEditPhoto": "قص وتحرير الصورة",
+  "galleryViewerEditVideo": "قص وتحرير الفيديو",
+  "galleryViewerUnlock": "اضغط لفتح القفل",
+  "galleryViewerPlay": "تشغيل",
+  "galleryViewerPause": "إيقاف مؤقت",
+  "galleryViewerSeek": "موضع التشغيل",
+  "galleryViewerPhoto": "صورة",
+  "galleryViewerCounter": "{current} من {total}",
+  "@galleryViewerCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

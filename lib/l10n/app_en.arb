@@ -532,5 +532,55 @@
   "rafiqHomeSurahChip": "Surah {name}",
   "rafiqHomeVerseChip": "Verse {verse}",
   "rafiqHomePageChip": "Page {page}",
-  "rafiqHomeAdhkarNotStartedYet": "Not started yet"
+  "rafiqHomeAdhkarNotStartedYet": "Not started yet",
+  "galleryViewerShare": "Share",
+  "galleryViewerShareOriginal": "Share original",
+  "galleryViewerShareOriginalSub": "The file as-is; it may contain location, device and capture-time data",
+  "galleryViewerShareSafe": "Safe share without location data",
+  "galleryViewerShareSafeSub": "A fresh copy with no location or metadata, at near-original quality",
+  "galleryViewerShareSafeUnavailableVideo": "Not available for video: its metadata can't be removed in-app, so take care before sharing the original",
+  "galleryViewerShareSafeUnavailableGif": "Not available for animated images, so they keep their motion",
+  "galleryViewerSharePreparing": "Preparing the safe copy…",
+  "galleryViewerShareFailed": "Couldn't prepare the file for sharing",
+  "galleryViewerShareSafeFailed": "Couldn't prepare the safe copy; the original was not shared",
+  "galleryViewerInfoTitle": "File details",
+  "galleryViewerInfoName": "Name",
+  "galleryViewerInfoType": "Type",
+  "galleryViewerInfoTypeImage": "Image",
+  "galleryViewerInfoTypeVideo": "Video",
+  "galleryViewerInfoDimensions": "Dimensions",
+  "galleryViewerInfoSize": "Size",
+  "galleryViewerInfoDuration": "Duration",
+  "galleryViewerInfoCreated": "Created",
+  "galleryViewerInfoModified": "Last modified",
+  "galleryViewerInfoAlbum": "Album / folder",
+  "galleryViewerInfoPath": "Path",
+  "galleryViewerInfoLocationWarning": "This file contains location data in its metadata — use Safe share before sending it",
+  "galleryViewerInfoCopy": "Copy",
+  "galleryViewerInfoCopied": "Copied",
+  "galleryViewerUnitByte": "bytes",
+  "galleryViewerUnitKilobyte": "KB",
+  "galleryViewerUnitMegabyte": "MB",
+  "galleryViewerUnitGigabyte": "GB",
+  "galleryViewerMore": "More",
+  "galleryViewerFavoriteAdd": "Add to favorites",
+  "galleryViewerFavoriteRemove": "Remove from favorites",
+  "galleryViewerEditPhoto": "Crop and edit photo",
+  "galleryViewerEditVideo": "Trim and edit video",
+  "galleryViewerUnlock": "Tap to unlock",
+  "galleryViewerPlay": "Play",
+  "galleryViewerPause": "Pause",
+  "galleryViewerSeek": "Playback position",
+  "galleryViewerPhoto": "Photo",
+  "galleryViewerCounter": "{current} of {total}",
+  "@galleryViewerCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }
