@@ -73,6 +73,14 @@ const List<OfflineCityPreset> offlineCityPresets = [
     return '$h:$m $period';
   }
 
+  /// عدّاد تنازلي HH:MM:SS. السالب (لحظة دخول الوقت بين نبضتين) يُثبّت
+  /// عند الصفر بدل عرض دقائق ملتفّة مثل 00:59.
+  String formatCountdown(Duration d) {
+    final t = d.isNegative ? Duration.zero : d;
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(t.inHours)}:${two(t.inMinutes % 60)}:${two(t.inSeconds % 60)}';
+  }
+
   String arabicPrayerName(Prayer p) {
     switch (p) {
       case Prayer.fajr:

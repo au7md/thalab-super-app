@@ -12,6 +12,20 @@ class PrayerSettings {
   /// '' = تلقائي حسب الموقع (السلوك الأصلي).
   static String methodOverride = '';
 
+  /// مذهب حساب العصر: 'shafi' (الجمهور: شافعي/مالكي/حنبلي — الظل مثل
+  /// الشيء) وهو الافتراضي الأصلي، أو 'hanafi' (الحنفي — الظل مثلا الشيء).
+  /// مكتبة adhan تسمّي الأول Madhab.shafi والثاني Madhab.hanafi.
+  static String asrMadhab = 'shafi';
+
+  static Madhab get madhab =>
+      asrMadhab == 'hanafi' ? Madhab.hanafi : Madhab.shafi;
+
+  /// خيارات مذهب العصر: (مفتاح ثابت، الاسم بالعربي).
+  static const List<(String, String)> asrMadhabs = [
+    ('shafi', 'الجمهور — مثل الظل (شافعي، مالكي، حنبلي)'),
+    ('hanafi', 'الحنفي — مثلا الظل'),
+  ];
+
   /// تعديل بالدقايق لكل صلاة (سالب = قبل، موجب = بعد).
   static int fajrOffset = 0;
   static int sunriseOffset = 0;
@@ -52,6 +66,8 @@ class PrayerSettings {
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     methodOverride = prefs.getString('prayer_method') ?? '';
+    asrMadhab =
+        prefs.getString('prayer_asr_madhab') == 'hanafi' ? 'hanafi' : 'shafi';
     fajrOffset = prefs.getInt('prayer_offset_fajr') ?? 0;
     sunriseOffset = prefs.getInt('prayer_offset_sunrise') ?? 0;
     dhuhrOffset = prefs.getInt('prayer_offset_dhuhr') ?? 0;
@@ -64,6 +80,12 @@ class PrayerSettings {
     methodOverride = method;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('prayer_method', method);
+  }
+
+  static Future<void> setAsrMadhab(String value) async {
+    asrMadhab = value == 'hanafi' ? 'hanafi' : 'shafi';
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('prayer_asr_madhab', asrMadhab);
   }
 
   static Future<void> setOffset(String key, int minutes) async {
@@ -89,10 +111,12 @@ class PrayerSettings {
   static Future<void> resetAll() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('prayer_method');
+    await prefs.remove('prayer_asr_madhab');
     for (final k in offsetKeys) {
       await prefs.remove('prayer_offset_$k');
     }
     methodOverride = '';
+    asrMadhab = 'shafi';
     fajrOffset = sunriseOffset = dhuhrOffset = 0;
     asrOffset = maghribOffset = ishaOffset = 0;
   }
@@ -107,7 +131,9 @@ class PrayerSettings {
       );
 
   static bool get hasCustomisation =>
-      methodOverride.isNotEmpty || offsetKeys.any((k) => offsetFor(k) != 0);
+      methodOverride.isNotEmpty ||
+      asrMadhab != 'shafi' ||
+      offsetKeys.any((k) => offsetFor(k) != 0);
 
   /// طرق الحساب المتاحة للمستخدم: (مفتاح adhan، الاسم بالعربي).
   static const List<(String, String)> methods = [

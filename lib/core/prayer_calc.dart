@@ -18,7 +18,7 @@ CalculationParameters prayerParamsFor(double lat, double lng) {
     orElse: () => CalculationMethod.egyptian,
   );
   final params = method.getParameters();
-  params.madhab = Madhab.shafi;
+  params.madhab = PrayerSettings.madhab;
   // تعديل المستخدم لكل صلاة — بيسري على الشاشة والإشعارات والويدجت مع بعض.
   params.adjustments = PrayerSettings.adjustments;
   return params;
@@ -36,11 +36,15 @@ String _methodKeyFor(double lat, double lng) {
   return 'muslimworldleague';
 }
 
+/// مفتاح طريقة الحساب الفعلية المستخدمة (للعرض الموضعي في الواجهة).
+String activeMethodKey(double lat, double lng) =>
+    PrayerSettings.methodOverride.isNotEmpty
+        ? PrayerSettings.methodOverride
+        : _methodKeyFor(lat, lng);
+
 /// اسم طريقة الحساب الفعلية المستخدمة (للعرض في الإعدادات).
 String activeMethodLabel(double lat, double lng) {
-  final key = PrayerSettings.methodOverride.isNotEmpty
-      ? PrayerSettings.methodOverride
-      : _methodKeyFor(lat, lng);
+  final key = activeMethodKey(lat, lng);
   for (final m in PrayerSettings.methods) {
     if (m.$1 == key) return m.$2;
   }

@@ -8,6 +8,8 @@ import '../../core/app_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:adhan/adhan.dart';
 import '../../core/prayer_calc.dart';
+import '../../core/prayer_settings.dart';
+import '../../l10n/app_localizations.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -32,6 +34,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   PrayerTimes? _prayerTimes;
   Coordinates _coords = Coordinates(30.0444, 31.2357);
   String _locationLabel = 'القاهرة، مصر';
+
+  /// مصدر الإحداثيات المعروضة فعليًا، للإفصاح الصادق أسفل الموقع:
+  /// 'fallback' = القاهرة الافتراضية بلا موقع محفوظ، 'gps'، 'manual'.
+  String _locationSource = 'fallback';
+
+  /// يوم آخر حساب؛ الشاشة المفتوحة عبر منتصف الليل تعيد الحساب لليوم الجديد.
+  DateTime? _calcDay;
   bool _isLoadingLocation = false;
   int _hijriOffset = 0;
   Timer? _countdownTimer;
@@ -56,7 +65,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     super.initState();
     _initAllData();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      final now = DateTime.now();
+      final day = _calcDay;
+      if (day != null &&
+          (day.year != now.year || day.month != now.month || day.day != now.day)) {
+        _calculatePrayerTimes();
+      } else {
+        setState(() {});
+      }
     });
   }
 
@@ -82,6 +99,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     if (lat != null && lng != null) {
       _coords = Coordinates(lat, lng);
       _locationLabel = savedLocName ?? _nearestOfflineCityName(lat, lng);
+      _locationSource =
+          prefs.getString('saved_loc_mode') == 'GPS مباشر' ? 'gps' : 'manual';
     }
     _hijriOffset = offset;
 
@@ -108,8 +127,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   void _calculatePrayerTimes() {
     final params = prayerParamsFor(_coords.latitude, _coords.longitude);
-    params.madhab = Madhab.shafi;
-    final date = DateComponents.from(DateTime.now());
+    final now = DateTime.now();
+    _calcDay = DateTime(now.year, now.month, now.day);
+    final date = DateComponents.from(now);
     setState(() {
       _prayerTimes = PrayerTimes(_coords, date, params);
     });
@@ -117,7 +137,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   Future<void> _syncNotificationsNow() async {
     final params = prayerParamsFor(_coords.latitude, _coords.longitude);
-    params.madhab = Madhab.shafi;
     await RafiqNotificationsService.instance.syncAllScheduledNotifications(
       lat: _coords.latitude,
       lng: _coords.longitude,
@@ -140,6 +159,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     setState(() {
       _coords = Coordinates(lat, lng);
       _locationLabel = label;
+      _locationSource = mode == 'GPS مباشر' ? 'gps' : 'manual';
     });
     _calculatePrayerTimes();
     await _syncNotificationsNow();
@@ -304,6 +324,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
         children: [
           _locationRow(),
+          const SizedBox(height: 8),
+          _calcDisclosure(),
           const SizedBox(height: 12),
           _buildDesignHero(pt, nextPrayer, nextTime, remaining),
           const SizedBox(height: 10),
@@ -311,7 +333,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'باقي ${_fmtRemaining(remaining)} على أذان ${_nextPrayerLabel(nextPrayer)}',
+                  'باقي ${formatCountdown(remaining)} على أذان ${_nextPrayerLabel(nextPrayer)}',
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
@@ -386,17 +408,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         Prayer.isha => 'العشاء',
       };
 
-  String _fmtRemaining(Duration d) {
-    final h = d.inHours.clamp(0, 99).toString().padLeft(2, "0");
-    final m = (d.inMinutes % 60).clamp(0, 59).toString().padLeft(2, "0");
-    return "$h:$m";
-  }
-
   Widget _locationRow() {
     return Row(
       children: [
         Expanded(
-          child: GestureDetector(
+          child: Semantics(
+            button: true,
+            label: AppLocalizations.of(context)
+                .prayerPickLocationSemantics(_locationLabel),
+            child: GestureDetector(
             onTap: _openLocationSelectorSheet,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -421,10 +441,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 ],
               ),
             ),
+            ),
           ),
         ),
         const SizedBox(width: 10),
-        GestureDetector(
+        Semantics(
+          button: true,
+          enabled: !_isLoadingLocation,
+          label: AppLocalizations.of(context).prayerUseGpsSemantics,
+          child: GestureDetector(
           onTap: _isLoadingLocation ? null : () => _updateLocationOnline(),
           child: Container(
             padding: const EdgeInsets.all(11),
@@ -433,6 +458,57 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.my_location_rounded, color: Color(0xFFEA580C), size: 20),
+          ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// إفصاح صادق: مصدر الموقع الفعلي + طريقة الحساب الفعلية + مذهب العصر،
+  /// حتى لا يظن المستخدم أن مواقيت القاهرة الافتراضية هي مواقيت مدينته.
+  Widget _calcDisclosure() {
+    final l10n = AppLocalizations.of(context);
+    final method = switch (activeMethodKey(_coords.latitude, _coords.longitude)) {
+      'egyptian' => l10n.methodEgyptian,
+      'ummalqura' => l10n.methodUmmAlQura,
+      'muslimworldleague' => l10n.methodMuslimWorldLeague,
+      'karachi' => l10n.methodKarachi,
+      'dubai' => l10n.methodDubai,
+      'kuwait' => l10n.methodKuwait,
+      'qatar' => l10n.methodQatar,
+      'turkey' => l10n.methodTurkey,
+      'northamerica' => l10n.methodNorthAmerica,
+      _ => activeMethodLabel(_coords.latitude, _coords.longitude),
+    };
+    final madhab = PrayerSettings.asrMadhab == 'hanafi'
+        ? l10n.asrMadhabHanafi
+        : l10n.asrMadhabShafi;
+    final isFallback = _locationSource == 'fallback';
+    final source = switch (_locationSource) {
+      'gps' => l10n.prayerLocationSourceGps,
+      'manual' => l10n.prayerLocationSourceManual,
+      _ => l10n.prayerLocationFallback,
+    };
+    final color = isFallback ? const Color(0xFFD97706) : thalabMuted(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          isFallback ? Icons.info_outline_rounded : Icons.calculate_outlined,
+          size: 14,
+          color: color,
+        ),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Text(
+            '$source\n${l10n.prayerCalcDisclosure(method, madhab)}',
+            style: TextStyle(
+              fontSize: 11,
+              height: 1.5,
+              fontWeight: isFallback ? FontWeight.w700 : FontWeight.w500,
+              color: color,
+            ),
           ),
         ),
       ],
@@ -488,10 +564,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   ),
                 ),
                 Flexible(
-                  child: FittedBox(
+                  child: Semantics(
+                    label: AppLocalizations.of(context).prayerNextSemantics(
+                      _nextPrayerLabel(nextPrayer),
+                      formatPrayerTime(nextTime),
+                    ),
+                    child: ExcludeSemantics(
+                      child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    _fmtRemaining(remaining),
+                    formatCountdown(remaining),
                     maxLines: 1,
                     style: const TextStyle(
                       color: Colors.white,
@@ -500,7 +582,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       letterSpacing: 1,
                     ),
                   ),
-                ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -823,7 +907,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               child: _naflCard(
                 'الوتر',
                 'بعد العشاء حتى الفجر',
-                '${formatPrayerTime(pt?.isha)} – ${formatPrayerTime(pt?.fajr)}',
+                '${formatPrayerTime(pt?.isha)} – ${formatPrayerTime(pt == null ? null : tomorrowFajr(pt, DateTime.now()))}',
                 Icons.bedtime_rounded,
                 const Color(0xFF6B2D7A),
               ),

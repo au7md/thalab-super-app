@@ -118,7 +118,6 @@ class _RafiqTabState extends State<RafiqTab> {
     final locLabel = prefs.getString('saved_loc_name') ?? 'القاهرة، مصر';
 
     final params = prayerParamsFor(lat, lng);
-    params.madhab = Madhab.shafi;
     final pt = PrayerTimes(Coordinates(lat, lng), DateComponents.from(DateTime.now()), params);
 
     RafiqNotificationsService.instance.syncAllScheduledNotifications(

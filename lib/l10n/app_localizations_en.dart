@@ -936,4 +936,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recorderChaptersHint =>
       'Tap a chapter to jump to it, long-press to delete it';
+
+  @override
+  String get settingsAsrMadhab => 'Asr calculation school';
+
+  @override
+  String get asrMadhabShafi =>
+      'Majority — shadow ×1 (Shafi\'i, Maliki, Hanbali)';
+
+  @override
+  String get asrMadhabHanafi => 'Hanafi — shadow ×2';
+
+  @override
+  String prayerCalcDisclosure(String method, String madhab) {
+    return 'Calculation: $method • Asr: $madhab';
+  }
+
+  @override
+  String get prayerLocationFallback =>
+      'Default location (Cairo) — detect your location or pick your city for accurate times';
+
+  @override
+  String get prayerLocationSourceGps => 'Location source: live GPS';
+
+  @override
+  String get prayerLocationSourceManual =>
+      'Location source: manually picked city';
+
+  @override
+  String prayerPickLocationSemantics(String label) {
+    return 'Pick the prayer-times city, current: $label';
+  }
+
+  @override
+  String get prayerUseGpsSemantics => 'Detect location with GPS';
+
+  @override
+  String prayerNextSemantics(String name, String time) {
+    return 'Next prayer $name, adhan at $time';
+  }
 }

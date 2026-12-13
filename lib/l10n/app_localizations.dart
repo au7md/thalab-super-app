@@ -1768,6 +1768,66 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اضغط فصلًا للانتقال إليه، واضغطه مطولًا لحذفه'**
   String get recorderChaptersHint;
+
+  /// No description provided for @settingsAsrMadhab.
+  ///
+  /// In ar, this message translates to:
+  /// **'مذهب حساب العصر'**
+  String get settingsAsrMadhab;
+
+  /// No description provided for @asrMadhabShafi.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمهور — مثل الظل (شافعي، مالكي، حنبلي)'**
+  String get asrMadhabShafi;
+
+  /// No description provided for @asrMadhabHanafi.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحنفي — مثلا الظل'**
+  String get asrMadhabHanafi;
+
+  /// إفصاح أسفل موقع شاشة المواقيت: الطريقة الفعلية ومذهب العصر الفعلي
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الحساب: {method} • العصر: {madhab}'**
+  String prayerCalcDisclosure(String method, String madhab);
+
+  /// No description provided for @prayerLocationFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقع افتراضي (القاهرة) — حدّد موقعك أو اختر مدينتك لدقة المواقيت'**
+  String get prayerLocationFallback;
+
+  /// No description provided for @prayerLocationSourceGps.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصدر الموقع: GPS مباشر'**
+  String get prayerLocationSourceGps;
+
+  /// No description provided for @prayerLocationSourceManual.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصدر الموقع: مدينة مختارة يدويًا'**
+  String get prayerLocationSourceManual;
+
+  /// No description provided for @prayerPickLocationSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار مدينة المواقيت، الحالية: {label}'**
+  String prayerPickLocationSemantics(String label);
+
+  /// No description provided for @prayerUseGpsSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الموقع بـ GPS'**
+  String get prayerUseGpsSemantics;
+
+  /// No description provided for @prayerNextSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة القادمة {name}، موعد الأذان {time}'**
+  String prayerNextSemantics(String name, String time);
 }
 
 class _AppLocalizationsDelegate

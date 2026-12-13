@@ -8,6 +8,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     PrayerSettings.methodOverride = '';
+    PrayerSettings.asrMadhab = 'shafi';
     PrayerSettings.fajrOffset = 0;
     PrayerSettings.sunriseOffset = 0;
     PrayerSettings.dhuhrOffset = 0;
@@ -75,6 +76,25 @@ void main() {
     await PrayerSettings.load();
     expect(PrayerSettings.asrOffset, 0);
     expect(PrayerSettings.hasCustomisation, isFalse);
+  });
+
+  test('مذهب العصر: حفظ وتحميل وإعادة افتراضي', () async {
+    expect(PrayerSettings.hasCustomisation, isFalse);
+    await PrayerSettings.setAsrMadhab('hanafi');
+    expect(PrayerSettings.madhab, Madhab.hanafi);
+    expect(PrayerSettings.hasCustomisation, isTrue);
+    PrayerSettings.asrMadhab = 'shafi';
+    await PrayerSettings.load();
+    expect(PrayerSettings.asrMadhab, 'hanafi');
+    await PrayerSettings.resetAll();
+    await PrayerSettings.load();
+    expect(PrayerSettings.asrMadhab, 'shafi');
+    expect(PrayerSettings.hasCustomisation, isFalse);
+  });
+
+  test('قيمة مذهب غير معروفة تُخزّن كجمهور', () async {
+    await PrayerSettings.setAsrMadhab('bogus');
+    expect(PrayerSettings.asrMadhab, 'shafi');
   });
 
   test('التعديل محدود بـ±30 دقيقة', () async {

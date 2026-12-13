@@ -121,7 +121,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen> {
     final lat = prefs.getDouble('saved_lat') ?? prefs.getDouble('prayer_lat') ?? 30.0444;
     final lng = prefs.getDouble('saved_lng') ?? prefs.getDouble('prayer_lng') ?? 31.2357;
     final params = prayerParamsFor(lat, lng);
-    params.madhab = Madhab.shafi;
     final pt = PrayerTimes(Coordinates(lat, lng), DateComponents.from(DateTime.now()), params);
     if (mounted) setState(() => _pt = pt);
   }

@@ -493,5 +493,43 @@
       }
     }
   },
-  "recorderChaptersHint": "اضغط فصلًا للانتقال إليه، واضغطه مطولًا لحذفه"
+  "recorderChaptersHint": "اضغط فصلًا للانتقال إليه، واضغطه مطولًا لحذفه",
+  "settingsAsrMadhab": "مذهب حساب العصر",
+  "asrMadhabShafi": "الجمهور — مثل الظل (شافعي، مالكي، حنبلي)",
+  "asrMadhabHanafi": "الحنفي — مثلا الظل",
+  "prayerCalcDisclosure": "طريقة الحساب: {method} • العصر: {madhab}",
+  "@prayerCalcDisclosure": {
+    "description": "إفصاح أسفل موقع شاشة المواقيت: الطريقة الفعلية ومذهب العصر الفعلي",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "madhab": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerLocationFallback": "موقع افتراضي (القاهرة) — حدّد موقعك أو اختر مدينتك لدقة المواقيت",
+  "prayerLocationSourceGps": "مصدر الموقع: GPS مباشر",
+  "prayerLocationSourceManual": "مصدر الموقع: مدينة مختارة يدويًا",
+  "prayerPickLocationSemantics": "اختيار مدينة المواقيت، الحالية: {label}",
+  "@prayerPickLocationSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerUseGpsSemantics": "تحديد الموقع بـ GPS",
+  "prayerNextSemantics": "الصلاة القادمة {name}، موعد الأذان {time}",
+  "@prayerNextSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }
