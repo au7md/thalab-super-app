@@ -89,6 +89,14 @@ const Set<String> _vaultContentKeys = <String>{
 /// مناسبات «تقويمي الهجري الشخصي» (hijri_personal_events_v1) تدخل
 /// النسخة عمدًا: مناسبات اختارها المستخدم بلا أسرار وبلا إحداثيات —
 /// القرار كاملًا في hijri_personal.dart ومختبَر في backup_prefs_test.
+/// سجلّ «صلاتي» (prayer_journal_v1) يدخل افتراضيًا كبيانات عادة
+/// شخصية، لكن مفتاح الاستبعاد الصريح في شاشته
+/// (prayer_journal_backup_excluded) يمنع خروجه في النسخة ويمنع
+/// نسخة مستوردة من الكتابة فوق سجل الجهاز الحالي — القرار كاملًا
+/// في prayer_journal.dart ومختبَر في backup_prefs_test.
+/// رحلات «رفيق السفر» (travel_trips_v1) تدخل النسخة عمدًا: محطات
+/// اختارها المستخدم بإحداثيات مدوّرة ~110م كالأماكن المحفوظة —
+/// القرار كاملًا في travel_companion.dart ومختبَر.
 const Set<String> _deviceLocalKeys = <String>{
   'error_log_v1',
   'notif_last_error',
@@ -161,6 +169,12 @@ const Set<String> _audioIdListKeys = <String>{
   'audio_recent_ids',
 };
 
+/// عناصر «رفّ الصوتيات الطويلة» (audio_long_shelf_v1) تدخل النسخة
+/// عمدًا بلا تنقية: مواضع وعلامات بملاحظات المستخدم وسرعات،
+/// بمفاتيح اسم/مدة فقط بلا مسارات جهاز وبلا معرّفات MediaStore —
+/// تُحلّ على الجهاز الجديد بمطابقة مكتبته، وملاحظات العلامات نصّ
+/// المستخدم تخرج فقط داخل نسخته التي يصدّرها بنفسه (قرار كامل في
+/// long_audio_shelf.dart ومختبَر).
 /// محطات «محطة مكتبتي» (audio_library_radio_stations_v1) تدخل
 /// النسخة عمدًا بلا تنقية: قيمتها قواعد فقط (اسم + وضع + خلط +
 /// اسم فنان مختار عند وضع الفنان — اسم من بيانات مكتبة المستخدم
@@ -230,8 +244,11 @@ double _roundCoord3(double v) => (v * 1000).round() / 1000;
 /// يلتقط كل إعدادات التطبيق القابلة للنسخ.
 Map<String, dynamic> backupSnapshotPrefs(SharedPreferences prefs) {
   final out = <String, dynamic>{};
+  final journalExcluded =
+      prefs.getBool('prayer_journal_backup_excluded') ?? false;
   for (final key in prefs.getKeys()) {
     if (isBackupSecretKey(key)) continue;
+    if (journalExcluded && key == 'prayer_journal_v1') continue;
     var v = sanitizeAudioBackupValue(key, prefs.get(key));
     if (_roundedCoordKeys.contains(key) && v is double) {
       v = _roundCoord3(v);
@@ -253,9 +270,13 @@ Future<int> restoreBackupPrefs(
   Map<dynamic, dynamic> data,
 ) async {
   var applied = 0;
+  final journalExcluded =
+      prefs.getBool('prayer_journal_backup_excluded') ?? false;
   for (final entry in data.entries) {
     final key = '${entry.key}';
     if (isBackupSecretKey(key)) continue;
+    // استبعاد السجل قرار هذا الجهاز: نسخة قديمة لا تزرعه من جديد.
+    if (journalExcluded && key == 'prayer_journal_v1') continue;
     final v = sanitizeAudioBackupValue(key, entry.value);
     try {
       if (v is String) {

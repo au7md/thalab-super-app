@@ -27,6 +27,8 @@ import 'gallery_grouping.dart';
 import 'gallery_trash.dart';
 import 'gallery_trash_screen.dart';
 import 'gallery_collage_screen.dart';
+import 'gallery_compare.dart';
+import 'gallery_compare_screen.dart';
 import 'gallery_dupes.dart';
 import 'gallery_organize.dart';
 import 'gallery_smart_album_sheet.dart';
@@ -1020,7 +1022,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     }
   }
 
-  Future<void> _moveSelectedToTrash(List<AssetEntity> items) async {
+  Future<List<String>> _moveSelectedToTrash(List<AssetEntity> items) async {
     final l10n = AppLocalizations.of(context);
     List<String> trashed;
     try {
@@ -1028,13 +1030,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
     } catch (e) {
       debugPrint('moveToTrash: $e');
       _snack(l10n.galleryTrashUnsupported);
-      return;
+      return const <String>[];
     }
-    if (!mounted) return;
+    if (!mounted) return const <String>[];
     final outcome = bulkOutcome(items.map((a) => a.id).toList(), trashed);
     if (outcome.noneDone) {
       _snack(l10n.galleryTrashedNone);
-      return;
+      return const <String>[];
     }
     // نسجل فقط ما نقله النظام فعلًا، وإلا صارت الاستعادة وهمًا.
     final now = DateTime.now();
@@ -1053,6 +1055,31 @@ class _GalleryScreenState extends State<GalleryScreen> {
         ? l10n.galleryTrashedDone(outcome.done)
         : l10n.galleryTrashedPartial(outcome.done, outcome.remaining));
     _loadAssets(silent: true);
+    return outcome.doneIds;
+  }
+
+  /// «قارن وصفِّ» (G2) من التحديد المتعدد — ويعمل من فئة
+  /// المكررات بنفس الطريق لأن تحديدها هو التحديد نفسه. النقل
+  /// للسلة يمر بمسار المعرض القائم حصرًا.
+  Future<void> _openCompareCull() async {
+    final l10n = AppLocalizations.of(context);
+    final assets = _selected.values
+        .where((a) => a.type == AssetType.image)
+        .toList();
+    if (assets.length < 2) return;
+    if (assets.length > cullSessionCap) {
+      _snack(l10n.galleryCompareTooMany(cullSessionCap));
+    }
+    await Navigator.push<List<String>>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => GalleryCompareScreen(
+          assets: assets,
+          onTrash: _moveSelectedToTrash,
+        ),
+      ),
+    );
+    if (mounted) _clearSelection();
   }
 
   Future<void> _deleteSelectedForever(List<AssetEntity> items) async {
@@ -1352,6 +1379,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 );
                 if (mounted) _clearSelection();
               },
+            ),
+          if (_onlyImagesSelected && _selected.length >= 2)
+            IconButton(
+              tooltip: l10n.galleryCompareAction,
+              icon: Icon(Icons.compare_rounded,
+                  color: ThalabTheme.foxOrange),
+              onPressed: _openCompareCull,
             ),
           if (_onlyImagesSelected)
             IconButton(
