@@ -369,5 +369,100 @@
       }
     }
   },
-  "qrLocalNote": "يُنشأ الرمز على جهازك بالكامل، بلا إنترنت وبلا إرسال أي بيانات."
+  "qrLocalNote": "يُنشأ الرمز على جهازك بالكامل، بلا إنترنت وبلا إرسال أي بيانات.",
+  "qiblaTitle": "اتجاه القبلة",
+  "qiblaPickCityOffline": "اختيار المدينة أوفلاين",
+  "qiblaPickCityOfflineTitle": "اختيار المدينة أوفلاين للقبلة",
+  "qiblaRefreshGps": "تحديث الموقع (GPS)",
+  "qiblaEnableGps": "يرجى تفعيل الموقع (GPS) أو اختيار مدينتك من القائمة",
+  "qiblaSavedLocation": "موقعك المحفوظ",
+  "qiblaCurrentLocation": "موقعك الحالي ({coords})",
+  "@qiblaCurrentLocation": {
+    "placeholders": {
+      "coords": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaAngleFromNorth": "زاوية القبلة: {angle}° من الشمال ({direction})",
+  "@qiblaAngleFromNorth": {
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaAligned": "أنت الآن باتجاه الكعبة المشرفة تماماً ✓",
+  "qiblaTurnRight": "أدِر الهاتف لليمين بمقدار {degrees}°",
+  "@qiblaTurnRight": {
+    "placeholders": {
+      "degrees": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaTurnLeft": "أدِر الهاتف لليسار بمقدار {degrees}°",
+  "@qiblaTurnLeft": {
+    "placeholders": {
+      "degrees": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaAngleLabel": "زاوية القبلة",
+  "qiblaDistanceLabel": "المسافة للكعبة",
+  "qiblaDistanceKm": "{km} كم",
+  "@qiblaDistanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaLowAccuracy": "دقة الحساس المغناطيسي منخفضة؛ حرّك الهاتف في الهواء على شكل رقم 8 لمعايرة البوصلة.",
+  "qiblaAccuracyLabel": "دقة البوصلة ±{degrees}°",
+  "@qiblaAccuracyLabel": {
+    "placeholders": {
+      "degrees": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaHint": "ضع الهاتف أفقياً بعيداً عن المعادن وأدِره حتى ينطبق رمز الكعبة مع المؤشر العلوي ويهتز الهاتف",
+  "qiblaNoCompassTitle": "لا توجد بوصلة متاحة",
+  "qiblaNoCompassBody": "جهازك لا يرسل قراءة بوصلة، فلا يمكن تتبّع دوران الهاتف. اتجاه القبلة من موقعك هو {angle}° من الشمال، أي نحو {direction}. حدّد الشمال ببوصلة خارجية أو بمعلم معروف، ثم أدِر بمقدار الزاوية باتجاه عقارب الساعة.",
+  "@qiblaNoCompassBody": {
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaCalibrateTitle": "معايرة البوصلة",
+  "qiblaCalibrateBody": "إذا بدا الاتجاه غير مستقر: ابتعد عن المعادن والمغناطيس والأجهزة الكهربائية، وحرّك الهاتف في الهواء على شكل رقم 8 عدة مرات، ثم ضعه أفقياً وانتظر ثبات القراءة.",
+  "qiblaDirN": "الشمال",
+  "qiblaDirNE": "الشمال الشرقي",
+  "qiblaDirE": "الشرق",
+  "qiblaDirSE": "الجنوب الشرقي",
+  "qiblaDirS": "الجنوب",
+  "qiblaDirSW": "الجنوب الغربي",
+  "qiblaDirW": "الغرب",
+  "qiblaDirNW": "الشمال الغربي",
+  "qiblaDialSemantics": "بوصلة القبلة: زاوية القبلة {angle} درجة نحو {direction}",
+  "@qiblaDialSemantics": {
+    "placeholders": {
+      "angle": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  }
 }

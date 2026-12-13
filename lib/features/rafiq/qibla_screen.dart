@@ -5,13 +5,14 @@ import 'dart:math' as math;
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../../core/haptics.dart';
-import 'package:adhan/adhan.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/theme.dart';
+import '../../core/qibla_math.dart';
 import '../../core/ui_kit.dart';
+import '../../l10n/app_localizations.dart';
 
 class QiblaScreen extends StatefulWidget {
   const QiblaScreen({super.key});
@@ -21,18 +22,20 @@ class QiblaScreen extends StatefulWidget {
 }
 
 class _QiblaScreenState extends State<QiblaScreen> {
-  Coordinates _coords = Coordinates(30.0444, 31.2357);
+  double _lat = 30.0444;
+  double _lng = 31.2357;
   String _locationLabel = 'القاهرة، مصر';
   bool _isUpdating = false;
   bool _wasAligned = false;
+
+  /// Smoothed compass heading; raw magnetometer readings jitter several
+  /// degrees, which made the dial shake and the aligned state flicker.
+  double? _smoothedHeading;
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
   Color get _innerBg => Theme.of(context).scaffoldBackgroundColor;
   Color get _textColor => _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
-
-  static const double _kaabaLat = 21.422487;
-  static const double _kaabaLng = 39.826206;
 
   static const List<({String name, double lat, double lng})> _quickCities = [
     (name: 'القاهرة، مصر', lat: 30.0444, lng: 31.2357),
@@ -63,25 +66,16 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
     if (lat != null && lng != null && mounted) {
       setState(() {
-        _coords = Coordinates(lat, lng);
-        _locationLabel = locName ?? 'موقعك المحفوظ';
+        _lat = lat;
+        _lng = lng;
+        _locationLabel = locName ??
+            (mounted
+                ? AppLocalizations.of(context).qiblaSavedLocation
+                : 'موقعك المحفوظ');
       });
     } else {
       _refreshLocation();
     }
-  }
-
-  double _distanceToKaabaKm(double lat1, double lng1) {
-    const double r = 6371.0;
-    final dLat = (_kaabaLat - lat1) * math.pi / 180.0;
-    final dLng = (_kaabaLng - lng1) * math.pi / 180.0;
-    final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
-        math.cos(lat1 * math.pi / 180.0) *
-            math.cos(_kaabaLat * math.pi / 180.0) *
-            math.sin(dLng / 2) *
-            math.sin(dLng / 2);
-    final c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
-    return r * c;
   }
 
   Future<void> _refreshLocation() async {
@@ -92,8 +86,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
       if (!serviceEnabled) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('يرجى تفعيل الموقع (GPS) أو اختيار مدينتك من القائمة'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context).qiblaEnableGps),
             ),
           );
         }
@@ -118,17 +112,22 @@ class _QiblaScreenState extends State<QiblaScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setDouble('saved_lat', pos.latitude);
       await prefs.setDouble('saved_lng', pos.longitude);
+      final coordsText =
+          '${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)}';
       await prefs.setString(
         'saved_loc_name',
-        'موقعك الحالي (${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)})',
+        mounted
+            ? AppLocalizations.of(context).qiblaCurrentLocation(coordsText)
+            : coordsText,
       );
       await prefs.setString('saved_loc_mode', 'GPS مباشر');
 
       if (mounted) {
         setState(() {
-          _coords = Coordinates(pos.latitude, pos.longitude);
+          _lat = pos.latitude;
+          _lng = pos.longitude;
           _locationLabel =
-              'موقعك الحالي (${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)})';
+              AppLocalizations.of(context).qiblaCurrentLocation(coordsText);
         });
       }
     } catch (e) {
@@ -151,8 +150,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'اختيار المدينة أوفلاين للقبلة',
+            Text(
+              AppLocalizations.of(context).qiblaPickCityOfflineTitle,
               style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
@@ -176,7 +175,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       await prefs.setString('saved_loc_mode', 'أوفلاين');
                       if (mounted) {
                         setState(() {
-                          _coords = Coordinates(c.lat, c.lng);
+                          _lat = c.lat;
+                          _lng = c.lng;
                           _locationLabel = c.name;
                         });
                       }
@@ -192,22 +192,80 @@ class _QiblaScreenState extends State<QiblaScreen> {
     );
   }
 
+  String _directionName(AppLocalizations l10n, double bearing) {
+    switch (QiblaMath.cardinalSector(bearing)) {
+      case 0:
+        return l10n.qiblaDirN;
+      case 1:
+        return l10n.qiblaDirNE;
+      case 2:
+        return l10n.qiblaDirE;
+      case 3:
+        return l10n.qiblaDirSE;
+      case 4:
+        return l10n.qiblaDirS;
+      case 5:
+        return l10n.qiblaDirSW;
+      case 6:
+        return l10n.qiblaDirW;
+      default:
+        return l10n.qiblaDirNW;
+    }
+  }
+
+  void _openCalibrationSheet() {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: _cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.compass_calibration_rounded,
+                    color: ThalabTheme.foxOrange),
+                const SizedBox(width: 10),
+                Text(
+                  l10n.qiblaCalibrateTitle,
+                  style: const TextStyle(
+                      fontSize: 16.5, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(l10n.qiblaCalibrateBody,
+                style: const TextStyle(fontSize: 13.5, height: 1.6)),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final qiblaDirection = Qibla(_coords).direction;
-    final distanceKm = _distanceToKaabaKm(_coords.latitude, _coords.longitude);
+    final l10n = AppLocalizations.of(context);
+    final qiblaDirection = QiblaMath.qiblaBearing(_lat, _lng);
+    final distanceKm = QiblaMath.distanceToKaabaKm(_lat, _lng);
+    final directionName = _directionName(l10n, qiblaDirection);
 
     return Scaffold(backgroundColor: Colors.transparent, 
       appBar: AppBar(
-        title: const Text('اتجاه القبلة'),
+        title: Text(l10n.qiblaTitle),
         actions: [
           IconButton(
-            tooltip: 'اختيار المدينة أوفلاين',
+            tooltip: l10n.qiblaPickCityOffline,
             icon: Icon(Icons.edit_location_alt_rounded, color: ThalabTheme.foxOrange),
             onPressed: _openCityPickerSheet,
           ),
           IconButton(
-            tooltip: 'تحديث الموقع (GPS)',
+            tooltip: l10n.qiblaRefreshGps,
             icon: _isUpdating
                 ? SizedBox(
                     width: 18,
@@ -217,22 +275,38 @@ class _QiblaScreenState extends State<QiblaScreen> {
                 : Icon(Icons.my_location_rounded, color: ThalabTheme.foxOrange),
             onPressed: _refreshLocation,
           ),
+          IconButton(
+            tooltip: l10n.qiblaCalibrateTitle,
+            icon: Icon(Icons.compass_calibration_rounded,
+                color: ThalabTheme.foxOrange),
+            onPressed: _openCalibrationSheet,
+          ),
         ],
       ),
       body: StreamBuilder<CompassEvent>(
         stream: FlutterCompass.events,
         builder: (context, snapshot) {
           final hasCompass = snapshot.hasData && snapshot.data?.heading != null;
-          final heading = snapshot.data?.heading ?? 0.0;
+          final rawHeading = snapshot.data?.heading;
+          if (rawHeading != null) {
+            _smoothedHeading = _smoothedHeading == null
+                ? QiblaMath.normalize360(rawHeading)
+                : QiblaMath.smoothHeading(_smoothedHeading!, rawHeading, 0.25);
+          }
+          final heading = _smoothedHeading ?? 0.0;
           final accuracy = snapshot.data?.accuracy;
           final lowAccuracy = accuracy != null && accuracy > 25;
 
           final angleDiff = (qiblaDirection - heading) * (math.pi / 180);
-          final normalizedDiff = ((qiblaDirection - heading + 540) % 360) - 180;
-          final isAligned = hasCompass && normalizedDiff.abs() < 5.0;
+          final normalizedDiff =
+              QiblaMath.signedDiff(qiblaDirection, heading);
+          final isAligned =
+              hasCompass && QiblaMath.isAligned(qiblaDirection, heading);
 
           if (isAligned && !_wasAligned) {
-            Haptics.mediumImpact();
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) Haptics.mediumImpact();
+            });
           }
           _wasAligned = isAligned;
 
@@ -272,8 +346,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'اتجاه القبلة',
+                                  Text(
+                                    l10n.qiblaTitle,
                                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                                   ),
                                   const SizedBox(height: 3),
@@ -317,7 +391,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   ),
                   const SizedBox(height: 14),
 
-                  AnimatedContainer(
+                  Semantics(
+                    liveRegion: true,
+                    child: AnimatedContainer(
                     duration: const Duration(milliseconds: 250),
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                     decoration: BoxDecoration(
@@ -348,12 +424,16 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         Flexible(
                           child: Text(
                       !hasCompass
-                          ? 'زاوية القبلة: ${qiblaDirection.toStringAsFixed(1)}° من الشمال'
+                          ? l10n.qiblaAngleFromNorth(
+                              qiblaDirection.toStringAsFixed(1),
+                              directionName)
                           : isAligned
-                              ? 'أنت الآن باتجاه الكعبة المشرفة تماماً ✓'
+                              ? l10n.qiblaAligned
                               : normalizedDiff > 0
-                                  ? 'أدِر الهاتف لليمين بمقدار ${normalizedDiff.abs().toStringAsFixed(0)}°'
-                                  : 'أدِر الهاتف لليسار بمقدار ${normalizedDiff.abs().toStringAsFixed(0)}°',
+                                  ? l10n.qiblaTurnRight(
+                                      normalizedDiff.abs().toStringAsFixed(0))
+                                  : l10n.qiblaTurnLeft(
+                                      normalizedDiff.abs().toStringAsFixed(0)),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
@@ -363,10 +443,15 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         ),
                       ],
                     ),
+                    ),
                   ),
                   const SizedBox(height: 28),
 
-                  Stack(
+                  Semantics(
+                    label: l10n.qiblaDialSemantics(
+                        qiblaDirection.toStringAsFixed(0), directionName),
+                    child: ExcludeSemantics(
+                      child: Stack(
                     alignment: Alignment.center,
                     children: [
                       Positioned(
@@ -470,6 +555,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         ),
                       ),
                     ],
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 24),
 
@@ -478,7 +565,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       Expanded(
                         child: _QiblaInfoTile(
                           icon: Icons.explore_rounded,
-                          label: 'زاوية القبلة',
+                          label: l10n.qiblaAngleLabel,
                           value: '${qiblaDirection.toStringAsFixed(1)}°',
                         ),
                       ),
@@ -486,8 +573,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       Expanded(
                         child: _QiblaInfoTile(
                           icon: Icons.straighten_rounded,
-                          label: 'المسافة للكعبة',
-                          value: '${distanceKm.toStringAsFixed(0)} كم',
+                          label: l10n.qiblaDistanceLabel,
+                          value: l10n.qiblaDistanceKm(distanceKm.toStringAsFixed(0)),
                         ),
                       ),
                     ],
@@ -502,22 +589,68 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         color: Colors.amber.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(Icons.warning_amber_rounded, color: Colors.amber),
                           SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'دقة الحساس المغناطيسي منخفضة؛ حرّك الهاتف في الهواء على شكل رقم 8 لمعايرة البوصلة.',
-                              style: TextStyle(fontSize: 12),
+                              l10n.qiblaLowAccuracy,
+                              style: const TextStyle(fontSize: 12),
                             ),
                           ),
                         ],
                       ),
                     ),
 
+                  if (hasCompass && accuracy != null && !lowAccuracy)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        l10n.qiblaAccuracyLabel(
+                            accuracy.toStringAsFixed(0)),
+                        style: TextStyle(
+                            fontSize: 12, color: thalabMuted(context)),
+                      ),
+                    ),
+                  if (!hasCompass)
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: _cardBg,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                            color: ThalabTheme.foxOrange
+                                .withValues(alpha: 0.35)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.explore_off_rounded,
+                                  color: ThalabTheme.foxOrange, size: 20),
+                              const SizedBox(width: 8),
+                              Text(l10n.qiblaNoCompassTitle,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14)),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.qiblaNoCompassBody(
+                                qiblaDirection.toStringAsFixed(1),
+                                directionName),
+                            style:
+                                const TextStyle(fontSize: 12.5, height: 1.6),
+                          ),
+                        ],
+                      ),
+                    ),
                   Text(
-                    'ضع الهاتف أفقياً بعيداً عن المعادن وأدِره حتى ينطبق رمز الكعبة مع المؤشر العلوي ويهتز الهاتف',
+                    l10n.qiblaHint,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12.5, color: thalabMuted(context), height: 1.5),
                   ),
