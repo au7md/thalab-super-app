@@ -671,5 +671,30 @@
         "type": "String"
       }
     }
-  }
+  },
+  "locSheetTitle": "Set prayer location",
+  "locCurrentLabel": "Current location: {label}",
+  "locSourceGps": "Source: live GPS",
+  "locSourceManual": "Source: manually chosen city (offline)",
+  "locSourceFallback": "No saved location yet — times currently use default Cairo",
+  "locUseGps": "Detect my location via GPS",
+  "locGpsWorking": "Detecting your location…",
+  "locGpsServiceOff": "Location service is off on this device — turn it on or pick your city from the list",
+  "locGpsDenied": "Location permission denied — pick your city manually or allow permission and retry",
+  "locGpsDeniedForever": "Location permission is permanently denied — allow it in app settings or pick your city manually",
+  "locGpsFailed": "Automatic detection failed for now — your location is unchanged; retry or pick your city",
+  "locOpenLocationSettings": "Open location settings",
+  "locOpenAppSettings": "Open app settings",
+  "locSearchHint": "Search your governorate or city (offline)…",
+  "locSearchClear": "Clear search",
+  "locSavedPlaces": "My saved places",
+  "locSaveCurrent": "Save my current location to my places",
+  "locPlacesFull": "Saved places are full — remove one first",
+  "locStarAdd": "Save {name} to my places",
+  "locStarRemove": "Remove {name} from my places",
+  "locSavedFromGps": "Saved GPS point",
+  "locSavedFromCity": "Saved city",
+  "locOfflineCoords": "Offline saved coordinates ({lat}, {lng})",
+  "locEmptyTitle": "No results for “{query}”",
+  "locEmptySubtitle": "The offline list covers Egypt's governorates and selected Arab cities — try GPS or a shorter spelling"
 }

@@ -3292,6 +3292,156 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قائمة تشغيل {name}'**
   String musicPlaylistCardSemantics(String name);
+
+  /// No description provided for @locSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد موقع المواقيت'**
+  String get locSheetTitle;
+
+  /// إفصاح الموقع الحالي داخل ورقة اختيار الموقع
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع الحالي: {label}'**
+  String locCurrentLabel(String label);
+
+  /// No description provided for @locSourceGps.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر: GPS مباشر'**
+  String get locSourceGps;
+
+  /// No description provided for @locSourceManual.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر: مدينة مختارة يدويًا (أوفلاين)'**
+  String get locSourceManual;
+
+  /// No description provided for @locSourceFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا موقع محفوظ بعد — المواقيت الآن على القاهرة الافتراضية'**
+  String get locSourceFallback;
+
+  /// No description provided for @locUseGps.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد موقعي تلقائيًا عبر GPS'**
+  String get locUseGps;
+
+  /// No description provided for @locGpsWorking.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحديد موقعك…'**
+  String get locGpsWorking;
+
+  /// No description provided for @locGpsServiceOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمة الموقع غير مفعّلة على الجهاز — فعّلها أو اختر مدينتك من القائمة'**
+  String get locGpsServiceOff;
+
+  /// No description provided for @locGpsDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض إذن الموقع — اختر مدينتك يدويًا أو اسمح بالإذن وحاول مجددًا'**
+  String get locGpsDenied;
+
+  /// No description provided for @locGpsDeniedForever.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الموقع مرفوض نهائيًا — اسمح به من إعدادات التطبيق أو اختر مدينتك يدويًا'**
+  String get locGpsDeniedForever;
+
+  /// No description provided for @locGpsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحديد التلقائي حاليًا — أبقينا موقعك كما هو، جرّب مجددًا أو اختر مدينتك'**
+  String get locGpsFailed;
+
+  /// No description provided for @locOpenLocationSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح إعدادات الموقع'**
+  String get locOpenLocationSettings;
+
+  /// No description provided for @locOpenAppSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح إعدادات التطبيق'**
+  String get locOpenAppSettings;
+
+  /// No description provided for @locSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن محافظتك أو مدينتك (بدون إنترنت)…'**
+  String get locSearchHint;
+
+  /// No description provided for @locSearchClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح البحث'**
+  String get locSearchClear;
+
+  /// No description provided for @locSavedPlaces.
+  ///
+  /// In ar, this message translates to:
+  /// **'أماكني المحفوظة'**
+  String get locSavedPlaces;
+
+  /// No description provided for @locSaveCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ موقعي الحالي في أماكني'**
+  String get locSaveCurrent;
+
+  /// No description provided for @locPlacesFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت للحد الأقصى للأماكن المحفوظة — احذف مكانًا أولًا'**
+  String get locPlacesFull;
+
+  /// No description provided for @locStarAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ {name} في أماكني'**
+  String locStarAdd(String name);
+
+  /// No description provided for @locStarRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة {name} من أماكني'**
+  String locStarRemove(String name);
+
+  /// No description provided for @locSavedFromGps.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة GPS محفوظة'**
+  String get locSavedFromGps;
+
+  /// No description provided for @locSavedFromCity.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدينة محفوظة'**
+  String get locSavedFromCity;
+
+  /// No description provided for @locOfflineCoords.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحداثيات محفوظة أوفلاين ({lat}, {lng})'**
+  String locOfflineCoords(String lat, String lng);
+
+  /// No description provided for @locEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج عن «{query}»'**
+  String locEmptyTitle(String query);
+
+  /// No description provided for @locEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القائمة الأوفلاين محدودة بمحافظات مصر ومدن عربية مختارة — جرّب GPS أو كتابة أقصر'**
+  String get locEmptySubtitle;
 }
 
 class _AppLocalizationsDelegate

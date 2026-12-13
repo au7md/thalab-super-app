@@ -1827,4 +1827,96 @@ class AppLocalizationsAr extends AppLocalizations {
   String musicPlaylistCardSemantics(String name) {
     return 'قائمة تشغيل $name';
   }
+
+  @override
+  String get locSheetTitle => 'تحديد موقع المواقيت';
+
+  @override
+  String locCurrentLabel(String label) {
+    return 'الموقع الحالي: $label';
+  }
+
+  @override
+  String get locSourceGps => 'المصدر: GPS مباشر';
+
+  @override
+  String get locSourceManual => 'المصدر: مدينة مختارة يدويًا (أوفلاين)';
+
+  @override
+  String get locSourceFallback =>
+      'لا موقع محفوظ بعد — المواقيت الآن على القاهرة الافتراضية';
+
+  @override
+  String get locUseGps => 'تحديد موقعي تلقائيًا عبر GPS';
+
+  @override
+  String get locGpsWorking => 'جارٍ تحديد موقعك…';
+
+  @override
+  String get locGpsServiceOff =>
+      'خدمة الموقع غير مفعّلة على الجهاز — فعّلها أو اختر مدينتك من القائمة';
+
+  @override
+  String get locGpsDenied =>
+      'تم رفض إذن الموقع — اختر مدينتك يدويًا أو اسمح بالإذن وحاول مجددًا';
+
+  @override
+  String get locGpsDeniedForever =>
+      'إذن الموقع مرفوض نهائيًا — اسمح به من إعدادات التطبيق أو اختر مدينتك يدويًا';
+
+  @override
+  String get locGpsFailed =>
+      'تعذّر التحديد التلقائي حاليًا — أبقينا موقعك كما هو، جرّب مجددًا أو اختر مدينتك';
+
+  @override
+  String get locOpenLocationSettings => 'فتح إعدادات الموقع';
+
+  @override
+  String get locOpenAppSettings => 'فتح إعدادات التطبيق';
+
+  @override
+  String get locSearchHint => 'ابحث عن محافظتك أو مدينتك (بدون إنترنت)…';
+
+  @override
+  String get locSearchClear => 'مسح البحث';
+
+  @override
+  String get locSavedPlaces => 'أماكني المحفوظة';
+
+  @override
+  String get locSaveCurrent => 'حفظ موقعي الحالي في أماكني';
+
+  @override
+  String get locPlacesFull =>
+      'وصلت للحد الأقصى للأماكن المحفوظة — احذف مكانًا أولًا';
+
+  @override
+  String locStarAdd(String name) {
+    return 'حفظ $name في أماكني';
+  }
+
+  @override
+  String locStarRemove(String name) {
+    return 'إزالة $name من أماكني';
+  }
+
+  @override
+  String get locSavedFromGps => 'نقطة GPS محفوظة';
+
+  @override
+  String get locSavedFromCity => 'مدينة محفوظة';
+
+  @override
+  String locOfflineCoords(String lat, String lng) {
+    return 'إحداثيات محفوظة أوفلاين ($lat, $lng)';
+  }
+
+  @override
+  String locEmptyTitle(String query) {
+    return 'لا نتائج عن «$query»';
+  }
+
+  @override
+  String get locEmptySubtitle =>
+      'القائمة الأوفلاين محدودة بمحافظات مصر ومدن عربية مختارة — جرّب GPS أو كتابة أقصر';
 }
