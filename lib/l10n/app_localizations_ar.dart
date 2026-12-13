@@ -3342,4 +3342,392 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get habitsAutoNote =>
       'عادات القرآن والأذكار والتركيز تكتمل تلقائيًا عند فعلها فعلًا من أقسامها. لا تذكيرات مجدولة للعادات حاليًا.';
+
+  @override
+  String get commonCopyResult => 'نسخ النتيجة';
+
+  @override
+  String get gisUtmTitle => 'UTM ⇄ إحداثيات جغرافية';
+
+  @override
+  String get gisBearingTitle => 'المسافة والاتجاه (Azimuth)';
+
+  @override
+  String get gisPolygonTitle => 'مساحة ومحيط قطعة أرض';
+
+  @override
+  String get gisScaleTitle => 'حاسبة مقياس الرسم';
+
+  @override
+  String get gisLevelingTitle => 'جدول الميزانية (Leveling)';
+
+  @override
+  String get gisLat => 'خط العرض (Lat)';
+
+  @override
+  String get gisLon => 'خط الطول (Lon)';
+
+  @override
+  String get gisExampleBeniSuef => 'مثال: بني سويف';
+
+  @override
+  String get gisZone => 'النطاق';
+
+  @override
+  String get gisEasting => 'Easting (م)';
+
+  @override
+  String get gisNorthing => 'Northing (م)';
+
+  @override
+  String get gisNorthHemisphere => 'نصف الكرة الشمالي N';
+
+  @override
+  String get gisSouthHemisphere => 'الجنوبي S';
+
+  @override
+  String get gisUtmRangeWarning =>
+      'UTM يغطي من 80°S إلى 84°N وخط الطول بين -180 و 180';
+
+  @override
+  String get gisZoneRangeWarning =>
+      'رقم النطاق يجب أن يكون عددًا صحيحًا بين 1 و 60';
+
+  @override
+  String get gisEastingWarning =>
+      'قيمة Easting غير منطقية (المعتاد بين 100000 و 900000)';
+
+  @override
+  String get gisNorthingWarning =>
+      'قيمة Northing غير منطقية (بين 0 و 10000000)';
+
+  @override
+  String get gisUtmResult => 'إحداثيات UTM (WGS84)';
+
+  @override
+  String get gisGeoResult => 'الإحداثيات الجغرافية (WGS84)';
+
+  @override
+  String gisZoneCentralMeridian(String zone, String meridian) {
+    return 'النطاق $zone  •  خط الطول المركزي $meridian°';
+  }
+
+  @override
+  String get gisUtmHint =>
+      'مصر في النطاقين 35 و36 شمالًا غالبًا. التحويل نفسه بدقة مليمترية لنفس المرجع WGS84، لكن دقة النتيجة الفعلية محدودة بدقة الإحداثيات المدخلة ومرجعها الأصلي.';
+
+  @override
+  String get gisModeGeographic => 'جغرافي';
+
+  @override
+  String get gisModePlanar => 'مستوي E,N';
+
+  @override
+  String get gisModeForward => 'نقطة من سمت';
+
+  @override
+  String get gisP1Lat => 'النقطة 1: Lat';
+
+  @override
+  String get gisP1Lon => 'النقطة 1: Lon';
+
+  @override
+  String get gisP2Lat => 'النقطة 2: Lat';
+
+  @override
+  String get gisP2Lon => 'النقطة 2: Lon';
+
+  @override
+  String get gisP1E => 'النقطة 1: E';
+
+  @override
+  String get gisP1N => 'النقطة 1: N';
+
+  @override
+  String get gisP2E => 'النقطة 2: E';
+
+  @override
+  String get gisP2N => 'النقطة 2: N';
+
+  @override
+  String get gisStartE => 'نقطة البداية: E';
+
+  @override
+  String get gisStartN => 'نقطة البداية: N';
+
+  @override
+  String get gisAzimuthDecimal => 'السمت (درجات عشرية)';
+
+  @override
+  String get gisDistanceM => 'المسافة (م)';
+
+  @override
+  String get gisGeodesicDistance => 'المسافة الجيوديسية (WGS84)';
+
+  @override
+  String get gisSphericalDistance => 'المسافة تقريبية (كروية)';
+
+  @override
+  String get gisHorizontalDistance => 'المسافة الأفقية';
+
+  @override
+  String get gisNewPoint => 'إحداثيات النقطة الجديدة';
+
+  @override
+  String gisAzimuthLine(String dms, String deg) {
+    return 'السمت: $dms  ($deg°)';
+  }
+
+  @override
+  String gisBackAzimuthLine(String dms) {
+    return 'السمت العكسي: $dms';
+  }
+
+  @override
+  String gisKm(String value) {
+    return '$value كم';
+  }
+
+  @override
+  String gisM(String value) {
+    return '$value م';
+  }
+
+  @override
+  String get gisLatRangeWarning => 'خط العرض يجب أن يكون بين -90 و 90';
+
+  @override
+  String get gisLonRangeWarning => 'خط الطول يجب أن يكون بين -180 و 180';
+
+  @override
+  String get gisSamePointWarning =>
+      'النقطتان متطابقتان: المسافة صفر ولا سمت معرف';
+
+  @override
+  String get gisNegativeDistanceWarning => 'المسافة لا تكون سالبة';
+
+  @override
+  String get gisBearingHint =>
+      'السمت من الشمال مع عقارب الساعة (0–360°). الجغرافي بصيغة Vincenty على إهليجي WGS84؛ قرب النقطتين المتقابلتين يتحول لتقريب كروي ويُسمّى كذلك.';
+
+  @override
+  String get gisModePlanarEN => 'مستوي (E N بالمتر)';
+
+  @override
+  String get gisModeGeoLatLon => 'جغرافي (Lat Lon)';
+
+  @override
+  String get gisBoundaryPoints => 'نقاط الحدود بالترتيب (نقطة في كل سطر)';
+
+  @override
+  String gisLineInvalid(String line) {
+    return 'السطر $line غير صالح: اكتب رقمين في كل سطر';
+  }
+
+  @override
+  String get gisGeoPointsWarning =>
+      'في الوضع الجغرافي اكتب: Lat Lon لكل سطر (Lat بين -80 و84 لـUTM)';
+
+  @override
+  String gisNeedPoints(String remaining, String current) {
+    return 'أدخل $remaining نقاط على الأقل لحساب المساحة (الآن: $current).';
+  }
+
+  @override
+  String get gisArea => 'المساحة';
+
+  @override
+  String gisAreaValue(String value) {
+    return '$value م²';
+  }
+
+  @override
+  String gisFeddanParts(String feddan, String qirat, String sahm) {
+    return '$feddan فدان  $qirat قيراط  $sahm سهم';
+  }
+
+  @override
+  String gisAreaSub(String hectare, String perimeter, String points) {
+    return 'هكتار: $hectare  •  المحيط: $perimeter م  •  $points نقطة';
+  }
+
+  @override
+  String get gisPolygonHintGeo =>
+      'تُحسب المساحة بعد الإسقاط إلى UTM (نطاق أول نقطة): مساحة إسقاطية بتشوه مقياس حتى ~0.04٪ عند حواف النطاق، ودقتها من دقة نقاطك.';
+
+  @override
+  String get gisPolygonHintPlanar =>
+      'لا تكرّر النقطة الأولى في النهاية؛ المضلع يُغلق تلقائيًا. رتّب النقاط حول الحدود لا عبرها.';
+
+  @override
+  String get gisSelfIntersectWarning =>
+      'تنبيه: حد المضلع يتقاطع مع نفسه — الرقم المعروض مساحة صافية مضللة. راجع ترتيب النقاط حول الحدود.';
+
+  @override
+  String get gisProjectName => 'اسم المشروع (لحفظ النقاط)';
+
+  @override
+  String get gisSaveProject => 'حفظ كمشروع';
+
+  @override
+  String get gisSavedProjects => 'مشاريع محفوظة';
+
+  @override
+  String get gisNoProjects => 'لا مشاريع محفوظة بعد';
+
+  @override
+  String gisLoadProject(String name) {
+    return 'تحميل $name';
+  }
+
+  @override
+  String gisDeleteProject(String name) {
+    return 'حذف $name';
+  }
+
+  @override
+  String get gisProjectSaved => 'حُفظ المشروع ✓';
+
+  @override
+  String get gisProjectDeleted => 'حُذف المشروع';
+
+  @override
+  String get gisProjectNeedsNamePoints =>
+      'اكتب اسمًا وأدخل 3 نقاط صحيحة على الأقل للحفظ';
+
+  @override
+  String get gisExportCsv => 'تصدير CSV';
+
+  @override
+  String get gisExportGpx => 'تصدير GPX';
+
+  @override
+  String get gisGpxGeoOnly =>
+      'GPX للإحداثيات الجغرافية فقط؛ المستوي يُصدَّر CSV';
+
+  @override
+  String get gisExportFailed => 'تعذّر التصدير';
+
+  @override
+  String get gisGpsAddPoint => 'إضافة نقطتي GPS';
+
+  @override
+  String get gisGpsBusy => 'جارٍ تحديد الموقع…';
+
+  @override
+  String gisGpsAccuracy(String accuracy) {
+    return 'أُضيفت نقطة GPS بدقة معلنة ±$accuracy م — دقة هاتف لا جهاز مساحة';
+  }
+
+  @override
+  String gisGpsLowAccuracy(String accuracy) {
+    return 'أُضيفت النقطة لكن الدقة المعلنة ضعيفة (±$accuracy م): لا تعتمد عليها لحدود أرض';
+  }
+
+  @override
+  String get gisGpsServiceOff => 'خدمة الموقع مغلقة في الجهاز';
+
+  @override
+  String get gisGpsDenied => 'إذن الموقع مرفوض';
+
+  @override
+  String get gisGpsDeniedForever =>
+      'إذن الموقع مرفوض نهائيًا — فعّله من إعدادات التطبيق';
+
+  @override
+  String get gisOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get gisGpsFailed => 'تعذّر الحصول على الموقع';
+
+  @override
+  String get gisProjectsBackupHint =>
+      'المشاريع المحفوظة لا تدخل النسخة الاحتياطية غير المشفرة (إحداثيات حدود حساسة)؛ صدّر CSV/GPX لحفظها أو نقلها.';
+
+  @override
+  String get gisScaleDenominator => 'مقام المقياس (1 : ؟)';
+
+  @override
+  String get gisMapLength => 'الطول على الخريطة';
+
+  @override
+  String get gisGroundLength => 'الطول على الطبيعة';
+
+  @override
+  String get gisMapArea => 'مساحة على الخريطة';
+
+  @override
+  String get gisGroundArea => 'المساحة على الطبيعة';
+
+  @override
+  String get gisCm => 'سم';
+
+  @override
+  String get gisCm2 => 'سم²';
+
+  @override
+  String get gisMetreSuffix => 'م';
+
+  @override
+  String get gisScaleHint =>
+      'الطول: سم الخريطة × المقام ÷ 100 = متر. المساحة تتضاعف بمربع المقام.';
+
+  @override
+  String get gisNegativeWarning => 'القيم السالبة لا معنى لها هنا';
+
+  @override
+  String get gisBmRl => 'منسوب النقطة المعلومة BM (RL)';
+
+  @override
+  String get gisClosingRl => 'منسوب الإغلاق المعلوم (اختياري)';
+
+  @override
+  String get gisPointName => 'النقطة';
+
+  @override
+  String get gisRemoveRow => 'إزالة الصف';
+
+  @override
+  String get gisAddPoint => 'إضافة نقطة';
+
+  @override
+  String get gisLastLevel => 'منسوب آخر نقطة';
+
+  @override
+  String gisLevelValue(String value) {
+    return '$value م';
+  }
+
+  @override
+  String get gisArithmeticCheckOk =>
+      'تحقق حسابي ✓ ΣBS − ΣFS = آخر منسوب − أول منسوب (ليس إغلاقًا ميدانيًا)';
+
+  @override
+  String gisArithmeticCheckBad(String diff) {
+    return 'فرق حسابي $diff: راجع الأرصاد والصفوف الناقصة';
+  }
+
+  @override
+  String gisMisclosure(String value) {
+    return 'خطأ الإغلاق: $value م (المحسوب − المعلوم)';
+  }
+
+  @override
+  String get gisIncompleteRows =>
+      'صفوف ناقصة كسرت السلسلة (FS أو BS تحويل مفقودة) — النتائج بعدها غير موثوقة';
+
+  @override
+  String get gisLevelingStartHint =>
+      'أدخل منسوب BM وقراءة BS ثم قراءات FS للنقاط';
+
+  @override
+  String get gisLevelingHint =>
+      'BS قراءة خلفية وFS أمامية؛ اكتب BS في صف نقطة التحويل لتغيير موضع الجهاز. إدخال منسوب إغلاق معلوم يعطي خطأ الإغلاق الحقيقي.';
+
+  @override
+  String get gisProjectsFull =>
+      'وصلت لحد المشاريع المحفوظة؛ احذف مشروعًا أو صدّره أولًا';
+
+  @override
+  String get gisExportNeedsPoints => 'أدخل 3 نقاط صحيحة على الأقل للتصدير';
 }

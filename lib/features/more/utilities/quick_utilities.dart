@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/haptics.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
+import '../../../l10n/app_localizations.dart';
 import 'geo_math.dart';
 import 'tool_kit.dart';
 
@@ -79,7 +80,7 @@ class QuickUtilitiesSheet {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'إغلاق',
+                    tooltip: AppLocalizations.of(ctx).commonClose,
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => Navigator.pop(ctx),
                   ),

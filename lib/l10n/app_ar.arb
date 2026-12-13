@@ -2257,5 +2257,256 @@
   },
   "habitsStreakNone": "لا سلسلة بعد — أنجز عادة اليوم لتبدأ",
   "habitsLast7": "آخر 7 أيام",
-  "habitsAutoNote": "عادات القرآن والأذكار والتركيز تكتمل تلقائيًا عند فعلها فعلًا من أقسامها. لا تذكيرات مجدولة للعادات حاليًا."
+  "habitsAutoNote": "عادات القرآن والأذكار والتركيز تكتمل تلقائيًا عند فعلها فعلًا من أقسامها. لا تذكيرات مجدولة للعادات حاليًا.",
+  "commonCopyResult": "نسخ النتيجة",
+  "gisUtmTitle": "UTM ⇄ إحداثيات جغرافية",
+  "gisBearingTitle": "المسافة والاتجاه (Azimuth)",
+  "gisPolygonTitle": "مساحة ومحيط قطعة أرض",
+  "gisScaleTitle": "حاسبة مقياس الرسم",
+  "gisLevelingTitle": "جدول الميزانية (Leveling)",
+  "gisLat": "خط العرض (Lat)",
+  "gisLon": "خط الطول (Lon)",
+  "gisExampleBeniSuef": "مثال: بني سويف",
+  "gisZone": "النطاق",
+  "gisEasting": "Easting (م)",
+  "gisNorthing": "Northing (م)",
+  "gisNorthHemisphere": "نصف الكرة الشمالي N",
+  "gisSouthHemisphere": "الجنوبي S",
+  "gisUtmRangeWarning": "UTM يغطي من 80°S إلى 84°N وخط الطول بين -180 و 180",
+  "gisZoneRangeWarning": "رقم النطاق يجب أن يكون عددًا صحيحًا بين 1 و 60",
+  "gisEastingWarning": "قيمة Easting غير منطقية (المعتاد بين 100000 و 900000)",
+  "gisNorthingWarning": "قيمة Northing غير منطقية (بين 0 و 10000000)",
+  "gisUtmResult": "إحداثيات UTM (WGS84)",
+  "gisGeoResult": "الإحداثيات الجغرافية (WGS84)",
+  "gisZoneCentralMeridian": "النطاق {zone}  •  خط الطول المركزي {meridian}°",
+  "@gisZoneCentralMeridian": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "meridian": {
+        "type": "String"
+      }
+    }
+  },
+  "gisUtmHint": "مصر في النطاقين 35 و36 شمالًا غالبًا. التحويل نفسه بدقة مليمترية لنفس المرجع WGS84، لكن دقة النتيجة الفعلية محدودة بدقة الإحداثيات المدخلة ومرجعها الأصلي.",
+  "gisModeGeographic": "جغرافي",
+  "gisModePlanar": "مستوي E,N",
+  "gisModeForward": "نقطة من سمت",
+  "gisP1Lat": "النقطة 1: Lat",
+  "gisP1Lon": "النقطة 1: Lon",
+  "gisP2Lat": "النقطة 2: Lat",
+  "gisP2Lon": "النقطة 2: Lon",
+  "gisP1E": "النقطة 1: E",
+  "gisP1N": "النقطة 1: N",
+  "gisP2E": "النقطة 2: E",
+  "gisP2N": "النقطة 2: N",
+  "gisStartE": "نقطة البداية: E",
+  "gisStartN": "نقطة البداية: N",
+  "gisAzimuthDecimal": "السمت (درجات عشرية)",
+  "gisDistanceM": "المسافة (م)",
+  "gisGeodesicDistance": "المسافة الجيوديسية (WGS84)",
+  "gisSphericalDistance": "المسافة تقريبية (كروية)",
+  "gisHorizontalDistance": "المسافة الأفقية",
+  "gisNewPoint": "إحداثيات النقطة الجديدة",
+  "gisAzimuthLine": "السمت: {dms}  ({deg}°)",
+  "@gisAzimuthLine": {
+    "placeholders": {
+      "dms": {
+        "type": "String"
+      },
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "gisBackAzimuthLine": "السمت العكسي: {dms}",
+  "@gisBackAzimuthLine": {
+    "placeholders": {
+      "dms": {
+        "type": "String"
+      }
+    }
+  },
+  "gisKm": "{value} كم",
+  "@gisKm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gisM": "{value} م",
+  "@gisM": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gisLatRangeWarning": "خط العرض يجب أن يكون بين -90 و 90",
+  "gisLonRangeWarning": "خط الطول يجب أن يكون بين -180 و 180",
+  "gisSamePointWarning": "النقطتان متطابقتان: المسافة صفر ولا سمت معرف",
+  "gisNegativeDistanceWarning": "المسافة لا تكون سالبة",
+  "gisBearingHint": "السمت من الشمال مع عقارب الساعة (0–360°). الجغرافي بصيغة Vincenty على إهليجي WGS84؛ قرب النقطتين المتقابلتين يتحول لتقريب كروي ويُسمّى كذلك.",
+  "gisModePlanarEN": "مستوي (E N بالمتر)",
+  "gisModeGeoLatLon": "جغرافي (Lat Lon)",
+  "gisBoundaryPoints": "نقاط الحدود بالترتيب (نقطة في كل سطر)",
+  "gisLineInvalid": "السطر {line} غير صالح: اكتب رقمين في كل سطر",
+  "@gisLineInvalid": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "gisGeoPointsWarning": "في الوضع الجغرافي اكتب: Lat Lon لكل سطر (Lat بين -80 و84 لـUTM)",
+  "gisNeedPoints": "أدخل {remaining} نقاط على الأقل لحساب المساحة (الآن: {current}).",
+  "@gisNeedPoints": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "gisArea": "المساحة",
+  "gisAreaValue": "{value} م²",
+  "@gisAreaValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gisFeddanParts": "{feddan} فدان  {qirat} قيراط  {sahm} سهم",
+  "@gisFeddanParts": {
+    "placeholders": {
+      "feddan": {
+        "type": "String"
+      },
+      "qirat": {
+        "type": "String"
+      },
+      "sahm": {
+        "type": "String"
+      }
+    }
+  },
+  "gisAreaSub": "هكتار: {hectare}  •  المحيط: {perimeter} م  •  {points} نقطة",
+  "@gisAreaSub": {
+    "placeholders": {
+      "hectare": {
+        "type": "String"
+      },
+      "perimeter": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "gisPolygonHintGeo": "تُحسب المساحة بعد الإسقاط إلى UTM (نطاق أول نقطة): مساحة إسقاطية بتشوه مقياس حتى ~0.04٪ عند حواف النطاق، ودقتها من دقة نقاطك.",
+  "gisPolygonHintPlanar": "لا تكرّر النقطة الأولى في النهاية؛ المضلع يُغلق تلقائيًا. رتّب النقاط حول الحدود لا عبرها.",
+  "gisSelfIntersectWarning": "تنبيه: حد المضلع يتقاطع مع نفسه — الرقم المعروض مساحة صافية مضللة. راجع ترتيب النقاط حول الحدود.",
+  "gisProjectName": "اسم المشروع (لحفظ النقاط)",
+  "gisSaveProject": "حفظ كمشروع",
+  "gisSavedProjects": "مشاريع محفوظة",
+  "gisNoProjects": "لا مشاريع محفوظة بعد",
+  "gisLoadProject": "تحميل {name}",
+  "@gisLoadProject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gisDeleteProject": "حذف {name}",
+  "@gisDeleteProject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gisProjectSaved": "حُفظ المشروع ✓",
+  "gisProjectDeleted": "حُذف المشروع",
+  "gisProjectNeedsNamePoints": "اكتب اسمًا وأدخل 3 نقاط صحيحة على الأقل للحفظ",
+  "gisExportCsv": "تصدير CSV",
+  "gisExportGpx": "تصدير GPX",
+  "gisGpxGeoOnly": "GPX للإحداثيات الجغرافية فقط؛ المستوي يُصدَّر CSV",
+  "gisExportFailed": "تعذّر التصدير",
+  "gisGpsAddPoint": "إضافة نقطتي GPS",
+  "gisGpsBusy": "جارٍ تحديد الموقع…",
+  "gisGpsAccuracy": "أُضيفت نقطة GPS بدقة معلنة ±{accuracy} م — دقة هاتف لا جهاز مساحة",
+  "@gisGpsAccuracy": {
+    "placeholders": {
+      "accuracy": {
+        "type": "String"
+      }
+    }
+  },
+  "gisGpsLowAccuracy": "أُضيفت النقطة لكن الدقة المعلنة ضعيفة (±{accuracy} م): لا تعتمد عليها لحدود أرض",
+  "@gisGpsLowAccuracy": {
+    "placeholders": {
+      "accuracy": {
+        "type": "String"
+      }
+    }
+  },
+  "gisGpsServiceOff": "خدمة الموقع مغلقة في الجهاز",
+  "gisGpsDenied": "إذن الموقع مرفوض",
+  "gisGpsDeniedForever": "إذن الموقع مرفوض نهائيًا — فعّله من إعدادات التطبيق",
+  "gisOpenSettings": "فتح الإعدادات",
+  "gisGpsFailed": "تعذّر الحصول على الموقع",
+  "gisProjectsBackupHint": "المشاريع المحفوظة لا تدخل النسخة الاحتياطية غير المشفرة (إحداثيات حدود حساسة)؛ صدّر CSV/GPX لحفظها أو نقلها.",
+  "gisScaleDenominator": "مقام المقياس (1 : ؟)",
+  "gisMapLength": "الطول على الخريطة",
+  "gisGroundLength": "الطول على الطبيعة",
+  "gisMapArea": "مساحة على الخريطة",
+  "gisGroundArea": "المساحة على الطبيعة",
+  "gisCm": "سم",
+  "gisCm2": "سم²",
+  "gisMetreSuffix": "م",
+  "gisScaleHint": "الطول: سم الخريطة × المقام ÷ 100 = متر. المساحة تتضاعف بمربع المقام.",
+  "gisNegativeWarning": "القيم السالبة لا معنى لها هنا",
+  "gisBmRl": "منسوب النقطة المعلومة BM (RL)",
+  "gisClosingRl": "منسوب الإغلاق المعلوم (اختياري)",
+  "gisPointName": "النقطة",
+  "gisRemoveRow": "إزالة الصف",
+  "gisAddPoint": "إضافة نقطة",
+  "gisLastLevel": "منسوب آخر نقطة",
+  "gisLevelValue": "{value} م",
+  "@gisLevelValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gisArithmeticCheckOk": "تحقق حسابي ✓ ΣBS − ΣFS = آخر منسوب − أول منسوب (ليس إغلاقًا ميدانيًا)",
+  "gisArithmeticCheckBad": "فرق حسابي {diff}: راجع الأرصاد والصفوف الناقصة",
+  "@gisArithmeticCheckBad": {
+    "placeholders": {
+      "diff": {
+        "type": "String"
+      }
+    }
+  },
+  "gisMisclosure": "خطأ الإغلاق: {value} م (المحسوب − المعلوم)",
+  "@gisMisclosure": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gisIncompleteRows": "صفوف ناقصة كسرت السلسلة (FS أو BS تحويل مفقودة) — النتائج بعدها غير موثوقة",
+  "gisLevelingStartHint": "أدخل منسوب BM وقراءة BS ثم قراءات FS للنقاط",
+  "gisLevelingHint": "BS قراءة خلفية وFS أمامية؛ اكتب BS في صف نقطة التحويل لتغيير موضع الجهاز. إدخال منسوب إغلاق معلوم يعطي خطأ الإغلاق الحقيقي.",
+  "gisProjectsFull": "وصلت لحد المشاريع المحفوظة؛ احذف مشروعًا أو صدّره أولًا",
+  "gisExportNeedsPoints": "أدخل 3 نقاط صحيحة على الأقل للتصدير"
 }

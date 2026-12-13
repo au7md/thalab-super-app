@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../../../core/haptics.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// حقل إدخال موحّد لكل الأدوات.
 InputDecoration toolInput(
@@ -106,9 +107,9 @@ class ToolResultCard extends StatelessWidget {
                 size: 16,
                 color: Colors.white,
               ),
-              label: const Text(
-                'نسخ النتيجة',
-                style: TextStyle(color: Colors.white),
+              label: Text(
+                AppLocalizations.of(context).commonCopyResult,
+                style: const TextStyle(color: Colors.white),
               ),
             ),
           ],

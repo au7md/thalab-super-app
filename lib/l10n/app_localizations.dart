@@ -5891,6 +5891,672 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عادات القرآن والأذكار والتركيز تكتمل تلقائيًا عند فعلها فعلًا من أقسامها. لا تذكيرات مجدولة للعادات حاليًا.'**
   String get habitsAutoNote;
+
+  /// No description provided for @commonCopyResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ النتيجة'**
+  String get commonCopyResult;
+
+  /// No description provided for @gisUtmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'UTM ⇄ إحداثيات جغرافية'**
+  String get gisUtmTitle;
+
+  /// No description provided for @gisBearingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة والاتجاه (Azimuth)'**
+  String get gisBearingTitle;
+
+  /// No description provided for @gisPolygonTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة ومحيط قطعة أرض'**
+  String get gisPolygonTitle;
+
+  /// No description provided for @gisScaleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاسبة مقياس الرسم'**
+  String get gisScaleTitle;
+
+  /// No description provided for @gisLevelingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول الميزانية (Leveling)'**
+  String get gisLevelingTitle;
+
+  /// No description provided for @gisLat.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط العرض (Lat)'**
+  String get gisLat;
+
+  /// No description provided for @gisLon.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط الطول (Lon)'**
+  String get gisLon;
+
+  /// No description provided for @gisExampleBeniSuef.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: بني سويف'**
+  String get gisExampleBeniSuef;
+
+  /// No description provided for @gisZone.
+  ///
+  /// In ar, this message translates to:
+  /// **'النطاق'**
+  String get gisZone;
+
+  /// No description provided for @gisEasting.
+  ///
+  /// In ar, this message translates to:
+  /// **'Easting (م)'**
+  String get gisEasting;
+
+  /// No description provided for @gisNorthing.
+  ///
+  /// In ar, this message translates to:
+  /// **'Northing (م)'**
+  String get gisNorthing;
+
+  /// No description provided for @gisNorthHemisphere.
+  ///
+  /// In ar, this message translates to:
+  /// **'نصف الكرة الشمالي N'**
+  String get gisNorthHemisphere;
+
+  /// No description provided for @gisSouthHemisphere.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنوبي S'**
+  String get gisSouthHemisphere;
+
+  /// No description provided for @gisUtmRangeWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'UTM يغطي من 80°S إلى 84°N وخط الطول بين -180 و 180'**
+  String get gisUtmRangeWarning;
+
+  /// No description provided for @gisZoneRangeWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم النطاق يجب أن يكون عددًا صحيحًا بين 1 و 60'**
+  String get gisZoneRangeWarning;
+
+  /// No description provided for @gisEastingWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة Easting غير منطقية (المعتاد بين 100000 و 900000)'**
+  String get gisEastingWarning;
+
+  /// No description provided for @gisNorthingWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة Northing غير منطقية (بين 0 و 10000000)'**
+  String get gisNorthingWarning;
+
+  /// No description provided for @gisUtmResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحداثيات UTM (WGS84)'**
+  String get gisUtmResult;
+
+  /// No description provided for @gisGeoResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإحداثيات الجغرافية (WGS84)'**
+  String get gisGeoResult;
+
+  /// No description provided for @gisZoneCentralMeridian.
+  ///
+  /// In ar, this message translates to:
+  /// **'النطاق {zone}  •  خط الطول المركزي {meridian}°'**
+  String gisZoneCentralMeridian(String zone, String meridian);
+
+  /// No description provided for @gisUtmHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصر في النطاقين 35 و36 شمالًا غالبًا. التحويل نفسه بدقة مليمترية لنفس المرجع WGS84، لكن دقة النتيجة الفعلية محدودة بدقة الإحداثيات المدخلة ومرجعها الأصلي.'**
+  String get gisUtmHint;
+
+  /// No description provided for @gisModeGeographic.
+  ///
+  /// In ar, this message translates to:
+  /// **'جغرافي'**
+  String get gisModeGeographic;
+
+  /// No description provided for @gisModePlanar.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوي E,N'**
+  String get gisModePlanar;
+
+  /// No description provided for @gisModeForward.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة من سمت'**
+  String get gisModeForward;
+
+  /// No description provided for @gisP1Lat.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقطة 1: Lat'**
+  String get gisP1Lat;
+
+  /// No description provided for @gisP1Lon.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقطة 1: Lon'**
+  String get gisP1Lon;
+
+  /// No description provided for @gisP2Lat.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقطة 2: Lat'**
+  String get gisP2Lat;
+
+  /// No description provided for @gisP2Lon.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقطة 2: Lon'**
+  String get gisP2Lon;
+
+  /// No description provided for @gisP1E.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقطة 1: E'**
+  String get gisP1E;
+
+  /// No description provided for @gisP1N.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقطة 1: N'**
+  String get gisP1N;
+
+  /// No description provided for @gisP2E.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقطة 2: E'**
+  String get gisP2E;
+
+  /// No description provided for @gisP2N.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقطة 2: N'**
+  String get gisP2N;
+
+  /// No description provided for @gisStartE.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة البداية: E'**
+  String get gisStartE;
+
+  /// No description provided for @gisStartN.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة البداية: N'**
+  String get gisStartN;
+
+  /// No description provided for @gisAzimuthDecimal.
+  ///
+  /// In ar, this message translates to:
+  /// **'السمت (درجات عشرية)'**
+  String get gisAzimuthDecimal;
+
+  /// No description provided for @gisDistanceM.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة (م)'**
+  String get gisDistanceM;
+
+  /// No description provided for @gisGeodesicDistance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة الجيوديسية (WGS84)'**
+  String get gisGeodesicDistance;
+
+  /// No description provided for @gisSphericalDistance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة تقريبية (كروية)'**
+  String get gisSphericalDistance;
+
+  /// No description provided for @gisHorizontalDistance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة الأفقية'**
+  String get gisHorizontalDistance;
+
+  /// No description provided for @gisNewPoint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحداثيات النقطة الجديدة'**
+  String get gisNewPoint;
+
+  /// No description provided for @gisAzimuthLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'السمت: {dms}  ({deg}°)'**
+  String gisAzimuthLine(String dms, String deg);
+
+  /// No description provided for @gisBackAzimuthLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'السمت العكسي: {dms}'**
+  String gisBackAzimuthLine(String dms);
+
+  /// No description provided for @gisKm.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} كم'**
+  String gisKm(String value);
+
+  /// No description provided for @gisM.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} م'**
+  String gisM(String value);
+
+  /// No description provided for @gisLatRangeWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط العرض يجب أن يكون بين -90 و 90'**
+  String get gisLatRangeWarning;
+
+  /// No description provided for @gisLonRangeWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط الطول يجب أن يكون بين -180 و 180'**
+  String get gisLonRangeWarning;
+
+  /// No description provided for @gisSamePointWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقطتان متطابقتان: المسافة صفر ولا سمت معرف'**
+  String get gisSamePointWarning;
+
+  /// No description provided for @gisNegativeDistanceWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة لا تكون سالبة'**
+  String get gisNegativeDistanceWarning;
+
+  /// No description provided for @gisBearingHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'السمت من الشمال مع عقارب الساعة (0–360°). الجغرافي بصيغة Vincenty على إهليجي WGS84؛ قرب النقطتين المتقابلتين يتحول لتقريب كروي ويُسمّى كذلك.'**
+  String get gisBearingHint;
+
+  /// No description provided for @gisModePlanarEN.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوي (E N بالمتر)'**
+  String get gisModePlanarEN;
+
+  /// No description provided for @gisModeGeoLatLon.
+  ///
+  /// In ar, this message translates to:
+  /// **'جغرافي (Lat Lon)'**
+  String get gisModeGeoLatLon;
+
+  /// No description provided for @gisBoundaryPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط الحدود بالترتيب (نقطة في كل سطر)'**
+  String get gisBoundaryPoints;
+
+  /// No description provided for @gisLineInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'السطر {line} غير صالح: اكتب رقمين في كل سطر'**
+  String gisLineInvalid(String line);
+
+  /// No description provided for @gisGeoPointsWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الوضع الجغرافي اكتب: Lat Lon لكل سطر (Lat بين -80 و84 لـUTM)'**
+  String get gisGeoPointsWarning;
+
+  /// No description provided for @gisNeedPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل {remaining} نقاط على الأقل لحساب المساحة (الآن: {current}).'**
+  String gisNeedPoints(String remaining, String current);
+
+  /// No description provided for @gisArea.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة'**
+  String get gisArea;
+
+  /// No description provided for @gisAreaValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} م²'**
+  String gisAreaValue(String value);
+
+  /// No description provided for @gisFeddanParts.
+  ///
+  /// In ar, this message translates to:
+  /// **'{feddan} فدان  {qirat} قيراط  {sahm} سهم'**
+  String gisFeddanParts(String feddan, String qirat, String sahm);
+
+  /// No description provided for @gisAreaSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'هكتار: {hectare}  •  المحيط: {perimeter} م  •  {points} نقطة'**
+  String gisAreaSub(String hectare, String perimeter, String points);
+
+  /// No description provided for @gisPolygonHintGeo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحسب المساحة بعد الإسقاط إلى UTM (نطاق أول نقطة): مساحة إسقاطية بتشوه مقياس حتى ~0.04٪ عند حواف النطاق، ودقتها من دقة نقاطك.'**
+  String get gisPolygonHintGeo;
+
+  /// No description provided for @gisPolygonHintPlanar.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تكرّر النقطة الأولى في النهاية؛ المضلع يُغلق تلقائيًا. رتّب النقاط حول الحدود لا عبرها.'**
+  String get gisPolygonHintPlanar;
+
+  /// No description provided for @gisSelfIntersectWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه: حد المضلع يتقاطع مع نفسه — الرقم المعروض مساحة صافية مضللة. راجع ترتيب النقاط حول الحدود.'**
+  String get gisSelfIntersectWarning;
+
+  /// No description provided for @gisProjectName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المشروع (لحفظ النقاط)'**
+  String get gisProjectName;
+
+  /// No description provided for @gisSaveProject.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ كمشروع'**
+  String get gisSaveProject;
+
+  /// No description provided for @gisSavedProjects.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاريع محفوظة'**
+  String get gisSavedProjects;
+
+  /// No description provided for @gisNoProjects.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مشاريع محفوظة بعد'**
+  String get gisNoProjects;
+
+  /// No description provided for @gisLoadProject.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل {name}'**
+  String gisLoadProject(String name);
+
+  /// No description provided for @gisDeleteProject.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {name}'**
+  String gisDeleteProject(String name);
+
+  /// No description provided for @gisProjectSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ المشروع ✓'**
+  String get gisProjectSaved;
+
+  /// No description provided for @gisProjectDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف المشروع'**
+  String get gisProjectDeleted;
+
+  /// No description provided for @gisProjectNeedsNamePoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمًا وأدخل 3 نقاط صحيحة على الأقل للحفظ'**
+  String get gisProjectNeedsNamePoints;
+
+  /// No description provided for @gisExportCsv.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير CSV'**
+  String get gisExportCsv;
+
+  /// No description provided for @gisExportGpx.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير GPX'**
+  String get gisExportGpx;
+
+  /// No description provided for @gisGpxGeoOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'GPX للإحداثيات الجغرافية فقط؛ المستوي يُصدَّر CSV'**
+  String get gisGpxGeoOnly;
+
+  /// No description provided for @gisExportFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التصدير'**
+  String get gisExportFailed;
+
+  /// No description provided for @gisGpsAddPoint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة نقطتي GPS'**
+  String get gisGpsAddPoint;
+
+  /// No description provided for @gisGpsBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحديد الموقع…'**
+  String get gisGpsBusy;
+
+  /// No description provided for @gisGpsAccuracy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيفت نقطة GPS بدقة معلنة ±{accuracy} م — دقة هاتف لا جهاز مساحة'**
+  String gisGpsAccuracy(String accuracy);
+
+  /// No description provided for @gisGpsLowAccuracy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيفت النقطة لكن الدقة المعلنة ضعيفة (±{accuracy} م): لا تعتمد عليها لحدود أرض'**
+  String gisGpsLowAccuracy(String accuracy);
+
+  /// No description provided for @gisGpsServiceOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمة الموقع مغلقة في الجهاز'**
+  String get gisGpsServiceOff;
+
+  /// No description provided for @gisGpsDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الموقع مرفوض'**
+  String get gisGpsDenied;
+
+  /// No description provided for @gisGpsDeniedForever.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الموقع مرفوض نهائيًا — فعّله من إعدادات التطبيق'**
+  String get gisGpsDeniedForever;
+
+  /// No description provided for @gisOpenSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get gisOpenSettings;
+
+  /// No description provided for @gisGpsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحصول على الموقع'**
+  String get gisGpsFailed;
+
+  /// No description provided for @gisProjectsBackupHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشاريع المحفوظة لا تدخل النسخة الاحتياطية غير المشفرة (إحداثيات حدود حساسة)؛ صدّر CSV/GPX لحفظها أو نقلها.'**
+  String get gisProjectsBackupHint;
+
+  /// No description provided for @gisScaleDenominator.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقام المقياس (1 : ؟)'**
+  String get gisScaleDenominator;
+
+  /// No description provided for @gisMapLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطول على الخريطة'**
+  String get gisMapLength;
+
+  /// No description provided for @gisGroundLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطول على الطبيعة'**
+  String get gisGroundLength;
+
+  /// No description provided for @gisMapArea.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة على الخريطة'**
+  String get gisMapArea;
+
+  /// No description provided for @gisGroundArea.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة على الطبيعة'**
+  String get gisGroundArea;
+
+  /// No description provided for @gisCm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سم'**
+  String get gisCm;
+
+  /// No description provided for @gisCm2.
+  ///
+  /// In ar, this message translates to:
+  /// **'سم²'**
+  String get gisCm2;
+
+  /// No description provided for @gisMetreSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'م'**
+  String get gisMetreSuffix;
+
+  /// No description provided for @gisScaleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطول: سم الخريطة × المقام ÷ 100 = متر. المساحة تتضاعف بمربع المقام.'**
+  String get gisScaleHint;
+
+  /// No description provided for @gisNegativeWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيم السالبة لا معنى لها هنا'**
+  String get gisNegativeWarning;
+
+  /// No description provided for @gisBmRl.
+  ///
+  /// In ar, this message translates to:
+  /// **'منسوب النقطة المعلومة BM (RL)'**
+  String get gisBmRl;
+
+  /// No description provided for @gisClosingRl.
+  ///
+  /// In ar, this message translates to:
+  /// **'منسوب الإغلاق المعلوم (اختياري)'**
+  String get gisClosingRl;
+
+  /// No description provided for @gisPointName.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقطة'**
+  String get gisPointName;
+
+  /// No description provided for @gisRemoveRow.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة الصف'**
+  String get gisRemoveRow;
+
+  /// No description provided for @gisAddPoint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة نقطة'**
+  String get gisAddPoint;
+
+  /// No description provided for @gisLastLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'منسوب آخر نقطة'**
+  String get gisLastLevel;
+
+  /// No description provided for @gisLevelValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} م'**
+  String gisLevelValue(String value);
+
+  /// No description provided for @gisArithmeticCheckOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق حسابي ✓ ΣBS − ΣFS = آخر منسوب − أول منسوب (ليس إغلاقًا ميدانيًا)'**
+  String get gisArithmeticCheckOk;
+
+  /// No description provided for @gisArithmeticCheckBad.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرق حسابي {diff}: راجع الأرصاد والصفوف الناقصة'**
+  String gisArithmeticCheckBad(String diff);
+
+  /// No description provided for @gisMisclosure.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطأ الإغلاق: {value} م (المحسوب − المعلوم)'**
+  String gisMisclosure(String value);
+
+  /// No description provided for @gisIncompleteRows.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفوف ناقصة كسرت السلسلة (FS أو BS تحويل مفقودة) — النتائج بعدها غير موثوقة'**
+  String get gisIncompleteRows;
+
+  /// No description provided for @gisLevelingStartHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل منسوب BM وقراءة BS ثم قراءات FS للنقاط'**
+  String get gisLevelingStartHint;
+
+  /// No description provided for @gisLevelingHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'BS قراءة خلفية وFS أمامية؛ اكتب BS في صف نقطة التحويل لتغيير موضع الجهاز. إدخال منسوب إغلاق معلوم يعطي خطأ الإغلاق الحقيقي.'**
+  String get gisLevelingHint;
+
+  /// No description provided for @gisProjectsFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت لحد المشاريع المحفوظة؛ احذف مشروعًا أو صدّره أولًا'**
+  String get gisProjectsFull;
+
+  /// No description provided for @gisExportNeedsPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل 3 نقاط صحيحة على الأقل للتصدير'**
+  String get gisExportNeedsPoints;
 }
 
 class _AppLocalizationsDelegate
