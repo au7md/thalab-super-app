@@ -3962,5 +3962,346 @@
     }
   },
   "globalSearchToolsHeader": "الأدوات والوحدات",
-  "commonSemanticSeparator": "، "
+  "commonSemanticSeparator": "، ",
+  "vaultTitle": "الخزنة",
+  "vaultBiometricReason": "افتح الخزنة",
+  "vaultEnterPinToOpen": "اكتب الرقم السري لفتح الخزنة",
+  "vaultPinReenter": "أعد إدخال الرقم للتأكيد",
+  "vaultPinMismatch": "الرقمان غير متطابقين، ابدأ من جديد",
+  "vaultSetupFailed": "تعذّر تجهيز الخزنة، حاول مرة أخرى",
+  "vaultCreated": "تم إنشاء الخزنة ✓",
+  "vaultPinChanged": "تم تغيير الرقم ✓",
+  "vaultTooManyAttempts": "محاولات كثيرة، الخزنة مقفولة مؤقتاً",
+  "vaultWrongPinAttempts": "الرقم غير صحيح ({count} محاولات متبقية)",
+  "@vaultWrongPinAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultCurrentPinLabel": "الرقم الحالي (6 أرقام)",
+  "vaultCurrentPinWrong": "الرقم الحالي غير صحيح",
+  "vaultNewPinLabel": "اكتب الرقم الجديد (6 أرقام)",
+  "vaultCreatePinTitle": "أنشئ رقماً سرياً (6 أرقام)",
+  "vaultEnterPinTitle": "أدخل الرقم السري",
+  "vaultLockedRetryIn": "مقفولة مؤقتاً، حاول بعد {seconds} ث",
+  "@vaultLockedRetryIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultPinRuleHint": "6 أرقام، وتجنّب رقم مكرّر بالكامل",
+  "vaultFailedAttempts": "محاولات خاطئة: {fails} من {max}",
+  "@vaultFailedAttempts": {
+    "placeholders": {
+      "fails": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultVerifying": "جارٍ التحقق...",
+  "vaultUnlockBiometric": "فتح بالبصمة",
+  "vaultDeleteDigit": "حذف رقم",
+  "vaultCancelPinChange": "إلغاء تغيير الرقم",
+  "vaultLockTooltip": "قفل الخزنة",
+  "vaultDisableBiometric": "إيقاف الفتح بالبصمة",
+  "vaultEnableBiometric": "تفعيل الفتح بالبصمة",
+  "vaultBiometricEnabled": "تم تفعيل الفتح بالبصمة ✓",
+  "vaultBiometricDisabled": "تم إيقاف الفتح بالبصمة",
+  "vaultChangePin": "تغيير الرقم السري",
+  "vaultWipeTitle": "مسح الخزنة؟",
+  "vaultWipeBody": "هيتحذف كل شيء داخل الخزنة: الصور والملفات والملاحظات والكبسولات.\n\nنسخة الخزنة القديمة على الجهاز مش هتتأثر إطلاقاً.",
+  "vaultWipeConfirm": "امسح الجديدة فقط",
+  "vaultWiped": "تم مسح الخزنة. النسخة القديمة كما هي",
+  "vaultWipeMenu": "مسح الخزنة",
+  "vaultLegacyMigrateTitle": "نقل الخزنة القديمة",
+  "vaultLegacyOfferBody": "في الخزنة القديمة {notes} ملاحظة و{capsules} كبسولة.\n\nأنقلهم للخزنة دي مرة واحدة؟ هطلب رقم الخزنة القديمة (4 أرقام).\n\nالأصل هيفضل زي ما هو على الجهاز كنسخة احتياطية، ولو حصل أي خطأ في النقل مفيش حاجة هتتغيّر.",
+  "@vaultLegacyOfferBody": {
+    "placeholders": {
+      "notes": {
+        "type": "int"
+      },
+      "capsules": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultLater": "لاحقاً",
+  "vaultMigrateNow": "انقل الآن",
+  "vaultNoLegacy": "مفيش خزنة قديمة على الجهاز",
+  "vaultLegacyPinLabel": "رقم الخزنة القديمة (4 أرقام)",
+  "vaultLegacyPinWrong": "الرقم غير صحيح — لم يتغيّر شيء",
+  "vaultLegacyOpenFailed": "تعذّر فتح الخزنة القديمة، لم يتغيّر شيء",
+  "vaultMigrationSuccessBody": "اتنقل {verified} عنصر واتحقق من كل واحد بعد التشفير.\n\nالملاحظات: {notes} • الكبسولات: {capsules}\n\nالخزنة القديمة وبياناتها زي ما هي على الجهاز كنسخة احتياطية.",
+  "@vaultMigrationSuccessBody": {
+    "placeholders": {
+      "verified": {
+        "type": "int"
+      },
+      "notes": {
+        "type": "int"
+      },
+      "capsules": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMigrationFailed": "فشل النقل",
+  "vaultMigrationFailureBody": "{error}\n\nاتحقق من {verified} عنصر.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.",
+  "@vaultMigrationFailureBody": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      },
+      "verified": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMigrationFailureBodyWithFailures": "{error}\n\nاتحقق من {verified} عنصر، وفشل {failed}.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.",
+  "@vaultMigrationFailureBodyWithFailures": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      },
+      "verified": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMigrationSuccessTitle": "تم النقل والتحقق ✓",
+  "vaultMigrationFailureTitle": "النقل ما تمّش",
+  "vaultOk": "تمام",
+  "vaultMigrateAllMenu": "نقل كل شيء من الخزنة القديمة",
+  "vaultOpenLegacyMenu": "فتح الخزنة القديمة (نسخة احتياطية)",
+  "vaultDeleteLegacyMenu": "حذف نسخة الخزنة القديمة",
+  "vaultLegacyBanner": "في الخزنة القديمة {notes} ملاحظة و{capsules} كبسولة لسه ما اتنقلوش",
+  "@vaultLegacyBanner": {
+    "placeholders": {
+      "notes": {
+        "type": "int"
+      },
+      "capsules": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMigrateAction": "انقل",
+  "vaultNotYetTitle": "مش هينفع دلوقتي",
+  "vaultDeleteLegacyBlockedBody": "لسه فيه محتوى في الخزنة القديمة ما اتنقلش.\n\nانقل كل حاجة الأول، وبعدها تقدر تحذف النسخة القديمة من هنا.",
+  "vaultDeleteLegacyTitle": "حذف نسخة الخزنة القديمة؟",
+  "vaultDeleteLegacyBody": "هيتحذف من الجهاز: {notes} ملاحظة و{capsules} كبسولة في الخزنة القديمة، مع رقمها السري القديم.\n\nكل حاجة اتنقلت واتحقق منها في الخزنة دي بالفعل.\n\nده مش قابل للتراجع.",
+  "@vaultDeleteLegacyBody": {
+    "placeholders": {
+      "notes": {
+        "type": "int"
+      },
+      "capsules": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultKeepIt": "سيبه",
+  "vaultDeleteLegacyConfirm": "احذف القديمة",
+  "vaultLegacyDeleted": "اتحذفت نسخة الخزنة القديمة",
+  "vaultLockedError": "الخزنة مقفولة",
+  "vaultMigrationSaveIndexFailed": "تعذّر حفظ الفهرس المشفّر",
+  "vaultMigrationIndexUnreadable": "الفهرس المشفّر لم يُفك بعد الكتابة",
+  "vaultMigrationItemMissing": "«{name}»: مش موجود بعد الحفظ",
+  "@vaultMigrationItemMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultMigrationItemChanged": "«{name}»: المحتوى اختلف بعد إعادة القراءة",
+  "@vaultMigrationItemChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultMigrationVerifyFailed": "فشل التحقق من {count} عنصر، رجعنا كل حاجة زي ما كانت",
+  "@vaultMigrationVerifyFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMigratedNoteTitle": "ملاحظة منقولة",
+  "vaultAddPhoto": "صورة من الجهاز",
+  "vaultAddPhotoSub": "تتشفّر وتُخزَّن داخل الخزنة",
+  "vaultAddFile": "ملف من الجهاز",
+  "vaultAddFileSub": "حتى 40 ميجا للملف الواحد",
+  "vaultNewNote": "ملاحظة جديدة",
+  "vaultCapsuleSub": "رسالة لنفسك تُفتح في تاريخ تحدده",
+  "vaultNewFolder": "مجلد جديد",
+  "vaultImportTooBig": "{name}: أكبر من 40 ميجا",
+  "@vaultImportTooBig": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultImportedCount": "تم تشفير وحفظ {count} ملف ✓",
+  "@vaultImportedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultFolderNameLabel": "اسم المجلد",
+  "vaultCreate": "إنشاء",
+  "vaultFolderCreateFailed": "تعذّر إنشاء المجلد",
+  "vaultFolderCreated": "تم إنشاء المجلد ✓",
+  "vaultPickerUnavailable": "اختيار الملفات غير متاح على هذه النسخة من التطبيق",
+  "vaultPickerOpenFailed": "تعذّر فتح مستكشف الملفات",
+  "vaultTitleLabel": "العنوان",
+  "vaultContentLabel": "المحتوى",
+  "vaultTagAccounts": "حسابات",
+  "vaultTagStudy": "دراسة",
+  "vaultNoteSaveFailed": "تعذّر حفظ الملاحظة",
+  "vaultNoteSaved": "تم حفظ الملاحظة ✓",
+  "vaultUpdated": "تم التحديث ✓",
+  "vaultUpdateFailed": "تعذّر التحديث",
+  "vaultUpdate": "تحديث",
+  "vaultConfirm": "تأكيد",
+  "vaultPhotoDecryptFailed": "تعذّر فك تشفير الصورة",
+  "vaultFilePrepareFailed": "تعذّر تجهيز الملف",
+  "vaultShareFailed": "تعذّر المشاركة",
+  "vaultDeleteTitle": "حذف من الخزنة؟",
+  "vaultDeleteBody": "«{name}» هيتحذف نهائياً. لا يمكن التراجع.",
+  "@vaultDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleted": "تم الحذف",
+  "vaultDeleteFailed": "تعذّر الحذف",
+  "vaultShareCopy": "مشاركة نسخة",
+  "vaultShareCopySub": "تُفكّ مؤقتاً للمشاركة فقط",
+  "vaultMoveToFolder": "نقل إلى مجلد",
+  "vaultUnpin": "إلغاء التثبيت",
+  "vaultPinTop": "تثبيت في الأعلى",
+  "vaultNoFolder": "بدون مجلد",
+  "vaultMoved": "تم النقل ✓",
+  "vaultMoveFailed": "تعذّر النقل",
+  "vaultTabPhotos": "صور",
+  "vaultTabFiles": "ملفات",
+  "vaultTabNotes": "ملاحظات",
+  "vaultTabCapsules": "كبسولات",
+  "vaultTabFolders": "مجلدات",
+  "vaultEmptyPhotosTitle": "لا صور بعد",
+  "vaultEmptyPhotosSub": "اضغط «إضافة» واختر صورة من الجهاز، وهتتشفّر هنا",
+  "vaultEmptyFilesTitle": "لا ملفات بعد",
+  "vaultEmptyFilesSub": "أي ملف من الجهاز يتشفّر ويتخزّن هنا",
+  "vaultEmptyNotesTitle": "لا ملاحظات هنا",
+  "vaultEmptyNotesSub": "تقدر تضيف ملاحظة جديدة، أو تستورد ملاحظات الخزنة القديمة من القائمة",
+  "vaultEmptyCapsulesTitle": "لا كبسولات بعد",
+  "vaultEmptyCapsulesSub": "اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ اللي تحدده",
+  "vaultEmptyFoldersTitle": "لا مجلدات بعد",
+  "vaultEmptyFoldersSub": "أنشئ مجلداً من «إضافة» ونظّم صورك وملفاتك",
+  "vaultFolderItemCount": "{count} عنصر",
+  "@vaultFolderItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultRename": "إعادة تسمية",
+  "vaultDeleteFolder": "حذف المجلد",
+  "vaultDeleteFolderTitle": "حذف مجلد «{name}»",
+  "@vaultDeleteFolderTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleteFolderEmptyBody": "المجلد فاضي، حذفه مش هيأثر على أي شيء.",
+  "vaultDeleteFolderBody": "فيه {count} عنصر داخل المجلد. تحب تعمل إيه؟",
+  "@vaultDeleteFolderBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMoveItemsToNoFolder": "انقل العناصر لبدون مجلد",
+  "vaultDeleteEverything": "احذف كل حاجة",
+  "vaultFolderDeleteFailed": "تعذّر حذف المجلد",
+  "vaultFolderDeleted": "تم حذف المجلد",
+  "vaultDone": "تم",
+  "vaultCapsuleOpen": "مفتوحة",
+  "vaultCapsuleOpensOn": "تُفتح في {date} • {when}",
+  "@vaultCapsuleOpensOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultCapsuleLockedBody": "الكبسولة دي مقفولة لحد {date}.\n\nمش هينفع تُقرأ قبل الميعاد.",
+  "@vaultCapsuleLockedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultCapsuleEmpty": "الكبسولة فاضية",
+  "vaultMessageLabel": "الرسالة",
+  "vaultCapsuleOpensAtLabel": "تُفتح في",
+  "vaultChoose": "اختار",
+  "vaultCapsuleSaveFailed": "تعذّر حفظ الكبسولة",
+  "vaultCapsuleSaved": "اتحفظت الكبسولة ✓",
+  "vaultSaveCapsule": "حفظ الكبسولة",
+  "vaultFileEmpty": "الملف فاضي",
+  "vaultFileTooBig": "الملف أكبر من 40 ميجا، جرّب ملفاً أصغر",
+  "vaultFileEncryptVerifyFailed": "تعذّر التحقق من تشفير الملف، لم يُحفظ",
+  "vaultIndexSaveFailedFileNotAdded": "تعذّر حفظ الفهرس، لم يُضف الملف",
+  "vaultSizeBytes": "{size} بايت",
+  "@vaultSizeBytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultSizeKb": "{size} ك.ب",
+  "@vaultSizeKb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultSizeMb": "{size} م.ب",
+  "@vaultSizeMb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  }
 }

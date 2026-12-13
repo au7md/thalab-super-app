@@ -2524,5 +2524,346 @@
     }
   },
   "globalSearchToolsHeader": "Tools & modules",
-  "commonSemanticSeparator": ", "
+  "commonSemanticSeparator": ", ",
+  "vaultTitle": "Vault",
+  "vaultBiometricReason": "Unlock the vault",
+  "vaultEnterPinToOpen": "Enter your PIN to open the vault",
+  "vaultPinReenter": "Re-enter the PIN to confirm",
+  "vaultPinMismatch": "The PINs do not match. Start again",
+  "vaultSetupFailed": "Could not set up the vault. Try again",
+  "vaultCreated": "Vault created ✓",
+  "vaultPinChanged": "PIN changed ✓",
+  "vaultTooManyAttempts": "Too many attempts. The vault is temporarily locked",
+  "vaultWrongPinAttempts": "Wrong PIN ({count, plural, =1{{count} attempt} other{{count} attempts}} left)",
+  "@vaultWrongPinAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultCurrentPinLabel": "Current PIN (6 digits)",
+  "vaultCurrentPinWrong": "The current PIN is wrong",
+  "vaultNewPinLabel": "Enter the new PIN (6 digits)",
+  "vaultCreatePinTitle": "Create a PIN (6 digits)",
+  "vaultEnterPinTitle": "Enter your PIN",
+  "vaultLockedRetryIn": "Temporarily locked. Try again in {seconds}s",
+  "@vaultLockedRetryIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultPinRuleHint": "6 digits, and avoid a fully repeated digit",
+  "vaultFailedAttempts": "Failed attempts: {fails} of {max}",
+  "@vaultFailedAttempts": {
+    "placeholders": {
+      "fails": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultVerifying": "Verifying...",
+  "vaultUnlockBiometric": "Unlock with biometrics",
+  "vaultDeleteDigit": "Delete digit",
+  "vaultCancelPinChange": "Cancel PIN change",
+  "vaultLockTooltip": "Lock the vault",
+  "vaultDisableBiometric": "Turn off biometric unlock",
+  "vaultEnableBiometric": "Turn on biometric unlock",
+  "vaultBiometricEnabled": "Biometric unlock turned on ✓",
+  "vaultBiometricDisabled": "Biometric unlock turned off",
+  "vaultChangePin": "Change PIN",
+  "vaultWipeTitle": "Erase the vault?",
+  "vaultWipeBody": "Everything inside the vault will be deleted: photos, files, notes, and capsules.\n\nThe old vault copy on this device will not be affected at all.",
+  "vaultWipeConfirm": "Erase only the new one",
+  "vaultWiped": "Vault erased. The old copy is untouched",
+  "vaultWipeMenu": "Erase the vault",
+  "vaultLegacyMigrateTitle": "Move the old vault",
+  "vaultLegacyOfferBody": "The old vault has {notes, plural, =1{{notes} note} other{{notes} notes}} and {capsules, plural, =1{{capsules} capsule} other{{capsules} capsules}}.\n\nMove them to this vault once? I will ask for the old vault PIN (4 digits).\n\nThe original will stay on the device as a backup, and if anything goes wrong during the move, nothing will change.",
+  "@vaultLegacyOfferBody": {
+    "placeholders": {
+      "notes": {
+        "type": "int"
+      },
+      "capsules": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultLater": "Later",
+  "vaultMigrateNow": "Move now",
+  "vaultNoLegacy": "There is no old vault on this device",
+  "vaultLegacyPinLabel": "Old vault PIN (4 digits)",
+  "vaultLegacyPinWrong": "Wrong PIN — nothing changed",
+  "vaultLegacyOpenFailed": "Could not open the old vault. Nothing changed",
+  "vaultMigrationSuccessBody": "{verified, plural, =1{{verified} item was} other{{verified} items were}} moved and each one was verified after encryption.\n\nNotes: {notes} • Capsules: {capsules}\n\nThe old vault and its data remain on the device as a backup.",
+  "@vaultMigrationSuccessBody": {
+    "placeholders": {
+      "verified": {
+        "type": "int"
+      },
+      "notes": {
+        "type": "int"
+      },
+      "capsules": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMigrationFailed": "The move failed",
+  "vaultMigrationFailureBody": "{error}\n\n{verified, plural, =1{{verified} item was} other{{verified} items were}} verified.\n\nNothing changed: the old vault is as it was, and this vault is back to its state before the move.",
+  "@vaultMigrationFailureBody": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      },
+      "verified": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMigrationFailureBodyWithFailures": "{error}\n\n{verified, plural, =1{{verified} item was} other{{verified} items were}} verified, and {failed} failed.\n\nNothing changed: the old vault is as it was, and this vault is back to its state before the move.",
+  "@vaultMigrationFailureBodyWithFailures": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      },
+      "verified": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMigrationSuccessTitle": "Moved and verified ✓",
+  "vaultMigrationFailureTitle": "The move did not complete",
+  "vaultOk": "OK",
+  "vaultMigrateAllMenu": "Move everything from the old vault",
+  "vaultOpenLegacyMenu": "Open the old vault (backup)",
+  "vaultDeleteLegacyMenu": "Delete the old vault copy",
+  "vaultLegacyBanner": "The old vault still has {notes, plural, =1{{notes} note} other{{notes} notes}} and {capsules, plural, =1{{capsules} capsule} other{{capsules} capsules}} that have not been moved yet",
+  "@vaultLegacyBanner": {
+    "placeholders": {
+      "notes": {
+        "type": "int"
+      },
+      "capsules": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMigrateAction": "Move",
+  "vaultNotYetTitle": "Not yet",
+  "vaultDeleteLegacyBlockedBody": "There is still content in the old vault that has not been moved.\n\nMove everything first, then you can delete the old copy from here.",
+  "vaultDeleteLegacyTitle": "Delete the old vault copy?",
+  "vaultDeleteLegacyBody": "This will delete from the device: {notes, plural, =1{{notes} note} other{{notes} notes}} and {capsules, plural, =1{{capsules} capsule} other{{capsules} capsules}} in the old vault, along with its old PIN.\n\nEverything has already been moved and verified in this vault.\n\nThis cannot be undone.",
+  "@vaultDeleteLegacyBody": {
+    "placeholders": {
+      "notes": {
+        "type": "int"
+      },
+      "capsules": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultKeepIt": "Keep it",
+  "vaultDeleteLegacyConfirm": "Delete the old one",
+  "vaultLegacyDeleted": "The old vault copy was deleted",
+  "vaultLockedError": "The vault is locked",
+  "vaultMigrationSaveIndexFailed": "Could not save the encrypted index",
+  "vaultMigrationIndexUnreadable": "The encrypted index could not be decrypted after writing",
+  "vaultMigrationItemMissing": "“{name}”: not found after saving",
+  "@vaultMigrationItemMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultMigrationItemChanged": "“{name}”: content differed after re-reading",
+  "@vaultMigrationItemChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultMigrationVerifyFailed": "Verification failed for {count, plural, =1{{count} item} other{{count} items}}. Everything was put back as it was",
+  "@vaultMigrationVerifyFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMigratedNoteTitle": "Moved note",
+  "vaultAddPhoto": "Photo from device",
+  "vaultAddPhotoSub": "Encrypted and stored inside the vault",
+  "vaultAddFile": "File from device",
+  "vaultAddFileSub": "Up to 40 MB per file",
+  "vaultNewNote": "New note",
+  "vaultCapsuleSub": "A message to yourself that opens on a date you choose",
+  "vaultNewFolder": "New folder",
+  "vaultImportTooBig": "{name}: larger than 40 MB",
+  "@vaultImportTooBig": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultImportedCount": "{count, plural, =1{{count} file} other{{count} files}} encrypted and saved ✓",
+  "@vaultImportedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultFolderNameLabel": "Folder name",
+  "vaultCreate": "Create",
+  "vaultFolderCreateFailed": "Could not create the folder",
+  "vaultFolderCreated": "Folder created ✓",
+  "vaultPickerUnavailable": "File picking is not available in this version of the app",
+  "vaultPickerOpenFailed": "Could not open the file browser",
+  "vaultTitleLabel": "Title",
+  "vaultContentLabel": "Content",
+  "vaultTagAccounts": "Accounts",
+  "vaultTagStudy": "Study",
+  "vaultNoteSaveFailed": "Could not save the note",
+  "vaultNoteSaved": "Note saved ✓",
+  "vaultUpdated": "Updated ✓",
+  "vaultUpdateFailed": "Could not update",
+  "vaultUpdate": "Update",
+  "vaultConfirm": "Confirm",
+  "vaultPhotoDecryptFailed": "Could not decrypt the photo",
+  "vaultFilePrepareFailed": "Could not prepare the file",
+  "vaultShareFailed": "Could not share",
+  "vaultDeleteTitle": "Delete from the vault?",
+  "vaultDeleteBody": "“{name}” will be permanently deleted. This cannot be undone.",
+  "@vaultDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleted": "Deleted",
+  "vaultDeleteFailed": "Could not delete",
+  "vaultShareCopy": "Share a copy",
+  "vaultShareCopySub": "Decrypted temporarily only for sharing",
+  "vaultMoveToFolder": "Move to folder",
+  "vaultUnpin": "Unpin",
+  "vaultPinTop": "Pin to top",
+  "vaultNoFolder": "No folder",
+  "vaultMoved": "Moved ✓",
+  "vaultMoveFailed": "Could not move",
+  "vaultTabPhotos": "Photos",
+  "vaultTabFiles": "Files",
+  "vaultTabNotes": "Notes",
+  "vaultTabCapsules": "Capsules",
+  "vaultTabFolders": "Folders",
+  "vaultEmptyPhotosTitle": "No photos yet",
+  "vaultEmptyPhotosSub": "Tap “Add” and choose a photo from your device; it will be encrypted here",
+  "vaultEmptyFilesTitle": "No files yet",
+  "vaultEmptyFilesSub": "Any file from your device is encrypted and stored here",
+  "vaultEmptyNotesTitle": "No notes here",
+  "vaultEmptyNotesSub": "You can add a new note, or import old-vault notes from the menu",
+  "vaultEmptyCapsulesTitle": "No capsules yet",
+  "vaultEmptyCapsulesSub": "Write a message to your future self; it opens on the date you choose",
+  "vaultEmptyFoldersTitle": "No folders yet",
+  "vaultEmptyFoldersSub": "Create a folder from “Add” and organize your photos and files",
+  "vaultFolderItemCount": "{count, plural, =1{{count} item} other{{count} items}}",
+  "@vaultFolderItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultRename": "Rename",
+  "vaultDeleteFolder": "Delete folder",
+  "vaultDeleteFolderTitle": "Delete folder “{name}”",
+  "@vaultDeleteFolderTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleteFolderEmptyBody": "The folder is empty; deleting it will not affect anything.",
+  "vaultDeleteFolderBody": "There {count, plural, =1{is {count} item} other{are {count} items}} inside the folder. What would you like to do?",
+  "@vaultDeleteFolderBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultMoveItemsToNoFolder": "Move items to no folder",
+  "vaultDeleteEverything": "Delete everything",
+  "vaultFolderDeleteFailed": "Could not delete the folder",
+  "vaultFolderDeleted": "Folder deleted",
+  "vaultDone": "Done",
+  "vaultCapsuleOpen": "Open",
+  "vaultCapsuleOpensOn": "Opens on {date} • {when}",
+  "@vaultCapsuleOpensOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultCapsuleLockedBody": "This capsule is locked until {date}.\n\nIt cannot be read before then.",
+  "@vaultCapsuleLockedBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultCapsuleEmpty": "The capsule is empty",
+  "vaultMessageLabel": "Message",
+  "vaultCapsuleOpensAtLabel": "Opens on",
+  "vaultChoose": "Choose",
+  "vaultCapsuleSaveFailed": "Could not save the capsule",
+  "vaultCapsuleSaved": "Capsule saved ✓",
+  "vaultSaveCapsule": "Save capsule",
+  "vaultFileEmpty": "The file is empty",
+  "vaultFileTooBig": "The file is larger than 40 MB. Try a smaller file",
+  "vaultFileEncryptVerifyFailed": "Could not verify the file encryption; it was not saved",
+  "vaultIndexSaveFailedFileNotAdded": "Could not save the index; the file was not added",
+  "vaultSizeBytes": "{size} B",
+  "@vaultSizeBytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultSizeKb": "{size} KB",
+  "@vaultSizeKb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultSizeMb": "{size} MB",
+  "@vaultSizeMb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  }
 }

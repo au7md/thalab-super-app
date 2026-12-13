@@ -1,5 +1,49 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
+
+import '../l10n/app_localizations.dart';
+import 'locale_controller.dart';
+
+/// نصوص الخزنة بلغة الواجهة الحالية (بلا BuildContext: تُستدعى من
+/// طبقة البيانات ورسائل الأخطاء).
+AppLocalizations vaultL10n() =>
+    lookupAppLocalizations(LocaleController.instance.locale.value);
+
+/// رموز وسوم الملاحظات الثابتة في التخزين؛ العرض يترجمها، والوسوم
+/// العربية القديمة المخزّنة تُطبَّع إليها عند التحرير فقط.
+const String vaultTagPersonalCode = 'personal';
+const String vaultTagAccountsCode = 'accounts';
+const String vaultTagStudyCode = 'study';
+
+String vaultTagLabel(AppLocalizations l10n, String tag) =>
+    switch (vaultTagCode(tag)) {
+      vaultTagPersonalCode => l10n.hubTagPersonal,
+      vaultTagAccountsCode => l10n.vaultTagAccounts,
+      vaultTagStudyCode => l10n.vaultTagStudy,
+      _ => tag,
+    };
+
+/// يحوّل وسمًا مخزّنًا (رمزًا أو تسمية عربية/إنجليزية قديمة) إلى رمزه
+/// الثابت، ويترك أي وسم حر آخر كما هو.
+String vaultTagCode(String raw) {
+  final ar = lookupAppLocalizations(const Locale('ar'));
+  final en = lookupAppLocalizations(const Locale('en'));
+  return switch (raw.trim()) {
+    vaultTagPersonalCode => vaultTagPersonalCode,
+    vaultTagAccountsCode => vaultTagAccountsCode,
+    vaultTagStudyCode => vaultTagStudyCode,
+    _ when raw.trim() == ar.hubTagPersonal || raw.trim() == en.hubTagPersonal =>
+      vaultTagPersonalCode,
+    _ when raw.trim() == ar.vaultTagAccounts ||
+          raw.trim() == en.vaultTagAccounts =>
+      vaultTagAccountsCode,
+    _ when raw.trim() == ar.vaultTagStudy || raw.trim() == en.vaultTagStudy =>
+      vaultTagStudyCode,
+    _ => raw,
+  };
+}
+
 /// نوع عنصر داخل الخزنة الجديدة.
 enum Vault2Kind { photo, file, note, capsule }
 
@@ -17,7 +61,7 @@ class Vault2Pin {
       RegExp(r'^(\d)\1{5}$').hasMatch(pin);
 
   /// وصف قصير يُعرض تحت حقل الرقم.
-  static String ruleHint() => '6 أرقام، وتجنّب رقم مكرّر بالكامل';
+  static String ruleHint() => vaultL10n().vaultPinRuleHint;
 }
 
 /// مجلد لتنظيم عناصر الخزنة. المجلد الجذري معرّفه نص فارغ.
@@ -230,7 +274,7 @@ Vault2Item? itemFromLegacyNote(Map<String, dynamic> note, {int? fallbackMs}) {
   return Vault2Item(
     id: 'legacy-$legacyId',
     kind: Vault2Kind.note,
-    name: title.isEmpty ? 'ملاحظة منقولة' : title,
+    name: title.isEmpty ? vaultL10n().vaultMigratedNoteTitle : title,
     addedAtMs: fallbackMs ?? DateTime.now().millisecondsSinceEpoch,
     text: body,
     tag: tag,
@@ -272,7 +316,7 @@ Vault2Item? itemFromLegacyCapsule(Map<String, dynamic> capsule, {int? fallbackMs
   return Vault2Item(
     id: 'legacy-cap-$legacyId',
     kind: Vault2Kind.capsule,
-    name: title.isEmpty ? 'رسالة إلى المستقبل' : title,
+    name: title.isEmpty ? vaultL10n().hubFutureMessageTitle : title,
     addedAtMs: fallbackMs ?? DateTime.now().millisecondsSinceEpoch,
     text: message,
     openAtMs: (capsule['unlockAtMs'] as num?)?.toInt() ?? 0,

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../core/vault2_models.dart';
+
 /// ملف اختاره المستخدم من نافذة النظام (نسخة مؤقتة داخل كاش التطبيق).
 class Vault2PickedFile {
   final String path;
@@ -50,18 +52,17 @@ class Vault2Picker {
         if (path.isEmpty) continue;
         out.add(Vault2PickedFile(
           path: path,
-          name: '${m['name'] ?? 'ملف'}',
+          name: '${m['name'] ?? vaultL10n().vaultKindFile}',
           mime: '${m['mime'] ?? ''}',
           size: (m['size'] as num?)?.toInt() ?? 0,
         ));
       }
       return out;
     } on MissingPluginException {
-      throw const Vault2PickerException(
-        'اختيار الملفات غير متاح على هذه النسخة من التطبيق',
-      );
+      throw Vault2PickerException(vaultL10n().vaultPickerUnavailable);
     } on PlatformException catch (e) {
-      throw Vault2PickerException(e.message ?? 'تعذّر فتح مستكشف الملفات');
+      throw Vault2PickerException(
+          e.message ?? vaultL10n().vaultPickerOpenFailed);
     }
   }
 

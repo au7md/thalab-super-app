@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2959,7 +2960,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last) {
+    String title,
+    String plays,
+    String time,
+    String last,
+  ) {
     return '$title, $plays, listening time $time, last played $last';
   }
 
@@ -5744,8 +5749,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonGreetingEvening => 'Good evening';
 
   @override
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear) {
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  ) {
     return '$weekday, $month $day  •  $hijriDay $hijriMonth $hijriYear AH';
   }
 
@@ -6280,4 +6291,605 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonSemanticSeparator => ', ';
+
+  @override
+  String get vaultTitle => 'Vault';
+
+  @override
+  String get vaultBiometricReason => 'Unlock the vault';
+
+  @override
+  String get vaultEnterPinToOpen => 'Enter your PIN to open the vault';
+
+  @override
+  String get vaultPinReenter => 'Re-enter the PIN to confirm';
+
+  @override
+  String get vaultPinMismatch => 'The PINs do not match. Start again';
+
+  @override
+  String get vaultSetupFailed => 'Could not set up the vault. Try again';
+
+  @override
+  String get vaultCreated => 'Vault created ✓';
+
+  @override
+  String get vaultPinChanged => 'PIN changed ✓';
+
+  @override
+  String get vaultTooManyAttempts =>
+      'Too many attempts. The vault is temporarily locked';
+
+  @override
+  String vaultWrongPinAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attempts',
+      one: '$count attempt',
+    );
+    return 'Wrong PIN ($_temp0 left)';
+  }
+
+  @override
+  String get vaultCurrentPinLabel => 'Current PIN (6 digits)';
+
+  @override
+  String get vaultCurrentPinWrong => 'The current PIN is wrong';
+
+  @override
+  String get vaultNewPinLabel => 'Enter the new PIN (6 digits)';
+
+  @override
+  String get vaultCreatePinTitle => 'Create a PIN (6 digits)';
+
+  @override
+  String get vaultEnterPinTitle => 'Enter your PIN';
+
+  @override
+  String vaultLockedRetryIn(int seconds) {
+    return 'Temporarily locked. Try again in ${seconds}s';
+  }
+
+  @override
+  String get vaultPinRuleHint => '6 digits, and avoid a fully repeated digit';
+
+  @override
+  String vaultFailedAttempts(int fails, int max) {
+    return 'Failed attempts: $fails of $max';
+  }
+
+  @override
+  String get vaultVerifying => 'Verifying...';
+
+  @override
+  String get vaultUnlockBiometric => 'Unlock with biometrics';
+
+  @override
+  String get vaultDeleteDigit => 'Delete digit';
+
+  @override
+  String get vaultCancelPinChange => 'Cancel PIN change';
+
+  @override
+  String get vaultLockTooltip => 'Lock the vault';
+
+  @override
+  String get vaultDisableBiometric => 'Turn off biometric unlock';
+
+  @override
+  String get vaultEnableBiometric => 'Turn on biometric unlock';
+
+  @override
+  String get vaultBiometricEnabled => 'Biometric unlock turned on ✓';
+
+  @override
+  String get vaultBiometricDisabled => 'Biometric unlock turned off';
+
+  @override
+  String get vaultChangePin => 'Change PIN';
+
+  @override
+  String get vaultWipeTitle => 'Erase the vault?';
+
+  @override
+  String get vaultWipeBody =>
+      'Everything inside the vault will be deleted: photos, files, notes, and capsules.\n\nThe old vault copy on this device will not be affected at all.';
+
+  @override
+  String get vaultWipeConfirm => 'Erase only the new one';
+
+  @override
+  String get vaultWiped => 'Vault erased. The old copy is untouched';
+
+  @override
+  String get vaultWipeMenu => 'Erase the vault';
+
+  @override
+  String get vaultLegacyMigrateTitle => 'Move the old vault';
+
+  @override
+  String vaultLegacyOfferBody(int notes, int capsules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes notes',
+      one: '$notes note',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      capsules,
+      locale: localeName,
+      other: '$capsules capsules',
+      one: '$capsules capsule',
+    );
+    return 'The old vault has $_temp0 and $_temp1.\n\nMove them to this vault once? I will ask for the old vault PIN (4 digits).\n\nThe original will stay on the device as a backup, and if anything goes wrong during the move, nothing will change.';
+  }
+
+  @override
+  String get vaultLater => 'Later';
+
+  @override
+  String get vaultMigrateNow => 'Move now';
+
+  @override
+  String get vaultNoLegacy => 'There is no old vault on this device';
+
+  @override
+  String get vaultLegacyPinLabel => 'Old vault PIN (4 digits)';
+
+  @override
+  String get vaultLegacyPinWrong => 'Wrong PIN — nothing changed';
+
+  @override
+  String get vaultLegacyOpenFailed =>
+      'Could not open the old vault. Nothing changed';
+
+  @override
+  String vaultMigrationSuccessBody(int verified, int notes, int capsules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      verified,
+      locale: localeName,
+      other: '$verified items were',
+      one: '$verified item was',
+    );
+    return '$_temp0 moved and each one was verified after encryption.\n\nNotes: $notes • Capsules: $capsules\n\nThe old vault and its data remain on the device as a backup.';
+  }
+
+  @override
+  String get vaultMigrationFailed => 'The move failed';
+
+  @override
+  String vaultMigrationFailureBody(String error, int verified) {
+    String _temp0 = intl.Intl.pluralLogic(
+      verified,
+      locale: localeName,
+      other: '$verified items were',
+      one: '$verified item was',
+    );
+    return '$error\n\n$_temp0 verified.\n\nNothing changed: the old vault is as it was, and this vault is back to its state before the move.';
+  }
+
+  @override
+  String vaultMigrationFailureBodyWithFailures(
+    String error,
+    int verified,
+    int failed,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      verified,
+      locale: localeName,
+      other: '$verified items were',
+      one: '$verified item was',
+    );
+    return '$error\n\n$_temp0 verified, and $failed failed.\n\nNothing changed: the old vault is as it was, and this vault is back to its state before the move.';
+  }
+
+  @override
+  String get vaultMigrationSuccessTitle => 'Moved and verified ✓';
+
+  @override
+  String get vaultMigrationFailureTitle => 'The move did not complete';
+
+  @override
+  String get vaultOk => 'OK';
+
+  @override
+  String get vaultMigrateAllMenu => 'Move everything from the old vault';
+
+  @override
+  String get vaultOpenLegacyMenu => 'Open the old vault (backup)';
+
+  @override
+  String get vaultDeleteLegacyMenu => 'Delete the old vault copy';
+
+  @override
+  String vaultLegacyBanner(int notes, int capsules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes notes',
+      one: '$notes note',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      capsules,
+      locale: localeName,
+      other: '$capsules capsules',
+      one: '$capsules capsule',
+    );
+    return 'The old vault still has $_temp0 and $_temp1 that have not been moved yet';
+  }
+
+  @override
+  String get vaultMigrateAction => 'Move';
+
+  @override
+  String get vaultNotYetTitle => 'Not yet';
+
+  @override
+  String get vaultDeleteLegacyBlockedBody =>
+      'There is still content in the old vault that has not been moved.\n\nMove everything first, then you can delete the old copy from here.';
+
+  @override
+  String get vaultDeleteLegacyTitle => 'Delete the old vault copy?';
+
+  @override
+  String vaultDeleteLegacyBody(int notes, int capsules) {
+    String _temp0 = intl.Intl.pluralLogic(
+      notes,
+      locale: localeName,
+      other: '$notes notes',
+      one: '$notes note',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      capsules,
+      locale: localeName,
+      other: '$capsules capsules',
+      one: '$capsules capsule',
+    );
+    return 'This will delete from the device: $_temp0 and $_temp1 in the old vault, along with its old PIN.\n\nEverything has already been moved and verified in this vault.\n\nThis cannot be undone.';
+  }
+
+  @override
+  String get vaultKeepIt => 'Keep it';
+
+  @override
+  String get vaultDeleteLegacyConfirm => 'Delete the old one';
+
+  @override
+  String get vaultLegacyDeleted => 'The old vault copy was deleted';
+
+  @override
+  String get vaultLockedError => 'The vault is locked';
+
+  @override
+  String get vaultMigrationSaveIndexFailed =>
+      'Could not save the encrypted index';
+
+  @override
+  String get vaultMigrationIndexUnreadable =>
+      'The encrypted index could not be decrypted after writing';
+
+  @override
+  String vaultMigrationItemMissing(String name) {
+    return '“$name”: not found after saving';
+  }
+
+  @override
+  String vaultMigrationItemChanged(String name) {
+    return '“$name”: content differed after re-reading';
+  }
+
+  @override
+  String vaultMigrationVerifyFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return 'Verification failed for $_temp0. Everything was put back as it was';
+  }
+
+  @override
+  String get vaultMigratedNoteTitle => 'Moved note';
+
+  @override
+  String get vaultAddPhoto => 'Photo from device';
+
+  @override
+  String get vaultAddPhotoSub => 'Encrypted and stored inside the vault';
+
+  @override
+  String get vaultAddFile => 'File from device';
+
+  @override
+  String get vaultAddFileSub => 'Up to 40 MB per file';
+
+  @override
+  String get vaultNewNote => 'New note';
+
+  @override
+  String get vaultCapsuleSub =>
+      'A message to yourself that opens on a date you choose';
+
+  @override
+  String get vaultNewFolder => 'New folder';
+
+  @override
+  String vaultImportTooBig(String name) {
+    return '$name: larger than 40 MB';
+  }
+
+  @override
+  String vaultImportedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '$count file',
+    );
+    return '$_temp0 encrypted and saved ✓';
+  }
+
+  @override
+  String get vaultFolderNameLabel => 'Folder name';
+
+  @override
+  String get vaultCreate => 'Create';
+
+  @override
+  String get vaultFolderCreateFailed => 'Could not create the folder';
+
+  @override
+  String get vaultFolderCreated => 'Folder created ✓';
+
+  @override
+  String get vaultPickerUnavailable =>
+      'File picking is not available in this version of the app';
+
+  @override
+  String get vaultPickerOpenFailed => 'Could not open the file browser';
+
+  @override
+  String get vaultTitleLabel => 'Title';
+
+  @override
+  String get vaultContentLabel => 'Content';
+
+  @override
+  String get vaultTagAccounts => 'Accounts';
+
+  @override
+  String get vaultTagStudy => 'Study';
+
+  @override
+  String get vaultNoteSaveFailed => 'Could not save the note';
+
+  @override
+  String get vaultNoteSaved => 'Note saved ✓';
+
+  @override
+  String get vaultUpdated => 'Updated ✓';
+
+  @override
+  String get vaultUpdateFailed => 'Could not update';
+
+  @override
+  String get vaultUpdate => 'Update';
+
+  @override
+  String get vaultConfirm => 'Confirm';
+
+  @override
+  String get vaultPhotoDecryptFailed => 'Could not decrypt the photo';
+
+  @override
+  String get vaultFilePrepareFailed => 'Could not prepare the file';
+
+  @override
+  String get vaultShareFailed => 'Could not share';
+
+  @override
+  String get vaultDeleteTitle => 'Delete from the vault?';
+
+  @override
+  String vaultDeleteBody(String name) {
+    return '“$name” will be permanently deleted. This cannot be undone.';
+  }
+
+  @override
+  String get vaultDeleted => 'Deleted';
+
+  @override
+  String get vaultDeleteFailed => 'Could not delete';
+
+  @override
+  String get vaultShareCopy => 'Share a copy';
+
+  @override
+  String get vaultShareCopySub => 'Decrypted temporarily only for sharing';
+
+  @override
+  String get vaultMoveToFolder => 'Move to folder';
+
+  @override
+  String get vaultUnpin => 'Unpin';
+
+  @override
+  String get vaultPinTop => 'Pin to top';
+
+  @override
+  String get vaultNoFolder => 'No folder';
+
+  @override
+  String get vaultMoved => 'Moved ✓';
+
+  @override
+  String get vaultMoveFailed => 'Could not move';
+
+  @override
+  String get vaultTabPhotos => 'Photos';
+
+  @override
+  String get vaultTabFiles => 'Files';
+
+  @override
+  String get vaultTabNotes => 'Notes';
+
+  @override
+  String get vaultTabCapsules => 'Capsules';
+
+  @override
+  String get vaultTabFolders => 'Folders';
+
+  @override
+  String get vaultEmptyPhotosTitle => 'No photos yet';
+
+  @override
+  String get vaultEmptyPhotosSub =>
+      'Tap “Add” and choose a photo from your device; it will be encrypted here';
+
+  @override
+  String get vaultEmptyFilesTitle => 'No files yet';
+
+  @override
+  String get vaultEmptyFilesSub =>
+      'Any file from your device is encrypted and stored here';
+
+  @override
+  String get vaultEmptyNotesTitle => 'No notes here';
+
+  @override
+  String get vaultEmptyNotesSub =>
+      'You can add a new note, or import old-vault notes from the menu';
+
+  @override
+  String get vaultEmptyCapsulesTitle => 'No capsules yet';
+
+  @override
+  String get vaultEmptyCapsulesSub =>
+      'Write a message to your future self; it opens on the date you choose';
+
+  @override
+  String get vaultEmptyFoldersTitle => 'No folders yet';
+
+  @override
+  String get vaultEmptyFoldersSub =>
+      'Create a folder from “Add” and organize your photos and files';
+
+  @override
+  String vaultFolderItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get vaultRename => 'Rename';
+
+  @override
+  String get vaultDeleteFolder => 'Delete folder';
+
+  @override
+  String vaultDeleteFolderTitle(String name) {
+    return 'Delete folder “$name”';
+  }
+
+  @override
+  String get vaultDeleteFolderEmptyBody =>
+      'The folder is empty; deleting it will not affect anything.';
+
+  @override
+  String vaultDeleteFolderBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'are $count items',
+      one: 'is $count item',
+    );
+    return 'There $_temp0 inside the folder. What would you like to do?';
+  }
+
+  @override
+  String get vaultMoveItemsToNoFolder => 'Move items to no folder';
+
+  @override
+  String get vaultDeleteEverything => 'Delete everything';
+
+  @override
+  String get vaultFolderDeleteFailed => 'Could not delete the folder';
+
+  @override
+  String get vaultFolderDeleted => 'Folder deleted';
+
+  @override
+  String get vaultDone => 'Done';
+
+  @override
+  String get vaultCapsuleOpen => 'Open';
+
+  @override
+  String vaultCapsuleOpensOn(String date, String when) {
+    return 'Opens on $date • $when';
+  }
+
+  @override
+  String vaultCapsuleLockedBody(String date) {
+    return 'This capsule is locked until $date.\n\nIt cannot be read before then.';
+  }
+
+  @override
+  String get vaultCapsuleEmpty => 'The capsule is empty';
+
+  @override
+  String get vaultMessageLabel => 'Message';
+
+  @override
+  String get vaultCapsuleOpensAtLabel => 'Opens on';
+
+  @override
+  String get vaultChoose => 'Choose';
+
+  @override
+  String get vaultCapsuleSaveFailed => 'Could not save the capsule';
+
+  @override
+  String get vaultCapsuleSaved => 'Capsule saved ✓';
+
+  @override
+  String get vaultSaveCapsule => 'Save capsule';
+
+  @override
+  String get vaultFileEmpty => 'The file is empty';
+
+  @override
+  String get vaultFileTooBig =>
+      'The file is larger than 40 MB. Try a smaller file';
+
+  @override
+  String get vaultFileEncryptVerifyFailed =>
+      'Could not verify the file encryption; it was not saved';
+
+  @override
+  String get vaultIndexSaveFailedFileNotAdded =>
+      'Could not save the index; the file was not added';
+
+  @override
+  String vaultSizeBytes(String size) {
+    return '$size B';
+  }
+
+  @override
+  String vaultSizeKb(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String vaultSizeMb(String size) {
+    return '$size MB';
+  }
 }
