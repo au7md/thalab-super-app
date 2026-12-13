@@ -1919,4 +1919,126 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get locEmptySubtitle =>
       'القائمة الأوفلاين محدودة بمحافظات مصر ومدن عربية مختارة — جرّب GPS أو كتابة أقصر';
+
+  @override
+  String get galleryTrashTitle => 'سلة المحذوفات';
+
+  @override
+  String get galleryTrashTooltip => 'فتح سلة المحذوفات';
+
+  @override
+  String get galleryTrashEmptyTitle => 'السلة فارغة';
+
+  @override
+  String get galleryTrashEmptySubtitle =>
+      'العناصر التي تنقلها إلى السلة من المعرض تظهر هنا لتستعيدها أو تحذفها نهائيًا. يحذف نظام أندرويد عناصر السلة نهائيًا بعد نحو 30 يومًا.';
+
+  @override
+  String get galleryTrashNote =>
+      'هذه سلة نظام أندرويد لما نقله الثعلب فقط. الاستعادة والحذف النهائي يطلبان موافقة النظام، ويحذف النظام العناصر نهائيًا بعد نحو 30 يومًا من نقلها.';
+
+  @override
+  String get galleryTrashRestore => 'استعادة';
+
+  @override
+  String get galleryTrashRestoreAll => 'استعادة الكل';
+
+  @override
+  String get galleryTrashDeleteForever => 'حذف نهائي';
+
+  @override
+  String get galleryTrashForget => 'نسيان السجل';
+
+  @override
+  String get galleryTrashForgetHint =>
+      'يزيل السجل من هذه القائمة فقط ولا يمس أي ملف. مفيد إذا حذف النظام العنصر نهائيًا بالفعل.';
+
+  @override
+  String galleryTrashDaysLeft(int days) {
+    return 'متبقٍ نحو $days يوم قبل حذف النظام النهائي';
+  }
+
+  @override
+  String galleryDeleteOptionsTitle(int count) {
+    return 'حذف $count عنصر؟';
+  }
+
+  @override
+  String get galleryMoveToTrash => 'نقل إلى السلة';
+
+  @override
+  String get galleryMoveToTrashHint =>
+      'يمكنك الاستعادة من سلة المحذوفات؛ يحذفها النظام نهائيًا بعد نحو 30 يومًا.';
+
+  @override
+  String get galleryDeleteForeverHint =>
+      'حذف فوري من الجهاز لا يمكن التراجع عنه.';
+
+  @override
+  String galleryTrashedDone(int done) {
+    return 'نُقل $done إلى السلة';
+  }
+
+  @override
+  String galleryTrashedPartial(int done, int remaining) {
+    return 'نُقل $done إلى السلة، وبقي $remaining لم يُنقل';
+  }
+
+  @override
+  String get galleryTrashedNone =>
+      'لم يُنقل أي عنصر إلى السلة — ربما أُلغيت موافقة النظام';
+
+  @override
+  String galleryDeletedDone(int done) {
+    return 'حُذف $done نهائيًا من الجهاز';
+  }
+
+  @override
+  String galleryDeletedPartial(int done, int remaining) {
+    return 'حُذف $done نهائيًا، وبقي $remaining لم يُحذف';
+  }
+
+  @override
+  String get galleryDeletedNone =>
+      'لم يُحذف أي عنصر — ربما أُلغيت موافقة النظام';
+
+  @override
+  String galleryRestoredDone(int done) {
+    return 'استُعيد $done إلى المعرض';
+  }
+
+  @override
+  String galleryRestoredPartial(int done, int remaining) {
+    return 'استُعيد $done، وبقي $remaining في السلة';
+  }
+
+  @override
+  String get galleryRestoredNone =>
+      'لم يُستعد أي عنصر — ربما أُلغيت موافقة النظام أو حذف النظام العنصر نهائيًا';
+
+  @override
+  String get galleryTrashDeleteConfirmTitle => 'حذف نهائي من السلة؟';
+
+  @override
+  String galleryTrashDeleteConfirmContent(int count) {
+    return 'سيُحذف $count عنصر نهائيًا من جهازك ولا يمكن استعادته بعدها.';
+  }
+
+  @override
+  String get galleryTrashUnsupported =>
+      'سلة النظام غير متاحة على هذا الجهاز أو إصدار أندرويد؛ لم يُحذف شيء. يمكنك اختيار الحذف النهائي أو الإلغاء.';
+
+  @override
+  String gallerySharePartial(int done, int total) {
+    return 'جُهّز $done من $total للمشاركة؛ تعذّر تجهيز الباقي';
+  }
+
+  @override
+  String get galleryShareFailed => 'تعذّر تجهيز الملفات للمشاركة';
+
+  @override
+  String get galleryTrashItemVideo => 'فيديو في السلة';
+
+  @override
+  String get galleryTrashItemImage => 'صورة في السلة';
 }

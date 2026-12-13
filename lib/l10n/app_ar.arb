@@ -1296,5 +1296,118 @@
       }
     }
   },
-  "locEmptySubtitle": "القائمة الأوفلاين محدودة بمحافظات مصر ومدن عربية مختارة — جرّب GPS أو كتابة أقصر"
+  "locEmptySubtitle": "القائمة الأوفلاين محدودة بمحافظات مصر ومدن عربية مختارة — جرّب GPS أو كتابة أقصر",
+  "galleryTrashTitle": "سلة المحذوفات",
+  "galleryTrashTooltip": "فتح سلة المحذوفات",
+  "galleryTrashEmptyTitle": "السلة فارغة",
+  "galleryTrashEmptySubtitle": "العناصر التي تنقلها إلى السلة من المعرض تظهر هنا لتستعيدها أو تحذفها نهائيًا. يحذف نظام أندرويد عناصر السلة نهائيًا بعد نحو 30 يومًا.",
+  "galleryTrashNote": "هذه سلة نظام أندرويد لما نقله الثعلب فقط. الاستعادة والحذف النهائي يطلبان موافقة النظام، ويحذف النظام العناصر نهائيًا بعد نحو 30 يومًا من نقلها.",
+  "galleryTrashRestore": "استعادة",
+  "galleryTrashRestoreAll": "استعادة الكل",
+  "galleryTrashDeleteForever": "حذف نهائي",
+  "galleryTrashForget": "نسيان السجل",
+  "galleryTrashForgetHint": "يزيل السجل من هذه القائمة فقط ولا يمس أي ملف. مفيد إذا حذف النظام العنصر نهائيًا بالفعل.",
+  "galleryTrashDaysLeft": "متبقٍ نحو {days} يوم قبل حذف النظام النهائي",
+  "@galleryTrashDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryDeleteOptionsTitle": "حذف {count} عنصر؟",
+  "@galleryDeleteOptionsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryMoveToTrash": "نقل إلى السلة",
+  "galleryMoveToTrashHint": "يمكنك الاستعادة من سلة المحذوفات؛ يحذفها النظام نهائيًا بعد نحو 30 يومًا.",
+  "galleryDeleteForeverHint": "حذف فوري من الجهاز لا يمكن التراجع عنه.",
+  "galleryTrashedDone": "نُقل {done} إلى السلة",
+  "@galleryTrashedDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryTrashedPartial": "نُقل {done} إلى السلة، وبقي {remaining} لم يُنقل",
+  "@galleryTrashedPartial": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryTrashedNone": "لم يُنقل أي عنصر إلى السلة — ربما أُلغيت موافقة النظام",
+  "galleryDeletedDone": "حُذف {done} نهائيًا من الجهاز",
+  "@galleryDeletedDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryDeletedPartial": "حُذف {done} نهائيًا، وبقي {remaining} لم يُحذف",
+  "@galleryDeletedPartial": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryDeletedNone": "لم يُحذف أي عنصر — ربما أُلغيت موافقة النظام",
+  "galleryRestoredDone": "استُعيد {done} إلى المعرض",
+  "@galleryRestoredDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryRestoredPartial": "استُعيد {done}، وبقي {remaining} في السلة",
+  "@galleryRestoredPartial": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryRestoredNone": "لم يُستعد أي عنصر — ربما أُلغيت موافقة النظام أو حذف النظام العنصر نهائيًا",
+  "galleryTrashDeleteConfirmTitle": "حذف نهائي من السلة؟",
+  "galleryTrashDeleteConfirmContent": "سيُحذف {count} عنصر نهائيًا من جهازك ولا يمكن استعادته بعدها.",
+  "@galleryTrashDeleteConfirmContent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryTrashUnsupported": "سلة النظام غير متاحة على هذا الجهاز أو إصدار أندرويد؛ لم يُحذف شيء. يمكنك اختيار الحذف النهائي أو الإلغاء.",
+  "gallerySharePartial": "جُهّز {done} من {total} للمشاركة؛ تعذّر تجهيز الباقي",
+  "@gallerySharePartial": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryShareFailed": "تعذّر تجهيز الملفات للمشاركة",
+  "galleryTrashItemVideo": "فيديو في السلة",
+  "galleryTrashItemImage": "صورة في السلة"
 }

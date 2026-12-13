@@ -3442,6 +3442,192 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'القائمة الأوفلاين محدودة بمحافظات مصر ومدن عربية مختارة — جرّب GPS أو كتابة أقصر'**
   String get locEmptySubtitle;
+
+  /// No description provided for @galleryTrashTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلة المحذوفات'**
+  String get galleryTrashTitle;
+
+  /// No description provided for @galleryTrashTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح سلة المحذوفات'**
+  String get galleryTrashTooltip;
+
+  /// No description provided for @galleryTrashEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السلة فارغة'**
+  String get galleryTrashEmptyTitle;
+
+  /// No description provided for @galleryTrashEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العناصر التي تنقلها إلى السلة من المعرض تظهر هنا لتستعيدها أو تحذفها نهائيًا. يحذف نظام أندرويد عناصر السلة نهائيًا بعد نحو 30 يومًا.'**
+  String get galleryTrashEmptySubtitle;
+
+  /// No description provided for @galleryTrashNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه سلة نظام أندرويد لما نقله الثعلب فقط. الاستعادة والحذف النهائي يطلبان موافقة النظام، ويحذف النظام العناصر نهائيًا بعد نحو 30 يومًا من نقلها.'**
+  String get galleryTrashNote;
+
+  /// No description provided for @galleryTrashRestore.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة'**
+  String get galleryTrashRestore;
+
+  /// No description provided for @galleryTrashRestoreAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة الكل'**
+  String get galleryTrashRestoreAll;
+
+  /// No description provided for @galleryTrashDeleteForever.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نهائي'**
+  String get galleryTrashDeleteForever;
+
+  /// No description provided for @galleryTrashForget.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيان السجل'**
+  String get galleryTrashForget;
+
+  /// No description provided for @galleryTrashForgetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يزيل السجل من هذه القائمة فقط ولا يمس أي ملف. مفيد إذا حذف النظام العنصر نهائيًا بالفعل.'**
+  String get galleryTrashForgetHint;
+
+  /// No description provided for @galleryTrashDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقٍ نحو {days} يوم قبل حذف النظام النهائي'**
+  String galleryTrashDaysLeft(int days);
+
+  /// No description provided for @galleryDeleteOptionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {count} عنصر؟'**
+  String galleryDeleteOptionsTitle(int count);
+
+  /// No description provided for @galleryMoveToTrash.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل إلى السلة'**
+  String get galleryMoveToTrash;
+
+  /// No description provided for @galleryMoveToTrashHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك الاستعادة من سلة المحذوفات؛ يحذفها النظام نهائيًا بعد نحو 30 يومًا.'**
+  String get galleryMoveToTrashHint;
+
+  /// No description provided for @galleryDeleteForeverHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف فوري من الجهاز لا يمكن التراجع عنه.'**
+  String get galleryDeleteForeverHint;
+
+  /// No description provided for @galleryTrashedDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'نُقل {done} إلى السلة'**
+  String galleryTrashedDone(int done);
+
+  /// No description provided for @galleryTrashedPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'نُقل {done} إلى السلة، وبقي {remaining} لم يُنقل'**
+  String galleryTrashedPartial(int done, int remaining);
+
+  /// No description provided for @galleryTrashedNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُنقل أي عنصر إلى السلة — ربما أُلغيت موافقة النظام'**
+  String get galleryTrashedNone;
+
+  /// No description provided for @galleryDeletedDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف {done} نهائيًا من الجهاز'**
+  String galleryDeletedDone(int done);
+
+  /// No description provided for @galleryDeletedPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف {done} نهائيًا، وبقي {remaining} لم يُحذف'**
+  String galleryDeletedPartial(int done, int remaining);
+
+  /// No description provided for @galleryDeletedNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحذف أي عنصر — ربما أُلغيت موافقة النظام'**
+  String get galleryDeletedNone;
+
+  /// No description provided for @galleryRestoredDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُعيد {done} إلى المعرض'**
+  String galleryRestoredDone(int done);
+
+  /// No description provided for @galleryRestoredPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُعيد {done}، وبقي {remaining} في السلة'**
+  String galleryRestoredPartial(int done, int remaining);
+
+  /// No description provided for @galleryRestoredNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُستعد أي عنصر — ربما أُلغيت موافقة النظام أو حذف النظام العنصر نهائيًا'**
+  String get galleryRestoredNone;
+
+  /// No description provided for @galleryTrashDeleteConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نهائي من السلة؟'**
+  String get galleryTrashDeleteConfirmTitle;
+
+  /// No description provided for @galleryTrashDeleteConfirmContent.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف {count} عنصر نهائيًا من جهازك ولا يمكن استعادته بعدها.'**
+  String galleryTrashDeleteConfirmContent(int count);
+
+  /// No description provided for @galleryTrashUnsupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلة النظام غير متاحة على هذا الجهاز أو إصدار أندرويد؛ لم يُحذف شيء. يمكنك اختيار الحذف النهائي أو الإلغاء.'**
+  String get galleryTrashUnsupported;
+
+  /// No description provided for @gallerySharePartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'جُهّز {done} من {total} للمشاركة؛ تعذّر تجهيز الباقي'**
+  String gallerySharePartial(int done, int total);
+
+  /// No description provided for @galleryShareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تجهيز الملفات للمشاركة'**
+  String get galleryShareFailed;
+
+  /// No description provided for @galleryTrashItemVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو في السلة'**
+  String get galleryTrashItemVideo;
+
+  /// No description provided for @galleryTrashItemImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة في السلة'**
+  String get galleryTrashItemImage;
 }
 
 class _AppLocalizationsDelegate

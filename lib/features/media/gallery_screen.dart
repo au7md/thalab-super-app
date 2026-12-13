@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import '../../core/pdf_export.dart';
 import 'dart:math' as math;
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
@@ -23,6 +24,8 @@ import '../../l10n/app_localizations.dart';
 import 'gallery_filter.dart';
 import 'gallery_grid.dart';
 import 'gallery_grouping.dart';
+import 'gallery_trash.dart';
+import 'gallery_trash_screen.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
@@ -588,76 +591,163 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Future<void> _shareSelected() async {
     final items = _selected.values.toList();
     if (items.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
     _snack('جاري تجهيز الملفات للمشاركة...');
     final files = <XFile>[];
     for (final a in items) {
-      final f = await a.originFile ?? await a.file;
-      if (f != null) files.add(XFile(f.path));
+      try {
+        final f = await a.originFile ?? await a.file;
+        if (f != null) files.add(XFile(f.path));
+      } catch (e) {
+        debugPrint('share prepare ${a.id}: $e');
+      }
     }
     if (!mounted) return;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     if (files.isEmpty) {
-      _snack('تعذّر تجهيز الملفات للمشاركة');
+      _snack(l10n.galleryShareFailed);
       return;
     }
-    await Share.shareXFiles(files);
+    try {
+      await Share.shareXFiles(files);
+    } catch (e) {
+      _snack('${l10n.galleryShareFailed}: $e');
+      return;
+    }
+    if (files.length < items.length) {
+      _snack(l10n.gallerySharePartial(files.length, items.length));
+    }
     _clearSelection();
   }
 
+  /// حذف المحدد: نقل لسلة نظام أندرويد (قابل للاستعادة) أو حذف نهائي
+  /// صريح. لا يُعلن نجاح إلا لما أعاده النظام فعلًا؛ الباقي يبقى محددًا
+  /// ويُقال عدده، ورفض موافقة النظام لا يُقدَّم كحذف.
   Future<void> _deleteSelected() async {
-    final ids = _selected.keys.toList();
-    if (ids.isEmpty) return;
-    final ok = await showDialog<bool>(
+    final items = _selected.values.toList();
+    if (items.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: _cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: const Text('حذف من الجهاز؟',
-            style: TextStyle(fontWeight: FontWeight.w900)),
-        content: Text(
-          ids.length == 1
-              ? 'سيتم حذف هذا العنصر نهائيًا من جهازك.'
-              : 'سيتم حذف ${ids.length} عنصرًا نهائيًا من جهازك.',
+        title: Text(l10n.galleryDeleteOptionsTitle(items.length),
+            style: const TextStyle(fontWeight: FontWeight.w900)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (Platform.isAndroid) ...[
+              FilledButton.icon(
+                onPressed: () => Navigator.pop(ctx, 'trash'),
+                icon: const Icon(Icons.delete_outline_rounded),
+                label: Text(l10n.galleryMoveToTrash),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 14),
+                child: Text(l10n.galleryMoveToTrashHint,
+                    style: TextStyle(
+                        color: thalabMuted(ctx), fontSize: 12.5, height: 1.5)),
+              ),
+            ],
+            OutlinedButton.icon(
+              onPressed: () => Navigator.pop(ctx, 'forever'),
+              icon: const Icon(Icons.delete_forever_rounded,
+                  color: Colors.redAccent),
+              label: Text(l10n.galleryTrashDeleteForever,
+                  style: const TextStyle(color: Colors.redAccent)),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(l10n.galleryDeleteForeverHint,
+                  style: TextStyle(
+                      color: thalabMuted(ctx), fontSize: 12.5, height: 1.5)),
+            ),
+          ],
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('إلغاء')),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف',
-                style: TextStyle(
-                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.commonCancel),
           ),
         ],
       ),
     );
-    if (ok != true) return;
+    if (choice == null || !mounted) return;
+    if (choice == 'trash') {
+      await _moveSelectedToTrash(items);
+    } else {
+      await _deleteSelectedForever(items);
+    }
+  }
 
-    List<String> deleted = [];
+  Future<void> _moveSelectedToTrash(List<AssetEntity> items) async {
+    final l10n = AppLocalizations.of(context);
+    List<String> trashed;
     try {
-      deleted = await PhotoManager.editor.deleteWithIds(ids);
+      trashed = await PhotoManager.editor.android.moveToTrash(items);
     } catch (e) {
-      _snack('تعذّر الحذف: $e');
+      debugPrint('moveToTrash: $e');
+      _snack(l10n.galleryTrashUnsupported);
       return;
     }
     if (!mounted) return;
-    if (deleted.isEmpty) {
-      _snack('لم يتم حذف أي عنصر');
+    final outcome = bulkOutcome(items.map((a) => a.id).toList(), trashed);
+    if (outcome.noneDone) {
+      _snack(l10n.galleryTrashedNone);
       return;
     }
-    setState(() {
-      _allAssets.removeWhere((a) => deleted.contains(a.id));
-      _albumAssets.removeWhere((a) => deleted.contains(a.id));
-      _favAssets.removeWhere((a) => deleted.contains(a.id));
-      _favoriteIds.removeAll(deleted);
-      _allTotal = math.max(0, _allTotal - deleted.length);
-      _isSelectionMode = false;
-      _selected.clear();
-    });
-    await _saveFavs();
-    _snack('تم حذف ${deleted.length} من الجهاز');
+    // نسجل فقط ما نقله النظام فعلًا، وإلا صارت الاستعادة وهمًا.
+    final now = DateTime.now();
+    await const GalleryTrashStore().add(items
+        .where((a) => outcome.doneIds.contains(a.id))
+        .map((a) => TrashRecord.fromAsset(a, now))
+        .toList());
+    _applyRemovedFromGallery(outcome);
+    _snack(outcome.allDone
+        ? l10n.galleryTrashedDone(outcome.done)
+        : l10n.galleryTrashedPartial(outcome.done, outcome.remaining));
     _loadAssets(silent: true);
+  }
+
+  Future<void> _deleteSelectedForever(List<AssetEntity> items) async {
+    final l10n = AppLocalizations.of(context);
+    List<String> deleted;
+    try {
+      deleted = await PhotoManager.editor
+          .deleteWithIds(items.map((a) => a.id).toList());
+    } catch (e) {
+      _snack('${l10n.galleryDeletedNone} ($e)');
+      return;
+    }
+    if (!mounted) return;
+    final outcome = bulkOutcome(items.map((a) => a.id).toList(), deleted);
+    if (outcome.noneDone) {
+      _snack(l10n.galleryDeletedNone);
+      return;
+    }
+    _applyRemovedFromGallery(outcome);
+    _snack(outcome.allDone
+        ? l10n.galleryDeletedDone(outcome.done)
+        : l10n.galleryDeletedPartial(outcome.done, outcome.remaining));
+    _loadAssets(silent: true);
+  }
+
+  /// إزالة ما نجح فعلًا من القوائم والمفضلة والتحديد؛ الباقي يبقى محددًا
+  /// ليقرر المستخدم إعادة المحاولة أو الإلغاء بنفسه.
+  void _applyRemovedFromGallery(BulkOutcome outcome) {
+    final done = outcome.doneIds.toSet();
+    setState(() {
+      _allAssets.removeWhere((a) => done.contains(a.id));
+      _albumAssets.removeWhere((a) => done.contains(a.id));
+      _favAssets.removeWhere((a) => done.contains(a.id));
+      _favoriteIds.removeAll(done);
+      _allTotal = math.max(0, _allTotal - outcome.done);
+      _selected.removeWhere((id, _) => done.contains(id));
+      if (_selected.isEmpty) _isSelectionMode = false;
+    });
+    _saveFavs();
   }
 
   Future<void> _exportSelectedImagesToPdf() async {
@@ -1037,6 +1127,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
               _setAlbumSort(
                   GalleryAlbumSort.values[int.parse(v.substring(11))]);
             }
+            if (v == 'trash') {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const GalleryTrashScreen()),
+              ).then((_) {
+                if (mounted) _loadAssets(silent: true);
+              });
+            }
           },
           itemBuilder: (_) => [
             const PopupMenuItem(
@@ -1053,6 +1151,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 const Icon(Icons.grid_view_rounded, size: 20),
                 const SizedBox(width: 10),
                 Text('حجم المصغّرات ($_gridColumns)'),
+              ]),
+            ),
+            PopupMenuItem(
+              value: 'trash',
+              child: Row(children: [
+                const Icon(Icons.delete_outline_rounded, size: 20),
+                const SizedBox(width: 10),
+                Text(AppLocalizations.of(context).galleryTrashTitle),
               ]),
             ),
             const PopupMenuItem(
