@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ];
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// اسم التطبيق
@@ -754,6 +754,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'📱 حسب النظام'**
   String get themeSystem;
+
+  /// No description provided for @gallerySearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو المجلد أو الشهر أو النوع…'**
+  String get gallerySearchHint;
+
+  /// No description provided for @gallerySearchEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء البحث'**
+  String get gallerySearchEnd;
+
+  /// No description provided for @gallerySearchClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح البحث'**
+  String get gallerySearchClear;
+
+  /// No description provided for @gallerySortTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب الوسائط'**
+  String get gallerySortTooltip;
+
+  /// No description provided for @gallerySortNewest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحدث أولاً'**
+  String get gallerySortNewest;
+
+  /// No description provided for @gallerySortOldest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقدم أولاً'**
+  String get gallerySortOldest;
+
+  /// No description provided for @gallerySortNameAsc.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم أبجدياً (أ - ي)'**
+  String get gallerySortNameAsc;
+
+  /// No description provided for @gallerySortNameDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم أبجدياً (ي - أ)'**
+  String get gallerySortNameDesc;
+
+  /// No description provided for @gallerySortLargest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكبر أبعادًا أولاً'**
+  String get gallerySortLargest;
+
+  /// No description provided for @gallerySortLongest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأطول فيديو أولاً'**
+  String get gallerySortLongest;
+
+  /// No description provided for @galleryFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get galleryFilterAll;
+
+  /// No description provided for @galleryFilterImages.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور'**
+  String get galleryFilterImages;
+
+  /// No description provided for @galleryFilterVideos.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيديو'**
+  String get galleryFilterVideos;
+
+  /// No description provided for @galleryFilterToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get galleryFilterToday;
+
+  /// No description provided for @galleryFilterLastWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 7 أيام'**
+  String get galleryFilterLastWeek;
+
+  /// No description provided for @galleryFilterThisMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر'**
+  String get galleryFilterThisMonth;
+
+  /// No description provided for @galleryFilterThisYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه السنة'**
+  String get galleryFilterThisYear;
+
+  /// No description provided for @galleryFilterPortrait.
+  ///
+  /// In ar, this message translates to:
+  /// **'طولية'**
+  String get galleryFilterPortrait;
+
+  /// No description provided for @galleryFilterLandscape.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرضية'**
+  String get galleryFilterLandscape;
+
+  /// No description provided for @galleryFilterSquare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مربعة'**
+  String get galleryFilterSquare;
+
+  /// No description provided for @galleryFilterFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة فقط'**
+  String get galleryFilterFavorites;
+
+  /// No description provided for @galleryFilterClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الفلاتر'**
+  String get galleryFilterClear;
+
+  /// No description provided for @gallerySearchResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} نتيجة'**
+  String gallerySearchResults(int count);
+
+  /// No description provided for @gallerySearchNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج مطابقة — جرّب كلمة أخرى أو امسح الفلاتر'**
+  String get gallerySearchNoResults;
 }
 
 class _AppLocalizationsDelegate
@@ -783,8 +927,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }
