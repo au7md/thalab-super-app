@@ -27,14 +27,13 @@ import 'verse_library.dart';
 /// عرض البطاقة المنطقي. الصورة المُصدَّرة = هذا العرض × 2.5 ≈ 1000px.
 const double kVerseCardWidth = 400;
 
-/// سطر الإسناد الصادق (#57): نص الآيات من حزمة quran 1.3.3 المحزومة،
-/// والحزمة لا توثّق مصدر نصّها الأصلي — فلا نسبة لطبعة أو جهة بعينها.
-/// النص نفسه يأتي دائمًا من مصدر التطبيق (quran.getVerse في القارئ)،
-/// ولا يُكتب أو يُخترع هنا أبدًا.
-const String kVerseCardSourceLineAr =
-    'نص الآية عبر حزمة quran 1.3.3 — مصدرها الأصلي غير موثّق';
+/// سطر الإسناد الصادق (#57) في ARB (`verseCardSourceLine`): نص الآيات
+/// من حزمة quran 1.3.3 المحزومة، والحزمة لا توثّق مصدر نصّها الأصلي —
+/// فلا نسبة لطبعة أو جهة بعينها. النص نفسه يأتي دائمًا من مصدر
+/// التطبيق (quran.getVerse في القارئ)، ولا يُكتب أو يُخترع هنا أبدًا.
 
 class VerseCardTheme {
+  /// معرّف ثابت لا نص عرض؛ الاسم المعروض من ARB حسب الترتيب.
   final String name;
   final List<Color> colors;
   final Color text;
@@ -48,49 +47,49 @@ class VerseCardTheme {
 /// التدرّج (كان برتقالي الثعلب الخام 2.78 على «ورقي»).
 List<VerseCardTheme> verseCardThemes = <VerseCardTheme>[
   VerseCardTheme(
-    'ورقي',
+    'paper',
     [Color(0xFFFFFBF4), Color(0xFFFFEBD2)],
     Color(0xFF2A2118),
     Color(0xFFB44A08),
   ),
   VerseCardTheme(
-    'رملي',
+    'sand',
     [Color(0xFFFDF4DE), Color(0xFFF1D794)],
     Color(0xFF3A2C0F),
     Color(0xFF7A4D06),
   ),
   VerseCardTheme(
-    'سماوي',
+    'sky',
     [Color(0xFFF0F7FF), Color(0xFFCFE4F8)],
     Color(0xFF14263B),
     Color(0xFF1D4ED8),
   ),
   VerseCardTheme(
-    'توتي',
+    'berry',
     [Color(0xFFF6F0FC), Color(0xFFE0D2F3)],
     Color(0xFF2B1B3D),
     Color(0xFF6D28D9),
   ),
   VerseCardTheme(
-    'زمردي',
+    'emerald',
     [Color(0xFF0F3D30), Color(0xFF1E6B52)],
     Color(0xFFF6FFF9),
     Color(0xFFF7DC8F),
   ),
   VerseCardTheme(
-    'ليلي',
+    'night',
     [Color(0xFF161A23), Color(0xFF2B3140)],
     Color(0xFFF4F1EA),
     Color(0xFFF7B267),
   ),
   VerseCardTheme(
-    'وردي',
+    'rose',
     [Color(0xFFFFF5F7), Color(0xFFF8D7DE)],
     Color(0xFF3D1220),
     Color(0xFF9D2248),
   ),
   VerseCardTheme(
-    'بحري',
+    'sea',
     [Color(0xFF0B3542), Color(0xFF14586B)],
     Color(0xFFF2E8CF),
     Color(0xFFFFD98A),
@@ -98,7 +97,7 @@ List<VerseCardTheme> verseCardThemes = <VerseCardTheme>[
 ];
 
 String toArabicDigits(int number) {
-  const eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
   return number.toString().split('').map((c) {
     final d = int.tryParse(c);
     return d == null ? c : eastern[d];
@@ -199,7 +198,7 @@ class VerseCardArt extends StatelessWidget {
   final int background;
 
   /// نصوص البطاقة نفسها (مرجع/شعار/مصدر) تأتي مترجمة من الورقة؛
-  /// الافتراضي عربي لمن يستعمل الودجت مباشرة.
+  /// وبلا تمريرها تُؤخذ من لغة الواجهة الحالية.
   final String? referenceLabel;
   final String? brandLabel;
   final String? sourceLabel;
@@ -231,6 +230,7 @@ class VerseCardArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final t = theme;
     final ornate = layout == 1;
     final arch = layout == 2;
@@ -246,7 +246,8 @@ class VerseCardArt extends StatelessWidget {
     final double topPad = (framed && showApp) ? 74 : 44;
     final double bottomPad = (!framed && showApp) ? 62 : 44;
 
-    final referenceText = referenceLabel ?? 'سورة $surah  •  آية $verseDigits';
+    final referenceText =
+        referenceLabel ?? l10n.verseCardReference(surah, verseDigits);
     final Widget reference = framed
         ? Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -324,7 +325,7 @@ class VerseCardArt extends StatelessWidget {
           if (showSource) ...[
             const SizedBox(height: 14),
             Text(
-              sourceLabel ?? kVerseCardSourceLineAr,
+              sourceLabel ?? l10n.verseCardSourceLine,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: t.text.withValues(alpha: 0.62),
@@ -350,7 +351,8 @@ class VerseCardArt extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          brandLabel ?? (framed ? 'الثعلب' : 'تطبيق الثعلب'),
+          brandLabel ??
+              (framed ? l10n.verseCardBrandShort : l10n.verseCardBrand),
           style: TextStyle(
             color: framed ? t.accent : t.text.withValues(alpha: 0.6),
             fontWeight: framed ? FontWeight.w900 : FontWeight.w700,

@@ -7025,4 +7025,342 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerNaflWitrSub => 'After Isha until Fajr';
+
+  @override
+  String get mushafOfflineTitle => 'Download the imaged mushaf for offline use';
+
+  @override
+  String get mushafOfflineBody =>
+      'Would you like to download the imaged mushaf pages (604 pages) to your device now so you can read anytime without internet?';
+
+  @override
+  String get mushafOfflineLater => 'Later (read online)';
+
+  @override
+  String get mushafDownloadStartedBg =>
+      'Mushaf pages started downloading in the background';
+
+  @override
+  String get mushafDownloadNow => 'Download now';
+
+  @override
+  String get mushafPageUnmarked => 'This page\'s completion was undone';
+
+  @override
+  String get mushafJumpQuickTitle => 'Jump to a page';
+
+  @override
+  String get mushafJumpHint => 'Enter a page number (1 - 604)';
+
+  @override
+  String get mushafJumpAction => 'Go';
+
+  @override
+  String get mushafDisplaySettings => 'Mushaf display settings';
+
+  @override
+  String get mushafModeImage => 'Imaged';
+
+  @override
+  String get mushafModeUthmani => 'Uthmani';
+
+  @override
+  String get mushafModeImageDesc =>
+      'Imaged: the mushaf pages as they appear in the printed mushaf.';
+
+  @override
+  String get mushafModeUthmaniDesc =>
+      'Uthmani: selectable, copyable text whose size you can enlarge.';
+
+  @override
+  String mushafUthmaniFontSize(int size) {
+    return 'Uthmani font size: $size';
+  }
+
+  @override
+  String get mushafPageAppearance => 'Page appearance';
+
+  @override
+  String get mushafAppearanceAuto => 'Auto';
+
+  @override
+  String get mushafAppearanceLight => 'Light';
+
+  @override
+  String get mushafAppearanceDark => 'Dark';
+
+  @override
+  String get mushafAppearanceAutoDesc =>
+      'Auto follows the app appearance (light or dark).';
+
+  @override
+  String get mushafDownloadStartedOffline =>
+      'Started downloading the imaged mushaf pages for offline use';
+
+  @override
+  String get mushafDownloadAllPages =>
+      'Download all pages (604) to read without internet';
+
+  @override
+  String mushafSurahTitle(String name) {
+    return 'Surah $name';
+  }
+
+  @override
+  String mushafJuzPage(int juz, int page) {
+    return 'Juz $juz  •  Page ⁦$page / 604⁩';
+  }
+
+  @override
+  String get mushafBookmarkTooltip => 'Save bookmark';
+
+  @override
+  String get mushafSharePageTooltip => 'Share page';
+
+  @override
+  String mushafSharePageText(String name, int page) {
+    return 'I\'m reading Surah $name - page $page in the Thalab app.';
+  }
+
+  @override
+  String get mushafDisplaySettingsTooltip => 'Display settings (imaged / text)';
+
+  @override
+  String mushafPageOf(int page) {
+    return 'Page ⁦$page / 604⁩';
+  }
+
+  @override
+  String get mushafPageReadDone => 'Page read ✓';
+
+  @override
+  String get mushafMarkPageComplete => 'Mark page complete in the khatma';
+
+  @override
+  String get mushafPageImageError =>
+      'Couldn\'t load the page image because there\'s no internet connection.\nYou can switch to the Uthmani text (Amiri) right away, or download the pages when the network is available.';
+
+  @override
+  String get mushafSwitchUthmaniNow => 'Switch to Uthmani text now';
+
+  @override
+  String mushafPageVersesTitle(int page) {
+    return 'Verses on page $page — pick a verse';
+  }
+
+  @override
+  String get mushafMakki => 'Makki';
+
+  @override
+  String get mushafMadani => 'Madani';
+
+  @override
+  String mushafSurahVerseCount(int count) {
+    return '$count verses';
+  }
+
+  @override
+  String mushafVerseChip(String verse) {
+    return 'Verse $verse';
+  }
+
+  @override
+  String mushafSurahMeta(String place, int count) {
+    return '$place • $count verses';
+  }
+
+  @override
+  String mushafVerseRef(String name, int verse) {
+    return 'Surah $name • Verse $verse';
+  }
+
+  @override
+  String mushafPageShort(int page) {
+    return 'p. $page';
+  }
+
+  @override
+  String mushafSearchResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '$count result',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mushafSearchResultsCapped(int count, int cap) {
+    return '$count results • Showing the first $cap verses; narrow the search for more precise results';
+  }
+
+  @override
+  String get mushafSurahsLabel => 'Surahs';
+
+  @override
+  String get mushafVersesLabel => 'Verses';
+
+  @override
+  String get mushafSearchSearching => 'Searching the mushaf...';
+
+  @override
+  String get mushafVerseCopied => 'Verse copied';
+
+  @override
+  String get mushafSearchVerseHint => 'Tap to open • Long-press to copy';
+
+  @override
+  String mushafSearchNoResults(String query) {
+    return 'No results for “$query”';
+  }
+
+  @override
+  String get mushafSearchNoResultsHint =>
+      'Try a shorter word or check the surah name spelling';
+
+  @override
+  String get mushafSearchIdleTitle => 'Search the Holy Quran';
+
+  @override
+  String get mushafSearchIdleSubtitle =>
+      'Type a surah name, or a word from a verse, and results will appear instantly.';
+
+  @override
+  String get mushafSearchRecent => 'Recent searches';
+
+  @override
+  String get mushafSearchClear => 'Clear';
+
+  @override
+  String get mushafSearchSuggestedSurahs => 'Suggested surahs';
+
+  @override
+  String get mushafSearchTip =>
+      'To search for a verse, type one word from its text, such as «الصلاة» or «النور». Long-press any verse to copy it.';
+
+  @override
+  String get mushafSearchFieldLabel => 'Search for a surah or a word...';
+
+  @override
+  String get mushafTitle => 'Mushaf';
+
+  @override
+  String get mushafKhatmaTitle => 'Khatma';
+
+  @override
+  String get mushafDownloadComplete =>
+      'The full mushaf (604 pages) has downloaded and will now work without internet.';
+
+  @override
+  String mushafDownloadPartial(int count) {
+    return '$count pages couldn\'t be downloaded. Check your internet connection and try again; what has downloaded stays saved.';
+  }
+
+  @override
+  String get mushafBookmarksTitle => 'Saved bookmarks';
+
+  @override
+  String get mushafBookmarksEmpty => 'No saved bookmarks yet';
+
+  @override
+  String mushafBookmarkChip(int page, String name) {
+    return 'p. $page ($name)';
+  }
+
+  @override
+  String get mushafJumpTitle => 'Go to page';
+
+  @override
+  String mushafDownloadingOffline(int count) {
+    return 'Downloading for offline reading: $count / 604';
+  }
+
+  @override
+  String get mushafShortcutBookmarks => 'Bookmarks';
+
+  @override
+  String get mushafShortcutMyVerses => 'My verses';
+
+  @override
+  String get mushafDownloadedShortcut => 'Mushaf downloaded';
+
+  @override
+  String get mushafDownloadedFull =>
+      'The full mushaf (604 pages) is saved on your device and works without internet ✓';
+
+  @override
+  String get mushafOfflineShortcut => 'Offline';
+
+  @override
+  String mushafContinueMeta(int page, int juz, int pages) {
+    return 'p. $page • Juz $juz • Today\'s wird $pages pp.';
+  }
+
+  @override
+  String mushafContinueMetaKhatma(int page, int juz, int pages) {
+    return 'Khatma • p. $page • Juz $juz • Today\'s wird $pages pp.';
+  }
+
+  @override
+  String get mushafJuzTab => 'Juz';
+
+  @override
+  String get mushafFilterFavorites => 'Favorites';
+
+  @override
+  String get mushafFavEmpty => 'No favorite surahs yet';
+
+  @override
+  String get mushafFavEmptyHint =>
+      'Tap the star beside any surah to add it here';
+
+  @override
+  String mushafJuzTitle(int juz) {
+    return 'Juz $juz';
+  }
+
+  @override
+  String mushafJuzStartMeta(String name, int verse) {
+    return 'Starts at Surah $name • Verse $verse';
+  }
+
+  @override
+  String get mushafYouAreHere => 'You are here';
+
+  @override
+  String get mushafFavRemove => 'Remove from favorites';
+
+  @override
+  String get mushafFavAdd => 'Add to favorites';
+
+  @override
+  String get myVersesTitle => 'My verses';
+
+  @override
+  String get myVersesFilterSaved => 'Saved';
+
+  @override
+  String get myVersesFilterHighlighted => 'Highlighted';
+
+  @override
+  String get myVersesFilterNotes => 'Notes';
+
+  @override
+  String get myVersesEmptyTitle => 'No verses here yet';
+
+  @override
+  String get myVersesEmptySubtitle =>
+      'Tap any verse in the Uthmani mushaf, or long-press an imaged page, then save it, highlight it, or write your note.';
+
+  @override
+  String get myVersesRemoved => 'Verse removed from My Verses';
+
+  @override
+  String get myVersesRemoveTooltip => 'Remove from My Verses';
+
+  @override
+  String myVersesSemantic(String name, int verse) {
+    return 'Surah $name, verse $verse';
+  }
 }

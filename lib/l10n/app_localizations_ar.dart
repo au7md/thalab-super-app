@@ -6856,4 +6856,340 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayerNaflWitrSub => 'بعد العشاء حتى الفجر';
+
+  @override
+  String get mushafOfflineTitle => 'تنزيل المصحف المصور أوفلاين';
+
+  @override
+  String get mushafOfflineBody =>
+      'هل ترغب في تنزيل صفحات المصحف الشريف المصور (604 صفحة) على جهازك الآن لتتمكن من القراءة في أي وقت بدون إنترنت؟';
+
+  @override
+  String get mushafOfflineLater => 'لاحقاً (قراءة بالإنترنت)';
+
+  @override
+  String get mushafDownloadStartedBg =>
+      'بدأ تنزيل صفحات المصحف في الخلفية بنجاح';
+
+  @override
+  String get mushafDownloadNow => 'تنزيل الآن';
+
+  @override
+  String get mushafPageUnmarked => 'أُلغي إتمام هذه الصفحة';
+
+  @override
+  String get mushafJumpQuickTitle => 'الانتقال السريع لصفحة';
+
+  @override
+  String get mushafJumpHint => 'أدخل رقم الصفحة (1 - 604)';
+
+  @override
+  String get mushafJumpAction => 'انتقال';
+
+  @override
+  String get mushafDisplaySettings => 'إعدادات عرض المصحف';
+
+  @override
+  String get mushafModeImage => 'المصور';
+
+  @override
+  String get mushafModeUthmani => 'العثماني';
+
+  @override
+  String get mushafModeImageDesc =>
+      'المصور: صفحات المصحف كما هي في المصحف المطبوع.';
+
+  @override
+  String get mushafModeUthmaniDesc =>
+      'العثماني: نص قابل للتحديد والنسخ، ويمكن تكبير حجمه.';
+
+  @override
+  String mushafUthmaniFontSize(int size) {
+    return 'حجم الخط العثماني: $size';
+  }
+
+  @override
+  String get mushafPageAppearance => 'مظهر الصفحة';
+
+  @override
+  String get mushafAppearanceAuto => 'تلقائي';
+
+  @override
+  String get mushafAppearanceLight => 'فاتح';
+
+  @override
+  String get mushafAppearanceDark => 'ليلي';
+
+  @override
+  String get mushafAppearanceAutoDesc =>
+      'التلقائي يتبع مظهر التطبيق (فاتح أو ليلي).';
+
+  @override
+  String get mushafDownloadStartedOffline =>
+      'بدأ تنزيل صفحات المصحف المصور للعمل أوفلاين';
+
+  @override
+  String get mushafDownloadAllPages =>
+      'تنزيل كل الصفحات (604) للقراءة بدون إنترنت';
+
+  @override
+  String mushafSurahTitle(String name) {
+    return 'سورة $name';
+  }
+
+  @override
+  String mushafJuzPage(int juz, int page) {
+    return 'الجزء $juz  •  صفحة ⁦$page / 604⁩';
+  }
+
+  @override
+  String get mushafBookmarkTooltip => 'حفظ علامة مرجعية';
+
+  @override
+  String get mushafSharePageTooltip => 'مشاركة الصفحة';
+
+  @override
+  String mushafSharePageText(String name, int page) {
+    return 'أقرأ الآن سورة $name - صفحة $page من تطبيق الثعلب.';
+  }
+
+  @override
+  String get mushafDisplaySettingsTooltip => 'إعدادات العرض (مصور / نصي)';
+
+  @override
+  String mushafPageOf(int page) {
+    return 'صفحة ⁦$page / 604⁩';
+  }
+
+  @override
+  String get mushafPageReadDone => 'تمت قراءة الصفحة ✓';
+
+  @override
+  String get mushafMarkPageComplete => 'إتمام الصفحة في الختمة';
+
+  @override
+  String get mushafPageImageError =>
+      'تعذر تحميل صورة الصفحة لعدم توفر اتصال بالإنترنت.\nيمكنك التبديل الفوري إلى النص العثماني (أميري) أو تنزيل الصفحات عند توفر الشبكة.';
+
+  @override
+  String get mushafSwitchUthmaniNow => 'التحويل للنص العثماني الآن';
+
+  @override
+  String mushafPageVersesTitle(int page) {
+    return 'آيات صفحة $page — اختر آية';
+  }
+
+  @override
+  String get mushafMakki => 'مكية';
+
+  @override
+  String get mushafMadani => 'مدنية';
+
+  @override
+  String mushafSurahVerseCount(int count) {
+    return 'آياتها $count';
+  }
+
+  @override
+  String mushafVerseChip(String verse) {
+    return 'آية $verse';
+  }
+
+  @override
+  String mushafSurahMeta(String place, int count) {
+    return '$place • $count آية';
+  }
+
+  @override
+  String mushafVerseRef(String name, int verse) {
+    return 'سورة $name • آية $verse';
+  }
+
+  @override
+  String mushafPageShort(int page) {
+    return 'ص $page';
+  }
+
+  @override
+  String mushafSearchResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نتيجة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mushafSearchResultsCapped(int count, int cap) {
+    return '$count نتيجة • تم عرض أول $cap آية، ضيّق البحث لنتائج أدق';
+  }
+
+  @override
+  String get mushafSurahsLabel => 'السور';
+
+  @override
+  String get mushafVersesLabel => 'الآيات';
+
+  @override
+  String get mushafSearchSearching => 'جاري البحث في المصحف...';
+
+  @override
+  String get mushafVerseCopied => 'تم نسخ الآية';
+
+  @override
+  String get mushafSearchVerseHint => 'اضغط للفتح • اضغط مطولاً للنسخ';
+
+  @override
+  String mushafSearchNoResults(String query) {
+    return 'لا توجد نتائج لـ «$query»';
+  }
+
+  @override
+  String get mushafSearchNoResultsHint =>
+      'جرّب كلمة أقصر أو تأكد من كتابة اسم السورة';
+
+  @override
+  String get mushafSearchIdleTitle => 'ابحث في القرآن الكريم';
+
+  @override
+  String get mushafSearchIdleSubtitle =>
+      'اكتب اسم سورة، أو كلمة من آية، وستظهر النتائج فوراً.';
+
+  @override
+  String get mushafSearchRecent => 'عمليات بحث أخيرة';
+
+  @override
+  String get mushafSearchClear => 'مسح';
+
+  @override
+  String get mushafSearchSuggestedSurahs => 'سور مقترحة';
+
+  @override
+  String get mushafSearchTip =>
+      'للبحث عن آية، اكتب كلمة واحدة من نصها، مثل «الصلاة» أو «النور». اضغط مطولاً على أي آية لنسخها.';
+
+  @override
+  String get mushafSearchFieldLabel => 'ابحث عن سورة أو كلمة...';
+
+  @override
+  String get mushafTitle => 'المصحف';
+
+  @override
+  String get mushafKhatmaTitle => 'الختمة';
+
+  @override
+  String get mushafDownloadComplete =>
+      'تم تنزيل المصحف كاملًا (604 صفحة) وسيعمل الآن بدون إنترنت.';
+
+  @override
+  String mushafDownloadPartial(int count) {
+    return 'تعذّر تنزيل $count صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.';
+  }
+
+  @override
+  String get mushafBookmarksTitle => 'العلامات المرجعية المحفوظة';
+
+  @override
+  String get mushafBookmarksEmpty => 'لا توجد علامات مرجعية محفوظة بعد';
+
+  @override
+  String mushafBookmarkChip(int page, String name) {
+    return 'ص $page ($name)';
+  }
+
+  @override
+  String get mushafJumpTitle => 'الانتقال إلى صفحة';
+
+  @override
+  String mushafDownloadingOffline(int count) {
+    return 'جاري التنزيل للقراءة بدون إنترنت: $count / 604';
+  }
+
+  @override
+  String get mushafShortcutBookmarks => 'العلامات';
+
+  @override
+  String get mushafShortcutMyVerses => 'آياتي';
+
+  @override
+  String get mushafDownloadedShortcut => 'المصحف محمّل';
+
+  @override
+  String get mushafDownloadedFull =>
+      'المصحف كامل (604 صفحة) محفوظ على جهازك ويعمل بدون إنترنت ✓';
+
+  @override
+  String get mushafOfflineShortcut => 'بدون نت';
+
+  @override
+  String mushafContinueMeta(int page, int juz, int pages) {
+    return 'ص $page • الجزء $juz • ورد اليوم $pages ص';
+  }
+
+  @override
+  String mushafContinueMetaKhatma(int page, int juz, int pages) {
+    return 'الختمة • ص $page • الجزء $juz • ورد اليوم $pages ص';
+  }
+
+  @override
+  String get mushafJuzTab => 'الأجزاء';
+
+  @override
+  String get mushafFilterFavorites => 'المفضلة';
+
+  @override
+  String get mushafFavEmpty => 'لا توجد سور مفضلة بعد';
+
+  @override
+  String get mushafFavEmptyHint => 'اضغط النجمة بجانب أي سورة لإضافتها هنا';
+
+  @override
+  String mushafJuzTitle(int juz) {
+    return 'الجزء $juz';
+  }
+
+  @override
+  String mushafJuzStartMeta(String name, int verse) {
+    return 'يبدأ من سورة $name • آية $verse';
+  }
+
+  @override
+  String get mushafYouAreHere => 'أنت هنا';
+
+  @override
+  String get mushafFavRemove => 'إزالة من المفضلة';
+
+  @override
+  String get mushafFavAdd => 'إضافة للمفضلة';
+
+  @override
+  String get myVersesTitle => 'آياتي';
+
+  @override
+  String get myVersesFilterSaved => 'محفوظة';
+
+  @override
+  String get myVersesFilterHighlighted => 'مظللة';
+
+  @override
+  String get myVersesFilterNotes => 'ملاحظات';
+
+  @override
+  String get myVersesEmptyTitle => 'لا آيات هنا بعد';
+
+  @override
+  String get myVersesEmptySubtitle =>
+      'اضغط أي آية في المصحف العثماني، أو اضغط مطوّلًا على صفحة المصوّر، ثم احفظها أو ظلّلها أو اكتب ملاحظتك.';
+
+  @override
+  String get myVersesRemoved => 'أُزيلت الآية من آياتي';
+
+  @override
+  String get myVersesRemoveTooltip => 'إزالة من آياتي';
+
+  @override
+  String myVersesSemantic(String name, int verse) {
+    return 'سورة $name آية $verse';
+  }
 }
