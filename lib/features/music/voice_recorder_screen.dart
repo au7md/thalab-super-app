@@ -18,7 +18,9 @@ import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import 'audio_channel_hub.dart';
 import 'audio_trimmer_screen.dart';
+import '../../l10n/app_localizations.dart';
 import 'music_controller.dart';
+import 'recording_chapters.dart';
 
 class _Rec {
   final String id;
@@ -80,6 +82,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
 
   List<_Rec> _recs = <_Rec>[];
   Map<String, String> _titles = <String, String>{};
+  // فصول كل تسجيل بمفتاح اسم ملفه (نفس مفتاح التخزين audio_bookmarks).
+  Map<String, List<int>> _chapters = <String, List<int>>{};
   bool _loading = true;
   String? _playingId;
   bool _previewPlaying = false;
@@ -134,6 +138,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
   // ------------------------------------------------------------------
   Future<void> _loadRecordings() async {
     final titles = await AudioStudioUtils.loadCustomTitles();
+    final chapters = await AudioStudioUtils.loadAllBookmarks();
     final list = <_Rec>[];
     final seenNames = <String>{};
     try {
@@ -185,6 +190,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     setState(() {
       _recs = list;
       _titles = titles;
+      _chapters = chapters;
       _loading = false;
     });
   }
@@ -491,8 +497,86 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         done = removed != null && removed.map((e) => e.toString()).contains(r.id);
       } catch (e) { debugPrint('voice_recorder_screen.dart: delete device recording failed: $e'); }
     }
+    if (done) await AudioStudioUtils.removeBookmarks(r.path);
     _toast(done ? 'تم الحذف' : 'لم يتم الحذف');
     await _loadRecordings();
+  }
+
+  List<int> _chaptersOf(_Rec r) =>
+      _chapters[AudioStudioUtils.bookmarkKey(r.path)] ?? const <int>[];
+
+  String _chapterTime(int sec) =>
+      AudioStudioUtils.clock(sec.toDouble(), hundredths: false);
+
+  /// الانتقال لفصل: يحمّل التسجيل في المعاينة إن لم يكن محمّلًا، ثم
+  /// يقفز للفصل ويشغّل — الفصول كانت تُحفظ ولا تُستخدم إلا في القاصّ.
+  Future<void> _seekToChapter(_Rec r, int sec) async {
+    if (_isRecording) return;
+    try {
+      if (_playingId != r.id) {
+        setState(() => _playingId = r.id);
+        await _preview.setFilePath(r.path);
+      }
+      await _preview.seek(Duration(seconds: sec));
+      _preview.play();
+    } catch (_) {
+      _toast('تعذر تشغيل هذا التسجيل');
+      if (mounted) setState(() => _playingId = null);
+    }
+  }
+
+  /// إضافة فصل عند موضع المعاينة الحالي، حتى بعد انتهاء التسجيل بزمن.
+  Future<void> _addChapterHere(_Rec r) async {
+    final l10n = AppLocalizations.of(context);
+    final sec = _prevPos.value.inSeconds;
+    final current = _chaptersOf(r);
+    final updated = addChapter(current, sec);
+    if (updated.length == current.length) {
+      _toast(l10n.recorderChapterExists);
+      return;
+    }
+    await AudioStudioUtils.saveBookmarks(r.path, updated);
+    if (!mounted) return;
+    setState(() {
+      _chapters = <String, List<int>>{
+        ..._chapters,
+        AudioStudioUtils.bookmarkKey(r.path): updated,
+      };
+    });
+    Haptics.selectionClick();
+    _toast(l10n.recorderChapterAdded(_chapterTime(sec)));
+  }
+
+  Future<void> _confirmDeleteChapter(_Rec r, int sec) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.recorderDeleteChapterTitle),
+        content: Text(l10n.recorderDeleteChapterBody(_chapterTime(sec))),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.commonDelete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final updated = removeChapter(_chaptersOf(r), sec);
+    await AudioStudioUtils.saveBookmarks(r.path, updated);
+    if (!mounted) return;
+    setState(() {
+      _chapters = <String, List<int>>{
+        ..._chapters,
+        AudioStudioUtils.bookmarkKey(r.path): updated,
+      };
+    });
   }
 
   void _showInfo(_Rec r) {
@@ -754,7 +838,16 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                   icon: Icon(Icons.flag_rounded, color: ThalabTheme.foxOrange),
                   onPressed: () {
                     HapticFeedback.selectionClick();
-                    setState(() => _bookmarksSec.add(_stopwatch.elapsed.inSeconds));
+                    final sec = _stopwatch.elapsed.inSeconds;
+                    if (_bookmarksSec.contains(sec)) {
+                      _toast(AppLocalizations.of(context).recorderChapterExists);
+                      return;
+                    }
+                    setState(() {
+                      _bookmarksSec
+                        ..add(sec)
+                        ..sort();
+                    });
                   },
                 ),
             ],
@@ -871,6 +964,85 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                   ),
                 );
               },
+            ),
+          if (_chaptersOf(r).isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 2, 10, 4),
+              child: ValueListenableBuilder<Duration>(
+                valueListenable: _prevPos,
+                builder: (context, pos, _) {
+                  final chapters = _chaptersOf(r);
+                  final activeIdx =
+                      isThis ? chapterIndexAt(chapters, pos.inSeconds) : -1;
+                  final l10n = AppLocalizations.of(context);
+                  return Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: <Widget>[
+                      for (var i = 0; i < chapters.length; i++)
+                        Semantics(
+                          button: true,
+                          label: l10n.recorderChapterAt(_chapterTime(chapters[i])),
+                          child: GestureDetector(
+                            onTap: () => _seekToChapter(r, chapters[i]),
+                            onLongPress: () =>
+                                _confirmDeleteChapter(r, chapters[i]),
+                            child: Chip(
+                              visualDensity: VisualDensity.compact,
+                              avatar: Icon(
+                                Icons.flag_rounded,
+                                size: 14,
+                                color: i == activeIdx
+                                    ? Colors.white
+                                    : ThalabTheme.foxOrange,
+                              ),
+                              backgroundColor: i == activeIdx
+                                  ? ThalabTheme.foxOrange
+                                  : null,
+                              label: Text(
+                                _chapterTime(chapters[i]),
+                                textDirection: TextDirection.ltr,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: i == activeIdx ? Colors.white : null,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          if (isThis)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+              child: Row(
+                children: [
+                  TextButton.icon(
+                    onPressed: () => _addChapterHere(r),
+                    icon: Icon(Icons.flag_rounded,
+                        size: 16, color: ThalabTheme.foxOrange),
+                    label: Text(
+                      AppLocalizations.of(context).recorderAddChapterHere,
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: ThalabTheme.foxOrange),
+                    ),
+                  ),
+                  if (_chaptersOf(r).isNotEmpty)
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(context).recorderChaptersHint,
+                        style: TextStyle(
+                            color: thalabMuted(context), fontSize: 10.5),
+                      ),
+                    ),
+                ],
+              ),
             ),
         ],
       ),

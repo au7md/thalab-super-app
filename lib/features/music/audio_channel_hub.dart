@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 
+import 'recording_chapters.dart';
+
 /// نقطة واحدة للتعامل مع قناة الاستوديو الصوتي (Kotlin).
 /// قناة Flutter لا تقبل إلا مستمعاً واحداً، فهذا الصنف يوزّع الأحداث القادمة
 /// من النظام (أزرار الإشعار، إيقاف التسجيل...) على من يهمّه الأمر.
@@ -85,32 +87,41 @@ class AudioStudioUtils {
     return dot > 0 ? name.substring(0, dot) : name;
   }
 
+  /// فصول تسجيل واحد (ثوانٍ مرتبة بلا تكرار)، فارغة إن لا فصول.
   static Future<List<int>> loadBookmarks(String path) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('audio_bookmarks');
-      if (raw == null || raw.isEmpty) return <int>[];
-      final map = jsonDecode(raw) as Map<String, dynamic>;
-      final list = map[bookmarkKey(path)];
-      if (list is List) {
-        return list.map((e) => (e as num).toInt()).toList()..sort();
-      }
-    } catch (e) { debugPrint('audio_channel_hub.dart: read audio bookmarks failed: $e'); }
-    return <int>[];
+    final all = await loadAllBookmarks();
+    return all[bookmarkKey(path)] ?? <int>[];
   }
 
-  static Future<void> saveBookmarks(String path, List<int> seconds) async {
-    if (seconds.isEmpty) return;
+  /// كل الفصول المحفوظة بمفتاح اسم الملف — لقائمة التسجيلات دفعة واحدة
+  /// بدل قراءة التخزين لكل عنصر.
+  static Future<Map<String, List<int>>> loadAllBookmarks() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString('audio_bookmarks');
-      final map = (raw == null || raw.isEmpty)
-          ? <String, dynamic>{}
-          : Map<String, dynamic>.from(jsonDecode(raw) as Map);
-      map[bookmarkKey(path)] = seconds;
-      await prefs.setString('audio_bookmarks', jsonEncode(map));
+      return decodeChaptersMap(prefs.getString('audio_bookmarks'));
+    } catch (e) { debugPrint('audio_channel_hub.dart: read audio bookmarks failed: $e'); }
+    return <String, List<int>>{};
+  }
+
+  /// يحفظ فصول تسجيل منظّفة. قائمة فارغة تحذف مدخل الملف فعلًا
+  /// (قبلًا كانت ترجع مبكرًا فلا يمكن مسح الفصول أبدًا).
+  static Future<void> saveBookmarks(String path, List<int> seconds) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final map = decodeChaptersMap(prefs.getString('audio_bookmarks'));
+      final chapters = normalizeChapters(seconds);
+      if (chapters.isEmpty) {
+        map.remove(bookmarkKey(path));
+      } else {
+        map[bookmarkKey(path)] = chapters;
+      }
+      await prefs.setString('audio_bookmarks', encodeChaptersMap(map));
     } catch (e) { debugPrint('audio_channel_hub.dart: save audio bookmark failed: $e'); }
   }
+
+  /// يحذف فصول ملف (عند حذف التسجيل نفسه) حتى لا تبقى يتيمة.
+  static Future<void> removeBookmarks(String path) =>
+      saveBookmarks(path, const <int>[]);
 
   static Future<Map<String, String>> loadCustomTitles() async {
     try {

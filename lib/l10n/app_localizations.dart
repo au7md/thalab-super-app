@@ -1720,6 +1720,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بوصلة القبلة: زاوية القبلة {angle} درجة نحو {direction}'**
   String qiblaDialSemantics(String angle, String direction);
+
+  /// No description provided for @recorderChapters.
+  ///
+  /// In ar, this message translates to:
+  /// **'فصول التسجيل'**
+  String get recorderChapters;
+
+  /// No description provided for @recorderChapterAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'فصل عند {time} — اضغط للانتقال إليه'**
+  String recorderChapterAt(String time);
+
+  /// No description provided for @recorderAddChapterHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف فصلًا هنا'**
+  String get recorderAddChapterHere;
+
+  /// No description provided for @recorderChapterAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف فصل عند {time}'**
+  String recorderChapterAdded(String time);
+
+  /// No description provided for @recorderChapterExists.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد فصل عند هذا الموضع أصلًا'**
+  String get recorderChapterExists;
+
+  /// No description provided for @recorderDeleteChapterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الفصل؟'**
+  String get recorderDeleteChapterTitle;
+
+  /// No description provided for @recorderDeleteChapterBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف فصل {time} من هذا التسجيل. التسجيل نفسه لن يتأثر.'**
+  String recorderDeleteChapterBody(String time);
+
+  /// No description provided for @recorderChaptersHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط فصلًا للانتقال إليه، واضغطه مطولًا لحذفه'**
+  String get recorderChaptersHint;
 }
 
 class _AppLocalizationsDelegate

@@ -464,5 +464,34 @@
         "type": "String"
       }
     }
-  }
+  },
+  "recorderChapters": "فصول التسجيل",
+  "recorderChapterAt": "فصل عند {time} — اضغط للانتقال إليه",
+  "@recorderChapterAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "recorderAddChapterHere": "أضف فصلًا هنا",
+  "recorderChapterAdded": "أُضيف فصل عند {time}",
+  "@recorderChapterAdded": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "recorderChapterExists": "يوجد فصل عند هذا الموضع أصلًا",
+  "recorderDeleteChapterTitle": "حذف الفصل؟",
+  "recorderDeleteChapterBody": "سيُحذف فصل {time} من هذا التسجيل. التسجيل نفسه لن يتأثر.",
+  "@recorderDeleteChapterBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "recorderChaptersHint": "اضغط فصلًا للانتقال إليه، واضغطه مطولًا لحذفه"
 }
