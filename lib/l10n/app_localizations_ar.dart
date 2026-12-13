@@ -566,4 +566,227 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get musicSortByAlbum => 'حسب الألبوم';
+
+  @override
+  String get qrTitle => 'منشئ رمز QR';
+
+  @override
+  String get qrKindText => 'نص';
+
+  @override
+  String get qrKindUrl => 'رابط';
+
+  @override
+  String get qrKindWifi => 'واي فاي';
+
+  @override
+  String get qrKindContact => 'جهة اتصال';
+
+  @override
+  String get qrTextLabel => 'النص';
+
+  @override
+  String get qrTextHint => 'اكتب أي نص…';
+
+  @override
+  String get qrUrlLabel => 'الرابط';
+
+  @override
+  String get qrUrlHint => 'example.com';
+
+  @override
+  String get qrWifiSsid => 'اسم الشبكة (SSID)';
+
+  @override
+  String get qrWifiPassword => 'كلمة سر الشبكة';
+
+  @override
+  String get qrWifiSecurity => 'نوع الحماية';
+
+  @override
+  String get qrWifiWpa => 'WPA/WPA2';
+
+  @override
+  String get qrWifiWep => 'WEP';
+
+  @override
+  String get qrWifiNone => 'بدون كلمة سر';
+
+  @override
+  String get qrWifiHidden => 'شبكة مخفية';
+
+  @override
+  String get qrWifiHiddenSub => 'فعّلها لو اسم الشبكة لا يظهر في البحث';
+
+  @override
+  String get qrContactName => 'الاسم';
+
+  @override
+  String get qrContactPhone => 'رقم الهاتف';
+
+  @override
+  String get qrContactEmail => 'البريد الإلكتروني';
+
+  @override
+  String get qrContactOrg => 'الجهة / الشركة';
+
+  @override
+  String get qrContactUrl => 'موقع إلكتروني';
+
+  @override
+  String get qrPreviewEmpty => 'اكتب المحتوى وسيظهر الرمز هنا فورًا';
+
+  @override
+  String qrPreviewSemantics(String title) {
+    return 'رمز QR جاهز للمسح: $title';
+  }
+
+  @override
+  String get qrErrorEmpty => 'المحتوى فارغ — اكتب شيئًا أولًا';
+
+  @override
+  String get qrErrorInvalidUrl => 'الرابط غير صالح — تأكد من صيغته';
+
+  @override
+  String get qrErrorMissingSsid => 'اكتب اسم شبكة الواي فاي';
+
+  @override
+  String get qrErrorMissingWifiPassword =>
+      'اكتب كلمة سر الشبكة أو اختر «بدون كلمة سر»';
+
+  @override
+  String get qrErrorMissingContactName => 'اكتب اسم جهة الاتصال';
+
+  @override
+  String get qrErrorInvalidEmail => 'البريد الإلكتروني غير صالح';
+
+  @override
+  String get qrErrorTooLong =>
+      'المحتوى أطول مما يستوعبه رمز واحد — قصّره أو اختر تصحيح خطأ أقل';
+
+  @override
+  String get qrStyleTitle => 'الشكل والجودة';
+
+  @override
+  String get qrModuleSquare => 'مربعات';
+
+  @override
+  String get qrModuleRounded => 'زوايا ناعمة';
+
+  @override
+  String get qrColorLabel => 'لون الرمز';
+
+  @override
+  String get qrColorBlack => 'أسود';
+
+  @override
+  String get qrColorNavy => 'كحلي';
+
+  @override
+  String get qrColorGreen => 'أخضر غامق';
+
+  @override
+  String get qrColorBrown => 'بني';
+
+  @override
+  String get qrColorPurple => 'بنفسجي غامق';
+
+  @override
+  String get qrStyleHint =>
+      'الخلفية بيضاء دائمًا والألوان غامقة، حتى يقرأ أي ماسح الرمز بثقة.';
+
+  @override
+  String get qrErrorLevelLabel => 'تصحيح الخطأ';
+
+  @override
+  String get qrLevelLow => 'منخفض';
+
+  @override
+  String get qrLevelMedium => 'متوسط';
+
+  @override
+  String get qrLevelQuartile => 'عالٍ';
+
+  @override
+  String get qrLevelHigh => 'الأعلى';
+
+  @override
+  String get qrLevelHint =>
+      'الأعلى يتحمّل الخدش والحجب أكثر، لكنه يكثّف الرمز.';
+
+  @override
+  String get qrExportSize => 'حجم الصورة';
+
+  @override
+  String get qrShareImage => 'مشاركة الصورة';
+
+  @override
+  String get qrSaveImage => 'حفظ في المعرض';
+
+  @override
+  String get qrCopyPayload => 'نسخ المحتوى';
+
+  @override
+  String get qrSaveToHistory => 'حفظ في السجل';
+
+  @override
+  String get qrFavorite => 'إضافة للمفضلة';
+
+  @override
+  String get qrUnfavorite => 'إزالة من المفضلة';
+
+  @override
+  String get qrSavedToHistory => 'حُفظ في السجل ✓';
+
+  @override
+  String get qrSavedToGallery => 'حُفظت الصورة في ألبوم Thalab ✓';
+
+  @override
+  String get qrSaveFailed =>
+      'تعذّر حفظ الصورة — تأكد من إذن الصور وجرّب مرة أخرى';
+
+  @override
+  String get qrShareFailed => 'تعذّرت مشاركة الصورة، جرّب مرة أخرى';
+
+  @override
+  String get qrCopied => 'تم نسخ المحتوى ✓';
+
+  @override
+  String get qrHistoryTitle => 'السجل';
+
+  @override
+  String get qrFavoritesTitle => 'المفضلة';
+
+  @override
+  String get qrHistoryEmpty =>
+      'لا رموز محفوظة بعد — أنشئ رمزًا واحفظه ليظهر هنا.';
+
+  @override
+  String get qrHistoryPrivacy =>
+      'السجل يبقى على جهازك فقط، ولا يدخل النسخة الاحتياطية (قد يحمل كلمات سر واي فاي).';
+
+  @override
+  String get qrClearHistory => 'مسح السجل';
+
+  @override
+  String get qrClearHistoryTitle => 'مسح كل السجل؟';
+
+  @override
+  String get qrClearHistoryBody =>
+      'ستُحذف كل الرموز المحفوظة والمفضلة من هذا الجهاز.';
+
+  @override
+  String get qrDeleteEntry => 'حذف من السجل';
+
+  @override
+  String get qrReuseEntry => 'استخدام هذا الرمز';
+
+  @override
+  String qrCharsCount(String count) {
+    return '$count حرف';
+  }
+
+  @override
+  String get qrLocalNote =>
+      'يُنشأ الرمز على جهازك بالكامل، بلا إنترنت وبلا إرسال أي بيانات.';
 }

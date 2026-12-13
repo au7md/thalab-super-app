@@ -1120,6 +1120,426 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حسب الألبوم'**
   String get musicSortByAlbum;
+
+  /// No description provided for @qrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشئ رمز QR'**
+  String get qrTitle;
+
+  /// No description provided for @qrKindText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص'**
+  String get qrKindText;
+
+  /// No description provided for @qrKindUrl.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط'**
+  String get qrKindUrl;
+
+  /// No description provided for @qrKindWifi.
+  ///
+  /// In ar, this message translates to:
+  /// **'واي فاي'**
+  String get qrKindWifi;
+
+  /// No description provided for @qrKindContact.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهة اتصال'**
+  String get qrKindContact;
+
+  /// No description provided for @qrTextLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص'**
+  String get qrTextLabel;
+
+  /// No description provided for @qrTextHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب أي نص…'**
+  String get qrTextHint;
+
+  /// No description provided for @qrUrlLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرابط'**
+  String get qrUrlLabel;
+
+  /// No description provided for @qrUrlHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'example.com'**
+  String get qrUrlHint;
+
+  /// No description provided for @qrWifiSsid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الشبكة (SSID)'**
+  String get qrWifiSsid;
+
+  /// No description provided for @qrWifiPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة سر الشبكة'**
+  String get qrWifiPassword;
+
+  /// No description provided for @qrWifiSecurity.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الحماية'**
+  String get qrWifiSecurity;
+
+  /// No description provided for @qrWifiWpa.
+  ///
+  /// In ar, this message translates to:
+  /// **'WPA/WPA2'**
+  String get qrWifiWpa;
+
+  /// No description provided for @qrWifiWep.
+  ///
+  /// In ar, this message translates to:
+  /// **'WEP'**
+  String get qrWifiWep;
+
+  /// No description provided for @qrWifiNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون كلمة سر'**
+  String get qrWifiNone;
+
+  /// No description provided for @qrWifiHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'شبكة مخفية'**
+  String get qrWifiHidden;
+
+  /// No description provided for @qrWifiHiddenSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّلها لو اسم الشبكة لا يظهر في البحث'**
+  String get qrWifiHiddenSub;
+
+  /// No description provided for @qrContactName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get qrContactName;
+
+  /// No description provided for @qrContactPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get qrContactPhone;
+
+  /// No description provided for @qrContactEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get qrContactEmail;
+
+  /// No description provided for @qrContactOrg.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهة / الشركة'**
+  String get qrContactOrg;
+
+  /// No description provided for @qrContactUrl.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقع إلكتروني'**
+  String get qrContactUrl;
+
+  /// No description provided for @qrPreviewEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المحتوى وسيظهر الرمز هنا فورًا'**
+  String get qrPreviewEmpty;
+
+  /// No description provided for @qrPreviewSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز QR جاهز للمسح: {title}'**
+  String qrPreviewSemantics(String title);
+
+  /// No description provided for @qrErrorEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحتوى فارغ — اكتب شيئًا أولًا'**
+  String get qrErrorEmpty;
+
+  /// No description provided for @qrErrorInvalidUrl.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرابط غير صالح — تأكد من صيغته'**
+  String get qrErrorInvalidUrl;
+
+  /// No description provided for @qrErrorMissingSsid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم شبكة الواي فاي'**
+  String get qrErrorMissingSsid;
+
+  /// No description provided for @qrErrorMissingWifiPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب كلمة سر الشبكة أو اختر «بدون كلمة سر»'**
+  String get qrErrorMissingWifiPassword;
+
+  /// No description provided for @qrErrorMissingContactName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم جهة الاتصال'**
+  String get qrErrorMissingContactName;
+
+  /// No description provided for @qrErrorInvalidEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني غير صالح'**
+  String get qrErrorInvalidEmail;
+
+  /// No description provided for @qrErrorTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحتوى أطول مما يستوعبه رمز واحد — قصّره أو اختر تصحيح خطأ أقل'**
+  String get qrErrorTooLong;
+
+  /// No description provided for @qrStyleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشكل والجودة'**
+  String get qrStyleTitle;
+
+  /// No description provided for @qrModuleSquare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مربعات'**
+  String get qrModuleSquare;
+
+  /// No description provided for @qrModuleRounded.
+  ///
+  /// In ar, this message translates to:
+  /// **'زوايا ناعمة'**
+  String get qrModuleRounded;
+
+  /// No description provided for @qrColorLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون الرمز'**
+  String get qrColorLabel;
+
+  /// No description provided for @qrColorBlack.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسود'**
+  String get qrColorBlack;
+
+  /// No description provided for @qrColorNavy.
+  ///
+  /// In ar, this message translates to:
+  /// **'كحلي'**
+  String get qrColorNavy;
+
+  /// No description provided for @qrColorGreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخضر غامق'**
+  String get qrColorGreen;
+
+  /// No description provided for @qrColorBrown.
+  ///
+  /// In ar, this message translates to:
+  /// **'بني'**
+  String get qrColorBrown;
+
+  /// No description provided for @qrColorPurple.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنفسجي غامق'**
+  String get qrColorPurple;
+
+  /// No description provided for @qrStyleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخلفية بيضاء دائمًا والألوان غامقة، حتى يقرأ أي ماسح الرمز بثقة.'**
+  String get qrStyleHint;
+
+  /// No description provided for @qrErrorLevelLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصحيح الخطأ'**
+  String get qrErrorLevelLabel;
+
+  /// No description provided for @qrLevelLow.
+  ///
+  /// In ar, this message translates to:
+  /// **'منخفض'**
+  String get qrLevelLow;
+
+  /// No description provided for @qrLevelMedium.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط'**
+  String get qrLevelMedium;
+
+  /// No description provided for @qrLevelQuartile.
+  ///
+  /// In ar, this message translates to:
+  /// **'عالٍ'**
+  String get qrLevelQuartile;
+
+  /// No description provided for @qrLevelHigh.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعلى'**
+  String get qrLevelHigh;
+
+  /// No description provided for @qrLevelHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعلى يتحمّل الخدش والحجب أكثر، لكنه يكثّف الرمز.'**
+  String get qrLevelHint;
+
+  /// No description provided for @qrExportSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الصورة'**
+  String get qrExportSize;
+
+  /// No description provided for @qrShareImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الصورة'**
+  String get qrShareImage;
+
+  /// No description provided for @qrSaveImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ في المعرض'**
+  String get qrSaveImage;
+
+  /// No description provided for @qrCopyPayload.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ المحتوى'**
+  String get qrCopyPayload;
+
+  /// No description provided for @qrSaveToHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ في السجل'**
+  String get qrSaveToHistory;
+
+  /// No description provided for @qrFavorite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة للمفضلة'**
+  String get qrFavorite;
+
+  /// No description provided for @qrUnfavorite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من المفضلة'**
+  String get qrUnfavorite;
+
+  /// No description provided for @qrSavedToHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ في السجل ✓'**
+  String get qrSavedToHistory;
+
+  /// No description provided for @qrSavedToGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت الصورة في ألبوم Thalab ✓'**
+  String get qrSavedToGallery;
+
+  /// No description provided for @qrSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الصورة — تأكد من إذن الصور وجرّب مرة أخرى'**
+  String get qrSaveFailed;
+
+  /// No description provided for @qrShareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت مشاركة الصورة، جرّب مرة أخرى'**
+  String get qrShareFailed;
+
+  /// No description provided for @qrCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ المحتوى ✓'**
+  String get qrCopied;
+
+  /// No description provided for @qrHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل'**
+  String get qrHistoryTitle;
+
+  /// No description provided for @qrFavoritesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة'**
+  String get qrFavoritesTitle;
+
+  /// No description provided for @qrHistoryEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا رموز محفوظة بعد — أنشئ رمزًا واحفظه ليظهر هنا.'**
+  String get qrHistoryEmpty;
+
+  /// No description provided for @qrHistoryPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل يبقى على جهازك فقط، ولا يدخل النسخة الاحتياطية (قد يحمل كلمات سر واي فاي).'**
+  String get qrHistoryPrivacy;
+
+  /// No description provided for @qrClearHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح السجل'**
+  String get qrClearHistory;
+
+  /// No description provided for @qrClearHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح كل السجل؟'**
+  String get qrClearHistoryTitle;
+
+  /// No description provided for @qrClearHistoryBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف كل الرموز المحفوظة والمفضلة من هذا الجهاز.'**
+  String get qrClearHistoryBody;
+
+  /// No description provided for @qrDeleteEntry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف من السجل'**
+  String get qrDeleteEntry;
+
+  /// No description provided for @qrReuseEntry.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام هذا الرمز'**
+  String get qrReuseEntry;
+
+  /// No description provided for @qrCharsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} حرف'**
+  String qrCharsCount(String count);
+
+  /// No description provided for @qrLocalNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُنشأ الرمز على جهازك بالكامل، بلا إنترنت وبلا إرسال أي بيانات.'**
+  String get qrLocalNote;
 }
 
 class _AppLocalizationsDelegate
