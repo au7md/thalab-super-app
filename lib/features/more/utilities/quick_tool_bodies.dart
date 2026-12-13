@@ -13,81 +13,19 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
   String _fromUnit = 'فدان';
   String _toUnit = 'متر مربع';
 
-  static final Map<String, Map<String, double>> _factors = {
-    'المساحة': {
-      'متر مربع': 1.0,
-      'فدان': feddanM2,
-      'قيراط': qiratM2,
-      'سهم': sahmM2,
-      'قصبة مربعة': 12.6025,
-      'هكتار': 10000.0,
-      'كيلومتر مربع': 1000000.0,
-      'قدم مربع': 0.09290304,
-      'ياردة مربعة': 0.83612736,
-      'أكر (Acre)': 4046.8564224,
-    },
-    'الطول': {
-      'متر': 1.0,
-      'كيلومتر': 1000.0,
-      'سنتيمتر': 0.01,
-      'مليمتر': 0.001,
-      'قصبة': 3.55,
-      'ميل': 1609.344,
-      'ميل بحري': 1852.0,
-      'ياردة': 0.9144,
-      'قدم': 0.3048,
-      'بوصة': 0.0254,
-    },
-    'الوزن': {
-      'كيلوجرام': 1.0,
-      'جرام': 0.001,
-      'طن': 1000.0,
-      'رطل (باوند)': 0.45359237,
-      'أوقية': 0.028349523125,
-    },
-    'الحجم': {
-      'لتر': 1.0,
-      'مليلتر': 0.001,
-      'متر مكعب': 1000.0,
-      'جالون (US)': 3.785411784,
-    },
-    'الزوايا': {
-      'درجة': 1.0,
-      'جراد (Gon)': 0.9,
-      'راديان': 180.0 / math.pi,
-      'دقيقة قوسية': 1 / 60,
-      'ثانية قوسية': 1 / 3600,
-    },
-  };
-
-  static const List<String> _categories = [
-    'المساحة',
-    'الطول',
-    'الوزن',
-    'الحجم',
-    'الزوايا',
-    'الحرارة',
-  ];
-
   List<String> get _units => _category == 'الحرارة'
-      ? const ['سيلزيوس', 'فهرنهايت', 'كلفن']
-      : _factors[_category]!.keys.toList();
+      ? temperatureUnits
+      : unitFactors[_category]!.keys.toList();
 
   double? get _value => parseNum(_inputCtrl.text);
+
+  bool get _impossible =>
+      _value != null && isImpossibleUnitValue(_category, _fromUnit, _value!);
 
   double? get _result {
     final v = _value;
     if (v == null) return null;
-    if (_category == 'الحرارة') {
-      var c = v;
-      if (_fromUnit == 'فهرنهايت') c = (v - 32) * 5 / 9;
-      if (_fromUnit == 'كلفن') c = v - 273.15;
-      if (_toUnit == 'فهرنهايت') return c * 9 / 5 + 32;
-      if (_toUnit == 'كلفن') return c + 273.15;
-      return c;
-    }
-    final map = _factors[_category]!;
-    return v * (map[_fromUnit] ?? 1.0) / (map[_toUnit] ?? 1.0);
+    return convertUnit(_category, _fromUnit, _toUnit, v);
   }
 
   @override
@@ -112,8 +50,12 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
     final formatted = res == null ? '—' : fmtNum(res, decimals: 6);
 
     String? sub;
-    if (_category == 'المساحة' && _value != null) {
-      final m2 = _value! * (_factors['المساحة']![_fromUnit] ?? 1.0);
+    if (_impossible) {
+      sub = _category == 'الحرارة'
+          ? 'تحت الصفر المطلق (-273.15° سيلزيوس) لا توجد حرارة'
+          : 'هذه الكمية لا تكون سالبة';
+    } else if (_category == 'المساحة' && _value != null) {
+      final m2 = _value! * (unitFactors['المساحة']![_fromUnit] ?? 1.0);
       sub = 'بالنظام المصري: ${feddanBreakdown(m2)}';
     }
 
@@ -122,7 +64,7 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
-            children: _categories.map((cat) {
+            children: unitCategories.map((cat) {
               final active = _category == cat;
               return Padding(
                 padding: const EdgeInsetsDirectional.only(end: 8),
@@ -133,7 +75,7 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
                   selectedColor: ThalabTheme.foxOrange,
                   labelStyle: TextStyle(
                     color: active
-                        ? Colors.white
+                        ? ThalabTheme.onAccent
                         : Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.bold,
                   ),
@@ -158,8 +100,12 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
           children: [
             Expanded(
               child: DropdownButtonFormField<String>(
+                // المفتاح يجبر إعادة البناء عند التبديل/تغيير الفئة؛
+                // initialValue وحده لا يحدّث العرض بعد أول بناء.
+                key: ValueKey('from-$_category-$_fromUnit'),
                 isExpanded: true,
-                initialValue: units.contains(_fromUnit) ? _fromUnit : units.first,
+                initialValue:
+                    units.contains(_fromUnit) ? _fromUnit : units.first,
                 decoration: const InputDecoration(labelText: 'من'),
                 items: units
                     .map((u) => DropdownMenuItem(value: u, child: Text(u)))
@@ -170,7 +116,7 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
               ),
             ),
             IconButton(
-              tooltip: 'تبديل',
+              tooltip: 'تبديل الوحدتين',
               icon: Icon(
                 Icons.swap_horiz_rounded,
                 color: ThalabTheme.foxOrange,
@@ -186,6 +132,7 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
             ),
             Expanded(
               child: DropdownButtonFormField<String>(
+                key: ValueKey('to-$_category-$_toUnit'),
                 isExpanded: true,
                 initialValue: units.contains(_toUnit) ? _toUnit : units.last,
                 decoration: const InputDecoration(labelText: 'إلى'),
@@ -263,23 +210,42 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
       _output = _kind == 1
           ? formatLatDms(dd)
           : _kind == 2
-          ? formatLonDms(dd)
-          : formatDms(dd);
+              ? formatLonDms(dd)
+              : formatDms(dd);
     } else {
       final rawDeg = _degCtrl.text.trim();
       final d = parseNum(rawDeg);
-      final m = parseNum(_minCtrl.text) ?? 0.0;
-      final s = parseNum(_secCtrl.text) ?? 0.0;
+      // نص غير رقمي في الدقائق/الثواني خطأ يُعلن، لا صفر صامت.
+      final mText = _minCtrl.text.trim();
+      final sText = _secCtrl.text.trim();
+      final m = mText.isEmpty ? 0.0 : parseNum(mText);
+      final sec = sText.isEmpty ? 0.0 : parseNum(sText);
       if (d == null) return;
-      if (m < 0 || m >= 60 || s < 0 || s >= 60) {
-        _warning = 'الدقائق والثواني يجب أن تكون بين 0 و 60';
+      if (m == null || sec == null) {
+        _warning = 'الدقائق والثواني أرقام فقط';
         return;
       }
-      var dd = dmsToDd(d.abs(), m, s);
+      if (m < 0 || m >= 60 || sec < 0 || sec >= 60) {
+        _warning = 'الدقائق والثواني يجب أن تكون من 0 إلى أقل من 60';
+        return;
+      }
+      if (d.abs() > 180) {
+        _warning = 'الدرجات يجب أن تكون بين -180 و 180';
+        return;
+      }
+      if (d != d.truncateToDouble() && (m != 0 || sec != 0)) {
+        _warning = 'درجة كسرية مع دقائق/ثوانٍ تُحسب مرتين؛ اجعل الدرجة صحيحة';
+        return;
+      }
       final negative = rawDeg.startsWith('-') || rawDeg.startsWith('−');
+      if (negative && _hemi == 1) {
+        _warning = 'تعارض: إشارة سالبة مع شمال/شرق — اختر واحدًا';
+        return;
+      }
+      var dd = dmsToDd(d.abs(), m, sec);
       if (negative || _hemi == 2) dd = -dd;
       _output = '${dd.toStringAsFixed(6)}°';
-      _extra = 'الصيغة المختصرة: ${fmtNum(dd, decimals: 8)}';
+      _extra = 'بدقة أعلى: ${fmtNum(dd, decimals: 8)}°';
     }
   }
 
@@ -424,7 +390,7 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _birth ?? DateTime(now.year - 20, 1, 1),
-      firstDate: DateTime(1920),
+      firstDate: DateTime(1900),
       lastDate: now,
     );
     if (picked == null) return;
@@ -441,32 +407,28 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
 
     Widget card;
     if (b == null) {
-      card = const ToolHint('اختر تاريخ ميلادك وسيُحفظ للمرات القادمة.');
+      card = const ToolHint(
+        'اختر تاريخ ميلادك وسيُحفظ على جهازك للمرات القادمة، '
+        'ويدخل نسختك الاحتياطية إن صدّرتها بنفسك.',
+      );
     } else {
-      var years = today.year - b.year;
-      var months = today.month - b.month;
-      var days = today.day - b.day;
-      if (days < 0) {
-        months--;
-        days += DateTime(today.year, today.month, 0).day;
-      }
-      if (months < 0) {
-        years--;
-        months += 12;
-      }
+      final age = ageParts(b, today);
       final birthDay = DateTime(b.year, b.month, b.day);
-      final totalDays = (today.difference(birthDay).inHours / 24).round();
-      var next = DateTime(today.year, b.month, b.day);
-      if (next.isBefore(today)) next = DateTime(today.year + 1, b.month, b.day);
-      final left = (next.difference(today).inHours / 24).round();
+      final totalDays = calendarDaysBetween(birthDay, today);
+      final left = calendarDaysBetween(today, nextBirthday(b, today));
+      final summary =
+          'عمري ${age.years} سنة و${age.months} شهر و${age.days} يوم '
+          '(إجمالي $totalDays يوم)';
 
       card = Column(
         children: [
           ToolGradientCard(
             title: 'عمرك الآن',
-            value: '$years سنة  •  $months شهر  •  $days يوم',
+            value: '${age.years} سنة  •  ${age.months} شهر  •  ${age.days} يوم',
             sub:
-                'إجمالي الأيام: $totalDays  •  الأسابيع: ${totalDays ~/ 7}  •  الساعات: ${totalDays * 24}',
+                'إجمالي الأيام: $totalDays  •  الأسابيع: ${totalDays ~/ 7}  •  '
+                'الساعات تقريبًا: ${totalDays * 24}',
+            copyText: summary,
           ),
           const SizedBox(height: 10),
           Row(
@@ -572,36 +534,19 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
   }
 
   void _generate() {
-    var upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    var lower = 'abcdefghijklmnopqrstuvwxyz';
-    var digits = '0123456789';
-    const symbols = '!@#\$%^&*()-_=+[]{}?';
-    if (_noAmbiguous) {
-      upper = upper.replaceAll(RegExp('[IO]'), '');
-      lower = lower.replaceAll(RegExp('[lo]'), '');
-      digits = digits.replaceAll(RegExp('[01]'), '');
-    }
-    final sets = <String>[
-      if (_upper) upper,
-      if (_lower) lower,
-      if (_numbers) digits,
-      if (_symbols) symbols,
-    ];
-    if (sets.isEmpty) sets.add(lower);
-    final pool = sets.join();
-    final rng = math.Random.secure();
+    final sets = passwordSets(
+      upper: _upper,
+      lower: _lower,
+      numbers: _numbers,
+      symbols: _symbols,
+      noAmbiguous: _noAmbiguous,
+    );
+    // لا يمكن إطفاء كل المجموعات (انظر _switch) فالقائمة غير فارغة دائمًا،
+    // والتوليد بـ Random.secure داخل generatePassword ولا يُحفظ في أي مكان.
     final len = _length.toInt();
-    final chars = <String>[
-      for (final s in sets)
-        s[rng.nextInt(s.length)], // حرف واحد على الأقل من كل نوع
-    ];
-    while (chars.length < len) {
-      chars.add(pool[rng.nextInt(pool.length)]);
-    }
-    chars.shuffle(rng);
     setState(() {
-      _password = chars.take(len).join();
-      _bits = len * (math.log(pool.length) / math.ln2);
+      _password = generatePassword(length: len, sets: sets);
+      _bits = passwordEntropyBits(len, [for (final s in sets) s.length]);
     });
   }
 
@@ -619,17 +564,29 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
     return const Color(0xFF059669);
   }
 
-  Widget _switch(String title, bool value, ValueChanged<bool> onChanged) {
+  int get _activeSets =>
+      [_upper, _lower, _numbers, _symbols].where((b) => b).length;
+
+  Widget _switch(
+    String title,
+    bool value,
+    ValueChanged<bool> onChanged, {
+    bool isSetSwitch = false,
+  }) {
+    // آخر مجموعة مفعّلة لا تُطفأ، وإلا ادّعت الواجهة شيئًا وولّدت غيره.
+    final locked = isSetSwitch && value && _activeSets == 1;
     return SwitchListTile(
       dense: true,
       contentPadding: EdgeInsets.zero,
       activeThumbColor: ThalabTheme.foxOrange,
       title: Text(title, style: const TextStyle(fontSize: 13.5)),
       value: value,
-      onChanged: (v) {
-        onChanged(v);
-        _generate();
-      },
+      onChanged: locked
+          ? null
+          : (v) {
+              onChanged(v);
+              _generate();
+            },
     );
   }
 
@@ -638,19 +595,28 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
     return Column(
       children: [
         ToolResultCard(
-          title: 'قوة كلمة المرور: $_strength  (${_bits.round()} بت)',
+          title:
+              'قوة كلمة المرور: $_strength  (إنتروبيا ≈ ${_bits.round()} بت)',
           value: _password,
           valueSize: 20,
           sub: null,
         ),
         const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: LinearProgressIndicator(
-            value: (_bits / 100).clamp(0.0, 1.0),
-            minHeight: 6,
-            backgroundColor: Theme.of(context).dividerColor,
-            valueColor: AlwaysStoppedAnimation<Color>(_strengthColor),
+        Semantics(
+          label: 'قوة كلمة المرور $_strength، إنتروبيا ${_bits.round()} بت',
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: (_bits / 100).clamp(0.0, 1.0)),
+              duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+              curve: ThalabMotion.enter,
+              builder: (context, v, _) => LinearProgressIndicator(
+                value: v,
+                minHeight: 6,
+                backgroundColor: Theme.of(context).dividerColor,
+                valueColor: AlwaysStoppedAnimation<Color>(_strengthColor),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 10),
@@ -687,6 +653,7 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
           divisions: 32,
           activeColor: ThalabTheme.foxOrange,
           label: '${_length.toInt()} حرف',
+          semanticFormatterCallback: (v) => 'طول كلمة المرور ${v.toInt()} حرف',
           onChanged: (v) {
             setState(() => _length = v);
             _generate();
@@ -696,15 +663,20 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
           'الطول: ${_length.toInt()} حرف',
           style: TextStyle(color: thalabMuted(context), fontSize: 12),
         ),
-        _switch('أحرف كبيرة (A-Z)', _upper, (v) => _upper = v),
-        _switch('أحرف صغيرة (a-z)', _lower, (v) => _lower = v),
-        _switch('أرقام (0-9)', _numbers, (v) => _numbers = v),
-        _switch('رموز خاصة (!@#\$)', _symbols, (v) => _symbols = v),
+        _switch('أحرف كبيرة (A-Z)', _upper, (v) => _upper = v,
+            isSetSwitch: true),
+        _switch('أحرف صغيرة (a-z)', _lower, (v) => _lower = v,
+            isSetSwitch: true),
+        _switch('أرقام (0-9)', _numbers, (v) => _numbers = v,
+            isSetSwitch: true),
+        _switch('رموز خاصة (!@#\$)', _symbols, (v) => _symbols = v,
+            isSetSwitch: true),
         _switch(
           'استبعاد الأحرف المتشابهة (O 0 l 1 I)',
           _noAmbiguous,
           (v) => _noAmbiguous = v,
         ),
+        ToolHint(AppLocalizations.of(context).passwordNotStored),
       ],
     );
   }
@@ -739,24 +711,15 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
   @override
   Widget build(BuildContext context) {
     final raw = _ctrl.text;
-    final text = raw.trim();
-    final words = text.isEmpty ? 0 : text.split(RegExp(r'\s+')).length;
-    final chars = raw.length;
-    final charsNoSpace = raw.replaceAll(RegExp(r'\s'), '').length;
-    final sentences = text.isEmpty
-        ? 0
-        : text
-              .split(RegExp(r'[.!؟?!۔\n]+'))
-              .where((s) => s.trim().isNotEmpty)
-              .length;
-    final paragraphs = text.isEmpty
-        ? 0
-        : text
-              .split(RegExp(r'\n\s*\n|\n'))
-              .where((s) => s.trim().isNotEmpty)
-              .length;
+    final st = analyzeText(raw);
+    final words = st.words;
     final readSec = (words / 180.0 * 60).ceil();
     final speakSec = (words / 130.0 * 60).ceil();
+    final summary = words == 0
+        ? null
+        : 'الكلمات: $words، الأحرف: ${st.chars} '
+            '(بدون مسافات ${st.charsNoSpace})، الجمل: ${st.sentences}، '
+            'الفقرات: ${st.paragraphs}، زمن القراءة تقريبًا ${_fmtTime(readSec)}';
 
     return Column(
       children: [
@@ -777,6 +740,7 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
               child: OutlinedButton.icon(
                 onPressed: () async {
                   final data = await Clipboard.getData(Clipboard.kTextPlain);
+                  if (!mounted) return;
                   if (data?.text != null) {
                     _ctrl.text = data!.text!;
                     setState(() {});
@@ -807,13 +771,40 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
           runSpacing: 8,
           children: [
             _stat('الكلمات', '$words'),
-            _stat('الأحرف', '$chars'),
-            _stat('بدون مسافات', '$charsNoSpace'),
-            _stat('الجمل', '$sentences'),
-            _stat('الفقرات', '$paragraphs'),
+            _stat('الأحرف', '${st.chars}'),
+            _stat('بدون مسافات', '${st.charsNoSpace}'),
+            _stat('الجمل', '${st.sentences}'),
+            _stat('الفقرات', '${st.paragraphs}'),
+            _stat('الأسطر', '${st.lines}'),
             _stat('زمن القراءة', _fmtTime(readSec)),
             _stat('زمن الإلقاء', _fmtTime(speakSec)),
           ],
+        ),
+        if (summary != null) ...[
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => copyWithToast(context, summary),
+                  icon: const Icon(Icons.copy_rounded, size: 16),
+                  label: Text(AppLocalizations.of(context).commonCopy),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => shareToolText(summary),
+                  icon: const Icon(Icons.share_rounded, size: 16),
+                  label: Text(AppLocalizations.of(context).commonShare),
+                ),
+              ),
+            ],
+          ),
+        ],
+        const ToolHint(
+          'زمنا القراءة والإلقاء تقريبيان (180 و130 كلمة/دقيقة)، '
+          'والأحرف تُعدّ بنقاط يونيكود فلا تتضاعف الرموز التعبيرية.',
         ),
       ],
     );
@@ -1219,5 +1210,196 @@ class _ZakatCalculatorBodyState extends State<_ZakatCalculatorBody> {
     final d = DateTime.fromMillisecondsSinceEpoch(atMs);
     String two(int x) => x.toString().padLeft(2, '0');
     return '${d.year}-${two(d.month)}-${two(d.day)}';
+  }
+}
+
+// -------------------------------------------------------------------------
+// 7. حاسبة النسبة المئوية (جديدة): ٪ من قيمة / جزء من كل / نسبة تغيّر
+// -------------------------------------------------------------------------
+class _PercentCalculatorBody extends StatefulWidget {
+  const _PercentCalculatorBody();
+
+  @override
+  State<_PercentCalculatorBody> createState() => _PercentCalculatorBodyState();
+}
+
+class _PercentCalculatorBodyState extends State<_PercentCalculatorBody> {
+  int _mode = 0;
+  final _aCtrl = TextEditingController();
+  final _bCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _aCtrl.dispose();
+    _bCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final a = parseNum(_aCtrl.text);
+    final b = parseNum(_bCtrl.text);
+    double? result;
+    var divZero = false;
+    if (a != null && b != null) {
+      result = switch (_mode) {
+        0 => percentOf(a, b),
+        1 => percentRatio(a, b),
+        _ => percentChange(a, b),
+      };
+      divZero = result == null;
+    }
+    final formatted = result == null
+        ? '—'
+        : _mode == 0
+            ? fmtNum(result, decimals: 4)
+            : '${fmtNum(result, decimals: 4)}٪';
+    final labels = switch (_mode) {
+      0 => (l10n.percentLabel, l10n.percentValueLabel),
+      1 => (l10n.percentPartLabel, l10n.percentWholeLabel),
+      _ => (l10n.percentFromLabel, l10n.percentToLabel),
+    };
+
+    Widget field(TextEditingController c, String label) => TextField(
+          controller: c,
+          keyboardType: const TextInputType.numberWithOptions(
+            decimal: true,
+            signed: true,
+          ),
+          onChanged: (_) => setState(() {}),
+          decoration: toolInput(context, label),
+        );
+
+    return Column(
+      children: [
+        ToolModeSwitch(
+          labels: [
+            l10n.percentModeOf,
+            l10n.percentModeRatio,
+            l10n.percentModeChange,
+          ],
+          selected: _mode,
+          onChanged: (i) => setState(() => _mode = i),
+        ),
+        const SizedBox(height: 14),
+        field(_aCtrl, labels.$1),
+        const SizedBox(height: 10),
+        field(_bCtrl, labels.$2),
+        const SizedBox(height: 16),
+        ToolResultCard(
+          title: l10n.percentResult,
+          value: formatted,
+          valueSize: 28,
+          sub: divZero ? l10n.percentDivZero : null,
+          copyText: result == null ? null : formatted,
+        ),
+        ToolHint(l10n.percentHint),
+      ],
+    );
+  }
+}
+
+// -------------------------------------------------------------------------
+// 8. فرق التواريخ وإضافة أيام (جديدة)
+// -------------------------------------------------------------------------
+class _DateDiffBody extends StatefulWidget {
+  const _DateDiffBody();
+
+  @override
+  State<_DateDiffBody> createState() => _DateDiffBodyState();
+}
+
+class _DateDiffBodyState extends State<_DateDiffBody> {
+  DateTime _start = DateTime.now();
+  DateTime _end = DateTime.now();
+  final _addCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _addCtrl.dispose();
+    super.dispose();
+  }
+
+  String _fmt(DateTime d) => '${d.year}/${d.month}/${d.day}';
+
+  Future<void> _pick(bool isStart) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: isStart ? _start : _end,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      if (isStart) {
+        _start = picked;
+      } else {
+        _end = picked;
+      }
+    });
+  }
+
+  Widget _dateTile(String label, DateTime value, bool isStart) {
+    return ListTile(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: ThalabTheme.foxOrange),
+      ),
+      title: Text(label, style: const TextStyle(fontSize: 12)),
+      subtitle: Text(
+        _fmt(value),
+        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+      ),
+      trailing: Icon(
+        Icons.calendar_month_rounded,
+        color: ThalabTheme.foxOrange,
+      ),
+      onTap: () => _pick(isStart),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final diff = calendarDaysBetween(_start, _end);
+    final weeks = diff.abs() ~/ 7;
+    final restDays = diff.abs() % 7;
+    final add = parseNum(_addCtrl.text);
+    final added = (add == null || add != add.truncateToDouble())
+        ? null
+        : addCalendarDays(_start, add.toInt());
+
+    return Column(
+      children: [
+        _dateTile(l10n.dateStartLabel, _start, true),
+        const SizedBox(height: 10),
+        _dateTile(l10n.dateEndLabel, _end, false),
+        const SizedBox(height: 16),
+        ToolResultCard(
+          title: l10n.dateDiffResult,
+          value: '$diff ${l10n.dateDays}',
+          valueSize: 28,
+          sub: '$weeks ${l10n.dateWeeks} + $restDays ${l10n.dateDays}',
+          copyText: '${_fmt(_start)} ← ${_fmt(_end)}: $diff ${l10n.dateDays}',
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          controller: _addCtrl,
+          keyboardType: const TextInputType.numberWithOptions(signed: true),
+          onChanged: (_) => setState(() {}),
+          decoration: toolInput(context, l10n.dateAddLabel),
+        ),
+        if (added != null) ...[
+          const SizedBox(height: 12),
+          ToolGradientCard(
+            title: l10n.dateAddResult,
+            value: _fmt(added),
+            copyText: _fmt(added),
+          ),
+        ],
+        ToolHint(l10n.dateDiffHint),
+      ],
+    );
   }
 }

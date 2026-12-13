@@ -4,11 +4,13 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/haptics.dart';
+import '../../../core/motion.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
-import '../../../l10n/app_localizations.dart';
 
 /// حقل إدخال موحّد لكل الأدوات.
 InputDecoration toolInput(
@@ -29,18 +31,24 @@ InputDecoration toolInput(
 }
 
 /// نسخ نص للحافظة مع تنبيه.
-void copyWithToast(
-  BuildContext context,
-  String text, {
-  String message = 'تم النسخ ✓',
-}) {
+void copyWithToast(BuildContext context, String text, {String? message}) {
   Clipboard.setData(ClipboardData(text: text));
   Haptics.lightImpact();
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
-      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+      SnackBar(
+        content: Text(message ?? AppLocalizations.of(context).commonCopied),
+        duration: const Duration(seconds: 2),
+      ),
     );
+}
+
+/// مشاركة نص نتيجة عبر ورقة مشاركة النظام. لا تُستخدم أبدًا لكلمات
+/// المرور المولّدة — تلك نسخ فقط وبقرار المستخدم.
+void shareToolText(String text) {
+  Haptics.selectionClick();
+  Share.share(text);
 }
 
 /// بطاقة النتيجة الداكنة المشتركة.
@@ -49,6 +57,9 @@ class ToolResultCard extends StatelessWidget {
   final String value;
   final String? sub;
   final String? copyText;
+
+  /// إظهار زر مشاركة بجانب النسخ (يُعطَّل صراحةً لما لا يصح مشاركته).
+  final bool shareable;
   final double valueSize;
 
   const ToolResultCard({
@@ -57,6 +68,7 @@ class ToolResultCard extends StatelessWidget {
     required this.value,
     this.sub,
     this.copyText,
+    this.shareable = true,
     this.valueSize = 24,
   });
 
@@ -76,14 +88,23 @@ class ToolResultCard extends StatelessWidget {
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
           const SizedBox(height: 6),
-          SelectableText(
-            value,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: ThalabTheme.foxOrange,
-              fontSize: valueSize,
-              fontWeight: FontWeight.w900,
-              height: 1.3,
+          Semantics(
+            liveRegion: true,
+            label: '$title: $value',
+            child: AnimatedSwitcher(
+              duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+              switchInCurve: ThalabMotion.enter,
+              child: SelectableText(
+                value,
+                key: ValueKey(value),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: ThalabTheme.foxOrange,
+                  fontSize: valueSize,
+                  fontWeight: FontWeight.w900,
+                  height: 1.3,
+                ),
+              ),
             ),
           ),
           if (sub != null && sub!.isNotEmpty) ...[
@@ -100,17 +121,35 @@ class ToolResultCard extends StatelessWidget {
           ],
           if (copyText != null) ...[
             const SizedBox(height: 4),
-            TextButton.icon(
-              onPressed: () => copyWithToast(context, copyText!),
-              icon: const Icon(
-                Icons.copy_rounded,
-                size: 16,
-                color: Colors.white,
-              ),
-              label: Text(
-                AppLocalizations.of(context).commonCopyResult,
-                style: const TextStyle(color: Colors.white),
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                TextButton.icon(
+                  onPressed: () => copyWithToast(context, copyText!),
+                  icon: const Icon(
+                    Icons.copy_rounded,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                  label: Text(
+                    AppLocalizations.of(context).commonCopy,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
+                if (shareable)
+                  TextButton.icon(
+                    onPressed: () => shareToolText(copyText!),
+                    icon: const Icon(
+                      Icons.share_rounded,
+                      size: 16,
+                      color: Colors.white,
+                    ),
+                    label: Text(
+                      AppLocalizations.of(context).commonShare,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ),
+              ],
             ),
           ],
         ],
@@ -124,11 +163,13 @@ class ToolGradientCard extends StatelessWidget {
   final String title;
   final String value;
   final String? sub;
+  final String? copyText;
   const ToolGradientCard({
     super.key,
     required this.title,
     required this.value,
     this.sub,
+    this.copyText,
   });
 
   @override
@@ -149,14 +190,23 @@ class ToolGradientCard extends StatelessWidget {
             style: const TextStyle(color: Colors.white70, fontSize: 12.5),
           ),
           const SizedBox(height: 6),
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.w900,
-              height: 1.3,
+          Semantics(
+            liveRegion: true,
+            label: '$title: $value',
+            child: AnimatedSwitcher(
+              duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+              switchInCurve: ThalabMotion.enter,
+              child: Text(
+                value,
+                key: ValueKey(value),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  height: 1.3,
+                ),
+              ),
             ),
           ),
           if (sub != null && sub!.isNotEmpty) ...[
@@ -169,6 +219,38 @@ class ToolGradientCard extends StatelessWidget {
                 fontSize: 12.5,
                 height: 1.4,
               ),
+            ),
+          ],
+          if (copyText != null) ...[
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                TextButton.icon(
+                  onPressed: () => copyWithToast(context, copyText!),
+                  icon: const Icon(
+                    Icons.copy_rounded,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                  label: Text(
+                    AppLocalizations.of(context).commonCopy,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => shareToolText(copyText!),
+                  icon: const Icon(
+                    Icons.share_rounded,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                  label: Text(
+                    AppLocalizations.of(context).commonShare,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
+              ],
             ),
           ],
         ],

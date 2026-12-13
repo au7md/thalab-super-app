@@ -308,6 +308,26 @@ class MoreRegistry {
       keywords: const ['نص', 'كلمات', 'أحرف'],
       open: (c) async => QuickUtilitiesSheet.showTextAnalyzer(c),
     ),
+    MoreTool(
+      id: 'percent',
+      title: 'حاسبة النسبة المئوية',
+      subtitle: '٪ من قيمة، جزء من كل، ونسبة التغيّر',
+      icon: Icons.percent_rounded,
+      color: const Color(0xFF0891B2),
+      category: MoreCategory.tools,
+      keywords: const ['نسبة', 'مئوية', 'خصم', 'percent', '%', 'تغير'],
+      open: (c) async => QuickUtilitiesSheet.showPercentCalculator(c),
+    ),
+    MoreTool(
+      id: 'date_diff',
+      title: 'فرق التواريخ',
+      subtitle: 'الأيام بين تاريخين وإضافة أيام لتاريخ',
+      icon: Icons.date_range_rounded,
+      color: const Color(0xFF65A30D),
+      category: MoreCategory.tools,
+      keywords: const ['تاريخ', 'فرق', 'أيام', 'موعد', 'date', 'days'],
+      open: (c) async => QuickUtilitiesSheet.showDateDiffCalculator(c),
+    ),
 
     MoreTool(
       id: 'qr',
