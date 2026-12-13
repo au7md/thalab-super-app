@@ -2873,5 +2873,202 @@
   "trimmerKeepEditing": "أكمل التحرير",
   "trimmerDiscardExit": "تجاهل وخروج",
   "trimmerTrimmedSuffix": "مقصوص",
-  "trimmerCopySuffix": "نسخة"
+  "trimmerCopySuffix": "نسخة",
+  "qrReaderTitle": "قارئ رمز QR",
+  "qrReaderIntro": "الصق محتوى أي رمز QR (من كاميرا هاتفك أو أي تطبيق ماسح) وسنصنّفه ونعرضه بأمان قبل أن تفتح أو تشارك أي شيء. لا يوجد ماسح كاميرا داخل التطبيق بعد.",
+  "qrReaderInputLabel": "محتوى الرمز",
+  "qrReaderInputHint": "الصق المحتوى هنا…",
+  "qrReaderPaste": "لصق من الحافظة",
+  "qrReaderAnalyze": "تحليل المحتوى",
+  "qrReaderClearInput": "مسح الإدخال",
+  "qrReaderEmptyClipboard": "الحافظة فارغة — انسخ محتوى الرمز أولًا",
+  "qrReaderTooLong": "المحتوى أطول من أن يكون رمز QR — قصّره وحاول مجددًا",
+  "qrReaderKindUrl": "رابط",
+  "qrReaderKindWifi": "شبكة واي فاي",
+  "qrReaderKindContact": "جهة اتصال",
+  "qrReaderKindEmail": "بريد إلكتروني",
+  "qrReaderKindPhone": "رقم هاتف",
+  "qrReaderKindSms": "رسالة نصية",
+  "qrReaderKindGeo": "موقع جغرافي",
+  "qrReaderKindText": "نص",
+  "qrReaderKindBlocked": "محتوى محظور الفتح",
+  "qrReaderHost": "النطاق: {host}",
+  "@qrReaderHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "qrReaderOpen": "فتح…",
+  "qrReaderOpenConfirmTitle": "فتح هذا المحتوى؟",
+  "qrReaderOpenConfirmBody": "سيُفتح العنوان التالي خارج التطبيق. تأكد أنه كما تتوقع تمامًا:",
+  "qrReaderOpenConfirmAction": "فتح",
+  "qrReaderCopy": "نسخ",
+  "qrReaderCopied": "تم النسخ ✓",
+  "qrReaderShare": "مشاركة",
+  "qrReaderRawLabel": "المحتوى الخام",
+  "qrReaderShowRaw": "إظهار المحتوى الخام",
+  "qrReaderHideRaw": "إخفاء المحتوى الخام",
+  "qrReaderBlockedNote": "هذا المحتوى يستخدم مخطط «{scheme}:» الذي لا نفتحه ولا نشاركه من هنا حفاظًا على أمانك. يمكنك الاطّلاع عليه كنص فقط.",
+  "@qrReaderBlockedNote": {
+    "placeholders": {
+      "scheme": {
+        "type": "String"
+      }
+    }
+  },
+  "qrReaderWarnInsecureHttp": "رابط غير مشفّر (http) — لا تُدخل فيه كلمات سر أو بيانات دفع.",
+  "qrReaderWarnIpHost": "المضيف عنوان IP مباشر بدل اسم نطاق معروف — تحقق من مصدره.",
+  "qrReaderWarnPunycode": "النطاق بصيغة punycode ‏(xn--) وقد ينتحل اسمًا معروفًا بحروف مشابهة.",
+  "qrReaderWarnCredentials": "الرابط يحمل بيانات دخول مضمّنة قبل اسم النطاق — أسلوب شائع للتصيّد.",
+  "qrReaderWarnShortener": "مختصر روابط: الوجهة الحقيقية مخفية حتى تفتحه.",
+  "qrReaderWarnWifiOpen": "شبكة مفتوحة بلا كلمة سر — حركة المرور عليها غير محمية.",
+  "qrReaderWarnWifiWep": "تشفير WEP قديم ومكسور عمليًا — عامل الشبكة كأنها مفتوحة.",
+  "qrReaderWarnAssumedHttps": "أضفنا https:// لأن المحتوى كان نطاقًا بلا مخطط.",
+  "qrReaderWifiPasswordHidden": "كلمة السر مخفية",
+  "qrReaderShowPassword": "إظهار كلمة السر",
+  "qrReaderHidePassword": "إخفاء كلمة السر",
+  "qrReaderCopyPassword": "نسخ كلمة السر",
+  "qrReaderCopySsid": "نسخ اسم الشبكة",
+  "qrReaderWifiShareNote": "شبكة واي فاي: {ssid} (كلمة السر لا تُشارك من هنا)",
+  "@qrReaderWifiShareNote": {
+    "placeholders": {
+      "ssid": {
+        "type": "String"
+      }
+    }
+  },
+  "qrReaderWifiNoAutoJoin": "لن نصل هاتفك بالشبكة تلقائيًا؛ انسخ كلمة السر والصقها في إعدادات الواي فاي بنفسك إن وثقت بالمصدر.",
+  "qrReaderCall": "اتصال…",
+  "qrReaderMail": "كتابة بريد…",
+  "qrReaderMessage": "رسالة…",
+  "qrReaderOpenMap": "فتح في الخرائط…",
+  "qrReaderSubject": "الموضوع",
+  "qrReaderBody": "النص",
+  "qrReaderCoordinates": "الإحداثيات",
+  "qrReaderHistoryTitle": "سجل القراءة",
+  "qrReaderHistoryEmpty": "لا قراءات محفوظة بعد — حلّل محتوى وسيظهر هنا.",
+  "qrReaderHistoryPrivacy": "سجل القراءة يبقى على جهازك فقط ولا يدخل النسخة الاحتياطية (قد يحمل كلمات سر واي فاي).",
+  "qrReaderClearHistory": "مسح سجل القراءة",
+  "qrReaderClearHistoryTitle": "مسح سجل القراءة؟",
+  "qrReaderClearHistoryBody": "ستُحذف كل القراءات المحفوظة من هذا الجهاز.",
+  "qrReaderDeleteEntry": "حذف من السجل",
+  "qrReaderReuseEntry": "تحليل هذه القراءة مجددًا",
+  "qrReaderResultSemantics": "نتيجة التحليل: {kind} — {title}",
+  "@qrReaderResultSemantics": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLogTitle": "سجل الأخطاء",
+  "errorLogShare": "مشاركة السجل",
+  "errorLogCopyAll": "نسخ السجل كله",
+  "errorLogCopyEntry": "نسخ هذا الخطأ",
+  "errorLogCopied": "تم النسخ",
+  "errorLogClear": "مسح السجل",
+  "errorLogClearTitle": "مسح السجل؟",
+  "errorLogClearBody": "هيتشال كل الأخطاء المسجلة على الجهاز. مفيش رجوع.",
+  "errorLogClearConfirm": "امسح",
+  "errorLogCleared": "اتمسح السجل",
+  "errorLogLoading": "بنجيب السجل…",
+  "errorLogEmptyTitle": "مفيش أخطاء مسجلة",
+  "errorLogEmptyBody": "لو حصل خطأ في التطبيق هيظهر هنا تلقائيًا، ويفضل على جهازك بس.",
+  "errorLogTotalCount": "{count} خطأ مسجل",
+  "@errorLogTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLogDistinctCount": "{count} نوع مختلف",
+  "@errorLogDistinctCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLogLatest": "آخر خطأ: {time}",
+  "@errorLogLatest": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLogRepeatCount": "تكرر {count} مرة",
+  "@errorLogRepeatCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLogFirstSeen": "أول مرة: {time}",
+  "@errorLogFirstSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLogKindUi": "خطأ واجهة",
+  "errorLogKindAsync": "خطأ غير متزامن",
+  "errorLogKindOther": "خطأ",
+  "errorLogPrivacyNote": "السجل على جهازك بس: مش بيتبعت لأي مكان، ومش داخل في النسخ الاحتياطي. المسارات والإحداثيات والرموز بتتغطى بعلامة ••• قبل النسخ أو المشاركة، ومفيش حاجة بتطلع إلا لما تشاركها بنفسك.",
+  "errorLogExportTitle": "سجل أخطاء الثعلب",
+  "errorLogExportEmpty": "لا توجد أخطاء مسجلة.",
+  "reportTitle": "بلّغ عن مشكلة",
+  "reportIntro": "اكتب اللي حصل. الرسالة هتتفتح في مشاركة الموبايل وانت تختار تبعتها فين — مفيش حاجة بتتبعت لوحدها.",
+  "reportNoteLabel": "وصف المشكلة",
+  "reportNoteHint": "مثال: لما بفتح المصحف وبضغط على السورة التطبيق بيقفل",
+  "reportIncludeLog": "إرفاق سجل الأخطاء",
+  "reportIncludeLogSub": "{count} خطأ مسجل، منقّح من المسارات والرموز",
+  "@reportIncludeLogSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportIncludeLogEmpty": "مفيش أخطاء مسجلة للإرفاق",
+  "reportViewLog": "عرض السجل قبل الإرسال",
+  "reportPrepare": "تجهيز الرسالة للمشاركة",
+  "reportBodyTitle": "بلاغ عن مشكلة في تطبيق الثعلب",
+  "reportDescriptionLabel": "الوصف:",
+  "reportNoDescription": "(بدون وصف)",
+  "reportDeviceLabel": "بيانات الجهاز:",
+  "reportAppVersion": "إصدار التطبيق: {value}",
+  "@reportAppVersion": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPlatform": "النظام: {value}",
+  "@reportPlatform": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reportLocale": "اللغة: {value}",
+  "@reportLocale": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reportLogNotIncluded": "(سجل الأخطاء غير مرفق باختيار المستخدم)",
+  "reportSubject": "بلاغ عن مشكلة — الثعلب"
 }

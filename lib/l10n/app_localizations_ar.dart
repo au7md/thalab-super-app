@@ -4567,4 +4567,359 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trimmerCopySuffix => 'نسخة';
+
+  @override
+  String get qrReaderTitle => 'قارئ رمز QR';
+
+  @override
+  String get qrReaderIntro =>
+      'الصق محتوى أي رمز QR (من كاميرا هاتفك أو أي تطبيق ماسح) وسنصنّفه ونعرضه بأمان قبل أن تفتح أو تشارك أي شيء. لا يوجد ماسح كاميرا داخل التطبيق بعد.';
+
+  @override
+  String get qrReaderInputLabel => 'محتوى الرمز';
+
+  @override
+  String get qrReaderInputHint => 'الصق المحتوى هنا…';
+
+  @override
+  String get qrReaderPaste => 'لصق من الحافظة';
+
+  @override
+  String get qrReaderAnalyze => 'تحليل المحتوى';
+
+  @override
+  String get qrReaderClearInput => 'مسح الإدخال';
+
+  @override
+  String get qrReaderEmptyClipboard => 'الحافظة فارغة — انسخ محتوى الرمز أولًا';
+
+  @override
+  String get qrReaderTooLong =>
+      'المحتوى أطول من أن يكون رمز QR — قصّره وحاول مجددًا';
+
+  @override
+  String get qrReaderKindUrl => 'رابط';
+
+  @override
+  String get qrReaderKindWifi => 'شبكة واي فاي';
+
+  @override
+  String get qrReaderKindContact => 'جهة اتصال';
+
+  @override
+  String get qrReaderKindEmail => 'بريد إلكتروني';
+
+  @override
+  String get qrReaderKindPhone => 'رقم هاتف';
+
+  @override
+  String get qrReaderKindSms => 'رسالة نصية';
+
+  @override
+  String get qrReaderKindGeo => 'موقع جغرافي';
+
+  @override
+  String get qrReaderKindText => 'نص';
+
+  @override
+  String get qrReaderKindBlocked => 'محتوى محظور الفتح';
+
+  @override
+  String qrReaderHost(String host) {
+    return 'النطاق: $host';
+  }
+
+  @override
+  String get qrReaderOpen => 'فتح…';
+
+  @override
+  String get qrReaderOpenConfirmTitle => 'فتح هذا المحتوى؟';
+
+  @override
+  String get qrReaderOpenConfirmBody =>
+      'سيُفتح العنوان التالي خارج التطبيق. تأكد أنه كما تتوقع تمامًا:';
+
+  @override
+  String get qrReaderOpenConfirmAction => 'فتح';
+
+  @override
+  String get qrReaderCopy => 'نسخ';
+
+  @override
+  String get qrReaderCopied => 'تم النسخ ✓';
+
+  @override
+  String get qrReaderShare => 'مشاركة';
+
+  @override
+  String get qrReaderRawLabel => 'المحتوى الخام';
+
+  @override
+  String get qrReaderShowRaw => 'إظهار المحتوى الخام';
+
+  @override
+  String get qrReaderHideRaw => 'إخفاء المحتوى الخام';
+
+  @override
+  String qrReaderBlockedNote(String scheme) {
+    return 'هذا المحتوى يستخدم مخطط «$scheme:» الذي لا نفتحه ولا نشاركه من هنا حفاظًا على أمانك. يمكنك الاطّلاع عليه كنص فقط.';
+  }
+
+  @override
+  String get qrReaderWarnInsecureHttp =>
+      'رابط غير مشفّر (http) — لا تُدخل فيه كلمات سر أو بيانات دفع.';
+
+  @override
+  String get qrReaderWarnIpHost =>
+      'المضيف عنوان IP مباشر بدل اسم نطاق معروف — تحقق من مصدره.';
+
+  @override
+  String get qrReaderWarnPunycode =>
+      'النطاق بصيغة punycode ‏(xn--) وقد ينتحل اسمًا معروفًا بحروف مشابهة.';
+
+  @override
+  String get qrReaderWarnCredentials =>
+      'الرابط يحمل بيانات دخول مضمّنة قبل اسم النطاق — أسلوب شائع للتصيّد.';
+
+  @override
+  String get qrReaderWarnShortener =>
+      'مختصر روابط: الوجهة الحقيقية مخفية حتى تفتحه.';
+
+  @override
+  String get qrReaderWarnWifiOpen =>
+      'شبكة مفتوحة بلا كلمة سر — حركة المرور عليها غير محمية.';
+
+  @override
+  String get qrReaderWarnWifiWep =>
+      'تشفير WEP قديم ومكسور عمليًا — عامل الشبكة كأنها مفتوحة.';
+
+  @override
+  String get qrReaderWarnAssumedHttps =>
+      'أضفنا https:// لأن المحتوى كان نطاقًا بلا مخطط.';
+
+  @override
+  String get qrReaderWifiPasswordHidden => 'كلمة السر مخفية';
+
+  @override
+  String get qrReaderShowPassword => 'إظهار كلمة السر';
+
+  @override
+  String get qrReaderHidePassword => 'إخفاء كلمة السر';
+
+  @override
+  String get qrReaderCopyPassword => 'نسخ كلمة السر';
+
+  @override
+  String get qrReaderCopySsid => 'نسخ اسم الشبكة';
+
+  @override
+  String qrReaderWifiShareNote(String ssid) {
+    return 'شبكة واي فاي: $ssid (كلمة السر لا تُشارك من هنا)';
+  }
+
+  @override
+  String get qrReaderWifiNoAutoJoin =>
+      'لن نصل هاتفك بالشبكة تلقائيًا؛ انسخ كلمة السر والصقها في إعدادات الواي فاي بنفسك إن وثقت بالمصدر.';
+
+  @override
+  String get qrReaderCall => 'اتصال…';
+
+  @override
+  String get qrReaderMail => 'كتابة بريد…';
+
+  @override
+  String get qrReaderMessage => 'رسالة…';
+
+  @override
+  String get qrReaderOpenMap => 'فتح في الخرائط…';
+
+  @override
+  String get qrReaderSubject => 'الموضوع';
+
+  @override
+  String get qrReaderBody => 'النص';
+
+  @override
+  String get qrReaderCoordinates => 'الإحداثيات';
+
+  @override
+  String get qrReaderHistoryTitle => 'سجل القراءة';
+
+  @override
+  String get qrReaderHistoryEmpty =>
+      'لا قراءات محفوظة بعد — حلّل محتوى وسيظهر هنا.';
+
+  @override
+  String get qrReaderHistoryPrivacy =>
+      'سجل القراءة يبقى على جهازك فقط ولا يدخل النسخة الاحتياطية (قد يحمل كلمات سر واي فاي).';
+
+  @override
+  String get qrReaderClearHistory => 'مسح سجل القراءة';
+
+  @override
+  String get qrReaderClearHistoryTitle => 'مسح سجل القراءة؟';
+
+  @override
+  String get qrReaderClearHistoryBody =>
+      'ستُحذف كل القراءات المحفوظة من هذا الجهاز.';
+
+  @override
+  String get qrReaderDeleteEntry => 'حذف من السجل';
+
+  @override
+  String get qrReaderReuseEntry => 'تحليل هذه القراءة مجددًا';
+
+  @override
+  String qrReaderResultSemantics(String kind, String title) {
+    return 'نتيجة التحليل: $kind — $title';
+  }
+
+  @override
+  String get errorLogTitle => 'سجل الأخطاء';
+
+  @override
+  String get errorLogShare => 'مشاركة السجل';
+
+  @override
+  String get errorLogCopyAll => 'نسخ السجل كله';
+
+  @override
+  String get errorLogCopyEntry => 'نسخ هذا الخطأ';
+
+  @override
+  String get errorLogCopied => 'تم النسخ';
+
+  @override
+  String get errorLogClear => 'مسح السجل';
+
+  @override
+  String get errorLogClearTitle => 'مسح السجل؟';
+
+  @override
+  String get errorLogClearBody =>
+      'هيتشال كل الأخطاء المسجلة على الجهاز. مفيش رجوع.';
+
+  @override
+  String get errorLogClearConfirm => 'امسح';
+
+  @override
+  String get errorLogCleared => 'اتمسح السجل';
+
+  @override
+  String get errorLogLoading => 'بنجيب السجل…';
+
+  @override
+  String get errorLogEmptyTitle => 'مفيش أخطاء مسجلة';
+
+  @override
+  String get errorLogEmptyBody =>
+      'لو حصل خطأ في التطبيق هيظهر هنا تلقائيًا، ويفضل على جهازك بس.';
+
+  @override
+  String errorLogTotalCount(int count) {
+    return '$count خطأ مسجل';
+  }
+
+  @override
+  String errorLogDistinctCount(int count) {
+    return '$count نوع مختلف';
+  }
+
+  @override
+  String errorLogLatest(String time) {
+    return 'آخر خطأ: $time';
+  }
+
+  @override
+  String errorLogRepeatCount(int count) {
+    return 'تكرر $count مرة';
+  }
+
+  @override
+  String errorLogFirstSeen(String time) {
+    return 'أول مرة: $time';
+  }
+
+  @override
+  String get errorLogKindUi => 'خطأ واجهة';
+
+  @override
+  String get errorLogKindAsync => 'خطأ غير متزامن';
+
+  @override
+  String get errorLogKindOther => 'خطأ';
+
+  @override
+  String get errorLogPrivacyNote =>
+      'السجل على جهازك بس: مش بيتبعت لأي مكان، ومش داخل في النسخ الاحتياطي. المسارات والإحداثيات والرموز بتتغطى بعلامة ••• قبل النسخ أو المشاركة، ومفيش حاجة بتطلع إلا لما تشاركها بنفسك.';
+
+  @override
+  String get errorLogExportTitle => 'سجل أخطاء الثعلب';
+
+  @override
+  String get errorLogExportEmpty => 'لا توجد أخطاء مسجلة.';
+
+  @override
+  String get reportTitle => 'بلّغ عن مشكلة';
+
+  @override
+  String get reportIntro =>
+      'اكتب اللي حصل. الرسالة هتتفتح في مشاركة الموبايل وانت تختار تبعتها فين — مفيش حاجة بتتبعت لوحدها.';
+
+  @override
+  String get reportNoteLabel => 'وصف المشكلة';
+
+  @override
+  String get reportNoteHint =>
+      'مثال: لما بفتح المصحف وبضغط على السورة التطبيق بيقفل';
+
+  @override
+  String get reportIncludeLog => 'إرفاق سجل الأخطاء';
+
+  @override
+  String reportIncludeLogSub(int count) {
+    return '$count خطأ مسجل، منقّح من المسارات والرموز';
+  }
+
+  @override
+  String get reportIncludeLogEmpty => 'مفيش أخطاء مسجلة للإرفاق';
+
+  @override
+  String get reportViewLog => 'عرض السجل قبل الإرسال';
+
+  @override
+  String get reportPrepare => 'تجهيز الرسالة للمشاركة';
+
+  @override
+  String get reportBodyTitle => 'بلاغ عن مشكلة في تطبيق الثعلب';
+
+  @override
+  String get reportDescriptionLabel => 'الوصف:';
+
+  @override
+  String get reportNoDescription => '(بدون وصف)';
+
+  @override
+  String get reportDeviceLabel => 'بيانات الجهاز:';
+
+  @override
+  String reportAppVersion(String value) {
+    return 'إصدار التطبيق: $value';
+  }
+
+  @override
+  String reportPlatform(String value) {
+    return 'النظام: $value';
+  }
+
+  @override
+  String reportLocale(String value) {
+    return 'اللغة: $value';
+  }
+
+  @override
+  String get reportLogNotIncluded => '(سجل الأخطاء غير مرفق باختيار المستخدم)';
+
+  @override
+  String get reportSubject => 'بلاغ عن مشكلة — الثعلب';
 }
