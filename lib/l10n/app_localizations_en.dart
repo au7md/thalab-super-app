@@ -7463,4 +7463,460 @@ class AppLocalizationsEn extends AppLocalizations {
   String myVersesSemantic(String name, int verse) {
     return 'Surah $name, verse $verse';
   }
+
+  @override
+  String get hijriTitle => 'Hijri calendar & occasions';
+
+  @override
+  String hijriRamadanBannerIn(int day) {
+    return 'Day $day of Ramadan • timetable, wird & worship';
+  }
+
+  @override
+  String hijriRamadanBannerBefore(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days until Ramadan • timetable & worship',
+      one: '1 day until Ramadan • timetable & worship',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hijriTodayTitle => 'Today\'s Hijri date';
+
+  @override
+  String hijriGregorianDate(int day, String month, int year) {
+    return '$day $month $year';
+  }
+
+  @override
+  String get hijriOffsetLabel => 'Adjust crescent offset:';
+
+  @override
+  String get hijriOffsetExact => 'Exact (0)';
+
+  @override
+  String hijriOffsetValue(String value, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$value days',
+      one: '$value day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hijriWhiteDaysToday(int day, String month) {
+    return 'Today is one of the blessed white days ($day $month)';
+  }
+
+  @override
+  String hijriWhiteDaysUpcoming(String month) {
+    return 'Upcoming white days (13, 14, 15 $month)';
+  }
+
+  @override
+  String get hijriFastMonThu =>
+      'Fasting today is recommended (Monday & Thursday sunnah)';
+
+  @override
+  String get hijriFastThreeDays =>
+      'Fasting three days every month equals fasting the whole year';
+
+  @override
+  String get hijriNow => 'Now';
+
+  @override
+  String get hijriUpcomingEvents => 'Upcoming Islamic occasions';
+
+  @override
+  String hijriEventDateLine(int day, String month, String date) {
+    return '$day $month • $date';
+  }
+
+  @override
+  String hijriMonthYear(String month, int year) {
+    return '$month $year AH';
+  }
+
+  @override
+  String hijriCorrespondsMonth(String month, int year) {
+    return '$month $year';
+  }
+
+  @override
+  String hijriCellSemantic(int day, String month, int year, String date) {
+    return '$day $month $year AH, $date';
+  }
+
+  @override
+  String get hijriCellTodaySuffix => ', today';
+
+  @override
+  String get hijriCellEventSuffix => ', religious occasion';
+
+  @override
+  String get hijriCellWhiteSuffix => ', white day';
+
+  @override
+  String get hijriLegendWhiteDays => 'White days';
+
+  @override
+  String get hijriLegendEvent => 'Religious occasion';
+
+  @override
+  String get hijriSelectedWhiteDay =>
+      'A blessed white day — fasting it is recommended.';
+
+  @override
+  String get hijriSelectedOrdinaryDay =>
+      'An ordinary day of the Hijri month — make the most of it with dhikr and your Quran wird.';
+
+  @override
+  String hijriAfterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in $count days',
+      one: 'in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hijriEventNewYearTitle => 'Islamic New Year';
+
+  @override
+  String get hijriEventNewYearDescription =>
+      'The start of the new Hijri year and the anniversary of the Prophet’s migration.';
+
+  @override
+  String get hijriEventNewYearVirtue =>
+      'Self-accounting and renewing intentions for a year full of obedience.';
+
+  @override
+  String get hijriEventAshuraTitle => 'Day of Ashura';
+
+  @override
+  String get hijriEventAshuraDescription =>
+      'The tenth day of Muharram; fasting it and a day before it is recommended.';
+
+  @override
+  String get hijriEventAshuraVirtue =>
+      'Fasting it expiates the past year, as authentically reported from the Prophet ﷺ.';
+
+  @override
+  String get hijriEventMidShabanTitle => 'Night of mid-Sha’ban';
+
+  @override
+  String get hijriEventMidShabanDescription =>
+      'A blessed night in which Allah looks upon His creation and forgives those who seek forgiveness.';
+
+  @override
+  String get hijriEventMidShabanVirtue =>
+      'Supplication, seeking forgiveness, and fasting the white days are recommended.';
+
+  @override
+  String get hijriEventRamadanStartTitle => 'Start of Ramadan';
+
+  @override
+  String get hijriEventRamadanStartDescription =>
+      'The first day of the month of fasting, night prayer, and Quran recitation.';
+
+  @override
+  String get hijriEventRamadanStartVirtue =>
+      'The gates of Paradise are opened, the gates of Hell are closed, and the devils are chained.';
+
+  @override
+  String get hijriEventLaylatAlQadrTitle => 'Last ten nights & Laylat al-Qadr';
+
+  @override
+  String get hijriEventLaylatAlQadrDescription =>
+      'Seeking Laylat al-Qadr in the odd nights of the last ten.';
+
+  @override
+  String get hijriEventLaylatAlQadrVirtue =>
+      'Laylat al-Qadr is better than a thousand months; whoever stands it in faith and hope of reward is forgiven.';
+
+  @override
+  String get hijriEventEidAlFitrTitle => 'Eid al-Fitr';
+
+  @override
+  String get hijriEventEidAlFitrDescription =>
+      'A day of reward, joy, and keeping family ties after completing the Ramadan fast.';
+
+  @override
+  String get hijriEventEidAlFitrVirtue =>
+      'Zakat al-Fitr should be given before the Eid prayer, along with takbir.';
+
+  @override
+  String get hijriEventArafahTitle => 'Day of Arafah';
+
+  @override
+  String get hijriEventArafahDescription =>
+      'The greatest day of the year and the main standing of Hajj, on 9 Dhu al-Hijjah.';
+
+  @override
+  String get hijriEventArafahVirtue =>
+      'For non-pilgrims, fasting it expiates the past and coming years.';
+
+  @override
+  String get hijriEventEidAlAdhaTitle => 'Eid al-Adha';
+
+  @override
+  String get hijriEventEidAlAdhaDescription =>
+      'The great Day of Sacrifice and the blessed days of Tashriq (10–13 Dhu al-Hijjah).';
+
+  @override
+  String get hijriEventEidAlAdhaVirtue =>
+      'The greatest days with Allah are the Day of Sacrifice, then the Day of Qarr.';
+
+  @override
+  String adhkarHubStats(int sections, int total) {
+    return '$sections sections · $total adhkar';
+  }
+
+  @override
+  String get adhkarSearchHint => 'Search adhkar, duas, or chapters…';
+
+  @override
+  String get adhkarFavoritesEmpty =>
+      'You haven\'t added any adhkar to favorites yet — tap the heart icon on any dhikr to save it';
+
+  @override
+  String adhkarNameReference(int number) {
+    return 'Name $number';
+  }
+
+  @override
+  String get adhkarCatSabahTitle => 'Morning adhkar';
+
+  @override
+  String get adhkarCatSabahSubtitle => 'Remember Allah in your morning';
+
+  @override
+  String get adhkarCatMasaaTitle => 'Evening adhkar';
+
+  @override
+  String get adhkarCatMasaaSubtitle => 'Call upon Allah in your evening';
+
+  @override
+  String get adhkarCatIstiqazTitle => 'Waking-up adhkar';
+
+  @override
+  String get adhkarCatIstiqazSubtitle => 'Start your day with His remembrance';
+
+  @override
+  String get adhkarCatNawmTitle => 'Sleep adhkar';
+
+  @override
+  String get adhkarCatNawmSubtitle => 'Sleep remembering Him';
+
+  @override
+  String get adhkarCatSalahTitle => 'Prayer adhkar';
+
+  @override
+  String get adhkarCatSalahSubtitle =>
+      'Complete your prayer with His remembrance';
+
+  @override
+  String get adhkarCatAsmaTitle => 'The Most Beautiful Names';
+
+  @override
+  String get adhkarCatAsmaSubtitle => 'Get to know His names';
+
+  @override
+  String get adhkarCatRuqyahTitle => 'Ruqyah';
+
+  @override
+  String get adhkarCatRuqyahSubtitle => 'Seek healing in His Book';
+
+  @override
+  String get adhkarCatFavoritesTitle => 'Favorites';
+
+  @override
+  String get adhkarCatFavoritesSubtitle => 'Your saved adhkar';
+
+  @override
+  String adhkarOpenSemantic(String title, int done, int total) {
+    return 'Open $title, $done of $total done';
+  }
+
+  @override
+  String adhkarEmptySemantic(String title) {
+    return '$title: empty, tap to learn how to add';
+  }
+
+  @override
+  String adhkarNowProgress(int done, int total) {
+    return 'Now · $done of $total';
+  }
+
+  @override
+  String adhkarOpenCategorySemantic(String title) {
+    return 'Open the $title section';
+  }
+
+  @override
+  String adhkarOpenChapterSemantic(String title, String chapter) {
+    return 'Open the $title section, chapter $chapter';
+  }
+
+  @override
+  String get adhkarNoSearchResults => 'No results for your search';
+
+  @override
+  String get adhkarCopied => 'Dhikr copied';
+
+  @override
+  String get adhkarFontDecrease => 'Decrease font size';
+
+  @override
+  String get adhkarFontIncrease => 'Increase font size';
+
+  @override
+  String get adhkarRestart => 'Start over';
+
+  @override
+  String adhkarShowDone(int count) {
+    return 'Show read adhkar, $count read';
+  }
+
+  @override
+  String adhkarHideDone(int count) {
+    return 'Hide read adhkar, $count read';
+  }
+
+  @override
+  String adhkarReadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count adhkar read',
+      one: '$count dhikr read',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adhkarProgressDone(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String adhkarItemDone(int index) {
+    return 'Dhikr $index · done';
+  }
+
+  @override
+  String adhkarItemOf(int index, int total) {
+    return 'Dhikr $index of $total';
+  }
+
+  @override
+  String adhkarRepeatCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: '$count time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adhkarShareTooltip => 'Share dhikr';
+
+  @override
+  String get adhkarCopyTooltip => 'Copy dhikr';
+
+  @override
+  String adhkarShareText(String text, String reference, String source) {
+    return '$text\n\n($reference)$source — Thalab app';
+  }
+
+  @override
+  String get adhkarFinishedTitle => 'You have completed these adhkar';
+
+  @override
+  String get adhkarTapToCount => 'Tap to count';
+
+  @override
+  String adhkarCounterSemantic(int index, int remaining, int count) {
+    return 'Tap to count, dhikr $index, $remaining of $count left';
+  }
+
+  @override
+  String adhkarCounterLine(int index, int remaining, int count) {
+    return 'Dhikr $index · $remaining of $count left';
+  }
+
+  @override
+  String get qiblaDialN => 'N';
+
+  @override
+  String get qiblaDialE => 'E';
+
+  @override
+  String get qiblaDialS => 'S';
+
+  @override
+  String get qiblaDialW => 'W';
+
+  @override
+  String get rafiqHomeTimelyAfterPrayerTitle => 'Adhkar after prayer';
+
+  @override
+  String rafiqHomeTimelyAfterPrayerSubtitle(String prayer) {
+    return 'After $prayer prayer — seek Allah\'s forgiveness three times and glorify Him';
+  }
+
+  @override
+  String get rafiqHomeTimelyAfterPrayerBadge => 'Fard time now';
+
+  @override
+  String get rafiqHomeTimelyWakingSubtitle =>
+      'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور';
+
+  @override
+  String get rafiqHomeTimelyWakingBadge => 'Start of the day';
+
+  @override
+  String get rafiqHomeTimelyMorningSubtitle =>
+      'أصبحنا وأصبح الملك لله — fortify your day with dhikr';
+
+  @override
+  String get rafiqHomeTimelyMorningBadge => 'Morning wird';
+
+  @override
+  String get rafiqHomeTimelyEveningSubtitle =>
+      'أمسينا وأمسى الملك لله — tranquility and protection';
+
+  @override
+  String get rafiqHomeTimelyEveningBadge => 'Evening wird';
+
+  @override
+  String get rafiqHomeTimelySleepSubtitle =>
+      'باسمك ربي وضعت جنبي وبك أرفعه — the day\'s closing';
+
+  @override
+  String get rafiqHomeTimelySleepBadge => 'Before sleep';
+
+  @override
+  String get rafiqHomeTimelyMiddayTitle => 'Midday adhkar & tasbih';
+
+  @override
+  String get rafiqHomeTimelyMiddaySubtitle =>
+      'ألا بذكر الله تطمئن القلوب — open the adhkar collection';
+
+  @override
+  String get rafiqHomeTimelyMiddayBadge => 'Continuous dhikr';
+
+  @override
+  String rafiqHomeVerseShareText(String text, String name, int verse) {
+    return '﴿$text﴾\n— Surah $name • Verse $verse';
+  }
 }

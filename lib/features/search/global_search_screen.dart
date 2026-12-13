@@ -80,14 +80,18 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
   }
 
   // أدوات السجل تُبحث بالعربية والإنجليزية معًا مهما كانت لغة
-  // الواجهة (MoreTool.matches). عناوين أقسام الأذكار ونصوصها محتوى
-  // ديني يبقى بالعربية ولا يُترجم.
+  // الواجهة (MoreTool.matches). عناوين أقسام الأذكار تُبحث باللغتين
+  // أيضًا؛ نصوص الأذكار نفسها محتوى ديني يبقى بالعربية.
   List<MoreTool> get _tools =>
       MoreRegistry.all.where((t) => t.matches(_query)).toList();
 
-  List<AdhkarCategory> get _adhkarCats => adhkarCategories()
+  List<AdhkarCategory> _adhkarCats(AppLocalizations l10n) => adhkarCategories(
+          l10n: l10n)
       .where((c) =>
-          arabicContains(c.title, _query) ||
+          arabicContains(
+              c.titleFor(lookupAppLocalizations(const Locale('ar'))), _query) ||
+          arabicContains(
+              c.titleFor(lookupAppLocalizations(const Locale('en'))), _query) ||
           c.items.any((i) =>
               arabicContains(i.text, _query) ||
               arabicContains(i.subChapter, _query)))
@@ -106,7 +110,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     final isEnglish = Localizations.localeOf(context).languageCode == 'en';
     final q = _query.trim();
     final tools = q.isEmpty ? <MoreTool>[] : _tools;
-    final cats = q.isEmpty ? <AdhkarCategory>[] : _adhkarCats;
+    final cats = q.isEmpty ? <AdhkarCategory>[] : _adhkarCats(l10n);
     final surahs = q.isEmpty ? <int>[] : _surahs;
     final empty =
         q.isNotEmpty && tools.isEmpty && cats.isEmpty && surahs.isEmpty;
@@ -178,13 +182,13 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                               _tile(
                                 icon: c.icon,
                                 color: c.color,
-                                title: c.title,
+                                title: c.titleFor(l10n),
                                 subtitle: l10n
                                     .globalSearchAdhkarCount(c.items.length),
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => AdhkarReaderScreen(
-                                      title: c.title,
+                                      title: c.titleFor(l10n),
                                       categoryKey: c.key,
                                       items: c.items,
                                       accent: c.color,

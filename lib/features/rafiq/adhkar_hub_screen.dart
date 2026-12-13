@@ -5,26 +5,50 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/adhkar_data.dart';
 import '../../core/adhkar_progress.dart';
 import '../../core/design_tokens.dart';
+import '../../core/locale_controller.dart';
+import '../../l10n/app_localizations.dart';
 import '../../core/ui_kit.dart';
 import 'adhkar_reader_screen.dart';
 
-/// قسم أذكار من الهب: المفتاح للحفظ، والعنوان، والأيقونة، واللون، والأذكار نفسها.
+/// قسم أذكار من الهب: المفتاح للحفظ، والأيقونة، واللون، والأذكار
+/// نفسها. العنوان والوصف من ARB عبر [titleFor]/[subtitleFor]
+/// (عناوين أقسام عرض تُترجم؛ نصوص الأذكار نفسها تبقى عربية).
 class AdhkarCategory {
   final String key;
-  final String title;
-  final String subtitle;
   final IconData icon;
   final Color color;
   final List<DhikrItem> items;
 
   const AdhkarCategory({
     required this.key,
-    required this.title,
-    required this.subtitle,
     required this.icon,
     required this.color,
     required this.items,
   });
+
+  String titleFor(AppLocalizations l10n) => switch (key) {
+        'sabah' => l10n.adhkarCatSabahTitle,
+        'masaa' => l10n.adhkarCatMasaaTitle,
+        'istiqaz' => l10n.adhkarCatIstiqazTitle,
+        'nawm' => l10n.adhkarCatNawmTitle,
+        'salah' => l10n.adhkarCatSalahTitle,
+        'asma' => l10n.adhkarCatAsmaTitle,
+        'hisn' => l10n.rafiqHomeTileHisn,
+        'ruqyah' => l10n.adhkarCatRuqyahTitle,
+        _ => l10n.adhkarCatFavoritesTitle,
+      };
+
+  String subtitleFor(AppLocalizations l10n) => switch (key) {
+        'sabah' => l10n.adhkarCatSabahSubtitle,
+        'masaa' => l10n.adhkarCatMasaaSubtitle,
+        'istiqaz' => l10n.adhkarCatIstiqazSubtitle,
+        'nawm' => l10n.adhkarCatNawmSubtitle,
+        'salah' => l10n.adhkarCatSalahSubtitle,
+        'asma' => l10n.adhkarCatAsmaSubtitle,
+        'hisn' => l10n.rafiqHomeHisnSubtitle,
+        'ruqyah' => l10n.adhkarCatRuqyahSubtitle,
+        _ => l10n.adhkarCatFavoritesSubtitle,
+      };
 }
 
 /// أذكار المفضلة المحفوظة، بترتيب الشاشة القديمة نفسه (صباح، مساء،
@@ -48,77 +72,66 @@ List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
 /// كل الأقسام. الأسماء الحسنى بتتحوّل لنفس شكل الذكر عشان تتقري بنفس الشاشة.
 /// قسم المفضلة يُضاف فقط عند تمرير [favoriteItems] (مركز الأذكار) حتى لا
 /// يظهر مكررًا في البحث الشامل بجانب أقسامه الأصلية.
-List<AdhkarCategory> adhkarCategories({List<DhikrItem>? favoriteItems}) {
+List<AdhkarCategory> adhkarCategories(
+    {List<DhikrItem>? favoriteItems, AppLocalizations? l10n}) {
+  // مرجع «الاسم N» وتصنيف الأسماء الحسنى إطار واجهة حول محتوى
+  // ديني يبقى عربيًا؛ بلا l10n صريح نأخذ لغة الواجهة الحالية.
+  final strings =
+      l10n ?? lookupAppLocalizations(LocaleController.instance.locale.value);
   final names = AdhkarRepository.namesOfAllah
       .map((a) => DhikrItem(
             text: '${a.name}\n${a.meaning}',
-            reference: 'الاسم ${a.number}',
+            reference: strings.adhkarNameReference(a.number),
             count: 1,
-            category: 'الأسماء الحسنى',
+            category: strings.adhkarCatAsmaTitle,
             sourceStatus: DhikrSourceStatus.notApplicable,
           ))
       .toList();
   return [
     AdhkarCategory(
       key: 'sabah',
-      title: 'أذكار الصباح',
-      subtitle: 'اذكر الله في صباحك',
       icon: Icons.wb_sunny_rounded,
       color: const Color(0xFFD97706),
       items: AdhkarRepository.morningAdhkar,
     ),
     AdhkarCategory(
       key: 'masaa',
-      title: 'أذكار المساء',
-      subtitle: 'ادعُ الله في مساءك',
       icon: Icons.nights_stay_rounded,
       color: const Color(0xFF9A3412),
       items: AdhkarRepository.eveningAdhkar,
     ),
     AdhkarCategory(
       key: 'istiqaz',
-      title: 'أذكار الاستيقاظ',
-      subtitle: 'ابدأ يومك بذكره',
       icon: Icons.wb_twilight_rounded,
       color: const Color(0xFFE8793A),
       items: AdhkarRepository.wakingUpAdhkar,
     ),
     AdhkarCategory(
       key: 'nawm',
-      title: 'أذكار النوم',
-      subtitle: 'نم على ذكره',
       icon: Icons.bedtime_rounded,
       color: const Color(0xFF4F46E5),
       items: AdhkarRepository.sleepAdhkar,
     ),
     AdhkarCategory(
       key: 'salah',
-      title: 'أذكار الصلاة',
-      subtitle: 'أتمم صلاتك بذكره',
       icon: Icons.self_improvement_rounded,
       color: const Color(0xFF1E7E6C),
       items: AdhkarRepository.afterPrayerAdhkar,
     ),
     AdhkarCategory(
       key: 'asma',
-      title: 'الأسماء الحسنى',
-      subtitle: 'تعرّف على أسمائه',
       icon: Icons.auto_awesome_rounded,
       color: const Color(0xFFBE185D),
       items: names,
     ),
     AdhkarCategory(
       key: 'hisn',
-      title: 'مختارات من حصن المسلم',
-      subtitle: 'أبواب يومية مختارة',
       icon: Icons.shield_rounded,
       color: const Color(0xFFB45309),
       items: AdhkarRepository.hisnAlMuslimAdhkar,
     ),
     AdhkarCategory(
       key: 'ruqyah',
-      title: 'الرقية الشرعية',
-      subtitle: 'استشفِ بكتابه',
       icon: Icons.menu_book_rounded,
       color: const Color(0xFF0F766E),
       items: AdhkarRepository.ruqyahAdhkar,
@@ -126,8 +139,6 @@ List<AdhkarCategory> adhkarCategories({List<DhikrItem>? favoriteItems}) {
     if (favoriteItems != null)
       AdhkarCategory(
         key: 'favorites',
-        title: 'المفضلة',
-        subtitle: 'أذكارك المحفوظة',
         icon: Icons.favorite_rounded,
         color: const Color(0xFFE11D48),
         items: favoriteItems,
@@ -205,9 +216,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
 
   Future<void> _open(AdhkarCategory c) async {
     if (c.items.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text(
-            'لم تُضف أي أذكار للمفضلة بعد — اضغط على أيقونة القلب في أي ذكر لحفظه'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(AppLocalizations.of(context).adhkarFavoritesEmpty),
       ));
       return;
     }
@@ -215,7 +225,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
       context,
       MaterialPageRoute<void>(
         builder: (_) => AdhkarReaderScreen(
-          title: c.title,
+          title: c.titleFor(AppLocalizations.of(context)),
           categoryKey: c.key,
           items: c.items,
           accent: c.color,
@@ -226,7 +236,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
   }
 
   /// بانر متغيّر حسب الوقت: صباح بعد الفجر، ظهر، مساء، ثم النوم.
-  AdhkarCategory _bannerCategory() {
+  AdhkarCategory _bannerCategory(AppLocalizations l10n) {
     final h = DateTime.now().hour;
     final key = (h >= 4 && h < 12)
         ? 'sabah'
@@ -235,15 +245,16 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             : (h >= 15 && h < 20)
                 ? 'masaa'
                 : 'nawm';
-    return adhkarCategories().firstWhere((c) => c.key == key);
+    return adhkarCategories(l10n: l10n).firstWhere((c) => c.key == key);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cats = adhkarCategories(favoriteItems: _favoriteItems);
-    final baseCats = adhkarCategories();
-    final banner = _bannerCategory();
+    final l10n = AppLocalizations.of(context);
+    final cats = adhkarCategories(favoriteItems: _favoriteItems, l10n: l10n);
+    final baseCats = adhkarCategories(l10n: l10n);
+    final banner = _bannerCategory(l10n);
     final grid = cats;
     // المفضلة تكرار لأذكار من أقسام أخرى فلا تُحسب في المجموع.
     final total = baseCats.fold<int>(0, (s, c) => s + c.items.length);
@@ -263,7 +274,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'الأذكار',
+                        l10n.rafiqHomeTileAdhkar,
                         style: TextStyle(
                           fontSize: 30,
                           fontWeight: FontWeight.w900,
@@ -272,7 +283,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${baseCats.length} أقسام · $total ذكرًا',
+                        l10n.adhkarHubStats(baseCats.length, total),
                         style: TextStyle(
                           fontSize: 13,
                           color: theme.colorScheme.onSurface
@@ -289,7 +300,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             TextField(
               onChanged: (v) => setState(() => _query = v),
               decoration: InputDecoration(
-                hintText: 'ابحث في الأذكار أو الأدعية أو الأبواب...',
+                hintText: l10n.adhkarSearchHint,
                 prefixIcon: const Icon(Icons.search_rounded),
                 filled: true,
                 fillColor: theme.cardColor,
@@ -331,11 +342,13 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
   }
 
   Widget _bannerCard(AdhkarCategory c) {
+    final l10n = AppLocalizations.of(context);
     final done = _done[c.key] ?? 0;
     return FadeSlideIn(
       child: PressableScale(
         onTap: () => _open(c),
-        semanticLabel: 'فتح ${c.title}، أُنجز $done من ${c.items.length}',
+        semanticLabel:
+            l10n.adhkarOpenSemantic(c.titleFor(l10n), done, c.items.length),
         child: Container(
           clipBehavior: Clip.antiAlias,
           padding: const EdgeInsets.all(ThalabSpacing.mega),
@@ -371,7 +384,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          c.title,
+                          c.titleFor(l10n),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -385,7 +398,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    c.subtitle,
+                    c.subtitleFor(l10n),
                     style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.9),
                         fontSize: 13),
@@ -399,7 +412,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
-                      'الآن · $done من ${c.items.length}',
+                      l10n.adhkarNowProgress(done, c.items.length),
                       style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -416,6 +429,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
   }
 
   Widget _tile(AdhkarCategory c, int index) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final done = _done[c.key] ?? 0;
@@ -425,8 +439,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
       child: PressableScale(
         onTap: () => _open(c),
         semanticLabel: c.items.isEmpty
-            ? '${c.title}: فارغة، اضغط لمعرفة كيفية الإضافة'
-            : 'فتح ${c.title}، أُنجز $done من ${c.items.length}',
+            ? l10n.adhkarEmptySemantic(c.titleFor(l10n))
+            : l10n.adhkarOpenSemantic(c.titleFor(l10n), done, c.items.length),
         child: Container(
           clipBehavior: Clip.antiAlias,
           padding: const EdgeInsets.all(ThalabSpacing.xxl),
@@ -472,7 +486,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    c.title,
+                    c.titleFor(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -480,7 +494,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    c.subtitle,
+                    c.subtitleFor(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -490,7 +504,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    '$done من ${c.items.length}',
+                    l10n.ramadanOfDays(done, c.items.length),
                     style: TextStyle(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       fontSize: 11,
@@ -507,6 +521,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
   }
 
   List<Widget> _searchResults(List<AdhkarCategory> cats, String q) {
+    final l10n = AppLocalizations.of(context);
     final out = <Widget>[];
     for (final c in cats) {
       for (final it in c.items) {
@@ -517,8 +532,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             padding: const EdgeInsets.only(bottom: 10),
             child: PressableScale(
               onTap: () => _open(c),
-              semanticLabel:
-                  'فتح قسم ${c.title}${it.subChapter.isEmpty ? '' : '، باب ${it.subChapter}'}',
+              semanticLabel: it.subChapter.isEmpty
+                  ? l10n.adhkarOpenCategorySemantic(c.titleFor(l10n))
+                  : l10n.adhkarOpenChapterSemantic(
+                      c.titleFor(l10n), it.subChapter),
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -530,7 +547,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      c.title,
+                      c.titleFor(l10n),
                       style: TextStyle(
                           color: c.color,
                           fontSize: 11.5,
@@ -552,9 +569,9 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
       }
     }
     if (out.isEmpty) {
-      out.add(const Padding(
-        padding: EdgeInsets.all(24),
-        child: Center(child: Text('ما فيش نتيجة للبحث')),
+      out.add(Padding(
+        padding: const EdgeInsets.all(24),
+        child: Center(child: Text(l10n.adhkarNoSearchResults)),
       ));
     }
     return out;

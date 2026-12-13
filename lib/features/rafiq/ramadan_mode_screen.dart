@@ -659,7 +659,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     return Semantics(
       button: true,
       toggled: done,
-      label: '$label، $subtitle',
+      label:
+          '$label${AppLocalizations.of(context).commonSemanticSeparator}$subtitle',
       onTap: onTap,
       child: ExcludeSemantics(
         child: InkWell(

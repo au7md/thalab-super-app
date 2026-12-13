@@ -7291,4 +7291,458 @@ class AppLocalizationsAr extends AppLocalizations {
   String myVersesSemantic(String name, int verse) {
     return 'سورة $name آية $verse';
   }
+
+  @override
+  String get hijriTitle => 'التقويم الهجري والمناسبات';
+
+  @override
+  String hijriRamadanBannerIn(int day) {
+    return 'اليوم $day من رمضان • الإمساكية والورد والعبادات';
+  }
+
+  @override
+  String hijriRamadanBannerBefore(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'متبقي $days يوم على رمضان • الإمساكية والعبادات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hijriTodayTitle => 'التاريخ الهجري اليوم';
+
+  @override
+  String hijriGregorianDate(int day, String month, int year) {
+    return '$day $month $year م';
+  }
+
+  @override
+  String get hijriOffsetLabel => 'تعديل فرق الهلال:';
+
+  @override
+  String get hijriOffsetExact => 'مضبوط (0)';
+
+  @override
+  String hijriOffsetValue(String value, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$value يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hijriWhiteDaysToday(int day, String month) {
+    return 'اليوم من الأيام البيض المباركة ($day $month)';
+  }
+
+  @override
+  String hijriWhiteDaysUpcoming(String month) {
+    return 'الأيام البيض القادمة (13، 14، 15 $month)';
+  }
+
+  @override
+  String get hijriFastMonThu => 'اليوم يُستحب صيامه (سنة الإثنين والخميس)';
+
+  @override
+  String get hijriFastThreeDays =>
+      'صيام ثلاثة أيام من كل شهر يعدل صيام الدهر كله';
+
+  @override
+  String get hijriNow => 'الآن';
+
+  @override
+  String get hijriUpcomingEvents => 'المناسبات الإسلامية القادمة';
+
+  @override
+  String hijriEventDateLine(int day, String month, String date) {
+    return '$day $month • يوافق $date';
+  }
+
+  @override
+  String hijriMonthYear(String month, int year) {
+    return '$month $year هـ';
+  }
+
+  @override
+  String hijriCorrespondsMonth(String month, int year) {
+    return 'يوافق $month $year م';
+  }
+
+  @override
+  String hijriCellSemantic(int day, String month, int year, String date) {
+    return '$day $month $year هـ، يوافق $date';
+  }
+
+  @override
+  String get hijriCellTodaySuffix => '، اليوم';
+
+  @override
+  String get hijriCellEventSuffix => '، مناسبة دينية';
+
+  @override
+  String get hijriCellWhiteSuffix => '، من الأيام البيض';
+
+  @override
+  String get hijriLegendWhiteDays => 'الأيام البيض';
+
+  @override
+  String get hijriLegendEvent => 'مناسبة دينية';
+
+  @override
+  String get hijriSelectedWhiteDay =>
+      'يوم من الأيام البيض المباركة — يُستحب صيامه.';
+
+  @override
+  String get hijriSelectedOrdinaryDay =>
+      'يوم عادي من الشهر الهجري — اغتنمه بالذكر وتلاوة الورد القرآني.';
+
+  @override
+  String hijriAfterDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بعد $count يوماً',
+      few: 'بعد $count أيام',
+      two: 'بعد يومين',
+      one: 'بعد يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hijriEventNewYearTitle => 'رأس السنة الهجرية';
+
+  @override
+  String get hijriEventNewYearDescription =>
+      'بداية العام الهجري الجديد وذكرى الهجرة النبوية الشريفة.';
+
+  @override
+  String get hijriEventNewYearVirtue =>
+      'محاسبة النفس وتجديد النية لعام مليء بالطاعات.';
+
+  @override
+  String get hijriEventAshuraTitle => 'يوم عاشوراء';
+
+  @override
+  String get hijriEventAshuraDescription =>
+      'اليوم العاشر من شهر الله المحرم، يُستحب صيامه وصيام يوم قبله.';
+
+  @override
+  String get hijriEventAshuraVirtue =>
+      'صيامه يكفّر السنة الماضية كما صحّ عن النبي ﷺ.';
+
+  @override
+  String get hijriEventMidShabanTitle => 'ليلة النصف من شعبان';
+
+  @override
+  String get hijriEventMidShabanDescription =>
+      'ليلة مباركة يطّلع الله فيها على خلقه فيغفر للمستغفرين.';
+
+  @override
+  String get hijriEventMidShabanVirtue =>
+      'يُستحب فيها الدعاء والاستغفار وصيام الأيام البيض.';
+
+  @override
+  String get hijriEventRamadanStartTitle => 'بداية شهر رمضان المبارك';
+
+  @override
+  String get hijriEventRamadanStartDescription =>
+      'أول أيام شهر الصيام والقيام وتلاوة القرآن الكريم.';
+
+  @override
+  String get hijriEventRamadanStartVirtue =>
+      'تُفتح فيه أبواب الجنة وتُغلق أبواب النار وتُصفّد الشياطين.';
+
+  @override
+  String get hijriEventLaylatAlQadrTitle => 'العشر الأواخر وليلة القدر';
+
+  @override
+  String get hijriEventLaylatAlQadrDescription =>
+      'تحرّي ليلة القدر في الليالي الوترية من العشر الأواخر.';
+
+  @override
+  String get hijriEventLaylatAlQadrVirtue =>
+      'ليلة القدر خير من ألف شهر، من قامها إيماناً واحتساباً غُفر له.';
+
+  @override
+  String get hijriEventEidAlFitrTitle => 'عيد الفطر المبارك';
+
+  @override
+  String get hijriEventEidAlFitrDescription =>
+      'يوم الجائزة والفرح وصلة الأرحام بعد إتمام صيام شهر رمضان.';
+
+  @override
+  String get hijriEventEidAlFitrVirtue =>
+      'يُسنّ إخراج زكاة الفطر قبل صلاة العيد والتكبير.';
+
+  @override
+  String get hijriEventArafahTitle => 'يوم عرفة';
+
+  @override
+  String get hijriEventArafahDescription =>
+      'أعظم أيام العام وموقف الحج الأكبر في التاسع من ذي الحجة.';
+
+  @override
+  String get hijriEventArafahVirtue =>
+      'صيامه يكفّر السنة الماضية والباقية لغير الحاج.';
+
+  @override
+  String get hijriEventEidAlAdhaTitle => 'عيد الأضحى المبارك';
+
+  @override
+  String get hijriEventEidAlAdhaDescription =>
+      'يوم النحر الأكبر وأيام التشريق المباركة (10 - 13 ذو الحجة).';
+
+  @override
+  String get hijriEventEidAlAdhaVirtue =>
+      'أعظم الأيام عند الله يوم النحر ثم يوم القرّ.';
+
+  @override
+  String adhkarHubStats(int sections, int total) {
+    return '$sections أقسام · $total ذكرًا';
+  }
+
+  @override
+  String get adhkarSearchHint => 'ابحث في الأذكار أو الأدعية أو الأبواب...';
+
+  @override
+  String get adhkarFavoritesEmpty =>
+      'لم تُضف أي أذكار للمفضلة بعد — اضغط على أيقونة القلب في أي ذكر لحفظه';
+
+  @override
+  String adhkarNameReference(int number) {
+    return 'الاسم $number';
+  }
+
+  @override
+  String get adhkarCatSabahTitle => 'أذكار الصباح';
+
+  @override
+  String get adhkarCatSabahSubtitle => 'اذكر الله في صباحك';
+
+  @override
+  String get adhkarCatMasaaTitle => 'أذكار المساء';
+
+  @override
+  String get adhkarCatMasaaSubtitle => 'ادعُ الله في مساءك';
+
+  @override
+  String get adhkarCatIstiqazTitle => 'أذكار الاستيقاظ';
+
+  @override
+  String get adhkarCatIstiqazSubtitle => 'ابدأ يومك بذكره';
+
+  @override
+  String get adhkarCatNawmTitle => 'أذكار النوم';
+
+  @override
+  String get adhkarCatNawmSubtitle => 'نم على ذكره';
+
+  @override
+  String get adhkarCatSalahTitle => 'أذكار الصلاة';
+
+  @override
+  String get adhkarCatSalahSubtitle => 'أتمم صلاتك بذكره';
+
+  @override
+  String get adhkarCatAsmaTitle => 'الأسماء الحسنى';
+
+  @override
+  String get adhkarCatAsmaSubtitle => 'تعرّف على أسمائه';
+
+  @override
+  String get adhkarCatRuqyahTitle => 'الرقية الشرعية';
+
+  @override
+  String get adhkarCatRuqyahSubtitle => 'استشفِ بكتابه';
+
+  @override
+  String get adhkarCatFavoritesTitle => 'المفضلة';
+
+  @override
+  String get adhkarCatFavoritesSubtitle => 'أذكارك المحفوظة';
+
+  @override
+  String adhkarOpenSemantic(String title, int done, int total) {
+    return 'فتح $title، أُنجز $done من $total';
+  }
+
+  @override
+  String adhkarEmptySemantic(String title) {
+    return '$title: فارغة، اضغط لمعرفة كيفية الإضافة';
+  }
+
+  @override
+  String adhkarNowProgress(int done, int total) {
+    return 'الآن · $done من $total';
+  }
+
+  @override
+  String adhkarOpenCategorySemantic(String title) {
+    return 'فتح قسم $title';
+  }
+
+  @override
+  String adhkarOpenChapterSemantic(String title, String chapter) {
+    return 'فتح قسم $title، باب $chapter';
+  }
+
+  @override
+  String get adhkarNoSearchResults => 'ما فيش نتيجة للبحث';
+
+  @override
+  String get adhkarCopied => 'تم نسخ الذكر بنجاح';
+
+  @override
+  String get adhkarFontDecrease => 'تصغير الخط';
+
+  @override
+  String get adhkarFontIncrease => 'تكبير الخط';
+
+  @override
+  String get adhkarRestart => 'إعادة من البداية';
+
+  @override
+  String adhkarShowDone(int count) {
+    return 'عرض الأذكار المقروءة، تم قراءة $count';
+  }
+
+  @override
+  String adhkarHideDone(int count) {
+    return 'طيّ الأذكار المقروءة، تم قراءة $count';
+  }
+
+  @override
+  String adhkarReadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم قراءة $count أذكار',
+      one: 'تم قراءة $count ذكر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adhkarProgressDone(int done, int total) {
+    return 'تم $done من $total';
+  }
+
+  @override
+  String adhkarItemDone(int index) {
+    return 'الذكر $index · تمّ';
+  }
+
+  @override
+  String adhkarItemOf(int index, int total) {
+    return 'الذكر $index من $total';
+  }
+
+  @override
+  String adhkarRepeatCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرات',
+      one: '$count مرة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adhkarShareTooltip => 'مشاركة الذكر';
+
+  @override
+  String get adhkarCopyTooltip => 'نسخ الذكر';
+
+  @override
+  String adhkarShareText(String text, String reference, String source) {
+    return '$text\n\n($reference)$source — تطبيق الثعلب';
+  }
+
+  @override
+  String get adhkarFinishedTitle => 'أتممت هذه الأذكار';
+
+  @override
+  String get adhkarTapToCount => 'اضغط للتسبيح';
+
+  @override
+  String adhkarCounterSemantic(int index, int remaining, int count) {
+    return 'اضغط للتسبيح، الذكر $index، المتبقي $remaining من $count';
+  }
+
+  @override
+  String adhkarCounterLine(int index, int remaining, int count) {
+    return 'الذكر $index · المتبقي $remaining من $count';
+  }
+
+  @override
+  String get qiblaDialN => 'ش';
+
+  @override
+  String get qiblaDialE => 'ق';
+
+  @override
+  String get qiblaDialS => 'ج';
+
+  @override
+  String get qiblaDialW => 'غ';
+
+  @override
+  String get rafiqHomeTimelyAfterPrayerTitle => 'أذكار بعد الصلاة';
+
+  @override
+  String rafiqHomeTimelyAfterPrayerSubtitle(String prayer) {
+    return 'دُبُر صلاة $prayer — استغفر الله ثلاثاً وسبّح';
+  }
+
+  @override
+  String get rafiqHomeTimelyAfterPrayerBadge => 'وقت الفرض الآن';
+
+  @override
+  String get rafiqHomeTimelyWakingSubtitle =>
+      'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور';
+
+  @override
+  String get rafiqHomeTimelyWakingBadge => 'بداية اليوم';
+
+  @override
+  String get rafiqHomeTimelyMorningSubtitle =>
+      'أصبحنا وأصبح الملك لله — حصّن يومك بالذكر';
+
+  @override
+  String get rafiqHomeTimelyMorningBadge => 'وِرد الصباح';
+
+  @override
+  String get rafiqHomeTimelyEveningSubtitle =>
+      'أمسينا وأمسى الملك لله — طمأنينة وحفظ';
+
+  @override
+  String get rafiqHomeTimelyEveningBadge => 'وِرد المساء';
+
+  @override
+  String get rafiqHomeTimelySleepSubtitle =>
+      'باسمك ربي وضعت جنبي وبك أرفعه — ختمة اليوم';
+
+  @override
+  String get rafiqHomeTimelySleepBadge => 'قبل المنام';
+
+  @override
+  String get rafiqHomeTimelyMiddayTitle => 'أذكار وتسابيح الظهيرة';
+
+  @override
+  String get rafiqHomeTimelyMiddaySubtitle =>
+      'ألا بذكر الله تطمئن القلوب — افتح باقة الأذكار';
+
+  @override
+  String get rafiqHomeTimelyMiddayBadge => 'ذكر مستمر';
+
+  @override
+  String rafiqHomeVerseShareText(String text, String name, int verse) {
+    return '﴿$text﴾\n— سورة $name • آية $verse';
+  }
 }

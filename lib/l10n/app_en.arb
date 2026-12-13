@@ -3264,5 +3264,406 @@
         "type": "int"
       }
     }
+  },
+  "hijriTitle": "Hijri calendar & occasions",
+  "hijriRamadanBannerIn": "Day {day} of Ramadan • timetable, wird & worship",
+  "@hijriRamadanBannerIn": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriRamadanBannerBefore": "{days, plural, =1{1 day until Ramadan • timetable & worship} other{{days} days until Ramadan • timetable & worship}}",
+  "@hijriRamadanBannerBefore": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriTodayTitle": "Today's Hijri date",
+  "hijriGregorianDate": "{day} {month} {year}",
+  "@hijriGregorianDate": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriOffsetLabel": "Adjust crescent offset:",
+  "hijriOffsetExact": "Exact (0)",
+  "hijriOffsetValue": "{count, plural, =1{{value} day} other{{value} days}}",
+  "@hijriOffsetValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriWhiteDaysToday": "Today is one of the blessed white days ({day} {month})",
+  "@hijriWhiteDaysToday": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriWhiteDaysUpcoming": "Upcoming white days (13, 14, 15 {month})",
+  "@hijriWhiteDaysUpcoming": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriFastMonThu": "Fasting today is recommended (Monday & Thursday sunnah)",
+  "hijriFastThreeDays": "Fasting three days every month equals fasting the whole year",
+  "hijriNow": "Now",
+  "hijriUpcomingEvents": "Upcoming Islamic occasions",
+  "hijriEventDateLine": "{day} {month} • {date}",
+  "@hijriEventDateLine": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriMonthYear": "{month} {year} AH",
+  "@hijriMonthYear": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriCorrespondsMonth": "{month} {year}",
+  "@hijriCorrespondsMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriCellSemantic": "{day} {month} {year} AH, {date}",
+  "@hijriCellSemantic": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriCellTodaySuffix": ", today",
+  "hijriCellEventSuffix": ", religious occasion",
+  "hijriCellWhiteSuffix": ", white day",
+  "hijriLegendWhiteDays": "White days",
+  "hijriLegendEvent": "Religious occasion",
+  "hijriSelectedWhiteDay": "A blessed white day — fasting it is recommended.",
+  "hijriSelectedOrdinaryDay": "An ordinary day of the Hijri month — make the most of it with dhikr and your Quran wird.",
+  "hijriAfterDays": "{count, plural, =1{in 1 day} other{in {count} days}}",
+  "@hijriAfterDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriEventNewYearTitle": "Islamic New Year",
+  "hijriEventNewYearDescription": "The start of the new Hijri year and the anniversary of the Prophet’s migration.",
+  "hijriEventNewYearVirtue": "Self-accounting and renewing intentions for a year full of obedience.",
+  "hijriEventAshuraTitle": "Day of Ashura",
+  "hijriEventAshuraDescription": "The tenth day of Muharram; fasting it and a day before it is recommended.",
+  "hijriEventAshuraVirtue": "Fasting it expiates the past year, as authentically reported from the Prophet ﷺ.",
+  "hijriEventMidShabanTitle": "Night of mid-Sha’ban",
+  "hijriEventMidShabanDescription": "A blessed night in which Allah looks upon His creation and forgives those who seek forgiveness.",
+  "hijriEventMidShabanVirtue": "Supplication, seeking forgiveness, and fasting the white days are recommended.",
+  "hijriEventRamadanStartTitle": "Start of Ramadan",
+  "hijriEventRamadanStartDescription": "The first day of the month of fasting, night prayer, and Quran recitation.",
+  "hijriEventRamadanStartVirtue": "The gates of Paradise are opened, the gates of Hell are closed, and the devils are chained.",
+  "hijriEventLaylatAlQadrTitle": "Last ten nights & Laylat al-Qadr",
+  "hijriEventLaylatAlQadrDescription": "Seeking Laylat al-Qadr in the odd nights of the last ten.",
+  "hijriEventLaylatAlQadrVirtue": "Laylat al-Qadr is better than a thousand months; whoever stands it in faith and hope of reward is forgiven.",
+  "hijriEventEidAlFitrTitle": "Eid al-Fitr",
+  "hijriEventEidAlFitrDescription": "A day of reward, joy, and keeping family ties after completing the Ramadan fast.",
+  "hijriEventEidAlFitrVirtue": "Zakat al-Fitr should be given before the Eid prayer, along with takbir.",
+  "hijriEventArafahTitle": "Day of Arafah",
+  "hijriEventArafahDescription": "The greatest day of the year and the main standing of Hajj, on 9 Dhu al-Hijjah.",
+  "hijriEventArafahVirtue": "For non-pilgrims, fasting it expiates the past and coming years.",
+  "hijriEventEidAlAdhaTitle": "Eid al-Adha",
+  "hijriEventEidAlAdhaDescription": "The great Day of Sacrifice and the blessed days of Tashriq (10–13 Dhu al-Hijjah).",
+  "hijriEventEidAlAdhaVirtue": "The greatest days with Allah are the Day of Sacrifice, then the Day of Qarr.",
+  "adhkarHubStats": "{sections} sections · {total} adhkar",
+  "@adhkarHubStats": {
+    "placeholders": {
+      "sections": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarSearchHint": "Search adhkar, duas, or chapters…",
+  "adhkarFavoritesEmpty": "You haven't added any adhkar to favorites yet — tap the heart icon on any dhikr to save it",
+  "adhkarNameReference": "Name {number}",
+  "@adhkarNameReference": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarCatSabahTitle": "Morning adhkar",
+  "adhkarCatSabahSubtitle": "Remember Allah in your morning",
+  "adhkarCatMasaaTitle": "Evening adhkar",
+  "adhkarCatMasaaSubtitle": "Call upon Allah in your evening",
+  "adhkarCatIstiqazTitle": "Waking-up adhkar",
+  "adhkarCatIstiqazSubtitle": "Start your day with His remembrance",
+  "adhkarCatNawmTitle": "Sleep adhkar",
+  "adhkarCatNawmSubtitle": "Sleep remembering Him",
+  "adhkarCatSalahTitle": "Prayer adhkar",
+  "adhkarCatSalahSubtitle": "Complete your prayer with His remembrance",
+  "adhkarCatAsmaTitle": "The Most Beautiful Names",
+  "adhkarCatAsmaSubtitle": "Get to know His names",
+  "adhkarCatRuqyahTitle": "Ruqyah",
+  "adhkarCatRuqyahSubtitle": "Seek healing in His Book",
+  "adhkarCatFavoritesTitle": "Favorites",
+  "adhkarCatFavoritesSubtitle": "Your saved adhkar",
+  "adhkarOpenSemantic": "Open {title}, {done} of {total} done",
+  "@adhkarOpenSemantic": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarEmptySemantic": "{title}: empty, tap to learn how to add",
+  "@adhkarEmptySemantic": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adhkarNowProgress": "Now · {done} of {total}",
+  "@adhkarNowProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarOpenCategorySemantic": "Open the {title} section",
+  "@adhkarOpenCategorySemantic": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adhkarOpenChapterSemantic": "Open the {title} section, chapter {chapter}",
+  "@adhkarOpenChapterSemantic": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "chapter": {
+        "type": "String"
+      }
+    }
+  },
+  "adhkarNoSearchResults": "No results for your search",
+  "adhkarCopied": "Dhikr copied",
+  "adhkarFontDecrease": "Decrease font size",
+  "adhkarFontIncrease": "Increase font size",
+  "adhkarRestart": "Start over",
+  "adhkarShowDone": "Show read adhkar, {count} read",
+  "@adhkarShowDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarHideDone": "Hide read adhkar, {count} read",
+  "@adhkarHideDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarReadCount": "{count, plural, =1{{count} dhikr read} other{{count} adhkar read}}",
+  "@adhkarReadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarProgressDone": "{done} of {total} done",
+  "@adhkarProgressDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarItemDone": "Dhikr {index} · done",
+  "@adhkarItemDone": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarItemOf": "Dhikr {index} of {total}",
+  "@adhkarItemOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarRepeatCount": "{count, plural, =1{{count} time} other{{count} times}}",
+  "@adhkarRepeatCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarShareTooltip": "Share dhikr",
+  "adhkarCopyTooltip": "Copy dhikr",
+  "adhkarShareText": "{text}\n\n({reference}){source} — Thalab app",
+  "@adhkarShareText": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "reference": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "adhkarFinishedTitle": "You have completed these adhkar",
+  "adhkarTapToCount": "Tap to count",
+  "adhkarCounterSemantic": "Tap to count, dhikr {index}, {remaining} of {count} left",
+  "@adhkarCounterSemantic": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarCounterLine": "Dhikr {index} · {remaining} of {count} left",
+  "@adhkarCounterLine": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "qiblaDialN": "N",
+  "qiblaDialE": "E",
+  "qiblaDialS": "S",
+  "qiblaDialW": "W",
+  "rafiqHomeTimelyAfterPrayerTitle": "Adhkar after prayer",
+  "rafiqHomeTimelyAfterPrayerSubtitle": "After {prayer} prayer — seek Allah's forgiveness three times and glorify Him",
+  "@rafiqHomeTimelyAfterPrayerSubtitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqHomeTimelyAfterPrayerBadge": "Fard time now",
+  "rafiqHomeTimelyWakingSubtitle": "الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور",
+  "rafiqHomeTimelyWakingBadge": "Start of the day",
+  "rafiqHomeTimelyMorningSubtitle": "أصبحنا وأصبح الملك لله — fortify your day with dhikr",
+  "rafiqHomeTimelyMorningBadge": "Morning wird",
+  "rafiqHomeTimelyEveningSubtitle": "أمسينا وأمسى الملك لله — tranquility and protection",
+  "rafiqHomeTimelyEveningBadge": "Evening wird",
+  "rafiqHomeTimelySleepSubtitle": "باسمك ربي وضعت جنبي وبك أرفعه — the day's closing",
+  "rafiqHomeTimelySleepBadge": "Before sleep",
+  "rafiqHomeTimelyMiddayTitle": "Midday adhkar & tasbih",
+  "rafiqHomeTimelyMiddaySubtitle": "ألا بذكر الله تطمئن القلوب — open the adhkar collection",
+  "rafiqHomeTimelyMiddayBadge": "Continuous dhikr",
+  "rafiqHomeVerseShareText": "﴿{text}﴾\n— Surah {name} • Verse {verse}",
+  "@rafiqHomeVerseShareText": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
   }
 }
