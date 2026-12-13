@@ -11,6 +11,7 @@ import '../../core/design_tokens.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
 import '../../core/ui_kit.dart';
+import '../../l10n/app_localizations.dart';
 
 /// قارئ الذكر: الذكر الحالي ذهبي، والمقروء بيطلع فوق بشكل متحرك، والتالي بيحل مكانه.
 class AdhkarReaderScreen extends StatefulWidget {
@@ -175,6 +176,25 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 130),
               children: [
                 _progressHeader(total),
+                if (widget.categoryKey == 'hisn') ...[
+                  const SizedBox(height: 10),
+                  Semantics(
+                    container: true,
+                    label: AppLocalizations.of(context).adhkarHisnAttribution,
+                    child: Text(
+                      AppLocalizations.of(context).adhkarHisnAttribution,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withValues(alpha: 0.7),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 // الذكر الحالي دايمًا في أول الشاشة، ويتبدّل بحركة لما يتقري
                 if (finished)
@@ -431,6 +451,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
           ],
           const SizedBox(height: 14),
           _referenceLine(item.reference, _ink.withValues(alpha: 0.75)),
+          _sourceLine(item, _ink.withValues(alpha: 0.75)),
           const SizedBox(height: ThalabSpacing.md),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -455,7 +476,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                 icon: Icon(Icons.share_rounded,
                     size: 19, color: _ink.withValues(alpha: 0.7)),
                 onPressed: () => Share.share(
-                    '${item.text}\n\n(${item.reference}) — تطبيق الثعلب'),
+                    '${item.text}\n\n(${item.reference})'
+                    '${_shareSourceSuffix(item)} — تطبيق الثعلب'),
               ),
               IconButton(
                 tooltip: 'نسخ الذكر',
@@ -551,6 +573,41 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
       textAlign: TextAlign.end,
       style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700),
     );
+  }
+
+  /// سطر المصدر/التخريج: الموثّق برقمه، وغير الموثّق يُقال صراحة
+  /// «لم يُوثق مصدره بعد» بلا أي عزو مختلق. الأسماء الحسنى بلا سطر.
+  Widget _sourceLine(DhikrItem item, Color color) {
+    if (item.sourceStatus == DhikrSourceStatus.notApplicable) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context);
+    final value =
+        item.hasVerifiedSource ? item.source : l10n.adhkarSourceUnverified;
+    final label = '${l10n.adhkarSourceLabel}: $value';
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Semantics(
+        container: true,
+        label: label,
+        child: ExcludeSemantics(
+          child: Text(
+            label,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+                color: color, fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _shareSourceSuffix(DhikrItem item) {
+    if (item.sourceStatus == DhikrSourceStatus.notApplicable) return '';
+    final l10n = AppLocalizations.of(context);
+    final value =
+        item.hasVerifiedSource ? item.source : l10n.adhkarSourceUnverified;
+    return '\n${l10n.adhkarSourceLabel}: $value';
   }
 
   Widget _finishedCard() {
