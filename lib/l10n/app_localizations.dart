@@ -9233,6 +9233,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختصارات {section}'**
   String navShortcutsTitle(String section);
+
+  /// No description provided for @galleryThumbLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحميل المصغّرة'**
+  String get galleryThumbLoading;
+
+  /// No description provided for @galleryThumbUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصغّرة غير متاحة'**
+  String get galleryThumbUnavailable;
 }
 
 class _AppLocalizationsDelegate

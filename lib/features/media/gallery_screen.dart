@@ -889,6 +889,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
         .where((a) => outcome.doneIds.contains(a.id))
         .map((a) => TrashRecord.fromAsset(a, now))
         .toList());
+    // مصغّرات المنقولات للسلة لا تبقى في كاش الذاكرة/القرص.
+    for (final id in outcome.doneIds) {
+      ThumbCache.instance.invalidate(id);
+    }
     _tags = _tags.forgetAssets(outcome.doneIds);
     await _saveTags();
     _applyRemovedFromGallery(outcome);
