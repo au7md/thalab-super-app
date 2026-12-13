@@ -41,13 +41,13 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   final TextEditingController _search = TextEditingController();
   StreamSubscription<String>? _msgSub;
 
-  static const List<String> _tabs = <String>[
-    'كل الصوتيات',
-    'المجلدات',
-    'المفضلة',
-    'قوائم التشغيل',
-    'التسجيلات والمستخرج',
-  ];
+  List<String> _tabLabels(AppLocalizations l) => <String>[
+        l.musicTabAll,
+        l.musicTabFolders,
+        l.musicTabFavorites,
+        l.musicTabPlaylists,
+        l.musicTabRecordings,
+      ];
   static const List<IconData> _tabIcons = <IconData>[
     Icons.library_music_rounded,
     Icons.folder_rounded,
@@ -61,7 +61,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   String _sort = 'newest';
   String? _folder;
   String? _playlist;
-  String? _smart; // recent | top
+  String? _smart; // recent | top | added
   final Set<String> _selected = <String>{};
 
   bool get _selecting => _selected.isNotEmpty;
@@ -73,7 +73,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _tab = widget.initialTabIndex.clamp(0, _tabs.length - 1);
+    _tab = widget.initialTabIndex.clamp(0, _tabIcons.length - 1);
     c.init();
     _msgSub = c.messages.listen((m) {
       if (!mounted) return;
@@ -127,6 +127,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
     } else if (_tab == 3 && _smart == 'top') {
       base = c.topTracks;
       keepOrder = true;
+    } else if (_tab == 3 && _smart == 'added') {
+      base = c.recentlyAddedTracks;
+      keepOrder = true;
     } else if (_tab == 4) {
       base = c.tracks.where((t) => t.sourceType == 'recording' || t.sourceType == 'extracted').toList();
     } else {
@@ -179,8 +182,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   String get _title {
     if (_tab == 1 && _folder != null) return _folder!;
     if (_tab == 3 && _playlist != null) return _playlist!;
-    if (_tab == 3 && _smart == 'recent') return 'آخر ما استمعت إليه';
-    if (_tab == 3 && _smart == 'top') return 'الأكثر استماعاً';
+    final l = AppLocalizations.of(context);
+    if (_tab == 3 && _smart == 'recent') return l.musicSmartRecent;
+    if (_tab == 3 && _smart == 'top') return l.musicSmartTop;
+    if (_tab == 3 && _smart == 'added') return l.musicSmartAdded;
     return 'الصوتيات (${c.tracks.length})';
   }
 
@@ -278,7 +283,14 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
             icon: Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
             onSelected: (v) async {
               final name = _playlist!;
-              if (v == 'rename') {
+              final l = AppLocalizations.of(context);
+              if (v == 'prune') {
+                final removed = await c.prunePlaylist(name);
+                if (mounted && removed > 0) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l.musicPlaylistPruned(removed))));
+                }
+              } else if (v == 'rename') {
                 final n = await askPlaylistName(context, initial: name);
                 if (n == null || n.isEmpty) return;
                 final ok = await c.renamePlaylist(name, n);
@@ -288,10 +300,18 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                 if (mounted && !c.playlists.containsKey(name)) _backOut();
               }
             },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'rename', child: Text('إعادة تسمية القائمة')),
-              PopupMenuItem(value: 'delete', child: Text('حذف القائمة')),
-            ],
+            itemBuilder: (ctx) {
+              final l = AppLocalizations.of(ctx);
+              final unavailable = c.playlistUnavailable(_playlist!);
+              return [
+                PopupMenuItem(value: 'rename', child: Text(l.musicPlaylistRename)),
+                if (unavailable > 0)
+                  PopupMenuItem(
+                      value: 'prune',
+                      child: Text('${l.musicPlaylistPrune} ($unavailable)')),
+                PopupMenuItem(value: 'delete', child: Text(l.musicPlaylistDelete)),
+              ];
+            },
           ),
         PopupMenuButton<String>(
           tooltip: 'ترتيب',
@@ -469,14 +489,14 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         scrollDirection: Axis.horizontal,
-        itemCount: _tabs.length,
+        itemCount: _tabIcons.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, idx) {
           final active = _tab == idx;
           return ChoiceChip(
             avatar: Icon(_tabIcons[idx], size: 16, color: active ? Colors.white : ThalabTheme.foxOrange),
             label: Text(
-              _tabs[idx],
+              _tabLabels(AppLocalizations.of(context))[idx],
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w800,
@@ -700,17 +720,18 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   // قوائم التشغيل
   // ------------------------------------------------------------------
   Future<void> _confirmDeletePlaylist(String name) async {
+    final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف قائمة التشغيل؟'),
-        content: Text('ستُحذف "$name" نهائياً، والمقاطع نفسها ستبقى في مكتبتك.'),
+        title: Text(l.musicPlaylistDeleteTitle),
+        content: Text(l.musicPlaylistDeleteBody(name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.commonCancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف'),
+            child: Text(l.commonDelete),
           ),
         ],
       ),
@@ -721,6 +742,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   }
 
   Widget _buildPlaylists(double bottomPad) {
+    final l = AppLocalizations.of(context);
     final names = c.playlists.keys.toList();
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 4, 16, bottomPad),
@@ -730,7 +752,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
             Expanded(
               child: _SmartCard(
                 icon: Icons.history_rounded,
-                title: 'آخر ما استمعت إليه',
+                title: l.musicSmartRecent,
                 count: c.recentTracks.length,
                 color: const Color(0xFF2563EB),
                 onTap: () => setState(() => _smart = 'recent'),
@@ -740,13 +762,21 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
             Expanded(
               child: _SmartCard(
                 icon: Icons.trending_up_rounded,
-                title: 'الأكثر استماعاً',
+                title: l.musicSmartTop,
                 count: c.topTracks.length,
                 color: const Color(0xFF7C3AED),
                 onTap: () => setState(() => _smart = 'top'),
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 10),
+        _SmartCard(
+          icon: Icons.new_releases_rounded,
+          title: l.musicSmartAdded,
+          count: c.recentlyAddedTracks.length,
+          color: const Color(0xFF0F766E),
+          onTap: () => setState(() => _smart = 'added'),
         ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
@@ -760,28 +790,34 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
             if (n == null || n.isEmpty) return;
             final ok = await c.createPlaylist(n);
             if (!ok && mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('الاسم مستخدم بالفعل')));
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(l.musicPlaylistNameTaken)));
             }
           },
           icon: Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
-          label: Text('إنشاء قائمة تشغيل جديدة',
+          label: Text(l.musicPlaylistCreate,
               style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.w800)),
         ),
         const SizedBox(height: 12),
         if (names.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(top: 30),
+          Padding(
+            padding: const EdgeInsets.only(top: 30),
             child: FoxEmptyState(
               mood: FoxMood.listening,
-              title: 'لا توجد قوائم تشغيل بعد 🎵',
-              subtitle: 'أنشئ قائمة لمقاطعك المفضلة، وسأحفظها لك هنا.',
+              title: l.musicPlaylistEmptyTitle,
+              subtitle: l.musicPlaylistEmptyBody,
             ),
           )
         else
           ...names.map((name) {
             final list = c.playlistTracks(name);
             final secs = list.fold<int>(0, (a, t) => a + t.durationSeconds);
-            return PressableScale(
+            final unavailable = c.playlistUnavailable(name);
+            return Semantics(
+              button: true,
+              label: '${l.musicPlaylistCardSemantics(name)}، ${tracksCountAr(list.length)}'
+                  '${unavailable > 0 ? '، ${l.musicPlaylistUnavailable(unavailable)}' : ''}',
+              child: PressableScale(
               onTap: () => setState(() => _playlist = name),
               child: Container(
                 margin: const EdgeInsets.only(bottom: 10),
@@ -808,30 +844,33 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
                           const SizedBox(height: 2),
-                          Text('${tracksCountAr(list.length)}${secs > 0 ? ' • ${fmtTotalArabic(secs)}' : ''}',
+                          Text(
+                              '${tracksCountAr(list.length)}${secs > 0 ? ' • ${fmtTotalArabic(secs)}' : ''}'
+                              '${unavailable > 0 ? ' • ${l.musicPlaylistUnavailable(unavailable)}' : ''}',
                               style: TextStyle(fontSize: 12, color: thalabMuted(context))),
                         ],
                       ),
                     ),
                     IconButton(
-                      tooltip: 'تشغيل',
+                      tooltip: l.musicPlaylistPlay,
                       icon: Icon(Icons.play_circle_fill_rounded, color: ThalabTheme.foxOrange, size: 32),
                       onPressed: () {
                         if (list.isEmpty) {
                           ScaffoldMessenger.of(context)
-                              .showSnackBar(const SnackBar(content: Text('هذه القائمة لا تحتوي على مقاطع متاحة الآن')));
+                              .showSnackBar(SnackBar(content: Text(l.musicPlaylistNoAvailable)));
                         } else {
                           c.playList(list, 0);
                         }
                       },
                     ),
                     IconButton(
-                      tooltip: 'حذف القائمة',
+                      tooltip: l.musicPlaylistDelete,
                       icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
                       onPressed: () => _confirmDeletePlaylist(name),
                     ),
                   ],
                 ),
+              ),
               ),
             );
           }),

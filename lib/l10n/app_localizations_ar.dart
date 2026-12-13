@@ -1710,4 +1710,121 @@ class AppLocalizationsAr extends AppLocalizations {
   String galleryViewerCounter(int current, int total) {
     return '$current من $total';
   }
+
+  @override
+  String get musicTabAll => 'كل الصوتيات';
+
+  @override
+  String get musicTabFolders => 'المجلدات';
+
+  @override
+  String get musicTabFavorites => 'المفضلة';
+
+  @override
+  String get musicTabPlaylists => 'قوائم التشغيل';
+
+  @override
+  String get musicTabRecordings => 'التسجيلات والمستخرج';
+
+  @override
+  String get musicSmartRecent => 'آخر ما استمعت إليه';
+
+  @override
+  String get musicSmartTop => 'الأكثر استماعاً';
+
+  @override
+  String get musicSmartAdded => 'أُضيف مؤخراً';
+
+  @override
+  String get musicPlaylistCreate => 'إنشاء قائمة تشغيل جديدة';
+
+  @override
+  String get musicPlaylistNew => 'قائمة تشغيل جديدة';
+
+  @override
+  String get musicPlaylistRename => 'إعادة تسمية القائمة';
+
+  @override
+  String get musicPlaylistDelete => 'حذف القائمة';
+
+  @override
+  String get musicPlaylistDeleteTitle => 'حذف قائمة التشغيل؟';
+
+  @override
+  String musicPlaylistDeleteBody(String name) {
+    return 'ستُحذف \"$name\" نهائياً، والمقاطع نفسها ستبقى في مكتبتك.';
+  }
+
+  @override
+  String get musicPlaylistNameTaken => 'الاسم مستخدم بالفعل';
+
+  @override
+  String get musicPlaylistNameHint => 'مثال: تلاوات خاشعة، تركيز، سفر…';
+
+  @override
+  String get musicPlaylistEmptyTitle => 'لا توجد قوائم تشغيل بعد 🎵';
+
+  @override
+  String get musicPlaylistEmptyBody =>
+      'أنشئ قائمة لمقاطعك المفضلة، وسأحفظها لك هنا.';
+
+  @override
+  String get musicPlaylistNoAvailable =>
+      'هذه القائمة لا تحتوي على مقاطع متاحة الآن';
+
+  @override
+  String get musicPlaylistPlay => 'تشغيل';
+
+  @override
+  String musicPlaylistUnavailable(int count) {
+    return '$count مقطع غير متاح الآن (حُذف من الجهاز؟)';
+  }
+
+  @override
+  String get musicPlaylistPrune => 'تنظيف المقاطع غير المتاحة';
+
+  @override
+  String musicPlaylistPruned(int count) {
+    return 'نُظّفت القائمة من $count مقطع غير متاح';
+  }
+
+  @override
+  String get musicAddToPlaylist => 'إضافة إلى قائمة تشغيل';
+
+  @override
+  String musicAddManyToPlaylist(int count) {
+    return 'إضافة $count مقاطع لقائمة';
+  }
+
+  @override
+  String get musicPlaylistNewShort => 'جديدة';
+
+  @override
+  String get musicNoPlaylistsYet => 'لا توجد قوائم بعد — أنشئ قائمة جديدة الآن';
+
+  @override
+  String musicAddedToPlaylist(String name) {
+    return 'أُضيفت إلى \"$name\" ✓';
+  }
+
+  @override
+  String musicRemovedFromPlaylist(String name) {
+    return 'أُزيلت من \"$name\"';
+  }
+
+  @override
+  String musicRemoveFromNamedPlaylist(String name) {
+    return 'إزالة من \"$name\"';
+  }
+
+  @override
+  String get musicMoveUpInPlaylist => 'نقل لأعلى في القائمة';
+
+  @override
+  String get musicMoveDownInPlaylist => 'نقل لأسفل في القائمة';
+
+  @override
+  String musicPlaylistCardSemantics(String name) {
+    return 'قائمة تشغيل $name';
+  }
 }

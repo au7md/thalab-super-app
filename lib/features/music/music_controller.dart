@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'audio_channel_hub.dart';
 import 'music_models.dart';
+import 'playlist_logic.dart';
 
 /// العقل المركزي لقسم الموسيقى: مشغّل واحد للتطبيق كله (يكمل التشغيل بين الأقسام)،
 /// المكتبة، الطابور، المفضلة، القوائم، المؤقّت، الإحصاءات، واستكمال الاستماع.
@@ -116,23 +117,14 @@ class MusicController extends ChangeNotifier {
     repeat = RepeatMode.values[(prefs.getInt('audio_repeat_mode') ?? 0).clamp(0, 2)];
     speed = prefs.getDouble('audio_speed') ?? 1.0;
 
-    Map<String, dynamic> decode(String key) {
-      final raw = prefs.getString(key);
-      if (raw == null || raw.isEmpty) return <String, dynamic>{};
-      try {
-        return Map<String, dynamic>.from(jsonDecode(raw) as Map);
-      } catch (_) {
-        return <String, dynamic>{};
-      }
-    }
-
-    playlists = decode('audio_custom_playlists')
-        .map((k, v) => MapEntry(k, List<String>.from(v as List)));
-    customTitles = decode('audio_custom_titles').map((k, v) => MapEntry(k, v.toString()));
-    playCounts = decode('audio_play_counts').map((k, v) => MapEntry(k, (v as num).toInt()));
+    // فكّ متسامح: قيمة مشوّهة (نسخة معدّلة/قديمة) تُتخطى بدل ما
+    // توقّع تهيئة القسم كله بـcast فاشل.
+    playlists = decodePlaylists(prefs.getString('audio_custom_playlists'));
+    customTitles = decodeIdTitles(prefs.getString('audio_custom_titles'));
+    playCounts = decodeIdCounts(prefs.getString('audio_play_counts'));
     _resume
       ..clear()
-      ..addAll(decode('audio_resume_positions').map((k, v) => MapEntry(k, (v as num).toInt())));
+      ..addAll(decodeIdCounts(prefs.getString('audio_resume_positions')));
   }
 
   Future<void> _saveJson(String key, Object value) async {
@@ -580,19 +572,14 @@ class MusicController extends ChangeNotifier {
   }
 
   Future<bool> createPlaylist(String name) async {
-    final n = name.trim();
-    if (n.isEmpty || playlists.containsKey(n)) return false;
-    playlists[n] = <String>[];
+    if (!playlistCreate(playlists, name)) return false;
     notifyListeners();
     await _saveJson('audio_custom_playlists', playlists);
     return true;
   }
 
   Future<bool> renamePlaylist(String oldName, String newName) async {
-    final n = newName.trim();
-    if (n.isEmpty || (n != oldName && playlists.containsKey(n))) return false;
-    final ids = playlists.remove(oldName) ?? <String>[];
-    playlists[n] = ids;
+    if (!playlistRename(playlists, oldName, newName)) return false;
     notifyListeners();
     await _saveJson('audio_custom_playlists', playlists);
     return true;
@@ -605,10 +592,7 @@ class MusicController extends ChangeNotifier {
   }
 
   Future<void> addToPlaylist(String name, Iterable<String> ids) async {
-    final list = playlists.putIfAbsent(name, () => <String>[]);
-    for (final id in ids) {
-      if (!list.contains(id)) list.add(id);
-    }
+    playlistAdd(playlists, name, ids);
     notifyListeners();
     await _saveJson('audio_custom_playlists', playlists);
   }
@@ -617,6 +601,28 @@ class MusicController extends ChangeNotifier {
     playlists[name]?.remove(id);
     notifyListeners();
     await _saveJson('audio_custom_playlists', playlists);
+  }
+
+  /// نقل مقطع داخل قائمته (‎-1 لأعلى، ‎+1 لأسفل) — متاح لقارئ الشاشة.
+  Future<bool> moveInPlaylist(String name, String id, int delta) async {
+    if (!playlistMove(playlists, name, id, delta)) return false;
+    notifyListeners();
+    await _saveJson('audio_custom_playlists', playlists);
+    return true;
+  }
+
+  /// مقاطع القائمة غير الموجودة في المكتبة الحالية (حُذفت من خارج
+  /// التطبيق). تبقى محفوظة حتى يطلب المستخدم التنظيف صراحةً.
+  int playlistUnavailable(String name) =>
+      playlistUnavailableCount(playlists[name] ?? const <String>[], tracks.map((t) => t.id).toSet());
+
+  Future<int> prunePlaylist(String name) async {
+    final removed = playlistPrune(playlists, name, tracks.map((t) => t.id).toSet());
+    if (removed > 0) {
+      notifyListeners();
+      await _saveJson('audio_custom_playlists', playlists);
+    }
+    return removed;
   }
 
   List<ThalabAudioTrack> playlistTracks(String name) {
@@ -632,8 +638,17 @@ class MusicController extends ChangeNotifier {
   }
 
   List<ThalabAudioTrack> get topTracks {
-    final list = tracks.where((t) => (playCounts[t.id] ?? 0) > 0).toList();
-    list.sort((a, b) => (playCounts[b.id] ?? 0).compareTo(playCounts[a.id] ?? 0));
+    final byId = <String, ThalabAudioTrack>{for (final t in tracks) t.id: t};
+    return topPlayedIds(playCounts, recentIds).map((id) => byId[id]).whereType<ThalabAudioTrack>().toList();
+  }
+
+  /// قائمة ذكية: أحدث ما أُضيف للمكتبة (حتى 50).
+  List<ThalabAudioTrack> get recentlyAddedTracks {
+    final list = List<ThalabAudioTrack>.from(tracks)
+      ..sort((a, b) {
+        final byDate = b.dateAdded.compareTo(a.dateAdded);
+        return byDate != 0 ? byDate : a.id.compareTo(b.id);
+      });
     return list.take(50).toList();
   }
 
@@ -698,10 +713,19 @@ class MusicController extends ChangeNotifier {
     for (final l in playlists.values) {
       l.removeWhere(deletedIds.contains);
     }
+    // لا يتامى في بقية الخرائط أيضًا (كانت بتتراكم للأبد).
+    recentIds.removeWhere(deletedIds.contains);
+    playCounts.removeWhere((id, _) => deletedIds.contains(id));
+    customTitles.removeWhere((id, _) => deletedIds.contains(id));
+    _resume.removeWhere((id, _) => deletedIds.contains(id));
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('audio_favorite_ids', favorites.toList());
+    await prefs.setStringList('audio_recent_ids', recentIds);
     await _saveJson('audio_custom_playlists', playlists);
+    await _saveJson('audio_play_counts', playCounts);
+    await _saveJson('audio_custom_titles', customTitles);
+    await _saveJson('audio_resume_positions', _resume);
     await loadLibrary(silent: true);
     return deletedIds.length;
   }
@@ -789,9 +813,7 @@ class MusicController extends ChangeNotifier {
   // ===================================================================
   void _registerPlay(ThalabAudioTrack t) {
     playCounts[t.id] = (playCounts[t.id] ?? 0) + 1;
-    recentIds.remove(t.id);
-    recentIds.insert(0, t.id);
-    if (recentIds.length > 40) recentIds = recentIds.sublist(0, 40);
+    recentIds = recentPush(recentIds, t.id);
     _saveJson('audio_play_counts', playCounts);
     SharedPreferences.getInstance().then((p) => p.setStringList('audio_recent_ids', recentIds));
   }

@@ -1143,5 +1143,94 @@
         "type": "int"
       }
     }
+  },
+  "musicTabAll": "كل الصوتيات",
+  "musicTabFolders": "المجلدات",
+  "musicTabFavorites": "المفضلة",
+  "musicTabPlaylists": "قوائم التشغيل",
+  "musicTabRecordings": "التسجيلات والمستخرج",
+  "musicSmartRecent": "آخر ما استمعت إليه",
+  "musicSmartTop": "الأكثر استماعاً",
+  "musicSmartAdded": "أُضيف مؤخراً",
+  "musicPlaylistCreate": "إنشاء قائمة تشغيل جديدة",
+  "musicPlaylistNew": "قائمة تشغيل جديدة",
+  "musicPlaylistRename": "إعادة تسمية القائمة",
+  "musicPlaylistDelete": "حذف القائمة",
+  "musicPlaylistDeleteTitle": "حذف قائمة التشغيل؟",
+  "musicPlaylistDeleteBody": "ستُحذف \"{name}\" نهائياً، والمقاطع نفسها ستبقى في مكتبتك.",
+  "@musicPlaylistDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlaylistNameTaken": "الاسم مستخدم بالفعل",
+  "musicPlaylistNameHint": "مثال: تلاوات خاشعة، تركيز، سفر…",
+  "musicPlaylistEmptyTitle": "لا توجد قوائم تشغيل بعد 🎵",
+  "musicPlaylistEmptyBody": "أنشئ قائمة لمقاطعك المفضلة، وسأحفظها لك هنا.",
+  "musicPlaylistNoAvailable": "هذه القائمة لا تحتوي على مقاطع متاحة الآن",
+  "musicPlaylistPlay": "تشغيل",
+  "musicPlaylistUnavailable": "{count} مقطع غير متاح الآن (حُذف من الجهاز؟)",
+  "@musicPlaylistUnavailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicPlaylistPrune": "تنظيف المقاطع غير المتاحة",
+  "musicPlaylistPruned": "نُظّفت القائمة من {count} مقطع غير متاح",
+  "@musicPlaylistPruned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicAddToPlaylist": "إضافة إلى قائمة تشغيل",
+  "musicAddManyToPlaylist": "إضافة {count} مقاطع لقائمة",
+  "@musicAddManyToPlaylist": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicPlaylistNewShort": "جديدة",
+  "musicNoPlaylistsYet": "لا توجد قوائم بعد — أنشئ قائمة جديدة الآن",
+  "musicAddedToPlaylist": "أُضيفت إلى \"{name}\" ✓",
+  "@musicAddedToPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRemovedFromPlaylist": "أُزيلت من \"{name}\"",
+  "@musicRemovedFromPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRemoveFromNamedPlaylist": "إزالة من \"{name}\"",
+  "@musicRemoveFromNamedPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicMoveUpInPlaylist": "نقل لأعلى في القائمة",
+  "musicMoveDownInPlaylist": "نقل لأسفل في القائمة",
+  "musicPlaylistCardSemantics": "قائمة تشغيل {name}",
+  "@musicPlaylistCardSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

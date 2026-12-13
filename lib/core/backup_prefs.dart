@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// نسخة احتياطية كاملة لإعدادات التطبيق (البند 10).
@@ -75,6 +77,63 @@ const Set<String> _deviceLocalKeys = <String>{
   'thalab_recent_tools',
 };
 
+/// مفاتيح الموسيقى اللي قيمها تحمل معرّفات مقاطع. قرار النسخة:
+/// أسماء قوائم التشغيل وبنيتها بيانات مستخدم فتدخل النسخة، ومعها
+/// معرّفات مكتبة الجهاز الرقمية (MediaStore) — لا تسرّب شيئًا
+/// واسترجاع نفس الجهاز يرجّع القوائم كما كانت. لكن معرّف الملفات
+/// الداخلية (تسجيلات الثعلب/المستخرج) هو مسارها المطلق على هذا
+/// الجهاز: تسرّب بنية مجلدات الجهاز في ملف نصي غير مشفّر، وبلا
+/// قيمة على جهاز آخر (نفس منطق استبعاد last_audio_path) — فتُجرَّد
+/// المعرّفات الشبيهة بالمسارات من القيم عند التصدير والاستيراد
+/// معًا، وتبقى الأسماء وباقي المعرّفات. التجريد عند الاستيراد يمنع
+/// نسخة قديمة (قبل القرار) من إعادة زرع مسارات جهاز آخر.
+const Set<String> _audioPlaylistJsonKeys = <String>{'audio_custom_playlists'};
+const Set<String> _audioIdMapJsonKeys = <String>{
+  'audio_custom_titles',
+  'audio_play_counts',
+  'audio_resume_positions',
+};
+const Set<String> _audioIdListKeys = <String>{
+  'audio_favorite_ids',
+  'audio_recent_ids',
+};
+
+bool _isPathLikeId(String id) => id.contains('/');
+
+/// تجريد المعرّفات الشبيهة بالمسارات من قيمة مفتاح موسيقى معروف.
+/// أي قيمة لا تُفكّ تُرجع كما هي (لا نكسر نسخة لا نفهمها).
+Object? sanitizeAudioBackupValue(String key, Object? value) {
+  if (_audioIdListKeys.contains(key) && value is List) {
+    return value.map((e) => '$e').where((id) => !_isPathLikeId(id)).toList();
+  }
+  if (value is! String || value.isEmpty) return value;
+  Object? decoded;
+  try {
+    decoded = jsonDecode(value);
+  } catch (_) {
+    return value;
+  }
+  if (decoded is! Map) return value;
+  if (_audioPlaylistJsonKeys.contains(key)) {
+    final out = <String, List<String>>{};
+    for (final e in decoded.entries) {
+      final ids = e.value is List
+          ? (e.value as List).map((v) => '$v').where((id) => !_isPathLikeId(id)).toList()
+          : <String>[];
+      out['${e.key}'] = ids;
+    }
+    return jsonEncode(out);
+  }
+  if (_audioIdMapJsonKeys.contains(key)) {
+    final out = <String, dynamic>{
+      for (final e in decoded.entries)
+        if (!_isPathLikeId('${e.key}')) '${e.key}': e.value,
+    };
+    return jsonEncode(out);
+  }
+  return value;
+}
+
 /// هل المفتاح ده ممنوع يدخل النسخة الاحتياطية (سرّي أو محلي للجهاز)؟
 bool isBackupSecretKey(String key) {
   final k = key.toLowerCase();
@@ -91,7 +150,7 @@ Map<String, dynamic> backupSnapshotPrefs(SharedPreferences prefs) {
   final out = <String, dynamic>{};
   for (final key in prefs.getKeys()) {
     if (isBackupSecretKey(key)) continue;
-    final v = prefs.get(key);
+    final v = sanitizeAudioBackupValue(key, prefs.get(key));
     // الأنواع اللي JSON بيعرفها زي ما هي.
     if (v is String || v is bool || v is int || v is double) {
       out[key] = v;
@@ -110,7 +169,7 @@ Future<int> restoreBackupPrefs(
   for (final entry in data.entries) {
     final key = '${entry.key}';
     if (isBackupSecretKey(key)) continue;
-    final v = entry.value;
+    final v = sanitizeAudioBackupValue(key, entry.value);
     try {
       if (v is String) {
         await prefs.setString(key, v);

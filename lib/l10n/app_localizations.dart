@@ -3094,6 +3094,204 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{current} من {total}'**
   String galleryViewerCounter(int current, int total);
+
+  /// No description provided for @musicTabAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الصوتيات'**
+  String get musicTabAll;
+
+  /// No description provided for @musicTabFolders.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجلدات'**
+  String get musicTabFolders;
+
+  /// No description provided for @musicTabFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة'**
+  String get musicTabFavorites;
+
+  /// No description provided for @musicTabPlaylists.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوائم التشغيل'**
+  String get musicTabPlaylists;
+
+  /// No description provided for @musicTabRecordings.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسجيلات والمستخرج'**
+  String get musicTabRecordings;
+
+  /// No description provided for @musicSmartRecent.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ما استمعت إليه'**
+  String get musicSmartRecent;
+
+  /// No description provided for @musicSmartTop.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر استماعاً'**
+  String get musicSmartTop;
+
+  /// No description provided for @musicSmartAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف مؤخراً'**
+  String get musicSmartAdded;
+
+  /// No description provided for @musicPlaylistCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء قائمة تشغيل جديدة'**
+  String get musicPlaylistCreate;
+
+  /// No description provided for @musicPlaylistNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة تشغيل جديدة'**
+  String get musicPlaylistNew;
+
+  /// No description provided for @musicPlaylistRename.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تسمية القائمة'**
+  String get musicPlaylistRename;
+
+  /// No description provided for @musicPlaylistDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف القائمة'**
+  String get musicPlaylistDelete;
+
+  /// No description provided for @musicPlaylistDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف قائمة التشغيل؟'**
+  String get musicPlaylistDeleteTitle;
+
+  /// No description provided for @musicPlaylistDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف \"{name}\" نهائياً، والمقاطع نفسها ستبقى في مكتبتك.'**
+  String musicPlaylistDeleteBody(String name);
+
+  /// No description provided for @musicPlaylistNameTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم مستخدم بالفعل'**
+  String get musicPlaylistNameTaken;
+
+  /// No description provided for @musicPlaylistNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: تلاوات خاشعة، تركيز، سفر…'**
+  String get musicPlaylistNameHint;
+
+  /// No description provided for @musicPlaylistEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد قوائم تشغيل بعد 🎵'**
+  String get musicPlaylistEmptyTitle;
+
+  /// No description provided for @musicPlaylistEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ قائمة لمقاطعك المفضلة، وسأحفظها لك هنا.'**
+  String get musicPlaylistEmptyBody;
+
+  /// No description provided for @musicPlaylistNoAvailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه القائمة لا تحتوي على مقاطع متاحة الآن'**
+  String get musicPlaylistNoAvailable;
+
+  /// No description provided for @musicPlaylistPlay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل'**
+  String get musicPlaylistPlay;
+
+  /// No description provided for @musicPlaylistUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مقطع غير متاح الآن (حُذف من الجهاز؟)'**
+  String musicPlaylistUnavailable(int count);
+
+  /// No description provided for @musicPlaylistPrune.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنظيف المقاطع غير المتاحة'**
+  String get musicPlaylistPrune;
+
+  /// No description provided for @musicPlaylistPruned.
+  ///
+  /// In ar, this message translates to:
+  /// **'نُظّفت القائمة من {count} مقطع غير متاح'**
+  String musicPlaylistPruned(int count);
+
+  /// No description provided for @musicAddToPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة إلى قائمة تشغيل'**
+  String get musicAddToPlaylist;
+
+  /// No description provided for @musicAddManyToPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة {count} مقاطع لقائمة'**
+  String musicAddManyToPlaylist(int count);
+
+  /// No description provided for @musicPlaylistNewShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديدة'**
+  String get musicPlaylistNewShort;
+
+  /// No description provided for @musicNoPlaylistsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد قوائم بعد — أنشئ قائمة جديدة الآن'**
+  String get musicNoPlaylistsYet;
+
+  /// No description provided for @musicAddedToPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيفت إلى \"{name}\" ✓'**
+  String musicAddedToPlaylist(String name);
+
+  /// No description provided for @musicRemovedFromPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيلت من \"{name}\"'**
+  String musicRemovedFromPlaylist(String name);
+
+  /// No description provided for @musicRemoveFromNamedPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من \"{name}\"'**
+  String musicRemoveFromNamedPlaylist(String name);
+
+  /// No description provided for @musicMoveUpInPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل لأعلى في القائمة'**
+  String get musicMoveUpInPlaylist;
+
+  /// No description provided for @musicMoveDownInPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل لأسفل في القائمة'**
+  String get musicMoveDownInPlaylist;
+
+  /// No description provided for @musicPlaylistCardSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة تشغيل {name}'**
+  String musicPlaylistCardSemantics(String name);
 }
 
 class _AppLocalizationsDelegate
