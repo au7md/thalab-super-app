@@ -4773,4 +4773,153 @@ class AppLocalizationsAr extends AppLocalizations {
   String qrReaderResultSemantics(String kind, String title) {
     return 'نتيجة التحليل: $kind — $title';
   }
+
+  @override
+  String get errorLogTitle => 'سجل الأخطاء';
+
+  @override
+  String get errorLogShare => 'مشاركة السجل';
+
+  @override
+  String get errorLogCopyAll => 'نسخ السجل كله';
+
+  @override
+  String get errorLogCopyEntry => 'نسخ هذا الخطأ';
+
+  @override
+  String get errorLogCopied => 'تم النسخ';
+
+  @override
+  String get errorLogClear => 'مسح السجل';
+
+  @override
+  String get errorLogClearTitle => 'مسح السجل؟';
+
+  @override
+  String get errorLogClearBody =>
+      'هيتشال كل الأخطاء المسجلة على الجهاز. مفيش رجوع.';
+
+  @override
+  String get errorLogClearConfirm => 'امسح';
+
+  @override
+  String get errorLogCleared => 'اتمسح السجل';
+
+  @override
+  String get errorLogLoading => 'بنجيب السجل…';
+
+  @override
+  String get errorLogEmptyTitle => 'مفيش أخطاء مسجلة';
+
+  @override
+  String get errorLogEmptyBody =>
+      'لو حصل خطأ في التطبيق هيظهر هنا تلقائيًا، ويفضل على جهازك بس.';
+
+  @override
+  String errorLogTotalCount(int count) {
+    return '$count خطأ مسجل';
+  }
+
+  @override
+  String errorLogDistinctCount(int count) {
+    return '$count نوع مختلف';
+  }
+
+  @override
+  String errorLogLatest(String time) {
+    return 'آخر خطأ: $time';
+  }
+
+  @override
+  String errorLogRepeatCount(int count) {
+    return 'تكرر $count مرة';
+  }
+
+  @override
+  String errorLogFirstSeen(String time) {
+    return 'أول مرة: $time';
+  }
+
+  @override
+  String get errorLogKindUi => 'خطأ واجهة';
+
+  @override
+  String get errorLogKindAsync => 'خطأ غير متزامن';
+
+  @override
+  String get errorLogKindOther => 'خطأ';
+
+  @override
+  String get errorLogPrivacyNote =>
+      'السجل على جهازك بس: مش بيتبعت لأي مكان، ومش داخل في النسخ الاحتياطي. المسارات والإحداثيات والرموز بتتغطى بعلامة ••• قبل النسخ أو المشاركة، ومفيش حاجة بتطلع إلا لما تشاركها بنفسك.';
+
+  @override
+  String get errorLogExportTitle => 'سجل أخطاء الثعلب';
+
+  @override
+  String get errorLogExportEmpty => 'لا توجد أخطاء مسجلة.';
+
+  @override
+  String get reportTitle => 'بلّغ عن مشكلة';
+
+  @override
+  String get reportIntro =>
+      'اكتب اللي حصل. الرسالة هتتفتح في مشاركة الموبايل وانت تختار تبعتها فين — مفيش حاجة بتتبعت لوحدها.';
+
+  @override
+  String get reportNoteLabel => 'وصف المشكلة';
+
+  @override
+  String get reportNoteHint =>
+      'مثال: لما بفتح المصحف وبضغط على السورة التطبيق بيقفل';
+
+  @override
+  String get reportIncludeLog => 'إرفاق سجل الأخطاء';
+
+  @override
+  String reportIncludeLogSub(int count) {
+    return '$count خطأ مسجل، منقّح من المسارات والرموز';
+  }
+
+  @override
+  String get reportIncludeLogEmpty => 'مفيش أخطاء مسجلة للإرفاق';
+
+  @override
+  String get reportViewLog => 'عرض السجل قبل الإرسال';
+
+  @override
+  String get reportPrepare => 'تجهيز الرسالة للمشاركة';
+
+  @override
+  String get reportBodyTitle => 'بلاغ عن مشكلة في تطبيق الثعلب';
+
+  @override
+  String get reportDescriptionLabel => 'الوصف:';
+
+  @override
+  String get reportNoDescription => '(بدون وصف)';
+
+  @override
+  String get reportDeviceLabel => 'بيانات الجهاز:';
+
+  @override
+  String reportAppVersion(String value) {
+    return 'إصدار التطبيق: $value';
+  }
+
+  @override
+  String reportPlatform(String value) {
+    return 'النظام: $value';
+  }
+
+  @override
+  String reportLocale(String value) {
+    return 'اللغة: $value';
+  }
+
+  @override
+  String get reportLogNotIncluded => '(سجل الأخطاء غير مرفق باختيار المستخدم)';
+
+  @override
+  String get reportSubject => 'بلاغ عن مشكلة — الثعلب';
 }

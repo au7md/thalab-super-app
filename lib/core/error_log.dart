@@ -7,6 +7,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// سجل أخطاء بسيط على الجهاز: آخر [maxEntries] خطأ، من غير أي إرسال لأي مكان.
 /// بيمسك أخطاء الواجهة (FlutterError) والأخطاء غير المتوقعة (PlatformDispatcher)
 /// عشان المستخدم يقدر يشوفها أو يبعتها بنفسه لما يبلّغ عن مشكلة.
+///
+/// الخصوصية: أي نص بيتسجل أو يتعرض أو يتصدّر بيعدّي على [redactSensitive]
+/// الأول، فالمسارات والإحداثيات والرموز وأرقام PIN ما تتخزنش ولا تطلع برة
+/// الجهاز أصلًا. والسجل مستبعد من النسخ الاحتياطي (backup_prefs).
 class ErrorLog {
   ErrorLog._();
 
@@ -14,6 +18,9 @@ class ErrorLog {
 
   static const String _key = 'error_log_v1';
   static const int maxEntries = 50;
+
+  /// العلامة اللي بتتحط مكان أي جزء حساس اتشال.
+  static const String redactedMark = '•••';
 
   bool _installed = false;
 
@@ -35,13 +42,15 @@ class ErrorLog {
     };
   }
 
-  Future<void> record(String message, StackTrace? stack, {String kind = 'error'}) async {
+  Future<void> record(String message, StackTrace? stack,
+      {String kind = 'error'}) async {
     try {
+      final clean = redactSensitive(message);
       final entry = <String, String>{
         't': DateTime.now().toIso8601String(),
         'k': kind,
-        'm': message.length > 2000 ? message.substring(0, 2000) : message,
-        's': _shortStack(stack),
+        'm': clean.length > 2000 ? clean.substring(0, 2000) : clean,
+        's': redactSensitive(_shortStack(stack)),
       };
       final list = await _read();
       list.add(entry);
@@ -55,9 +64,18 @@ class ErrorLog {
     }
   }
 
+  /// الأخطاء الأحدث أولًا، منقّحة دايمًا — حتى اللي اتسجل قبل إضافة
+  /// التنقيح، عشان العرض والمشاركة ما يسرّبوش حاجة قديمة.
   Future<List<Map<String, String>>> entries() async {
     final list = await _read();
-    return list.reversed.toList(growable: false);
+    return list.reversed
+        .map((e) => <String, String>{
+              't': e['t'] ?? '',
+              'k': e['k'] ?? '',
+              'm': redactSensitive(e['m'] ?? ''),
+              's': redactSensitive(e['s'] ?? ''),
+            })
+        .toList(growable: false);
   }
 
   Future<void> clear() async {
@@ -65,11 +83,12 @@ class ErrorLog {
     await prefs.remove(_key);
   }
 
-  /// نص جاهز للمشاركة أو النسخ.
-  Future<String> exportText() async {
+  /// نص جاهز للمشاركة أو النسخ، منقّح. [title] و[emptyText] بييجوا من
+  /// الواجهة مترجمين؛ الافتراضي عربي عشان أي مستدعي قديم يفضل شغال.
+  Future<String> exportText({String? title, String? emptyText}) async {
     final list = await entries();
-    if (list.isEmpty) return 'لا توجد أخطاء مسجلة.';
-    final b = StringBuffer('سجل أخطاء الثعلب (${list.length} خطأ)\n');
+    if (list.isEmpty) return emptyText ?? 'لا توجد أخطاء مسجلة.';
+    final b = StringBuffer('${title ?? 'سجل أخطاء الثعلب'} (${list.length})\n');
     for (final e in list) {
       b.writeln('');
       b.writeln('[${e['t']}] (${e['k']})');
@@ -79,6 +98,88 @@ class ErrorLog {
       }
     }
     return b.toString();
+  }
+
+  /// يشيل الأجزاء الحساسة من نص خطأ قبل ما يتخزن أو يتعرض أو يتشـارك:
+  /// مسارات ملفات الجهاز، روابط file/content، رموز وصول (Bearer/JWT/طويلة)،
+  /// قيم موسومة (password/pin/token/الرقم السري…)، إحداثيات موقع دقيقة،
+  /// بريد إلكتروني، وسلاسل أرقام طويلة (هاتف/بطاقة). بيحافظ على نوع الخطأ
+  /// ووصفه العام عشان السجل يفضل مفيد في التشخيص.
+  ///
+  /// حدّ صريح: ده تنقيح بأنماط، فالنص الحر اللي الاستثناء نفسه حاشره
+  /// (مثلًا محتوى ملاحظة) مايتعرّفش عليه تلقائيًا — عشان كده المستخدم
+  /// بيشوف السجل بنفسه قبل أي مشاركة، ومفيش إرسال تلقائي أبدًا.
+  static String redactSensitive(String input) {
+    if (input.isEmpty) return input;
+    var out = input;
+    // JWT
+    out = out.replaceAll(
+      RegExp(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+'),
+      redactedMark,
+    );
+    // Authorization: Bearer/Basic <token>
+    out = out.replaceAllMapped(
+      RegExp(r'\b(Bearer|Basic)\s+\S+', caseSensitive: false),
+      (m) => '${m[1]} $redactedMark',
+    );
+    // معاملات حساسة في روابط (?token=…&key=…)
+    out = out.replaceAllMapped(
+      RegExp(
+        r'([?&](?:access_token|refresh_token|token|api[_-]?key|key|secret|password|passwd|pin|auth|session|code)=)[^&\s"'
+        "'"
+        r']+',
+        caseSensitive: false,
+      ),
+      (m) => '${m[1]}$redactedMark',
+    );
+    // قيم موسومة بالإنجليزي: password=… / pin: … / vault: …
+    out = out.replaceAllMapped(
+      RegExp(
+        r'\b(password|passwd|pwd|pin|otp|token|secret|api[_-]?key|auth|credential|vault)\b(\s*[:=]\s*)[^\s&,;]+',
+        caseSensitive: false,
+      ),
+      (m) => '${m[1]}${m[2]}$redactedMark',
+    );
+    // قيم موسومة بالعربي وبعدها أرقام: الرقم السري 1234 / كلمة المرور: …
+    out = out.replaceAllMapped(
+      RegExp(
+          r'(الرقم السري|كلمة المرور|كلمة السر|رمز التحقق|رمز الدخول)(\s*[:=]?\s*)[^\s،,;]+'),
+      (m) => '${m[1]}${m[2]}$redactedMark',
+    );
+    // روابط ملفات ومحتوى الجهاز
+    out = out.replaceAll(RegExp(r'(?:file|content)://\S+'), redactedMark);
+    // مسارات مطلقة على الجهاز (اسم الملف نفسه ممكن يكون حساس)
+    out = out.replaceAll(
+      RegExp(
+          r'/(?:data|storage|sdcard|home|Users|private|var|tmp|mnt|emulated)(?:/[^\s:'
+          "'"
+          r'"()\[\]]*)+'),
+      redactedMark,
+    );
+    out = out.replaceAll(RegExp(r'[A-Za-z]:\\[^\s' "'" r'"]+'), redactedMark);
+    // إحداثيات موسومة
+    out = out.replaceAllMapped(
+      RegExp(r'\b(lat|lng|lon|latitude|longitude)(\s*[:=]\s*)-?\d+\.\d+',
+          caseSensitive: false),
+      (m) => '${m[1]}${m[2]}$redactedMark',
+    );
+    // زوج إحداثيات دقيق: 30.044420, 31.235712
+    out = out.replaceAll(
+      RegExp(r'-?\d{1,3}\.\d{4,}\s*,\s*-?\d{1,3}\.\d{4,}'),
+      redactedMark,
+    );
+    // بريد إلكتروني
+    out = out.replaceAll(RegExp(r'[\w.+-]+@[\w-]+\.[\w.]+'), redactedMark);
+    // رموز طويلة مختلطة حروف وأرقام (مفاتيح/بصمات)
+    out = out.replaceAll(
+      RegExp(
+          r'(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}'),
+      redactedMark,
+    );
+    // سلاسل أرقام طويلة، مفصولة أو متصلة (هاتف/بطاقة/حساب)
+    out = out.replaceAll(RegExp(r'(?:\d[ -]?){12,}\d'), redactedMark);
+    out = out.replaceAll(RegExp(r'\b\d{9,}\b'), redactedMark);
+    return out;
   }
 
   Future<List<Map<String, String>>> _read() async {
@@ -102,4 +203,89 @@ class ErrorLog {
     final lines = stack.toString().split('\n');
     return lines.take(8).join('\n');
   }
+}
+
+/// مجموعة أخطاء متطابقة (نفس النوع وأول سطر من الرسالة) لعرض أوضح:
+/// بدل ٢٠ سطر شبه بعض، سطر واحد بعدّاد وآخر وقت حصل فيه.
+class ErrorLogGroup {
+  const ErrorLogGroup({
+    required this.kind,
+    required this.message,
+    required this.stack,
+    required this.count,
+    required this.latestTime,
+    required this.firstTime,
+  });
+
+  final String kind;
+
+  /// رسالة أحدث مرة (منقّحة، زي ما جت من [ErrorLog.entries]).
+  final String message;
+
+  /// تتبّع أحدث مرة فيه تتبّع غير فارغ.
+  final String stack;
+  final int count;
+
+  /// وقت أحدث مرة (ISO كما هو مخزن).
+  final String latestTime;
+
+  /// وقت أول مرة ظهرت في السجل الحالي (ISO).
+  final String firstTime;
+}
+
+/// يجمّع [entries] (الأحدث أولًا كما ترجع من [ErrorLog.entries]) ويرتّب
+/// المجموعات بالأحدث. دالة نقية قابلة للاختبار، من غير تغيير صيغة التخزين.
+List<ErrorLogGroup> groupErrorEntries(List<Map<String, String>> entries) {
+  final order = <String>[];
+  final byKey = <String, _GroupAcc>{};
+  for (final e in entries) {
+    final message = e['m'] ?? '';
+    final firstLine = message.split('\n').first.trim();
+    final key = '${e['k'] ?? ''}\n$firstLine';
+    final acc = byKey[key];
+    if (acc == null) {
+      order.add(key);
+      byKey[key] = _GroupAcc(
+        kind: e['k'] ?? '',
+        message: message,
+        stack: e['s'] ?? '',
+        latestTime: e['t'] ?? '',
+        firstTime: e['t'] ?? '',
+      );
+    } else {
+      acc.count++;
+      acc.firstTime = e['t'] ?? acc.firstTime;
+      if (acc.stack.isEmpty && (e['s'] ?? '').isNotEmpty) {
+        acc.stack = e['s']!;
+      }
+    }
+  }
+  return [
+    for (final key in order)
+      ErrorLogGroup(
+        kind: byKey[key]!.kind,
+        message: byKey[key]!.message,
+        stack: byKey[key]!.stack,
+        count: byKey[key]!.count,
+        latestTime: byKey[key]!.latestTime,
+        firstTime: byKey[key]!.firstTime,
+      ),
+  ];
+}
+
+class _GroupAcc {
+  _GroupAcc({
+    required this.kind,
+    required this.message,
+    required this.stack,
+    required this.latestTime,
+    required this.firstTime,
+  });
+
+  final String kind;
+  final String message;
+  String stack;
+  int count = 1;
+  final String latestTime;
+  String firstTime;
 }
