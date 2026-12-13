@@ -1664,5 +1664,48 @@
   "dateAddLabel": "Add days to the first date (negative to subtract)",
   "dateAddResult": "Resulting date",
   "dateDiffHint": "Whole calendar days, including leap years.",
-  "passwordNotStored": "Generated on your device only; never stored, logged, or backed up."
+  "passwordNotStored": "Generated on your device only; never stored, logged, or backed up.",
+  "videoStudioTitle": "Video editor studio",
+  "videoStudioOpenFailed": "This video could not be opened for editing",
+  "videoStudioNoEdits": "There are no edits to save",
+  "videoStudioTooShort": "The selected duration is too short",
+  "videoStudioProcessing": "Processing video...",
+  "videoStudioExtractingAudio": "Extracting audio...",
+  "videoStudioSaved": "Edited video saved as a new copy in the Thalab album ✓",
+  "videoStudioSaveFailed": "The video could not be saved",
+  "videoStudioAudioSaved": "Audio extracted and saved in the Music section ✓",
+  "videoStudioAudioFailed": "The audio could not be extracted",
+  "videoStudioExportFailed": "The operation could not be completed",
+  "videoStudioExportCancelled": "Export cancelled",
+  "videoStudioDiscardTitle": "Discard edits?",
+  "videoStudioDiscardBody": "You have unsaved edits that will be lost if you leave now.",
+  "videoStudioKeepEditing": "Keep editing",
+  "videoStudioDiscard": "Discard",
+  "videoStudioPreparing": "Preparing...",
+  "videoStudioPause": "Pause",
+  "videoStudioPlay": "Play",
+  "videoStudioRestartSelection": "Restart from selection start",
+  "videoStudioTrimTab": "Trim",
+  "videoStudioCropTab": "Crop",
+  "videoStudioStart": "Start",
+  "videoStudioEnd": "End",
+  "videoStudioDuration": "Duration: {time}",
+  "@videoStudioDuration": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "00:12"
+      }
+    }
+  },
+  "videoStudioExtractAudio": "Extract audio (from selected part)",
+  "videoStudioResetFrame": "Reset frame",
+  "videoStudioRotateLeft": "Rotate left",
+  "videoStudioRotateRight": "Rotate right",
+  "videoStudioFlipHorizontal": "Flip horizontally",
+  "videoStudioAspectFree": "Free",
+  "videoStudioAspectOriginal": "Original",
+  "videoStudioTrimStartHandle": "Trim start handle",
+  "videoStudioTrimEndHandle": "Trim end handle",
+  "videoStudioExportProgress": "Export progress"
 }

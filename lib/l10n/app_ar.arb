@@ -2681,5 +2681,48 @@
   "dateAddLabel": "أضف أيامًا للتاريخ الأول (سالب للطرح)",
   "dateAddResult": "التاريخ الناتج",
   "dateDiffHint": "الفرق أيام تقويمية كاملة، ويشمل أثر السنوات الكبيسة.",
-  "passwordNotStored": "تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية."
+  "passwordNotStored": "تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.",
+  "videoStudioTitle": "استوديو تحرير الفيديو",
+  "videoStudioOpenFailed": "تعذّر فتح هذا الفيديو للتحرير",
+  "videoStudioNoEdits": "لا توجد تعديلات لحفظها",
+  "videoStudioTooShort": "المدة المحددة قصيرة جدًا",
+  "videoStudioProcessing": "جاري معالجة الفيديو...",
+  "videoStudioExtractingAudio": "جاري استخراج الصوت...",
+  "videoStudioSaved": "تم حفظ الفيديو المعدّل كنسخة جديدة في ألبوم Thalab ✓",
+  "videoStudioSaveFailed": "تعذّر حفظ الفيديو",
+  "videoStudioAudioSaved": "تم استخراج الصوت وحفظه في قسم الموسيقى ✓",
+  "videoStudioAudioFailed": "تعذّر استخراج الصوت",
+  "videoStudioExportFailed": "تعذّر إتمام العملية",
+  "videoStudioExportCancelled": "تم إلغاء التصدير",
+  "videoStudioDiscardTitle": "تجاهل التعديلات؟",
+  "videoStudioDiscardBody": "لديك تعديلات غير محفوظة وستضيع لو خرجت الآن.",
+  "videoStudioKeepEditing": "متابعة التعديل",
+  "videoStudioDiscard": "تجاهل",
+  "videoStudioPreparing": "يتم التحضير...",
+  "videoStudioPause": "إيقاف مؤقت",
+  "videoStudioPlay": "تشغيل",
+  "videoStudioRestartSelection": "إعادة من بداية التحديد",
+  "videoStudioTrimTab": "قص المدة",
+  "videoStudioCropTab": "قص الأطراف",
+  "videoStudioStart": "البداية",
+  "videoStudioEnd": "النهاية",
+  "videoStudioDuration": "المدة: {time}",
+  "@videoStudioDuration": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "00:12"
+      }
+    }
+  },
+  "videoStudioExtractAudio": "استخراج الصوت (من الجزء المحدد)",
+  "videoStudioResetFrame": "إعادة الإطار",
+  "videoStudioRotateLeft": "تدوير لليسار",
+  "videoStudioRotateRight": "تدوير لليمين",
+  "videoStudioFlipHorizontal": "قلب أفقي",
+  "videoStudioAspectFree": "حر",
+  "videoStudioAspectOriginal": "أصلي",
+  "videoStudioTrimStartHandle": "مقبض بداية القص",
+  "videoStudioTrimEndHandle": "مقبض نهاية القص",
+  "videoStudioExportProgress": "تقدم التصدير"
 }
