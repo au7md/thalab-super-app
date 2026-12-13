@@ -2035,5 +2035,227 @@
         "type": "String"
       }
     }
-  }
+  },
+  "commonAdd": "إضافة",
+  "studentsTitle": "ركن الطلاب المتكامل",
+  "studentsPomodoroTooltip": "مؤقت المذاكرة (بومودورو)",
+  "studentsTabGoals": "الأهداف",
+  "studentsTabSchedule": "الجدول",
+  "studentsTabGpa": "حاسبة GPA",
+  "studentsTabCards": "بطاقات المراجعة",
+  "studentsAddSubject": "إضافة مادة",
+  "studentsSubjectNameHint": "اسم المادة (مثال: GIS، مساحة مستوية)",
+  "studentsTargetHours": "الساعات المستهدفة",
+  "studentsAddExam": "إضافة امتحان",
+  "studentsExamNameHint": "اسم المادة / الامتحان",
+  "studentsPickDate": "اختر التاريخ",
+  "studentsUpcomingExams": "الامتحانات القادمة",
+  "studentsPastExams": "امتحانات سابقة",
+  "studentsNoExams": "لا توجد امتحانات مسجلة",
+  "studentsDeleteExam": "حذف الامتحان",
+  "studentsExamToday": "اليوم",
+  "studentsExamTomorrow": "غدًا",
+  "studentsDaysUnit": "يوم",
+  "studentsExamInDays": "بعد {days} يوم",
+  "@studentsExamInDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsEmptyTitle": "ابدأ رحلتك الدراسية 📚",
+  "studentsEmptySubtitle": "أضف موادك وحدّد ساعات المذاكرة المستهدفة، واربطها بمؤقت بومودورو مباشرة.",
+  "studentsDeleteSubject": "حذف المادة",
+  "studentsDeleteSubjectTitle": "حذف المادة؟",
+  "studentsDeleteSubjectBody": "سيُحذف تقدم «{name}» نهائياً.",
+  "@studentsDeleteSubjectBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsDoneOfTarget": "تم {done} من {target} ساعة",
+  "@studentsDoneOfTarget": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsMinus30": "إنقاص 30 دقيقة",
+  "studentsPlus30": "إضافة 30 دقيقة",
+  "studentsStartFocus": "ابدأ جلسة تركيز لهذه المادة",
+  "studentsMinutesShort": "{value} د",
+  "@studentsMinutesShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsHoursShort": "{value} س",
+  "@studentsHoursShort": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsHoursMinutesShort": "{hours} س {minutes} د",
+  "@studentsHoursMinutesShort": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsDaySat": "السبت",
+  "studentsDaySun": "الأحد",
+  "studentsDayMon": "الإثنين",
+  "studentsDayTue": "الثلاثاء",
+  "studentsDayWed": "الأربعاء",
+  "studentsDayThu": "الخميس",
+  "studentsDayFri": "الجمعة",
+  "studentsScheduleHint": "أضف حصة أو مهمة ليوم {day}... (اكتب الوقت أولًا مثل 09:00 للترتيب)",
+  "@studentsScheduleHint": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsAddTask": "إضافة المهمة",
+  "studentsNoTasksDay": "لا توجد مهام ليوم {day}",
+  "@studentsNoTasksDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsNoTasksSubtitle": "أضف حصصك ومهامك واتابعها يوماً بيوم.",
+  "studentsDeleteTask": "حذف المهمة",
+  "studentsGpaSemester": "معدل هذا الفصل (GPA)",
+  "studentsGpaCumulative": "المعدل التراكمي المتوقع",
+  "studentsGpaSemesterCredits": "{credits} ساعة في هذا الفصل",
+  "@studentsGpaSemesterCredits": {
+    "placeholders": {
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsGpaSemesterPart": "فصل: {gpa}",
+  "@studentsGpaSemesterPart": {
+    "placeholders": {
+      "gpa": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsGpaPrevTitle": "المعدل السابق (اختياري، لحساب التراكمي)",
+  "studentsGpaPrevCredits": "الساعات المكتسبة سابقاً",
+  "studentsGpaPrevValue": "معدلك السابق",
+  "studentsGpaPrevInvalid": "أدخل ساعات أكبر من صفر ومعدلًا بين 0 و4 ليُحسب التراكمي.",
+  "studentsGpaCourseName": "اسم المادة",
+  "studentsGpaCourseFallback": "مادة {number}",
+  "@studentsGpaCourseFallback": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsGpaCreditsUnit": "{credits} س",
+  "@studentsGpaCreditsUnit": {
+    "placeholders": {
+      "credits": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsGpaCreditsLabel": "الساعات المعتمدة",
+  "studentsGpaGradeLabel": "التقدير",
+  "studentsGpaAddCourse": "إضافة مادة",
+  "studentsGpaNote": "المعدل يُحفظ تلقائياً على جهازك. التراكمي = (المعدل السابق × ساعاته + معدل الفصل × ساعاته) ÷ إجمالي الساعات. سلّم التقدير من 4.0.",
+  "studentsCardsEmptyTitle": "لا بطاقات بعد",
+  "studentsCardsEmptySubtitle": "أضف بطاقة بسؤال وجوابه، وراجعها بقلبها حتى تحفظها.",
+  "studentsCardsAdd": "إضافة بطاقة",
+  "studentsCardsFront": "الوجه (السؤال)",
+  "studentsCardsBack": "الظهر (الجواب)",
+  "studentsCardsKnownCount": "تعرف {known} من {total} بطاقة",
+  "@studentsCardsKnownCount": {
+    "placeholders": {
+      "known": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsCardsStudy": "ابدأ المراجعة",
+  "studentsCardsShuffle": "خلط البطاقات",
+  "studentsCardsFlipHint": "اضغط لقلب البطاقة",
+  "studentsCardsShowAnswer": "إظهار الجواب",
+  "studentsCardsShowQuestion": "إظهار السؤال",
+  "studentsCardsKnow": "أعرفها ✓",
+  "studentsCardsDontKnow": "لا أعرفها بعد",
+  "studentsCardsNext": "البطاقة التالية",
+  "studentsCardsPrev": "البطاقة السابقة",
+  "studentsCardsPosition": "بطاقة {current} من {total}",
+  "@studentsCardsPosition": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "studentsCardsDelete": "حذف البطاقة",
+  "studentsCardsKnownBadge": "محفوظة",
+  "studentsCardsResetKnown": "إعادة تعيين «أعرفها»",
+  "habitsTitle": "متتبع العادات والمهام",
+  "habitsTodayProgress": "إنجاز اليوم",
+  "habitsDoneOfTotal": "{done} من {total}",
+  "@habitsDoneOfTotal": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsAddHint": "أضف عادة جديدة...",
+  "habitsAdd": "إضافة العادة",
+  "habitsDelete": "حذف العادة",
+  "habitsGo": "انتقل",
+  "habitsGoAdhkar": "انتقل إلى الأذكار",
+  "habitsGoQuran": "انتقل إلى المصحف",
+  "habitsGoPomodoro": "انتقل إلى مؤقت التركيز",
+  "habitsEmptyTitle": "لا عادات بعد",
+  "habitsEmptySubtitle": "أضف عادة صغيرة وكررها كل يوم؛ تُصفَّر القائمة مع بداية يوم جديد ويبقى سجلّك.",
+  "habitsStreak": "سلسلة {days} يوم",
+  "@habitsStreak": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsStreakNone": "لا سلسلة بعد — أنجز عادة اليوم لتبدأ",
+  "habitsLast7": "آخر 7 أيام",
+  "habitsAutoNote": "عادات القرآن والأذكار والتركيز تكتمل تلقائيًا عند فعلها فعلًا من أقسامها. لا تذكيرات مجدولة للعادات حاليًا."
 }

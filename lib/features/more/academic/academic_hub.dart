@@ -1,21 +1,28 @@
 import 'dart:convert';
+import 'dart:math';
 
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 import '../../../core/app_routes.dart';
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/fox_mascot.dart';
 import '../../../core/haptics.dart';
+import '../../../core/motion.dart';
+import '../../../core/study_habits_logic.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
+import '../../../l10n/app_localizations.dart';
 import '../focus/pomodoro_screen.dart';
 
-/// ركن الطلاب: الأهداف (مواد + امتحانات بعدّ تنازلي)، جدول، وحاسبة GPA محفوظة.
+/// ركن الطلاب: أهداف (مواد + امتحانات بعدّ تقويمي)، جدول أسبوعي،
+/// حاسبة GPA محفوظة، وبطاقات مراجعة. كل قراءة تخزين محصّنة في
+/// study_habits_logic، والنصوص كلها من ARB (عربي/إنجليزي).
 class StudentHubScreen extends StatefulWidget {
   const StudentHubScreen({super.key});
 
@@ -30,7 +37,7 @@ class _StudentHubScreenState extends State<StudentHubScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
     ThalabHubService.instance.init();
   }
 
@@ -42,26 +49,41 @@ class _StudentHubScreenState extends State<StudentHubScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('ركن الطلاب المتكامل'),
+        title: Text(l10n.studentsTitle),
         actions: [
           IconButton(
-            tooltip: 'مؤقت المذاكرة (بومودورو)',
+            tooltip: l10n.studentsPomodoroTooltip,
             icon: Icon(Icons.timer_rounded, color: ThalabTheme.foxOrange),
             onPressed: () => AppRoutes.push(context, AppRoute.pomodoro),
           ),
         ],
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
           labelColor: ThalabTheme.foxOrange,
           unselectedLabelColor: ThalabTheme.mutedSlate,
           indicatorColor: ThalabTheme.foxOrange,
-          tabs: const [
-            Tab(icon: Icon(Icons.track_changes_rounded), text: 'الأهداف'),
-            Tab(icon: Icon(Icons.calendar_view_week_rounded), text: 'الجدول'),
-            Tab(icon: Icon(Icons.calculate_rounded), text: 'حاسبة GPA'),
+          tabs: [
+            Tab(
+              icon: const Icon(Icons.track_changes_rounded),
+              text: l10n.studentsTabGoals,
+            ),
+            Tab(
+              icon: const Icon(Icons.calendar_view_week_rounded),
+              text: l10n.studentsTabSchedule,
+            ),
+            Tab(
+              icon: const Icon(Icons.calculate_rounded),
+              text: l10n.studentsTabGpa,
+            ),
+            Tab(
+              icon: const Icon(Icons.style_rounded),
+              text: l10n.studentsTabCards,
+            ),
           ],
         ),
       ),
@@ -71,18 +93,19 @@ class _StudentHubScreenState extends State<StudentHubScreen>
           _StudyGoalsTab(),
           _StudyScheduleTab(),
           _GpaCalculatorTab(),
+          _FlashcardsTab(),
         ],
       ),
     );
   }
 }
 
-String formatStudyMinutes(int totalMin) {
+String formatStudyMinutes(AppLocalizations l10n, int totalMin) {
   final h = totalMin ~/ 60;
   final m = totalMin % 60;
-  if (h == 0) return '$m د';
-  if (m == 0) return '$h س';
-  return '$h س $m د';
+  if (h == 0) return l10n.studentsMinutesShort('$m');
+  if (m == 0) return l10n.studentsHoursShort('$h');
+  return l10n.studentsHoursMinutesShort('$h', '$m');
 }
 
 // =========================================================================
@@ -107,16 +130,10 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
 
   Future<void> _loadExams() async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('thalab_exams_json');
-    if (raw != null && raw.isNotEmpty && mounted) {
-      setState(() {
-        _exams = List<Map<String, dynamic>>.from(
-          (jsonDecode(raw) as List).map(
-            (e) => Map<String, dynamic>.from(e as Map),
-          ),
-        );
-      });
-    }
+    // محصّن: تاريخ/اسم تالف يُسقَط وحده بدل إيقاع التبويب أو ظهور
+    // امتحان وهمي «اليوم».
+    final exams = parseExams(prefs.getString('thalab_exams_json'));
+    if (mounted) setState(() => _exams = exams);
   }
 
   Future<void> _saveExams() async {
@@ -124,42 +141,35 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
     await prefs.setString('thalab_exams_json', jsonEncode(_exams));
   }
 
-  int _daysLeft(String iso) {
-    final d = DateTime.tryParse(iso);
-    if (d == null) return 0;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    return (DateTime(d.year, d.month, d.day).difference(today).inHours / 24).round();
-  }
-
   void _addSubjectDialog() {
+    final l10n = AppLocalizations.of(context);
     final nameCtrl = TextEditingController();
     final targetCtrl = TextEditingController(text: '10');
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('إضافة مادة'),
+        title: Text(l10n.studentsAddSubject),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: nameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'اسم المادة (مثال: GIS، مساحة مستوية)',
+              decoration: InputDecoration(
+                labelText: l10n.studentsSubjectNameHint,
               ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: targetCtrl,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'الساعات المستهدفة'),
+              decoration: InputDecoration(labelText: l10n.studentsTargetHours),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
+            child: Text(l10n.commonCancel),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -168,12 +178,13 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
             ),
             onPressed: () async {
               final name = nameCtrl.text.trim();
-              final target = int.tryParse(targetCtrl.text.trim()) ?? 10;
+              final target =
+                  parseLocalizedNumber(targetCtrl.text)?.round() ?? 10;
               if (name.isEmpty) return;
               await _hub.addSubject(name, target);
               if (ctx.mounted) Navigator.pop(ctx);
             },
-            child: const Text('إضافة'),
+            child: Text(l10n.commonAdd),
           ),
         ],
       ),
@@ -181,20 +192,21 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
   }
 
   void _addExamDialog() {
+    final l10n = AppLocalizations.of(context);
     final nameCtrl = TextEditingController();
     DateTime? picked;
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setD) => AlertDialog(
-          title: const Text('إضافة امتحان'),
+          title: Text(l10n.studentsAddExam),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'اسم المادة / الامتحان',
+                decoration: InputDecoration(
+                  labelText: l10n.studentsExamNameHint,
                 ),
               ),
               const SizedBox(height: 10),
@@ -202,7 +214,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
                 icon: const Icon(Icons.calendar_month_rounded),
                 label: Text(
                   picked == null
-                      ? 'اختر التاريخ'
+                      ? l10n.studentsPickDate
                       : '${picked!.year}/${picked!.month}/${picked!.day}',
                 ),
                 onPressed: () async {
@@ -221,7 +233,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('إلغاء'),
+              child: Text(l10n.commonCancel),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -247,7 +259,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
                 await _saveExams();
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('حفظ'),
+              child: Text(l10n.commonSave),
             ),
           ],
         ),
@@ -256,9 +268,17 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
   }
 
   Widget _examsSection(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final primary = Theme.of(context).colorScheme.primary;
+    final now = DateTime.now();
     final upcoming = _exams
-        .where((e) => _daysLeft('${e['date']}') >= 0)
+        .where((e) => (examDaysLeft('${e['date']}', now) ?? -1) >= 0)
+        .toList();
+    // السابقة كانت تختفي للأبد بلا حذف ممكن؛ تظهر الآن بقسمها.
+    final past = _exams
+        .where((e) => (examDaysLeft('${e['date']}', now) ?? 0) < 0)
+        .toList()
+        .reversed
         .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,15 +287,18 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
           children: [
             Icon(Icons.event_note_rounded, color: primary, size: 20),
             const SizedBox(width: 6),
-            const Text(
-              'الامتحانات القادمة',
-              style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5),
+            Text(
+              l10n.studentsUpcomingExams,
+              style: const TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 14.5,
+              ),
             ),
             const Spacer(),
             TextButton.icon(
               onPressed: _addExamDialog,
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('إضافة'),
+              label: Text(l10n.commonAdd),
             ),
           ],
         ),
@@ -283,81 +306,133 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
-              'لا توجد امتحانات مسجلة',
+              l10n.studentsNoExams,
               style: TextStyle(color: thalabMuted(context), fontSize: 12),
             ),
           ),
-        for (final e in _exams)
-          if (_daysLeft('${e['date']}') >= 0)
-            Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Theme.of(context).dividerColor),
-              ),
-              child: Row(
-                children: [
-                  _daysBadge(_daysLeft('${e['date']}')),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      '${e['name']}',
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'حذف الامتحان',
-                    icon: const Icon(
-                      Icons.delete_outline_rounded,
-                      color: Colors.redAccent,
-                      size: 20,
-                    ),
-                    onPressed: () async {
-                      setState(() => _exams.remove(e));
-                      await _saveExams();
-                    },
-                  ),
-                ],
-              ),
+        for (final e in upcoming) _examRow(context, e, now),
+        if (past.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            l10n.studentsPastExams,
+            style: TextStyle(
+              color: thalabMuted(context),
+              fontWeight: FontWeight.w800,
+              fontSize: 13,
             ),
+          ),
+          const SizedBox(height: 6),
+          for (final e in past) _examRow(context, e, now),
+        ],
       ],
     );
   }
 
-  Widget _daysBadge(int days) {
-    final color = days <= 3
+  Widget _examRow(BuildContext context, Map<String, dynamic> e, DateTime now) {
+    final l10n = AppLocalizations.of(context);
+    final days = examDaysLeft('${e['date']}', now) ?? 0;
+    final d = DateTime.tryParse('${e['date']}');
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: Row(
+        children: [
+          _daysBadge(context, days),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${e['name']}',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                if (d != null)
+                  Text(
+                    '${d.year}/${d.month}/${d.day}',
+                    style: TextStyle(
+                      color: thalabMuted(context),
+                      fontSize: 11.5,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.studentsDeleteExam,
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: Colors.redAccent,
+              size: 20,
+            ),
+            onPressed: () async {
+              setState(() => _exams.remove(e));
+              await _saveExams();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _daysBadge(BuildContext context, int days) {
+    final l10n = AppLocalizations.of(context);
+    final color = days < 0
+        ? thalabMuted(context)
+        : days <= 3
         ? Colors.redAccent
         : days <= 10
         ? Colors.orange
         : ThalabTheme.foxOrange;
-    return Container(
-      width: 58,
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        children: [
-          Text(
-            days == 0 ? 'اليوم' : '$days',
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.w900,
-              fontSize: 16,
-            ),
+    final label = days == 0
+        ? l10n.studentsExamToday
+        : days == 1
+        ? l10n.studentsExamTomorrow
+        : l10n.studentsExamInDays('$days');
+    return Semantics(
+      label: label,
+      child: ExcludeSemantics(
+        child: Container(
+          width: 58,
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(14),
           ),
-          if (days != 0)
-            Text('يوم', style: TextStyle(color: color, fontSize: 10)),
-        ],
+          child: Column(
+            children: [
+              Text(
+                days == 0
+                    ? l10n.studentsExamToday
+                    : days == 1
+                    ? l10n.studentsExamTomorrow
+                    : '$days',
+                style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 16,
+                ),
+              ),
+              if (days > 1)
+                Text(
+                  l10n.studentsDaysUnit,
+                  style: TextStyle(color: color, fontSize: 10),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AnimatedBuilder(
       animation: _hub,
       builder: (context, _) {
@@ -369,7 +444,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
             foregroundColor: ThalabTheme.onAccent,
             onPressed: _addSubjectDialog,
             icon: const Icon(Icons.add_rounded),
-            label: const Text('إضافة مادة'),
+            label: Text(l10n.studentsAddSubject),
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
@@ -377,10 +452,10 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
               _examsSection(context),
               const SizedBox(height: 10),
               if (subjects.isEmpty)
-                const FoxEmptyState(
+                FoxEmptyState(
                   mood: FoxMood.studying,
-                  title: 'ابدأ رحلتك الدراسية 📚',
-                  subtitle: 'أضف موادك وحدّد ساعات المذاكرة المستهدفة، واربطها بمؤقت بومودورو مباشرة.',
+                  title: l10n.studentsEmptyTitle,
+                  subtitle: l10n.studentsEmptySubtitle,
                 )
               else
                 for (var i = 0; i < subjects.length; i++) ...[
@@ -395,10 +470,14 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
   }
 
   Widget _subjectCard(BuildContext context, int i, Map<String, dynamic> sub) {
-    final name = sub['name'] as String;
-    final targetHours = (sub['target'] as int).clamp(1, 300);
+    final l10n = AppLocalizations.of(context);
+    final name = '${sub['name'] ?? ''}';
+    final targetHours = ((sub['target'] as num?)?.toInt() ?? 10).clamp(1, 300);
     final targetMin = targetHours * 60;
-    final doneMin = ((sub['doneMinutes'] as int?) ?? 0).clamp(0, targetMin);
+    final doneMin = ((sub['doneMinutes'] as num?)?.toInt() ?? 0).clamp(
+      0,
+      targetMin,
+    );
     final pct = (doneMin / targetMin).clamp(0.0, 1.0);
 
     return Container(
@@ -430,7 +509,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
                 ),
               ),
               IconButton(
-                tooltip: 'حذف المادة',
+                tooltip: l10n.studentsDeleteSubject,
                 icon: const Icon(
                   Icons.delete_outline_rounded,
                   color: Colors.redAccent,
@@ -440,13 +519,19 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
               ),
             ],
           ),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: pct,
-              minHeight: 8,
-              backgroundColor: Theme.of(context).dividerColor,
-              color: ThalabTheme.foxOrange,
+          Semantics(
+            label:
+                '$name ${(pct * 100).round()}% — ${l10n.studentsDoneOfTarget(formatStudyMinutes(l10n, doneMin), '$targetHours')}',
+            child: ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: pct,
+                  minHeight: 8,
+                  backgroundColor: Theme.of(context).dividerColor,
+                  color: ThalabTheme.foxOrange,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -454,13 +539,16 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'تم ${formatStudyMinutes(doneMin)} من $targetHours ساعة',
+                l10n.studentsDoneOfTarget(
+                  formatStudyMinutes(l10n, doneMin),
+                  '$targetHours',
+                ),
                 style: TextStyle(color: thalabMuted(context), fontSize: 12),
               ),
               Row(
                 children: [
                   IconButton(
-                    tooltip: 'إنقاص 30 دقيقة',
+                    tooltip: l10n.studentsMinus30,
                     icon: const Icon(
                       Icons.remove_circle_outline_rounded,
                       color: ThalabTheme.mutedSlate,
@@ -472,7 +560,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
                     },
                   ),
                   IconButton(
-                    tooltip: 'إضافة 30 دقيقة',
+                    tooltip: l10n.studentsPlus30,
                     icon: Icon(
                       Icons.add_circle_rounded,
                       color: ThalabTheme.foxOrange,
@@ -493,7 +581,9 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: ThalabTheme.foxOrange,
-                side: BorderSide(color: ThalabTheme.foxOrange.withValues(alpha: 0.5)),
+                side: BorderSide(
+                  color: ThalabTheme.foxOrange.withValues(alpha: 0.5),
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -505,9 +595,12 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
                 ),
               ),
               icon: const Icon(Icons.play_circle_fill_rounded, size: 18),
-              label: const Text(
-                'ابدأ جلسة تركيز لهذه المادة',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+              label: Text(
+                l10n.studentsStartFocus,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12.5,
+                ),
               ),
             ),
           ),
@@ -517,20 +610,21 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
   }
 
   Future<void> _confirmRemoveSubject(int i, String name) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف المادة؟'),
-        content: Text('سيُحذف تقدم «$name» نهائياً.'),
+        title: Text(l10n.studentsDeleteSubjectTitle),
+        content: Text(l10n.studentsDeleteSubjectBody(name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('إلغاء'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -540,8 +634,19 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
 }
 
 // =========================================================================
-// 2. الجدول الأسبوعي (الأسبوع يبدأ بالسبت، والمهام تُرتَّب بالوقت المكتوب)
+// 2. الجدول الأسبوعي (يبدأ بالسبت؛ المفاتيح رمزية ثابتة، والمهام ذات
+//    الوقت المكتوب أولًا مرتّبة بوقتها)
 // =========================================================================
+String scheduleDayLabel(AppLocalizations l10n, String code) => switch (code) {
+  'sat' => l10n.studentsDaySat,
+  'sun' => l10n.studentsDaySun,
+  'mon' => l10n.studentsDayMon,
+  'tue' => l10n.studentsDayTue,
+  'wed' => l10n.studentsDayWed,
+  'thu' => l10n.studentsDayThu,
+  _ => l10n.studentsDayFri,
+};
+
 class _StudyScheduleTab extends StatefulWidget {
   const _StudyScheduleTab();
 
@@ -551,31 +656,8 @@ class _StudyScheduleTab extends StatefulWidget {
 
 class _StudyScheduleTabState extends State<_StudyScheduleTab> {
   final _hub = ThalabHubService.instance;
-  static const _days = [
-    'السبت',
-    'الأحد',
-    'الإثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-  ];
-  String _selectedDay = _todayArabicDay();
+  String _selectedDay = scheduleDayCodeForWeekday(DateTime.now().weekday);
   final TextEditingController _taskCtrl = TextEditingController();
-
-  static String _todayArabicDay() {
-    // Dart: Monday=1 ... Sunday=7 → نحوّل لترتيب الأسبوع (السبت أولاً)
-    const map = {
-      6: 'السبت',
-      7: 'الأحد',
-      1: 'الإثنين',
-      2: 'الثلاثاء',
-      3: 'الأربعاء',
-      4: 'الخميس',
-      5: 'الجمعة',
-    };
-    return map[DateTime.now().weekday] ?? 'السبت';
-  }
 
   @override
   void dispose() {
@@ -593,11 +675,13 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final primary = Theme.of(context).colorScheme.primary;
     return AnimatedBuilder(
       animation: _hub,
       builder: (context, _) {
         final dayTasks = _hub.schedule[_selectedDay] ?? [];
+        final selectedLabel = scheduleDayLabel(l10n, _selectedDay);
         return Column(
           children: [
             SizedBox(
@@ -608,14 +692,15 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
                   vertical: 8,
                 ),
                 scrollDirection: Axis.horizontal,
-                itemCount: _days.length,
+                itemCount: scheduleDayCodes.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (ctx, i) {
-                  final d = _days[i];
-                  final active = d == _selectedDay;
-                  final count = (_hub.schedule[d] ?? []).length;
+                  final code = scheduleDayCodes[i];
+                  final label = scheduleDayLabel(l10n, code);
+                  final active = code == _selectedDay;
+                  final count = (_hub.schedule[code] ?? []).length;
                   return ChoiceChip(
-                    label: Text(count == 0 ? d : '$d ($count)'),
+                    label: Text(count == 0 ? label : '$label ($count)'),
                     selected: active,
                     showCheckmark: false,
                     selectedColor: ThalabTheme.foxOrange,
@@ -625,7 +710,7 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
                           : Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
                     ),
-                    onSelected: (_) => setState(() => _selectedDay = d),
+                    onSelected: (_) => setState(() => _selectedDay = code),
                   );
                 },
               ),
@@ -640,7 +725,7 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _addTask(),
                       decoration: InputDecoration(
-                        hintText: 'أضف حصة أو مهمة ليوم $_selectedDay...',
+                        hintText: l10n.studentsScheduleHint(selectedLabel),
                         filled: true,
                         fillColor: Theme.of(context).cardColor,
                         border: OutlineInputBorder(
@@ -654,7 +739,7 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
                   ),
                   const SizedBox(width: 8),
                   IconButton.filled(
-                    tooltip: 'إضافة المهمة',
+                    tooltip: l10n.studentsAddTask,
                     style: IconButton.styleFrom(backgroundColor: primary),
                     onPressed: _addTask,
                     icon: const Icon(Icons.add_rounded, color: Colors.white),
@@ -667,8 +752,8 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
                   ? Center(
                       child: FoxEmptyState(
                         mood: FoxMood.idle,
-                        title: 'لا توجد مهام ليوم $_selectedDay',
-                        subtitle: 'أضف حصصك ومهامك واتابعها يوماً بيوم.',
+                        title: l10n.studentsNoTasksDay(selectedLabel),
+                        subtitle: l10n.studentsNoTasksSubtitle,
                       ),
                     )
                   : ListView.separated(
@@ -704,7 +789,7 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
                               ),
                             ),
                             IconButton(
-                              tooltip: 'حذف المهمة',
+                              tooltip: l10n.studentsDeleteTask,
                               icon: const Icon(
                                 Icons.delete_outline_rounded,
                                 color: Colors.redAccent,
@@ -751,9 +836,9 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
   static const _kCourses = 'thalab_gpa_courses_v2';
   static const _kPrev = 'thalab_gpa_prev_v1';
 
-  final List<Map<String, dynamic>> _courses = [
-    {'name': 'مادة 1', 'credits': 3, 'grade': 4.0},
-    {'name': 'مادة 2', 'credits': 3, 'grade': 3.7},
+  List<Map<String, dynamic>> _courses = [
+    {'name': '', 'credits': 3, 'grade': 4.0},
+    {'name': '', 'credits': 3, 'grade': 3.7},
   ];
   final _prevCreditsCtrl = TextEditingController();
   final _prevGpaCtrl = TextEditingController();
@@ -772,29 +857,21 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
     super.dispose();
   }
 
+  static String _trimNum(double v) =>
+      v == v.roundToDouble() ? '${v.toInt()}' : '$v';
+
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_kCourses);
-    final prev = prefs.getString(_kPrev);
     if (raw != null && raw.isNotEmpty) {
-      final list = (jsonDecode(raw) as List)
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .map(
-            (c) => {
-              'name': c['name'],
-              'credits': (c['credits'] as num).toInt(),
-              'grade': (c['grade'] as num).toDouble(),
-            },
-          )
-          .toList();
-      _courses
-        ..clear()
-        ..addAll(list);
+      // محصّن: قيمة مشوّهة لا توقّع التبويب، وساعات خارج 1..6
+      // لا تكسر قائمة الاختيار.
+      _courses = parseGpaCourses(raw);
     }
-    if (prev != null && prev.isNotEmpty) {
-      final p = Map<String, dynamic>.from(jsonDecode(prev) as Map);
-      _prevCreditsCtrl.text = '${p['credits'] ?? ''}';
-      _prevGpaCtrl.text = '${p['gpa'] ?? ''}';
+    final prev = parsePrevGpa(prefs.getString(_kPrev));
+    if (prev != null) {
+      _prevCreditsCtrl.text = _trimNum(prev.credits);
+      _prevGpaCtrl.text = _trimNum(prev.gpa);
     }
     if (mounted) setState(() => _loaded = true);
   }
@@ -805,8 +882,8 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
     await prefs.setString(
       _kPrev,
       jsonEncode({
-        'credits': double.tryParse(_prevCreditsCtrl.text.trim()) ?? 0,
-        'gpa': double.tryParse(_prevGpaCtrl.text.trim()) ?? 0,
+        'credits': parseLocalizedNumber(_prevCreditsCtrl.text) ?? 0,
+        'gpa': parseLocalizedNumber(_prevGpaCtrl.text) ?? 0,
       }),
     );
   }
@@ -816,33 +893,26 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
     _save();
   }
 
-  ({double semester, int credits}) get _semester {
-    double points = 0;
-    int credits = 0;
-    for (final c in _courses) {
-      final cr = c['credits'] as int;
-      points += cr * (c['grade'] as double);
-      credits += cr;
-    }
-    return (semester: credits == 0 ? 0.0 : points / credits, credits: credits);
-  }
-
-  double? get _cumulative {
-    final prevCr = double.tryParse(_prevCreditsCtrl.text.trim());
-    final prevGpa = double.tryParse(_prevGpaCtrl.text.trim());
-    final s = _semester;
-    if (prevCr == null || prevGpa == null || prevCr <= 0) return null;
-    final totalCr = prevCr + s.credits;
-    if (totalCr == 0) return null;
-    return (prevCr * prevGpa + s.credits * s.semester) / totalCr;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     if (!_loaded) return const Center(child: CircularProgressIndicator());
-    final s = _semester;
-    final cum = _cumulative;
+    final s = semesterGpa(_courses);
+    final prevCredits = parseLocalizedNumber(_prevCreditsCtrl.text);
+    final prevGpa = parseLocalizedNumber(_prevGpaCtrl.text);
+    final cum = cumulativeGpa(
+      prevCredits: prevCredits,
+      prevGpa: prevGpa,
+      semesterCredits: s.credits,
+      semesterGpaValue: s.gpa,
+    );
+    // تنبيه صادق بدل رقم مستحيل: كتب شيئًا في السابق ولا يصلح للحساب.
+    final prevInvalid =
+        (_prevCreditsCtrl.text.trim().isNotEmpty ||
+            _prevGpaCtrl.text.trim().isNotEmpty) &&
+        cum == null;
     final primary = Theme.of(context).colorScheme.primary;
+    final shown = cum ?? s.gpa;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -859,13 +929,13 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
             children: [
               Text(
                 cum == null
-                    ? 'معدل هذا الفصل (GPA)'
-                    : 'المعدل التراكمي المتوقع',
+                    ? l10n.studentsGpaSemester
+                    : l10n.studentsGpaCumulative,
                 style: const TextStyle(color: Colors.white70, fontSize: 13),
               ),
               const SizedBox(height: 6),
               Text(
-                (cum ?? s.semester).toStringAsFixed(2),
+                shown == null ? '—' : shown.toStringAsFixed(2),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 40,
@@ -874,8 +944,10 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
               ),
               const SizedBox(height: 4),
               Text(
-                '${s.credits} ساعة في هذا الفصل'
-                '${cum == null ? '' : '  •  فصل: ${s.semester.toStringAsFixed(2)}'}',
+                l10n.studentsGpaSemesterCredits('${s.credits}') +
+                    (cum == null || s.gpa == null
+                        ? ''
+                        : '  •  ${l10n.studentsGpaSemesterPart(s.gpa!.toStringAsFixed(2))}'),
                 style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
             ],
@@ -893,7 +965,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'المعدل السابق (اختياري، لحساب التراكمي)',
+                l10n.studentsGpaPrevTitle,
                 style: TextStyle(color: thalabMuted(context), fontSize: 12),
               ),
               const SizedBox(height: 8),
@@ -906,8 +978,8 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
                         decimal: true,
                       ),
                       onChanged: (_) => _change(() {}),
-                      decoration: const InputDecoration(
-                        labelText: 'الساعات المكتسبة سابقاً',
+                      decoration: InputDecoration(
+                        labelText: l10n.studentsGpaPrevCredits,
                       ),
                     ),
                   ),
@@ -919,75 +991,25 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
                         decimal: true,
                       ),
                       onChanged: (_) => _change(() {}),
-                      decoration: const InputDecoration(
-                        labelText: 'معدلك السابق',
+                      decoration: InputDecoration(
+                        labelText: l10n.studentsGpaPrevValue,
                       ),
                     ),
                   ),
                 ],
               ),
+              if (prevInvalid) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.studentsGpaPrevInvalid,
+                  style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                ),
+              ],
             ],
           ),
         ),
         const SizedBox(height: 14),
-        for (var i = 0; i < _courses.length; i++)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Theme.of(context).dividerColor),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'مادة ${i + 1}',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                DropdownButton<int>(
-                  value: _courses[i]['credits'] as int,
-                  items: [1, 2, 3, 4, 5]
-                      .map(
-                        (cr) =>
-                            DropdownMenuItem(value: cr, child: Text('$cr س')),
-                      )
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) _change(() => _courses[i]['credits'] = v);
-                  },
-                ),
-                const SizedBox(width: 8),
-                DropdownButton<double>(
-                  value: _gradeScale.any((e) => e.value == _courses[i]['grade'])
-                      ? _courses[i]['grade'] as double
-                      : 0.0,
-                  items: _gradeScale
-                      .map(
-                        (e) => DropdownMenuItem(
-                          value: e.value,
-                          child: Text(e.key),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) _change(() => _courses[i]['grade'] = v);
-                  },
-                ),
-                IconButton(
-                  tooltip: 'حذف المادة',
-                  icon: const Icon(
-                    Icons.delete_outline_rounded,
-                    color: Colors.redAccent,
-                    size: 20,
-                  ),
-                  onPressed: () => _change(() => _courses.removeAt(i)),
-                ),
-              ],
-            ),
-          ),
+        for (var i = 0; i < _courses.length; i++) _courseRow(context, i),
         const SizedBox(height: 6),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
@@ -999,22 +1021,507 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
             ),
           ),
           onPressed: () => _change(
-            () => _courses.add({
-              'name': 'مادة ${_courses.length + 1}',
-              'credits': 3,
-              'grade': 4.0,
-            }),
+            () => _courses.add({'name': '', 'credits': 3, 'grade': 4.0}),
           ),
           icon: const Icon(Icons.add_rounded),
-          label: const Text(
-            'إضافة مادة',
-            style: TextStyle(fontWeight: FontWeight.bold),
+          label: Text(
+            l10n.studentsGpaAddCourse,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
+        const SizedBox(height: 8),
         Text(
-          'المعدل يُحفظ تلقائياً. التراكمي = (المعدل السابق × ساعاته + معدل الفصل × ساعاته) ÷ إجمالي الساعات.',
+          l10n.studentsGpaNote,
+          style: TextStyle(color: thalabMuted(context), fontSize: 11.5),
         ),
       ],
+    );
+  }
+
+  Widget _courseRow(BuildContext context, int i) {
+    final l10n = AppLocalizations.of(context);
+    final course = _courses[i];
+    final grade = (course['grade'] as num).toDouble();
+    // تقدير محفوظ خارج السلّم (استيراد) يظهر كخيار إضافي بدل كسر القائمة.
+    final gradeItems = [
+      ..._gradeScale,
+      if (!_gradeScale.any((e) => e.value == grade))
+        MapEntry(grade.toStringAsFixed(2), grade),
+    ];
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Theme.of(context).dividerColor),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextFormField(
+              key: ValueKey('gpa-course-$i'),
+              initialValue: '${course['name'] ?? ''}',
+              decoration: InputDecoration(
+                labelText: l10n.studentsGpaCourseName,
+                hintText: l10n.studentsGpaCourseFallback('${i + 1}'),
+                isDense: true,
+                border: InputBorder.none,
+              ),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+              onChanged: (v) {
+                // بلا setState: إعادة البناء أثناء الكتابة تفقد التركيز.
+                course['name'] = v.trim();
+                _save();
+              },
+            ),
+          ),
+          Semantics(
+            label: l10n.studentsGpaCreditsLabel,
+            child: DropdownButton<int>(
+              value: (course['credits'] as num).toInt().clamp(1, 6),
+              items: [1, 2, 3, 4, 5, 6]
+                  .map(
+                    (cr) => DropdownMenuItem(
+                      value: cr,
+                      child: Text(l10n.studentsGpaCreditsUnit('$cr')),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) _change(() => course['credits'] = v);
+              },
+            ),
+          ),
+          const SizedBox(width: 8),
+          Semantics(
+            label: l10n.studentsGpaGradeLabel,
+            child: DropdownButton<double>(
+              value: grade,
+              items: gradeItems
+                  .map(
+                    (e) => DropdownMenuItem(value: e.value, child: Text(e.key)),
+                  )
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) _change(() => course['grade'] = v);
+              },
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.studentsDeleteSubject,
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: Colors.redAccent,
+              size: 20,
+            ),
+            onPressed: () => _change(() => _courses.removeAt(i)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// =========================================================================
+// 4. بطاقات المراجعة: وجه/ظهر، قلب بالضغط، «أعرفها» محفوظة
+// =========================================================================
+class _FlashcardsTab extends StatefulWidget {
+  const _FlashcardsTab();
+
+  @override
+  State<_FlashcardsTab> createState() => _FlashcardsTabState();
+}
+
+class _FlashcardsTabState extends State<_FlashcardsTab> {
+  static const _kCards = 'thalab_flashcards_json';
+
+  List<Map<String, dynamic>> _cards = [];
+  bool _loaded = false;
+  bool _studying = false;
+  List<int> _order = [];
+  int _pos = 0;
+  bool _flipped = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final cards = parseFlashcards(prefs.getString(_kCards));
+    if (mounted) {
+      setState(() {
+        _cards = cards;
+        _loaded = true;
+      });
+    }
+  }
+
+  Future<void> _save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kCards, jsonEncode(_cards));
+  }
+
+  void _addCardDialog() {
+    final l10n = AppLocalizations.of(context);
+    final frontCtrl = TextEditingController();
+    final backCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.studentsCardsAdd),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: frontCtrl,
+              decoration: InputDecoration(labelText: l10n.studentsCardsFront),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: backCtrl,
+              maxLines: 3,
+              decoration: InputDecoration(labelText: l10n.studentsCardsBack),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.commonCancel),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: ThalabTheme.foxOrange,
+              foregroundColor: ThalabTheme.onAccent,
+            ),
+            onPressed: () async {
+              final front = frontCtrl.text.trim();
+              final back = backCtrl.text.trim();
+              if (front.isEmpty || back.isEmpty) return;
+              setState(
+                () =>
+                    _cards.add({'front': front, 'back': back, 'known': false}),
+              );
+              await _save();
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            child: Text(l10n.commonAdd),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _startStudy({bool shuffle = false}) {
+    if (_cards.isEmpty) return;
+    final order = List<int>.generate(_cards.length, (i) => i);
+    if (shuffle) order.shuffle(Random());
+    setState(() {
+      _order = order;
+      _pos = 0;
+      _flipped = false;
+      _studying = true;
+    });
+  }
+
+  void _move(int delta) {
+    if (_order.isEmpty) return;
+    setState(() {
+      _pos = (_pos + delta) % _order.length;
+      if (_pos < 0) _pos += _order.length;
+      _flipped = false;
+    });
+  }
+
+  Future<void> _markKnown(bool known) async {
+    final idx = _order[_pos];
+    setState(() => _cards[idx]['known'] = known);
+    await _save();
+    _move(1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    if (!_loaded) return const Center(child: CircularProgressIndicator());
+    if (_studying && _cards.isNotEmpty) return _studyView(context);
+    final known = _cards.where((c) => c['known'] == true).length;
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: ThalabTheme.foxOrange,
+        foregroundColor: ThalabTheme.onAccent,
+        onPressed: _addCardDialog,
+        icon: const Icon(Icons.add_rounded),
+        label: Text(l10n.studentsCardsAdd),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
+        children: [
+          if (_cards.isEmpty)
+            FoxEmptyState(
+              mood: FoxMood.studying,
+              title: l10n.studentsCardsEmptyTitle,
+              subtitle: l10n.studentsCardsEmptySubtitle,
+            )
+          else ...[
+            Text(
+              l10n.studentsCardsKnownCount('$known', '${_cards.length}'),
+              style: const TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 14.5,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Semantics(
+              label: l10n.studentsCardsKnownCount('$known', '${_cards.length}'),
+              child: ExcludeSemantics(
+                child: LinearProgressIndicator(
+                  value: known / _cards.length,
+                  minHeight: 8,
+                  borderRadius: BorderRadius.circular(8),
+                  backgroundColor: Theme.of(context).dividerColor,
+                  color: ThalabTheme.foxOrange,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: ThalabTheme.foxOrange,
+                      foregroundColor: ThalabTheme.onAccent,
+                    ),
+                    onPressed: () => _startStudy(),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(l10n.studentsCardsStudy),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  tooltip: l10n.studentsCardsShuffle,
+                  onPressed: () => _startStudy(shuffle: true),
+                  icon: const Icon(Icons.shuffle_rounded),
+                ),
+                IconButton(
+                  tooltip: l10n.studentsCardsResetKnown,
+                  onPressed: () async {
+                    setState(() {
+                      for (final c in _cards) {
+                        c['known'] = false;
+                      }
+                    });
+                    await _save();
+                  },
+                  icon: const Icon(Icons.restart_alt_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            for (var i = 0; i < _cards.length; i++) _cardRow(context, i),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _cardRow(BuildContext context, int i) {
+    final l10n = AppLocalizations.of(context);
+    final card = _cards[i];
+    final known = card['known'] == true;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: known ? ThalabTheme.foxOrange : Theme.of(context).dividerColor,
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${card['front']}',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                Text(
+                  '${card['back']}',
+                  style: TextStyle(color: thalabMuted(context), fontSize: 12),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          if (known)
+            Chip(
+              label: Text(
+                l10n.studentsCardsKnownBadge,
+                style: const TextStyle(fontSize: 11),
+              ),
+              visualDensity: VisualDensity.compact,
+            ),
+          IconButton(
+            tooltip: l10n.studentsCardsDelete,
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: Colors.redAccent,
+              size: 20,
+            ),
+            onPressed: () async {
+              setState(() => _cards.removeAt(i));
+              await _save();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _studyView(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final card = _cards[_order[_pos]];
+    final text = _flipped ? '${card['back']}' : '${card['front']}';
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              IconButton(
+                tooltip: l10n.commonClose,
+                onPressed: () => setState(() => _studying = false),
+                icon: const Icon(Icons.close_rounded),
+              ),
+              Expanded(
+                child: Text(
+                  l10n.studentsCardsPosition('${_pos + 1}', '${_order.length}'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+              const SizedBox(width: 48),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: Semantics(
+              button: true,
+              label:
+                  '$text — ${_flipped ? l10n.studentsCardsShowQuestion : l10n.studentsCardsShowAnswer}',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(24),
+                onTap: () {
+                  Haptics.selectionClick();
+                  setState(() => _flipped = !_flipped);
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: _flipped
+                          ? ThalabTheme.foxOrange
+                          : Theme.of(context).dividerColor,
+                      width: _flipped ? 2 : 1,
+                    ),
+                  ),
+                  child: Center(
+                    child: AnimatedSwitcher(
+                      // تقليل الحركة: ظهور فوري بلا تلاشي/تكبير.
+                      duration: ThalabMotion.effective(
+                        context,
+                        ThalabMotion.navItem,
+                      ),
+                      transitionBuilder: (child, anim) => FadeTransition(
+                        opacity: anim,
+                        child: ScaleTransition(
+                          scale: Tween<double>(
+                            begin: 0.96,
+                            end: 1,
+                          ).animate(anim),
+                          child: child,
+                        ),
+                      ),
+                      child: Column(
+                        key: ValueKey('$_pos-$_flipped'),
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ExcludeSemantics(
+                            child: Text(
+                              text,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          ExcludeSemantics(
+                            child: Text(
+                              l10n.studentsCardsFlipHint,
+                              style: TextStyle(
+                                color: thalabMuted(context),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              IconButton(
+                tooltip: l10n.studentsCardsPrev,
+                onPressed: () => _move(-1),
+                icon: const Icon(Icons.arrow_back_rounded),
+              ),
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _markKnown(false),
+                  child: Text(l10n.studentsCardsDontKnow),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ThalabTheme.foxOrange,
+                    foregroundColor: ThalabTheme.onAccent,
+                  ),
+                  onPressed: () => _markKnown(true),
+                  child: Text(l10n.studentsCardsKnow),
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.studentsCardsNext,
+                onPressed: () => _move(1),
+                icon: const Icon(Icons.arrow_forward_rounded),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -5321,6 +5321,576 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إطار القص: اسحب لتحريكه'**
   String get editorCropMove;
+
+  /// No description provided for @commonAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get commonAdd;
+
+  /// No description provided for @studentsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ركن الطلاب المتكامل'**
+  String get studentsTitle;
+
+  /// No description provided for @studentsPomodoroTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤقت المذاكرة (بومودورو)'**
+  String get studentsPomodoroTooltip;
+
+  /// No description provided for @studentsTabGoals.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأهداف'**
+  String get studentsTabGoals;
+
+  /// No description provided for @studentsTabSchedule.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجدول'**
+  String get studentsTabSchedule;
+
+  /// No description provided for @studentsTabGpa.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاسبة GPA'**
+  String get studentsTabGpa;
+
+  /// No description provided for @studentsTabCards.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقات المراجعة'**
+  String get studentsTabCards;
+
+  /// No description provided for @studentsAddSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مادة'**
+  String get studentsAddSubject;
+
+  /// No description provided for @studentsSubjectNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المادة (مثال: GIS، مساحة مستوية)'**
+  String get studentsSubjectNameHint;
+
+  /// No description provided for @studentsTargetHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعات المستهدفة'**
+  String get studentsTargetHours;
+
+  /// No description provided for @studentsAddExam.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة امتحان'**
+  String get studentsAddExam;
+
+  /// No description provided for @studentsExamNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المادة / الامتحان'**
+  String get studentsExamNameHint;
+
+  /// No description provided for @studentsPickDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر التاريخ'**
+  String get studentsPickDate;
+
+  /// No description provided for @studentsUpcomingExams.
+  ///
+  /// In ar, this message translates to:
+  /// **'الامتحانات القادمة'**
+  String get studentsUpcomingExams;
+
+  /// No description provided for @studentsPastExams.
+  ///
+  /// In ar, this message translates to:
+  /// **'امتحانات سابقة'**
+  String get studentsPastExams;
+
+  /// No description provided for @studentsNoExams.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد امتحانات مسجلة'**
+  String get studentsNoExams;
+
+  /// No description provided for @studentsDeleteExam.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الامتحان'**
+  String get studentsDeleteExam;
+
+  /// No description provided for @studentsExamToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get studentsExamToday;
+
+  /// No description provided for @studentsExamTomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'غدًا'**
+  String get studentsExamTomorrow;
+
+  /// No description provided for @studentsDaysUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم'**
+  String get studentsDaysUnit;
+
+  /// No description provided for @studentsExamInDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد {days} يوم'**
+  String studentsExamInDays(String days);
+
+  /// No description provided for @studentsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ رحلتك الدراسية 📚'**
+  String get studentsEmptyTitle;
+
+  /// No description provided for @studentsEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف موادك وحدّد ساعات المذاكرة المستهدفة، واربطها بمؤقت بومودورو مباشرة.'**
+  String get studentsEmptySubtitle;
+
+  /// No description provided for @studentsDeleteSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المادة'**
+  String get studentsDeleteSubject;
+
+  /// No description provided for @studentsDeleteSubjectTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المادة؟'**
+  String get studentsDeleteSubjectTitle;
+
+  /// No description provided for @studentsDeleteSubjectBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف تقدم «{name}» نهائياً.'**
+  String studentsDeleteSubjectBody(String name);
+
+  /// No description provided for @studentsDoneOfTarget.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم {done} من {target} ساعة'**
+  String studentsDoneOfTarget(String done, String target);
+
+  /// No description provided for @studentsMinus30.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص 30 دقيقة'**
+  String get studentsMinus30;
+
+  /// No description provided for @studentsPlus30.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة 30 دقيقة'**
+  String get studentsPlus30;
+
+  /// No description provided for @studentsStartFocus.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ جلسة تركيز لهذه المادة'**
+  String get studentsStartFocus;
+
+  /// No description provided for @studentsMinutesShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} د'**
+  String studentsMinutesShort(String value);
+
+  /// No description provided for @studentsHoursShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} س'**
+  String studentsHoursShort(String value);
+
+  /// No description provided for @studentsHoursMinutesShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} س {minutes} د'**
+  String studentsHoursMinutesShort(String hours, String minutes);
+
+  /// No description provided for @studentsDaySat.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبت'**
+  String get studentsDaySat;
+
+  /// No description provided for @studentsDaySun.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحد'**
+  String get studentsDaySun;
+
+  /// No description provided for @studentsDayMon.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإثنين'**
+  String get studentsDayMon;
+
+  /// No description provided for @studentsDayTue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثلاثاء'**
+  String get studentsDayTue;
+
+  /// No description provided for @studentsDayWed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعاء'**
+  String get studentsDayWed;
+
+  /// No description provided for @studentsDayThu.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخميس'**
+  String get studentsDayThu;
+
+  /// No description provided for @studentsDayFri.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعة'**
+  String get studentsDayFri;
+
+  /// No description provided for @studentsScheduleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف حصة أو مهمة ليوم {day}... (اكتب الوقت أولًا مثل 09:00 للترتيب)'**
+  String studentsScheduleHint(String day);
+
+  /// No description provided for @studentsAddTask.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة المهمة'**
+  String get studentsAddTask;
+
+  /// No description provided for @studentsNoTasksDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مهام ليوم {day}'**
+  String studentsNoTasksDay(String day);
+
+  /// No description provided for @studentsNoTasksSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف حصصك ومهامك واتابعها يوماً بيوم.'**
+  String get studentsNoTasksSubtitle;
+
+  /// No description provided for @studentsDeleteTask.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المهمة'**
+  String get studentsDeleteTask;
+
+  /// No description provided for @studentsGpaSemester.
+  ///
+  /// In ar, this message translates to:
+  /// **'معدل هذا الفصل (GPA)'**
+  String get studentsGpaSemester;
+
+  /// No description provided for @studentsGpaCumulative.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل التراكمي المتوقع'**
+  String get studentsGpaCumulative;
+
+  /// No description provided for @studentsGpaSemesterCredits.
+  ///
+  /// In ar, this message translates to:
+  /// **'{credits} ساعة في هذا الفصل'**
+  String studentsGpaSemesterCredits(String credits);
+
+  /// No description provided for @studentsGpaSemesterPart.
+  ///
+  /// In ar, this message translates to:
+  /// **'فصل: {gpa}'**
+  String studentsGpaSemesterPart(String gpa);
+
+  /// No description provided for @studentsGpaPrevTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل السابق (اختياري، لحساب التراكمي)'**
+  String get studentsGpaPrevTitle;
+
+  /// No description provided for @studentsGpaPrevCredits.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعات المكتسبة سابقاً'**
+  String get studentsGpaPrevCredits;
+
+  /// No description provided for @studentsGpaPrevValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'معدلك السابق'**
+  String get studentsGpaPrevValue;
+
+  /// No description provided for @studentsGpaPrevInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل ساعات أكبر من صفر ومعدلًا بين 0 و4 ليُحسب التراكمي.'**
+  String get studentsGpaPrevInvalid;
+
+  /// No description provided for @studentsGpaCourseName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المادة'**
+  String get studentsGpaCourseName;
+
+  /// No description provided for @studentsGpaCourseFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'مادة {number}'**
+  String studentsGpaCourseFallback(String number);
+
+  /// No description provided for @studentsGpaCreditsUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{credits} س'**
+  String studentsGpaCreditsUnit(String credits);
+
+  /// No description provided for @studentsGpaCreditsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعات المعتمدة'**
+  String get studentsGpaCreditsLabel;
+
+  /// No description provided for @studentsGpaGradeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقدير'**
+  String get studentsGpaGradeLabel;
+
+  /// No description provided for @studentsGpaAddCourse.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مادة'**
+  String get studentsGpaAddCourse;
+
+  /// No description provided for @studentsGpaNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل يُحفظ تلقائياً على جهازك. التراكمي = (المعدل السابق × ساعاته + معدل الفصل × ساعاته) ÷ إجمالي الساعات. سلّم التقدير من 4.0.'**
+  String get studentsGpaNote;
+
+  /// No description provided for @studentsCardsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا بطاقات بعد'**
+  String get studentsCardsEmptyTitle;
+
+  /// No description provided for @studentsCardsEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف بطاقة بسؤال وجوابه، وراجعها بقلبها حتى تحفظها.'**
+  String get studentsCardsEmptySubtitle;
+
+  /// No description provided for @studentsCardsAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة بطاقة'**
+  String get studentsCardsAdd;
+
+  /// No description provided for @studentsCardsFront.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوجه (السؤال)'**
+  String get studentsCardsFront;
+
+  /// No description provided for @studentsCardsBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'الظهر (الجواب)'**
+  String get studentsCardsBack;
+
+  /// No description provided for @studentsCardsKnownCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعرف {known} من {total} بطاقة'**
+  String studentsCardsKnownCount(String known, String total);
+
+  /// No description provided for @studentsCardsStudy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ المراجعة'**
+  String get studentsCardsStudy;
+
+  /// No description provided for @studentsCardsShuffle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلط البطاقات'**
+  String get studentsCardsShuffle;
+
+  /// No description provided for @studentsCardsFlipHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لقلب البطاقة'**
+  String get studentsCardsFlipHint;
+
+  /// No description provided for @studentsCardsShowAnswer.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار الجواب'**
+  String get studentsCardsShowAnswer;
+
+  /// No description provided for @studentsCardsShowQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار السؤال'**
+  String get studentsCardsShowQuestion;
+
+  /// No description provided for @studentsCardsKnow.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعرفها ✓'**
+  String get studentsCardsKnow;
+
+  /// No description provided for @studentsCardsDontKnow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أعرفها بعد'**
+  String get studentsCardsDontKnow;
+
+  /// No description provided for @studentsCardsNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'البطاقة التالية'**
+  String get studentsCardsNext;
+
+  /// No description provided for @studentsCardsPrev.
+  ///
+  /// In ar, this message translates to:
+  /// **'البطاقة السابقة'**
+  String get studentsCardsPrev;
+
+  /// No description provided for @studentsCardsPosition.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة {current} من {total}'**
+  String studentsCardsPosition(String current, String total);
+
+  /// No description provided for @studentsCardsDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف البطاقة'**
+  String get studentsCardsDelete;
+
+  /// No description provided for @studentsCardsKnownBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظة'**
+  String get studentsCardsKnownBadge;
+
+  /// No description provided for @studentsCardsResetKnown.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تعيين «أعرفها»'**
+  String get studentsCardsResetKnown;
+
+  /// No description provided for @habitsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متتبع العادات والمهام'**
+  String get habitsTitle;
+
+  /// No description provided for @habitsTodayProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنجاز اليوم'**
+  String get habitsTodayProgress;
+
+  /// No description provided for @habitsDoneOfTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total}'**
+  String habitsDoneOfTotal(String done, String total);
+
+  /// No description provided for @habitsAddHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف عادة جديدة...'**
+  String get habitsAddHint;
+
+  /// No description provided for @habitsAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة العادة'**
+  String get habitsAdd;
+
+  /// No description provided for @habitsDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف العادة'**
+  String get habitsDelete;
+
+  /// No description provided for @habitsGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل'**
+  String get habitsGo;
+
+  /// No description provided for @habitsGoAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل إلى الأذكار'**
+  String get habitsGoAdhkar;
+
+  /// No description provided for @habitsGoQuran.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل إلى المصحف'**
+  String get habitsGoQuran;
+
+  /// No description provided for @habitsGoPomodoro.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقل إلى مؤقت التركيز'**
+  String get habitsGoPomodoro;
+
+  /// No description provided for @habitsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا عادات بعد'**
+  String get habitsEmptyTitle;
+
+  /// No description provided for @habitsEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف عادة صغيرة وكررها كل يوم؛ تُصفَّر القائمة مع بداية يوم جديد ويبقى سجلّك.'**
+  String get habitsEmptySubtitle;
+
+  /// No description provided for @habitsStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلسلة {days} يوم'**
+  String habitsStreak(String days);
+
+  /// No description provided for @habitsStreakNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا سلسلة بعد — أنجز عادة اليوم لتبدأ'**
+  String get habitsStreakNone;
+
+  /// No description provided for @habitsLast7.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 7 أيام'**
+  String get habitsLast7;
+
+  /// No description provided for @habitsAutoNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادات القرآن والأذكار والتركيز تكتمل تلقائيًا عند فعلها فعلًا من أقسامها. لا تذكيرات مجدولة للعادات حاليًا.'**
+  String get habitsAutoNote;
 }
 
 class _AppLocalizationsDelegate

@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'tool_organization.dart';
+import 'study_habits_logic.dart';
 import 'user_gender.dart';
 import 'vault_crypto.dart';
 
@@ -465,7 +466,8 @@ class ThalabHubService extends ChangeNotifier {
 
     // سلسلة الالتزام اليومية (Streak)
     final todayKey = _legacyKey(now);
-    final yesterdayKey = _legacyKey(now.subtract(const Duration(days: 1)));
+    // أمس بتقويم حائطي: طرح 24 ساعة عبر توقيت صيفي يزيح اليوم.
+    final yesterdayKey = _legacyKey(DateTime(now.year, now.month, now.day - 1));
     lastActiveDate = prefs.getString('thalab_last_active_date') ?? '';
     streakDays = prefs.getInt('thalab_streak_days') ?? 1;
     if (lastActiveDate != todayKey) {
@@ -504,23 +506,15 @@ class ThalabHubService extends ChangeNotifier {
     }
 
     // سجل العادات
-    habitHistory = {};
-    final rawHist = prefs.getString('thalab_habit_history_json');
-    if (rawHist != null && rawHist.isNotEmpty) {
-      try {
-        final m = jsonDecode(rawHist) as Map<String, dynamic>;
-        habitHistory = m.map((k, v) => MapEntry(k, (v as num).toInt()));
-      } catch (e) { debugPrint('thalab_hub_service.dart: decode habit history failed: $e'); }
-    }
+    habitHistory = parseHabitHistory(
+      prefs.getString('thalab_habit_history_json'),
+    );
 
     // العادات
     final rawHabits = prefs.getString('thalab_habits_v2_json');
     if (rawHabits != null && rawHabits.isNotEmpty) {
-      habits = List<Map<String, dynamic>>.from(
-        (jsonDecode(rawHabits) as List).map(
-          (e) => Map<String, dynamic>.from(e as Map),
-        ),
-      );
+      // محصّن: عنصر تالف يُسقَط وحده بدل إيقاع الخدمة كلها.
+      habits = parseHabits(rawHabits);
     } else {
       habits = [
         {'title': 'أذكار الصباح والمساء', 'done': false, 'route': 'adhkar'},
@@ -556,29 +550,17 @@ class ThalabHubService extends ChangeNotifier {
     }
     await _syncAutoHabits(prefs, today);
 
-    // المواد الدراسية
-    final rawSub = prefs.getString('student_subjects_json');
-    if (rawSub != null && rawSub.isNotEmpty) {
-      subjects = List<Map<String, dynamic>>.from(jsonDecode(rawSub)).map((s) {
-        final doneHours = (s['done'] as num?)?.toInt() ?? 0;
-        final doneMinutes =
-            (s['doneMinutes'] as num?)?.toInt() ?? (doneHours * 60);
-        return <String, dynamic>{
-          'name': s['name'] ?? 'مادة',
-          'target': (s['target'] as num?)?.toInt() ?? 10,
-          'done': doneHours,
-          'doneMinutes': doneMinutes,
-        };
-      }).toList();
-    }
+    // المواد الدراسية (محصّنة: اسم فارغ/أنواع غريبة لا توقّع الشاشة)
+    subjects = parseSubjects(prefs.getString('student_subjects_json'));
 
-    // الجدول الأسبوعي
+    // الجدول الأسبوعي: مفاتيح رمزية ثابتة (sat..fri)؛ المفاتيح العربية
+    // القديمة تُرحَّل مرة واحدة وتُحفظ بالرموز.
     final rawSched = prefs.getString('student_schedule_json');
-    if (rawSched != null && rawSched.isNotEmpty) {
-      final decoded = jsonDecode(rawSched) as Map<String, dynamic>;
-      schedule = decoded.map(
-        (k, v) => MapEntry(k, List<String>.from(v as List)),
-      );
+    schedule = parseSchedule(rawSched);
+    if (rawSched != null &&
+        rawSched.isNotEmpty &&
+        jsonEncode(schedule) != rawSched) {
+      await prefs.setString('student_schedule_json', jsonEncode(schedule));
     }
 
     vaultNoteCount = prefs.getInt('vault_notes_count') ?? 0;
@@ -776,33 +758,32 @@ class ThalabHubService extends ChangeNotifier {
       habits.any((h) => h['route'] == 'pomodoro' && h['done'] == true);
 
   int get totalStudyTargetMinutes =>
-      subjects.fold<int>(0, (sum, s) => sum + ((s['target'] as int) * 60));
+      subjects.fold<int>(0, (sum, s) => sum + (((s['target'] as num?)?.toInt() ?? 0) * 60));
 
   int get totalStudyDoneMinutes => subjects.fold<int>(
         0,
-        (sum, s) => sum + ((s['doneMinutes'] as int?) ?? 0),
+        (sum, s) => sum + ((s['doneMinutes'] as num?)?.toInt() ?? 0),
       );
 
   double get studyProgress => totalStudyTargetMinutes == 0
       ? 0.0
       : (totalStudyDoneMinutes / totalStudyTargetMinutes).clamp(0.0, 1.0);
 
-  /// عدد العادات المنجزة في آخر [days] يوم (آخر عنصر = اليوم).
-  List<MapEntry<DateTime, int>> habitsLastDays(int days) {
-    final now = DateTime.now();
-    final out = <MapEntry<DateTime, int>>[];
-    for (var i = days - 1; i >= 0; i--) {
-      final d = DateTime(
-        now.year,
-        now.month,
-        now.day,
-      ).subtract(Duration(days: i));
-      final done =
-          i == 0 ? completedHabitsCount : (habitHistory[dayKey(d)] ?? 0);
-      out.add(MapEntry(d, done));
-    }
-    return out;
-  }
+  /// عدد العادات المنجزة في آخر [days] يوم (آخر عنصر = اليوم)،
+  /// بتقويم حائطي لا يزيحه توقيت صيفي.
+  List<MapEntry<DateTime, int>> habitsLastDays(int days) => habitLastDays(
+        history: habitHistory,
+        todayDoneCount: completedHabitsCount,
+        days: days,
+        now: DateTime.now(),
+      );
+
+  /// سلسلة أيام العادات: أيام متتالية أُنجزت فيها عادة على الأقل.
+  int get habitStreak => habitStreakDays(
+        history: habitHistory,
+        todayDoneCount: completedHabitsCount,
+        now: DateTime.now(),
+      );
 
   /// تسجيل إتمام جلسة بومودورو (أو إنهاء مبكر بدقائق كاملة منقضية).
   ///
@@ -918,8 +899,13 @@ class ThalabHubService extends ChangeNotifier {
 
   // --- إدارة العادات ---
   Future<void> addHabit(String title, {String? route}) async {
+    if (title.trim().isEmpty) return;
     final prefs = await SharedPreferences.getInstance();
-    habits.add({'title': title.trim(), 'done': false, 'route': route});
+    habits.add({
+      'title': title.trim(),
+      'done': false,
+      'route': knownHabitRoutes.contains(route) ? route : null,
+    });
     await _saveHabits(prefs);
     notifyListeners();
   }
@@ -970,6 +956,7 @@ class ThalabHubService extends ChangeNotifier {
   }
 
   Future<void> adjustSubjectMinutes(int index, int deltaMinutes) async {
+    if (index < 0 || index >= subjects.length) return;
     final prefs = await SharedPreferences.getInstance();
     final targetMin = (subjects[index]['target'] as int) * 60;
     final current = (subjects[index]['doneMinutes'] as int?) ?? 0;
@@ -981,6 +968,7 @@ class ThalabHubService extends ChangeNotifier {
   }
 
   Future<void> removeSubject(int index) async {
+    if (index < 0 || index >= subjects.length) return;
     final prefs = await SharedPreferences.getInstance();
     subjects.removeAt(index);
     await _saveSubjects(prefs);
@@ -993,16 +981,19 @@ class ThalabHubService extends ChangeNotifier {
 
   // --- إدارة الجدول الأسبوعي ---
   Future<void> addScheduleTask(String day, String task) async {
+    if (!scheduleDayCodes.contains(day) || task.trim().isEmpty) return;
     final prefs = await SharedPreferences.getInstance();
     schedule.putIfAbsent(day, () => []);
-    schedule[day]!.add(task.trim());
+    schedule[day] = sortScheduleTasks([...schedule[day]!, task.trim()]);
     await prefs.setString('student_schedule_json', jsonEncode(schedule));
     notifyListeners();
   }
 
   Future<void> removeScheduleTask(String day, int index) async {
+    final tasks = schedule[day];
+    if (tasks == null || index < 0 || index >= tasks.length) return;
     final prefs = await SharedPreferences.getInstance();
-    schedule[day]?.removeAt(index);
+    tasks.removeAt(index);
     await prefs.setString('student_schedule_json', jsonEncode(schedule));
     notifyListeners();
   }
