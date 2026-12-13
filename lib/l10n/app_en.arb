@@ -1925,5 +1925,39 @@
   "reportPlatform": "Platform: {value}",
   "reportLocale": "Language: {value}",
   "reportLogNotIncluded": "(error log not attached, by the user's choice)",
-  "reportSubject": "Problem report — Thalab"
+  "reportSubject": "Problem report — Thalab",
+  "whatsNewTitle": "What's new in {version}",
+  "@whatsNewTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewOk": "Got it",
+  "updateAvailableTitle": "Version {version} is available",
+  "@updateAvailableTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailableSub": "Download the update from the releases page.",
+  "updateCopyLink": "Copy download link",
+  "updateLinkCopied": "Releases page link copied",
+  "updateDismiss": "Dismiss",
+  "updateChecking": "Checking for updates…",
+  "updateUpToDate": "You're on the latest version ({version}).",
+  "@updateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateError": "Couldn't check for updates right now. Try again when you're back online.",
+  "updateRetry": "Try again",
+  "updateDisabled": "Automatic update checks are off in Settings.",
+  "updateCheckNow": "Check now"
 }
