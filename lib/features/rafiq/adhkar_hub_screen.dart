@@ -55,6 +55,7 @@ List<AdhkarCategory> adhkarCategories({List<DhikrItem>? favoriteItems}) {
             reference: 'الاسم ${a.number}',
             count: 1,
             category: 'الأسماء الحسنى',
+            sourceStatus: DhikrSourceStatus.notApplicable,
           ))
       .toList();
   return [

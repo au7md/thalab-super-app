@@ -3620,5 +3620,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "adhkarSourceLabel": "المصدر",
+  "adhkarSourceUnverified": "لم يُوثق مصدره بعد",
+  "adhkarHisnAttribution": "مختارات من «حصن المسلم من أذكار الكتاب والسنة» لسعيد بن علي بن وهف القحطاني — ليست الكتاب كاملًا"
 }

@@ -5598,4 +5598,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String musicEqBandSemantics(String freq, String gain) {
     return 'نطاق $freq، الكسب $gain';
   }
+
+  @override
+  String get adhkarSourceLabel => 'المصدر';
+
+  @override
+  String get adhkarSourceUnverified => 'لم يُوثق مصدره بعد';
+
+  @override
+  String get adhkarHisnAttribution =>
+      'مختارات من «حصن المسلم من أذكار الكتاب والسنة» لسعيد بن علي بن وهف القحطاني — ليست الكتاب كاملًا';
 }

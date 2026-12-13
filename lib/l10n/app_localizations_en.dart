@@ -5639,4 +5639,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String musicEqBandSemantics(String freq, String gain) {
     return '$freq band, gain $gain';
   }
+
+  @override
+  String get adhkarSourceLabel => 'Source';
+
+  @override
+  String get adhkarSourceUnverified => 'Source not yet verified';
+
+  @override
+  String get adhkarHisnAttribution =>
+      'Selections from “Hisn al-Muslim” by Sa‘id ibn ‘Ali ibn Wahf al-Qahtani — not the complete book';
 }

@@ -9833,6 +9833,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نطاق {freq}، الكسب {gain}'**
   String musicEqBandSemantics(String freq, String gain);
+
+  /// No description provided for @adhkarSourceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر'**
+  String get adhkarSourceLabel;
+
+  /// No description provided for @adhkarSourceUnverified.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُوثق مصدره بعد'**
+  String get adhkarSourceUnverified;
+
+  /// No description provided for @adhkarHisnAttribution.
+  ///
+  /// In ar, this message translates to:
+  /// **'مختارات من «حصن المسلم من أذكار الكتاب والسنة» لسعيد بن علي بن وهف القحطاني — ليست الكتاب كاملًا'**
+  String get adhkarHisnAttribution;
 }
 
 class _AppLocalizationsDelegate
