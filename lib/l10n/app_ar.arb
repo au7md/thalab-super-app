@@ -1409,5 +1409,114 @@
   },
   "galleryShareFailed": "تعذّر تجهيز الملفات للمشاركة",
   "galleryTrashItemVideo": "فيديو في السلة",
-  "galleryTrashItemImage": "صورة في السلة"
+  "galleryTrashItemImage": "صورة في السلة",
+  "focusTitle": "واحة التركيز (بومودورو)",
+  "focusTodayGoal": "اليوم: {today} د من {goal} د",
+  "@focusTodayGoal": {
+    "placeholders": {
+      "today": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "focusGoalReached": "وصلت لهدف التركيز اليومي",
+  "focusGeneral": "تركيز عام (بدون مادة)",
+  "focusStudySubject": "📚 مذاكرة: {name}",
+  "@focusStudySubject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focusAmbientTitle": "أصوات التركيز الخلفية",
+  "focusSoundNone": "بدون صوت",
+  "focusSoundRain": "مطر هادئ",
+  "focusSoundForest": "غابة",
+  "focusSoundFire": "موقد دافئ",
+  "focusSoundError": "تعذر تشغيل الصوت المحيطي (تأكد من الإنترنت)",
+  "focusWorkSession": "جلسة العمل (دقيقة)",
+  "focusBreak": "الاستراحة (دقيقة)",
+  "focusMinutesShort": "{minutes} د",
+  "@focusMinutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "focusPhaseWork": "تركيز",
+  "focusPhaseBreak": "استراحة",
+  "focusPhaseLongBreak": "استراحة طويلة",
+  "focusSessionsThisRun": "جلسات هذه الجولة: {count}",
+  "@focusSessionsThisRun": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "focusCycle": "الدورة: {done} من 4 جلسات",
+  "@focusCycle": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      }
+    }
+  },
+  "focusStart": "ابدأ",
+  "focusPause": "إيقاف مؤقت",
+  "focusResume": "استئناف",
+  "focusReset": "إعادة",
+  "focusFinishEarly": "إنهاء الجلسة الآن",
+  "focusSkipBreak": "تخطي الاستراحة",
+  "focusTimerNote": "المؤقت يعمل بموعد نهائي ثابت: يبقى صحيحًا في الخلفية، ولو أُغلق التطبيق تُحسب الجلسة المنتهية عند عودتك مرة واحدة.",
+  "focusTimerSemantics": "{phase}، المتبقي {time}",
+  "@focusTimerSemantics": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusStatsTitle": "إحصاء التركيز",
+  "focusStatTodaySessions": "جلسات اليوم",
+  "focusStatWeek": "دقائق آخر 7 أيام",
+  "focusStatStreak": "سلسلة التركيز (يوم)",
+  "focusStatTotal": "الإجمالي (جلسة / دقيقة)",
+  "focusStatBestDay": "أفضل يوم (دقيقة)",
+  "focusStatLongestStreak": "أطول سلسلة (يوم)",
+  "focusLast7Days": "آخر 7 أيام",
+  "focusDayBarSemantics": "{day}: {minutes} دقيقة",
+  "@focusDayBarSemantics": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "focusNoHistory": "لا جلسات مسجلة في السجل اليومي بعد — أكمل أول جلسة وستظهر هنا إحصاءاتك وسلسلتك.",
+  "focusHistoryNote": "السجل اليومي يبدأ من أول جلسة بعد هذا التحديث؛ الإجمالي العام يشمل جلساتك الأقدم.",
+  "focusHabitTitle": "عادة التركيز اليومية",
+  "focusHabitDone": "مكتملة اليوم — أحسنت",
+  "focusHabitPending": "إكمال جلسة تركيز اليوم سيعلّم هذه العادة تلقائيًا.",
+  "focusHabitMissing": "لا توجد عادة تركيز في عاداتك اليومية بعد.",
+  "focusHabitAdd": "أضف عادة تركيز",
+  "focusHabitDefaultTitle": "جلسة تركيز بومودورو",
+  "focusWeekdayMon": "الاثنين",
+  "focusWeekdayTue": "الثلاثاء",
+  "focusWeekdayWed": "الأربعاء",
+  "focusWeekdayThu": "الخميس",
+  "focusWeekdayFri": "الجمعة",
+  "focusWeekdaySat": "السبت",
+  "focusWeekdaySun": "الأحد"
 }
