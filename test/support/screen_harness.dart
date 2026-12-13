@@ -69,7 +69,7 @@ Widget appFor(Widget home, {double textScale = 1.0}) {
   return MaterialApp(
     theme: theme,
     locale: const Locale('ar', 'EG'),
-    supportedLocales: const [Locale('ar', 'EG')],
+    supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
     localizationsDelegates: const [
       AppLocalizations.delegate,
       GlobalMaterialLocalizations.delegate,

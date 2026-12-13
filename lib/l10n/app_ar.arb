@@ -923,5 +923,45 @@
         "type": "String"
       }
     }
+  },
+  "moreFavoritesTitle": "المفضلة",
+  "moreFavoritesEmptyTitle": "لا أدوات مفضلة بعد",
+  "moreFavoritesEmptyHint": "اضغط نجمة أي أداة أو اضغطها مطولًا لتثبيتها هنا في الأعلى.",
+  "moreRecentsTitle": "استخدمتها مؤخرًا",
+  "moreRecentsClear": "مسح",
+  "moreRecentsCleared": "مُسحت الأدوات الأخيرة",
+  "moreFavoriteState": "مفضلة",
+  "morePinHint": "اضغط النجمة أو اضغط مطولًا على أي أداة لتثبيتها في المفضلة",
+  "moreFavoriteAdd": "إضافة «{tool}» إلى المفضلة",
+  "@moreFavoriteAdd": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "moreFavoriteRemove": "إزالة «{tool}» من المفضلة",
+  "@moreFavoriteRemove": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "moreFavoriteAdded": "أُضيفت «{tool}» إلى المفضلة",
+  "@moreFavoriteAdded": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "moreFavoriteRemoved": "أُزيلت «{tool}» من المفضلة",
+  "@moreFavoriteRemoved": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
   }
 }

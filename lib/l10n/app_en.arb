@@ -437,5 +437,45 @@
   "galleryDateLastMonth": "Last month",
   "galleryAlbumLatest": "Latest item: {date}",
   "galleryAlbumCardSemantic": "Album {name}, {count}",
-  "galleryGroupHeaderSemantic": "{label}, {count}"
+  "galleryGroupHeaderSemantic": "{label}, {count}",
+  "moreFavoritesTitle": "Favorites",
+  "moreFavoritesEmptyTitle": "No favorite tools yet",
+  "moreFavoritesEmptyHint": "Tap a tool's star, or long-press it, to pin it up here.",
+  "moreRecentsTitle": "Recently used",
+  "moreRecentsClear": "Clear",
+  "moreRecentsCleared": "Recently used tools cleared",
+  "moreFavoriteState": "Favorite",
+  "morePinHint": "Tap the star or long-press any tool to pin it to Favorites",
+  "moreFavoriteAdd": "Add “{tool}” to favorites",
+  "@moreFavoriteAdd": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "moreFavoriteRemove": "Remove “{tool}” from favorites",
+  "@moreFavoriteRemove": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "moreFavoriteAdded": "“{tool}” added to favorites",
+  "@moreFavoriteAdded": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  },
+  "moreFavoriteRemoved": "“{tool}” removed from favorites",
+  "@moreFavoriteRemoved": {
+    "placeholders": {
+      "tool": {
+        "type": "String"
+      }
+    }
+  }
 }

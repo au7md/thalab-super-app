@@ -15,8 +15,10 @@ import '../../core/theme.dart';
 import '../../core/update_checker.dart';
 import 'system/update_banner.dart';
 import '../../core/ui_kit.dart';
+import '../../l10n/app_localizations.dart';
 import 'developer_sheet.dart';
 import '../search/global_search_screen.dart';
+import 'more_hub_widgets.dart';
 import 'more_registry.dart';
 import 'system/profile_and_settings.dart';
 
@@ -155,6 +157,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
 
   void _toggleFavorite(MoreTool tool) {
     Haptics.mediumImpact();
+    final l10n = AppLocalizations.of(context);
     final willBeFav = !_hub.isFavoriteTool(tool.id);
     _hub.toggleFavoriteTool(tool.id);
     ScaffoldMessenger.of(context)
@@ -163,9 +166,22 @@ class _MoreHubScreenState extends State<MoreHubScreen>
         SnackBar(
           content: Text(
             willBeFav
-                ? 'أُضيفت «${tool.title}» إلى المفضلة'
-                : 'أُزيلت «${tool.title}» من المفضلة',
+                ? l10n.moreFavoriteAdded(tool.title)
+                : l10n.moreFavoriteRemoved(tool.title),
           ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  void _clearRecents() {
+    Haptics.mediumImpact();
+    _hub.clearRecentTools();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).moreRecentsCleared),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -214,6 +230,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
         }
 
         final favorites = _hub.favoriteTools
+            .map(MoreRegistry.byId)
+            .whereType<MoreTool>()
+            .toList();
+        // معرّفات لا يعرفها السجل الحالي تُحفظ في التخزين وتُخفى هنا.
+        final recents = _hub.recentTools
             .map(MoreRegistry.byId)
             .whereType<MoreTool>()
             .toList();
@@ -268,23 +289,41 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   },
                 ),
               ],
+              // تنظيم المستخدم أولًا: مفضلته ثم آخر ما استخدمه، قبل
+              // بطاقة الالتزام والوحدات. أثناء البحث تختفي حتى لا
+              // تزاحم النتائج.
+              if (!searching) ...[
+                const SizedBox(height: 16),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 60),
+                  child: MoreFavoritesSection(
+                    tools: favorites,
+                    onOpen: _openTool,
+                    onToggleFavorite: _toggleFavorite,
+                  ),
+                ),
+                if (recents.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 90),
+                    child: MoreRecentsSection(
+                      tools: recents,
+                      favoriteIds: _hub.favoriteTools.toSet(),
+                      onOpen: _openTool,
+                      onToggleFavorite: _toggleFavorite,
+                      onClear: _clearRecents,
+                    ),
+                  ),
+                ],
+              ],
               const SizedBox(height: 12),
               FadeSlideIn(
                 delay: const Duration(milliseconds: 90),
                 child: _buildWeekCard(context),
               ),
               const SizedBox(height: 18),
-              if (favorites.isNotEmpty) ...[
-                const _SectionHeader(
-                  title: 'المفضلة',
-                  icon: Icons.star_rounded,
-                ),
-                const SizedBox(height: 10),
-                _chipWrap(favorites),
-                const SizedBox(height: 16),
-              ],
               if (!searching) ...[
-                const _SectionHeader(
+                const MoreSectionHeader(
                   title: 'منظومة الإنتاجية والدراسة',
                   icon: Icons.grid_view_rounded,
                 ),
@@ -302,16 +341,18 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                           .clamp(1.0, 1.5),
                   children: [
                     for (final m in modules)
-                      _BentoModuleCard(
+                      MoreModuleCard(
                         tool: m,
                         badge: _moduleBadge(m.id),
+                        isFavorite: _hub.isFavoriteTool(m.id),
                         onTap: () => _openTool(m),
+                        onToggleFavorite: () => _toggleFavorite(m),
                       ),
                   ],
                 ),
                 const SizedBox(height: 20),
               ],
-              _SectionHeader(
+              MoreSectionHeader(
                 title: searching ? 'نتائج البحث' : 'صندوق الأدوات',
                 icon: Icons.handyman_rounded,
               ),
@@ -350,11 +391,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                           .clamp(1.0, 1.5),
                   children: [
                     for (final t in gridTools)
-                      _ToolTile(
+                      MoreToolTile(
                         tool: t,
                         isFavorite: _hub.isFavoriteTool(t.id),
                         onTap: () => _openTool(t),
-                        onLongPress: () => _toggleFavorite(t),
+                        onToggleFavorite: () => _toggleFavorite(t),
                       ),
                   ],
                 ),
@@ -362,7 +403,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
-                    'اضغط مطولاً على أي أداة لإضافتها للمفضلة',
+                    AppLocalizations.of(context).morePinHint,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: thalabMuted(context), fontSize: 11),
                   ),
@@ -702,41 +743,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   }
 
   // ----------------------------------------------------------- tools section
-  Widget _chipWrap(List<MoreTool> list) {
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final t in list)
-          PressableScale(
-            onTap: () => _openTool(t),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: t.color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: t.color.withValues(alpha: 0.3)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(t.icon, color: t.color, size: 16),
-                  const SizedBox(width: 6),
-                  Text(
-                    t.title,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
   Widget _buildSearchField(BuildContext context) {
     final theme = Theme.of(context);
     return TextField(
@@ -832,228 +838,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
 // ==========================================================================
 // عناصر الواجهة
 // ==========================================================================
-class _ToolTile extends StatelessWidget {
-  final MoreTool tool;
-  final bool isFavorite;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  const _ToolTile({
-    required this.tool,
-    required this.isFavorite,
-    required this.onTap,
-    required this.onLongPress,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return PressableScale(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: tool.color.withValues(alpha: 0.28)),
-        ),
-        child: Stack(
-          children: [
-            if (isFavorite)
-              PositionedDirectional(
-                top: 0,
-                end: 0,
-                child: Icon(Icons.star_rounded, color: tool.color, size: 15),
-              ),
-            Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: tool.color.withValues(alpha: 0.14),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(tool.icon, color: tool.color, size: 22),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    tool.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      height: 1.25,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BentoModuleCard extends StatelessWidget {
-  final MoreTool tool;
-  final String badge;
-  final VoidCallback onTap;
-
-  const _BentoModuleCard({
-    required this.tool,
-    required this.badge,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final accent = tool.color;
-    return PressableScale(
-      onTap: onTap,
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              accent.withValues(alpha: isDark ? 0.22 : 0.11),
-              theme.cardColor
-            ],
-            begin: AlignmentDirectional.topEnd,
-            end: AlignmentDirectional.bottomStart,
-          ),
-          borderRadius: BorderRadius.circular(24),
-          border:
-              Border.all(color: accent.withValues(alpha: isDark ? 0.35 : 0.26)),
-        ),
-        child: Stack(
-          children: [
-            PositionedDirectional(
-              start: -10,
-              bottom: -14,
-              child: Icon(tool.icon,
-                  size: 74, color: accent.withValues(alpha: 0.09)),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: accent.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(13),
-                        ),
-                        child: Icon(tool.icon, color: accent, size: 21),
-                      ),
-                      Flexible(
-                        child: Container(
-                          margin: const EdgeInsetsDirectional.only(start: 6),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            badge,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: accent,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Spacer(),
-                  Text(
-                    tool.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14.5,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    tool.subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: thalabMuted(context),
-                      fontSize: 10.5,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  const _SectionHeader({required this.title, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    return Row(
-      children: [
-        Icon(icon, color: primary, size: 20),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Container(
-            height: 1.4,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  primary.withValues(alpha: 0.35),
-                  primary.withValues(alpha: 0.0)
-                ],
-                begin: AlignmentDirectional.centerStart,
-                end: AlignmentDirectional.centerEnd,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _FooterButton extends StatelessWidget {
   final IconData icon;
   final String label;
