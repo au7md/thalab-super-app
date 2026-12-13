@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en'),
+    Locale('en')
   ];
 
   /// اسم التطبيق
@@ -5176,11 +5176,7 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{title}، {plays}، وقت الاستماع {time}، آخر استماعة {last}'**
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  );
+      String title, String plays, String time, String last);
 
   /// No description provided for @musicStatsPlayTrack.
   ///
@@ -10046,14 +10042,8 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'{weekday} {day} {month}  •  {hijriDay} {hijriMonth} {hijriYear} هـ'**
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  );
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear);
 
   /// No description provided for @commonErrorTitle.
   ///
@@ -11236,10 +11226,7 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{error}\n\nاتحقق من {verified} عنصر، وفشل {failed}.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.'**
   String vaultMigrationFailureBodyWithFailures(
-    String error,
-    int verified,
-    int failed,
-  );
+      String error, int verified, int failed);
 
   /// No description provided for @vaultMigrationSuccessTitle.
   ///
@@ -11870,6 +11857,252 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{size} م.ب'**
   String vaultSizeMb(String size);
+
+  /// No description provided for @commonAm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ص'**
+  String get commonAm;
+
+  /// No description provided for @commonPm.
+  ///
+  /// In ar, this message translates to:
+  /// **'م'**
+  String get commonPm;
+
+  /// No description provided for @locCityLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}، {country}'**
+  String locCityLabel(String name, String country);
+
+  /// No description provided for @prayerTimesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت الصلاة'**
+  String get prayerTimesTitle;
+
+  /// No description provided for @prayerNotificationsHubTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'مركز الإشعارات وتخصيص الأذان'**
+  String get prayerNotificationsHubTooltip;
+
+  /// No description provided for @prayerRemainingToAdhan.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {countdown} على أذان {name}'**
+  String prayerRemainingToAdhan(String countdown, String name);
+
+  /// No description provided for @prayerNawafilSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوافل والأوقات المباركة'**
+  String get prayerNawafilSection;
+
+  /// No description provided for @prayerFardTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ركعتان فرض'**
+  String get prayerFardTwo;
+
+  /// No description provided for @prayerFardThree.
+  ///
+  /// In ar, this message translates to:
+  /// **'3 ركعات فرض'**
+  String get prayerFardThree;
+
+  /// No description provided for @prayerFardFour.
+  ///
+  /// In ar, this message translates to:
+  /// **'4 ركعات فرض'**
+  String get prayerFardFour;
+
+  /// No description provided for @prayerSunnahShortFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'2 قبلية'**
+  String get prayerSunnahShortFajr;
+
+  /// No description provided for @prayerSunnahShortDhuhr.
+  ///
+  /// In ar, this message translates to:
+  /// **'4 قبلية • 2 بعدية'**
+  String get prayerSunnahShortDhuhr;
+
+  /// No description provided for @prayerSunnahShortAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'4 قبلية'**
+  String get prayerSunnahShortAsr;
+
+  /// No description provided for @prayerSunnahShortMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'2 بعدية'**
+  String get prayerSunnahShortMaghrib;
+
+  /// No description provided for @prayerSunnahShortIsha.
+  ///
+  /// In ar, this message translates to:
+  /// **'2 بعدية + الوتر'**
+  String get prayerSunnahShortIsha;
+
+  /// No description provided for @prayerSunnahDetailFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنة الفجر: ركعتان قبلية (خير من الدنيا وما فيها)'**
+  String get prayerSunnahDetailFajr;
+
+  /// No description provided for @prayerSunnahDetailDhuhr.
+  ///
+  /// In ar, this message translates to:
+  /// **'السنن الرواتب: 4 ركعات قبلية + ركعتان بعدية (مجموع 6 سنن)'**
+  String get prayerSunnahDetailDhuhr;
+
+  /// No description provided for @prayerSunnahDetailAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنة غير مؤكدة: 4 ركعات قبلية (رحم الله امرأً صلى قبل العصر أربعاً)'**
+  String get prayerSunnahDetailAsr;
+
+  /// No description provided for @prayerSunnahDetailMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'السنة الراتبة: ركعتان بعدية بعد الفرض'**
+  String get prayerSunnahDetailMaghrib;
+
+  /// No description provided for @prayerSunnahDetailIsha.
+  ///
+  /// In ar, this message translates to:
+  /// **'السنة الراتبة: ركعتان بعدية + صلاة الشفع والوتر'**
+  String get prayerSunnahDetailIsha;
+
+  /// No description provided for @prayerAdhanAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الأذان: {time}'**
+  String prayerAdhanAt(String time);
+
+  /// No description provided for @prayerNextBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'القادمة'**
+  String get prayerNextBadge;
+
+  /// No description provided for @prayerWindowUntilSunrise.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى شروق الشمس'**
+  String get prayerWindowUntilSunrise;
+
+  /// No description provided for @prayerWindowUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {name}'**
+  String prayerWindowUntil(String name);
+
+  /// No description provided for @prayerWindowPill.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {start} {until}{end}'**
+  String prayerWindowPill(String start, String until, String end);
+
+  /// No description provided for @prayerSunnahBefore2.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنة قبلية 2'**
+  String get prayerSunnahBefore2;
+
+  /// No description provided for @prayerSunnahBefore4.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنة قبلية 4'**
+  String get prayerSunnahBefore4;
+
+  /// No description provided for @prayerSunnahAfter2.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنة بعدية 2'**
+  String get prayerSunnahAfter2;
+
+  /// No description provided for @prayerSunnahNoneAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا سنة راتبة قبلها أو بعدها'**
+  String get prayerSunnahNoneAsr;
+
+  /// No description provided for @prayerDescFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول صلوات اليوم، ركعتان قبل طلوع الشمس، وينتهي وقتها بشروقها.'**
+  String get prayerDescFajr;
+
+  /// No description provided for @prayerDescDhuhr.
+  ///
+  /// In ar, this message translates to:
+  /// **'أربع ركعات بعد زوال الشمس عن وسط السماء، وأول صلوات النهار.'**
+  String get prayerDescDhuhr;
+
+  /// No description provided for @prayerDescAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'أربع ركعات في آخر النهار، ووقتها ينتهي بغروب الشمس.'**
+  String get prayerDescAsr;
+
+  /// No description provided for @prayerDescMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاث ركعات بعد غروب الشمس مباشرة، وأقصر أوقات الصلوات في اليوم.'**
+  String get prayerDescMaghrib;
+
+  /// No description provided for @prayerDescIsha.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر صلوات اليوم، أربع ركعات، ووقتها يمتد حتى طلوع الفجر.'**
+  String get prayerDescIsha;
+
+  /// No description provided for @prayerNaflDuha.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضحى'**
+  String get prayerNaflDuha;
+
+  /// No description provided for @prayerNaflDuhaSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقلها ركعتان وأفضلها 8'**
+  String get prayerNaflDuhaSub;
+
+  /// No description provided for @prayerNaflQiyam.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيام الليل'**
+  String get prayerNaflQiyam;
+
+  /// No description provided for @prayerNaflQiyamSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت النزول الإلهي واستجابة الدعاء'**
+  String get prayerNaflQiyamSub;
+
+  /// No description provided for @prayerNaflStartsAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ {time}'**
+  String prayerNaflStartsAt(String time);
+
+  /// No description provided for @prayerNaflWitr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوتر'**
+  String get prayerNaflWitr;
+
+  /// No description provided for @prayerNaflWitrSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد العشاء حتى الفجر'**
+  String get prayerNaflWitrSub;
 }
 
 class _AppLocalizationsDelegate
@@ -11899,9 +12132,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

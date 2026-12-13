@@ -2865,5 +2865,100 @@
         "type": "String"
       }
     }
-  }
+  },
+  "commonAm": "AM",
+  "commonPm": "PM",
+  "locCityLabel": "{name}, {country}",
+  "@locCityLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerTimesTitle": "Prayer times",
+  "prayerNotificationsHubTooltip": "Notifications center and adhan settings",
+  "prayerRemainingToAdhan": "{countdown} until the {name} adhan",
+  "@prayerRemainingToAdhan": {
+    "placeholders": {
+      "countdown": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerNawafilSection": "Voluntary prayers and blessed times",
+  "prayerFardTwo": "2 rak'ahs (fard)",
+  "prayerFardThree": "3 rak'ahs (fard)",
+  "prayerFardFour": "4 rak'ahs (fard)",
+  "prayerSunnahShortFajr": "2 before",
+  "prayerSunnahShortDhuhr": "4 before • 2 after",
+  "prayerSunnahShortAsr": "4 before",
+  "prayerSunnahShortMaghrib": "2 after",
+  "prayerSunnahShortIsha": "2 after + Witr",
+  "prayerSunnahDetailFajr": "Fajr sunnah: 2 rak'ahs before (better than the world and all it contains)",
+  "prayerSunnahDetailDhuhr": "Regular sunnahs: 4 rak'ahs before + 2 after (6 in total)",
+  "prayerSunnahDetailAsr": "Non-emphasized sunnah: 4 rak'ahs before (may Allah have mercy on one who prays four before Asr)",
+  "prayerSunnahDetailMaghrib": "Regular sunnah: 2 rak'ahs after the fard",
+  "prayerSunnahDetailIsha": "Regular sunnah: 2 rak'ahs after + Shaf' and Witr prayers",
+  "prayerAdhanAt": "Adhan at {time}",
+  "@prayerAdhanAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerNextBadge": "Next",
+  "prayerWindowUntilSunrise": "until sunrise",
+  "prayerWindowUntil": "until {name}",
+  "@prayerWindowUntil": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerWindowPill": "From {start} {until}{end}",
+  "@prayerWindowPill": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerSunnahBefore2": "Sunnah: 2 before",
+  "prayerSunnahBefore4": "Sunnah: 4 before",
+  "prayerSunnahAfter2": "Sunnah: 2 after",
+  "prayerSunnahNoneAsr": "No regular sunnah before or after it",
+  "prayerDescFajr": "The first prayer of the day, two rak'ahs before sunrise; its time ends at sunrise.",
+  "prayerDescDhuhr": "Four rak'ahs after the sun passes its zenith, the first daytime prayer.",
+  "prayerDescAsr": "Four rak'ahs in the late afternoon; its time ends at sunset.",
+  "prayerDescMaghrib": "Three rak'ahs right after sunset, the shortest prayer window of the day.",
+  "prayerDescIsha": "The last prayer of the day, four rak'ahs; its time extends until dawn.",
+  "prayerNaflDuha": "Duha",
+  "prayerNaflDuhaSub": "At least 2 rak'ahs, best 8",
+  "prayerNaflQiyam": "Qiyam al-layl",
+  "prayerNaflQiyamSub": "The time of divine descent and answered supplication",
+  "prayerNaflStartsAt": "Starts {time}",
+  "@prayerNaflStartsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerNaflWitr": "Witr",
+  "prayerNaflWitrSub": "After Isha until Fajr"
 }
