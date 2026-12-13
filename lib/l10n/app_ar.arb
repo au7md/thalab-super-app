@@ -3421,22 +3421,22 @@
   "musicM3uImport": "استيراد قائمة M3U",
   "musicM3uExportTitle": "تصدير «{name}»",
   "@musicM3uExportTitle": {
-      "placeholders": {
-          "name": {
-              "type": "String"
-          }
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
+    }
   },
   "musicM3uExportBody": "سيُكتب {exported} مقطع في ملف M3U، وسيُتخطى {skipped} مقطع غير متاح الآن في مكتبتك.",
   "@musicM3uExportBody": {
-      "placeholders": {
-          "exported": {
-              "type": "int"
-          },
-          "skipped": {
-              "type": "int"
-          }
+    "placeholders": {
+      "exported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
       }
+    }
   },
   "musicM3uPathCaveat": "الملف يحمل مسارات الملفات كما هي على هذا الجهاز، وقد لا تُفتح على جهاز آخر إن اختلفت أماكن الملفات. عند الاستيراد هنا نطابق بالمسار أو اسم الملف أو العنوان، ونخبرك بما لم يُطابَق.",
   "musicM3uShareFile": "مشاركة الملف",
@@ -3453,11 +3453,11 @@
   "musicM3uImportAction": "استيراد",
   "musicM3uPreview": "وجدنا {count} مدخل في المحتوى الحالي.",
   "@musicM3uPreview": {
-      "placeholders": {
-          "count": {
-              "type": "int"
-          }
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
+    }
   },
   "musicM3uNoEntries": "لا مداخل مقاطع في هذا المحتوى — تأكد أنه ملف M3U صالح.",
   "musicM3uFileTooLarge": "الملف أكبر من 2 ميجابايت، وهو أكبر بكثير من أي قائمة M3U معتادة، فلم نقرأه.",
@@ -3466,68 +3466,159 @@
   "musicM3uResultTitle": "نتيجة الاستيراد",
   "musicM3uResultCreated": "أُنشئت قائمة «{name}» وفيها {matched} من {total} مدخل.",
   "@musicM3uResultCreated": {
-      "placeholders": {
-          "name": {
-              "type": "String"
-          },
-          "matched": {
-              "type": "int"
-          },
-          "total": {
-              "type": "int"
-          }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "matched": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
       }
+    }
   },
   "musicM3uResultNone": "لم يُطابَق أي مدخل من {total} بمقاطع مكتبتك، فلم تُنشأ قائمة. تأكد أن الملفات نفسها موجودة على هذا الجهاز.",
   "@musicM3uResultNone": {
-      "placeholders": {
-          "total": {
-              "type": "int"
-          }
+    "placeholders": {
+      "total": {
+        "type": "int"
       }
+    }
   },
   "musicM3uUnmatchedCount": "غير مطابَق: {count}",
   "@musicM3uUnmatchedCount": {
-      "placeholders": {
-          "count": {
-              "type": "int"
-          }
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
+    }
   },
   "musicM3uAmbiguousCount": "ملتبس بين أكثر من مقطع (لم نختر عنك): {count}",
   "@musicM3uAmbiguousCount": {
-      "placeholders": {
-          "count": {
-              "type": "int"
-          }
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
+    }
   },
   "musicM3uDuplicateCount": "مكرر في الملف (أُضيف مرة واحدة): {count}",
   "@musicM3uDuplicateCount": {
-      "placeholders": {
-          "count": {
-              "type": "int"
-          }
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
+    }
   },
   "musicM3uTruncatedCount": "مداخل زائدة عن حد الاستيراد تُخطّيت: {count}",
   "@musicM3uTruncatedCount": {
-      "placeholders": {
-          "count": {
-              "type": "int"
-          }
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
+    }
   },
   "musicM3uUnmatchedListTitle": "المواقع غير المطابَقة:",
   "musicM3uAmbiguousListTitle": "المواقع الملتبسة:",
   "musicM3uAndMore": "… و{count} أخرى",
   "@musicM3uAndMore": {
-      "placeholders": {
-          "count": {
-              "type": "int"
-          }
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
+    }
   },
   "musicM3uOpenPlaylist": "فتح القائمة",
-  "musicM3uDefaultName": "قائمة مستوردة"
+  "musicM3uDefaultName": "قائمة مستوردة",
+  "galleryMemoryYearsAgo": "قبل {years} سنة",
+  "@galleryMemoryYearsAgo": {
+    "placeholders": {
+      "years": {
+        "type": "String"
+      }
+    }
+  },
+  "musicLyrics": "الكلمات",
+  "musicLyricsAttach": "إرفاق كلمات",
+  "musicLyricsReplace": "استبدال الكلمات",
+  "musicLyricsFromFile": "من ملف ‎.lrc‎ أو ‎.txt‎",
+  "musicLyricsPaste": "لصق أو كتابة نص",
+  "musicLyricsEdit": "تعديل النص",
+  "musicLyricsRemove": "إزالة الكلمات",
+  "musicLyricsRemoveTitle": "إزالة كلمات هذا المقطع؟",
+  "musicLyricsRemoveBody": "ستُحذف الكلمات المرفقة من الثعلب فقط، ولن يمسّ ذلك ملف المقطع ولا ملف الكلمات الأصلي على جهازك.",
+  "musicLyricsEmptyTitle": "لا كلمات مرفقة بعد",
+  "musicLyricsEmptyBody": "الثعلب لا يجلب كلمات من الإنترنت ولا يخترعها. أرفق ملف ‎.lrc‎ متزامنًا أو ‎.txt‎ من جهازك، أو الصق النص بنفسك، وسيبقى محفوظًا لهذا المقطع على جهازك.",
+  "musicLyricsSynced": "متزامنة مع التشغيل",
+  "musicLyricsPlain": "نص غير متزامن",
+  "musicLyricsSourceFile": "من ملف: {name}",
+  "@musicLyricsSourceFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicLyricsSiblingFound": "وجدنا ملف كلمات بجوار هذا المقطع: {name}",
+  "@musicLyricsSiblingFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicLyricsSiblingAttach": "إرفاقه بهذا المقطع",
+  "musicLyricsSaved": "حُفظت الكلمات لهذا المقطع ✓",
+  "musicLyricsRemoved": "أُزيلت الكلمات",
+  "musicLyricsInvalidFile": "اختر ملف ‎.lrc‎ أو ‎.txt‎ فقط",
+  "musicLyricsTooLarge": "الملف أو النص أكبر من الحد المسموح للكلمات",
+  "musicLyricsUnreadable": "تعذّرت قراءة الملف كنص — جرّب ملفًا بترميز UTF-8",
+  "musicLyricsEmptyText": "النص فارغ — الصق الكلمات أولًا",
+  "musicLyricsPasteHint": "الصق الكلمات هنا…\nللتزامن استخدم صيغة LRC مثل:\n[00:12.00] السطر الأول\n[00:18.50] السطر الثاني",
+  "musicLyricsBackupNote": "تُحفظ على جهازك وتدخل نسختك الاحتياطية التي تصدّرها بنفسك (كلمات التسجيلات الداخلية تبقى على الجهاز).",
+  "musicLyricsTapSeek": "اضغط سطرًا موقّتًا للانتقال إليه",
+  "musicLyricsPlayToFollow": "شغّل هذا المقطع لتتبّع السطر الحالي",
+  "musicLyricsLineSemantics": "{text}، عند {time}",
+  "@musicLyricsLineSemantics": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicLyricsCurrentLine": "السطر الحالي: {text}",
+  "@musicLyricsCurrentLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "musicEq": "المعادل الصوتي",
+  "musicEqEnable": "تفعيل المعادل",
+  "musicEqNote": "النطاقات ومدى الكسب من جهازك نفسه، ويُطبَّق على مشغّل الموسيقى فقط. إعداداتك محفوظة على الجهاز وتدخل نسختك الاحتياطية.",
+  "musicEqUnavailable": "المعادل غير متاح على هذا الجهاز أو النظام.",
+  "musicEqWaiting": "بانتظار نطاقات جهازك… إن لم يكن مقطع محمّلًا، شغّل مقطعًا ثم أعد فتح المعادل.",
+  "musicEqRetry": "إعادة المحاولة",
+  "musicEqOffHint": "فعّل المعادل أو اختر ضبطة جاهزة لتعديل النطاقات.",
+  "musicEqPresetFlat": "مسطّح",
+  "musicEqPresetBass": "جهير",
+  "musicEqPresetTreble": "حاد",
+  "musicEqPresetVocal": "صوت بشري",
+  "musicEqPresetSoft": "هادئ",
+  "musicEqReset": "تصفير النطاقات",
+  "musicEqBandSemantics": "نطاق {freq}، الكسب {gain}",
+  "@musicEqBandSemantics": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      },
+      "gain": {
+        "type": "String"
+      }
+    }
+  }
 }

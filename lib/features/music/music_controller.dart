@@ -9,7 +9,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'audio_channel_hub.dart';
+import 'eq_logic.dart';
 import 'listening_stats.dart';
+import 'lyrics_logic.dart';
 import 'm3u_playlist.dart';
 import 'music_models.dart';
 import 'playlist_logic.dart';
@@ -20,8 +22,32 @@ class MusicController extends ChangeNotifier {
   MusicController._();
   static final MusicController instance = MusicController._();
 
-  final AudioPlayer player = AudioPlayer();
+  /// المعادل الحقيقي للمنصة (AndroidEqualizer داخل just_audio، بلا حزمة
+  /// جديدة): يُركَّب على خط صوت المشغّل منذ إنشائه لأن just_audio لا يقبل
+  /// إضافة تأثير بعد الإنشاء، لكنه يبقى مطفأً حتى يفعّله المستخدم،
+  /// ونطاقاته/مداه يأتيان من الجهاز نفسه. خارج أندرويد لا يُركَّب أصلًا
+  /// وتقول الواجهة بصدق إنه غير متاح بدل منزلقات وهمية.
+  final AndroidEqualizer equalizer = AndroidEqualizer();
+  late final AudioPlayer player = AudioPlayer(
+    audioPipeline: Platform.isAndroid
+        ? AudioPipeline(androidAudioEffects: <AndroidAudioEffect>[equalizer])
+        : null,
+  );
   final AudioChannelHub _hub = AudioChannelHub.instance;
+
+  bool get eqSupported => Platform.isAndroid;
+
+  /// إعدادات المعادل المحفوظة (تفعيل + كسب النطاقات).
+  EqSettings eqSettings = const EqSettings();
+
+  /// هل ردّ الجهاز بمعلمات معادل فعلية؟ null = لم تُطلب بعد (المعلمات
+  /// لا تصل إلا بعد أول تحميل مقطع)، false = الجهاز/النظام رفضها.
+  bool? eqAvailable;
+  bool _eqRestoreHooked = false;
+
+  /// كلمات أرفقها المستخدم بنفسه لكل مقطع (انظر lyrics_logic.dart
+  /// لقرار النسخة الاحتياطية).
+  Map<String, TrackLyrics> lyrics = <String, TrackLyrics>{};
 
   // حالات عالية التكرار (لا تعيد بناء الشاشة كلها)
   final ValueNotifier<Duration> position =
@@ -158,6 +184,169 @@ class MusicController extends ChangeNotifier {
       ..addAll(decodeIdCounts(prefs.getString('audio_resume_positions')));
     listeningStats =
         decodeListeningStats(prefs.getString(listeningStatsPrefsKey));
+    String? stringOrNull(String key) {
+      try {
+        return prefs.getString(key);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    lyrics = decodeLyricsStore(stringOrNull(lyricsPrefsKey));
+    eqSettings = decodeEqSettings(stringOrNull(eqPrefsKey));
+    _hookEqRestore();
+  }
+
+  // ===================================================================
+  // الكلمات (من المستخدم فقط)
+  // ===================================================================
+  TrackLyrics? lyricsOf(ThalabAudioTrack t) => lyrics[t.id];
+  bool hasLyrics(String trackId) => lyrics.containsKey(trackId);
+
+  Future<void> _saveLyrics() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (lyrics.isEmpty) {
+      await prefs.remove(lyricsPrefsKey);
+    } else {
+      await prefs.setString(lyricsPrefsKey, encodeLyricsStore(lyrics));
+    }
+  }
+
+  /// يرفق/يستبدل كلمات مقطع. يرجع رمز خطأ validateLyricsText أو null.
+  Future<String?> setLyrics(
+    ThalabAudioTrack t,
+    String text, {
+    String sourceName = '',
+  }) async {
+    final error = validateLyricsText(text);
+    if (error != null) return error;
+    lyrics[t.id] = TrackLyrics(
+      text: text.trim(),
+      sourceName: sourceName,
+      updatedMs: DateTime.now().millisecondsSinceEpoch,
+    );
+    notifyListeners();
+    await _saveLyrics();
+    return null;
+  }
+
+  Future<void> removeLyrics(ThalabAudioTrack t) async {
+    if (lyrics.remove(t.id) == null) return;
+    notifyListeners();
+    await _saveLyrics();
+  }
+
+  // ===================================================================
+  // المعادل الصوتي (حقيقي، من الجهاز)
+  // ===================================================================
+  /// معلمات الجهاز تصل بعد أول تفعيل للمشغّل (أول تحميل مقطع)؛ نعلّق
+  /// استرجاع الإعدادات على وصولها مرة واحدة بدل افتراض نطاقات.
+  void _hookEqRestore() {
+    if (!eqSupported || _eqRestoreHooked) return;
+    _eqRestoreHooked = true;
+    if (eqSettings.enabled) {
+      // التفعيل قبل التنشيط يُحمل في رسالة إنشاء التأثير نفسها.
+      unawaited(equalizer.setEnabled(true).catchError((_) {}));
+    }
+    unawaited(() async {
+      try {
+        final params = await equalizer.parameters;
+        eqAvailable = params.bands.isNotEmpty;
+        final saved = eqSettings.gainsDb;
+        if (saved.length == params.bands.length) {
+          for (var i = 0; i < params.bands.length; i++) {
+            final gain = saved[i].clamp(params.minDecibels, params.maxDecibels);
+            await params.bands[i].setGain(gain.toDouble());
+          }
+        }
+        // عدد نطاقات مختلف (جهاز آخر/نسخة مستوردة): لا نطبّق كسبًا على
+        // ترددات غير التي ضُبطت عليها؛ يبقى المعادل كما تركه الجهاز
+        // حتى يضبطه المستخدم هنا، وتُستبدل المحفوظة عند أول ضبط.
+      } catch (e) {
+        eqAvailable = false;
+        debugPrint('music_controller.dart: equalizer unavailable: $e');
+      }
+      notifyListeners();
+    }());
+  }
+
+  Future<void> _saveEqSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(eqPrefsKey, eqSettings.encode());
+  }
+
+  Future<void> setEqEnabled(bool enabled) async {
+    eqSettings = eqSettings.copyWith(enabled: enabled);
+    notifyListeners();
+    await _saveEqSettings();
+    if (!eqSupported) return;
+    try {
+      await equalizer.setEnabled(enabled);
+    } catch (e) {
+      eqAvailable = false;
+      debugPrint('music_controller.dart: setEqEnabled failed: $e');
+      notifyListeners();
+    }
+  }
+
+  /// ضبط كسب نطاق حقيقي من نطاقات الجهاز. الحفظ عند انتهاء السحب
+  /// (persist) حتى لا نكتب التخزين مع كل بكسل.
+  Future<void> setEqBandGain(
+    AndroidEqualizerParameters params,
+    int bandIndex,
+    double gainDb, {
+    bool persist = false,
+  }) async {
+    if (bandIndex < 0 || bandIndex >= params.bands.length) return;
+    final gain =
+        gainDb.clamp(params.minDecibels, params.maxDecibels).toDouble();
+    try {
+      await params.bands[bandIndex].setGain(gain);
+    } catch (e) {
+      eqAvailable = false;
+      debugPrint('music_controller.dart: setEqBandGain failed: $e');
+      notifyListeners();
+      return;
+    }
+    final gains = <double>[for (final b in params.bands) b.gain];
+    eqSettings = eqSettings.copyWith(gainsDb: gains);
+    if (persist) {
+      notifyListeners();
+      await _saveEqSettings();
+    }
+  }
+
+  /// تطبيق ضبطة جاهزة على نطاقات الجهاز الفعلية (وتفعيل المعادل، فهذا
+  /// قصد المستخدم من اختيارها).
+  Future<void> applyEqPreset(
+    AndroidEqualizerParameters params,
+    EqPreset preset,
+  ) async {
+    final gains = eqPresetGains(
+      preset,
+      <double>[for (final b in params.bands) b.centerFrequency],
+      minDb: params.minDecibels,
+      maxDb: params.maxDecibels,
+    );
+    for (var i = 0; i < params.bands.length; i++) {
+      try {
+        await params.bands[i].setGain(gains[i]);
+      } catch (e) {
+        eqAvailable = false;
+        debugPrint('music_controller.dart: applyEqPreset failed: $e');
+        notifyListeners();
+        return;
+      }
+    }
+    eqSettings = eqSettings.copyWith(enabled: true, gainsDb: gains);
+    notifyListeners();
+    await _saveEqSettings();
+    try {
+      await equalizer.setEnabled(true);
+    } catch (_) {
+      eqAvailable = false;
+      notifyListeners();
+    }
   }
 
   Future<void> _saveJson(String key, Object value) async {
@@ -846,6 +1035,9 @@ class MusicController extends ChangeNotifier {
     playCounts.removeWhere((id, _) => deletedIds.contains(id));
     customTitles.removeWhere((id, _) => deletedIds.contains(id));
     _resume.removeWhere((id, _) => deletedIds.contains(id));
+    // كلمات مقطع محذوف يتيمة بلا مقطع: تُحذف معه لا تبقى للأبد.
+    final hadLyrics = lyrics.length;
+    lyrics.removeWhere((id, _) => deletedIds.contains(id));
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('audio_favorite_ids', favorites.toList());
@@ -854,6 +1046,7 @@ class MusicController extends ChangeNotifier {
     await _saveJson('audio_play_counts', playCounts);
     await _saveJson('audio_custom_titles', customTitles);
     await _saveJson('audio_resume_positions', _resume);
+    if (lyrics.length != hadLyrics) await _saveLyrics();
     await _saveListeningStats();
     await loadLibrary(silent: true);
     return deletedIds.length;

@@ -2098,5 +2098,89 @@
   "musicM3uAmbiguousListTitle": "Ambiguous locations:",
   "musicM3uAndMore": "… and {count} more",
   "musicM3uOpenPlaylist": "Open playlist",
-  "musicM3uDefaultName": "Imported playlist"
+  "musicM3uDefaultName": "Imported playlist",
+  "galleryMemoryYearsAgo": "{years} years ago",
+  "musicLyrics": "Lyrics",
+  "musicLyricsAttach": "Attach lyrics",
+  "musicLyricsReplace": "Replace lyrics",
+  "musicLyricsFromFile": "From a .lrc or .txt file",
+  "musicLyricsPaste": "Paste or write text",
+  "musicLyricsEdit": "Edit text",
+  "musicLyricsRemove": "Remove lyrics",
+  "musicLyricsRemoveTitle": "Remove this track's lyrics?",
+  "musicLyricsRemoveBody": "The attached lyrics will be deleted from Thalab only. Your track file and the original lyrics file on your device stay untouched.",
+  "musicLyricsEmptyTitle": "No lyrics attached yet",
+  "musicLyricsEmptyBody": "Thalab never fetches lyrics online or invents them. Attach a synced .lrc or a .txt file from your device, or paste the text yourself, and it stays saved for this track on your device.",
+  "musicLyricsSynced": "Synced with playback",
+  "musicLyricsPlain": "Plain text, not synced",
+  "musicLyricsSourceFile": "From file: {name}",
+  "@musicLyricsSourceFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicLyricsSiblingFound": "Found a lyrics file next to this track: {name}",
+  "@musicLyricsSiblingFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicLyricsSiblingAttach": "Attach it to this track",
+  "musicLyricsSaved": "Lyrics saved for this track ✓",
+  "musicLyricsRemoved": "Lyrics removed",
+  "musicLyricsInvalidFile": "Choose a .lrc or .txt file only",
+  "musicLyricsTooLarge": "The file or text is larger than the lyrics limit",
+  "musicLyricsUnreadable": "Could not read the file as text — try a UTF-8 file",
+  "musicLyricsEmptyText": "The text is empty — paste the lyrics first",
+  "musicLyricsPasteHint": "Paste the lyrics here…\nFor sync, use LRC format like:\n[00:12.00] First line\n[00:18.50] Second line",
+  "musicLyricsBackupNote": "Saved on your device and included in the backup you export yourself (lyrics for internal recordings stay on the device).",
+  "musicLyricsTapSeek": "Tap a timed line to jump to it",
+  "musicLyricsPlayToFollow": "Play this track to follow the current line",
+  "musicLyricsLineSemantics": "{text}, at {time}",
+  "@musicLyricsLineSemantics": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicLyricsCurrentLine": "Current line: {text}",
+  "@musicLyricsCurrentLine": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "musicEq": "Equalizer",
+  "musicEqEnable": "Enable equalizer",
+  "musicEqNote": "Bands and gain range come from your device itself, applied to the music player only. Your settings are saved on the device and included in your backup.",
+  "musicEqUnavailable": "The equalizer is not available on this device or system.",
+  "musicEqWaiting": "Waiting for your device's bands… if no track is loaded, play a track, then reopen the equalizer.",
+  "musicEqRetry": "Try again",
+  "musicEqOffHint": "Turn the equalizer on, or pick a preset, to adjust the bands.",
+  "musicEqPresetFlat": "Flat",
+  "musicEqPresetBass": "Bass",
+  "musicEqPresetTreble": "Treble",
+  "musicEqPresetVocal": "Vocal",
+  "musicEqPresetSoft": "Soft",
+  "musicEqReset": "Reset bands",
+  "musicEqBandSemantics": "{freq} band, gain {gain}",
+  "@musicEqBandSemantics": {
+    "placeholders": {
+      "freq": {
+        "type": "String"
+      },
+      "gain": {
+        "type": "String"
+      }
+    }
+  }
 }

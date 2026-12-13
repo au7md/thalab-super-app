@@ -132,6 +132,12 @@ const Set<String> _audioIdMapJsonKeys = <String>{
   'audio_play_counts',
   'audio_resume_positions',
   'audio_listening_stats_v1',
+  // كلمات أرفقها المستخدم بنفسه لمقاطعه: تدخل نسخته التي يصدّرها
+  // بنفسه (تنظيم اختاره صراحةً مثل العناوين المخصصة)، وتُجرَّد منها
+  // معرّفات المسارات كغيرها فكلمات التسجيلات الداخلية لا تغادر الجهاز.
+  // إعدادات المعادل (audio_equalizer_v1) تفضيل بلا معرّفات فتدخل كما
+  // هي، ولا تُطبّق على جهاز آخر إن اختلف عدد نطاقاته (music_controller).
+  'audio_lyrics_v1',
 };
 const Set<String> _audioIdListKeys = <String>{
   'audio_favorite_ids',
