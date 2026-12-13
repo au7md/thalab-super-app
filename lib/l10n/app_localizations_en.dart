@@ -3860,4 +3860,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gisExportNeedsPoints => 'Enter at least 3 valid points to export';
+
+  @override
+  String get vaultSearchHint => 'Search the vault: note, file, photo, capsule…';
+
+  @override
+  String get vaultSearchClear => 'Clear search';
+
+  @override
+  String vaultSearchResultsCount(int count) {
+    return '$count results in the vault';
+  }
+
+  @override
+  String get vaultSearchNoResults => 'No results';
+
+  @override
+  String get vaultSearchNoResultsHint =>
+      'Try another word, or clear the search to see the whole vault';
+
+  @override
+  String get vaultKindPhoto => 'Photo';
+
+  @override
+  String get vaultKindFile => 'File';
+
+  @override
+  String get vaultKindNote => 'Note';
+
+  @override
+  String get vaultKindCapsule => 'Time capsule';
+
+  @override
+  String vaultCapsuleLockedUntil(String date) {
+    return 'Locked until $date';
+  }
+
+  @override
+  String get vaultCapsuleOpensTomorrow => 'Opens tomorrow';
+
+  @override
+  String vaultCapsuleOpensInDays(int days) {
+    return 'Opens in $days days';
+  }
 }

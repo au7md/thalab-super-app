@@ -1524,5 +1524,38 @@
   "gisLevelingStartHint": "Enter the BM level and BS reading, then FS readings",
   "gisLevelingHint": "BS is the backsight and FS the foresight; put a BS on the change-point row to move the instrument. Entering a known closing level gives the true misclosure.",
   "gisProjectsFull": "Saved-project limit reached; delete or export one first",
-  "gisExportNeedsPoints": "Enter at least 3 valid points to export"
+  "gisExportNeedsPoints": "Enter at least 3 valid points to export",
+  "vaultSearchHint": "Search the vault: note, file, photo, capsule…",
+  "vaultSearchClear": "Clear search",
+  "vaultSearchResultsCount": "{count} results in the vault",
+  "@vaultSearchResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultSearchNoResults": "No results",
+  "vaultSearchNoResultsHint": "Try another word, or clear the search to see the whole vault",
+  "vaultKindPhoto": "Photo",
+  "vaultKindFile": "File",
+  "vaultKindNote": "Note",
+  "vaultKindCapsule": "Time capsule",
+  "vaultCapsuleLockedUntil": "Locked until {date}",
+  "@vaultCapsuleLockedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultCapsuleOpensTomorrow": "Opens tomorrow",
+  "vaultCapsuleOpensInDays": "Opens in {days} days",
+  "@vaultCapsuleOpensInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

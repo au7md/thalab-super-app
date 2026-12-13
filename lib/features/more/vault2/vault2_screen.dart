@@ -15,13 +15,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/fox_mascot.dart';
 import '../../../core/haptics.dart';
+import '../../../core/motion.dart';
 import '../../../core/pin_hash.dart';
 import '../../../core/screen_secure.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/vault2_models.dart';
+import '../../../core/vault2_search.dart';
 import '../../../core/vault2_store.dart';
+import '../../../l10n/app_localizations.dart';
 import '../vault/vault_screen.dart';
 import 'vault2_picker.dart';
 
@@ -73,6 +76,15 @@ class _Vault2ScreenState extends State<Vault2Screen>
   int _legacyCount = 0;
   int _legacyCapsCount = 0;
   bool _migrationOffered = false;
+  // بحث داخل الخزنة المفتوحة فقط؛ يُمسح مع أي قفل حتى لا يبقى أثر
+  // لما كان يبحث عنه المستخدم بعد إغلاق الخزنة.
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  void _clearSearch() {
+    _query = '';
+    _searchController.clear();
+  }
 
   @override
   void initState() {
@@ -88,6 +100,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
+    _searchController.dispose();
     ScreenSecure.apply(false);
     final store = _store;
     Future.microtask(() async {
@@ -108,6 +121,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
           _changing = false;
           _first = null;
           _entered = '';
+          _clearSearch();
         });
         _store.lock();
       }
@@ -1193,6 +1207,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
                   setState(() {
                     _unlocked = false;
                     _entered = '';
+                    _clearSearch();
                   });
                 },
               ),
@@ -1209,7 +1224,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
                   PopupMenuItem(
                     value: 'bio',
                     child: Text(
-                      _bioEnabled ? 'إيقاف الفتح بالبصمة' : 'تفعيل الفتح بالبصمة',
+                      _bioEnabled
+                          ? 'إيقاف الفتح بالبصمة'
+                          : 'تفعيل الفتح بالبصمة',
                     ),
                   ),
                   const PopupMenuItem(
@@ -1246,9 +1263,24 @@ class _Vault2ScreenState extends State<Vault2Screen>
           body: Column(
             children: [
               if (_legacyCount > 0 || _legacyCapsCount > 0) _legacyBanner(),
-              _tabsRow(),
-              if (_tab != 4) _folderRow(),
-              Expanded(child: _body()),
+              _searchField(context),
+              if (_query.trim().isEmpty) ...[
+                _tabsRow(),
+                if (_tab != 4) _folderRow(),
+              ],
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: ThalabMotion.effective(context, ThalabMotion.press),
+                  switchInCurve: ThalabMotion.enter,
+                  switchOutCurve: ThalabMotion.exit,
+                  child: KeyedSubtree(
+                    key: ValueKey<bool>(_query.trim().isNotEmpty),
+                    child: _query.trim().isEmpty
+                        ? _body()
+                        : _searchResults(context),
+                  ),
+                ),
+              ),
             ],
           ),
         );
@@ -1284,6 +1316,148 @@ class _Vault2ScreenState extends State<Vault2Screen>
           ),
         ],
       ),
+    );
+  }
+
+  /// حقل البحث: يظهر داخل الخزنة المفتوحة فقط (لا وجود له في شاشة
+  /// القفل)، والبحث نفسه في الذاكرة على الفهرس المفكوك أصلاً.
+  Widget _searchField(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 2),
+      child: TextField(
+        controller: _searchController,
+        textInputAction: TextInputAction.search,
+        onChanged: (v) => setState(() => _query = v),
+        decoration: InputDecoration(
+          hintText: l10n.vaultSearchHint,
+          prefixIcon: const Icon(Icons.search_rounded),
+          suffixIcon: _query.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: l10n.vaultSearchClear,
+                  icon: const Icon(Icons.clear_rounded),
+                  onPressed: () => setState(_clearSearch),
+                ),
+          filled: true,
+          fillColor: Theme.of(context).cardColor,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide.none,
+          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        ),
+      ),
+    );
+  }
+
+  String _kindLabel(AppLocalizations l10n, Vault2Kind kind) => switch (kind) {
+        Vault2Kind.photo => l10n.vaultKindPhoto,
+        Vault2Kind.file => l10n.vaultKindFile,
+        Vault2Kind.note => l10n.vaultKindNote,
+        Vault2Kind.capsule => l10n.vaultKindCapsule,
+      };
+
+  IconData _kindIcon(Vault2Item item) => switch (item.kind) {
+        Vault2Kind.photo => Icons.photo_library_rounded,
+        Vault2Kind.file => _iconFor(item),
+        Vault2Kind.note =>
+          item.pinned ? Icons.push_pin_rounded : Icons.sticky_note_2_rounded,
+        Vault2Kind.capsule => Icons.lock_clock_rounded,
+      };
+
+  void _openSearchResult(Vault2Item item) {
+    switch (item.kind) {
+      case Vault2Kind.photo:
+        _openPhoto(item);
+      case Vault2Kind.file:
+        _itemActions(item);
+      case Vault2Kind.note:
+        _noteEditor(existing: item);
+      case Vault2Kind.capsule:
+        _openCapsule(
+          item,
+          vaultCapsuleIsOpen(item, DateTime.now().millisecondsSinceEpoch),
+        );
+    }
+  }
+
+  /// نتائج موحّدة من كل أنواع الخزنة. الكبسولة المقفولة لا يظهر منها
+  /// إلا عنوانها وموعد فتحها — لا مقتطف من محتواها أبداً.
+  Widget _searchResults(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final results = searchVaultItems(
+      _store.items,
+      _query,
+      nowMs: now,
+      folderNames: {for (final f in _store.folders) f.id: f.name},
+    );
+    if (results.isEmpty) {
+      return _empty(l10n.vaultSearchNoResults, l10n.vaultSearchNoResultsHint);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 6, 20, 4),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.vaultSearchResultsCount(results.length),
+              style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
+            itemCount: results.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (c, i) {
+              final item = results[i];
+              final open = vaultCapsuleIsOpen(item, now);
+              final detail = switch (item.kind) {
+                Vault2Kind.note => item.text.trim(),
+                Vault2Kind.capsule => open
+                    ? item.text.trim()
+                    : l10n.vaultCapsuleLockedUntil(
+                        vault2DayLabel(item.openAtMs),
+                      ),
+                Vault2Kind.photo ||
+                Vault2Kind.file =>
+                  '${vault2SizeLabel(item.size)} • '
+                      '${vault2DateLabel(item.addedAtMs)}',
+              };
+              return Card(
+                margin: EdgeInsets.zero,
+                child: ListTile(
+                  leading: Icon(
+                    _kindIcon(item),
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  title: Text(
+                    item.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    detail.isEmpty
+                        ? _kindLabel(l10n, item.kind)
+                        : '${_kindLabel(l10n, item.kind)} • $detail',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+                  ),
+                  onTap: () => _openSearchResult(item),
+                  onLongPress: () => _itemActions(item),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 
@@ -1366,14 +1540,18 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   List<Vault2Item> _itemsOf(Vault2Kind kind) {
-    final list = _store.items
-        .where((i) => i.kind == kind && _inFolder(i))
-        .toList();
+    final list =
+        _store.items.where((i) => i.kind == kind && _inFolder(i)).toList();
     if (kind == Vault2Kind.note) {
       list.sort((a, b) {
         if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
         return b.addedAtMs.compareTo(a.addedAtMs);
       });
+    } else if (kind == Vault2Kind.capsule) {
+      return sortCapsulesForDisplay(
+        list,
+        DateTime.now().millisecondsSinceEpoch,
+      );
     } else {
       list.sort((a, b) => b.addedAtMs.compareTo(a.addedAtMs));
     }
@@ -1403,7 +1581,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
 
   Widget _photosGrid(List<Vault2Item> photos) {
     if (photos.isEmpty) {
-      return _empty('لا صور بعد', 'اضغط «إضافة» واختر صورة من الجهاز، وهتتشفّر هنا');
+      return _empty(
+          'لا صور بعد', 'اضغط «إضافة» واختر صورة من الجهاز، وهتتشفّر هنا');
     }
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
@@ -1540,7 +1719,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
       separatorBuilder: (_, __) => const SizedBox(height: 8),
       itemBuilder: (c, i) {
         final item = caps[i];
-        final open = item.openAtMs <= 0 || now >= item.openAtMs;
+        final open = vaultCapsuleIsOpen(item, now);
+        final l10n = AppLocalizations.of(c);
+        final daysLeft = vaultCapsuleDaysLeft(item, now);
         return Card(
           margin: EdgeInsets.zero,
           child: ListTile(
@@ -1557,7 +1738,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
             subtitle: Text(
               open
                   ? (item.text.trim().isEmpty ? 'مفتوحة' : item.text.trim())
-                  : 'تُفتح في ${vault2DayLabel(item.openAtMs)}',
+                  : 'تُفتح في ${vault2DayLabel(item.openAtMs)} • '
+                      '${daysLeft <= 1 ? l10n.vaultCapsuleOpensTomorrow : l10n.vaultCapsuleOpensInDays(daysLeft)}',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12, color: thalabMuted(context)),
@@ -1713,7 +1895,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
 
   Widget _foldersList() {
     if (_store.folders.isEmpty) {
-      return _empty('لا مجلدات بعد', 'أنشئ مجلداً من «إضافة» ونظّم صورك وملفاتك');
+      return _empty(
+          'لا مجلدات بعد', 'أنشئ مجلداً من «إضافة» ونظّم صورك وملفاتك');
     }
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),

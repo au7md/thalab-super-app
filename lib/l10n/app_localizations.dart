@@ -6755,6 +6755,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أدخل 3 نقاط صحيحة على الأقل للتصدير'**
   String get gisExportNeedsPoints;
+
+  /// No description provided for @vaultSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في الخزنة: ملاحظة، ملف، صورة، كبسولة…'**
+  String get vaultSearchHint;
+
+  /// No description provided for @vaultSearchClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح البحث'**
+  String get vaultSearchClear;
+
+  /// No description provided for @vaultSearchResultsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} نتيجة في الخزنة'**
+  String vaultSearchResultsCount(int count);
+
+  /// No description provided for @vaultSearchNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج'**
+  String get vaultSearchNoResults;
+
+  /// No description provided for @vaultSearchNoResultsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب كلمة أخرى، أو امسح البحث لعرض كل الخزنة'**
+  String get vaultSearchNoResultsHint;
+
+  /// No description provided for @vaultKindPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة'**
+  String get vaultKindPhoto;
+
+  /// No description provided for @vaultKindFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف'**
+  String get vaultKindFile;
+
+  /// No description provided for @vaultKindNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get vaultKindNote;
+
+  /// No description provided for @vaultKindCapsule.
+  ///
+  /// In ar, this message translates to:
+  /// **'كبسولة زمن'**
+  String get vaultKindCapsule;
+
+  /// No description provided for @vaultCapsuleLockedUntil.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة حتى {date}'**
+  String vaultCapsuleLockedUntil(String date);
+
+  /// No description provided for @vaultCapsuleOpensTomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُفتح غداً'**
+  String get vaultCapsuleOpensTomorrow;
+
+  /// No description provided for @vaultCapsuleOpensInDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُفتح بعد {days} يوم'**
+  String vaultCapsuleOpensInDays(int days);
 }
 
 class _AppLocalizationsDelegate
