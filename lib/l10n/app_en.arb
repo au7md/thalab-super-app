@@ -323,5 +323,32 @@
   "prayerLocationSourceManual": "Location source: manually picked city",
   "prayerPickLocationSemantics": "Pick the prayer-times city, current: {label}",
   "prayerUseGpsSemantics": "Detect location with GPS",
-  "prayerNextSemantics": "Next prayer {name}, adhan at {time}"
+  "prayerNextSemantics": "Next prayer {name}, adhan at {time}",
+  "hijriTabEvents": "Occasions",
+  "hijriTabCalendar": "Monthly calendar",
+  "hijriTabConverter": "Converter",
+  "hijriConverterGregorianToHijri": "Gregorian → Hijri",
+  "hijriConverterHijriToGregorian": "Hijri → Gregorian",
+  "hijriConverterPickGregorian": "Pick a Gregorian date",
+  "hijriConverterYear": "Hijri year",
+  "hijriConverterMonth": "Hijri month",
+  "hijriConverterDay": "Day",
+  "hijriConverterResult": "{date}",
+  "hijriConverterOffsetNote": "The converter shows the Umm al-Qura table conversion as-is, without the manual crescent offset used in the rest of this screen.",
+  "hijriSourceNote": "Date source: the official Umm al-Qura calendar table (via the hijri package), not local crescent sighting; your country's announcement may differ by a day, and you can adjust the crescent offset above. Supported range: 1356–1500 AH.",
+  "hijriOffsetDecrease": "Decrease the crescent offset by one day",
+  "hijriOffsetIncrease": "Increase the crescent offset by one day",
+  "hijriPrevMonth": "Previous month",
+  "hijriNextMonth": "Next month",
+  "hijriBackToToday": "Back to today",
+  "@hijriConverterResult": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@hijriSourceNote": {
+    "description": "ملحوظة مصدر صادقة: جدول أم القرى لا رصد محلي"
+  }
 }

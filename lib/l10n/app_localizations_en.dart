@@ -975,4 +975,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String prayerNextSemantics(String name, String time) {
     return 'Next prayer $name, adhan at $time';
   }
+
+  @override
+  String get hijriTabEvents => 'Occasions';
+
+  @override
+  String get hijriTabCalendar => 'Monthly calendar';
+
+  @override
+  String get hijriTabConverter => 'Converter';
+
+  @override
+  String get hijriConverterGregorianToHijri => 'Gregorian → Hijri';
+
+  @override
+  String get hijriConverterHijriToGregorian => 'Hijri → Gregorian';
+
+  @override
+  String get hijriConverterPickGregorian => 'Pick a Gregorian date';
+
+  @override
+  String get hijriConverterYear => 'Hijri year';
+
+  @override
+  String get hijriConverterMonth => 'Hijri month';
+
+  @override
+  String get hijriConverterDay => 'Day';
+
+  @override
+  String hijriConverterResult(String date) {
+    return '$date';
+  }
+
+  @override
+  String get hijriConverterOffsetNote =>
+      'The converter shows the Umm al-Qura table conversion as-is, without the manual crescent offset used in the rest of this screen.';
+
+  @override
+  String get hijriSourceNote =>
+      'Date source: the official Umm al-Qura calendar table (via the hijri package), not local crescent sighting; your country\'s announcement may differ by a day, and you can adjust the crescent offset above. Supported range: 1356–1500 AH.';
+
+  @override
+  String get hijriOffsetDecrease => 'Decrease the crescent offset by one day';
+
+  @override
+  String get hijriOffsetIncrease => 'Increase the crescent offset by one day';
+
+  @override
+  String get hijriPrevMonth => 'Previous month';
+
+  @override
+  String get hijriNextMonth => 'Next month';
+
+  @override
+  String get hijriBackToToday => 'Back to today';
 }

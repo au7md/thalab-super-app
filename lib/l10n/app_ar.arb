@@ -531,5 +531,32 @@
         "type": "String"
       }
     }
+  },
+  "hijriTabEvents": "المناسبات",
+  "hijriTabCalendar": "التقويم الشهري",
+  "hijriTabConverter": "المحوّل",
+  "hijriConverterGregorianToHijri": "ميلادي ← هجري",
+  "hijriConverterHijriToGregorian": "هجري ← ميلادي",
+  "hijriConverterPickGregorian": "اختر التاريخ الميلادي",
+  "hijriConverterYear": "السنة الهجرية",
+  "hijriConverterMonth": "الشهر الهجري",
+  "hijriConverterDay": "اليوم",
+  "hijriConverterResult": "{date}",
+  "hijriConverterOffsetNote": "المحوّل يعرض تحويل جدول أم القرى كما هو، دون تطبيق تعديل فرق الهلال اليدوي المستخدم في باقي الشاشة.",
+  "hijriSourceNote": "مصدر التواريخ: جدول تقويم أم القرى الرسمي (عبر حزمة hijri)، وليس رصدًا محليًا للهلال؛ قد يختلف الإعلان في بلدك يومًا، ويمكنك ضبط «فرق الهلال» أعلاه. النطاق المدعوم: 1356–1500هـ.",
+  "hijriOffsetDecrease": "إنقاص فرق الهلال يومًا",
+  "hijriOffsetIncrease": "زيادة فرق الهلال يومًا",
+  "hijriPrevMonth": "الشهر السابق",
+  "hijriNextMonth": "الشهر التالي",
+  "hijriBackToToday": "العودة لليوم",
+  "@hijriConverterResult": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@hijriSourceNote": {
+    "description": "ملحوظة مصدر صادقة: جدول أم القرى لا رصد محلي"
   }
 }

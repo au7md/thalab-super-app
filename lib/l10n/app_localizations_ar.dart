@@ -967,4 +967,59 @@ class AppLocalizationsAr extends AppLocalizations {
   String prayerNextSemantics(String name, String time) {
     return 'الصلاة القادمة $name، موعد الأذان $time';
   }
+
+  @override
+  String get hijriTabEvents => 'المناسبات';
+
+  @override
+  String get hijriTabCalendar => 'التقويم الشهري';
+
+  @override
+  String get hijriTabConverter => 'المحوّل';
+
+  @override
+  String get hijriConverterGregorianToHijri => 'ميلادي ← هجري';
+
+  @override
+  String get hijriConverterHijriToGregorian => 'هجري ← ميلادي';
+
+  @override
+  String get hijriConverterPickGregorian => 'اختر التاريخ الميلادي';
+
+  @override
+  String get hijriConverterYear => 'السنة الهجرية';
+
+  @override
+  String get hijriConverterMonth => 'الشهر الهجري';
+
+  @override
+  String get hijriConverterDay => 'اليوم';
+
+  @override
+  String hijriConverterResult(String date) {
+    return '$date';
+  }
+
+  @override
+  String get hijriConverterOffsetNote =>
+      'المحوّل يعرض تحويل جدول أم القرى كما هو، دون تطبيق تعديل فرق الهلال اليدوي المستخدم في باقي الشاشة.';
+
+  @override
+  String get hijriSourceNote =>
+      'مصدر التواريخ: جدول تقويم أم القرى الرسمي (عبر حزمة hijri)، وليس رصدًا محليًا للهلال؛ قد يختلف الإعلان في بلدك يومًا، ويمكنك ضبط «فرق الهلال» أعلاه. النطاق المدعوم: 1356–1500هـ.';
+
+  @override
+  String get hijriOffsetDecrease => 'إنقاص فرق الهلال يومًا';
+
+  @override
+  String get hijriOffsetIncrease => 'زيادة فرق الهلال يومًا';
+
+  @override
+  String get hijriPrevMonth => 'الشهر السابق';
+
+  @override
+  String get hijriNextMonth => 'الشهر التالي';
+
+  @override
+  String get hijriBackToToday => 'العودة لليوم';
 }
