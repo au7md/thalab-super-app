@@ -291,6 +291,117 @@ class AppLocalizationsEn extends AppLocalizations {
       'Block screenshots and hide the vault in the recent-apps list';
 
   @override
+  String get settingsSearchHint =>
+      'Search all settings… (e.g. muezzin, backup, الليلي)';
+
+  @override
+  String get settingsSearchClear => 'Clear search';
+
+  @override
+  String get settingsNoResultsTitle => 'No setting by that name';
+
+  @override
+  String get settingsNoResultsSub =>
+      'Try another word or part of the name, in Arabic or English.';
+
+  @override
+  String get settingsProfileGroup => 'Profile';
+
+  @override
+  String get settingsProfileTitle => 'Profile & identity';
+
+  @override
+  String get settingsProfileSub =>
+      'Name, fox character, gender, motto, and daily focus goal';
+
+  @override
+  String get settingsThemeModeTitle => 'Appearance mode';
+
+  @override
+  String get settingsThemeModeSub => 'Light, dark, or follow the device system';
+
+  @override
+  String get settingsAccentTitle => 'Theme color';
+
+  @override
+  String get settingsAccentSub => 'The accent color used across the app';
+
+  @override
+  String get settingsLanguageTitle => 'App language';
+
+  @override
+  String get settingsLanguageSub => 'Arabic or English (experimental)';
+
+  @override
+  String get settingsMuezzinTitle => 'Muezzin & adhan sound';
+
+  @override
+  String get settingsMuezzinSub =>
+      'Choose the muezzin, volume, and downloads — in the notifications center';
+
+  @override
+  String get settingsReminderTimesTitle => 'Adhkar & wird reminder times';
+
+  @override
+  String get settingsReminderTimesSub =>
+      'Morning, evening and sleep adhkar, and the daily wird — in the notifications center';
+
+  @override
+  String get settingsPrayerLocationTitle => 'Prayer-times location';
+
+  @override
+  String get settingsPrayerLocationSub =>
+      'Governorate or live location — on the prayer times screen';
+
+  @override
+  String get settingsHijriOffsetTitle =>
+      'Moon-sighting offset (Hijri calendar)';
+
+  @override
+  String get settingsHijriOffsetSub =>
+      'Shift the Hijri date by up to two days — on the occasions screen';
+
+  @override
+  String get settingsDataPrivacyGroup => 'Data & privacy';
+
+  @override
+  String get settingsAboutGroup => 'About & help';
+
+  @override
+  String get settingsLicensesTitle => 'Licenses & attribution';
+
+  @override
+  String get settingsLicensesSub =>
+      'Package licenses and content attribution and sources';
+
+  @override
+  String get settingsErrorLogTitle => 'Error log';
+
+  @override
+  String get settingsErrorLogSub =>
+      'Recent errors on this device; share or clear them';
+
+  @override
+  String get settingsReportTitle => 'Report a problem';
+
+  @override
+  String get settingsReportSub =>
+      'Describe what happened and send the log with it';
+
+  @override
+  String get settingsAboutDeveloperTitle => 'About the developer';
+
+  @override
+  String get settingsAboutDeveloperSub =>
+      'Contact the developer and see the app version';
+
+  @override
+  String get settingsVersionTitle => 'App version';
+
+  @override
+  String get settingsHereBadge => 'On this screen';
+
+  @override
   String get prayerFajr => 'Fajr';
 
   @override

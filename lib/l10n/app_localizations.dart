@@ -611,6 +611,204 @@ abstract class AppLocalizations {
   /// **'منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة'**
   String get settingsVaultSecureSub;
 
+  /// No description provided for @settingsSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في كل الإعدادات… (مثال: المؤذن، النسخ الاحتياطي، dark)'**
+  String get settingsSearchHint;
+
+  /// No description provided for @settingsSearchClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح البحث'**
+  String get settingsSearchClear;
+
+  /// No description provided for @settingsNoResultsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا إعداد بهذا الاسم'**
+  String get settingsNoResultsTitle;
+
+  /// No description provided for @settingsNoResultsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب كلمة أخرى أو جزءًا من الاسم، بالعربية أو الإنجليزية.'**
+  String get settingsNoResultsSub;
+
+  /// No description provided for @settingsProfileGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي'**
+  String get settingsProfileGroup;
+
+  /// No description provided for @settingsProfileTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي والهوية'**
+  String get settingsProfileTitle;
+
+  /// No description provided for @settingsProfileSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم، شخصية الثعلب، الجنس، الشعار وهدف التركيز اليومي'**
+  String get settingsProfileSub;
+
+  /// No description provided for @settingsThemeModeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع المظهر'**
+  String get settingsThemeModeTitle;
+
+  /// No description provided for @settingsThemeModeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح أو ليلي أو حسب نظام الجهاز'**
+  String get settingsThemeModeSub;
+
+  /// No description provided for @settingsAccentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون الثيم'**
+  String get settingsAccentTitle;
+
+  /// No description provided for @settingsAccentSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون التمييز المستخدم في التطبيق كله'**
+  String get settingsAccentSub;
+
+  /// No description provided for @settingsLanguageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغة التطبيق'**
+  String get settingsLanguageTitle;
+
+  /// No description provided for @settingsLanguageSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية أو الإنجليزية (تجريبي)'**
+  String get settingsLanguageSub;
+
+  /// No description provided for @settingsMuezzinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤذن وصوت الأذان'**
+  String get settingsMuezzinTitle;
+
+  /// No description provided for @settingsMuezzinSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار المؤذن ومستوى الصوت وتنزيل التسجيلات — في مركز الإشعارات'**
+  String get settingsMuezzinSub;
+
+  /// No description provided for @settingsReminderTimesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقات تذكير الأذكار والورد'**
+  String get settingsReminderTimesTitle;
+
+  /// No description provided for @settingsReminderTimesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصباح والمساء والنوم والورد اليومي — في مركز الإشعارات'**
+  String get settingsReminderTimesSub;
+
+  /// No description provided for @settingsPrayerLocationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقع مواقيت الصلاة'**
+  String get settingsPrayerLocationTitle;
+
+  /// No description provided for @settingsPrayerLocationSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحافظة أو الموقع المباشر — في شاشة مواقيت الصلاة'**
+  String get settingsPrayerLocationSub;
+
+  /// No description provided for @settingsHijriOffsetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرق الهلال (التقويم الهجري)'**
+  String get settingsHijriOffsetTitle;
+
+  /// No description provided for @settingsHijriOffsetSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديم أو تأخير التاريخ الهجري حتى يومين — في شاشة المناسبات'**
+  String get settingsHijriOffsetSub;
+
+  /// No description provided for @settingsDataPrivacyGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات والخصوصية'**
+  String get settingsDataPrivacyGroup;
+
+  /// No description provided for @settingsAboutGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'حول التطبيق والمساعدة'**
+  String get settingsAboutGroup;
+
+  /// No description provided for @settingsLicensesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التراخيص والإسناد'**
+  String get settingsLicensesTitle;
+
+  /// No description provided for @settingsLicensesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراخيص الحزم وإسناد المحتوى ومصادره'**
+  String get settingsLicensesSub;
+
+  /// No description provided for @settingsErrorLogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الأخطاء'**
+  String get settingsErrorLogTitle;
+
+  /// No description provided for @settingsErrorLogSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الأخطاء على الجهاز ومشاركتها أو مسحها'**
+  String get settingsErrorLogSub;
+
+  /// No description provided for @settingsReportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلّغ عن مشكلة'**
+  String get settingsReportTitle;
+
+  /// No description provided for @settingsReportSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ما حدث وأرسل السجل معه'**
+  String get settingsReportSub;
+
+  /// No description provided for @settingsAboutDeveloperTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن المطوّر'**
+  String get settingsAboutDeveloperTitle;
+
+  /// No description provided for @settingsAboutDeveloperSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'التواصل مع المطوّر ورقم إصدار التطبيق'**
+  String get settingsAboutDeveloperSub;
+
+  /// No description provided for @settingsVersionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار التطبيق'**
+  String get settingsVersionTitle;
+
+  /// No description provided for @settingsHereBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'في هذه الشاشة'**
+  String get settingsHereBadge;
+
   /// No description provided for @prayerFajr.
   ///
   /// In ar, this message translates to:
