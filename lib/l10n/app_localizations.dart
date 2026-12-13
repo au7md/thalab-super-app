@@ -4864,6 +4864,169 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حُذفت الملاحظة'**
   String get verseCardNoteDeleted;
+
+  /// No description provided for @musicStatsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحصاء الاستماع'**
+  String get musicStatsTitle;
+
+  /// No description provided for @musicStatsEntrySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر استماعًا ووقت استماعك'**
+  String get musicStatsEntrySub;
+
+  /// No description provided for @musicStatsTotalPlays.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرات الاستماع'**
+  String get musicStatsTotalPlays;
+
+  /// No description provided for @musicStatsTotalTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الاستماع'**
+  String get musicStatsTotalTime;
+
+  /// No description provided for @musicStatsTracksListened.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاطع سمعتها'**
+  String get musicStatsTracksListened;
+
+  /// No description provided for @musicStatsOfLibrary.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {count} في مكتبتك'**
+  String musicStatsOfLibrary(int count);
+
+  /// No description provided for @musicStatsLastPlayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر استماعة'**
+  String get musicStatsLastPlayed;
+
+  /// No description provided for @musicStatsMostPlayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر استماعًا'**
+  String get musicStatsMostPlayed;
+
+  /// No description provided for @musicStatsRecent.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ما استمعت إليه'**
+  String get musicStatsRecent;
+
+  /// No description provided for @musicStatsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا إحصاءات بعد'**
+  String get musicStatsEmptyTitle;
+
+  /// No description provided for @musicStatsEmptySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'استمع لمقطع ٣٠ ثانية على الأقل وستظهر إحصاءاتك هنا، على جهازك فقط.'**
+  String get musicStatsEmptySub;
+
+  /// No description provided for @musicStatsHowCounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحسب الاستماعة بعد ٣٠ ثانية من الاستماع الفعلي، أو نصف المقطع إن كان أقصر من دقيقة. التخطي السريع لا يُحسب، ووقت الاستماع يتراكم بما سمعته فعلًا. كل الإحصاءات على جهازك فقط.'**
+  String get musicStatsHowCounted;
+
+  /// No description provided for @musicStatsClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الإحصاءات'**
+  String get musicStatsClear;
+
+  /// No description provided for @musicStatsClearConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح إحصاءات الاستماع؟'**
+  String get musicStatsClearConfirmTitle;
+
+  /// No description provided for @musicStatsClearConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُمسح مرات الاستماع ووقته وآخر ما استمعت إليه نهائيًا. مقاطعك وقوائمك ومفضلتك لن تتأثر.'**
+  String get musicStatsClearConfirmBody;
+
+  /// No description provided for @musicStatsCleared.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم مسح إحصاءات الاستماع'**
+  String get musicStatsCleared;
+
+  /// No description provided for @musicStatsCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get musicStatsCancel;
+
+  /// No description provided for @musicStatsPlayCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لم يُسمع بعد} =1{مرة واحدة} =2{مرتان} few{{count} مرات} many{{count} مرة} other{{count} مرة}}'**
+  String musicStatsPlayCount(int count);
+
+  /// No description provided for @musicStatsListenedTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الاستماع'**
+  String get musicStatsListenedTime;
+
+  /// No description provided for @musicStatsDurationHM.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} س {minutes} د'**
+  String musicStatsDurationHM(int hours, int minutes);
+
+  /// No description provided for @musicStatsDurationM.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د'**
+  String musicStatsDurationM(int minutes);
+
+  /// No description provided for @musicStatsDurationS.
+  ///
+  /// In ar, this message translates to:
+  /// **'{seconds} ث'**
+  String musicStatsDurationS(int seconds);
+
+  /// No description provided for @musicStatsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get musicStatsToday;
+
+  /// No description provided for @musicStatsYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get musicStatsYesterday;
+
+  /// No description provided for @musicStatsNever.
+  ///
+  /// In ar, this message translates to:
+  /// **'—'**
+  String get musicStatsNever;
+
+  /// No description provided for @musicStatsTrackSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{title}، {plays}، وقت الاستماع {time}، آخر استماعة {last}'**
+  String musicStatsTrackSemantics(
+      String title, String plays, String time, String last);
+
+  /// No description provided for @musicStatsPlayTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل {title}'**
+  String musicStatsPlayTrack(String title);
 }
 
 class _AppLocalizationsDelegate

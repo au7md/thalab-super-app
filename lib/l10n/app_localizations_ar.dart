@@ -2752,4 +2752,113 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get verseCardNoteDeleted => 'حُذفت الملاحظة';
+
+  @override
+  String get musicStatsTitle => 'إحصاء الاستماع';
+
+  @override
+  String get musicStatsEntrySub => 'الأكثر استماعًا ووقت استماعك';
+
+  @override
+  String get musicStatsTotalPlays => 'مرات الاستماع';
+
+  @override
+  String get musicStatsTotalTime => 'وقت الاستماع';
+
+  @override
+  String get musicStatsTracksListened => 'مقاطع سمعتها';
+
+  @override
+  String musicStatsOfLibrary(int count) {
+    return 'من $count في مكتبتك';
+  }
+
+  @override
+  String get musicStatsLastPlayed => 'آخر استماعة';
+
+  @override
+  String get musicStatsMostPlayed => 'الأكثر استماعًا';
+
+  @override
+  String get musicStatsRecent => 'آخر ما استمعت إليه';
+
+  @override
+  String get musicStatsEmptyTitle => 'لا إحصاءات بعد';
+
+  @override
+  String get musicStatsEmptySub =>
+      'استمع لمقطع ٣٠ ثانية على الأقل وستظهر إحصاءاتك هنا، على جهازك فقط.';
+
+  @override
+  String get musicStatsHowCounted =>
+      'تُحسب الاستماعة بعد ٣٠ ثانية من الاستماع الفعلي، أو نصف المقطع إن كان أقصر من دقيقة. التخطي السريع لا يُحسب، ووقت الاستماع يتراكم بما سمعته فعلًا. كل الإحصاءات على جهازك فقط.';
+
+  @override
+  String get musicStatsClear => 'مسح الإحصاءات';
+
+  @override
+  String get musicStatsClearConfirmTitle => 'مسح إحصاءات الاستماع؟';
+
+  @override
+  String get musicStatsClearConfirmBody =>
+      'ستُمسح مرات الاستماع ووقته وآخر ما استمعت إليه نهائيًا. مقاطعك وقوائمك ومفضلتك لن تتأثر.';
+
+  @override
+  String get musicStatsCleared => 'تم مسح إحصاءات الاستماع';
+
+  @override
+  String get musicStatsCancel => 'إلغاء';
+
+  @override
+  String musicStatsPlayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرة',
+      many: '$count مرة',
+      few: '$count مرات',
+      two: 'مرتان',
+      one: 'مرة واحدة',
+      zero: 'لم يُسمع بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get musicStatsListenedTime => 'وقت الاستماع';
+
+  @override
+  String musicStatsDurationHM(int hours, int minutes) {
+    return '$hours س $minutes د';
+  }
+
+  @override
+  String musicStatsDurationM(int minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String musicStatsDurationS(int seconds) {
+    return '$seconds ث';
+  }
+
+  @override
+  String get musicStatsToday => 'اليوم';
+
+  @override
+  String get musicStatsYesterday => 'أمس';
+
+  @override
+  String get musicStatsNever => '—';
+
+  @override
+  String musicStatsTrackSemantics(
+      String title, String plays, String time, String last) {
+    return '$title، $plays، وقت الاستماع $time، آخر استماعة $last';
+  }
+
+  @override
+  String musicStatsPlayTrack(String title) {
+    return 'تشغيل $title';
+  }
 }

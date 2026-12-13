@@ -1884,5 +1884,93 @@
   "verseCardHighlighted": "ظُلّلت الآية",
   "verseCardHighlightRemoved": "أُزيل التظليل",
   "verseCardNoteSaved": "حُفظت الملاحظة في آياتي",
-  "verseCardNoteDeleted": "حُذفت الملاحظة"
+  "verseCardNoteDeleted": "حُذفت الملاحظة",
+  "musicStatsTitle": "إحصاء الاستماع",
+  "musicStatsEntrySub": "الأكثر استماعًا ووقت استماعك",
+  "musicStatsTotalPlays": "مرات الاستماع",
+  "musicStatsTotalTime": "وقت الاستماع",
+  "musicStatsTracksListened": "مقاطع سمعتها",
+  "musicStatsOfLibrary": "من {count} في مكتبتك",
+  "@musicStatsOfLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicStatsLastPlayed": "آخر استماعة",
+  "musicStatsMostPlayed": "الأكثر استماعًا",
+  "musicStatsRecent": "آخر ما استمعت إليه",
+  "musicStatsEmptyTitle": "لا إحصاءات بعد",
+  "musicStatsEmptySub": "استمع لمقطع ٣٠ ثانية على الأقل وستظهر إحصاءاتك هنا، على جهازك فقط.",
+  "musicStatsHowCounted": "تُحسب الاستماعة بعد ٣٠ ثانية من الاستماع الفعلي، أو نصف المقطع إن كان أقصر من دقيقة. التخطي السريع لا يُحسب، ووقت الاستماع يتراكم بما سمعته فعلًا. كل الإحصاءات على جهازك فقط.",
+  "musicStatsClear": "مسح الإحصاءات",
+  "musicStatsClearConfirmTitle": "مسح إحصاءات الاستماع؟",
+  "musicStatsClearConfirmBody": "ستُمسح مرات الاستماع ووقته وآخر ما استمعت إليه نهائيًا. مقاطعك وقوائمك ومفضلتك لن تتأثر.",
+  "musicStatsCleared": "تم مسح إحصاءات الاستماع",
+  "musicStatsCancel": "إلغاء",
+  "musicStatsPlayCount": "{count, plural, =0{لم يُسمع بعد} =1{مرة واحدة} =2{مرتان} few{{count} مرات} many{{count} مرة} other{{count} مرة}}",
+  "@musicStatsPlayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicStatsListenedTime": "وقت الاستماع",
+  "musicStatsDurationHM": "{hours} س {minutes} د",
+  "@musicStatsDurationHM": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "musicStatsDurationM": "{minutes} د",
+  "@musicStatsDurationM": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "musicStatsDurationS": "{seconds} ث",
+  "@musicStatsDurationS": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "musicStatsToday": "اليوم",
+  "musicStatsYesterday": "أمس",
+  "musicStatsNever": "—",
+  "musicStatsTrackSemantics": "{title}، {plays}، وقت الاستماع {time}، آخر استماعة {last}",
+  "@musicStatsTrackSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "plays": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "musicStatsPlayTrack": "تشغيل {title}",
+  "@musicStatsPlayTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

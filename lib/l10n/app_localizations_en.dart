@@ -2771,4 +2771,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verseCardNoteDeleted => 'Note deleted';
+
+  @override
+  String get musicStatsTitle => 'Listening stats';
+
+  @override
+  String get musicStatsEntrySub => 'Your most played and listening time';
+
+  @override
+  String get musicStatsTotalPlays => 'Plays';
+
+  @override
+  String get musicStatsTotalTime => 'Listening time';
+
+  @override
+  String get musicStatsTracksListened => 'Tracks listened to';
+
+  @override
+  String musicStatsOfLibrary(int count) {
+    return 'of $count in your library';
+  }
+
+  @override
+  String get musicStatsLastPlayed => 'Last played';
+
+  @override
+  String get musicStatsMostPlayed => 'Most played';
+
+  @override
+  String get musicStatsRecent => 'Recently played';
+
+  @override
+  String get musicStatsEmptyTitle => 'No stats yet';
+
+  @override
+  String get musicStatsEmptySub =>
+      'Listen to a track for at least 30 seconds and your stats will appear here, on your device only.';
+
+  @override
+  String get musicStatsHowCounted =>
+      'A play counts after 30 seconds of actual listening, or half the track if it is under a minute. Quick skips do not count, and listening time adds up only what you actually heard. All stats stay on your device.';
+
+  @override
+  String get musicStatsClear => 'Clear stats';
+
+  @override
+  String get musicStatsClearConfirmTitle => 'Clear listening stats?';
+
+  @override
+  String get musicStatsClearConfirmBody =>
+      'Play counts, listening time, and recently played will be permanently cleared. Your tracks, playlists, and favorites are not affected.';
+
+  @override
+  String get musicStatsCleared => 'Listening stats cleared';
+
+  @override
+  String get musicStatsCancel => 'Cancel';
+
+  @override
+  String musicStatsPlayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plays',
+      one: '1 play',
+      zero: 'Not played yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get musicStatsListenedTime => 'Listening time';
+
+  @override
+  String musicStatsDurationHM(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String musicStatsDurationM(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String musicStatsDurationS(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String get musicStatsToday => 'Today';
+
+  @override
+  String get musicStatsYesterday => 'Yesterday';
+
+  @override
+  String get musicStatsNever => '—';
+
+  @override
+  String musicStatsTrackSemantics(
+      String title, String plays, String time, String last) {
+    return '$title, $plays, listening time $time, last played $last';
+  }
+
+  @override
+  String musicStatsPlayTrack(String title) {
+    return 'Play $title';
+  }
 }

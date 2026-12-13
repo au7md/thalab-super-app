@@ -1008,5 +1008,93 @@
   "verseCardHighlighted": "Verse highlighted",
   "verseCardHighlightRemoved": "Highlight removed",
   "verseCardNoteSaved": "Note saved to My Verses",
-  "verseCardNoteDeleted": "Note deleted"
+  "verseCardNoteDeleted": "Note deleted",
+  "musicStatsTitle": "Listening stats",
+  "musicStatsEntrySub": "Your most played and listening time",
+  "musicStatsTotalPlays": "Plays",
+  "musicStatsTotalTime": "Listening time",
+  "musicStatsTracksListened": "Tracks listened to",
+  "musicStatsOfLibrary": "of {count} in your library",
+  "@musicStatsOfLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicStatsLastPlayed": "Last played",
+  "musicStatsMostPlayed": "Most played",
+  "musicStatsRecent": "Recently played",
+  "musicStatsEmptyTitle": "No stats yet",
+  "musicStatsEmptySub": "Listen to a track for at least 30 seconds and your stats will appear here, on your device only.",
+  "musicStatsHowCounted": "A play counts after 30 seconds of actual listening, or half the track if it is under a minute. Quick skips do not count, and listening time adds up only what you actually heard. All stats stay on your device.",
+  "musicStatsClear": "Clear stats",
+  "musicStatsClearConfirmTitle": "Clear listening stats?",
+  "musicStatsClearConfirmBody": "Play counts, listening time, and recently played will be permanently cleared. Your tracks, playlists, and favorites are not affected.",
+  "musicStatsCleared": "Listening stats cleared",
+  "musicStatsCancel": "Cancel",
+  "musicStatsPlayCount": "{count, plural, =0{Not played yet} =1{1 play} other{{count} plays}}",
+  "@musicStatsPlayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicStatsListenedTime": "Listening time",
+  "musicStatsDurationHM": "{hours}h {minutes}m",
+  "@musicStatsDurationHM": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "musicStatsDurationM": "{minutes}m",
+  "@musicStatsDurationM": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "musicStatsDurationS": "{seconds}s",
+  "@musicStatsDurationS": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "musicStatsToday": "Today",
+  "musicStatsYesterday": "Yesterday",
+  "musicStatsNever": "—",
+  "musicStatsTrackSemantics": "{title}, {plays}, listening time {time}, last played {last}",
+  "@musicStatsTrackSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "plays": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "musicStatsPlayTrack": "Play {title}",
+  "@musicStatsPlayTrack": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

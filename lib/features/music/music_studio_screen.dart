@@ -18,8 +18,8 @@ import '../../core/ui_kit.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
 import 'music_sheets.dart';
+import 'music_stats_view.dart';
 import 'voice_recorder_screen.dart';
-
 
 // نصدّر هذه الأنواع لأن ملفات أخرى (المزيد/المعرض) كانت تستوردها من هنا.
 export 'audio_trimmer_screen.dart' show AudioTrimmerStudioScreen;
@@ -36,7 +36,8 @@ class MusicStudioScreen extends StatefulWidget {
   State<MusicStudioScreen> createState() => _MusicStudioScreenState();
 }
 
-class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindingObserver {
+class _MusicStudioScreenState extends State<MusicStudioScreen>
+    with WidgetsBindingObserver {
   final MusicController c = MusicController.instance;
   final TextEditingController _search = TextEditingController();
   StreamSubscription<String>? _msgSub;
@@ -61,13 +62,14 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   String _sort = 'newest';
   String? _folder;
   String? _playlist;
-  String? _smart; // recent | top | added
+  String? _smart; // recent | top | added | stats
   final Set<String> _selected = <String>{};
 
   bool get _selecting => _selected.isNotEmpty;
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _border => _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
+  Color get _border =>
+      _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
 
   @override
   void initState() {
@@ -81,7 +83,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
       if (route != null && !route.isCurrent) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(m), duration: const Duration(seconds: 2)));
+        ..showSnackBar(
+            SnackBar(content: Text(m), duration: const Duration(seconds: 2)));
     });
     SharedPreferences.getInstance().then((p) {
       final s = p.getString('audio_sort');
@@ -106,10 +109,12 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   // القوائم المشتقة
   // ------------------------------------------------------------------
   bool get _inSubView =>
-      (_tab == 1 && _folder != null) || (_tab == 3 && (_playlist != null || _smart != null));
+      (_tab == 1 && _folder != null) ||
+      (_tab == 3 && (_playlist != null || _smart != null));
 
-  bool get _showsTrackList =>
-      !((_tab == 1 && _folder == null) || (_tab == 3 && _playlist == null && _smart == null));
+  bool get _showsTrackList => !((_tab == 1 && _folder == null) ||
+      (_tab == 3 && _playlist == null && _smart == null) ||
+      _smart == 'stats');
 
   List<ThalabAudioTrack> _visibleTracks() {
     List<ThalabAudioTrack> base;
@@ -131,7 +136,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
       base = c.recentlyAddedTracks;
       keepOrder = true;
     } else if (_tab == 4) {
-      base = c.tracks.where((t) => t.sourceType == 'recording' || t.sourceType == 'extracted').toList();
+      base = c.tracks
+          .where(
+              (t) => t.sourceType == 'recording' || t.sourceType == 'extracted')
+          .toList();
     } else {
       base = List<ThalabAudioTrack>.from(c.tracks);
     }
@@ -147,7 +155,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           base.sort((a, b) => a.dateAdded.compareTo(b.dateAdded));
           break;
         case 'name':
-          base.sort((a, b) => normalizeArabic(c.titleOf(a)).compareTo(normalizeArabic(c.titleOf(b))));
+          base.sort((a, b) => normalizeArabic(c.titleOf(a))
+              .compareTo(normalizeArabic(c.titleOf(b))));
           break;
         case 'duration':
           base.sort((a, b) => b.durationSeconds.compareTo(a.durationSeconds));
@@ -156,13 +165,16 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           base.sort((a, b) => a.durationSeconds.compareTo(b.durationSeconds));
           break;
         case 'artist':
-          base.sort((a, b) => compareTracksByMeta(a, b, byAlbum: false, titleOf: c.titleOf));
+          base.sort((a, b) =>
+              compareTracksByMeta(a, b, byAlbum: false, titleOf: c.titleOf));
           break;
         case 'album':
-          base.sort((a, b) => compareTracksByMeta(a, b, byAlbum: true, titleOf: c.titleOf));
+          base.sort((a, b) =>
+              compareTracksByMeta(a, b, byAlbum: true, titleOf: c.titleOf));
           break;
         case 'plays':
-          base.sort((a, b) => (c.playCounts[b.id] ?? 0).compareTo(c.playCounts[a.id] ?? 0));
+          base.sort((a, b) =>
+              (c.playCounts[b.id] ?? 0).compareTo(c.playCounts[a.id] ?? 0));
           break;
         default:
           base.sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
@@ -186,6 +198,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
     if (_tab == 3 && _smart == 'recent') return l.musicSmartRecent;
     if (_tab == 3 && _smart == 'top') return l.musicSmartTop;
     if (_tab == 3 && _smart == 'added') return l.musicSmartAdded;
+    if (_tab == 3 && _smart == 'stats') return l.musicStatsTitle;
     return 'الصوتيات (${c.tracks.length})';
   }
 
@@ -207,7 +220,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
     });
   }
 
-  List<ThalabAudioTrack> _selectedTracks() => c.tracks.where((t) => _selected.contains(t.id)).toList();
+  List<ThalabAudioTrack> _selectedTracks() =>
+      c.tracks.where((t) => _selected.contains(t.id)).toList();
 
   Future<void> _openRecorder() async {
     await c.pause();
@@ -233,14 +247,16 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
     return AnimatedBuilder(
       animation: c,
       builder: (context, _) {
-        final tracks = _showsTrackList ? _visibleTracks() : <ThalabAudioTrack>[];
+        final tracks =
+            _showsTrackList ? _visibleTracks() : <ThalabAudioTrack>[];
         final hasMini = c.current != null;
         TabBackGuard.mark(
           2,
           _selecting || (_inSubView && Navigator.canPop(context) == false),
         );
         return PopScope(
-          canPop: !_selecting && !(_inSubView && Navigator.canPop(context) == false),
+          canPop: !_selecting &&
+              !(_inSubView && Navigator.canPop(context) == false),
           onPopInvokedWithResult: (didPop, result) {
             if (didPop) return;
             if (_selecting) {
@@ -253,14 +269,17 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
             backgroundColor: Colors.transparent,
             appBar: _selecting ? _buildSelectionBar() : _buildAppBar(),
             body: c.isLoading && c.tracks.isEmpty
-                ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                ? Center(
+                    child:
+                        CircularProgressIndicator(color: ThalabTheme.foxOrange))
                 : Column(
                     children: [
                       if (!_inSubView) _buildQuickCards(),
-                      _buildSearchField(),
+                      if (_smart != 'stats') _buildSearchField(),
                       _buildTabsRow(),
                       const SizedBox(height: 6),
-                      if (_showsTrackList && tracks.isNotEmpty) _buildSummaryStrip(tracks),
+                      if (_showsTrackList && tracks.isNotEmpty)
+                        _buildSummaryStrip(tracks),
                       Expanded(child: _buildBody(tracks, hasMini)),
                     ],
                   ),
@@ -274,7 +293,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
       leading: _inSubView
-          ? IconButton(tooltip: 'رجوع', icon: const Icon(Icons.arrow_back_rounded), onPressed: _backOut)
+          ? IconButton(
+              tooltip: 'رجوع',
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: _backOut)
           : null,
       title: Text(_title),
       actions: [
@@ -304,12 +326,14 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
               final l = AppLocalizations.of(ctx);
               final unavailable = c.playlistUnavailable(_playlist!);
               return [
-                PopupMenuItem(value: 'rename', child: Text(l.musicPlaylistRename)),
+                PopupMenuItem(
+                    value: 'rename', child: Text(l.musicPlaylistRename)),
                 if (unavailable > 0)
                   PopupMenuItem(
                       value: 'prune',
                       child: Text('${l.musicPlaylistPrune} ($unavailable)')),
-                PopupMenuItem(value: 'delete', child: Text(l.musicPlaylistDelete)),
+                PopupMenuItem(
+                    value: 'delete', child: Text(l.musicPlaylistDelete)),
               ];
             },
           ),
@@ -325,8 +349,12 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
             const PopupMenuItem(value: 'name', child: Text('أبجدياً (أ - ي)')),
             const PopupMenuItem(value: 'duration', child: Text('الأطول مدة')),
             const PopupMenuItem(value: 'shortest', child: Text('الأقصر مدة')),
-            PopupMenuItem(value: 'artist', child: Text(AppLocalizations.of(ctx).musicSortByArtist)),
-            PopupMenuItem(value: 'album', child: Text(AppLocalizations.of(ctx).musicSortByAlbum)),
+            PopupMenuItem(
+                value: 'artist',
+                child: Text(AppLocalizations.of(ctx).musicSortByArtist)),
+            PopupMenuItem(
+                value: 'album',
+                child: Text(AppLocalizations.of(ctx).musicSortByAlbum)),
             const PopupMenuItem(value: 'plays', child: Text('الأكثر استماعاً')),
           ],
         ),
@@ -340,7 +368,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           builder: (context, _) => IconButton(
             tooltip: 'مؤقّت النوم',
             icon: Icon(Icons.bedtime_rounded,
-                color: c.sleepActive ? ThalabTheme.foxOrange : thalabMuted(context)),
+                color: c.sleepActive
+                    ? ThalabTheme.foxOrange
+                    : thalabMuted(context)),
             onPressed: () => showSleepSheet(context),
           ),
         ),
@@ -351,13 +381,17 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   PreferredSizeWidget _buildSelectionBar() {
     final sel = _selectedTracks();
     return AppBar(
-      leading: IconButton(tooltip: 'إلغاء التحديد', icon: const Icon(Icons.close_rounded), onPressed: () => setState(_selected.clear)),
+      leading: IconButton(
+          tooltip: 'إلغاء التحديد',
+          icon: const Icon(Icons.close_rounded),
+          onPressed: () => setState(_selected.clear)),
       title: Text('تم تحديد ${_selected.length}'),
       actions: [
         IconButton(
           tooltip: 'تحديد الكل',
           icon: Icon(Icons.select_all_rounded, color: ThalabTheme.foxOrange),
-          onPressed: () => setState(() => _selected.addAll(_visibleTracks().map((t) => t.id))),
+          onPressed: () => setState(
+              () => _selected.addAll(_visibleTracks().map((t) => t.id))),
         ),
         IconButton(
           tooltip: 'تشغيل المحدد',
@@ -392,7 +426,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
               final n = await c.exportToMusicFolder(sel);
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('تم حفظ $n ملف في Music/Thalab Recordings ✓')),
+                  SnackBar(
+                      content:
+                          Text('تم حفظ $n ملف في Music/Thalab Recordings ✓')),
                 );
               }
             } else if (v == 'delete') {
@@ -407,7 +443,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
             PopupMenuItem(value: 'unfav', child: Text('إزالة من المفضلة')),
             PopupMenuItem(value: 'share', child: Text('مشاركة')),
             PopupMenuItem(value: 'export', child: Text('حفظ نسخة في Music')),
-            PopupMenuItem(value: 'delete', child: Text('حذف', style: TextStyle(color: Colors.redAccent))),
+            PopupMenuItem(
+                value: 'delete',
+                child: Text('حذف', style: TextStyle(color: Colors.redAccent))),
           ],
         ),
       ],
@@ -432,7 +470,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           const SizedBox(width: 10),
           Expanded(
             child: AnimatedBuilder(
-              animation: Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),
+              animation:
+                  Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),
               builder: (context, _) => _TopActionCard(
                 title: 'وضع الاسترخاء',
                 subtitle: c.sleepActive
@@ -459,7 +498,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
         controller: _search,
         onChanged: (v) => setState(() => _query = v),
         decoration: InputDecoration(
-          hintText: _folder != null ? 'ابحث داخل $_folder...' : 'ابحث بالاسم أو المجلد أو المؤدي...',
+          hintText: _folder != null
+              ? 'ابحث داخل $_folder...'
+              : 'ابحث بالاسم أو المجلد أو المؤدي...',
           hintStyle: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
           prefixIcon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
           suffixIcon: _query.isNotEmpty
@@ -475,9 +516,12 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           filled: true,
           fillColor: _cardBg,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: _border)),
-          enabledBorder:
-              OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: _border)),
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(color: _border)),
+          enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(color: _border)),
         ),
       ),
     );
@@ -494,7 +538,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
         itemBuilder: (context, idx) {
           final active = _tab == idx;
           return ChoiceChip(
-            avatar: Icon(_tabIcons[idx], size: 16, color: active ? Colors.white : ThalabTheme.foxOrange),
+            avatar: Icon(_tabIcons[idx],
+                size: 16, color: active ? Colors.white : ThalabTheme.foxOrange),
             label: Text(
               _tabLabels(AppLocalizations.of(context))[idx],
               style: TextStyle(
@@ -533,7 +578,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           Expanded(
             child: Text(
               '${tracks.length} مقطع${secs > 0 ? ' • ${fmtTotalArabic(secs)}' : ''}',
-              style: TextStyle(color: thalabMuted(context), fontSize: 12, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                  color: thalabMuted(context),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600),
             ),
           ),
           _PillButton(
@@ -553,9 +601,13 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   }
 
   Widget _buildBody(List<ThalabAudioTrack> tracks, bool hasMini) {
-    final bottomPad = (Navigator.canPop(context) ? 24.0 : 110.0) + (hasMini ? 76.0 : 0.0);
+    final bottomPad =
+        (Navigator.canPop(context) ? 24.0 : 110.0) + (hasMini ? 76.0 : 0.0);
     if (_tab == 1 && _folder == null) return _buildFolders(bottomPad);
-    if (_tab == 3 && _playlist == null && _smart == null) return _buildPlaylists(bottomPad);
+    if (_tab == 3 && _smart == 'stats') return _buildStats(bottomPad);
+    if (_tab == 3 && _playlist == null && _smart == null) {
+      return _buildPlaylists(bottomPad);
+    }
     if (tracks.isEmpty) return _buildEmpty();
     return RefreshIndicator(
       color: ThalabTheme.foxOrange,
@@ -589,7 +641,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
               },
               onLongPress: () => _toggleSelect(t.id),
               onFav: () => c.toggleFavorite(t.id),
-              onMenu: () => showTrackMenu(context, t, inPlaylist: (_tab == 3) ? _playlist : null),
+              onMenu: () => showTrackMenu(context, t,
+                  inPlaylist: (_tab == 3) ? _playlist : null),
             ),
           );
         },
@@ -630,7 +683,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
       action: OutlinedButton.icon(
         onPressed: () => c.loadLibrary(),
         icon: Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
-        label: Text('إعادة فحص صوتيات الجهاز', style: TextStyle(color: ThalabTheme.foxOrange)),
+        label: Text('إعادة فحص صوتيات الجهاز',
+            style: TextStyle(color: ThalabTheme.foxOrange)),
       ),
     );
   }
@@ -641,7 +695,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
   Widget _buildFolders(double bottomPad) {
     final groups = _folderGroups();
     final q = normalizeArabic(_query.trim());
-    final names = groups.keys.where((n) => q.isEmpty || normalizeArabic(n).contains(q)).toList()
+    final names = groups.keys
+        .where((n) => q.isEmpty || normalizeArabic(n).contains(q))
+        .toList()
       ..sort((a, b) => groups[b]!.length.compareTo(groups[a]!.length));
     if (names.isEmpty) {
       return const FoxEmptyState(
@@ -671,9 +727,17 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: colors, begin: Alignment.topLeft, end: Alignment.bottomRight),
+                gradient: LinearGradient(
+                    colors: colors,
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight),
                 borderRadius: BorderRadius.circular(22),
-                boxShadow: [BoxShadow(color: colors[0].withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6))],
+                boxShadow: [
+                  BoxShadow(
+                      color: colors[0].withValues(alpha: 0.3),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6))
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -687,8 +751,11 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                         onTap: () => c.playList(list, 0),
                         child: Container(
                           padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.25), shape: BoxShape.circle),
-                          child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 22),
+                          decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.25),
+                              shape: BoxShape.circle),
+                          child: const Icon(Icons.play_arrow_rounded,
+                              color: Colors.white, size: 22),
                         ),
                       ),
                     ],
@@ -697,14 +764,24 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                   Text(name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14.5, height: 1.3)),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14.5,
+                          height: 1.3)),
                   const SizedBox(height: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.circular(10)),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(10)),
                     child: Text(
                       '${tracksCountAr(list.length)}${secs > 0 ? ' • ${fmtTotalArabic(secs)}' : ''}',
-                      style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800),
                     ),
                   ),
                 ],
@@ -727,7 +804,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
         title: Text(l.musicPlaylistDeleteTitle),
         content: Text(l.musicPlaylistDeleteBody(name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.commonCancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l.commonCancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
@@ -778,25 +857,28 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           color: const Color(0xFF0F766E),
           onTap: () => setState(() => _smart = 'added'),
         ),
+        _buildStatsEntry(),
         const SizedBox(height: 12),
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 48),
             side: BorderSide(color: ThalabTheme.foxOrange),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
           onPressed: () async {
             final n = await askPlaylistName(context);
             if (n == null || n.isEmpty) return;
             final ok = await c.createPlaylist(n);
             if (!ok && mounted) {
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(l.musicPlaylistNameTaken)));
+              ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l.musicPlaylistNameTaken)));
             }
           },
           icon: Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
           label: Text(l.musicPlaylistCreate,
-              style: TextStyle(color: ThalabTheme.foxOrange, fontWeight: FontWeight.w800)),
+              style: TextStyle(
+                  color: ThalabTheme.foxOrange, fontWeight: FontWeight.w800)),
         ),
         const SizedBox(height: 12),
         if (names.isEmpty)
@@ -815,66 +897,157 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
             final unavailable = c.playlistUnavailable(name);
             return Semantics(
               button: true,
-              label: '${l.musicPlaylistCardSemantics(name)}، ${tracksCountAr(list.length)}'
+              label:
+                  '${l.musicPlaylistCardSemantics(name)}، ${tracksCountAr(list.length)}'
                   '${unavailable > 0 ? '، ${l.musicPlaylistUnavailable(unavailable)}' : ''}',
               child: PressableScale(
-              onTap: () => setState(() => _playlist = name),
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [ThalabTheme.foxOrange.withValues(alpha: _isDark ? 0.18 : 0.09), _cardBg],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
+                onTap: () => setState(() => _playlist = name),
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        ThalabTheme.foxOrange
+                            .withValues(alpha: _isDark ? 0.18 : 0.09),
+                        _cardBg
+                      ],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                        color: ThalabTheme.foxOrange.withValues(alpha: 0.25)),
                   ),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.25)),
-                ),
-                child: Row(
-                  children: [
-                    _FolderMosaic(tracks: list, size: 48),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
-                          const SizedBox(height: 2),
-                          Text(
-                              '${tracksCountAr(list.length)}${secs > 0 ? ' • ${fmtTotalArabic(secs)}' : ''}'
-                              '${unavailable > 0 ? ' • ${l.musicPlaylistUnavailable(unavailable)}' : ''}',
-                              style: TextStyle(fontSize: 12, color: thalabMuted(context))),
-                        ],
+                  child: Row(
+                    children: [
+                      _FolderMosaic(tracks: list, size: 48),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 14.5)),
+                            const SizedBox(height: 2),
+                            Text(
+                                '${tracksCountAr(list.length)}${secs > 0 ? ' • ${fmtTotalArabic(secs)}' : ''}'
+                                '${unavailable > 0 ? ' • ${l.musicPlaylistUnavailable(unavailable)}' : ''}',
+                                style: TextStyle(
+                                    fontSize: 12, color: thalabMuted(context))),
+                          ],
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      tooltip: l.musicPlaylistPlay,
-                      icon: Icon(Icons.play_circle_fill_rounded, color: ThalabTheme.foxOrange, size: 32),
-                      onPressed: () {
-                        if (list.isEmpty) {
-                          ScaffoldMessenger.of(context)
-                              .showSnackBar(SnackBar(content: Text(l.musicPlaylistNoAvailable)));
-                        } else {
-                          c.playList(list, 0);
-                        }
-                      },
-                    ),
-                    IconButton(
-                      tooltip: l.musicPlaylistDelete,
-                      icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
-                      onPressed: () => _confirmDeletePlaylist(name),
-                    ),
-                  ],
+                      IconButton(
+                        tooltip: l.musicPlaylistPlay,
+                        icon: Icon(Icons.play_circle_fill_rounded,
+                            color: ThalabTheme.foxOrange, size: 32),
+                        onPressed: () {
+                          if (list.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                content: Text(l.musicPlaylistNoAvailable)));
+                          } else {
+                            c.playList(list, 0);
+                          }
+                        },
+                      ),
+                      IconButton(
+                        tooltip: l.musicPlaylistDelete,
+                        icon: const Icon(Icons.delete_outline_rounded,
+                            color: Colors.redAccent),
+                        onPressed: () => _confirmDeletePlaylist(name),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
               ),
             );
           }),
       ],
+    );
+  }
+
+  /// مدخل إحصاء الاستماع من تبويب القوائم (بجانب القائمتين الذكيتين
+  /// اللتين تعرضان نفس البيانات بلا أرقام).
+  Widget _buildStatsEntry() {
+    final l10n = AppLocalizations.of(context);
+    final summary = c.listeningSummary;
+    return Semantics(
+      button: true,
+      label: '${l10n.musicStatsTitle}، ${l10n.musicStatsEntrySub}',
+      child: ExcludeSemantics(
+        child: PressableScale(
+          onTap: () => setState(() => _smart = 'stats'),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  ThalabTheme.foxOrange
+                      .withValues(alpha: _isDark ? 0.20 : 0.10),
+                  _cardBg,
+                ],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                  color: ThalabTheme.foxOrange.withValues(alpha: 0.30)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.bar_chart_rounded,
+                    color: ThalabTheme.foxOrange, size: 26),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.musicStatsTitle,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w900, fontSize: 14)),
+                      const SizedBox(height: 2),
+                      Text(
+                        summary.totalPlays > 0
+                            ? '${l10n.musicStatsPlayCount(summary.totalPlays)} • ${formatListenedDuration(l10n, summary.totalListenedSeconds)}'
+                            : l10n.musicStatsEntrySub,
+                        style: TextStyle(
+                            fontSize: 12, color: thalabMuted(context)),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_left_rounded, color: thalabMuted(context)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStats(double bottomPad) {
+    ListeningStatRow rowOf(ThalabAudioTrack t) => ListeningStatRow(
+          track: t,
+          title: c.titleOf(t),
+          plays: c.playCounts[t.id] ?? 0,
+          listenedSeconds: c.listenedSecondsOf(t),
+          lastPlayedMs: c.lastPlayedMsOf(t),
+        );
+    return ListeningStatsView(
+      summary: c.listeningSummary,
+      libraryCount: c.tracks.length,
+      mostPlayed: c.topTracks.take(10).map(rowOf).toList(),
+      recent: c.recentTracks.take(10).map(rowOf).toList(),
+      bottomPadding: bottomPad,
+      onPlayRow: (rows, index) =>
+          c.playList(rows.map((r) => r.track).toList(), index),
+      onClear: c.clearListeningStats,
     );
   }
 
@@ -897,7 +1070,12 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           color: _isDark ? ThalabTheme.darkCardSurface : ThalabTheme.darkSlate,
           borderRadius: BorderRadius.circular(22),
           border: _isDark ? Border.all(color: ThalabTheme.darkBorder) : null,
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.22), blurRadius: 16, offset: const Offset(0, 6))],
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withValues(alpha: 0.22),
+                blurRadius: 16,
+                offset: const Offset(0, 6))
+          ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -906,8 +1084,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
               children: [
                 ValueListenableBuilder<bool>(
                   valueListenable: c.playing,
-                  builder: (context, p, _) =>
-                      FoxMascot(size: 40, mood: p ? FoxMood.happy : FoxMood.listening, showBadge: false),
+                  builder: (context, p, _) => FoxMascot(
+                      size: 40,
+                      mood: p ? FoxMood.happy : FoxMood.listening,
+                      showBadge: false),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -918,14 +1098,19 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                       Text(c.titleOf(t),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13)),
                       ValueListenableBuilder<Duration>(
                         valueListenable: c.position,
-                        builder: (context, pos, _) => ValueListenableBuilder<Duration>(
+                        builder: (context, pos, _) =>
+                            ValueListenableBuilder<Duration>(
                           valueListenable: c.duration,
                           builder: (context, dur, _) => Text(
                             '\u200E${fmtDurationShort(pos)} / ${fmtDurationShort(dur)}',
-                            style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+                            style: const TextStyle(
+                                color: Colors.white70, fontSize: 10.5),
                           ),
                         ),
                       ),
@@ -935,26 +1120,33 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                 IconButton(
                   tooltip: 'المقطع السابق',
                   visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.skip_previous_rounded, color: Colors.white, size: 24),
+                  icon: const Icon(Icons.skip_previous_rounded,
+                      color: Colors.white, size: 24),
                   onPressed: c.previous,
                 ),
                 ValueListenableBuilder<bool>(
                   valueListenable: c.playing,
-                  builder: (context, p, _) => IconButton( tooltip: 'تشغيل أو إيقاف مؤقت',
-                    icon: Icon(p ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.white, size: 30),
+                  builder: (context, p, _) => IconButton(
+                    tooltip: 'تشغيل أو إيقاف مؤقت',
+                    icon: Icon(
+                        p ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        color: Colors.white,
+                        size: 30),
                     onPressed: c.togglePlay,
                   ),
                 ),
                 IconButton(
                   tooltip: 'المقطع التالي',
                   visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.skip_next_rounded, color: Colors.white, size: 24),
+                  icon: const Icon(Icons.skip_next_rounded,
+                      color: Colors.white, size: 24),
                   onPressed: () => c.next(),
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   tooltip: 'إغلاق المشغّل',
-                  icon: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+                  icon: const Icon(Icons.close_rounded,
+                      color: Colors.white54, size: 20),
                   onPressed: c.stopAndClear,
                 ),
               ],
@@ -966,15 +1158,19 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
                 borderRadius: BorderRadius.circular(6),
                 child: ValueListenableBuilder<Duration>(
                   valueListenable: c.position,
-                  builder: (context, pos, _) => ValueListenableBuilder<Duration>(
+                  builder: (context, pos, _) =>
+                      ValueListenableBuilder<Duration>(
                     valueListenable: c.duration,
                     builder: (context, dur, _) => LinearProgressIndicator(
                       value: dur.inMilliseconds == 0
                           ? 0.0
-                          : (pos.inMilliseconds / dur.inMilliseconds).clamp(0.0, 1.0).toDouble(),
+                          : (pos.inMilliseconds / dur.inMilliseconds)
+                              .clamp(0.0, 1.0)
+                              .toDouble(),
                       minHeight: 3,
                       backgroundColor: Colors.white.withValues(alpha: 0.18),
-                      valueColor: AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
                     ),
                   ),
                 ),
