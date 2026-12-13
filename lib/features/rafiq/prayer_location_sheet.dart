@@ -118,7 +118,8 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
 
   Future<void> _toggleStar(OfflineCityPreset city) async {
     final place = SavedPlace(
-      label: '${city.name}، ${city.country}',
+      // التسمية المحفوظة عربية قانونية دائمًا؛ العرض يوطّنها.
+      label: city.labelAr,
       lat: city.lat,
       lng: city.lng,
     );
@@ -163,9 +164,11 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
 
   bool _isCitySelected(OfflineCityPreset city) {
     if (widget.currentSource != LocationSource.manual) return false;
-    final fullLabel = '${city.name}، ${city.country}';
     // تسمية القبلة القديمة اسم المدينة وحده بلا بلد.
-    return widget.currentLabel == fullLabel || widget.currentLabel == city.name;
+    return widget.currentLabel == city.labelAr ||
+        widget.currentLabel == city.name ||
+        widget.currentLabel == '${city.nameEn}, ${city.countryEn}' ||
+        widget.currentLabel == city.nameEn;
   }
 
   bool _isSavedSelected(SavedPlace place) {
@@ -194,10 +197,14 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final filteredCities = offlineCityPresets
-        .where((c) => cityMatchesQuery(c.name, c.country, _query))
+        .where((c) => cityMatchesQuery(c.name, c.country, _query,
+            nameEn: c.nameEn, countryEn: c.countryEn))
         .toList();
     final filteredSaved = _savedPlaces
-        .where((p) => cityMatchesQuery(p.label, '', _query))
+        .where((p) =>
+            cityMatchesQuery(p.label, '', _query) ||
+            cityMatchesQuery('', '', _query,
+                nameEn: resolveLocationLabel(l10n, p.label)))
         .toList();
     final canSaveCurrent = widget.currentSource == LocationSource.gps &&
         widget.currentLat != null &&
@@ -358,6 +365,7 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
       );
 
   Widget _currentLocationCard(AppLocalizations l10n) {
+    final displayLabel = resolveLocationLabel(l10n, widget.currentLabel);
     final source = widget.currentSource;
     final sourceText = switch (source) {
       LocationSource.gps => l10n.locSourceGps,
@@ -373,7 +381,7 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
         ? Colors.amber.shade700
         : ThalabTheme.foxOrange;
     return Semantics(
-      label: '${l10n.locCurrentLabel(widget.currentLabel)}. $sourceText',
+      label: '${l10n.locCurrentLabel(displayLabel)}. $sourceText',
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
@@ -389,7 +397,7 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.locCurrentLabel(widget.currentLabel),
+                    l10n.locCurrentLabel(displayLabel),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -452,11 +460,12 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
   }
 
   Widget _savedPlaceTile(AppLocalizations l10n, SavedPlace place) {
+    final displayLabel = resolveLocationLabel(l10n, place.label);
     final isSelected = _isSavedSelected(place);
     return Semantics(
       button: true,
       selected: isSelected,
-      label: place.label,
+      label: displayLabel,
       child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         tileColor: isSelected
@@ -467,7 +476,7 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
           color: ThalabTheme.foxOrange,
         ),
         title: Text(
-          place.label,
+          displayLabel,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: isSelected ? ThalabTheme.foxOrange : widget.textColor,
@@ -478,7 +487,7 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
           style: const TextStyle(fontSize: 11),
         ),
         trailing: IconButton(
-          tooltip: l10n.locStarRemove(place.label),
+          tooltip: l10n.locStarRemove(displayLabel),
           icon: Icon(Icons.star_rounded, color: ThalabTheme.foxOrange),
           onPressed: () async {
             setState(() => _placesFull = false);
@@ -494,7 +503,7 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
   }
 
   Widget _cityTile(AppLocalizations l10n, OfflineCityPreset city) {
-    final fullLabel = '${city.name}، ${city.country}';
+    final fullLabel = city.labelFor(l10n);
     final isSelected = _isCitySelected(city);
     final isSaved = isPlaceSaved(_savedPlaces, city.lat, city.lng);
     return Semantics(

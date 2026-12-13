@@ -4303,5 +4303,100 @@
         "type": "String"
       }
     }
-  }
+  },
+  "commonAm": "ص",
+  "commonPm": "م",
+  "locCityLabel": "{name}، {country}",
+  "@locCityLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerTimesTitle": "مواقيت الصلاة",
+  "prayerNotificationsHubTooltip": "مركز الإشعارات وتخصيص الأذان",
+  "prayerRemainingToAdhan": "باقي {countdown} على أذان {name}",
+  "@prayerRemainingToAdhan": {
+    "placeholders": {
+      "countdown": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerNawafilSection": "النوافل والأوقات المباركة",
+  "prayerFardTwo": "ركعتان فرض",
+  "prayerFardThree": "3 ركعات فرض",
+  "prayerFardFour": "4 ركعات فرض",
+  "prayerSunnahShortFajr": "2 قبلية",
+  "prayerSunnahShortDhuhr": "4 قبلية • 2 بعدية",
+  "prayerSunnahShortAsr": "4 قبلية",
+  "prayerSunnahShortMaghrib": "2 بعدية",
+  "prayerSunnahShortIsha": "2 بعدية + الوتر",
+  "prayerSunnahDetailFajr": "سنة الفجر: ركعتان قبلية (خير من الدنيا وما فيها)",
+  "prayerSunnahDetailDhuhr": "السنن الرواتب: 4 ركعات قبلية + ركعتان بعدية (مجموع 6 سنن)",
+  "prayerSunnahDetailAsr": "سنة غير مؤكدة: 4 ركعات قبلية (رحم الله امرأً صلى قبل العصر أربعاً)",
+  "prayerSunnahDetailMaghrib": "السنة الراتبة: ركعتان بعدية بعد الفرض",
+  "prayerSunnahDetailIsha": "السنة الراتبة: ركعتان بعدية + صلاة الشفع والوتر",
+  "prayerAdhanAt": "موعد الأذان: {time}",
+  "@prayerAdhanAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerNextBadge": "القادمة",
+  "prayerWindowUntilSunrise": "حتى شروق الشمس",
+  "prayerWindowUntil": "حتى {name}",
+  "@prayerWindowUntil": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerWindowPill": "من {start} {until}{end}",
+  "@prayerWindowPill": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerSunnahBefore2": "سنة قبلية 2",
+  "prayerSunnahBefore4": "سنة قبلية 4",
+  "prayerSunnahAfter2": "سنة بعدية 2",
+  "prayerSunnahNoneAsr": "لا سنة راتبة قبلها أو بعدها",
+  "prayerDescFajr": "أول صلوات اليوم، ركعتان قبل طلوع الشمس، وينتهي وقتها بشروقها.",
+  "prayerDescDhuhr": "أربع ركعات بعد زوال الشمس عن وسط السماء، وأول صلوات النهار.",
+  "prayerDescAsr": "أربع ركعات في آخر النهار، ووقتها ينتهي بغروب الشمس.",
+  "prayerDescMaghrib": "ثلاث ركعات بعد غروب الشمس مباشرة، وأقصر أوقات الصلوات في اليوم.",
+  "prayerDescIsha": "آخر صلوات اليوم، أربع ركعات، ووقتها يمتد حتى طلوع الفجر.",
+  "prayerNaflDuha": "الضحى",
+  "prayerNaflDuhaSub": "أقلها ركعتان وأفضلها 8",
+  "prayerNaflQiyam": "قيام الليل",
+  "prayerNaflQiyamSub": "وقت النزول الإلهي واستجابة الدعاء",
+  "prayerNaflStartsAt": "يبدأ {time}",
+  "@prayerNaflStartsAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerNaflWitr": "الوتر",
+  "prayerNaflWitrSub": "بعد العشاء حتى الفجر"
 }

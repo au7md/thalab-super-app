@@ -12,6 +12,21 @@ void main() {
       expect(cityMatchesQuery('أسيوط', 'مصر', 'اسيوط'), isTrue);
     });
 
+    test('يبحث بالإنجليزية في الاسم والبلد إن مُرّرا', () {
+      expect(
+          cityMatchesQuery('القاهرة', 'مصر', 'Cairo',
+              nameEn: 'Cairo', countryEn: 'Egypt'),
+          isTrue);
+      expect(
+          cityMatchesQuery('القاهرة', 'مصر', 'egypt',
+              nameEn: 'Cairo', countryEn: 'Egypt'),
+          isTrue);
+      expect(
+          cityMatchesQuery('القاهرة', 'مصر', 'doha',
+              nameEn: 'Cairo', countryEn: 'Egypt'),
+          isFalse);
+    });
+
     test('يبحث داخل القوسين وفي البلد، والفارغ يطابق الكل', () {
       expect(cityMatchesQuery('القليوبية (بنها)', 'مصر', 'بنها'), isTrue);
       expect(cityMatchesQuery('الرياض', 'السعودية', 'السعوديه'), isTrue);

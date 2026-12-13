@@ -18,6 +18,12 @@ const String savedPlacesKey = 'saved_places_v1';
 /// حد أقصى للأماكن المحفوظة حتى لا تتحول القائمة لسجل تنقّل.
 const int maxSavedPlaces = 12;
 
+/// قيم `saved_loc_mode` المخزّنة كما كتبتها الشاشات تاريخيًا.
+/// قيم تخزين لا نصوص واجهة: تبقى حرفيًا مهما كانت لغة الواجهة حتى
+/// تظل البيانات القديمة والشاشات الأخرى (القبلة) مفهومة.
+const String savedLocModeGps = 'GPS مباشر';
+const String savedLocModeOffline = 'أوفلاين';
+
 /// مصدر الموقع الحالي كما يُفصح عنه للمستخدم.
 enum LocationSource {
   /// إحداثيات GPS مباشرة محفوظة.
@@ -35,7 +41,7 @@ enum LocationSource {
 /// بلا وضع معروف تُعامل كاختيار يدوي، وغياب الإحداثيات = افتراضي.
 LocationSource parseSavedLocMode(String? mode, {required bool hasSavedCoords}) {
   if (!hasSavedCoords) return LocationSource.fallback;
-  if (mode == 'GPS مباشر') return LocationSource.gps;
+  if (mode == savedLocModeGps) return LocationSource.gps;
   return LocationSource.manual;
 }
 
@@ -163,13 +169,22 @@ List<SavedPlace> removeSavedPlace(List<SavedPlace> places, SavedPlace place) =>
 
 /// بحث مدن يتجاهل التشكيل والهمزات والتاء المربوطة («الاسكندريه» تجد
 /// «الإسكندرية»، «عمان» تجد «عمّان»، «مكه» تجد «مكة المكرمة») ويبحث في
-/// الاسم والبلد معًا — كان البحث `contains` خامًا فتفشل كل هذه.
-bool cityMatchesQuery(String name, String country, String query) {
+/// الاسم والبلد معًا، وبالإنجليزية إن مُرّرت أسماؤها — كان البحث
+/// `contains` خامًا فتفشل كل هذه.
+bool cityMatchesQuery(String name, String country, String query,
+    {String nameEn = '', String countryEn = ''}) {
   final q = normalizeArabic(query);
   if (q.isEmpty) return true;
-  return normalizeArabic(name).contains(q) ||
+  if (normalizeArabic(name).contains(q) ||
       normalizeArabic(country).contains(q) ||
-      normalizeArabic('$name $country').contains(q);
+      normalizeArabic('$name $country').contains(q)) {
+    return true;
+  }
+  // بحث إنجليزي أيضًا مهما كانت لغة الواجهة («cairo»/«egypt»).
+  final qEn = query.trim().toLowerCase();
+  return nameEn.toLowerCase().contains(qEn) ||
+      countryEn.toLowerCase().contains(qEn) ||
+      '$nameEn $countryEn'.toLowerCase().contains(qEn);
 }
 
 /// ينزع لاحقة الإحداثيات من تسمية GPS («القاهرة، مصر (30.04, 31.24)»

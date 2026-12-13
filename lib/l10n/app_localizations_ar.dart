@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2940,11 +2939,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  ) {
+      String title, String plays, String time, String last) {
     return '$title، $plays، وقت الاستماع $time، آخر استماعة $last';
   }
 
@@ -5708,14 +5703,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonGreetingEvening => 'مساء الخير';
 
   @override
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  ) {
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear) {
     return '$weekday $day $month  •  $hijriDay $hijriMonth $hijriYear هـ';
   }
 
@@ -6362,10 +6351,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String vaultMigrationFailureBodyWithFailures(
-    String error,
-    int verified,
-    int failed,
-  ) {
+      String error, int verified, int failed) {
     return '$error\n\nاتحقق من $verified عنصر، وفشل $failed.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.';
   }
 
@@ -6725,4 +6711,149 @@ class AppLocalizationsAr extends AppLocalizations {
   String vaultSizeMb(String size) {
     return '$size م.ب';
   }
+
+  @override
+  String get commonAm => 'ص';
+
+  @override
+  String get commonPm => 'م';
+
+  @override
+  String locCityLabel(String name, String country) {
+    return '$name، $country';
+  }
+
+  @override
+  String get prayerTimesTitle => 'مواقيت الصلاة';
+
+  @override
+  String get prayerNotificationsHubTooltip => 'مركز الإشعارات وتخصيص الأذان';
+
+  @override
+  String prayerRemainingToAdhan(String countdown, String name) {
+    return 'باقي $countdown على أذان $name';
+  }
+
+  @override
+  String get prayerNawafilSection => 'النوافل والأوقات المباركة';
+
+  @override
+  String get prayerFardTwo => 'ركعتان فرض';
+
+  @override
+  String get prayerFardThree => '3 ركعات فرض';
+
+  @override
+  String get prayerFardFour => '4 ركعات فرض';
+
+  @override
+  String get prayerSunnahShortFajr => '2 قبلية';
+
+  @override
+  String get prayerSunnahShortDhuhr => '4 قبلية • 2 بعدية';
+
+  @override
+  String get prayerSunnahShortAsr => '4 قبلية';
+
+  @override
+  String get prayerSunnahShortMaghrib => '2 بعدية';
+
+  @override
+  String get prayerSunnahShortIsha => '2 بعدية + الوتر';
+
+  @override
+  String get prayerSunnahDetailFajr =>
+      'سنة الفجر: ركعتان قبلية (خير من الدنيا وما فيها)';
+
+  @override
+  String get prayerSunnahDetailDhuhr =>
+      'السنن الرواتب: 4 ركعات قبلية + ركعتان بعدية (مجموع 6 سنن)';
+
+  @override
+  String get prayerSunnahDetailAsr =>
+      'سنة غير مؤكدة: 4 ركعات قبلية (رحم الله امرأً صلى قبل العصر أربعاً)';
+
+  @override
+  String get prayerSunnahDetailMaghrib =>
+      'السنة الراتبة: ركعتان بعدية بعد الفرض';
+
+  @override
+  String get prayerSunnahDetailIsha =>
+      'السنة الراتبة: ركعتان بعدية + صلاة الشفع والوتر';
+
+  @override
+  String prayerAdhanAt(String time) {
+    return 'موعد الأذان: $time';
+  }
+
+  @override
+  String get prayerNextBadge => 'القادمة';
+
+  @override
+  String get prayerWindowUntilSunrise => 'حتى شروق الشمس';
+
+  @override
+  String prayerWindowUntil(String name) {
+    return 'حتى $name';
+  }
+
+  @override
+  String prayerWindowPill(String start, String until, String end) {
+    return 'من $start $until$end';
+  }
+
+  @override
+  String get prayerSunnahBefore2 => 'سنة قبلية 2';
+
+  @override
+  String get prayerSunnahBefore4 => 'سنة قبلية 4';
+
+  @override
+  String get prayerSunnahAfter2 => 'سنة بعدية 2';
+
+  @override
+  String get prayerSunnahNoneAsr => 'لا سنة راتبة قبلها أو بعدها';
+
+  @override
+  String get prayerDescFajr =>
+      'أول صلوات اليوم، ركعتان قبل طلوع الشمس، وينتهي وقتها بشروقها.';
+
+  @override
+  String get prayerDescDhuhr =>
+      'أربع ركعات بعد زوال الشمس عن وسط السماء، وأول صلوات النهار.';
+
+  @override
+  String get prayerDescAsr =>
+      'أربع ركعات في آخر النهار، ووقتها ينتهي بغروب الشمس.';
+
+  @override
+  String get prayerDescMaghrib =>
+      'ثلاث ركعات بعد غروب الشمس مباشرة، وأقصر أوقات الصلوات في اليوم.';
+
+  @override
+  String get prayerDescIsha =>
+      'آخر صلوات اليوم، أربع ركعات، ووقتها يمتد حتى طلوع الفجر.';
+
+  @override
+  String get prayerNaflDuha => 'الضحى';
+
+  @override
+  String get prayerNaflDuhaSub => 'أقلها ركعتان وأفضلها 8';
+
+  @override
+  String get prayerNaflQiyam => 'قيام الليل';
+
+  @override
+  String get prayerNaflQiyamSub => 'وقت النزول الإلهي واستجابة الدعاء';
+
+  @override
+  String prayerNaflStartsAt(String time) {
+    return 'يبدأ $time';
+  }
+
+  @override
+  String get prayerNaflWitr => 'الوتر';
+
+  @override
+  String get prayerNaflWitrSub => 'بعد العشاء حتى الفجر';
 }

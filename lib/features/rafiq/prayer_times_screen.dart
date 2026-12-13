@@ -7,6 +7,7 @@ import '../../core/app_routes.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:adhan/adhan.dart';
+import '../../core/locale_format.dart';
 import '../../core/location_places.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/prayer_settings.dart';
@@ -34,7 +35,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   PrayerTimes? _prayerTimes;
   Coordinates _coords = Coordinates(30.0444, 31.2357);
-  String _locationLabel = 'القاهرة، مصر';
+  /// التسمية العربية القانونية المحفوظة؛ العرض يوطّنها عند البناء.
+  String _locationLabel = offlineCityPresets.first.labelAr;
 
   /// مصدر الإحداثيات المعروضة فعليًا، للإفصاح الصادق أسفل الموقع.
   LocationSource _locationSource = LocationSource.fallback;
@@ -44,21 +46,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   bool _isLoadingLocation = false;
   int _hijriOffset = 0;
   Timer? _countdownTimer;
-
-  static const List<String> _hijriMonthsAr = [
-    'محرم',
-    'صفر',
-    'ربيع الأول',
-    'ربيع الآخر',
-    'جمادى الأولى',
-    'جمادى الآخرة',
-    'رجب',
-    'شعبان',
-    'رمضان',
-    'شوال',
-    'ذو القعدة',
-    'ذو الحجة',
-  ];
 
   @override
   void initState() {
@@ -102,7 +89,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
     if (lat != null && lng != null) {
       _coords = Coordinates(lat, lng);
-      _locationLabel = savedLocName ?? _nearestOfflineCityName(lat, lng);
+      _locationLabel = savedLocName ?? _nearestOfflineCity(lat, lng).labelAr;
     }
     _locationSource = parseSavedLocMode(
       prefs.getString('saved_loc_mode'),
@@ -116,7 +103,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     }
   }
 
-  String _nearestOfflineCityName(double lat, double lng) {
+  OfflineCityPreset _nearestOfflineCity(double lat, double lng) {
     OfflineCityPreset best = offlineCityPresets.first;
     double bestDist = double.infinity;
     for (final c in offlineCityPresets) {
@@ -128,7 +115,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         best = c;
       }
     }
-    return '${best.name}، ${best.country}';
+    return best;
   }
 
   void _calculatePrayerTimes() {
@@ -219,13 +206,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         ),
       );
 
-      final resolvedName = _nearestOfflineCityName(pos.latitude, pos.longitude);
+      final resolvedName =
+          _nearestOfflineCity(pos.latitude, pos.longitude).labelAr;
       await _applyLocation(
         lat: pos.latitude,
         lng: pos.longitude,
         label:
             '$resolvedName (${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)})',
-        mode: 'GPS مباشر',
+        mode: savedLocModeGps,
       );
       return GpsOutcome.success;
     } catch (_) {
@@ -250,68 +238,67 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       onPickCity: (city) => _applyLocation(
         lat: city.lat,
         lng: city.lng,
-        label: '${city.name}، ${city.country}',
-        mode: 'أوفلاين',
+        label: city.labelAr,
+        mode: savedLocModeOffline,
       ),
       onPickSavedPlace: (place) => _applyLocation(
         lat: place.lat,
         lng: place.lng,
         label: place.label,
-        mode: 'أوفلاين',
+        mode: savedLocModeOffline,
       ),
     );
   }
 
-  List<PrayerRowData> _prayerRows(PrayerTimes? pt) => <PrayerRowData>[
+  List<PrayerRowData> _prayerRows(AppLocalizations l10n, PrayerTimes? pt) =>
+      <PrayerRowData>[
         PrayerRowData(
           key: 'fajr',
           prayer: Prayer.fajr,
-          name: 'الفجر',
-          fard: 'ركعتان فرض',
-          sunnahShort: '2 قبلية',
-          sunnahDetail: 'سنة الفجر: ركعتان قبلية (خير من الدنيا وما فيها)',
+          name: l10n.prayerFajr,
+          fard: l10n.prayerFardTwo,
+          sunnahShort: l10n.prayerSunnahShortFajr,
+          sunnahDetail: l10n.prayerSunnahDetailFajr,
           icon: Icons.wb_twilight_rounded,
           time: pt?.fajr,
         ),
         PrayerRowData(
           key: 'dhuhr',
           prayer: Prayer.dhuhr,
-          name: 'الظهر',
-          fard: '4 ركعات فرض',
-          sunnahShort: '4 قبلية • 2 بعدية',
-          sunnahDetail:
-              'السنن الرواتب: 4 ركعات قبلية + ركعتان بعدية (مجموع 6 سنن)',
+          name: l10n.prayerDhuhr,
+          fard: l10n.prayerFardFour,
+          sunnahShort: l10n.prayerSunnahShortDhuhr,
+          sunnahDetail: l10n.prayerSunnahDetailDhuhr,
           icon: Icons.wb_sunny_rounded,
           time: pt?.dhuhr,
         ),
         PrayerRowData(
           key: 'asr',
           prayer: Prayer.asr,
-          name: 'العصر',
-          fard: '4 ركعات فرض',
-          sunnahShort: '4 قبلية',
-          sunnahDetail:
-              'سنة غير مؤكدة: 4 ركعات قبلية (رحم الله امرأً صلى قبل العصر أربعاً)',
+          name: l10n.prayerAsr,
+          fard: l10n.prayerFardFour,
+          sunnahShort: l10n.prayerSunnahShortAsr,
+          sunnahDetail: l10n.prayerSunnahDetailAsr,
           icon: Icons.wb_sunny_outlined,
           time: pt?.asr,
         ),
         PrayerRowData(
           key: 'maghrib',
           prayer: Prayer.maghrib,
-          name: 'المغرب',
-          fard: '3 ركعات فرض',
-          sunnahShort: '2 بعدية',
-          sunnahDetail: 'السنة الراتبة: ركعتان بعدية بعد الفرض',
+          name: l10n.prayerMaghrib,
+          fard: l10n.prayerFardThree,
+          sunnahShort: l10n.prayerSunnahShortMaghrib,
+          sunnahDetail: l10n.prayerSunnahDetailMaghrib,
           icon: Icons.nights_stay_outlined,
           time: pt?.maghrib,
         ),
         PrayerRowData(
           key: 'isha',
           prayer: Prayer.isha,
-          name: 'العشاء',
-          fard: '4 ركعات فرض',
-          sunnahShort: '2 بعدية + الوتر',
-          sunnahDetail: 'السنة الراتبة: ركعتان بعدية + صلاة الشفع والوتر',
+          name: l10n.prayerIsha,
+          fard: l10n.prayerFardFour,
+          sunnahShort: l10n.prayerSunnahShortIsha,
+          sunnahDetail: l10n.prayerSunnahDetailIsha,
           icon: Icons.bedtime_rounded,
           time: pt?.isha,
         ),
@@ -319,6 +306,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final pt = _prayerTimes;
     final nextPrayer = pt?.nextPrayer() ?? Prayer.none;
     DateTime? nextTime = pt?.timeForPrayer(nextPrayer);
@@ -329,16 +317,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         nextTime != null ? nextTime.difference(DateTime.now()) : Duration.zero;
     final todayH = HijriCalendar.fromDate(
         DateTime.now().add(Duration(days: _hijriOffset)));
-    final monthName = _hijriMonthsAr[(todayH.hMonth - 1).clamp(0, 11)];
-    final rows = _prayerRows(pt);
+    final monthName =
+        LocaleFormat.hijriMonthName(l10n, todayH.hMonth.clamp(1, 12));
+    final rows = _prayerRows(l10n, pt);
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: const Text('مواقيت الصلاة'),
+        title: Text(l10n.prayerTimesTitle),
         actions: [
           IconButton(
-            tooltip: 'مركز الإشعارات وتخصيص الأذان',
+            tooltip: l10n.prayerNotificationsHubTooltip,
             icon: Icon(Icons.notifications_active_rounded,
                 color: ThalabTheme.foxOrange),
             onPressed: () => AppRoutes.push(context, AppRoute.notificationsHub),
@@ -358,7 +347,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'باقي ${formatCountdown(remaining)} على أذان ${_nextPrayerLabel(nextPrayer)}',
+                  l10n.prayerRemainingToAdhan(formatCountdown(remaining),
+                      _nextPrayerLabel(l10n, nextPrayer)),
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
@@ -368,7 +358,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               ),
               Flexible(
                 child: Text(
-                  '${todayH.hDay} $monthName ${todayH.hYear} هـ',
+                  l10n.rafiqHomeHijriDate(
+                      todayH.hDay, monthName, todayH.hYear),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 12, color: thalabMuted(context)),
@@ -380,7 +371,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           for (var i = 0; i < rows.length; i++)
             _buildPrayerCard(rows[i], i, nextPrayer, pt),
           _sectionHeader(
-              'النوافل والأوقات المباركة', Icons.volunteer_activism_rounded),
+              l10n.prayerNawafilSection, Icons.volunteer_activism_rounded),
           _buildNawafil(pt),
         ],
       ),
@@ -429,23 +420,18 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   // ----------------------------- الواجهة الجديدة -----------------------------
 
-  String _nextPrayerLabel(Prayer p) => switch (p) {
-        Prayer.fajr || Prayer.none => 'الفجر',
-        Prayer.sunrise => 'الشروق',
-        Prayer.dhuhr => 'الظهر',
-        Prayer.asr => 'العصر',
-        Prayer.maghrib => 'المغرب',
-        Prayer.isha => 'العشاء',
-      };
+  String _nextPrayerLabel(AppLocalizations l10n, Prayer p) =>
+      localizedPrayerName(l10n, p);
 
   Widget _locationRow() {
+    final l10n = AppLocalizations.of(context);
+    final displayLabel = resolveLocationLabel(l10n, _locationLabel);
     return Row(
       children: [
         Expanded(
           child: Semantics(
             button: true,
-            label: AppLocalizations.of(context)
-                .prayerPickLocationSemantics(_locationLabel),
+            label: l10n.prayerPickLocationSemantics(displayLabel),
             child: GestureDetector(
               onTap: _openLocationSelectorSheet,
               child: Container(
@@ -463,7 +449,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        _locationLabel,
+                        displayLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -553,13 +539,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   Widget _buildDesignHero(PrayerTimes? pt, Prayer nextPrayer,
       DateTime? nextTime, Duration remaining) {
-    final pv = prayerTheme(nextPrayer);
+    final l10n = AppLocalizations.of(context);
+    final pv = prayerTheme(l10n, nextPrayer);
     final tabs = <(String, DateTime?, Prayer)>[
-      ('الفجر', pt?.fajr, Prayer.fajr),
-      ('الظهر', pt?.dhuhr, Prayer.dhuhr),
-      ('العصر', pt?.asr, Prayer.asr),
-      ('المغرب', pt?.maghrib, Prayer.maghrib),
-      ('العشاء', pt?.isha, Prayer.isha),
+      (l10n.prayerFajr, pt?.fajr, Prayer.fajr),
+      (l10n.prayerDhuhr, pt?.dhuhr, Prayer.dhuhr),
+      (l10n.prayerAsr, pt?.asr, Prayer.asr),
+      (l10n.prayerMaghrib, pt?.maghrib, Prayer.maghrib),
+      (l10n.prayerIsha, pt?.isha, Prayer.isha),
     ];
     return FadeSlideIn(
       child: Container(
@@ -589,7 +576,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'الصلاة القادمة: ${_nextPrayerLabel(nextPrayer)}',
+                        l10n.rafiqHomeNextPrayer(
+                            _nextPrayerLabel(l10n, nextPrayer)),
                         style: const TextStyle(
                             color: Colors.white,
                             fontSize: 15,
@@ -597,7 +585,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'موعد الأذان: ${formatPrayerTime(nextTime)}',
+                        l10n.prayerAdhanAt(formatPrayerTime(l10n, nextTime)),
                         style: TextStyle(color: pv.accentText, fontSize: 11.5),
                       ),
                     ],
@@ -605,9 +593,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 ),
                 Flexible(
                   child: Semantics(
-                    label: AppLocalizations.of(context).prayerNextSemantics(
-                      _nextPrayerLabel(nextPrayer),
-                      formatPrayerTime(nextTime),
+                    label: l10n.prayerNextSemantics(
+                      _nextPrayerLabel(l10n, nextPrayer),
+                      formatPrayerTime(l10n, nextTime),
                     ),
                     child: ExcludeSemantics(
                       child: FittedBox(
@@ -649,6 +637,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   Widget _heroTab(String name, DateTime? time, bool selected) {
+    final l10n = AppLocalizations.of(context);
     const purple = Color(0xFF4A1D5C);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
@@ -675,7 +664,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              formatPrayerTime(time),
+              formatPrayerTime(l10n, time),
               maxLines: 1,
               style: TextStyle(
                 fontSize: 12,
@@ -720,12 +709,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     }
   }
 
-  String _windowEndLabel(String key) => switch (key) {
-        'fajr' => 'حتى شروق الشمس',
-        'dhuhr' => 'حتى العصر',
-        'asr' => 'حتى المغرب',
-        'maghrib' => 'حتى العشاء',
-        _ => 'حتى الفجر',
+  String _windowEndLabel(AppLocalizations l10n, String key) => switch (key) {
+        'fajr' => l10n.prayerWindowUntilSunrise,
+        'dhuhr' => l10n.prayerWindowUntil(l10n.prayerAsr),
+        'asr' => l10n.prayerWindowUntil(l10n.prayerMaghrib),
+        'maghrib' => l10n.prayerWindowUntil(l10n.prayerIsha),
+        _ => l10n.prayerWindowUntil(l10n.prayerFajr),
       };
 
   DateTime? _windowEnd(String key, PrayerTimes? pt) {
@@ -744,23 +733,22 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     }
   }
 
-  List<String> _sunnahChips(String key) => switch (key) {
-        'fajr' => const ['سنة قبلية 2'],
-        'dhuhr' => const ['سنة قبلية 4', 'سنة بعدية 2'],
-        'asr' => const ['لا سنة راتبة قبلها أو بعدها'],
-        'maghrib' => const ['سنة بعدية 2'],
-        _ => const ['سنة بعدية 2'],
+  List<String> _sunnahChips(AppLocalizations l10n, String key) =>
+      switch (key) {
+        'fajr' => [l10n.prayerSunnahBefore2],
+        'dhuhr' => [l10n.prayerSunnahBefore4, l10n.prayerSunnahAfter2],
+        'asr' => [l10n.prayerSunnahNoneAsr],
+        'maghrib' => [l10n.prayerSunnahAfter2],
+        _ => [l10n.prayerSunnahAfter2],
       };
 
-  String _prayerDescription(String key) => switch (key) {
-        'fajr' =>
-          'أول صلوات اليوم، ركعتان قبل طلوع الشمس، وينتهي وقتها بشروقها.',
-        'dhuhr' =>
-          'أربع ركعات بعد زوال الشمس عن وسط السماء، وأول صلوات النهار.',
-        'asr' => 'أربع ركعات في آخر النهار، ووقتها ينتهي بغروب الشمس.',
-        'maghrib' =>
-          'ثلاث ركعات بعد غروب الشمس مباشرة، وأقصر أوقات الصلوات في اليوم.',
-        _ => 'آخر صلوات اليوم، أربع ركعات، ووقتها يمتد حتى طلوع الفجر.',
+  String _prayerDescription(AppLocalizations l10n, String key) =>
+      switch (key) {
+        'fajr' => l10n.prayerDescFajr,
+        'dhuhr' => l10n.prayerDescDhuhr,
+        'asr' => l10n.prayerDescAsr,
+        'maghrib' => l10n.prayerDescMaghrib,
+        _ => l10n.prayerDescIsha,
       };
 
   Widget _pill(String text, Color accent, bool onDark, {IconData? icon}) {
@@ -798,6 +786,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   Widget _buildPrayerCard(
       PrayerRowData d, int index, Prayer nextPrayer, PrayerTimes? pt) {
+    final l10n = AppLocalizations.of(context);
     final isNext = d.prayer == nextPrayer;
     final pal = _prayerPalette(d.key);
     final fg = isNext ? Colors.white : _textColor;
@@ -805,7 +794,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final muted =
         isNext ? Colors.white.withValues(alpha: 0.8) : thalabMuted(context);
     final end = _windowEnd(d.key, pt);
-    final endText = end == null ? '' : ' ${formatPrayerTime(end)}';
+    final endText = end == null ? '' : ' ${formatPrayerTime(l10n, end)}';
     final List<Color> bgColors = isNext
         ? const [Color(0xFF4A1D5C), Color(0xFFA8385D)]
         : (_isDark ? [_cardBg, _cardBg] : pal.bg);
@@ -876,7 +865,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              formatPrayerTime(d.time),
+                              formatPrayerTime(l10n, d.time),
                               maxLines: 1,
                               style: TextStyle(
                                 fontSize: 22,
@@ -897,8 +886,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                                   color: Colors.white.withValues(alpha: 0.22),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Text(
-                                  'القادمة',
+                                child: Text(
+                                  l10n.prayerNextBadge,
                                   style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 10.5,
@@ -915,7 +904,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  _prayerDescription(d.key),
+                  _prayerDescription(l10n, d.key),
                   style: TextStyle(fontSize: 12.5, height: 1.6, color: muted),
                 ),
                 const SizedBox(height: 12),
@@ -924,11 +913,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   runSpacing: 8,
                   children: [
                     _pill(
-                      'من ${formatPrayerTime(d.time)} ${_windowEndLabel(d.key)}$endText',
+                      l10n.prayerWindowPill(formatPrayerTime(l10n, d.time),
+                          _windowEndLabel(l10n, d.key), endText),
                       accent,
                       isNext,
                     ),
-                    for (final c in _sunnahChips(d.key))
+                    for (final c in _sunnahChips(l10n, d.key))
                       _pill(c, accent, isNext,
                           icon: Icons.add_circle_outline_rounded),
                   ],
@@ -942,6 +932,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   Widget _buildNawafil(PrayerTimes? pt) {
+    final l10n = AppLocalizations.of(context);
     final duhaStart = pt?.sunrise.add(const Duration(minutes: 20));
     final duhaEnd = pt?.dhuhr.subtract(const Duration(minutes: 15));
     DateTime? lastThirdNight;
@@ -958,9 +949,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           children: [
             Expanded(
               child: _naflCard(
-                'الضحى',
-                'أقلها ركعتان وأفضلها 8',
-                '${formatPrayerTime(duhaStart)} – ${formatPrayerTime(duhaEnd)}',
+                l10n.prayerNaflDuha,
+                l10n.prayerNaflDuhaSub,
+                '${formatPrayerTime(l10n, duhaStart)} – ${formatPrayerTime(l10n, duhaEnd)}',
                 Icons.wb_sunny_rounded,
                 const Color(0xFFD97706),
               ),
@@ -968,9 +959,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: _naflCard(
-                'قيام الليل',
-                'وقت النزول الإلهي واستجابة الدعاء',
-                'يبدأ ${formatPrayerTime(lastThirdNight)}',
+                l10n.prayerNaflQiyam,
+                l10n.prayerNaflQiyamSub,
+                l10n.prayerNaflStartsAt(formatPrayerTime(l10n, lastThirdNight)),
                 Icons.nights_stay_rounded,
                 const Color(0xFF3730A3),
               ),
@@ -978,9 +969,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: _naflCard(
-                'الوتر',
-                'بعد العشاء حتى الفجر',
-                '${formatPrayerTime(pt?.isha)} – ${formatPrayerTime(pt == null ? null : tomorrowFajr(pt, DateTime.now()))}',
+                l10n.prayerNaflWitr,
+                l10n.prayerNaflWitrSub,
+                '${formatPrayerTime(l10n, pt?.isha)} – ${formatPrayerTime(l10n, pt == null ? null : tomorrowFajr(pt, DateTime.now()))}',
                 Icons.bedtime_rounded,
                 const Color(0xFF6B2D7A),
               ),

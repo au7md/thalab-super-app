@@ -1,20 +1,25 @@
 // حارس التوطين (U0): يمنع رجوع عربية صلبة في واجهة الملفات
 // المستخرجة إلى ARB (الأساس المشترك + سجل/مركز «المزيد» + البحث
-// الشامل + الخزنة الموحّدة U2). أي نص واجهة جديد يروح ARB
-// عربي+إنجليزي معًا. الخزنة القديمة (vault_screen) خارج القائمة
-// عمدًا حتى قرار إبقائها/حذفها (U2ب في تدقيق التوطين).
+// الشامل + الخزنة الموحّدة U2 + مواقيت الصلاة/الموقع/المدن U3).
+// أي نص واجهة جديد يروح ARB عربي+إنجليزي معًا. الخزنة القديمة
+// (vault_screen) خارج القائمة عمدًا حتى قرار إبقائها/حذفها.
 //
 // قائمة السماح المقصودة فقط:
 // - كلمات بحث سجل «المزيد» (keywords): عربية وإنجليزية بالتصميم
 //   حتى يعمل البحث باللغتين مهما كانت لغة الواجهة.
 // - نمط تنقيح سجل الأخطاء: أسماء الحقول الحساسة العربية التي
 //   تُحذف من النصوص المسجلة، لا نص واجهة.
+// - أسماء المدن/البلدان العربية في بيانات المدن الأوفلاين (U3):
+//   بيانات قانونية تُحفظ كما هي، ولها أسماء إنجليزية للعرض/البحث.
+// - قيمتا `saved_loc_mode` المخزّنتان تاريخيًا (U3): قيم تخزين
+//   لا نصوص واجهة، تغييرها يكسر قراءة البيانات القديمة.
 // المحتوى الديني (نصوص الأذكار وعناوين أقسامها وأسماء السور)
 // خارج هذه الملفات أصلًا ولا يُترجم؛ يأتي من ملفات بياناته.
 
 import 'dart:convert';
 import 'dart:io';
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/locale_controller.dart';
@@ -26,6 +31,11 @@ import 'package:thalab_app/features/more/more_registry.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 /// الملفات المستخرجة بالكامل في U0+U1+U2؛ تُضاف إليها ملفات كل
+import 'package:adhan/adhan.dart';
+import 'package:thalab_app/core/location_places.dart';
+import 'package:thalab_app/features/rafiq/prayer_times_ui.dart';
+
+/// الملفات المستخرجة بالكامل؛ تُضاف إليها ملفات كل
 /// وحدة توطين لاحقة عند استخراجها.
 const _extractedFiles = [
   'lib/core/locale_format.dart',
@@ -51,12 +61,60 @@ const _extractedFiles = [
   'lib/core/vault2_store.dart',
   'lib/core/vault2_search.dart',
   'lib/core/vault2_crypto.dart',
+  // U3: مواقيت الصلاة والموقع والمدن.
+  'lib/features/rafiq/prayer_times_screen.dart',
+  'lib/features/rafiq/prayer_times_ui.dart',
+  'lib/features/rafiq/prayer_location_sheet.dart',
+  'lib/core/location_places.dart',
 ];
 
 /// سلاسل عربية مسموحة حرفيًا (انظر الترويسة).
 const _allowlistedLiterals = {
   // نمط تنقيح الحقول الحساسة في error_log.dart.
   r'(الرقم السري|كلمة المرور|كلمة السر|رمز التحقق|رمز الدخول)(\s*[:=]?\s*)[^\s،,;]+',
+  // قيمتا saved_loc_mode المخزّنتان في location_places.dart.
+  'GPS مباشر',
+  'أوفلاين',
+  // أسماء مدن/بلدان بيانات الأوفلاين في prayer_times_ui.dart.
+  'القاهرة',
+  'مصر',
+  'الجيزة',
+  'الإسكندرية',
+  'القليوبية (بنها)',
+  'الشرقية (الزقازيق)',
+  'الدقهلية (المنصورة)',
+  'الغربية (طنطا)',
+  'المنوفية (شبين الكوم)',
+  'البحيرة (دمنهور)',
+  'كفر الشيخ',
+  'دمياط',
+  'بورسعيد',
+  'الإسماعيلية',
+  'السويس',
+  'الفيوم',
+  'بني سويف',
+  'المنيا',
+  'أسيوط',
+  'سوهاج',
+  'قنا',
+  'الأقصر',
+  'أسوان',
+  'البحر الأحمر (الغردقة)',
+  'الوادي الجديد (الخارجة)',
+  'مطروح (مرسى مطروح)',
+  'شمال سيناء (العريش)',
+  'جنوب سيناء (الطور)',
+  'مكة المكرمة',
+  'السعودية',
+  'المدينة المنورة',
+  'الرياض',
+  'دبي',
+  'الإمارات',
+  'عمّان',
+  'الأردن',
+  'الكويت',
+  'الدوحة',
+  'قطر',
 };
 
 final _arabic = RegExp(r'[\u0600-\u06FF]');
@@ -163,7 +221,7 @@ List<(int, int)> _keywordRanges(String src) {
 }
 
 void main() {
-  group('حارس العربية الصلبة في الملفات المستخرجة (U0+U1+U2)', () {
+  group('حارس العربية الصلبة في الملفات المستخرجة (U0+U1+U2+U3)', () {
     for (final path in _extractedFiles) {
       test(path, () {
         final src = File(path).readAsStringSync();
@@ -338,6 +396,60 @@ void main() {
       expect(vault2SizeLabel(512), '512 B');
       expect(vault2SizeLabel(3 * 1024 * 1024), '3.0 MB');
       expect(_arabic.hasMatch(Vault2Pin.ruleHint()), isFalse);
+    });
+  });
+
+  group('مواقيت ومدن U3', () {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    final en = lookupAppLocalizations(const Locale('en'));
+
+    test('كل مدينة لها اسم إنجليزي، والعربي القانوني كما كان', () {
+      expect(offlineCityPresets, hasLength(34));
+      for (final c in offlineCityPresets) {
+        expect(c.nameEn.trim(), isNotEmpty, reason: c.name);
+        expect(c.countryEn.trim(), isNotEmpty, reason: c.name);
+        expect(_arabic.hasMatch(c.labelFor(en)), isFalse, reason: c.name);
+        expect(c.labelFor(ar), c.labelAr, reason: c.name);
+      }
+      expect(offlineCityPresets.first.labelAr, 'القاهرة، مصر');
+      expect(offlineCityPresets.first.labelFor(en), 'Cairo, Egypt');
+    });
+
+    test('تسمية الموقع المحفوظة تُعرض بلغة الواجهة دون تغيير الحفظ', () {
+      expect(resolveLocationLabel(ar, 'القاهرة، مصر'), 'القاهرة، مصر');
+      expect(resolveLocationLabel(en, 'القاهرة، مصر'), 'Cairo, Egypt');
+      // اسم مدينة وحده (تسمية القبلة القديمة) ولاحقة إحداثيات GPS.
+      expect(resolveLocationLabel(en, 'مكة المكرمة'), 'Makkah, Saudi Arabia');
+      expect(resolveLocationLabel(en, 'القاهرة، مصر (30.04, 31.24)'),
+          'Cairo, Egypt (30.04, 31.24)');
+      // تسمية مستخدم لا تطابق مدينة معروفة تبقى كما هي.
+      expect(resolveLocationLabel(en, 'بيتي'), 'بيتي');
+    });
+
+    test('أسماء الصلوات والوقت باللغتين، والعربي كما كان', () {
+      expect(localizedPrayerName(ar, Prayer.fajr), 'الفجر');
+      expect(localizedPrayerName(en, Prayer.fajr), 'Fajr');
+      expect(localizedPrayerName(en, Prayer.maghrib), 'Maghrib');
+      expect(formatPrayerTime(ar, DateTime(2026, 1, 1, 5, 30)), '5:30 ص');
+      expect(formatPrayerTime(en, DateTime(2026, 1, 1, 17, 30)), '5:30 PM');
+      expect(prayerTheme(ar, Prayer.fajr).periodBadge, 'نسائم الفجر');
+      expect(prayerTheme(en, Prayer.fajr).periodBadge, 'Dawn breeze');
+    });
+
+    test('بحث المدن يعمل بالإنجليزية أيضًا', () {
+      final cairo = offlineCityPresets.first;
+      expect(
+          cityMatchesQuery(cairo.name, cairo.country, 'cairo',
+              nameEn: cairo.nameEn, countryEn: cairo.countryEn),
+          isTrue);
+      expect(
+          cityMatchesQuery(cairo.name, cairo.country, 'egypt',
+              nameEn: cairo.nameEn, countryEn: cairo.countryEn),
+          isTrue);
+      expect(
+          cityMatchesQuery(cairo.name, cairo.country, 'doha',
+              nameEn: cairo.nameEn, countryEn: cairo.countryEn),
+          isFalse);
     });
   });
 }

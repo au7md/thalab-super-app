@@ -4,8 +4,10 @@ import 'package:adhan/adhan.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../core/location_places.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import '../../l10n/app_localizations.dart';
 
 /// قطع واجهة شاشة مواقيت الصلاة (البند 7: تقسيم الملفات الكبيرة):
 /// بيانات صفوف الصلوات والاختصارات، الدوال المساعدة النقية، وقائمة المدن الأوفلاين.
@@ -19,57 +21,81 @@ typedef PrayerVisual = ({
 });
 
 class OfflineCityPreset {
+  /// الاسم العربي القانوني: هو ما يُحفظ في `saved_loc_name` وأماكن
+  /// المستخدم المحفوظة مهما كانت لغة الواجهة، حتى تبقى الشاشات
+  /// الأخرى (الرئيسية/القبلة/الإشعارات) متوافقة مع البيانات القائمة.
   final String name;
   final String country;
+
+  /// الاسم الإنجليزي المعروف للعرض والبحث فقط (بيانات، لا ARB).
+  final String nameEn;
+  final String countryEn;
   final double lat;
   final double lng;
 
-  const OfflineCityPreset(this.name, this.country, this.lat, this.lng);
+  const OfflineCityPreset(
+      this.name, this.country, this.nameEn, this.countryEn, this.lat, this.lng);
+
+  bool _isEnglish(AppLocalizations l10n) =>
+      l10n.localeName.startsWith('en');
+
+  String nameFor(AppLocalizations l10n) => _isEnglish(l10n) ? nameEn : name;
+
+  String countryFor(AppLocalizations l10n) =>
+      _isEnglish(l10n) ? countryEn : country;
+
+  /// تسمية العرض بلغة الواجهة («القاهرة، مصر» / "Cairo, Egypt").
+  String labelFor(AppLocalizations l10n) =>
+      l10n.locCityLabel(nameFor(l10n), countryFor(l10n));
+
+  /// التسمية العربية القانونية للحفظ (مطابقة لما كان يُحفظ دائمًا).
+  String get labelAr =>
+      lookupAppLocalizations(const Locale('ar')).locCityLabel(name, country);
 }
 
 /// مدن جاهزة للاختيار بدون إنترنت (الإحداثيات محفوظة داخل التطبيق).
 const List<OfflineCityPreset> offlineCityPresets = [
-    OfflineCityPreset('القاهرة', 'مصر', 30.0444, 31.2357),
-    OfflineCityPreset('الجيزة', 'مصر', 30.0131, 31.2089),
-    OfflineCityPreset('الإسكندرية', 'مصر', 31.2001, 29.9187),
-    OfflineCityPreset('القليوبية (بنها)', 'مصر', 30.4591, 31.1786),
-    OfflineCityPreset('الشرقية (الزقازيق)', 'مصر', 30.5877, 31.5020),
-    OfflineCityPreset('الدقهلية (المنصورة)', 'مصر', 31.0409, 31.3785),
-    OfflineCityPreset('الغربية (طنطا)', 'مصر', 30.7865, 31.0004),
-    OfflineCityPreset('المنوفية (شبين الكوم)', 'مصر', 30.5586, 31.0118),
-    OfflineCityPreset('البحيرة (دمنهور)', 'مصر', 31.0341, 30.4682),
-    OfflineCityPreset('كفر الشيخ', 'مصر', 31.1107, 30.9388),
-    OfflineCityPreset('دمياط', 'مصر', 31.4175, 31.8144),
-    OfflineCityPreset('بورسعيد', 'مصر', 31.2653, 32.3019),
-    OfflineCityPreset('الإسماعيلية', 'مصر', 30.5965, 32.2715),
-    OfflineCityPreset('السويس', 'مصر', 29.9668, 32.5498),
-    OfflineCityPreset('الفيوم', 'مصر', 29.3084, 30.8428),
-    OfflineCityPreset('بني سويف', 'مصر', 29.0661, 31.0994),
-    OfflineCityPreset('المنيا', 'مصر', 28.1099, 30.7503),
-    OfflineCityPreset('أسيوط', 'مصر', 27.1783, 31.1859),
-    OfflineCityPreset('سوهاج', 'مصر', 26.5591, 31.6957),
-    OfflineCityPreset('قنا', 'مصر', 26.1551, 32.7160),
-    OfflineCityPreset('الأقصر', 'مصر', 25.6872, 32.6396),
-    OfflineCityPreset('أسوان', 'مصر', 24.0889, 32.8998),
-    OfflineCityPreset('البحر الأحمر (الغردقة)', 'مصر', 27.2579, 33.8116),
-    OfflineCityPreset('الوادي الجديد (الخارجة)', 'مصر', 25.4390, 30.5586),
-    OfflineCityPreset('مطروح (مرسى مطروح)', 'مصر', 31.3543, 27.2373),
-    OfflineCityPreset('شمال سيناء (العريش)', 'مصر', 31.1321, 33.8033),
-    OfflineCityPreset('جنوب سيناء (الطور)', 'مصر', 28.2417, 33.6222),
-    OfflineCityPreset('مكة المكرمة', 'السعودية', 21.4225, 39.8262),
-    OfflineCityPreset('المدينة المنورة', 'السعودية', 24.4672, 39.6111),
-    OfflineCityPreset('الرياض', 'السعودية', 24.7136, 46.6753),
-    OfflineCityPreset('دبي', 'الإمارات', 25.2048, 55.2708),
-    OfflineCityPreset('عمّان', 'الأردن', 31.9454, 35.9284),
-    OfflineCityPreset('الكويت', 'الكويت', 29.3759, 47.9774),
-    OfflineCityPreset('الدوحة', 'قطر', 25.2854, 51.5310),
+    OfflineCityPreset('القاهرة', 'مصر', 'Cairo', 'Egypt', 30.0444, 31.2357),
+    OfflineCityPreset('الجيزة', 'مصر', 'Giza', 'Egypt', 30.0131, 31.2089),
+    OfflineCityPreset('الإسكندرية', 'مصر', 'Alexandria', 'Egypt', 31.2001, 29.9187),
+    OfflineCityPreset('القليوبية (بنها)', 'مصر', 'Qalyubia (Benha)', 'Egypt', 30.4591, 31.1786),
+    OfflineCityPreset('الشرقية (الزقازيق)', 'مصر', 'Sharqia (Zagazig)', 'Egypt', 30.5877, 31.5020),
+    OfflineCityPreset('الدقهلية (المنصورة)', 'مصر', 'Dakahlia (Mansoura)', 'Egypt', 31.0409, 31.3785),
+    OfflineCityPreset('الغربية (طنطا)', 'مصر', 'Gharbia (Tanta)', 'Egypt', 30.7865, 31.0004),
+    OfflineCityPreset('المنوفية (شبين الكوم)', 'مصر', 'Monufia (Shebin El Kom)', 'Egypt', 30.5586, 31.0118),
+    OfflineCityPreset('البحيرة (دمنهور)', 'مصر', 'Beheira (Damanhur)', 'Egypt', 31.0341, 30.4682),
+    OfflineCityPreset('كفر الشيخ', 'مصر', 'Kafr El Sheikh', 'Egypt', 31.1107, 30.9388),
+    OfflineCityPreset('دمياط', 'مصر', 'Damietta', 'Egypt', 31.4175, 31.8144),
+    OfflineCityPreset('بورسعيد', 'مصر', 'Port Said', 'Egypt', 31.2653, 32.3019),
+    OfflineCityPreset('الإسماعيلية', 'مصر', 'Ismailia', 'Egypt', 30.5965, 32.2715),
+    OfflineCityPreset('السويس', 'مصر', 'Suez', 'Egypt', 29.9668, 32.5498),
+    OfflineCityPreset('الفيوم', 'مصر', 'Faiyum', 'Egypt', 29.3084, 30.8428),
+    OfflineCityPreset('بني سويف', 'مصر', 'Beni Suef', 'Egypt', 29.0661, 31.0994),
+    OfflineCityPreset('المنيا', 'مصر', 'Minya', 'Egypt', 28.1099, 30.7503),
+    OfflineCityPreset('أسيوط', 'مصر', 'Asyut', 'Egypt', 27.1783, 31.1859),
+    OfflineCityPreset('سوهاج', 'مصر', 'Sohag', 'Egypt', 26.5591, 31.6957),
+    OfflineCityPreset('قنا', 'مصر', 'Qena', 'Egypt', 26.1551, 32.7160),
+    OfflineCityPreset('الأقصر', 'مصر', 'Luxor', 'Egypt', 25.6872, 32.6396),
+    OfflineCityPreset('أسوان', 'مصر', 'Aswan', 'Egypt', 24.0889, 32.8998),
+    OfflineCityPreset('البحر الأحمر (الغردقة)', 'مصر', 'Red Sea (Hurghada)', 'Egypt', 27.2579, 33.8116),
+    OfflineCityPreset('الوادي الجديد (الخارجة)', 'مصر', 'New Valley (Kharga)', 'Egypt', 25.4390, 30.5586),
+    OfflineCityPreset('مطروح (مرسى مطروح)', 'مصر', 'Matrouh (Marsa Matruh)', 'Egypt', 31.3543, 27.2373),
+    OfflineCityPreset('شمال سيناء (العريش)', 'مصر', 'North Sinai (Arish)', 'Egypt', 31.1321, 33.8033),
+    OfflineCityPreset('جنوب سيناء (الطور)', 'مصر', 'South Sinai (El Tor)', 'Egypt', 28.2417, 33.6222),
+    OfflineCityPreset('مكة المكرمة', 'السعودية', 'Makkah', 'Saudi Arabia', 21.4225, 39.8262),
+    OfflineCityPreset('المدينة المنورة', 'السعودية', 'Madinah', 'Saudi Arabia', 24.4672, 39.6111),
+    OfflineCityPreset('الرياض', 'السعودية', 'Riyadh', 'Saudi Arabia', 24.7136, 46.6753),
+    OfflineCityPreset('دبي', 'الإمارات', 'Dubai', 'UAE', 25.2048, 55.2708),
+    OfflineCityPreset('عمّان', 'الأردن', 'Amman', 'Jordan', 31.9454, 35.9284),
+    OfflineCityPreset('الكويت', 'الكويت', 'Kuwait City', 'Kuwait', 29.3759, 47.9774),
+    OfflineCityPreset('الدوحة', 'قطر', 'Doha', 'Qatar', 25.2854, 51.5310),
   ];
 
-  String formatPrayerTime(DateTime? dt) {
+  String formatPrayerTime(AppLocalizations l10n, DateTime? dt) {
     if (dt == null) return '--:--';
     final h = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
     final m = dt.minute.toString().padLeft(2, '0');
-    final period = dt.hour >= 12 ? 'م' : 'ص';
+    final period = dt.hour >= 12 ? l10n.commonPm : l10n.commonAm;
     return '$h:$m $period';
   }
 
@@ -81,33 +107,33 @@ const List<OfflineCityPreset> offlineCityPresets = [
     return '${two(t.inHours)}:${two(t.inMinutes % 60)}:${two(t.inSeconds % 60)}';
   }
 
-  String arabicPrayerName(Prayer p) {
+  /// اسم الصلاة بلغة الواجهة (من مفاتيح prayer* المشتركة في ARB).
+  String localizedPrayerName(AppLocalizations l10n, Prayer p) {
     switch (p) {
       case Prayer.fajr:
-        return 'الفجر';
-      case Prayer.sunrise:
-        return 'الشروق';
-      case Prayer.dhuhr:
-        return 'الظهر';
-      case Prayer.asr:
-        return 'العصر';
-      case Prayer.maghrib:
-        return 'المغرب';
-      case Prayer.isha:
-        return 'العشاء';
       case Prayer.none:
-        return 'الفجر';
+        return l10n.prayerFajr;
+      case Prayer.sunrise:
+        return l10n.prayerSunrise;
+      case Prayer.dhuhr:
+        return l10n.prayerDhuhr;
+      case Prayer.asr:
+        return l10n.prayerAsr;
+      case Prayer.maghrib:
+        return l10n.prayerMaghrib;
+      case Prayer.isha:
+        return l10n.prayerIsha;
     }
   }
 
-PrayerVisual prayerTheme(Prayer p) {
+PrayerVisual prayerTheme(AppLocalizations l10n, Prayer p) {
     switch (p) {
       case Prayer.fajr:
       case Prayer.none:
         return (
           gradient: const [Color(0xFF1E3A5F), Color(0xFF3B6E9C), Color(0xFFD98236)],
           skyIcon: Icons.wb_twilight_rounded,
-          periodBadge: 'نسائم الفجر',
+          periodBadge: l10n.rafiqHomePeriodFajr,
           accentText: const Color(0xFFFFE4C4),
         );
       case Prayer.sunrise:
@@ -115,32 +141,52 @@ PrayerVisual prayerTheme(Prayer p) {
         return (
           gradient: const [Color(0xFF1976D2), Color(0xFF42A5F5), Color(0xFF64B5F6)],
           skyIcon: Icons.wb_sunny_rounded,
-          periodBadge: 'ضياء الظهيرة',
+          periodBadge: l10n.rafiqHomePeriodMidday,
           accentText: Colors.white,
         );
       case Prayer.asr:
         return (
           gradient: const [Color(0xFFD96B14), Color(0xFFF39237), Color(0xFFF7B267)],
           skyIcon: Icons.wb_sunny_outlined,
-          periodBadge: 'أصيل العصر',
+          periodBadge: l10n.rafiqHomePeriodAsr,
           accentText: Colors.white,
         );
       case Prayer.maghrib:
         return (
           gradient: [Color(0xFF4A1D5C), Color(0xFFA8385D), ThalabTheme.foxOrange],
           skyIcon: Icons.nights_stay_outlined,
-          periodBadge: 'شفق المغرب',
+          periodBadge: l10n.rafiqHomePeriodMaghrib,
           accentText: const Color(0xFFFFE8D6),
         );
       case Prayer.isha:
         return (
           gradient: const [Color(0xFF0F172A), Color(0xFF1E293B), Color(0xFF334155)],
           skyIcon: Icons.bedtime_rounded,
-          periodBadge: 'سكون العشاء',
+          periodBadge: l10n.rafiqHomePeriodIsha,
           accentText: const Color(0xFFE2E8F0),
         );
     }
   }
+
+
+/// يعرض تسمية موقع محفوظة بلغة الواجهة: التسمية المخزّنة عربية
+/// قانونية («القاهرة، مصر» أو اسم مدينة وحده من القبلة، وربما بلاحقة
+/// إحداثيات GPS)، فتُطابَق بمدينة أوفلاين وتُعرض باسمها الموطّن مع
+/// إبقاء لاحقة الإحداثيات كما هي. تسمية لا تطابق مدينة معروفة
+/// (مكان GPS سمّاه المستخدم مثلًا) تُعرض كما حُفظت حرفيًا.
+String resolveLocationLabel(AppLocalizations l10n, String storedLabel) {
+  final base = stripCoordsSuffix(storedLabel);
+  final suffix = storedLabel.trim().substring(base.length);
+  for (final city in offlineCityPresets) {
+    if (base == city.labelAr ||
+        base == city.name ||
+        base == '${city.nameEn}, ${city.countryEn}' ||
+        base == city.nameEn) {
+      return '${city.labelFor(l10n)}$suffix';
+    }
+  }
+  return storedLabel;
+}
 
 class PrayerRowData {
   final String key;

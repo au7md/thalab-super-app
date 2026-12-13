@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2960,11 +2959,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  ) {
+      String title, String plays, String time, String last) {
     return '$title, $plays, listening time $time, last played $last';
   }
 
@@ -5749,14 +5744,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonGreetingEvening => 'Good evening';
 
   @override
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  ) {
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear) {
     return '$weekday, $month $day  •  $hijriDay $hijriMonth $hijriYear AH';
   }
 
@@ -6471,10 +6460,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String vaultMigrationFailureBodyWithFailures(
-    String error,
-    int verified,
-    int failed,
-  ) {
+      String error, int verified, int failed) {
     String _temp0 = intl.Intl.pluralLogic(
       verified,
       locale: localeName,
@@ -6892,4 +6878,151 @@ class AppLocalizationsEn extends AppLocalizations {
   String vaultSizeMb(String size) {
     return '$size MB';
   }
+
+  @override
+  String get commonAm => 'AM';
+
+  @override
+  String get commonPm => 'PM';
+
+  @override
+  String locCityLabel(String name, String country) {
+    return '$name, $country';
+  }
+
+  @override
+  String get prayerTimesTitle => 'Prayer times';
+
+  @override
+  String get prayerNotificationsHubTooltip =>
+      'Notifications center and adhan settings';
+
+  @override
+  String prayerRemainingToAdhan(String countdown, String name) {
+    return '$countdown until the $name adhan';
+  }
+
+  @override
+  String get prayerNawafilSection => 'Voluntary prayers and blessed times';
+
+  @override
+  String get prayerFardTwo => '2 rak\'ahs (fard)';
+
+  @override
+  String get prayerFardThree => '3 rak\'ahs (fard)';
+
+  @override
+  String get prayerFardFour => '4 rak\'ahs (fard)';
+
+  @override
+  String get prayerSunnahShortFajr => '2 before';
+
+  @override
+  String get prayerSunnahShortDhuhr => '4 before • 2 after';
+
+  @override
+  String get prayerSunnahShortAsr => '4 before';
+
+  @override
+  String get prayerSunnahShortMaghrib => '2 after';
+
+  @override
+  String get prayerSunnahShortIsha => '2 after + Witr';
+
+  @override
+  String get prayerSunnahDetailFajr =>
+      'Fajr sunnah: 2 rak\'ahs before (better than the world and all it contains)';
+
+  @override
+  String get prayerSunnahDetailDhuhr =>
+      'Regular sunnahs: 4 rak\'ahs before + 2 after (6 in total)';
+
+  @override
+  String get prayerSunnahDetailAsr =>
+      'Non-emphasized sunnah: 4 rak\'ahs before (may Allah have mercy on one who prays four before Asr)';
+
+  @override
+  String get prayerSunnahDetailMaghrib =>
+      'Regular sunnah: 2 rak\'ahs after the fard';
+
+  @override
+  String get prayerSunnahDetailIsha =>
+      'Regular sunnah: 2 rak\'ahs after + Shaf\' and Witr prayers';
+
+  @override
+  String prayerAdhanAt(String time) {
+    return 'Adhan at $time';
+  }
+
+  @override
+  String get prayerNextBadge => 'Next';
+
+  @override
+  String get prayerWindowUntilSunrise => 'until sunrise';
+
+  @override
+  String prayerWindowUntil(String name) {
+    return 'until $name';
+  }
+
+  @override
+  String prayerWindowPill(String start, String until, String end) {
+    return 'From $start $until$end';
+  }
+
+  @override
+  String get prayerSunnahBefore2 => 'Sunnah: 2 before';
+
+  @override
+  String get prayerSunnahBefore4 => 'Sunnah: 4 before';
+
+  @override
+  String get prayerSunnahAfter2 => 'Sunnah: 2 after';
+
+  @override
+  String get prayerSunnahNoneAsr => 'No regular sunnah before or after it';
+
+  @override
+  String get prayerDescFajr =>
+      'The first prayer of the day, two rak\'ahs before sunrise; its time ends at sunrise.';
+
+  @override
+  String get prayerDescDhuhr =>
+      'Four rak\'ahs after the sun passes its zenith, the first daytime prayer.';
+
+  @override
+  String get prayerDescAsr =>
+      'Four rak\'ahs in the late afternoon; its time ends at sunset.';
+
+  @override
+  String get prayerDescMaghrib =>
+      'Three rak\'ahs right after sunset, the shortest prayer window of the day.';
+
+  @override
+  String get prayerDescIsha =>
+      'The last prayer of the day, four rak\'ahs; its time extends until dawn.';
+
+  @override
+  String get prayerNaflDuha => 'Duha';
+
+  @override
+  String get prayerNaflDuhaSub => 'At least 2 rak\'ahs, best 8';
+
+  @override
+  String get prayerNaflQiyam => 'Qiyam al-layl';
+
+  @override
+  String get prayerNaflQiyamSub =>
+      'The time of divine descent and answered supplication';
+
+  @override
+  String prayerNaflStartsAt(String time) {
+    return 'Starts $time';
+  }
+
+  @override
+  String get prayerNaflWitr => 'Witr';
+
+  @override
+  String get prayerNaflWitrSub => 'After Isha until Fajr';
 }
