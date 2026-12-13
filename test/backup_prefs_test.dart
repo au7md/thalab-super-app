@@ -17,6 +17,13 @@ void main() {
     expect(isBackupSecretKey('error_log_v1'), isTrue);
     expect(isBackupSecretKey('notif_last_error'), isTrue);
     expect(isBackupSecretKey('last_audio_path'), isTrue);
+    // علَم طلب إذن المنبهات الدقيقة حالة جهاز: استرجاعه على جهاز جديد
+    // كان سيكتم طلب الإذن هناك.
+    expect(isBackupSecretKey('exact_alarm_asked_v1'), isTrue);
+    // إعدادات الأذان نفسها تفضيلات مستخدم وتدخل النسخة عمدًا.
+    expect(isBackupSecretKey('prayer_notif_fajr_before'), isFalse);
+    expect(isBackupSecretKey('adhan_follow_ringer'), isFalse);
+    expect(isBackupSecretKey('notif_master_enabled'), isFalse);
     // إعدادات عادية لازم تعدّي — ومنها مفاتيح thalab_*_json الشرعية
     expect(isBackupSecretKey('thalab_habits_v2_json'), isFalse);
     expect(isBackupSecretKey('thalab_habit_history_json'), isFalse);
@@ -44,6 +51,7 @@ void main() {
       'error_log_v1': '[{"msg":"boom"}]',
       'notif_last_error': '[2026-01-01] adhan: failed',
       'last_audio_path': '/storage/emulated/0/Music/track.mp3',
+      'exact_alarm_asked_v1': true,
     });
     final prefs = await SharedPreferences.getInstance();
     final snap = backupSnapshotPrefs(prefs);
@@ -64,6 +72,7 @@ void main() {
     expect(snap.containsKey('error_log_v1'), isFalse);
     expect(snap.containsKey('notif_last_error'), isFalse);
     expect(snap.containsKey('last_audio_path'), isFalse);
+    expect(snap.containsKey('exact_alarm_asked_v1'), isFalse);
   });
 
   test('الاسترجاع بيرجّع القيم ويرفض المفاتيح السرّية', () async {
@@ -84,6 +93,7 @@ void main() {
       'error_log_v1': '[{"msg":"foreign"}]',
       'notif_last_error': 'foreign-error',
       'last_audio_path': '/foreign/path/track.mp3',
+      'exact_alarm_asked_v1': true,
     });
     expect(applied, 5);
     expect(prefs.getString('prayer_muezzin_isha'), 'nasser_qatami');
@@ -97,6 +107,7 @@ void main() {
     expect(prefs.getString('error_log_v1'), isNull);
     expect(prefs.getString('notif_last_error'), isNull);
     expect(prefs.getString('last_audio_path'), isNull);
+    expect(prefs.getBool('exact_alarm_asked_v1'), isNull);
   });
 
   test('دورة كاملة: تصدير ثم استرجاع بيرجّع نفس القيم', () async {

@@ -36,6 +36,10 @@ import org.json.JSONObject
 // الصوت المدمج الافتراضي — لازم يطابق AdhanSounds.bundledId في Dart.
 private const val BUNDLED_ADHAN = "haram"
 
+// اختيار «تنبيه النظام الافتراضي» — لازم يطابق kNativeDefaultSound في Dart.
+// نغمة إشعار قصيرة، لا الأذان الكامل.
+private const val DEFAULT_SOUND = "__default__"
+
 // =============================================================================
 // نظام الأذان الأصلي (Native): منبه دقيق -> مستقبل -> خدمة أمامية تشغّل الصوت.
 // يحترم وضع الصامت/الاهتزاز عبر AudioManager.ringerMode وقناة الإشعارات.
@@ -371,7 +375,7 @@ class AdhanService : Service() {
 
             val mp = MediaPlayer()
             mp.setAudioAttributes(attrs)
-            if (!setAdhanSource(mp, muezzin)) {
+            if (!setAdhanSource(mp, muezzin, attrs)) {
                 Log.w(TAG, "no adhan source for '" + muezzin + "' -> default sound")
                 mp.setDataSource(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
             }
@@ -397,25 +401,41 @@ class AdhanService : Service() {
 
     /**
      * يحدد مصدر صوت الأذان بالترتيب:
+     * 0) اختيار «تنبيه النظام الافتراضي» الصريح: نغمة إشعار قصيرة
      * 1) ملف منزَّل عند الطلب في filesDir/adhan/<id>.mp3 (البند 9)
      * 2) مورد مدمج في res/raw (الصوت الافتراضي المدمج، أو أي صوت قديم متبقٍ)
      * 3) الصوت المدمج الافتراضي دايماً كضمان — الأذان مايغيبش أبداً
      * بيرجع false لو مفيش أي مصدر، وساعتها بيتشغّل نغمة النظام.
+     *
+     * فشل أي مصدر (ملف تالف مثلًا) لا يقفز لنغمة النظام: يكمل للمدمج
+     * كما يَعِد التعليق — قبل كده كان return false المبكر يلغي الضمان.
      */
-    private fun setAdhanSource(mp: MediaPlayer, muezzin: String): Boolean {
+    private fun setAdhanSource(mp: MediaPlayer, muezzin: String, attrs: AudioAttributes): Boolean {
+        if (muezzin == DEFAULT_SOUND) {
+            return try {
+                mp.setDataSource(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
+                true
+            } catch (e: Exception) {
+                Log.w(TAG, "default notification sound unreadable", e)
+                false
+            }
+        }
         if (muezzin.isNotEmpty()) {
             val file = File(File(filesDir, "adhan"), muezzin + ".mp3")
             if (file.exists() && file.length() > 0L) {
-                return try {
+                try {
                     mp.setDataSource(file.absolutePath)
-                    true
+                    return true
                 } catch (e: Exception) {
                     Log.w(TAG, "downloaded adhan unreadable: " + file.absolutePath, e)
-                    false
+                    resetPlayer(mp, attrs)
                 }
             }
             val resId = resources.getIdentifier(muezzin, "raw", packageName)
-            if (resId != 0) return setRawSource(mp, resId)
+            if (resId != 0) {
+                if (setRawSource(mp, resId)) return true
+                resetPlayer(mp, attrs)
+            }
         }
         val bundled = resources.getIdentifier(BUNDLED_ADHAN, "raw", packageName)
         if (bundled != 0) {
@@ -423,6 +443,13 @@ class AdhanService : Service() {
             return setRawSource(mp, bundled)
         }
         return false
+    }
+
+    // setDataSource الفاشل يترك المشغّل في حالة خطأ؛ إعادة الضبط تعيده
+    // لخامل، وخصائص الصوت لازم تتضبط من جديد بعدها.
+    private fun resetPlayer(mp: MediaPlayer, attrs: AudioAttributes) {
+        try { mp.reset() } catch (_: Exception) {}
+        try { mp.setAudioAttributes(attrs) } catch (_: Exception) {}
     }
 
     private fun setRawSource(mp: MediaPlayer, resId: Int): Boolean = try {
