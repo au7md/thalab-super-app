@@ -27,14 +27,12 @@ import 'core/fox_mascot.dart';
 import 'core/ui_kit.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/rafiq/tasbih_screen.dart';
-import 'features/rafiq/adhkar_screen.dart';
 import 'features/rafiq/prayer_times_screen.dart';
 import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/quran_screen.dart';
 import 'features/rafiq/qibla_screen.dart';
 import 'features/rafiq/hijri_events_screen.dart';
 import 'features/rafiq/adhkar_hub_screen.dart';
-import 'features/rafiq/hisn_screen.dart';
 import 'features/search/global_search_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/more/academic/academic_hub.dart';
@@ -219,7 +217,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
           _QuickAction('ختمتي', Icons.auto_stories_rounded, const Color(0xFF0F766E),
               () => _openScreen(const QuranScreen(), khatmah: true)),
           _QuickAction('الأذكار', Icons.wb_sunny_rounded, const Color(0xFFF59E0B),
-              () => _openScreen(const AdhkarScreen(initialTabIndex: 0))),
+              () => _openScreen(const AdhkarHubScreen())),
           _QuickAction('السبحة', Icons.radio_button_checked_rounded, ThalabTheme.foxOrange,
               () => _openScreen(const TasbihScreen())),
           _QuickAction('القبلة', Icons.explore_rounded, const Color(0xFF2563EB),

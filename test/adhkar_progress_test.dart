@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thalab_app/core/adhkar_data.dart';
 import 'package:thalab_app/core/adhkar_progress.dart';
 import 'package:thalab_app/features/rafiq/adhkar_hub_screen.dart';
 
@@ -39,5 +40,44 @@ void main() {
     final total = await AdhkarProgress.recordCategoryDone(prefs,
         categoryKey: 'sabah', doneCount: 2, now: DateTime(2026, 12, 12));
     expect(total, 2);
+  });
+
+  test('ترحيل تقدّم الشاشة القديمة: بادئة مكتملة فقط وبلا إنقاص', () async {
+    final items = AdhkarRepository.morningAdhkar;
+    String entry(int i, int taps) => '0-${items[i].text.hashCode}:$taps';
+    SharedPreferences.setMockInitialValues({
+      'adhkar_progress_date': '2026-12-12',
+      'adhkar_completed_today': 9,
+      'adhkar_progress_items': [
+        entry(0, items[0].count),
+        entry(1, items[1].count),
+        entry(2, 0),
+        entry(3, items[3].count),
+      ],
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await AdhkarProgress.migrateLegacyDailyProgress(prefs,
+        itemsByCategory: {'sabah': items}, now: DateTime(2026, 12, 12, 8));
+    expect(prefs.getInt('adhkar_v2_sabah_2026-12-12'), 2);
+    expect(prefs.getInt('adhkar_completed_today'), 9);
+    expect(prefs.getStringList('adhkar_progress_items'), hasLength(4));
+    await prefs.setInt('adhkar_v2_sabah_2026-12-12', 5);
+    await AdhkarProgress.migrateLegacyDailyProgress(prefs,
+        itemsByCategory: {'sabah': items}, now: DateTime(2026, 12, 12, 9));
+    expect(prefs.getInt('adhkar_v2_sabah_2026-12-12'), 5);
+  });
+
+  test('ترحيل الشاشة القديمة لا يعمل لتقدّم يوم سابق', () async {
+    final items = AdhkarRepository.eveningAdhkar;
+    SharedPreferences.setMockInitialValues({
+      'adhkar_progress_date': '2026-12-11',
+      'adhkar_progress_items': [
+        '1-${items[0].text.hashCode}:${items[0].count}'
+      ],
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await AdhkarProgress.migrateLegacyDailyProgress(prefs,
+        itemsByCategory: {'masaa': items}, now: DateTime(2026, 12, 12));
+    expect(prefs.getInt('adhkar_v2_masaa_2026-12-12'), isNull);
   });
 }
