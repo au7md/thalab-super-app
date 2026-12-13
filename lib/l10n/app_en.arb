@@ -423,5 +423,19 @@
   "khatmaReset": "Reset",
   "khatmaResetTitle": "Reset the khatma?",
   "khatmaResetBody": "Completion marks for every page and the daily log will be erased. This cannot be undone.",
-  "khatmaSourceNote": "The wird is calculated on the Madani mushaf pagination (604 pages) used by the in-app mushaf reader."
+  "khatmaSourceNote": "The wird is calculated on the Madani mushaf pagination (604 pages) used by the in-app mushaf reader.",
+  "galleryGroupByDay": "Group by day",
+  "galleryGroupByMonth": "Group by month",
+  "galleryGroupNone": "No grouping",
+  "galleryAlbumSortCount": "Albums: most items",
+  "galleryAlbumSortName": "Albums: name A–Z",
+  "galleryAlbumSortRecent": "Albums: recently active",
+  "galleryDateToday": "Today",
+  "galleryDateYesterday": "Yesterday",
+  "galleryDateDayBeforeYesterday": "Day before yesterday",
+  "galleryDateThisMonth": "This month",
+  "galleryDateLastMonth": "Last month",
+  "galleryAlbumLatest": "Latest item: {date}",
+  "galleryAlbumCardSemantic": "Album {name}, {count}",
+  "galleryGroupHeaderSemantic": "{label}, {count}"
 }

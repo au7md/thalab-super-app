@@ -1304,4 +1304,52 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get khatmaSourceNote =>
       'الورد محسوب على ترقيم المصحف المدني (604 صفحات) المعتمد في قارئ المصحف داخل التطبيق.';
+
+  @override
+  String get galleryGroupByDay => 'تجميع حسب اليوم';
+
+  @override
+  String get galleryGroupByMonth => 'تجميع حسب الشهر';
+
+  @override
+  String get galleryGroupNone => 'بدون تجميع';
+
+  @override
+  String get galleryAlbumSortCount => 'الألبومات: الأكثر عناصر';
+
+  @override
+  String get galleryAlbumSortName => 'الألبومات: الاسم أبجدياً';
+
+  @override
+  String get galleryAlbumSortRecent => 'الألبومات: الأحدث نشاطاً';
+
+  @override
+  String get galleryDateToday => 'اليوم';
+
+  @override
+  String get galleryDateYesterday => 'أمس';
+
+  @override
+  String get galleryDateDayBeforeYesterday => 'أول أمس';
+
+  @override
+  String get galleryDateThisMonth => 'هذا الشهر';
+
+  @override
+  String get galleryDateLastMonth => 'الشهر الماضي';
+
+  @override
+  String galleryAlbumLatest(String date) {
+    return 'آخر عنصر: $date';
+  }
+
+  @override
+  String galleryAlbumCardSemantic(String name, String count) {
+    return 'ألبوم $name، $count';
+  }
+
+  @override
+  String galleryGroupHeaderSemantic(String label, String count) {
+    return '$label، $count';
+  }
 }

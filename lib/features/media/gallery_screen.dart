@@ -22,12 +22,14 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'gallery_filter.dart';
 import 'gallery_grid.dart';
+import 'gallery_grouping.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
 
 class GalleryScreen extends StatefulWidget {
-  final int initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة
+  final int
+      initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة
   const GalleryScreen({super.key, this.initialCategoryIndex = 0});
 
   @override
@@ -45,10 +47,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
   bool _isLimited = false;
   bool _isExportingPdf = false;
   GallerySort _sortType = GallerySort.newest;
+  GalleryGrouping _grouping = GalleryGrouping.day;
+  GalleryAlbumSort _albumSort = GalleryAlbumSort.countDesc;
 
   // المصدر الرئيسي (كل الوسائط) بتحميل تدريجي
   AssetPathEntity? _allPath;
   StreamSubscription<AssetEntity>? _savedSub;
+
   /// أصول اتفحصت آخر دقيقتين — تفضل في القائمة حتى لو الفهرس لسه ما لحقش.
   final Map<String, DateTime> _recentSaves = <String, DateTime>{};
   List<AssetEntity> _allAssets = [];
@@ -89,10 +94,20 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _borderColor => _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
-  Color get _textColor => _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+  Color get _borderColor =>
+      _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
+  Color get _textColor =>
+      _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
-  static final List<String> _categories = ['الكل', 'الصور', 'الفيديوهات', 'الألبومات', 'المفضلة', 'لقطات الشاشة', 'تعديلات الثعلب'];
+  static final List<String> _categories = [
+    'الكل',
+    'الصور',
+    'الفيديوهات',
+    'الألبومات',
+    'المفضلة',
+    'لقطات الشاشة',
+    'تعديلات الثعلب'
+  ];
   static final List<Color> _categoryColors = [
     ThalabTheme.foxOrange,
     Color(0xFF1E7E6C),
@@ -117,7 +132,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
   @override
   void initState() {
     super.initState();
-    _selectedCategory = widget.initialCategoryIndex.clamp(0, _categories.length - 1);
+    _selectedCategory =
+        widget.initialCategoryIndex.clamp(0, _categories.length - 1);
     _scroll.addListener(_onScroll);
     _loadAssets();
     // أي تغيير في وسائط الجهاز (تصوير/حذف/حفظ من التطبيق) يحدّث المعرض بصمت
@@ -185,8 +201,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
     }
     final prefs = await SharedPreferences.getInstance();
     final savedFavs = (prefs.getStringList(_favKey) ?? []).toSet();
-    final savedCols = (prefs.getInt('gallery_grid_cols') ?? 3).clamp(2, 6).toInt();
+    final savedCols =
+        (prefs.getInt('gallery_grid_cols') ?? 3).clamp(2, 6).toInt();
     final savedSortIdx = prefs.getInt('gallery_sort_type') ?? 0;
+    final savedGrouping = GalleryGrouping.values[
+        (prefs.getInt('gallery_grouping') ?? 0)
+            .clamp(0, GalleryGrouping.values.length - 1)];
+    final savedAlbumSort = GalleryAlbumSort.values[
+        (prefs.getInt('gallery_album_sort') ?? 0)
+            .clamp(0, GalleryAlbumSort.values.length - 1)];
 
     final ps = await PhotoManager.requestPermissionExtend();
     if (!ps.isAuth && !ps.hasAccess) {
@@ -194,7 +217,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
       setState(() {
         _favoriteIds = savedFavs;
         _gridColumns = savedCols;
-        _sortType = GallerySort.values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
+        _sortType = GallerySort
+            .values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
+        _grouping = savedGrouping;
+        _albumSort = savedAlbumSort;
         _hasPermission = false;
         _isLoading = false;
       });
@@ -203,7 +229,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
     try {
       final filter = FilterOptionGroup(
-        orders: [const OrderOption(type: OrderOptionType.createDate, asc: false)],
+        orders: [
+          const OrderOption(type: OrderOptionType.createDate, asc: false)
+        ],
       );
       final paths = await PhotoManager.getAssetPathList(
         type: RequestType.common,
@@ -217,9 +245,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
       List<AssetEntity> loaded = [];
       if (allPath != null) {
         total = await allPath.assetCountAsync;
-        final want = silent ? math.max(_allAssets.length, _pageSize) : _pageSize;
+        final want =
+            silent ? math.max(_allAssets.length, _pageSize) : _pageSize;
         final end = math.min(total, want);
-        if (end > 0) loaded = await allPath.getAssetListRange(start: 0, end: end);
+        if (end > 0) {
+          loaded = await allPath.getAssetListRange(start: 0, end: end);
+        }
       }
 
       // لو الفهرس لسه ما شافش أصل اتحفظ دلوقتي، نحتفظ بيه في القائمة
@@ -251,7 +282,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
       setState(() {
         _favoriteIds = savedFavs;
         _gridColumns = savedCols;
-        _sortType = GallerySort.values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
+        _sortType = GallerySort
+            .values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
+        _grouping = savedGrouping;
+        _albumSort = savedAlbumSort;
         _hasPermission = true;
         _isLimited = ps == PermissionState.limited;
         _allPath = allPath;
@@ -283,7 +317,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
       setState(() {
         _albums = metas;
         if (_selectedAlbum != null) {
-          final still = metas.where((m) => m.path.id == _selectedAlbum!.path.id);
+          final still =
+              metas.where((m) => m.path.id == _selectedAlbum!.path.id);
           _selectedAlbum = still.isEmpty ? null : still.first;
         }
       });
@@ -396,6 +431,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   // ───────────────────────── القوائم المعروضة ─────────────────────────
 
   bool get _inAlbumView => _selectedCategory == 3 && _selectedAlbum != null;
+
   /// الترتيب غير الزمني لا يُجمَّع بالأيام.
   bool get _flatSort =>
       _sortType != GallerySort.newest && _sortType != GallerySort.oldest;
@@ -431,11 +467,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
         case 5:
           base = _allAssets.where((a) {
             final t = (a.title ?? '').toLowerCase();
-            return t.contains('screenshot') || t.contains('screen_shot') || t.contains('لقطة');
+            return t.contains('screenshot') ||
+                t.contains('screen_shot') ||
+                t.contains('لقطة');
           }).toList();
           break;
         case 6:
-          base = _allAssets.where((a) => (a.title ?? '').startsWith('Thalab_')).toList();
+          base = _allAssets
+              .where((a) => (a.title ?? '').startsWith('Thalab_'))
+              .toList();
           break;
         default:
           base = List<AssetEntity>.from(_allAssets);
@@ -475,7 +515,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   void _selectAll(List<AssetEntity> list) {
     setState(() {
-      final allSelected = list.isNotEmpty && list.every((a) => _selected.containsKey(a.id));
+      final allSelected =
+          list.isNotEmpty && list.every((a) => _selected.containsKey(a.id));
       if (allSelected) {
         for (final a in list) {
           _selected.remove(a.id);
@@ -511,7 +552,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   bool get _onlyImagesSelected =>
-      _selected.isNotEmpty && _selected.values.every((a) => a.type == AssetType.image);
+      _selected.isNotEmpty &&
+      _selected.values.every((a) => a.type == AssetType.image);
 
   bool get _allSelectedAreFav =>
       _selected.isNotEmpty && _selected.keys.every(_favoriteIds.contains);
@@ -520,7 +562,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg), action: action, duration: const Duration(seconds: 3)));
+      ..showSnackBar(SnackBar(
+          content: Text(msg),
+          action: action,
+          duration: const Duration(seconds: 3)));
   }
 
   Future<void> _toggleFavoriteSelected() async {
@@ -567,17 +612,22 @@ class _GalleryScreenState extends State<GalleryScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: _cardBg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: const Text('حذف من الجهاز؟', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: const Text('حذف من الجهاز؟',
+            style: TextStyle(fontWeight: FontWeight.w900)),
         content: Text(
           ids.length == 1
               ? 'سيتم حذف هذا العنصر نهائيًا من جهازك.'
               : 'سيتم حذف ${ids.length} عنصرًا نهائيًا من جهازك.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('إلغاء')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+            child: const Text('حذف',
+                style: TextStyle(
+                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -612,7 +662,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   Future<void> _exportSelectedImagesToPdf() async {
     if (_isExportingPdf) return;
-    final selected = _selected.values.where((a) => a.type == AssetType.image).toList()
+    final selected = _selected.values
+        .where((a) => a.type == AssetType.image)
+        .toList()
       ..sort((a, b) => a.createDateTime.compareTo(b.createDateTime));
     if (selected.isEmpty) return;
     const maxPdfImages = 60;
@@ -632,14 +684,16 @@ class _GalleryScreenState extends State<GalleryScreen> {
         final scale = longest > maxSide ? maxSide / longest : 1.0;
         final tw = (w * scale).round().clamp(1, maxSide).toInt();
         final th = (h * scale).round().clamp(1, maxSide).toInt();
-        final bytes = await asset.thumbnailDataWithSize(ThumbnailSize(tw, th), quality: 85);
+        final bytes = await asset.thumbnailDataWithSize(ThumbnailSize(tw, th),
+            quality: 85);
         if (bytes != null) {
           final image = pw.MemoryImage(bytes);
           pdf.addPage(
             pw.Page(
               pageFormat: PdfPageFormat.a4,
               margin: const pw.EdgeInsets.all(16),
-              build: (_) => pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
+              build: (_) =>
+                  pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
             ),
           );
         }
@@ -675,7 +729,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => MediaViewerScreen(assets: list, initialIndex: initialIndex),
+        builder: (_) =>
+            MediaViewerScreen(assets: list, initialIndex: initialIndex),
       ),
     );
     // تحديث بصمت: بدون سبينر ولا قفز في التمرير
@@ -712,6 +767,43 @@ class _GalleryScreenState extends State<GalleryScreen> {
     await prefs.setInt('gallery_grid_cols', v);
   }
 
+  Future<void> _setGrouping(GalleryGrouping v) async {
+    if (v == _grouping) return;
+    setState(() => _grouping = v);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('gallery_grouping', v.index);
+  }
+
+  Future<void> _setAlbumSort(GalleryAlbumSort v) async {
+    if (v == _albumSort) return;
+    setState(() => _albumSort = v);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('gallery_album_sort', v.index);
+  }
+
+  bool get _isArabic => Localizations.localeOf(context).languageCode != 'en';
+
+  /// عنوان مجموعة زمنية: النوع من منطق التجميع النقي، والنص من l10n
+  /// وأسماء الشهور/الأيام الثابتة في gallery_grouping.
+  String _groupLabel(GalleryDateGroup g) {
+    final l10n = AppLocalizations.of(context);
+    final now = DateTime.now();
+    return switch (g.kind) {
+      GalleryGroupKind.today => l10n.galleryDateToday,
+      GalleryGroupKind.yesterday => l10n.galleryDateYesterday,
+      GalleryGroupKind.dayBeforeYesterday => l10n.galleryDateDayBeforeYesterday,
+      GalleryGroupKind.recentWeekday =>
+        '${galleryWeekdayName(g.anchor, arabic: _isArabic)} '
+            '${galleryDayMonthLabel(g.anchor, arabic: _isArabic, now: now)}',
+      GalleryGroupKind.date =>
+        galleryDayMonthLabel(g.anchor, arabic: _isArabic, now: now),
+      GalleryGroupKind.thisMonth => l10n.galleryDateThisMonth,
+      GalleryGroupKind.lastMonth => l10n.galleryDateLastMonth,
+      GalleryGroupKind.month =>
+        galleryMonthYearLabel(g.anchor, arabic: _isArabic),
+    };
+  }
+
   double _pinchDistance() {
     final pts = _pointers.values.toList();
     return (pts[0] - pts[1]).distance;
@@ -729,7 +821,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
   void _onPointerMove(PointerMoveEvent e) {
     if (!_pointers.containsKey(e.pointer)) return;
     _pointers[e.pointer] = e.position;
-    if (_pointers.length == 2 && _pinchStartDist != null && _pinchStartDist! > 10) {
+    if (_pointers.length == 2 &&
+        _pinchStartDist != null &&
+        _pinchStartDist! > 10) {
       final ratio = _pinchDistance() / _pinchStartDist!;
       final target = (_pinchStartCols / ratio).round().clamp(2, 6).toInt();
       if (target != _gridColumns) {
@@ -752,7 +846,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final list = (_selectedCategory == 3 && _selectedAlbum == null) ? <AssetEntity>[] : _displayedAssets;
+    final list = (_selectedCategory == 3 && _selectedAlbum == null)
+        ? <AssetEntity>[]
+        : _displayedAssets;
     final canPopNow = !(_isSelectionMode || _searching || _inAlbumView);
     TabBackGuard.mark(1, !canPopNow);
 
@@ -772,7 +868,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
         backgroundColor: Colors.transparent,
         appBar: _buildAppBar(list),
         body: _isLoading
-            ? Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+            ? Center(
+                child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
             : !_hasPermission
                 ? _buildPermissionPlaceholder()
                 : _buildBody(list),
@@ -783,7 +880,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
   PreferredSizeWidget _buildAppBar(List<AssetEntity> list) {
     final l10n = AppLocalizations.of(context);
     if (_isSelectionMode) {
-      final allSel = list.isNotEmpty && list.every((a) => _selected.containsKey(a.id));
+      final allSel =
+          list.isNotEmpty && list.every((a) => _selected.containsKey(a.id));
       return AppBar(
         backgroundColor: Colors.transparent,
         leading: IconButton(
@@ -795,7 +893,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
         actions: [
           IconButton(
             tooltip: allSel ? 'إلغاء تحديد الكل' : 'تحديد الكل',
-            icon: Icon(allSel ? Icons.deselect_rounded : Icons.select_all_rounded,
+            icon: Icon(
+                allSel ? Icons.deselect_rounded : Icons.select_all_rounded,
                 color: ThalabTheme.foxOrange),
             onPressed: () => _selectAll(list),
           ),
@@ -806,14 +905,18 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   ? SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange))
-                  : Icon(Icons.picture_as_pdf_rounded, color: ThalabTheme.foxOrange),
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: ThalabTheme.foxOrange))
+                  : Icon(Icons.picture_as_pdf_rounded,
+                      color: ThalabTheme.foxOrange),
               onPressed: _isExportingPdf ? null : _exportSelectedImagesToPdf,
             ),
           IconButton(
             tooltip: _allSelectedAreFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
             icon: Icon(
-                _allSelectedAreFav ? Icons.favorite_border_rounded : Icons.favorite_rounded,
+                _allSelectedAreFav
+                    ? Icons.favorite_border_rounded
+                    : Icons.favorite_rounded,
                 color: Colors.redAccent),
             onPressed: _toggleFavoriteSelected,
           ),
@@ -824,7 +927,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
           ),
           IconButton(
             tooltip: 'حذف المحدد',
-            icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+            icon: const Icon(Icons.delete_outline_rounded,
+                color: Colors.redAccent),
             onPressed: _deleteSelected,
           ),
         ],
@@ -875,7 +979,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
               onPressed: () => setState(() => _selectedAlbum = null),
             )
           : null,
-      title: Text(_inAlbumView ? galleryAlbumTitle(_selectedAlbum!) : 'المعرض الذكي'),
+      title: Text(
+          _inAlbumView ? galleryAlbumTitle(_selectedAlbum!) : 'المعرض الذكي'),
       actions: [
         IconButton(
           tooltip: l10n.commonSearch,
@@ -896,28 +1001,51 @@ class _GalleryScreenState extends State<GalleryScreen> {
             }
           },
           itemBuilder: (_) => [
-            PopupMenuItem(value: GallerySort.newest, child: Text(l10n.gallerySortNewest)),
-            PopupMenuItem(value: GallerySort.oldest, child: Text(l10n.gallerySortOldest)),
-            PopupMenuItem(value: GallerySort.nameAsc, child: Text(l10n.gallerySortNameAsc)),
-            PopupMenuItem(value: GallerySort.nameDesc, child: Text(l10n.gallerySortNameDesc)),
-            PopupMenuItem(value: GallerySort.largest, child: Text(l10n.gallerySortLargest)),
-            PopupMenuItem(value: GallerySort.longest, child: Text(l10n.gallerySortLongest)),
+            PopupMenuItem(
+                value: GallerySort.newest, child: Text(l10n.gallerySortNewest)),
+            PopupMenuItem(
+                value: GallerySort.oldest, child: Text(l10n.gallerySortOldest)),
+            PopupMenuItem(
+                value: GallerySort.nameAsc,
+                child: Text(l10n.gallerySortNameAsc)),
+            PopupMenuItem(
+                value: GallerySort.nameDesc,
+                child: Text(l10n.gallerySortNameDesc)),
+            PopupMenuItem(
+                value: GallerySort.largest,
+                child: Text(l10n.gallerySortLargest)),
+            PopupMenuItem(
+                value: GallerySort.longest,
+                child: Text(l10n.gallerySortLongest)),
           ],
         ),
         PopupMenuButton<String>(
           icon: Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
           color: _cardBg,
           onSelected: (v) {
-            if (v == 'cols') _setColumns(_gridColumns >= 5 ? 2 : _gridColumns + 1);
+            if (v == 'cols') {
+              _setColumns(_gridColumns >= 5 ? 2 : _gridColumns + 1);
+            }
             if (v == 'refresh') _loadAssets();
             if (v == 'select') {
               setState(() => _isSelectionMode = true);
+            }
+            if (v.startsWith('group_')) {
+              _setGrouping(GalleryGrouping.values[int.parse(v.substring(6))]);
+            }
+            if (v.startsWith('album_sort_')) {
+              _setAlbumSort(
+                  GalleryAlbumSort.values[int.parse(v.substring(11))]);
             }
           },
           itemBuilder: (_) => [
             const PopupMenuItem(
               value: 'select',
-              child: Row(children: [Icon(Icons.checklist_rounded, size: 20), SizedBox(width: 10), Text('تحديد')]),
+              child: Row(children: [
+                Icon(Icons.checklist_rounded, size: 20),
+                SizedBox(width: 10),
+                Text('تحديد')
+              ]),
             ),
             PopupMenuItem(
               value: 'cols',
@@ -929,8 +1057,60 @@ class _GalleryScreenState extends State<GalleryScreen> {
             ),
             const PopupMenuItem(
               value: 'refresh',
-              child: Row(children: [Icon(Icons.refresh_rounded, size: 20), SizedBox(width: 10), Text('تحديث المعرض')]),
+              child: Row(children: [
+                Icon(Icons.refresh_rounded, size: 20),
+                SizedBox(width: 10),
+                Text('تحديث المعرض')
+              ]),
             ),
+            const PopupMenuDivider(),
+            for (final g in GalleryGrouping.values)
+              PopupMenuItem(
+                value: 'group_${g.index}',
+                child: Row(children: [
+                  Icon(
+                    _grouping == g
+                        ? Icons.check_rounded
+                        : Icons.calendar_view_month_rounded,
+                    size: 20,
+                    color: _grouping == g ? ThalabTheme.foxOrange : null,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(switch (g) {
+                    GalleryGrouping.day =>
+                      AppLocalizations.of(context).galleryGroupByDay,
+                    GalleryGrouping.month =>
+                      AppLocalizations.of(context).galleryGroupByMonth,
+                    GalleryGrouping.none =>
+                      AppLocalizations.of(context).galleryGroupNone,
+                  }),
+                ]),
+              ),
+            if (_selectedCategory == 3 && _selectedAlbum == null) ...[
+              const PopupMenuDivider(),
+              for (final a in GalleryAlbumSort.values)
+                PopupMenuItem(
+                  value: 'album_sort_${a.index}',
+                  child: Row(children: [
+                    Icon(
+                      _albumSort == a
+                          ? Icons.check_rounded
+                          : Icons.photo_album_rounded,
+                      size: 20,
+                      color: _albumSort == a ? ThalabTheme.foxOrange : null,
+                    ),
+                    const SizedBox(width: 10),
+                    Text(switch (a) {
+                      GalleryAlbumSort.countDesc =>
+                        AppLocalizations.of(context).galleryAlbumSortCount,
+                      GalleryAlbumSort.nameAsc =>
+                        AppLocalizations.of(context).galleryAlbumSortName,
+                      GalleryAlbumSort.recentFirst =>
+                        AppLocalizations.of(context).galleryAlbumSortRecent,
+                    }),
+                  ]),
+                ),
+            ],
           ],
         ),
       ],
@@ -942,9 +1122,22 @@ class _GalleryScreenState extends State<GalleryScreen> {
     // لو المحتوى المفلتر (فيديوهات/بحث...) أقصر من الشاشة نكمّل التحميل تلقائيًا
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || showAlbums || _loadingMore || !_hasMoreToLoad) return;
-      if (_scroll.hasClients && _scroll.position.maxScrollExtent < 700) _loadMore();
+      if (_scroll.hasClients && _scroll.position.maxScrollExtent < 700) {
+        _loadMore();
+      }
     });
-    final groups = (!showAlbums && list.isNotEmpty && !_flatSort) ? _groupByDay(list) : <DayGroup>[];
+    // التجميع الزمني لا معنى له مع ترتيب الاسم، ولا عند اختيار «بدون تجميع»
+    final grouped = !showAlbums &&
+        list.isNotEmpty &&
+        !_flatSort &&
+        _grouping != GalleryGrouping.none;
+    final groups = grouped
+        ? groupGalleryIndices(
+            list.map((a) => a.createDateTime).toList(),
+            _grouping,
+            now: DateTime.now(),
+          )
+        : const <GalleryDateGroup>[];
 
     return Listener(
       onPointerDown: _onPointerDown,
@@ -964,12 +1157,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 : const AlwaysScrollableScrollPhysics(),
             slivers: [
               if (_isLimited) SliverToBoxAdapter(child: _limitedBanner()),
-              if (!_inAlbumView && !_searching) SliverToBoxAdapter(child: _statsCard()),
+              if (!_inAlbumView && !_searching)
+                SliverToBoxAdapter(child: _statsCard()),
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _PinnedBarDelegate(
                   height: 58,
-                  background: _isDark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground,
+                  background: _isDark
+                      ? ThalabTheme.darkBackground
+                      : ThalabTheme.creamBackground,
                   child: _categoryBar(),
                 ),
               ),
@@ -979,10 +1175,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 _albumsSliver()
               else if (list.isEmpty)
                 SliverFillRemaining(hasScrollBody: false, child: _emptyState())
-              else if (_flatSort)
+              else if (!grouped)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 120),
-                  sliver: _gridSliver(list, List<int>.generate(list.length, (i) => i)),
+                  sliver: _gridSliver(
+                      list, List<int>.generate(list.length, (i) => i)),
                 )
               else
                 SliverPadding(
@@ -992,9 +1189,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
                       for (final g in groups) ...[
                         SliverToBoxAdapter(
                           child: GalleryDayHeader(
-                            group: g,
+                            group: DayGroup(_groupLabel(g), g.indices),
+                            semanticLabel: AppLocalizations.of(context)
+                                .galleryGroupHeaderSemantic(
+                              _groupLabel(g),
+                              galleryCountAr(g.indices.length),
+                            ),
                             allSelected: _isSelectionMode &&
-                                g.indices.every((i) => _selected.containsKey(list[i].id)),
+                                g.indices.every(
+                                    (i) => _selected.containsKey(list[i].id)),
                             selectionMode: _isSelectionMode,
                             onToggleDay: () => _toggleDay(list, g.indices),
                           ),
@@ -1012,7 +1215,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
                       child: SizedBox(
                         width: 22,
                         height: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: ThalabTheme.foxOrange),
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: ThalabTheme.foxOrange),
                       ),
                     ),
                   ),
@@ -1052,7 +1256,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
               await PhotoManager.presentLimited();
               _loadAssets(silent: true);
             },
-            child: const Text('إدارة', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text('إدارة',
+                style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -1066,12 +1271,16 @@ class _GalleryScreenState extends State<GalleryScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [ThalabTheme.foxOrange.withValues(alpha: _isDark ? 0.22 : 0.12), _cardBg],
+            colors: [
+              ThalabTheme.foxOrange.withValues(alpha: _isDark ? 0.22 : 0.12),
+              _cardBg
+            ],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.28)),
+          border:
+              Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.28)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1131,19 +1340,27 @@ class _GalleryScreenState extends State<GalleryScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               gradient: selected
-                  ? LinearGradient(colors: [color, color.withValues(alpha: 0.7)])
+                  ? LinearGradient(
+                      colors: [color, color.withValues(alpha: 0.7)])
                   : null,
               color: selected ? null : _cardBg,
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: selected ? Colors.transparent : _borderColor),
+              border: Border.all(
+                  color: selected ? Colors.transparent : _borderColor),
               boxShadow: selected
-                  ? [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 3))]
+                  ? [
+                      BoxShadow(
+                          color: color.withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3))
+                    ]
                   : null,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(_categoryIcons[idx], size: 18, color: selected ? Colors.white : color),
+                Icon(_categoryIcons[idx],
+                    size: 18, color: selected ? Colors.white : color),
                 const SizedBox(width: 6),
                 Text(
                   _categories[idx],
@@ -1177,7 +1394,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
             ),
             selectedColor: ThalabTheme.foxOrange,
             backgroundColor: _cardBg,
-            side: BorderSide(color: selected ? Colors.transparent : _borderColor),
+            side:
+                BorderSide(color: selected ? Colors.transparent : _borderColor),
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(ThalabRadius.pill)),
             onSelected: (_) => onTap(),
@@ -1191,36 +1409,72 @@ class _GalleryScreenState extends State<GalleryScreen> {
     return AnimatedContainer(
       duration: ThalabMotion.effective(context, ThalabMotion.navItem),
       curve: ThalabMotion.enter,
-      padding: const EdgeInsets.fromLTRB(
-          ThalabSpacing.xxxl, ThalabSpacing.xs, ThalabSpacing.xxxl, ThalabSpacing.md),
+      padding: const EdgeInsets.fromLTRB(ThalabSpacing.xxxl, ThalabSpacing.xs,
+          ThalabSpacing.xxxl, ThalabSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(children: [
-              chip(l10n.galleryFilterAll, _filter.type == GalleryTypeFilter.all,
-                  () => _setFilter(_filter.copyWith(type: GalleryTypeFilter.all))),
-              chip(l10n.galleryFilterImages, _filter.type == GalleryTypeFilter.image,
-                  () => _setFilter(_filter.copyWith(type: GalleryTypeFilter.image))),
-              chip(l10n.galleryFilterVideos, _filter.type == GalleryTypeFilter.video,
-                  () => _setFilter(_filter.copyWith(type: GalleryTypeFilter.video))),
-              chip(l10n.galleryFilterToday, _filter.period == GalleryPeriodFilter.today,
-                  () => _setFilter(_filter.copyWith(period: togglePeriod(GalleryPeriodFilter.today)))),
-              chip(l10n.galleryFilterLastWeek, _filter.period == GalleryPeriodFilter.lastWeek,
-                  () => _setFilter(_filter.copyWith(period: togglePeriod(GalleryPeriodFilter.lastWeek)))),
-              chip(l10n.galleryFilterThisMonth, _filter.period == GalleryPeriodFilter.thisMonth,
-                  () => _setFilter(_filter.copyWith(period: togglePeriod(GalleryPeriodFilter.thisMonth)))),
-              chip(l10n.galleryFilterThisYear, _filter.period == GalleryPeriodFilter.thisYear,
-                  () => _setFilter(_filter.copyWith(period: togglePeriod(GalleryPeriodFilter.thisYear)))),
-              chip(l10n.galleryFilterPortrait, _filter.orientation == GalleryOrientationFilter.portrait,
-                  () => _setFilter(_filter.copyWith(orientation: toggleOrientation(GalleryOrientationFilter.portrait)))),
-              chip(l10n.galleryFilterLandscape, _filter.orientation == GalleryOrientationFilter.landscape,
-                  () => _setFilter(_filter.copyWith(orientation: toggleOrientation(GalleryOrientationFilter.landscape)))),
-              chip(l10n.galleryFilterSquare, _filter.orientation == GalleryOrientationFilter.square,
-                  () => _setFilter(_filter.copyWith(orientation: toggleOrientation(GalleryOrientationFilter.square)))),
-              chip(l10n.galleryFilterFavorites, _filter.favoritesOnly,
-                  () => _setFilter(_filter.copyWith(favoritesOnly: !_filter.favoritesOnly))),
+              chip(
+                  l10n.galleryFilterAll,
+                  _filter.type == GalleryTypeFilter.all,
+                  () => _setFilter(
+                      _filter.copyWith(type: GalleryTypeFilter.all))),
+              chip(
+                  l10n.galleryFilterImages,
+                  _filter.type == GalleryTypeFilter.image,
+                  () => _setFilter(
+                      _filter.copyWith(type: GalleryTypeFilter.image))),
+              chip(
+                  l10n.galleryFilterVideos,
+                  _filter.type == GalleryTypeFilter.video,
+                  () => _setFilter(
+                      _filter.copyWith(type: GalleryTypeFilter.video))),
+              chip(
+                  l10n.galleryFilterToday,
+                  _filter.period == GalleryPeriodFilter.today,
+                  () => _setFilter(_filter.copyWith(
+                      period: togglePeriod(GalleryPeriodFilter.today)))),
+              chip(
+                  l10n.galleryFilterLastWeek,
+                  _filter.period == GalleryPeriodFilter.lastWeek,
+                  () => _setFilter(_filter.copyWith(
+                      period: togglePeriod(GalleryPeriodFilter.lastWeek)))),
+              chip(
+                  l10n.galleryFilterThisMonth,
+                  _filter.period == GalleryPeriodFilter.thisMonth,
+                  () => _setFilter(_filter.copyWith(
+                      period: togglePeriod(GalleryPeriodFilter.thisMonth)))),
+              chip(
+                  l10n.galleryFilterThisYear,
+                  _filter.period == GalleryPeriodFilter.thisYear,
+                  () => _setFilter(_filter.copyWith(
+                      period: togglePeriod(GalleryPeriodFilter.thisYear)))),
+              chip(
+                  l10n.galleryFilterPortrait,
+                  _filter.orientation == GalleryOrientationFilter.portrait,
+                  () => _setFilter(_filter.copyWith(
+                      orientation: toggleOrientation(
+                          GalleryOrientationFilter.portrait)))),
+              chip(
+                  l10n.galleryFilterLandscape,
+                  _filter.orientation == GalleryOrientationFilter.landscape,
+                  () => _setFilter(_filter.copyWith(
+                      orientation: toggleOrientation(
+                          GalleryOrientationFilter.landscape)))),
+              chip(
+                  l10n.galleryFilterSquare,
+                  _filter.orientation == GalleryOrientationFilter.square,
+                  () => _setFilter(_filter.copyWith(
+                      orientation:
+                          toggleOrientation(GalleryOrientationFilter.square)))),
+              chip(
+                  l10n.galleryFilterFavorites,
+                  _filter.favoritesOnly,
+                  () => _setFilter(
+                      _filter.copyWith(favoritesOnly: !_filter.favoritesOnly))),
               if (_filter.isActive)
                 chip(l10n.galleryFilterClear, false,
                     () => _setFilter(const GalleryFilter())),
@@ -1251,7 +1505,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
     } else if (_selectedCategory == 6) {
       msg = 'ستظهر هنا الصور والفيديوهات التي تعدّلها بالثعلب';
     } else if (_selectedCategory == 4) {
-      msg = 'لا توجد صور أو فيديوهات في المفضلة بعد 💛\nاضغط النجمة داخل أي صورة لإضافتها';
+      msg =
+          'لا توجد صور أو فيديوهات في المفضلة بعد 💛\nاضغط النجمة داخل أي صورة لإضافتها';
     } else {
       msg = 'لا توجد وسائط في هذا القسم';
     }
@@ -1266,7 +1521,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
             Text(
               msg,
               textAlign: TextAlign.center,
-              style: TextStyle(color: thalabMuted(context), fontSize: 14, height: 1.6, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                  color: thalabMuted(context),
+                  fontSize: 14,
+                  height: 1.6,
+                  fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -1289,23 +1548,29 @@ class _GalleryScreenState extends State<GalleryScreen> {
             Text(
               'لعرض صورك وفيديوهاتك وتنظيم الألبومات وتحريرها مباشرة داخل تطبيق الثعلب، يرجى منح صلاحية الوصول للوسائط.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: thalabMuted(context), fontSize: 13, height: 1.5),
+              style: TextStyle(
+                  color: thalabMuted(context), fontSize: 13, height: 1.5),
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: ThalabTheme.foxOrange,
                 foregroundColor: ThalabTheme.onAccent,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16)),
               ),
               onPressed: () async {
                 final ps = await PhotoManager.requestPermissionExtend();
-                if (!ps.isAuth && !ps.hasAccess) await PhotoManager.openSetting();
+                if (!ps.isAuth && !ps.hasAccess) {
+                  await PhotoManager.openSetting();
+                }
                 _loadAssets();
               },
               icon: const Icon(Icons.lock_open_rounded),
-              label: const Text('منح الصلاحية الآن', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text('منح الصلاحية الآن',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -1319,6 +1584,19 @@ class _GalleryScreenState extends State<GalleryScreen> {
     if (_albums.isEmpty) {
       return SliverFillRemaining(hasScrollBody: false, child: _emptyState());
     }
+    // ترتيب العرض فقط؛ _albums تبقى كما حُمّلت حتى لا يضيع الغلاف/العدد
+    final order = sortedAlbumIndices(
+      _albums
+          .map((m) => GalleryAlbumSortKey(
+                name: galleryAlbumTitle(m),
+                isAll: m.path.isAll,
+                count: m.count,
+                latest: m.cover?.createDateTime,
+              ))
+          .toList(),
+      _albumSort,
+    );
+    final albums = order.map((i) => _albums[i]).toList();
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
       sliver: SliverGrid(
@@ -1330,10 +1608,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
         ),
         delegate: SliverChildBuilderDelegate(
           (context, index) {
-            final meta = _albums[index];
+            final meta = albums[index];
             return FadeSlideIn(
               delay: Duration(milliseconds: (index % 8) * 45),
               child: PressableScale(
+                semanticLabel:
+                    AppLocalizations.of(context).galleryAlbumCardSemantic(
+                  galleryAlbumTitle(meta),
+                  galleryCountAr(meta.count),
+                ),
                 onTap: () => _openAlbum(meta),
                 child: Container(
                   decoration: BoxDecoration(
@@ -1346,11 +1629,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
                     children: [
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(21)),
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(21)),
                           child: meta.cover == null
                               ? Container(
                                   color: _borderColor.withValues(alpha: 0.3),
-                                  child: Icon(Icons.folder_rounded, size: 42, color: ThalabTheme.foxOrange),
+                                  child: Icon(Icons.folder_rounded,
+                                      size: 42, color: ThalabTheme.foxOrange),
                                 )
                               : AssetThumb(asset: meta.cover!, size: 360),
                         ),
@@ -1364,21 +1649,44 @@ class _GalleryScreenState extends State<GalleryScreen> {
                               galleryAlbumTitle(meta),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 13.5),
                             ),
                             const SizedBox(height: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 9, vertical: 3),
                               decoration: BoxDecoration(
-                                color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+                                color: ThalabTheme.foxOrange
+                                    .withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
                                 galleryCountAr(meta.count),
                                 style: TextStyle(
-                                    color: ThalabTheme.foxOrange, fontSize: 11, fontWeight: FontWeight.w700),
+                                    color: ThalabTheme.foxOrange,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700),
                               ),
                             ),
+                            if (meta.cover != null) ...[
+                              const SizedBox(height: 5),
+                              Text(
+                                AppLocalizations.of(context).galleryAlbumLatest(
+                                  galleryDayMonthLabel(
+                                    meta.cover!.createDateTime,
+                                    arabic: _isArabic,
+                                    now: DateTime.now(),
+                                  ),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    color: thalabMuted(context),
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -1388,25 +1696,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
               ),
             );
           },
-          childCount: _albums.length,
+          childCount: albums.length,
         ),
       ),
     );
-  }
-
-  List<DayGroup> _groupByDay(List<AssetEntity> list) {
-    final groups = <DayGroup>[];
-    String? lastKey;
-    for (var i = 0; i < list.length; i++) {
-      final d = list[i].createDateTime;
-      final key = '${d.year}-${d.month}-${d.day}';
-      if (key != lastKey) {
-        groups.add(DayGroup(galleryDayLabel(d), <int>[]));
-        lastKey = key;
-      }
-      groups.last.indices.add(i);
-    }
-    return groups;
   }
 
   Widget _gridSliver(List<AssetEntity> list, List<int> indices) {
@@ -1430,16 +1723,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
       ),
     );
   }
-
-
-
 }
 
 class _PinnedBarDelegate extends SliverPersistentHeaderDelegate {
   final double height;
   final Color background;
   final Widget child;
-  _PinnedBarDelegate({required this.height, required this.background, required this.child});
+  _PinnedBarDelegate(
+      {required this.height, required this.background, required this.child});
 
   @override
   double get minExtent => height;
@@ -1447,16 +1738,21 @@ class _PinnedBarDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => height;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Container(
-      color: overlapsContent ? background.withValues(alpha: 0.96) : Colors.transparent,
+      color: overlapsContent
+          ? background.withValues(alpha: 0.96)
+          : Colors.transparent,
       child: child,
     );
   }
 
   @override
   bool shouldRebuild(covariant _PinnedBarDelegate old) =>
-      old.child != child || old.background != background || old.height != height;
+      old.child != child ||
+      old.background != background ||
+      old.height != height;
 }
 
 class _MiniStatChip extends StatelessWidget {
@@ -1486,10 +1782,13 @@ class _MiniStatChip extends StatelessWidget {
               children: [
                 Icon(icon, size: 16, color: ThalabTheme.foxOrange),
                 const SizedBox(width: 4),
-                Text(count, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                Text(count,
+                    style: const TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w900)),
               ],
             ),
-            Text(label, style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+            Text(label,
+                style: TextStyle(fontSize: 11, color: thalabMuted(context))),
           ],
         ),
       ),

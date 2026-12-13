@@ -24,18 +24,6 @@ class AlbumMeta {
   const AlbumMeta(this.path, this.count, this.cover);
 }
 
-  String galleryDayLabel(DateTime d) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final day = DateTime(d.year, d.month, d.day);
-    final diff = (today.difference(day).inHours / 24).round();
-    if (diff == 0) return 'اليوم';
-    if (diff == 1) return 'أمس';
-    if (diff == 2) return 'أول أمس';
-    if (diff < 7) return 'منذ $diff أيام';
-    return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
-  }
-
   String galleryFormatDuration(int seconds) {
     final h = seconds ~/ 3600;
     final m = ((seconds % 3600) ~/ 60).toString().padLeft(2, '0');
@@ -56,6 +44,9 @@ class AlbumMeta {
 /// رأس اليوم في شبكة المعرض (البند 7: تقسيم الملفات الكبيرة).
 class GalleryDayHeader extends StatelessWidget {
   final DayGroup group;
+
+  /// تسمية قارئ الشاشة الكاملة (العنوان + العدد)؛ عند غيابها العنوان وحده.
+  final String? semanticLabel;
   final bool allSelected;
   final bool selectionMode;
   final VoidCallback onToggleDay;
@@ -63,6 +54,7 @@ class GalleryDayHeader extends StatelessWidget {
   const GalleryDayHeader({
     super.key,
     required this.group,
+    this.semanticLabel,
     required this.allSelected,
     required this.selectionMode,
     required this.onToggleDay,
@@ -70,36 +62,55 @@ class GalleryDayHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onLongPress: () => onToggleDay(),
-      onTap: selectionMode ? () => onToggleDay() : null,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
-        child: Row(
-          children: [
-            Text(group.label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900)),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text('${group.indices.length}',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: ThalabTheme.foxOrange)),
+    return Semantics(
+      header: true,
+      button: selectionMode,
+      label: semanticLabel ?? group.label,
+      onTap: selectionMode ? onToggleDay : null,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onLongPress: () => onToggleDay(),
+          onTap: selectionMode ? () => onToggleDay() : null,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
+            child: Row(
+              children: [
+                Text(group.label,
+                    style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900)),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text('${group.indices.length}',
+                      style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: ThalabTheme.foxOrange)),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                    child: Container(
+                        height: 1.2,
+                        color: ThalabTheme.foxOrange.withValues(alpha: 0.2))),
+                if (selectionMode) ...[
+                  const SizedBox(width: 8),
+                  Icon(
+                    allSelected
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
+                    size: 22,
+                    color: allSelected
+                        ? ThalabTheme.foxOrange
+                        : thalabMuted(context),
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(width: 10),
-            Expanded(child: Container(height: 1.2, color: ThalabTheme.foxOrange.withValues(alpha: 0.2))),
-            if (selectionMode) ...[
-              const SizedBox(width: 8),
-              Icon(
-                allSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                size: 22,
-                color: allSelected ? ThalabTheme.foxOrange : thalabMuted(context),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
