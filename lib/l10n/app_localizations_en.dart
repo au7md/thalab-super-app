@@ -1930,4 +1930,126 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locEmptySubtitle =>
       'The offline list covers Egypt\'s governorates and selected Arab cities — try GPS or a shorter spelling';
+
+  @override
+  String get galleryTrashTitle => 'Trash';
+
+  @override
+  String get galleryTrashTooltip => 'Open trash';
+
+  @override
+  String get galleryTrashEmptyTitle => 'Trash is empty';
+
+  @override
+  String get galleryTrashEmptySubtitle =>
+      'Items you move to trash from the gallery appear here so you can restore or permanently delete them. Android permanently deletes trashed items after about 30 days.';
+
+  @override
+  String get galleryTrashNote =>
+      'This is the Android system trash for items Thalab moved only. Restoring and permanent deletion ask for system consent, and Android permanently deletes items about 30 days after they were trashed.';
+
+  @override
+  String get galleryTrashRestore => 'Restore';
+
+  @override
+  String get galleryTrashRestoreAll => 'Restore all';
+
+  @override
+  String get galleryTrashDeleteForever => 'Delete forever';
+
+  @override
+  String get galleryTrashForget => 'Forget record';
+
+  @override
+  String get galleryTrashForgetHint =>
+      'Removes the record from this list only and does not touch any file. Useful if Android already deleted the item permanently.';
+
+  @override
+  String galleryTrashDaysLeft(int days) {
+    return 'About $days days left before Android deletes it permanently';
+  }
+
+  @override
+  String galleryDeleteOptionsTitle(int count) {
+    return 'Delete $count items?';
+  }
+
+  @override
+  String get galleryMoveToTrash => 'Move to trash';
+
+  @override
+  String get galleryMoveToTrashHint =>
+      'You can restore from trash; Android deletes it permanently after about 30 days.';
+
+  @override
+  String get galleryDeleteForeverHint =>
+      'Immediate deletion from the device that cannot be undone.';
+
+  @override
+  String galleryTrashedDone(int done) {
+    return 'Moved $done to trash';
+  }
+
+  @override
+  String galleryTrashedPartial(int done, int remaining) {
+    return 'Moved $done to trash; $remaining were not moved';
+  }
+
+  @override
+  String get galleryTrashedNone =>
+      'Nothing was moved to trash — system consent may have been cancelled';
+
+  @override
+  String galleryDeletedDone(int done) {
+    return 'Permanently deleted $done from the device';
+  }
+
+  @override
+  String galleryDeletedPartial(int done, int remaining) {
+    return 'Permanently deleted $done; $remaining were not deleted';
+  }
+
+  @override
+  String get galleryDeletedNone =>
+      'Nothing was deleted — system consent may have been cancelled';
+
+  @override
+  String galleryRestoredDone(int done) {
+    return 'Restored $done to the gallery';
+  }
+
+  @override
+  String galleryRestoredPartial(int done, int remaining) {
+    return 'Restored $done; $remaining remain in trash';
+  }
+
+  @override
+  String get galleryRestoredNone =>
+      'Nothing was restored — system consent may have been cancelled, or Android already deleted it permanently';
+
+  @override
+  String get galleryTrashDeleteConfirmTitle => 'Permanently delete from trash?';
+
+  @override
+  String galleryTrashDeleteConfirmContent(int count) {
+    return '$count items will be permanently deleted from your device and cannot be restored afterwards.';
+  }
+
+  @override
+  String get galleryTrashUnsupported =>
+      'System trash is not available on this device or Android version; nothing was deleted. You can choose permanent deletion or cancel.';
+
+  @override
+  String gallerySharePartial(int done, int total) {
+    return 'Prepared $done of $total for sharing; the rest could not be prepared';
+  }
+
+  @override
+  String get galleryShareFailed => 'Could not prepare files for sharing';
+
+  @override
+  String get galleryTrashItemVideo => 'Video in trash';
+
+  @override
+  String get galleryTrashItemImage => 'Image in trash';
 }
