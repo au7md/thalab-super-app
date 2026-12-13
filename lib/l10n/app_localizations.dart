@@ -8795,6 +8795,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'افحص دلوقتي'**
   String get updateCheckNow;
+
+  /// No description provided for @developerAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن المطور'**
+  String get developerAbout;
+
+  /// No description provided for @developerName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحمد محمد أحمد'**
+  String get developerName;
+
+  /// No description provided for @developerNickname.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحمد تعلب  •  {handle}'**
+  String developerNickname(String handle);
+
+  /// No description provided for @developerCopyHandle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ معرّف المطور {handle}'**
+  String developerCopyHandle(String handle);
+
+  /// No description provided for @developerHandleCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ المعرّف'**
+  String get developerHandleCopied;
+
+  /// No description provided for @developerDuaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدقة جارية ودعوة بظهر الغيب'**
+  String get developerDuaTitle;
+
+  /// دعاء — محتوى ديني يبقى عربيًا في كل اللغات
+  ///
+  /// In ar, this message translates to:
+  /// **'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.'**
+  String get developerDuaBody;
+
+  /// No description provided for @developerDuaButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'آمين • دعوة صادقة ({count})'**
+  String developerDuaButton(int count);
+
+  /// No description provided for @developerContactTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التواصل المباشر مع المطور:'**
+  String get developerContactTitle;
+
+  /// No description provided for @developerWhatsapp.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get developerWhatsapp;
+
+  /// No description provided for @developerFacebook.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيسبوك'**
+  String get developerFacebook;
+
+  /// No description provided for @developerInstagram.
+  ///
+  /// In ar, this message translates to:
+  /// **'انستقرام'**
+  String get developerInstagram;
+
+  /// No description provided for @developerTelegram.
+  ///
+  /// In ar, this message translates to:
+  /// **'تليجرام'**
+  String get developerTelegram;
+
+  /// No description provided for @developerOpensExternally.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} — يفتح تطبيقًا خارجيًا'**
+  String developerOpensExternally(String name);
+
+  /// No description provided for @developerLicenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'التراخيص والإسناد'**
+  String get developerLicenses;
+
+  /// No description provided for @developerAppVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار التطبيق {version}'**
+  String developerAppVersion(String version);
+
+  /// No description provided for @developerLinkCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الرابط، تم نسخه للحافظة'**
+  String get developerLinkCopied;
+
+  /// No description provided for @developerLinkFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الرابط'**
+  String get developerLinkFailed;
 }
 
 class _AppLocalizationsDelegate

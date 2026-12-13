@@ -4968,4 +4968,69 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateCheckNow => 'افحص دلوقتي';
+
+  @override
+  String get developerAbout => 'عن المطور';
+
+  @override
+  String get developerName => 'أحمد محمد أحمد';
+
+  @override
+  String developerNickname(String handle) {
+    return 'أحمد تعلب  •  $handle';
+  }
+
+  @override
+  String developerCopyHandle(String handle) {
+    return 'نسخ معرّف المطور $handle';
+  }
+
+  @override
+  String get developerHandleCopied => 'تم نسخ المعرّف';
+
+  @override
+  String get developerDuaTitle => 'صدقة جارية ودعوة بظهر الغيب';
+
+  @override
+  String get developerDuaBody =>
+      'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.';
+
+  @override
+  String developerDuaButton(int count) {
+    return 'آمين • دعوة صادقة ($count)';
+  }
+
+  @override
+  String get developerContactTitle => 'التواصل المباشر مع المطور:';
+
+  @override
+  String get developerWhatsapp => 'واتساب';
+
+  @override
+  String get developerFacebook => 'فيسبوك';
+
+  @override
+  String get developerInstagram => 'انستقرام';
+
+  @override
+  String get developerTelegram => 'تليجرام';
+
+  @override
+  String developerOpensExternally(String name) {
+    return '$name — يفتح تطبيقًا خارجيًا';
+  }
+
+  @override
+  String get developerLicenses => 'التراخيص والإسناد';
+
+  @override
+  String developerAppVersion(String version) {
+    return 'إصدار التطبيق $version';
+  }
+
+  @override
+  String get developerLinkCopied => 'تعذر فتح الرابط، تم نسخه للحافظة';
+
+  @override
+  String get developerLinkFailed => 'تعذر فتح الرابط';
 }

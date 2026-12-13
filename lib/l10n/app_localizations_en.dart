@@ -5003,4 +5003,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateCheckNow => 'Check now';
+
+  @override
+  String get developerAbout => 'About the developer';
+
+  @override
+  String get developerName => 'Ahmed Mohamed Ahmed';
+
+  @override
+  String developerNickname(String handle) {
+    return 'Ahmed Thalab  •  $handle';
+  }
+
+  @override
+  String developerCopyHandle(String handle) {
+    return 'Copy the developer\'s handle $handle';
+  }
+
+  @override
+  String get developerHandleCopied => 'Handle copied';
+
+  @override
+  String get developerDuaTitle => 'Ongoing charity & a prayer in absence';
+
+  @override
+  String get developerDuaBody =>
+      'اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.';
+
+  @override
+  String developerDuaButton(int count) {
+    return 'Ameen • A sincere prayer ($count)';
+  }
+
+  @override
+  String get developerContactTitle => 'Contact the developer directly:';
+
+  @override
+  String get developerWhatsapp => 'WhatsApp';
+
+  @override
+  String get developerFacebook => 'Facebook';
+
+  @override
+  String get developerInstagram => 'Instagram';
+
+  @override
+  String get developerTelegram => 'Telegram';
+
+  @override
+  String developerOpensExternally(String name) {
+    return '$name — opens an external app';
+  }
+
+  @override
+  String get developerLicenses => 'Licenses & attribution';
+
+  @override
+  String developerAppVersion(String version) {
+    return 'App version $version';
+  }
+
+  @override
+  String get developerLinkCopied => 'Couldn\'t open the link, so it was copied';
+
+  @override
+  String get developerLinkFailed => 'Couldn\'t open the link';
 }

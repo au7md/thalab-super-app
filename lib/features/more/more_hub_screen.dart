@@ -428,7 +428,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   Expanded(
                     child: _FooterButton(
                       icon: Icons.volunteer_activism_rounded,
-                      label: 'عن المطور',
+                      label: AppLocalizations.of(context).developerAbout,
                       onTap: () => showDeveloperSheet(context),
                     ),
                   ),
