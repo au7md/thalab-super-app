@@ -3104,5 +3104,66 @@
   "updateError": "معرفناش نفحص التحديث دلوقتي. جرّب تاني لما النت يرجع.",
   "updateRetry": "حاول تاني",
   "updateDisabled": "فحص التحديثات التلقائي مقفول من الإعدادات.",
-  "updateCheckNow": "افحص دلوقتي"
+  "updateCheckNow": "افحص دلوقتي",
+  "developerAbout": "عن المطور",
+  "developerName": "أحمد محمد أحمد",
+  "developerNickname": "أحمد تعلب  •  {handle}",
+  "@developerNickname": {
+    "placeholders": {
+      "handle": {
+        "type": "String",
+        "example": "@au7md"
+      }
+    }
+  },
+  "developerCopyHandle": "نسخ معرّف المطور {handle}",
+  "@developerCopyHandle": {
+    "placeholders": {
+      "handle": {
+        "type": "String",
+        "example": "@au7md"
+      }
+    }
+  },
+  "developerHandleCopied": "تم نسخ المعرّف",
+  "developerDuaTitle": "صدقة جارية ودعوة بظهر الغيب",
+  "developerDuaBody": "اللهم اغفر لي ولوالديّ وللمسلمين أجمعين، واجعل هذا العمل خالصاً لوجهك الكريم ونافعاً لكل من يستخدمه.",
+  "@developerDuaBody": {
+    "description": "دعاء — محتوى ديني يبقى عربيًا في كل اللغات"
+  },
+  "developerDuaButton": "آمين • دعوة صادقة ({count})",
+  "@developerDuaButton": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "developerContactTitle": "التواصل المباشر مع المطور:",
+  "developerWhatsapp": "واتساب",
+  "developerFacebook": "فيسبوك",
+  "developerInstagram": "انستقرام",
+  "developerTelegram": "تليجرام",
+  "developerOpensExternally": "{name} — يفتح تطبيقًا خارجيًا",
+  "@developerOpensExternally": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "واتساب"
+      }
+    }
+  },
+  "developerLicenses": "التراخيص والإسناد",
+  "developerAppVersion": "إصدار التطبيق {version}",
+  "@developerAppVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.1.1"
+      }
+    }
+  },
+  "developerLinkCopied": "تعذر فتح الرابط، تم نسخه للحافظة",
+  "developerLinkFailed": "تعذر فتح الرابط"
 }

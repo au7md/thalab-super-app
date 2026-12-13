@@ -8,7 +8,6 @@ import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
-import '../developer_sheet.dart' show openExternalLink;
 import 'qr_payload.dart' show QrWifiSecurity;
 import 'qr_reader_payload.dart';
 import 'tool_kit.dart';
@@ -132,7 +131,24 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
       ),
     );
     if (confirmed == true && mounted) {
-      await openExternalLink(context, uri);
+      await _openConfirmed(uri);
+    }
+  }
+
+  /// فتح رابط صنّفه المحلّل آمنًا وأكّده المستخدم صراحةً في الحوار.
+  /// (شاشة المطوّر أغلقت مدخل الروابط الحرة بقائمة سماح؛ هذا المسار
+  /// خاص بمحتوى QR الذي راجعه المستخدم بنفسه.)
+  Future<void> _openConfirmed(String url) async {
+    const channel = MethodChannel('com.au7md.thalab_app/audio_studio');
+    var ok = false;
+    try {
+      ok = await channel.invokeMethod('openExternalUrl', {'url': url}) == true;
+    } catch (_) {
+      ok = false;
+    }
+    if (!ok && mounted) {
+      await Clipboard.setData(ClipboardData(text: url));
+      if (mounted) _snack(AppLocalizations.of(context).developerLinkCopied);
     }
   }
 
