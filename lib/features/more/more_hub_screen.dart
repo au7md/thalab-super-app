@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
+import '../../core/locale_format.dart';
 import '../../core/thalab_hub_service.dart';
 import '../../core/vault2_store.dart';
 import '../../core/theme.dart';
@@ -32,45 +33,6 @@ class MoreHubScreen extends StatefulWidget {
 
 class _MoreHubScreenState extends State<MoreHubScreen>
     with WidgetsBindingObserver {
-  static const _weekdays = [
-    'الإثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
-    'الأحد',
-  ];
-  static const _months = [
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
-  static const _hijriMonths = [
-    'محرم',
-    'صفر',
-    'ربيع الأول',
-    'ربيع الآخر',
-    'جمادى الأولى',
-    'جمادى الآخرة',
-    'رجب',
-    'شعبان',
-    'رمضان',
-    'شوال',
-    'ذو القعدة',
-    'ذو الحجة',
-  ];
-  static const _dayLetters = ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'];
-
   final _hub = ThalabHubService.instance;
   final _searchCtrl = TextEditingController();
   String _query = '';
@@ -129,19 +91,19 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   }
 
   // ----------------------------------------------------------------- helpers
-  String _greeting() {
-    final h = DateTime.now().hour;
-    if (h < 5) return 'ليلة سعيدة';
-    if (h < 12) return 'صباح الخير';
-    if (h < 17) return 'نهارك سعيد';
-    return 'مساء الخير';
-  }
+  String _greeting(AppLocalizations l10n) =>
+      LocaleFormat.greeting(l10n, DateTime.now().hour);
 
-  String _dateLine() {
+  String _dateLine(AppLocalizations l10n) {
     final now = DateTime.now();
     final h = HijriCalendar.fromDate(now.add(Duration(days: _hijriOffset)));
-    final hm = _hijriMonths[(h.hMonth - 1).clamp(0, 11)];
-    return '${_weekdays[now.weekday - 1]} ${now.day} ${_months[now.month - 1]}  •  ${h.hDay} $hm ${h.hYear} هـ';
+    return LocaleFormat.dateLine(
+      l10n,
+      date: now,
+      hijriDay: h.hDay,
+      hijriMonth: h.hMonth.clamp(1, 12),
+      hijriYear: h.hYear,
+    );
   }
 
   Future<void> _openTool(MoreTool tool) async {
@@ -166,8 +128,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
         SnackBar(
           content: Text(
             willBeFav
-                ? l10n.moreFavoriteAdded(tool.title)
-                : l10n.moreFavoriteRemoved(tool.title),
+                ? l10n.moreFavoriteAdded(tool.titleFor(l10n))
+                : l10n.moreFavoriteRemoved(tool.titleFor(l10n)),
           ),
           duration: const Duration(seconds: 2),
         ),
@@ -187,21 +149,23 @@ class _MoreHubScreenState extends State<MoreHubScreen>
       );
   }
 
-  String _moduleBadge(String id) {
+  String _moduleBadge(AppLocalizations l10n, String id) {
     switch (id) {
       case 'student_hub':
-        return '${_hub.subjects.length} مواد • ${(_hub.studyProgress * 100).round()}%';
+        return l10n.moreHubModuleSubjects(
+            _hub.subjects.length, (_hub.studyProgress * 100).round());
       case 'focus':
-        return '${_hub.focusTodayMinutes} د اليوم';
+        return l10n.moreHubModuleFocusToday(_hub.focusTodayMinutes);
       case 'habits':
-        return '${_hub.completedHabitsCount} من ${_hub.habits.length}';
+        return l10n.moreHubModuleHabits(
+            _hub.completedHabitsCount, _hub.habits.length);
       case 'vault':
         // الخزنة واحدة: لو مفتوحة نعرض عدد عناصرها الفعلي، وإلا نعرض
         // محتوى النسخة القديمة (لو لسه فيه حاجة ما اتنقلتش).
         final v2 = Vault2Store.instance;
-        if (v2.unlocked) return '${v2.items.length} عنصر';
+        if (v2.unlocked) return l10n.moreHubModuleVaultItems(v2.items.length);
         final n = _hub.vaultNoteCount + _hub.vaultCapsuleCount;
-        return n == 0 ? '' : '$n عنصر في النسخة القديمة';
+        return n == 0 ? '' : l10n.moreHubModuleVaultLegacy(n);
       default:
         return '';
     }
@@ -242,15 +206,15 @@ class _MoreHubScreenState extends State<MoreHubScreen>
         return Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            title: const Text('المزيد'),
+            title: Text(AppLocalizations.of(context).navMore),
             actions: [
               IconButton(
-                tooltip: 'بحث شامل في التطبيق',
+                tooltip: AppLocalizations.of(context).globalSearchTooltip,
                 icon: Icon(Icons.search_rounded, color: primary),
                 onPressed: () => _pushAndRefresh(const GlobalSearchScreen()),
               ),
               IconButton(
-                tooltip: 'الإعدادات والتخصيص والنسخ الاحتياطي',
+                tooltip: AppLocalizations.of(context).moreHubSettingsTooltip,
                 icon: Icon(Icons.settings_rounded, color: primary),
                 onPressed: () => _pushAndRefresh(const AppSettingsScreen()),
               ),
@@ -259,7 +223,9 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 builder: (_, mode, __) {
                   final isDark = mode == ThemeMode.dark;
                   return IconButton(
-                    tooltip: isDark ? 'الوضع الفاتح' : 'الوضع الليلي',
+                    tooltip: isDark
+                        ? AppLocalizations.of(context).moreHubThemeLightTooltip
+                        : AppLocalizations.of(context).moreHubThemeDarkTooltip,
                     icon: Icon(
                       isDark
                           ? Icons.wb_sunny_rounded
@@ -323,8 +289,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               ),
               const SizedBox(height: 18),
               if (!searching) ...[
-                const MoreSectionHeader(
-                  title: 'منظومة الإنتاجية والدراسة',
+                MoreSectionHeader(
+                  title: AppLocalizations.of(context).moreHubModulesTitle,
                   icon: Icons.grid_view_rounded,
                 ),
                 const SizedBox(height: 10),
@@ -343,7 +309,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     for (final m in modules)
                       MoreModuleCard(
                         tool: m,
-                        badge: _moduleBadge(m.id),
+                        badge: _moduleBadge(AppLocalizations.of(context), m.id),
                         isFavorite: _hub.isFavoriteTool(m.id),
                         onTap: () => _openTool(m),
                         onToggleFavorite: () => _toggleFavorite(m),
@@ -353,7 +319,9 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 const SizedBox(height: 20),
               ],
               MoreSectionHeader(
-                title: searching ? 'نتائج البحث' : 'صندوق الأدوات',
+                title: searching
+                    ? AppLocalizations.of(context).moreHubSearchResults
+                    : AppLocalizations.of(context).moreHubToolbox,
                 icon: Icons.handyman_rounded,
               ),
               const SizedBox(height: 10),
@@ -371,7 +339,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                       const FoxMascot(size: 72, mood: FoxMood.sleepy),
                       const SizedBox(height: 10),
                       Text(
-                        'لا توجد أداة بهذا الاسم',
+                        AppLocalizations.of(context).moreHubNoTool,
                         style: TextStyle(color: thalabMuted(context)),
                       ),
                     ],
@@ -414,13 +382,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   Expanded(
                     child: _FooterButton(
                       icon: Icons.share_rounded,
-                      label: 'مشاركة التطبيق',
+                      label: AppLocalizations.of(context).moreHubShareApp,
                       onTap: () => Share.share(
-                        'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، '
-                        'الأذكار والقبلة، الخزنة المشفّرة، المعرض والصوتيات، وأدوات الدراسة والمساحة. '
-                        'معظم ميزاته تعمل بدون إنترنت.\n'
-                        'حمّله من هنا: https://github.com/au7md/thalab/releases/latest',
-                        subject: 'تطبيق الثعلب',
+                        AppLocalizations.of(context).moreHubShareText,
+                        subject:
+                            AppLocalizations.of(context).moreHubShareSubject,
                       ),
                     ),
                   ),
@@ -443,6 +409,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
 
   // -------------------------------------------------------------------- hero
   Widget _buildHero(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
     final secondary = theme.colorScheme.secondary;
@@ -498,8 +465,9 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     children: [
                       Text(
                         _hub.userName.isEmpty
-                            ? _greeting()
-                            : '${_greeting()}، ${_hub.userName}',
+                            ? _greeting(l10n)
+                            : l10n.moreHubGreetingWithName(
+                                _greeting(l10n), _hub.userName),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -510,7 +478,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        _dateLine(),
+                        _dateLine(l10n),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -529,12 +497,12 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               children: [
                 _heroPill(
                   Icons.local_fire_department_rounded,
-                  '${_hub.streakDays} يوم',
+                  l10n.moreHubStreakDays(_hub.streakDays),
                 ),
                 const SizedBox(width: 8),
                 _heroPill(
                   Icons.military_tech_rounded,
-                  'مستوى ${_hub.userLevel}',
+                  l10n.moreHubLevel(_hub.userLevel),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -559,7 +527,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             ),
             const SizedBox(height: 5),
             Text(
-              'متبقي ${_hub.xpToNextLevel} نقطة للمستوى ${_hub.userLevel + 1}',
+              l10n.moreHubXpToNext(_hub.xpToNextLevel, _hub.userLevel + 1),
               style: const TextStyle(color: Colors.white70, fontSize: 10.5),
             ),
             const SizedBox(height: 12),
@@ -573,18 +541,19 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   _heroMetric(
-                    'العادات',
+                    l10n.moreHubMetricHabits,
                     '${_hub.completedHabitsCount}/${_hub.habits.length}',
                   ),
                   _heroDivider(),
                   _heroMetric(
-                    'التركيز',
-                    '${_hub.focusTodayMinutes}/${_hub.dailyFocusGoalMinutes}د',
+                    l10n.moreHubMetricFocus,
+                    l10n.moreHubFocusMinutes(
+                        _hub.focusTodayMinutes, _hub.dailyFocusGoalMinutes),
                   ),
                   _heroDivider(),
-                  _heroMetric('الدراسة', '$studyPct%'),
+                  _heroMetric(l10n.moreHubMetricStudy, '$studyPct%'),
                   _heroDivider(),
-                  _heroMetric('الختمة', '$khatmahPct%'),
+                  _heroMetric(l10n.moreHubMetricKhatmah, '$khatmahPct%'),
                 ],
               ),
             ),
@@ -657,6 +626,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
 
   // ------------------------------------------------------------- weekly card
   Widget _buildWeekCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
     final days = _hub.habitsLastDays(7);
@@ -676,9 +646,9 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             children: [
               Icon(Icons.insights_rounded, color: primary, size: 18),
               const SizedBox(width: 6),
-              const Flexible(
+              Flexible(
                 child: Text(
-                  'التزامك آخر 7 أيام',
+                  l10n.moreHubWeekCommitment,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
@@ -686,7 +656,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               ),
               const SizedBox(width: 8),
               Text(
-                '${_hub.unlockedBadgesCount}/6 أوسمة',
+                l10n.moreHubBadgesCount(_hub.unlockedBadgesCount),
                 maxLines: 1,
                 style: TextStyle(color: thalabMuted(context), fontSize: 11),
               ),
@@ -720,7 +690,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          _dayLetters[days[i].key.weekday - 1],
+                          LocaleFormat.weekdayLetter(l10n, days[i].key.weekday),
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: i == days.length - 1
@@ -744,18 +714,19 @@ class _MoreHubScreenState extends State<MoreHubScreen>
 
   // ----------------------------------------------------------- tools section
   Widget _buildSearchField(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return TextField(
       controller: _searchCtrl,
       onChanged: (v) => setState(() => _query = v),
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: 'ابحث عن أداة أو قسم...',
+        hintText: l10n.moreHubSearchHint,
         prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: _query.isEmpty
             ? null
             : IconButton(
-                tooltip: 'مسح البحث',
+                tooltip: l10n.moreHubClearSearch,
                 icon: const Icon(Icons.close_rounded),
                 onPressed: () {
                   _searchCtrl.clear();
@@ -778,6 +749,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   }
 
   Widget _buildCategoryChips(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final primary = Theme.of(context).colorScheme.primary;
     final onSurface = Theme.of(context).colorScheme.onSurface;
 
@@ -817,14 +789,14 @@ class _MoreHubScreenState extends State<MoreHubScreen>
       child: Row(
         children: [
           chip(
-            'الكل',
+            l10n.commonAll,
             Icons.apps_rounded,
             _category == null,
             () => setState(() => _category = null),
           ),
           for (final c in MoreCategory.values)
             chip(
-              c.label,
+              c.labelFor(l10n),
               c.icon,
               _category == c,
               () => setState(() => _category = c),

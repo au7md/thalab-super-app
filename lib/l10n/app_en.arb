@@ -36,8 +36,6 @@
   "onboardingAppearance": "App appearance",
   "onboardingPermissionsTitle": "So the adhan reaches you on time",
   "onboardingPermissionsSubtitle": "Every permission has a clear reason, and you can change it later from “Adhan diagnostics”.",
-  "onboardingEnableAllDone": "All the essentials are on",
-  "onboardingEnableAll": "Enable the essentials all at once",
   "onboardingPermNotificationsTitle": "Notifications",
   "onboardingPermNotificationsWhy": "So the adhan, adhkar, and reminders reach you.",
   "onboardingPermBatteryTitle": "Battery exemption",
@@ -76,7 +74,6 @@
   "settingsOffsetNone": "No adjustment",
   "settingsOffsetLess": "One minute less",
   "settingsOffsetMore": "One minute more",
-  "settingsBackupGroup": "Backup & data",
   "settingsBackupTitle": "Backup & restore",
   "settingsBackupSub": "Export or restore your data from the backup screen",
   "settingsExperienceGroup": "Experience",
@@ -278,7 +275,6 @@
   "qrClearHistoryTitle": "Clear all history?",
   "qrClearHistoryBody": "All saved and favorite codes will be deleted from this device.",
   "qrDeleteEntry": "Delete from history",
-  "qrReuseEntry": "Use this code",
   "qrCharsCount": "{count} characters",
   "@qrCharsCount": {
     "placeholders": {
@@ -318,7 +314,6 @@
   "qiblaDirW": "west",
   "qiblaDirNW": "north-west",
   "qiblaDialSemantics": "Qibla compass: qibla angle {angle} degrees toward {direction}",
-  "recorderChapters": "Recording chapters",
   "recorderChapterAt": "Chapter at {time} — tap to jump to it",
   "@recorderChapterAt": {
     "placeholders": {
@@ -731,7 +726,6 @@
   "locEmptyTitle": "No results for “{query}”",
   "locEmptySubtitle": "The offline list covers Egypt's governorates and selected Arab cities — try GPS or a shorter spelling",
   "galleryTrashTitle": "Trash",
-  "galleryTrashTooltip": "Open trash",
   "galleryTrashEmptyTitle": "Trash is empty",
   "galleryTrashEmptySubtitle": "Items you move to trash from the gallery appear here so you can restore or permanently delete them. Android permanently deletes trashed items after about 30 days.",
   "galleryTrashNote": "This is the Android system trash for items Thalab moved only. Restoring and permanent deletion ask for system consent, and Android permanently deletes items about 30 days after they were trashed.",
@@ -887,7 +881,6 @@
   "notifPermGranted": "On",
   "notifPermDenied": "Off — the adhan and reminders will not arrive",
   "notifPermEnable": "Enable",
-  "notifPermOpenSettings": "Open settings",
   "notifExactTitle": "Reminder precision",
   "notifExactOn": "Arrive exactly on time",
   "notifExactOff": "May arrive minutes late. The adhan itself is always exact (a system alarm that bypasses Doze), but before/after and adhkar reminders need the exact-alarm permission.",
@@ -1274,7 +1267,6 @@
   "habitsStreakNone": "No streak yet — complete a habit today to start",
   "habitsLast7": "Last 7 days",
   "habitsAutoNote": "Quran, adhkar and focus habits complete automatically when you actually do them in their sections. Habit reminders are not scheduled yet.",
-  "commonCopyResult": "Copy result",
   "gisUtmTitle": "UTM ⇄ geographic coordinates",
   "gisBearingTitle": "Distance & azimuth",
   "gisPolygonTitle": "Land plot area & perimeter",
@@ -1640,7 +1632,6 @@
   "quickAgeTitle": "Exact age calculator",
   "quickPasswordTitle": "Password generator",
   "quickTextTitle": "Text analyzer",
-  "quickZakatTitle": "Zakat calculator",
   "quickPercentTitle": "Percentage calculator",
   "quickDateDiffTitle": "Date difference & add days",
   "percentModeOf": "% of a value",
@@ -1657,7 +1648,6 @@
   "percentHint": "Everything is calculated on your device, offline.",
   "dateStartLabel": "First date",
   "dateEndLabel": "Second date",
-  "datePick": "Tap to pick",
   "dateDiffResult": "Difference between the dates",
   "dateDays": "days",
   "dateWeeks": "weeks",
@@ -1872,7 +1862,6 @@
   "qrReaderClearHistoryTitle": "Clear reading history?",
   "qrReaderClearHistoryBody": "All saved readings will be deleted from this device.",
   "qrReaderDeleteEntry": "Delete from history",
-  "qrReaderReuseEntry": "Analyze this reading again",
   "qrReaderResultSemantics": "Analysis result: {kind} — {title}",
   "@qrReaderResultSemantics": {
     "placeholders": {
@@ -2185,5 +2174,355 @@
   },
   "adhkarSourceLabel": "Source",
   "adhkarSourceUnverified": "Source not yet verified",
-  "adhkarHisnAttribution": "Selections from “Hisn al-Muslim” by Sa‘id ibn ‘Ali ibn Wahf al-Qahtani — not the complete book"
+  "adhkarHisnAttribution": "Selections from “Hisn al-Muslim” by Sa‘id ibn ‘Ali ibn Wahf al-Qahtani — not the complete book",
+  "commonWeekdayMon": "Monday",
+  "commonWeekdayTue": "Tuesday",
+  "commonWeekdayWed": "Wednesday",
+  "commonWeekdayThu": "Thursday",
+  "commonWeekdayFri": "Friday",
+  "commonWeekdaySat": "Saturday",
+  "commonWeekdaySun": "Sunday",
+  "commonMonthJan": "January",
+  "commonMonthFeb": "February",
+  "commonMonthMar": "March",
+  "commonMonthApr": "April",
+  "commonMonthMay": "May",
+  "commonMonthJun": "June",
+  "commonMonthJul": "July",
+  "commonMonthAug": "August",
+  "commonMonthSep": "September",
+  "commonMonthOct": "October",
+  "commonMonthNov": "November",
+  "commonMonthDec": "December",
+  "commonHijriMonthMuharram": "Muharram",
+  "commonHijriMonthSafar": "Safar",
+  "commonHijriMonthRabiAlAwwal": "Rabi' al-Awwal",
+  "commonHijriMonthRabiAlAkhir": "Rabi' al-Akhir",
+  "commonHijriMonthJumadaAlUla": "Jumada al-Ula",
+  "commonHijriMonthJumadaAlAkhirah": "Jumada al-Akhirah",
+  "commonHijriMonthRajab": "Rajab",
+  "commonHijriMonthShaban": "Sha'ban",
+  "commonHijriMonthRamadan": "Ramadan",
+  "commonHijriMonthShawwal": "Shawwal",
+  "commonHijriMonthDhuAlQadah": "Dhu al-Qa'dah",
+  "commonHijriMonthDhuAlHijjah": "Dhu al-Hijjah",
+  "commonDayLetterMon": "M",
+  "commonDayLetterTue": "T",
+  "commonDayLetterWed": "W",
+  "commonDayLetterThu": "T",
+  "commonDayLetterFri": "F",
+  "commonDayLetterSat": "S",
+  "commonDayLetterSun": "S",
+  "commonGreetingNight": "Good night",
+  "commonGreetingMorning": "Good morning",
+  "commonGreetingDay": "Have a great day",
+  "commonGreetingEvening": "Good evening",
+  "commonDateLine": "{weekday}, {month} {day}  •  {hijriDay} {hijriMonth} {hijriYear} AH",
+  "@commonDateLine": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "hijriDay": {
+        "type": "int"
+      },
+      "hijriMonth": {
+        "type": "String"
+      },
+      "hijriYear": {
+        "type": "int"
+      }
+    }
+  },
+  "commonErrorTitle": "Something went wrong",
+  "commonRetry": "Retry",
+  "commonAll": "All",
+  "hubDefaultBio": "Striving for achievement and consistency, day after day",
+  "hubDefaultFaculty": "A hardworking student on Thalab",
+  "hubDefaultHabitAdhkar": "Morning and evening adhkar",
+  "hubDefaultHabitQuran": "Daily Quran wird reading",
+  "hubDefaultHabitFocus": "Pomodoro focus session",
+  "hubRankLegendFemale": "Golden Thalab legend",
+  "hubRankLegendMale": "Golden Thalab legend",
+  "hubRankAchieverFemale": "Brilliant achievement fox",
+  "hubRankAchieverMale": "Pro achievement fox",
+  "hubRankStriverFemale": "Persevering toward the summit",
+  "hubRankStriverMale": "Persevering toward the summit",
+  "hubRankExplorerFemale": "Thalab explorer",
+  "hubRankExplorerMale": "Thalab explorer",
+  "hubBadgeFirstStepTitle": "A strong start",
+  "hubBadgeFirstStepDesc": "Complete your first focus session or daily habit",
+  "hubBadgeFocusMasterTitle": "Focus master",
+  "hubBadgeFocusMasterDesc": "Accumulate 120 minutes of deep focus",
+  "hubBadgeQuranCompanionTitle": "Quran companion",
+  "hubBadgeQuranCompanionDesc": "Read 20 pages of the blessed khatmah",
+  "hubBadgeVaultKeeperTitle": "Keeper of secrets",
+  "hubBadgeVaultKeeperDesc": "Save 3 notes in the vault",
+  "hubBadgeStreakTitle": "Flame of consistency",
+  "hubBadgeStreakDesc": "Stay active for 3 days in a row",
+  "hubBadgeScholarTitle": "Outstanding student",
+  "hubBadgeScholarDesc": "Add your subjects and start your plan",
+  "hubTagPersonal": "Personal",
+  "hubQuickNoteTitle": "Quick note",
+  "hubFutureMessageTitle": "Message to the future",
+  "adhanSoundHaramName": "Adhan of the Grand Mosque (Makkah)",
+  "adhanSoundHaramNote": "Built into the app — works offline",
+  "adhanSoundNourMaghribiName": "Sheikh Nour Eddine Al-Maghribi",
+  "adhanSoundNourMaghribiNote": "A distinctive Moroccan performance",
+  "adhanSoundAbdulBasitName": "Sheikh Abdul Basit Abdul Samad",
+  "adhanSoundAbdulBasitNote": "The authentic classic adhan",
+  "adhanSoundMustafaIsmailName": "Sheikh Mustafa Ismail",
+  "adhanSoundMustafaIsmailNote": "Time-honored Egyptian maqams",
+  "adhanSoundFajrKuwaitName": "Fajr adhan — Kuwait",
+  "adhanSoundFajrKuwaitNote": "The calm Kuwaiti Fajr tone",
+  "adhanSoundMisharyAfasyName": "Sheikh Mishary Alafasy",
+  "adhanSoundMisharyAfasyNote": "A calm, sweet adhan",
+  "adhanSoundNasserQatamiName": "Sheikh Nasser Al-Qatami",
+  "adhanSoundNasserQatamiNote": "A reverent, distinctive tone",
+  "adhanSoundFajrEgyptName": "Fajr adhan — Egypt",
+  "adhanSoundFajrEgyptNote": "The authentic Egyptian Fajr tone",
+  "adhanSoundHamadDaghreeriName": "Sheikh Hamad Al-Daghreeri",
+  "adhanSoundHamadDaghreeriNote": "A tender, moving performance",
+  "adhanSoundHamzaMajaliName": "Sheikh Hamza Al-Majali",
+  "adhanSoundHamzaMajaliNote": "A resonant, reverent voice",
+  "adhanSoundUnknown": "Unknown sound: {id}",
+  "@adhanSoundUnknown": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "adhanDownloadSizeMismatch": "Downloaded file size mismatch ({actual} ≠ {expected})",
+  "@adhanDownloadSizeMismatch": {
+    "placeholders": {
+      "actual": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "adhanDownloadChecksumMismatch": "File checksum mismatch — it was deleted, download it again",
+  "moreCategoryGis": "Surveying & GIS",
+  "moreCategoryTools": "General tools",
+  "moreCategoryFaith": "Islamic",
+  "moreToolStudentHubTitle": "Student corner",
+  "moreToolStudentHubSubtitle": "Goals, schedule, and a GPA calculator",
+  "moreToolFocusTitle": "Focus oasis",
+  "moreToolFocusSubtitle": "Pomodoro and ambient sounds",
+  "moreToolHabitsTitle": "Habit tracker",
+  "moreToolHabitsSubtitle": "Linked to Quran, adhkar, and focus",
+  "moreToolVaultTitle": "The vault",
+  "moreToolVaultSubtitle": "Notes, photos, files, and capsules — one PIN",
+  "moreToolUnitsTitle": "Area & units",
+  "moreToolUnitsSubtitle": "Feddan, qirat, sahm, hectare, and more",
+  "moreToolCoordsTitle": "GIS coordinates",
+  "moreToolCoordsSubtitle": "Decimal degrees ⇄ degrees/minutes/seconds",
+  "moreToolUtmTitle": "UTM ⇄ coordinates",
+  "moreToolUtmSubtitle": "Lat/Lon and UTM on the WGS84 datum",
+  "moreToolBearingTitle": "Distance & bearing",
+  "moreToolBearingSubtitle": "Azimuth, distance, and quadrant bearing",
+  "moreToolPolygonAreaTitle": "Land parcel area",
+  "moreToolPolygonAreaSubtitle": "From coordinates: m² and feddan, projects, CSV/GPX export",
+  "moreToolLevelingTitle": "Leveling table",
+  "moreToolLevelingSubtitle": "BS/FS elevations with the HI method",
+  "moreToolScaleTitle": "Map scale",
+  "moreToolScaleSubtitle": "Map length & area ⇄ ground",
+  "moreToolReportProblemTitle": "Report a problem",
+  "moreToolReportProblemSubtitle": "Describe what happened and send the log with it",
+  "moreToolErrorLogTitle": "Error log",
+  "moreToolErrorLogSubtitle": "Recent on-device errors and sharing them",
+  "moreToolVoiceStudioTitle": "Voice studio",
+  "moreToolVoiceStudioSubtitle": "Record, trim, and export",
+  "moreToolAgeTitle": "Age calculator",
+  "moreToolAgeSubtitle": "Your age in years, months, and days",
+  "moreToolPasswordTitle": "Passwords",
+  "moreToolPasswordSubtitle": "Strong password generator",
+  "moreToolTextTitle": "Text analyzer",
+  "moreToolTextSubtitle": "Words, characters, and reading time",
+  "moreToolPercentTitle": "Percentage calculator",
+  "moreToolPercentSubtitle": "% of a value, part of a whole, and percent change",
+  "moreToolDateDiffTitle": "Date difference",
+  "moreToolDateDiffSubtitle": "Days between two dates, and adding days to a date",
+  "moreToolQrTitle": "QR code maker",
+  "moreToolQrSubtitle": "Text, link, Wi-Fi, and contact — on your device",
+  "moreToolQrReaderTitle": "QR code reader",
+  "moreToolQrReaderSubtitle": "Paste a code and analyze it safely before opening",
+  "moreToolBackupTitle": "Backup",
+  "moreToolBackupSubtitle": "Export and restore your data (excluding the vault)",
+  "moreToolZakatTitle": "Zakat calculator",
+  "moreToolZakatSubtitle": "Nisab and the amount due",
+  "moreToolAdhkarTitle": "Adhkar",
+  "moreToolAdhkarSubtitle": "Morning, evening, selections from Hisnul Muslim, and favorites",
+  "moreToolTasbihTitle": "Tasbih",
+  "moreToolTasbihSubtitle": "A tasbeeh counter with vibration",
+  "moreToolQiblaTitle": "Qibla",
+  "moreToolQiblaSubtitle": "A compass for the qibla direction",
+  "moreToolQuranTitle": "Quran wird",
+  "moreToolQuranSubtitle": "The Mushaf and the khatmah",
+  "moreHubSettingsTooltip": "Settings, personalization, and backup",
+  "moreHubThemeLightTooltip": "Light mode",
+  "moreHubThemeDarkTooltip": "Dark mode",
+  "moreHubModulesTitle": "Productivity & study suite",
+  "moreHubSearchResults": "Search results",
+  "moreHubToolbox": "Toolbox",
+  "moreHubNoTool": "No tool with that name",
+  "moreHubShareApp": "Share the app",
+  "moreHubShareText": "Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, an encrypted vault, gallery and audio, plus study and surveying tools. Most features work offline.\nGet it here: https://github.com/au7md/thalab/releases/latest",
+  "moreHubShareSubject": "The Thalab app",
+  "moreHubGreetingWithName": "{greeting}, {name}",
+  "@moreHubGreetingWithName": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moreHubStreakDays": "{count, plural, =1{{count} day} other{{count} days}}",
+  "@moreHubStreakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubLevel": "Level {level}",
+  "@moreHubLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubXpToNext": "{xp} points to level {level}",
+  "@moreHubXpToNext": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubMetricHabits": "Habits",
+  "moreHubMetricFocus": "Focus",
+  "moreHubMetricStudy": "Study",
+  "moreHubMetricKhatmah": "Khatmah",
+  "moreHubFocusMinutes": "{done}/{goal}m",
+  "@moreHubFocusMinutes": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubWeekCommitment": "Your last 7 days",
+  "moreHubBadgesCount": "{unlocked}/6 badges",
+  "@moreHubBadgesCount": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubSearchHint": "Search for a tool or section...",
+  "moreHubClearSearch": "Clear search",
+  "moreHubModuleSubjects": "{count} subjects • {percent}%",
+  "@moreHubModuleSubjects": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubModuleFocusToday": "{minutes} min today",
+  "@moreHubModuleFocusToday": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubModuleHabits": "{done} of {total}",
+  "@moreHubModuleHabits": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubModuleVaultItems": "{count, plural, =1{{count} item} other{{count} items}}",
+  "@moreHubModuleVaultItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubModuleVaultLegacy": "{count, plural, =1{{count} item in the old vault} other{{count} items in the old vault}}",
+  "@moreHubModuleVaultLegacy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "globalSearchTitle": "Global search",
+  "globalSearchHint": "Search for a tool, dhikr, or surah…",
+  "globalSearchEmptyTitle": "Search all of Thalab",
+  "globalSearchEmptySubtitle": "More tools, adhkar sections, and Quran surahs — from one place, no diacritics needed.",
+  "globalSearchNoResultsTitle": "No results",
+  "globalSearchNoResultsSubtitle": "Try another word or part of the name.",
+  "globalSearchSurahsHeader": "Quran surahs",
+  "globalSearchSurahTitle": "Surah {name}",
+  "@globalSearchSurahTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "globalSearchSurahSubtitle": "{verses} verses • page {page}",
+  "@globalSearchSurahSubtitle": {
+    "placeholders": {
+      "verses": {
+        "type": "int"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "globalSearchAdhkarHeader": "Adhkar",
+  "globalSearchAdhkarCount": "{count, plural, =1{{count} dhikr} other{{count} adhkar}}",
+  "@globalSearchAdhkarCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "globalSearchToolsHeader": "Tools & modules",
+  "commonSemanticSeparator": ", "
 }

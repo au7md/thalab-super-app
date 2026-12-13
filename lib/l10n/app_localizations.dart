@@ -311,18 +311,6 @@ abstract class AppLocalizations {
   /// **'كل إذن له سبب واضح، ويمكنك تغييره لاحقاً من «تشخيص الأذان».'**
   String get onboardingPermissionsSubtitle;
 
-  /// No description provided for @onboardingEnableAllDone.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل الأساسيات مفعّلة'**
-  String get onboardingEnableAllDone;
-
-  /// No description provided for @onboardingEnableAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'تفعيل الأساسيات دفعة واحدة'**
-  String get onboardingEnableAll;
-
   /// No description provided for @onboardingPermNotificationsTitle.
   ///
   /// In ar, this message translates to:
@@ -550,12 +538,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'دقيقة أكثر'**
   String get settingsOffsetMore;
-
-  /// No description provided for @settingsBackupGroup.
-  ///
-  /// In ar, this message translates to:
-  /// **'النسخ الاحتياطي والبيانات'**
-  String get settingsBackupGroup;
 
   /// No description provided for @settingsBackupTitle.
   ///
@@ -1721,12 +1703,6 @@ abstract class AppLocalizations {
   /// **'حذف من السجل'**
   String get qrDeleteEntry;
 
-  /// No description provided for @qrReuseEntry.
-  ///
-  /// In ar, this message translates to:
-  /// **'استخدام هذا الرمز'**
-  String get qrReuseEntry;
-
   /// No description provided for @qrCharsCount.
   ///
   /// In ar, this message translates to:
@@ -1918,12 +1894,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بوصلة القبلة: زاوية القبلة {angle} درجة نحو {direction}'**
   String qiblaDialSemantics(String angle, String direction);
-
-  /// No description provided for @recorderChapters.
-  ///
-  /// In ar, this message translates to:
-  /// **'فصول التسجيل'**
-  String get recorderChapters;
 
   /// No description provided for @recorderChapterAt.
   ///
@@ -3647,12 +3617,6 @@ abstract class AppLocalizations {
   /// **'سلة المحذوفات'**
   String get galleryTrashTitle;
 
-  /// No description provided for @galleryTrashTooltip.
-  ///
-  /// In ar, this message translates to:
-  /// **'فتح سلة المحذوفات'**
-  String get galleryTrashTooltip;
-
   /// No description provided for @galleryTrashEmptyTitle.
   ///
   /// In ar, this message translates to:
@@ -4234,12 +4198,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تفعيل'**
   String get notifPermEnable;
-
-  /// No description provided for @notifPermOpenSettings.
-  ///
-  /// In ar, this message translates to:
-  /// **'فتح الإعدادات'**
-  String get notifPermOpenSettings;
 
   /// No description provided for @notifExactTitle.
   ///
@@ -6252,12 +6210,6 @@ abstract class AppLocalizations {
   /// **'عادات القرآن والأذكار والتركيز تكتمل تلقائيًا عند فعلها فعلًا من أقسامها. لا تذكيرات مجدولة للعادات حاليًا.'**
   String get habitsAutoNote;
 
-  /// No description provided for @commonCopyResult.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسخ النتيجة'**
-  String get commonCopyResult;
-
   /// No description provided for @gisUtmTitle.
   ///
   /// In ar, this message translates to:
@@ -7398,12 +7350,6 @@ abstract class AppLocalizations {
   /// **'محلل النصوص'**
   String get quickTextTitle;
 
-  /// No description provided for @quickZakatTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حاسبة الزكاة'**
-  String get quickZakatTitle;
-
   /// No description provided for @quickPercentTitle.
   ///
   /// In ar, this message translates to:
@@ -7499,12 +7445,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التاريخ الثاني'**
   String get dateEndLabel;
-
-  /// No description provided for @datePick.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط للاختيار'**
-  String get datePick;
 
   /// No description provided for @dateDiffResult.
   ///
@@ -8453,12 +8393,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذف من السجل'**
   String get qrReaderDeleteEntry;
-
-  /// No description provided for @qrReaderReuseEntry.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحليل هذه القراءة مجددًا'**
-  String get qrReaderReuseEntry;
 
   /// No description provided for @qrReaderResultSemantics.
   ///
@@ -9851,6 +9785,1177 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مختارات من «حصن المسلم من أذكار الكتاب والسنة» لسعيد بن علي بن وهف القحطاني — ليست الكتاب كاملًا'**
   String get adhkarHisnAttribution;
+
+  /// No description provided for @commonWeekdayMon.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإثنين'**
+  String get commonWeekdayMon;
+
+  /// No description provided for @commonWeekdayTue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثلاثاء'**
+  String get commonWeekdayTue;
+
+  /// No description provided for @commonWeekdayWed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعاء'**
+  String get commonWeekdayWed;
+
+  /// No description provided for @commonWeekdayThu.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخميس'**
+  String get commonWeekdayThu;
+
+  /// No description provided for @commonWeekdayFri.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعة'**
+  String get commonWeekdayFri;
+
+  /// No description provided for @commonWeekdaySat.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبت'**
+  String get commonWeekdaySat;
+
+  /// No description provided for @commonWeekdaySun.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحد'**
+  String get commonWeekdaySun;
+
+  /// No description provided for @commonMonthJan.
+  ///
+  /// In ar, this message translates to:
+  /// **'يناير'**
+  String get commonMonthJan;
+
+  /// No description provided for @commonMonthFeb.
+  ///
+  /// In ar, this message translates to:
+  /// **'فبراير'**
+  String get commonMonthFeb;
+
+  /// No description provided for @commonMonthMar.
+  ///
+  /// In ar, this message translates to:
+  /// **'مارس'**
+  String get commonMonthMar;
+
+  /// No description provided for @commonMonthApr.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبريل'**
+  String get commonMonthApr;
+
+  /// No description provided for @commonMonthMay.
+  ///
+  /// In ar, this message translates to:
+  /// **'مايو'**
+  String get commonMonthMay;
+
+  /// No description provided for @commonMonthJun.
+  ///
+  /// In ar, this message translates to:
+  /// **'يونيو'**
+  String get commonMonthJun;
+
+  /// No description provided for @commonMonthJul.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوليو'**
+  String get commonMonthJul;
+
+  /// No description provided for @commonMonthAug.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغسطس'**
+  String get commonMonthAug;
+
+  /// No description provided for @commonMonthSep.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبتمبر'**
+  String get commonMonthSep;
+
+  /// No description provided for @commonMonthOct.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتوبر'**
+  String get commonMonthOct;
+
+  /// No description provided for @commonMonthNov.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوفمبر'**
+  String get commonMonthNov;
+
+  /// No description provided for @commonMonthDec.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديسمبر'**
+  String get commonMonthDec;
+
+  /// No description provided for @commonHijriMonthMuharram.
+  ///
+  /// In ar, this message translates to:
+  /// **'محرم'**
+  String get commonHijriMonthMuharram;
+
+  /// No description provided for @commonHijriMonthSafar.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفر'**
+  String get commonHijriMonthSafar;
+
+  /// No description provided for @commonHijriMonthRabiAlAwwal.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربيع الأول'**
+  String get commonHijriMonthRabiAlAwwal;
+
+  /// No description provided for @commonHijriMonthRabiAlAkhir.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربيع الآخر'**
+  String get commonHijriMonthRabiAlAkhir;
+
+  /// No description provided for @commonHijriMonthJumadaAlUla.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمادى الأولى'**
+  String get commonHijriMonthJumadaAlUla;
+
+  /// No description provided for @commonHijriMonthJumadaAlAkhirah.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمادى الآخرة'**
+  String get commonHijriMonthJumadaAlAkhirah;
+
+  /// No description provided for @commonHijriMonthRajab.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجب'**
+  String get commonHijriMonthRajab;
+
+  /// No description provided for @commonHijriMonthShaban.
+  ///
+  /// In ar, this message translates to:
+  /// **'شعبان'**
+  String get commonHijriMonthShaban;
+
+  /// No description provided for @commonHijriMonthRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get commonHijriMonthRamadan;
+
+  /// No description provided for @commonHijriMonthShawwal.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوال'**
+  String get commonHijriMonthShawwal;
+
+  /// No description provided for @commonHijriMonthDhuAlQadah.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذو القعدة'**
+  String get commonHijriMonthDhuAlQadah;
+
+  /// No description provided for @commonHijriMonthDhuAlHijjah.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذو الحجة'**
+  String get commonHijriMonthDhuAlHijjah;
+
+  /// No description provided for @commonDayLetterMon.
+  ///
+  /// In ar, this message translates to:
+  /// **'ن'**
+  String get commonDayLetterMon;
+
+  /// No description provided for @commonDayLetterTue.
+  ///
+  /// In ar, this message translates to:
+  /// **'ث'**
+  String get commonDayLetterTue;
+
+  /// No description provided for @commonDayLetterWed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ر'**
+  String get commonDayLetterWed;
+
+  /// No description provided for @commonDayLetterThu.
+  ///
+  /// In ar, this message translates to:
+  /// **'خ'**
+  String get commonDayLetterThu;
+
+  /// No description provided for @commonDayLetterFri.
+  ///
+  /// In ar, this message translates to:
+  /// **'ج'**
+  String get commonDayLetterFri;
+
+  /// No description provided for @commonDayLetterSat.
+  ///
+  /// In ar, this message translates to:
+  /// **'س'**
+  String get commonDayLetterSat;
+
+  /// No description provided for @commonDayLetterSun.
+  ///
+  /// In ar, this message translates to:
+  /// **'ح'**
+  String get commonDayLetterSun;
+
+  /// No description provided for @commonGreetingNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلة سعيدة'**
+  String get commonGreetingNight;
+
+  /// No description provided for @commonGreetingMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح الخير'**
+  String get commonGreetingMorning;
+
+  /// No description provided for @commonGreetingDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'نهارك سعيد'**
+  String get commonGreetingDay;
+
+  /// No description provided for @commonGreetingEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء الخير'**
+  String get commonGreetingEvening;
+
+  /// No description provided for @commonDateLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{weekday} {day} {month}  •  {hijriDay} {hijriMonth} {hijriYear} هـ'**
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear);
+
+  /// No description provided for @commonErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ'**
+  String get commonErrorTitle;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get commonRetry;
+
+  /// No description provided for @commonAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get commonAll;
+
+  /// No description provided for @hubDefaultBio.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسعى للإنجاز والالتزام يوماً بعد يوم'**
+  String get hubDefaultBio;
+
+  /// No description provided for @hubDefaultFaculty.
+  ///
+  /// In ar, this message translates to:
+  /// **'طالب ومجتهد في الثعلب'**
+  String get hubDefaultFaculty;
+
+  /// No description provided for @hubDefaultHabitAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصباح والمساء'**
+  String get hubDefaultHabitAdhkar;
+
+  /// No description provided for @hubDefaultHabitQuran.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة ورد القرآن اليومي'**
+  String get hubDefaultHabitQuran;
+
+  /// No description provided for @hubDefaultHabitFocus.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسة تركيز بومودورو'**
+  String get hubDefaultHabitFocus;
+
+  /// No description provided for @hubRankLegendFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسطورة الثعلب الذهبية'**
+  String get hubRankLegendFemale;
+
+  /// No description provided for @hubRankLegendMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسطورة الثعلب الذهبي'**
+  String get hubRankLegendMale;
+
+  /// No description provided for @hubRankAchieverFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثعلبة الإنجاز المتألقة'**
+  String get hubRankAchieverFemale;
+
+  /// No description provided for @hubRankAchieverMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثعلب الإنجاز المحترف'**
+  String get hubRankAchieverMale;
+
+  /// No description provided for @hubRankStriverFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثابرة في طريق القمة'**
+  String get hubRankStriverFemale;
+
+  /// No description provided for @hubRankStriverMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثابر في طريق القمة'**
+  String get hubRankStriverMale;
+
+  /// No description provided for @hubRankExplorerFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستكشفة الثعلب'**
+  String get hubRankExplorerFemale;
+
+  /// No description provided for @hubRankExplorerMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستكشف الثعلب'**
+  String get hubRankExplorerMale;
+
+  /// No description provided for @hubBadgeFirstStepTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'البداية القوية'**
+  String get hubBadgeFirstStepTitle;
+
+  /// No description provided for @hubBadgeFirstStepDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل أول جلسة تركيز أو عادة يومية'**
+  String get hubBadgeFirstStepDesc;
+
+  /// No description provided for @hubBadgeFocusMasterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيد التركيز'**
+  String get hubBadgeFocusMasterTitle;
+
+  /// No description provided for @hubBadgeFocusMasterDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجمع 120 دقيقة من التركيز العميق'**
+  String get hubBadgeFocusMasterDesc;
+
+  /// No description provided for @hubBadgeQuranCompanionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيق القرآن'**
+  String get hubBadgeQuranCompanionTitle;
+
+  /// No description provided for @hubBadgeQuranCompanionDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ 20 صفحة من الختمة المباركة'**
+  String get hubBadgeQuranCompanionDesc;
+
+  /// No description provided for @hubBadgeVaultKeeperTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حارس الأسرار'**
+  String get hubBadgeVaultKeeperTitle;
+
+  /// No description provided for @hubBadgeVaultKeeperDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ 3 ملاحظات في الخزنة'**
+  String get hubBadgeVaultKeeperDesc;
+
+  /// No description provided for @hubBadgeStreakTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شعلة الالتزام'**
+  String get hubBadgeStreakTitle;
+
+  /// No description provided for @hubBadgeStreakDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'حافظ على نشاطك لمدة 3 أيام متتالية'**
+  String get hubBadgeStreakDesc;
+
+  /// No description provided for @hubBadgeScholarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طالب متفوق'**
+  String get hubBadgeScholarTitle;
+
+  /// No description provided for @hubBadgeScholarDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف موادك الدراسية وابدأ خطتك'**
+  String get hubBadgeScholarDesc;
+
+  /// No description provided for @hubTagPersonal.
+  ///
+  /// In ar, this message translates to:
+  /// **'شخصي'**
+  String get hubTagPersonal;
+
+  /// No description provided for @hubQuickNoteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة سريعة'**
+  String get hubQuickNoteTitle;
+
+  /// No description provided for @hubFutureMessageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة إلى المستقبل'**
+  String get hubFutureMessageTitle;
+
+  /// No description provided for @adhanSoundHaramName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان الحرم المكي'**
+  String get adhanSoundHaramName;
+
+  /// No description provided for @adhanSoundHaramNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدمج في التطبيق — يعمل بدون إنترنت'**
+  String get adhanSoundHaramNote;
+
+  /// No description provided for @adhanSoundNourMaghribiName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشيخ نور الدين المغربي'**
+  String get adhanSoundNourMaghribiName;
+
+  /// No description provided for @adhanSoundNourMaghribiNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أداء مغربي متميز'**
+  String get adhanSoundNourMaghribiNote;
+
+  /// No description provided for @adhanSoundAbdulBasitName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشيخ عبد الباسط عبد الصمد'**
+  String get adhanSoundAbdulBasitName;
+
+  /// No description provided for @adhanSoundAbdulBasitNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان الكلاسيكي الأصيل'**
+  String get adhanSoundAbdulBasitNote;
+
+  /// No description provided for @adhanSoundMustafaIsmailName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشيخ مصطفى إسماعيل'**
+  String get adhanSoundMustafaIsmailName;
+
+  /// No description provided for @adhanSoundMustafaIsmailNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقامات مصرية عريقة'**
+  String get adhanSoundMustafaIsmailNote;
+
+  /// No description provided for @adhanSoundFajrKuwaitName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان الفجر — الكويت'**
+  String get adhanSoundFajrKuwaitName;
+
+  /// No description provided for @adhanSoundFajrKuwaitNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'نبرة الفجر الكويتية الهادئة'**
+  String get adhanSoundFajrKuwaitNote;
+
+  /// No description provided for @adhanSoundMisharyAfasyName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشيخ مشاري العفاسي'**
+  String get adhanSoundMisharyAfasyName;
+
+  /// No description provided for @adhanSoundMisharyAfasyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان هادئ وعذب'**
+  String get adhanSoundMisharyAfasyNote;
+
+  /// No description provided for @adhanSoundNasserQatamiName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشيخ ناصر القطامي'**
+  String get adhanSoundNasserQatamiName;
+
+  /// No description provided for @adhanSoundNasserQatamiNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'نبرة خاشعة ومميزة'**
+  String get adhanSoundNasserQatamiNote;
+
+  /// No description provided for @adhanSoundFajrEgyptName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان الفجر — مصر'**
+  String get adhanSoundFajrEgyptName;
+
+  /// No description provided for @adhanSoundFajrEgyptNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'نبرة الفجر المصرية الأصيلة'**
+  String get adhanSoundFajrEgyptNote;
+
+  /// No description provided for @adhanSoundHamadDaghreeriName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشيخ حمد الدغريري'**
+  String get adhanSoundHamadDaghreeriName;
+
+  /// No description provided for @adhanSoundHamadDaghreeriNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أداء ندي ومؤثر'**
+  String get adhanSoundHamadDaghreeriNote;
+
+  /// No description provided for @adhanSoundHamzaMajaliName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشيخ حمزة المجالي'**
+  String get adhanSoundHamzaMajaliName;
+
+  /// No description provided for @adhanSoundHamzaMajaliNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت جهوري خاشع'**
+  String get adhanSoundHamzaMajaliNote;
+
+  /// No description provided for @adhanSoundUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت غير معروف: {id}'**
+  String adhanSoundUnknown(String id);
+
+  /// No description provided for @adhanDownloadSizeMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الملف غير مطابق بعد التنزيل ({actual} ≠ {expected})'**
+  String adhanDownloadSizeMismatch(int actual, int expected);
+
+  /// No description provided for @adhanDownloadChecksumMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'بصمة الملف غير مطابقة — اتمسح ونزّله تاني'**
+  String get adhanDownloadChecksumMismatch;
+
+  /// No description provided for @moreCategoryGis.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة و GIS'**
+  String get moreCategoryGis;
+
+  /// No description provided for @moreCategoryTools.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوات عامة'**
+  String get moreCategoryTools;
+
+  /// No description provided for @moreCategoryFaith.
+  ///
+  /// In ar, this message translates to:
+  /// **'إسلاميات'**
+  String get moreCategoryFaith;
+
+  /// No description provided for @moreToolStudentHubTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ركن الطلاب'**
+  String get moreToolStudentHubTitle;
+
+  /// No description provided for @moreToolStudentHubSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهداف، جدول، وحاسبة GPA'**
+  String get moreToolStudentHubSubtitle;
+
+  /// No description provided for @moreToolFocusTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'واحة التركيز'**
+  String get moreToolFocusTitle;
+
+  /// No description provided for @moreToolFocusSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بومودورو وأصوات محيطية'**
+  String get moreToolFocusSubtitle;
+
+  /// No description provided for @moreToolHabitsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متتبع العادات'**
+  String get moreToolHabitsTitle;
+
+  /// No description provided for @moreToolHabitsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مربوط بالقرآن والأذكار والتركيز'**
+  String get moreToolHabitsSubtitle;
+
+  /// No description provided for @moreToolVaultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخزنة'**
+  String get moreToolVaultTitle;
+
+  /// No description provided for @moreToolVaultSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات وصور وملفات وكبسولات — رقم سري واحد'**
+  String get moreToolVaultSubtitle;
+
+  /// No description provided for @moreToolUnitsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة والوحدات'**
+  String get moreToolUnitsTitle;
+
+  /// No description provided for @moreToolUnitsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فدان، قيراط، سهم، هكتار وأكثر'**
+  String get moreToolUnitsSubtitle;
+
+  /// No description provided for @moreToolCoordsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحداثيات GIS'**
+  String get moreToolCoordsTitle;
+
+  /// No description provided for @moreToolCoordsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'درجات عشرية ⇄ درجة/دقيقة/ثانية'**
+  String get moreToolCoordsSubtitle;
+
+  /// No description provided for @moreToolUtmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'UTM ⇄ إحداثيات'**
+  String get moreToolUtmTitle;
+
+  /// No description provided for @moreToolUtmSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'Lat/Lon وUTM على مرجع WGS84'**
+  String get moreToolUtmSubtitle;
+
+  /// No description provided for @moreToolBearingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة والاتجاه'**
+  String get moreToolBearingTitle;
+
+  /// No description provided for @moreToolBearingSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمت، مسافة، واتجاه ربعي'**
+  String get moreToolBearingSubtitle;
+
+  /// No description provided for @moreToolPolygonAreaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة قطعة أرض'**
+  String get moreToolPolygonAreaTitle;
+
+  /// No description provided for @moreToolPolygonAreaSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الإحداثيات: م² وفدان، مشاريع وتصدير CSV/GPX'**
+  String get moreToolPolygonAreaSubtitle;
+
+  /// No description provided for @moreToolLevelingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول الميزانية'**
+  String get moreToolLevelingTitle;
+
+  /// No description provided for @moreToolLevelingSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسيب BS/FS بطريقة HI'**
+  String get moreToolLevelingSubtitle;
+
+  /// No description provided for @moreToolScaleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقياس الرسم'**
+  String get moreToolScaleTitle;
+
+  /// No description provided for @moreToolScaleSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طول ومساحة الخريطة ⇄ الطبيعة'**
+  String get moreToolScaleSubtitle;
+
+  /// No description provided for @moreToolReportProblemTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلّغ عن مشكلة'**
+  String get moreToolReportProblemTitle;
+
+  /// No description provided for @moreToolReportProblemSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اللي حصل وابعت السجل معاه'**
+  String get moreToolReportProblemSubtitle;
+
+  /// No description provided for @moreToolErrorLogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الأخطاء'**
+  String get moreToolErrorLogTitle;
+
+  /// No description provided for @moreToolErrorLogSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الأخطاء على الجهاز ومشاركتها'**
+  String get moreToolErrorLogSubtitle;
+
+  /// No description provided for @moreToolVoiceStudioTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استوديو الصوت'**
+  String get moreToolVoiceStudioTitle;
+
+  /// No description provided for @moreToolVoiceStudioSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل وقص وتصدير'**
+  String get moreToolVoiceStudioSubtitle;
+
+  /// No description provided for @moreToolAgeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاسبة العمر'**
+  String get moreToolAgeTitle;
+
+  /// No description provided for @moreToolAgeSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمرك بالسنة والشهر واليوم'**
+  String get moreToolAgeSubtitle;
+
+  /// No description provided for @moreToolPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمات المرور'**
+  String get moreToolPasswordTitle;
+
+  /// No description provided for @moreToolPasswordSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مولّد كلمات قوية'**
+  String get moreToolPasswordSubtitle;
+
+  /// No description provided for @moreToolTextTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محلل النصوص'**
+  String get moreToolTextTitle;
+
+  /// No description provided for @moreToolTextSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمات وأحرف وزمن القراءة'**
+  String get moreToolTextSubtitle;
+
+  /// No description provided for @moreToolPercentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاسبة النسبة المئوية'**
+  String get moreToolPercentTitle;
+
+  /// No description provided for @moreToolPercentSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'٪ من قيمة، جزء من كل، ونسبة التغيّر'**
+  String get moreToolPercentSubtitle;
+
+  /// No description provided for @moreToolDateDiffTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرق التواريخ'**
+  String get moreToolDateDiffTitle;
+
+  /// No description provided for @moreToolDateDiffSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام بين تاريخين وإضافة أيام لتاريخ'**
+  String get moreToolDateDiffSubtitle;
+
+  /// No description provided for @moreToolQrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشئ رمز QR'**
+  String get moreToolQrTitle;
+
+  /// No description provided for @moreToolQrSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص ورابط وواي فاي وجهة اتصال — على جهازك'**
+  String get moreToolQrSubtitle;
+
+  /// No description provided for @moreToolQrReaderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قارئ رمز QR'**
+  String get moreToolQrReaderTitle;
+
+  /// No description provided for @moreToolQrReaderSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق محتوى رمز وحلّله بأمان قبل فتحه'**
+  String get moreToolQrReaderSubtitle;
+
+  /// No description provided for @moreToolBackupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ الاحتياطي'**
+  String get moreToolBackupTitle;
+
+  /// No description provided for @moreToolBackupSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير واستعادة بياناتك (من غير الخزنة)'**
+  String get moreToolBackupSubtitle;
+
+  /// No description provided for @moreToolZakatTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاسبة الزكاة'**
+  String get moreToolZakatTitle;
+
+  /// No description provided for @moreToolZakatSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النصاب والمبلغ المستحق'**
+  String get moreToolZakatSubtitle;
+
+  /// No description provided for @moreToolAdhkarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار'**
+  String get moreToolAdhkarTitle;
+
+  /// No description provided for @moreToolAdhkarSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصباح والمساء ومختارات من حصن المسلم والمفضلة'**
+  String get moreToolAdhkarSubtitle;
+
+  /// No description provided for @moreToolTasbihTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبحة'**
+  String get moreToolTasbihTitle;
+
+  /// No description provided for @moreToolTasbihSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّاد تسبيح بالاهتزاز'**
+  String get moreToolTasbihSubtitle;
+
+  /// No description provided for @moreToolQiblaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القبلة'**
+  String get moreToolQiblaTitle;
+
+  /// No description provided for @moreToolQiblaSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بوصلة اتجاه القبلة'**
+  String get moreToolQiblaSubtitle;
+
+  /// No description provided for @moreToolQuranTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد القرآن'**
+  String get moreToolQuranTitle;
+
+  /// No description provided for @moreToolQuranSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف والختمة'**
+  String get moreToolQuranSubtitle;
+
+  /// No description provided for @moreHubSettingsTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات والتخصيص والنسخ الاحتياطي'**
+  String get moreHubSettingsTooltip;
+
+  /// No description provided for @moreHubThemeLightTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع الفاتح'**
+  String get moreHubThemeLightTooltip;
+
+  /// No description provided for @moreHubThemeDarkTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع الليلي'**
+  String get moreHubThemeDarkTooltip;
+
+  /// No description provided for @moreHubModulesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'منظومة الإنتاجية والدراسة'**
+  String get moreHubModulesTitle;
+
+  /// No description provided for @moreHubSearchResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتائج البحث'**
+  String get moreHubSearchResults;
+
+  /// No description provided for @moreHubToolbox.
+  ///
+  /// In ar, this message translates to:
+  /// **'صندوق الأدوات'**
+  String get moreHubToolbox;
+
+  /// No description provided for @moreHubNoTool.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أداة بهذا الاسم'**
+  String get moreHubNoTool;
+
+  /// No description provided for @moreHubShareApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة التطبيق'**
+  String get moreHubShareApp;
+
+  /// No description provided for @moreHubShareText.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، الخزنة المشفّرة، المعرض والصوتيات، وأدوات الدراسة والمساحة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://github.com/au7md/thalab/releases/latest'**
+  String get moreHubShareText;
+
+  /// No description provided for @moreHubShareSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق الثعلب'**
+  String get moreHubShareSubject;
+
+  /// No description provided for @moreHubGreetingWithName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{greeting}، {name}'**
+  String moreHubGreetingWithName(String greeting, String name);
+
+  /// No description provided for @moreHubStreakDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} يوم'**
+  String moreHubStreakDays(int count);
+
+  /// No description provided for @moreHubLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى {level}'**
+  String moreHubLevel(int level);
+
+  /// No description provided for @moreHubXpToNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {xp} نقطة للمستوى {level}'**
+  String moreHubXpToNext(int xp, int level);
+
+  /// No description provided for @moreHubMetricHabits.
+  ///
+  /// In ar, this message translates to:
+  /// **'العادات'**
+  String get moreHubMetricHabits;
+
+  /// No description provided for @moreHubMetricFocus.
+  ///
+  /// In ar, this message translates to:
+  /// **'التركيز'**
+  String get moreHubMetricFocus;
+
+  /// No description provided for @moreHubMetricStudy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدراسة'**
+  String get moreHubMetricStudy;
+
+  /// No description provided for @moreHubMetricKhatmah.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختمة'**
+  String get moreHubMetricKhatmah;
+
+  /// No description provided for @moreHubFocusMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done}/{goal}د'**
+  String moreHubFocusMinutes(int done, int goal);
+
+  /// No description provided for @moreHubWeekCommitment.
+  ///
+  /// In ar, this message translates to:
+  /// **'التزامك آخر 7 أيام'**
+  String get moreHubWeekCommitment;
+
+  /// No description provided for @moreHubBadgesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{unlocked}/6 أوسمة'**
+  String moreHubBadgesCount(int unlocked);
+
+  /// No description provided for @moreHubSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن أداة أو قسم...'**
+  String get moreHubSearchHint;
+
+  /// No description provided for @moreHubClearSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح البحث'**
+  String get moreHubClearSearch;
+
+  /// No description provided for @moreHubModuleSubjects.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مواد • {percent}%'**
+  String moreHubModuleSubjects(int count, int percent);
+
+  /// No description provided for @moreHubModuleFocusToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د اليوم'**
+  String moreHubModuleFocusToday(int minutes);
+
+  /// No description provided for @moreHubModuleHabits.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total}'**
+  String moreHubModuleHabits(int done, int total);
+
+  /// No description provided for @moreHubModuleVaultItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} عنصر'**
+  String moreHubModuleVaultItems(int count);
+
+  /// No description provided for @moreHubModuleVaultLegacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} عنصر في النسخة القديمة'**
+  String moreHubModuleVaultLegacy(int count);
+
+  /// No description provided for @globalSearchTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث شامل'**
+  String get globalSearchTitle;
+
+  /// No description provided for @globalSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن أداة أو ذكر أو سورة…'**
+  String get globalSearchHint;
+
+  /// No description provided for @globalSearchEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في كل الثعلب'**
+  String get globalSearchEmptyTitle;
+
+  /// No description provided for @globalSearchEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدوات المزيد، أقسام الأذكار، وسور القرآن — من مكان واحد وبلا تشكيل.'**
+  String get globalSearchEmptySubtitle;
+
+  /// No description provided for @globalSearchNoResultsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج'**
+  String get globalSearchNoResultsTitle;
+
+  /// No description provided for @globalSearchNoResultsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب كلمة أخرى أو جزءًا من الاسم.'**
+  String get globalSearchNoResultsSubtitle;
+
+  /// No description provided for @globalSearchSurahsHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'سور القرآن'**
+  String get globalSearchSurahsHeader;
+
+  /// No description provided for @globalSearchSurahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name}'**
+  String globalSearchSurahTitle(String name);
+
+  /// No description provided for @globalSearchSurahSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{verses} آية • صفحة {page}'**
+  String globalSearchSurahSubtitle(int verses, int page);
+
+  /// No description provided for @globalSearchAdhkarHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار'**
+  String get globalSearchAdhkarHeader;
+
+  /// No description provided for @globalSearchAdhkarCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} ذكرًا'**
+  String globalSearchAdhkarCount(int count);
+
+  /// No description provided for @globalSearchToolsHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدوات والوحدات'**
+  String get globalSearchToolsHeader;
+
+  /// No description provided for @commonSemanticSeparator.
+  ///
+  /// In ar, this message translates to:
+  /// **'، '**
+  String get commonSemanticSeparator;
 }
 
 class _AppLocalizationsDelegate

@@ -79,12 +79,11 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     });
   }
 
-  List<MoreTool> get _tools => MoreRegistry.all
-      .where((t) =>
-          arabicContains(t.title, _query) ||
-          arabicContains(t.subtitle, _query) ||
-          t.keywords.any((k) => arabicContains(k, _query)))
-      .toList();
+  // أدوات السجل تُبحث بالعربية والإنجليزية معًا مهما كانت لغة
+  // الواجهة (MoreTool.matches). عناوين أقسام الأذكار ونصوصها محتوى
+  // ديني يبقى بالعربية ولا يُترجم.
+  List<MoreTool> get _tools =>
+      MoreRegistry.all.where((t) => t.matches(_query)).toList();
 
   List<AdhkarCategory> get _adhkarCats => adhkarCategories()
       .where((c) =>
@@ -96,11 +95,15 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
 
   List<int> get _surahs => [
         for (var s = 1; s <= 114; s++)
-          if (arabicContains(quran.getSurahNameArabic(s), _query)) s,
+          if (arabicContains(quran.getSurahNameArabic(s), _query) ||
+              arabicContains(quran.getSurahNameEnglish(s), _query))
+            s,
       ];
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isEnglish = Localizations.localeOf(context).languageCode == 'en';
     final q = _query.trim();
     final tools = q.isEmpty ? <MoreTool>[] : _tools;
     final cats = q.isEmpty ? <AdhkarCategory>[] : _adhkarCats;
@@ -110,8 +113,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('بحث شامل',
-            style: TextStyle(fontWeight: FontWeight.w900)),
+        title: Text(l10n.globalSearchTitle,
+            style: const TextStyle(fontWeight: FontWeight.w900)),
         centerTitle: true,
       ),
       body: Column(
@@ -122,39 +125,42 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             child: TextField(
               autofocus: true,
               onChanged: (v) => setState(() => _query = v),
-              decoration: const InputDecoration(
-                hintText: 'ابحث عن أداة أو ذكر أو سورة…',
-                prefixIcon: Icon(Icons.search_rounded),
+              decoration: InputDecoration(
+                hintText: l10n.globalSearchHint,
+                prefixIcon: const Icon(Icons.search_rounded),
               ),
             ),
           ),
           Expanded(
             child: q.isEmpty
-                ? const FoxEmptyState(
+                ? FoxEmptyState(
                     mood: FoxMood.studying,
-                    title: 'ابحث في كل الثعلب',
-                    subtitle:
-                        'أدوات المزيد، أقسام الأذكار، وسور القرآن — من مكان واحد وبلا تشكيل.',
+                    title: l10n.globalSearchEmptyTitle,
+                    subtitle: l10n.globalSearchEmptySubtitle,
                   )
                 : empty
-                    ? const FoxEmptyState(
+                    ? FoxEmptyState(
                         mood: FoxMood.sleepy,
-                        title: 'لا نتائج',
-                        subtitle: 'جرّب كلمة أخرى أو جزءًا من الاسم.',
+                        title: l10n.globalSearchNoResultsTitle,
+                        subtitle: l10n.globalSearchNoResultsSubtitle,
                       )
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(
                             ThalabSpacing.xxxl, 0, ThalabSpacing.xxxl, 32),
                         children: [
                           if (surahs.isNotEmpty) ...[
-                            _header('سور القرآن', Icons.menu_book_rounded),
+                            _header(l10n.globalSearchSurahsHeader,
+                                Icons.menu_book_rounded),
                             for (final s in surahs.take(12))
                               _tile(
                                 icon: Icons.auto_stories_rounded,
                                 color: ThalabTheme.foxOrange,
-                                title: 'سورة ${quran.getSurahNameArabic(s)}',
-                                subtitle:
-                                    '${quran.getVerseCount(s)} آية • صفحة ${quran.getSurahPages(s).first}',
+                                title: l10n.globalSearchSurahTitle(isEnglish
+                                    ? quran.getSurahNameEnglish(s)
+                                    : quran.getSurahNameArabic(s)),
+                                subtitle: l10n.globalSearchSurahSubtitle(
+                                    quran.getVerseCount(s),
+                                    quran.getSurahPages(s).first),
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => QuranPageReaderScreen(
@@ -166,13 +172,15 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                               ),
                           ],
                           if (cats.isNotEmpty) ...[
-                            _header('الأذكار', Icons.favorite_rounded),
+                            _header(l10n.globalSearchAdhkarHeader,
+                                Icons.favorite_rounded),
                             for (final c in cats)
                               _tile(
                                 icon: c.icon,
                                 color: c.color,
                                 title: c.title,
-                                subtitle: '${c.items.length} ذكرًا',
+                                subtitle: l10n
+                                    .globalSearchAdhkarCount(c.items.length),
                                 onTap: () => Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (_) => AdhkarReaderScreen(
@@ -186,13 +194,14 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                               ),
                           ],
                           if (tools.isNotEmpty) ...[
-                            _header('الأدوات والوحدات', Icons.handyman_rounded),
+                            _header(l10n.globalSearchToolsHeader,
+                                Icons.handyman_rounded),
                             for (final t in tools)
                               _tile(
                                 icon: t.icon,
                                 color: t.color,
-                                title: t.title,
-                                subtitle: t.subtitle,
+                                title: t.titleFor(l10n),
+                                subtitle: t.subtitleFor(l10n),
                                 // الفتح من البحث استعمال حقيقي: يدخل
                                 // «استخدمتها مؤخرًا» مثل الفتح من «المزيد».
                                 onTap: () {

@@ -1,0 +1,243 @@
+// حارس التوطين (U0): يمنع رجوع عربية صلبة في واجهة الملفات
+// المستخرجة إلى ARB (الأساس المشترك + سجل/مركز «المزيد» + البحث
+// الشامل). أي نص واجهة جديد يروح ARB عربي+إنجليزي معًا.
+//
+// قائمة السماح المقصودة فقط:
+// - كلمات بحث سجل «المزيد» (keywords): عربية وإنجليزية بالتصميم
+//   حتى يعمل البحث باللغتين مهما كانت لغة الواجهة.
+// - نمط تنقيح سجل الأخطاء: أسماء الحقول الحساسة العربية التي
+//   تُحذف من النصوص المسجلة، لا نص واجهة.
+// المحتوى الديني (نصوص الأذكار وعناوين أقسامها وأسماء السور)
+// خارج هذه الملفات أصلًا ولا يُترجم؛ يأتي من ملفات بياناته.
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:thalab_app/core/locale_format.dart';
+import 'package:thalab_app/features/more/more_registry.dart';
+import 'package:thalab_app/l10n/app_localizations.dart';
+
+/// الملفات المستخرجة بالكامل في U0+U1؛ تُضاف إليها ملفات كل
+/// وحدة توطين لاحقة عند استخراجها.
+const _extractedFiles = [
+  'lib/core/locale_format.dart',
+  'lib/core/ui_kit.dart',
+  'lib/core/theme.dart',
+  'lib/core/prayer_settings.dart',
+  'lib/core/prayer_calc.dart',
+  'lib/core/adhan_sounds.dart',
+  'lib/core/error_log.dart',
+  'lib/core/thalab_hub_service.dart',
+  'lib/main.dart',
+  'lib/widgets/floating_nav_bar.dart',
+  'lib/widgets/quick_actions_sheet.dart',
+  'lib/features/more/more_registry.dart',
+  'lib/features/more/more_hub_screen.dart',
+  'lib/features/more/more_hub_widgets.dart',
+  'lib/features/search/global_search_screen.dart',
+];
+
+/// سلاسل عربية مسموحة حرفيًا (انظر الترويسة).
+const _allowlistedLiterals = {
+  // نمط تنقيح الحقول الحساسة في error_log.dart.
+  r'(الرقم السري|كلمة المرور|كلمة السر|رمز التحقق|رمز الدخول)(\s*[:=]?\s*)[^\s،,;]+',
+};
+
+final _arabic = RegExp(r'[\u0600-\u06FF]');
+
+class _Literal {
+  final int offset;
+  final String content;
+  const _Literal(this.offset, this.content);
+}
+
+/// يستخرج محتويات السلاسل النصية من كود Dart متخطيًا التعليقات،
+/// مع التعامل مع السلاسل الخام والثلاثية والتداخل ${...}.
+List<_Literal> _stringLiterals(String src) {
+  final out = <_Literal>[];
+  var i = 0;
+
+  bool isQuote(int at) => at < src.length && (src[at] == "'" || src[at] == '"');
+
+  void scanCode({bool inInterpolation = false}) {
+    var braceDepth = 0;
+    while (i < src.length) {
+      final c = src[i];
+      if (c == '/' && i + 1 < src.length && src[i + 1] == '/') {
+        while (i < src.length && src[i] != '\n') {
+          i++;
+        }
+        continue;
+      }
+      if (c == '/' && i + 1 < src.length && src[i + 1] == '*') {
+        var depth = 1;
+        i += 2;
+        while (i < src.length && depth > 0) {
+          if (src.startsWith('/*', i)) {
+            depth++;
+            i += 2;
+          } else if (src.startsWith('*/', i)) {
+            depth--;
+            i += 2;
+          } else {
+            i++;
+          }
+        }
+        continue;
+      }
+      if (inInterpolation && c == '{') braceDepth++;
+      if (inInterpolation && c == '}') {
+        if (braceDepth == 0) {
+          i++;
+          return;
+        }
+        braceDepth--;
+      }
+      final raw = c == 'r' && isQuote(i + 1);
+      if (raw || isQuote(i)) {
+        final start = i;
+        if (raw) i++;
+        final quote = src[i];
+        final triple = src.startsWith(quote * 3, i);
+        i += triple ? 3 : 1;
+        final buf = StringBuffer();
+        while (i < src.length) {
+          if (!raw && src[i] == r'\') {
+            if (i + 1 < src.length) buf.write(src.substring(i, i + 2));
+            i += 2;
+            continue;
+          }
+          if (!raw && src.startsWith(r'${', i)) {
+            i += 2;
+            scanCode(inInterpolation: true);
+            continue;
+          }
+          if (triple ? src.startsWith(quote * 3, i) : src[i] == quote) {
+            i += triple ? 3 : 1;
+            break;
+          }
+          buf.write(src[i]);
+          i++;
+        }
+        out.add(_Literal(start, buf.toString()));
+        continue;
+      }
+      i++;
+    }
+  }
+
+  scanCode();
+  return out;
+}
+
+/// مديات كتل `keywords: const [...]` (كلمات بحث ثنائية اللغة).
+List<(int, int)> _keywordRanges(String src) {
+  final ranges = <(int, int)>[];
+  for (final m in RegExp(r'keywords:\s*const\s*\[').allMatches(src)) {
+    var depth = 1;
+    var i = m.end;
+    while (i < src.length && depth > 0) {
+      if (src[i] == '[') depth++;
+      if (src[i] == ']') depth--;
+      i++;
+    }
+    ranges.add((m.start, i));
+  }
+  return ranges;
+}
+
+void main() {
+  group('حارس العربية الصلبة في الملفات المستخرجة (U0+U1)', () {
+    for (final path in _extractedFiles) {
+      test(path, () {
+        final src = File(path).readAsStringSync();
+        final ranges = _keywordRanges(src);
+        bool inKeywords(int offset) =>
+            ranges.any((r) => offset >= r.$1 && offset < r.$2);
+        final violations = [
+          for (final lit in _stringLiterals(src))
+            if (_arabic.hasMatch(lit.content) &&
+                !inKeywords(lit.offset) &&
+                !_allowlistedLiterals.contains(lit.content))
+              lit.content,
+        ];
+        expect(violations, isEmpty,
+            reason:
+                'نص عربي صلب في $path — انقله إلى ARB (ar+en): $violations');
+      });
+    }
+
+    test('مطابقة مفاتيح ARB عربي/إنجليزي بلا قيم فارغة', () {
+      Map<String, dynamic> load(String p) =>
+          jsonDecode(File(p).readAsStringSync()) as Map<String, dynamic>;
+      final ar = load('lib/l10n/app_ar.arb');
+      final en = load('lib/l10n/app_en.arb');
+      Set<String> keys(Map<String, dynamic> d) =>
+          d.keys.where((k) => !k.startsWith('@')).toSet();
+      expect(keys(ar), keys(en));
+      for (final k in keys(ar)) {
+        expect((ar[k] as String).trim(), isNotEmpty, reason: 'ar/$k');
+        expect((en[k] as String).trim(), isNotEmpty, reason: 'en/$k');
+      }
+    });
+  });
+
+  group('سجل المزيد ثنائي اللغة', () {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    final en = lookupAppLocalizations(const Locale('en'));
+
+    test('كل أداة لها عنوان ووصف باللغتين، والعربي كما كان', () {
+      for (final t in MoreRegistry.all) {
+        expect(t.titleFor(ar).trim(), isNotEmpty, reason: t.id);
+        expect(t.subtitleFor(ar).trim(), isNotEmpty, reason: t.id);
+        expect(t.titleFor(en).trim(), isNotEmpty, reason: t.id);
+        expect(t.subtitleFor(en).trim(), isNotEmpty, reason: t.id);
+        expect(_arabic.hasMatch(t.titleFor(en)), isFalse, reason: t.id);
+        expect(_arabic.hasMatch(t.subtitleFor(en)), isFalse, reason: t.id);
+      }
+      expect(MoreRegistry.byId('vault')!.titleFor(ar), 'الخزنة');
+      expect(MoreRegistry.byId('vault')!.titleFor(en), 'The vault');
+      expect(MoreCategory.gis.labelFor(ar), 'المساحة و GIS');
+      expect(MoreCategory.faith.labelFor(en), 'Islamic');
+    });
+
+    test('البحث يعمل بالعربية والإنجليزية معًا', () {
+      expect(MoreRegistry.byId('zakat')!.matches('زكاة'), isTrue);
+      expect(MoreRegistry.byId('zakat')!.matches('zakat'), isTrue);
+      expect(MoreRegistry.byId('vault')!.matches('encryption'), isTrue);
+      expect(MoreRegistry.byId('age')!.matches('calculator'), isTrue);
+      expect(MoreRegistry.byId('age')!.matches('عمر'), isTrue);
+      expect(MoreRegistry.byId('age')!.matches('زكاة'), isFalse);
+    });
+  });
+
+  group('مساعدات التاريخ المشتركة', () {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    final en = lookupAppLocalizations(const Locale('en'));
+
+    test('أسماء الأيام والشهور والتحية باللغتين', () {
+      expect(LocaleFormat.weekdayName(ar, DateTime.friday), 'الجمعة');
+      expect(LocaleFormat.weekdayName(en, DateTime.friday), 'Friday');
+      expect(LocaleFormat.monthName(ar, 1), 'يناير');
+      expect(LocaleFormat.monthName(en, 1), 'January');
+      expect(LocaleFormat.hijriMonthName(ar, 9), 'رمضان');
+      expect(LocaleFormat.hijriMonthName(en, 9), 'Ramadan');
+      expect(LocaleFormat.greeting(ar, 9), 'صباح الخير');
+      expect(LocaleFormat.greeting(en, 20), 'Good evening');
+    });
+
+    test('سطر التاريخ العربي مطابق للصيغة الأصلية', () {
+      // 2026-12-13 أحد.
+      final line = LocaleFormat.dateLine(
+        ar,
+        date: DateTime(2026, 12, 13),
+        hijriDay: 3,
+        hijriMonth: 7,
+        hijriYear: 1448,
+      );
+      expect(line, 'الأحد 13 ديسمبر  •  3 رجب 1448 هـ');
+    });
+  });
+}

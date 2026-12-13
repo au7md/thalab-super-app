@@ -4,6 +4,8 @@ import 'dart:async';
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 import '../../core/app_routes.dart';
+import '../../core/arabic_text.dart';
+import '../../l10n/app_localizations.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
@@ -15,50 +17,131 @@ import 'utilities/qr_screen.dart';
 import 'utilities/quick_utilities.dart';
 import '../../core/theme.dart';
 
-/// تصنيفات قسم «المزيد».
+/// تصنيفات قسم «المزيد»؛ الاسم بلغة الواجهة من [labelFor].
 enum MoreCategory {
-  gis('المساحة و GIS', Icons.public_rounded),
-  tools('أدوات عامة', Icons.handyman_rounded),
-  faith('إسلاميات', Icons.mosque_rounded);
+  gis(Icons.public_rounded),
+  tools(Icons.handyman_rounded),
+  faith(Icons.mosque_rounded);
 
-  final String label;
   final IconData icon;
-  const MoreCategory(this.label, this.icon);
+  const MoreCategory(this.icon);
+
+  String labelFor(AppLocalizations l10n) => switch (this) {
+        MoreCategory.gis => l10n.moreCategoryGis,
+        MoreCategory.tools => l10n.moreCategoryTools,
+        MoreCategory.faith => l10n.moreCategoryFaith,
+      };
 }
 
 /// عنصر واحد (أداة أو وحدة كبيرة) في سجل «المزيد».
+///
+/// العنوان والوصف بلغة الواجهة عبر المعرّف الثابت إلى مفاتيح
+/// moreTool* في ARB؛ كلمات البحث عربية وإنجليزية معًا بالتصميم
+/// حتى يعمل البحث باللغتين مهما كانت لغة الواجهة.
 class MoreTool {
   final String id;
-  final String title;
-  final String subtitle;
   final IconData icon;
   final Color color;
   final MoreCategory? category; // null = وحدة كبيرة (Bento)
   final List<String> keywords;
   final FutureOr<void> Function(BuildContext context) open;
 
+  /// عنوان/وصف صريح لأدوات خارج السجل (اختبارات)؛ أدوات السجل
+  /// نفسها بلا تجاوز فتأتي من ARB.
+  final String? _titleOverride;
+  final String? _subtitleOverride;
+
   const MoreTool({
     required this.id,
-    required this.title,
-    required this.subtitle,
+    String? title,
+    String? subtitle,
     required this.icon,
     required this.color,
     required this.open,
     this.category,
     this.keywords = const [],
-  });
+  })  : _titleOverride = title,
+        _subtitleOverride = subtitle;
 
   bool get isModule => category == null;
 
+  String titleFor(AppLocalizations l10n) =>
+      _titleOverride ??
+      switch (id) {
+        'student_hub' => l10n.moreToolStudentHubTitle,
+        'focus' => l10n.moreToolFocusTitle,
+        'habits' => l10n.moreToolHabitsTitle,
+        'vault' => l10n.moreToolVaultTitle,
+        'units' => l10n.moreToolUnitsTitle,
+        'coords' => l10n.moreToolCoordsTitle,
+        'utm' => l10n.moreToolUtmTitle,
+        'bearing' => l10n.moreToolBearingTitle,
+        'polygon_area' => l10n.moreToolPolygonAreaTitle,
+        'leveling' => l10n.moreToolLevelingTitle,
+        'scale' => l10n.moreToolScaleTitle,
+        'report_problem' => l10n.moreToolReportProblemTitle,
+        'error_log' => l10n.moreToolErrorLogTitle,
+        'voice_studio' => l10n.moreToolVoiceStudioTitle,
+        'age' => l10n.moreToolAgeTitle,
+        'password' => l10n.moreToolPasswordTitle,
+        'text' => l10n.moreToolTextTitle,
+        'percent' => l10n.moreToolPercentTitle,
+        'date_diff' => l10n.moreToolDateDiffTitle,
+        'qr' => l10n.moreToolQrTitle,
+        'qr-reader' => l10n.moreToolQrReaderTitle,
+        'backup' => l10n.moreToolBackupTitle,
+        'zakat' => l10n.moreToolZakatTitle,
+        'adhkar' => l10n.moreToolAdhkarTitle,
+        'tasbih' => l10n.moreToolTasbihTitle,
+        'qibla' => l10n.moreToolQiblaTitle,
+        'quran' => l10n.moreToolQuranTitle,
+        _ => id,
+      };
+
+  String subtitleFor(AppLocalizations l10n) =>
+      _subtitleOverride ??
+      switch (id) {
+        'student_hub' => l10n.moreToolStudentHubSubtitle,
+        'focus' => l10n.moreToolFocusSubtitle,
+        'habits' => l10n.moreToolHabitsSubtitle,
+        'vault' => l10n.moreToolVaultSubtitle,
+        'units' => l10n.moreToolUnitsSubtitle,
+        'coords' => l10n.moreToolCoordsSubtitle,
+        'utm' => l10n.moreToolUtmSubtitle,
+        'bearing' => l10n.moreToolBearingSubtitle,
+        'polygon_area' => l10n.moreToolPolygonAreaSubtitle,
+        'leveling' => l10n.moreToolLevelingSubtitle,
+        'scale' => l10n.moreToolScaleSubtitle,
+        'report_problem' => l10n.moreToolReportProblemSubtitle,
+        'error_log' => l10n.moreToolErrorLogSubtitle,
+        'voice_studio' => l10n.moreToolVoiceStudioSubtitle,
+        'age' => l10n.moreToolAgeSubtitle,
+        'password' => l10n.moreToolPasswordSubtitle,
+        'text' => l10n.moreToolTextSubtitle,
+        'percent' => l10n.moreToolPercentSubtitle,
+        'date_diff' => l10n.moreToolDateDiffSubtitle,
+        'qr' => l10n.moreToolQrSubtitle,
+        'qr-reader' => l10n.moreToolQrReaderSubtitle,
+        'backup' => l10n.moreToolBackupSubtitle,
+        'zakat' => l10n.moreToolZakatSubtitle,
+        'adhkar' => l10n.moreToolAdhkarSubtitle,
+        'tasbih' => l10n.moreToolTasbihSubtitle,
+        'qibla' => l10n.moreToolQiblaSubtitle,
+        'quran' => l10n.moreToolQuranSubtitle,
+        _ => '',
+      };
+
+  /// بحث ثنائي اللغة: العنوان والوصف بالعربية والإنجليزية معًا
+  /// (بتطبيع عربي متسامح مع التشكيل) + كلمات البحث باللغتين.
   bool matches(String query) {
-    final q = query.trim().toLowerCase();
-    if (q.isEmpty) {
-      return true;
-    }
-    if (title.toLowerCase().contains(q) || subtitle.toLowerCase().contains(q)) {
-      return true;
-    }
-    return keywords.any((k) => k.toLowerCase().contains(q));
+    if (query.trim().isEmpty) return true;
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    final en = lookupAppLocalizations(const Locale('en'));
+    return arabicContains(titleFor(ar), query) ||
+        arabicContains(subtitleFor(ar), query) ||
+        arabicContains(titleFor(en), query) ||
+        arabicContains(subtitleFor(en), query) ||
+        keywords.any((k) => arabicContains(k, query));
   }
 }
 
@@ -74,17 +157,24 @@ class MoreRegistry {
     // ---------- الوحدات الكبيرة ----------
     MoreTool(
       id: 'student_hub',
-      title: 'ركن الطلاب',
-      subtitle: 'أهداف، جدول، وحاسبة GPA',
       icon: Icons.school_rounded,
       color: ThalabTheme.foxOrange,
-      keywords: const ['دراسة', 'مواد', 'معدل', 'gpa', 'جدول', 'مذاكرة'],
+      keywords: const [
+        'دراسة',
+        'مواد',
+        'معدل',
+        'gpa',
+        'جدول',
+        'مذاكرة',
+        'students',
+        'study',
+        'subjects',
+        'schedule'
+      ],
       open: (c) => AppRoutes.push(c, AppRoute.studentHub),
     ),
     MoreTool(
       id: 'focus',
-      title: 'واحة التركيز',
-      subtitle: 'بومودورو وأصوات محيطية',
       icon: Icons.timer_rounded,
       color: const Color(0xFF0D9488),
       keywords: const ['بومودورو', 'تركيز', 'مؤقت', 'pomodoro', 'timer'],
@@ -92,19 +182,15 @@ class MoreRegistry {
     ),
     MoreTool(
       id: 'habits',
-      title: 'متتبع العادات',
-      subtitle: 'مربوط بالقرآن والأذكار والتركيز',
       icon: Icons.checklist_rounded,
       color: const Color(0xFF2563EB),
-      keywords: const ['عادات', 'مهام', 'التزام', 'habit'],
+      keywords: const ['عادات', 'مهام', 'التزام', 'habit', 'habits', 'tasks'],
       open: (c) => AppRoutes.push(c, AppRoute.habits),
     ),
     // خزنة واحدة فقط: الملاحظات والحسابات والكبسولات من القديمة + الصور
     // والملفات والمجلدات، كلها تحت رقم سري واحد من 6 أرقام.
     MoreTool(
       id: 'vault',
-      title: 'الخزنة',
-      subtitle: 'ملاحظات وصور وملفات وكبسولات — رقم سري واحد',
       icon: Icons.enhanced_encryption_rounded,
       color: const Color(0xFF6D28D9),
       keywords: const [
@@ -120,6 +206,14 @@ class MoreRegistry {
         '6 أرقام',
         'سري',
         'vault',
+        'notes',
+        'accounts',
+        'passwords',
+        'capsule',
+        'files',
+        'folders',
+        'encryption',
+        'secret',
       ],
       open: (c) => AppRoutes.push(c, AppRoute.vault2),
     ),
@@ -127,8 +221,6 @@ class MoreRegistry {
     // ---------- المساحة و GIS ----------
     MoreTool(
       id: 'units',
-      title: 'المساحة والوحدات',
-      subtitle: 'فدان، قيراط، سهم، هكتار وأكثر',
       icon: Icons.square_foot_rounded,
       color: const Color(0xFF16A34A),
       category: MoreCategory.gis,
@@ -140,13 +232,18 @@ class MoreRegistry {
         'تحويل',
         'وحدات',
         'مساحة',
+        'feddan',
+        'qirat',
+        'sahm',
+        'hectare',
+        'convert',
+        'area',
+        'units',
       ],
       open: (c) async => QuickUtilitiesSheet.showUnitConverter(c),
     ),
     MoreTool(
       id: 'coords',
-      title: 'إحداثيات GIS',
-      subtitle: 'درجات عشرية ⇄ درجة/دقيقة/ثانية',
       icon: Icons.explore_rounded,
       color: const Color(0xFF0284C7),
       category: MoreCategory.gis,
@@ -158,14 +255,16 @@ class MoreRegistry {
         'dms',
         'dd',
         'gis',
+        'coordinates',
+        'degrees',
+        'longitude',
+        'latitude',
       ],
       open: (c) async => QuickUtilitiesSheet.showCoordConverter(c),
     ),
 
     MoreTool(
       id: 'utm',
-      title: 'UTM ⇄ إحداثيات',
-      subtitle: 'Lat/Lon وUTM على مرجع WGS84',
       icon: Icons.grid_on_rounded,
       color: const Color(0xFF0E7490),
       category: MoreCategory.gis,
@@ -181,8 +280,6 @@ class MoreRegistry {
     ),
     MoreTool(
       id: 'bearing',
-      title: 'المسافة والاتجاه',
-      subtitle: 'سمت، مسافة، واتجاه ربعي',
       icon: Icons.straighten_rounded,
       color: const Color(0xFF9333EA),
       category: MoreCategory.gis,
@@ -193,13 +290,13 @@ class MoreRegistry {
         'مسافة',
         'اتجاه',
         'traverse',
+        'distance',
+        'direction',
       ],
       open: (c) async => GisTools.showBearingDistance(c),
     ),
     MoreTool(
       id: 'polygon_area',
-      title: 'مساحة قطعة أرض',
-      subtitle: 'من الإحداثيات: م² وفدان، مشاريع وتصدير CSV/GPX',
       icon: Icons.crop_square_rounded,
       color: const Color(0xFF65A30D),
       category: MoreCategory.gis,
@@ -216,13 +313,15 @@ class MoreRegistry {
         'gps',
         'مشروع',
         'تصدير',
+        'land',
+        'parcel',
+        'boundary',
+        'export',
       ],
       open: (c) async => GisTools.showPolygonArea(c),
     ),
     MoreTool(
       id: 'leveling',
-      title: 'جدول الميزانية',
-      subtitle: 'مناسيب BS/FS بطريقة HI',
       icon: Icons.height_rounded,
       color: const Color(0xFFEA580C),
       category: MoreCategory.gis,
@@ -234,35 +333,39 @@ class MoreRegistry {
         'fs',
         'منسوب',
         'ارتفاع',
+        'elevation',
+        'height',
       ],
       open: (c) async => GisTools.showLeveling(c),
     ),
     MoreTool(
       id: 'scale',
-      title: 'مقياس الرسم',
-      subtitle: 'طول ومساحة الخريطة ⇄ الطبيعة',
       icon: Icons.map_rounded,
       color: const Color(0xFF0891B2),
       category: MoreCategory.gis,
-      keywords: const ['مقياس', 'scale', 'خريطة', 'رسم'],
+      keywords: const ['مقياس', 'scale', 'خريطة', 'رسم', 'map', 'drawing'],
       open: (c) async => GisTools.showScale(c),
     ),
 
     // ---------- أدوات عامة ----------
     MoreTool(
       id: 'report_problem',
-      title: 'بلّغ عن مشكلة',
-      subtitle: 'اكتب اللي حصل وابعت السجل معاه',
       icon: Icons.report_problem_rounded,
       color: const Color(0xFFD97706),
       category: MoreCategory.tools,
-      keywords: const ['بلاغ', 'مشكلة', 'شكوى', 'report', 'feedback'],
+      keywords: const [
+        'بلاغ',
+        'مشكلة',
+        'شكوى',
+        'report',
+        'feedback',
+        'problem',
+        'bug report'
+      ],
       open: (c) async => showReportProblemSheet(c),
     ),
     MoreTool(
       id: 'error_log',
-      title: 'سجل الأخطاء',
-      subtitle: 'آخر الأخطاء على الجهاز ومشاركتها',
       icon: Icons.bug_report_rounded,
       color: const Color(0xFFBE123C),
       category: MoreCategory.tools,
@@ -271,48 +374,54 @@ class MoreRegistry {
     ),
     MoreTool(
       id: 'voice_studio',
-      title: 'استوديو الصوت',
-      subtitle: 'تسجيل وقص وتصدير',
       icon: Icons.mic_rounded,
       color: const Color(0xFF0D9488),
       category: MoreCategory.tools,
-      keywords: const ['تسجيل', 'صوت', 'مسجل', 'recorder'],
+      keywords: const [
+        'تسجيل',
+        'صوت',
+        'مسجل',
+        'recorder',
+        'voice',
+        'record',
+        'trim'
+      ],
       open: (c) => _push(c, const MusicStudioScreen(initialTabIndex: 4)),
     ),
     MoreTool(
       id: 'age',
-      title: 'حاسبة العمر',
-      subtitle: 'عمرك بالسنة والشهر واليوم',
       icon: Icons.cake_rounded,
       color: const Color(0xFFD97706),
       category: MoreCategory.tools,
-      keywords: const ['عمر', 'ميلاد', 'تاريخ'],
+      keywords: const ['عمر', 'ميلاد', 'تاريخ', 'age', 'birthday', 'birth'],
       open: (c) async => QuickUtilitiesSheet.showAgeCalculator(c),
     ),
     MoreTool(
       id: 'password',
-      title: 'كلمات المرور',
-      subtitle: 'مولّد كلمات قوية',
       icon: Icons.password_rounded,
       color: const Color(0xFF7C3AED),
       category: MoreCategory.tools,
-      keywords: const ['باسورد', 'password', 'أمان'],
+      keywords: const ['باسورد', 'password', 'أمان', 'generator', 'security'],
       open: (c) async => QuickUtilitiesSheet.showPasswordGenerator(c),
     ),
     MoreTool(
       id: 'text',
-      title: 'محلل النصوص',
-      subtitle: 'كلمات وأحرف وزمن القراءة',
       icon: Icons.text_fields_rounded,
       color: const Color(0xFFDB2777),
       category: MoreCategory.tools,
-      keywords: const ['نص', 'كلمات', 'أحرف'],
+      keywords: const [
+        'نص',
+        'كلمات',
+        'أحرف',
+        'text',
+        'words',
+        'characters',
+        'reading'
+      ],
       open: (c) async => QuickUtilitiesSheet.showTextAnalyzer(c),
     ),
     MoreTool(
       id: 'percent',
-      title: 'حاسبة النسبة المئوية',
-      subtitle: '٪ من قيمة، جزء من كل، ونسبة التغيّر',
       icon: Icons.percent_rounded,
       color: const Color(0xFF0891B2),
       category: MoreCategory.tools,
@@ -321,19 +430,23 @@ class MoreRegistry {
     ),
     MoreTool(
       id: 'date_diff',
-      title: 'فرق التواريخ',
-      subtitle: 'الأيام بين تاريخين وإضافة أيام لتاريخ',
       icon: Icons.date_range_rounded,
       color: const Color(0xFF65A30D),
       category: MoreCategory.tools,
-      keywords: const ['تاريخ', 'فرق', 'أيام', 'موعد', 'date', 'days'],
+      keywords: const [
+        'تاريخ',
+        'فرق',
+        'أيام',
+        'موعد',
+        'date',
+        'days',
+        'difference'
+      ],
       open: (c) async => QuickUtilitiesSheet.showDateDiffCalculator(c),
     ),
 
     MoreTool(
       id: 'qr',
-      title: 'منشئ رمز QR',
-      subtitle: 'نص ورابط وواي فاي وجهة اتصال — على جهازك',
       icon: Icons.qr_code_2_rounded,
       color: const Color(0xFF111827),
       category: MoreCategory.tools,
@@ -353,8 +466,6 @@ class MoreRegistry {
 
     MoreTool(
       id: 'qr-reader',
-      title: 'قارئ رمز QR',
-      subtitle: 'الصق محتوى رمز وحلّله بأمان قبل فتحه',
       icon: Icons.qr_code_scanner_rounded,
       color: const Color(0xFF374151),
       category: MoreCategory.tools,
@@ -376,20 +487,25 @@ class MoreRegistry {
     ),
     MoreTool(
       id: 'backup',
-      title: 'النسخ الاحتياطي',
-      subtitle: 'تصدير واستعادة بياناتك (من غير الخزنة)',
       icon: Icons.cloud_sync_rounded,
       color: const Color(0xFF0284C7),
       category: MoreCategory.tools,
-      keywords: const ['نسخ', 'احتياطي', 'استعادة', 'backup', 'json', 'تصدير'],
+      keywords: const [
+        'نسخ',
+        'احتياطي',
+        'استعادة',
+        'backup',
+        'json',
+        'تصدير',
+        'export',
+        'restore'
+      ],
       open: (c) => AppRoutes.push(c, AppRoute.backup),
     ),
 
     // ---------- إسلاميات ----------
     MoreTool(
       id: 'zakat',
-      title: 'حاسبة الزكاة',
-      subtitle: 'النصاب والمبلغ المستحق',
       icon: Icons.volunteer_activism_rounded,
       color: const Color(0xFF0F766E),
       category: MoreCategory.faith,
@@ -407,42 +523,69 @@ class MoreRegistry {
     ),
     MoreTool(
       id: 'adhkar',
-      title: 'الأذكار',
-      subtitle: 'الصباح والمساء ومختارات من حصن المسلم والمفضلة',
       icon: Icons.auto_stories_rounded,
       color: const Color(0xFFB45309),
       category: MoreCategory.faith,
-      keywords: const ['أذكار', 'صباح', 'مساء', 'دعاء', 'حصن', 'مفضلة'],
+      keywords: const [
+        'أذكار',
+        'صباح',
+        'مساء',
+        'دعاء',
+        'حصن',
+        'مفضلة',
+        'adhkar',
+        'morning',
+        'evening',
+        'dua'
+      ],
       open: (c) => AppRoutes.push(c, AppRoute.adhkar),
     ),
     MoreTool(
       id: 'tasbih',
-      title: 'السبحة',
-      subtitle: 'عدّاد تسبيح بالاهتزاز',
       icon: Icons.fingerprint_rounded,
       color: const Color(0xFF4F46E5),
       category: MoreCategory.faith,
-      keywords: const ['تسبيح', 'سبحة', 'ذكر'],
+      keywords: const [
+        'تسبيح',
+        'سبحة',
+        'ذكر',
+        'tasbih',
+        'tasbeeh',
+        'counter',
+        'dhikr'
+      ],
       open: (c) => AppRoutes.push(c, AppRoute.tasbih),
     ),
     MoreTool(
       id: 'qibla',
-      title: 'القبلة',
-      subtitle: 'بوصلة اتجاه القبلة',
       icon: Icons.navigation_rounded,
       color: const Color(0xFF0369A1),
       category: MoreCategory.faith,
-      keywords: const ['قبلة', 'بوصلة', 'اتجاه'],
+      keywords: const [
+        'قبلة',
+        'بوصلة',
+        'اتجاه',
+        'qibla',
+        'compass',
+        'direction'
+      ],
       open: (c) => AppRoutes.push(c, AppRoute.qibla),
     ),
     MoreTool(
       id: 'quran',
-      title: 'ورد القرآن',
-      subtitle: 'المصحف والختمة',
       icon: Icons.menu_book_rounded,
       color: const Color(0xFF15803D),
       category: MoreCategory.faith,
-      keywords: const ['قرآن', 'مصحف', 'ختمة', 'ورد'],
+      keywords: const [
+        'قرآن',
+        'مصحف',
+        'ختمة',
+        'ورد',
+        'quran',
+        'mushaf',
+        'khatmah',
+        'wird'
+      ],
       open: (c) => AppRoutes.push(c, AppRoute.quran),
     ),
   ];

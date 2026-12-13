@@ -35,7 +35,7 @@ void main() {
   test('مصادر البحث الشامل موجودة: أدوات وأقسام أذكار', () {
     expect(MoreRegistry.all.length, greaterThan(15));
     expect(
-      MoreRegistry.all.any((t) => arabicContains(t.title, 'زكاة')),
+      MoreRegistry.all.any((t) => t.matches('زكاة')),
       isTrue,
     );
     expect(

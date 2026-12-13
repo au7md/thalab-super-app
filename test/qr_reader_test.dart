@@ -233,7 +233,8 @@ void main() {
   test('مسجل في المزيد وقابل للبحث', () {
     final tool = MoreRegistry.byId('qr-reader');
     expect(tool, isNotNull);
-    expect(tool!.title, contains('QR'));
+    expect(tool!.titleFor(lookupAppLocalizations(const Locale('ar'))),
+        contains('QR'));
     expect(tool.category, MoreCategory.tools);
     expect(tool.matches('qr'), isTrue);
     expect(tool.matches('قارئ'), isTrue);

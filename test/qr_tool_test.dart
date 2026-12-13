@@ -246,10 +246,11 @@ void main() {
   test('مسجلة في المزيد وقابلة للبحث بالعربية والإنجليزية', () {
     final tool = MoreRegistry.byId('qr');
     expect(tool, isNotNull);
-    expect(tool!.title, contains('QR'));
+    expect(tool!.titleFor(lookupAppLocalizations(const Locale('ar'))),
+        contains('QR'));
     expect(tool.category, MoreCategory.tools);
     expect(
-      MoreRegistry.all.any((t) => arabicContains(t.title, 'منشئ')),
+      MoreRegistry.all.any((t) => t.matches('منشئ')),
       isTrue,
     );
     expect(tool.keywords.any((k) => arabicContains(k, 'واي فاي')), isTrue);

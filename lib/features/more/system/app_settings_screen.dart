@@ -160,39 +160,14 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   /// تسميات موضعية لما يظهر داخل الإعدادات من بيانات النواة (أسماء الصلوات
   /// وطرق الحساب وألوان الثيم): القيم المخزنة مفاتيح ثابتة، والعرض من ARB،
   /// وأي مفتاح مستقبلي غير معروف يرجع لتسميته العربية الأصلية.
-  String _prayerLabel(AppLocalizations l10n, String key) => switch (key) {
-        'fajr' => l10n.prayerFajr,
-        'sunrise' => l10n.prayerSunrise,
-        'dhuhr' => l10n.prayerDhuhr,
-        'asr' => l10n.prayerAsr,
-        'maghrib' => l10n.prayerMaghrib,
-        'isha' => l10n.prayerIsha,
-        _ => PrayerSettings.labelFor(key),
-      };
+  String _prayerLabel(AppLocalizations l10n, String key) =>
+      PrayerSettings.labelFor(l10n, key);
 
-  String _methodLabel(AppLocalizations l10n, String value, String fallback) =>
-      switch (value) {
-        '' => l10n.methodAuto,
-        'egyptian' => l10n.methodEgyptian,
-        'ummalqura' => l10n.methodUmmAlQura,
-        'muslimworldleague' => l10n.methodMuslimWorldLeague,
-        'karachi' => l10n.methodKarachi,
-        'dubai' => l10n.methodDubai,
-        'kuwait' => l10n.methodKuwait,
-        'qatar' => l10n.methodQatar,
-        'turkey' => l10n.methodTurkey,
-        'northamerica' => l10n.methodNorthAmerica,
-        _ => fallback,
-      };
+  String _methodLabel(AppLocalizations l10n, String value) =>
+      PrayerSettings.methodLabelFor(l10n, value);
 
   String _accentLabel(AppLocalizations l10n, ThalabAccentPreset preset) =>
-      switch (preset) {
-        ThalabAccentPreset.foxOrange => l10n.accentFoxOrange,
-        ThalabAccentPreset.royalBlue => l10n.accentRoyalBlue,
-        ThalabAccentPreset.emerald => l10n.accentEmerald,
-        ThalabAccentPreset.amethyst => l10n.accentAmethyst,
-        ThalabAccentPreset.crimson => l10n.accentCrimson,
-      };
+      preset.labelFor(l10n);
 
   /// اختيار اللغة (تجريبي): الإنجليزية تغطي الترحيب والإعدادات فقط حاليًا،
   /// والتنبيه تحت الاختيار يقول ذلك صراحة حتى لا يفاجأ المستخدم بباقي
@@ -334,13 +309,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     await RafiqNotificationsService.instance.resyncFromSavedLocation();
   }
 
-  String _asrMadhabLabel(
-          AppLocalizations l10n, String value, String fallback) =>
-      switch (value) {
-        'shafi' => l10n.asrMadhabShafi,
-        'hanafi' => l10n.asrMadhabHanafi,
-        _ => fallback,
-      };
+  String _asrMadhabLabel(AppLocalizations l10n, String value) =>
+      PrayerSettings.madhabLabelFor(l10n, value);
 
   List<Widget> _prayerSettingsTiles() {
     final l10n = AppLocalizations.of(context);
@@ -361,9 +331,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           items: [
             for (final m in PrayerSettings.methods)
               DropdownMenuItem(
-                value: m.$1,
+                value: m,
                 child: Text(
-                  _methodLabel(l10n, m.$1, m.$2),
+                  _methodLabel(l10n, m),
                   style: const TextStyle(fontSize: 13),
                 ),
               ),
@@ -389,8 +359,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           items: [
             for (final m in PrayerSettings.asrMadhabs)
               DropdownMenuItem(
-                  value: m.$1,
-                  child: Text(_asrMadhabLabel(l10n, m.$1, m.$2),
+                  value: m,
+                  child: Text(_asrMadhabLabel(l10n, m),
                       style: const TextStyle(fontSize: 13))),
           ],
           onChanged: (v) {

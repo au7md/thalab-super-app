@@ -123,12 +123,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'كل إذن له سبب واضح، ويمكنك تغييره لاحقاً من «تشخيص الأذان».';
 
   @override
-  String get onboardingEnableAllDone => 'كل الأساسيات مفعّلة';
-
-  @override
-  String get onboardingEnableAll => 'تفعيل الأساسيات دفعة واحدة';
-
-  @override
   String get onboardingPermNotificationsTitle => 'الإشعارات';
 
   @override
@@ -252,9 +246,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsOffsetMore => 'دقيقة أكثر';
-
-  @override
-  String get settingsBackupGroup => 'النسخ الاحتياطي والبيانات';
 
   @override
   String get settingsBackupTitle => 'النسخ الاحتياطي والاستعادة';
@@ -886,9 +877,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qrDeleteEntry => 'حذف من السجل';
 
   @override
-  String get qrReuseEntry => 'استخدام هذا الرمز';
-
-  @override
   String qrCharsCount(String count) {
     return '$count حرف';
   }
@@ -1006,9 +994,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String qiblaDialSemantics(String angle, String direction) {
     return 'بوصلة القبلة: زاوية القبلة $angle درجة نحو $direction';
   }
-
-  @override
-  String get recorderChapters => 'فصول التسجيل';
 
   @override
   String recorderChapterAt(String time) {
@@ -2031,9 +2016,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get galleryTrashTitle => 'سلة المحذوفات';
 
   @override
-  String get galleryTrashTooltip => 'فتح سلة المحذوفات';
-
-  @override
   String get galleryTrashEmptyTitle => 'السلة فارغة';
 
   @override
@@ -2382,9 +2364,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifPermEnable => 'تفعيل';
-
-  @override
-  String get notifPermOpenSettings => 'فتح الإعدادات';
 
   @override
   String get notifExactTitle => 'دقة التذكيرات';
@@ -3539,9 +3518,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'عادات القرآن والأذكار والتركيز تكتمل تلقائيًا عند فعلها فعلًا من أقسامها. لا تذكيرات مجدولة للعادات حاليًا.';
 
   @override
-  String get commonCopyResult => 'نسخ النتيجة';
-
-  @override
   String get gisUtmTitle => 'UTM ⇄ إحداثيات جغرافية';
 
   @override
@@ -4191,9 +4167,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickTextTitle => 'محلل النصوص';
 
   @override
-  String get quickZakatTitle => 'حاسبة الزكاة';
-
-  @override
   String get quickPercentTitle => 'حاسبة النسبة المئوية';
 
   @override
@@ -4240,9 +4213,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dateEndLabel => 'التاريخ الثاني';
-
-  @override
-  String get datePick => 'اضغط للاختيار';
 
   @override
   String get dateDiffResult => 'الفرق بين التاريخين';
@@ -4765,9 +4735,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get qrReaderDeleteEntry => 'حذف من السجل';
-
-  @override
-  String get qrReaderReuseEntry => 'تحليل هذه القراءة مجددًا';
 
   @override
   String qrReaderResultSemantics(String kind, String title) {
@@ -5608,4 +5575,632 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get adhkarHisnAttribution =>
       'مختارات من «حصن المسلم من أذكار الكتاب والسنة» لسعيد بن علي بن وهف القحطاني — ليست الكتاب كاملًا';
+
+  @override
+  String get commonWeekdayMon => 'الإثنين';
+
+  @override
+  String get commonWeekdayTue => 'الثلاثاء';
+
+  @override
+  String get commonWeekdayWed => 'الأربعاء';
+
+  @override
+  String get commonWeekdayThu => 'الخميس';
+
+  @override
+  String get commonWeekdayFri => 'الجمعة';
+
+  @override
+  String get commonWeekdaySat => 'السبت';
+
+  @override
+  String get commonWeekdaySun => 'الأحد';
+
+  @override
+  String get commonMonthJan => 'يناير';
+
+  @override
+  String get commonMonthFeb => 'فبراير';
+
+  @override
+  String get commonMonthMar => 'مارس';
+
+  @override
+  String get commonMonthApr => 'أبريل';
+
+  @override
+  String get commonMonthMay => 'مايو';
+
+  @override
+  String get commonMonthJun => 'يونيو';
+
+  @override
+  String get commonMonthJul => 'يوليو';
+
+  @override
+  String get commonMonthAug => 'أغسطس';
+
+  @override
+  String get commonMonthSep => 'سبتمبر';
+
+  @override
+  String get commonMonthOct => 'أكتوبر';
+
+  @override
+  String get commonMonthNov => 'نوفمبر';
+
+  @override
+  String get commonMonthDec => 'ديسمبر';
+
+  @override
+  String get commonHijriMonthMuharram => 'محرم';
+
+  @override
+  String get commonHijriMonthSafar => 'صفر';
+
+  @override
+  String get commonHijriMonthRabiAlAwwal => 'ربيع الأول';
+
+  @override
+  String get commonHijriMonthRabiAlAkhir => 'ربيع الآخر';
+
+  @override
+  String get commonHijriMonthJumadaAlUla => 'جمادى الأولى';
+
+  @override
+  String get commonHijriMonthJumadaAlAkhirah => 'جمادى الآخرة';
+
+  @override
+  String get commonHijriMonthRajab => 'رجب';
+
+  @override
+  String get commonHijriMonthShaban => 'شعبان';
+
+  @override
+  String get commonHijriMonthRamadan => 'رمضان';
+
+  @override
+  String get commonHijriMonthShawwal => 'شوال';
+
+  @override
+  String get commonHijriMonthDhuAlQadah => 'ذو القعدة';
+
+  @override
+  String get commonHijriMonthDhuAlHijjah => 'ذو الحجة';
+
+  @override
+  String get commonDayLetterMon => 'ن';
+
+  @override
+  String get commonDayLetterTue => 'ث';
+
+  @override
+  String get commonDayLetterWed => 'ر';
+
+  @override
+  String get commonDayLetterThu => 'خ';
+
+  @override
+  String get commonDayLetterFri => 'ج';
+
+  @override
+  String get commonDayLetterSat => 'س';
+
+  @override
+  String get commonDayLetterSun => 'ح';
+
+  @override
+  String get commonGreetingNight => 'ليلة سعيدة';
+
+  @override
+  String get commonGreetingMorning => 'صباح الخير';
+
+  @override
+  String get commonGreetingDay => 'نهارك سعيد';
+
+  @override
+  String get commonGreetingEvening => 'مساء الخير';
+
+  @override
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear) {
+    return '$weekday $day $month  •  $hijriDay $hijriMonth $hijriYear هـ';
+  }
+
+  @override
+  String get commonErrorTitle => 'حدث خطأ';
+
+  @override
+  String get commonRetry => 'إعادة المحاولة';
+
+  @override
+  String get commonAll => 'الكل';
+
+  @override
+  String get hubDefaultBio => 'أسعى للإنجاز والالتزام يوماً بعد يوم';
+
+  @override
+  String get hubDefaultFaculty => 'طالب ومجتهد في الثعلب';
+
+  @override
+  String get hubDefaultHabitAdhkar => 'أذكار الصباح والمساء';
+
+  @override
+  String get hubDefaultHabitQuran => 'قراءة ورد القرآن اليومي';
+
+  @override
+  String get hubDefaultHabitFocus => 'جلسة تركيز بومودورو';
+
+  @override
+  String get hubRankLegendFemale => 'أسطورة الثعلب الذهبية';
+
+  @override
+  String get hubRankLegendMale => 'أسطورة الثعلب الذهبي';
+
+  @override
+  String get hubRankAchieverFemale => 'ثعلبة الإنجاز المتألقة';
+
+  @override
+  String get hubRankAchieverMale => 'ثعلب الإنجاز المحترف';
+
+  @override
+  String get hubRankStriverFemale => 'مثابرة في طريق القمة';
+
+  @override
+  String get hubRankStriverMale => 'مثابر في طريق القمة';
+
+  @override
+  String get hubRankExplorerFemale => 'مستكشفة الثعلب';
+
+  @override
+  String get hubRankExplorerMale => 'مستكشف الثعلب';
+
+  @override
+  String get hubBadgeFirstStepTitle => 'البداية القوية';
+
+  @override
+  String get hubBadgeFirstStepDesc => 'أكمل أول جلسة تركيز أو عادة يومية';
+
+  @override
+  String get hubBadgeFocusMasterTitle => 'سيد التركيز';
+
+  @override
+  String get hubBadgeFocusMasterDesc => 'اجمع 120 دقيقة من التركيز العميق';
+
+  @override
+  String get hubBadgeQuranCompanionTitle => 'رفيق القرآن';
+
+  @override
+  String get hubBadgeQuranCompanionDesc => 'اقرأ 20 صفحة من الختمة المباركة';
+
+  @override
+  String get hubBadgeVaultKeeperTitle => 'حارس الأسرار';
+
+  @override
+  String get hubBadgeVaultKeeperDesc => 'احفظ 3 ملاحظات في الخزنة';
+
+  @override
+  String get hubBadgeStreakTitle => 'شعلة الالتزام';
+
+  @override
+  String get hubBadgeStreakDesc => 'حافظ على نشاطك لمدة 3 أيام متتالية';
+
+  @override
+  String get hubBadgeScholarTitle => 'طالب متفوق';
+
+  @override
+  String get hubBadgeScholarDesc => 'أضف موادك الدراسية وابدأ خطتك';
+
+  @override
+  String get hubTagPersonal => 'شخصي';
+
+  @override
+  String get hubQuickNoteTitle => 'ملاحظة سريعة';
+
+  @override
+  String get hubFutureMessageTitle => 'رسالة إلى المستقبل';
+
+  @override
+  String get adhanSoundHaramName => 'أذان الحرم المكي';
+
+  @override
+  String get adhanSoundHaramNote => 'مدمج في التطبيق — يعمل بدون إنترنت';
+
+  @override
+  String get adhanSoundNourMaghribiName => 'الشيخ نور الدين المغربي';
+
+  @override
+  String get adhanSoundNourMaghribiNote => 'أداء مغربي متميز';
+
+  @override
+  String get adhanSoundAbdulBasitName => 'الشيخ عبد الباسط عبد الصمد';
+
+  @override
+  String get adhanSoundAbdulBasitNote => 'الأذان الكلاسيكي الأصيل';
+
+  @override
+  String get adhanSoundMustafaIsmailName => 'الشيخ مصطفى إسماعيل';
+
+  @override
+  String get adhanSoundMustafaIsmailNote => 'مقامات مصرية عريقة';
+
+  @override
+  String get adhanSoundFajrKuwaitName => 'أذان الفجر — الكويت';
+
+  @override
+  String get adhanSoundFajrKuwaitNote => 'نبرة الفجر الكويتية الهادئة';
+
+  @override
+  String get adhanSoundMisharyAfasyName => 'الشيخ مشاري العفاسي';
+
+  @override
+  String get adhanSoundMisharyAfasyNote => 'أذان هادئ وعذب';
+
+  @override
+  String get adhanSoundNasserQatamiName => 'الشيخ ناصر القطامي';
+
+  @override
+  String get adhanSoundNasserQatamiNote => 'نبرة خاشعة ومميزة';
+
+  @override
+  String get adhanSoundFajrEgyptName => 'أذان الفجر — مصر';
+
+  @override
+  String get adhanSoundFajrEgyptNote => 'نبرة الفجر المصرية الأصيلة';
+
+  @override
+  String get adhanSoundHamadDaghreeriName => 'الشيخ حمد الدغريري';
+
+  @override
+  String get adhanSoundHamadDaghreeriNote => 'أداء ندي ومؤثر';
+
+  @override
+  String get adhanSoundHamzaMajaliName => 'الشيخ حمزة المجالي';
+
+  @override
+  String get adhanSoundHamzaMajaliNote => 'صوت جهوري خاشع';
+
+  @override
+  String adhanSoundUnknown(String id) {
+    return 'صوت غير معروف: $id';
+  }
+
+  @override
+  String adhanDownloadSizeMismatch(int actual, int expected) {
+    return 'حجم الملف غير مطابق بعد التنزيل ($actual ≠ $expected)';
+  }
+
+  @override
+  String get adhanDownloadChecksumMismatch =>
+      'بصمة الملف غير مطابقة — اتمسح ونزّله تاني';
+
+  @override
+  String get moreCategoryGis => 'المساحة و GIS';
+
+  @override
+  String get moreCategoryTools => 'أدوات عامة';
+
+  @override
+  String get moreCategoryFaith => 'إسلاميات';
+
+  @override
+  String get moreToolStudentHubTitle => 'ركن الطلاب';
+
+  @override
+  String get moreToolStudentHubSubtitle => 'أهداف، جدول، وحاسبة GPA';
+
+  @override
+  String get moreToolFocusTitle => 'واحة التركيز';
+
+  @override
+  String get moreToolFocusSubtitle => 'بومودورو وأصوات محيطية';
+
+  @override
+  String get moreToolHabitsTitle => 'متتبع العادات';
+
+  @override
+  String get moreToolHabitsSubtitle => 'مربوط بالقرآن والأذكار والتركيز';
+
+  @override
+  String get moreToolVaultTitle => 'الخزنة';
+
+  @override
+  String get moreToolVaultSubtitle =>
+      'ملاحظات وصور وملفات وكبسولات — رقم سري واحد';
+
+  @override
+  String get moreToolUnitsTitle => 'المساحة والوحدات';
+
+  @override
+  String get moreToolUnitsSubtitle => 'فدان، قيراط، سهم، هكتار وأكثر';
+
+  @override
+  String get moreToolCoordsTitle => 'إحداثيات GIS';
+
+  @override
+  String get moreToolCoordsSubtitle => 'درجات عشرية ⇄ درجة/دقيقة/ثانية';
+
+  @override
+  String get moreToolUtmTitle => 'UTM ⇄ إحداثيات';
+
+  @override
+  String get moreToolUtmSubtitle => 'Lat/Lon وUTM على مرجع WGS84';
+
+  @override
+  String get moreToolBearingTitle => 'المسافة والاتجاه';
+
+  @override
+  String get moreToolBearingSubtitle => 'سمت، مسافة، واتجاه ربعي';
+
+  @override
+  String get moreToolPolygonAreaTitle => 'مساحة قطعة أرض';
+
+  @override
+  String get moreToolPolygonAreaSubtitle =>
+      'من الإحداثيات: م² وفدان، مشاريع وتصدير CSV/GPX';
+
+  @override
+  String get moreToolLevelingTitle => 'جدول الميزانية';
+
+  @override
+  String get moreToolLevelingSubtitle => 'مناسيب BS/FS بطريقة HI';
+
+  @override
+  String get moreToolScaleTitle => 'مقياس الرسم';
+
+  @override
+  String get moreToolScaleSubtitle => 'طول ومساحة الخريطة ⇄ الطبيعة';
+
+  @override
+  String get moreToolReportProblemTitle => 'بلّغ عن مشكلة';
+
+  @override
+  String get moreToolReportProblemSubtitle => 'اكتب اللي حصل وابعت السجل معاه';
+
+  @override
+  String get moreToolErrorLogTitle => 'سجل الأخطاء';
+
+  @override
+  String get moreToolErrorLogSubtitle => 'آخر الأخطاء على الجهاز ومشاركتها';
+
+  @override
+  String get moreToolVoiceStudioTitle => 'استوديو الصوت';
+
+  @override
+  String get moreToolVoiceStudioSubtitle => 'تسجيل وقص وتصدير';
+
+  @override
+  String get moreToolAgeTitle => 'حاسبة العمر';
+
+  @override
+  String get moreToolAgeSubtitle => 'عمرك بالسنة والشهر واليوم';
+
+  @override
+  String get moreToolPasswordTitle => 'كلمات المرور';
+
+  @override
+  String get moreToolPasswordSubtitle => 'مولّد كلمات قوية';
+
+  @override
+  String get moreToolTextTitle => 'محلل النصوص';
+
+  @override
+  String get moreToolTextSubtitle => 'كلمات وأحرف وزمن القراءة';
+
+  @override
+  String get moreToolPercentTitle => 'حاسبة النسبة المئوية';
+
+  @override
+  String get moreToolPercentSubtitle => '٪ من قيمة، جزء من كل، ونسبة التغيّر';
+
+  @override
+  String get moreToolDateDiffTitle => 'فرق التواريخ';
+
+  @override
+  String get moreToolDateDiffSubtitle =>
+      'الأيام بين تاريخين وإضافة أيام لتاريخ';
+
+  @override
+  String get moreToolQrTitle => 'منشئ رمز QR';
+
+  @override
+  String get moreToolQrSubtitle => 'نص ورابط وواي فاي وجهة اتصال — على جهازك';
+
+  @override
+  String get moreToolQrReaderTitle => 'قارئ رمز QR';
+
+  @override
+  String get moreToolQrReaderSubtitle => 'الصق محتوى رمز وحلّله بأمان قبل فتحه';
+
+  @override
+  String get moreToolBackupTitle => 'النسخ الاحتياطي';
+
+  @override
+  String get moreToolBackupSubtitle => 'تصدير واستعادة بياناتك (من غير الخزنة)';
+
+  @override
+  String get moreToolZakatTitle => 'حاسبة الزكاة';
+
+  @override
+  String get moreToolZakatSubtitle => 'النصاب والمبلغ المستحق';
+
+  @override
+  String get moreToolAdhkarTitle => 'الأذكار';
+
+  @override
+  String get moreToolAdhkarSubtitle =>
+      'الصباح والمساء ومختارات من حصن المسلم والمفضلة';
+
+  @override
+  String get moreToolTasbihTitle => 'السبحة';
+
+  @override
+  String get moreToolTasbihSubtitle => 'عدّاد تسبيح بالاهتزاز';
+
+  @override
+  String get moreToolQiblaTitle => 'القبلة';
+
+  @override
+  String get moreToolQiblaSubtitle => 'بوصلة اتجاه القبلة';
+
+  @override
+  String get moreToolQuranTitle => 'ورد القرآن';
+
+  @override
+  String get moreToolQuranSubtitle => 'المصحف والختمة';
+
+  @override
+  String get moreHubSettingsTooltip => 'الإعدادات والتخصيص والنسخ الاحتياطي';
+
+  @override
+  String get moreHubThemeLightTooltip => 'الوضع الفاتح';
+
+  @override
+  String get moreHubThemeDarkTooltip => 'الوضع الليلي';
+
+  @override
+  String get moreHubModulesTitle => 'منظومة الإنتاجية والدراسة';
+
+  @override
+  String get moreHubSearchResults => 'نتائج البحث';
+
+  @override
+  String get moreHubToolbox => 'صندوق الأدوات';
+
+  @override
+  String get moreHubNoTool => 'لا توجد أداة بهذا الاسم';
+
+  @override
+  String get moreHubShareApp => 'مشاركة التطبيق';
+
+  @override
+  String get moreHubShareText =>
+      'الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، الخزنة المشفّرة، المعرض والصوتيات، وأدوات الدراسة والمساحة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://github.com/au7md/thalab/releases/latest';
+
+  @override
+  String get moreHubShareSubject => 'تطبيق الثعلب';
+
+  @override
+  String moreHubGreetingWithName(String greeting, String name) {
+    return '$greeting، $name';
+  }
+
+  @override
+  String moreHubStreakDays(int count) {
+    return '$count يوم';
+  }
+
+  @override
+  String moreHubLevel(int level) {
+    return 'مستوى $level';
+  }
+
+  @override
+  String moreHubXpToNext(int xp, int level) {
+    return 'متبقي $xp نقطة للمستوى $level';
+  }
+
+  @override
+  String get moreHubMetricHabits => 'العادات';
+
+  @override
+  String get moreHubMetricFocus => 'التركيز';
+
+  @override
+  String get moreHubMetricStudy => 'الدراسة';
+
+  @override
+  String get moreHubMetricKhatmah => 'الختمة';
+
+  @override
+  String moreHubFocusMinutes(int done, int goal) {
+    return '$done/$goalد';
+  }
+
+  @override
+  String get moreHubWeekCommitment => 'التزامك آخر 7 أيام';
+
+  @override
+  String moreHubBadgesCount(int unlocked) {
+    return '$unlocked/6 أوسمة';
+  }
+
+  @override
+  String get moreHubSearchHint => 'ابحث عن أداة أو قسم...';
+
+  @override
+  String get moreHubClearSearch => 'مسح البحث';
+
+  @override
+  String moreHubModuleSubjects(int count, int percent) {
+    return '$count مواد • $percent%';
+  }
+
+  @override
+  String moreHubModuleFocusToday(int minutes) {
+    return '$minutes د اليوم';
+  }
+
+  @override
+  String moreHubModuleHabits(int done, int total) {
+    return '$done من $total';
+  }
+
+  @override
+  String moreHubModuleVaultItems(int count) {
+    return '$count عنصر';
+  }
+
+  @override
+  String moreHubModuleVaultLegacy(int count) {
+    return '$count عنصر في النسخة القديمة';
+  }
+
+  @override
+  String get globalSearchTitle => 'بحث شامل';
+
+  @override
+  String get globalSearchHint => 'ابحث عن أداة أو ذكر أو سورة…';
+
+  @override
+  String get globalSearchEmptyTitle => 'ابحث في كل الثعلب';
+
+  @override
+  String get globalSearchEmptySubtitle =>
+      'أدوات المزيد، أقسام الأذكار، وسور القرآن — من مكان واحد وبلا تشكيل.';
+
+  @override
+  String get globalSearchNoResultsTitle => 'لا نتائج';
+
+  @override
+  String get globalSearchNoResultsSubtitle =>
+      'جرّب كلمة أخرى أو جزءًا من الاسم.';
+
+  @override
+  String get globalSearchSurahsHeader => 'سور القرآن';
+
+  @override
+  String globalSearchSurahTitle(String name) {
+    return 'سورة $name';
+  }
+
+  @override
+  String globalSearchSurahSubtitle(int verses, int page) {
+    return '$verses آية • صفحة $page';
+  }
+
+  @override
+  String get globalSearchAdhkarHeader => 'الأذكار';
+
+  @override
+  String globalSearchAdhkarCount(int count) {
+    return '$count ذكرًا';
+  }
+
+  @override
+  String get globalSearchToolsHeader => 'الأدوات والوحدات';
+
+  @override
+  String get commonSemanticSeparator => '، ';
 }

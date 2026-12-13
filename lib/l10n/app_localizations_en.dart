@@ -124,12 +124,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every permission has a clear reason, and you can change it later from “Adhan diagnostics”.';
 
   @override
-  String get onboardingEnableAllDone => 'All the essentials are on';
-
-  @override
-  String get onboardingEnableAll => 'Enable the essentials all at once';
-
-  @override
   String get onboardingPermNotificationsTitle => 'Notifications';
 
   @override
@@ -255,9 +249,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsOffsetMore => 'One minute more';
-
-  @override
-  String get settingsBackupGroup => 'Backup & data';
 
   @override
   String get settingsBackupTitle => 'Backup & restore';
@@ -895,9 +886,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrDeleteEntry => 'Delete from history';
 
   @override
-  String get qrReuseEntry => 'Use this code';
-
-  @override
   String qrCharsCount(String count) {
     return '$count characters';
   }
@@ -1015,9 +1003,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String qiblaDialSemantics(String angle, String direction) {
     return 'Qibla compass: qibla angle $angle degrees toward $direction';
   }
-
-  @override
-  String get recorderChapters => 'Recording chapters';
 
   @override
   String recorderChapterAt(String time) {
@@ -2046,9 +2031,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryTrashTitle => 'Trash';
 
   @override
-  String get galleryTrashTooltip => 'Open trash';
-
-  @override
   String get galleryTrashEmptyTitle => 'Trash is empty';
 
   @override
@@ -2400,9 +2382,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifPermEnable => 'Enable';
-
-  @override
-  String get notifPermOpenSettings => 'Open settings';
 
   @override
   String get notifExactTitle => 'Reminder precision';
@@ -3563,9 +3542,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Quran, adhkar and focus habits complete automatically when you actually do them in their sections. Habit reminders are not scheduled yet.';
 
   @override
-  String get commonCopyResult => 'Copy result';
-
-  @override
   String get gisUtmTitle => 'UTM ⇄ geographic coordinates';
 
   @override
@@ -4218,9 +4194,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickTextTitle => 'Text analyzer';
 
   @override
-  String get quickZakatTitle => 'Zakat calculator';
-
-  @override
   String get quickPercentTitle => 'Percentage calculator';
 
   @override
@@ -4267,9 +4240,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dateEndLabel => 'Second date';
-
-  @override
-  String get datePick => 'Tap to pick';
 
   @override
   String get dateDiffResult => 'Difference between the dates';
@@ -4798,9 +4768,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrReaderDeleteEntry => 'Delete from history';
-
-  @override
-  String get qrReaderReuseEntry => 'Analyze this reading again';
 
   @override
   String qrReaderResultSemantics(String kind, String title) {
@@ -5649,4 +5616,668 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adhkarHisnAttribution =>
       'Selections from “Hisn al-Muslim” by Sa‘id ibn ‘Ali ibn Wahf al-Qahtani — not the complete book';
+
+  @override
+  String get commonWeekdayMon => 'Monday';
+
+  @override
+  String get commonWeekdayTue => 'Tuesday';
+
+  @override
+  String get commonWeekdayWed => 'Wednesday';
+
+  @override
+  String get commonWeekdayThu => 'Thursday';
+
+  @override
+  String get commonWeekdayFri => 'Friday';
+
+  @override
+  String get commonWeekdaySat => 'Saturday';
+
+  @override
+  String get commonWeekdaySun => 'Sunday';
+
+  @override
+  String get commonMonthJan => 'January';
+
+  @override
+  String get commonMonthFeb => 'February';
+
+  @override
+  String get commonMonthMar => 'March';
+
+  @override
+  String get commonMonthApr => 'April';
+
+  @override
+  String get commonMonthMay => 'May';
+
+  @override
+  String get commonMonthJun => 'June';
+
+  @override
+  String get commonMonthJul => 'July';
+
+  @override
+  String get commonMonthAug => 'August';
+
+  @override
+  String get commonMonthSep => 'September';
+
+  @override
+  String get commonMonthOct => 'October';
+
+  @override
+  String get commonMonthNov => 'November';
+
+  @override
+  String get commonMonthDec => 'December';
+
+  @override
+  String get commonHijriMonthMuharram => 'Muharram';
+
+  @override
+  String get commonHijriMonthSafar => 'Safar';
+
+  @override
+  String get commonHijriMonthRabiAlAwwal => 'Rabi\' al-Awwal';
+
+  @override
+  String get commonHijriMonthRabiAlAkhir => 'Rabi\' al-Akhir';
+
+  @override
+  String get commonHijriMonthJumadaAlUla => 'Jumada al-Ula';
+
+  @override
+  String get commonHijriMonthJumadaAlAkhirah => 'Jumada al-Akhirah';
+
+  @override
+  String get commonHijriMonthRajab => 'Rajab';
+
+  @override
+  String get commonHijriMonthShaban => 'Sha\'ban';
+
+  @override
+  String get commonHijriMonthRamadan => 'Ramadan';
+
+  @override
+  String get commonHijriMonthShawwal => 'Shawwal';
+
+  @override
+  String get commonHijriMonthDhuAlQadah => 'Dhu al-Qa\'dah';
+
+  @override
+  String get commonHijriMonthDhuAlHijjah => 'Dhu al-Hijjah';
+
+  @override
+  String get commonDayLetterMon => 'M';
+
+  @override
+  String get commonDayLetterTue => 'T';
+
+  @override
+  String get commonDayLetterWed => 'W';
+
+  @override
+  String get commonDayLetterThu => 'T';
+
+  @override
+  String get commonDayLetterFri => 'F';
+
+  @override
+  String get commonDayLetterSat => 'S';
+
+  @override
+  String get commonDayLetterSun => 'S';
+
+  @override
+  String get commonGreetingNight => 'Good night';
+
+  @override
+  String get commonGreetingMorning => 'Good morning';
+
+  @override
+  String get commonGreetingDay => 'Have a great day';
+
+  @override
+  String get commonGreetingEvening => 'Good evening';
+
+  @override
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear) {
+    return '$weekday, $month $day  •  $hijriDay $hijriMonth $hijriYear AH';
+  }
+
+  @override
+  String get commonErrorTitle => 'Something went wrong';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get commonAll => 'All';
+
+  @override
+  String get hubDefaultBio =>
+      'Striving for achievement and consistency, day after day';
+
+  @override
+  String get hubDefaultFaculty => 'A hardworking student on Thalab';
+
+  @override
+  String get hubDefaultHabitAdhkar => 'Morning and evening adhkar';
+
+  @override
+  String get hubDefaultHabitQuran => 'Daily Quran wird reading';
+
+  @override
+  String get hubDefaultHabitFocus => 'Pomodoro focus session';
+
+  @override
+  String get hubRankLegendFemale => 'Golden Thalab legend';
+
+  @override
+  String get hubRankLegendMale => 'Golden Thalab legend';
+
+  @override
+  String get hubRankAchieverFemale => 'Brilliant achievement fox';
+
+  @override
+  String get hubRankAchieverMale => 'Pro achievement fox';
+
+  @override
+  String get hubRankStriverFemale => 'Persevering toward the summit';
+
+  @override
+  String get hubRankStriverMale => 'Persevering toward the summit';
+
+  @override
+  String get hubRankExplorerFemale => 'Thalab explorer';
+
+  @override
+  String get hubRankExplorerMale => 'Thalab explorer';
+
+  @override
+  String get hubBadgeFirstStepTitle => 'A strong start';
+
+  @override
+  String get hubBadgeFirstStepDesc =>
+      'Complete your first focus session or daily habit';
+
+  @override
+  String get hubBadgeFocusMasterTitle => 'Focus master';
+
+  @override
+  String get hubBadgeFocusMasterDesc => 'Accumulate 120 minutes of deep focus';
+
+  @override
+  String get hubBadgeQuranCompanionTitle => 'Quran companion';
+
+  @override
+  String get hubBadgeQuranCompanionDesc =>
+      'Read 20 pages of the blessed khatmah';
+
+  @override
+  String get hubBadgeVaultKeeperTitle => 'Keeper of secrets';
+
+  @override
+  String get hubBadgeVaultKeeperDesc => 'Save 3 notes in the vault';
+
+  @override
+  String get hubBadgeStreakTitle => 'Flame of consistency';
+
+  @override
+  String get hubBadgeStreakDesc => 'Stay active for 3 days in a row';
+
+  @override
+  String get hubBadgeScholarTitle => 'Outstanding student';
+
+  @override
+  String get hubBadgeScholarDesc => 'Add your subjects and start your plan';
+
+  @override
+  String get hubTagPersonal => 'Personal';
+
+  @override
+  String get hubQuickNoteTitle => 'Quick note';
+
+  @override
+  String get hubFutureMessageTitle => 'Message to the future';
+
+  @override
+  String get adhanSoundHaramName => 'Adhan of the Grand Mosque (Makkah)';
+
+  @override
+  String get adhanSoundHaramNote => 'Built into the app — works offline';
+
+  @override
+  String get adhanSoundNourMaghribiName => 'Sheikh Nour Eddine Al-Maghribi';
+
+  @override
+  String get adhanSoundNourMaghribiNote => 'A distinctive Moroccan performance';
+
+  @override
+  String get adhanSoundAbdulBasitName => 'Sheikh Abdul Basit Abdul Samad';
+
+  @override
+  String get adhanSoundAbdulBasitNote => 'The authentic classic adhan';
+
+  @override
+  String get adhanSoundMustafaIsmailName => 'Sheikh Mustafa Ismail';
+
+  @override
+  String get adhanSoundMustafaIsmailNote => 'Time-honored Egyptian maqams';
+
+  @override
+  String get adhanSoundFajrKuwaitName => 'Fajr adhan — Kuwait';
+
+  @override
+  String get adhanSoundFajrKuwaitNote => 'The calm Kuwaiti Fajr tone';
+
+  @override
+  String get adhanSoundMisharyAfasyName => 'Sheikh Mishary Alafasy';
+
+  @override
+  String get adhanSoundMisharyAfasyNote => 'A calm, sweet adhan';
+
+  @override
+  String get adhanSoundNasserQatamiName => 'Sheikh Nasser Al-Qatami';
+
+  @override
+  String get adhanSoundNasserQatamiNote => 'A reverent, distinctive tone';
+
+  @override
+  String get adhanSoundFajrEgyptName => 'Fajr adhan — Egypt';
+
+  @override
+  String get adhanSoundFajrEgyptNote => 'The authentic Egyptian Fajr tone';
+
+  @override
+  String get adhanSoundHamadDaghreeriName => 'Sheikh Hamad Al-Daghreeri';
+
+  @override
+  String get adhanSoundHamadDaghreeriNote => 'A tender, moving performance';
+
+  @override
+  String get adhanSoundHamzaMajaliName => 'Sheikh Hamza Al-Majali';
+
+  @override
+  String get adhanSoundHamzaMajaliNote => 'A resonant, reverent voice';
+
+  @override
+  String adhanSoundUnknown(String id) {
+    return 'Unknown sound: $id';
+  }
+
+  @override
+  String adhanDownloadSizeMismatch(int actual, int expected) {
+    return 'Downloaded file size mismatch ($actual ≠ $expected)';
+  }
+
+  @override
+  String get adhanDownloadChecksumMismatch =>
+      'File checksum mismatch — it was deleted, download it again';
+
+  @override
+  String get moreCategoryGis => 'Surveying & GIS';
+
+  @override
+  String get moreCategoryTools => 'General tools';
+
+  @override
+  String get moreCategoryFaith => 'Islamic';
+
+  @override
+  String get moreToolStudentHubTitle => 'Student corner';
+
+  @override
+  String get moreToolStudentHubSubtitle =>
+      'Goals, schedule, and a GPA calculator';
+
+  @override
+  String get moreToolFocusTitle => 'Focus oasis';
+
+  @override
+  String get moreToolFocusSubtitle => 'Pomodoro and ambient sounds';
+
+  @override
+  String get moreToolHabitsTitle => 'Habit tracker';
+
+  @override
+  String get moreToolHabitsSubtitle => 'Linked to Quran, adhkar, and focus';
+
+  @override
+  String get moreToolVaultTitle => 'The vault';
+
+  @override
+  String get moreToolVaultSubtitle =>
+      'Notes, photos, files, and capsules — one PIN';
+
+  @override
+  String get moreToolUnitsTitle => 'Area & units';
+
+  @override
+  String get moreToolUnitsSubtitle => 'Feddan, qirat, sahm, hectare, and more';
+
+  @override
+  String get moreToolCoordsTitle => 'GIS coordinates';
+
+  @override
+  String get moreToolCoordsSubtitle =>
+      'Decimal degrees ⇄ degrees/minutes/seconds';
+
+  @override
+  String get moreToolUtmTitle => 'UTM ⇄ coordinates';
+
+  @override
+  String get moreToolUtmSubtitle => 'Lat/Lon and UTM on the WGS84 datum';
+
+  @override
+  String get moreToolBearingTitle => 'Distance & bearing';
+
+  @override
+  String get moreToolBearingSubtitle =>
+      'Azimuth, distance, and quadrant bearing';
+
+  @override
+  String get moreToolPolygonAreaTitle => 'Land parcel area';
+
+  @override
+  String get moreToolPolygonAreaSubtitle =>
+      'From coordinates: m² and feddan, projects, CSV/GPX export';
+
+  @override
+  String get moreToolLevelingTitle => 'Leveling table';
+
+  @override
+  String get moreToolLevelingSubtitle => 'BS/FS elevations with the HI method';
+
+  @override
+  String get moreToolScaleTitle => 'Map scale';
+
+  @override
+  String get moreToolScaleSubtitle => 'Map length & area ⇄ ground';
+
+  @override
+  String get moreToolReportProblemTitle => 'Report a problem';
+
+  @override
+  String get moreToolReportProblemSubtitle =>
+      'Describe what happened and send the log with it';
+
+  @override
+  String get moreToolErrorLogTitle => 'Error log';
+
+  @override
+  String get moreToolErrorLogSubtitle =>
+      'Recent on-device errors and sharing them';
+
+  @override
+  String get moreToolVoiceStudioTitle => 'Voice studio';
+
+  @override
+  String get moreToolVoiceStudioSubtitle => 'Record, trim, and export';
+
+  @override
+  String get moreToolAgeTitle => 'Age calculator';
+
+  @override
+  String get moreToolAgeSubtitle => 'Your age in years, months, and days';
+
+  @override
+  String get moreToolPasswordTitle => 'Passwords';
+
+  @override
+  String get moreToolPasswordSubtitle => 'Strong password generator';
+
+  @override
+  String get moreToolTextTitle => 'Text analyzer';
+
+  @override
+  String get moreToolTextSubtitle => 'Words, characters, and reading time';
+
+  @override
+  String get moreToolPercentTitle => 'Percentage calculator';
+
+  @override
+  String get moreToolPercentSubtitle =>
+      '% of a value, part of a whole, and percent change';
+
+  @override
+  String get moreToolDateDiffTitle => 'Date difference';
+
+  @override
+  String get moreToolDateDiffSubtitle =>
+      'Days between two dates, and adding days to a date';
+
+  @override
+  String get moreToolQrTitle => 'QR code maker';
+
+  @override
+  String get moreToolQrSubtitle =>
+      'Text, link, Wi-Fi, and contact — on your device';
+
+  @override
+  String get moreToolQrReaderTitle => 'QR code reader';
+
+  @override
+  String get moreToolQrReaderSubtitle =>
+      'Paste a code and analyze it safely before opening';
+
+  @override
+  String get moreToolBackupTitle => 'Backup';
+
+  @override
+  String get moreToolBackupSubtitle =>
+      'Export and restore your data (excluding the vault)';
+
+  @override
+  String get moreToolZakatTitle => 'Zakat calculator';
+
+  @override
+  String get moreToolZakatSubtitle => 'Nisab and the amount due';
+
+  @override
+  String get moreToolAdhkarTitle => 'Adhkar';
+
+  @override
+  String get moreToolAdhkarSubtitle =>
+      'Morning, evening, selections from Hisnul Muslim, and favorites';
+
+  @override
+  String get moreToolTasbihTitle => 'Tasbih';
+
+  @override
+  String get moreToolTasbihSubtitle => 'A tasbeeh counter with vibration';
+
+  @override
+  String get moreToolQiblaTitle => 'Qibla';
+
+  @override
+  String get moreToolQiblaSubtitle => 'A compass for the qibla direction';
+
+  @override
+  String get moreToolQuranTitle => 'Quran wird';
+
+  @override
+  String get moreToolQuranSubtitle => 'The Mushaf and the khatmah';
+
+  @override
+  String get moreHubSettingsTooltip => 'Settings, personalization, and backup';
+
+  @override
+  String get moreHubThemeLightTooltip => 'Light mode';
+
+  @override
+  String get moreHubThemeDarkTooltip => 'Dark mode';
+
+  @override
+  String get moreHubModulesTitle => 'Productivity & study suite';
+
+  @override
+  String get moreHubSearchResults => 'Search results';
+
+  @override
+  String get moreHubToolbox => 'Toolbox';
+
+  @override
+  String get moreHubNoTool => 'No tool with that name';
+
+  @override
+  String get moreHubShareApp => 'Share the app';
+
+  @override
+  String get moreHubShareText =>
+      'Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, an encrypted vault, gallery and audio, plus study and surveying tools. Most features work offline.\nGet it here: https://github.com/au7md/thalab/releases/latest';
+
+  @override
+  String get moreHubShareSubject => 'The Thalab app';
+
+  @override
+  String moreHubGreetingWithName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String moreHubStreakDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moreHubLevel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String moreHubXpToNext(int xp, int level) {
+    return '$xp points to level $level';
+  }
+
+  @override
+  String get moreHubMetricHabits => 'Habits';
+
+  @override
+  String get moreHubMetricFocus => 'Focus';
+
+  @override
+  String get moreHubMetricStudy => 'Study';
+
+  @override
+  String get moreHubMetricKhatmah => 'Khatmah';
+
+  @override
+  String moreHubFocusMinutes(int done, int goal) {
+    return '$done/${goal}m';
+  }
+
+  @override
+  String get moreHubWeekCommitment => 'Your last 7 days';
+
+  @override
+  String moreHubBadgesCount(int unlocked) {
+    return '$unlocked/6 badges';
+  }
+
+  @override
+  String get moreHubSearchHint => 'Search for a tool or section...';
+
+  @override
+  String get moreHubClearSearch => 'Clear search';
+
+  @override
+  String moreHubModuleSubjects(int count, int percent) {
+    return '$count subjects • $percent%';
+  }
+
+  @override
+  String moreHubModuleFocusToday(int minutes) {
+    return '$minutes min today';
+  }
+
+  @override
+  String moreHubModuleHabits(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String moreHubModuleVaultItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String moreHubModuleVaultLegacy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items in the old vault',
+      one: '$count item in the old vault',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get globalSearchTitle => 'Global search';
+
+  @override
+  String get globalSearchHint => 'Search for a tool, dhikr, or surah…';
+
+  @override
+  String get globalSearchEmptyTitle => 'Search all of Thalab';
+
+  @override
+  String get globalSearchEmptySubtitle =>
+      'More tools, adhkar sections, and Quran surahs — from one place, no diacritics needed.';
+
+  @override
+  String get globalSearchNoResultsTitle => 'No results';
+
+  @override
+  String get globalSearchNoResultsSubtitle =>
+      'Try another word or part of the name.';
+
+  @override
+  String get globalSearchSurahsHeader => 'Quran surahs';
+
+  @override
+  String globalSearchSurahTitle(String name) {
+    return 'Surah $name';
+  }
+
+  @override
+  String globalSearchSurahSubtitle(int verses, int page) {
+    return '$verses verses • page $page';
+  }
+
+  @override
+  String get globalSearchAdhkarHeader => 'Adhkar';
+
+  @override
+  String globalSearchAdhkarCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count adhkar',
+      one: '$count dhikr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get globalSearchToolsHeader => 'Tools & modules';
+
+  @override
+  String get commonSemanticSeparator => ', ';
 }

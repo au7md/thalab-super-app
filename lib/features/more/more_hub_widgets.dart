@@ -82,8 +82,8 @@ class MoreFavoriteStarButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final label = isFavorite
-        ? l10n.moreFavoriteRemove(tool.title)
-        : l10n.moreFavoriteAdd(tool.title);
+        ? l10n.moreFavoriteRemove(tool.titleFor(l10n))
+        : l10n.moreFavoriteAdd(tool.titleFor(l10n));
     // دلالة صريحة: تلميح IconButton وحده لا يضمن تسمية زر لقارئ الشاشة.
     return Semantics(
       container: true,
@@ -128,8 +128,9 @@ class _MoreToolChip extends StatelessWidget {
     return PressableScale(
       onTap: onTap,
       onLongPress: onLongPress,
-      semanticLabel:
-          isFavorite ? '${tool.title}، ${l10n.moreFavoriteState}' : tool.title,
+      semanticLabel: isFavorite
+          ? '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${l10n.moreFavoriteState}'
+          : tool.titleFor(l10n),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
@@ -143,7 +144,7 @@ class _MoreToolChip extends StatelessWidget {
             Icon(tool.icon, color: tool.color, size: 16),
             const SizedBox(width: 6),
             Text(
-              tool.title,
+              tool.titleFor(l10n),
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
             ),
             if (isFavorite) ...[
@@ -355,8 +356,8 @@ class MoreToolTile extends StatelessWidget {
             onTap: onTap,
             onLongPress: onToggleFavorite,
             semanticLabel: isFavorite
-                ? '${tool.title}، ${tool.subtitle}، ${l10n.moreFavoriteState}'
-                : '${tool.title}، ${tool.subtitle}',
+                ? '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}${l10n.commonSemanticSeparator}${l10n.moreFavoriteState}'
+                : '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}',
             child: Container(
               padding: const EdgeInsets.fromLTRB(8, 10, 8, 8),
               decoration: BoxDecoration(
@@ -378,7 +379,7 @@ class MoreToolTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      tool.title,
+                      tool.titleFor(l10n),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
@@ -441,8 +442,8 @@ class MoreModuleCard extends StatelessWidget {
             onTap: onTap,
             onLongPress: onToggleFavorite,
             semanticLabel: isFavorite
-                ? '${tool.title}، ${tool.subtitle}، ${l10n.moreFavoriteState}'
-                : '${tool.title}، ${tool.subtitle}',
+                ? '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}${l10n.commonSemanticSeparator}${l10n.moreFavoriteState}'
+                : '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}',
             child: Container(
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
@@ -515,7 +516,7 @@ class MoreModuleCard extends StatelessWidget {
                         ),
                         const Spacer(),
                         Text(
-                          tool.title,
+                          tool.titleFor(l10n),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -525,7 +526,7 @@ class MoreModuleCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          tool.subtitle,
+                          tool.subtitleFor(l10n),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

@@ -1,8 +1,10 @@
 import 'package:adhan/adhan.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/prayer_calc.dart';
 import 'package:thalab_app/core/prayer_settings.dart';
 import 'package:thalab_app/features/rafiq/prayer_times_ui.dart';
+import 'package:thalab_app/l10n/app_localizations.dart';
 
 /// اختيار طريقة حساب المواقيت حسب الموقع (bounding boxes في prayer_calc).
 ///
@@ -95,7 +97,7 @@ void main() {
     test('كل مفتاح معروض في الإعدادات يتحل لطريقته فعلاً', () {
       // لو مفتاح اتكتب غلط أو اسم enum اتغيّر في حزمة adhan،
       // prayerParamsFor بيرجع للمصرية بصمت — الاختبار ده بيكشفه.
-      for (final (key, _) in PrayerSettings.methods) {
+      for (final key in PrayerSettings.methods) {
         if (key.isEmpty) continue; // '' = تلقائي
         PrayerSettings.methodOverride = key;
         final resolved = prayerParamsFor(0, 0).method;
@@ -112,7 +114,10 @@ void main() {
       // لو التفضيلات اتلفت أو مفتاح قديم فضل محفوظ بعد تحديث.
       PrayerSettings.methodOverride = 'bogus';
       expect(methodAt(21.4225, 39.8262), CalculationMethod.egyptian);
-      expect(activeMethodLabel(21.4225, 39.8262), 'bogus');
+      expect(
+          activeMethodLabel(
+              lookupAppLocalizations(const Locale('ar')), 21.4225, 39.8262),
+          'bogus');
     });
 
     test('المفتاح حساس لحالة الأحرف: "Kuwait" لا تُطابق', () {
@@ -124,18 +129,31 @@ void main() {
   group('اسم الطريقة الفعلية للعرض', () {
     test('تلقائي حسب الموقع', () {
       expect(
-          activeMethodLabel(30.0444, 31.2357), 'الهيئة المصرية العامة للمساحة');
-      expect(activeMethodLabel(29.3759, 47.9774), 'الكويت');
-      expect(activeMethodLabel(51.5074, -0.1278), 'رابطة العالم الإسلامي');
+          activeMethodLabel(
+              lookupAppLocalizations(const Locale('ar')), 30.0444, 31.2357),
+          'الهيئة المصرية العامة للمساحة');
+      expect(
+          activeMethodLabel(
+              lookupAppLocalizations(const Locale('ar')), 29.3759, 47.9774),
+          'الكويت');
+      expect(
+          activeMethodLabel(
+              lookupAppLocalizations(const Locale('ar')), 51.5074, -0.1278),
+          'رابطة العالم الإسلامي');
     });
 
     test('التجاوز اليدوي يغيّر الاسم المعروض كمان', () {
       PrayerSettings.methodOverride = 'turkey';
-      expect(activeMethodLabel(30.0444, 31.2357), 'تركيا');
+      expect(
+          activeMethodLabel(
+              lookupAppLocalizations(const Locale('ar')), 30.0444, 31.2357),
+          'تركيا');
     });
   });
 
-  test('المذهب الافتراضي جمهور (شافعي) وتعديلات المستخدم تسري على الطريقة أياً كانت', () {
+  test(
+      'المذهب الافتراضي جمهور (شافعي) وتعديلات المستخدم تسري على الطريقة أياً كانت',
+      () {
     PrayerSettings.methodOverride = 'karachi';
     PrayerSettings.fajrOffset = 2;
     PrayerSettings.sunriseOffset = -1;
@@ -181,7 +199,8 @@ void main() {
       expect(formatCountdown(const Duration(hours: 1, minutes: 2, seconds: 3)),
           '01:02:03');
       expect(formatCountdown(Duration.zero), '00:00:00');
-      expect(formatCountdown(const Duration(hours: 12, minutes: 59, seconds: 59)),
+      expect(
+          formatCountdown(const Duration(hours: 12, minutes: 59, seconds: 59)),
           '12:59:59');
     });
 

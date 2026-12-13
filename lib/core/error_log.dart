@@ -4,6 +4,9 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/app_localizations.dart';
+import 'locale_controller.dart';
+
 /// سجل أخطاء بسيط على الجهاز: آخر [maxEntries] خطأ، من غير أي إرسال لأي مكان.
 /// بيمسك أخطاء الواجهة (FlutterError) والأخطاء غير المتوقعة (PlatformDispatcher)
 /// عشان المستخدم يقدر يشوفها أو يبعتها بنفسه لما يبلّغ عن مشكلة.
@@ -84,11 +87,13 @@ class ErrorLog {
   }
 
   /// نص جاهز للمشاركة أو النسخ، منقّح. [title] و[emptyText] بييجوا من
-  /// الواجهة مترجمين؛ الافتراضي عربي عشان أي مستدعي قديم يفضل شغال.
+  /// الواجهة مترجمين؛ والافتراضي بلغة التطبيق الحالية من ARB.
   Future<String> exportText({String? title, String? emptyText}) async {
+    final l10n = lookupAppLocalizations(LocaleController.instance.locale.value);
     final list = await entries();
-    if (list.isEmpty) return emptyText ?? 'لا توجد أخطاء مسجلة.';
-    final b = StringBuffer('${title ?? 'سجل أخطاء الثعلب'} (${list.length})\n');
+    if (list.isEmpty) return emptyText ?? l10n.errorLogExportEmpty;
+    final b =
+        StringBuffer('${title ?? l10n.errorLogExportTitle} (${list.length})\n');
     for (final e in list) {
       b.writeln('');
       b.writeln('[${e['t']}] (${e['k']})');

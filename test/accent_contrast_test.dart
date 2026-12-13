@@ -33,7 +33,7 @@ void main() {
           ratio,
           greaterThanOrEqualTo(4.5),
           reason:
-              '${preset.label}: onAccent فوق primary = ${ratio.toStringAsFixed(2)}:1',
+              '${preset.name}: onAccent فوق primary = ${ratio.toStringAsFixed(2)}:1',
         );
       });
     }
@@ -46,8 +46,7 @@ void main() {
         expect(
           ratio,
           greaterThanOrEqualTo(4.5),
-          reason:
-              '${preset.label}: onAccentSecondary فوق secondary = '
+          reason: '${preset.name}: onAccentSecondary فوق secondary = '
               '${ratio.toStringAsFixed(2)}:1',
         );
       });
@@ -67,7 +66,7 @@ void main() {
       expect(
         contrastRatio(Colors.white, preset.secondary),
         lessThan(4.5),
-        reason: '${preset.label}: الأبيض فوق secondary يفشل دائمًا',
+        reason: '${preset.name}: الأبيض فوق secondary يفشل دائمًا',
       );
     }
   });
@@ -86,9 +85,9 @@ void main() {
         );
         if (preset == ThalabAccentPreset.foxOrange ||
             preset == ThalabAccentPreset.emerald) {
-          expect(worst, greaterThanOrEqualTo(4.5), reason: preset.label);
+          expect(worst, greaterThanOrEqualTo(4.5), reason: preset.name);
         } else {
-          expect(worst, lessThan(4.5), reason: preset.label);
+          expect(worst, lessThan(4.5), reason: preset.name);
         }
       }
     },

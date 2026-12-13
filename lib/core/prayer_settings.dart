@@ -1,6 +1,8 @@
 import 'package:adhan/adhan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/app_localizations.dart';
+
 /// إعدادات المستخدم لمواقيت الصلاة: طريقة الحساب، وتعديل ±دقايق لكل صلاة.
 ///
 /// القيم محفوظة في SharedPreferences ومخزّنة في الذاكرة كمان، لأن حساب
@@ -20,11 +22,12 @@ class PrayerSettings {
   static Madhab get madhab =>
       asrMadhab == 'hanafi' ? Madhab.hanafi : Madhab.shafi;
 
-  /// خيارات مذهب العصر: (مفتاح ثابت، الاسم بالعربي).
-  static const List<(String, String)> asrMadhabs = [
-    ('shafi', 'الجمهور — مثل الظل (شافعي، مالكي، حنبلي)'),
-    ('hanafi', 'الحنفي — مثلا الظل'),
-  ];
+  /// مفاتيح خيارات مذهب العصر الثابتة؛ الاسم بلغة الواجهة من
+  /// [madhabLabelFor] (مفاتيح asrMadhab* في ARB).
+  static const List<String> asrMadhabs = ['shafi', 'hanafi'];
+
+  static String madhabLabelFor(AppLocalizations l10n, String key) =>
+      key == 'hanafi' ? l10n.asrMadhabHanafi : l10n.asrMadhabShafi;
 
   /// تعديل بالدقايق لكل صلاة (سالب = قبل، موجب = بعد).
   static int fajrOffset = 0;
@@ -43,13 +46,15 @@ class PrayerSettings {
     'isha',
   ];
 
-  static String labelFor(String key) => switch (key) {
-        'fajr' => 'الفجر',
-        'sunrise' => 'الشروق',
-        'dhuhr' => 'الظهر',
-        'asr' => 'العصر',
-        'maghrib' => 'المغرب',
-        'isha' => 'العشاء',
+  /// اسم الصلاة بلغة الواجهة (مفاتيح prayer* في ARB)؛ مصدر واحد
+  /// للشاشات والإشعارات والودجات بدل أسماء عربية صلبة مكررة.
+  static String labelFor(AppLocalizations l10n, String key) => switch (key) {
+        'fajr' => l10n.prayerFajr,
+        'sunrise' => l10n.prayerSunrise,
+        'dhuhr' => l10n.prayerDhuhr,
+        'asr' => l10n.prayerAsr,
+        'maghrib' => l10n.prayerMaghrib,
+        'isha' => l10n.prayerIsha,
         _ => key,
       };
 
@@ -135,17 +140,33 @@ class PrayerSettings {
       asrMadhab != 'shafi' ||
       offsetKeys.any((k) => offsetFor(k) != 0);
 
-  /// طرق الحساب المتاحة للمستخدم: (مفتاح adhan، الاسم بالعربي).
-  static const List<(String, String)> methods = [
-    ('', 'تلقائي حسب الموقع'),
-    ('egyptian', 'الهيئة المصرية العامة للمساحة'),
-    ('ummalqura', 'أم القرى — مكة المكرمة'),
-    ('muslimworldleague', 'رابطة العالم الإسلامي'),
-    ('karachi', 'جامعة العلوم الإسلامية — كراتشي'),
-    ('dubai', 'دبي'),
-    ('kuwait', 'الكويت'),
-    ('qatar', 'قطر'),
-    ('turkey', 'تركيا'),
-    ('northamerica', 'ISNA — أمريكا الشمالية'),
+  /// مفاتيح طرق الحساب المتاحة (مفاتيح adhan الثابتة)؛ الاسم بلغة
+  /// الواجهة من [methodLabelFor] (مفاتيح method* في ARB).
+  static const List<String> methods = [
+    '',
+    'egyptian',
+    'ummalqura',
+    'muslimworldleague',
+    'karachi',
+    'dubai',
+    'kuwait',
+    'qatar',
+    'turkey',
+    'northamerica',
   ];
+
+  static String methodLabelFor(AppLocalizations l10n, String key) =>
+      switch (key) {
+        '' => l10n.methodAuto,
+        'egyptian' => l10n.methodEgyptian,
+        'ummalqura' => l10n.methodUmmAlQura,
+        'muslimworldleague' => l10n.methodMuslimWorldLeague,
+        'karachi' => l10n.methodKarachi,
+        'dubai' => l10n.methodDubai,
+        'kuwait' => l10n.methodKuwait,
+        'qatar' => l10n.methodQatar,
+        'turkey' => l10n.methodTurkey,
+        'northamerica' => l10n.methodNorthAmerica,
+        _ => key,
+      };
 }
