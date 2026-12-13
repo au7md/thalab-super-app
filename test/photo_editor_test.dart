@@ -1,0 +1,337 @@
+// محرر الصور: منطق نقي (حالة/سجل تراجع/قص/خطة حفظ) + ويدجت الشاشة.
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as imglib;
+
+import 'package:thalab_app/features/media/photo_editor_logic.dart';
+import 'package:thalab_app/features/media/photo_editor_screen.dart';
+import 'package:thalab_app/l10n/app_localizations.dart';
+
+void main() {
+  group('مصفوفات الألوان', () {
+    test('الهوية والفلتر الأصلي لا يغيّران شيئًا', () {
+      expect(filterMatrix(0), identityMatrix());
+      expect(const PhotoEditState().matrix, identityMatrix());
+    });
+
+    test('ضرب المصفوفات: b أولًا ثم a', () {
+      // سطوع +0.1 ثم تباين 2: الإزاحة = 2*(0.1*255) + 128*(1-2)
+      final m = multiplyMatrix(contrastMatrix(2), brightnessMatrix(0.1));
+      expect(m[0], 2);
+      expect(m[4], closeTo(2 * 25.5 - 128, 1e-9));
+    });
+
+    test('أبيض وأسود: تشبع صفر داخل الفلتر', () {
+      final m = filterMatrix(4);
+      // صفوف RGB متساوية المعاملات (رمادي) عدا الإزاحة المشتركة
+      expect(m[0], closeTo(m[5], 1e-9));
+      expect(m[1], closeTo(m[6], 1e-9));
+    });
+
+    test('مصفغّرة الفلتر تشمل بقية التعديلات', () {
+      const s = PhotoEditState(brightness: 0.2);
+      expect(s.matrixWithFilter(0), isNot(identityMatrix()));
+      expect(s.matrixWithFilter(0)[4], closeTo(0.2 * 255, 1e-9));
+    });
+  });
+
+  group('حالة التعديل', () {
+    test('الابتدائية غير متسخة، وأي تعديل يجعلها متسخة', () {
+      expect(PhotoEditState.initial.isDirty, isFalse);
+      expect(const PhotoEditState(flip: true).isDirty, isTrue);
+      expect(const PhotoEditState(filterIdx: 3).isDirty, isTrue);
+    });
+
+    test('اختيار نسبة قص وحده لا يجعل الصورة معدَّلة', () {
+      const s = PhotoEditState(aspectIdx: 1);
+      expect(s.isDirty, isFalse);
+    });
+
+    test('التصاق المنزلق بمحايده', () {
+      expect(snapNeutral(0.015, 0, 0.02), 0);
+      expect(snapNeutral(0.05, 0, 0.02), 0.05);
+      expect(snapNeutral(0.99, 1, 0.02), 1);
+    });
+
+    test('نسبة أصلية وأكبر قص مركزي', () {
+      const img = Size(400, 200);
+      final s = PhotoEditState.initial.withAspect(2, img); // 1:1
+      expect(s.crop.width, closeTo(0.5, 1e-9));
+      expect(s.crop.height, closeTo(1, 1e-9));
+      expect(s.crop.center, const Offset(0.5, 0.5));
+    });
+
+    test('اختيار «حر» لا يمحو القص الحالي', () {
+      const s =
+          PhotoEditState(aspectIdx: 2, crop: Rect.fromLTWH(0.25, 0, 0.5, 1));
+      final free = s.withAspect(0, const Size(400, 200));
+      expect(free.crop, s.crop);
+      expect(free.aspectIdx, 0);
+    });
+
+    test('التدوير الربعي يحافظ على منطقة القص', () {
+      const s = PhotoEditState(crop: Rect.fromLTWH(0.1, 0.2, 0.3, 0.4));
+      final cw = s.rotated(1, const Size(400, 200));
+      expect(cw.quarter, 1);
+      // (x,y) ← (1-y, x): L=1-0.6, T=0.1, R=1-0.2, B=0.4
+      expect(cw.crop.left, closeTo(0.4, 1e-9));
+      expect(cw.crop.top, closeTo(0.1, 1e-9));
+      expect(cw.crop.right, closeTo(0.8, 1e-9));
+      expect(cw.crop.bottom, closeTo(0.4, 1e-9));
+      // أربع خطوات تعيد كل شيء
+      var back = s;
+      for (var i = 0; i < 4; i++) {
+        back = back.rotated(1, const Size(400, 200));
+      }
+      expect(back.quarter, s.quarter);
+      expect(back.crop.left, closeTo(s.crop.left, 1e-9));
+      expect(back.crop.top, closeTo(s.crop.top, 1e-9));
+      expect(back.crop.right, closeTo(s.crop.right, 1e-9));
+      expect(back.crop.bottom, closeTo(s.crop.bottom, 1e-9));
+      // وعكس عقارب الساعة يعكس معها
+      final roundTrip =
+          s.rotated(-1, const Size(400, 200)).rotated(1, const Size(400, 200));
+      expect(roundTrip.quarter, s.quarter);
+      expect(roundTrip.crop.left, closeTo(s.crop.left, 1e-9));
+      expect(roundTrip.crop.bottom, closeTo(s.crop.bottom, 1e-9));
+    });
+
+    test('إطار التدوير الفردي يبدّل الأبعاد', () {
+      expect(const PhotoEditState(quarter: 1).frameSize(const Size(400, 200)),
+          const Size(200, 400));
+      expect(const PhotoEditState(quarter: 2).frameSize(const Size(400, 200)),
+          const Size(400, 200));
+    });
+  });
+
+  group('سجل التراجع/الإعادة', () {
+    test('التزام وتراجع وإعادة، والالتزام الجديد يمحو ذيل الإعادة', () {
+      final h = PhotoEditHistory();
+      expect(h.canUndo, isFalse);
+      h.commit(const PhotoEditState(flip: true));
+      h.commit(const PhotoEditState(flip: true, filterIdx: 2));
+      expect(h.current.filterIdx, 2);
+      expect(h.undo()!.filterIdx, 0);
+      expect(h.canRedo, isTrue);
+      h.commit(const PhotoEditState(brightness: 0.1));
+      expect(h.canRedo, isFalse);
+      expect(h.undo()!.flip, isTrue);
+      expect(h.undo(), PhotoEditState.initial);
+      expect(h.undo(), isNull);
+    });
+
+    test('التزام الحالة نفسها لا يضيف خطوة', () {
+      final h = PhotoEditHistory();
+      h.commit(PhotoEditState.initial);
+      expect(h.length, 1);
+      h.commit(const PhotoEditState(flip: true));
+      h.commit(const PhotoEditState(flip: true));
+      expect(h.length, 2);
+    });
+
+    test('السقف يحمي الذاكرة ويُبقي الأحدث', () {
+      final h = PhotoEditHistory();
+      for (var i = 1; i <= 80; i++) {
+        h.commit(PhotoEditState(brightness: i / 1000));
+      }
+      expect(h.length, PhotoEditHistory.maxStates);
+      expect(h.current.brightness, closeTo(0.08, 1e-9));
+      expect(h.canUndo, isTrue);
+    });
+  });
+
+  group('هندسة القص', () {
+    const bounds = Size(400, 300);
+
+    test('تحجيم حر يحترم الحدود والحد الأدنى', () {
+      final r = resizeCropRect(const Rect.fromLTWH(100, 100, 100, 100), 1, 1,
+          const Offset(500, 500), bounds, null);
+      expect(r.right, 400);
+      expect(r.bottom, 300);
+      final tiny = resizeCropRect(const Rect.fromLTWH(100, 100, 100, 100), -1,
+          -1, const Offset(500, 500), bounds, null);
+      expect(tiny.width, greaterThanOrEqualTo(48));
+      expect(tiny.height, greaterThanOrEqualTo(48));
+    });
+
+    test('مع نسبة ثابتة: السحب الخارج يُقلَّص لا يُرفض (لا علوق)', () {
+      // مستطيل 1:1 قرب الحافة اليمنى، سحب كبير للخارج من الركن
+      const start = Rect.fromLTWH(250, 50, 100, 100);
+      final r = resizeCropRect(start, 1, 1, const Offset(200, 0), bounds, 1);
+      expect(r, isNot(start));
+      expect(r.width / r.height, closeTo(1, 1e-9));
+      expect(r.right, lessThanOrEqualTo(bounds.width + 0.001));
+      expect(r.bottom, lessThanOrEqualTo(bounds.height + 0.001));
+      expect(r.left, start.left); // المرساة ثابتة
+      expect(r.top, start.top);
+    });
+
+    test('مقبض حافة مع نسبة يبقي المركز', () {
+      const start = Rect.fromLTWH(100, 100, 200, 100); // 2:1
+      final r = resizeCropRect(start, 1, 0, const Offset(40, 0), bounds, 2);
+      expect(r.width / r.height, closeTo(2, 1e-9));
+      expect(r.center.dy, closeTo(start.center.dy, 1e-9));
+    });
+
+    test('التحريك محصور داخل الحدود', () {
+      final r = moveCropRect(const Rect.fromLTWH(100, 100, 100, 100),
+          const Offset(-500, 500), bounds);
+      expect(r.left, 0);
+      expect(r.bottom, 300);
+    });
+
+    test('بكسل القص والإخراج', () {
+      const s = PhotoEditState(crop: Rect.fromLTWH(0.25, 0, 0.5, 1));
+      final out = cropPixels(s, const Size(400, 200));
+      expect(out.width, 200);
+      expect(out.height, 200);
+      expect(out.cropPx.left, 100);
+    });
+  });
+
+  group('خطة الحفظ الصادقة', () {
+    PhotoSavePlan plan(String path,
+            {bool dirty = true, Size size = const Size(1000, 800)}) =>
+        PhotoSavePlan.forSave(
+            sourcePath: path, dirty: dirty, originalSize: size, maxSide: 4096);
+
+    test('PNG يبقى PNG بشفافيته', () {
+      final p = plan('/x/a.PNG');
+      expect(p.extension, 'png');
+      expect(p.formatChanged, isFalse);
+      expect(p.flattenOnWhite, isFalse);
+    });
+
+    test('JPEG يبقى JPEG، وWebP يتحول معلنًا ويُسطَّح على أبيض', () {
+      expect(plan('/x/a.jpg').formatChanged, isFalse);
+      final webp = plan('/x/a.webp');
+      expect(webp.extension, 'jpg');
+      expect(webp.formatChanged, isTrue);
+      expect(webp.flattenOnWhite, isTrue);
+    });
+
+    test('بلا تعديلات يلزم تأكيد، والكبيرة تُعلن مصغّرة', () {
+      expect(plan('/x/a.jpg', dirty: false).needsNoChangeConfirm, isTrue);
+      expect(plan('/x/a.jpg').needsNoChangeConfirm, isFalse);
+      expect(plan('/x/a.jpg', size: const Size(6000, 4000)).downscaled, isTrue);
+      expect(plan('/x/a.jpg').stripsMetadata, isTrue);
+    });
+  });
+
+  group('شاشة المحرر', () {
+    late File png;
+
+    setUpAll(() async {
+      final dir = await Directory.systemTemp.createTemp('editor_test');
+      final img = imglib.Image(width: 120, height: 80);
+      imglib.fill(img, color: imglib.ColorRgb8(200, 120, 40));
+      png = File('${dir.path}/sample.png')
+        ..writeAsBytesSync(imglib.encodePng(img));
+    });
+
+    // فك ترميز الصورة عملية حقيقية خارج زمن الاختبار الوهمي: ننتظر
+    // حتى تختفي عجلة التحميل بدل مدة ثابتة هشة.
+    Future<void> _waitLoaded(WidgetTester t) async {
+      for (var i = 0; i < 50; i++) {
+        await t.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await t.pump();
+        if (find.byType(CircularProgressIndicator).evaluate().isEmpty) return;
+      }
+    }
+
+    Widget app({Locale locale = const Locale('ar')}) => MaterialApp(
+          locale: locale,
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: ProPhotoEditorScreen(imageFile: png),
+        );
+
+    Future<void> pumpEditor(WidgetTester t,
+        {Locale locale = const Locale('ar')}) async {
+      t.view.physicalSize = const Size(1080, 2340);
+      t.view.devicePixelRatio = 2.75;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(app(locale: locale));
+      // فك ترميز الصورة عملية حقيقية خارج زمن الاختبار الوهمي
+      await _waitLoaded(t);
+    }
+
+    testWidgets('تفتح بالعربية مع تبويبات وملاحظة حفظ صادقة وتراجع معطّل',
+        (t) async {
+      await pumpEditor(t);
+      expect(find.text('استوديو تحرير الصورة'), findsOneWidget);
+      expect(find.text('قص وتدوير'), findsOneWidget);
+      expect(find.textContaining('لا يمسّ الأصل'), findsOneWidget);
+      final undo = t.widget<IconButton>(find.ancestor(
+          of: find.byIcon(Icons.undo_rounded),
+          matching: find.byType(IconButton)));
+      expect(undo.onPressed, isNull);
+    });
+
+    testWidgets('فلتر ثم تراجع ثم إعادة', (t) async {
+      await pumpEditor(t);
+      await t.tap(find.text('فلاتر'));
+      await t.pump();
+      await t.tap(find.text('دافئ'));
+      await t.pump();
+      IconButton btn(IconData icon) => t.widget<IconButton>(find.ancestor(
+          of: find.byIcon(icon), matching: find.byType(IconButton)));
+      expect(btn(Icons.undo_rounded).onPressed, isNotNull);
+      await t.tap(find.byIcon(Icons.undo_rounded));
+      await t.pump();
+      expect(btn(Icons.redo_rounded).onPressed, isNotNull);
+      await t.tap(find.byIcon(Icons.redo_rounded));
+      await t.pump();
+      expect(btn(Icons.undo_rounded).onPressed, isNotNull);
+    });
+
+    testWidgets('الحفظ بلا تعديلات يطلب تأكيدًا صريحًا قبل إعادة الترميز',
+        (t) async {
+      await pumpEditor(t);
+      await t.tap(find.text('حفظ'));
+      await t.pumpAndSettle();
+      expect(find.text('لا تعديلات بعد'), findsOneWidget);
+      expect(find.textContaining('EXIF/GPS'), findsWidgets);
+      await t.tap(find.text('إلغاء'));
+      await t.pumpAndSettle();
+      expect(find.text('لا تعديلات بعد'), findsNothing);
+    });
+
+    testWidgets('الإنجليزية تظهر باختيارها', (t) async {
+      await pumpEditor(t, locale: const Locale('en'));
+      expect(find.text('Photo editor studio'), findsOneWidget);
+      expect(find.text('Crop & rotate'), findsOneWidget);
+    });
+
+    testWidgets('صورة تالفة: رسالة وزر إعادة محاولة لا شاشة صامتة', (t) async {
+      final bad = File('${png.parent.path}/bad.png')
+        ..writeAsBytesSync([1, 2, 3]);
+      t.view.physicalSize = const Size(1080, 2340);
+      t.view.devicePixelRatio = 2.75;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: ProPhotoEditorScreen(imageFile: bad),
+      ));
+      await _waitLoaded(t);
+      expect(find.text('تعذّر فتح الصورة للتحرير'), findsOneWidget);
+      expect(find.text('إعادة المحاولة'), findsOneWidget);
+    });
+  });
+}
