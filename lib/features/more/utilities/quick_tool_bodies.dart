@@ -1,5 +1,77 @@
 part of 'quick_utilities.dart';
 
+/// تسمية فئة/وحدة محول الوحدات بلغة الواجهة (الرموز ثابتة في
+/// quick_tools_math والعرض من ARB).
+String _unitCategoryLabel(AppLocalizations l10n, String code) =>
+    switch (code) {
+      'area' => l10n.unitCategoryArea,
+      'length' => l10n.unitCategoryLength,
+      'weight' => l10n.unitCategoryWeight,
+      'volume' => l10n.unitCategoryVolume,
+      'speed' => l10n.unitCategorySpeed,
+      'time' => l10n.unitCategoryTime,
+      'data' => l10n.unitCategoryData,
+      'angles' => l10n.unitCategoryAngles,
+      _ => l10n.unitCategoryTemperature,
+    };
+
+String _unitNameLabel(AppLocalizations l10n, String code) => switch (code) {
+      'sqm' => l10n.unitNameSqm,
+      'feddan' => l10n.unitNameFeddan,
+      'qirat' => l10n.unitNameQirat,
+      'sahm' => l10n.unitNameSahm,
+      'sqQasaba' => l10n.unitNameSqQasaba,
+      'hectare' => l10n.unitNameHectare,
+      'sqKm' => l10n.unitNameSqKm,
+      'sqFt' => l10n.unitNameSqFt,
+      'sqYd' => l10n.unitNameSqYd,
+      'acre' => l10n.unitNameAcre,
+      'meter' => l10n.unitNameMeter,
+      'km' => l10n.unitNameKm,
+      'cm' => l10n.unitNameCm,
+      'mm' => l10n.unitNameMm,
+      'qasaba' => l10n.unitNameQasaba,
+      'mile' => l10n.unitNameMile,
+      'nauticalMile' => l10n.unitNameNauticalMile,
+      'yard' => l10n.unitNameYard,
+      'foot' => l10n.unitNameFoot,
+      'inch' => l10n.unitNameInch,
+      'kg' => l10n.unitNameKg,
+      'gram' => l10n.unitNameGram,
+      'tonne' => l10n.unitNameTonne,
+      'pound' => l10n.unitNamePound,
+      'ounce' => l10n.unitNameOunce,
+      'liter' => l10n.unitNameLiter,
+      'ml' => l10n.unitNameMl,
+      'cubicMeter' => l10n.unitNameCubicMeter,
+      'gallonUs' => l10n.unitNameGallonUs,
+      'degree' => l10n.unitNameDegree,
+      'gon' => l10n.unitNameGon,
+      'radian' => l10n.unitNameRadian,
+      'arcMinute' => l10n.unitNameArcMinute,
+      'arcSecond' => l10n.unitNameArcSecond,
+      'kmh' => l10n.unitNameKmh,
+      'ms' => l10n.unitNameMs,
+      'mph' => l10n.unitNameMph,
+      'knot' => l10n.unitNameKnot,
+      'second' => l10n.unitNameSecond,
+      'minute' => l10n.unitNameMinute,
+      'hour' => l10n.unitNameHour,
+      'day' => l10n.unitNameDay,
+      'week' => l10n.unitNameWeek,
+      'byte' => l10n.unitNameByte,
+      'kb' => l10n.unitNameKb,
+      'mb' => l10n.unitNameMb,
+      'gb' => l10n.unitNameGb,
+      'tb' => l10n.unitNameTb,
+      'kib' => l10n.unitNameKib,
+      'mib' => l10n.unitNameMib,
+      'gib' => l10n.unitNameGib,
+      'celsius' => l10n.unitNameCelsius,
+      'fahrenheit' => l10n.unitNameFahrenheit,
+      _ => l10n.unitNameKelvin,
+    };
+
 class _UnitConverterBody extends StatefulWidget {
   const _UnitConverterBody();
 
@@ -9,11 +81,11 @@ class _UnitConverterBody extends StatefulWidget {
 
 class _UnitConverterBodyState extends State<_UnitConverterBody> {
   final TextEditingController _inputCtrl = TextEditingController(text: '1');
-  String _category = 'المساحة';
-  String _fromUnit = 'فدان';
-  String _toUnit = 'متر مربع';
+  String _category = 'area';
+  String _fromUnit = 'feddan';
+  String _toUnit = 'sqm';
 
-  List<String> get _units => _category == 'الحرارة'
+  List<String> get _units => _category == 'temperature'
       ? temperatureUnits
       : unitFactors[_category]!.keys.toList();
 
@@ -45,18 +117,19 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final units = _units;
     final res = _result;
     final formatted = res == null ? '—' : fmtNum(res, decimals: 6);
 
     String? sub;
     if (_impossible) {
-      sub = _category == 'الحرارة'
-          ? 'تحت الصفر المطلق (-273.15° سيلزيوس) لا توجد حرارة'
-          : 'هذه الكمية لا تكون سالبة';
-    } else if (_category == 'المساحة' && _value != null) {
-      final m2 = _value! * (unitFactors['المساحة']![_fromUnit] ?? 1.0);
-      sub = 'بالنظام المصري: ${feddanBreakdown(m2)}';
+      sub = _category == 'temperature'
+          ? l10n.unitBelowAbsoluteZero
+          : l10n.unitNegativeImpossible;
+    } else if (_category == 'area' && _value != null) {
+      final m2 = _value! * (unitFactors['area']![_fromUnit] ?? 1.0);
+      sub = l10n.unitEgyptianSystem('${feddanBreakdown(m2)}');
     }
 
     return Column(
@@ -69,7 +142,7 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
               return Padding(
                 padding: const EdgeInsetsDirectional.only(end: 8),
                 child: ChoiceChip(
-                  label: Text(cat),
+                  label: Text(_unitCategoryLabel(l10n, cat)),
                   selected: active,
                   showCheckmark: false,
                   selectedColor: ThalabTheme.foxOrange,
@@ -93,7 +166,7 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
             signed: true,
           ),
           onChanged: (_) => setState(() {}),
-          decoration: toolInput(context, 'القيمة'),
+          decoration: toolInput(context, l10n.unitValueLabel),
         ),
         const SizedBox(height: 12),
         Row(
@@ -106,9 +179,9 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
                 isExpanded: true,
                 initialValue:
                     units.contains(_fromUnit) ? _fromUnit : units.first,
-                decoration: const InputDecoration(labelText: 'من'),
+                decoration: InputDecoration(labelText: l10n.unitFromLabel),
                 items: units
-                    .map((u) => DropdownMenuItem(value: u, child: Text(u)))
+                    .map((u) => DropdownMenuItem(value: u, child: Text(_unitNameLabel(l10n, u))))
                     .toList(),
                 onChanged: (v) {
                   if (v != null) setState(() => _fromUnit = v);
@@ -116,7 +189,7 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
               ),
             ),
             IconButton(
-              tooltip: 'تبديل الوحدتين',
+              tooltip: l10n.unitSwapTooltip,
               icon: Icon(
                 Icons.swap_horiz_rounded,
                 color: ThalabTheme.foxOrange,
@@ -135,9 +208,9 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
                 key: ValueKey('to-$_category-$_toUnit'),
                 isExpanded: true,
                 initialValue: units.contains(_toUnit) ? _toUnit : units.last,
-                decoration: const InputDecoration(labelText: 'إلى'),
+                decoration: InputDecoration(labelText: l10n.unitToLabel),
                 items: units
-                    .map((u) => DropdownMenuItem(value: u, child: Text(u)))
+                    .map((u) => DropdownMenuItem(value: u, child: Text(_unitNameLabel(l10n, u))))
                     .toList(),
                 onChanged: (v) {
                   if (v != null) setState(() => _toUnit = v);
@@ -148,11 +221,11 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
         ),
         const SizedBox(height: 16),
         ToolResultCard(
-          title: _toUnit,
+          title: _unitNameLabel(l10n, _toUnit),
           value: formatted,
           valueSize: 28,
           sub: sub,
-          copyText: res == null ? null : '$formatted $_toUnit',
+          copyText: res == null ? null : '$formatted ${_unitNameLabel(l10n, _toUnit)}',
         ),
       ],
     );
@@ -171,6 +244,7 @@ class _CoordinateConverterBody extends StatefulWidget {
 }
 
 class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
+  AppLocalizations get l10n => AppLocalizations.of(context);
   int _mode = 0; // 0: DD→DMS ، 1: DMS→DD
   int _kind = 0; // 0: عام ، 1: خط عرض ، 2: خط طول
   int _hemi = 0; // في DMS→DD: 0 بدون ، 1 N/E ، 2 S/W
@@ -200,11 +274,11 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
       final dd = parseNum(_ddCtrl.text);
       if (dd == null) return;
       if (_kind == 1 && dd.abs() > 90) {
-        _warning = 'خط العرض يجب أن يكون بين -90 و 90';
+        _warning = l10n.coordLatRange;
         return;
       }
       if (_kind == 2 && dd.abs() > 180) {
-        _warning = 'خط الطول يجب أن يكون بين -180 و 180';
+        _warning = l10n.coordLonRange;
         return;
       }
       _output = _kind == 1
@@ -222,30 +296,30 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
       final sec = sText.isEmpty ? 0.0 : parseNum(sText);
       if (d == null) return;
       if (m == null || sec == null) {
-        _warning = 'الدقائق والثواني أرقام فقط';
+        _warning = l10n.coordMinSecNumeric;
         return;
       }
       if (m < 0 || m >= 60 || sec < 0 || sec >= 60) {
-        _warning = 'الدقائق والثواني يجب أن تكون من 0 إلى أقل من 60';
+        _warning = l10n.coordMinSecRange;
         return;
       }
       if (d.abs() > 180) {
-        _warning = 'الدرجات يجب أن تكون بين -180 و 180';
+        _warning = l10n.coordDegreeRange;
         return;
       }
       if (d != d.truncateToDouble() && (m != 0 || sec != 0)) {
-        _warning = 'درجة كسرية مع دقائق/ثوانٍ تُحسب مرتين؛ اجعل الدرجة صحيحة';
+        _warning = l10n.coordFractionalDegree;
         return;
       }
       final negative = rawDeg.startsWith('-') || rawDeg.startsWith('−');
       if (negative && _hemi == 1) {
-        _warning = 'تعارض: إشارة سالبة مع شمال/شرق — اختر واحدًا';
+        _warning = l10n.coordSignConflict;
         return;
       }
       var dd = dmsToDd(d.abs(), m, sec);
       if (negative || _hemi == 2) dd = -dd;
       _output = '${dd.toStringAsFixed(6)}°';
-      _extra = 'بدقة أعلى: ${fmtNum(dd, decimals: 8)}°';
+      _extra = l10n.coordHigherPrecision(fmtNum(dd, decimals: 8));
     }
   }
 
@@ -270,13 +344,13 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
             onChanged: (_) => setState(() {}),
             decoration: toolInput(
               context,
-              'الدرجات العشرية (Decimal Degrees)',
+              l10n.coordDecimalDegrees,
               hint: '29.0661',
             ),
           ),
           const SizedBox(height: 10),
           ToolModeSwitch(
-            labels: const ['عام', 'خط عرض (N/S)', 'خط طول (E/W)'],
+            labels: [l10n.coordKindGeneral, l10n.coordKindLat, l10n.coordKindLon],
             selected: _kind,
             onChanged: (i) => setState(() => _kind = i),
           ),
@@ -291,7 +365,7 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
                     decimal: true,
                   ),
                   onChanged: (_) => setState(() {}),
-                  decoration: toolInput(context, 'درجة °'),
+                  decoration: toolInput(context, l10n.coordDegreeField),
                 ),
               ),
               const SizedBox(width: 8),
@@ -302,7 +376,7 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
                     decimal: true,
                   ),
                   onChanged: (_) => setState(() {}),
-                  decoration: toolInput(context, 'دقيقة ′'),
+                  decoration: toolInput(context, l10n.coordMinuteField),
                 ),
               ),
               const SizedBox(width: 8),
@@ -313,14 +387,14 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
                     decimal: true,
                   ),
                   onChanged: (_) => setState(() {}),
-                  decoration: toolInput(context, 'ثانية ″'),
+                  decoration: toolInput(context, l10n.coordSecondField),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 10),
           ToolModeSwitch(
-            labels: const ['بدون اتجاه', 'شمال / شرق', 'جنوب / غرب'],
+            labels: [l10n.coordNoDirection, l10n.coordNorthEast, l10n.coordSouthWest],
             selected: _hemi,
             onChanged: (i) => setState(() => _hemi = i),
           ),
@@ -336,14 +410,12 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
           )
         else
           ToolResultCard(
-            title: 'الإحداثي المحوّل',
+            title: l10n.coordConvertedTitle,
             value: _output ?? '—',
             sub: _extra,
             copyText: _output,
           ),
-        const ToolHint(
-          'الجنوب والغرب سالبان في الصيغة العشرية. التقريب لأقرب 0.01 ثانية.',
-        ),
+        ToolHint(l10n.coordHint),
       ],
     );
   }
@@ -360,15 +432,7 @@ class _AgeCalculatorBody extends StatefulWidget {
 }
 
 class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
-  static const _weekdays = [
-    'الإثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
-    'الأحد',
-  ];
+  AppLocalizations get l10n => AppLocalizations.of(context);
   DateTime? _birth;
 
   @override
@@ -407,27 +471,21 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
 
     Widget card;
     if (b == null) {
-      card = const ToolHint(
-        'اختر تاريخ ميلادك وسيُحفظ على جهازك للمرات القادمة، '
-        'ويدخل نسختك الاحتياطية إن صدّرتها بنفسك.',
-      );
+      card = ToolHint(l10n.agePickHint);
     } else {
       final age = ageParts(b, today);
       final birthDay = DateTime(b.year, b.month, b.day);
       final totalDays = calendarDaysBetween(birthDay, today);
       final left = calendarDaysBetween(today, nextBirthday(b, today));
-      final summary =
-          'عمري ${age.years} سنة و${age.months} شهر و${age.days} يوم '
-          '(إجمالي $totalDays يوم)';
+      final summary = l10n.ageSummary(
+          age.years, age.months, age.days, totalDays);
 
       card = Column(
         children: [
           ToolGradientCard(
-            title: 'عمرك الآن',
-            value: '${age.years} سنة  •  ${age.months} شهر  •  ${age.days} يوم',
-            sub:
-                'إجمالي الأيام: $totalDays  •  الأسابيع: ${totalDays ~/ 7}  •  '
-                'الساعات تقريبًا: ${totalDays * 24}',
+            title: l10n.ageNowTitle,
+            value: l10n.ageValue(age.years, age.months, age.days),
+            sub: l10n.ageSub(totalDays, totalDays ~/ 7, totalDays * 24),
             copyText: summary,
           ),
           const SizedBox(height: 10),
@@ -436,16 +494,16 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
               Expanded(
                 child: _miniInfo(
                   context,
-                  'عيد ميلادك القادم',
-                  left == 0 ? 'اليوم' : 'بعد $left يوم',
+                  l10n.ageNextBirthday,
+                  left == 0 ? l10n.ageBirthdayToday : l10n.ageBirthdayInDays(left),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _miniInfo(
                   context,
-                  'وُلدت يوم',
-                  _weekdays[birthDay.weekday - 1],
+                  l10n.ageBornOn,
+                  LocaleFormat.weekdayName(l10n, birthDay.weekday),
                 ),
               ),
             ],
@@ -461,9 +519,9 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: ThalabTheme.foxOrange),
           ),
-          title: const Text('تاريخ الميلاد', style: TextStyle(fontSize: 12)),
+          title: Text(l10n.ageBirthDate, style: const TextStyle(fontSize: 12)),
           subtitle: Text(
-            b == null ? 'اضغط للاختيار' : '${b.year}/${b.month}/${b.day}',
+            b == null ? l10n.ageTapToPick : '${b.year}/${b.month}/${b.day}',
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
           ),
           trailing: Icon(
@@ -518,6 +576,7 @@ class _PasswordGeneratorBody extends StatefulWidget {
 }
 
 class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
+  AppLocalizations get l10n => AppLocalizations.of(context);
   double _length = 16;
   bool _upper = true;
   bool _lower = true;
@@ -551,10 +610,10 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
   }
 
   String get _strength {
-    if (_bits < 40) return 'ضعيفة';
-    if (_bits < 60) return 'متوسطة';
-    if (_bits < 80) return 'قوية';
-    return 'قوية جداً';
+    if (_bits < 40) return l10n.passwordStrengthWeak;
+    if (_bits < 60) return l10n.passwordStrengthMedium;
+    if (_bits < 80) return l10n.passwordStrengthStrong;
+    return l10n.passwordStrengthVeryStrong;
   }
 
   Color get _strengthColor {
@@ -595,15 +654,14 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
     return Column(
       children: [
         ToolResultCard(
-          title:
-              'قوة كلمة المرور: $_strength  (إنتروبيا ≈ ${_bits.round()} بت)',
+          title: l10n.passwordStrengthTitle(_strength, _bits.round()),
           value: _password,
           valueSize: 20,
           sub: null,
         ),
         const SizedBox(height: 8),
         Semantics(
-          label: 'قوة كلمة المرور $_strength، إنتروبيا ${_bits.round()} بت',
+          label: l10n.passwordStrengthSemantics(_strength, _bits.round()),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: TweenAnimationBuilder<double>(
@@ -630,7 +688,7 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
                 ),
                 onPressed: () => copyWithToast(context, _password),
                 icon: const Icon(Icons.copy_rounded, size: 16),
-                label: const Text('نسخ'),
+                label: Text(l10n.commonCopy),
               ),
             ),
             const SizedBox(width: 10),
@@ -641,7 +699,7 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
                   _generate();
                 },
                 icon: const Icon(Icons.refresh_rounded, size: 16),
-                label: const Text('توليد جديد'),
+                label: Text(l10n.passwordGenerateNew),
               ),
             ),
           ],
@@ -652,27 +710,27 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
           max: 40,
           divisions: 32,
           activeColor: ThalabTheme.foxOrange,
-          label: '${_length.toInt()} حرف',
-          semanticFormatterCallback: (v) => 'طول كلمة المرور ${v.toInt()} حرف',
+          label: l10n.passwordLengthChars(_length.toInt()),
+          semanticFormatterCallback: (v) => l10n.passwordLengthSemantics(v.toInt()),
           onChanged: (v) {
             setState(() => _length = v);
             _generate();
           },
         ),
         Text(
-          'الطول: ${_length.toInt()} حرف',
+          l10n.passwordLengthLabel(_length.toInt()),
           style: TextStyle(color: thalabMuted(context), fontSize: 12),
         ),
-        _switch('أحرف كبيرة (A-Z)', _upper, (v) => _upper = v,
+        _switch(l10n.passwordUpper, _upper, (v) => _upper = v,
             isSetSwitch: true),
-        _switch('أحرف صغيرة (a-z)', _lower, (v) => _lower = v,
+        _switch(l10n.passwordLower, _lower, (v) => _lower = v,
             isSetSwitch: true),
-        _switch('أرقام (0-9)', _numbers, (v) => _numbers = v,
+        _switch(l10n.passwordNumbers, _numbers, (v) => _numbers = v,
             isSetSwitch: true),
-        _switch('رموز خاصة (!@#\$)', _symbols, (v) => _symbols = v,
+        _switch(l10n.passwordSymbols, _symbols, (v) => _symbols = v,
             isSetSwitch: true),
         _switch(
-          'استبعاد الأحرف المتشابهة (O 0 l 1 I)',
+          l10n.passwordExcludeAmbiguous,
           _noAmbiguous,
           (v) => _noAmbiguous = v,
         ),
@@ -693,6 +751,7 @@ class _TextAnalyzerBody extends StatefulWidget {
 }
 
 class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
+  AppLocalizations get l10n => AppLocalizations.of(context);
   final _ctrl = TextEditingController();
 
   @override
@@ -702,10 +761,10 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
   }
 
   String _fmtTime(int seconds) {
-    if (seconds < 60) return '$seconds ث';
+    if (seconds < 60) return l10n.textSecondsShort(seconds);
     final m = seconds ~/ 60;
     final s = seconds % 60;
-    return s == 0 ? '$m د' : '$m د $s ث';
+    return s == 0 ? l10n.textMinutesShort(m) : l10n.textMinutesSecondsShort(m, s);
   }
 
   @override
@@ -717,9 +776,8 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
     final speakSec = (words / 130.0 * 60).ceil();
     final summary = words == 0
         ? null
-        : 'الكلمات: $words، الأحرف: ${st.chars} '
-            '(بدون مسافات ${st.charsNoSpace})، الجمل: ${st.sentences}، '
-            'الفقرات: ${st.paragraphs}، زمن القراءة تقريبًا ${_fmtTime(readSec)}';
+        : l10n.textSummary(words, st.chars, st.charsNoSpace, st.sentences,
+            st.paragraphs, _fmtTime(readSec));
 
     return Column(
       children: [
@@ -729,8 +787,8 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
           onChanged: (_) => setState(() {}),
           decoration: toolInput(
             context,
-            'النص',
-            hint: 'اكتب أو الصق النص هنا...',
+            l10n.textInputLabel,
+            hint: l10n.textInputHint,
           ),
         ),
         const SizedBox(height: 8),
@@ -747,7 +805,7 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
                   }
                 },
                 icon: const Icon(Icons.paste_rounded, size: 16),
-                label: const Text('لصق'),
+                label: Text(l10n.textPaste),
               ),
             ),
             const SizedBox(width: 8),
@@ -760,7 +818,7 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
                         setState(() {});
                       },
                 icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                label: const Text('مسح'),
+                label: Text(l10n.textClear),
               ),
             ),
           ],
@@ -770,14 +828,14 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _stat('الكلمات', '$words'),
-            _stat('الأحرف', '${st.chars}'),
-            _stat('بدون مسافات', '${st.charsNoSpace}'),
-            _stat('الجمل', '${st.sentences}'),
-            _stat('الفقرات', '${st.paragraphs}'),
-            _stat('الأسطر', '${st.lines}'),
-            _stat('زمن القراءة', _fmtTime(readSec)),
-            _stat('زمن الإلقاء', _fmtTime(speakSec)),
+            _stat(l10n.textStatWords, '$words'),
+            _stat(l10n.textStatChars, '${st.chars}'),
+            _stat(l10n.textStatNoSpaces, '${st.charsNoSpace}'),
+            _stat(l10n.textStatSentences, '${st.sentences}'),
+            _stat(l10n.textStatParagraphs, '${st.paragraphs}'),
+            _stat(l10n.textStatLines, '${st.lines}'),
+            _stat(l10n.textStatReadingTime, _fmtTime(readSec)),
+            _stat(l10n.textStatSpeakingTime, _fmtTime(speakSec)),
           ],
         ),
         if (summary != null) ...[
@@ -802,10 +860,7 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
             ],
           ),
         ],
-        const ToolHint(
-          'زمنا القراءة والإلقاء تقريبيان (180 و130 كلمة/دقيقة)، '
-          'والأحرف تُعدّ بنقاط يونيكود فلا تتضاعف الرموز التعبيرية.',
-        ),
+        ToolHint(l10n.textTimesHint),
       ],
     );
   }
@@ -1254,7 +1309,7 @@ class _PercentCalculatorBodyState extends State<_PercentCalculatorBody> {
         ? '—'
         : _mode == 0
             ? fmtNum(result, decimals: 4)
-            : '${fmtNum(result, decimals: 4)}٪';
+            : l10n.percentValue(fmtNum(result, decimals: 4));
     final labels = switch (_mode) {
       0 => (l10n.percentLabel, l10n.percentValueLabel),
       1 => (l10n.percentPartLabel, l10n.percentWholeLabel),

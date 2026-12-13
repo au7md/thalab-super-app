@@ -4,6 +4,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
 
 /// ينظّف أسماء الملفات: يحذف اللاحقة وأسماء مواقع التحميل ويحوّل _ إلى مسافة.
 String cleanAudioTitle(String raw) {
@@ -53,22 +54,17 @@ String fmtClockSeconds(int totalSeconds) {
 
 String fmtDurationShort(Duration d) => fmtClockSeconds(d.inSeconds);
 
-/// مدة إجمالية بصيغة عربية مختصرة: "3 س 20 د"
-String fmtTotalArabic(int totalSeconds) {
+/// مدة إجمالية مختصرة بلغة الواجهة: "3 س 20 د" / "3h 20m".
+String fmtTotalLocalized(AppLocalizations l10n, int totalSeconds) {
   final h = totalSeconds ~/ 3600;
   final m = (totalSeconds % 3600) ~/ 60;
-  if (h > 0) return '$h س ${m.toString()} د';
-  return '$m د';
+  if (h > 0) return l10n.musicTotalDurationHM(h, m);
+  return l10n.musicTotalDurationM(m);
 }
 
-/// صيغة عربية صحيحة لعدد المقاطع
-String tracksCountAr(int n) {
-  if (n == 0) return 'فارغة';
-  if (n == 1) return 'مقطع واحد';
-  if (n == 2) return 'مقطعان';
-  if (n >= 3 && n <= 10) return '$n مقاطع';
-  return '$n مقطعاً';
-}
+/// عدد المقاطع بصيغة جمع صحيحة بلغة الواجهة (plural في ARB).
+String tracksCountLocalized(AppLocalizations l10n, int n) =>
+    l10n.musicTracksCount(n);
 
 enum RepeatMode { off, all, one }
 

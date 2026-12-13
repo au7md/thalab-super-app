@@ -262,7 +262,7 @@ class _SmartCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
             const SizedBox(height: 2),
-            Text(tracksCountAr(count), style: const TextStyle(color: Colors.white70, fontSize: 11)),
+            Text(tracksCountLocalized(AppLocalizations.of(context), count), style: const TextStyle(color: Colors.white70, fontSize: 11)),
           ],
         ),
       ),

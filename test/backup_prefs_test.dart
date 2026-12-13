@@ -37,6 +37,8 @@ void main() {
     expect(isBackupSecretKey('quran_last_page'), isFalse);
     // خطة «حفظي» تدخل عمدًا: مراجع وتقدّم بلا نص وبلا أسرار (hifz.dart).
     expect(isBackupSecretKey('hifz_plan_v1'), isFalse);
+    // مناسبات التقويم الهجري الشخصي تدخل عمدًا (hijri_personal.dart).
+    expect(isBackupSecretKey('hijri_personal_events_v1'), isFalse);
     expect(isBackupSecretKey('user_bio'), isFalse);
   });
 

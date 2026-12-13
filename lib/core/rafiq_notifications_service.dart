@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'adhan_sounds.dart';
 import 'locale_controller.dart';
+import 'hijri_personal.dart';
 import 'prayer_calc.dart';
 
 /// نصوص الإشعارات بلغة الواجهة المحفوظة (الخدمة بلا BuildContext)؛
@@ -789,6 +790,26 @@ class RafiqNotificationsService {
           id: eventId++,
           title: _l10n.notifHijriOccasionTitle(reminder.label),
           body: _l10n.notifHijriBody(userName, timing),
+          when: _toTz(reminder.notifyAt),
+          channelId: 'rafiq_events_$_cv',
+          channelName: _l10n.notifChannelEventsName,
+        );
+      }
+      // مناسبات المستخدم الشخصية (R4): نفس القناة ومفتاح الإيقاف،
+      // بلا أي نص فضل — اسم المناسبة كما كتبه المستخدم وتوقيتها فقط.
+      final personalEvents = HijriPersonalStore.decode(
+          prefs.getString(HijriPersonalStore.prefsKey));
+      for (final reminder
+          in personalHijriReminderPlan(personalEvents, now, hijriOffset)) {
+        final timing = switch (reminder.daysBefore) {
+          0 => _l10n.notifHijriTimingToday,
+          1 => _l10n.notifHijriTimingTomorrow,
+          _ => _l10n.notifHijriPersonalTimingWeek,
+        };
+        await _schedule(
+          id: eventId++,
+          title: _l10n.notifHijriPersonalTitle(reminder.label),
+          body: _l10n.notifHijriPersonalBody(userName, timing),
           when: _toTz(reminder.notifyAt),
           channelId: 'rafiq_events_$_cv',
           channelName: _l10n.notifChannelEventsName,

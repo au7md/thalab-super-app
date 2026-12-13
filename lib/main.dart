@@ -43,6 +43,8 @@ import 'features/rafiq/verse_library.dart';
 import 'features/rafiq/verse_library_screen.dart';
 import 'features/rafiq/hifz.dart';
 import 'features/rafiq/hifz_screen.dart';
+import 'core/hijri_personal.dart';
+import 'features/rafiq/hijri_personal_screen.dart';
 import 'features/search/global_search_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/more/academic/academic_hub.dart';
