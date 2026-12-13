@@ -2541,5 +2541,38 @@
   "gisLevelingStartHint": "أدخل منسوب BM وقراءة BS ثم قراءات FS للنقاط",
   "gisLevelingHint": "BS قراءة خلفية وFS أمامية؛ اكتب BS في صف نقطة التحويل لتغيير موضع الجهاز. إدخال منسوب إغلاق معلوم يعطي خطأ الإغلاق الحقيقي.",
   "gisProjectsFull": "وصلت لحد المشاريع المحفوظة؛ احذف مشروعًا أو صدّره أولًا",
-  "gisExportNeedsPoints": "أدخل 3 نقاط صحيحة على الأقل للتصدير"
+  "gisExportNeedsPoints": "أدخل 3 نقاط صحيحة على الأقل للتصدير",
+  "vaultSearchHint": "ابحث في الخزنة: ملاحظة، ملف، صورة، كبسولة…",
+  "vaultSearchClear": "مسح البحث",
+  "vaultSearchResultsCount": "{count} نتيجة في الخزنة",
+  "@vaultSearchResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultSearchNoResults": "لا نتائج",
+  "vaultSearchNoResultsHint": "جرّب كلمة أخرى، أو امسح البحث لعرض كل الخزنة",
+  "vaultKindPhoto": "صورة",
+  "vaultKindFile": "ملف",
+  "vaultKindNote": "ملاحظة",
+  "vaultKindCapsule": "كبسولة زمن",
+  "vaultCapsuleLockedUntil": "مقفولة حتى {date}",
+  "@vaultCapsuleLockedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultCapsuleOpensTomorrow": "تُفتح غداً",
+  "vaultCapsuleOpensInDays": "تُفتح بعد {days} يوم",
+  "@vaultCapsuleOpensInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

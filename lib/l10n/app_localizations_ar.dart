@@ -3837,4 +3837,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gisExportNeedsPoints => 'أدخل 3 نقاط صحيحة على الأقل للتصدير';
+
+  @override
+  String get vaultSearchHint => 'ابحث في الخزنة: ملاحظة، ملف، صورة، كبسولة…';
+
+  @override
+  String get vaultSearchClear => 'مسح البحث';
+
+  @override
+  String vaultSearchResultsCount(int count) {
+    return '$count نتيجة في الخزنة';
+  }
+
+  @override
+  String get vaultSearchNoResults => 'لا نتائج';
+
+  @override
+  String get vaultSearchNoResultsHint =>
+      'جرّب كلمة أخرى، أو امسح البحث لعرض كل الخزنة';
+
+  @override
+  String get vaultKindPhoto => 'صورة';
+
+  @override
+  String get vaultKindFile => 'ملف';
+
+  @override
+  String get vaultKindNote => 'ملاحظة';
+
+  @override
+  String get vaultKindCapsule => 'كبسولة زمن';
+
+  @override
+  String vaultCapsuleLockedUntil(String date) {
+    return 'مقفولة حتى $date';
+  }
+
+  @override
+  String get vaultCapsuleOpensTomorrow => 'تُفتح غداً';
+
+  @override
+  String vaultCapsuleOpensInDays(int days) {
+    return 'تُفتح بعد $days يوم';
+  }
 }
