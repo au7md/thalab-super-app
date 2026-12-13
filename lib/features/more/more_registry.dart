@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../music/music_studio_screen.dart';
 import 'system/report_problem.dart';
 import 'utilities/gis_tools.dart';
+import 'utilities/qr_screen.dart';
 import 'utilities/quick_utilities.dart';
 import '../../core/theme.dart';
 
@@ -303,6 +304,26 @@ class MoreRegistry {
       open: (c) async => QuickUtilitiesSheet.showTextAnalyzer(c),
     ),
 
+    MoreTool(
+      id: 'qr',
+      title: 'منشئ رمز QR',
+      subtitle: 'نص ورابط وواي فاي وجهة اتصال — على جهازك',
+      icon: Icons.qr_code_2_rounded,
+      color: const Color(0xFF111827),
+      category: MoreCategory.tools,
+      keywords: const [
+        'qr',
+        'رمز',
+        'باركود',
+        'واي فاي',
+        'wifi',
+        'رابط',
+        'جهة اتصال',
+        'مشاركة',
+        'barcode',
+      ],
+      open: (c) => _push(c, const QrToolScreen()),
+    ),
     MoreTool(
       id: 'backup',
       title: 'النسخ الاحتياطي',

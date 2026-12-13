@@ -569,4 +569,229 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicSortByAlbum => 'By album';
+
+  @override
+  String get qrTitle => 'QR code maker';
+
+  @override
+  String get qrKindText => 'Text';
+
+  @override
+  String get qrKindUrl => 'Link';
+
+  @override
+  String get qrKindWifi => 'Wi-Fi';
+
+  @override
+  String get qrKindContact => 'Contact';
+
+  @override
+  String get qrTextLabel => 'Text';
+
+  @override
+  String get qrTextHint => 'Type any text…';
+
+  @override
+  String get qrUrlLabel => 'Link';
+
+  @override
+  String get qrUrlHint => 'example.com';
+
+  @override
+  String get qrWifiSsid => 'Network name (SSID)';
+
+  @override
+  String get qrWifiPassword => 'Network password';
+
+  @override
+  String get qrWifiSecurity => 'Security type';
+
+  @override
+  String get qrWifiWpa => 'WPA/WPA2';
+
+  @override
+  String get qrWifiWep => 'WEP';
+
+  @override
+  String get qrWifiNone => 'No password';
+
+  @override
+  String get qrWifiHidden => 'Hidden network';
+
+  @override
+  String get qrWifiHiddenSub =>
+      'Turn on if the network name does not show in search';
+
+  @override
+  String get qrContactName => 'Name';
+
+  @override
+  String get qrContactPhone => 'Phone number';
+
+  @override
+  String get qrContactEmail => 'Email';
+
+  @override
+  String get qrContactOrg => 'Organization / company';
+
+  @override
+  String get qrContactUrl => 'Website';
+
+  @override
+  String get qrPreviewEmpty =>
+      'Type your content and the code appears here instantly';
+
+  @override
+  String qrPreviewSemantics(String title) {
+    return 'Scannable QR code: $title';
+  }
+
+  @override
+  String get qrErrorEmpty => 'Content is empty — type something first';
+
+  @override
+  String get qrErrorInvalidUrl => 'That link is not valid — check its format';
+
+  @override
+  String get qrErrorMissingSsid => 'Enter the Wi-Fi network name';
+
+  @override
+  String get qrErrorMissingWifiPassword =>
+      'Enter the network password or choose “No password”';
+
+  @override
+  String get qrErrorMissingContactName => 'Enter the contact name';
+
+  @override
+  String get qrErrorInvalidEmail => 'That email address is not valid';
+
+  @override
+  String get qrErrorTooLong =>
+      'Content is longer than one code can hold — shorten it or lower error correction';
+
+  @override
+  String get qrStyleTitle => 'Style & quality';
+
+  @override
+  String get qrModuleSquare => 'Squares';
+
+  @override
+  String get qrModuleRounded => 'Soft corners';
+
+  @override
+  String get qrColorLabel => 'Code color';
+
+  @override
+  String get qrColorBlack => 'Black';
+
+  @override
+  String get qrColorNavy => 'Navy';
+
+  @override
+  String get qrColorGreen => 'Dark green';
+
+  @override
+  String get qrColorBrown => 'Brown';
+
+  @override
+  String get qrColorPurple => 'Dark purple';
+
+  @override
+  String get qrStyleHint =>
+      'The background stays white and colors stay dark, so any scanner reads the code reliably.';
+
+  @override
+  String get qrErrorLevelLabel => 'Error correction';
+
+  @override
+  String get qrLevelLow => 'Low';
+
+  @override
+  String get qrLevelMedium => 'Medium';
+
+  @override
+  String get qrLevelQuartile => 'High';
+
+  @override
+  String get qrLevelHigh => 'Highest';
+
+  @override
+  String get qrLevelHint =>
+      'Higher levels survive scratches and covering better, but make the code denser.';
+
+  @override
+  String get qrExportSize => 'Image size';
+
+  @override
+  String get qrShareImage => 'Share image';
+
+  @override
+  String get qrSaveImage => 'Save to gallery';
+
+  @override
+  String get qrCopyPayload => 'Copy content';
+
+  @override
+  String get qrSaveToHistory => 'Save to history';
+
+  @override
+  String get qrFavorite => 'Add to favorites';
+
+  @override
+  String get qrUnfavorite => 'Remove from favorites';
+
+  @override
+  String get qrSavedToHistory => 'Saved to history ✓';
+
+  @override
+  String get qrSavedToGallery => 'Image saved to the Thalab album ✓';
+
+  @override
+  String get qrSaveFailed =>
+      'Could not save the image — check photo permission and try again';
+
+  @override
+  String get qrShareFailed => 'Could not share the image, please try again';
+
+  @override
+  String get qrCopied => 'Content copied ✓';
+
+  @override
+  String get qrHistoryTitle => 'History';
+
+  @override
+  String get qrFavoritesTitle => 'Favorites';
+
+  @override
+  String get qrHistoryEmpty =>
+      'No saved codes yet — make one and save it to see it here.';
+
+  @override
+  String get qrHistoryPrivacy =>
+      'History stays on your device only and is excluded from backups (it may hold Wi-Fi passwords).';
+
+  @override
+  String get qrClearHistory => 'Clear history';
+
+  @override
+  String get qrClearHistoryTitle => 'Clear all history?';
+
+  @override
+  String get qrClearHistoryBody =>
+      'All saved and favorite codes will be deleted from this device.';
+
+  @override
+  String get qrDeleteEntry => 'Delete from history';
+
+  @override
+  String get qrReuseEntry => 'Use this code';
+
+  @override
+  String qrCharsCount(String count) {
+    return '$count characters';
+  }
+
+  @override
+  String get qrLocalNote =>
+      'The code is made entirely on your device, with no internet and no data sent anywhere.';
 }
