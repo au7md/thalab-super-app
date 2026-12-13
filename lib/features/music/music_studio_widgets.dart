@@ -33,7 +33,7 @@ class _TrackTile extends StatelessWidget {
     final border = dark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
     final colors = track.sourceType == 'recording'
         ? <Color>[ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight]
-        : audioCoverColors(track.title);
+        : audioCoverColors(track.coverSeed);
     final dur = track.durationSeconds > 0 ? fmtClockSeconds(track.durationSeconds) : '';
     return InkWell(
       borderRadius: BorderRadius.circular(18),
@@ -60,15 +60,22 @@ class _TrackTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: [BoxShadow(color: colors[0].withValues(alpha: 0.28), blurRadius: 8, offset: const Offset(0, 3))],
               ),
-              child: Center(
-                child: (!selected && isCurrent && isPlaying)
-                    ? const _EqualizerBars()
-                    : Icon(
-                        selected
-                            ? Icons.check_circle_rounded
-                            : (track.sourceType == 'recording' ? Icons.mic_rounded : Icons.music_note_rounded),
-                        color: Colors.white,
-                      ),
+              // غلاف مولّد بصدق (لا صورة وسم متاحة): تدرّج ثابت للألبوم
+              // وحرفه الأول؛ زخرفي لقارئ الشاشة لأن العنوان بجانبه.
+              child: ExcludeSemantics(
+                child: Center(
+                  child: (!selected && isCurrent && isPlaying)
+                      ? const _EqualizerBars()
+                      : selected
+                          ? const Icon(Icons.check_circle_rounded, color: Colors.white)
+                          : track.sourceType == 'recording'
+                              ? const Icon(Icons.mic_rounded, color: Colors.white)
+                              : Text(track.coverInitial,
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w900)),
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -85,7 +92,7 @@ class _TrackTile extends StatelessWidget {
                         color: isCurrent ? ThalabTheme.foxOrange : null,
                       )),
                   const SizedBox(height: 2),
-                  Text('${track.folder}${dur.isEmpty ? '' : ' • $dur'}',
+                  Text('${track.metadataLine}${dur.isEmpty ? '' : ' • $dur'}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 11, color: thalabMuted(context))),

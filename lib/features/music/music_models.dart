@@ -72,6 +72,44 @@ String tracksCountAr(int n) {
 
 enum RepeatMode { off, all, one }
 
+/// ينظّف قيمة وصفية من MediaStore: null و`<unknown>` والفراغات تعني
+/// «غير معروف» فترجع فارغة — لا نخترع فنانًا أو ألبومًا غير موجود.
+String sanitizeAudioMeta(Object? raw) {
+  final v = raw?.toString().trim() ?? '';
+  return (v.isEmpty || v == '<unknown>') ? '' : v;
+}
+
+/// هل يطابق المقطع استعلام بحث مطبّعًا أصلًا بـ[normalizeArabic]؟
+/// يبحث في العنوان المعروض والفنان والألبوم والمجلد والوصف.
+bool trackMatchesQuery(ThalabAudioTrack t, String displayTitle, String normalizedQuery) {
+  if (normalizedQuery.isEmpty) return true;
+  return normalizeArabic(displayTitle).contains(normalizedQuery) ||
+      normalizeArabic(t.artist).contains(normalizedQuery) ||
+      normalizeArabic(t.album).contains(normalizedQuery) ||
+      normalizeArabic(t.subtitle).contains(normalizedQuery) ||
+      normalizeArabic(t.folder).contains(normalizedQuery);
+}
+
+/// ترتيب حسب الفنان أو الألبوم: المعروف أولًا أبجديًا (بتطبيع عربي)،
+/// وغير المعروف في الآخر، ثم العنوان المعروض كاسرًا للتعادل.
+int compareTracksByMeta(
+  ThalabAudioTrack a,
+  ThalabAudioTrack b, {
+  required bool byAlbum,
+  required String Function(ThalabAudioTrack) titleOf,
+}) {
+  final av = byAlbum ? a.album : a.artist;
+  final bv = byAlbum ? b.album : b.artist;
+  if (av.isEmpty != bv.isEmpty) return av.isEmpty ? 1 : -1;
+  final r = normalizeArabic(av).compareTo(normalizeArabic(bv));
+  if (r != 0) return r;
+  // داخل نفس الألبوم: الفنان ثم العنوان؛ وداخل نفس الفنان: الألبوم ثم العنوان.
+  final second = normalizeArabic(byAlbum ? a.artist : a.album)
+      .compareTo(normalizeArabic(byAlbum ? b.artist : b.album));
+  if (second != 0) return second;
+  return normalizeArabic(titleOf(a)).compareTo(normalizeArabic(titleOf(b)));
+}
+
 class ThalabAudioTrack {
   final String id;
   final String title;
@@ -85,6 +123,11 @@ class ThalabAudioTrack {
   final String sourceType;
   final int sizeBytes;
 
+  /// الفنان والألبوم كما في وسوم الملف (MediaStore)؛ فارغان إن لم يُعرفا.
+  /// لا غلاف حقيقي متاح بلا إضافة جديدة، فالغلاف مولّد بصدق من هذه البيانات.
+  final String artist;
+  final String album;
+
   const ThalabAudioTrack({
     required this.id,
     required this.title,
@@ -95,7 +138,33 @@ class ThalabAudioTrack {
     required this.dateAdded,
     required this.sourceType,
     this.sizeBytes = 0,
+    this.artist = '',
+    this.album = '',
   });
+
+  bool get hasArtist => artist.isNotEmpty;
+  bool get hasAlbum => album.isNotEmpty;
+
+  /// سطر الوصف المعروض: «الفنان • الألبوم»، وإلا الوصف القديم (مجلد/مصدر).
+  String get metadataLine {
+    final parts = <String>[if (hasArtist) artist, if (hasAlbum) album];
+    return parts.isEmpty ? subtitle : parts.join(' • ');
+  }
+
+  /// بذرة ألوان الغلاف المولّد: مقاطع الألبوم الواحد تتشارك نفس الألوان.
+  String get coverSeed => hasAlbum ? album : (hasArtist ? artist : title);
+
+  /// حرف الغلاف المولّد: أول حرف حقيقي من الألبوم/الفنان/العنوان.
+  String get coverInitial {
+    for (final src in <String>[album, artist, title]) {
+      for (final ch in src.trim().split('')) {
+        if (RegExp(r'[\p{L}]', unicode: true).hasMatch(ch)) {
+          return ch.toUpperCase();
+        }
+      }
+    }
+    return '♪';
+  }
 
   /// الملفات الداخلية للتطبيق id = المسار؛ ملفات مكتبة الجهاز id رقم MediaStore.
   bool get isFileOnly => !RegExp(r'^\d+$').hasMatch(id);

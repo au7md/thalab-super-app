@@ -218,9 +218,11 @@ class MainActivity : FlutterFragmentActivity() {
                         MediaStore.Audio.Media._ID,
                         MediaStore.Audio.Media.TITLE,
                         MediaStore.Audio.Media.ARTIST,
+                        MediaStore.Audio.Media.ALBUM,
                         MediaStore.Audio.Media.DATA,
                         MediaStore.Audio.Media.DURATION,
-                        MediaStore.Audio.Media.DATE_ADDED
+                        MediaStore.Audio.Media.DATE_ADDED,
+                        MediaStore.Audio.Media.SIZE
                     )
                     val cursor = contentResolver.query(
                         MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
@@ -233,6 +235,8 @@ class MainActivity : FlutterFragmentActivity() {
                         val idCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
                         val titleCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
                         val artistCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+                        val albumCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
+                        val sizeCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
                         val dataCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
                         val durCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
                         val dateCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
@@ -241,13 +245,17 @@ class MainActivity : FlutterFragmentActivity() {
                             val fileObj = File(path)
                             if (!fileObj.exists()) continue
                             val title = c.getString(titleCol) ?: fileObj.nameWithoutExtension
-                            val artist = c.getString(artistCol) ?: "مكتبة الجهاز"
+                            val artist = c.getString(artistCol) ?: ""
+                            val album = c.getString(albumCol) ?: ""
                             val durMs = c.getLong(durCol)
                             val folderName = fileObj.parentFile?.name ?: "ملفات صوتية"
                             val item = HashMap<String, Any>()
                             item["id"] = c.getLong(idCol).toString()
                             item["title"] = title
-                            item["artist"] = if (artist == "<unknown>") folderName else artist
+                            // "<unknown>" تعني بلا وسم: نرسلها فارغة بصدق، والواجهة تقرر البديل.
+                            item["artist"] = if (artist == "<unknown>") "" else artist
+                            item["album"] = if (album == "<unknown>") "" else album
+                            item["size"] = c.getLong(sizeCol)
                             item["folder"] = folderName
                             item["path"] = path
                             item["durationSec"] = (durMs / 1000L).toInt()

@@ -171,19 +171,21 @@ class MusicController extends ChangeNotifier {
           final folder = item['folder']?.toString() ?? 'ملفات صوتية';
           final isRec = folder == 'Thalab Recordings';
           if (isRec) deviceRecNames.add(AudioStudioUtils.bookmarkKey(path));
-          final artist = item['artist']?.toString().trim() ?? '';
+          // الفنان/الألبوم من وسوم الملف نفسه؛ التسجيلات بلا وسوم صادقة.
+          final artist = isRec ? '' : sanitizeAudioMeta(item['artist']);
+          final album = isRec ? '' : sanitizeAudioMeta(item['album']);
           collected.add(ThalabAudioTrack(
             id: item['id']?.toString() ?? path,
             title: cleanAudioTitle(item['title']?.toString() ?? 'ملف صوتي'),
-            subtitle: isRec
-                ? 'تسجيلات الثعلب'
-                : ((artist.isEmpty || artist == '<unknown>' || artist == folder) ? folder : artist),
+            subtitle: isRec ? 'تسجيلات الثعلب' : (artist.isEmpty ? folder : artist),
             folder: folder,
             path: path,
             durationSeconds: (item['durationSec'] as num?)?.toInt() ?? 0,
             dateAdded: ((item['dateAdded'] as num?)?.toInt() ?? 0) * 1000,
             sourceType: isRec ? 'recording' : 'device',
             sizeBytes: (item['size'] as num?)?.toInt() ?? 0,
+            artist: artist,
+            album: album,
           ));
         }
       } catch (_) {}

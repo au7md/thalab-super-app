@@ -281,5 +281,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "musicArtist": "المؤدي",
+  "musicAlbum": "الألبوم",
+  "musicSortByArtist": "حسب المؤدي",
+  "musicSortByAlbum": "حسب الألبوم"
 }

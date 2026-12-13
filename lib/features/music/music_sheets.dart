@@ -10,6 +10,7 @@ import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import '../../l10n/app_localizations.dart';
 import 'audio_trimmer_screen.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
@@ -60,7 +61,7 @@ Future<void> showTrackMenu(
       }
 
       final isFav = c.favorites.contains(track.id);
-      final colors = audioCoverColors(track.title);
+      final colors = audioCoverColors(track.coverSeed);
       return SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
@@ -77,7 +78,13 @@ Future<void> showTrackMenu(
                       gradient: LinearGradient(colors: colors),
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Icon(Icons.music_note_rounded, color: Colors.white),
+                    child: ExcludeSemantics(
+                      child: Center(
+                        child: Text(track.coverInitial,
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -89,7 +96,7 @@ Future<void> showTrackMenu(
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5)),
                         const SizedBox(height: 2),
-                        Text('${track.folder} • ${fmtClockSeconds(track.durationSeconds)}',
+                        Text('${track.metadataLine} • ${fmtClockSeconds(track.durationSeconds)}',
                             style: TextStyle(color: thalabMuted(ctx), fontSize: 11.5)),
                       ],
                     ),
@@ -227,8 +234,12 @@ Future<void> showTrackInfo(BuildContext context, ThalabAudioTrack t) {
   final added = DateTime.fromMillisecondsSinceEpoch(t.dateAdded);
   String two(int v) => v.toString().padLeft(2, '0');
   final plays = c.playCounts[t.id] ?? 0;
+  final l10n = AppLocalizations.of(context);
   final rows = <List<String>>[
     ['الاسم', c.titleOf(t)],
+    // بصدق: لا صف لفنان/ألبوم غير موجود في وسوم الملف.
+    if (t.hasArtist) [l10n.musicArtist, t.artist],
+    if (t.hasAlbum) [l10n.musicAlbum, t.album],
     ['المدة', fmtClockSeconds(t.durationSeconds)],
     ['الحجم', sizeText],
     ['المجلد', t.folder],
@@ -618,13 +629,20 @@ Future<void> showQueueSheet(BuildContext context) {
                                   width: 38,
                                   height: 38,
                                   decoration: BoxDecoration(
-                                    gradient: LinearGradient(colors: audioCoverColors(t.title)),
+                                    gradient: LinearGradient(colors: audioCoverColors(t.coverSeed)),
                                     borderRadius: BorderRadius.circular(11),
                                   ),
-                                  child: Icon(
-                                    isCur ? Icons.graphic_eq_rounded : Icons.music_note_rounded,
-                                    color: Colors.white,
-                                    size: 20,
+                                  child: ExcludeSemantics(
+                                    child: Center(
+                                      child: isCur
+                                          ? const Icon(Icons.graphic_eq_rounded,
+                                              color: Colors.white, size: 20)
+                                          : Text(t.coverInitial,
+                                              style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w900)),
+                                    ),
                                   ),
                                 ),
                                 title: Text(c.titleOf(t),
@@ -769,7 +787,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                   ],
                 ),
                 const SizedBox(height: 10),
-                _buildDisc(dark),
+                _buildDisc(dark, t),
                 const SizedBox(height: 22),
                 Text(c.titleOf(t),
                     textAlign: TextAlign.center,
@@ -777,7 +795,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, height: 1.4)),
                 const SizedBox(height: 4),
-                Text(t.subtitle,
+                Text(t.metadataLine,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: thalabMuted(context), fontSize: 12.5)),
@@ -823,7 +841,9 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
     );
   }
 
-  Widget _buildDisc(bool dark) {
+  Widget _buildDisc(bool dark, ThalabAudioTrack t) {
+    // قرص المشغّل يأخذ ألوان غلاف الألبوم المولّد نفسه، وشارة الثعلب ثابتة.
+    final colors = audioCoverColors(t.coverSeed);
     return Container(
       width: 220,
       height: 220,
@@ -839,12 +859,12 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
-              colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+              colors: colors,
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
             boxShadow: [
-              BoxShadow(color: ThalabTheme.foxOrange.withValues(alpha: 0.32), blurRadius: 24, offset: const Offset(0, 8)),
+              BoxShadow(color: colors[0].withValues(alpha: 0.32), blurRadius: 24, offset: const Offset(0, 8)),
             ],
           ),
           child: Center(
