@@ -4922,4 +4922,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportSubject => 'بلاغ عن مشكلة — الثعلب';
+
+  @override
+  String whatsNewTitle(String version) {
+    return 'الجديد في $version';
+  }
+
+  @override
+  String get whatsNewOk => 'تمام';
+
+  @override
+  String updateAvailableTitle(String version) {
+    return 'نسخة $version متاحة';
+  }
+
+  @override
+  String get updateAvailableSub => 'التحديث بينزّل من صفحة الإصدارات.';
+
+  @override
+  String get updateCopyLink => 'انسخ رابط التحميل';
+
+  @override
+  String get updateLinkCopied => 'اتنسخ رابط صفحة الإصدارات';
+
+  @override
+  String get updateDismiss => 'إخفاء';
+
+  @override
+  String get updateChecking => 'بندور على تحديث…';
+
+  @override
+  String updateUpToDate(String version) {
+    return 'إنت على أحدث نسخة ($version).';
+  }
+
+  @override
+  String get updateError =>
+      'معرفناش نفحص التحديث دلوقتي. جرّب تاني لما النت يرجع.';
+
+  @override
+  String get updateRetry => 'حاول تاني';
+
+  @override
+  String get updateDisabled => 'فحص التحديثات التلقائي مقفول من الإعدادات.';
+
+  @override
+  String get updateCheckNow => 'افحص دلوقتي';
 }

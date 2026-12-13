@@ -4956,4 +4956,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportSubject => 'Problem report — Thalab';
+
+  @override
+  String whatsNewTitle(String version) {
+    return 'What\'s new in $version';
+  }
+
+  @override
+  String get whatsNewOk => 'Got it';
+
+  @override
+  String updateAvailableTitle(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get updateAvailableSub =>
+      'Download the update from the releases page.';
+
+  @override
+  String get updateCopyLink => 'Copy download link';
+
+  @override
+  String get updateLinkCopied => 'Releases page link copied';
+
+  @override
+  String get updateDismiss => 'Dismiss';
+
+  @override
+  String get updateChecking => 'Checking for updates…';
+
+  @override
+  String updateUpToDate(String version) {
+    return 'You\'re on the latest version ($version).';
+  }
+
+  @override
+  String get updateError =>
+      'Couldn\'t check for updates right now. Try again when you\'re back online.';
+
+  @override
+  String get updateRetry => 'Try again';
+
+  @override
+  String get updateDisabled => 'Automatic update checks are off in Settings.';
+
+  @override
+  String get updateCheckNow => 'Check now';
 }

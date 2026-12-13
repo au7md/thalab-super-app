@@ -3070,5 +3070,39 @@
     }
   },
   "reportLogNotIncluded": "(سجل الأخطاء غير مرفق باختيار المستخدم)",
-  "reportSubject": "بلاغ عن مشكلة — الثعلب"
+  "reportSubject": "بلاغ عن مشكلة — الثعلب",
+  "whatsNewTitle": "الجديد في {version}",
+  "@whatsNewTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewOk": "تمام",
+  "updateAvailableTitle": "نسخة {version} متاحة",
+  "@updateAvailableTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailableSub": "التحديث بينزّل من صفحة الإصدارات.",
+  "updateCopyLink": "انسخ رابط التحميل",
+  "updateLinkCopied": "اتنسخ رابط صفحة الإصدارات",
+  "updateDismiss": "إخفاء",
+  "updateChecking": "بندور على تحديث…",
+  "updateUpToDate": "إنت على أحدث نسخة ({version}).",
+  "@updateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateError": "معرفناش نفحص التحديث دلوقتي. جرّب تاني لما النت يرجع.",
+  "updateRetry": "حاول تاني",
+  "updateDisabled": "فحص التحديثات التلقائي مقفول من الإعدادات.",
+  "updateCheckNow": "افحص دلوقتي"
 }

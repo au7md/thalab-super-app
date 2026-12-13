@@ -8717,6 +8717,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بلاغ عن مشكلة — الثعلب'**
   String get reportSubject;
+
+  /// No description provided for @whatsNewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجديد في {version}'**
+  String whatsNewTitle(String version);
+
+  /// No description provided for @whatsNewOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get whatsNewOk;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة {version} متاحة'**
+  String updateAvailableTitle(String version);
+
+  /// No description provided for @updateAvailableSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديث بينزّل من صفحة الإصدارات.'**
+  String get updateAvailableSub;
+
+  /// No description provided for @updateCopyLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ رابط التحميل'**
+  String get updateCopyLink;
+
+  /// No description provided for @updateLinkCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتنسخ رابط صفحة الإصدارات'**
+  String get updateLinkCopied;
+
+  /// No description provided for @updateDismiss.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get updateDismiss;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'بندور على تحديث…'**
+  String get updateChecking;
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت على أحدث نسخة ({version}).'**
+  String updateUpToDate(String version);
+
+  /// No description provided for @updateError.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفناش نفحص التحديث دلوقتي. جرّب تاني لما النت يرجع.'**
+  String get updateError;
+
+  /// No description provided for @updateRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول تاني'**
+  String get updateRetry;
+
+  /// No description provided for @updateDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص التحديثات التلقائي مقفول من الإعدادات.'**
+  String get updateDisabled;
+
+  /// No description provided for @updateCheckNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'افحص دلوقتي'**
+  String get updateCheckNow;
 }
 
 class _AppLocalizationsDelegate
