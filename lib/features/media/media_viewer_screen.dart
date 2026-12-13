@@ -13,8 +13,12 @@ import 'package:video_player/video_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter/foundation.dart' show compute;
 import '../../core/fox_mascot.dart';
+import '../../core/motion.dart';
 import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
+import 'media_file_info.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../music/music_controller.dart';
@@ -96,17 +100,125 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     await prefs.setStringList('gallery_favorite_ids', _favoriteIds.toList());
   }
 
+  /// ورقة مشاركة بخيارين صريحين: الأصل كما هو (قد يحمل موقعًا
+  /// وبيانات جهاز في EXIF)، أو نسخة آمنة معاد ترميزها بلا بيانات
+  /// وصفية (صور فقط — الفيديو والصور المتحركة لا يمكن نزع بياناتهما
+  /// بالاعتماديات الحالية فلا ندّعي عكس ذلك).
   Future<void> _shareCurrent(AssetEntity asset) async {
+    final l10n = AppLocalizations.of(context);
+    final isVideo = asset.type == AssetType.video;
+    final isGif = !isVideo && isAnimatedImageName(asset.title);
+    final safeAvailable = !isVideo && !isGif;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: const Color(0xFF1E1E1E),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 14, 8, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Semantics(
+                  header: true,
+                  child: Text(l10n.galleryViewerShare,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold)),
+                ),
+              ),
+              ListTile(
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFF333333),
+                  child: Icon(Icons.share_outlined, color: Colors.white70),
+                ),
+                title: Text(l10n.galleryViewerShareOriginal,
+                    style: const TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.w700)),
+                subtitle: Text(l10n.galleryViewerShareOriginalSub,
+                    style: const TextStyle(color: Colors.white54)),
+                onTap: () => Navigator.pop(ctx, 'original'),
+              ),
+              ListTile(
+                enabled: safeAvailable,
+                leading: CircleAvatar(
+                  backgroundColor: safeAvailable
+                      ? ThalabTheme.foxOrange
+                      : const Color(0xFF2A2A2A),
+                  child: Icon(Icons.shield_outlined,
+                      color: safeAvailable ? Colors.white : Colors.white38),
+                ),
+                title: Text(l10n.galleryViewerShareSafe,
+                    style: TextStyle(
+                        color: safeAvailable ? Colors.white : Colors.white38,
+                        fontWeight: FontWeight.w700)),
+                subtitle: Text(
+                  isVideo
+                      ? l10n.galleryViewerShareSafeUnavailableVideo
+                      : isGif
+                          ? l10n.galleryViewerShareSafeUnavailableGif
+                          : l10n.galleryViewerShareSafeSub,
+                  style: const TextStyle(color: Colors.white54),
+                ),
+                onTap: safeAvailable ? () => Navigator.pop(ctx, 'safe') : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (choice == 'original') {
+      await _shareOriginal(asset);
+    } else if (choice == 'safe') {
+      await _shareSafe(asset);
+    }
+  }
+
+  Future<void> _shareOriginal(AssetEntity asset) async {
     final file = await asset.originFile ?? await asset.file;
     if (file != null) {
       await Share.shareXFiles([XFile(file.path)]);
     } else if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذّر تجهيز الملف للمشاركة')),
-      );
+      _toast(AppLocalizations.of(context).galleryViewerShareFailed);
     }
   }
 
+  /// نسخة آمنة: إعادة ترميز في عزل (isolate) بلا EXIF/موقع، تُكتب
+  /// مؤقتًا وتُحذف بعد إغلاق ورقة المشاركة. عند أي فشل لا نرجع
+  /// للأصل صامتًا — فالمستخدم اختار الأمان تحديدًا.
+  Future<void> _shareSafe(AssetEntity asset) async {
+    final l10n = AppLocalizations.of(context);
+    _toast(l10n.galleryViewerSharePreparing);
+    File? temp;
+    try {
+      final bytes = await asset.originBytes;
+      if (bytes == null) throw StateError('no origin bytes');
+      final safe = await compute(stripImageMetadataIsolate, bytes);
+      if (safe == null) throw StateError('strip failed');
+      final dir = await getTemporaryDirectory();
+      temp =
+          File('${dir.path}/${safeShareFileName(asset.title, safe.extension)}');
+      await temp.writeAsBytes(safe.bytes, flush: true);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      await Share.shareXFiles(
+        [XFile(temp.path, mimeType: safe.mimeType)],
+      );
+    } catch (e) {
+      debugPrint('viewer safe share: $e');
+      if (mounted) _toast(l10n.galleryViewerShareSafeFailed);
+    } finally {
+      try {
+        if (temp != null && await temp.exists()) await temp.delete();
+      } catch (_) {}
+    }
+  }
   Future<void> _deleteCurrent(AssetEntity asset) async {
     final isVideo = asset.type == AssetType.video;
     final ok = await showDialog<bool>(
@@ -163,8 +275,9 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   void _goToNext() {
     if (_currentIndex + 1 < _items.length) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
+        duration:
+            ThalabMotion.effective(context, const Duration(milliseconds: 280)),
+        curve: ThalabMotion.enter,
       );
     }
   }
@@ -172,50 +285,157 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   void _goToPrevious() {
     if (_currentIndex > 0) {
       _pageController.previousPage(
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
+        duration:
+            ThalabMotion.effective(context, const Duration(milliseconds: 280)),
+        curve: ThalabMotion.enter,
       );
     }
   }
 
   Future<void> _showMediaDetails(AssetEntity asset) async {
-    final file = await asset.file;
-    final sizeBytes = file != null && await file.exists() ? await file.length() : 0;
-    final sizeMb = (sizeBytes / (1024 * 1024)).toStringAsFixed(2);
-    final dt = asset.createDateTime;
-    final dateStr =
-        '${dt.year}/${dt.month.toString().padLeft(2, '0')}/${dt.day.toString().padLeft(2, '0')} • ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-
+    final l10n = AppLocalizations.of(context);
+    final isVideo = asset.type == AssetType.video;
+    // الأصل لا نسخة الكاش: الحجم والمسار المعروضان يجب أن يخصّا
+    // الملف الحقيقي على الجهاز.
+    final file = await asset.originFile ?? await asset.file;
+    final sizeBytes =
+        file != null && await file.exists() ? await file.length() : null;
+    // كشف موقع EXIF من ترويسة JPEG فقط (أول 256KB) دون فكّ الصورة.
+    var hasGps = false;
+    if (!isVideo && file != null) {
+      try {
+        final head = await file
+            .openRead(0, 262144)
+            .fold<List<int>>([], (acc, chunk) => acc..addAll(chunk));
+        hasGps = jpegHasGps(Uint8List.fromList(head));
+      } catch (e) {
+        debugPrint('viewer gps check: $e');
+      }
+    }
     if (!mounted) return;
+
+    String dateTimeLabel(DateTime d) => '${_dateLabel(d)} • ${_timeLabel(d)}';
+    final w = asset.orientatedWidth;
+    final h = asset.orientatedHeight;
+    final aspect = aspectRatioLabel(w, h);
+    final mp = megapixelsLabel(w, h);
+    final dimensions = [
+      '$w × $h',
+      if (aspect != null) aspect,
+      if (mp != null) mp,
+    ].join(' • ');
+    final created = asset.createDateTime;
+    final modified = asset.modifiedDateTime;
+    final album = asset.relativePath?.trim();
+
+    void copyValue(String value) {
+      Clipboard.setData(ClipboardData(text: value));
+      _toast(l10n.galleryViewerInfoCopied);
+    }
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).cardColor,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(22, 20, 22, 30),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('تفاصيل الملف والبيانات',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 14),
-            _InfoLine(label: 'الاسم', value: asset.title ?? '-'),
-            _InfoLine(label: 'النوع', value: asset.type == AssetType.video ? 'فيديو' : 'صورة'),
-            _InfoLine(label: 'الأبعاد', value: '${asset.width} × ${asset.height} بكسل'),
-            _InfoLine(label: 'الحجم', value: '$sizeMb ميجابايت'),
-            _InfoLine(label: 'تاريخ الالتقاط', value: dateStr),
-            if (asset.type == AssetType.video)
-              _InfoLine(label: 'المدة', value: '${asset.duration} ثانية'),
-            if (file != null) _InfoLine(label: 'المسار', value: file.path),
-          ],
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints:
+              BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.82),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 30),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(l10n.galleryViewerInfoTitle,
+                      style: const TextStyle(
+                          fontSize: 17, fontWeight: FontWeight.bold)),
+                ),
+                const SizedBox(height: 14),
+                if (hasGps) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: ThalabTheme.foxOrange.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.location_on_outlined,
+                            color: ThalabTheme.foxOrange, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(l10n.galleryViewerInfoLocationWarning,
+                              style: const TextStyle(
+                                  fontSize: 13, fontWeight: FontWeight.w600)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                _InfoLine(
+                  label: l10n.galleryViewerInfoName,
+                  value: asset.title ?? '-',
+                  copyLabel: l10n.galleryViewerInfoCopy,
+                  onCopy: asset.title == null
+                      ? null
+                      : () => copyValue(asset.title!),
+                ),
+                _InfoLine(
+                  label: l10n.galleryViewerInfoType,
+                  value: isVideo
+                      ? l10n.galleryViewerInfoTypeVideo
+                      : l10n.galleryViewerInfoTypeImage,
+                ),
+                _InfoLine(
+                    label: l10n.galleryViewerInfoDimensions, value: dimensions),
+                if (sizeBytes != null)
+                  _InfoLine(
+                    label: l10n.galleryViewerInfoSize,
+                    value: formatMediaBytes(sizeBytes, [
+                      l10n.galleryViewerUnitByte,
+                      l10n.galleryViewerUnitKilobyte,
+                      l10n.galleryViewerUnitMegabyte,
+                      l10n.galleryViewerUnitGigabyte,
+                    ]),
+                  ),
+                if (isVideo)
+                  _InfoLine(
+                    label: l10n.galleryViewerInfoDuration,
+                    value:
+                        formatMediaDuration(Duration(seconds: asset.duration)),
+                  ),
+                _InfoLine(
+                    label: l10n.galleryViewerInfoCreated,
+                    value: dateTimeLabel(created)),
+                if (modified.difference(created).abs() >
+                    const Duration(minutes: 1))
+                  _InfoLine(
+                      label: l10n.galleryViewerInfoModified,
+                      value: dateTimeLabel(modified)),
+                if (album != null && album.isNotEmpty)
+                  _InfoLine(label: l10n.galleryViewerInfoAlbum, value: album),
+                if (file != null)
+                  _InfoLine(
+                    label: l10n.galleryViewerInfoPath,
+                    value: file.path,
+                    copyLabel: l10n.galleryViewerInfoCopy,
+                    onCopy: () => copyValue(file.path),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
-
   Future<void> _openEditor(AssetEntity asset) async {
     final file = await asset.file;
     if (file == null || !mounted) return;
@@ -253,14 +473,23 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
     'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
   ];
+  static const List<String> _monthsEn = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+
+  bool get _isEnglish => Localizations.localeOf(context).languageCode == 'en';
 
   bool _slideshow = false;
   Timer? _slideTimer;
 
-  String _dateLabel(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+  String _dateLabel(DateTime d) =>
+      '${d.day} ${(_isEnglish ? _monthsEn : _months)[d.month - 1]} ${d.year}';
   String _timeLabel(DateTime d) {
     final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
-    return '$h:${d.minute.toString().padLeft(2, '0')} ${d.hour < 12 ? 'ص' : 'م'}';
+    final suffix =
+        _isEnglish ? (d.hour < 12 ? 'AM' : 'PM') : (d.hour < 12 ? 'ص' : 'م');
+    return '$h:${d.minute.toString().padLeft(2, '0')} $suffix';
   }
 
   void _toast(String msg) {
@@ -525,14 +754,25 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   }
 
   // ───────────────────────── الواجهة ─────────────────────────
-  Widget _circleBtn(IconData icon, VoidCallback? onTap, {double size = 50, Color color = Colors.white}) {
-    return Material(
-      color: Colors.black.withValues(alpha: 0.5),
-      shape: const CircleBorder(side: BorderSide(color: Colors.white12)),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(width: size, height: size, child: Icon(icon, color: color, size: 24)),
+  Widget _circleBtn(IconData icon, VoidCallback? onTap,
+      {required String label, double size = 50, Color color = Colors.white}) {
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: Colors.black.withValues(alpha: 0.5),
+          shape: const CircleBorder(side: BorderSide(color: Colors.white12)),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox(
+                width: size,
+                height: size,
+                child: Icon(icon, color: color, size: 24)),
+          ),
+        ),
       ),
     );
   }
@@ -579,6 +819,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   }
 
   Widget _topBar(AssetEntity a) {
+    final l10n = AppLocalizations.of(context);
     final dt = a.createDateTime;
     final isImage = a.type == AssetType.image;
     return Container(
@@ -592,7 +833,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       ),
       child: Row(
         children: [
-          _circleBtn(Icons.arrow_back_rounded, () => Navigator.maybePop(context), size: 44),
+          _circleBtn(Icons.arrow_back_rounded, () => Navigator.maybePop(context),
+              label: l10n.commonBack, size: 44),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -602,13 +844,13 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                 Text(_dateLabel(dt),
                     style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
-                Text('${_timeLabel(dt)}  •  ${_safeIndex(_currentIndex) + 1} من ${_items.length}',
+                Text('${_timeLabel(dt)}  •  ${l10n.galleryViewerCounter(_safeIndex(_currentIndex) + 1, _items.length)}',
                     style: const TextStyle(color: Colors.white60, fontSize: 12.5, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
           PopupMenuButton<String>(
-            tooltip: 'المزيد',
+            tooltip: l10n.galleryViewerMore,
             offset: const Offset(0, 52),
             color: const Color(0xFF2B2B2B),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -640,6 +882,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   }
 
   Widget _bottomBar(AssetEntity a, bool isFav) {
+    final l10n = AppLocalizations.of(context);
     final isVideo = a.type == AssetType.video;
     return Container(
       padding: EdgeInsets.fromLTRB(16, 18, 16, 14 + MediaQuery.of(context).padding.bottom),
@@ -653,7 +896,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _circleBtn(Icons.share_outlined, () => _shareCurrent(a), size: 52),
+          _circleBtn(Icons.share_outlined, () => _shareCurrent(a),
+              label: l10n.galleryViewerShare, size: 52),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
@@ -666,7 +910,9 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               children: [
                 IconButton(
                   iconSize: 25,
-                  tooltip: isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
+                  tooltip: isFav
+                      ? l10n.galleryViewerFavoriteRemove
+                      : l10n.galleryViewerFavoriteAdd,
                   icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                       color: isFav ? Colors.redAccent : Colors.white),
                   onPressed: () => _toggleFavorite(a),
@@ -674,21 +920,24 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                 const SizedBox(width: 4),
                 IconButton(
                   iconSize: 25,
-                  tooltip: isVideo ? 'قص وتحرير الفيديو' : 'قص وتحرير الصورة',
+                  tooltip: isVideo
+                      ? l10n.galleryViewerEditVideo
+                      : l10n.galleryViewerEditPhoto,
                   icon: Icon(isVideo ? Icons.content_cut_rounded : Icons.edit_outlined, color: Colors.white),
                   onPressed: () => _openEditor(a),
                 ),
                 const SizedBox(width: 4),
                 IconButton(
                   iconSize: 25,
-                  tooltip: 'حذف',
+                  tooltip: l10n.commonDelete,
                   icon: const Icon(Icons.delete_outline_rounded, color: Colors.white),
                   onPressed: () => _deleteCurrent(a),
                 ),
               ],
             ),
           ),
-          _circleBtn(Icons.info_outline_rounded, () => _showMediaDetails(a), size: 52),
+          _circleBtn(Icons.info_outline_rounded, () => _showMediaDetails(a),
+              label: l10n.galleryViewerInfoTitle, size: 52),
         ],
       ),
     );
@@ -745,30 +994,68 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               );
             },
           ),
-          if (showChrome)
-            Positioned(top: 0, left: 0, right: 0, child: _topBar(currentAsset)),
-          if (showChrome)
-            Positioned(bottom: 0, left: 0, right: 0, child: _bottomBar(currentAsset, isFav)),
+          // تلاشي الأشرطة بدل ظهورها القاطع، وفوري عند تقليل الحركة.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              ignoring: !showChrome,
+              child: AnimatedOpacity(
+                opacity: showChrome ? 1 : 0,
+                duration: ThalabMotion.effective(
+                    context, const Duration(milliseconds: 220)),
+                curve: ThalabMotion.micro,
+                child: ExcludeSemantics(
+                    excluding: !showChrome, child: _topBar(currentAsset)),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              ignoring: !showChrome,
+              child: AnimatedOpacity(
+                opacity: showChrome ? 1 : 0,
+                duration: ThalabMotion.effective(
+                    context, const Duration(milliseconds: 220)),
+                curve: ThalabMotion.micro,
+                child: ExcludeSemantics(
+                    excluding: !showChrome,
+                    child: _bottomBar(currentAsset, isFav)),
+              ),
+            ),
+          ),
           if (_isScreenLocked)
             Positioned(
               top: MediaQuery.of(context).padding.top + 12,
               right: 18,
-              child: GestureDetector(
-                onTap: () => setState(() => _isScreenLocked = false),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.72),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: ThalabTheme.foxOrange),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.lock_rounded, color: ThalabTheme.foxOrange, size: 18),
-                      SizedBox(width: 6),
-                      Text('اضغط لفتح القفل', style: TextStyle(color: Colors.white, fontSize: 12)),
-                    ],
+              child: Semantics(
+                button: true,
+                label: AppLocalizations.of(context).galleryViewerUnlock,
+                child: GestureDetector(
+                  onTap: () => setState(() => _isScreenLocked = false),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.72),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: ThalabTheme.foxOrange),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.lock_rounded,
+                            color: ThalabTheme.foxOrange, size: 18),
+                        const SizedBox(width: 6),
+                        Text(AppLocalizations.of(context).galleryViewerUnlock,
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 12)),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -837,8 +1124,14 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
   }
 
   void _animateTo(Matrix4 target) {
+    // تقليل الحركة: قفزة فورية للهدف بلا انزلاق تكبير.
+    if (ThalabMotion.reduced(context)) {
+      _anim.stop();
+      _tc.value = target;
+      return;
+    }
     _tween = Matrix4Tween(begin: _tc.value, end: target)
-        .chain(CurveTween(curve: Curves.easeOutCubic))
+        .chain(CurveTween(curve: ThalabMotion.enter))
         .animate(_anim);
     _anim
       ..reset()
@@ -895,17 +1188,29 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
         maxScale: 6.0,
         clipBehavior: Clip.none,
         panEnabled: _zoomed,
+        // تفعيل التحريك أثناء القرص نفسه لا بعد انتهائه فقط: كان
+        // المستخدم يقرص للتكبير ثم لا يستطيع الإزاحة إلا بإصبع ثانٍ.
+        onInteractionUpdate: (_) {
+          if (_tc.value.getMaxScaleOnAxis() > 1.02 && !_zoomed) {
+            setState(() => _setZoomed(true));
+          }
+        },
         onInteractionEnd: (_) => _onInteractionEnd(),
         child: Center(
-          child: Image.file(
-            _file!,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.high,
-            gaplessPlayback: true,
-            errorBuilder: (_, __, ___) => const Icon(
-              Icons.broken_image_outlined,
-              color: Colors.white38,
-              size: 64,
+          child: Semantics(
+            image: true,
+            label: widget.asset.title ??
+                AppLocalizations.of(context).galleryViewerPhoto,
+            child: Image.file(
+              _file!,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+              gaplessPlayback: true,
+              errorBuilder: (_, __, ___) => const Icon(
+                Icons.broken_image_outlined,
+                color: Colors.white38,
+                size: 64,
+              ),
             ),
           ),
         ),
@@ -1339,6 +1644,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                             value: posMs,
                             min: 0,
                             max: maxMs,
+                            // قارئ الشاشة يسمع «1:23» لا رقم مللي ثانية.
+                            semanticFormatterCallback: (v) =>
+                                '${AppLocalizations.of(context).galleryViewerSeek} ${_fmt(Duration(milliseconds: v.toInt()))}',
                             onChanged: (v) => _controller!.seekTo(Duration(milliseconds: v.toInt())),
                           ),
                         ),
@@ -1381,8 +1689,15 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                         icon: const Icon(Icons.replay_10_rounded),
                         onPressed: () => _seekRelative(-10),
                       ),
-                      GestureDetector(
-                        onTap: () => val.isPlaying ? _controller!.pause() : _controller!.play(),
+                      Semantics(
+                        button: true,
+                        label: val.isPlaying
+                            ? AppLocalizations.of(context).galleryViewerPause
+                            : AppLocalizations.of(context).galleryViewerPlay,
+                        child: GestureDetector(
+                          onTap: () => val.isPlaying
+                              ? _controller!.pause()
+                              : _controller!.play(),
                         child: Container(
                           width: 60,
                           height: 60,
@@ -1396,9 +1711,12 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                             ),
                           ),
                           child: Icon(
-                            val.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 36,
+                              val.isPlaying
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                              color: Colors.white,
+                              size: 36,
+                            ),
                           ),
                         ),
                       ),

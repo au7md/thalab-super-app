@@ -1,0 +1,163 @@
+// منطق نقي لعارض الوسائط: تنسيق معلومات الملف، وكشف بيانات الموقع في
+// EXIF، وإنتاج نسخة مشاركة آمنة من الصورة بلا بيانات وصفية.
+//
+// المشاركة الآمنة تعيد ترميز الصورة بحزمة image الموجودة أصلًا في
+// التطبيق (لا حزم جديدة): فكّ الترميز ثم مسح EXIF والنصوص المضمّنة
+// وملف الألوان صراحةً ثم إعادة الترميز — لأن مرمّز JPEG في الحزمة
+// يكتب EXIF إن وُجد في الصورة المفكوكة، ومرمّز PNG يكتب النصوص وICC،
+// فمجرد إعادة الترميز دون المسح لا تكفي. اتجاه الصورة يُثبَّت في
+// البكسلات (bakeOrientation) قبل مسح EXIF حتى لا تظهر مائلة عند
+// المستقبِل. الفيديو خارج النطاق: لا أداة في الاعتماديات الحالية
+// تستطيع إعادة ترميزه أو نزع بياناته، فلا ندّعي ذلك في الواجهة.
+
+import 'dart:typed_data';
+
+import 'package:image/image.dart' as img;
+
+/// نتيجة تجهيز نسخة آمنة: البايتات وامتدادها ونوعها.
+class SafeShareImage {
+  final Uint8List bytes;
+  final String extension; // jpg أو png
+  final String mimeType;
+  const SafeShareImage(this.bytes, this.extension, this.mimeType);
+}
+
+/// أقصى عدد بكسلات نعيد ترميزه: فوقه يصبح فكّ الترميز عبئ ذاكرة
+/// خطيرًا على أجهزة ضعيفة، فنرفض بدل أن ننهار أو نشارك الأصل صامتًا.
+const int kSafeShareMaxPixels = 60000000; // 60MP
+
+/// هل الاسم يشير لصورة متحركة (GIF)؟ إعادة ترميزها تُسطّحها لإطار
+/// واحد، فالمشاركة الآمنة لا تُعرض لها أصلًا.
+bool isAnimatedImageName(String? name) {
+  if (name == null) return false;
+  final lower = name.toLowerCase();
+  return lower.endsWith('.gif');
+}
+
+/// هل تحمل بايتات JPEG إحداثيات موقع في EXIF؟ يقرأ الترويسات فقط
+/// (decodeJpgExif) فلا يفكّ البكسلات. نتيجة false تعني «لم نجد» لا
+/// «مضمون الخلو» — فقد تكون البيانات أبعد من الجزء المقروء.
+bool jpegHasGps(Uint8List bytes) {
+  try {
+    final exif = img.decodeJpgExif(bytes);
+    if (exif == null) return false;
+    final gps = exif.gpsIfd;
+    // 0x0002 = GPSLatitude، 0x0004 = GPSLongitude
+    return gps.containsKey(0x0002) || gps.containsKey(0x0004);
+  } catch (_) {
+    return false;
+  }
+}
+
+/// ينتج نسخة من الصورة بلا EXIF/موقع/نصوص مضمّنة، أو null إن تعذّر
+/// فكّها أو تجاوزت حد البكسلات. PNG (أو أي صورة بشفافية) تبقى PNG
+/// حتى لا تضيع الشفافية، وغيرها JPEG بجودة 92.
+SafeShareImage? stripImageMetadata(Uint8List bytes) {
+  img.Image? decoded;
+  try {
+    decoded = img.decodeImage(bytes);
+  } catch (_) {
+    return null;
+  }
+  if (decoded == null) return null;
+  if (decoded.width * decoded.height > kSafeShareMaxPixels) return null;
+
+  final format = img.findFormatForData(bytes);
+  final oriented = img.bakeOrientation(decoded);
+  // المسح الصريح: المرمّزات تكتب هذه البيانات إن بقيت في الصورة.
+  oriented.exif = img.ExifData();
+  oriented.textData = null;
+  oriented.iccProfile = null;
+
+  final keepPng = format == img.ImageFormat.png || oriented.numChannels == 4;
+  try {
+    if (keepPng) {
+      return SafeShareImage(
+        Uint8List.fromList(img.encodePng(oriented)),
+        'png',
+        'image/png',
+      );
+    }
+    return SafeShareImage(
+      Uint8List.fromList(img.encodeJpg(oriented, quality: 92)),
+      'jpg',
+      'image/jpeg',
+    );
+  } catch (_) {
+    return null;
+  }
+}
+
+/// مدخل compute: بايتات فقط حتى يصلح للعزل (isolate).
+SafeShareImage? stripImageMetadataIsolate(Uint8List bytes) =>
+    stripImageMetadata(bytes);
+
+/// اسم ملف النسخة الآمنة: الاسم الأصلي منظّفًا من رموز المسارات مع
+/// لاحقة _safe وامتداد النسخة الفعلي (قد يختلف عن الأصل، كـHEIC→JPG).
+String safeShareFileName(String? originalName, String extension) {
+  var base = (originalName ?? '').trim();
+  final dot = base.lastIndexOf('.');
+  if (dot > 0) base = base.substring(0, dot);
+  base = base.replaceAll(RegExp(r'[\\/:*?"<>|\s]+'), '_');
+  base = base.replaceAll(RegExp(r'^[_.]+|[_.]+$'), '');
+  if (base.isEmpty) base = 'thalab_image';
+  return '${base}_safe.$extension';
+}
+
+/// تنسيق حجم ملف بوحدات يمرّرها المستدعي من التوطين
+/// [بايت، كيلوبايت، ميجابايت، جيجابايت]. الأعداد الصحيحة بلا كسور،
+/// وما دون 10 بوحدة أكبر برقم عشري واحد، وغيره بلا كسور.
+String formatMediaBytes(int bytes, List<String> units) {
+  if (bytes < 0) bytes = 0;
+  var value = bytes.toDouble();
+  var unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  final text = unit == 0
+      ? '${value.round()}'
+      : value < 10
+          ? value.toStringAsFixed(1)
+          : '${value.round()}';
+  return '$text ${units[unit]}';
+}
+
+/// مدة بصيغة m:ss أو h:mm:ss (لا «3725 ثانية»).
+String formatMediaDuration(Duration d) {
+  if (d.isNegative) d = Duration.zero;
+  final h = d.inHours;
+  final m = d.inMinutes % 60;
+  final s = d.inSeconds % 60;
+  final ss = s.toString().padLeft(2, '0');
+  if (h > 0) return '$h:${m.toString().padLeft(2, '0')}:$ss';
+  return '$m:$ss';
+}
+
+/// نسبة أبعاد مختزلة «4:3» إن كانت بسيطة، وإلا null (لا نعرض
+/// «4032:3024» ولا نسبًا غريبة كـ«117:83»).
+String? aspectRatioLabel(int width, int height) {
+  if (width <= 0 || height <= 0) return null;
+  final g = _gcd(width, height);
+  final w = width ~/ g;
+  final h = height ~/ g;
+  if (w > 32 || h > 32) return null;
+  return '$w:$h';
+}
+
+/// ميجابكسل برقم عشري واحد إن بلغت 0.1، وإلا null.
+String? megapixelsLabel(int width, int height) {
+  if (width <= 0 || height <= 0) return null;
+  final mp = width * height / 1000000;
+  if (mp < 0.1) return null;
+  return '${mp.toStringAsFixed(1)} MP';
+}
+
+int _gcd(int a, int b) {
+  while (b != 0) {
+    final t = b;
+    b = a % b;
+    a = t;
+  }
+  return a;
+}

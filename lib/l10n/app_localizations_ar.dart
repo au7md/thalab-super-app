@@ -1582,4 +1582,132 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rafiqHomeAdhkarNotStartedYet => 'لم تبدأ بعد';
+
+  @override
+  String get galleryViewerShare => 'مشاركة';
+
+  @override
+  String get galleryViewerShareOriginal => 'مشاركة الأصل';
+
+  @override
+  String get galleryViewerShareOriginalSub =>
+      'الملف كما هو، وقد يحتوي بيانات الموقع والجهاز وتاريخ الالتقاط';
+
+  @override
+  String get galleryViewerShareSafe => 'مشاركة آمنة بدون بيانات الموقع';
+
+  @override
+  String get galleryViewerShareSafeSub =>
+      'نسخة جديدة بلا موقع ولا بيانات وصفية، بجودة عالية قريبة من الأصل';
+
+  @override
+  String get galleryViewerShareSafeUnavailableVideo =>
+      'غير متاحة للفيديو: لا يمكن نزع بياناته داخل التطبيق، فانتبه قبل مشاركة الأصل';
+
+  @override
+  String get galleryViewerShareSafeUnavailableGif =>
+      'غير متاحة للصور المتحركة حتى لا تفقد حركتها';
+
+  @override
+  String get galleryViewerSharePreparing => 'جاري تجهيز النسخة الآمنة…';
+
+  @override
+  String get galleryViewerShareFailed => 'تعذّر تجهيز الملف للمشاركة';
+
+  @override
+  String get galleryViewerShareSafeFailed =>
+      'تعذّر تجهيز النسخة الآمنة، ولم يُشارك الأصل';
+
+  @override
+  String get galleryViewerInfoTitle => 'تفاصيل الملف';
+
+  @override
+  String get galleryViewerInfoName => 'الاسم';
+
+  @override
+  String get galleryViewerInfoType => 'النوع';
+
+  @override
+  String get galleryViewerInfoTypeImage => 'صورة';
+
+  @override
+  String get galleryViewerInfoTypeVideo => 'فيديو';
+
+  @override
+  String get galleryViewerInfoDimensions => 'الأبعاد';
+
+  @override
+  String get galleryViewerInfoSize => 'الحجم';
+
+  @override
+  String get galleryViewerInfoDuration => 'المدة';
+
+  @override
+  String get galleryViewerInfoCreated => 'تاريخ الإنشاء';
+
+  @override
+  String get galleryViewerInfoModified => 'آخر تعديل';
+
+  @override
+  String get galleryViewerInfoAlbum => 'الألبوم / المجلد';
+
+  @override
+  String get galleryViewerInfoPath => 'المسار';
+
+  @override
+  String get galleryViewerInfoLocationWarning =>
+      'هذا الملف يحتوي بيانات موقع في بياناته الوصفية — استخدم «المشاركة الآمنة» قبل إرساله';
+
+  @override
+  String get galleryViewerInfoCopy => 'نسخ';
+
+  @override
+  String get galleryViewerInfoCopied => 'تم النسخ';
+
+  @override
+  String get galleryViewerUnitByte => 'بايت';
+
+  @override
+  String get galleryViewerUnitKilobyte => 'كيلوبايت';
+
+  @override
+  String get galleryViewerUnitMegabyte => 'ميجابايت';
+
+  @override
+  String get galleryViewerUnitGigabyte => 'جيجابايت';
+
+  @override
+  String get galleryViewerMore => 'المزيد';
+
+  @override
+  String get galleryViewerFavoriteAdd => 'إضافة للمفضلة';
+
+  @override
+  String get galleryViewerFavoriteRemove => 'إزالة من المفضلة';
+
+  @override
+  String get galleryViewerEditPhoto => 'قص وتحرير الصورة';
+
+  @override
+  String get galleryViewerEditVideo => 'قص وتحرير الفيديو';
+
+  @override
+  String get galleryViewerUnlock => 'اضغط لفتح القفل';
+
+  @override
+  String get galleryViewerPlay => 'تشغيل';
+
+  @override
+  String get galleryViewerPause => 'إيقاف مؤقت';
+
+  @override
+  String get galleryViewerSeek => 'موضع التشغيل';
+
+  @override
+  String get galleryViewerPhoto => 'صورة';
+
+  @override
+  String galleryViewerCounter(int current, int total) {
+    return '$current من $total';
+  }
 }
