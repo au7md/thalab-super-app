@@ -39,7 +39,8 @@ void main() {
       isTrue,
     );
     expect(
-      adhkarCategories().any((c) => arabicContains(c.title, 'حصن')),
+      adhkarCategories().any((c) => arabicContains(
+          c.titleFor(lookupAppLocalizations(const Locale('ar'))), 'حصن')),
       isTrue,
     );
   });

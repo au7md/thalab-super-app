@@ -4793,5 +4793,406 @@
         "type": "int"
       }
     }
+  },
+  "hijriTitle": "التقويم الهجري والمناسبات",
+  "hijriRamadanBannerIn": "اليوم {day} من رمضان • الإمساكية والورد والعبادات",
+  "@hijriRamadanBannerIn": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriRamadanBannerBefore": "{days, plural, other{متبقي {days} يوم على رمضان • الإمساكية والعبادات}}",
+  "@hijriRamadanBannerBefore": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriTodayTitle": "التاريخ الهجري اليوم",
+  "hijriGregorianDate": "{day} {month} {year} م",
+  "@hijriGregorianDate": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriOffsetLabel": "تعديل فرق الهلال:",
+  "hijriOffsetExact": "مضبوط (0)",
+  "hijriOffsetValue": "{count, plural, other{{value} يوم}}",
+  "@hijriOffsetValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriWhiteDaysToday": "اليوم من الأيام البيض المباركة ({day} {month})",
+  "@hijriWhiteDaysToday": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriWhiteDaysUpcoming": "الأيام البيض القادمة (13، 14، 15 {month})",
+  "@hijriWhiteDaysUpcoming": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriFastMonThu": "اليوم يُستحب صيامه (سنة الإثنين والخميس)",
+  "hijriFastThreeDays": "صيام ثلاثة أيام من كل شهر يعدل صيام الدهر كله",
+  "hijriNow": "الآن",
+  "hijriUpcomingEvents": "المناسبات الإسلامية القادمة",
+  "hijriEventDateLine": "{day} {month} • يوافق {date}",
+  "@hijriEventDateLine": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriMonthYear": "{month} {year} هـ",
+  "@hijriMonthYear": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriCorrespondsMonth": "يوافق {month} {year} م",
+  "@hijriCorrespondsMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriCellSemantic": "{day} {month} {year} هـ، يوافق {date}",
+  "@hijriCellSemantic": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "hijriCellTodaySuffix": "، اليوم",
+  "hijriCellEventSuffix": "، مناسبة دينية",
+  "hijriCellWhiteSuffix": "، من الأيام البيض",
+  "hijriLegendWhiteDays": "الأيام البيض",
+  "hijriLegendEvent": "مناسبة دينية",
+  "hijriSelectedWhiteDay": "يوم من الأيام البيض المباركة — يُستحب صيامه.",
+  "hijriSelectedOrdinaryDay": "يوم عادي من الشهر الهجري — اغتنمه بالذكر وتلاوة الورد القرآني.",
+  "hijriAfterDays": "{count, plural, =1{بعد يوم} =2{بعد يومين} few{بعد {count} أيام} other{بعد {count} يوماً}}",
+  "@hijriAfterDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriEventNewYearTitle": "رأس السنة الهجرية",
+  "hijriEventNewYearDescription": "بداية العام الهجري الجديد وذكرى الهجرة النبوية الشريفة.",
+  "hijriEventNewYearVirtue": "محاسبة النفس وتجديد النية لعام مليء بالطاعات.",
+  "hijriEventAshuraTitle": "يوم عاشوراء",
+  "hijriEventAshuraDescription": "اليوم العاشر من شهر الله المحرم، يُستحب صيامه وصيام يوم قبله.",
+  "hijriEventAshuraVirtue": "صيامه يكفّر السنة الماضية كما صحّ عن النبي ﷺ.",
+  "hijriEventMidShabanTitle": "ليلة النصف من شعبان",
+  "hijriEventMidShabanDescription": "ليلة مباركة يطّلع الله فيها على خلقه فيغفر للمستغفرين.",
+  "hijriEventMidShabanVirtue": "يُستحب فيها الدعاء والاستغفار وصيام الأيام البيض.",
+  "hijriEventRamadanStartTitle": "بداية شهر رمضان المبارك",
+  "hijriEventRamadanStartDescription": "أول أيام شهر الصيام والقيام وتلاوة القرآن الكريم.",
+  "hijriEventRamadanStartVirtue": "تُفتح فيه أبواب الجنة وتُغلق أبواب النار وتُصفّد الشياطين.",
+  "hijriEventLaylatAlQadrTitle": "العشر الأواخر وليلة القدر",
+  "hijriEventLaylatAlQadrDescription": "تحرّي ليلة القدر في الليالي الوترية من العشر الأواخر.",
+  "hijriEventLaylatAlQadrVirtue": "ليلة القدر خير من ألف شهر، من قامها إيماناً واحتساباً غُفر له.",
+  "hijriEventEidAlFitrTitle": "عيد الفطر المبارك",
+  "hijriEventEidAlFitrDescription": "يوم الجائزة والفرح وصلة الأرحام بعد إتمام صيام شهر رمضان.",
+  "hijriEventEidAlFitrVirtue": "يُسنّ إخراج زكاة الفطر قبل صلاة العيد والتكبير.",
+  "hijriEventArafahTitle": "يوم عرفة",
+  "hijriEventArafahDescription": "أعظم أيام العام وموقف الحج الأكبر في التاسع من ذي الحجة.",
+  "hijriEventArafahVirtue": "صيامه يكفّر السنة الماضية والباقية لغير الحاج.",
+  "hijriEventEidAlAdhaTitle": "عيد الأضحى المبارك",
+  "hijriEventEidAlAdhaDescription": "يوم النحر الأكبر وأيام التشريق المباركة (10 - 13 ذو الحجة).",
+  "hijriEventEidAlAdhaVirtue": "أعظم الأيام عند الله يوم النحر ثم يوم القرّ.",
+  "adhkarHubStats": "{sections} أقسام · {total} ذكرًا",
+  "@adhkarHubStats": {
+    "placeholders": {
+      "sections": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarSearchHint": "ابحث في الأذكار أو الأدعية أو الأبواب...",
+  "adhkarFavoritesEmpty": "لم تُضف أي أذكار للمفضلة بعد — اضغط على أيقونة القلب في أي ذكر لحفظه",
+  "adhkarNameReference": "الاسم {number}",
+  "@adhkarNameReference": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarCatSabahTitle": "أذكار الصباح",
+  "adhkarCatSabahSubtitle": "اذكر الله في صباحك",
+  "adhkarCatMasaaTitle": "أذكار المساء",
+  "adhkarCatMasaaSubtitle": "ادعُ الله في مساءك",
+  "adhkarCatIstiqazTitle": "أذكار الاستيقاظ",
+  "adhkarCatIstiqazSubtitle": "ابدأ يومك بذكره",
+  "adhkarCatNawmTitle": "أذكار النوم",
+  "adhkarCatNawmSubtitle": "نم على ذكره",
+  "adhkarCatSalahTitle": "أذكار الصلاة",
+  "adhkarCatSalahSubtitle": "أتمم صلاتك بذكره",
+  "adhkarCatAsmaTitle": "الأسماء الحسنى",
+  "adhkarCatAsmaSubtitle": "تعرّف على أسمائه",
+  "adhkarCatRuqyahTitle": "الرقية الشرعية",
+  "adhkarCatRuqyahSubtitle": "استشفِ بكتابه",
+  "adhkarCatFavoritesTitle": "المفضلة",
+  "adhkarCatFavoritesSubtitle": "أذكارك المحفوظة",
+  "adhkarOpenSemantic": "فتح {title}، أُنجز {done} من {total}",
+  "@adhkarOpenSemantic": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarEmptySemantic": "{title}: فارغة، اضغط لمعرفة كيفية الإضافة",
+  "@adhkarEmptySemantic": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adhkarNowProgress": "الآن · {done} من {total}",
+  "@adhkarNowProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarOpenCategorySemantic": "فتح قسم {title}",
+  "@adhkarOpenCategorySemantic": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adhkarOpenChapterSemantic": "فتح قسم {title}، باب {chapter}",
+  "@adhkarOpenChapterSemantic": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "chapter": {
+        "type": "String"
+      }
+    }
+  },
+  "adhkarNoSearchResults": "ما فيش نتيجة للبحث",
+  "adhkarCopied": "تم نسخ الذكر بنجاح",
+  "adhkarFontDecrease": "تصغير الخط",
+  "adhkarFontIncrease": "تكبير الخط",
+  "adhkarRestart": "إعادة من البداية",
+  "adhkarShowDone": "عرض الأذكار المقروءة، تم قراءة {count}",
+  "@adhkarShowDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarHideDone": "طيّ الأذكار المقروءة، تم قراءة {count}",
+  "@adhkarHideDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarReadCount": "{count, plural, =1{تم قراءة {count} ذكر} other{تم قراءة {count} أذكار}}",
+  "@adhkarReadCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarProgressDone": "تم {done} من {total}",
+  "@adhkarProgressDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarItemDone": "الذكر {index} · تمّ",
+  "@adhkarItemDone": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarItemOf": "الذكر {index} من {total}",
+  "@adhkarItemOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarRepeatCount": "{count, plural, =1{{count} مرة} other{{count} مرات}}",
+  "@adhkarRepeatCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarShareTooltip": "مشاركة الذكر",
+  "adhkarCopyTooltip": "نسخ الذكر",
+  "adhkarShareText": "{text}\n\n({reference}){source} — تطبيق الثعلب",
+  "@adhkarShareText": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "reference": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "adhkarFinishedTitle": "أتممت هذه الأذكار",
+  "adhkarTapToCount": "اضغط للتسبيح",
+  "adhkarCounterSemantic": "اضغط للتسبيح، الذكر {index}، المتبقي {remaining} من {count}",
+  "@adhkarCounterSemantic": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarCounterLine": "الذكر {index} · المتبقي {remaining} من {count}",
+  "@adhkarCounterLine": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "qiblaDialN": "ش",
+  "qiblaDialE": "ق",
+  "qiblaDialS": "ج",
+  "qiblaDialW": "غ",
+  "rafiqHomeTimelyAfterPrayerTitle": "أذكار بعد الصلاة",
+  "rafiqHomeTimelyAfterPrayerSubtitle": "دُبُر صلاة {prayer} — استغفر الله ثلاثاً وسبّح",
+  "@rafiqHomeTimelyAfterPrayerSubtitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqHomeTimelyAfterPrayerBadge": "وقت الفرض الآن",
+  "rafiqHomeTimelyWakingSubtitle": "الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور",
+  "rafiqHomeTimelyWakingBadge": "بداية اليوم",
+  "rafiqHomeTimelyMorningSubtitle": "أصبحنا وأصبح الملك لله — حصّن يومك بالذكر",
+  "rafiqHomeTimelyMorningBadge": "وِرد الصباح",
+  "rafiqHomeTimelyEveningSubtitle": "أمسينا وأمسى الملك لله — طمأنينة وحفظ",
+  "rafiqHomeTimelyEveningBadge": "وِرد المساء",
+  "rafiqHomeTimelySleepSubtitle": "باسمك ربي وضعت جنبي وبك أرفعه — ختمة اليوم",
+  "rafiqHomeTimelySleepBadge": "قبل المنام",
+  "rafiqHomeTimelyMiddayTitle": "أذكار وتسابيح الظهيرة",
+  "rafiqHomeTimelyMiddaySubtitle": "ألا بذكر الله تطمئن القلوب — افتح باقة الأذكار",
+  "rafiqHomeTimelyMiddayBadge": "ذكر مستمر",
+  "rafiqHomeVerseShareText": "﴿{text}﴾\n— سورة {name} • آية {verse}",
+  "@rafiqHomeVerseShareText": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -64,8 +64,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         itemsByCategory: {widget.categoryKey: widget.items});
     final v = p.getInt(_storeKey) ?? 0;
     final favs =
-        (p.getStringList(AdhkarProgress.favoritesPrefsKey) ?? const [])
-            .toSet();
+        (p.getStringList(AdhkarProgress.favoritesPrefsKey) ?? const []).toSet();
     if (!mounted) return;
     setState(() {
       _doneCount = v.clamp(0, widget.items.length);
@@ -92,8 +91,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
 
   void _copyItem(DhikrItem item) {
     Clipboard.setData(ClipboardData(text: item.text));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('تم نسخ الذكر بنجاح'),
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(AppLocalizations.of(context).adhkarCopied),
       duration: Duration(seconds: 1),
     ));
   }
@@ -146,6 +145,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final total = widget.items.length;
     final finished = _loaded && _doneCount >= total;
     return Scaffold(
@@ -154,17 +154,17 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         title: Text(widget.title),
         actions: [
           IconButton(
-            tooltip: 'تصغير الخط',
+            tooltip: l10n.adhkarFontDecrease,
             icon: const Icon(Icons.text_decrease_rounded),
             onPressed: () => setState(() => _font = (_font - 2).clamp(16, 36)),
           ),
           IconButton(
-            tooltip: 'تكبير الخط',
+            tooltip: l10n.adhkarFontIncrease,
             icon: const Icon(Icons.text_increase_rounded),
             onPressed: () => setState(() => _font = (_font + 2).clamp(16, 36)),
           ),
           IconButton(
-            tooltip: 'إعادة من البداية',
+            tooltip: l10n.adhkarRestart,
             icon: const Icon(Icons.refresh_rounded),
             onPressed: _reset,
           ),
@@ -201,7 +201,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   _finishedCard()
                 else
                   AnimatedSwitcher(
-                    duration: ThalabMotion.effective(context, ThalabMotion.entrance),
+                    duration:
+                        ThalabMotion.effective(context, ThalabMotion.entrance),
                     switchInCurve: Curves.easeOutCubic,
                     switchOutCurve: Curves.easeIn,
                     transitionBuilder: (child, anim) => FadeTransition(
@@ -242,6 +243,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
 
   /// الأذكار المقروءة: مطوية في سطر واحد، وتتفتح لو المستخدم عايز يراجعها.
   Widget _doneSection() {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 6),
@@ -250,20 +252,22 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
           Semantics(
             button: true,
             expanded: _doneOpen,
-            label:
-                '${_doneOpen ? 'طيّ' : 'عرض'} الأذكار المقروءة، تم قراءة $_doneCount',
+            label: _doneOpen
+                ? l10n.adhkarHideDone(_doneCount)
+                : l10n.adhkarShowDone(_doneCount),
             onTap: () => setState(() => _doneOpen = !_doneOpen),
             child: ExcludeSemantics(
               child: InkWell(
             borderRadius: ThalabRadius.mdAll,
             onTap: () => setState(() => _doneOpen = !_doneOpen),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 color: theme.cardColor,
                 borderRadius: BorderRadius.circular(16),
-                border:
-                    Border.all(color: widget.accent.withValues(alpha: 0.25)),
+                    border: Border.all(
+                        color: widget.accent.withValues(alpha: 0.25)),
               ),
               child: Row(
                 children: [
@@ -272,17 +276,17 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'تم قراءة $_doneCount ${_doneCount == 1 ? 'ذكر' : 'أذكار'}',
+                          l10n.adhkarReadCount(_doneCount),
                       style: const TextStyle(
                           fontWeight: FontWeight.w800, fontSize: 13),
                     ),
                   ),
                   AnimatedRotation(
                     turns: _doneOpen ? 0.5 : 0,
-                    duration:
-                        ThalabMotion.effective(context, ThalabMotion.navItem),
-                    child:
-                        Icon(Icons.expand_more_rounded, color: widget.accent),
+                        duration: ThalabMotion.effective(
+                            context, ThalabMotion.navItem),
+                        child: Icon(Icons.expand_more_rounded,
+                            color: widget.accent),
                   ),
                 ],
               ),
@@ -314,6 +318,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   }
 
   Widget _progressHeader(int total) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final ratio = total == 0 ? 0.0 : (_doneCount / total).clamp(0.0, 1.0);
     return Container(
@@ -330,7 +335,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'تم $_doneCount من $total',
+                  l10n.adhkarProgressDone(_doneCount, total),
                   style: const TextStyle(
                       fontWeight: FontWeight.w800, fontSize: 13.5),
                 ),
@@ -347,8 +352,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             borderRadius: BorderRadius.circular(6),
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: ratio),
-              duration:
-                  ThalabMotion.effective(context, ThalabMotion.entrance),
+              duration: ThalabMotion.effective(context, ThalabMotion.entrance),
               curve: Curves.easeOutCubic,
               builder: (_, v, __) => LinearProgressIndicator(
                 value: v,
@@ -364,6 +368,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   }
 
   Widget _doneCard(int i, DhikrItem item) {
+    final l10n = AppLocalizations.of(context);
     return AnimatedOpacity(
       duration: ThalabMotion.effective(context, ThalabMotion.navItem),
       opacity: 0.8,
@@ -380,7 +385,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'الذكر ${i + 1} · تمّ',
+                l10n.adhkarItemDone(i + 1),
                 style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 13,
@@ -400,6 +405,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   }
 
   Widget _currentCard(int i, DhikrItem item, int total) {
+    final l10n = AppLocalizations.of(context);
     final paras = _paragraphs(item.text);
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
@@ -424,7 +430,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'الذكر ${i + 1} من $total',
+                  l10n.adhkarItemOf(i + 1, total),
                   style: const TextStyle(
                       color: _ink, fontWeight: FontWeight.w900, fontSize: 13),
                 ),
@@ -437,7 +443,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  '${item.count} ${item.count == 1 ? 'مرة' : 'مرات'}',
+                  l10n.adhkarRepeatCount(item.count),
                   style: const TextStyle(
                       color: _ink, fontSize: 11.5, fontWeight: FontWeight.w800),
                 ),
@@ -458,8 +464,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             children: [
               IconButton(
                 tooltip: _favoriteKeys.contains(item.text.hashCode.toString())
-                    ? 'إزالة من المفضلة'
-                    : 'إضافة للمفضلة',
+                    ? l10n.mushafFavRemove
+                    : l10n.mushafFavAdd,
                 icon: Icon(
                   _favoriteKeys.contains(item.text.hashCode.toString())
                       ? Icons.favorite_rounded
@@ -472,15 +478,14 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                 onPressed: () => _toggleFavorite(item),
               ),
               IconButton(
-                tooltip: 'مشاركة الذكر',
+                tooltip: l10n.adhkarShareTooltip,
                 icon: Icon(Icons.share_rounded,
                     size: 19, color: _ink.withValues(alpha: 0.7)),
-                onPressed: () => Share.share(
-                    '${item.text}\n\n(${item.reference})'
-                    '${_shareSourceSuffix(item)} — تطبيق الثعلب'),
+                onPressed: () => Share.share(l10n.adhkarShareText(
+                    item.text, item.reference, _shareSourceSuffix(item))),
               ),
               IconButton(
-                tooltip: 'نسخ الذكر',
+                tooltip: l10n.adhkarCopyTooltip,
                 icon: Icon(Icons.copy_rounded,
                     size: 19, color: _ink.withValues(alpha: 0.7)),
                 onPressed: () => _copyItem(item),
@@ -493,6 +498,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   }
 
   Widget _upcomingCard(int i, DhikrItem item, int total) {
+    final l10n = AppLocalizations.of(context);
     final paras = _paragraphs(item.text);
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurface.withValues(alpha: 0.55);
@@ -509,7 +515,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'الذكر ${i + 1} من $total',
+              l10n.adhkarItemOf(i + 1, total),
               style: TextStyle(
                   color: muted, fontSize: 12, fontWeight: FontWeight.w700),
             ),
@@ -611,6 +617,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   }
 
   Widget _finishedCard() {
+    final l10n = AppLocalizations.of(context);
     return FadeSlideIn(
       child: Container(
         padding: const EdgeInsets.all(22),
@@ -624,8 +631,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
           children: [
             const Icon(Icons.verified_rounded, color: Colors.white, size: 40),
             const SizedBox(height: 8),
-            const Text(
-              'أتممت هذه الأذكار',
+            Text(
+              l10n.adhkarFinishedTitle,
               style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
@@ -634,8 +641,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             const SizedBox(height: 10),
             TextButton(
               onPressed: _reset,
-              child: const Text('إعادة من البداية',
-                  style: TextStyle(color: Colors.white)),
+              child: Text(l10n.adhkarRestart,
+                  style: const TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -644,12 +651,12 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   }
 
   Widget _counterBar() {
+    final l10n = AppLocalizations.of(context);
     final item = widget.items[_doneCount];
     final remaining = item.count - _tap;
     return Semantics(
       button: true,
-      label:
-          'اضغط للتسبيح، الذكر ${_doneCount + 1}، المتبقي $remaining من ${item.count}',
+      label: l10n.adhkarCounterSemantic(_doneCount + 1, remaining, item.count),
       onTap: _tapCurrent,
       child: ExcludeSemantics(
         child: Material(
@@ -683,7 +690,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                 child: Text(
                   '$remaining',
                   style: const TextStyle(
-                      color: _ink, fontSize: 20, fontWeight: FontWeight.w900),
+                          color: _ink,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900),
                 ),
               ),
               const SizedBox(width: 14),
@@ -692,19 +701,21 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'اضغط للتسبيح',
+                        Text(
+                          l10n.adhkarTapToCount,
                       style: TextStyle(
                           color: _ink,
                           fontSize: 16,
                           fontWeight: FontWeight.w900),
                     ),
                     Text(
-                      'الذكر ${_doneCount + 1} · المتبقي $remaining من ${item.count}',
+                          l10n.adhkarCounterLine(
+                              _doneCount + 1, remaining, item.count),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          color: _ink.withValues(alpha: 0.75), fontSize: 11.5),
+                              color: _ink.withValues(alpha: 0.75),
+                              fontSize: 11.5),
                     ),
                   ],
                 ),

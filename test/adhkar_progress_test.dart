@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/adhkar_data.dart';
 import 'package:thalab_app/core/adhkar_progress.dart';
+import 'package:flutter/widgets.dart';
 import 'package:thalab_app/features/rafiq/adhkar_hub_screen.dart';
+import 'package:thalab_app/l10n/app_localizations.dart';
 
 void main() {
   test('مركز الأذكار يشمل مختارات الحصن وكل الأقسام', () {
@@ -10,7 +12,8 @@ void main() {
     expect(cats.map((c) => c.key),
         containsAll(['sabah', 'masaa', 'hisn', 'ruqyah', 'asma']));
     final hisn = cats.firstWhere((c) => c.key == 'hisn');
-    expect(hisn.title, contains('مختارات'));
+    expect(hisn.titleFor(lookupAppLocalizations(const Locale('ar'))),
+        contains('مختارات'));
     expect(hisn.items.length, greaterThan(0));
   });
 

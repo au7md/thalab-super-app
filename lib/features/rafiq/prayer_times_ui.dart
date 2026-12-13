@@ -177,12 +177,33 @@ PrayerVisual prayerTheme(AppLocalizations l10n, Prayer p) {
 String resolveLocationLabel(AppLocalizations l10n, String storedLabel) {
   final base = stripCoordsSuffix(storedLabel);
   final suffix = storedLabel.trim().substring(base.length);
+  // تسمية GPS القبلة المحفوظة («موقعك الحالي (… )» أو نظيرتها
+  // الإنجليزية من نسخ أقدم) تُعاد صياغتها بلغة الواجهة الحالية.
+  final current = RegExp(r'^(?:موقعك الحالي|Your current location) \(([^)]+)\)$')
+      .firstMatch(storedLabel.trim());
+  if (current != null) {
+    return l10n.qiblaCurrentLocation(current.group(1)!);
+  }
   for (final city in offlineCityPresets) {
     if (base == city.labelAr ||
         base == city.name ||
         base == '${city.nameEn}, ${city.countryEn}' ||
         base == city.nameEn) {
       return '${city.labelFor(l10n)}$suffix';
+    }
+    // أسماء القبلة السريعة المختصرة («المنصورة، مصر») لمدن اسمها
+    // القانوني محافظة وبين قوسين المدينة («الدقهلية (المنصورة)»).
+    final arAlias = RegExp(r'\(([^)]+)\)$').firstMatch(city.name)?.group(1);
+    final enAlias = RegExp(r'\(([^)]+)\)$').firstMatch(city.nameEn)?.group(1);
+    if (arAlias != null && enAlias != null) {
+      final arAliasLabel =
+          lookupAppLocalizations(const Locale('ar')).locCityLabel(arAlias, city.country);
+      if (base == arAliasLabel || base == arAlias) {
+        final alias = l10n.localeName.startsWith('en')
+            ? l10n.locCityLabel(enAlias, city.countryEn)
+            : arAliasLabel;
+        return '$alias$suffix';
+      }
     }
   }
   return storedLabel;

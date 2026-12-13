@@ -12787,6 +12787,684 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سورة {name} آية {verse}'**
   String myVersesSemantic(String name, int verse);
+
+  /// No description provided for @hijriTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقويم الهجري والمناسبات'**
+  String get hijriTitle;
+
+  /// No description provided for @hijriRamadanBannerIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم {day} من رمضان • الإمساكية والورد والعبادات'**
+  String hijriRamadanBannerIn(int day);
+
+  /// No description provided for @hijriRamadanBannerBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, other{متبقي {days} يوم على رمضان • الإمساكية والعبادات}}'**
+  String hijriRamadanBannerBefore(int days);
+
+  /// No description provided for @hijriTodayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ الهجري اليوم'**
+  String get hijriTodayTitle;
+
+  /// No description provided for @hijriGregorianDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {month} {year} م'**
+  String hijriGregorianDate(int day, String month, int year);
+
+  /// No description provided for @hijriOffsetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل فرق الهلال:'**
+  String get hijriOffsetLabel;
+
+  /// No description provided for @hijriOffsetExact.
+  ///
+  /// In ar, this message translates to:
+  /// **'مضبوط (0)'**
+  String get hijriOffsetExact;
+
+  /// No description provided for @hijriOffsetValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, other{{value} يوم}}'**
+  String hijriOffsetValue(String value, int count);
+
+  /// No description provided for @hijriWhiteDaysToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم من الأيام البيض المباركة ({day} {month})'**
+  String hijriWhiteDaysToday(int day, String month);
+
+  /// No description provided for @hijriWhiteDaysUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام البيض القادمة (13، 14، 15 {month})'**
+  String hijriWhiteDaysUpcoming(String month);
+
+  /// No description provided for @hijriFastMonThu.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم يُستحب صيامه (سنة الإثنين والخميس)'**
+  String get hijriFastMonThu;
+
+  /// No description provided for @hijriFastThreeDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيام ثلاثة أيام من كل شهر يعدل صيام الدهر كله'**
+  String get hijriFastThreeDays;
+
+  /// No description provided for @hijriNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن'**
+  String get hijriNow;
+
+  /// No description provided for @hijriUpcomingEvents.
+  ///
+  /// In ar, this message translates to:
+  /// **'المناسبات الإسلامية القادمة'**
+  String get hijriUpcomingEvents;
+
+  /// No description provided for @hijriEventDateLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {month} • يوافق {date}'**
+  String hijriEventDateLine(int day, String month, String date);
+
+  /// No description provided for @hijriMonthYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'{month} {year} هـ'**
+  String hijriMonthYear(String month, int year);
+
+  /// No description provided for @hijriCorrespondsMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوافق {month} {year} م'**
+  String hijriCorrespondsMonth(String month, int year);
+
+  /// No description provided for @hijriCellSemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {month} {year} هـ، يوافق {date}'**
+  String hijriCellSemantic(int day, String month, int year, String date);
+
+  /// No description provided for @hijriCellTodaySuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'، اليوم'**
+  String get hijriCellTodaySuffix;
+
+  /// No description provided for @hijriCellEventSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'، مناسبة دينية'**
+  String get hijriCellEventSuffix;
+
+  /// No description provided for @hijriCellWhiteSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'، من الأيام البيض'**
+  String get hijriCellWhiteSuffix;
+
+  /// No description provided for @hijriLegendWhiteDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام البيض'**
+  String get hijriLegendWhiteDays;
+
+  /// No description provided for @hijriLegendEvent.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسبة دينية'**
+  String get hijriLegendEvent;
+
+  /// No description provided for @hijriSelectedWhiteDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم من الأيام البيض المباركة — يُستحب صيامه.'**
+  String get hijriSelectedWhiteDay;
+
+  /// No description provided for @hijriSelectedOrdinaryDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم عادي من الشهر الهجري — اغتنمه بالذكر وتلاوة الورد القرآني.'**
+  String get hijriSelectedOrdinaryDay;
+
+  /// No description provided for @hijriAfterDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{بعد يوم} =2{بعد يومين} few{بعد {count} أيام} other{بعد {count} يوماً}}'**
+  String hijriAfterDays(int count);
+
+  /// No description provided for @hijriEventNewYearTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رأس السنة الهجرية'**
+  String get hijriEventNewYearTitle;
+
+  /// No description provided for @hijriEventNewYearDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'بداية العام الهجري الجديد وذكرى الهجرة النبوية الشريفة.'**
+  String get hijriEventNewYearDescription;
+
+  /// No description provided for @hijriEventNewYearVirtue.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاسبة النفس وتجديد النية لعام مليء بالطاعات.'**
+  String get hijriEventNewYearVirtue;
+
+  /// No description provided for @hijriEventAshuraTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم عاشوراء'**
+  String get hijriEventAshuraTitle;
+
+  /// No description provided for @hijriEventAshuraDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم العاشر من شهر الله المحرم، يُستحب صيامه وصيام يوم قبله.'**
+  String get hijriEventAshuraDescription;
+
+  /// No description provided for @hijriEventAshuraVirtue.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيامه يكفّر السنة الماضية كما صحّ عن النبي ﷺ.'**
+  String get hijriEventAshuraVirtue;
+
+  /// No description provided for @hijriEventMidShabanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلة النصف من شعبان'**
+  String get hijriEventMidShabanTitle;
+
+  /// No description provided for @hijriEventMidShabanDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلة مباركة يطّلع الله فيها على خلقه فيغفر للمستغفرين.'**
+  String get hijriEventMidShabanDescription;
+
+  /// No description provided for @hijriEventMidShabanVirtue.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُستحب فيها الدعاء والاستغفار وصيام الأيام البيض.'**
+  String get hijriEventMidShabanVirtue;
+
+  /// No description provided for @hijriEventRamadanStartTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بداية شهر رمضان المبارك'**
+  String get hijriEventRamadanStartTitle;
+
+  /// No description provided for @hijriEventRamadanStartDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول أيام شهر الصيام والقيام وتلاوة القرآن الكريم.'**
+  String get hijriEventRamadanStartDescription;
+
+  /// No description provided for @hijriEventRamadanStartVirtue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُفتح فيه أبواب الجنة وتُغلق أبواب النار وتُصفّد الشياطين.'**
+  String get hijriEventRamadanStartVirtue;
+
+  /// No description provided for @hijriEventLaylatAlQadrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العشر الأواخر وليلة القدر'**
+  String get hijriEventLaylatAlQadrTitle;
+
+  /// No description provided for @hijriEventLaylatAlQadrDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحرّي ليلة القدر في الليالي الوترية من العشر الأواخر.'**
+  String get hijriEventLaylatAlQadrDescription;
+
+  /// No description provided for @hijriEventLaylatAlQadrVirtue.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلة القدر خير من ألف شهر، من قامها إيماناً واحتساباً غُفر له.'**
+  String get hijriEventLaylatAlQadrVirtue;
+
+  /// No description provided for @hijriEventEidAlFitrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الفطر المبارك'**
+  String get hijriEventEidAlFitrTitle;
+
+  /// No description provided for @hijriEventEidAlFitrDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الجائزة والفرح وصلة الأرحام بعد إتمام صيام شهر رمضان.'**
+  String get hijriEventEidAlFitrDescription;
+
+  /// No description provided for @hijriEventEidAlFitrVirtue.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُسنّ إخراج زكاة الفطر قبل صلاة العيد والتكبير.'**
+  String get hijriEventEidAlFitrVirtue;
+
+  /// No description provided for @hijriEventArafahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم عرفة'**
+  String get hijriEventArafahTitle;
+
+  /// No description provided for @hijriEventArafahDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعظم أيام العام وموقف الحج الأكبر في التاسع من ذي الحجة.'**
+  String get hijriEventArafahDescription;
+
+  /// No description provided for @hijriEventArafahVirtue.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيامه يكفّر السنة الماضية والباقية لغير الحاج.'**
+  String get hijriEventArafahVirtue;
+
+  /// No description provided for @hijriEventEidAlAdhaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الأضحى المبارك'**
+  String get hijriEventEidAlAdhaTitle;
+
+  /// No description provided for @hijriEventEidAlAdhaDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم النحر الأكبر وأيام التشريق المباركة (10 - 13 ذو الحجة).'**
+  String get hijriEventEidAlAdhaDescription;
+
+  /// No description provided for @hijriEventEidAlAdhaVirtue.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعظم الأيام عند الله يوم النحر ثم يوم القرّ.'**
+  String get hijriEventEidAlAdhaVirtue;
+
+  /// No description provided for @adhkarHubStats.
+  ///
+  /// In ar, this message translates to:
+  /// **'{sections} أقسام · {total} ذكرًا'**
+  String adhkarHubStats(int sections, int total);
+
+  /// No description provided for @adhkarSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في الأذكار أو الأدعية أو الأبواب...'**
+  String get adhkarSearchHint;
+
+  /// No description provided for @adhkarFavoritesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُضف أي أذكار للمفضلة بعد — اضغط على أيقونة القلب في أي ذكر لحفظه'**
+  String get adhkarFavoritesEmpty;
+
+  /// No description provided for @adhkarNameReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم {number}'**
+  String adhkarNameReference(int number);
+
+  /// No description provided for @adhkarCatSabahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصباح'**
+  String get adhkarCatSabahTitle;
+
+  /// No description provided for @adhkarCatSabahSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اذكر الله في صباحك'**
+  String get adhkarCatSabahSubtitle;
+
+  /// No description provided for @adhkarCatMasaaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار المساء'**
+  String get adhkarCatMasaaTitle;
+
+  /// No description provided for @adhkarCatMasaaSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادعُ الله في مساءك'**
+  String get adhkarCatMasaaSubtitle;
+
+  /// No description provided for @adhkarCatIstiqazTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الاستيقاظ'**
+  String get adhkarCatIstiqazTitle;
+
+  /// No description provided for @adhkarCatIstiqazSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ يومك بذكره'**
+  String get adhkarCatIstiqazSubtitle;
+
+  /// No description provided for @adhkarCatNawmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار النوم'**
+  String get adhkarCatNawmTitle;
+
+  /// No description provided for @adhkarCatNawmSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نم على ذكره'**
+  String get adhkarCatNawmSubtitle;
+
+  /// No description provided for @adhkarCatSalahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصلاة'**
+  String get adhkarCatSalahTitle;
+
+  /// No description provided for @adhkarCatSalahSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتمم صلاتك بذكره'**
+  String get adhkarCatSalahSubtitle;
+
+  /// No description provided for @adhkarCatAsmaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسماء الحسنى'**
+  String get adhkarCatAsmaTitle;
+
+  /// No description provided for @adhkarCatAsmaSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعرّف على أسمائه'**
+  String get adhkarCatAsmaSubtitle;
+
+  /// No description provided for @adhkarCatRuqyahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقية الشرعية'**
+  String get adhkarCatRuqyahTitle;
+
+  /// No description provided for @adhkarCatRuqyahSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استشفِ بكتابه'**
+  String get adhkarCatRuqyahSubtitle;
+
+  /// No description provided for @adhkarCatFavoritesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة'**
+  String get adhkarCatFavoritesTitle;
+
+  /// No description provided for @adhkarCatFavoritesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكارك المحفوظة'**
+  String get adhkarCatFavoritesSubtitle;
+
+  /// No description provided for @adhkarOpenSemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح {title}، أُنجز {done} من {total}'**
+  String adhkarOpenSemantic(String title, int done, int total);
+
+  /// No description provided for @adhkarEmptySemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'{title}: فارغة، اضغط لمعرفة كيفية الإضافة'**
+  String adhkarEmptySemantic(String title);
+
+  /// No description provided for @adhkarNowProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن · {done} من {total}'**
+  String adhkarNowProgress(int done, int total);
+
+  /// No description provided for @adhkarOpenCategorySemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح قسم {title}'**
+  String adhkarOpenCategorySemantic(String title);
+
+  /// No description provided for @adhkarOpenChapterSemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح قسم {title}، باب {chapter}'**
+  String adhkarOpenChapterSemantic(String title, String chapter);
+
+  /// No description provided for @adhkarNoSearchResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما فيش نتيجة للبحث'**
+  String get adhkarNoSearchResults;
+
+  /// No description provided for @adhkarCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ الذكر بنجاح'**
+  String get adhkarCopied;
+
+  /// No description provided for @adhkarFontDecrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصغير الخط'**
+  String get adhkarFontDecrease;
+
+  /// No description provided for @adhkarFontIncrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكبير الخط'**
+  String get adhkarFontIncrease;
+
+  /// No description provided for @adhkarRestart.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة من البداية'**
+  String get adhkarRestart;
+
+  /// No description provided for @adhkarShowDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الأذكار المقروءة، تم قراءة {count}'**
+  String adhkarShowDone(int count);
+
+  /// No description provided for @adhkarHideDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'طيّ الأذكار المقروءة، تم قراءة {count}'**
+  String adhkarHideDone(int count);
+
+  /// No description provided for @adhkarReadCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تم قراءة {count} ذكر} other{تم قراءة {count} أذكار}}'**
+  String adhkarReadCount(int count);
+
+  /// No description provided for @adhkarProgressDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم {done} من {total}'**
+  String adhkarProgressDone(int done, int total);
+
+  /// No description provided for @adhkarItemDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر {index} · تمّ'**
+  String adhkarItemDone(int index);
+
+  /// No description provided for @adhkarItemOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر {index} من {total}'**
+  String adhkarItemOf(int index, int total);
+
+  /// No description provided for @adhkarRepeatCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{{count} مرة} other{{count} مرات}}'**
+  String adhkarRepeatCount(int count);
+
+  /// No description provided for @adhkarShareTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الذكر'**
+  String get adhkarShareTooltip;
+
+  /// No description provided for @adhkarCopyTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ الذكر'**
+  String get adhkarCopyTooltip;
+
+  /// No description provided for @adhkarShareText.
+  ///
+  /// In ar, this message translates to:
+  /// **'{text}\n\n({reference}){source} — تطبيق الثعلب'**
+  String adhkarShareText(String text, String reference, String source);
+
+  /// No description provided for @adhkarFinishedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت هذه الأذكار'**
+  String get adhkarFinishedTitle;
+
+  /// No description provided for @adhkarTapToCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للتسبيح'**
+  String get adhkarTapToCount;
+
+  /// No description provided for @adhkarCounterSemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للتسبيح، الذكر {index}، المتبقي {remaining} من {count}'**
+  String adhkarCounterSemantic(int index, int remaining, int count);
+
+  /// No description provided for @adhkarCounterLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر {index} · المتبقي {remaining} من {count}'**
+  String adhkarCounterLine(int index, int remaining, int count);
+
+  /// No description provided for @qiblaDialN.
+  ///
+  /// In ar, this message translates to:
+  /// **'ش'**
+  String get qiblaDialN;
+
+  /// No description provided for @qiblaDialE.
+  ///
+  /// In ar, this message translates to:
+  /// **'ق'**
+  String get qiblaDialE;
+
+  /// No description provided for @qiblaDialS.
+  ///
+  /// In ar, this message translates to:
+  /// **'ج'**
+  String get qiblaDialS;
+
+  /// No description provided for @qiblaDialW.
+  ///
+  /// In ar, this message translates to:
+  /// **'غ'**
+  String get qiblaDialW;
+
+  /// No description provided for @rafiqHomeTimelyAfterPrayerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار بعد الصلاة'**
+  String get rafiqHomeTimelyAfterPrayerTitle;
+
+  /// No description provided for @rafiqHomeTimelyAfterPrayerSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دُبُر صلاة {prayer} — استغفر الله ثلاثاً وسبّح'**
+  String rafiqHomeTimelyAfterPrayerSubtitle(String prayer);
+
+  /// No description provided for @rafiqHomeTimelyAfterPrayerBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت الفرض الآن'**
+  String get rafiqHomeTimelyAfterPrayerBadge;
+
+  /// No description provided for @rafiqHomeTimelyWakingSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور'**
+  String get rafiqHomeTimelyWakingSubtitle;
+
+  /// No description provided for @rafiqHomeTimelyWakingBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'بداية اليوم'**
+  String get rafiqHomeTimelyWakingBadge;
+
+  /// No description provided for @rafiqHomeTimelyMorningSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصبحنا وأصبح الملك لله — حصّن يومك بالذكر'**
+  String get rafiqHomeTimelyMorningSubtitle;
+
+  /// No description provided for @rafiqHomeTimelyMorningBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'وِرد الصباح'**
+  String get rafiqHomeTimelyMorningBadge;
+
+  /// No description provided for @rafiqHomeTimelyEveningSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمسينا وأمسى الملك لله — طمأنينة وحفظ'**
+  String get rafiqHomeTimelyEveningSubtitle;
+
+  /// No description provided for @rafiqHomeTimelyEveningBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'وِرد المساء'**
+  String get rafiqHomeTimelyEveningBadge;
+
+  /// No description provided for @rafiqHomeTimelySleepSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'باسمك ربي وضعت جنبي وبك أرفعه — ختمة اليوم'**
+  String get rafiqHomeTimelySleepSubtitle;
+
+  /// No description provided for @rafiqHomeTimelySleepBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل المنام'**
+  String get rafiqHomeTimelySleepBadge;
+
+  /// No description provided for @rafiqHomeTimelyMiddayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار وتسابيح الظهيرة'**
+  String get rafiqHomeTimelyMiddayTitle;
+
+  /// No description provided for @rafiqHomeTimelyMiddaySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألا بذكر الله تطمئن القلوب — افتح باقة الأذكار'**
+  String get rafiqHomeTimelyMiddaySubtitle;
+
+  /// No description provided for @rafiqHomeTimelyMiddayBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر مستمر'**
+  String get rafiqHomeTimelyMiddayBadge;
+
+  /// No description provided for @rafiqHomeVerseShareText.
+  ///
+  /// In ar, this message translates to:
+  /// **'﴿{text}﴾\n— سورة {name} • آية {verse}'**
+  String rafiqHomeVerseShareText(String text, String name, int verse);
 }
 
 class _AppLocalizationsDelegate
