@@ -882,5 +882,46 @@
   "khatmaReset": "تصفير",
   "khatmaResetTitle": "تصفير الختمة؟",
   "khatmaResetBody": "ستُمسح علامات الإتمام لكل الصفحات وسجل الأيام، ولا يمكن التراجع عن ذلك.",
-  "khatmaSourceNote": "الورد محسوب على ترقيم المصحف المدني (604 صفحات) المعتمد في قارئ المصحف داخل التطبيق."
+  "khatmaSourceNote": "الورد محسوب على ترقيم المصحف المدني (604 صفحات) المعتمد في قارئ المصحف داخل التطبيق.",
+  "galleryGroupByDay": "تجميع حسب اليوم",
+  "galleryGroupByMonth": "تجميع حسب الشهر",
+  "galleryGroupNone": "بدون تجميع",
+  "galleryAlbumSortCount": "الألبومات: الأكثر عناصر",
+  "galleryAlbumSortName": "الألبومات: الاسم أبجدياً",
+  "galleryAlbumSortRecent": "الألبومات: الأحدث نشاطاً",
+  "galleryDateToday": "اليوم",
+  "galleryDateYesterday": "أمس",
+  "galleryDateDayBeforeYesterday": "أول أمس",
+  "galleryDateThisMonth": "هذا الشهر",
+  "galleryDateLastMonth": "الشهر الماضي",
+  "galleryAlbumLatest": "آخر عنصر: {date}",
+  "@galleryAlbumLatest": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryAlbumCardSemantic": "ألبوم {name}، {count}",
+  "@galleryAlbumCardSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryGroupHeaderSemantic": "{label}، {count}",
+  "@galleryGroupHeaderSemantic": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  }
 }

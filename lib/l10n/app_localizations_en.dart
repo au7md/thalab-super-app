@@ -1315,4 +1315,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get khatmaSourceNote =>
       'The wird is calculated on the Madani mushaf pagination (604 pages) used by the in-app mushaf reader.';
+
+  @override
+  String get galleryGroupByDay => 'Group by day';
+
+  @override
+  String get galleryGroupByMonth => 'Group by month';
+
+  @override
+  String get galleryGroupNone => 'No grouping';
+
+  @override
+  String get galleryAlbumSortCount => 'Albums: most items';
+
+  @override
+  String get galleryAlbumSortName => 'Albums: name A–Z';
+
+  @override
+  String get galleryAlbumSortRecent => 'Albums: recently active';
+
+  @override
+  String get galleryDateToday => 'Today';
+
+  @override
+  String get galleryDateYesterday => 'Yesterday';
+
+  @override
+  String get galleryDateDayBeforeYesterday => 'Day before yesterday';
+
+  @override
+  String get galleryDateThisMonth => 'This month';
+
+  @override
+  String get galleryDateLastMonth => 'Last month';
+
+  @override
+  String galleryAlbumLatest(String date) {
+    return 'Latest item: $date';
+  }
+
+  @override
+  String galleryAlbumCardSemantic(String name, String count) {
+    return 'Album $name, $count';
+  }
+
+  @override
+  String galleryGroupHeaderSemantic(String label, String count) {
+    return '$label, $count';
+  }
 }

@@ -2368,6 +2368,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الورد محسوب على ترقيم المصحف المدني (604 صفحات) المعتمد في قارئ المصحف داخل التطبيق.'**
   String get khatmaSourceNote;
+
+  /// No description provided for @galleryGroupByDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجميع حسب اليوم'**
+  String get galleryGroupByDay;
+
+  /// No description provided for @galleryGroupByMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجميع حسب الشهر'**
+  String get galleryGroupByMonth;
+
+  /// No description provided for @galleryGroupNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون تجميع'**
+  String get galleryGroupNone;
+
+  /// No description provided for @galleryAlbumSortCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألبومات: الأكثر عناصر'**
+  String get galleryAlbumSortCount;
+
+  /// No description provided for @galleryAlbumSortName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألبومات: الاسم أبجدياً'**
+  String get galleryAlbumSortName;
+
+  /// No description provided for @galleryAlbumSortRecent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألبومات: الأحدث نشاطاً'**
+  String get galleryAlbumSortRecent;
+
+  /// No description provided for @galleryDateToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get galleryDateToday;
+
+  /// No description provided for @galleryDateYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get galleryDateYesterday;
+
+  /// No description provided for @galleryDateDayBeforeYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول أمس'**
+  String get galleryDateDayBeforeYesterday;
+
+  /// No description provided for @galleryDateThisMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر'**
+  String get galleryDateThisMonth;
+
+  /// No description provided for @galleryDateLastMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر الماضي'**
+  String get galleryDateLastMonth;
+
+  /// No description provided for @galleryAlbumLatest.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر عنصر: {date}'**
+  String galleryAlbumLatest(String date);
+
+  /// No description provided for @galleryAlbumCardSemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبوم {name}، {count}'**
+  String galleryAlbumCardSemantic(String name, String count);
+
+  /// No description provided for @galleryGroupHeaderSemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'{label}، {count}'**
+  String galleryGroupHeaderSemantic(String label, String count);
 }
 
 class _AppLocalizationsDelegate
