@@ -10250,7 +10250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licensesAdhanBody =>
-      'Adhan recordings by: Adhan of the Grand Mosque in Makkah (built into the app), Sheikh Nour Eddine Al-Maghribi, Sheikh Abdul Basit Abdul Samad, Sheikh Mustafa Ismail, Fajr adhan — Kuwait, Sheikh Mishary Alafasy, Sheikh Nasser Al-Qatami, Fajr adhan — Egypt, Sheikh Hamad Al-Daghreeri, and Sheikh Hamza Al-Majali. Non-built-in recordings download on demand from the project repository.\nRights for these recordings are undocumented in the project repository: no license text or documented permission, and rights for images embedded in some files are likewise undocumented; details are in NOTICE.md in the repository.';
+      'Adhan recordings by: Adhan of the Grand Mosque in Makkah (built into the app), Sheikh Nour Eddine Al-Maghribi, Sheikh Abdul Basit Abdul Samad, Sheikh Mustafa Ismail, Fajr adhan — Kuwait, Sheikh Mishary Alafasy, Sheikh Nasser Al-Qatami, Fajr adhan — Egypt, Sheikh Hamad Al-Daghreeri, and Sheikh Hamza Al-Majali. Non-built-in recordings download on demand from the project repository.\nRights for these recordings are undocumented in the project repository: no license text or documented permission, and rights for images embedded in some files are likewise undocumented; details are in NOTICE.md in the repository.\nSource as stated by the project owner on 2026-12-13: Islamic websites such as IslamWeb — no redistribution permission is claimed. A sound you import yourself is your sole responsibility and is not included in backups.';
 
   @override
   String get licensesAmbienceTitle => 'Ambience sounds';
@@ -10378,4 +10378,429 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get releaseNote110Vault =>
       'Unified vault with one PIN and fingerprint.';
+
+  @override
+  String get moreToolPrayerJournalTitle => 'My Prayer Journal';
+
+  @override
+  String get moreToolPrayerJournalSubtitle =>
+      'Log your prayers gently and review your week';
+
+  @override
+  String get rafiqHomeTilePrayerJournal => 'Prayer Journal';
+
+  @override
+  String get rafiqHomePrayerJournalToday => 'logged today';
+
+  @override
+  String get rafiqHomePrayerJournalStart => 'Start logging';
+
+  @override
+  String get prayerJournalTitle => 'My Prayer Journal';
+
+  @override
+  String get prayerJournalSubtitle =>
+      'Your own log only — no judgement, no scores';
+
+  @override
+  String get prayerJournalMarkOnTime => 'On time';
+
+  @override
+  String get prayerJournalMarkLate => 'Late';
+
+  @override
+  String get prayerJournalMarkMakeup => 'Makeup';
+
+  @override
+  String prayerJournalClearMark(String name) {
+    return 'Clear the $name log';
+  }
+
+  @override
+  String prayerJournalMarkSemantics(String name, String mark) {
+    return 'Log $name as $mark';
+  }
+
+  @override
+  String get prayerJournalToday => 'Today';
+
+  @override
+  String get prayerJournalYesterday => 'Yesterday';
+
+  @override
+  String get prayerJournalPrevDay => 'Previous day';
+
+  @override
+  String get prayerJournalNextDay => 'Next day';
+
+  @override
+  String prayerJournalDayCount(int count) {
+    return 'Logged $count of 5';
+  }
+
+  @override
+  String get prayerJournalWeekTitle => 'Last 7 days';
+
+  @override
+  String prayerJournalWeekSummary(int marked, int possible, int days) {
+    return 'Logged $marked of $possible prayers, with $days complete days';
+  }
+
+  @override
+  String prayerJournalStreak(int days) {
+    return 'Complete-day streak: $days';
+  }
+
+  @override
+  String get prayerJournalStreakNone =>
+      'No streak yet — one complete day starts it';
+
+  @override
+  String get prayerJournalRemindTitle => 'Gentle reminder after the adhan';
+
+  @override
+  String get prayerJournalRemindSub =>
+      'Skipped automatically for a prayer you logged; off means never';
+
+  @override
+  String get prayerJournalRemindOff => 'Off';
+
+  @override
+  String prayerJournalRemindMinutes(int minutes) {
+    return '$minutes min after';
+  }
+
+  @override
+  String get prayerJournalBackupTitle => 'Include the journal in backups';
+
+  @override
+  String get prayerJournalBackupSub =>
+      'On by default. Turn it off to keep your journal on this device only';
+
+  @override
+  String get prayerJournalHonestyNote =>
+      '“Late” and “makeup” are your own words for yourself; the app never judges or grades your prayer, and never shares your journal.';
+
+  @override
+  String get prayerJournalOpenTooltip => 'My Prayer Journal';
+
+  @override
+  String notifPrayerJournalTitle(String name) {
+    return 'Did you log $name?';
+  }
+
+  @override
+  String notifPrayerJournalBody(String name) {
+    return '$name, one tap in your prayer journal is enough — or ignore this reminder.';
+  }
+
+  @override
+  String get moreToolLongShelfTitle => 'Long-Audio Shelf';
+
+  @override
+  String get moreToolLongShelfSubtitle =>
+      'Lessons and audiobooks you resume where you left off';
+
+  @override
+  String get musicShelfTitle => 'Long-Audio Shelf';
+
+  @override
+  String get musicShelfEntrySub =>
+      'Resume, bookmarks and speed for each lesson or audiobook';
+
+  @override
+  String get musicShelfEmptyTitle => 'Your shelf is empty';
+
+  @override
+  String get musicShelfEmptySub =>
+      'Add a long lesson or audiobook from your library; the shelf keeps your place and bookmarks.';
+
+  @override
+  String get musicShelfCandidates => 'Long tracks in your library — add them';
+
+  @override
+  String get musicShelfAdd => 'Add to shelf';
+
+  @override
+  String musicShelfAdded(String title) {
+    return 'Added “$title” to the shelf';
+  }
+
+  @override
+  String get musicShelfRemove => 'Remove from shelf';
+
+  @override
+  String musicShelfRemoved(String title) {
+    return 'Removed “$title” from the shelf';
+  }
+
+  @override
+  String musicShelfResume(String time) {
+    return 'Resume at $time';
+  }
+
+  @override
+  String get musicShelfStart => 'Start listening';
+
+  @override
+  String get musicShelfRestart => 'From the start';
+
+  @override
+  String musicShelfRemaining(String time) {
+    return '$time left';
+  }
+
+  @override
+  String get musicShelfFinished => 'Finished — well done';
+
+  @override
+  String get musicShelfNotFound =>
+      'Its file is not in this device\'s library — it stays on the shelf with its place and bookmarks';
+
+  @override
+  String get musicShelfSpeed => 'Speed for this item';
+
+  @override
+  String get musicShelfBookmarks => 'Listening bookmarks';
+
+  @override
+  String musicShelfBookmarkAt(String time) {
+    return 'Bookmark at $time';
+  }
+
+  @override
+  String get musicShelfBookmarkAdd => 'Bookmark here';
+
+  @override
+  String get musicShelfBookmarkNoteHint => 'Short note (optional)';
+
+  @override
+  String musicShelfBookmarkDelete(String time) {
+    return 'Delete the bookmark at $time';
+  }
+
+  @override
+  String musicShelfBookmarkSaved(String time) {
+    return 'Bookmark saved at $time';
+  }
+
+  @override
+  String get musicShelfBookmarkNeedsPlaying =>
+      'Play this item first, then bookmark your current position';
+
+  @override
+  String get musicShelfHonestyNote =>
+      'Your local files only: no podcast catalogue, nothing fetched. Places and bookmarks are keyed by name and duration, never by device path.';
+
+  @override
+  String get moreToolCompareCullTitle => 'Compare & Cull';
+
+  @override
+  String get moreToolCompareCullSubtitle =>
+      'Compare photos side by side and cull a shoot fast';
+
+  @override
+  String get galleryCompareTitle => 'Compare & Cull';
+
+  @override
+  String get galleryCompareAction => 'Compare & cull selected';
+
+  @override
+  String get galleryCompareModeCompare => 'Compare';
+
+  @override
+  String get galleryCompareModeCull => 'Quick cull';
+
+  @override
+  String get galleryCompareSyncZoom => 'Sync zoom';
+
+  @override
+  String get galleryCompareSyncZoomSub =>
+      'Pan or zoom one photo and the rest follow exactly';
+
+  @override
+  String get galleryCompareKeep => 'Keep';
+
+  @override
+  String get galleryCompareTrash => 'To trash';
+
+  @override
+  String get galleryCompareSkip => 'Skip';
+
+  @override
+  String get galleryCompareUndo => 'Undo';
+
+  @override
+  String galleryCompareProgress(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String galleryCompareSummary(int keep, int trash) {
+    return 'Keeping $keep, to trash $trash';
+  }
+
+  @override
+  String galleryCompareApplyTrash(int count) {
+    return 'Move $count to trash';
+  }
+
+  @override
+  String galleryCompareApplyConfirm(int count) {
+    return '$count photos will move to the system trash, where they can be restored. Nothing is permanently deleted here.';
+  }
+
+  @override
+  String get galleryCompareDoneTitle => 'Session done';
+
+  @override
+  String get galleryCompareDoneSub =>
+      'Review your decisions, then move to trash — or go back and change any decision.';
+
+  @override
+  String get galleryCompareKeptBadge => 'Kept';
+
+  @override
+  String get galleryCompareTrashBadge => 'To trash';
+
+  @override
+  String galleryComparePhotoSemantics(int index, int total) {
+    return 'Photo $index of $total';
+  }
+
+  @override
+  String galleryCompareKeepSemantics(int index) {
+    return 'Keep photo $index';
+  }
+
+  @override
+  String galleryCompareTrashSemantics(int index) {
+    return 'Move photo $index to trash';
+  }
+
+  @override
+  String get galleryCompareHonestyNote =>
+      'No automatic deletion and no “best photo” suggested by the app: every decision is yours, and moves go only to the restorable system trash.';
+
+  @override
+  String galleryCompareTooMany(int count) {
+    return 'A cull session covers up to $count photos at a time';
+  }
+
+  @override
+  String get moreToolTravelTitle => 'Travel Companion';
+
+  @override
+  String get moreToolTravelSubtitle =>
+      'Prayer times and qibla for your trip stops, before you travel';
+
+  @override
+  String get rafiqHomeTileTravel => 'Travel';
+
+  @override
+  String get rafiqHomeTravelNone => 'Plan a trip';
+
+  @override
+  String get travelTitle => 'Travel Companion';
+
+  @override
+  String get travelSubtitle =>
+      'Trips with stops: each stop\'s prayer times, qibla and next-prayer countdown';
+
+  @override
+  String get travelEmptyTitle => 'No trips yet';
+
+  @override
+  String get travelEmptySub =>
+      'Create a trip and add stops from your saved places or the app\'s cities to see their times before you travel.';
+
+  @override
+  String get travelNewTrip => 'New trip';
+
+  @override
+  String get travelTripName => 'Trip name';
+
+  @override
+  String get travelTripNameHint => 'e.g. Winter Umrah';
+
+  @override
+  String get travelDeleteTrip => 'Delete trip';
+
+  @override
+  String travelDeleteTripConfirm(String name) {
+    return 'Trip “$name” and its stops will be deleted from this device.';
+  }
+
+  @override
+  String get travelAddStop => 'Add a stop';
+
+  @override
+  String get travelPickStopTitle => 'Pick a stop';
+
+  @override
+  String get travelSavedPlaces => 'Your saved places';
+
+  @override
+  String get travelCities => 'App cities';
+
+  @override
+  String get travelSearchCity => 'Search for a city';
+
+  @override
+  String travelStopAdded(String name) {
+    return 'Stop $name added';
+  }
+
+  @override
+  String get travelStopExists => 'This stop is already in the trip';
+
+  @override
+  String get travelActiveStop => 'Active stop';
+
+  @override
+  String get travelMakeActive => 'Make active';
+
+  @override
+  String travelNextPrayer(String place, String name, String countdown) {
+    return 'Next prayer in $place: $name in $countdown';
+  }
+
+  @override
+  String travelQiblaBearing(int degrees) {
+    return 'Its qibla is $degrees° from north';
+  }
+
+  @override
+  String travelArrivalDay(String day) {
+    return 'Arrival day: $day';
+  }
+
+  @override
+  String get travelSetArrival => 'Set arrival day';
+
+  @override
+  String get travelClearArrival => 'Clear arrival day';
+
+  @override
+  String get travelMoveUp => 'Move stop up';
+
+  @override
+  String get travelMoveDown => 'Move stop down';
+
+  @override
+  String get travelRemoveStop => 'Remove stop';
+
+  @override
+  String get travelDayCard => 'Travel day card';
+
+  @override
+  String get travelDeviceTimeNote =>
+      'Stop times are shown in your device\'s current time zone, not the stop\'s local time; the next-prayer countdown is always correct.';
+
+  @override
+  String get travelScholarsNote =>
+      'The app only shows prayer times and gives no ruling on shortening or combining prayers — for travel rulings, ask qualified scholars.';
+
+  @override
+  String get travelNoStops => 'Add the first stop to see its times and qibla';
 }

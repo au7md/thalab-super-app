@@ -95,7 +95,6 @@ object Vault2Picker {
         for (uri in uris) {
             var dest: File? = null
             try {
-                var name = "ملف"
                 var declaredSize = -1L
                 var name = ThalabLocale.pick(activity, "ملف", "File")
                 activity.contentResolver.query(uri, null, null, null, null)?.use { c ->
@@ -112,7 +111,7 @@ object Vault2Picker {
                     }
                 }
                 if (maxBytes > 0 && declaredSize > maxBytes) {
-                    res.error("too_large", "الملف أكبر من الحد المسموح", null)
+                    res.error("too_large", ThalabLocale.pick(activity, "الملف أكبر من الحد المسموح", "File is larger than the allowed limit"), null)
                     return true
                 }
                 val safeName = name.replace('/', '_').replace('\\', '_')
@@ -138,7 +137,7 @@ object Vault2Picker {
                 }
                 if (tooLarge) {
                     try { dest.delete() } catch (_: Exception) {}
-                    res.error("too_large", "الملف أكبر من الحد المسموح", null)
+                    res.error("too_large", ThalabLocale.pick(activity, "الملف أكبر من الحد المسموح", "File is larger than the allowed limit"), null)
                     return true
                 }
                 val mime = activity.contentResolver.getType(uri) ?: ""

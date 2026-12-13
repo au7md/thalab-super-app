@@ -32,6 +32,7 @@ const _knownArabicFiles = <String, String>{
   'lib/features/more/utilities/geo_math.dart': 'input digits/separators',
   'lib/features/more/utilities/quick_tools_math.dart': 'sentence punctuation',
   'lib/features/music/m3u_playlist.dart': 'normalization letters',
+  'lib/features/media/gallery_smart_albums.dart': 'screenshot title keyword',
   'lib/features/music/music_models.dart': 'normalization letters',
   'lib/features/rafiq/prayer_times_ui.dart': 'canonical offline city names',
   'lib/features/rafiq/qibla_screen.dart': 'canonical quick-city labels',

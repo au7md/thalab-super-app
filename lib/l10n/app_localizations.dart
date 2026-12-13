@@ -17442,7 +17442,7 @@ abstract class AppLocalizations {
   /// No description provided for @licensesAdhanBody.
   ///
   /// In ar, this message translates to:
-  /// **'تسجيلات الأذان بأصوات: أذان الحرم المكي (مدمج في التطبيق)، والشيخ نور الدين المغربي، والشيخ عبد الباسط عبد الصمد، والشيخ مصطفى إسماعيل، وأذان الفجر — الكويت، والشيخ مشاري العفاسي، والشيخ ناصر القطامي، وأذان الفجر — مصر، والشيخ حمد الدغريري، والشيخ حمزة المجالي. التسجيلات غير المدمجة تُنزَّل عند الطلب من مستودع المشروع.\nحقوق هذه التسجيلات غير موثّقة في مستودع المشروع: لا نص رخصة ولا إذن موثّق، وحقوق الصور المضمّنة داخل بعض ملفاتها غير موثّقة كذلك، والتفاصيل في ملف NOTICE.md بالمستودع.'**
+  /// **'تسجيلات الأذان بأصوات: أذان الحرم المكي (مدمج في التطبيق)، والشيخ نور الدين المغربي، والشيخ عبد الباسط عبد الصمد، والشيخ مصطفى إسماعيل، وأذان الفجر — الكويت، والشيخ مشاري العفاسي، والشيخ ناصر القطامي، وأذان الفجر — مصر، والشيخ حمد الدغريري، والشيخ حمزة المجالي. التسجيلات غير المدمجة تُنزَّل عند الطلب من مستودع المشروع.\nحقوق هذه التسجيلات غير موثّقة في مستودع المشروع: لا نص رخصة ولا إذن موثّق، وحقوق الصور المضمّنة داخل بعض ملفاتها غير موثّقة كذلك، والتفاصيل في ملف NOTICE.md بالمستودع.\nالمصدر كما صرّح به صاحب المشروع في 2026-12-13: مواقع إسلامية مثل IslamWeb — لا إذن مدّعى بإعادة النشر. الصوت الذي تستورده بنفسك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية.'**
   String get licensesAdhanBody;
 
   /// No description provided for @licensesAmbienceTitle.
@@ -17660,6 +17660,702 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الخزنة الموحّدة برقم سري واحد وبصمة.'**
   String get releaseNote110Vault;
+
+  /// No description provided for @moreToolPrayerJournalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجلّ صلاتي'**
+  String get moreToolPrayerJournalTitle;
+
+  /// No description provided for @moreToolPrayerJournalSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل صلواتك بهدوء وراجع أسبوعك'**
+  String get moreToolPrayerJournalSubtitle;
+
+  /// No description provided for @rafiqHomeTilePrayerJournal.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجلّ صلاتي'**
+  String get rafiqHomeTilePrayerJournal;
+
+  /// No description provided for @rafiqHomePrayerJournalToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلت اليوم'**
+  String get rafiqHomePrayerJournalToday;
+
+  /// No description provided for @rafiqHomePrayerJournalStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ التسجيل'**
+  String get rafiqHomePrayerJournalStart;
+
+  /// No description provided for @prayerJournalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجلّ صلاتي'**
+  String get prayerJournalTitle;
+
+  /// No description provided for @prayerJournalSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيلك لنفسك فقط — بلا أحكام ولا نقاط'**
+  String get prayerJournalSubtitle;
+
+  /// No description provided for @prayerJournalMarkOnTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'في وقتها'**
+  String get prayerJournalMarkOnTime;
+
+  /// No description provided for @prayerJournalMarkLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرة'**
+  String get prayerJournalMarkLate;
+
+  /// No description provided for @prayerJournalMarkMakeup.
+  ///
+  /// In ar, this message translates to:
+  /// **'قضاء'**
+  String get prayerJournalMarkMakeup;
+
+  /// No description provided for @prayerJournalClearMark.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح تسجيل {name}'**
+  String prayerJournalClearMark(String name);
+
+  /// No description provided for @prayerJournalMarkSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل {name}: {mark}'**
+  String prayerJournalMarkSemantics(String name, String mark);
+
+  /// No description provided for @prayerJournalToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get prayerJournalToday;
+
+  /// No description provided for @prayerJournalYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get prayerJournalYesterday;
+
+  /// No description provided for @prayerJournalPrevDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم السابق'**
+  String get prayerJournalPrevDay;
+
+  /// No description provided for @prayerJournalNextDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم التالي'**
+  String get prayerJournalNextDay;
+
+  /// No description provided for @prayerJournalDayCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلت {count} من 5'**
+  String prayerJournalDayCount(int count);
+
+  /// No description provided for @prayerJournalWeekTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 7 أيام'**
+  String get prayerJournalWeekTitle;
+
+  /// No description provided for @prayerJournalWeekSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلت {marked} من {possible} صلاة، وأيام مكتملة: {days}'**
+  String prayerJournalWeekSummary(int marked, int possible, int days);
+
+  /// No description provided for @prayerJournalStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلسلة أيام مكتملة: {days}'**
+  String prayerJournalStreak(int days);
+
+  /// No description provided for @prayerJournalStreakNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا سلسلة بعد — يوم واحد مكتمل يبدأها'**
+  String get prayerJournalStreakNone;
+
+  /// No description provided for @prayerJournalRemindTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير لطيف بعد الأذان'**
+  String get prayerJournalRemindTitle;
+
+  /// No description provided for @prayerJournalRemindSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُلغى تلقائيًا لصلاة سجّلتها، ولا يصلك إن أطفأته'**
+  String get prayerJournalRemindSub;
+
+  /// No description provided for @prayerJournalRemindOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطفأ'**
+  String get prayerJournalRemindOff;
+
+  /// No description provided for @prayerJournalRemindMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد {minutes} دقيقة'**
+  String prayerJournalRemindMinutes(int minutes);
+
+  /// No description provided for @prayerJournalBackupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدخال السجل في النسخة الاحتياطية'**
+  String get prayerJournalBackupTitle;
+
+  /// No description provided for @prayerJournalBackupSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل افتراضيًا. إن أطفأته بقي سجلك على هذا الجهاز فقط'**
+  String get prayerJournalBackupSub;
+
+  /// No description provided for @prayerJournalHonestyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'«متأخرة» و«قضاء» وصفك لنفسك فقط؛ التطبيق لا يحكم على صلاتك ولا يقيّمها، ولا يشارك سجلك مع أحد.'**
+  String get prayerJournalHonestyNote;
+
+  /// No description provided for @prayerJournalOpenTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجلّ صلاتي'**
+  String get prayerJournalOpenTooltip;
+
+  /// No description provided for @notifPrayerJournalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلت {name}؟'**
+  String notifPrayerJournalTitle(String name);
+
+  /// No description provided for @notifPrayerJournalBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}، ضغطة واحدة في سجلّ صلاتي تكفي — أو تجاهل هذا التذكير.'**
+  String notifPrayerJournalBody(String name);
+
+  /// No description provided for @moreToolLongShelfTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفّ الصوتيات الطويلة'**
+  String get moreToolLongShelfTitle;
+
+  /// No description provided for @moreToolLongShelfSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دروس وكتب صوتية تستكملها من حيث وقفت'**
+  String get moreToolLongShelfSubtitle;
+
+  /// No description provided for @musicShelfTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفّ الصوتيات الطويلة'**
+  String get musicShelfTitle;
+
+  /// No description provided for @musicShelfEntrySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'استئناف وعلامات وسرعة لكل درس أو كتاب صوتي'**
+  String get musicShelfEntrySub;
+
+  /// No description provided for @musicShelfEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفّك فارغ بعد'**
+  String get musicShelfEmptyTitle;
+
+  /// No description provided for @musicShelfEmptySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف درسًا أو كتابًا صوتيًا طويلًا من مكتبتك، وسيحفظ الرف موضعك وعلاماتك.'**
+  String get musicShelfEmptySub;
+
+  /// No description provided for @musicShelfCandidates.
+  ///
+  /// In ar, this message translates to:
+  /// **'طويلة في مكتبتك — أضفها للرف'**
+  String get musicShelfCandidates;
+
+  /// No description provided for @musicShelfAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف للرف'**
+  String get musicShelfAdd;
+
+  /// No description provided for @musicShelfAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف «{title}» للرف'**
+  String musicShelfAdded(String title);
+
+  /// No description provided for @musicShelfRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزل من الرف'**
+  String get musicShelfRemove;
+
+  /// No description provided for @musicShelfRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيل «{title}» من الرف'**
+  String musicShelfRemoved(String title);
+
+  /// No description provided for @musicShelfResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استكمل من {time}'**
+  String musicShelfResume(String time);
+
+  /// No description provided for @musicShelfStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الاستماع'**
+  String get musicShelfStart;
+
+  /// No description provided for @musicShelfRestart.
+  ///
+  /// In ar, this message translates to:
+  /// **'من البداية'**
+  String get musicShelfRestart;
+
+  /// No description provided for @musicShelfRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقي {time}'**
+  String musicShelfRemaining(String time);
+
+  /// No description provided for @musicShelfFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنهيته — أحسنت'**
+  String get musicShelfFinished;
+
+  /// No description provided for @musicShelfNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملفه غير موجود في مكتبة هذا الجهاز — بقي على الرف بموضعه وعلاماته'**
+  String get musicShelfNotFound;
+
+  /// No description provided for @musicShelfSpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'سرعة هذا العنصر'**
+  String get musicShelfSpeed;
+
+  /// No description provided for @musicShelfBookmarks.
+  ///
+  /// In ar, this message translates to:
+  /// **'علامات الاستماع'**
+  String get musicShelfBookmarks;
+
+  /// No description provided for @musicShelfBookmarkAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'علامة عند {time}'**
+  String musicShelfBookmarkAt(String time);
+
+  /// No description provided for @musicShelfBookmarkAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'علامة هنا'**
+  String get musicShelfBookmarkAdd;
+
+  /// No description provided for @musicShelfBookmarkNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة قصيرة (اختيارية)'**
+  String get musicShelfBookmarkNoteHint;
+
+  /// No description provided for @musicShelfBookmarkDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف العلامة عند {time}'**
+  String musicShelfBookmarkDelete(String time);
+
+  /// No description provided for @musicShelfBookmarkSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت العلامة عند {time}'**
+  String musicShelfBookmarkSaved(String time);
+
+  /// No description provided for @musicShelfBookmarkNeedsPlaying.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغّل هذا العنصر أولًا ثم ضع علامتك عند موضعك الحالي'**
+  String get musicShelfBookmarkNeedsPlaying;
+
+  /// No description provided for @musicShelfHonestyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملفاتك المحلية فقط: لا كتالوج بودكاست ولا جلب من الشبكة. المواضع والعلامات تُحفظ بمفتاح الاسم والمدة لا بمسار الجهاز.'**
+  String get musicShelfHonestyNote;
+
+  /// No description provided for @moreToolCompareCullTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قارن وصفِّ'**
+  String get moreToolCompareCullTitle;
+
+  /// No description provided for @moreToolCompareCullSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قارن صورًا جنبًا لجنب وفرز جلسة تصوير بسرعة'**
+  String get moreToolCompareCullSubtitle;
+
+  /// No description provided for @galleryCompareTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قارن وصفِّ'**
+  String get galleryCompareTitle;
+
+  /// No description provided for @galleryCompareAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'قارن وصفِّ المحدد'**
+  String get galleryCompareAction;
+
+  /// No description provided for @galleryCompareModeCompare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقارنة'**
+  String get galleryCompareModeCompare;
+
+  /// No description provided for @galleryCompareModeCull.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرز سريع'**
+  String get galleryCompareModeCull;
+
+  /// No description provided for @galleryCompareSyncZoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكبير متزامن'**
+  String get galleryCompareSyncZoom;
+
+  /// No description provided for @galleryCompareSyncZoomSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حرّك أو كبّر صورة فتتحرك البقية معها بنفس القدر'**
+  String get galleryCompareSyncZoomSub;
+
+  /// No description provided for @galleryCompareKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'احتفظ'**
+  String get galleryCompareKeep;
+
+  /// No description provided for @galleryCompareTrash.
+  ///
+  /// In ar, this message translates to:
+  /// **'للسلة'**
+  String get galleryCompareTrash;
+
+  /// No description provided for @galleryCompareSkip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطَّ'**
+  String get galleryCompareSkip;
+
+  /// No description provided for @galleryCompareUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get galleryCompareUndo;
+
+  /// No description provided for @galleryCompareProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{current} من {total}'**
+  String galleryCompareProgress(int current, int total);
+
+  /// No description provided for @galleryCompareSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'احتفظت بـ{keep}، وللسلة {trash}'**
+  String galleryCompareSummary(int keep, int trash);
+
+  /// No description provided for @galleryCompareApplyTrash.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقل {count} للسلة'**
+  String galleryCompareApplyTrash(int count);
+
+  /// No description provided for @galleryCompareApplyConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُنقل {count} صورة لسلة النظام القابلة للاستعادة. لا حذف نهائي هنا.'**
+  String galleryCompareApplyConfirm(int count);
+
+  /// No description provided for @galleryCompareDoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت الجلسة'**
+  String get galleryCompareDoneTitle;
+
+  /// No description provided for @galleryCompareDoneSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع قراراتك ثم نفّذ النقل للسلة، أو ارجع وغيّر أي قرار.'**
+  String get galleryCompareDoneSub;
+
+  /// No description provided for @galleryCompareKeptBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظة'**
+  String get galleryCompareKeptBadge;
+
+  /// No description provided for @galleryCompareTrashBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'للسلة'**
+  String get galleryCompareTrashBadge;
+
+  /// No description provided for @galleryComparePhotoSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة {index} من {total}'**
+  String galleryComparePhotoSemantics(int index, int total);
+
+  /// No description provided for @galleryCompareKeepSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'احتفظ بالصورة {index}'**
+  String galleryCompareKeepSemantics(int index);
+
+  /// No description provided for @galleryCompareTrashSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقل الصورة {index} للسلة'**
+  String galleryCompareTrashSemantics(int index);
+
+  /// No description provided for @galleryCompareHonestyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حذف تلقائي ولا «أفضل صورة» يقترحها التطبيق: كل قرار قرارك، والنقل لسلة النظام القابلة للاستعادة فقط.'**
+  String get galleryCompareHonestyNote;
+
+  /// No description provided for @galleryCompareTooMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسة الفرز حتى {count} صورة في المرة'**
+  String galleryCompareTooMany(int count);
+
+  /// No description provided for @moreToolTravelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيق السفر'**
+  String get moreToolTravelTitle;
+
+  /// No description provided for @moreToolTravelSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت وقبلة محطات رحلتك قبل أن تسافر'**
+  String get moreToolTravelSubtitle;
+
+  /// No description provided for @rafiqHomeTileTravel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيق السفر'**
+  String get rafiqHomeTileTravel;
+
+  /// No description provided for @rafiqHomeTravelNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطط رحلة'**
+  String get rafiqHomeTravelNone;
+
+  /// No description provided for @travelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيق السفر'**
+  String get travelTitle;
+
+  /// No description provided for @travelSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رحلات بمحطات: مواقيت وقبلة كل محطة وعدّاد لصلاتها القادمة'**
+  String get travelSubtitle;
+
+  /// No description provided for @travelEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا رحلات بعد'**
+  String get travelEmptyTitle;
+
+  /// No description provided for @travelEmptySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ رحلة وأضف محطاتها من أماكنك المحفوظة أو مدن التطبيق، لترى مواقيتها قبل السفر.'**
+  String get travelEmptySub;
+
+  /// No description provided for @travelNewTrip.
+  ///
+  /// In ar, this message translates to:
+  /// **'رحلة جديدة'**
+  String get travelNewTrip;
+
+  /// No description provided for @travelTripName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الرحلة'**
+  String get travelTripName;
+
+  /// No description provided for @travelTripNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثل: عمرة الشتاء'**
+  String get travelTripNameHint;
+
+  /// No description provided for @travelDeleteTrip.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف الرحلة'**
+  String get travelDeleteTrip;
+
+  /// No description provided for @travelDeleteTripConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف رحلة «{name}» بمحطاتها من هذا الجهاز.'**
+  String travelDeleteTripConfirm(String name);
+
+  /// No description provided for @travelAddStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف محطة'**
+  String get travelAddStop;
+
+  /// No description provided for @travelPickStopTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر محطة'**
+  String get travelPickStopTitle;
+
+  /// No description provided for @travelSavedPlaces.
+  ///
+  /// In ar, this message translates to:
+  /// **'أماكنك المحفوظة'**
+  String get travelSavedPlaces;
+
+  /// No description provided for @travelCities.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدن التطبيق'**
+  String get travelCities;
+
+  /// No description provided for @travelSearchCity.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن مدينة'**
+  String get travelSearchCity;
+
+  /// No description provided for @travelStopAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيفت محطة {name}'**
+  String travelStopAdded(String name);
+
+  /// No description provided for @travelStopExists.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه المحطة في الرحلة أصلًا'**
+  String get travelStopExists;
+
+  /// No description provided for @travelActiveStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحطة النشطة'**
+  String get travelActiveStop;
+
+  /// No description provided for @travelMakeActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعلها النشطة'**
+  String get travelMakeActive;
+
+  /// No description provided for @travelNextPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة القادمة في {place}: {name} بعد {countdown}'**
+  String travelNextPrayer(String place, String name, String countdown);
+
+  /// No description provided for @travelQiblaBearing.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبلتها {degrees}° من الشمال'**
+  String travelQiblaBearing(int degrees);
+
+  /// No description provided for @travelArrivalDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الوصول: {day}'**
+  String travelArrivalDay(String day);
+
+  /// No description provided for @travelSetArrival.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد يوم الوصول'**
+  String get travelSetArrival;
+
+  /// No description provided for @travelClearArrival.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح يوم الوصول'**
+  String get travelClearArrival;
+
+  /// No description provided for @travelMoveUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'حرّك المحطة لأعلى'**
+  String get travelMoveUp;
+
+  /// No description provided for @travelMoveDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'حرّك المحطة لأسفل'**
+  String get travelMoveDown;
+
+  /// No description provided for @travelRemoveStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'أزل المحطة'**
+  String get travelRemoveStop;
+
+  /// No description provided for @travelDayCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة يوم السفر'**
+  String get travelDayCard;
+
+  /// No description provided for @travelDeviceTimeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقات المحطات معروضة بتوقيت جهازك الحالي لا بتوقيت المحطة المحلي؛ العدّاد للصلاة القادمة صحيح دائمًا.'**
+  String get travelDeviceTimeNote;
+
+  /// No description provided for @travelScholarsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق يعرض المواقيت فقط ولا يفتي في القصر والجمع — لأحكام السفر اسأل أهل العلم.'**
+  String get travelScholarsNote;
+
+  /// No description provided for @travelNoStops.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أول محطة لترى مواقيتها وقبلتها'**
+  String get travelNoStops;
 }
 
 class _AppLocalizationsDelegate

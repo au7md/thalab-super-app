@@ -5136,17 +5136,39 @@
   "profileShareCard": "🦊 My achievement card in the Thalab app\n👤 Name: {name} ({rank})\n⭐ Level: {level} ({xp} XP)\n🔥 Commitment streak: {streak} days in a row\n⏱️ Total focus: {focusMinutes} minutes ({sessions} sessions)\n📖 Blessed khatmah: {khatmah} / 604 pages ({khatmahPct}%)\n🏆 Unlocked badges: {unlocked} of {total}\n",
   "@profileShareCard": {
     "placeholders": {
-      "name": {"type": "String"},
-      "rank": {"type": "String"},
-      "level": {"type": "int"},
-      "xp": {"type": "int"},
-      "streak": {"type": "int"},
-      "focusMinutes": {"type": "int"},
-      "sessions": {"type": "int"},
-      "khatmah": {"type": "int"},
-      "khatmahPct": {"type": "int"},
-      "unlocked": {"type": "int"},
-      "total": {"type": "int"}
+      "name": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "String"
+      },
+      "level": {
+        "type": "int"
+      },
+      "xp": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      },
+      "focusMinutes": {
+        "type": "int"
+      },
+      "sessions": {
+        "type": "int"
+      },
+      "khatmah": {
+        "type": "int"
+      },
+      "khatmahPct": {
+        "type": "int"
+      },
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "profileShareSubject": "My achievement in the Thalab app",
@@ -5157,28 +5179,40 @@
   "profileStreakDays": "{days} days",
   "@profileStreakDays": {
     "placeholders": {
-      "days": {"type": "int"}
+      "days": {
+        "type": "int"
+      }
     }
   },
   "profileLevelRank": "Level {level} • {rank}",
   "@profileLevelRank": {
     "placeholders": {
-      "level": {"type": "int"},
-      "rank": {"type": "String"}
+      "level": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "String"
+      }
     }
   },
   "profileNoMotto": "No motto yet",
   "profileXpPoints": "Experience points: {xp} XP",
   "@profileXpPoints": {
     "placeholders": {
-      "xp": {"type": "int"}
+      "xp": {
+        "type": "int"
+      }
     }
   },
   "profileXpToNext": "{xp} XP left to level {level}",
   "@profileXpToNext": {
     "placeholders": {
-      "xp": {"type": "int"},
-      "level": {"type": "int"}
+      "xp": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      }
     }
   },
   "profileYourName": "Your name",
@@ -5195,39 +5229,61 @@
   "profileFocusTodayValue": "{done}/{goal}m",
   "@profileFocusTodayValue": {
     "placeholders": {
-      "done": {"type": "int"},
-      "goal": {"type": "int"}
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
     }
   },
   "profileFocusSessionsDone": "Completed focus sessions:",
   "profileSessionsCount": "{count} sessions",
   "@profileSessionsCount": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "profileBadgesOpen": "Unlocked badges:",
   "profileBadgesCount": "{unlocked} / {total} badges",
   "@profileBadgesCount": {
     "placeholders": {
-      "unlocked": {"type": "int"},
-      "total": {"type": "int"}
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "profileYourBadges": "🏆 Your badges ({unlocked}/{total})",
   "@profileYourBadges": {
     "placeholders": {
-      "unlocked": {"type": "int"},
-      "total": {"type": "int"}
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "profileBadgeSemantics": "{icon} {title}: {desc} {state}",
   "@profileBadgeSemantics": {
     "placeholders": {
-      "icon": {"type": "String"},
-      "title": {"type": "String"},
-      "desc": {"type": "String"},
-      "state": {"type": "String"}
+      "icon": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "desc": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
     }
   },
   "profileBadgeUnlockedState": "(unlocked ✓)",
@@ -5244,7 +5300,9 @@
   "profileFocusGoalMinutes": "{minutes} minutes",
   "@profileFocusGoalMinutes": {
     "placeholders": {
-      "minutes": {"type": "int"}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "profileSaveChanges": "Save new changes",
@@ -5256,7 +5314,7 @@
   "licensesMushafImagesTitle": "Mushaf page images",
   "licensesMushafImagesBody": "Artwork rights belong to the King Fahd Complex, and the quran.ws contribution is licensed under Creative Commons CC BY 4.0 (Attribution 4.0 International).\nLicense text: https://creativecommons.org/licenses/by/4.0/\nAttribution details are in the NOTICE file in the thalab-legal repository.",
   "licensesAdhanTitle": "Adhan recordings",
-  "licensesAdhanBody": "Adhan recordings by: Adhan of the Grand Mosque in Makkah (built into the app), Sheikh Nour Eddine Al-Maghribi, Sheikh Abdul Basit Abdul Samad, Sheikh Mustafa Ismail, Fajr adhan — Kuwait, Sheikh Mishary Alafasy, Sheikh Nasser Al-Qatami, Fajr adhan — Egypt, Sheikh Hamad Al-Daghreeri, and Sheikh Hamza Al-Majali. Non-built-in recordings download on demand from the project repository.\nRights for these recordings are undocumented in the project repository: no license text or documented permission, and rights for images embedded in some files are likewise undocumented; details are in NOTICE.md in the repository.",
+  "licensesAdhanBody": "Adhan recordings by: Adhan of the Grand Mosque in Makkah (built into the app), Sheikh Nour Eddine Al-Maghribi, Sheikh Abdul Basit Abdul Samad, Sheikh Mustafa Ismail, Fajr adhan — Kuwait, Sheikh Mishary Alafasy, Sheikh Nasser Al-Qatami, Fajr adhan — Egypt, Sheikh Hamad Al-Daghreeri, and Sheikh Hamza Al-Majali. Non-built-in recordings download on demand from the project repository.\nRights for these recordings are undocumented in the project repository: no license text or documented permission, and rights for images embedded in some files are likewise undocumented; details are in NOTICE.md in the repository.\nSource as stated by the project owner on 2026-12-13: Islamic websites such as IslamWeb — no redistribution permission is claimed. A sound you import yourself is your sole responsibility and is not included in backups.",
   "licensesAmbienceTitle": "Ambience sounds",
   "licensesAmbienceBody": "Ambience sounds in the focus timer (gentle rain, forest, warm fireplace) are streamed from the Pixabay CDN (cdn.pixabay.com).\nRights for these sounds are undocumented in the project repository: no author or license text recorded; they are streamed at playback and not bundled in the app, and details are in NOTICE.md in the repository.",
   "licensesAdhkarTitle": "Adhkar and supplications",
@@ -5265,8 +5323,12 @@
   "backupLastInfo": "Last backup: {time}  •  {size} KB",
   "@backupLastInfo": {
     "placeholders": {
-      "time": {"type": "String"},
-      "size": {"type": "String"}
+      "time": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
     }
   },
   "backupShareSubject": "Backup - Thalab app",
@@ -5274,7 +5336,9 @@
   "backupCreateFailed": "Could not create backup: {error}",
   "@backupCreateFailed": {
     "placeholders": {
-      "error": {"type": "String"}
+      "error": {
+        "type": "String"
+      }
     }
   },
   "backupSummaryHabits": "Habits",
@@ -5286,7 +5350,9 @@
   "backupRestoreBody": "Your current data will be replaced by the backup:\n{summary}\n\nThis cannot be undone.",
   "@backupRestoreBody": {
     "placeholders": {
-      "summary": {"type": "String"}
+      "summary": {
+        "type": "String"
+      }
     }
   },
   "backupRestored": "Data restored ✓",
@@ -5308,5 +5374,341 @@
   "releaseNote111Font": "Better text layout when you enlarge the system font.",
   "releaseNote110First": "First official release: prayer times and adhan, Mushaf, adhkar, qibla, Hijri calendar.",
   "releaseNote110Gallery": "Gallery, audio, and everyday tools.",
-  "releaseNote110Vault": "Unified vault with one PIN and fingerprint."
+  "releaseNote110Vault": "Unified vault with one PIN and fingerprint.",
+  "moreToolPrayerJournalTitle": "My Prayer Journal",
+  "moreToolPrayerJournalSubtitle": "Log your prayers gently and review your week",
+  "rafiqHomeTilePrayerJournal": "Prayer Journal",
+  "rafiqHomePrayerJournalToday": "logged today",
+  "rafiqHomePrayerJournalStart": "Start logging",
+  "prayerJournalTitle": "My Prayer Journal",
+  "prayerJournalSubtitle": "Your own log only — no judgement, no scores",
+  "prayerJournalMarkOnTime": "On time",
+  "prayerJournalMarkLate": "Late",
+  "prayerJournalMarkMakeup": "Makeup",
+  "prayerJournalClearMark": "Clear the {name} log",
+  "@prayerJournalClearMark": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerJournalMarkSemantics": "Log {name} as {mark}",
+  "@prayerJournalMarkSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mark": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerJournalToday": "Today",
+  "prayerJournalYesterday": "Yesterday",
+  "prayerJournalPrevDay": "Previous day",
+  "prayerJournalNextDay": "Next day",
+  "prayerJournalDayCount": "Logged {count} of 5",
+  "@prayerJournalDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerJournalWeekTitle": "Last 7 days",
+  "prayerJournalWeekSummary": "Logged {marked} of {possible} prayers, with {days} complete days",
+  "@prayerJournalWeekSummary": {
+    "placeholders": {
+      "marked": {
+        "type": "int"
+      },
+      "possible": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerJournalStreak": "Complete-day streak: {days}",
+  "@prayerJournalStreak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerJournalStreakNone": "No streak yet — one complete day starts it",
+  "prayerJournalRemindTitle": "Gentle reminder after the adhan",
+  "prayerJournalRemindSub": "Skipped automatically for a prayer you logged; off means never",
+  "prayerJournalRemindOff": "Off",
+  "prayerJournalRemindMinutes": "{minutes} min after",
+  "@prayerJournalRemindMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerJournalBackupTitle": "Include the journal in backups",
+  "prayerJournalBackupSub": "On by default. Turn it off to keep your journal on this device only",
+  "prayerJournalHonestyNote": "“Late” and “makeup” are your own words for yourself; the app never judges or grades your prayer, and never shares your journal.",
+  "prayerJournalOpenTooltip": "My Prayer Journal",
+  "notifPrayerJournalTitle": "Did you log {name}?",
+  "@notifPrayerJournalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPrayerJournalBody": "{name}, one tap in your prayer journal is enough — or ignore this reminder.",
+  "@notifPrayerJournalBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moreToolLongShelfTitle": "Long-Audio Shelf",
+  "moreToolLongShelfSubtitle": "Lessons and audiobooks you resume where you left off",
+  "musicShelfTitle": "Long-Audio Shelf",
+  "musicShelfEntrySub": "Resume, bookmarks and speed for each lesson or audiobook",
+  "musicShelfEmptyTitle": "Your shelf is empty",
+  "musicShelfEmptySub": "Add a long lesson or audiobook from your library; the shelf keeps your place and bookmarks.",
+  "musicShelfCandidates": "Long tracks in your library — add them",
+  "musicShelfAdd": "Add to shelf",
+  "musicShelfAdded": "Added “{title}” to the shelf",
+  "@musicShelfAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfRemove": "Remove from shelf",
+  "musicShelfRemoved": "Removed “{title}” from the shelf",
+  "@musicShelfRemoved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfResume": "Resume at {time}",
+  "@musicShelfResume": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfStart": "Start listening",
+  "musicShelfRestart": "From the start",
+  "musicShelfRemaining": "{time} left",
+  "@musicShelfRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfFinished": "Finished — well done",
+  "musicShelfNotFound": "Its file is not in this device's library — it stays on the shelf with its place and bookmarks",
+  "musicShelfSpeed": "Speed for this item",
+  "musicShelfBookmarks": "Listening bookmarks",
+  "musicShelfBookmarkAt": "Bookmark at {time}",
+  "@musicShelfBookmarkAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfBookmarkAdd": "Bookmark here",
+  "musicShelfBookmarkNoteHint": "Short note (optional)",
+  "musicShelfBookmarkDelete": "Delete the bookmark at {time}",
+  "@musicShelfBookmarkDelete": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfBookmarkSaved": "Bookmark saved at {time}",
+  "@musicShelfBookmarkSaved": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfBookmarkNeedsPlaying": "Play this item first, then bookmark your current position",
+  "musicShelfHonestyNote": "Your local files only: no podcast catalogue, nothing fetched. Places and bookmarks are keyed by name and duration, never by device path.",
+  "moreToolCompareCullTitle": "Compare & Cull",
+  "moreToolCompareCullSubtitle": "Compare photos side by side and cull a shoot fast",
+  "galleryCompareTitle": "Compare & Cull",
+  "galleryCompareAction": "Compare & cull selected",
+  "galleryCompareModeCompare": "Compare",
+  "galleryCompareModeCull": "Quick cull",
+  "galleryCompareSyncZoom": "Sync zoom",
+  "galleryCompareSyncZoomSub": "Pan or zoom one photo and the rest follow exactly",
+  "galleryCompareKeep": "Keep",
+  "galleryCompareTrash": "To trash",
+  "galleryCompareSkip": "Skip",
+  "galleryCompareUndo": "Undo",
+  "galleryCompareProgress": "{current} of {total}",
+  "@galleryCompareProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareSummary": "Keeping {keep}, to trash {trash}",
+  "@galleryCompareSummary": {
+    "placeholders": {
+      "keep": {
+        "type": "int"
+      },
+      "trash": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareApplyTrash": "Move {count} to trash",
+  "@galleryCompareApplyTrash": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareApplyConfirm": "{count} photos will move to the system trash, where they can be restored. Nothing is permanently deleted here.",
+  "@galleryCompareApplyConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareDoneTitle": "Session done",
+  "galleryCompareDoneSub": "Review your decisions, then move to trash — or go back and change any decision.",
+  "galleryCompareKeptBadge": "Kept",
+  "galleryCompareTrashBadge": "To trash",
+  "galleryComparePhotoSemantics": "Photo {index} of {total}",
+  "@galleryComparePhotoSemantics": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareKeepSemantics": "Keep photo {index}",
+  "@galleryCompareKeepSemantics": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareTrashSemantics": "Move photo {index} to trash",
+  "@galleryCompareTrashSemantics": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareHonestyNote": "No automatic deletion and no “best photo” suggested by the app: every decision is yours, and moves go only to the restorable system trash.",
+  "galleryCompareTooMany": "A cull session covers up to {count} photos at a time",
+  "@galleryCompareTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreToolTravelTitle": "Travel Companion",
+  "moreToolTravelSubtitle": "Prayer times and qibla for your trip stops, before you travel",
+  "rafiqHomeTileTravel": "Travel",
+  "rafiqHomeTravelNone": "Plan a trip",
+  "travelTitle": "Travel Companion",
+  "travelSubtitle": "Trips with stops: each stop's prayer times, qibla and next-prayer countdown",
+  "travelEmptyTitle": "No trips yet",
+  "travelEmptySub": "Create a trip and add stops from your saved places or the app's cities to see their times before you travel.",
+  "travelNewTrip": "New trip",
+  "travelTripName": "Trip name",
+  "travelTripNameHint": "e.g. Winter Umrah",
+  "travelDeleteTrip": "Delete trip",
+  "travelDeleteTripConfirm": "Trip “{name}” and its stops will be deleted from this device.",
+  "@travelDeleteTripConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "travelAddStop": "Add a stop",
+  "travelPickStopTitle": "Pick a stop",
+  "travelSavedPlaces": "Your saved places",
+  "travelCities": "App cities",
+  "travelSearchCity": "Search for a city",
+  "travelStopAdded": "Stop {name} added",
+  "@travelStopAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "travelStopExists": "This stop is already in the trip",
+  "travelActiveStop": "Active stop",
+  "travelMakeActive": "Make active",
+  "travelNextPrayer": "Next prayer in {place}: {name} in {countdown}",
+  "@travelNextPrayer": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "countdown": {
+        "type": "String"
+      }
+    }
+  },
+  "travelQiblaBearing": "Its qibla is {degrees}° from north",
+  "@travelQiblaBearing": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "travelArrivalDay": "Arrival day: {day}",
+  "@travelArrivalDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "travelSetArrival": "Set arrival day",
+  "travelClearArrival": "Clear arrival day",
+  "travelMoveUp": "Move stop up",
+  "travelMoveDown": "Move stop down",
+  "travelRemoveStop": "Remove stop",
+  "travelDayCard": "Travel day card",
+  "travelDeviceTimeNote": "Stop times are shown in your device's current time zone, not the stop's local time; the next-prayer countdown is always correct.",
+  "travelScholarsNote": "The app only shows prayer times and gives no ruling on shortening or combining prayers — for travel rulings, ask qualified scholars.",
+  "travelNoStops": "Add the first stop to see its times and qibla"
 }

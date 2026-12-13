@@ -10061,7 +10061,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get licensesAdhanBody =>
-      'تسجيلات الأذان بأصوات: أذان الحرم المكي (مدمج في التطبيق)، والشيخ نور الدين المغربي، والشيخ عبد الباسط عبد الصمد، والشيخ مصطفى إسماعيل، وأذان الفجر — الكويت، والشيخ مشاري العفاسي، والشيخ ناصر القطامي، وأذان الفجر — مصر، والشيخ حمد الدغريري، والشيخ حمزة المجالي. التسجيلات غير المدمجة تُنزَّل عند الطلب من مستودع المشروع.\nحقوق هذه التسجيلات غير موثّقة في مستودع المشروع: لا نص رخصة ولا إذن موثّق، وحقوق الصور المضمّنة داخل بعض ملفاتها غير موثّقة كذلك، والتفاصيل في ملف NOTICE.md بالمستودع.';
+      'تسجيلات الأذان بأصوات: أذان الحرم المكي (مدمج في التطبيق)، والشيخ نور الدين المغربي، والشيخ عبد الباسط عبد الصمد، والشيخ مصطفى إسماعيل، وأذان الفجر — الكويت، والشيخ مشاري العفاسي، والشيخ ناصر القطامي، وأذان الفجر — مصر، والشيخ حمد الدغريري، والشيخ حمزة المجالي. التسجيلات غير المدمجة تُنزَّل عند الطلب من مستودع المشروع.\nحقوق هذه التسجيلات غير موثّقة في مستودع المشروع: لا نص رخصة ولا إذن موثّق، وحقوق الصور المضمّنة داخل بعض ملفاتها غير موثّقة كذلك، والتفاصيل في ملف NOTICE.md بالمستودع.\nالمصدر كما صرّح به صاحب المشروع في 2026-12-13: مواقع إسلامية مثل IslamWeb — لا إذن مدّعى بإعادة النشر. الصوت الذي تستورده بنفسك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية.';
 
   @override
   String get licensesAmbienceTitle => 'أصوات الأجواء';
@@ -10185,4 +10185,424 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get releaseNote110Vault => 'الخزنة الموحّدة برقم سري واحد وبصمة.';
+
+  @override
+  String get moreToolPrayerJournalTitle => 'سجلّ صلاتي';
+
+  @override
+  String get moreToolPrayerJournalSubtitle => 'سجّل صلواتك بهدوء وراجع أسبوعك';
+
+  @override
+  String get rafiqHomeTilePrayerJournal => 'سجلّ صلاتي';
+
+  @override
+  String get rafiqHomePrayerJournalToday => 'سجّلت اليوم';
+
+  @override
+  String get rafiqHomePrayerJournalStart => 'ابدأ التسجيل';
+
+  @override
+  String get prayerJournalTitle => 'سجلّ صلاتي';
+
+  @override
+  String get prayerJournalSubtitle => 'تسجيلك لنفسك فقط — بلا أحكام ولا نقاط';
+
+  @override
+  String get prayerJournalMarkOnTime => 'في وقتها';
+
+  @override
+  String get prayerJournalMarkLate => 'متأخرة';
+
+  @override
+  String get prayerJournalMarkMakeup => 'قضاء';
+
+  @override
+  String prayerJournalClearMark(String name) {
+    return 'امسح تسجيل $name';
+  }
+
+  @override
+  String prayerJournalMarkSemantics(String name, String mark) {
+    return 'سجّل $name: $mark';
+  }
+
+  @override
+  String get prayerJournalToday => 'اليوم';
+
+  @override
+  String get prayerJournalYesterday => 'أمس';
+
+  @override
+  String get prayerJournalPrevDay => 'اليوم السابق';
+
+  @override
+  String get prayerJournalNextDay => 'اليوم التالي';
+
+  @override
+  String prayerJournalDayCount(int count) {
+    return 'سجّلت $count من 5';
+  }
+
+  @override
+  String get prayerJournalWeekTitle => 'آخر 7 أيام';
+
+  @override
+  String prayerJournalWeekSummary(int marked, int possible, int days) {
+    return 'سجّلت $marked من $possible صلاة، وأيام مكتملة: $days';
+  }
+
+  @override
+  String prayerJournalStreak(int days) {
+    return 'سلسلة أيام مكتملة: $days';
+  }
+
+  @override
+  String get prayerJournalStreakNone => 'لا سلسلة بعد — يوم واحد مكتمل يبدأها';
+
+  @override
+  String get prayerJournalRemindTitle => 'تذكير لطيف بعد الأذان';
+
+  @override
+  String get prayerJournalRemindSub =>
+      'يُلغى تلقائيًا لصلاة سجّلتها، ولا يصلك إن أطفأته';
+
+  @override
+  String get prayerJournalRemindOff => 'مطفأ';
+
+  @override
+  String prayerJournalRemindMinutes(int minutes) {
+    return 'بعد $minutes دقيقة';
+  }
+
+  @override
+  String get prayerJournalBackupTitle => 'إدخال السجل في النسخة الاحتياطية';
+
+  @override
+  String get prayerJournalBackupSub =>
+      'مفعّل افتراضيًا. إن أطفأته بقي سجلك على هذا الجهاز فقط';
+
+  @override
+  String get prayerJournalHonestyNote =>
+      '«متأخرة» و«قضاء» وصفك لنفسك فقط؛ التطبيق لا يحكم على صلاتك ولا يقيّمها، ولا يشارك سجلك مع أحد.';
+
+  @override
+  String get prayerJournalOpenTooltip => 'سجلّ صلاتي';
+
+  @override
+  String notifPrayerJournalTitle(String name) {
+    return 'سجّلت $name؟';
+  }
+
+  @override
+  String notifPrayerJournalBody(String name) {
+    return '$name، ضغطة واحدة في سجلّ صلاتي تكفي — أو تجاهل هذا التذكير.';
+  }
+
+  @override
+  String get moreToolLongShelfTitle => 'رفّ الصوتيات الطويلة';
+
+  @override
+  String get moreToolLongShelfSubtitle =>
+      'دروس وكتب صوتية تستكملها من حيث وقفت';
+
+  @override
+  String get musicShelfTitle => 'رفّ الصوتيات الطويلة';
+
+  @override
+  String get musicShelfEntrySub => 'استئناف وعلامات وسرعة لكل درس أو كتاب صوتي';
+
+  @override
+  String get musicShelfEmptyTitle => 'رفّك فارغ بعد';
+
+  @override
+  String get musicShelfEmptySub =>
+      'أضف درسًا أو كتابًا صوتيًا طويلًا من مكتبتك، وسيحفظ الرف موضعك وعلاماتك.';
+
+  @override
+  String get musicShelfCandidates => 'طويلة في مكتبتك — أضفها للرف';
+
+  @override
+  String get musicShelfAdd => 'أضف للرف';
+
+  @override
+  String musicShelfAdded(String title) {
+    return 'أُضيف «$title» للرف';
+  }
+
+  @override
+  String get musicShelfRemove => 'أزل من الرف';
+
+  @override
+  String musicShelfRemoved(String title) {
+    return 'أُزيل «$title» من الرف';
+  }
+
+  @override
+  String musicShelfResume(String time) {
+    return 'استكمل من $time';
+  }
+
+  @override
+  String get musicShelfStart => 'ابدأ الاستماع';
+
+  @override
+  String get musicShelfRestart => 'من البداية';
+
+  @override
+  String musicShelfRemaining(String time) {
+    return 'بقي $time';
+  }
+
+  @override
+  String get musicShelfFinished => 'أنهيته — أحسنت';
+
+  @override
+  String get musicShelfNotFound =>
+      'ملفه غير موجود في مكتبة هذا الجهاز — بقي على الرف بموضعه وعلاماته';
+
+  @override
+  String get musicShelfSpeed => 'سرعة هذا العنصر';
+
+  @override
+  String get musicShelfBookmarks => 'علامات الاستماع';
+
+  @override
+  String musicShelfBookmarkAt(String time) {
+    return 'علامة عند $time';
+  }
+
+  @override
+  String get musicShelfBookmarkAdd => 'علامة هنا';
+
+  @override
+  String get musicShelfBookmarkNoteHint => 'ملاحظة قصيرة (اختيارية)';
+
+  @override
+  String musicShelfBookmarkDelete(String time) {
+    return 'احذف العلامة عند $time';
+  }
+
+  @override
+  String musicShelfBookmarkSaved(String time) {
+    return 'حُفظت العلامة عند $time';
+  }
+
+  @override
+  String get musicShelfBookmarkNeedsPlaying =>
+      'شغّل هذا العنصر أولًا ثم ضع علامتك عند موضعك الحالي';
+
+  @override
+  String get musicShelfHonestyNote =>
+      'ملفاتك المحلية فقط: لا كتالوج بودكاست ولا جلب من الشبكة. المواضع والعلامات تُحفظ بمفتاح الاسم والمدة لا بمسار الجهاز.';
+
+  @override
+  String get moreToolCompareCullTitle => 'قارن وصفِّ';
+
+  @override
+  String get moreToolCompareCullSubtitle =>
+      'قارن صورًا جنبًا لجنب وفرز جلسة تصوير بسرعة';
+
+  @override
+  String get galleryCompareTitle => 'قارن وصفِّ';
+
+  @override
+  String get galleryCompareAction => 'قارن وصفِّ المحدد';
+
+  @override
+  String get galleryCompareModeCompare => 'مقارنة';
+
+  @override
+  String get galleryCompareModeCull => 'فرز سريع';
+
+  @override
+  String get galleryCompareSyncZoom => 'تكبير متزامن';
+
+  @override
+  String get galleryCompareSyncZoomSub =>
+      'حرّك أو كبّر صورة فتتحرك البقية معها بنفس القدر';
+
+  @override
+  String get galleryCompareKeep => 'احتفظ';
+
+  @override
+  String get galleryCompareTrash => 'للسلة';
+
+  @override
+  String get galleryCompareSkip => 'تخطَّ';
+
+  @override
+  String get galleryCompareUndo => 'تراجع';
+
+  @override
+  String galleryCompareProgress(int current, int total) {
+    return '$current من $total';
+  }
+
+  @override
+  String galleryCompareSummary(int keep, int trash) {
+    return 'احتفظت بـ$keep، وللسلة $trash';
+  }
+
+  @override
+  String galleryCompareApplyTrash(int count) {
+    return 'انقل $count للسلة';
+  }
+
+  @override
+  String galleryCompareApplyConfirm(int count) {
+    return 'ستُنقل $count صورة لسلة النظام القابلة للاستعادة. لا حذف نهائي هنا.';
+  }
+
+  @override
+  String get galleryCompareDoneTitle => 'انتهت الجلسة';
+
+  @override
+  String get galleryCompareDoneSub =>
+      'راجع قراراتك ثم نفّذ النقل للسلة، أو ارجع وغيّر أي قرار.';
+
+  @override
+  String get galleryCompareKeptBadge => 'محفوظة';
+
+  @override
+  String get galleryCompareTrashBadge => 'للسلة';
+
+  @override
+  String galleryComparePhotoSemantics(int index, int total) {
+    return 'صورة $index من $total';
+  }
+
+  @override
+  String galleryCompareKeepSemantics(int index) {
+    return 'احتفظ بالصورة $index';
+  }
+
+  @override
+  String galleryCompareTrashSemantics(int index) {
+    return 'انقل الصورة $index للسلة';
+  }
+
+  @override
+  String get galleryCompareHonestyNote =>
+      'لا حذف تلقائي ولا «أفضل صورة» يقترحها التطبيق: كل قرار قرارك، والنقل لسلة النظام القابلة للاستعادة فقط.';
+
+  @override
+  String galleryCompareTooMany(int count) {
+    return 'جلسة الفرز حتى $count صورة في المرة';
+  }
+
+  @override
+  String get moreToolTravelTitle => 'رفيق السفر';
+
+  @override
+  String get moreToolTravelSubtitle => 'مواقيت وقبلة محطات رحلتك قبل أن تسافر';
+
+  @override
+  String get rafiqHomeTileTravel => 'رفيق السفر';
+
+  @override
+  String get rafiqHomeTravelNone => 'خطط رحلة';
+
+  @override
+  String get travelTitle => 'رفيق السفر';
+
+  @override
+  String get travelSubtitle =>
+      'رحلات بمحطات: مواقيت وقبلة كل محطة وعدّاد لصلاتها القادمة';
+
+  @override
+  String get travelEmptyTitle => 'لا رحلات بعد';
+
+  @override
+  String get travelEmptySub =>
+      'أنشئ رحلة وأضف محطاتها من أماكنك المحفوظة أو مدن التطبيق، لترى مواقيتها قبل السفر.';
+
+  @override
+  String get travelNewTrip => 'رحلة جديدة';
+
+  @override
+  String get travelTripName => 'اسم الرحلة';
+
+  @override
+  String get travelTripNameHint => 'مثل: عمرة الشتاء';
+
+  @override
+  String get travelDeleteTrip => 'احذف الرحلة';
+
+  @override
+  String travelDeleteTripConfirm(String name) {
+    return 'ستُحذف رحلة «$name» بمحطاتها من هذا الجهاز.';
+  }
+
+  @override
+  String get travelAddStop => 'أضف محطة';
+
+  @override
+  String get travelPickStopTitle => 'اختر محطة';
+
+  @override
+  String get travelSavedPlaces => 'أماكنك المحفوظة';
+
+  @override
+  String get travelCities => 'مدن التطبيق';
+
+  @override
+  String get travelSearchCity => 'ابحث عن مدينة';
+
+  @override
+  String travelStopAdded(String name) {
+    return 'أُضيفت محطة $name';
+  }
+
+  @override
+  String get travelStopExists => 'هذه المحطة في الرحلة أصلًا';
+
+  @override
+  String get travelActiveStop => 'المحطة النشطة';
+
+  @override
+  String get travelMakeActive => 'اجعلها النشطة';
+
+  @override
+  String travelNextPrayer(String place, String name, String countdown) {
+    return 'الصلاة القادمة في $place: $name بعد $countdown';
+  }
+
+  @override
+  String travelQiblaBearing(int degrees) {
+    return 'قبلتها $degrees° من الشمال';
+  }
+
+  @override
+  String travelArrivalDay(String day) {
+    return 'يوم الوصول: $day';
+  }
+
+  @override
+  String get travelSetArrival => 'حدّد يوم الوصول';
+
+  @override
+  String get travelClearArrival => 'امسح يوم الوصول';
+
+  @override
+  String get travelMoveUp => 'حرّك المحطة لأعلى';
+
+  @override
+  String get travelMoveDown => 'حرّك المحطة لأسفل';
+
+  @override
+  String get travelRemoveStop => 'أزل المحطة';
+
+  @override
+  String get travelDayCard => 'بطاقة يوم السفر';
+
+  @override
+  String get travelDeviceTimeNote =>
+      'أوقات المحطات معروضة بتوقيت جهازك الحالي لا بتوقيت المحطة المحلي؛ العدّاد للصلاة القادمة صحيح دائمًا.';
+
+  @override
+  String get travelScholarsNote =>
+      'التطبيق يعرض المواقيت فقط ولا يفتي في القصر والجمع — لأحكام السفر اسأل أهل العلم.';
+
+  @override
+  String get travelNoStops => 'أضف أول محطة لترى مواقيتها وقبلتها';
 }
