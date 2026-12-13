@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:thalab_app/core/theme.dart';
+import 'package:thalab_app/l10n/app_localizations.dart';
 
 /// يحمّل خطوط الريبو تحت الأسماء اللي google_fonts بيسجّلها، عشان الاختبار
 /// مايحاولش يجيب حاجة من الشبكة (اللي مقفولة) فيرجع خط من غير حروف عربي.
@@ -70,6 +71,7 @@ Widget appFor(Widget home, {double textScale = 1.0}) {
     locale: const Locale('ar', 'EG'),
     supportedLocales: const [Locale('ar', 'EG')],
     localizationsDelegates: const [
+      AppLocalizations.delegate,
       GlobalMaterialLocalizations.delegate,
       GlobalWidgetsLocalizations.delegate,
       GlobalCupertinoLocalizations.delegate,

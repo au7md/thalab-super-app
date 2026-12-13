@@ -7,7 +7,6 @@ import '../../core/app_routes.dart';
 import 'package:flutter/material.dart';
 import '../../core/haptics.dart';
 import 'package:hijri/hijri_calendar.dart';
-import 'package:adhan/adhan.dart';
 import '../../core/prayer_calc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/fox_mascot.dart';
@@ -220,7 +219,6 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     final lat = prefs.getDouble('saved_lat') ?? 30.0444;
     final lng = prefs.getDouble('saved_lng') ?? 31.2357;
     final params = prayerParamsFor(lat, lng);
-    params.madhab = Madhab.shafi;
     await RafiqNotificationsService.instance.syncAllScheduledNotifications(
       lat: lat,
       lng: lng,

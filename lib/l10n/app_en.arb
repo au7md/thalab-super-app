@@ -313,5 +313,15 @@
       }
     }
   },
-  "recorderChaptersHint": "Tap a chapter to jump to it, long-press to delete it"
+  "recorderChaptersHint": "Tap a chapter to jump to it, long-press to delete it",
+  "settingsAsrMadhab": "Asr calculation school",
+  "asrMadhabShafi": "Majority — shadow ×1 (Shafi'i, Maliki, Hanbali)",
+  "asrMadhabHanafi": "Hanafi — shadow ×2",
+  "prayerCalcDisclosure": "Calculation: {method} • Asr: {madhab}",
+  "prayerLocationFallback": "Default location (Cairo) — detect your location or pick your city for accurate times",
+  "prayerLocationSourceGps": "Location source: live GPS",
+  "prayerLocationSourceManual": "Location source: manually picked city",
+  "prayerPickLocationSemantics": "Pick the prayer-times city, current: {label}",
+  "prayerUseGpsSemantics": "Detect location with GPS",
+  "prayerNextSemantics": "Next prayer {name}, adhan at {time}"
 }

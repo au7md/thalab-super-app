@@ -2,6 +2,7 @@ import 'package:adhan/adhan.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/prayer_calc.dart';
 import 'package:thalab_app/core/prayer_settings.dart';
+import 'package:thalab_app/features/rafiq/prayer_times_ui.dart';
 
 /// اختيار طريقة حساب المواقيت حسب الموقع (bounding boxes في prayer_calc).
 ///
@@ -12,6 +13,7 @@ import 'package:thalab_app/core/prayer_settings.dart';
 void main() {
   setUp(() {
     PrayerSettings.methodOverride = '';
+    PrayerSettings.asrMadhab = 'shafi';
     PrayerSettings.fajrOffset = 0;
     PrayerSettings.sunriseOffset = 0;
     PrayerSettings.dhuhrOffset = 0;
@@ -133,7 +135,7 @@ void main() {
     });
   });
 
-  test('المذهب شافعي دائماً وتعديلات المستخدم تسري على الطريقة أياً كانت', () {
+  test('المذهب الافتراضي جمهور (شافعي) وتعديلات المستخدم تسري على الطريقة أياً كانت', () {
     PrayerSettings.methodOverride = 'karachi';
     PrayerSettings.fajrOffset = 2;
     PrayerSettings.sunriseOffset = -1;
@@ -149,5 +151,43 @@ void main() {
     expect(params.adjustments.asr, 4);
     expect(params.adjustments.maghrib, -2);
     expect(params.adjustments.isha, 5);
+  });
+
+  group('مذهب حساب العصر', () {
+    test('اختيار الحنفي يصل لبارامترات الحساب ويؤخّر العصر فقط', () {
+      final day = DateTime(2026, 6, 1);
+      PrayerTimes at() => PrayerTimes(Coordinates(30.0444, 31.2357),
+          DateComponents.from(day), prayerParamsFor(30.0444, 31.2357));
+      final majority = at();
+      PrayerSettings.asrMadhab = 'hanafi';
+      expect(prayerParamsFor(30.0444, 31.2357).madhab, Madhab.hanafi);
+      final hanafi = at();
+      expect(hanafi.asr.isAfter(majority.asr), isTrue,
+          reason: 'عصر الحنفي (مثلا الظل) بعد عصر الجمهور (مثل الظل)');
+      expect(hanafi.fajr, majority.fajr);
+      expect(hanafi.dhuhr, majority.dhuhr);
+      expect(hanafi.maghrib, majority.maghrib);
+      expect(hanafi.isha, majority.isha);
+    });
+
+    test('قيمة غير معروفة ترجع للجمهور لا تنكسر', () {
+      PrayerSettings.asrMadhab = 'bogus';
+      expect(PrayerSettings.madhab, Madhab.shafi);
+    });
+  });
+
+  group('formatCountdown', () {
+    test('ساعات ودقائق وثوانٍ بصفر بادئ', () {
+      expect(formatCountdown(const Duration(hours: 1, minutes: 2, seconds: 3)),
+          '01:02:03');
+      expect(formatCountdown(Duration.zero), '00:00:00');
+      expect(formatCountdown(const Duration(hours: 12, minutes: 59, seconds: 59)),
+          '12:59:59');
+    });
+
+    test('السالب يُثبّت عند الصفر لا يلتفّ لدقائق', () {
+      expect(formatCountdown(const Duration(seconds: -90)), '00:00:00');
+      expect(formatCountdown(const Duration(minutes: -5)), '00:00:00');
+    });
   });
 }

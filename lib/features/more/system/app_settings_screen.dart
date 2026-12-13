@@ -245,6 +245,21 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     await RafiqNotificationsService.instance.resyncFromSavedLocation();
   }
 
+  Future<void> _changeAsrMadhab(String value) async {
+    await PrayerSettings.setAsrMadhab(value);
+    if (!mounted) return;
+    setState(() {});
+    // وقت العصر المجدول (أذان/ويدجت) لازم يتحدّث فورًا.
+    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+  }
+
+  String _asrMadhabLabel(AppLocalizations l10n, String value, String fallback) =>
+      switch (value) {
+        'shafi' => l10n.asrMadhabShafi,
+        'hanafi' => l10n.asrMadhabHanafi,
+        _ => fallback,
+      };
+
   List<Widget> _prayerSettingsTiles() {
     final l10n = AppLocalizations.of(context);
     return [
@@ -270,6 +285,31 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           ],
           onChanged: (v) {
             if (v != null) _changeMethod(v);
+          },
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: DropdownButtonFormField<String>(
+          initialValue: PrayerSettings.asrMadhab,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: l10n.settingsAsrMadhab,
+            filled: true,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+          ),
+          items: [
+            for (final m in PrayerSettings.asrMadhabs)
+              DropdownMenuItem(
+                  value: m.$1,
+                  child: Text(_asrMadhabLabel(l10n, m.$1, m.$2),
+                      style: const TextStyle(fontSize: 13))),
+          ],
+          onChanged: (v) {
+            if (v != null) _changeAsrMadhab(v);
           },
         ),
       ),

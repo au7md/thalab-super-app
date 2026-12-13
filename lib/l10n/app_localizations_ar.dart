@@ -930,4 +930,41 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get recorderChaptersHint =>
       'اضغط فصلًا للانتقال إليه، واضغطه مطولًا لحذفه';
+
+  @override
+  String get settingsAsrMadhab => 'مذهب حساب العصر';
+
+  @override
+  String get asrMadhabShafi => 'الجمهور — مثل الظل (شافعي، مالكي، حنبلي)';
+
+  @override
+  String get asrMadhabHanafi => 'الحنفي — مثلا الظل';
+
+  @override
+  String prayerCalcDisclosure(String method, String madhab) {
+    return 'طريقة الحساب: $method • العصر: $madhab';
+  }
+
+  @override
+  String get prayerLocationFallback =>
+      'موقع افتراضي (القاهرة) — حدّد موقعك أو اختر مدينتك لدقة المواقيت';
+
+  @override
+  String get prayerLocationSourceGps => 'مصدر الموقع: GPS مباشر';
+
+  @override
+  String get prayerLocationSourceManual => 'مصدر الموقع: مدينة مختارة يدويًا';
+
+  @override
+  String prayerPickLocationSemantics(String label) {
+    return 'اختيار مدينة المواقيت، الحالية: $label';
+  }
+
+  @override
+  String get prayerUseGpsSemantics => 'تحديد الموقع بـ GPS';
+
+  @override
+  String prayerNextSemantics(String name, String time) {
+    return 'الصلاة القادمة $name، موعد الأذان $time';
+  }
 }
