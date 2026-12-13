@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'audio_channel_hub.dart';
 import 'eq_logic.dart';
+import 'library_radio.dart';
 import 'listening_stats.dart';
 import 'lyrics_logic.dart';
 import 'm3u_playlist.dart';
@@ -74,6 +75,10 @@ class MusicController extends ChangeNotifier {
   Map<String, String> customTitles = <String, String>{};
   Map<String, int> playCounts = <String, int>{};
   List<String> recentIds = <String>[];
+
+  /// محطات «محطة مكتبتي» المحفوظة: قواعد قابلة لإعادة التوليد
+  /// (وضع + خلط) بلا معرّفات مقاطع — انظر library_radio.dart.
+  List<LibraryRadioStation> radioStations = <LibraryRadioStation>[];
 
   /// وقت الاستماع المتراكم وآخر استماعة محسوبة لكل مقطع
   /// (العدّ نفسه في [playCounts] — انظر listening_stats.dart
@@ -192,6 +197,8 @@ class MusicController extends ChangeNotifier {
       }
     }
 
+    radioStations =
+        decodeLibraryRadioStations(stringOrNull(libraryRadioStationsPrefsKey));
     lyrics = decodeLyricsStore(stringOrNull(lyricsPrefsKey));
     eqSettings = decodeEqSettings(stringOrNull(eqPrefsKey));
     _hookEqRestore();
@@ -493,16 +500,24 @@ class MusicController extends ChangeNotifier {
   // ===================================================================
   // التشغيل والطابور
   // ===================================================================
+  /// [exactOrder]: تشغيل القائمة بالترتيب المعروض نفسه (طابور
+  /// «محطة مكتبتي» المولّد) — يُطفئ خلط المشغّل ويحفظ ذلك صراحة
+  /// حتى لا يعيد المشغّل خلط طابور رآه المستخدم مرتبًا، فيكذب
+  /// العرض. خلط المحطة نفسه يحدث عند التوليد قبل العرض.
   Future<void> playList(List<ThalabAudioTrack> list, int index,
-      {bool forceShuffle = false}) async {
+      {bool forceShuffle = false, bool exactOrder = false}) async {
     if (list.isEmpty) return;
     final i = index.clamp(0, list.length - 1);
     _queue = List<ThalabAudioTrack>.from(list);
+    if (exactOrder && shuffle) {
+      shuffle = false;
+      _savePlayModePrefs();
+    }
     if (forceShuffle && !shuffle) {
       shuffle = true;
       _savePlayModePrefs();
     }
-    if (shuffle) {
+    if (shuffle && !exactOrder) {
       _buildShuffle(i);
     } else {
       _order = List<int>.generate(_queue.length, (k) => k);
@@ -925,6 +940,48 @@ class MusicController extends ChangeNotifier {
       await _saveJson('audio_custom_playlists', playlists);
     }
     return (playlistName: created, parsed: parsed, match: match);
+  }
+
+  /// حفظ محطة مكتبة كقاعدة؛ false إن كان الاسم مستخدمًا أو بلغ
+  /// السقف. القاعدة وحدها تُحفظ — الطابور يُعاد توليده كل مرة.
+  Future<bool> saveRadioStation(LibraryRadioStation station) async {
+    final name = station.name.trim();
+    if (name.isEmpty ||
+        (station.mode == LibraryRadioMode.artist &&
+            station.param.trim().isEmpty) ||
+        radioStations.length >= libraryRadioStationsCap ||
+        radioStations.any((s) => s.name == name)) {
+      return false;
+    }
+    radioStations = <LibraryRadioStation>[
+      ...radioStations,
+      LibraryRadioStation(
+          name: name,
+          mode: station.mode,
+          shuffle: station.shuffle,
+          param: station.mode == LibraryRadioMode.artist
+              ? station.param.trim()
+              : ''),
+    ];
+    notifyListeners();
+    await _saveRadioStations();
+    return true;
+  }
+
+  Future<void> deleteRadioStation(String name) async {
+    radioStations = radioStations.where((s) => s.name != name).toList();
+    notifyListeners();
+    await _saveRadioStations();
+  }
+
+  Future<void> _saveRadioStations() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (radioStations.isEmpty) {
+      await prefs.remove(libraryRadioStationsPrefsKey);
+    } else {
+      await prefs.setString(libraryRadioStationsPrefsKey,
+          encodeLibraryRadioStations(radioStations));
+    }
   }
 
   List<ThalabAudioTrack> get favoriteTracks =>

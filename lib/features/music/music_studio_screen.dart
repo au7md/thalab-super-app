@@ -15,6 +15,7 @@ import '../../core/tab_back_guard.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/ui_kit.dart';
+import 'library_radio_view.dart';
 import 'm3u_playlist_sheet.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
@@ -31,7 +32,12 @@ part 'music_studio_widgets.dart';
 class MusicStudioScreen extends StatefulWidget {
   /// 0 كل الصوتيات • 1 المجلدات • 2 المفضلة • 3 القوائم • 4 التسجيلات والمستخرج
   final int initialTabIndex;
-  const MusicStudioScreen({super.key, this.initialTabIndex = 0});
+
+  /// عرض فرعي داخل تبويب القوائم عند الفتح (مثل 'radio' لمحطة
+  /// مكتبتي من البحث الشامل/المزيد)؛ null = قائمة القوائم نفسها.
+  final String? initialSmart;
+  const MusicStudioScreen(
+      {super.key, this.initialTabIndex = 0, this.initialSmart});
 
   @override
   State<MusicStudioScreen> createState() => _MusicStudioScreenState();
@@ -63,10 +69,11 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
   String _sort = 'newest';
   String? _folder;
   String? _playlist;
-  String? _smart; // recent | top | added | stats
+  String? _smart; // recent | top | added | stats | radio
   final Set<String> _selected = <String>{};
 
   bool get _selecting => _selected.isNotEmpty;
+  AppLocalizations get l10n => AppLocalizations.of(context);
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
   Color get _border =>
@@ -77,6 +84,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _tab = widget.initialTabIndex.clamp(0, _tabIcons.length - 1);
+    _smart = widget.initialSmart;
     c.init();
     _msgSub = c.messages.listen((m) {
       if (!mounted) return;
@@ -115,7 +123,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
 
   bool get _showsTrackList => !((_tab == 1 && _folder == null) ||
       (_tab == 3 && _playlist == null && _smart == null) ||
-      _smart == 'stats');
+      _smart == 'stats' ||
+      _smart == 'radio');
 
   List<ThalabAudioTrack> _visibleTracks() {
     List<ThalabAudioTrack> base;
@@ -200,7 +209,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     if (_tab == 3 && _smart == 'top') return l.musicSmartTop;
     if (_tab == 3 && _smart == 'added') return l.musicSmartAdded;
     if (_tab == 3 && _smart == 'stats') return l.musicStatsTitle;
-    return 'الصوتيات (${c.tracks.length})';
+    if (_tab == 3 && _smart == 'radio') return l.musicRadioTitle;
+    return l.musicAudioTitleCount(c.tracks.length);
   }
 
   void _backOut() {
@@ -295,7 +305,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     return AppBar(
       leading: _inSubView
           ? IconButton(
-              tooltip: 'رجوع',
+              tooltip: l10n.commonBack,
               icon: const Icon(Icons.arrow_back_rounded),
               onPressed: _backOut)
           : null,
@@ -343,35 +353,35 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
             },
           ),
         PopupMenuButton<String>(
-          tooltip: 'ترتيب',
+          tooltip: l10n.musicSortTooltip,
           icon: Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
           color: _cardBg,
           initialValue: _sort,
           onSelected: _setSort,
           itemBuilder: (ctx) => [
-            const PopupMenuItem(value: 'newest', child: Text('الأحدث إضافة')),
-            const PopupMenuItem(value: 'oldest', child: Text('الأقدم إضافة')),
-            const PopupMenuItem(value: 'name', child: Text('أبجدياً (أ - ي)')),
-            const PopupMenuItem(value: 'duration', child: Text('الأطول مدة')),
-            const PopupMenuItem(value: 'shortest', child: Text('الأقصر مدة')),
+            PopupMenuItem(value: 'newest', child: Text(l10n.musicSortNewest)),
+            PopupMenuItem(value: 'oldest', child: Text(l10n.musicSortOldest)),
+            PopupMenuItem(value: 'name', child: Text(l10n.musicSortName)),
+            PopupMenuItem(value: 'duration', child: Text(l10n.musicSortLongest)),
+            PopupMenuItem(value: 'shortest', child: Text(l10n.musicSortShortest)),
             PopupMenuItem(
                 value: 'artist',
                 child: Text(AppLocalizations.of(ctx).musicSortByArtist)),
             PopupMenuItem(
                 value: 'album',
                 child: Text(AppLocalizations.of(ctx).musicSortByAlbum)),
-            const PopupMenuItem(value: 'plays', child: Text('الأكثر استماعاً')),
+            PopupMenuItem(value: 'plays', child: Text(l10n.musicSortMostPlayed)),
           ],
         ),
         IconButton(
-          tooltip: 'تحديث المكتبة',
+          tooltip: l10n.musicRefreshLibrary,
           icon: Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
           onPressed: () => c.loadLibrary(),
         ),
         AnimatedBuilder(
           animation: Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),
           builder: (context, _) => IconButton(
-            tooltip: 'مؤقّت النوم',
+            tooltip: l10n.musicSleepTimer,
             icon: Icon(Icons.bedtime_rounded,
                 color: c.sleepActive
                     ? ThalabTheme.foxOrange
@@ -387,19 +397,19 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     final sel = _selectedTracks();
     return AppBar(
       leading: IconButton(
-          tooltip: 'إلغاء التحديد',
+          tooltip: l10n.musicClearSelection,
           icon: const Icon(Icons.close_rounded),
           onPressed: () => setState(_selected.clear)),
-      title: Text('تم تحديد ${_selected.length}'),
+      title: Text(l10n.musicSelectedCount(_selected.length)),
       actions: [
         IconButton(
-          tooltip: 'تحديد الكل',
+          tooltip: l10n.musicSelectAll,
           icon: Icon(Icons.select_all_rounded, color: ThalabTheme.foxOrange),
           onPressed: () => setState(
               () => _selected.addAll(_visibleTracks().map((t) => t.id))),
         ),
         IconButton(
-          tooltip: 'تشغيل المحدد',
+          tooltip: l10n.musicPlaySelected,
           icon: Icon(Icons.play_arrow_rounded, color: ThalabTheme.foxOrange),
           onPressed: () {
             c.playList(sel, 0);
@@ -407,7 +417,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
           },
         ),
         IconButton(
-          tooltip: 'إضافة لقائمة تشغيل',
+          tooltip: l10n.musicAddToPlaylistShort,
           icon: Icon(Icons.playlist_add_rounded, color: ThalabTheme.foxOrange),
           onPressed: () async {
             await showAddToPlaylistSheet(context, sel);
@@ -433,7 +443,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                       content:
-                          Text('تم حفظ $n ملف في Music/Thalab Recordings ✓')),
+                          Text(l10n.musicSavedFilesCount(n))),
                 );
               }
             } else if (v == 'delete') {
@@ -442,15 +452,15 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
             }
             if (mounted) setState(_selected.clear);
           },
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'queue', child: Text('إضافة للطابور')),
-            PopupMenuItem(value: 'fav', child: Text('إضافة للمفضلة')),
-            PopupMenuItem(value: 'unfav', child: Text('إزالة من المفضلة')),
-            PopupMenuItem(value: 'share', child: Text('مشاركة')),
-            PopupMenuItem(value: 'export', child: Text('حفظ نسخة في Music')),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'queue', child: Text(l10n.musicAddToQueue)),
+            PopupMenuItem(value: 'fav', child: Text(l10n.musicAddToFavorites)),
+            PopupMenuItem(value: 'unfav', child: Text(l10n.musicRemoveFromFavorites)),
+            PopupMenuItem(value: 'share', child: Text(l10n.commonShare)),
+            PopupMenuItem(value: 'export', child: Text(l10n.musicSaveCopyToMusic)),
             PopupMenuItem(
                 value: 'delete',
-                child: Text('حذف', style: TextStyle(color: Colors.redAccent))),
+                child: Text(l10n.commonDelete, style: const TextStyle(color: Colors.redAccent))),
           ],
         ),
       ],
@@ -464,8 +474,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         children: [
           Expanded(
             child: _TopActionCard(
-              title: 'مسجل الصوت',
-              subtitle: 'تسجيل وقص وتحرير',
+              title: l10n.musicRecorderTitle,
+              subtitle: l10n.musicRecorderSub,
               icon: Icons.mic_rounded,
               accent: const Color(0xFFEF4444),
               emoji: '🎙️',
@@ -478,12 +488,12 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
               animation:
                   Listenable.merge(<Listenable>[c.sleepLeft, c.sleepLabel]),
               builder: (context, _) => _TopActionCard(
-                title: 'وضع الاسترخاء',
+                title: l10n.musicRelaxMode,
                 subtitle: c.sleepActive
                     ? (c.sleepAtTrackEnd
-                        ? 'حتى نهاية المقطع'
+                        ? l10n.musicUntilTrackEnd
                         : '${c.sleepLabel.value} • ${fmtClockSeconds(c.sleepLeft.value)}')
-                    : 'مؤقّت النوم والتركيز',
+                    : l10n.musicSleepFocusTimer,
                 icon: Icons.spa_rounded,
                 accent: const Color(0xFF14B8A6),
                 emoji: '🌿',
@@ -504,13 +514,13 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         onChanged: (v) => setState(() => _query = v),
         decoration: InputDecoration(
           hintText: _folder != null
-              ? 'ابحث داخل $_folder...'
-              : 'ابحث بالاسم أو المجلد أو المؤدي...',
+              ? l10n.musicSearchInFolder(_folder!)
+              : l10n.musicSearchHint,
           hintStyle: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
           prefixIcon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
           suffixIcon: _query.isNotEmpty
               ? IconButton(
-                  tooltip: 'مسح البحث',
+                  tooltip: l10n.musicClearSearch,
                   icon: const Icon(Icons.clear_rounded, size: 18),
                   onPressed: () {
                     _search.clear();
@@ -582,7 +592,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         children: [
           Expanded(
             child: Text(
-              '${tracks.length} مقطع${secs > 0 ? ' • ${fmtTotalArabic(secs)}' : ''}',
+              '${l10n.musicSummaryTracks(tracks.length)}${secs > 0 ? ' • ${fmtTotalArabic(secs)}' : ''}',
               style: TextStyle(
                   color: thalabMuted(context),
                   fontSize: 12,
@@ -591,13 +601,13 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
           ),
           _PillButton(
             icon: Icons.play_arrow_rounded,
-            label: 'تشغيل',
+            label: l10n.musicPlaylistPlay,
             onTap: () => c.playList(tracks, 0),
           ),
           const SizedBox(width: 8),
           _PillButton(
             icon: Icons.shuffle_rounded,
-            label: 'عشوائي',
+            label: l10n.musicShuffleAction,
             onTap: () => c.playShuffled(tracks),
           ),
         ],
@@ -610,6 +620,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         (Navigator.canPop(context) ? 24.0 : 110.0) + (hasMini ? 76.0 : 0.0);
     if (_tab == 1 && _folder == null) return _buildFolders(bottomPad);
     if (_tab == 3 && _smart == 'stats') return _buildStats(bottomPad);
+    if (_tab == 3 && _smart == 'radio') return _buildRadio(bottomPad);
     if (_tab == 3 && _playlist == null && _smart == null) {
       return _buildPlaylists(bottomPad);
     }
@@ -659,27 +670,27 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     if (c.permissionDenied && c.tracks.isEmpty) {
       return FoxEmptyState(
         mood: FoxMood.listening,
-        title: 'نحتاج إذن الوصول للصوتيات',
-        subtitle: 'اسمح للثعلب بقراءة ملفاتك الصوتية ليعرضها لك هنا.',
+        title: l10n.musicPermissionTitle,
+        subtitle: l10n.musicPermissionSub,
         action: FilledButton.icon(
           style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
           onPressed: () => c.loadLibrary(),
           icon: const Icon(Icons.lock_open_rounded),
-          label: const Text('منح الإذن'),
+          label: Text(l10n.musicGrantPermission),
         ),
       );
     }
-    String title = 'لا توجد ملفات صوتية في هذا القسم';
-    String sub = 'جرّب تغيير البحث أو إعادة فحص صوتيات الجهاز.';
+    String title = l10n.musicEmptySectionTitle;
+    String sub = l10n.musicEmptySectionSub;
     if (_tab == 2) {
-      title = 'لا توجد مقاطع مفضلة بعد';
-      sub = 'اضغط على القلب بجانب أي مقطع ليظهر هنا.';
+      title = l10n.musicEmptyFavoritesTitle;
+      sub = l10n.musicEmptyFavoritesSub;
     } else if (_tab == 3) {
-      title = 'القائمة فارغة';
-      sub = 'أضف مقاطع من قائمة الخيارات ⋮ بجانب أي مقطع.';
+      title = l10n.musicEmptyPlaylistTitle;
+      sub = l10n.musicEmptyPlaylistSub;
     } else if (_tab == 4) {
-      title = 'لا توجد تسجيلات أو مقاطع مستخرجة';
-      sub = 'سجّل صوتك من "مسجل الصوت" أو استخرج الصوت من فيديو في المعرض.';
+      title = l10n.musicEmptyRecordingsTitle;
+      sub = l10n.musicEmptyRecordingsSub;
     }
     return FoxEmptyState(
       mood: FoxMood.listening,
@@ -688,7 +699,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
       action: OutlinedButton.icon(
         onPressed: () => c.loadLibrary(),
         icon: Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
-        label: Text('إعادة فحص صوتيات الجهاز',
+        label: Text(l10n.musicRescanDevice,
             style: TextStyle(color: ThalabTheme.foxOrange)),
       ),
     );
@@ -705,10 +716,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         .toList()
       ..sort((a, b) => groups[b]!.length.compareTo(groups[a]!.length));
     if (names.isEmpty) {
-      return const FoxEmptyState(
+      return FoxEmptyState(
         mood: FoxMood.listening,
-        title: 'لا توجد مجلدات صوتية',
-        subtitle: 'المجلدات بتتكوّن تلقائياً من أماكن ملفاتك على الجهاز.',
+        title: l10n.musicEmptyFoldersTitle,
+        subtitle: l10n.musicEmptyFoldersSub,
       );
     }
     return GridView.builder(
@@ -863,6 +874,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
           onTap: () => setState(() => _smart = 'added'),
         ),
         _buildStatsEntry(),
+        const SizedBox(height: 10),
+        _buildRadioEntry(),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -933,8 +946,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
             return Semantics(
               button: true,
               label:
-                  '${l.musicPlaylistCardSemantics(name)}، ${tracksCountAr(list.length)}'
-                  '${unavailable > 0 ? '، ${l.musicPlaylistUnavailable(unavailable)}' : ''}',
+                  '${l.musicPlaylistSemanticsFull(l.musicPlaylistCardSemantics(name), tracksCountAr(list.length))}'
+                  '${unavailable > 0 ? l.musicPlaylistSemanticsUnavailable(l.musicPlaylistUnavailable(unavailable)) : ''}',
               child: PressableScale(
                 onTap: () => setState(() => _playlist = name),
                 child: Container(
@@ -1014,7 +1027,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     final summary = c.listeningSummary;
     return Semantics(
       button: true,
-      label: '${l10n.musicStatsTitle}، ${l10n.musicStatsEntrySub}',
+      label: l10n.musicStatsEntrySemantics(l10n.musicStatsTitle, l10n.musicStatsEntrySub),
       child: ExcludeSemantics(
         child: PressableScale(
           onTap: () => setState(() => _smart = 'stats'),
@@ -1086,6 +1099,80 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     );
   }
 
+  /// مدخل «محطة مكتبتي» من تبويب القوائم بجانب إحصاء الاستماع:
+  /// طابور مولّد بقواعد معلنة من نفس بيانات الإحصاء والمفضلة.
+  Widget _buildRadioEntry() {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      label: '${l10n.musicRadioTitle} — ${l10n.musicRadioEntrySub}',
+      child: ExcludeSemantics(
+        child: PressableScale(
+          onTap: () => setState(() => _smart = 'radio'),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFF0D9488)
+                      .withValues(alpha: _isDark ? 0.24 : 0.12),
+                  _cardBg,
+                ],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                  color: const Color(0xFF0D9488).withValues(alpha: 0.35)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.radio_rounded,
+                    color: Color(0xFF0D9488), size: 26),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.musicRadioTitle,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w900, fontSize: 14)),
+                      const SizedBox(height: 2),
+                      Text(l10n.musicRadioEntrySub,
+                          style: TextStyle(
+                              fontSize: 12, color: thalabMuted(context))),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_left_rounded, color: thalabMuted(context)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRadio(double bottomPad) {
+    return LibraryRadioView(
+      tracks: c.tracks,
+      favorites: c.favorites,
+      playCounts: c.playCounts,
+      stats: c.listeningStats,
+      recentIds: c.recentIds,
+      stations: c.radioStations,
+      titleOf: c.titleOf,
+      query: _query,
+      bottomPadding: bottomPad,
+      // الترتيب المعروض هو ترتيب التشغيل نفسه (خلط المحطة حدث
+      // عند التوليد)، فلا يعيد المشغّل خلطه من وراء المستخدم.
+      onPlay: (queue, index) => c.playList(queue, index, exactOrder: true),
+      onToggleFavorite: (id) => c.toggleFavorite(id),
+      onSaveStation: c.saveRadioStation,
+      onDeleteStation: c.deleteRadioStation,
+    );
+  }
+
   // ------------------------------------------------------------------
   // المشغّل المصغّر
   // ------------------------------------------------------------------
@@ -1153,7 +1240,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                   ),
                 ),
                 IconButton(
-                  tooltip: 'المقطع السابق',
+                  tooltip: l10n.musicPreviousTrack,
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.skip_previous_rounded,
                       color: Colors.white, size: 24),
@@ -1162,7 +1249,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                 ValueListenableBuilder<bool>(
                   valueListenable: c.playing,
                   builder: (context, p, _) => IconButton(
-                    tooltip: 'تشغيل أو إيقاف مؤقت',
+                    tooltip: l10n.musicPlayPauseTooltip,
                     icon: Icon(
                         p ? Icons.pause_rounded : Icons.play_arrow_rounded,
                         color: Colors.white,
@@ -1171,7 +1258,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                   ),
                 ),
                 IconButton(
-                  tooltip: 'المقطع التالي',
+                  tooltip: l10n.musicNextTrack,
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.skip_next_rounded,
                       color: Colors.white, size: 24),
@@ -1179,7 +1266,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  tooltip: 'إغلاق المشغّل',
+                  tooltip: l10n.musicClosePlayer,
                   icon: const Icon(Icons.close_rounded,
                       color: Colors.white54, size: 20),
                   onPressed: c.stopAndClear,

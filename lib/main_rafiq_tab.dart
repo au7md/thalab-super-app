@@ -18,6 +18,8 @@ class _RafiqTabState extends State<RafiqTab> {
   bool _adhkarMissed = false;
   bool _adhkarDone = false;
   int _verseMarksCount = 0;
+  int _hifzDueCount = 0;
+  int _hifzTotalCount = 0;
 
   @override
   void initState() {
@@ -129,6 +131,11 @@ class _RafiqTabState extends State<RafiqTab> {
       _verseMarksCount =
           VerseLibraryStore.decode(prefs.getString(VerseLibraryStore.prefsKey))
               .length;
+      final hifzItems =
+          HifzStore.decode(prefs.getString(HifzStore.prefsKey));
+      _hifzTotalCount = hifzItems.length;
+      _hifzDueCount =
+          HifzStore.dueCount(hifzItems, hifzDayNumber(DateTime.now()));
       _tasbihRounds = prefs.getInt('tasbih_rounds') ?? 0;
       _hijriOffset = prefs.getInt('hijri_day_offset') ?? 0;
       _locationName = locLabel;
@@ -601,6 +608,18 @@ class _RafiqTabState extends State<RafiqTab> {
             onDownloadAllRequested: () {},
           )),
         )),
+      ),
+      // «حفظي» (R2): بلاطة بعدّاد مستحق اليوم الفعلي من خطة الحفظ.
+      _RafiqGridTile(
+        index: 7,
+        title: l10n.rafiqHomeTileHifz,
+        value: '$_hifzDueCount',
+        subtitle: _hifzTotalCount == 0
+            ? l10n.rafiqHomeHifzStart
+            : l10n.rafiqHomeHifzDue,
+        icon: Icons.record_voice_over_rounded,
+        color: const Color(0xFF0F766E),
+        onTap: () => _open(const HifzScreen()),
       ),
     ];
 

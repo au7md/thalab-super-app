@@ -9,7 +9,9 @@ import '../../l10n/app_localizations.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../media/gallery_screen.dart';
 import '../music/music_studio_screen.dart';
+import '../rafiq/hifz_screen.dart';
 import 'system/report_problem.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/qr_reader_screen.dart';
@@ -82,6 +84,7 @@ class MoreTool {
         'report_problem' => l10n.moreToolReportProblemTitle,
         'error_log' => l10n.moreToolErrorLogTitle,
         'voice_studio' => l10n.moreToolVoiceStudioTitle,
+        'library_radio' => l10n.moreToolLibraryRadioTitle,
         'age' => l10n.moreToolAgeTitle,
         'password' => l10n.moreToolPasswordTitle,
         'text' => l10n.moreToolTextTitle,
@@ -95,6 +98,8 @@ class MoreTool {
         'tasbih' => l10n.moreToolTasbihTitle,
         'qibla' => l10n.moreToolQiblaTitle,
         'quran' => l10n.moreToolQuranTitle,
+        'smart_albums' => l10n.moreToolSmartAlbumsTitle,
+        'hifz' => l10n.moreToolHifzTitle,
         _ => id,
       };
 
@@ -115,6 +120,7 @@ class MoreTool {
         'report_problem' => l10n.moreToolReportProblemSubtitle,
         'error_log' => l10n.moreToolErrorLogSubtitle,
         'voice_studio' => l10n.moreToolVoiceStudioSubtitle,
+        'library_radio' => l10n.moreToolLibraryRadioSubtitle,
         'age' => l10n.moreToolAgeSubtitle,
         'password' => l10n.moreToolPasswordSubtitle,
         'text' => l10n.moreToolTextSubtitle,
@@ -128,6 +134,8 @@ class MoreTool {
         'tasbih' => l10n.moreToolTasbihSubtitle,
         'qibla' => l10n.moreToolQiblaSubtitle,
         'quran' => l10n.moreToolQuranSubtitle,
+        'smart_albums' => l10n.moreToolSmartAlbumsSubtitle,
+        'hifz' => l10n.moreToolHifzSubtitle,
         _ => '',
       };
 
@@ -389,6 +397,26 @@ class MoreRegistry {
       open: (c) => _push(c, const MusicStudioScreen(initialTabIndex: 4)),
     ),
     MoreTool(
+      id: 'library_radio',
+      icon: Icons.radio_rounded,
+      color: const Color(0xFF0D9488),
+      category: MoreCategory.tools,
+      keywords: const [
+        'محطة',
+        'راديو',
+        'مكتبتي',
+        'اكتشاف',
+        'لم أسمعه',
+        'radio',
+        'station',
+        'rediscover',
+        'unplayed',
+        'shuffle queue'
+      ],
+      open: (c) => _push(c,
+          const MusicStudioScreen(initialTabIndex: 3, initialSmart: 'radio')),
+    ),
+    MoreTool(
       id: 'age',
       icon: Icons.cake_rounded,
       color: const Color(0xFFD97706),
@@ -587,6 +615,47 @@ class MoreRegistry {
         'wird'
       ],
       open: (c) => AppRoutes.push(c, AppRoute.quran),
+    ),
+    // ألبومات المعرض الذكية (G1): ركن معرض، لكنه يدخل السجل مثل
+    // أركان رفيق أعلاه فيصل للبحث الشامل والمفضلة/الأخيرة، ويفتح
+    // المعرض على فئته مباشرة.
+    MoreTool(
+      id: 'smart_albums',
+      icon: Icons.auto_awesome_rounded,
+      color: const Color(0xFF7C3AED),
+      category: MoreCategory.tools,
+      keywords: const [
+        'ألبوم',
+        'ألبومات ذكية',
+        'معرض',
+        'صور',
+        'قواعد',
+        'وسوم',
+        'smart album',
+        'smart albums',
+        'gallery',
+        'rules',
+        'tags',
+      ],
+      open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 10)),
+    ),
+    MoreTool(
+      id: 'hifz',
+      icon: Icons.record_voice_over_rounded,
+      color: const Color(0xFF0F766E),
+      category: MoreCategory.faith,
+      keywords: const [
+        'حفظ',
+        'حفظي',
+        'تسميع',
+        'مراجعة',
+        'hifz',
+        'memorize',
+        'memorization',
+        'recitation',
+        'spaced'
+      ],
+      open: (c) => _push(c, const HifzScreen()),
     ),
   ];
 

@@ -7,8 +7,15 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:adhan/adhan.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/app_localizations.dart';
 import 'adhan_sounds.dart';
+import 'locale_controller.dart';
 import 'prayer_calc.dart';
+
+/// نصوص الإشعارات بلغة الواجهة المحفوظة (الخدمة بلا BuildContext)؛
+/// تُخبز وقت الجدولة، فتغيير اللغة يعيد الجدولة من الإعدادات.
+AppLocalizations get _l10n =>
+    lookupAppLocalizations(LocaleController.instance.locale.value);
 
 /// أول موعد يومي قادم بتوقيت الحائط المحلي.
 ///
@@ -56,23 +63,25 @@ class HijriReminder {
 /// [hijriOffset] هو فرق الهلال الذي ضبطه المستخدم، ويُطرح من تاريخ
 /// التذكير بنفس منطق الشاشة.
 @visibleForTesting
-List<HijriReminder> hijriReminderPlan(DateTime now, int hijriOffset) {
+List<HijriReminder> hijriReminderPlan(DateTime now, int hijriOffset,
+    [AppLocalizations? l10n]) {
+  final t = l10n ?? _l10n;
   final todayH = HijriCalendar.fromDate(
       DateTime(now.year, now.month, now.day + hijriOffset));
 
   // (شهر، يوم، الاسم، عدد أيام التذكير المسبق)
   // مثال: تاسوعاء في 9 محرم، يُذكَّر قبلها بيوم لأن نصّ الإشعار يقول "غداً".
   final events = <(int, int, String, int)>[
-    (1, 1, 'رأس السنة الهجرية', 0),
-    (1, 9, 'تاسوعاء وعاشوراء', 1),
-    (1, 10, 'يوم عاشوراء المبارك', 0),
-    (8, 15, 'ليلة النصف من شعبان', 0),
-    (9, 1, 'بداية شهر رمضان المبارك', 0),
-    (9, 21, 'بداية العشر الأواخر من رمضان', 0),
-    (10, 1, 'عيد الفطر المبارك', 0),
-    (12, 8, 'يوم التروية', 0),
-    (12, 9, 'يوم عرفة المبارك (صيامه يكفّر سنتين)', 0),
-    (12, 10, 'عيد الأضحى المبارك', 0),
+    (1, 1, t.hijriEventNewYearTitle, 0),
+    (1, 9, t.notifHijriTasuaaAshura, 1),
+    (1, 10, t.notifHijriAshuraDay, 0),
+    (8, 15, t.hijriEventMidShabanTitle, 0),
+    (9, 1, t.hijriEventRamadanStartTitle, 0),
+    (9, 21, t.notifHijriLastTenStart, 0),
+    (10, 1, t.hijriEventEidAlFitrTitle, 0),
+    (12, 8, t.notifHijriTarwiyah, 0),
+    (12, 9, t.notifHijriArafahFull, 0),
+    (12, 10, t.hijriEventEidAlAdhaTitle, 0),
   ];
 
   final plan = <HijriReminder>[];
@@ -104,24 +113,48 @@ List<HijriReminder> hijriReminderPlan(DateTime now, int hijriOffset) {
       year++;
     }
     if (month == 12) continue; // 13 ذي الحجة من أيام التشريق
-    add(year, month, 13, 'الأيام البيض (13–15 من الشهر الهجري)', 1);
+    add(year, month, 13, t.notifHijriWhiteDaysFull, 1);
   }
 
   plan.sort((a, b) => a.notifyAt.compareTo(b.notifyAt));
   return plan;
 }
 
+/// خيار مؤذن: المعرّف فقط، والاسم/الوصف من كتالوج الأذان الموطّن
+/// (adhan_sounds) حتى لا تتكرر الترجمة. [fajrVariant] للوصفين
+/// المختلفين تاريخيًا بين قائمتي الفجر والعامة.
 class MuezzinOption {
   final String id;
-  final String name;
-  final String description;
+  final bool fajrVariant;
 
-  const MuezzinOption(this.id, this.name, this.description);
+  /// اسم/وصف صريحان لأصوات المستخدم المستوردة (لا كتالوج لها).
+  final String? nameOverride;
+  final String? noteOverride;
+
+  const MuezzinOption(this.id,
+      {this.fajrVariant = false, this.nameOverride, this.noteOverride});
+
+  String nameFor(AppLocalizations l10n) =>
+      nameOverride ??
+      (id == 'default'
+          ? l10n.notifMuezzinDefaultName
+          : AdhanSounds.nameOf(id, l10n));
+
+  String descriptionFor(AppLocalizations l10n) {
+    if (noteOverride != null) return noteOverride!;
+    if (id == 'default') return l10n.notifMuezzinDefaultNote;
+    if (id == 'haram' && !fajrVariant) {
+      return l10n.notifMuezzinHaramGeneralNote;
+    }
+    if (id == 'fajr_kuwait') return l10n.notifMuezzinFajrKuwaitNote;
+    return AdhanSounds.byId(id)?.noteFor(l10n) ?? '';
+  }
 }
 
 class RafiqNotificationsService {
   RafiqNotificationsService._();
-  static final RafiqNotificationsService instance = RafiqNotificationsService._();
+  static final RafiqNotificationsService instance =
+      RafiqNotificationsService._();
 
   /// القناة مع نظام الأذان الأصلي (AdhanSystem.kt).
   static const MethodChannel _adhanChannel =
@@ -146,12 +179,12 @@ class RafiqNotificationsService {
         final pt = PrayerTimes(coords, DateComponents.from(date), params);
         final day = '${date.year}-${two(date.month)}-${two(date.day)}';
         final list = <(String, String, DateTime)>[
-          ('fajr', 'الفجر', pt.fajr),
-          ('sunrise', 'الشروق', pt.sunrise),
-          ('dhuhr', 'الظهر', pt.dhuhr),
-          ('asr', 'العصر', pt.asr),
-          ('maghrib', 'المغرب', pt.maghrib),
-          ('isha', 'العشاء', pt.isha),
+          ('fajr', _l10n.prayerFajr, pt.fajr),
+          ('sunrise', _l10n.prayerSunrise, pt.sunrise),
+          ('dhuhr', _l10n.prayerDhuhr, pt.dhuhr),
+          ('asr', _l10n.prayerAsr, pt.asr),
+          ('maghrib', _l10n.prayerMaghrib, pt.maghrib),
+          ('isha', _l10n.prayerIsha, pt.isha),
         ];
         for (final p in list) {
           slots.add({
@@ -183,8 +216,8 @@ class RafiqNotificationsService {
     debugPrint('Notifications [$where]: $e');
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-          'notif_last_error', '[${DateTime.now().toIso8601String()}] $where: $e');
+      await prefs.setString('notif_last_error',
+          '[${DateTime.now().toIso8601String()}] $where: $e');
     } catch (_) {}
   }
 
@@ -209,29 +242,30 @@ class RafiqNotificationsService {
   /// وأهميتها عند أول إنشاء ولا يحدّثها لاحقاً.
   static const String _cv = 'v3';
 
-  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
   bool _initialized = false;
 
   /// طابور لمنع تداخل عمليات المزامنة (cancelAll + schedule) المتزامنة.
   Future<void> _queue = Future<void>.value();
 
   static const List<MuezzinOption> fajrMuezzins = [
-    MuezzinOption('haram', 'أذان الحرم المكي', 'مدمج في التطبيق — يعمل بدون إنترنت'),
-    MuezzinOption('fajr_egypt', 'أذان الفجر — مصر', 'نبرة الفجر المصرية الأصيلة'),
-    MuezzinOption('fajr_kuwait', 'أذان الفجر — الكويت', 'أذان الفجر الكويتي الهادئ'),
-    MuezzinOption('default', 'تنبيه النظام الافتراضي', 'نغمة إشعار قياسية'),
+    MuezzinOption('haram', fajrVariant: true),
+    MuezzinOption('fajr_egypt', fajrVariant: true),
+    MuezzinOption('fajr_kuwait', fajrVariant: true),
+    MuezzinOption('default', fajrVariant: true),
   ];
 
   static const List<MuezzinOption> generalMuezzins = [
-    MuezzinOption('mishary_afasy', 'الشيخ مشاري العفاسي', 'أذان هادئ وعذب'),
-    MuezzinOption('nasser_qatami', 'الشيخ ناصر القطامي', 'نبرة خاشعة ومميزة'),
-    MuezzinOption('haram', 'أذان الحرم المكي', 'روحانية المسجد الحرام'),
-    MuezzinOption('abdul_basit', 'الشيخ عبد الباسط عبد الصمد', 'الأذان الكلاسيكي الأصيل'),
-    MuezzinOption('mustafa_ismail', 'الشيخ مصطفى إسماعيل', 'مقامات مصرية عريقة'),
-    MuezzinOption('hamad_daghreeri', 'الشيخ حمد الدغريري', 'أداء ندي ومؤثر'),
-    MuezzinOption('hamza_majali', 'الشيخ حمزة المجالي', 'صوت جهوري خاشع'),
-    MuezzinOption('nour_maghribi', 'الشيخ نور الدين المغربي', 'أداء مغربي متميز'),
-    MuezzinOption('default', 'تنبيه النظام الافتراضي', 'نغمة إشعار قياسية'),
+    MuezzinOption('mishary_afasy'),
+    MuezzinOption('nasser_qatami'),
+    MuezzinOption('haram'),
+    MuezzinOption('abdul_basit'),
+    MuezzinOption('mustafa_ismail'),
+    MuezzinOption('hamad_daghreeri'),
+    MuezzinOption('hamza_majali'),
+    MuezzinOption('nour_maghribi'),
+    MuezzinOption('default'),
   ];
 
   // ---------------------------------------------------------------------------
@@ -262,8 +296,9 @@ class RafiqNotificationsService {
     }
   }
 
-  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
-      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
 
   /// هل يسمح النظام بالتنبيهات الدقيقة؟ إذا لا، ستُجدوَل الأذانات بتوقيت تقريبي
   /// وقد تتأخر دقائق — يجب إبلاغ المستخدم بذلك.
@@ -304,10 +339,12 @@ class RafiqNotificationsService {
     // نفس سلسلة البدائل في الواجهات (saved ثم prayer القديم ثم القاهرة):
     // اختلافها كان يعني أن أي تبديل في مركز الإشعارات يعيد الجدولة
     // للقاهرة بينما الشاشة تعرض موقعًا آخر.
-    final lat =
-        prefs.getDouble('saved_lat') ?? prefs.getDouble('prayer_lat') ?? 30.0444;
-    final lng =
-        prefs.getDouble('saved_lng') ?? prefs.getDouble('prayer_lng') ?? 31.2357;
+    final lat = prefs.getDouble('saved_lat') ??
+        prefs.getDouble('prayer_lat') ??
+        30.0444;
+    final lng = prefs.getDouble('saved_lng') ??
+        prefs.getDouble('prayer_lng') ??
+        31.2357;
     await syncAllScheduledNotifications(
       lat: lat,
       lng: lng,
@@ -340,7 +377,7 @@ class RafiqNotificationsService {
   Future<String> _getUserName() async {
     final prefs = await SharedPreferences.getInstance();
     final name = prefs.getString('user_name')?.trim() ?? '';
-    return name.isEmpty ? 'صديقي' : name;
+    return name.isEmpty ? _l10n.notifDefaultName : name;
   }
 
   // ---------------------------------------------------------------------------
@@ -361,9 +398,12 @@ class RafiqNotificationsService {
       description: description,
       importance: importance,
       playSound: true,
-      sound: rawSound == null ? null : RawResourceAndroidNotificationSound(rawSound),
-      audioAttributesUsage:
-          alarmUsage ? AudioAttributesUsage.alarm : AudioAttributesUsage.notification,
+      sound: rawSound == null
+          ? null
+          : RawResourceAndroidNotificationSound(rawSound),
+      audioAttributesUsage: alarmUsage
+          ? AudioAttributesUsage.alarm
+          : AudioAttributesUsage.notification,
       enableVibration: true,
     );
     await _android?.createNotificationChannel(channel);
@@ -406,12 +446,16 @@ class RafiqNotificationsService {
           importance: Importance.max,
           priority: Priority.max,
           playSound: true,
-          sound: rawSound == null ? null : RawResourceAndroidNotificationSound(rawSound),
-          audioAttributesUsage:
-              isAdhan ? AudioAttributesUsage.alarm : AudioAttributesUsage.notification,
+          sound: rawSound == null
+              ? null
+              : RawResourceAndroidNotificationSound(rawSound),
+          audioAttributesUsage: isAdhan
+              ? AudioAttributesUsage.alarm
+              : AudioAttributesUsage.notification,
           enableVibration: true,
         ),
-        iOS: const DarwinNotificationDetails(presentAlert: true, presentSound: true),
+        iOS: const DarwinNotificationDetails(
+            presentAlert: true, presentSound: true),
       );
 
       final mode = (await canScheduleExactAlarms())
@@ -445,17 +489,17 @@ class RafiqNotificationsService {
     final userName = await _getUserName();
     await _ensureChannel(
       id: 'rafiq_prayers_$_cv',
-      name: 'تنبيهات رفيق الإيمانية',
-      description: 'تنبيهات الأذان والأذكار والمناسبات',
+      name: _l10n.notifChannelRafiqName,
+      description: _l10n.notifChannelRafiqDesc,
     );
     await _plugin.show(
       999,
-      'رفيق — الواحة الإيمانية',
-      'أهلاً يا $userName، إشعارات رفيق تعمل الآن.',
+      _l10n.notifTestTitle,
+      _l10n.notifTestBody(userName),
       NotificationDetails(
         android: AndroidNotificationDetails(
           'rafiq_prayers_$_cv',
-          'تنبيهات رفيق الإيمانية',
+          _l10n.notifChannelRafiqName,
           importance: Importance.max,
           priority: Priority.high,
         ),
@@ -463,19 +507,22 @@ class RafiqNotificationsService {
     );
   }
 
-  Future<void> sendTestScheduledAdhan({int delaySeconds = 5, String? muezzinId}) async {
+  Future<void> sendTestScheduledAdhan(
+      {int delaySeconds = 5, String? muezzinId}) async {
     await init();
     final prefs = await SharedPreferences.getInstance();
     final userName = await _getUserName();
-    final selected = muezzinId ?? prefs.getString('prayer_muezzin_dhuhr') ?? AdhanSounds.bundledId;
+    final selected = muezzinId ??
+        prefs.getString('prayer_muezzin_dhuhr') ??
+        AdhanSounds.bundledId;
     await UserAdhanSounds.load(force: true);
     final muezzin = await AdhanSounds.resolvedId(selected);
     final follow = prefs.getBool('adhan_follow_ringer') ?? true;
     try {
       await _adhanChannel.invokeMethod('scheduleTest', {
         'delaySeconds': delaySeconds,
-        'title': 'تجربة الأذان المجدول',
-        'body': 'أهلاً يا $userName، الأذان يعمل بنظام الثعلب الجديد.',
+        'title': _l10n.notifTestAdhanTitle,
+        'body': _l10n.notifTestAdhanBody(userName),
         'muezzin': nativeMuezzinArg(selected, muezzin),
         'followRinger': follow,
       });
@@ -490,11 +537,11 @@ class RafiqNotificationsService {
     final userName = await _getUserName();
     await _schedule(
       id: 997,
-      title: 'اختبار الإشعار المجدول',
-      body: 'أهلاً يا $userName، جدولة المكتبة تعمل.',
+      title: _l10n.notifTestPluginTitle,
+      body: _l10n.notifTestPluginBody(userName),
       when: _toTz(DateTime.now().add(Duration(seconds: delaySeconds))),
       channelId: 'rafiq_prayers_$_cv',
-      channelName: 'تنبيهات رفيق الإيمانية',
+      channelName: _l10n.notifChannelRafiqName,
     );
   }
 
@@ -581,7 +628,8 @@ class RafiqNotificationsService {
     return _queue;
   }
 
-  Future<void> _doSync(double lat, double lng, CalculationParameters params) async {
+  Future<void> _doSync(
+      double lat, double lng, CalculationParameters params) async {
     await init();
     if (!_initialized) return;
     // المنطقة الزمنية تُقرأ من جديد عند كل مزامنة: init() يضبطها مرة
@@ -619,11 +667,11 @@ class RafiqNotificationsService {
       final pt = PrayerTimes(coords, DateComponents.from(date), params);
 
       final prayers = <(String, String, DateTime)>[
-        ('fajr', 'الفجر', pt.fajr),
-        ('dhuhr', 'الظهر', pt.dhuhr),
-        ('asr', 'العصر', pt.asr),
-        ('maghrib', 'المغرب', pt.maghrib),
-        ('isha', 'العشاء', pt.isha),
+        ('fajr', _l10n.prayerFajr, pt.fajr),
+        ('dhuhr', _l10n.prayerDhuhr, pt.dhuhr),
+        ('asr', _l10n.prayerAsr, pt.asr),
+        ('maghrib', _l10n.prayerMaghrib, pt.maghrib),
+        ('isha', _l10n.prayerIsha, pt.isha),
       ];
 
       for (final p in prayers) {
@@ -634,40 +682,41 @@ class RafiqNotificationsService {
         final adhanEnabled = prefs.getBool('prayer_notif_${key}_adhan') ?? true;
         // نفس القيم الافتراضية المعروضة في شاشة الإشعارات (الفجر 15/20، والباقي 10/15)
         // حتى لا يظهر في الواجهة تنبيه لا يُجدول فعلياً.
-        final beforeMins =
-            prefs.getInt('prayer_notif_${key}_before') ?? (key == 'fajr' ? 15 : 10);
-        final afterMins =
-            prefs.getInt('prayer_notif_${key}_after') ?? (key == 'fajr' ? 20 : 15);
+        final beforeMins = prefs.getInt('prayer_notif_${key}_before') ??
+            (key == 'fajr' ? 15 : 10);
+        final afterMins = prefs.getInt('prayer_notif_${key}_after') ??
+            (key == 'fajr' ? 20 : 15);
 
         // الافتراضي هو الصوت المدمج، فأي صوت تاني محتاج تنزيل الأول.
         const defaultMuezzin = AdhanSounds.bundledId;
-        final muezzinId = prefs.getString('prayer_muezzin_$key') ?? defaultMuezzin;
+        final muezzinId =
+            prefs.getString('prayer_muezzin_$key') ?? defaultMuezzin;
         // لو الصوت المختار مش متاح على الجهاز، الأذان بيتشغّل بالمدمج — والاسم
         // في نص الإشعار بيتبع اللي هيتشغّل فعلاً.
         final playId = await AdhanSounds.resolvedId(muezzinId);
         final muezzinName = muezzinId == 'default'
-            ? 'تنبيه النظام الافتراضي'
+            ? _l10n.notifMuezzinDefaultName
             : AdhanSounds.nameOf(playId);
 
         if (beforeMins > 0 && dayOffset < _daysAhead) {
           await _schedule(
             id: idCounter++,
-            title: 'اقتربت صلاة $name يا $userName',
-            body: 'متبقي $beforeMins دقيقة على أذان $name — استعد للوضوء والصلاة.',
+            title: _l10n.notifBeforePrayerTitle(name, userName),
+            body: _l10n.notifBeforePrayerBody(beforeMins, name),
             when: _toTz(adhanAt.subtract(Duration(minutes: beforeMins))),
             channelId: 'rafiq_prayers_$_cv',
-            channelName: 'مواقيت الصلاة - رفيق',
+            channelName: _l10n.notifChannelPrayersName,
           );
         }
 
         if (adhanEnabled) {
-          final fajrNote = key == 'fajr' ? ' • الصلاة خير من النوم' : '';
+          final fajrNote = key == 'fajr' ? _l10n.notifFajrNote : '';
           if (adhanAt.isAfter(tz.TZDateTime.now(tz.local))) {
             nativeEntries.add({
               'id': nativeId++,
               'whenMs': adhanAt.millisecondsSinceEpoch,
-              'title': 'حان الآن موعد أذان $name$fajrNote',
-              'body': 'أقم صلاتك يا $userName ($muezzinName)',
+              'title': _l10n.notifAdhanTitle(name, fajrNote),
+              'body': _l10n.notifAdhanBody(userName, muezzinName),
               'muezzin': nativeMuezzinArg(muezzinId, playId),
               'followRinger': followRinger,
             });
@@ -677,11 +726,11 @@ class RafiqNotificationsService {
         if (afterMins > 0 && dayOffset < _daysAhead) {
           await _schedule(
             id: idCounter++,
-            title: 'حان موعد إقامة صلاة $name',
-            body: 'أقم صلاتك يا $userName — سوِّ الصفوف وتقبّل الله طاعتك.',
+            title: _l10n.notifIqamaTitle(name),
+            body: _l10n.notifIqamaBody(userName),
             when: _toTz(adhanAt.add(Duration(minutes: afterMins))),
             channelId: 'rafiq_prayers_$_cv',
-            channelName: 'مواقيت الصلاة - رفيق',
+            channelName: _l10n.notifChannelPrayersName,
           );
         }
       }
@@ -694,8 +743,8 @@ class RafiqNotificationsService {
     if (prefs.getBool('notif_azkar_morning') ?? true) {
       await scheduleDailyAzkar(
         id: 501,
-        title: 'أذكار الصباح يا $userName',
-        body: 'حصّن يومك بذكر الله — افتح وِرد الصباح في رفيق',
+        title: _l10n.notifMorningTitle(userName),
+        body: _l10n.notifMorningBody,
         hour: prefs.getInt('notif_morning_hour') ?? 6,
         minute: prefs.getInt('notif_morning_min') ?? 30,
       );
@@ -703,8 +752,8 @@ class RafiqNotificationsService {
     if (prefs.getBool('notif_azkar_evening') ?? true) {
       await scheduleDailyAzkar(
         id: 502,
-        title: 'أذكار المساء يا $userName',
-        body: 'أمسينا وأمسى الملك لله — موعد أذكار المساء الآن',
+        title: _l10n.notifEveningTitle(userName),
+        body: _l10n.notifEveningBody,
         hour: prefs.getInt('notif_evening_hour') ?? 17,
         minute: prefs.getInt('notif_evening_min') ?? 30,
       );
@@ -712,8 +761,8 @@ class RafiqNotificationsService {
     if (prefs.getBool('notif_azkar_sleep') ?? true) {
       await scheduleDailyAzkar(
         id: 503,
-        title: 'أذكار النوم يا $userName',
-        body: 'اختم يومك بأذكار النوم وسورة الملك',
+        title: _l10n.notifSleepTitle(userName),
+        body: _l10n.notifSleepBody,
         hour: prefs.getInt('notif_sleep_hour') ?? 22,
         minute: prefs.getInt('notif_sleep_min') ?? 30,
       );
@@ -721,8 +770,8 @@ class RafiqNotificationsService {
     if (prefs.getBool('notif_quran_wird') ?? true) {
       await scheduleDailyAzkar(
         id: 504,
-        title: 'وِردك القرآني اليومي يا $userName',
-        body: 'لا تهجر القرآن اليوم — تابع تقدمك في الختمة',
+        title: _l10n.notifWirdTitle(userName),
+        body: _l10n.notifWirdBody,
         hour: prefs.getInt('notif_wird_hour') ?? 20,
         minute: prefs.getInt('notif_wird_min') ?? 0,
       );
@@ -733,14 +782,16 @@ class RafiqNotificationsService {
       final hijriOffset = prefs.getInt('hijri_day_offset') ?? 0;
       var eventId = 700;
       for (final reminder in hijriReminderPlan(now, hijriOffset)) {
-        final timing = reminder.startsTomorrow ? 'تبدأ المناسبة غداً' : 'اغتنم فضل اليوم';
+        final timing = reminder.startsTomorrow
+            ? _l10n.notifHijriTimingTomorrow
+            : _l10n.notifHijriTimingToday;
         await _schedule(
           id: eventId++,
-          title: 'مناسبة إسلامية: ${reminder.label}',
-          body: 'تذكير من تقويم الثعلب الهجري يا $userName — $timing.',
+          title: _l10n.notifHijriOccasionTitle(reminder.label),
+          body: _l10n.notifHijriBody(userName, timing),
           when: _toTz(reminder.notifyAt),
           channelId: 'rafiq_events_$_cv',
-          channelName: 'المناسبات الهجرية - رفيق',
+          channelName: _l10n.notifChannelEventsName,
         );
       }
     }
@@ -767,8 +818,8 @@ class RafiqNotificationsService {
       body: body,
       when: first,
       channelId: 'rafiq_azkar_$_cv',
-      channelName: 'الأذكار اليومية - رفيق',
-      channelDescription: 'تذكير بأذكار الصباح والمساء والورد',
+      channelName: _l10n.notifChannelAzkarName,
+      channelDescription: _l10n.notifChannelAzkarDesc,
       repeat: DateTimeComponents.time,
     );
   }

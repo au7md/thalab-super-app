@@ -50,6 +50,7 @@ Future<void> showTrackMenu(
     isScrollControlled: true,
     useSafeArea: true,
     builder: (ctx) {
+      final l10n = AppLocalizations.of(ctx);
       Widget item(IconData icon, String label, VoidCallback onTap, {Color? color}) {
         return ListTile(
           dense: true,
@@ -106,8 +107,8 @@ Future<void> showTrackMenu(
                 ],
               ),
               const Divider(height: 22),
-              item(Icons.skip_next_rounded, 'تشغيل بعد الحالي', () => c.playNext(track)),
-              item(Icons.queue_music_rounded, 'إضافة لنهاية الطابور', () => c.addToQueue(track)),
+              item(Icons.skip_next_rounded, l10n.musicPlayNext, () => c.playNext(track)),
+              item(Icons.queue_music_rounded, l10n.musicAddToQueueEnd, () => c.addToQueue(track)),
               item(Icons.playlist_add_rounded, AppLocalizations.of(ctx).musicAddToPlaylist,
                   () => showAddToPlaylistSheet(context, <ThalabAudioTrack>[track])),
               if (inPlaylist != null) ...[
@@ -122,10 +123,10 @@ Future<void> showTrackMenu(
                     () => c.removeFromPlaylist(inPlaylist, track.id)),
               ],
               item(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                  isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة', () => c.toggleFavorite(track.id),
+                  isFav ? l10n.musicRemoveFromFavorites : l10n.musicAddToFavorites, () => c.toggleFavorite(track.id),
                   color: isFav ? Colors.redAccent : null),
-              item(Icons.content_cut_rounded, 'قص وتحرير', () => openTrimmerFor(context, track)),
-              item(Icons.edit_rounded, 'إعادة تسمية', () => showRenameDialog(context, track)),
+              item(Icons.content_cut_rounded, l10n.trimmerTitle, () => openTrimmerFor(context, track)),
+              item(Icons.edit_rounded, l10n.musicTrackRename, () => showRenameDialog(context, track)),
               item(
                   c.hasLyrics(track.id)
                       ? Icons.lyrics_rounded
@@ -137,17 +138,17 @@ Future<void> showTrackMenu(
               item(Icons.equalizer_rounded,
                   AppLocalizations.of(ctx).musicEq,
                   () => showEqualizerSheet(context)),
-              item(Icons.share_rounded, 'مشاركة', () => Share.shareXFiles([XFile(track.path)])),
-              item(Icons.drive_file_move_rounded, 'حفظ نسخة في Music/Thalab Recordings', () async {
+              item(Icons.share_rounded, l10n.commonShare, () => Share.shareXFiles([XFile(track.path)])),
+              item(Icons.drive_file_move_rounded, l10n.musicSaveCopyToRecordings, () async {
                 final n = await c.exportToMusicFolder(<ThalabAudioTrack>[track]);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(n > 0 ? 'تم الحفظ ✓' : 'تعذر الحفظ')),
+                    SnackBar(content: Text(n > 0 ? l10n.musicSavedCheck : l10n.musicSaveFailed)),
                   );
                 }
               }),
-              item(Icons.info_outline_rounded, 'تفاصيل المقطع', () => showTrackInfo(context, track)),
-              item(Icons.delete_outline_rounded, 'حذف من الجهاز',
+              item(Icons.info_outline_rounded, l10n.musicTrackDetails, () => showTrackInfo(context, track)),
+              item(Icons.delete_outline_rounded, l10n.musicDeleteFromDevice,
                   () => confirmDeleteTracks(context, <ThalabAudioTrack>[track]),
                   color: Colors.redAccent),
             ],
@@ -180,19 +181,19 @@ Future<void> showRenameDialog(BuildContext context, ThalabAudioTrack track) asyn
   final res = await showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('إعادة تسمية'),
+      title: Text(AppLocalizations.of(ctx).musicTrackRename),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(controller: ctrl, autofocus: true),
           const SizedBox(height: 8),
-          Text('الاسم يتغير داخل الثعلب فقط، ولا يمس الملف الأصلي.',
+          Text(AppLocalizations.of(ctx).musicRenameNote,
               style: TextStyle(color: thalabMuted(ctx), fontSize: 11.5)),
         ],
       ),
       actions: [
         if (c.customTitles.containsKey(track.id))
-          TextButton(onPressed: () => Navigator.pop(ctx, '\u0000reset'), child: const Text('الاسم الأصلي')),
+          TextButton(onPressed: () => Navigator.pop(ctx, '\u0000reset'), child: Text(AppLocalizations.of(ctx).musicOriginalName)),
         TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text(AppLocalizations.of(ctx).commonCancel)),
@@ -215,19 +216,20 @@ Future<void> showRenameDialog(BuildContext context, ThalabAudioTrack track) asyn
 Future<bool> confirmDeleteTracks(BuildContext context, List<ThalabAudioTrack> list) async {
   final c = MusicController.instance;
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = AppLocalizations.of(context);
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(list.length == 1 ? 'حذف المقطع؟' : 'حذف ${list.length} مقاطع؟'),
+      title: Text(list.length == 1 ? l10n.musicDeleteTrackTitle : l10n.musicDeleteTracksTitle(list.length)),
       content: Text(list.length == 1
-          ? 'سيُحذف "${c.titleOf(list.first)}" من جهازك نهائياً.'
-          : 'ستُحذف المقاطع المحددة من جهازك نهائياً.'),
+          ? l10n.musicDeleteTrackBody(c.titleOf(list.first))
+          : l10n.musicDeleteTracksBody),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.commonCancel)),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('حذف'),
+          child: Text(l10n.commonDelete),
         ),
       ],
     ),
@@ -236,7 +238,7 @@ Future<bool> confirmDeleteTracks(BuildContext context, List<ThalabAudioTrack> li
   Haptics.mediumImpact();
   final n = await c.deleteTracks(list);
   messenger.showSnackBar(
-    SnackBar(content: Text(n > 0 ? 'تم حذف $n ✓' : 'لم يتم الحذف (ربما رفضت الإذن)')),
+    SnackBar(content: Text(n > 0 ? l10n.musicDeletedCount(n) : l10n.musicDeleteFailed)),
   );
   return n > 0;
 }
@@ -259,22 +261,22 @@ Future<void> showTrackInfo(BuildContext context, ThalabAudioTrack t) {
   final plays = c.playCounts[t.id] ?? 0;
   final l10n = AppLocalizations.of(context);
   final rows = <List<String>>[
-    ['الاسم', c.titleOf(t)],
+    [l10n.musicInfoName, c.titleOf(t)],
     // بصدق: لا صف لفنان/ألبوم غير موجود في وسوم الملف.
     if (t.hasArtist) [l10n.musicArtist, t.artist],
     if (t.hasAlbum) [l10n.musicAlbum, t.album],
-    ['المدة', fmtClockSeconds(t.durationSeconds)],
-    ['الحجم', sizeText],
-    ['المجلد', t.folder],
-    ['المصدر', t.sourceType == 'device' ? 'مكتبة الجهاز' : (t.sourceType == 'recording' ? 'تسجيل الثعلب' : 'مستخرج من فيديو')],
-    ['أُضيف في', '${added.year}/${two(added.month)}/${two(added.day)}'],
+    [l10n.musicInfoDuration, fmtClockSeconds(t.durationSeconds)],
+    [l10n.musicInfoSize, sizeText],
+    [l10n.musicInfoFolder, t.folder],
+    [l10n.musicInfoSource, t.sourceType == 'device' ? l10n.musicSourceDevice : (t.sourceType == 'recording' ? l10n.musicSourceRecording : l10n.musicSourceVideo)],
+    [l10n.musicInfoAdded, '${added.year}/${two(added.month)}/${two(added.day)}'],
     [l10n.musicStatsTotalPlays, l10n.musicStatsPlayCount(plays)],
     [
       l10n.musicStatsListenedTime,
       formatListenedDuration(l10n, c.listenedSecondsOf(t))
     ],
     [l10n.musicStatsLastPlayed, formatLastPlayed(l10n, c.lastPlayedMsOf(t))],
-    ['المكان', t.path],
+    [l10n.musicInfoLocation, t.path],
   ];
   return showModalBottomSheet<void>(
     context: context,
@@ -414,11 +416,11 @@ Future<String?> _askName(BuildContext context, String title, String initial, Str
       title: Text(title),
       content: TextField(controller: ctrl, autofocus: true, decoration: InputDecoration(hintText: hint)),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppLocalizations.of(ctx).commonCancel)),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
           onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-          child: const Text('حفظ'),
+          child: Text(AppLocalizations.of(ctx).commonSave),
         ),
       ],
     ),
@@ -447,9 +449,9 @@ Future<void> showSleepSheet(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           children: [
             _handle(ctx),
-            const Text('مؤقّت النوم', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+            Text(AppLocalizations.of(ctx).musicSleepTimer, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
             const SizedBox(height: 4),
-            Text('يتوقف التشغيل بهدوء مع خفوت تدريجي في آخر 20 ثانية',
+            Text(AppLocalizations.of(ctx).musicSleepTimerNote,
                 style: TextStyle(color: thalabMuted(ctx), fontSize: 12.5)),
             const SizedBox(height: 16),
             Wrap(
@@ -459,15 +461,15 @@ Future<void> showSleepSheet(BuildContext context) {
               children: [
                 for (final m in <int>[10, 15, 30, 45, 60, 90])
                   ActionChip(
-                    label: Text('$m دقيقة', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    label: Text(AppLocalizations.of(ctx).musicMinutesCount(m), style: const TextStyle(fontWeight: FontWeight.w800)),
                     onPressed: () {
-                      c.startSleep(m, 'مؤقّت النوم');
+                      c.startSleep(m, AppLocalizations.of(ctx).musicSleepTimer);
                       Navigator.pop(ctx);
                     },
                   ),
                 ActionChip(
                   avatar: const Icon(Icons.stop_circle_outlined, size: 18),
-                  label: const Text('حتى نهاية المقطع', style: TextStyle(fontWeight: FontWeight.w800)),
+                  label: Text(AppLocalizations.of(ctx).musicUntilTrackEnd, style: const TextStyle(fontWeight: FontWeight.w800)),
                   onPressed: () {
                     c.startSleepAtTrackEnd();
                     Navigator.pop(ctx);
@@ -487,7 +489,7 @@ Future<void> showSleepSheet(BuildContext context) {
                       Navigator.pop(ctx);
                     },
                     icon: const Icon(Icons.timer_off_rounded, color: Colors.redAccent),
-                    label: const Text('إيقاف المؤقّت الحالي', style: TextStyle(color: Colors.redAccent)),
+                    label: Text(AppLocalizations.of(ctx).musicStopSleepTimer, style: const TextStyle(color: Colors.redAccent)),
                   ),
                 );
               },
@@ -547,11 +549,11 @@ Future<void> showRelaxSheet(BuildContext context) {
               children: [
                 Icon(Icons.spa_rounded, color: ThalabTheme.foxOrange),
                 SizedBox(width: 8),
-                Text('وضع التركيز والاسترخاء', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                Text(AppLocalizations.of(ctx).musicRelaxTitle, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
               ],
             ),
             const SizedBox(height: 4),
-            Text('يبدأ تشغيل صوتياتك مع مؤقّت يوقفها بهدوء:',
+            Text(AppLocalizations.of(ctx).musicRelaxNote,
                 style: TextStyle(color: thalabMuted(ctx), fontSize: 12.5)),
             const SizedBox(height: 14),
             SizedBox(
@@ -563,13 +565,13 @@ Future<void> showRelaxSheet(BuildContext context) {
                 crossAxisSpacing: 10,
                 childAspectRatio: 2.4,
                 children: [
-                  preset(ctx, 'جلسة تركيز (25 د)', Icons.bolt_rounded,
-                      () => c.startSleep(25, 'جلسة تركيز', autoPlay: true)),
-                  preset(ctx, 'استماع قبل النوم (30 د)', Icons.nights_stay_rounded,
-                      () => c.startSleep(30, 'استماع قبل النوم', autoPlay: true)),
-                  preset(ctx, 'قراءة هادئة (45 د)', Icons.menu_book_rounded,
-                      () => c.startSleep(45, 'قراءة هادئة', autoPlay: true)),
-                  preset(ctx, 'تشغيل عشوائي مستمر', Icons.shuffle_rounded, () {
+                  preset(ctx, AppLocalizations.of(ctx).musicPresetFocusLabel, Icons.bolt_rounded,
+                      () => c.startSleep(25, AppLocalizations.of(ctx).musicPresetFocus, autoPlay: true)),
+                  preset(ctx, AppLocalizations.of(ctx).musicPresetSleepLabel, Icons.nights_stay_rounded,
+                      () => c.startSleep(30, AppLocalizations.of(ctx).musicPresetSleep, autoPlay: true)),
+                  preset(ctx, AppLocalizations.of(ctx).musicPresetReadingLabel, Icons.menu_book_rounded,
+                      () => c.startSleep(45, AppLocalizations.of(ctx).musicPresetReading, autoPlay: true)),
+                  preset(ctx, AppLocalizations.of(ctx).musicShuffleContinuous, Icons.shuffle_rounded, () {
                     c.cancelSleep(silent: true);
                     c.repeat = RepeatMode.all;
                     c.playShuffled(c.tracks);
@@ -587,7 +589,7 @@ Future<void> showRelaxSheet(BuildContext context) {
                     Navigator.pop(ctx);
                   },
                   icon: const Icon(Icons.timer_off_rounded, color: Colors.redAccent),
-                  label: const Text('إيقاف المؤقّت الحالي', style: TextStyle(color: Colors.redAccent)),
+                  label: Text(AppLocalizations.of(ctx).musicStopSleepTimer, style: const TextStyle(color: Colors.redAccent)),
                 );
               },
             ),
@@ -625,24 +627,24 @@ Future<void> showQueueSheet(BuildContext context) {
                   Row(
                     children: [
                       Expanded(
-                        child: Text('قائمة التشغيل الحالية (${list.length})',
+                        child: Text(AppLocalizations.of(ctx).musicQueueTitle(list.length),
                             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                       ),
                       if (list.length > 1)
                         TextButton(
                           onPressed: c.clearQueueExceptCurrent,
-                          child: const Text('مسح الباقي', style: TextStyle(color: Colors.redAccent)),
+                          child: Text(AppLocalizations.of(ctx).musicClearRest, style: const TextStyle(color: Colors.redAccent)),
                         ),
                     ],
                   ),
-                  Text('اسحب المقبض لإعادة الترتيب، وإضغط على مقطع للقفز إليه.',
+                  Text(AppLocalizations.of(ctx).musicQueueHint,
                       style: TextStyle(color: thalabMuted(ctx), fontSize: 11.5)),
                   const SizedBox(height: 8),
                   Flexible(
                     child: list.isEmpty
-                        ? const Padding(
-                            padding: EdgeInsets.all(30),
-                            child: Text('الطابور فارغ'),
+                        ? Padding(
+                            padding: const EdgeInsets.all(30),
+                            child: Text(AppLocalizations.of(ctx).musicQueueEmpty),
                           )
                         : ReorderableListView.builder(
                             shrinkWrap: true,
@@ -691,7 +693,7 @@ Future<void> showQueueSheet(BuildContext context) {
                                   children: [
                                     if (!isCur)
                                       IconButton(
-                                        tooltip: 'إزالة من قائمة التشغيل',
+                                        tooltip: AppLocalizations.of(ctx).musicRemoveFromQueue,
                                         icon: const Icon(Icons.close_rounded, size: 20),
                                         onPressed: () => c.removeFromQueueAt(i),
                                       ),
@@ -739,6 +741,7 @@ class _FullPlayer extends StatefulWidget {
 }
 
 class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderStateMixin {
+  AppLocalizations get l10n => AppLocalizations.of(context);
   final MusicController c = MusicController.instance;
   late final AnimationController _disc;
   double? _dragMs;
@@ -780,7 +783,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
         builder: (context, _) {
           final t = c.current;
           if (t == null) {
-            return const SizedBox(height: 200, child: Center(child: Text('لا يوجد مقطع قيد التشغيل')));
+            return SizedBox(height: 200, child: Center(child: Text(l10n.musicNothingPlaying)));
           }
           final isFav = c.favorites.contains(t.id);
           return SingleChildScrollView(
@@ -791,14 +794,14 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                 Row(
                   children: [
                     IconButton(
-                      tooltip: 'إغلاق',
+                      tooltip: l10n.commonClose,
                       icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 32),
                       onPressed: () => Navigator.pop(context),
                     ),
                     Expanded(
                       child: Column(
                         children: [
-                          const Text('قيد التشغيل', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5)),
+                          Text(l10n.musicNowPlaying, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13.5)),
                           Text(t.folder,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -807,7 +810,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                       ),
                     ),
                     IconButton(
-                      tooltip: 'قص وتحرير',
+                      tooltip: l10n.trimmerTitle,
                       icon: Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange),
                       onPressed: () {
                         final nav = Navigator.of(context);
@@ -835,23 +838,23 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton(
-                      tooltip: 'المفضلة',
+                      tooltip: l10n.musicTabFavorites,
                       icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                           color: isFav ? Colors.redAccent : thalabMuted(context)),
                       onPressed: () => c.toggleFavorite(t.id),
                     ),
                     IconButton(
-                      tooltip: 'إضافة إلى قائمة تشغيل',
+                      tooltip: l10n.musicAddToPlaylist,
                       icon: Icon(Icons.playlist_add_rounded, color: ThalabTheme.foxOrange),
                       onPressed: () => showAddToPlaylistSheet(context, <ThalabAudioTrack>[t]),
                     ),
                     IconButton(
-                      tooltip: 'مشاركة',
+                      tooltip: l10n.commonShare,
                       icon: Icon(Icons.share_rounded, color: thalabMuted(context)),
                       onPressed: () => Share.shareXFiles([XFile(t.path)]),
                     ),
                     IconButton(
-                      tooltip: 'معلومات المقطع',
+                      tooltip: l10n.musicTrackInfoTooltip,
                       icon: Icon(Icons.info_outline_rounded, color: thalabMuted(context)),
                       onPressed: () => showTrackInfo(context, t),
                     ),
@@ -983,7 +986,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
       builder: (context, _) {
         if (!c.sleepActive) return const SizedBox.shrink();
         final txt = c.sleepAtTrackEnd
-            ? 'سيتوقف عند نهاية المقطع'
+            ? l10n.musicSleepAtTrackEnd
             : '${c.sleepLabel.value} • ${fmtClockSeconds(c.sleepLeft.value)}';
         return GestureDetector(
           onTap: () => showSleepSheet(context),
@@ -1016,12 +1019,12 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         IconButton(
-          tooltip: 'التشغيل العشوائي',
+          tooltip: l10n.musicShuffleTooltip,
           icon: Icon(Icons.shuffle_rounded, color: c.shuffle ? ThalabTheme.foxOrange : thalabMuted(context)),
           onPressed: c.toggleShuffle,
         ),
         IconButton(
-          tooltip: 'المقطع السابق',
+          tooltip: l10n.musicPreviousTrack,
           iconSize: 38,
           icon: const Icon(Icons.skip_previous_rounded),
           onPressed: c.previous,
@@ -1052,13 +1055,13 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
           ),
         ),
         IconButton(
-          tooltip: 'المقطع التالي',
+          tooltip: l10n.musicNextTrack,
           iconSize: 38,
           icon: const Icon(Icons.skip_next_rounded),
           onPressed: () => c.next(),
         ),
         IconButton(
-          tooltip: 'تكرار التشغيل',
+          tooltip: l10n.musicRepeatTooltip,
           icon: Icon(repeatIcon, color: c.repeat != RepeatMode.off ? ThalabTheme.foxOrange : thalabMuted(context)),
           onPressed: c.cycleRepeat,
         ),
@@ -1071,13 +1074,13 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         IconButton(
-          tooltip: 'رجوع 10 ثوانٍ',
+          tooltip: l10n.musicBack10,
           iconSize: 28,
           icon: const Icon(Icons.replay_10_rounded),
           onPressed: () => c.seekRelative(-10),
         ),
         PopupMenuButton<double>(
-          tooltip: 'السرعة',
+          tooltip: l10n.musicSpeedTooltip,
           onSelected: c.setSpeed,
           itemBuilder: (_) => <double>[0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
               .map((s) => PopupMenuItem<double>(
@@ -1107,7 +1110,7 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
           ),
         ),
         IconButton(
-          tooltip: 'مؤقّت النوم',
+          tooltip: l10n.musicSleepTimer,
           icon: Icon(Icons.bedtime_rounded, color: c.sleepActive ? ThalabTheme.foxOrange : thalabMuted(context)),
           onPressed: () => showSleepSheet(context),
         ),
@@ -1120,12 +1123,12 @@ class _FullPlayerState extends State<_FullPlayer> with SingleTickerProviderState
           onPressed: () => showEqualizerSheet(context),
         ),
         IconButton(
-          tooltip: 'الطابور',
+          tooltip: l10n.musicQueueTooltip,
           icon: Icon(Icons.queue_music_rounded, color: ThalabTheme.foxOrange),
           onPressed: () => showQueueSheet(context),
         ),
         IconButton(
-          tooltip: 'تقدّم 10 ثوانٍ',
+          tooltip: l10n.musicForward10,
           iconSize: 28,
           icon: const Icon(Icons.forward_10_rounded),
           onPressed: () => c.seekRelative(10),

@@ -5308,6 +5308,204 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get gallerySmartCategory => 'ألبومات ذكية';
+
+  @override
+  String get gallerySmartBadge => 'ذكي';
+
+  @override
+  String get gallerySmartCreate => 'ألبوم ذكي جديد';
+
+  @override
+  String get gallerySmartEditTitle => 'تعديل الألبوم الذكي';
+
+  @override
+  String get gallerySmartNameLabel => 'اسم الألبوم';
+
+  @override
+  String get gallerySmartNameHint => 'مثال: فيديوهات السفر';
+
+  @override
+  String get gallerySmartRulesTitle => 'القواعد — كل قاعدة مفعّلة يجب أن تطابق';
+
+  @override
+  String get gallerySmartTypeLabel => 'النوع';
+
+  @override
+  String get gallerySmartTagsLabel => 'وسوم يجب أن يحملها العنصر';
+
+  @override
+  String get gallerySmartTagsHint => 'وسم، وسم آخر…';
+
+  @override
+  String get gallerySmartMatchAllTags => 'كل الوسوم معًا';
+
+  @override
+  String get gallerySmartMatchAnyTag => 'أي وسم منها';
+
+  @override
+  String get gallerySmartFolderLabel => 'المجلد يحتوي على';
+
+  @override
+  String get gallerySmartFolderHint => 'مثال: Camera أو WhatsApp';
+
+  @override
+  String get gallerySmartNameContainsLabel => 'اسم الملف يحتوي على';
+
+  @override
+  String get gallerySmartDateLabel => 'تاريخ الإنشاء';
+
+  @override
+  String gallerySmartDateFrom(String date) {
+    return 'من $date';
+  }
+
+  @override
+  String gallerySmartDateTo(String date) {
+    return 'إلى $date';
+  }
+
+  @override
+  String get gallerySmartDatePickFrom => 'اختر تاريخ البداية';
+
+  @override
+  String get gallerySmartDatePickTo => 'اختر تاريخ النهاية';
+
+  @override
+  String get gallerySmartDateClear => 'مسح التواريخ';
+
+  @override
+  String get gallerySmartOrientationLabel => 'الاتجاه';
+
+  @override
+  String get gallerySmartMinDurationLabel => 'مدة الفيديو على الأقل';
+
+  @override
+  String get gallerySmartDurationAny => 'أي مدة';
+
+  @override
+  String gallerySmartDurationSeconds(String seconds) {
+    return '$seconds ثانية';
+  }
+
+  @override
+  String gallerySmartDurationMinutes(String minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String get gallerySmartMinSizeLabel => 'دقة الصورة على الأقل';
+
+  @override
+  String get gallerySmartSizeAny => 'أي دقة';
+
+  @override
+  String gallerySmartSizeMp(String mp) {
+    return '$mp ميجابكسل';
+  }
+
+  @override
+  String get gallerySmartLocationLabel => 'الموقع في بيانات العنصر';
+
+  @override
+  String get gallerySmartLocationAny => 'لا يهم';
+
+  @override
+  String get gallerySmartLocationWith => 'فيه موقع';
+
+  @override
+  String get gallerySmartLocationWithout => 'بدون موقع';
+
+  @override
+  String get gallerySmartLocationNote =>
+      'وجود الموقع فقط كما يبلّغه النظام، بلا إحداثيات أبدًا؛ وقد يحجب النظام الموقع فلا يطابق العنصر أيًّا من الخيارين.';
+
+  @override
+  String get gallerySmartSourceLabel => 'المصدر';
+
+  @override
+  String get gallerySmartSourceAny => 'أي مصدر';
+
+  @override
+  String get gallerySmartSourceScreenshot => 'لقطات الشاشة';
+
+  @override
+  String get gallerySmartSourceThalab => 'تعديلات الثعلب';
+
+  @override
+  String gallerySmartPreview(String count, String loaded) {
+    return 'يطابق $count من $loaded عنصر محمّل';
+  }
+
+  @override
+  String get gallerySmartNameRequired => 'اكتب اسمًا للألبوم';
+
+  @override
+  String get gallerySmartRuleRequired =>
+      'فعّل قاعدة واحدة على الأقل، وإلا طابق الألبوم كل شيء';
+
+  @override
+  String get gallerySmartBackupNote =>
+      'تُحفظ القواعد (ومنها الاسم ونصوصها) في النسخة الاحتياطية لتعود على جهاز جديد؛ لا تدخل الوسائط ولا معرّفاتها ولا أي إحداثيات.';
+
+  @override
+  String get gallerySmartSaved => 'حُفظ الألبوم الذكي';
+
+  @override
+  String gallerySmartDeleted(String name) {
+    return 'حُذف الألبوم الذكي «$name» — الوسائط نفسها لم تُمس';
+  }
+
+  @override
+  String get gallerySmartDeleteTitle => 'حذف الألبوم الذكي؟';
+
+  @override
+  String gallerySmartDeleteBody(String name) {
+    return 'سيُحذف تعريف «$name» وقواعده فقط. الصور والفيديوهات تبقى كما هي.';
+  }
+
+  @override
+  String get gallerySmartEmpty =>
+      'لا ألبومات ذكية بعد.\nأنشئ ألبومًا بقواعدك — وسم ونوع وفترة مثلًا — وسيتحدّث وحده كلما أضفت وسائط تطابقه.';
+
+  @override
+  String gallerySmartAlbumEmpty(String name) {
+    return 'لا عناصر تطابق قواعد «$name» ضمن المحمّل بعد. القواعد باقية، وسيظهر أي عنصر جديد يطابقها تلقائيًا.';
+  }
+
+  @override
+  String gallerySmartCardSemantic(String name, String count, String rules) {
+    return 'ألبوم ذكي $name، $count، $rules';
+  }
+
+  @override
+  String gallerySmartRulesCount(String count) {
+    return '$count قاعدة';
+  }
+
+  @override
+  String gallerySmartEditAction(String name) {
+    return 'تعديل قواعد $name';
+  }
+
+  @override
+  String gallerySmartDeleteAction(String name) {
+    return 'حذف $name';
+  }
+
+  @override
+  String get gallerySmartSectionTitle => 'ألبوماتك الذكية';
+
+  @override
+  String gallerySmartCountPartial(String count) {
+    return '$count+ ضمن المحمّل';
+  }
+
+  @override
+  String get gallerySmartHeaderNote =>
+      'ألبوم بقواعد صريحة منك، يتحدّث تلقائيًا — لا تصنيف تلقائي للمحتوى.';
+
+  @override
   String get navRafiq => 'رفيق';
 
   @override
@@ -6148,6 +6346,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreToolQuranSubtitle => 'المصحف والختمة';
+
+  @override
+  String get moreToolSmartAlbumsTitle => 'ألبومات ذكية';
+
+  @override
+  String get moreToolSmartAlbumsSubtitle =>
+      'ألبومات معرض بقواعدك: وسم ونوع وفترة ومفضلة';
 
   @override
   String get moreHubSettingsTooltip => 'الإعدادات والتخصيص والنسخ الاحتياطي';
@@ -8029,4 +8234,821 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get galleryViewerTouchLock => 'قفل اللمس';
+
+  @override
+  String get musicRadioTitle => 'محطة مكتبتي';
+
+  @override
+  String get musicRadioEntrySub => 'طابور مولّد بقواعد معلنة من مكتبتك';
+
+  @override
+  String get musicRadioIntro =>
+      'قواعد صريحة من مكتبتك وإحصاء استماعك على جهازك فقط — لا توصيات سحابية ولا «ذكاء» مخفي. اختر وضعًا وسترى قاعدته وطابوره قبل التشغيل.';
+
+  @override
+  String get musicRadioModeRediscover => 'لم أسمعه منذ زمن';
+
+  @override
+  String get musicRadioModeFavorites => 'مفضلتي';
+
+  @override
+  String get musicRadioModeRecentlyAdded => 'أحدث ما أُضيف';
+
+  @override
+  String get musicRadioModeUnplayed => 'لم أسمعه قط';
+
+  @override
+  String get musicRadioModeMostPlayed => 'الأكثر استماعًا';
+
+  @override
+  String get musicRadioRuleRediscover =>
+      'مقاطع حُسبت لها استماعة، وآخرها منذ أكثر من ٣٠ يومًا أو قبل بدء تسجيل الوقت، وليست في «آخر ما استمعت إليه». الأقدم استماعًا أولًا.';
+
+  @override
+  String get musicRadioRuleFavorites => 'مفضلتك فقط، الأكثر استماعًا أولًا.';
+
+  @override
+  String get musicRadioRuleRecentlyAdded => 'كل مكتبتك، الأحدث إضافة أولًا.';
+
+  @override
+  String get musicRadioRuleUnplayed =>
+      'لا استماعة محسوبة ولا وقت استماع متراكم إطلاقًا، الأقدم إضافة أولًا.';
+
+  @override
+  String get musicRadioRuleMostPlayed =>
+      'مقاطع حُسبت لها استماعة، الأكثر عدًّا ثم الأطول وقت استماع أولًا.';
+
+  @override
+  String musicRadioQueueCount(int shown, int eligible) {
+    return '$shown من $eligible مطابقة للقاعدة';
+  }
+
+  @override
+  String get musicRadioShuffle => 'خلط الترتيب';
+
+  @override
+  String get musicRadioShuffleHonesty =>
+      'الخلط يعيد ترتيب نفس المقاطع المختارة بالقاعدة فقط — لا يضيف مقاطع من خارجها ولا يحذف منها، والتشغيل يتبع الترتيب المعروض نفسه.';
+
+  @override
+  String get musicRadioRegenerate => 'إعادة التوليد';
+
+  @override
+  String get musicRadioPlayQueue => 'تشغيل المحطة';
+
+  @override
+  String get musicRadioEmptyTitle => 'لا مقاطع تطابق هذه القاعدة بعد';
+
+  @override
+  String get musicRadioEmptySub =>
+      'جرّب وضعًا آخر؛ كلما استمعت وأضفت إلى المفضلة امتلأت المحطة من مكتبتك نفسها.';
+
+  @override
+  String musicRadioSearchResults(int count) {
+    return 'نتائج البحث داخل المحطة: $count';
+  }
+
+  @override
+  String get musicRadioSearchEmpty => 'لا نتائج لبحثك داخل هذه المحطة';
+
+  @override
+  String get musicRadioSaveStation => 'حفظ كمحطة';
+
+  @override
+  String get musicRadioStationNameHint => 'اسم المحطة';
+
+  @override
+  String musicRadioStationSaved(String name) {
+    return 'حُفظت المحطة «$name» — قاعدة تُعاد توليدها من مكتبتك، لا قائمة مجمّدة';
+  }
+
+  @override
+  String get musicRadioStationNameTaken => 'الاسم مستخدم بالفعل';
+
+  @override
+  String get musicRadioStationCapReached =>
+      'بلغتَ حد المحطات المحفوظة — احذف محطة أولًا';
+
+  @override
+  String get musicRadioSavedStations => 'محطاتي المحفوظة';
+
+  @override
+  String get musicRadioOrderShuffled => 'بترتيب مخلوط';
+
+  @override
+  String get musicRadioOrderRule => 'بترتيب القاعدة';
+
+  @override
+  String musicRadioStationRule(String mode, String order) {
+    return '$mode • $order';
+  }
+
+  @override
+  String musicRadioDeleteStation(String name) {
+    return 'حذف المحطة $name';
+  }
+
+  @override
+  String musicRadioStationDeleted(String name) {
+    return 'حُذفت المحطة «$name»';
+  }
+
+  @override
+  String musicRadioFavAdd(String title) {
+    return 'إضافة «$title» إلى المفضلة';
+  }
+
+  @override
+  String musicRadioFavRemove(String title) {
+    return 'إزالة «$title» من المفضلة';
+  }
+
+  @override
+  String musicRadioTrackSemantics(String title, String reason) {
+    return '$title، $reason';
+  }
+
+  @override
+  String musicRadioReasonLastPlayed(String when) {
+    return 'آخر استماعة محسوبة: $when';
+  }
+
+  @override
+  String get musicRadioReasonNoTime => 'سُمع قبل بدء تسجيل وقت آخر استماعة';
+
+  @override
+  String musicRadioReasonAdded(String when) {
+    return 'أُضيف: $when';
+  }
+
+  @override
+  String get musicRadioReasonUnplayed => 'لم تُحسب له استماعة بعد';
+
+  @override
+  String get moreToolLibraryRadioTitle => 'محطة مكتبتي';
+
+  @override
+  String get moreToolLibraryRadioSubtitle => 'طابور مولّد بقواعد من صوتياتك';
+
+  @override
+  String get musicRadioModeArtist => 'فنان واحد';
+
+  @override
+  String musicRadioRuleArtist(String artist) {
+    return 'مقاطع «$artist» فقط، الأكثر استماعًا أولًا.';
+  }
+
+  @override
+  String get musicRadioPickArtist => 'اختر فنانًا من مكتبتك لتوليد طابوره.';
+
+  @override
+  String musicRadioArtistCount(String artist, int count) {
+    return '$artist ($count)';
+  }
+
+  @override
+  String get notifDefaultName => 'صديقي';
+
+  @override
+  String get notifMuezzinDefaultName => 'تنبيه النظام الافتراضي';
+
+  @override
+  String get notifMuezzinDefaultNote => 'نغمة إشعار قياسية';
+
+  @override
+  String get notifMuezzinHaramGeneralNote => 'روحانية المسجد الحرام';
+
+  @override
+  String get notifMuezzinFajrKuwaitNote => 'أذان الفجر الكويتي الهادئ';
+
+  @override
+  String get notifHijriTasuaaAshura => 'تاسوعاء وعاشوراء';
+
+  @override
+  String get notifHijriAshuraDay => 'يوم عاشوراء المبارك';
+
+  @override
+  String get notifHijriLastTenStart => 'بداية العشر الأواخر من رمضان';
+
+  @override
+  String get notifHijriTarwiyah => 'يوم التروية';
+
+  @override
+  String get notifHijriArafahFull => 'يوم عرفة المبارك (صيامه يكفّر سنتين)';
+
+  @override
+  String get notifHijriWhiteDaysFull => 'الأيام البيض (13–15 من الشهر الهجري)';
+
+  @override
+  String get notifChannelRafiqName => 'تنبيهات رفيق الإيمانية';
+
+  @override
+  String get notifChannelRafiqDesc => 'تنبيهات الأذان والأذكار والمناسبات';
+
+  @override
+  String get notifTestTitle => 'رفيق — الواحة الإيمانية';
+
+  @override
+  String notifTestBody(String name) {
+    return 'أهلاً يا $name، إشعارات رفيق تعمل الآن.';
+  }
+
+  @override
+  String get notifTestAdhanTitle => 'تجربة الأذان المجدول';
+
+  @override
+  String notifTestAdhanBody(String name) {
+    return 'أهلاً يا $name، الأذان يعمل بنظام الثعلب الجديد.';
+  }
+
+  @override
+  String get notifTestPluginTitle => 'اختبار الإشعار المجدول';
+
+  @override
+  String notifTestPluginBody(String name) {
+    return 'أهلاً يا $name، جدولة المكتبة تعمل.';
+  }
+
+  @override
+  String notifBeforePrayerTitle(String prayer, String name) {
+    return 'اقتربت صلاة $prayer يا $name';
+  }
+
+  @override
+  String notifBeforePrayerBody(int minutes, String prayer) {
+    return 'متبقي $minutes دقيقة على أذان $prayer — استعد للوضوء والصلاة.';
+  }
+
+  @override
+  String notifAdhanTitle(String prayer, String note) {
+    return 'حان الآن موعد أذان $prayer$note';
+  }
+
+  @override
+  String get notifFajrNote => ' • الصلاة خير من النوم';
+
+  @override
+  String notifAdhanBody(String name, String muezzin) {
+    return 'أقم صلاتك يا $name ($muezzin)';
+  }
+
+  @override
+  String notifIqamaTitle(String prayer) {
+    return 'حان موعد إقامة صلاة $prayer';
+  }
+
+  @override
+  String notifIqamaBody(String name) {
+    return 'أقم صلاتك يا $name — سوِّ الصفوف وتقبّل الله طاعتك.';
+  }
+
+  @override
+  String get notifChannelPrayersName => 'مواقيت الصلاة - رفيق';
+
+  @override
+  String notifMorningTitle(String name) {
+    return 'أذكار الصباح يا $name';
+  }
+
+  @override
+  String get notifMorningBody =>
+      'حصّن يومك بذكر الله — افتح وِرد الصباح في رفيق';
+
+  @override
+  String notifEveningTitle(String name) {
+    return 'أذكار المساء يا $name';
+  }
+
+  @override
+  String get notifEveningBody =>
+      'أمسينا وأمسى الملك لله — موعد أذكار المساء الآن';
+
+  @override
+  String notifSleepTitle(String name) {
+    return 'أذكار النوم يا $name';
+  }
+
+  @override
+  String get notifSleepBody => 'اختم يومك بأذكار النوم وسورة الملك';
+
+  @override
+  String notifWirdTitle(String name) {
+    return 'وِردك القرآني اليومي يا $name';
+  }
+
+  @override
+  String get notifWirdBody => 'لا تهجر القرآن اليوم — تابع تقدمك في الختمة';
+
+  @override
+  String get notifHijriTimingTomorrow => 'تبدأ المناسبة غداً';
+
+  @override
+  String get notifHijriTimingToday => 'اغتنم فضل اليوم';
+
+  @override
+  String notifHijriOccasionTitle(String label) {
+    return 'مناسبة إسلامية: $label';
+  }
+
+  @override
+  String notifHijriBody(String name, String timing) {
+    return 'تذكير من تقويم الثعلب الهجري يا $name — $timing.';
+  }
+
+  @override
+  String get notifChannelEventsName => 'المناسبات الهجرية - رفيق';
+
+  @override
+  String get notifChannelAzkarName => 'الأذكار اليومية - رفيق';
+
+  @override
+  String get notifChannelAzkarDesc => 'تذكير بأذكار الصباح والمساء والورد';
+
+  @override
+  String get musicPlayNext => 'تشغيل بعد الحالي';
+
+  @override
+  String get musicAddToQueueEnd => 'إضافة لنهاية الطابور';
+
+  @override
+  String get musicRemoveFromFavorites => 'إزالة من المفضلة';
+
+  @override
+  String get musicAddToFavorites => 'إضافة للمفضلة';
+
+  @override
+  String get musicTrackRename => 'إعادة تسمية';
+
+  @override
+  String get musicSaveCopyToRecordings => 'حفظ نسخة في Music/Thalab Recordings';
+
+  @override
+  String get musicSavedCheck => 'تم الحفظ ✓';
+
+  @override
+  String get musicSaveFailed => 'تعذر الحفظ';
+
+  @override
+  String get musicTrackDetails => 'تفاصيل المقطع';
+
+  @override
+  String get musicDeleteFromDevice => 'حذف من الجهاز';
+
+  @override
+  String get musicRenameNote =>
+      'الاسم يتغير داخل الثعلب فقط، ولا يمس الملف الأصلي.';
+
+  @override
+  String get musicOriginalName => 'الاسم الأصلي';
+
+  @override
+  String get musicDeleteTrackTitle => 'حذف المقطع؟';
+
+  @override
+  String musicDeleteTracksTitle(int count) {
+    return 'حذف $count مقاطع؟';
+  }
+
+  @override
+  String musicDeleteTrackBody(String name) {
+    return 'سيُحذف \"$name\" من جهازك نهائياً.';
+  }
+
+  @override
+  String get musicDeleteTracksBody =>
+      'ستُحذف المقاطع المحددة من جهازك نهائياً.';
+
+  @override
+  String musicDeletedCount(int count) {
+    return 'تم حذف $count ✓';
+  }
+
+  @override
+  String get musicDeleteFailed => 'لم يتم الحذف (ربما رفضت الإذن)';
+
+  @override
+  String get musicInfoName => 'الاسم';
+
+  @override
+  String get musicInfoDuration => 'المدة';
+
+  @override
+  String get musicInfoSize => 'الحجم';
+
+  @override
+  String get musicInfoFolder => 'المجلد';
+
+  @override
+  String get musicInfoSource => 'المصدر';
+
+  @override
+  String get musicSourceDevice => 'مكتبة الجهاز';
+
+  @override
+  String get musicSourceRecording => 'تسجيل الثعلب';
+
+  @override
+  String get musicSourceVideo => 'مستخرج من فيديو';
+
+  @override
+  String get musicInfoAdded => 'أُضيف في';
+
+  @override
+  String get musicInfoLocation => 'المكان';
+
+  @override
+  String get musicSleepTimer => 'مؤقّت النوم';
+
+  @override
+  String get musicSleepTimerNote =>
+      'يتوقف التشغيل بهدوء مع خفوت تدريجي في آخر 20 ثانية';
+
+  @override
+  String musicMinutesCount(int minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String get musicUntilTrackEnd => 'حتى نهاية المقطع';
+
+  @override
+  String get musicStopSleepTimer => 'إيقاف المؤقّت الحالي';
+
+  @override
+  String get musicRelaxTitle => 'وضع التركيز والاسترخاء';
+
+  @override
+  String get musicRelaxNote => 'يبدأ تشغيل صوتياتك مع مؤقّت يوقفها بهدوء:';
+
+  @override
+  String get musicPresetFocusLabel => 'جلسة تركيز (25 د)';
+
+  @override
+  String get musicPresetFocus => 'جلسة تركيز';
+
+  @override
+  String get musicPresetSleepLabel => 'استماع قبل النوم (30 د)';
+
+  @override
+  String get musicPresetSleep => 'استماع قبل النوم';
+
+  @override
+  String get musicPresetReadingLabel => 'قراءة هادئة (45 د)';
+
+  @override
+  String get musicPresetReading => 'قراءة هادئة';
+
+  @override
+  String get musicShuffleContinuous => 'تشغيل عشوائي مستمر';
+
+  @override
+  String musicQueueTitle(int count) {
+    return 'قائمة التشغيل الحالية ($count)';
+  }
+
+  @override
+  String get musicClearRest => 'مسح الباقي';
+
+  @override
+  String get musicQueueHint =>
+      'اسحب المقبض لإعادة الترتيب، وإضغط على مقطع للقفز إليه.';
+
+  @override
+  String get musicQueueEmpty => 'الطابور فارغ';
+
+  @override
+  String get musicRemoveFromQueue => 'إزالة من قائمة التشغيل';
+
+  @override
+  String get musicNothingPlaying => 'لا يوجد مقطع قيد التشغيل';
+
+  @override
+  String get musicNowPlaying => 'قيد التشغيل';
+
+  @override
+  String get musicTrackInfoTooltip => 'معلومات المقطع';
+
+  @override
+  String get musicSleepAtTrackEnd => 'سيتوقف عند نهاية المقطع';
+
+  @override
+  String get musicShuffleTooltip => 'التشغيل العشوائي';
+
+  @override
+  String get musicPreviousTrack => 'المقطع السابق';
+
+  @override
+  String get musicNextTrack => 'المقطع التالي';
+
+  @override
+  String get musicRepeatTooltip => 'تكرار التشغيل';
+
+  @override
+  String get musicBack10 => 'رجوع 10 ثوانٍ';
+
+  @override
+  String get musicSpeedTooltip => 'السرعة';
+
+  @override
+  String get musicQueueTooltip => 'الطابور';
+
+  @override
+  String get musicForward10 => 'تقدّم 10 ثوانٍ';
+
+  @override
+  String musicAudioTitleCount(int count) {
+    return 'الصوتيات ($count)';
+  }
+
+  @override
+  String get musicSortTooltip => 'ترتيب';
+
+  @override
+  String get musicSortNewest => 'الأحدث إضافة';
+
+  @override
+  String get musicSortOldest => 'الأقدم إضافة';
+
+  @override
+  String get musicSortName => 'أبجدياً (أ - ي)';
+
+  @override
+  String get musicSortLongest => 'الأطول مدة';
+
+  @override
+  String get musicSortShortest => 'الأقصر مدة';
+
+  @override
+  String get musicSortMostPlayed => 'الأكثر استماعاً';
+
+  @override
+  String get musicRefreshLibrary => 'تحديث المكتبة';
+
+  @override
+  String get musicClearSelection => 'إلغاء التحديد';
+
+  @override
+  String musicSelectedCount(int count) {
+    return 'تم تحديد $count';
+  }
+
+  @override
+  String get musicSelectAll => 'تحديد الكل';
+
+  @override
+  String get musicPlaySelected => 'تشغيل المحدد';
+
+  @override
+  String get musicAddToPlaylistShort => 'إضافة لقائمة تشغيل';
+
+  @override
+  String musicSavedFilesCount(int count) {
+    return 'تم حفظ $count ملف في Music/Thalab Recordings ✓';
+  }
+
+  @override
+  String get musicAddToQueue => 'إضافة للطابور';
+
+  @override
+  String get musicSaveCopyToMusic => 'حفظ نسخة في Music';
+
+  @override
+  String get musicRecorderTitle => 'مسجل الصوت';
+
+  @override
+  String get musicRecorderSub => 'تسجيل وقص وتحرير';
+
+  @override
+  String get musicRelaxMode => 'وضع الاسترخاء';
+
+  @override
+  String get musicSleepFocusTimer => 'مؤقّت النوم والتركيز';
+
+  @override
+  String musicSearchInFolder(String folder) {
+    return 'ابحث داخل $folder...';
+  }
+
+  @override
+  String get musicSearchHint => 'ابحث بالاسم أو المجلد أو المؤدي...';
+
+  @override
+  String get musicClearSearch => 'مسح البحث';
+
+  @override
+  String musicSummaryTracks(int count) {
+    return '$count مقطع';
+  }
+
+  @override
+  String get musicShuffleAction => 'عشوائي';
+
+  @override
+  String get musicPermissionTitle => 'نحتاج إذن الوصول للصوتيات';
+
+  @override
+  String get musicPermissionSub =>
+      'اسمح للثعلب بقراءة ملفاتك الصوتية ليعرضها لك هنا.';
+
+  @override
+  String get musicGrantPermission => 'منح الإذن';
+
+  @override
+  String get musicEmptySectionTitle => 'لا توجد ملفات صوتية في هذا القسم';
+
+  @override
+  String get musicEmptySectionSub =>
+      'جرّب تغيير البحث أو إعادة فحص صوتيات الجهاز.';
+
+  @override
+  String get musicEmptyFavoritesTitle => 'لا توجد مقاطع مفضلة بعد';
+
+  @override
+  String get musicEmptyFavoritesSub =>
+      'اضغط على القلب بجانب أي مقطع ليظهر هنا.';
+
+  @override
+  String get musicEmptyPlaylistTitle => 'القائمة فارغة';
+
+  @override
+  String get musicEmptyPlaylistSub =>
+      'أضف مقاطع من قائمة الخيارات ⋮ بجانب أي مقطع.';
+
+  @override
+  String get musicEmptyRecordingsTitle => 'لا توجد تسجيلات أو مقاطع مستخرجة';
+
+  @override
+  String get musicEmptyRecordingsSub =>
+      'سجّل صوتك من \"مسجل الصوت\" أو استخرج الصوت من فيديو في المعرض.';
+
+  @override
+  String get musicRescanDevice => 'إعادة فحص صوتيات الجهاز';
+
+  @override
+  String get musicEmptyFoldersTitle => 'لا توجد مجلدات صوتية';
+
+  @override
+  String get musicEmptyFoldersSub =>
+      'المجلدات بتتكوّن تلقائياً من أماكن ملفاتك على الجهاز.';
+
+  @override
+  String musicPlaylistSemanticsFull(String semantics, String count) {
+    return '$semantics، $count';
+  }
+
+  @override
+  String musicPlaylistSemanticsUnavailable(String unavailable) {
+    return '، $unavailable';
+  }
+
+  @override
+  String musicStatsEntrySemantics(String title, String subtitle) {
+    return '$title، $subtitle';
+  }
+
+  @override
+  String get musicPlayPauseTooltip => 'تشغيل أو إيقاف مؤقت';
+
+  @override
+  String get musicClosePlayer => 'إغلاق المشغّل';
+
+  @override
+  String get musicMoreOptions => 'خيارات إضافية';
+
+  @override
+  String get moreToolHifzTitle => 'حفظي';
+
+  @override
+  String get moreToolHifzSubtitle =>
+      'حفظ مقاطع من المصحف بتسميع ذاتي وتكرار متباعد';
+
+  @override
+  String get rafiqHomeTileHifz => 'حفظي';
+
+  @override
+  String get rafiqHomeHifzDue => 'مراجعة اليوم';
+
+  @override
+  String get rafiqHomeHifzStart => 'ابدأ أول مقطع';
+
+  @override
+  String get hifzTitle => 'حفظي';
+
+  @override
+  String get hifzSubtitle =>
+      'سمّع على نفسك، وقيّم بصدق، والتكرار المتباعد يذكّرك في وقته.';
+
+  @override
+  String hifzDueToday(int count) {
+    return 'مستحق اليوم: $count';
+  }
+
+  @override
+  String hifzTotalPassages(int count) {
+    return 'المقاطع: $count';
+  }
+
+  @override
+  String hifzMastered(int count) {
+    return 'أتقنتها: $count';
+  }
+
+  @override
+  String get hifzEmptyTitle => 'لا مقاطع حفظ بعد';
+
+  @override
+  String get hifzEmptySubtitle =>
+      'أضف مقطعًا من سورة، أو اضغط آية في المصحف واختر «احفظ هذا المقطع».';
+
+  @override
+  String get hifzAdd => 'أضف مقطعًا';
+
+  @override
+  String get hifzSurah => 'السورة';
+
+  @override
+  String get hifzFromVerse => 'من آية';
+
+  @override
+  String get hifzToVerse => 'إلى آية';
+
+  @override
+  String hifzRangeError(int count) {
+    return 'النطاق غير صحيح؛ آيات هذه السورة $count.';
+  }
+
+  @override
+  String get hifzAlreadyAdded => 'هذا المقطع في خطتك أصلًا وتقدّمه محفوظ.';
+
+  @override
+  String get hifzAdded => 'أُضيف المقطع إلى خطتك.';
+
+  @override
+  String hifzPassageLabel(String name, int from, int to) {
+    return 'سورة $name، الآيات $from–$to';
+  }
+
+  @override
+  String get hifzDueNow => 'مستحق الآن';
+
+  @override
+  String hifzDueInDays(int days) {
+    return 'بعد $days يوم';
+  }
+
+  @override
+  String hifzBoxLabel(int box) {
+    return 'مستوى التثبيت $box من 5';
+  }
+
+  @override
+  String get hifzDelete => 'حذف المقطع';
+
+  @override
+  String get hifzDeleteConfirm => 'يُحذف هذا المقطع وتقدّمه من خطتك؟';
+
+  @override
+  String get hifzDeleted => 'حُذف المقطع.';
+
+  @override
+  String get hifzSessionTitle => 'تسميع ذاتي';
+
+  @override
+  String get hifzMaskFull => 'النص كاملًا';
+
+  @override
+  String get hifzMaskAlternate => 'كلمة وكلمة';
+
+  @override
+  String get hifzMaskFirst => 'أول كلمة';
+
+  @override
+  String get hifzMaskHidden => 'مخفي كله';
+
+  @override
+  String get hifzReveal => 'أظهر النص للمراجعة';
+
+  @override
+  String get hifzGradeAgain => 'أعد غدًا';
+
+  @override
+  String get hifzGradeGood => 'جيد';
+
+  @override
+  String get hifzGradeEasy => 'سهل';
+
+  @override
+  String hifzNextReview(int days) {
+    return 'المراجعة القادمة بعد $days يوم.';
+  }
+
+  @override
+  String get hifzRecordSelf => 'سمّع بصوتك في المسجل';
+
+  @override
+  String get hifzHonestyNote =>
+      'النص من مصحف التطبيق نفسه. لا تصحيح نطق هنا؛ التقييم تقييمك لنفسك.';
+
+  @override
+  String get hifzVerseAction => 'احفظ هذا المقطع';
 }

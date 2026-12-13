@@ -2,6 +2,8 @@
 // المستخرجة إلى ARB (الأساس المشترك + سجل/مركز «المزيد» + البحث
 // الشامل + الخزنة U2 + المواقيت U3 + المصحف U4 + رفيق U5 +
 // المعرض U7). أي نص
+// الشامل + الخزنة U2 + المواقيت U3 + المصحف U4 + رفيق U5:
+// هجري/رمضان/أذكار/قبلة/سبحة/رئيسية رفيق + إشعارات U6). أي نص
 // واجهة جديد يروح ARB عربي+إنجليزي معًا. الخزنة القديمة
 // (vault_screen) خارج القائمة عمدًا حتى قرار إبقائها/حذفها.
 //
@@ -67,6 +69,9 @@ const _extractedFiles = [
   'lib/features/more/more_hub_screen.dart',
   'lib/features/more/more_hub_widgets.dart',
   'lib/features/search/global_search_screen.dart',
+  // R2: حفظي موطّن من اليوم الأول.
+  'lib/features/rafiq/hifz.dart',
+  'lib/features/rafiq/hifz_screen.dart',
   // U2: الخزنة الموحّدة (شاشة + مساعدات + منتقي + نماذج/مخزن/بحث).
   'lib/features/more/vault2/vault2_screen.dart',
   'lib/features/more/vault2/vault2_helpers.dart',
@@ -113,6 +118,18 @@ const _extractedFiles = [
   'lib/features/media/media_file_info.dart',
   'lib/features/media/media_thumb_cache.dart',
   'lib/features/media/media_events.dart',
+  // G1: ورقة الألبومات الذكية وُلدت موطّنة من اليوم الأول.
+  'lib/features/media/gallery_smart_album_sheet.dart',
+  // Mu4: محطة مكتبتي وُلدت موطّنة من اليوم الأول.
+  'lib/features/music/library_radio.dart',
+  'lib/features/music/library_radio_view.dart',
+  // U6: إشعارات رفيق ومركزها (أسماء المؤذنين من كتالوج الأذان).
+  'lib/core/rafiq_notifications_service.dart',
+  'lib/features/rafiq/notifications_hub_screen.dart',
+  // U8أ: أوراق الموسيقى والاستوديو والمشغّل الكامل.
+  'lib/features/music/music_sheets.dart',
+  'lib/features/music/music_studio_screen.dart',
+  'lib/features/music/music_studio_widgets.dart',
 ];
 
 /// سلاسل عربية مسموحة حرفيًا (انظر الترويسة).
@@ -316,7 +333,7 @@ List<(int, int)> _keywordRanges(String src) {
 }
 
 void main() {
-  group('حارس العربية الصلبة في الملفات المستخرجة (U0+U1+U2+U3+U4+U5+U7)', () {
+  group('حارس العربية الصلبة في الملفات المستخرجة (U0-U8أ+R2+G1)', () {
     for (final path in _extractedFiles) {
       test(path, () {
         final src = File(path).readAsStringSync();

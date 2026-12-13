@@ -3485,6 +3485,168 @@
       }
     }
   },
+  "gallerySmartCategory": "ألبومات ذكية",
+  "gallerySmartBadge": "ذكي",
+  "gallerySmartCreate": "ألبوم ذكي جديد",
+  "gallerySmartEditTitle": "تعديل الألبوم الذكي",
+  "gallerySmartNameLabel": "اسم الألبوم",
+  "gallerySmartNameHint": "مثال: فيديوهات السفر",
+  "gallerySmartRulesTitle": "القواعد — كل قاعدة مفعّلة يجب أن تطابق",
+  "gallerySmartTypeLabel": "النوع",
+  "gallerySmartTagsLabel": "وسوم يجب أن يحملها العنصر",
+  "gallerySmartTagsHint": "وسم، وسم آخر…",
+  "gallerySmartMatchAllTags": "كل الوسوم معًا",
+  "gallerySmartMatchAnyTag": "أي وسم منها",
+  "gallerySmartFolderLabel": "المجلد يحتوي على",
+  "gallerySmartFolderHint": "مثال: Camera أو WhatsApp",
+  "gallerySmartNameContainsLabel": "اسم الملف يحتوي على",
+  "gallerySmartDateLabel": "تاريخ الإنشاء",
+  "gallerySmartDateFrom": "من {date}",
+  "@gallerySmartDateFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartDateTo": "إلى {date}",
+  "@gallerySmartDateTo": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartDatePickFrom": "اختر تاريخ البداية",
+  "gallerySmartDatePickTo": "اختر تاريخ النهاية",
+  "gallerySmartDateClear": "مسح التواريخ",
+  "gallerySmartOrientationLabel": "الاتجاه",
+  "gallerySmartMinDurationLabel": "مدة الفيديو على الأقل",
+  "gallerySmartDurationAny": "أي مدة",
+  "gallerySmartDurationSeconds": "{seconds} ثانية",
+  "@gallerySmartDurationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartDurationMinutes": "{minutes} دقيقة",
+  "@gallerySmartDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartMinSizeLabel": "دقة الصورة على الأقل",
+  "gallerySmartSizeAny": "أي دقة",
+  "gallerySmartSizeMp": "{mp} ميجابكسل",
+  "@gallerySmartSizeMp": {
+    "placeholders": {
+      "mp": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartLocationLabel": "الموقع في بيانات العنصر",
+  "gallerySmartLocationAny": "لا يهم",
+  "gallerySmartLocationWith": "فيه موقع",
+  "gallerySmartLocationWithout": "بدون موقع",
+  "gallerySmartLocationNote": "وجود الموقع فقط كما يبلّغه النظام، بلا إحداثيات أبدًا؛ وقد يحجب النظام الموقع فلا يطابق العنصر أيًّا من الخيارين.",
+  "gallerySmartSourceLabel": "المصدر",
+  "gallerySmartSourceAny": "أي مصدر",
+  "gallerySmartSourceScreenshot": "لقطات الشاشة",
+  "gallerySmartSourceThalab": "تعديلات الثعلب",
+  "gallerySmartPreview": "يطابق {count} من {loaded} عنصر محمّل",
+  "@gallerySmartPreview": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "loaded": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartNameRequired": "اكتب اسمًا للألبوم",
+  "gallerySmartRuleRequired": "فعّل قاعدة واحدة على الأقل، وإلا طابق الألبوم كل شيء",
+  "gallerySmartBackupNote": "تُحفظ القواعد (ومنها الاسم ونصوصها) في النسخة الاحتياطية لتعود على جهاز جديد؛ لا تدخل الوسائط ولا معرّفاتها ولا أي إحداثيات.",
+  "gallerySmartSaved": "حُفظ الألبوم الذكي",
+  "gallerySmartDeleted": "حُذف الألبوم الذكي «{name}» — الوسائط نفسها لم تُمس",
+  "@gallerySmartDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartDeleteTitle": "حذف الألبوم الذكي؟",
+  "gallerySmartDeleteBody": "سيُحذف تعريف «{name}» وقواعده فقط. الصور والفيديوهات تبقى كما هي.",
+  "@gallerySmartDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartEmpty": "لا ألبومات ذكية بعد.\nأنشئ ألبومًا بقواعدك — وسم ونوع وفترة مثلًا — وسيتحدّث وحده كلما أضفت وسائط تطابقه.",
+  "gallerySmartAlbumEmpty": "لا عناصر تطابق قواعد «{name}» ضمن المحمّل بعد. القواعد باقية، وسيظهر أي عنصر جديد يطابقها تلقائيًا.",
+  "@gallerySmartAlbumEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartCardSemantic": "ألبوم ذكي {name}، {count}، {rules}",
+  "@gallerySmartCardSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "rules": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartRulesCount": "{count} قاعدة",
+  "@gallerySmartRulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartEditAction": "تعديل قواعد {name}",
+  "@gallerySmartEditAction": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartDeleteAction": "حذف {name}",
+  "@gallerySmartDeleteAction": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartSectionTitle": "ألبوماتك الذكية",
+  "gallerySmartCountPartial": "{count}+ ضمن المحمّل",
+  "@gallerySmartCountPartial": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartHeaderNote": "ألبوم بقواعد صريحة منك، يتحدّث تلقائيًا — لا تصنيف تلقائي للمحتوى.",
   "navRafiq": "رفيق",
   "navGallery": "المعرض",
   "navMusic": "الموسيقى",
@@ -3920,6 +4082,8 @@
   "moreToolQiblaSubtitle": "بوصلة اتجاه القبلة",
   "moreToolQuranTitle": "ورد القرآن",
   "moreToolQuranSubtitle": "المصحف والختمة",
+  "moreToolSmartAlbumsTitle": "ألبومات ذكية",
+  "moreToolSmartAlbumsSubtitle": "ألبومات معرض بقواعدك: وسم ونوع وفترة ومفضلة",
   "moreHubSettingsTooltip": "الإعدادات والتخصيص والنسخ الاحتياطي",
   "moreHubThemeLightTooltip": "الوضع الفاتح",
   "moreHubThemeDarkTooltip": "الوضع الليلي",
@@ -5364,5 +5528,619 @@
   "galleryViewerPlaybackSpeed": "سرعة التشغيل",
   "galleryViewerLoopVideo": "تكرار الفيديو",
   "galleryViewerFillScreen": "ملء الشاشة (قص الأطراف الزائدة)",
-  "galleryViewerTouchLock": "قفل اللمس"
+  "galleryViewerTouchLock": "قفل اللمس",
+  "musicRadioTitle": "محطة مكتبتي",
+  "musicRadioEntrySub": "طابور مولّد بقواعد معلنة من مكتبتك",
+  "musicRadioIntro": "قواعد صريحة من مكتبتك وإحصاء استماعك على جهازك فقط — لا توصيات سحابية ولا «ذكاء» مخفي. اختر وضعًا وسترى قاعدته وطابوره قبل التشغيل.",
+  "musicRadioModeRediscover": "لم أسمعه منذ زمن",
+  "musicRadioModeFavorites": "مفضلتي",
+  "musicRadioModeRecentlyAdded": "أحدث ما أُضيف",
+  "musicRadioModeUnplayed": "لم أسمعه قط",
+  "musicRadioModeMostPlayed": "الأكثر استماعًا",
+  "musicRadioRuleRediscover": "مقاطع حُسبت لها استماعة، وآخرها منذ أكثر من ٣٠ يومًا أو قبل بدء تسجيل الوقت، وليست في «آخر ما استمعت إليه». الأقدم استماعًا أولًا.",
+  "musicRadioRuleFavorites": "مفضلتك فقط، الأكثر استماعًا أولًا.",
+  "musicRadioRuleRecentlyAdded": "كل مكتبتك، الأحدث إضافة أولًا.",
+  "musicRadioRuleUnplayed": "لا استماعة محسوبة ولا وقت استماع متراكم إطلاقًا، الأقدم إضافة أولًا.",
+  "musicRadioRuleMostPlayed": "مقاطع حُسبت لها استماعة، الأكثر عدًّا ثم الأطول وقت استماع أولًا.",
+  "musicRadioQueueCount": "{shown} من {eligible} مطابقة للقاعدة",
+  "@musicRadioQueueCount": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "eligible": {
+        "type": "int"
+      }
+    }
+  },
+  "musicRadioShuffle": "خلط الترتيب",
+  "musicRadioShuffleHonesty": "الخلط يعيد ترتيب نفس المقاطع المختارة بالقاعدة فقط — لا يضيف مقاطع من خارجها ولا يحذف منها، والتشغيل يتبع الترتيب المعروض نفسه.",
+  "musicRadioRegenerate": "إعادة التوليد",
+  "musicRadioPlayQueue": "تشغيل المحطة",
+  "musicRadioEmptyTitle": "لا مقاطع تطابق هذه القاعدة بعد",
+  "musicRadioEmptySub": "جرّب وضعًا آخر؛ كلما استمعت وأضفت إلى المفضلة امتلأت المحطة من مكتبتك نفسها.",
+  "musicRadioSearchResults": "نتائج البحث داخل المحطة: {count}",
+  "@musicRadioSearchResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicRadioSearchEmpty": "لا نتائج لبحثك داخل هذه المحطة",
+  "musicRadioSaveStation": "حفظ كمحطة",
+  "musicRadioStationNameHint": "اسم المحطة",
+  "musicRadioStationSaved": "حُفظت المحطة «{name}» — قاعدة تُعاد توليدها من مكتبتك، لا قائمة مجمّدة",
+  "@musicRadioStationSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioStationNameTaken": "الاسم مستخدم بالفعل",
+  "musicRadioStationCapReached": "بلغتَ حد المحطات المحفوظة — احذف محطة أولًا",
+  "musicRadioSavedStations": "محطاتي المحفوظة",
+  "musicRadioOrderShuffled": "بترتيب مخلوط",
+  "musicRadioOrderRule": "بترتيب القاعدة",
+  "musicRadioStationRule": "{mode} • {order}",
+  "@musicRadioStationRule": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioDeleteStation": "حذف المحطة {name}",
+  "@musicRadioDeleteStation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioStationDeleted": "حُذفت المحطة «{name}»",
+  "@musicRadioStationDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioFavAdd": "إضافة «{title}» إلى المفضلة",
+  "@musicRadioFavAdd": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioFavRemove": "إزالة «{title}» من المفضلة",
+  "@musicRadioFavRemove": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioTrackSemantics": "{title}، {reason}",
+  "@musicRadioTrackSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioReasonLastPlayed": "آخر استماعة محسوبة: {when}",
+  "@musicRadioReasonLastPlayed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioReasonNoTime": "سُمع قبل بدء تسجيل وقت آخر استماعة",
+  "musicRadioReasonAdded": "أُضيف: {when}",
+  "@musicRadioReasonAdded": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioReasonUnplayed": "لم تُحسب له استماعة بعد",
+  "moreToolLibraryRadioTitle": "محطة مكتبتي",
+  "moreToolLibraryRadioSubtitle": "طابور مولّد بقواعد من صوتياتك",
+  "musicRadioModeArtist": "فنان واحد",
+  "musicRadioRuleArtist": "مقاطع «{artist}» فقط، الأكثر استماعًا أولًا.",
+  "@musicRadioRuleArtist": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioPickArtist": "اختر فنانًا من مكتبتك لتوليد طابوره.",
+  "musicRadioArtistCount": "{artist} ({count})",
+  "@musicRadioArtistCount": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifDefaultName": "صديقي",
+  "notifMuezzinDefaultName": "تنبيه النظام الافتراضي",
+  "notifMuezzinDefaultNote": "نغمة إشعار قياسية",
+  "notifMuezzinHaramGeneralNote": "روحانية المسجد الحرام",
+  "notifMuezzinFajrKuwaitNote": "أذان الفجر الكويتي الهادئ",
+  "notifHijriTasuaaAshura": "تاسوعاء وعاشوراء",
+  "notifHijriAshuraDay": "يوم عاشوراء المبارك",
+  "notifHijriLastTenStart": "بداية العشر الأواخر من رمضان",
+  "notifHijriTarwiyah": "يوم التروية",
+  "notifHijriArafahFull": "يوم عرفة المبارك (صيامه يكفّر سنتين)",
+  "notifHijriWhiteDaysFull": "الأيام البيض (13–15 من الشهر الهجري)",
+  "notifChannelRafiqName": "تنبيهات رفيق الإيمانية",
+  "notifChannelRafiqDesc": "تنبيهات الأذان والأذكار والمناسبات",
+  "notifTestTitle": "رفيق — الواحة الإيمانية",
+  "notifTestBody": "أهلاً يا {name}، إشعارات رفيق تعمل الآن.",
+  "@notifTestBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifTestAdhanTitle": "تجربة الأذان المجدول",
+  "notifTestAdhanBody": "أهلاً يا {name}، الأذان يعمل بنظام الثعلب الجديد.",
+  "@notifTestAdhanBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifTestPluginTitle": "اختبار الإشعار المجدول",
+  "notifTestPluginBody": "أهلاً يا {name}، جدولة المكتبة تعمل.",
+  "@notifTestPluginBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifBeforePrayerTitle": "اقتربت صلاة {prayer} يا {name}",
+  "@notifBeforePrayerTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifBeforePrayerBody": "متبقي {minutes} دقيقة على أذان {prayer} — استعد للوضوء والصلاة.",
+  "@notifBeforePrayerBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "notifAdhanTitle": "حان الآن موعد أذان {prayer}{note}",
+  "@notifAdhanTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "notifFajrNote": " • الصلاة خير من النوم",
+  "notifAdhanBody": "أقم صلاتك يا {name} ({muezzin})",
+  "@notifAdhanBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "muezzin": {
+        "type": "String"
+      }
+    }
+  },
+  "notifIqamaTitle": "حان موعد إقامة صلاة {prayer}",
+  "@notifIqamaTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "notifIqamaBody": "أقم صلاتك يا {name} — سوِّ الصفوف وتقبّل الله طاعتك.",
+  "@notifIqamaBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifChannelPrayersName": "مواقيت الصلاة - رفيق",
+  "notifMorningTitle": "أذكار الصباح يا {name}",
+  "@notifMorningTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMorningBody": "حصّن يومك بذكر الله — افتح وِرد الصباح في رفيق",
+  "notifEveningTitle": "أذكار المساء يا {name}",
+  "@notifEveningTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifEveningBody": "أمسينا وأمسى الملك لله — موعد أذكار المساء الآن",
+  "notifSleepTitle": "أذكار النوم يا {name}",
+  "@notifSleepTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSleepBody": "اختم يومك بأذكار النوم وسورة الملك",
+  "notifWirdTitle": "وِردك القرآني اليومي يا {name}",
+  "@notifWirdTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifWirdBody": "لا تهجر القرآن اليوم — تابع تقدمك في الختمة",
+  "notifHijriTimingTomorrow": "تبدأ المناسبة غداً",
+  "notifHijriTimingToday": "اغتنم فضل اليوم",
+  "notifHijriOccasionTitle": "مناسبة إسلامية: {label}",
+  "@notifHijriOccasionTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "notifHijriBody": "تذكير من تقويم الثعلب الهجري يا {name} — {timing}.",
+  "@notifHijriBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "timing": {
+        "type": "String"
+      }
+    }
+  },
+  "notifChannelEventsName": "المناسبات الهجرية - رفيق",
+  "notifChannelAzkarName": "الأذكار اليومية - رفيق",
+  "notifChannelAzkarDesc": "تذكير بأذكار الصباح والمساء والورد",
+  "musicPlayNext": "تشغيل بعد الحالي",
+  "musicAddToQueueEnd": "إضافة لنهاية الطابور",
+  "musicRemoveFromFavorites": "إزالة من المفضلة",
+  "musicAddToFavorites": "إضافة للمفضلة",
+  "musicTrackRename": "إعادة تسمية",
+  "musicSaveCopyToRecordings": "حفظ نسخة في Music/Thalab Recordings",
+  "musicSavedCheck": "تم الحفظ ✓",
+  "musicSaveFailed": "تعذر الحفظ",
+  "musicTrackDetails": "تفاصيل المقطع",
+  "musicDeleteFromDevice": "حذف من الجهاز",
+  "musicRenameNote": "الاسم يتغير داخل الثعلب فقط، ولا يمس الملف الأصلي.",
+  "musicOriginalName": "الاسم الأصلي",
+  "musicDeleteTrackTitle": "حذف المقطع؟",
+  "musicDeleteTracksTitle": "حذف {count} مقاطع؟",
+  "@musicDeleteTracksTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicDeleteTrackBody": "سيُحذف \"{name}\" من جهازك نهائياً.",
+  "@musicDeleteTrackBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicDeleteTracksBody": "ستُحذف المقاطع المحددة من جهازك نهائياً.",
+  "musicDeletedCount": "تم حذف {count} ✓",
+  "@musicDeletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicDeleteFailed": "لم يتم الحذف (ربما رفضت الإذن)",
+  "musicInfoName": "الاسم",
+  "musicInfoDuration": "المدة",
+  "musicInfoSize": "الحجم",
+  "musicInfoFolder": "المجلد",
+  "musicInfoSource": "المصدر",
+  "musicSourceDevice": "مكتبة الجهاز",
+  "musicSourceRecording": "تسجيل الثعلب",
+  "musicSourceVideo": "مستخرج من فيديو",
+  "musicInfoAdded": "أُضيف في",
+  "musicInfoLocation": "المكان",
+  "musicSleepTimer": "مؤقّت النوم",
+  "musicSleepTimerNote": "يتوقف التشغيل بهدوء مع خفوت تدريجي في آخر 20 ثانية",
+  "musicMinutesCount": "{minutes} دقيقة",
+  "@musicMinutesCount": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "musicUntilTrackEnd": "حتى نهاية المقطع",
+  "musicStopSleepTimer": "إيقاف المؤقّت الحالي",
+  "musicRelaxTitle": "وضع التركيز والاسترخاء",
+  "musicRelaxNote": "يبدأ تشغيل صوتياتك مع مؤقّت يوقفها بهدوء:",
+  "musicPresetFocusLabel": "جلسة تركيز (25 د)",
+  "musicPresetFocus": "جلسة تركيز",
+  "musicPresetSleepLabel": "استماع قبل النوم (30 د)",
+  "musicPresetSleep": "استماع قبل النوم",
+  "musicPresetReadingLabel": "قراءة هادئة (45 د)",
+  "musicPresetReading": "قراءة هادئة",
+  "musicShuffleContinuous": "تشغيل عشوائي مستمر",
+  "musicQueueTitle": "قائمة التشغيل الحالية ({count})",
+  "@musicQueueTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicClearRest": "مسح الباقي",
+  "musicQueueHint": "اسحب المقبض لإعادة الترتيب، وإضغط على مقطع للقفز إليه.",
+  "musicQueueEmpty": "الطابور فارغ",
+  "musicRemoveFromQueue": "إزالة من قائمة التشغيل",
+  "musicNothingPlaying": "لا يوجد مقطع قيد التشغيل",
+  "musicNowPlaying": "قيد التشغيل",
+  "musicTrackInfoTooltip": "معلومات المقطع",
+  "musicSleepAtTrackEnd": "سيتوقف عند نهاية المقطع",
+  "musicShuffleTooltip": "التشغيل العشوائي",
+  "musicPreviousTrack": "المقطع السابق",
+  "musicNextTrack": "المقطع التالي",
+  "musicRepeatTooltip": "تكرار التشغيل",
+  "musicBack10": "رجوع 10 ثوانٍ",
+  "musicSpeedTooltip": "السرعة",
+  "musicQueueTooltip": "الطابور",
+  "musicForward10": "تقدّم 10 ثوانٍ",
+  "musicAudioTitleCount": "الصوتيات ({count})",
+  "@musicAudioTitleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicSortTooltip": "ترتيب",
+  "musicSortNewest": "الأحدث إضافة",
+  "musicSortOldest": "الأقدم إضافة",
+  "musicSortName": "أبجدياً (أ - ي)",
+  "musicSortLongest": "الأطول مدة",
+  "musicSortShortest": "الأقصر مدة",
+  "musicSortMostPlayed": "الأكثر استماعاً",
+  "musicRefreshLibrary": "تحديث المكتبة",
+  "musicClearSelection": "إلغاء التحديد",
+  "musicSelectedCount": "تم تحديد {count}",
+  "@musicSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicSelectAll": "تحديد الكل",
+  "musicPlaySelected": "تشغيل المحدد",
+  "musicAddToPlaylistShort": "إضافة لقائمة تشغيل",
+  "musicSavedFilesCount": "تم حفظ {count} ملف في Music/Thalab Recordings ✓",
+  "@musicSavedFilesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicAddToQueue": "إضافة للطابور",
+  "musicSaveCopyToMusic": "حفظ نسخة في Music",
+  "musicRecorderTitle": "مسجل الصوت",
+  "musicRecorderSub": "تسجيل وقص وتحرير",
+  "musicRelaxMode": "وضع الاسترخاء",
+  "musicSleepFocusTimer": "مؤقّت النوم والتركيز",
+  "musicSearchInFolder": "ابحث داخل {folder}...",
+  "@musicSearchInFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "musicSearchHint": "ابحث بالاسم أو المجلد أو المؤدي...",
+  "musicClearSearch": "مسح البحث",
+  "musicSummaryTracks": "{count} مقطع",
+  "@musicSummaryTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicShuffleAction": "عشوائي",
+  "musicPermissionTitle": "نحتاج إذن الوصول للصوتيات",
+  "musicPermissionSub": "اسمح للثعلب بقراءة ملفاتك الصوتية ليعرضها لك هنا.",
+  "musicGrantPermission": "منح الإذن",
+  "musicEmptySectionTitle": "لا توجد ملفات صوتية في هذا القسم",
+  "musicEmptySectionSub": "جرّب تغيير البحث أو إعادة فحص صوتيات الجهاز.",
+  "musicEmptyFavoritesTitle": "لا توجد مقاطع مفضلة بعد",
+  "musicEmptyFavoritesSub": "اضغط على القلب بجانب أي مقطع ليظهر هنا.",
+  "musicEmptyPlaylistTitle": "القائمة فارغة",
+  "musicEmptyPlaylistSub": "أضف مقاطع من قائمة الخيارات ⋮ بجانب أي مقطع.",
+  "musicEmptyRecordingsTitle": "لا توجد تسجيلات أو مقاطع مستخرجة",
+  "musicEmptyRecordingsSub": "سجّل صوتك من \"مسجل الصوت\" أو استخرج الصوت من فيديو في المعرض.",
+  "musicRescanDevice": "إعادة فحص صوتيات الجهاز",
+  "musicEmptyFoldersTitle": "لا توجد مجلدات صوتية",
+  "musicEmptyFoldersSub": "المجلدات بتتكوّن تلقائياً من أماكن ملفاتك على الجهاز.",
+  "musicPlaylistSemanticsFull": "{semantics}، {count}",
+  "@musicPlaylistSemanticsFull": {
+    "placeholders": {
+      "semantics": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlaylistSemanticsUnavailable": "، {unavailable}",
+  "@musicPlaylistSemanticsUnavailable": {
+    "placeholders": {
+      "unavailable": {
+        "type": "String"
+      }
+    }
+  },
+  "musicStatsEntrySemantics": "{title}، {subtitle}",
+  "@musicStatsEntrySemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "subtitle": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlayPauseTooltip": "تشغيل أو إيقاف مؤقت",
+  "musicClosePlayer": "إغلاق المشغّل",
+  "musicMoreOptions": "خيارات إضافية",
+  "moreToolHifzTitle": "حفظي",
+  "moreToolHifzSubtitle": "حفظ مقاطع من المصحف بتسميع ذاتي وتكرار متباعد",
+  "rafiqHomeTileHifz": "حفظي",
+  "rafiqHomeHifzDue": "مراجعة اليوم",
+  "rafiqHomeHifzStart": "ابدأ أول مقطع",
+  "hifzTitle": "حفظي",
+  "hifzSubtitle": "سمّع على نفسك، وقيّم بصدق، والتكرار المتباعد يذكّرك في وقته.",
+  "hifzDueToday": "مستحق اليوم: {count}",
+  "@hifzDueToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzTotalPassages": "المقاطع: {count}",
+  "@hifzTotalPassages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzMastered": "أتقنتها: {count}",
+  "@hifzMastered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzEmptyTitle": "لا مقاطع حفظ بعد",
+  "hifzEmptySubtitle": "أضف مقطعًا من سورة، أو اضغط آية في المصحف واختر «احفظ هذا المقطع».",
+  "hifzAdd": "أضف مقطعًا",
+  "hifzSurah": "السورة",
+  "hifzFromVerse": "من آية",
+  "hifzToVerse": "إلى آية",
+  "hifzRangeError": "النطاق غير صحيح؛ آيات هذه السورة {count}.",
+  "@hifzRangeError": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzAlreadyAdded": "هذا المقطع في خطتك أصلًا وتقدّمه محفوظ.",
+  "hifzAdded": "أُضيف المقطع إلى خطتك.",
+  "hifzPassageLabel": "سورة {name}، الآيات {from}–{to}",
+  "@hifzPassageLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzDueNow": "مستحق الآن",
+  "hifzDueInDays": "بعد {days} يوم",
+  "@hifzDueInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzBoxLabel": "مستوى التثبيت {box} من 5",
+  "@hifzBoxLabel": {
+    "placeholders": {
+      "box": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzDelete": "حذف المقطع",
+  "hifzDeleteConfirm": "يُحذف هذا المقطع وتقدّمه من خطتك؟",
+  "hifzDeleted": "حُذف المقطع.",
+  "hifzSessionTitle": "تسميع ذاتي",
+  "hifzMaskFull": "النص كاملًا",
+  "hifzMaskAlternate": "كلمة وكلمة",
+  "hifzMaskFirst": "أول كلمة",
+  "hifzMaskHidden": "مخفي كله",
+  "hifzReveal": "أظهر النص للمراجعة",
+  "hifzGradeAgain": "أعد غدًا",
+  "hifzGradeGood": "جيد",
+  "hifzGradeEasy": "سهل",
+  "hifzNextReview": "المراجعة القادمة بعد {days} يوم.",
+  "@hifzNextReview": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzRecordSelf": "سمّع بصوتك في المسجل",
+  "hifzHonestyNote": "النص من مصحف التطبيق نفسه. لا تصحيح نطق هنا؛ التقييم تقييمك لنفسك.",
+  "hifzVerseAction": "احفظ هذا المقطع"
 }
