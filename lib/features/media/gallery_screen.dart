@@ -26,6 +26,7 @@ import 'gallery_grid.dart';
 import 'gallery_grouping.dart';
 import 'gallery_trash.dart';
 import 'gallery_trash_screen.dart';
+import 'gallery_organize.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
@@ -75,6 +76,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Set<String> _favoriteIds = {};
   List<AssetEntity> _favAssets = [];
 
+  // الوسوم (تنظيم المستخدم؛ مفتاح جهازي مستبعد من النسخة الاحتياطية —
+  // القرار موثّق في gallery_organize.dart)
+  GalleryTags _tags = GalleryTags.empty;
+  String? _selectedTag; // null = كل الموسوم
+
   // البحث
   bool _searching = false;
   String _query = '';
@@ -102,6 +108,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Color get _textColor =>
       _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
+  // الفئات 0-6 أسماؤها العربية القديمة؛ 7-9 (وسوم/ذكريات/مكررات) موطّنة
+  // عبر _categoryLabel ولا تُقرأ من هذه القائمة.
   static final List<String> _categories = [
     'الكل',
     'الصور',
@@ -109,7 +117,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     'الألبومات',
     'المفضلة',
     'لقطات الشاشة',
-    'تعديلات الثعلب'
+    'تعديلات الثعلب',
+    '',
+    '',
+    ''
   ];
   static final List<Color> _categoryColors = [
     ThalabTheme.foxOrange,
@@ -119,6 +130,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
     Color(0xFFBE123C),
     Color(0xFF2563EB),
     ThalabTheme.foxOrange,
+    Color(0xFFB45309),
+    Color(0xFFDB2777),
+    Color(0xFF475569),
   ];
   static const List<IconData> _categoryIcons = [
     Icons.apps_rounded,
@@ -128,7 +142,17 @@ class _GalleryScreenState extends State<GalleryScreen> {
     Icons.favorite_rounded,
     Icons.screenshot_rounded,
     Icons.auto_fix_high_rounded,
+    Icons.sell_rounded,
+    Icons.history_rounded,
+    Icons.content_copy_rounded,
   ];
+
+  String _categoryLabel(AppLocalizations l10n, int idx) => switch (idx) {
+        7 => l10n.galleryTagsCategory,
+        8 => l10n.galleryMemoriesCategory,
+        9 => l10n.galleryDuplicatesCategory,
+        _ => _categories[idx],
+      };
 
   // ───────────────────────── دورة الحياة ─────────────────────────
 
@@ -204,6 +228,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     }
     final prefs = await SharedPreferences.getInstance();
     final savedFavs = (prefs.getStringList(_favKey) ?? []).toSet();
+    final savedTags = GalleryTags.decode(prefs.getString(galleryTagsPrefsKey));
     final savedCols =
         (prefs.getInt('gallery_grid_cols') ?? 3).clamp(2, 6).toInt();
     final savedSortIdx = prefs.getInt('gallery_sort_type') ?? 0;
@@ -219,6 +244,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       if (!mounted) return;
       setState(() {
         _favoriteIds = savedFavs;
+        _tags = savedTags;
         _gridColumns = savedCols;
         _sortType = GallerySort
             .values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
@@ -284,6 +310,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       if (!mounted) return;
       setState(() {
         _favoriteIds = savedFavs;
+        _tags = savedTags;
         _gridColumns = savedCols;
         _sortType = GallerySort
             .values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
@@ -327,6 +354,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       });
       if (_selectedAlbum != null) await _reloadAlbum(silent: true);
       await _loadFavAssets();
+      if (_selectedCategory >= 7) _loadEverything();
     } catch (e) {
       debugPrint('gallery load failed: $e');
       if (mounted) setState(() => _isLoading = false);
@@ -431,6 +459,131 @@ class _GalleryScreenState extends State<GalleryScreen> {
     await prefs.setStringList(_favKey, _favoriteIds.toList());
   }
 
+  /// ترجمة أصل لبيانات وصفية بلا موقع/مسار (الخصوصية بالبناء).
+  GalleryAssetMeta _assetMetaOf(AssetEntity a) => GalleryAssetMeta(
+        id: a.id,
+        title: a.title ?? '',
+        isVideo: a.type == AssetType.video,
+        created: a.createDateTime,
+        width: a.orientatedWidth,
+        height: a.orientatedHeight,
+        durationSeconds: a.type == AssetType.video ? a.duration : 0,
+      );
+
+  Future<void> _saveTags() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(galleryTagsPrefsKey, _tags.encode());
+  }
+
+  /// ورقة وسوم التحديد: شرائح تبديل للوسوم الموجودة + إدخال جديد.
+  /// التبديل فوري الحفظ؛ لا زر تأكيد يضيع عمل المستخدم إن أغلق الورقة.
+  Future<void> _showTagsSheet() async {
+    final ids = _selected.keys.toList();
+    if (ids.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    final ctrl = TextEditingController();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: _cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(ThalabRadius.sheet)),
+      ),
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (sheetCtx, setSheet) {
+          Future<void> apply(GalleryTags next) async {
+            setState(() => _tags = next);
+            setSheet(() {});
+            await _saveTags();
+          }
+
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              ThalabSpacing.xxxl,
+              ThalabSpacing.xxl,
+              ThalabSpacing.xxxl,
+              MediaQuery.of(sheetCtx).viewInsets.bottom + ThalabSpacing.xxxl,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.galleryTagsSheetTitle('${ids.length}'),
+                    style: const TextStyle(
+                        fontSize: ThalabType.title,
+                        fontWeight: ThalabType.heavy),
+                  ),
+                ),
+                const SizedBox(height: ThalabSpacing.xl),
+                if (_tags.allTags.isEmpty)
+                  Text(l10n.galleryTagsEmptySheet,
+                      style: TextStyle(color: thalabMuted(sheetCtx)))
+                else
+                  Wrap(
+                    spacing: ThalabSpacing.md,
+                    runSpacing: ThalabSpacing.md,
+                    children: [
+                      for (final entry in _tags.allTags)
+                        Semantics(
+                          label: l10n.galleryTagChipSemantics(
+                              entry.tag, '${entry.count}'),
+                          child: FilterChip(
+                            label: Text(entry.tag),
+                            selected: _tags.allHaveTag(ids, entry.tag),
+                            onSelected: (on) => apply(on
+                                ? _tags.addTags(ids, [entry.tag])
+                                : _tags.removeTag(ids, entry.tag)),
+                          ),
+                        ),
+                    ],
+                  ),
+                const SizedBox(height: ThalabSpacing.xl),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: ctrl,
+                        textInputAction: TextInputAction.done,
+                        maxLength: galleryTagMaxLength * 3,
+                        decoration: InputDecoration(
+                          hintText: l10n.galleryTagsHint,
+                          counterText: '',
+                          prefixIcon: const Icon(Icons.sell_rounded),
+                        ),
+                        onSubmitted: (_) async {
+                          final parsed = parseGalleryTagsInput(ctrl.text);
+                          if (parsed.isEmpty) return;
+                          ctrl.clear();
+                          await apply(_tags.addTags(ids, parsed));
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: ThalabSpacing.md),
+                    FilledButton(
+                      onPressed: () async {
+                        final parsed = parseGalleryTagsInput(ctrl.text);
+                        if (parsed.isEmpty) return;
+                        ctrl.clear();
+                        await apply(_tags.addTags(ids, parsed));
+                      },
+                      child: Text(l10n.galleryTagsAdd),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    ctrl.dispose();
+    if (mounted) _snack(l10n.galleryTagsSaved);
+  }
+
   // ───────────────────────── القوائم المعروضة ─────────────────────────
 
   bool get _inAlbumView => _selectedCategory == 3 && _selectedAlbum != null;
@@ -480,18 +633,50 @@ class _GalleryScreenState extends State<GalleryScreen> {
               .where((a) => (a.title ?? '').startsWith('Thalab_'))
               .toList();
           break;
+        case 7:
+          final ids =
+              _selectedTag == null ? null : _tags.assetIdsForTag(_selectedTag!);
+          base = _allAssets
+              .where((a) => ids == null
+                  ? _tags.tagsFor(a.id).isNotEmpty
+                  : ids.contains(a.id))
+              .toList();
+          break;
+        case 8:
+          final ids = galleryMemoriesOnThisDay(
+            _allAssets.map(_assetMetaOf).toList(),
+            today: DateTime.now(),
+          ).map((m) => m.id).toSet();
+          base = _allAssets.where((a) => ids.contains(a.id)).toList();
+          break;
+        case 9:
+          final ids = findGalleryDuplicates(
+            _allAssets.map(_assetMetaOf).toList(),
+          ).expand((g) => g.items).map((m) => m.id).toSet();
+          base = _allAssets.where((a) => ids.contains(a.id)).toList();
+          break;
         default:
           base = List<AssetEntity>.from(_allAssets);
       }
     }
-    // البحث أبعد من اسم الملف: مجلد/شهر/نوع/أبعاد/مفضلة + فلاتر سريعة
-    return applyGallery(
+    // البحث أبعد من اسم الملف: مجلد/شهر/نوع/أبعاد/مفضلة + فلاتر سريعة،
+    // ووسوم المستخدم تطابق أيضًا حتى لو لم يطابق اسم الملف.
+    final result = applyGallery(
       base,
       _metaOf,
       query: _searching ? _query : '',
       filter: _searching ? _filter : const GalleryFilter(),
       sort: _sortType,
     );
+    if (!_searching || _query.trim().isEmpty) return result;
+    final q = galleryTagKey(_query.trim());
+    final seen = result.map((a) => a.id).toSet();
+    return [
+      ...result,
+      ...base.where((a) =>
+          !seen.contains(a.id) &&
+          _tags.tagsFor(a.id).any((t) => galleryTagKey(t).contains(q))),
+    ];
   }
 
   // ───────────────────────── التحديد والإجراءات ─────────────────────────
@@ -704,6 +889,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
         .where((a) => outcome.doneIds.contains(a.id))
         .map((a) => TrashRecord.fromAsset(a, now))
         .toList());
+    _tags = _tags.forgetAssets(outcome.doneIds);
+    await _saveTags();
     _applyRemovedFromGallery(outcome);
     _snack(outcome.allDone
         ? l10n.galleryTrashedDone(outcome.done)
@@ -1011,6 +1198,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
             onPressed: _toggleFavoriteSelected,
           ),
           IconButton(
+            tooltip: AppLocalizations.of(context).galleryTagsAction,
+            icon: Icon(Icons.sell_rounded, color: ThalabTheme.foxOrange),
+            onPressed: _showTagsSheet,
+          ),
+          IconButton(
             tooltip: 'مشاركة المحدد',
             icon: Icon(Icons.share_rounded, color: ThalabTheme.foxOrange),
             onPressed: _shareSelected,
@@ -1236,7 +1428,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
     final grouped = !showAlbums &&
         list.isNotEmpty &&
         !_flatSort &&
-        _grouping != GalleryGrouping.none;
+        _grouping != GalleryGrouping.none &&
+        _selectedCategory != 9;
     final groups = grouped
         ? groupGalleryIndices(
             list.map((a) => a.createDateTime).toList(),
@@ -1277,6 +1470,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
               ),
               if (_searching && !showAlbums)
                 SliverToBoxAdapter(child: _filterBar(list.length)),
+              if (!_inAlbumView && !_searching && _selectedCategory >= 7)
+                SliverToBoxAdapter(child: _organizeHeader(list)),
               if (showAlbums)
                 _albumsSliver()
               else if (list.isEmpty)
@@ -1336,8 +1531,99 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   bool get _hasMoreToLoad {
     if (_selectedCategory == 4) return false;
+    // 7-9 تُحمَّل كاملة عند الدخول؛ مؤشر «المزيد» هنا كان سيكذب.
+    if (_selectedCategory >= 7 && !_inAlbumView) {
+      return _allAssets.length < _allTotal;
+    }
     if (_inAlbumView) return _albumAssets.length < _albumTotal;
     return _allAssets.length < _allTotal;
+  }
+
+  /// رأس أقسام التنظيم: شرائح الوسوم (7)، عنوان الذكريات (8)،
+  /// عدد المكررات وحدود كشفها الصادقة (9).
+  Widget _organizeHeader(List<AssetEntity> list) {
+    final l10n = AppLocalizations.of(context);
+    if (_selectedCategory == 7) {
+      final tags = _tags.allTags;
+      if (tags.isEmpty) return const SizedBox.shrink();
+      Widget chip(String label, bool selected, VoidCallback onTap,
+              {String? semantics}) =>
+          Semantics(
+            label: semantics,
+            button: true,
+            selected: selected,
+            child: AnimatedContainer(
+              duration: ThalabMotion.effective(context, ThalabMotion.press),
+              curve: ThalabMotion.enter,
+              child: ChoiceChip(
+                label: Text(label),
+                selected: selected,
+                onSelected: (_) => onTap(),
+              ),
+            ),
+          );
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(
+            ThalabSpacing.xxxl, ThalabSpacing.md, ThalabSpacing.xxxl, 0),
+        child: Row(
+          children: [
+            chip(l10n.galleryTagsAll, _selectedTag == null,
+                () => setState(() => _selectedTag = null)),
+            for (final entry in tags) ...[
+              const SizedBox(width: ThalabSpacing.md),
+              chip(
+                '${entry.tag} (${entry.count})',
+                _selectedTag != null &&
+                    galleryTagKey(_selectedTag!) == galleryTagKey(entry.tag),
+                () => setState(() => _selectedTag = entry.tag),
+                semantics:
+                    l10n.galleryTagChipSemantics(entry.tag, '${entry.count}'),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
+    final String title;
+    final String? note;
+    if (_selectedCategory == 8) {
+      title = l10n.galleryMemoriesHeader('${list.length}');
+      note = list.isEmpty
+          ? null
+          : l10n.galleryMemoryYearsAgo(
+              '${galleryMemoryYearsAgo(list.map((a) => a.createDateTime).reduce((x, y) => x.isBefore(y) ? x : y), DateTime.now())}');
+    } else {
+      final groups =
+          findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList());
+      title =
+          l10n.galleryDuplicatesHeader('${groups.length}', '${list.length}');
+      note = l10n.galleryDuplicatesNote;
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          ThalabSpacing.xxxl, ThalabSpacing.md, ThalabSpacing.xxxl, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            liveRegion: true,
+            child: Text(title,
+                style: const TextStyle(
+                    fontSize: ThalabType.bodyLg, fontWeight: ThalabType.heavy)),
+          ),
+          if (note != null) ...[
+            const SizedBox(height: ThalabSpacing.xs),
+            Text(note,
+                style: TextStyle(
+                    color: thalabMuted(context),
+                    fontSize: ThalabType.captionLg,
+                    height: 1.5)),
+          ],
+        ],
+      ),
+    );
   }
 
   Widget _limitedBanner() {
@@ -1427,6 +1713,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
     if (idx == 4) _loadFavAssets();
+    // الوسوم/الذكريات/المكررات تحتاج المكتبة كلها لا أول صفحة فقط،
+    // وإلا بدت النتائج ناقصة بصمت (نفس قرار البحث).
+    if (idx >= 7) _loadEverything();
   }
 
   Widget _categoryBar() {
@@ -1442,7 +1731,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
           behavior: HitTestBehavior.opaque,
           onTap: () => _goCategory(idx),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: ThalabMotion.effective(context, ThalabMotion.press),
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               gradient: selected
@@ -1469,7 +1758,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                     size: 18, color: selected ? Colors.white : color),
                 const SizedBox(width: 6),
                 Text(
-                  _categories[idx],
+                  _categoryLabel(AppLocalizations.of(context), idx),
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
@@ -1613,6 +1902,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
     } else if (_selectedCategory == 4) {
       msg =
           'لا توجد صور أو فيديوهات في المفضلة بعد 💛\nاضغط النجمة داخل أي صورة لإضافتها';
+    } else if (_selectedCategory == 7) {
+      final l10n = AppLocalizations.of(context);
+      msg = _selectedTag == null
+          ? l10n.galleryTagsEmpty
+          : l10n.galleryTagsEmptyForTag(_selectedTag!);
+    } else if (_selectedCategory == 8) {
+      msg = AppLocalizations.of(context).galleryMemoriesEmpty;
+    } else if (_selectedCategory == 9) {
+      msg = AppLocalizations.of(context).galleryDuplicatesEmpty;
     } else {
       msg = 'لا توجد وسائط في هذا القسم';
     }

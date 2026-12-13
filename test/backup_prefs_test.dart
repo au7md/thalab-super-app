@@ -24,6 +24,9 @@ void main() {
     expect(isBackupSecretKey('prayer_notif_fajr_before'), isFalse);
     expect(isBackupSecretKey('adhan_follow_ringer'), isFalse);
     expect(isBackupSecretKey('notif_master_enabled'), isFalse);
+    // وسوم المعرض: معرّفات MediaStore جهازية ونص حر قد يكون حساسًا —
+    // قرار الاستبعاد موثّق في gallery_organize.dart
+    expect(isBackupSecretKey('gallery_asset_tags_json'), isTrue);
     // إعدادات عادية لازم تعدّي — ومنها مفاتيح thalab_*_json الشرعية
     expect(isBackupSecretKey('thalab_habits_v2_json'), isFalse);
     expect(isBackupSecretKey('thalab_habit_history_json'), isFalse);
@@ -52,6 +55,7 @@ void main() {
       'notif_last_error': '[2026-01-01] adhan: failed',
       'last_audio_path': '/storage/emulated/0/Music/track.mp3',
       'exact_alarm_asked_v1': true,
+      'gallery_asset_tags_json': '{"42":["عائلة"]}',
     });
     final prefs = await SharedPreferences.getInstance();
     final snap = backupSnapshotPrefs(prefs);
@@ -73,6 +77,7 @@ void main() {
     expect(snap.containsKey('notif_last_error'), isFalse);
     expect(snap.containsKey('last_audio_path'), isFalse);
     expect(snap.containsKey('exact_alarm_asked_v1'), isFalse);
+    expect(snap.containsKey('gallery_asset_tags_json'), isFalse);
   });
 
   test('الاسترجاع بيرجّع القيم ويرفض المفاتيح السرّية', () async {
@@ -94,6 +99,8 @@ void main() {
       'notif_last_error': 'foreign-error',
       'last_audio_path': '/foreign/path/track.mp3',
       'exact_alarm_asked_v1': true,
+      // وسوم جهاز آخر بمعرّفات لا معنى لها هنا: تتجاهل ولا تكتب فوق الحالي
+      'gallery_asset_tags_json': '{"99":["غريب"]}',
     });
     expect(applied, 5);
     expect(prefs.getString('prayer_muezzin_isha'), 'nasser_qatami');
@@ -108,6 +115,7 @@ void main() {
     expect(prefs.getString('notif_last_error'), isNull);
     expect(prefs.getString('last_audio_path'), isNull);
     expect(prefs.getBool('exact_alarm_asked_v1'), isNull);
+    expect(prefs.getString('gallery_asset_tags_json'), isNull);
   });
 
   test('دورة كاملة: تصدير ثم استرجاع بيرجّع نفس القيم', () async {

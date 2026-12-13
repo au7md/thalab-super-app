@@ -8975,6 +8975,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مراجعة اللغة والمظهر والأذونات دون حذف أي بيانات'**
   String get settingsReplayOnboardingSub;
+
+  /// No description provided for @galleryTagsCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوسوم'**
+  String get galleryTagsCategory;
+
+  /// No description provided for @galleryMemoriesCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكريات'**
+  String get galleryMemoriesCategory;
+
+  /// No description provided for @galleryDuplicatesCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكررات محتملة'**
+  String get galleryDuplicatesCategory;
+
+  /// No description provided for @galleryTagsAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسوم المحدد'**
+  String get galleryTagsAction;
+
+  /// No description provided for @galleryTagsSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسوم {count} عنصر'**
+  String galleryTagsSheetTitle(String count);
+
+  /// No description provided for @galleryTagsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسم جديد… افصل بفاصلة لعدة وسوم'**
+  String get galleryTagsHint;
+
+  /// No description provided for @galleryTagsAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get galleryTagsAdd;
+
+  /// No description provided for @galleryTagsEmptySheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا وسوم بعد — اكتب أول وسم لتنظيم صورك.'**
+  String get galleryTagsEmptySheet;
+
+  /// No description provided for @galleryTagsSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت الوسوم'**
+  String get galleryTagsSaved;
+
+  /// No description provided for @galleryTagsAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الموسوم'**
+  String get galleryTagsAll;
+
+  /// No description provided for @galleryTagsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا عناصر موسومة بعد.\nحدّد صورًا واضغط أيقونة الوسم لإضافة وسومك.'**
+  String get galleryTagsEmpty;
+
+  /// No description provided for @galleryTagsEmptyForTag.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا عناصر تحمل وسم «{tag}» ضمن المحمّل.'**
+  String galleryTagsEmptyForTag(String tag);
+
+  /// No description provided for @galleryTagChipSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسم {tag}، {count} عنصر'**
+  String galleryTagChipSemantics(String tag, String count);
+
+  /// No description provided for @galleryMemoriesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا ذكريات في مثل هذا اليوم من سنوات سابقة.'**
+  String get galleryMemoriesEmpty;
+
+  /// No description provided for @galleryMemoriesHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'في مثل هذا اليوم — {count} عنصر من سنوات سابقة'**
+  String galleryMemoriesHeader(String count);
+
+  /// No description provided for @galleryMemoryYearsAgo.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل {years} سنة'**
+  String galleryMemoryYearsAgo(String years);
+
+  /// No description provided for @galleryDuplicatesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مكررات محتملة ضمن المحمّل — مكتبتك نظيفة على الأرجح.'**
+  String get galleryDuplicatesEmpty;
+
+  /// No description provided for @galleryDuplicatesHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'{groups} مجموعة مكررات محتملة ({count} عنصر)'**
+  String galleryDuplicatesHeader(String groups, String count);
+
+  /// No description provided for @galleryDuplicatesNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا قراءة محتوى الملفات وبلا موقع — راجع بنفسك قبل أي حذف، ولا حذف تلقائي أبدًا.'**
+  String get galleryDuplicatesNote;
 }
 
 class _AppLocalizationsDelegate
