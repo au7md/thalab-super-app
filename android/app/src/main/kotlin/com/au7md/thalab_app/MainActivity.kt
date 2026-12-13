@@ -170,8 +170,30 @@ class MainActivity : FlutterFragmentActivity() {
                     result.success(true)
                 }
                 "openExternalUrl" -> {
-                    val url = call.argument<String>("url") ?: ""
-                    try {
+                    // قائمة سماح مغلقة على الناحية الأصلية كمان (دفاع
+                    // ثانٍ بعد بوابة Dart): أي رابط غير الأربعة المعلنة
+                    // حرفيًا بيترفض هنا ومش بيوصل لـACTION_VIEW أبدًا.
+                    val url = call.argument<String>("url")
+                        ?.takeIf { ExternalLinkPolicy.isAllowed(it) }
+                    if (url == null) {
+                        result.success(false)
+                    } else try {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(intent)
+                        result.success(true)
+                    } catch (_: Exception) {
+                        result.success(false)
+                    }
+                }
+                "openUserConfirmedUrl" -> {
+                    // محتوى QR أكّده المستخدم صراحةً بعد تصنيف Dart:
+                    // مخططات آمنة فقط على الناحية الأصلية كمان.
+                    val url = call.argument<String>("url")
+                        ?.takeIf { ExternalLinkPolicy.isUserConfirmedAllowed(it) }
+                    if (url == null) {
+                        result.success(false)
+                    } else try {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         startActivity(intent)

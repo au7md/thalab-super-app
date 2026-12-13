@@ -45,6 +45,12 @@ void main() {
     expect(textOf('صور صفحات المصحف'), contains('CC BY 4.0'));
     expect(textOf('صور صفحات المصحف'), contains('quran.ws'));
     expect(textOf('أصوات الأجواء'), contains('Pixabay'));
+    // الصدق في الحقوق: لا رخصة مخترعة للأذان أو أصوات الأجواء،
+    // والحالة غير الموثقة معلنة ومرجعها NOTICE.
+    expect(textOf('تسجيلات الأذان'), contains('غير موثّقة'));
+    expect(textOf('تسجيلات الأذان'), contains('NOTICE'));
+    expect(textOf('أصوات الأجواء'), contains('غير موثّقة'));
+    expect(textOf('أصوات الأجواء'), contains('NOTICE'));
   });
 
   testWidgets('الزر يفتح LicensePage باسم التطبيق', (t) async {

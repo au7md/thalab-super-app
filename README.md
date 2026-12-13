@@ -118,7 +118,7 @@ flutter build apk --release
 
 ## الترخيص
 
-حقوق محفوظة — انظر [LICENSE](LICENSE).
+حقوق محفوظة — انظر [LICENSE](LICENSE). حقوق المحتوى الصوتي من طرف ثالث (تسجيلات الأذان وأصوات الأجواء) موثّقة بحالتها في [NOTICE.md](NOTICE.md).
 
 ---
 
