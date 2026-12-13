@@ -1232,5 +1232,69 @@
         "type": "String"
       }
     }
-  }
+  },
+  "locSheetTitle": "تحديد موقع المواقيت",
+  "locCurrentLabel": "الموقع الحالي: {label}",
+  "@locCurrentLabel": {
+    "description": "إفصاح الموقع الحالي داخل ورقة اختيار الموقع",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "locSourceGps": "المصدر: GPS مباشر",
+  "locSourceManual": "المصدر: مدينة مختارة يدويًا (أوفلاين)",
+  "locSourceFallback": "لا موقع محفوظ بعد — المواقيت الآن على القاهرة الافتراضية",
+  "locUseGps": "تحديد موقعي تلقائيًا عبر GPS",
+  "locGpsWorking": "جارٍ تحديد موقعك…",
+  "locGpsServiceOff": "خدمة الموقع غير مفعّلة على الجهاز — فعّلها أو اختر مدينتك من القائمة",
+  "locGpsDenied": "تم رفض إذن الموقع — اختر مدينتك يدويًا أو اسمح بالإذن وحاول مجددًا",
+  "locGpsDeniedForever": "إذن الموقع مرفوض نهائيًا — اسمح به من إعدادات التطبيق أو اختر مدينتك يدويًا",
+  "locGpsFailed": "تعذّر التحديد التلقائي حاليًا — أبقينا موقعك كما هو، جرّب مجددًا أو اختر مدينتك",
+  "locOpenLocationSettings": "فتح إعدادات الموقع",
+  "locOpenAppSettings": "فتح إعدادات التطبيق",
+  "locSearchHint": "ابحث عن محافظتك أو مدينتك (بدون إنترنت)…",
+  "locSearchClear": "مسح البحث",
+  "locSavedPlaces": "أماكني المحفوظة",
+  "locSaveCurrent": "حفظ موقعي الحالي في أماكني",
+  "locPlacesFull": "وصلت للحد الأقصى للأماكن المحفوظة — احذف مكانًا أولًا",
+  "locStarAdd": "حفظ {name} في أماكني",
+  "@locStarAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locStarRemove": "إزالة {name} من أماكني",
+  "@locStarRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "locSavedFromGps": "نقطة GPS محفوظة",
+  "locSavedFromCity": "مدينة محفوظة",
+  "locOfflineCoords": "إحداثيات محفوظة أوفلاين ({lat}, {lng})",
+  "@locOfflineCoords": {
+    "placeholders": {
+      "lat": {
+        "type": "String"
+      },
+      "lng": {
+        "type": "String"
+      }
+    }
+  },
+  "locEmptyTitle": "لا نتائج عن «{query}»",
+  "@locEmptyTitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "locEmptySubtitle": "القائمة الأوفلاين محدودة بمحافظات مصر ومدن عربية مختارة — جرّب GPS أو كتابة أقصر"
 }

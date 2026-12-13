@@ -50,7 +50,8 @@ void main() {
     expect(snap['prayer_muezzin_fajr'], 'haram');
     expect(snap['prayer_method_override'], 'ummalqura');
     expect(snap['prayer_offset_fajr'], 3);
-    expect(snap['saved_lat'], closeTo(30.0444, 0.0001));
+    // إحداثيات الموقع تُدوَّر لثلاث خانات في النسخة (خصوصية GPS)
+    expect(snap['saved_lat'], closeTo(30.044, 0.0001));
     expect(snap['notif_master_enabled'], true);
     expect(snap['quran_bookmarks'], ['2:255', '18:10']);
     expect(snap.containsKey('vault_pin_hash_v2'), isFalse);

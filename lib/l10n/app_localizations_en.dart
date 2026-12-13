@@ -1839,4 +1839,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String musicPlaylistCardSemantics(String name) {
     return 'Playlist $name';
   }
+
+  @override
+  String get locSheetTitle => 'Set prayer location';
+
+  @override
+  String locCurrentLabel(String label) {
+    return 'Current location: $label';
+  }
+
+  @override
+  String get locSourceGps => 'Source: live GPS';
+
+  @override
+  String get locSourceManual => 'Source: manually chosen city (offline)';
+
+  @override
+  String get locSourceFallback =>
+      'No saved location yet — times currently use default Cairo';
+
+  @override
+  String get locUseGps => 'Detect my location via GPS';
+
+  @override
+  String get locGpsWorking => 'Detecting your location…';
+
+  @override
+  String get locGpsServiceOff =>
+      'Location service is off on this device — turn it on or pick your city from the list';
+
+  @override
+  String get locGpsDenied =>
+      'Location permission denied — pick your city manually or allow permission and retry';
+
+  @override
+  String get locGpsDeniedForever =>
+      'Location permission is permanently denied — allow it in app settings or pick your city manually';
+
+  @override
+  String get locGpsFailed =>
+      'Automatic detection failed for now — your location is unchanged; retry or pick your city';
+
+  @override
+  String get locOpenLocationSettings => 'Open location settings';
+
+  @override
+  String get locOpenAppSettings => 'Open app settings';
+
+  @override
+  String get locSearchHint => 'Search your governorate or city (offline)…';
+
+  @override
+  String get locSearchClear => 'Clear search';
+
+  @override
+  String get locSavedPlaces => 'My saved places';
+
+  @override
+  String get locSaveCurrent => 'Save my current location to my places';
+
+  @override
+  String get locPlacesFull => 'Saved places are full — remove one first';
+
+  @override
+  String locStarAdd(String name) {
+    return 'Save $name to my places';
+  }
+
+  @override
+  String locStarRemove(String name) {
+    return 'Remove $name from my places';
+  }
+
+  @override
+  String get locSavedFromGps => 'Saved GPS point';
+
+  @override
+  String get locSavedFromCity => 'Saved city';
+
+  @override
+  String locOfflineCoords(String lat, String lng) {
+    return 'Offline saved coordinates ($lat, $lng)';
+  }
+
+  @override
+  String locEmptyTitle(String query) {
+    return 'No results for “$query”';
+  }
+
+  @override
+  String get locEmptySubtitle =>
+      'The offline list covers Egypt\'s governorates and selected Arab cities — try GPS or a shorter spelling';
 }

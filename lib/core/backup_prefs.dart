@@ -118,7 +118,10 @@ Object? sanitizeAudioBackupValue(String key, Object? value) {
     final out = <String, List<String>>{};
     for (final e in decoded.entries) {
       final ids = e.value is List
-          ? (e.value as List).map((v) => '$v').where((id) => !_isPathLikeId(id)).toList()
+          ? (e.value as List)
+              .map((v) => '$v')
+              .where((id) => !_isPathLikeId(id))
+              .toList()
           : <String>[];
       out['${e.key}'] = ids;
     }
@@ -145,12 +148,25 @@ bool isBackupSecretKey(String key) {
   return false;
 }
 
+/// مفاتيح إحداثيات الموقع: تدخل النسخة (حتى يرجع موقع المواقيت على
+/// جهاز جديد) لكن مدوّرة لثلاث خانات عشرية (~110م) — إحداثيات GPS
+/// الدقيقة عنوان بيت تقريبًا، ولا مكان لها في ملف نصي غير مشفّر،
+/// والتدوير لا يغيّر مواقيت الصلاة عمليًا. الأماكن المحفوظة
+/// (saved_places_v1) بيانات مستخدم صريحة ومدوّرة أصلًا عند الحفظ،
+/// فتدخل النسخة كما هي مثل «آياتي».
+const Set<String> _roundedCoordKeys = <String>{'saved_lat', 'saved_lng'};
+
+double _roundCoord3(double v) => (v * 1000).round() / 1000;
+
 /// يلتقط كل إعدادات التطبيق القابلة للنسخ.
 Map<String, dynamic> backupSnapshotPrefs(SharedPreferences prefs) {
   final out = <String, dynamic>{};
   for (final key in prefs.getKeys()) {
     if (isBackupSecretKey(key)) continue;
-    final v = sanitizeAudioBackupValue(key, prefs.get(key));
+    var v = sanitizeAudioBackupValue(key, prefs.get(key));
+    if (_roundedCoordKeys.contains(key) && v is double) {
+      v = _roundCoord3(v);
+    }
     // الأنواع اللي JSON بيعرفها زي ما هي.
     if (v is String || v is bool || v is int || v is double) {
       out[key] = v;
@@ -178,7 +194,9 @@ Future<int> restoreBackupPrefs(
       } else if (v is int) {
         await prefs.setInt(key, v);
       } else if (v is double) {
-        await prefs.setDouble(key, v);
+        // نسخة قديمة قد تحمل إحداثيات دقيقة — تُدوَّر عند الاستيراد أيضًا.
+        await prefs.setDouble(
+            key, _roundedCoordKeys.contains(key) ? _roundCoord3(v) : v);
       } else if (v is List) {
         await prefs.setStringList(key, v.map((e) => '$e').toList());
       } else {
