@@ -1540,6 +1540,186 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يُنشأ الرمز على جهازك بالكامل، بلا إنترنت وبلا إرسال أي بيانات.'**
   String get qrLocalNote;
+
+  /// No description provided for @qiblaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتجاه القبلة'**
+  String get qiblaTitle;
+
+  /// No description provided for @qiblaPickCityOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار المدينة أوفلاين'**
+  String get qiblaPickCityOffline;
+
+  /// No description provided for @qiblaPickCityOfflineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار المدينة أوفلاين للقبلة'**
+  String get qiblaPickCityOfflineTitle;
+
+  /// No description provided for @qiblaRefreshGps.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث الموقع (GPS)'**
+  String get qiblaRefreshGps;
+
+  /// No description provided for @qiblaEnableGps.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تفعيل الموقع (GPS) أو اختيار مدينتك من القائمة'**
+  String get qiblaEnableGps;
+
+  /// No description provided for @qiblaSavedLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقعك المحفوظ'**
+  String get qiblaSavedLocation;
+
+  /// No description provided for @qiblaCurrentLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقعك الحالي ({coords})'**
+  String qiblaCurrentLocation(String coords);
+
+  /// No description provided for @qiblaAngleFromNorth.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاوية القبلة: {angle}° من الشمال ({direction})'**
+  String qiblaAngleFromNorth(String angle, String direction);
+
+  /// No description provided for @qiblaAligned.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت الآن باتجاه الكعبة المشرفة تماماً ✓'**
+  String get qiblaAligned;
+
+  /// No description provided for @qiblaTurnRight.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدِر الهاتف لليمين بمقدار {degrees}°'**
+  String qiblaTurnRight(String degrees);
+
+  /// No description provided for @qiblaTurnLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدِر الهاتف لليسار بمقدار {degrees}°'**
+  String qiblaTurnLeft(String degrees);
+
+  /// No description provided for @qiblaAngleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاوية القبلة'**
+  String get qiblaAngleLabel;
+
+  /// No description provided for @qiblaDistanceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة للكعبة'**
+  String get qiblaDistanceLabel;
+
+  /// No description provided for @qiblaDistanceKm.
+  ///
+  /// In ar, this message translates to:
+  /// **'{km} كم'**
+  String qiblaDistanceKm(String km);
+
+  /// No description provided for @qiblaLowAccuracy.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة الحساس المغناطيسي منخفضة؛ حرّك الهاتف في الهواء على شكل رقم 8 لمعايرة البوصلة.'**
+  String get qiblaLowAccuracy;
+
+  /// No description provided for @qiblaAccuracyLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة البوصلة ±{degrees}°'**
+  String qiblaAccuracyLabel(String degrees);
+
+  /// No description provided for @qiblaHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع الهاتف أفقياً بعيداً عن المعادن وأدِره حتى ينطبق رمز الكعبة مع المؤشر العلوي ويهتز الهاتف'**
+  String get qiblaHint;
+
+  /// No description provided for @qiblaNoCompassTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بوصلة متاحة'**
+  String get qiblaNoCompassTitle;
+
+  /// No description provided for @qiblaNoCompassBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك لا يرسل قراءة بوصلة، فلا يمكن تتبّع دوران الهاتف. اتجاه القبلة من موقعك هو {angle}° من الشمال، أي نحو {direction}. حدّد الشمال ببوصلة خارجية أو بمعلم معروف، ثم أدِر بمقدار الزاوية باتجاه عقارب الساعة.'**
+  String qiblaNoCompassBody(String angle, String direction);
+
+  /// No description provided for @qiblaCalibrateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'معايرة البوصلة'**
+  String get qiblaCalibrateTitle;
+
+  /// No description provided for @qiblaCalibrateBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا بدا الاتجاه غير مستقر: ابتعد عن المعادن والمغناطيس والأجهزة الكهربائية، وحرّك الهاتف في الهواء على شكل رقم 8 عدة مرات، ثم ضعه أفقياً وانتظر ثبات القراءة.'**
+  String get qiblaCalibrateBody;
+
+  /// No description provided for @qiblaDirN.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشمال'**
+  String get qiblaDirN;
+
+  /// No description provided for @qiblaDirNE.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشمال الشرقي'**
+  String get qiblaDirNE;
+
+  /// No description provided for @qiblaDirE.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشرق'**
+  String get qiblaDirE;
+
+  /// No description provided for @qiblaDirSE.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنوب الشرقي'**
+  String get qiblaDirSE;
+
+  /// No description provided for @qiblaDirS.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنوب'**
+  String get qiblaDirS;
+
+  /// No description provided for @qiblaDirSW.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنوب الغربي'**
+  String get qiblaDirSW;
+
+  /// No description provided for @qiblaDirW.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغرب'**
+  String get qiblaDirW;
+
+  /// No description provided for @qiblaDirNW.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشمال الغربي'**
+  String get qiblaDirNW;
+
+  /// No description provided for @qiblaDialSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'بوصلة القبلة: زاوية القبلة {angle} درجة نحو {direction}'**
+  String qiblaDialSemantics(String angle, String direction);
 }
 
 class _AppLocalizationsDelegate

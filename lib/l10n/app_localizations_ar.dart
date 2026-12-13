@@ -789,4 +789,114 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get qrLocalNote =>
       'يُنشأ الرمز على جهازك بالكامل، بلا إنترنت وبلا إرسال أي بيانات.';
+
+  @override
+  String get qiblaTitle => 'اتجاه القبلة';
+
+  @override
+  String get qiblaPickCityOffline => 'اختيار المدينة أوفلاين';
+
+  @override
+  String get qiblaPickCityOfflineTitle => 'اختيار المدينة أوفلاين للقبلة';
+
+  @override
+  String get qiblaRefreshGps => 'تحديث الموقع (GPS)';
+
+  @override
+  String get qiblaEnableGps =>
+      'يرجى تفعيل الموقع (GPS) أو اختيار مدينتك من القائمة';
+
+  @override
+  String get qiblaSavedLocation => 'موقعك المحفوظ';
+
+  @override
+  String qiblaCurrentLocation(String coords) {
+    return 'موقعك الحالي ($coords)';
+  }
+
+  @override
+  String qiblaAngleFromNorth(String angle, String direction) {
+    return 'زاوية القبلة: $angle° من الشمال ($direction)';
+  }
+
+  @override
+  String get qiblaAligned => 'أنت الآن باتجاه الكعبة المشرفة تماماً ✓';
+
+  @override
+  String qiblaTurnRight(String degrees) {
+    return 'أدِر الهاتف لليمين بمقدار $degrees°';
+  }
+
+  @override
+  String qiblaTurnLeft(String degrees) {
+    return 'أدِر الهاتف لليسار بمقدار $degrees°';
+  }
+
+  @override
+  String get qiblaAngleLabel => 'زاوية القبلة';
+
+  @override
+  String get qiblaDistanceLabel => 'المسافة للكعبة';
+
+  @override
+  String qiblaDistanceKm(String km) {
+    return '$km كم';
+  }
+
+  @override
+  String get qiblaLowAccuracy =>
+      'دقة الحساس المغناطيسي منخفضة؛ حرّك الهاتف في الهواء على شكل رقم 8 لمعايرة البوصلة.';
+
+  @override
+  String qiblaAccuracyLabel(String degrees) {
+    return 'دقة البوصلة ±$degrees°';
+  }
+
+  @override
+  String get qiblaHint =>
+      'ضع الهاتف أفقياً بعيداً عن المعادن وأدِره حتى ينطبق رمز الكعبة مع المؤشر العلوي ويهتز الهاتف';
+
+  @override
+  String get qiblaNoCompassTitle => 'لا توجد بوصلة متاحة';
+
+  @override
+  String qiblaNoCompassBody(String angle, String direction) {
+    return 'جهازك لا يرسل قراءة بوصلة، فلا يمكن تتبّع دوران الهاتف. اتجاه القبلة من موقعك هو $angle° من الشمال، أي نحو $direction. حدّد الشمال ببوصلة خارجية أو بمعلم معروف، ثم أدِر بمقدار الزاوية باتجاه عقارب الساعة.';
+  }
+
+  @override
+  String get qiblaCalibrateTitle => 'معايرة البوصلة';
+
+  @override
+  String get qiblaCalibrateBody =>
+      'إذا بدا الاتجاه غير مستقر: ابتعد عن المعادن والمغناطيس والأجهزة الكهربائية، وحرّك الهاتف في الهواء على شكل رقم 8 عدة مرات، ثم ضعه أفقياً وانتظر ثبات القراءة.';
+
+  @override
+  String get qiblaDirN => 'الشمال';
+
+  @override
+  String get qiblaDirNE => 'الشمال الشرقي';
+
+  @override
+  String get qiblaDirE => 'الشرق';
+
+  @override
+  String get qiblaDirSE => 'الجنوب الشرقي';
+
+  @override
+  String get qiblaDirS => 'الجنوب';
+
+  @override
+  String get qiblaDirSW => 'الجنوب الغربي';
+
+  @override
+  String get qiblaDirW => 'الغرب';
+
+  @override
+  String get qiblaDirNW => 'الشمال الغربي';
+
+  @override
+  String qiblaDialSemantics(String angle, String direction) {
+    return 'بوصلة القبلة: زاوية القبلة $angle درجة نحو $direction';
+  }
 }

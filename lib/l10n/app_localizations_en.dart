@@ -794,4 +794,114 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get qrLocalNote =>
       'The code is made entirely on your device, with no internet and no data sent anywhere.';
+
+  @override
+  String get qiblaTitle => 'Qibla direction';
+
+  @override
+  String get qiblaPickCityOffline => 'Pick a city offline';
+
+  @override
+  String get qiblaPickCityOfflineTitle => 'Pick a city offline for qibla';
+
+  @override
+  String get qiblaRefreshGps => 'Update location (GPS)';
+
+  @override
+  String get qiblaEnableGps =>
+      'Please enable location (GPS) or pick your city from the list';
+
+  @override
+  String get qiblaSavedLocation => 'Your saved location';
+
+  @override
+  String qiblaCurrentLocation(String coords) {
+    return 'Your current location ($coords)';
+  }
+
+  @override
+  String qiblaAngleFromNorth(String angle, String direction) {
+    return 'Qibla angle: $angle° from north ($direction)';
+  }
+
+  @override
+  String get qiblaAligned => 'You are now facing the Kaaba exactly ✓';
+
+  @override
+  String qiblaTurnRight(String degrees) {
+    return 'Turn the phone right by $degrees°';
+  }
+
+  @override
+  String qiblaTurnLeft(String degrees) {
+    return 'Turn the phone left by $degrees°';
+  }
+
+  @override
+  String get qiblaAngleLabel => 'Qibla angle';
+
+  @override
+  String get qiblaDistanceLabel => 'Distance to Kaaba';
+
+  @override
+  String qiblaDistanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String get qiblaLowAccuracy =>
+      'Magnetic sensor accuracy is low; move the phone in a figure-8 in the air to calibrate the compass.';
+
+  @override
+  String qiblaAccuracyLabel(String degrees) {
+    return 'Compass accuracy ±$degrees°';
+  }
+
+  @override
+  String get qiblaHint =>
+      'Hold the phone flat, away from metal, and turn until the Kaaba marker meets the top indicator and the phone vibrates';
+
+  @override
+  String get qiblaNoCompassTitle => 'No compass available';
+
+  @override
+  String qiblaNoCompassBody(String angle, String direction) {
+    return 'Your device is not sending a compass reading, so phone rotation cannot be tracked. The qibla from your location is $angle° from north, toward $direction. Find north with an external compass or a known landmark, then turn clockwise by that angle.';
+  }
+
+  @override
+  String get qiblaCalibrateTitle => 'Calibrate the compass';
+
+  @override
+  String get qiblaCalibrateBody =>
+      'If the direction looks unstable: move away from metal, magnets and electrical devices, wave the phone in a figure-8 a few times, then hold it flat and wait for the reading to settle.';
+
+  @override
+  String get qiblaDirN => 'north';
+
+  @override
+  String get qiblaDirNE => 'north-east';
+
+  @override
+  String get qiblaDirE => 'east';
+
+  @override
+  String get qiblaDirSE => 'south-east';
+
+  @override
+  String get qiblaDirS => 'south';
+
+  @override
+  String get qiblaDirSW => 'south-west';
+
+  @override
+  String get qiblaDirW => 'west';
+
+  @override
+  String get qiblaDirNW => 'north-west';
+
+  @override
+  String qiblaDialSemantics(String angle, String direction) {
+    return 'Qibla compass: qibla angle $angle degrees toward $direction';
+  }
 }
