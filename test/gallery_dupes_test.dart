@@ -1,0 +1,212 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:thalab_app/features/media/gallery_dupes.dart';
+import 'package:thalab_app/features/media/gallery_organize.dart';
+
+GalleryAssetMeta asset(
+  String id, {
+  String title = 'IMG_1.jpg',
+  DateTime? created,
+}) =>
+    GalleryAssetMeta(
+      id: id,
+      title: title,
+      isVideo: false,
+      created: created ?? DateTime(2026, 12, 13, 10),
+      width: 4000,
+      height: 3000,
+    );
+
+GalleryDupEvidence ev(int size, String fp) => GalleryDupEvidence(size, fp);
+
+void main() {
+  group('نطاقات العينة', () {
+    test('ملف صغير يُقرأ كله كنطاق واحد، والصفر لا نطاقات له', () {
+      expect(galleryDupSampleRanges(0), isEmpty);
+      expect(galleryDupSampleRanges(-5), isEmpty);
+      expect(galleryDupSampleRanges(1000), [(0, 1000)]);
+      expect(galleryDupSampleRanges(galleryDupSampleBytes * 3),
+          [(0, galleryDupSampleBytes * 3)]);
+    });
+
+    test('ملف كبير: أول ووسط وآخر بلا تداخل وبحدود صحيحة', () {
+      const size = 10 * 1024 * 1024;
+      final ranges = galleryDupSampleRanges(size);
+      expect(ranges.length, 3);
+      expect(ranges.first, (0, galleryDupSampleBytes));
+      expect(ranges.last, (size - galleryDupSampleBytes, size));
+      for (final (start, end) in ranges) {
+        expect(end - start, galleryDupSampleBytes);
+        expect(start, greaterThanOrEqualTo(0));
+        expect(end, lessThanOrEqualTo(size));
+      }
+      // مرتبة وغير متداخلة
+      expect(ranges[0].$2, lessThanOrEqualTo(ranges[1].$1));
+      expect(ranges[1].$2, lessThanOrEqualTo(ranges[2].$1));
+    });
+  });
+
+  group('بصمة العينة', () {
+    test('حتمية، وتتغير بتغير بايت أو الحجم أو حدود النطاقات', () {
+      final a = galleryDupFingerprint(1000, [
+        [1, 2, 3],
+        [4, 5],
+      ]);
+      expect(
+          galleryDupFingerprint(1000, [
+            [1, 2, 3],
+            [4, 5],
+          ]),
+          a);
+      expect(
+          galleryDupFingerprint(1000, [
+            [1, 2, 3],
+            [4, 6],
+          ]),
+          isNot(a));
+      expect(
+          galleryDupFingerprint(1001, [
+            [1, 2, 3],
+            [4, 5],
+          ]),
+          isNot(a));
+      // نفس البايتات بحدود نطاقات مختلفة بصمة مختلفة
+      expect(
+          galleryDupFingerprint(1000, [
+            [1, 2],
+            [3, 4, 5],
+          ]),
+          isNot(a));
+      expect(a.length, 16);
+    });
+  });
+
+  group('حكم المجموعة', () {
+    test('بلا أدلة أو بدليل واحد: غير متحقق', () {
+      expect(
+          assessGalleryDupGroup(['1', '2'], {}), GalleryDupVerdict.unverified);
+      expect(assessGalleryDupGroup(['1', '2'], {'1': ev(10, 'a')}),
+          GalleryDupVerdict.unverified);
+    });
+
+    test('حجم وبصمة متطابقان للكل: تطابق على الأرجح', () {
+      expect(
+        assessGalleryDupGroup(['1', '2', '3'],
+            {'1': ev(10, 'a'), '2': ev(10, 'a'), '3': ev(10, 'a')}),
+        GalleryDupVerdict.sameSizeAndSample,
+      );
+    });
+
+    test('اختلاف الحجم يتقدم، واختلاف العينة عند تساوي الحجم', () {
+      expect(
+        assessGalleryDupGroup(['1', '2'], {'1': ev(10, 'a'), '2': ev(11, 'a')}),
+        GalleryDupVerdict.differentSize,
+      );
+      expect(
+        assessGalleryDupGroup(['1', '2'], {'1': ev(10, 'a'), '2': ev(10, 'b')}),
+        GalleryDupVerdict.differentSample,
+      );
+    });
+
+    test('دليل اختلاف مثبت لا يلغيه عضو لم يُقرأ أو تعذّرت قراءته', () {
+      expect(
+        assessGalleryDupGroup(
+            ['1', '2', '3'], {'1': ev(10, 'a'), '2': ev(11, 'a')},
+            unreadableIds: {'3'}),
+        GalleryDupVerdict.differentSize,
+      );
+    });
+
+    test('تعذر قراءة بلا دليل اختلاف: لا حكم، ونقص بلا تعذر: غير متحقق', () {
+      expect(
+        assessGalleryDupGroup(['1', '2'], {'1': ev(10, 'a')},
+            unreadableIds: {'2'}),
+        GalleryDupVerdict.unreadable,
+      );
+      expect(
+        assessGalleryDupGroup(
+            ['1', '2', '3'], {'1': ev(10, 'a'), '2': ev(10, 'a')}),
+        GalleryDupVerdict.unverified,
+      );
+    });
+  });
+
+  group('خطة الإبقاء', () {
+    test('يبقى الأقدم، والزائد الباقي مرتبًا بالإنشاء', () {
+      final plan = galleryDupKeepPlan([
+        asset('new', created: DateTime(2026, 12, 13)),
+        asset('old', created: DateTime(2026, 1, 1)),
+        asset('mid', created: DateTime(2026, 6, 1)),
+      ], {});
+      expect(plan.keepId, 'old');
+      expect(plan.keepIsFavorite, isFalse);
+      expect(plan.extraIds, ['mid', 'new']);
+    });
+
+    test('المفضلة تُبقى وتُحمى: لا تُقترح زائدة أبدًا ولو تعددت', () {
+      final plan = galleryDupKeepPlan([
+        asset('old', created: DateTime(2026, 1, 1)),
+        asset('fav1', created: DateTime(2026, 6, 1)),
+        asset('fav2', created: DateTime(2026, 7, 1)),
+        asset('new', created: DateTime(2026, 12, 1)),
+      ], {
+        'fav1',
+        'fav2'
+      });
+      expect(plan.keepId, 'fav1');
+      expect(plan.keepIsFavorite, isTrue);
+      expect(plan.extraIds, ['old', 'new']); // fav2 محمية لا زائدة
+    });
+
+    test('كلها مفضلة: لا زائد مقترح أصلًا', () {
+      final plan = galleryDupKeepPlan(
+          [asset('1'), asset('2', created: DateTime(2026, 12, 14))],
+          {'1', '2'});
+      expect(plan.extraIds, isEmpty);
+    });
+
+    test('تعادل الإنشاء يُحسم بالاسم ثم المعرّف بثبات', () {
+      final plan = galleryDupKeepPlan([
+        asset('b', title: 'IMG_1 (1).jpg'),
+        asset('a', title: 'IMG_1.jpg'),
+      ], {});
+      expect(plan.keepId, 'a');
+      expect(plan.extraIds, ['b']);
+    });
+  });
+
+  group('تقدير ما يتحرر', () {
+    test('يجمع أحجام الزائد المعروفة فقط، وnull بلا أي حجم معروف', () {
+      final plans = [
+        const GalleryDupKeepPlan('k1', false, ['x', 'y']),
+        const GalleryDupKeepPlan('k2', false, ['z']),
+      ];
+      expect(
+          galleryDupReclaimableBytes(
+              plans, {'x': ev(100, 'a'), 'z': ev(50, 'b')}),
+          150);
+      expect(galleryDupReclaimableBytes(plans, {}), isNull);
+      expect(galleryDupReclaimableBytes(const [], {'x': ev(1, 'a')}), isNull);
+    });
+  });
+
+  group('أقسام الذكريات بالسنة', () {
+    test('الأقرب سنة أولًا وداخل السنة الأحدث أولًا', () {
+      final today = DateTime(2026, 12, 13);
+      final sections = groupGalleryMemoriesByYear([
+        asset('a', created: DateTime(2023, 12, 13, 9)),
+        asset('b', created: DateTime(2025, 12, 13, 8)),
+        asset('c', created: DateTime(2025, 12, 13, 20)),
+        asset('d', created: DateTime(2024, 12, 13, 12)),
+      ], today: today);
+      expect(sections.map((s) => s.yearsAgo), [1, 2, 3]);
+      expect(sections.map((s) => s.year), [2025, 2024, 2023]);
+      expect(sections.first.items.map((m) => m.id), ['c', 'b']);
+      expect(sections.first.anchor, DateTime(2025, 12, 13, 20));
+    });
+
+    test('لا ذكريات: لا أقسام', () {
+      expect(groupGalleryMemoriesByYear([], today: DateTime(2026, 12, 13)),
+          isEmpty);
+    });
+  });
+}

@@ -3251,10 +3251,23 @@
       }
     }
   },
-  "galleryMemoryYearsAgo": "قبل {years} سنة",
-  "@galleryMemoryYearsAgo": {
+  "galleryMemoryYearsAgoOne": "قبل سنة",
+  "galleryMemoryYearsAgoTwo": "قبل سنتين",
+  "galleryMemoryYearsAgoMany": "قبل {years} سنوات",
+  "@galleryMemoryYearsAgoMany": {
     "placeholders": {
       "years": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryMemorySectionSemantic": "{label}، {count} عنصر",
+  "@galleryMemorySectionSemantic": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
         "type": "String"
       }
     }
@@ -3271,7 +3284,104 @@
       }
     }
   },
-  "galleryDuplicatesNote": "كشف بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا قراءة محتوى الملفات وبلا موقع — راجع بنفسك قبل أي حذف، ولا حذف تلقائي أبدًا.",
+  "galleryDuplicatesNote": "الكشف الأولي بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا موقع، فهي محتملة لا مؤكدة. التحقق الاختياري يقرأ حجم المرشحات وبصمة عينة من أولها ووسطها وآخرها فقط. لا حذف تلقائي أبدًا — راجع بنفسك، وأي حذف يمر بسلة النظام القابلة للاستعادة.",
+  "galleryDupReasonName": "نفس الاسم الأساسي والأبعاد",
+  "galleryDupReasonMoment": "نفس لحظة الإنشاء والأبعاد باسم مختلف",
+  "galleryDupGroupTitle": "مجموعة من {count} عناصر",
+  "@galleryDupGroupTitle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDupKeepOldest": "المقترح إبقاؤه (الأقدم): {name}",
+  "@galleryDupKeepOldest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDupKeepFavorite": "المقترح إبقاؤه (مفضلة محمية): {name}",
+  "@galleryDupKeepFavorite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDupSelectExtras": "تحديد الزائد ({count})",
+  "@galleryDupSelectExtras": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDupExtrasSelected": "حُدّد {count} عنصر زائد — راجعها ثم اضغط حذف لنقلها إلى السلة، أو ألغِ التحديد",
+  "@galleryDupExtrasSelected": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDupVerify": "تحقق بالحجم وبصمة عينة",
+  "galleryDupVerifying": "جارٍ التحقق… {done} من {total}",
+  "@galleryDupVerifying": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDupVerifyDone": "اكتمل التحقق من {count} عنصر مرشح",
+  "@galleryDupVerifyDone": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDupVerifyCancelled": "أُلغي التحقق — ما قُرئ قبل الإلغاء يبقى معروضًا",
+  "galleryDupVerdictSame": "الحجم وبصمة العينة متطابقان — نسخ متطابقة على الأرجح",
+  "galleryDupVerdictDiffSize": "الأحجام مختلفة — ليست نسخًا متطابقة",
+  "galleryDupVerdictDiffSample": "الحجم واحد لكن بصمة العينة مختلفة — محتوى مختلف على الأرجح",
+  "galleryDupVerdictUnreadable": "تعذّرت قراءة عنصر على الأقل — لا حكم على هذه المجموعة",
+  "galleryDupSizeEach": "الحجم: {size} لكل نسخة",
+  "@galleryDupSizeEach": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDupReclaimable": "لو نقلت الزائد المقترح كله إلى السلة يتحرر نحو {size} (تقدير من الأحجام المقروءة)",
+  "@galleryDupReclaimable": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDupGroupSemantic": "{title}. {reason}. {keep}",
+  "@galleryDupGroupSemantic": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      },
+      "keep": {
+        "type": "String"
+      }
+    }
+  },
   "navRafiq": "رفيق",
   "navGallery": "المعرض",
   "navMusic": "الموسيقى",
