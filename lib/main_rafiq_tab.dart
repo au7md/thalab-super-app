@@ -301,19 +301,6 @@ class _RafiqTabState extends State<RafiqTab> {
     return '$h:$m $period';
   }
 
-  int _daysUntilRamadan() {
-    final now = DateTime.now().add(Duration(days: _hijriOffset));
-    final todayH = HijriCalendar.fromDate(now);
-    int targetYear = todayH.hYear;
-    if (9 < todayH.hMonth || (9 == todayH.hMonth && 1 < todayH.hDay)) {
-      targetYear++;
-    }
-    final ramadanG = HijriCalendar().hijriToGregorian(targetYear, 9, 1);
-    final todayClean = DateTime(now.year, now.month, now.day);
-    final targetClean = DateTime(ramadanG.year, ramadanG.month, ramadanG.day);
-    return (targetClean.difference(todayClean).inHours / 24).round();
-  }
-
   double _prayerProgress(PrayerTimes? pt, DateTime? nextTime) {
     if (pt == null || nextTime == null) return 0;
     final now = DateTime.now();
@@ -585,7 +572,8 @@ class _RafiqTabState extends State<RafiqTab> {
     final todayH = HijriCalendar.fromDate(DateTime.now().add(Duration(days: _hijriOffset)));
     final monthName = _hijriMonthsAr[(todayH.hMonth - 1).clamp(0, 11)];
     final hijriFullText = '${todayH.hDay} $monthName ${todayH.hYear} هـ';
-    final ramadanDays = _daysUntilRamadan();
+    final inRamadan = todayH.hMonth == ramadanMonth;
+    final ramadanDays = ramadanDaysUntil(todayH, _hijriOffset);
 
     final pt = _prayerTimes;
     final nextPrayer = pt?.nextPrayer() ?? Prayer.none;
@@ -920,9 +908,18 @@ class _RafiqTabState extends State<RafiqTab> {
               Expanded(
                 child: _RafiqHeroCard(
                   index: 1,
-                  title: 'رمضان',
-                  value: ramadanDays == 0 ? 'اليوم' : '$ramadanDays يوم',
-                  subtitle: ramadanDays == 0 ? 'رمضان كريم' : 'على بداية رمضان',
+                  title: AppLocalizations.of(context).ramadanTitle,
+                  // داخل رمضان لا تُعرض أيام رمضان العام التالي (~330).
+                  value: inRamadan
+                      ? AppLocalizations.of(context)
+                          .ramadanCardValueDay(todayH.hDay)
+                      : (ramadanDays == 0
+                          ? AppLocalizations.of(context).ramadanToday
+                          : AppLocalizations.of(context)
+                              .ramadanCardDaysValue(ramadanDays)),
+                  subtitle: inRamadan || ramadanDays == 0
+                      ? AppLocalizations.of(context).ramadanKareem
+                      : AppLocalizations.of(context).ramadanCardUntilStart,
                   icon: Icons.nightlight_round,
                   color: const Color(0xFFB45309),
                   onTap: () => _open(const HijriEventsScreen(initialTab: 1)),
