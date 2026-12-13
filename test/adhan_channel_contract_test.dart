@@ -123,4 +123,29 @@ void main() {
     // للصوت المدمج كما يَعِد تعليق setAdhanSource.
     expect(adhanKotlin, contains('resetPlayer(mp, attrs)'));
   });
+  test('النظام الأصلي يجد الصوت المستورد بصيغته ويرفض فواصل المسار', () {
+    final dart = File('lib/core/adhan_sounds.dart').readAsStringSync();
+    // نفس قائمة الامتدادات في الطرفين، وإلا صوت مستورد بصيغة
+    // يقبلها Dart لا يجده Kotlin فيسقط للمدمج بصمت.
+    for (final ext in ['mp3', 'm4a', 'aac', 'ogg', 'wav', 'flac']) {
+      expect(dart, contains("'$ext'"), reason: 'Dart $ext');
+      expect(adhanKotlin, contains('"$ext"'), reason: 'Kotlin $ext');
+    }
+    expect(adhanKotlin, contains('adhanFileOnDevice'));
+    expect(adhanKotlin, contains("muezzin.contains('/')"));
+    // منتقي الاستيراد يطلب صوتًا فقط عبر قناة SAF الموجودة.
+    final hub =
+        File('lib/features/rafiq/notifications_hub_screen.dart')
+            .readAsStringSync();
+    expect(hub, contains("mimeType: 'audio/*'"));
+    expect(hub, contains('Vault2Picker.pick'));
+    // سقف الحجم يُفرض في الطرف الأصلي قبل النسخ للكاش وأثناءه.
+    expect(hub, contains('maxBytes: UserAdhanSounds.maxBytes'));
+    final pickerKotlin = File(
+            'android/app/src/main/kotlin/com/au7md/thalab_app/Vault2Picker.kt')
+        .readAsStringSync();
+    expect(pickerKotlin, contains('"maxBytes"'));
+    expect(pickerKotlin, contains('"too_large"'));
+    expect(hub, contains("'too_large'"));
+  });
 }

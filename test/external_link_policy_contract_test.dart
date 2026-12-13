@@ -88,7 +88,7 @@ void main() {
   test('NOTICE يوثّق حقوق الأذان وPixabay بلا رخصة مخترعة', () {
     final notice = File('NOTICE.md').readAsStringSync();
     // الحالة الصادقة مكتوبة صراحة للطرفين.
-    expect(notice, contains('تسجيلات الأذان — الحقوق غير موثّقة'));
+    expect(notice, contains('تسجيلات الأذان — المصدر مذكور والرخصة غير موثّقة لكل ملف'));
     expect(notice, contains('أصوات الأجواء (Pixabay) — الحقوق غير موثّقة'));
     // كل تسجيل وكل رابط بث مذكور بمعرّفه/رابطه الحرفي من الكود.
     for (final id in [

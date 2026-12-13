@@ -22,7 +22,11 @@ class Vault2PickedFile {
 
 class Vault2PickerException implements Exception {
   final String message;
-  const Vault2PickerException(this.message);
+
+  /// كود الخطأ الأصلي (مثل too_large) حتى تترجم الواجهة السبب
+  /// بدقة بدل رسالة عامة.
+  final String? code;
+  const Vault2PickerException(this.message, {this.code});
 
   @override
   String toString() => message;
@@ -38,11 +42,18 @@ class Vault2Picker {
   static Future<List<Vault2PickedFile>> pick({
     required bool imagesOnly,
     bool multiple = true,
+    String? mimeType,
+    int? maxBytes,
   }) async {
     try {
       final raw = await _channel.invokeMethod<List<dynamic>>('pick', {
-        'mime': imagesOnly ? 'image/*' : '*/*',
+        // mimeType صريح (مثل audio/* لاستيراد صوت أذان) يتقدّم على
+        // imagesOnly؛ القناة الأصلية تمرّره كما هو لنافذة النظام.
+        'mime': mimeType ?? (imagesOnly ? 'image/*' : '*/*'),
         'multiple': multiple,
+        // سقف حجم اختياري يفرضه الطرف الأصلي قبل النسخ وأثناءه،
+        // حتى لا يبتلع ملف ضخم الكاش قبل أن يرفضه Dart.
+        if (maxBytes != null) 'maxBytes': maxBytes,
       });
       final out = <Vault2PickedFile>[];
       for (final e in raw ?? const <dynamic>[]) {
@@ -62,7 +73,8 @@ class Vault2Picker {
       throw Vault2PickerException(vaultL10n().vaultPickerUnavailable);
     } on PlatformException catch (e) {
       throw Vault2PickerException(
-          e.message ?? vaultL10n().vaultPickerOpenFailed);
+          e.message ?? vaultL10n().vaultPickerOpenFailed,
+          code: e.code);
     }
   }
 

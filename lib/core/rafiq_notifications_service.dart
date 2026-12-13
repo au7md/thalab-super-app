@@ -468,6 +468,7 @@ class RafiqNotificationsService {
     final prefs = await SharedPreferences.getInstance();
     final userName = await _getUserName();
     final selected = muezzinId ?? prefs.getString('prayer_muezzin_dhuhr') ?? AdhanSounds.bundledId;
+    await UserAdhanSounds.load(force: true);
     final muezzin = await AdhanSounds.resolvedId(selected);
     final follow = prefs.getBool('adhan_follow_ringer') ?? true;
     try {
@@ -529,9 +530,11 @@ class RafiqNotificationsService {
   }
 
   Future<Map<String, dynamic>> diagnostics() async {
+    final userSounds = await UserAdhanSounds.load(force: true);
     final ids = <String>{
       ...fajrMuezzins.map((m) => m.id),
       ...generalMuezzins.map((m) => m.id),
+      ...userSounds.map((u) => u.id),
     }..remove('default');
 
     Map<String, dynamic> native = {};
@@ -595,6 +598,11 @@ class RafiqNotificationsService {
 
     final prefs = await SharedPreferences.getInstance();
     if (!(prefs.getBool('notif_master_enabled') ?? true)) return;
+
+    // أصوات المستخدم المستوردة: تحميل بياناتها قبل الجدولة حتى
+    // يُحسم الاختيار لملفه الحقيقي ويظهر اسمه في نص الإشعار؛
+    // اختيار بلا ملف على هذا الجهاز يرجع للمدمج (resolvedId).
+    await UserAdhanSounds.load(force: true);
 
     final userName = await _getUserName();
     final coords = Coordinates(lat, lng);

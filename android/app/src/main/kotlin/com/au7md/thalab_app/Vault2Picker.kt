@@ -21,6 +21,7 @@ object Vault2Picker {
     private const val REQ_PICK = 612
 
     private var pending: MethodChannel.Result? = null
+    private var pendingMaxBytes: Long = 0L
 
     fun register(engine: FlutterEngine, activity: Activity) {
         MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL)
@@ -33,6 +34,10 @@ object Vault2Picker {
                         }
                         val mime = call.argument<String>("mime") ?: "*/*"
                         val multiple = call.argument<Boolean>("multiple") ?: true
+                        // سقف حجم اختياري (استيراد صوت أذان): يُفرض
+                        // قبل النسخ وأثناءه حتى لا يملأ ملف ضخم الكاش.
+                        pendingMaxBytes =
+                            (call.argument<Number>("maxBytes"))?.toLong() ?: 0L
                         try {
                             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                                 addCategory(Intent.CATEGORY_OPENABLE)
@@ -43,6 +48,7 @@ object Vault2Picker {
                             activity.startActivityForResult(intent, REQ_PICK)
                         } catch (e: Exception) {
                             pending = null
+                            pendingMaxBytes = 0L
                             result.error(
                                 "launch_failed",
                                 e.message ?: "تعذّر فتح مستكشف الملفات",
@@ -65,6 +71,8 @@ object Vault2Picker {
         if (requestCode != REQ_PICK) return false
         val res = pending ?: return true
         pending = null
+        val maxBytes = pendingMaxBytes
+        pendingMaxBytes = 0L
         if (resultCode != Activity.RESULT_OK || data == null) {
             res.success(ArrayList<Map<String, Any>>())
             return true
@@ -88,6 +96,7 @@ object Vault2Picker {
             var dest: File? = null
             try {
                 var name = "ملف"
+                var declaredSize = -1L
                 activity.contentResolver.query(uri, null, null, null, null)?.use { c ->
                     if (c.moveToFirst()) {
                         val nameIdx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
@@ -95,14 +104,41 @@ object Vault2Picker {
                             val v = c.getString(nameIdx)
                             if (v != null && v.isNotEmpty()) name = v
                         }
+                        val sizeIdx = c.getColumnIndex(OpenableColumns.SIZE)
+                        if (sizeIdx >= 0 && !c.isNull(sizeIdx)) {
+                            declaredSize = c.getLong(sizeIdx)
+                        }
                     }
+                }
+                if (maxBytes > 0 && declaredSize > maxBytes) {
+                    res.error("too_large", "الملف أكبر من الحد المسموح", null)
+                    return true
                 }
                 val safeName = name.replace('/', '_').replace('\\', '_')
                 dest = File(cacheDir, UUID.randomUUID().toString() + "_" + safeName)
                 val input = activity.contentResolver.openInputStream(uri)
                 if (input == null) continue
+                var copied = 0L
+                var tooLarge = false
                 input.use { inp ->
-                    dest.outputStream().use { outp -> inp.copyTo(outp) }
+                    dest.outputStream().use { outp ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val read = inp.read(buffer)
+                            if (read < 0) break
+                            copied += read
+                            if (maxBytes > 0 && copied > maxBytes) {
+                                tooLarge = true
+                                break
+                            }
+                            outp.write(buffer, 0, read)
+                        }
+                    }
+                }
+                if (tooLarge) {
+                    try { dest.delete() } catch (_: Exception) {}
+                    res.error("too_large", "الملف أكبر من الحد المسموح", null)
+                    return true
                 }
                 val mime = activity.contentResolver.getType(uri) ?: ""
                 val entry = HashMap<String, Any>()

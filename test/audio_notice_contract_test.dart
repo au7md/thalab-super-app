@@ -16,7 +16,7 @@ void main() {
       File('lib/features/more/focus/pomodoro_screen.dart').readAsStringSync();
 
   test('كل تسجيل أذان في الكود مذكور في NOTICE بملفه وبصمته وحجمه', () {
-    // AdhanSound('id', bytes, 'sha256') — الاسم والملاحظة في ARB.
+    // AdhanSound('id', bytes, 'sha256') — الاسم والملاحظة من ARB.
     final sounds = RegExp(
       r"AdhanSound\('([a-z_]+)',\s*(\d+),\s*'([0-9a-f]{64})'\)",
     ).allMatches(adhanCode).toList();
@@ -63,11 +63,34 @@ void main() {
   });
 
   test('حالة عدم التوثيق مكتوبة لكل أصل على حدة لا جماعيًا فقط', () {
-    // 10 أذان + 3 أجواء، وكل واحد بسطره الصريح.
-    expect(unverified.allMatches(notice).length, greaterThanOrEqualTo(13));
+    // أصوات الأجواء الثلاثة ما زال مصدرها يحتاج تأكيد أحمد.
+    expect(unverified.allMatches(notice).length, greaterThanOrEqualTo(3));
     // لا ادعاء رخصة غير موجودة في المستودع.
     expect(notice, isNot(contains('CC0')));
     expect(notice, contains('لا يُدّعى'));
+  });
+
+  test('تصريح أحمد عن مصدر الأذان مسجّل والرخصة غير موثّقة لكل ملف', () {
+    // قال أحمد 2026-12-13: التسجيلات من مواقع إسلامية مثل إسلام ويب.
+    expect(notice, contains('قال أحمد بتاريخ 2026-12-13'));
+    expect(notice, contains('مواقع إسلامية مثل إسلام ويب (IslamWeb)'));
+    // لكن رخصة إعادة التوزيع غير موثّقة لكل ملف، ولا إذن مدّعى:
+    // سطر صريح لكل تسجيل من العشرة، لا تصريح جماعي وحده.
+    const perFile = 'رخصة إعادة التوزيع غير موثّقة لهذا الملف ولا إذن مدّعى';
+    expect(perFile.allMatches(notice).length, greaterThanOrEqualTo(10));
+    expect(notice, contains('no permission claimed'));
+  });
+
+  test('أصوات المستخدم المستوردة مسؤوليته ولا تدخل النسخة الاحتياطية', () {
+    expect(notice, contains('أصوات الأذان المستوردة من المستخدم'));
+    expect(notice, contains('مسؤولية استخدامه على المستخدم'));
+    expect(notice, contains('لا تدخل النسخة الاحتياطية'));
+    final licenses =
+        File('lib/features/more/licenses_screen.dart').readAsStringSync();
+    expect(licenses, contains('IslamWeb'));
+    expect(licenses, contains('2026-12-13'));
+    expect(licenses, contains('غير موثّقة لكل ملف'));
+    expect(licenses, contains('مسؤوليتك وحدك'));
   });
 
   test('شاشة التراخيص تحيل إلى NOTICE.md باسمه الحقيقي', () {

@@ -2502,6 +2502,105 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get notifUserSoundsTitle => 'أصواتي المستوردة';
+
+  @override
+  String get notifUserSoundsIntro =>
+      'استورد صوت أذان من جهازك وسيُحفظ داخل التطبيق ويظهر في قائمة المؤذن لكل صلاة. الأصوات المستوردة لا تدخل النسخة الاحتياطية، وحقوق استخدامها مسؤوليتك.';
+
+  @override
+  String get notifUserSoundImport => 'استيراد صوت أذان من جهازي';
+
+  @override
+  String get notifUserSoundDefaultName => 'صوت أذان مستورد';
+
+  @override
+  String notifUserSoundNote(String size) {
+    return 'صوتك المستورد • $size';
+  }
+
+  @override
+  String notifUserSoundOptionNote(String size) {
+    return 'صوتك المستورد • $size';
+  }
+
+  @override
+  String notifSoundsStorageTotal(String size) {
+    return 'مساحة أصوات الأذان على الجهاز: $size';
+  }
+
+  @override
+  String notifSizeMb(String size) {
+    return '$size م.ب';
+  }
+
+  @override
+  String notifSizeKb(String size) {
+    return '$size ك.ب';
+  }
+
+  @override
+  String notifSizeBytes(String size) {
+    return '$size بايت';
+  }
+
+  @override
+  String notifUserSoundImported(String name) {
+    return 'تم استيراد $name — اختره من قائمة المؤذن لأي صلاة';
+  }
+
+  @override
+  String notifUserSoundRenamed(String name) {
+    return 'تمت إعادة التسمية إلى $name';
+  }
+
+  @override
+  String notifUserSoundRenameTooltip(String name) {
+    return 'إعادة تسمية $name';
+  }
+
+  @override
+  String get notifUserSoundRenameTitle => 'اسم الصوت';
+
+  @override
+  String notifUserSoundPreviewTooltip(String name) {
+    return 'معاينة $name';
+  }
+
+  @override
+  String notifUserSoundDeleteTitle(String name) {
+    return 'حذف $name؟';
+  }
+
+  @override
+  String get notifUserSoundDeleteBody =>
+      'سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع لأذان الحرم المدمج.';
+
+  @override
+  String get notifUserSoundErrUnsupported =>
+      'الصيغة غير مدعومة — اختر ملفًا صوتيًا بصيغة MP3 أو M4A أو AAC أو OGG أو WAV أو FLAC';
+
+  @override
+  String notifUserSoundErrTooLarge(String max) {
+    return 'الملف أكبر من الحد المسموح ($max م.ب)';
+  }
+
+  @override
+  String get notifUserSoundErrTooSmall =>
+      'الملف صغير جدًا أو تالف — اختر تسجيل أذان حقيقيًا';
+
+  @override
+  String notifUserSoundErrTooMany(String max) {
+    return 'وصلت للحد الأقصى ($max صوتًا مستوردًا) — احذف صوتًا أولًا';
+  }
+
+  @override
+  String get notifUserSoundErrEmptyName => 'الاسم لا يمكن أن يكون فارغًا';
+
+  @override
+  String get notifUserSoundErrFailed => 'تعذّر استيراد الصوت — جرّب ملفًا آخر';
+
+  @override
   String get notifPrayersSection => 'الصلوات الخمس';
 
   @override

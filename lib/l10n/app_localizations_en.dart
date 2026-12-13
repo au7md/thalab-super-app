@@ -2522,6 +2522,106 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notifUserSoundsTitle => 'My imported sounds';
+
+  @override
+  String get notifUserSoundsIntro =>
+      'Import an adhan sound from your device; it is stored inside the app and appears in the muezzin list for every prayer. Imported sounds are not included in backups, and rights to use them are your responsibility.';
+
+  @override
+  String get notifUserSoundImport => 'Import an adhan sound from my device';
+
+  @override
+  String get notifUserSoundDefaultName => 'Imported adhan sound';
+
+  @override
+  String notifUserSoundNote(String size) {
+    return 'Your imported sound • $size';
+  }
+
+  @override
+  String notifUserSoundOptionNote(String size) {
+    return 'Your imported sound • $size';
+  }
+
+  @override
+  String notifSoundsStorageTotal(String size) {
+    return 'Adhan sounds storage on this device: $size';
+  }
+
+  @override
+  String notifSizeMb(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String notifSizeKb(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String notifSizeBytes(String size) {
+    return '$size bytes';
+  }
+
+  @override
+  String notifUserSoundImported(String name) {
+    return 'Imported $name — choose it from the muezzin list for any prayer';
+  }
+
+  @override
+  String notifUserSoundRenamed(String name) {
+    return 'Renamed to $name';
+  }
+
+  @override
+  String notifUserSoundRenameTooltip(String name) {
+    return 'Rename $name';
+  }
+
+  @override
+  String get notifUserSoundRenameTitle => 'Sound name';
+
+  @override
+  String notifUserSoundPreviewTooltip(String name) {
+    return 'Preview $name';
+  }
+
+  @override
+  String notifUserSoundDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get notifUserSoundDeleteBody =>
+      'The file will be deleted from inside the app, and any prayer using it returns to the built-in Haram adhan.';
+
+  @override
+  String get notifUserSoundErrUnsupported =>
+      'Unsupported format — choose an MP3, M4A, AAC, OGG, WAV, or FLAC audio file';
+
+  @override
+  String notifUserSoundErrTooLarge(String max) {
+    return 'The file is larger than the allowed limit ($max MB)';
+  }
+
+  @override
+  String get notifUserSoundErrTooSmall =>
+      'The file is too small or damaged — choose a real adhan recording';
+
+  @override
+  String notifUserSoundErrTooMany(String max) {
+    return 'You reached the limit ($max imported sounds) — delete one first';
+  }
+
+  @override
+  String get notifUserSoundErrEmptyName => 'The name cannot be empty';
+
+  @override
+  String get notifUserSoundErrFailed =>
+      'Could not import the sound — try another file';
+
+  @override
   String get notifPrayersSection => 'The five prayers';
 
   @override

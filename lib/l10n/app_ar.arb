@@ -1729,6 +1729,120 @@
       }
     }
   },
+  "notifUserSoundsTitle": "أصواتي المستوردة",
+  "notifUserSoundsIntro": "استورد صوت أذان من جهازك وسيُحفظ داخل التطبيق ويظهر في قائمة المؤذن لكل صلاة. الأصوات المستوردة لا تدخل النسخة الاحتياطية، وحقوق استخدامها مسؤوليتك.",
+  "notifUserSoundImport": "استيراد صوت أذان من جهازي",
+  "notifUserSoundDefaultName": "صوت أذان مستورد",
+  "notifUserSoundNote": "صوتك المستورد • {size}",
+  "@notifUserSoundNote": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUserSoundOptionNote": "صوتك المستورد • {size}",
+  "@notifUserSoundOptionNote": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSoundsStorageTotal": "مساحة أصوات الأذان على الجهاز: {size}",
+  "@notifSoundsStorageTotal": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSizeMb": "{size} م.ب",
+  "@notifSizeMb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSizeKb": "{size} ك.ب",
+  "@notifSizeKb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSizeBytes": "{size} بايت",
+  "@notifSizeBytes": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUserSoundImported": "تم استيراد {name} — اختره من قائمة المؤذن لأي صلاة",
+  "@notifUserSoundImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUserSoundRenamed": "تمت إعادة التسمية إلى {name}",
+  "@notifUserSoundRenamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUserSoundRenameTooltip": "إعادة تسمية {name}",
+  "@notifUserSoundRenameTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUserSoundRenameTitle": "اسم الصوت",
+  "notifUserSoundPreviewTooltip": "معاينة {name}",
+  "@notifUserSoundPreviewTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUserSoundDeleteTitle": "حذف {name}؟",
+  "@notifUserSoundDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUserSoundDeleteBody": "سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع لأذان الحرم المدمج.",
+  "notifUserSoundErrUnsupported": "الصيغة غير مدعومة — اختر ملفًا صوتيًا بصيغة MP3 أو M4A أو AAC أو OGG أو WAV أو FLAC",
+  "notifUserSoundErrTooLarge": "الملف أكبر من الحد المسموح ({max} م.ب)",
+  "@notifUserSoundErrTooLarge": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUserSoundErrTooSmall": "الملف صغير جدًا أو تالف — اختر تسجيل أذان حقيقيًا",
+  "notifUserSoundErrTooMany": "وصلت للحد الأقصى ({max} صوتًا مستوردًا) — احذف صوتًا أولًا",
+  "@notifUserSoundErrTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "notifUserSoundErrEmptyName": "الاسم لا يمكن أن يكون فارغًا",
+  "notifUserSoundErrFailed": "تعذّر استيراد الصوت — جرّب ملفًا آخر",
   "notifPrayersSection": "الصلوات الخمس",
   "notifNextBadge": "الجاي",
   "notifAdhanOnHint": "الأذان مفعّل • اضغط للتخصيص",
