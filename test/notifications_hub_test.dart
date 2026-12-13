@@ -1,0 +1,217 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hijri/hijri_calendar.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thalab_app/core/adhan_sounds.dart';
+import 'package:thalab_app/core/rafiq_notifications_service.dart';
+import 'package:thalab_app/core/theme.dart';
+import 'package:thalab_app/features/rafiq/notifications_hub_screen.dart';
+import 'package:thalab_app/l10n/app_localizations.dart';
+
+/// ركن الأذان والإشعارات: خطة المناسبات الهجرية (ومنها الأيام البيض
+/// اللي كانت الواجهة تَعِد بها بلا جدولة)، وصدق اختيار «تنبيه النظام
+/// الافتراضي»، وبطاقة حالة الأذونات في مركز الإشعارات.
+void main() {
+  DateTime gregorianOf(int hYear, int hMonth, int hDay, {int hour = 9}) {
+    final g = HijriCalendar().hijriToGregorian(hYear, hMonth, hDay);
+    return DateTime(g.year, g.month, g.day, hour);
+  }
+
+  group('خطة تذكيرات المناسبات الهجرية', () {
+    test('الأيام البيض تُجدوَل شهريًا قبلها بيوم، لا صباح 13', () {
+      // أول صفر: الأيام البيض لصفر وربيع الأول والثاني داخل نافذة 60 يومًا
+      // (الثالث على الحافة، فبنثبّت أول اثنين على الأقل).
+      final now = gregorianOf(1448, 2, 1);
+      final plan = hijriReminderPlan(now, 0);
+      final white =
+          plan.where((r) => r.label.contains('الأيام البيض')).toList();
+      expect(white.length, greaterThanOrEqualTo(2));
+      for (final r in white) {
+        expect(r.startsTomorrow, isTrue);
+        expect(r.notifyAt.hour, 8);
+        // يوم التذكير هو 12 من الشهر الهجري، والمناسبة تبدأ 13.
+        final notifyH = HijriCalendar.fromDate(r.notifyAt);
+        expect(notifyH.hDay, 12);
+      }
+      expect(white.first.notifyAt, gregorianOf(1448, 2, 12, hour: 8));
+    });
+
+    test('لا أيام بيض في ذي الحجة (13 منه من أيام التشريق)', () {
+      final now = gregorianOf(1448, 11, 1);
+      final plan = hijriReminderPlan(now, 0);
+      final white = plan.where((r) => r.label.contains('الأيام البيض'));
+      expect(white, isNotEmpty); // ذو القعدة ومحرم السنة الجاية
+      for (final r in white) {
+        final startH =
+            HijriCalendar.fromDate(r.notifyAt.add(const Duration(days: 1)));
+        expect(startH.hMonth, isNot(12));
+        expect(startH.hDay, 13);
+      }
+    });
+
+    test('تاسوعاء قبلها بيوم وعاشوراء في يومها، والماضي لا يُجدوَل', () {
+      final now = gregorianOf(1448, 1, 1, hour: 7);
+      final plan = hijriReminderPlan(now, 0);
+      final tasua = plan.singleWhere((r) => r.label.contains('تاسوعاء'));
+      expect(tasua.startsTomorrow, isTrue);
+      expect(tasua.notifyAt, gregorianOf(1448, 1, 8, hour: 8));
+      final ashura =
+          plan.singleWhere((r) => r.label.contains('عاشوراء المبارك'));
+      expect(ashura.startsTomorrow, isFalse);
+      expect(ashura.notifyAt, gregorianOf(1448, 1, 10, hour: 8));
+      for (final r in plan) {
+        expect(r.notifyAt.isAfter(now), isTrue);
+        expect(r.notifyAt.difference(now).inDays, lessThanOrEqualTo(60));
+      }
+      final sorted = [...plan]
+        ..sort((a, b) => a.notifyAt.compareTo(b.notifyAt));
+      expect(plan, sorted);
+    });
+
+    test('فرق الهلال يزيح يوم التذكير بنفس المقدار', () {
+      final now = gregorianOf(1448, 2, 5);
+      final base = hijriReminderPlan(now, 0)
+          .firstWhere((r) => r.label.contains('الأيام البيض'));
+      final shifted = hijriReminderPlan(now, 1)
+          .firstWhere((r) => r.label.contains('الأيام البيض'));
+      expect(
+          base.notifyAt.difference(shifted.notifyAt), const Duration(days: 1));
+    });
+  });
+
+  group('اختيار صوت الأذان كما يصل للنظام الأصلي', () {
+    test('الافتراضي يبقى افتراضيًا ولا يتحول للأذان المدمج', () {
+      expect(nativeMuezzinArg('default', AdhanSounds.bundledId),
+          kNativeDefaultSound);
+    });
+
+    test('الصوت المتاح يمر كما هو، وغير المتاح يصل بالمدمج المحسوم', () {
+      expect(
+          nativeMuezzinArg('mishary_afasy', 'mishary_afasy'), 'mishary_afasy');
+      expect(nativeMuezzinArg('mishary_afasy', AdhanSounds.bundledId),
+          AdhanSounds.bundledId);
+    });
+  });
+
+  group('مركز الإشعارات يعرض حالة النظام بصدق', () {
+    const adhanChannel = MethodChannel('com.au7md.thalab_app/adhan');
+    const pluginChannel =
+        MethodChannel('dexterous.com/flutter/local_notifications');
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      AdhanSounds.testDirOverride =
+          Directory.systemTemp.createTempSync('thalab_adhan_test');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(adhanChannel, (call) async {
+        if (call.method == 'diagnostics') {
+          return <String, dynamic>{
+            'notificationsEnabled': false,
+            'canExact': false,
+            'batteryIgnored': false,
+            'dnd': true,
+            'ringer': 'silent',
+            'scheduledCount': 150,
+            'nextAlarmMs': DateTime.now()
+                .add(const Duration(hours: 3))
+                .millisecondsSinceEpoch,
+            'device': 'test',
+            'sdk': 35,
+          };
+        }
+        return true;
+      });
+      messenger.setMockMethodCallHandler(pluginChannel, (call) async {
+        switch (call.method) {
+          case 'pendingNotificationRequests':
+            return <dynamic>[];
+          case 'areNotificationsEnabled':
+          case 'canScheduleExactNotifications':
+            return false;
+          default:
+            return null;
+        }
+      });
+    });
+
+    tearDown(() {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(adhanChannel, null);
+      messenger.setMockMethodCallHandler(pluginChannel, null);
+      AdhanSounds.testDirOverride?.deleteSync(recursive: true);
+      AdhanSounds.testDirOverride = null;
+    });
+
+    Future<void> pumpHub(WidgetTester tester, Locale locale) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.75;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        theme: ThalabTheme.lightTheme,
+        locale: locale,
+        supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: const NotificationsHubScreen(),
+      ));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    // فك الشاشة وتصفية المؤقتات/إعادة التخطيط المعلّقة، على نمط
+    // unmountScreen في test/support/screen_harness.dart.
+    Future<void> unmount(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester
+          .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+    }
+
+    testWidgets('أذونات مقفولة تظهر بأسبابها وأزرار إصلاحها والموقع الافتراضي',
+        (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpHub(tester, const Locale('ar', 'EG'));
+
+      expect(find.text('حالة الأذان والأذونات'), findsOneWidget);
+      expect(find.text('إذن الإشعارات'), findsOneWidget);
+      expect(find.textContaining('مقفول — الأذان والتذكيرات مش هيوصلوا'),
+          findsOneWidget);
+      expect(find.text('تفعيل'), findsOneWidget);
+      // دقة التذكيرات منفصلة عن دقة الأذان نفسه (منبّه نظام).
+      expect(find.textContaining('الأذان نفسه دقيق دائمًا'), findsOneWidget);
+      expect(find.text('السماح بالمنبهات الدقيقة'), findsOneWidget);
+      expect(find.text('الاستثناء من توفير البطارية'), findsOneWidget);
+      expect(find.textContaining('عدم الإزعاج مفعّل'), findsOneWidget);
+      expect(find.textContaining('أذانات مجدولة: 150'), findsOneWidget);
+      // لا موقع محفوظ: القاهرة الافتراضية معلنة لا صامتة.
+      expect(find.textContaining('القاهرة (افتراضي'), findsOneWidget);
+      // مفاتيح لها تسميات قارئ شاشة.
+      expect(find.bySemanticsLabel('تفعيل كل التنبيهات'), findsOneWidget);
+      expect(find.bySemanticsLabel('الأذان يحترم وضع الصامت'), findsOneWidget);
+
+      semantics.dispose();
+      await unmount(tester);
+    });
+
+    testWidgets('الشاشة بالإنجليزية من ARB', (tester) async {
+      await pumpHub(tester, const Locale('en'));
+      expect(find.text('Notifications center'), findsWidgets);
+      expect(find.text('Adhan status and permissions'), findsOneWidget);
+      expect(find.text('Notification permission'), findsOneWidget);
+      await unmount(tester);
+    });
+  });
+}

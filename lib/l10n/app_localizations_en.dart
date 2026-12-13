@@ -2225,4 +2225,363 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get focusWeekdaySun => 'Sunday';
+
+  @override
+  String get notifHubTitle => 'Notifications center';
+
+  @override
+  String get notifAllOff => 'All notifications are off right now';
+
+  @override
+  String notifActiveCount(String active) {
+    return 'Adhan on for $active of 5 prayers';
+  }
+
+  @override
+  String notifNextAdhan(String prayer, String time, String relative) {
+    return 'Next adhan: $prayer $time • $relative';
+  }
+
+  @override
+  String notifNextAdhanTomorrow(String prayer, String time) {
+    return 'Next adhan: $prayer tomorrow $time';
+  }
+
+  @override
+  String get notifAllAdhanOff => 'All adhans are off';
+
+  @override
+  String notifInHoursMinutes(String hours, String minutes) {
+    return 'in ${hours}h ${minutes}m';
+  }
+
+  @override
+  String notifInMinutes(String minutes) {
+    return 'in ${minutes}m';
+  }
+
+  @override
+  String get notifFollowRingerOn =>
+      'Silent mode respected: if the phone is silent or on vibrate, the adhan shows as a silent notification, and sound starts if you switch back to normal within 10 minutes.';
+
+  @override
+  String get notifFollowRingerOff =>
+      'The adhan plays with sound even if the phone is silent.';
+
+  @override
+  String get notifStatusTitle => 'Adhan status and permissions';
+
+  @override
+  String get notifStatusChecking => 'Checking system status…';
+
+  @override
+  String get notifStatusUnavailable =>
+      'System status is not available on this device.';
+
+  @override
+  String get notifPermNotifications => 'Notification permission';
+
+  @override
+  String get notifPermGranted => 'On';
+
+  @override
+  String get notifPermDenied => 'Off — the adhan and reminders will not arrive';
+
+  @override
+  String get notifPermEnable => 'Enable';
+
+  @override
+  String get notifPermOpenSettings => 'Open settings';
+
+  @override
+  String get notifExactTitle => 'Reminder precision';
+
+  @override
+  String get notifExactOn => 'Arrive exactly on time';
+
+  @override
+  String get notifExactOff =>
+      'May arrive minutes late. The adhan itself is always exact (a system alarm that bypasses Doze), but before/after and adhkar reminders need the exact-alarm permission.';
+
+  @override
+  String get notifExactButton => 'Allow exact alarms';
+
+  @override
+  String get notifBatteryTitle => 'Battery exemption';
+
+  @override
+  String get notifBatteryOn =>
+      'Exempt — the system will not stop the adhan to save battery';
+
+  @override
+  String get notifBatteryOff =>
+      'Not exempt — some phones stop the app in the background and miss the adhan';
+
+  @override
+  String get notifBatteryButton => 'Exempt from battery saving';
+
+  @override
+  String get notifDndOn =>
+      'Do Not Disturb is on — it may mute the adhan depending on system settings.';
+
+  @override
+  String get notifRingerSilent => 'The phone is silent right now.';
+
+  @override
+  String get notifRingerVibrate => 'The phone is on vibrate right now.';
+
+  @override
+  String notifScheduledCount(String count) {
+    return 'Scheduled adhans: $count';
+  }
+
+  @override
+  String notifNextAlarm(String when) {
+    return 'Next scheduled adhan: $when';
+  }
+
+  @override
+  String notifPendingReminders(String count) {
+    return 'Scheduled reminders: $count';
+  }
+
+  @override
+  String notifLastError(String error) {
+    return 'Last scheduling error: $error';
+  }
+
+  @override
+  String notifLocationBasis(String place) {
+    return 'Times and scheduling use location: $place';
+  }
+
+  @override
+  String get notifLocationDefault => 'Cairo (default — no location saved yet)';
+
+  @override
+  String get notifLocationTravelNote =>
+      'After travelling, update your location from the prayer times screen so times and adhan follow your new place.';
+
+  @override
+  String get notifStatusRefresh => 'Refresh status';
+
+  @override
+  String get notifVolumeSection => 'Adhan sound';
+
+  @override
+  String get notifVolumeLabel => 'Muezzin volume';
+
+  @override
+  String get notifVolumeNote =>
+      'Applies to the real adhan and preview immediately.';
+
+  @override
+  String get notifVolumeZero =>
+      'Volume is zero: the adhan will show as a notification with no sound.';
+
+  @override
+  String get notifSoundsSection => 'Adhan sounds (download on demand)';
+
+  @override
+  String get notifSoundsIntro =>
+      'One adhan is built into the app and always works offline. The other nine download when you choose them; downloads are verified and resume if the connection drops. The built-in one can never be deleted.';
+
+  @override
+  String get notifSoundBundledNote => 'Built in — always works offline';
+
+  @override
+  String notifSoundDownloading(String percent) {
+    return 'Downloading… $percent%';
+  }
+
+  @override
+  String notifSoundOnDevice(String size) {
+    return 'On this device • $size MB';
+  }
+
+  @override
+  String notifSoundDownloadSize(String size) {
+    return 'Download • $size MB';
+  }
+
+  @override
+  String get notifSoundInApp => 'In the app';
+
+  @override
+  String notifSoundDeleteTooltip(String name) {
+    return 'Delete $name from this device';
+  }
+
+  @override
+  String notifSoundDownloadTooltip(String name) {
+    return 'Download $name';
+  }
+
+  @override
+  String notifSoundDownloaded(String name) {
+    return 'Downloaded $name';
+  }
+
+  @override
+  String get notifSoundDownloadFailed =>
+      'Download did not finish — check your connection and try again';
+
+  @override
+  String notifSoundDeleted(String name) {
+    return 'Deleted $name from this device';
+  }
+
+  @override
+  String get notifPrayersSection => 'The five prayers';
+
+  @override
+  String get notifNextBadge => 'Next';
+
+  @override
+  String get notifAdhanOnHint => 'Adhan on • tap to customize';
+
+  @override
+  String get notifAdhanOffRemindersOn =>
+      'Adhan off — before/after reminders are still on';
+
+  @override
+  String get notifAdhanOff => 'Adhan off';
+
+  @override
+  String notifChipBefore(String minutes) {
+    return 'Reminder ${minutes}m before';
+  }
+
+  @override
+  String get notifChipBeforeOff => 'No before reminder';
+
+  @override
+  String notifChipAfter(String minutes) {
+    return 'Iqama ${minutes}m after';
+  }
+
+  @override
+  String get notifChipAfterOff => 'No iqama reminder';
+
+  @override
+  String get notifCustomizeButton => 'Customize muezzin and reminders';
+
+  @override
+  String notifPrayerAdhanSemantics(String prayer) {
+    return '$prayer adhan';
+  }
+
+  @override
+  String notifSheetTitle(String prayer) {
+    return 'Customize $prayer adhan';
+  }
+
+  @override
+  String get notifMuezzinLabel => 'Muezzin voice';
+
+  @override
+  String get notifBeforeLabel => 'Reminder before adhan';
+
+  @override
+  String get notifAfterLabel => 'Iqama after adhan';
+
+  @override
+  String get notifNone => 'None';
+
+  @override
+  String notifMinutes(String minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String get notifSoundReady => 'Sound is on this device';
+
+  @override
+  String get notifSoundDownloadingFallback =>
+      'Downloading… the built-in Haram adhan plays until it finishes';
+
+  @override
+  String get notifSoundNotDownloaded =>
+      'Sound not downloaded — it downloads when chosen; the built-in one plays meanwhile';
+
+  @override
+  String get notifPreviewListen => 'Listen to this muezzin';
+
+  @override
+  String get notifPreviewStop => 'Stop preview';
+
+  @override
+  String get notifPreviewFallback =>
+      'Previewing the built-in Haram adhan until the chosen sound downloads';
+
+  @override
+  String get notifRemindersIndependentNote =>
+      'Before/after reminders are independent of the adhan switch: you can silence the adhan and keep reminders, or the reverse.';
+
+  @override
+  String get notifRemindersSection => 'Adhkar and occasions';
+
+  @override
+  String get notifMorning => 'Morning adhkar';
+
+  @override
+  String get notifEvening => 'Evening adhkar';
+
+  @override
+  String get notifSleep => 'Sleep adhkar';
+
+  @override
+  String get notifWird => 'Daily Quran wird';
+
+  @override
+  String notifDailyAt(String time) {
+    return 'Daily $time';
+  }
+
+  @override
+  String notifWirdDaily(String time) {
+    return 'Daily $time to follow your khatma';
+  }
+
+  @override
+  String get notifHijriTitle => 'Hijri occasions and white days';
+
+  @override
+  String get notifHijriSub =>
+      'Ashura, Ramadan, Arafah, both Eids, and the white days every month';
+
+  @override
+  String notifChangeTimeTooltip(String title) {
+    return 'Change $title time';
+  }
+
+  @override
+  String notifReminderSemantics(String title) {
+    return '$title reminder';
+  }
+
+  @override
+  String get notifPickTimeHelp => 'Choose the reminder time';
+
+  @override
+  String get notifAm => 'AM';
+
+  @override
+  String get notifPm => 'PM';
+
+  @override
+  String get notifTestSection => 'Test and diagnostics';
+
+  @override
+  String get notifTestAdhanButton => 'Test adhan in 5 seconds';
+
+  @override
+  String get notifTestAdhanHint =>
+      'Lock the screen; the test adhan plays in 5 seconds';
+
+  @override
+  String get notifResyncButton => 'Reschedule all notifications';
+
+  @override
+  String get notifResyncDone => 'All notifications rescheduled';
 }

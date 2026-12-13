@@ -2212,4 +2212,359 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get focusWeekdaySun => 'الأحد';
+
+  @override
+  String get notifHubTitle => 'مركز الإشعارات';
+
+  @override
+  String get notifAllOff => 'كل التنبيهات موقوفة الآن';
+
+  @override
+  String notifActiveCount(String active) {
+    return 'أذان مفعّل لـ $active من 5 صلوات';
+  }
+
+  @override
+  String notifNextAdhan(String prayer, String time, String relative) {
+    return 'الأذان الجاي: $prayer $time • $relative';
+  }
+
+  @override
+  String notifNextAdhanTomorrow(String prayer, String time) {
+    return 'الأذان الجاي: $prayer غداً $time';
+  }
+
+  @override
+  String get notifAllAdhanOff => 'كل الأذانات متوقفة';
+
+  @override
+  String notifInHoursMinutes(String hours, String minutes) {
+    return 'بعد $hours س $minutes د';
+  }
+
+  @override
+  String notifInMinutes(String minutes) {
+    return 'بعد $minutes د';
+  }
+
+  @override
+  String get notifFollowRingerOn =>
+      'احترام الصامت مفعّل: لو الموبايل صامت أو اهتزاز، الأذان يظهر إشعاراً بدون صوت، ويبدأ الصوت لو حوّلته لعادي خلال 10 دقائق.';
+
+  @override
+  String get notifFollowRingerOff =>
+      'الأذان يتشغّل بالصوت حتى لو الموبايل صامت.';
+
+  @override
+  String get notifStatusTitle => 'حالة الأذان والأذونات';
+
+  @override
+  String get notifStatusChecking => 'بنفحص حالة النظام…';
+
+  @override
+  String get notifStatusUnavailable => 'حالة النظام غير متاحة على هذا الجهاز.';
+
+  @override
+  String get notifPermNotifications => 'إذن الإشعارات';
+
+  @override
+  String get notifPermGranted => 'مفعّل';
+
+  @override
+  String get notifPermDenied => 'مقفول — الأذان والتذكيرات مش هيوصلوا';
+
+  @override
+  String get notifPermEnable => 'تفعيل';
+
+  @override
+  String get notifPermOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get notifExactTitle => 'دقة التذكيرات';
+
+  @override
+  String get notifExactOn => 'تصل في وقتها بالضبط';
+
+  @override
+  String get notifExactOff =>
+      'قد تتأخر دقائق. الأذان نفسه دقيق دائمًا لأنه منبّه نظام يتجاوز وضع السكون، لكن تنبيهات قبل/بعد والأذكار تحتاج إذن المنبهات الدقيقة.';
+
+  @override
+  String get notifExactButton => 'السماح بالمنبهات الدقيقة';
+
+  @override
+  String get notifBatteryTitle => 'استثناء البطارية';
+
+  @override
+  String get notifBatteryOn =>
+      'مستثنى — النظام مش هيوقف الأذان لتوفير البطارية';
+
+  @override
+  String get notifBatteryOff =>
+      'غير مستثنى — بعض الهواتف توقف التطبيق في الخلفية وتفوّت الأذان';
+
+  @override
+  String get notifBatteryButton => 'الاستثناء من توفير البطارية';
+
+  @override
+  String get notifDndOn =>
+      'وضع عدم الإزعاج مفعّل الآن — قد يكتم صوت الأذان حسب إعدادات النظام.';
+
+  @override
+  String get notifRingerSilent => 'الموبايل صامت الآن.';
+
+  @override
+  String get notifRingerVibrate => 'الموبايل على الاهتزاز الآن.';
+
+  @override
+  String notifScheduledCount(String count) {
+    return 'أذانات مجدولة: $count';
+  }
+
+  @override
+  String notifNextAlarm(String when) {
+    return 'الأذان المجدول الجاي: $when';
+  }
+
+  @override
+  String notifPendingReminders(String count) {
+    return 'تذكيرات مجدولة: $count';
+  }
+
+  @override
+  String notifLastError(String error) {
+    return 'آخر خطأ جدولة: $error';
+  }
+
+  @override
+  String notifLocationBasis(String place) {
+    return 'المواقيت والجدولة على موقع: $place';
+  }
+
+  @override
+  String get notifLocationDefault => 'القاهرة (افتراضي — لم يُحفظ موقع بعد)';
+
+  @override
+  String get notifLocationTravelNote =>
+      'بعد السفر حدّث موقعك من شاشة مواقيت الصلاة حتى تتعدّل المواقيت والأذان على مكانك الجديد.';
+
+  @override
+  String get notifStatusRefresh => 'تحديث الحالة';
+
+  @override
+  String get notifVolumeSection => 'صوت الأذان';
+
+  @override
+  String get notifVolumeLabel => 'مستوى صوت المؤذن';
+
+  @override
+  String get notifVolumeNote => 'يُطبَّق على الأذان الفعلي والمعاينة فورًا.';
+
+  @override
+  String get notifVolumeZero => 'الصوت صفر: الأذان هيظهر إشعارًا من غير صوت.';
+
+  @override
+  String get notifSoundsSection => 'أصوات الأذان (تنزيل عند الطلب)';
+
+  @override
+  String get notifSoundsIntro =>
+      'أذان واحد مدمج جوه التطبيق بيشتغل دايماً بدون إنترنت. التسعة الباقيين بينزلوا لما تختارهم، والتنزيل بيتحقق من الملف وبيستكمل لو النت قطع. المدمج مايتحذفش أبداً.';
+
+  @override
+  String get notifSoundBundledNote => 'مدمج — يعمل دايماً بدون إنترنت';
+
+  @override
+  String notifSoundDownloading(String percent) {
+    return 'بينزل… $percent%';
+  }
+
+  @override
+  String notifSoundOnDevice(String size) {
+    return 'متاح على الجهاز • $size م.ب';
+  }
+
+  @override
+  String notifSoundDownloadSize(String size) {
+    return 'تنزيل • $size م.ب';
+  }
+
+  @override
+  String get notifSoundInApp => 'داخل التطبيق';
+
+  @override
+  String notifSoundDeleteTooltip(String name) {
+    return 'حذف $name من الجهاز';
+  }
+
+  @override
+  String notifSoundDownloadTooltip(String name) {
+    return 'تنزيل $name';
+  }
+
+  @override
+  String notifSoundDownloaded(String name) {
+    return 'تم تنزيل $name';
+  }
+
+  @override
+  String get notifSoundDownloadFailed =>
+      'التنزيل ماكملش — اتأكد من النت وجرّب تاني';
+
+  @override
+  String notifSoundDeleted(String name) {
+    return 'تم حذف $name من الجهاز';
+  }
+
+  @override
+  String get notifPrayersSection => 'الصلوات الخمس';
+
+  @override
+  String get notifNextBadge => 'الجاي';
+
+  @override
+  String get notifAdhanOnHint => 'الأذان مفعّل • اضغط للتخصيص';
+
+  @override
+  String get notifAdhanOffRemindersOn =>
+      'الأذان متوقف — تنبيهات قبل/بعد لسه شغالة';
+
+  @override
+  String get notifAdhanOff => 'الأذان متوقف';
+
+  @override
+  String notifChipBefore(String minutes) {
+    return 'تنبيه قبل $minutes د';
+  }
+
+  @override
+  String get notifChipBeforeOff => 'بدون تنبيه قبل';
+
+  @override
+  String notifChipAfter(String minutes) {
+    return 'إقامة بعد $minutes د';
+  }
+
+  @override
+  String get notifChipAfterOff => 'بدون إقامة';
+
+  @override
+  String get notifCustomizeButton => 'تخصيص المؤذن والتنبيهات';
+
+  @override
+  String notifPrayerAdhanSemantics(String prayer) {
+    return 'أذان $prayer';
+  }
+
+  @override
+  String notifSheetTitle(String prayer) {
+    return 'تخصيص أذان $prayer';
+  }
+
+  @override
+  String get notifMuezzinLabel => 'صوت المؤذن';
+
+  @override
+  String get notifBeforeLabel => 'تنبيه قبل الأذان';
+
+  @override
+  String get notifAfterLabel => 'الإقامة بعد الأذان';
+
+  @override
+  String get notifNone => 'بدون';
+
+  @override
+  String notifMinutes(String minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String get notifSoundReady => 'الصوت متاح على الجهاز';
+
+  @override
+  String get notifSoundDownloadingFallback =>
+      'بينزل… لحد ما يخلص هيشتغل أذان الحرم المدمج';
+
+  @override
+  String get notifSoundNotDownloaded =>
+      'الصوت مش محمّل — هيتنزّل لما تختاره، والمدمج بيشتغل لحد ما يخلص';
+
+  @override
+  String get notifPreviewListen => 'استماع إلى هذا المؤذن';
+
+  @override
+  String get notifPreviewStop => 'إيقاف المعاينة';
+
+  @override
+  String get notifPreviewFallback =>
+      'المعاينة دلوقتي بصوت الحرم المدمج لحد ما الصوت المختار ينزل';
+
+  @override
+  String get notifRemindersIndependentNote =>
+      'تنبيهات قبل/بعد مستقلة عن مفتاح الأذان: تقدر توقف الأذان وتسيب التنبيهات، أو العكس.';
+
+  @override
+  String get notifRemindersSection => 'الأذكار والمناسبات';
+
+  @override
+  String get notifMorning => 'أذكار الصباح';
+
+  @override
+  String get notifEvening => 'أذكار المساء';
+
+  @override
+  String get notifSleep => 'أذكار النوم';
+
+  @override
+  String get notifWird => 'الورد القرآني اليومي';
+
+  @override
+  String notifDailyAt(String time) {
+    return 'يومياً $time';
+  }
+
+  @override
+  String notifWirdDaily(String time) {
+    return 'يومياً $time لمتابعة الختمة';
+  }
+
+  @override
+  String get notifHijriTitle => 'المناسبات الهجرية والأيام البيض';
+
+  @override
+  String get notifHijriSub =>
+      'عاشوراء، رمضان، عرفة، العيدين، والأيام البيض كل شهر';
+
+  @override
+  String notifChangeTimeTooltip(String title) {
+    return 'تغيير موعد $title';
+  }
+
+  @override
+  String notifReminderSemantics(String title) {
+    return 'تذكير $title';
+  }
+
+  @override
+  String get notifPickTimeHelp => 'اختر موعد التذكير';
+
+  @override
+  String get notifAm => 'صباحاً';
+
+  @override
+  String get notifPm => 'مساءً';
+
+  @override
+  String get notifTestSection => 'اختبار وتشخيص';
+
+  @override
+  String get notifTestAdhanButton => 'أذان تجريبي بعد 5 ثوانٍ';
+
+  @override
+  String get notifTestAdhanHint => 'أغلق الشاشة، والأذان التجريبي بعد 5 ثوانٍ';
+
+  @override
+  String get notifResyncButton => 'إعادة جدولة كل التنبيهات';
+
+  @override
+  String get notifResyncDone => 'تمت إعادة جدولة كل التنبيهات';
 }

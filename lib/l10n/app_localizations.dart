@@ -3934,6 +3934,582 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأحد'**
   String get focusWeekdaySun;
+
+  /// No description provided for @notifHubTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مركز الإشعارات'**
+  String get notifHubTitle;
+
+  /// No description provided for @notifAllOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل التنبيهات موقوفة الآن'**
+  String get notifAllOff;
+
+  /// No description provided for @notifActiveCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان مفعّل لـ {active} من 5 صلوات'**
+  String notifActiveCount(String active);
+
+  /// No description provided for @notifNextAdhan.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان الجاي: {prayer} {time} • {relative}'**
+  String notifNextAdhan(String prayer, String time, String relative);
+
+  /// No description provided for @notifNextAdhanTomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان الجاي: {prayer} غداً {time}'**
+  String notifNextAdhanTomorrow(String prayer, String time);
+
+  /// No description provided for @notifAllAdhanOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأذانات متوقفة'**
+  String get notifAllAdhanOff;
+
+  /// No description provided for @notifInHoursMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد {hours} س {minutes} د'**
+  String notifInHoursMinutes(String hours, String minutes);
+
+  /// No description provided for @notifInMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد {minutes} د'**
+  String notifInMinutes(String minutes);
+
+  /// No description provided for @notifFollowRingerOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'احترام الصامت مفعّل: لو الموبايل صامت أو اهتزاز، الأذان يظهر إشعاراً بدون صوت، ويبدأ الصوت لو حوّلته لعادي خلال 10 دقائق.'**
+  String get notifFollowRingerOn;
+
+  /// No description provided for @notifFollowRingerOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان يتشغّل بالصوت حتى لو الموبايل صامت.'**
+  String get notifFollowRingerOff;
+
+  /// No description provided for @notifStatusTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الأذان والأذونات'**
+  String get notifStatusTitle;
+
+  /// No description provided for @notifStatusChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنفحص حالة النظام…'**
+  String get notifStatusChecking;
+
+  /// No description provided for @notifStatusUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة النظام غير متاحة على هذا الجهاز.'**
+  String get notifStatusUnavailable;
+
+  /// No description provided for @notifPermNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الإشعارات'**
+  String get notifPermNotifications;
+
+  /// No description provided for @notifPermGranted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل'**
+  String get notifPermGranted;
+
+  /// No description provided for @notifPermDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفول — الأذان والتذكيرات مش هيوصلوا'**
+  String get notifPermDenied;
+
+  /// No description provided for @notifPermEnable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get notifPermEnable;
+
+  /// No description provided for @notifPermOpenSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get notifPermOpenSettings;
+
+  /// No description provided for @notifExactTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة التذكيرات'**
+  String get notifExactTitle;
+
+  /// No description provided for @notifExactOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصل في وقتها بالضبط'**
+  String get notifExactOn;
+
+  /// No description provided for @notifExactOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد تتأخر دقائق. الأذان نفسه دقيق دائمًا لأنه منبّه نظام يتجاوز وضع السكون، لكن تنبيهات قبل/بعد والأذكار تحتاج إذن المنبهات الدقيقة.'**
+  String get notifExactOff;
+
+  /// No description provided for @notifExactButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالمنبهات الدقيقة'**
+  String get notifExactButton;
+
+  /// No description provided for @notifBatteryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استثناء البطارية'**
+  String get notifBatteryTitle;
+
+  /// No description provided for @notifBatteryOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستثنى — النظام مش هيوقف الأذان لتوفير البطارية'**
+  String get notifBatteryOn;
+
+  /// No description provided for @notifBatteryOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مستثنى — بعض الهواتف توقف التطبيق في الخلفية وتفوّت الأذان'**
+  String get notifBatteryOff;
+
+  /// No description provided for @notifBatteryButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستثناء من توفير البطارية'**
+  String get notifBatteryButton;
+
+  /// No description provided for @notifDndOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع عدم الإزعاج مفعّل الآن — قد يكتم صوت الأذان حسب إعدادات النظام.'**
+  String get notifDndOn;
+
+  /// No description provided for @notifRingerSilent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموبايل صامت الآن.'**
+  String get notifRingerSilent;
+
+  /// No description provided for @notifRingerVibrate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموبايل على الاهتزاز الآن.'**
+  String get notifRingerVibrate;
+
+  /// No description provided for @notifScheduledCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذانات مجدولة: {count}'**
+  String notifScheduledCount(String count);
+
+  /// No description provided for @notifNextAlarm.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان المجدول الجاي: {when}'**
+  String notifNextAlarm(String when);
+
+  /// No description provided for @notifPendingReminders.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات مجدولة: {count}'**
+  String notifPendingReminders(String count);
+
+  /// No description provided for @notifLastError.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر خطأ جدولة: {error}'**
+  String notifLastError(String error);
+
+  /// No description provided for @notifLocationBasis.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواقيت والجدولة على موقع: {place}'**
+  String notifLocationBasis(String place);
+
+  /// No description provided for @notifLocationDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'القاهرة (افتراضي — لم يُحفظ موقع بعد)'**
+  String get notifLocationDefault;
+
+  /// No description provided for @notifLocationTravelNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد السفر حدّث موقعك من شاشة مواقيت الصلاة حتى تتعدّل المواقيت والأذان على مكانك الجديد.'**
+  String get notifLocationTravelNote;
+
+  /// No description provided for @notifStatusRefresh.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث الحالة'**
+  String get notifStatusRefresh;
+
+  /// No description provided for @notifVolumeSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت الأذان'**
+  String get notifVolumeSection;
+
+  /// No description provided for @notifVolumeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى صوت المؤذن'**
+  String get notifVolumeLabel;
+
+  /// No description provided for @notifVolumeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُطبَّق على الأذان الفعلي والمعاينة فورًا.'**
+  String get notifVolumeNote;
+
+  /// No description provided for @notifVolumeZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوت صفر: الأذان هيظهر إشعارًا من غير صوت.'**
+  String get notifVolumeZero;
+
+  /// No description provided for @notifSoundsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصوات الأذان (تنزيل عند الطلب)'**
+  String get notifSoundsSection;
+
+  /// No description provided for @notifSoundsIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان واحد مدمج جوه التطبيق بيشتغل دايماً بدون إنترنت. التسعة الباقيين بينزلوا لما تختارهم، والتنزيل بيتحقق من الملف وبيستكمل لو النت قطع. المدمج مايتحذفش أبداً.'**
+  String get notifSoundsIntro;
+
+  /// No description provided for @notifSoundBundledNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدمج — يعمل دايماً بدون إنترنت'**
+  String get notifSoundBundledNote;
+
+  /// No description provided for @notifSoundDownloading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بينزل… {percent}%'**
+  String notifSoundDownloading(String percent);
+
+  /// No description provided for @notifSoundOnDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاح على الجهاز • {size} م.ب'**
+  String notifSoundOnDevice(String size);
+
+  /// No description provided for @notifSoundDownloadSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل • {size} م.ب'**
+  String notifSoundDownloadSize(String size);
+
+  /// No description provided for @notifSoundInApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'داخل التطبيق'**
+  String get notifSoundInApp;
+
+  /// No description provided for @notifSoundDeleteTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {name} من الجهاز'**
+  String notifSoundDeleteTooltip(String name);
+
+  /// No description provided for @notifSoundDownloadTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل {name}'**
+  String notifSoundDownloadTooltip(String name);
+
+  /// No description provided for @notifSoundDownloaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تنزيل {name}'**
+  String notifSoundDownloaded(String name);
+
+  /// No description provided for @notifSoundDownloadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'التنزيل ماكملش — اتأكد من النت وجرّب تاني'**
+  String get notifSoundDownloadFailed;
+
+  /// No description provided for @notifSoundDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف {name} من الجهاز'**
+  String notifSoundDeleted(String name);
+
+  /// No description provided for @notifPrayersSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلوات الخمس'**
+  String get notifPrayersSection;
+
+  /// No description provided for @notifNextBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجاي'**
+  String get notifNextBadge;
+
+  /// No description provided for @notifAdhanOnHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان مفعّل • اضغط للتخصيص'**
+  String get notifAdhanOnHint;
+
+  /// No description provided for @notifAdhanOffRemindersOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان متوقف — تنبيهات قبل/بعد لسه شغالة'**
+  String get notifAdhanOffRemindersOn;
+
+  /// No description provided for @notifAdhanOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان متوقف'**
+  String get notifAdhanOff;
+
+  /// No description provided for @notifChipBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه قبل {minutes} د'**
+  String notifChipBefore(String minutes);
+
+  /// No description provided for @notifChipBeforeOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون تنبيه قبل'**
+  String get notifChipBeforeOff;
+
+  /// No description provided for @notifChipAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'إقامة بعد {minutes} د'**
+  String notifChipAfter(String minutes);
+
+  /// No description provided for @notifChipAfterOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون إقامة'**
+  String get notifChipAfterOff;
+
+  /// No description provided for @notifCustomizeButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخصيص المؤذن والتنبيهات'**
+  String get notifCustomizeButton;
+
+  /// No description provided for @notifPrayerAdhanSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان {prayer}'**
+  String notifPrayerAdhanSemantics(String prayer);
+
+  /// No description provided for @notifSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخصيص أذان {prayer}'**
+  String notifSheetTitle(String prayer);
+
+  /// No description provided for @notifMuezzinLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت المؤذن'**
+  String get notifMuezzinLabel;
+
+  /// No description provided for @notifBeforeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه قبل الأذان'**
+  String get notifBeforeLabel;
+
+  /// No description provided for @notifAfterLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإقامة بعد الأذان'**
+  String get notifAfterLabel;
+
+  /// No description provided for @notifNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون'**
+  String get notifNone;
+
+  /// No description provided for @notifMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} دقيقة'**
+  String notifMinutes(String minutes);
+
+  /// No description provided for @notifSoundReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوت متاح على الجهاز'**
+  String get notifSoundReady;
+
+  /// No description provided for @notifSoundDownloadingFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'بينزل… لحد ما يخلص هيشتغل أذان الحرم المدمج'**
+  String get notifSoundDownloadingFallback;
+
+  /// No description provided for @notifSoundNotDownloaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوت مش محمّل — هيتنزّل لما تختاره، والمدمج بيشتغل لحد ما يخلص'**
+  String get notifSoundNotDownloaded;
+
+  /// No description provided for @notifPreviewListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استماع إلى هذا المؤذن'**
+  String get notifPreviewListen;
+
+  /// No description provided for @notifPreviewStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف المعاينة'**
+  String get notifPreviewStop;
+
+  /// No description provided for @notifPreviewFallback.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعاينة دلوقتي بصوت الحرم المدمج لحد ما الصوت المختار ينزل'**
+  String get notifPreviewFallback;
+
+  /// No description provided for @notifRemindersIndependentNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات قبل/بعد مستقلة عن مفتاح الأذان: تقدر توقف الأذان وتسيب التنبيهات، أو العكس.'**
+  String get notifRemindersIndependentNote;
+
+  /// No description provided for @notifRemindersSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار والمناسبات'**
+  String get notifRemindersSection;
+
+  /// No description provided for @notifMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصباح'**
+  String get notifMorning;
+
+  /// No description provided for @notifEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار المساء'**
+  String get notifEvening;
+
+  /// No description provided for @notifSleep.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار النوم'**
+  String get notifSleep;
+
+  /// No description provided for @notifWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورد القرآني اليومي'**
+  String get notifWird;
+
+  /// No description provided for @notifDailyAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'يومياً {time}'**
+  String notifDailyAt(String time);
+
+  /// No description provided for @notifWirdDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'يومياً {time} لمتابعة الختمة'**
+  String notifWirdDaily(String time);
+
+  /// No description provided for @notifHijriTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المناسبات الهجرية والأيام البيض'**
+  String get notifHijriTitle;
+
+  /// No description provided for @notifHijriSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاشوراء، رمضان، عرفة، العيدين، والأيام البيض كل شهر'**
+  String get notifHijriSub;
+
+  /// No description provided for @notifChangeTimeTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير موعد {title}'**
+  String notifChangeTimeTooltip(String title);
+
+  /// No description provided for @notifReminderSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير {title}'**
+  String notifReminderSemantics(String title);
+
+  /// No description provided for @notifPickTimeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر موعد التذكير'**
+  String get notifPickTimeHelp;
+
+  /// No description provided for @notifAm.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحاً'**
+  String get notifAm;
+
+  /// No description provided for @notifPm.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساءً'**
+  String get notifPm;
+
+  /// No description provided for @notifTestSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختبار وتشخيص'**
+  String get notifTestSection;
+
+  /// No description provided for @notifTestAdhanButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان تجريبي بعد 5 ثوانٍ'**
+  String get notifTestAdhanButton;
+
+  /// No description provided for @notifTestAdhanHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغلق الشاشة، والأذان التجريبي بعد 5 ثوانٍ'**
+  String get notifTestAdhanHint;
+
+  /// No description provided for @notifResyncButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة جدولة كل التنبيهات'**
+  String get notifResyncButton;
+
+  /// No description provided for @notifResyncDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إعادة جدولة كل التنبيهات'**
+  String get notifResyncDone;
 }
 
 class _AppLocalizationsDelegate

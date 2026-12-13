@@ -102,4 +102,25 @@ void main() {
     expect(
         widgetKotlin, contains('argument<List<Map<String, Any?>>>("slots")'));
   });
+
+  test('اختيار «تنبيه النظام الافتراضي» له قيمة خاصة متطابقة في الطرفين', () {
+    // قبل كده كان يُرسَل فارغًا فيشغّل النظام الأذان المدمج كاملًا،
+    // عكس ما تقوله الواجهة. القيمة الخاصة لازم تتطابق حرفيًا.
+    expect(service, contains("kNativeDefaultSound = '__default__'"));
+    expect(adhanKotlin, contains('DEFAULT_SOUND = "__default__"'));
+    expect(adhanKotlin, contains('muezzin == DEFAULT_SOUND'));
+    // والمعاينة في مركز الإشعارات تمر بنفس التحويل لا بقيمة فارغة.
+    final hub = File('lib/features/rafiq/notifications_hub_screen.dart')
+        .readAsStringSync();
+    expect(hub, contains('nativeMuezzinArg(muezzinId, playId)'));
+  });
+
+  test('الأذان منبّه نظام دقيق يتجاوز السكون، وفشل مصدر الصوت يكمل للمدمج', () {
+    // بطاقة الحالة في الواجهة تقول إن الأذان دقيق دائمًا بلا إذن
+    // منبهات دقيقة — ده صحيح فقط لأن الجدولة setAlarmClock.
+    expect(adhanKotlin, contains('setAlarmClock'));
+    // ملف منزَّل تالف لا يقفز لنغمة النظام: يعيد ضبط المشغّل ويكمل
+    // للصوت المدمج كما يَعِد تعليق setAdhanSource.
+    expect(adhanKotlin, contains('resetPlayer(mp, attrs)'));
+  });
 }

@@ -25,6 +25,92 @@ tz.TZDateTime nextDailyOccurrence(
   return first;
 }
 
+/// قيمة خاصة تُرسَل للنظام الأصلي عندما يختار المستخدم «تنبيه النظام
+/// الافتراضي»: نغمة إشعار قصيرة بدل الأذان الكامل. قبل كده كانت تُرسَل
+/// قيمة فارغة فكان النظام يشغّل الأذان المدمج كاملًا — عكس ما تقوله
+/// الواجهة تمامًا. لازم تطابق DEFAULT_SOUND في AdhanSystem.kt.
+const String kNativeDefaultSound = '__default__';
+
+/// قيمة حقل `muezzin` في خريطة الجدولة/المعاينة: الافتراضي يبقى
+/// افتراضيًا، وأي صوت غير متاح على الجهاز يتحوّل للمدمج قبل الإرسال.
+String nativeMuezzinArg(String selectedId, String resolvedId) =>
+    selectedId == 'default' ? kNativeDefaultSound : resolvedId;
+
+/// تذكير مناسبة هجرية واحد كما سيُجدوَل فعلًا.
+class HijriReminder {
+  final String label;
+  final DateTime notifyAt;
+
+  /// true عندما يصل التذكير قبل المناسبة بيوم («تبدأ غدًا»).
+  final bool startsTomorrow;
+
+  const HijriReminder(this.label, this.notifyAt, this.startsTomorrow);
+}
+
+/// خطة تذكيرات المناسبات الهجرية خلال 60 يومًا، نقية وقابلة للاختبار.
+///
+/// تشمل الأيام البيض (13–15) شهريًا — كانت الواجهة تَعِد بها من غير
+/// أي جدولة. يُذكَّر بها قبلها بيوم (صباح 12) لأن التذكير صباح 13
+/// متأخر لمن ينوي الصيام، وتُستثنى من ذي الحجة لأن 13 منه من أيام
+/// التشريق. النصوص أسماء مناسبات فقط، بلا أي ادعاء فضل غير موثّق.
+/// [hijriOffset] هو فرق الهلال الذي ضبطه المستخدم، ويُطرح من تاريخ
+/// التذكير بنفس منطق الشاشة.
+@visibleForTesting
+List<HijriReminder> hijriReminderPlan(DateTime now, int hijriOffset) {
+  final todayH = HijriCalendar.fromDate(
+      DateTime(now.year, now.month, now.day + hijriOffset));
+
+  // (شهر، يوم، الاسم، عدد أيام التذكير المسبق)
+  // مثال: تاسوعاء في 9 محرم، يُذكَّر قبلها بيوم لأن نصّ الإشعار يقول "غداً".
+  final events = <(int, int, String, int)>[
+    (1, 1, 'رأس السنة الهجرية', 0),
+    (1, 9, 'تاسوعاء وعاشوراء', 1),
+    (1, 10, 'يوم عاشوراء المبارك', 0),
+    (8, 15, 'ليلة النصف من شعبان', 0),
+    (9, 1, 'بداية شهر رمضان المبارك', 0),
+    (9, 21, 'بداية العشر الأواخر من رمضان', 0),
+    (10, 1, 'عيد الفطر المبارك', 0),
+    (12, 8, 'يوم التروية', 0),
+    (12, 9, 'يوم عرفة المبارك (صيامه يكفّر سنتين)', 0),
+    (12, 10, 'عيد الأضحى المبارك', 0),
+  ];
+
+  final plan = <HijriReminder>[];
+  void add(int year, int month, int day, String label, int daysBefore) {
+    final gDate = HijriCalendar().hijriToGregorian(year, month, day);
+    final notifyAt = DateTime(
+        gDate.year, gDate.month, gDate.day - hijriOffset - daysBefore, 8);
+    if (notifyAt.isAfter(now) && notifyAt.difference(now).inDays <= 60) {
+      plan.add(HijriReminder(label, notifyAt, daysBefore > 0));
+    }
+  }
+
+  for (final ev in events) {
+    var targetYear = todayH.hYear;
+    if (ev.$1 < todayH.hMonth ||
+        (ev.$1 == todayH.hMonth && ev.$2 < todayH.hDay)) {
+      targetYear++;
+    }
+    add(targetYear, ev.$1, ev.$2, ev.$3, ev.$4);
+  }
+
+  // الأيام البيض للشهر الحالي والشهرين التاليين (نافذة 60 يومًا
+  // لا تتسع لأكثر من ثلاث مرات).
+  for (var i = 0; i < 3; i++) {
+    var month = todayH.hMonth + i;
+    var year = todayH.hYear;
+    if (month > 12) {
+      month -= 12;
+      year++;
+    }
+    if (month == 12) continue; // 13 ذي الحجة من أيام التشريق
+    add(year, month, 13, 'الأيام البيض (13–15 من الشهر الهجري)', 1);
+  }
+
+  plan.sort((a, b) => a.notifyAt.compareTo(b.notifyAt));
+  return plan;
+}
+
 class MuezzinOption {
   final String id;
   final String name;
@@ -215,8 +301,13 @@ class RafiqNotificationsService {
   /// إعادة الجدولة باستخدام الموقع المحفوظ (يُستعمل بعد منح الإذن).
   Future<void> resyncFromSavedLocation() async {
     final prefs = await SharedPreferences.getInstance();
-    final lat = prefs.getDouble('saved_lat') ?? 30.0444;
-    final lng = prefs.getDouble('saved_lng') ?? 31.2357;
+    // نفس سلسلة البدائل في الواجهات (saved ثم prayer القديم ثم القاهرة):
+    // اختلافها كان يعني أن أي تبديل في مركز الإشعارات يعيد الجدولة
+    // للقاهرة بينما الشاشة تعرض موقعًا آخر.
+    final lat =
+        prefs.getDouble('saved_lat') ?? prefs.getDouble('prayer_lat') ?? 30.0444;
+    final lng =
+        prefs.getDouble('saved_lng') ?? prefs.getDouble('prayer_lng') ?? 31.2357;
     await syncAllScheduledNotifications(
       lat: lat,
       lng: lng,
@@ -360,7 +451,7 @@ class RafiqNotificationsService {
     await _plugin.show(
       999,
       'رفيق — الواحة الإيمانية',
-      'أهلاً يا $userName، منظومة الإشعارات الدقيقة تعمل الآن بنجاح.',
+      'أهلاً يا $userName، إشعارات رفيق تعمل الآن.',
       NotificationDetails(
         android: AndroidNotificationDetails(
           'rafiq_prayers_$_cv',
@@ -384,7 +475,7 @@ class RafiqNotificationsService {
         'delaySeconds': delaySeconds,
         'title': 'تجربة الأذان المجدول',
         'body': 'أهلاً يا $userName، الأذان يعمل بنظام الثعلب الجديد.',
-        'muezzin': muezzin == 'default' ? '' : muezzin,
+        'muezzin': nativeMuezzinArg(selected, muezzin),
         'followRinger': follow,
       });
     } catch (e) {
@@ -490,6 +581,10 @@ class RafiqNotificationsService {
   Future<void> _doSync(double lat, double lng, CalculationParameters params) async {
     await init();
     if (!_initialized) return;
+    // المنطقة الزمنية تُقرأ من جديد عند كل مزامنة: init() يضبطها مرة
+    // واحدة، فالسفر أو تغيير توقيت الجهاز والتطبيق حيّ كان يترك
+    // التذكيرات اليومية على منطقة قديمة حتى إعادة التشغيل.
+    await _configureLocalTimeZone();
 
     // نلغي ما سبق ثم نُعيد الجدولة كاملة بالإعدادات الحالية.
     // الودجات تُحدَّث دائمًا، حتى لو الإشعارات مقفولة.
@@ -565,7 +660,7 @@ class RafiqNotificationsService {
               'whenMs': adhanAt.millisecondsSinceEpoch,
               'title': 'حان الآن موعد أذان $name$fajrNote',
               'body': 'أقم صلاتك يا $userName ($muezzinName)',
-              'muezzin': muezzinId == 'default' ? '' : playId,
+              'muezzin': nativeMuezzinArg(muezzinId, playId),
               'followRinger': followRinger,
             });
           }
@@ -625,53 +720,20 @@ class RafiqNotificationsService {
       );
     }
 
-    // ---- المناسبات الهجرية ----
+    // ---- المناسبات الهجرية (تشمل الأيام البيض شهريًا) ----
     if (prefs.getBool('notif_hijri_events') ?? true) {
       final hijriOffset = prefs.getInt('hijri_day_offset') ?? 0;
-      final todayH = HijriCalendar.fromDate(
-            DateTime(now.year, now.month, now.day + hijriOffset));
-
-      // (شهر، يوم، الاسم، عدد أيام التذكير المسبق)
-      // مثال: تاسوعاء في 9 محرم، يُذكَّر قبلها بيوم لأن نصّ الإشعار يقول "غداً".
-      final events = <(int, int, String, int)>[
-        (1, 1, 'رأس السنة الهجرية', 0),
-        (1, 9, 'تاسوعاء وعاشوراء', 1),
-        (1, 10, 'يوم عاشوراء المبارك', 0),
-        (8, 15, 'ليلة النصف من شعبان', 0),
-        (9, 1, 'بداية شهر رمضان المبارك', 0),
-        (9, 21, 'بداية العشر الأواخر من رمضان', 0),
-        (10, 1, 'عيد الفطر المبارك', 0),
-        (12, 8, 'يوم التروية', 0),
-        (12, 9, 'يوم عرفة المبارك (صيامه يكفّر سنتين)', 0),
-        (12, 10, 'عيد الأضحى المبارك', 0),
-      ];
-
-      int eventId = 700;
-      for (final ev in events) {
-        final month = ev.$1;
-        final day = ev.$2;
-        final label = ev.$3;
-        final daysBefore = ev.$4;
-
-        int targetYear = todayH.hYear;
-        if (month < todayH.hMonth || (month == todayH.hMonth && day < todayH.hDay)) {
-          targetYear++;
-        }
-        final gDate = HijriCalendar().hijriToGregorian(targetYear, month, day);
-        final notifyAt = DateTime(
-            gDate.year, gDate.month, gDate.day - hijriOffset - daysBefore, 8);
-
-        if (notifyAt.isAfter(now) && notifyAt.difference(now).inDays <= 60) {
-          final timing = daysBefore > 0 ? 'تبدأ المناسبة غداً' : 'اغتنم فضل اليوم';
-          await _schedule(
-            id: eventId++,
-            title: 'مناسبة إسلامية: $label',
-            body: 'تذكير من تقويم الثعلب الهجري يا $userName — $timing.',
-            when: _toTz(notifyAt),
-            channelId: 'rafiq_events_$_cv',
-            channelName: 'المناسبات الهجرية - رفيق',
-          );
-        }
+      var eventId = 700;
+      for (final reminder in hijriReminderPlan(now, hijriOffset)) {
+        final timing = reminder.startsTomorrow ? 'تبدأ المناسبة غداً' : 'اغتنم فضل اليوم';
+        await _schedule(
+          id: eventId++,
+          title: 'مناسبة إسلامية: ${reminder.label}',
+          body: 'تذكير من تقويم الثعلب الهجري يا $userName — $timing.',
+          when: _toTz(reminder.notifyAt),
+          channelId: 'rafiq_events_$_cv',
+          channelName: 'المناسبات الهجرية - رفيق',
+        );
       }
     }
   }

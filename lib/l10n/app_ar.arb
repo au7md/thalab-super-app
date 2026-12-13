@@ -1518,5 +1518,295 @@
   "focusWeekdayThu": "الخميس",
   "focusWeekdayFri": "الجمعة",
   "focusWeekdaySat": "السبت",
-  "focusWeekdaySun": "الأحد"
+  "focusWeekdaySun": "الأحد",
+  "notifHubTitle": "مركز الإشعارات",
+  "notifAllOff": "كل التنبيهات موقوفة الآن",
+  "notifActiveCount": "أذان مفعّل لـ {active} من 5 صلوات",
+  "@notifActiveCount": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      }
+    }
+  },
+  "notifNextAdhan": "الأذان الجاي: {prayer} {time} • {relative}",
+  "@notifNextAdhan": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "relative": {
+        "type": "String"
+      }
+    }
+  },
+  "notifNextAdhanTomorrow": "الأذان الجاي: {prayer} غداً {time}",
+  "@notifNextAdhanTomorrow": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notifAllAdhanOff": "كل الأذانات متوقفة",
+  "notifInHoursMinutes": "بعد {hours} س {minutes} د",
+  "@notifInHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "notifInMinutes": "بعد {minutes} د",
+  "@notifInMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "notifFollowRingerOn": "احترام الصامت مفعّل: لو الموبايل صامت أو اهتزاز، الأذان يظهر إشعاراً بدون صوت، ويبدأ الصوت لو حوّلته لعادي خلال 10 دقائق.",
+  "notifFollowRingerOff": "الأذان يتشغّل بالصوت حتى لو الموبايل صامت.",
+  "notifStatusTitle": "حالة الأذان والأذونات",
+  "notifStatusChecking": "بنفحص حالة النظام…",
+  "notifStatusUnavailable": "حالة النظام غير متاحة على هذا الجهاز.",
+  "notifPermNotifications": "إذن الإشعارات",
+  "notifPermGranted": "مفعّل",
+  "notifPermDenied": "مقفول — الأذان والتذكيرات مش هيوصلوا",
+  "notifPermEnable": "تفعيل",
+  "notifPermOpenSettings": "فتح الإعدادات",
+  "notifExactTitle": "دقة التذكيرات",
+  "notifExactOn": "تصل في وقتها بالضبط",
+  "notifExactOff": "قد تتأخر دقائق. الأذان نفسه دقيق دائمًا لأنه منبّه نظام يتجاوز وضع السكون، لكن تنبيهات قبل/بعد والأذكار تحتاج إذن المنبهات الدقيقة.",
+  "notifExactButton": "السماح بالمنبهات الدقيقة",
+  "notifBatteryTitle": "استثناء البطارية",
+  "notifBatteryOn": "مستثنى — النظام مش هيوقف الأذان لتوفير البطارية",
+  "notifBatteryOff": "غير مستثنى — بعض الهواتف توقف التطبيق في الخلفية وتفوّت الأذان",
+  "notifBatteryButton": "الاستثناء من توفير البطارية",
+  "notifDndOn": "وضع عدم الإزعاج مفعّل الآن — قد يكتم صوت الأذان حسب إعدادات النظام.",
+  "notifRingerSilent": "الموبايل صامت الآن.",
+  "notifRingerVibrate": "الموبايل على الاهتزاز الآن.",
+  "notifScheduledCount": "أذانات مجدولة: {count}",
+  "@notifScheduledCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notifNextAlarm": "الأذان المجدول الجاي: {when}",
+  "@notifNextAlarm": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPendingReminders": "تذكيرات مجدولة: {count}",
+  "@notifPendingReminders": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLastError": "آخر خطأ جدولة: {error}",
+  "@notifLastError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLocationBasis": "المواقيت والجدولة على موقع: {place}",
+  "@notifLocationBasis": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "notifLocationDefault": "القاهرة (افتراضي — لم يُحفظ موقع بعد)",
+  "notifLocationTravelNote": "بعد السفر حدّث موقعك من شاشة مواقيت الصلاة حتى تتعدّل المواقيت والأذان على مكانك الجديد.",
+  "notifStatusRefresh": "تحديث الحالة",
+  "notifVolumeSection": "صوت الأذان",
+  "notifVolumeLabel": "مستوى صوت المؤذن",
+  "notifVolumeNote": "يُطبَّق على الأذان الفعلي والمعاينة فورًا.",
+  "notifVolumeZero": "الصوت صفر: الأذان هيظهر إشعارًا من غير صوت.",
+  "notifSoundsSection": "أصوات الأذان (تنزيل عند الطلب)",
+  "notifSoundsIntro": "أذان واحد مدمج جوه التطبيق بيشتغل دايماً بدون إنترنت. التسعة الباقيين بينزلوا لما تختارهم، والتنزيل بيتحقق من الملف وبيستكمل لو النت قطع. المدمج مايتحذفش أبداً.",
+  "notifSoundBundledNote": "مدمج — يعمل دايماً بدون إنترنت",
+  "notifSoundDownloading": "بينزل… {percent}%",
+  "@notifSoundDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSoundOnDevice": "متاح على الجهاز • {size} م.ب",
+  "@notifSoundOnDevice": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSoundDownloadSize": "تنزيل • {size} م.ب",
+  "@notifSoundDownloadSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSoundInApp": "داخل التطبيق",
+  "notifSoundDeleteTooltip": "حذف {name} من الجهاز",
+  "@notifSoundDeleteTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSoundDownloadTooltip": "تنزيل {name}",
+  "@notifSoundDownloadTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSoundDownloaded": "تم تنزيل {name}",
+  "@notifSoundDownloaded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSoundDownloadFailed": "التنزيل ماكملش — اتأكد من النت وجرّب تاني",
+  "notifSoundDeleted": "تم حذف {name} من الجهاز",
+  "@notifSoundDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPrayersSection": "الصلوات الخمس",
+  "notifNextBadge": "الجاي",
+  "notifAdhanOnHint": "الأذان مفعّل • اضغط للتخصيص",
+  "notifAdhanOffRemindersOn": "الأذان متوقف — تنبيهات قبل/بعد لسه شغالة",
+  "notifAdhanOff": "الأذان متوقف",
+  "notifChipBefore": "تنبيه قبل {minutes} د",
+  "@notifChipBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "notifChipBeforeOff": "بدون تنبيه قبل",
+  "notifChipAfter": "إقامة بعد {minutes} د",
+  "@notifChipAfter": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "notifChipAfterOff": "بدون إقامة",
+  "notifCustomizeButton": "تخصيص المؤذن والتنبيهات",
+  "notifPrayerAdhanSemantics": "أذان {prayer}",
+  "@notifPrayerAdhanSemantics": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSheetTitle": "تخصيص أذان {prayer}",
+  "@notifSheetTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMuezzinLabel": "صوت المؤذن",
+  "notifBeforeLabel": "تنبيه قبل الأذان",
+  "notifAfterLabel": "الإقامة بعد الأذان",
+  "notifNone": "بدون",
+  "notifMinutes": "{minutes} دقيقة",
+  "@notifMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSoundReady": "الصوت متاح على الجهاز",
+  "notifSoundDownloadingFallback": "بينزل… لحد ما يخلص هيشتغل أذان الحرم المدمج",
+  "notifSoundNotDownloaded": "الصوت مش محمّل — هيتنزّل لما تختاره، والمدمج بيشتغل لحد ما يخلص",
+  "notifPreviewListen": "استماع إلى هذا المؤذن",
+  "notifPreviewStop": "إيقاف المعاينة",
+  "notifPreviewFallback": "المعاينة دلوقتي بصوت الحرم المدمج لحد ما الصوت المختار ينزل",
+  "notifRemindersIndependentNote": "تنبيهات قبل/بعد مستقلة عن مفتاح الأذان: تقدر توقف الأذان وتسيب التنبيهات، أو العكس.",
+  "notifRemindersSection": "الأذكار والمناسبات",
+  "notifMorning": "أذكار الصباح",
+  "notifEvening": "أذكار المساء",
+  "notifSleep": "أذكار النوم",
+  "notifWird": "الورد القرآني اليومي",
+  "notifDailyAt": "يومياً {time}",
+  "@notifDailyAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notifWirdDaily": "يومياً {time} لمتابعة الختمة",
+  "@notifWirdDaily": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notifHijriTitle": "المناسبات الهجرية والأيام البيض",
+  "notifHijriSub": "عاشوراء، رمضان، عرفة، العيدين، والأيام البيض كل شهر",
+  "notifChangeTimeTooltip": "تغيير موعد {title}",
+  "@notifChangeTimeTooltip": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReminderSemantics": "تذكير {title}",
+  "@notifReminderSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPickTimeHelp": "اختر موعد التذكير",
+  "notifAm": "صباحاً",
+  "notifPm": "مساءً",
+  "notifTestSection": "اختبار وتشخيص",
+  "notifTestAdhanButton": "أذان تجريبي بعد 5 ثوانٍ",
+  "notifTestAdhanHint": "أغلق الشاشة، والأذان التجريبي بعد 5 ثوانٍ",
+  "notifResyncButton": "إعادة جدولة كل التنبيهات",
+  "notifResyncDone": "تمت إعادة جدولة كل التنبيهات"
 }
