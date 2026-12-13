@@ -12,17 +12,19 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:photo_manager/photo_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../core/design_tokens.dart';
 import '../../core/fox_mascot.dart';
+import '../../core/motion.dart';
 import '../../core/haptics.dart';
 import '../../core/tab_back_guard.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import '../../l10n/app_localizations.dart';
+import 'gallery_filter.dart';
 import 'gallery_grid.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
-
-enum _GallerySortType { newest, oldest, nameAsc, nameDesc }
 
 class GalleryScreen extends StatefulWidget {
   final int initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة
@@ -42,7 +44,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   bool _hasPermission = false;
   bool _isLimited = false;
   bool _isExportingPdf = false;
-  _GallerySortType _sortType = _GallerySortType.newest;
+  GallerySort _sortType = GallerySort.newest;
 
   // المصدر الرئيسي (كل الوسائط) بتحميل تدريجي
   AssetPathEntity? _allPath;
@@ -68,6 +70,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   // البحث
   bool _searching = false;
   String _query = '';
+  GalleryFilter _filter = const GalleryFilter();
   final TextEditingController _searchCtrl = TextEditingController();
 
   // التحديد
@@ -191,7 +194,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       setState(() {
         _favoriteIds = savedFavs;
         _gridColumns = savedCols;
-        _sortType = _GallerySortType.values[savedSortIdx.clamp(0, _GallerySortType.values.length - 1)];
+        _sortType = GallerySort.values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
         _hasPermission = false;
         _isLoading = false;
       });
@@ -248,7 +251,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       setState(() {
         _favoriteIds = savedFavs;
         _gridColumns = savedCols;
-        _sortType = _GallerySortType.values[savedSortIdx.clamp(0, _GallerySortType.values.length - 1)];
+        _sortType = GallerySort.values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
         _hasPermission = true;
         _isLimited = ps == PermissionState.limited;
         _allPath = allPath;
@@ -393,8 +396,22 @@ class _GalleryScreenState extends State<GalleryScreen> {
   // ───────────────────────── القوائم المعروضة ─────────────────────────
 
   bool get _inAlbumView => _selectedCategory == 3 && _selectedAlbum != null;
+  /// الترتيب غير الزمني لا يُجمَّع بالأيام.
   bool get _flatSort =>
-      _sortType == _GallerySortType.nameAsc || _sortType == _GallerySortType.nameDesc;
+      _sortType != GallerySort.newest && _sortType != GallerySort.oldest;
+
+  GalleryMediaMeta _metaOf(AssetEntity a) => GalleryMediaMeta(
+        title: a.title ?? '',
+        folder: (a.relativePath?.isNotEmpty ?? false)
+            ? a.relativePath!
+            : (_inAlbumView ? _selectedAlbum!.path.name : ''),
+        isVideo: a.type == AssetType.video,
+        created: a.createDateTime,
+        width: a.orientatedWidth,
+        height: a.orientatedHeight,
+        durationSeconds: a.duration,
+        isFavorite: _favoriteIds.contains(a.id),
+      );
 
   List<AssetEntity> get _displayedAssets {
     List<AssetEntity> base;
@@ -424,25 +441,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
           base = List<AssetEntity>.from(_allAssets);
       }
     }
-    final q = _query.trim().toLowerCase();
-    if (q.isNotEmpty) {
-      base = base.where((a) => (a.title ?? '').toLowerCase().contains(q)).toList();
-    }
-    switch (_sortType) {
-      case _GallerySortType.newest:
-        base.sort((a, b) => b.createDateTime.compareTo(a.createDateTime));
-        break;
-      case _GallerySortType.oldest:
-        base.sort((a, b) => a.createDateTime.compareTo(b.createDateTime));
-        break;
-      case _GallerySortType.nameAsc:
-        base.sort((a, b) => (a.title ?? '').toLowerCase().compareTo((b.title ?? '').toLowerCase()));
-        break;
-      case _GallerySortType.nameDesc:
-        base.sort((a, b) => (b.title ?? '').toLowerCase().compareTo((a.title ?? '').toLowerCase()));
-        break;
-    }
-    return base;
+    // البحث أبعد من اسم الملف: مجلد/شهر/نوع/أبعاد/مفضلة + فلاتر سريعة
+    return applyGallery(
+      base,
+      _metaOf,
+      query: _searching ? _query : '',
+      filter: _searching ? _filter : const GalleryFilter(),
+      sort: _sortType,
+    );
   }
 
   // ───────────────────────── التحديد والإجراءات ─────────────────────────
@@ -687,8 +693,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
     setState(() {
       _searching = false;
       _query = '';
+      _filter = const GalleryFilter();
       _searchCtrl.clear();
     });
+  }
+
+  void _setFilter(GalleryFilter f) {
+    Haptics.selectionClick();
+    setState(() => _filter = f);
+    if (f.isActive) _loadEverything(); // الفلترة تحتاج كل العناصر
   }
 
   Future<void> _setColumns(int n) async {
@@ -768,6 +781,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   PreferredSizeWidget _buildAppBar(List<AssetEntity> list) {
+    final l10n = AppLocalizations.of(context);
     if (_isSelectionMode) {
       final allSel = list.isNotEmpty && list.every((a) => _selected.containsKey(a.id));
       return AppBar(
@@ -821,7 +835,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       return AppBar(
         backgroundColor: Colors.transparent,
         leading: IconButton(
-          tooltip: 'إنهاء البحث',
+          tooltip: l10n.gallerySearchEnd,
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: _stopSearch,
         ),
@@ -829,8 +843,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
           controller: _searchCtrl,
           autofocus: true,
           textInputAction: TextInputAction.search,
-          decoration: const InputDecoration(
-            hintText: 'ابحث باسم الملف...',
+          decoration: InputDecoration(
+            hintText: l10n.gallerySearchHint,
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
             focusedBorder: InputBorder.none,
@@ -841,7 +855,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         actions: [
           if (_query.isNotEmpty)
             IconButton(
-              tooltip: 'مسح البحث',
+              tooltip: l10n.gallerySearchClear,
               icon: const Icon(Icons.close_rounded),
               onPressed: () => setState(() {
                 _query = '';
@@ -864,12 +878,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
       title: Text(_inAlbumView ? galleryAlbumTitle(_selectedAlbum!) : 'المعرض الذكي'),
       actions: [
         IconButton(
-          tooltip: 'بحث',
+          tooltip: l10n.commonSearch,
           icon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
           onPressed: _startSearch,
         ),
-        PopupMenuButton<_GallerySortType>(
-          tooltip: 'ترتيب الوسائط',
+        PopupMenuButton<GallerySort>(
+          tooltip: l10n.gallerySortTooltip,
           icon: Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
           color: _cardBg,
           initialValue: _sortType,
@@ -877,15 +891,17 @@ class _GalleryScreenState extends State<GalleryScreen> {
             setState(() => _sortType = val);
             final prefs = await SharedPreferences.getInstance();
             await prefs.setInt('gallery_sort_type', val.index);
-            if (val == _GallerySortType.nameAsc || val == _GallerySortType.nameDesc) {
-              _loadEverything(); // الترتيب بالاسم يحتاج كل العناصر
+            if (val != GallerySort.newest && val != GallerySort.oldest) {
+              _loadEverything(); // الترتيب غير الزمني يحتاج كل العناصر
             }
           },
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: _GallerySortType.newest, child: Text('الأحدث أولاً')),
-            PopupMenuItem(value: _GallerySortType.oldest, child: Text('الأقدم أولاً')),
-            PopupMenuItem(value: _GallerySortType.nameAsc, child: Text('الاسم أبجدياً (أ - ي)')),
-            PopupMenuItem(value: _GallerySortType.nameDesc, child: Text('الاسم أبجدياً (ي - أ)')),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: GallerySort.newest, child: Text(l10n.gallerySortNewest)),
+            PopupMenuItem(value: GallerySort.oldest, child: Text(l10n.gallerySortOldest)),
+            PopupMenuItem(value: GallerySort.nameAsc, child: Text(l10n.gallerySortNameAsc)),
+            PopupMenuItem(value: GallerySort.nameDesc, child: Text(l10n.gallerySortNameDesc)),
+            PopupMenuItem(value: GallerySort.largest, child: Text(l10n.gallerySortLargest)),
+            PopupMenuItem(value: GallerySort.longest, child: Text(l10n.gallerySortLongest)),
           ],
         ),
         PopupMenuButton<String>(
@@ -957,6 +973,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   child: _categoryBar(),
                 ),
               ),
+              if (_searching && !showAlbums)
+                SliverToBoxAdapter(child: _filterBar(list.length)),
               if (showAlbums)
                 _albumsSliver()
               else if (list.isEmpty)
@@ -1143,10 +1161,91 @@ class _GalleryScreenState extends State<GalleryScreen> {
     );
   }
 
+  /// شرائح فلترة سريعة أثناء البحث: نوع/فترة/اتجاه/مفضلة + عدد النتائج.
+  Widget _filterBar(int resultCount) {
+    final l10n = AppLocalizations.of(context);
+    Widget chip(String label, bool selected, VoidCallback onTap) => Padding(
+          padding: const EdgeInsetsDirectional.only(end: ThalabSpacing.md),
+          child: ChoiceChip(
+            label: Text(label),
+            selected: selected,
+            showCheckmark: false,
+            labelStyle: TextStyle(
+              fontSize: ThalabType.bodySm,
+              fontWeight: ThalabType.bold,
+              color: selected ? ThalabTheme.onAccent : _textColor,
+            ),
+            selectedColor: ThalabTheme.foxOrange,
+            backgroundColor: _cardBg,
+            side: BorderSide(color: selected ? Colors.transparent : _borderColor),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(ThalabRadius.pill)),
+            onSelected: (_) => onTap(),
+          ),
+        );
+    // ضغطة ثانية على شريحة فترة/اتجاه مفعّلة تلغيها
+    GalleryPeriodFilter togglePeriod(GalleryPeriodFilter v) =>
+        _filter.period == v ? GalleryPeriodFilter.all : v;
+    GalleryOrientationFilter toggleOrientation(GalleryOrientationFilter v) =>
+        _filter.orientation == v ? GalleryOrientationFilter.all : v;
+    return AnimatedContainer(
+      duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+      curve: ThalabMotion.enter,
+      padding: const EdgeInsets.fromLTRB(
+          ThalabSpacing.xxxl, ThalabSpacing.xs, ThalabSpacing.xxxl, ThalabSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              chip(l10n.galleryFilterAll, _filter.type == GalleryTypeFilter.all,
+                  () => _setFilter(_filter.copyWith(type: GalleryTypeFilter.all))),
+              chip(l10n.galleryFilterImages, _filter.type == GalleryTypeFilter.image,
+                  () => _setFilter(_filter.copyWith(type: GalleryTypeFilter.image))),
+              chip(l10n.galleryFilterVideos, _filter.type == GalleryTypeFilter.video,
+                  () => _setFilter(_filter.copyWith(type: GalleryTypeFilter.video))),
+              chip(l10n.galleryFilterToday, _filter.period == GalleryPeriodFilter.today,
+                  () => _setFilter(_filter.copyWith(period: togglePeriod(GalleryPeriodFilter.today)))),
+              chip(l10n.galleryFilterLastWeek, _filter.period == GalleryPeriodFilter.lastWeek,
+                  () => _setFilter(_filter.copyWith(period: togglePeriod(GalleryPeriodFilter.lastWeek)))),
+              chip(l10n.galleryFilterThisMonth, _filter.period == GalleryPeriodFilter.thisMonth,
+                  () => _setFilter(_filter.copyWith(period: togglePeriod(GalleryPeriodFilter.thisMonth)))),
+              chip(l10n.galleryFilterThisYear, _filter.period == GalleryPeriodFilter.thisYear,
+                  () => _setFilter(_filter.copyWith(period: togglePeriod(GalleryPeriodFilter.thisYear)))),
+              chip(l10n.galleryFilterPortrait, _filter.orientation == GalleryOrientationFilter.portrait,
+                  () => _setFilter(_filter.copyWith(orientation: toggleOrientation(GalleryOrientationFilter.portrait)))),
+              chip(l10n.galleryFilterLandscape, _filter.orientation == GalleryOrientationFilter.landscape,
+                  () => _setFilter(_filter.copyWith(orientation: toggleOrientation(GalleryOrientationFilter.landscape)))),
+              chip(l10n.galleryFilterSquare, _filter.orientation == GalleryOrientationFilter.square,
+                  () => _setFilter(_filter.copyWith(orientation: toggleOrientation(GalleryOrientationFilter.square)))),
+              chip(l10n.galleryFilterFavorites, _filter.favoritesOnly,
+                  () => _setFilter(_filter.copyWith(favoritesOnly: !_filter.favoritesOnly))),
+              if (_filter.isActive)
+                chip(l10n.galleryFilterClear, false,
+                    () => _setFilter(const GalleryFilter())),
+            ]),
+          ),
+          const SizedBox(height: ThalabSpacing.sm),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.gallerySearchResults(resultCount),
+              style: TextStyle(
+                  fontSize: ThalabType.captionLg,
+                  fontWeight: ThalabType.semibold,
+                  color: thalabMuted(context)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _emptyState() {
     String msg;
-    if (_query.trim().isNotEmpty) {
-      msg = 'لا نتائج للبحث "${_query.trim()}"';
+    if (_searching && (_query.trim().isNotEmpty || _filter.isActive)) {
+      msg = AppLocalizations.of(context).gallerySearchNoResults;
     } else if (_selectedCategory == 5) {
       msg = 'لا توجد لقطات شاشة ضمن الوسائط المحمّلة';
     } else if (_selectedCategory == 6) {

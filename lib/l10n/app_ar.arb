@@ -139,5 +139,36 @@
   "@onboardingReadyDua": {
     "description": "دعاء — محتوى ديني يبقى عربيًا في كل اللغات"
   },
-  "themeSystem": "📱 حسب النظام"
+  "themeSystem": "📱 حسب النظام",
+  "gallerySearchHint": "ابحث بالاسم أو المجلد أو الشهر أو النوع…",
+  "gallerySearchEnd": "إنهاء البحث",
+  "gallerySearchClear": "مسح البحث",
+  "gallerySortTooltip": "ترتيب الوسائط",
+  "gallerySortNewest": "الأحدث أولاً",
+  "gallerySortOldest": "الأقدم أولاً",
+  "gallerySortNameAsc": "الاسم أبجدياً (أ - ي)",
+  "gallerySortNameDesc": "الاسم أبجدياً (ي - أ)",
+  "gallerySortLargest": "الأكبر أبعادًا أولاً",
+  "gallerySortLongest": "الأطول فيديو أولاً",
+  "galleryFilterAll": "الكل",
+  "galleryFilterImages": "صور",
+  "galleryFilterVideos": "فيديو",
+  "galleryFilterToday": "اليوم",
+  "galleryFilterLastWeek": "آخر 7 أيام",
+  "galleryFilterThisMonth": "هذا الشهر",
+  "galleryFilterThisYear": "هذه السنة",
+  "galleryFilterPortrait": "طولية",
+  "galleryFilterLandscape": "عرضية",
+  "galleryFilterSquare": "مربعة",
+  "galleryFilterFavorites": "المفضلة فقط",
+  "galleryFilterClear": "مسح الفلاتر",
+  "gallerySearchResults": "{count} نتيجة",
+  "@gallerySearchResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gallerySearchNoResults": "لا نتائج مطابقة — جرّب كلمة أخرى أو امسح الفلاتر"
 }

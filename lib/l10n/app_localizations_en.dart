@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -365,4 +366,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get themeSystem => '📱 System';
+
+  @override
+  String get gallerySearchHint => 'Search by name, folder, month, or type…';
+
+  @override
+  String get gallerySearchEnd => 'End search';
+
+  @override
+  String get gallerySearchClear => 'Clear search';
+
+  @override
+  String get gallerySortTooltip => 'Sort media';
+
+  @override
+  String get gallerySortNewest => 'Newest first';
+
+  @override
+  String get gallerySortOldest => 'Oldest first';
+
+  @override
+  String get gallerySortNameAsc => 'Name A–Z';
+
+  @override
+  String get gallerySortNameDesc => 'Name Z–A';
+
+  @override
+  String get gallerySortLargest => 'Largest dimensions first';
+
+  @override
+  String get gallerySortLongest => 'Longest video first';
+
+  @override
+  String get galleryFilterAll => 'All';
+
+  @override
+  String get galleryFilterImages => 'Images';
+
+  @override
+  String get galleryFilterVideos => 'Videos';
+
+  @override
+  String get galleryFilterToday => 'Today';
+
+  @override
+  String get galleryFilterLastWeek => 'Last 7 days';
+
+  @override
+  String get galleryFilterThisMonth => 'This month';
+
+  @override
+  String get galleryFilterThisYear => 'This year';
+
+  @override
+  String get galleryFilterPortrait => 'Portrait';
+
+  @override
+  String get galleryFilterLandscape => 'Landscape';
+
+  @override
+  String get galleryFilterSquare => 'Square';
+
+  @override
+  String get galleryFilterFavorites => 'Favorites only';
+
+  @override
+  String get galleryFilterClear => 'Clear filters';
+
+  @override
+  String gallerySearchResults(int count) {
+    return '$count results';
+  }
+
+  @override
+  String get gallerySearchNoResults =>
+      'No matches — try another word or clear the filters';
 }
