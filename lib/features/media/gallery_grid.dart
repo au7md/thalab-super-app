@@ -6,6 +6,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import '../../l10n/app_localizations.dart';
 import 'media_thumb_cache.dart';
 
 /// قطع شبكة المعرض (البند 7: تقسيم الملفات الكبيرة): مجموعات الأيام،
@@ -31,15 +32,13 @@ class AlbumMeta {
     return h > 0 ? '$h:$m:$s' : '$m:$s';
   }
 
-  String galleryCountAr(int n) {
-    if (n == 0) return 'فارغ';
-    if (n == 1) return 'عنصر واحد';
-    if (n == 2) return 'عنصران';
-    if (n >= 3 && n <= 10) return '$n عناصر';
-    return '$n عنصراً';
-  }
+  /// عدد عناصر بصيغة جمع لغة الواجهة (العربي كما كان حرفيًا:
+  /// فارغ/عنصر واحد/عنصران/عناصر/عنصراً عبر plural في ARB).
+  String galleryCountLabel(AppLocalizations l10n, int n) =>
+      l10n.galleryItemCount(n);
 
-  String galleryAlbumTitle(AlbumMeta m) => m.path.isAll ? 'كل الوسائط' : m.path.name;
+  String galleryAlbumTitle(AppLocalizations l10n, AlbumMeta m) =>
+      m.path.isAll ? l10n.galleryAllMedia : m.path.name;
 
 /// رأس اليوم في شبكة المعرض (البند 7: تقسيم الملفات الكبيرة).
 class GalleryDayHeader extends StatelessWidget {

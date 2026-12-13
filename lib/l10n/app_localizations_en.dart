@@ -7919,4 +7919,284 @@ class AppLocalizationsEn extends AppLocalizations {
   String rafiqHomeVerseShareText(String text, String name, int verse) {
     return '﴿$text﴾\n— Surah $name • Verse $verse';
   }
+
+  @override
+  String get galleryCategoryPhotos => 'Photos';
+
+  @override
+  String get galleryCategoryVideos => 'Videos';
+
+  @override
+  String get galleryCategoryAlbums => 'Albums';
+
+  @override
+  String get galleryCategoryFavorites => 'Favorites';
+
+  @override
+  String get galleryCategoryScreenshots => 'Screenshots';
+
+  @override
+  String get galleryCategoryThalabEdits => 'Thalab edits';
+
+  @override
+  String galleryFavRemovedCount(int count) {
+    return 'Removed $count from favorites';
+  }
+
+  @override
+  String galleryFavAddedCount(int count) {
+    return 'Added $count to favorites';
+  }
+
+  @override
+  String get gallerySharePreparing => 'Preparing files to share...';
+
+  @override
+  String galleryPdfMaxImages(int count) {
+    return 'Maximum $count images in one PDF; select fewer and try again';
+  }
+
+  @override
+  String galleryPdfSavedTo(String path) {
+    return 'PDF saved to: $path';
+  }
+
+  @override
+  String get galleryPdfSavedAppFolder =>
+      'PDF saved in the app folder — tap \"Share\" to save it somewhere else';
+
+  @override
+  String galleryPdfCreateFailed(String error) {
+    return 'Couldn\'t create the PDF: $error';
+  }
+
+  @override
+  String get gallerySelectionClear => 'Clear selection';
+
+  @override
+  String gallerySelectedCount(int count) {
+    return 'Selected ($count)';
+  }
+
+  @override
+  String get gallerySelectAll => 'Select all';
+
+  @override
+  String get galleryDeselectAll => 'Deselect all';
+
+  @override
+  String get galleryConvertToPdf => 'Convert to PDF';
+
+  @override
+  String get galleryShareSelected => 'Share selected';
+
+  @override
+  String get galleryDeleteSelected => 'Delete selected';
+
+  @override
+  String get gallerySmartTitle => 'Smart gallery';
+
+  @override
+  String get galleryMenuSelect => 'Select';
+
+  @override
+  String galleryMenuThumbSize(int count) {
+    return 'Thumbnail size ($count)';
+  }
+
+  @override
+  String get galleryMenuRefresh => 'Refresh gallery';
+
+  @override
+  String get galleryLimitedAccess =>
+      'Media access is limited — some of your photos aren\'t shown.';
+
+  @override
+  String get galleryManageAccess => 'Manage';
+
+  @override
+  String get galleryStatVideo => 'Video';
+
+  @override
+  String get galleryEmptyScreenshots => 'No screenshots among the loaded media';
+
+  @override
+  String get galleryEmptyThalabEdits =>
+      'Photos and videos you edit with Thalab will appear here';
+
+  @override
+  String get galleryEmptyFavorites =>
+      'No photos or videos in favorites yet 💛\nTap the star inside any photo to add it';
+
+  @override
+  String get galleryEmptySection => 'No media in this section';
+
+  @override
+  String get galleryPermissionTitle => 'Allow access to photos and videos';
+
+  @override
+  String get galleryPermissionBody =>
+      'To show your photos and videos, organize albums, and edit them right inside Thalab, please grant media access.';
+
+  @override
+  String get galleryPermissionGrant => 'Grant permission now';
+
+  @override
+  String get galleryAllMedia => 'All media';
+
+  @override
+  String galleryItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'Empty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get galleryWeekdayMonday => 'Monday';
+
+  @override
+  String get galleryViewerDeleteTitle => 'Delete from device?';
+
+  @override
+  String get galleryViewerDeleteVideoBody =>
+      'This video will be permanently deleted from your device.';
+
+  @override
+  String get galleryViewerDeletePhotoBody =>
+      'This photo will be permanently deleted from your device.';
+
+  @override
+  String get galleryViewerDeleteFailed => 'The file was not deleted';
+
+  @override
+  String get galleryViewerSlideshowRunning =>
+      'Slideshow running — tap the screen to stop';
+
+  @override
+  String get galleryViewerUseAsFailed => 'Couldn\'t open that option';
+
+  @override
+  String get galleryViewerOpenWithFailed => 'Couldn\'t open the file';
+
+  @override
+  String get galleryViewerPdfCreating => 'Creating PDF...';
+
+  @override
+  String get galleryViewerPdfReadFailed => 'Couldn\'t read the photo';
+
+  @override
+  String galleryViewerPdfSavedTo(String path) {
+    return 'PDF saved to: $path';
+  }
+
+  @override
+  String get galleryViewerPdfSavedAppFolder =>
+      'PDF saved in the app folder — tap \"Share\" to save it somewhere else';
+
+  @override
+  String galleryViewerPdfCreateFailed(String error) {
+    return 'Couldn\'t create the PDF: $error';
+  }
+
+  @override
+  String get galleryViewerPickAlbum => 'Choose album';
+
+  @override
+  String get galleryViewerNewAlbum => 'New album';
+
+  @override
+  String get galleryViewerNewAlbumName => 'New album name';
+
+  @override
+  String get galleryViewerNewAlbumHint => 'e.g. Summer trip';
+
+  @override
+  String get galleryViewerCreate => 'Create';
+
+  @override
+  String get galleryViewerMoving => 'Moving...';
+
+  @override
+  String get galleryViewerCopying => 'Copying...';
+
+  @override
+  String get galleryViewerTransferFailed => 'Couldn\'t complete the operation';
+
+  @override
+  String galleryViewerMovedTo(String name) {
+    return 'Moved to \"$name\"';
+  }
+
+  @override
+  String get galleryViewerCopiedOriginalKept =>
+      'Copied, but the original was not deleted (consent was not granted)';
+
+  @override
+  String galleryViewerCopiedTo(String name) {
+    return 'Copied to \"$name\"';
+  }
+
+  @override
+  String get galleryViewerFileNameCopied => 'File name copied';
+
+  @override
+  String get galleryViewerCopyToAlbum => 'Copy to album';
+
+  @override
+  String get galleryViewerMoveToAlbum => 'Move to album';
+
+  @override
+  String get galleryViewerUseAs => 'Use as wallpaper / contact photo';
+
+  @override
+  String get galleryViewerSlideshow => 'Slideshow';
+
+  @override
+  String get galleryViewerOpenWith => 'Open with another app';
+
+  @override
+  String get galleryViewerCopyFileName => 'Copy file name';
+
+  @override
+  String galleryViewerSeekSeconds(String seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String get galleryViewerVideoPlayFailed => 'This video couldn\'t be played';
+
+  @override
+  String get galleryViewerPortraitView => 'Portrait view';
+
+  @override
+  String get galleryViewerRotateScreen => 'Rotate screen';
+
+  @override
+  String get galleryViewerPlaybackOptions => 'Playback options';
+
+  @override
+  String get galleryViewerPrevious => 'Previous';
+
+  @override
+  String get galleryViewerRewind10 => 'Back 10 seconds';
+
+  @override
+  String get galleryViewerForward10 => 'Forward 10 seconds';
+
+  @override
+  String get galleryViewerPlaybackSpeed => 'Playback speed';
+
+  @override
+  String get galleryViewerLoopVideo => 'Loop video';
+
+  @override
+  String get galleryViewerFillScreen => 'Fill screen (crop extra edges)';
+
+  @override
+  String get galleryViewerTouchLock => 'Touch lock';
 }

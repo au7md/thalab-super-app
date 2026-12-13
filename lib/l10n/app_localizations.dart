@@ -13465,6 +13465,480 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'﴿{text}﴾\n— سورة {name} • آية {verse}'**
   String rafiqHomeVerseShareText(String text, String name, int verse);
+
+  /// No description provided for @galleryCategoryPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصور'**
+  String get galleryCategoryPhotos;
+
+  /// No description provided for @galleryCategoryVideos.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفيديوهات'**
+  String get galleryCategoryVideos;
+
+  /// No description provided for @galleryCategoryAlbums.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألبومات'**
+  String get galleryCategoryAlbums;
+
+  /// No description provided for @galleryCategoryFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة'**
+  String get galleryCategoryFavorites;
+
+  /// No description provided for @galleryCategoryScreenshots.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقطات الشاشة'**
+  String get galleryCategoryScreenshots;
+
+  /// No description provided for @galleryCategoryThalabEdits.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديلات الثعلب'**
+  String get galleryCategoryThalabEdits;
+
+  /// No description provided for @galleryFavRemovedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيل {count} من المفضلة'**
+  String galleryFavRemovedCount(int count);
+
+  /// No description provided for @galleryFavAddedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف {count} إلى المفضلة'**
+  String galleryFavAddedCount(int count);
+
+  /// No description provided for @gallerySharePreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري تجهيز الملفات للمشاركة...'**
+  String get gallerySharePreparing;
+
+  /// No description provided for @galleryPdfMaxImages.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأقصى {count} صورة في ملف PDF واحد، قلّل التحديد وأعد المحاولة'**
+  String galleryPdfMaxImages(int count);
+
+  /// No description provided for @galleryPdfSavedTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ ملف PDF في: {path}'**
+  String galleryPdfSavedTo(String path);
+
+  /// No description provided for @galleryPdfSavedAppFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ ملف PDF في مجلد التطبيق — اضغط \"مشاركة\" لحفظه في مكان تاني'**
+  String get galleryPdfSavedAppFolder;
+
+  /// No description provided for @galleryPdfCreateFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إنشاء ملف PDF: {error}'**
+  String galleryPdfCreateFailed(String error);
+
+  /// No description provided for @gallerySelectionClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التحديد'**
+  String get gallerySelectionClear;
+
+  /// No description provided for @gallerySelectedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدد ({count})'**
+  String gallerySelectedCount(int count);
+
+  /// No description provided for @gallerySelectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل'**
+  String get gallerySelectAll;
+
+  /// No description provided for @galleryDeselectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء تحديد الكل'**
+  String get galleryDeselectAll;
+
+  /// No description provided for @galleryConvertToPdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل إلى PDF'**
+  String get galleryConvertToPdf;
+
+  /// No description provided for @galleryShareSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة المحدد'**
+  String get galleryShareSelected;
+
+  /// No description provided for @galleryDeleteSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المحدد'**
+  String get galleryDeleteSelected;
+
+  /// No description provided for @gallerySmartTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعرض الذكي'**
+  String get gallerySmartTitle;
+
+  /// No description provided for @galleryMenuSelect.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد'**
+  String get galleryMenuSelect;
+
+  /// No description provided for @galleryMenuThumbSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم المصغّرات ({count})'**
+  String galleryMenuThumbSize(int count);
+
+  /// No description provided for @galleryMenuRefresh.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث المعرض'**
+  String get galleryMenuRefresh;
+
+  /// No description provided for @galleryLimitedAccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصول للوسائط محدود — بعض صورك غير ظاهرة.'**
+  String get galleryLimitedAccess;
+
+  /// No description provided for @galleryManageAccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة'**
+  String get galleryManageAccess;
+
+  /// No description provided for @galleryStatVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفيديو'**
+  String get galleryStatVideo;
+
+  /// No description provided for @galleryEmptyScreenshots.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد لقطات شاشة ضمن الوسائط المحمّلة'**
+  String get galleryEmptyScreenshots;
+
+  /// No description provided for @galleryEmptyThalabEdits.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر هنا الصور والفيديوهات التي تعدّلها بالثعلب'**
+  String get galleryEmptyThalabEdits;
+
+  /// No description provided for @galleryEmptyFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد صور أو فيديوهات في المفضلة بعد 💛\nاضغط النجمة داخل أي صورة لإضافتها'**
+  String get galleryEmptyFavorites;
+
+  /// No description provided for @galleryEmptySection.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد وسائط في هذا القسم'**
+  String get galleryEmptySection;
+
+  /// No description provided for @galleryPermissionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بالوصول إلى الصور والفيديوهات'**
+  String get galleryPermissionTitle;
+
+  /// No description provided for @galleryPermissionBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لعرض صورك وفيديوهاتك وتنظيم الألبومات وتحريرها مباشرة داخل تطبيق الثعلب، يرجى منح صلاحية الوصول للوسائط.'**
+  String get galleryPermissionBody;
+
+  /// No description provided for @galleryPermissionGrant.
+  ///
+  /// In ar, this message translates to:
+  /// **'منح الصلاحية الآن'**
+  String get galleryPermissionGrant;
+
+  /// No description provided for @galleryAllMedia.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الوسائط'**
+  String get galleryAllMedia;
+
+  /// No description provided for @galleryItemCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{فارغ} =1{عنصر واحد} =2{عنصران} few{{count} عناصر} many{{count} عنصراً} other{{count} عنصراً}}'**
+  String galleryItemCount(int count);
+
+  /// No description provided for @galleryWeekdayMonday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاثنين'**
+  String get galleryWeekdayMonday;
+
+  /// No description provided for @galleryViewerDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف من الجهاز؟'**
+  String get galleryViewerDeleteTitle;
+
+  /// No description provided for @galleryViewerDeleteVideoBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم حذف هذا الفيديو نهائيًا من جهازك.'**
+  String get galleryViewerDeleteVideoBody;
+
+  /// No description provided for @galleryViewerDeletePhotoBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم حذف هذه الصورة نهائيًا من جهازك.'**
+  String get galleryViewerDeletePhotoBody;
+
+  /// No description provided for @galleryViewerDeleteFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم حذف الملف'**
+  String get galleryViewerDeleteFailed;
+
+  /// No description provided for @galleryViewerSlideshowRunning.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الشرائح يعمل — اضغط على الشاشة للإيقاف'**
+  String get galleryViewerSlideshowRunning;
+
+  /// No description provided for @galleryViewerUseAsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الخيار'**
+  String get galleryViewerUseAsFailed;
+
+  /// No description provided for @galleryViewerOpenWithFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الملف'**
+  String get galleryViewerOpenWithFailed;
+
+  /// No description provided for @galleryViewerPdfCreating.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري إنشاء ملف PDF...'**
+  String get galleryViewerPdfCreating;
+
+  /// No description provided for @galleryViewerPdfReadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر قراءة الصورة'**
+  String get galleryViewerPdfReadFailed;
+
+  /// No description provided for @galleryViewerPdfSavedTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الـ PDF في: {path}'**
+  String galleryViewerPdfSavedTo(String path);
+
+  /// No description provided for @galleryViewerPdfSavedAppFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الـ PDF في مجلد التطبيق — اضغط \"مشاركة\" لحفظه في مكان تاني'**
+  String get galleryViewerPdfSavedAppFolder;
+
+  /// No description provided for @galleryViewerPdfCreateFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إنشاء الـ PDF: {error}'**
+  String galleryViewerPdfCreateFailed(String error);
+
+  /// No description provided for @galleryViewerPickAlbum.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الألبوم'**
+  String get galleryViewerPickAlbum;
+
+  /// No description provided for @galleryViewerNewAlbum.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبوم جديد'**
+  String get galleryViewerNewAlbum;
+
+  /// No description provided for @galleryViewerNewAlbumName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الألبوم الجديد'**
+  String get galleryViewerNewAlbumName;
+
+  /// No description provided for @galleryViewerNewAlbumHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: رحلة الصيف'**
+  String get galleryViewerNewAlbumHint;
+
+  /// No description provided for @galleryViewerCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء'**
+  String get galleryViewerCreate;
+
+  /// No description provided for @galleryViewerMoving.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري النقل...'**
+  String get galleryViewerMoving;
+
+  /// No description provided for @galleryViewerCopying.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري النسخ...'**
+  String get galleryViewerCopying;
+
+  /// No description provided for @galleryViewerTransferFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إتمام العملية'**
+  String get galleryViewerTransferFailed;
+
+  /// No description provided for @galleryViewerMovedTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النقل إلى \"{name}\"'**
+  String galleryViewerMovedTo(String name);
+
+  /// No description provided for @galleryViewerCopiedOriginalKept.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ، لكن لم يُحذف الأصل (لم تُمنح الموافقة)'**
+  String get galleryViewerCopiedOriginalKept;
+
+  /// No description provided for @galleryViewerCopiedTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ إلى \"{name}\"'**
+  String galleryViewerCopiedTo(String name);
+
+  /// No description provided for @galleryViewerFileNameCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ اسم الملف'**
+  String get galleryViewerFileNameCopied;
+
+  /// No description provided for @galleryViewerCopyToAlbum.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ إلى ألبوم'**
+  String get galleryViewerCopyToAlbum;
+
+  /// No description provided for @galleryViewerMoveToAlbum.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل إلى ألبوم'**
+  String get galleryViewerMoveToAlbum;
+
+  /// No description provided for @galleryViewerUseAs.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام كخلفية / صورة جهة اتصال'**
+  String get galleryViewerUseAs;
+
+  /// No description provided for @galleryViewerSlideshow.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الشرائح'**
+  String get galleryViewerSlideshow;
+
+  /// No description provided for @galleryViewerOpenWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح بواسطة تطبيق آخر'**
+  String get galleryViewerOpenWith;
+
+  /// No description provided for @galleryViewerCopyFileName.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ اسم الملف'**
+  String get galleryViewerCopyFileName;
+
+  /// No description provided for @galleryViewerSeekSeconds.
+  ///
+  /// In ar, this message translates to:
+  /// **'{seconds} ث'**
+  String galleryViewerSeekSeconds(String seconds);
+
+  /// No description provided for @galleryViewerVideoPlayFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تشغيل هذا الفيديو'**
+  String get galleryViewerVideoPlayFailed;
+
+  /// No description provided for @galleryViewerPortraitView.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض عمودي'**
+  String get galleryViewerPortraitView;
+
+  /// No description provided for @galleryViewerRotateScreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدوير الشاشة'**
+  String get galleryViewerRotateScreen;
+
+  /// No description provided for @galleryViewerPlaybackOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات التشغيل'**
+  String get galleryViewerPlaybackOptions;
+
+  /// No description provided for @galleryViewerPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get galleryViewerPrevious;
+
+  /// No description provided for @galleryViewerRewind10.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع 10 ثوانٍ'**
+  String get galleryViewerRewind10;
+
+  /// No description provided for @galleryViewerForward10.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدّم 10 ثوانٍ'**
+  String get galleryViewerForward10;
+
+  /// No description provided for @galleryViewerPlaybackSpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'سرعة التشغيل'**
+  String get galleryViewerPlaybackSpeed;
+
+  /// No description provided for @galleryViewerLoopVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار الفيديو'**
+  String get galleryViewerLoopVideo;
+
+  /// No description provided for @galleryViewerFillScreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملء الشاشة (قص الأطراف الزائدة)'**
+  String get galleryViewerFillScreen;
+
+  /// No description provided for @galleryViewerTouchLock.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل اللمس'**
+  String get galleryViewerTouchLock;
 }
 
 class _AppLocalizationsDelegate

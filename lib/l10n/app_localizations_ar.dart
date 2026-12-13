@@ -7745,4 +7745,288 @@ class AppLocalizationsAr extends AppLocalizations {
   String rafiqHomeVerseShareText(String text, String name, int verse) {
     return '﴿$text﴾\n— سورة $name • آية $verse';
   }
+
+  @override
+  String get galleryCategoryPhotos => 'الصور';
+
+  @override
+  String get galleryCategoryVideos => 'الفيديوهات';
+
+  @override
+  String get galleryCategoryAlbums => 'الألبومات';
+
+  @override
+  String get galleryCategoryFavorites => 'المفضلة';
+
+  @override
+  String get galleryCategoryScreenshots => 'لقطات الشاشة';
+
+  @override
+  String get galleryCategoryThalabEdits => 'تعديلات الثعلب';
+
+  @override
+  String galleryFavRemovedCount(int count) {
+    return 'أُزيل $count من المفضلة';
+  }
+
+  @override
+  String galleryFavAddedCount(int count) {
+    return 'أُضيف $count إلى المفضلة';
+  }
+
+  @override
+  String get gallerySharePreparing => 'جاري تجهيز الملفات للمشاركة...';
+
+  @override
+  String galleryPdfMaxImages(int count) {
+    return 'الحد الأقصى $count صورة في ملف PDF واحد، قلّل التحديد وأعد المحاولة';
+  }
+
+  @override
+  String galleryPdfSavedTo(String path) {
+    return 'تم حفظ ملف PDF في: $path';
+  }
+
+  @override
+  String get galleryPdfSavedAppFolder =>
+      'تم حفظ ملف PDF في مجلد التطبيق — اضغط \"مشاركة\" لحفظه في مكان تاني';
+
+  @override
+  String galleryPdfCreateFailed(String error) {
+    return 'تعذر إنشاء ملف PDF: $error';
+  }
+
+  @override
+  String get gallerySelectionClear => 'إلغاء التحديد';
+
+  @override
+  String gallerySelectedCount(int count) {
+    return 'محدد ($count)';
+  }
+
+  @override
+  String get gallerySelectAll => 'تحديد الكل';
+
+  @override
+  String get galleryDeselectAll => 'إلغاء تحديد الكل';
+
+  @override
+  String get galleryConvertToPdf => 'تحويل إلى PDF';
+
+  @override
+  String get galleryShareSelected => 'مشاركة المحدد';
+
+  @override
+  String get galleryDeleteSelected => 'حذف المحدد';
+
+  @override
+  String get gallerySmartTitle => 'المعرض الذكي';
+
+  @override
+  String get galleryMenuSelect => 'تحديد';
+
+  @override
+  String galleryMenuThumbSize(int count) {
+    return 'حجم المصغّرات ($count)';
+  }
+
+  @override
+  String get galleryMenuRefresh => 'تحديث المعرض';
+
+  @override
+  String get galleryLimitedAccess =>
+      'الوصول للوسائط محدود — بعض صورك غير ظاهرة.';
+
+  @override
+  String get galleryManageAccess => 'إدارة';
+
+  @override
+  String get galleryStatVideo => 'الفيديو';
+
+  @override
+  String get galleryEmptyScreenshots =>
+      'لا توجد لقطات شاشة ضمن الوسائط المحمّلة';
+
+  @override
+  String get galleryEmptyThalabEdits =>
+      'ستظهر هنا الصور والفيديوهات التي تعدّلها بالثعلب';
+
+  @override
+  String get galleryEmptyFavorites =>
+      'لا توجد صور أو فيديوهات في المفضلة بعد 💛\nاضغط النجمة داخل أي صورة لإضافتها';
+
+  @override
+  String get galleryEmptySection => 'لا توجد وسائط في هذا القسم';
+
+  @override
+  String get galleryPermissionTitle => 'السماح بالوصول إلى الصور والفيديوهات';
+
+  @override
+  String get galleryPermissionBody =>
+      'لعرض صورك وفيديوهاتك وتنظيم الألبومات وتحريرها مباشرة داخل تطبيق الثعلب، يرجى منح صلاحية الوصول للوسائط.';
+
+  @override
+  String get galleryPermissionGrant => 'منح الصلاحية الآن';
+
+  @override
+  String get galleryAllMedia => 'كل الوسائط';
+
+  @override
+  String galleryItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصراً',
+      many: '$count عنصراً',
+      few: '$count عناصر',
+      two: 'عنصران',
+      one: 'عنصر واحد',
+      zero: 'فارغ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get galleryWeekdayMonday => 'الاثنين';
+
+  @override
+  String get galleryViewerDeleteTitle => 'حذف من الجهاز؟';
+
+  @override
+  String get galleryViewerDeleteVideoBody =>
+      'سيتم حذف هذا الفيديو نهائيًا من جهازك.';
+
+  @override
+  String get galleryViewerDeletePhotoBody =>
+      'سيتم حذف هذه الصورة نهائيًا من جهازك.';
+
+  @override
+  String get galleryViewerDeleteFailed => 'لم يتم حذف الملف';
+
+  @override
+  String get galleryViewerSlideshowRunning =>
+      'عرض الشرائح يعمل — اضغط على الشاشة للإيقاف';
+
+  @override
+  String get galleryViewerUseAsFailed => 'تعذّر فتح الخيار';
+
+  @override
+  String get galleryViewerOpenWithFailed => 'تعذّر فتح الملف';
+
+  @override
+  String get galleryViewerPdfCreating => 'جاري إنشاء ملف PDF...';
+
+  @override
+  String get galleryViewerPdfReadFailed => 'تعذّر قراءة الصورة';
+
+  @override
+  String galleryViewerPdfSavedTo(String path) {
+    return 'تم حفظ الـ PDF في: $path';
+  }
+
+  @override
+  String get galleryViewerPdfSavedAppFolder =>
+      'تم حفظ الـ PDF في مجلد التطبيق — اضغط \"مشاركة\" لحفظه في مكان تاني';
+
+  @override
+  String galleryViewerPdfCreateFailed(String error) {
+    return 'تعذّر إنشاء الـ PDF: $error';
+  }
+
+  @override
+  String get galleryViewerPickAlbum => 'اختر الألبوم';
+
+  @override
+  String get galleryViewerNewAlbum => 'ألبوم جديد';
+
+  @override
+  String get galleryViewerNewAlbumName => 'اسم الألبوم الجديد';
+
+  @override
+  String get galleryViewerNewAlbumHint => 'مثال: رحلة الصيف';
+
+  @override
+  String get galleryViewerCreate => 'إنشاء';
+
+  @override
+  String get galleryViewerMoving => 'جاري النقل...';
+
+  @override
+  String get galleryViewerCopying => 'جاري النسخ...';
+
+  @override
+  String get galleryViewerTransferFailed => 'تعذّر إتمام العملية';
+
+  @override
+  String galleryViewerMovedTo(String name) {
+    return 'تم النقل إلى \"$name\"';
+  }
+
+  @override
+  String get galleryViewerCopiedOriginalKept =>
+      'تم النسخ، لكن لم يُحذف الأصل (لم تُمنح الموافقة)';
+
+  @override
+  String galleryViewerCopiedTo(String name) {
+    return 'تم النسخ إلى \"$name\"';
+  }
+
+  @override
+  String get galleryViewerFileNameCopied => 'تم نسخ اسم الملف';
+
+  @override
+  String get galleryViewerCopyToAlbum => 'نسخ إلى ألبوم';
+
+  @override
+  String get galleryViewerMoveToAlbum => 'نقل إلى ألبوم';
+
+  @override
+  String get galleryViewerUseAs => 'استخدام كخلفية / صورة جهة اتصال';
+
+  @override
+  String get galleryViewerSlideshow => 'عرض الشرائح';
+
+  @override
+  String get galleryViewerOpenWith => 'فتح بواسطة تطبيق آخر';
+
+  @override
+  String get galleryViewerCopyFileName => 'نسخ اسم الملف';
+
+  @override
+  String galleryViewerSeekSeconds(String seconds) {
+    return '$seconds ث';
+  }
+
+  @override
+  String get galleryViewerVideoPlayFailed => 'تعذّر تشغيل هذا الفيديو';
+
+  @override
+  String get galleryViewerPortraitView => 'عرض عمودي';
+
+  @override
+  String get galleryViewerRotateScreen => 'تدوير الشاشة';
+
+  @override
+  String get galleryViewerPlaybackOptions => 'خيارات التشغيل';
+
+  @override
+  String get galleryViewerPrevious => 'السابق';
+
+  @override
+  String get galleryViewerRewind10 => 'رجوع 10 ثوانٍ';
+
+  @override
+  String get galleryViewerForward10 => 'تقدّم 10 ثوانٍ';
+
+  @override
+  String get galleryViewerPlaybackSpeed => 'سرعة التشغيل';
+
+  @override
+  String get galleryViewerLoopVideo => 'تكرار الفيديو';
+
+  @override
+  String get galleryViewerFillScreen => 'ملء الشاشة (قص الأطراف الزائدة)';
+
+  @override
+  String get galleryViewerTouchLock => 'قفل اللمس';
 }

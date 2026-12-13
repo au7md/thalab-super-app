@@ -1,12 +1,14 @@
 import '../../core/arabic_text.dart';
+import '../../core/locale_format.dart';
+import '../../l10n/app_localizations.dart';
 
 /// تنظيم المعرض: تجميع زمني (يوم/شهر/بدون) وترتيب الألبومات.
 ///
 /// منطق نقي بلا photo_manager ولا Flutter، حتى يُختبر وحده:
 /// الشاشة تمرّر تواريخ العناصر المعروضة (بعد الترتيب) فتحصل على
 /// مجموعات بمؤشراتها، وتترجم نوع المجموعة إلى نص عبر l10n.
-/// أسماء الشهور وأيام الأسبوع بيانات ثابتة هنا (عربي/إنجليزي)
-/// بدل DateFormat الذي يحتاج تهيئة بيانات locale غير موجودة في التطبيق.
+/// أسماء الشهور وأيام الأسبوع من ARB المشترك عبر LocaleFormat
+/// (U7) بدل مصفوفات صلبة مكررة أو DateFormat غير المهيأ.
 
 /// طريقة تجميع شبكة الوسائط. ترتيب القيم ثابت: يُحفظ المؤشر في
 /// `gallery_grouping`، فلا تُعاد تسمية/ترتيب القيم الموجودة.
@@ -123,9 +125,8 @@ List<int> sortedAlbumIndices(
   List<GalleryAlbumSortKey> albums,
   GalleryAlbumSort sort,
 ) {
-  int byName(int a, int b) =>
-      normalizeArabic(albums[a].name)
-          .compareTo(normalizeArabic(albums[b].name));
+  int byName(int a, int b) => normalizeArabic(albums[a].name)
+      .compareTo(normalizeArabic(albums[b].name));
   final order = List<int>.generate(albums.length, (i) => i);
   order.sort((a, b) {
     final x = albums[a];
@@ -151,73 +152,28 @@ int _compareLatestDesc(DateTime? a, DateTime? b) {
   return b.compareTo(a);
 }
 
-/// أسماء الشهور الميلادية كما تُعرض في العناوين (فهرس ٠ = يناير).
-const List<String> galleryMonthNamesAr = <String>[
-  'يناير',
-  'فبراير',
-  'مارس',
-  'أبريل',
-  'مايو',
-  'يونيو',
-  'يوليو',
-  'أغسطس',
-  'سبتمبر',
-  'أكتوبر',
-  'نوفمبر',
-  'ديسمبر',
-];
-const List<String> galleryMonthNamesEn = <String>[
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+/// أسماء الشهور/الأيام من ARB المشترك (LocaleFormat) لا مصفوفات
+/// صلبة مكررة؛ الاستثناء الوحيد الاثنين: إملاء المعرض الأصلي
+/// «الاثنين» بلا همزة، فيبقى حرفيًا بمفتاح خاص بدل «الإثنين» المشتركة.
+String galleryMonthName(AppLocalizations l10n, DateTime d) =>
+    LocaleFormat.monthName(l10n, d.month);
 
-/// أسماء أيام الأسبوع (فهرس ٠ = الاثنين، موافق DateTime.weekday - 1).
-const List<String> galleryWeekdayNamesAr = <String>[
-  'الاثنين',
-  'الثلاثاء',
-  'الأربعاء',
-  'الخميس',
-  'الجمعة',
-  'السبت',
-  'الأحد',
-];
-const List<String> galleryWeekdayNamesEn = <String>[
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
+String galleryWeekdayName(AppLocalizations l10n, DateTime d) =>
+    d.weekday == DateTime.monday
+        ? l10n.galleryWeekdayMonday
+        : LocaleFormat.weekdayName(l10n, d.weekday);
 
-String galleryMonthName(DateTime d, {required bool arabic}) =>
-    (arabic ? galleryMonthNamesAr : galleryMonthNamesEn)[d.month - 1];
-
-String galleryWeekdayName(DateTime d, {required bool arabic}) =>
-    (arabic ? galleryWeekdayNamesAr : galleryWeekdayNamesEn)[d.weekday - 1];
-
-/// «٥ ديسمبر» داخل السنة الحالية، و«٥ ديسمبر ٢٠٢٥» خارجها — بأرقام
+/// «5 ديسمبر» داخل السنة الحالية، و«5 ديسمبر 2025» خارجها — بأرقام
 /// غربية موافقة لعدّادات المعرض الحالية.
 String galleryDayMonthLabel(
+  AppLocalizations l10n,
   DateTime d, {
-  required bool arabic,
   required DateTime now,
 }) {
-  final base = '${d.day} ${galleryMonthName(d, arabic: arabic)}';
+  final base = '${d.day} ${galleryMonthName(l10n, d)}';
   return d.year == now.year ? base : '$base ${d.year}';
 }
 
-/// «ديسمبر ٢٠٢٦» — عنوان مجموعة شهر ليست هذا/الماضي.
-String galleryMonthYearLabel(DateTime d, {required bool arabic}) =>
-    '${galleryMonthName(d, arabic: arabic)} ${d.year}';
+/// «ديسمبر 2026» — عنوان مجموعة شهر ليست هذا/الماضي.
+String galleryMonthYearLabel(AppLocalizations l10n, DateTime d) =>
+    '${galleryMonthName(l10n, d)} ${d.year}';

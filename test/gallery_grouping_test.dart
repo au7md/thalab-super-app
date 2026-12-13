@@ -1,5 +1,8 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/features/media/gallery_grouping.dart';
+import 'package:thalab_app/l10n/app_localizations.dart';
 
 void main() {
   // الأحد ١٣ ديسمبر ٢٠٢٦ ظهرًا — مرجع ثابت لكل الحدود.
@@ -97,16 +100,21 @@ void main() {
   });
 
   group('عناوين التواريخ', () {
-    test('شهر/يوم أسبوع عربي وإنجليزي', () {
-      expect(galleryMonthName(now, arabic: true), 'ديسمبر');
-      expect(galleryMonthName(now, arabic: false), 'December');
-      expect(galleryWeekdayName(now, arabic: true), 'الأحد'); // ١٣/١٢/٢٠٢٦
-      expect(galleryDayMonthLabel(now, arabic: true, now: now), '13 ديسمبر');
+    test('شهر/يوم أسبوع عربي وإنجليزي من ARB', () {
+      final ar = lookupAppLocalizations(const Locale('ar'));
+      final en = lookupAppLocalizations(const Locale('en'));
+      expect(galleryMonthName(ar, now), 'ديسمبر');
+      expect(galleryMonthName(en, now), 'December');
+      expect(galleryWeekdayName(ar, now), 'الأحد'); // ١٣/١٢/٢٠٢٦
+      // إملاء المعرض الأصلي للاثنين بلا همزة يبقى حرفيًا.
+      expect(galleryWeekdayName(ar, DateTime(2026, 12, 14)), 'الاثنين');
+      expect(galleryWeekdayName(en, DateTime(2026, 12, 14)), 'Monday');
+      expect(galleryDayMonthLabel(ar, now, now: now), '13 ديسمبر');
       expect(
-        galleryDayMonthLabel(DateTime(2025, 1, 5), arabic: true, now: now),
+        galleryDayMonthLabel(ar, DateTime(2025, 1, 5), now: now),
         '5 يناير 2025',
       );
-      expect(galleryMonthYearLabel(now, arabic: false), 'December 2026');
+      expect(galleryMonthYearLabel(en, now), 'December 2026');
     });
   });
 

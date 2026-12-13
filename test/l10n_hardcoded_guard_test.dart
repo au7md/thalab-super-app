@@ -1,7 +1,7 @@
 // حارس التوطين (U0): يمنع رجوع عربية صلبة في واجهة الملفات
 // المستخرجة إلى ARB (الأساس المشترك + سجل/مركز «المزيد» + البحث
-// الشامل + الخزنة U2 + المواقيت U3 + المصحف U4 + رفيق U5:
-// هجري/رمضان/أذكار/قبلة/سبحة/رئيسية رفيق). أي نص
+// الشامل + الخزنة U2 + المواقيت U3 + المصحف U4 + رفيق U5 +
+// المعرض U7). أي نص
 // واجهة جديد يروح ARB عربي+إنجليزي معًا. الخزنة القديمة
 // (vault_screen) خارج القائمة عمدًا حتى قرار إبقائها/حذفها.
 //
@@ -22,6 +22,11 @@
 //   نصوص دينية تبقى عربية في الواجهتين، والبسملة كشف لا عرض.
 // - نمط تسمية GPS المحفوظة في resolveLocationLabel (U5): يطابق
 //   تسميات مخزّنة قديمة ليعيد صياغتها بلغة الواجهة، لا نص واجهة.
+// - كلمات بحث المعرض ثنائية اللغة (gallery_filter): شهور ونوع/
+//   اتجاه/مفضلة/لقطة/اليوم عربي+إنجليزي بالتصميم حتى يعمل البحث
+//   باللغتين مهما كانت لغة الواجهة، وكشف لقطات الشاشة من عنوان
+//   الملف («لقطة»)، وفواصل الوسوم ولاحقة «نسخة» في gallery_organize
+//   (تطبيع أسماء ملفات، لا نص واجهة).
 // المحتوى الديني (نصوص الأذكار وعناوين أقسامها وأسماء السور)
 // خارج هذه الملفات أصلًا ولا يُترجم؛ يأتي من ملفات بياناته.
 
@@ -90,6 +95,24 @@ const _extractedFiles = [
   'lib/features/rafiq/qibla_screen.dart',
   'lib/features/rafiq/tasbih_screen.dart',
   'lib/main_rafiq_tab.dart',
+  // U7: المعرض كاملًا (شاشة/عارض/محرر صورة/استوديو فيديو/سلة/
+  // تجميع/فلترة/تنظيم/مكررات/مصغّرات).
+  'lib/features/media/gallery_screen.dart',
+  'lib/features/media/media_viewer_screen.dart',
+  'lib/features/media/photo_editor_screen.dart',
+  'lib/features/media/photo_editor_logic.dart',
+  'lib/features/media/pro_video_studio.dart',
+  'lib/features/media/video_studio_logic.dart',
+  'lib/features/media/gallery_trash_screen.dart',
+  'lib/features/media/gallery_trash.dart',
+  'lib/features/media/gallery_grid.dart',
+  'lib/features/media/gallery_grouping.dart',
+  'lib/features/media/gallery_filter.dart',
+  'lib/features/media/gallery_organize.dart',
+  'lib/features/media/gallery_dupes.dart',
+  'lib/features/media/media_file_info.dart',
+  'lib/features/media/media_thumb_cache.dart',
+  'lib/features/media/media_events.dart',
 ];
 
 /// سلاسل عربية مسموحة حرفيًا (انظر الترويسة).
@@ -170,6 +193,23 @@ const _allowlistedLiterals = {
   'بِسْمِ',
   // نمط مطابقة تسمية GPS المحفوظة في prayer_times_ui (U5).
   r'^(?:موقعك الحالي|Your current location) \(([^)]+)\)$',
+  // كلمات بحث المعرض ثنائية اللغة في gallery_filter.dart.
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  'لقطة',
+  'فيديو مقطع video',
+  'صورة صور image photo',
+  'طولية عمودية portrait',
+  'عرضية أفقية landscape',
+  'مربعة square',
+  'مفضلة favorite',
+  'لقطة شاشة screenshot',
+  'تعديلات الثعلب thalab',
+  'اليوم today',
+  'أمس yesterday',
+  // فواصل الوسوم ولاحقة النسخة في gallery_organize.dart.
+  r'[,،;؛\n]',
+  r'[\s_\-]+(copy|نسخه|نسخة)[\s_\-]*\d*\s*$',
 };
 
 final _arabic = RegExp(r'[\u0600-\u06FF]');
@@ -276,7 +316,7 @@ List<(int, int)> _keywordRanges(String src) {
 }
 
 void main() {
-  group('حارس العربية الصلبة في الملفات المستخرجة (U0+U1+U2+U3+U4+U5)', () {
+  group('حارس العربية الصلبة في الملفات المستخرجة (U0+U1+U2+U3+U4+U5+U7)', () {
     for (final path in _extractedFiles) {
       test(path, () {
         final src = File(path).readAsStringSync();
