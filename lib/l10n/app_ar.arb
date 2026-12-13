@@ -1972,5 +1972,68 @@
         "type": "String"
       }
     }
+  },
+  "editorTitle": "استوديو تحرير الصورة",
+  "editorSave": "حفظ",
+  "editorSaving": "جاري الحفظ...",
+  "editorUndo": "تراجع",
+  "editorRedo": "إعادة",
+  "editorReset": "إعادة ضبط",
+  "editorCompare": "مقارنة الأصل (اضغط للتبديل أو مطولًا)",
+  "editorLoadFailed": "تعذّر فتح الصورة للتحرير",
+  "editorRetry": "إعادة المحاولة",
+  "editorDiscardTitle": "تجاهل التعديلات؟",
+  "editorDiscardBody": "لديك تعديلات غير محفوظة وستضيع لو خرجت الآن.",
+  "editorKeepEditing": "متابعة التعديل",
+  "editorDiscard": "تجاهل",
+  "editorSaveNote": "الحفظ ينشئ نسخة جديدة في ألبوم Thalab ولا يمسّ الأصل، ولا ينقل بيانات الموقع والبيانات الوصفية (EXIF/GPS) إلى النسخة.",
+  "editorNoChangeTitle": "لا تعديلات بعد",
+  "editorNoChangeBody": "حفظ نسخة كما هي يعيد ترميز الصورة وينزع بيانات الموقع والبيانات الوصفية (EXIF/GPS) منها، وقد يقلّل جودتها قليلًا. الأصل لن يُمسّ.",
+  "editorNoChangeDownscaled": "الصورة أكبر من حد التحرير، فستُحفظ النسخة بأبعاد أصغر من الأصل.",
+  "editorSaveCopyAnyway": "حفظ نسخة على أي حال",
+  "editorSavedNewCopy": "تم حفظ الصورة المعدّلة كنسخة جديدة في ألبوم Thalab ✓ الأصل كما هو، وبيانات الموقع لم تُنقل إلى النسخة.",
+  "editorSavedDownscaled": "حُفظت النسخة بأبعاد أصغر من الأصل لأن الصورة أكبر من حد التحرير.",
+  "editorSavedFormatChanged": "حُفظت النسخة بصيغة JPEG لأن صيغة الأصل لا تُحفظ هنا.",
+  "editorSaveFailed": "تعذّر حفظ الصورة. حاول مرة أخرى.",
+  "editorSavingWait": "جاري الحفظ... انتظر لحظة",
+  "editorTabCrop": "قص وتدوير",
+  "editorTabAdjust": "الإضاءة",
+  "editorTabFilters": "فلاتر",
+  "editorRotateLeft": "تدوير لليسار",
+  "editorRotateRight": "تدوير لليمين",
+  "editorFlip": "قلب أفقي",
+  "editorAngleReset": "إعادة زاوية التدوير الدقيق إلى صفر",
+  "editorAngleLabel": "زاوية التدوير الدقيق",
+  "editorBrightness": "السطوع",
+  "editorContrast": "التباين",
+  "editorSaturation": "التشبع",
+  "editorWarmth": "الدفء",
+  "editorResetValue": "إعادة {label} إلى القيمة الأصلية",
+  "editorAspectFree": "حر",
+  "editorAspectOriginal": "أصلي",
+  "editorFilterOriginal": "أصلي",
+  "editorFilterWarm": "دافئ",
+  "editorFilterCool": "بارد",
+  "editorFilterCinematic": "سينمائي",
+  "editorFilterMono": "أبيض وأسود",
+  "editorFilterVivid": "حيوي",
+  "editorFilterVintage": "قديم",
+  "editorFilterFaded": "باهت",
+  "editorFilterLabel": "فلتر {name}",
+  "editorCropHandle": "مقبض قص: اسحب لتغيير حجم إطار القص",
+  "editorCropMove": "إطار القص: اسحب لتحريكه",
+  "@editorResetValue": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "@editorFilterLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

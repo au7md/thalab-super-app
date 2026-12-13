@@ -2861,4 +2861,162 @@ class AppLocalizationsAr extends AppLocalizations {
   String musicStatsPlayTrack(String title) {
     return 'تشغيل $title';
   }
+
+  @override
+  String get editorTitle => 'استوديو تحرير الصورة';
+
+  @override
+  String get editorSave => 'حفظ';
+
+  @override
+  String get editorSaving => 'جاري الحفظ...';
+
+  @override
+  String get editorUndo => 'تراجع';
+
+  @override
+  String get editorRedo => 'إعادة';
+
+  @override
+  String get editorReset => 'إعادة ضبط';
+
+  @override
+  String get editorCompare => 'مقارنة الأصل (اضغط للتبديل أو مطولًا)';
+
+  @override
+  String get editorLoadFailed => 'تعذّر فتح الصورة للتحرير';
+
+  @override
+  String get editorRetry => 'إعادة المحاولة';
+
+  @override
+  String get editorDiscardTitle => 'تجاهل التعديلات؟';
+
+  @override
+  String get editorDiscardBody =>
+      'لديك تعديلات غير محفوظة وستضيع لو خرجت الآن.';
+
+  @override
+  String get editorKeepEditing => 'متابعة التعديل';
+
+  @override
+  String get editorDiscard => 'تجاهل';
+
+  @override
+  String get editorSaveNote =>
+      'الحفظ ينشئ نسخة جديدة في ألبوم Thalab ولا يمسّ الأصل، ولا ينقل بيانات الموقع والبيانات الوصفية (EXIF/GPS) إلى النسخة.';
+
+  @override
+  String get editorNoChangeTitle => 'لا تعديلات بعد';
+
+  @override
+  String get editorNoChangeBody =>
+      'حفظ نسخة كما هي يعيد ترميز الصورة وينزع بيانات الموقع والبيانات الوصفية (EXIF/GPS) منها، وقد يقلّل جودتها قليلًا. الأصل لن يُمسّ.';
+
+  @override
+  String get editorNoChangeDownscaled =>
+      'الصورة أكبر من حد التحرير، فستُحفظ النسخة بأبعاد أصغر من الأصل.';
+
+  @override
+  String get editorSaveCopyAnyway => 'حفظ نسخة على أي حال';
+
+  @override
+  String get editorSavedNewCopy =>
+      'تم حفظ الصورة المعدّلة كنسخة جديدة في ألبوم Thalab ✓ الأصل كما هو، وبيانات الموقع لم تُنقل إلى النسخة.';
+
+  @override
+  String get editorSavedDownscaled =>
+      'حُفظت النسخة بأبعاد أصغر من الأصل لأن الصورة أكبر من حد التحرير.';
+
+  @override
+  String get editorSavedFormatChanged =>
+      'حُفظت النسخة بصيغة JPEG لأن صيغة الأصل لا تُحفظ هنا.';
+
+  @override
+  String get editorSaveFailed => 'تعذّر حفظ الصورة. حاول مرة أخرى.';
+
+  @override
+  String get editorSavingWait => 'جاري الحفظ... انتظر لحظة';
+
+  @override
+  String get editorTabCrop => 'قص وتدوير';
+
+  @override
+  String get editorTabAdjust => 'الإضاءة';
+
+  @override
+  String get editorTabFilters => 'فلاتر';
+
+  @override
+  String get editorRotateLeft => 'تدوير لليسار';
+
+  @override
+  String get editorRotateRight => 'تدوير لليمين';
+
+  @override
+  String get editorFlip => 'قلب أفقي';
+
+  @override
+  String get editorAngleReset => 'إعادة زاوية التدوير الدقيق إلى صفر';
+
+  @override
+  String get editorAngleLabel => 'زاوية التدوير الدقيق';
+
+  @override
+  String get editorBrightness => 'السطوع';
+
+  @override
+  String get editorContrast => 'التباين';
+
+  @override
+  String get editorSaturation => 'التشبع';
+
+  @override
+  String get editorWarmth => 'الدفء';
+
+  @override
+  String editorResetValue(String label) {
+    return 'إعادة $label إلى القيمة الأصلية';
+  }
+
+  @override
+  String get editorAspectFree => 'حر';
+
+  @override
+  String get editorAspectOriginal => 'أصلي';
+
+  @override
+  String get editorFilterOriginal => 'أصلي';
+
+  @override
+  String get editorFilterWarm => 'دافئ';
+
+  @override
+  String get editorFilterCool => 'بارد';
+
+  @override
+  String get editorFilterCinematic => 'سينمائي';
+
+  @override
+  String get editorFilterMono => 'أبيض وأسود';
+
+  @override
+  String get editorFilterVivid => 'حيوي';
+
+  @override
+  String get editorFilterVintage => 'قديم';
+
+  @override
+  String get editorFilterFaded => 'باهت';
+
+  @override
+  String editorFilterLabel(String name) {
+    return 'فلتر $name';
+  }
+
+  @override
+  String get editorCropHandle => 'مقبض قص: اسحب لتغيير حجم إطار القص';
+
+  @override
+  String get editorCropMove => 'إطار القص: اسحب لتحريكه';
 }

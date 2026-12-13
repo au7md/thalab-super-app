@@ -2877,4 +2877,163 @@ class AppLocalizationsEn extends AppLocalizations {
   String musicStatsPlayTrack(String title) {
     return 'Play $title';
   }
+
+  @override
+  String get editorTitle => 'Photo editor studio';
+
+  @override
+  String get editorSave => 'Save';
+
+  @override
+  String get editorSaving => 'Saving...';
+
+  @override
+  String get editorUndo => 'Undo';
+
+  @override
+  String get editorRedo => 'Redo';
+
+  @override
+  String get editorReset => 'Reset';
+
+  @override
+  String get editorCompare =>
+      'Compare with original (tap to toggle or long-press)';
+
+  @override
+  String get editorLoadFailed => 'Couldn\'t open this photo for editing';
+
+  @override
+  String get editorRetry => 'Retry';
+
+  @override
+  String get editorDiscardTitle => 'Discard edits?';
+
+  @override
+  String get editorDiscardBody =>
+      'You have unsaved edits and they will be lost if you leave now.';
+
+  @override
+  String get editorKeepEditing => 'Keep editing';
+
+  @override
+  String get editorDiscard => 'Discard';
+
+  @override
+  String get editorSaveNote =>
+      'Saving creates a new copy in the Thalab album and never touches the original. Location and metadata (EXIF/GPS) are not carried into the copy.';
+
+  @override
+  String get editorNoChangeTitle => 'No edits yet';
+
+  @override
+  String get editorNoChangeBody =>
+      'Saving an unchanged copy re-encodes the photo, strips its location and metadata (EXIF/GPS), and may slightly reduce quality. The original won\'t be touched.';
+
+  @override
+  String get editorNoChangeDownscaled =>
+      'This photo is larger than the editing limit, so the copy will be saved at smaller dimensions than the original.';
+
+  @override
+  String get editorSaveCopyAnyway => 'Save a copy anyway';
+
+  @override
+  String get editorSavedNewCopy =>
+      'Edited photo saved as a new copy in the Thalab album ✓ The original is untouched, and location data was not carried into the copy.';
+
+  @override
+  String get editorSavedDownscaled =>
+      'The copy was saved at smaller dimensions than the original because the photo exceeds the editing limit.';
+
+  @override
+  String get editorSavedFormatChanged =>
+      'The copy was saved as JPEG because the original format isn\'t kept here.';
+
+  @override
+  String get editorSaveFailed => 'Couldn\'t save the photo. Try again.';
+
+  @override
+  String get editorSavingWait => 'Saving... one moment';
+
+  @override
+  String get editorTabCrop => 'Crop & rotate';
+
+  @override
+  String get editorTabAdjust => 'Light';
+
+  @override
+  String get editorTabFilters => 'Filters';
+
+  @override
+  String get editorRotateLeft => 'Rotate left';
+
+  @override
+  String get editorRotateRight => 'Rotate right';
+
+  @override
+  String get editorFlip => 'Flip horizontally';
+
+  @override
+  String get editorAngleReset => 'Reset fine rotation angle to zero';
+
+  @override
+  String get editorAngleLabel => 'Fine rotation angle';
+
+  @override
+  String get editorBrightness => 'Brightness';
+
+  @override
+  String get editorContrast => 'Contrast';
+
+  @override
+  String get editorSaturation => 'Saturation';
+
+  @override
+  String get editorWarmth => 'Warmth';
+
+  @override
+  String editorResetValue(String label) {
+    return 'Reset $label to its original value';
+  }
+
+  @override
+  String get editorAspectFree => 'Free';
+
+  @override
+  String get editorAspectOriginal => 'Original';
+
+  @override
+  String get editorFilterOriginal => 'Original';
+
+  @override
+  String get editorFilterWarm => 'Warm';
+
+  @override
+  String get editorFilterCool => 'Cool';
+
+  @override
+  String get editorFilterCinematic => 'Cinematic';
+
+  @override
+  String get editorFilterMono => 'Black & white';
+
+  @override
+  String get editorFilterVivid => 'Vivid';
+
+  @override
+  String get editorFilterVintage => 'Vintage';
+
+  @override
+  String get editorFilterFaded => 'Faded';
+
+  @override
+  String editorFilterLabel(String name) {
+    return '$name filter';
+  }
+
+  @override
+  String get editorCropHandle => 'Crop handle: drag to resize the crop frame';
+
+  @override
+  String get editorCropMove => 'Crop frame: drag to move it';
 }

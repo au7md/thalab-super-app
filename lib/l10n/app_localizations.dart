@@ -5027,6 +5027,300 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تشغيل {title}'**
   String musicStatsPlayTrack(String title);
+
+  /// No description provided for @editorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استوديو تحرير الصورة'**
+  String get editorTitle;
+
+  /// No description provided for @editorSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get editorSave;
+
+  /// No description provided for @editorSaving.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري الحفظ...'**
+  String get editorSaving;
+
+  /// No description provided for @editorUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get editorUndo;
+
+  /// No description provided for @editorRedo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة'**
+  String get editorRedo;
+
+  /// No description provided for @editorReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة ضبط'**
+  String get editorReset;
+
+  /// No description provided for @editorCompare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقارنة الأصل (اضغط للتبديل أو مطولًا)'**
+  String get editorCompare;
+
+  /// No description provided for @editorLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الصورة للتحرير'**
+  String get editorLoadFailed;
+
+  /// No description provided for @editorRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get editorRetry;
+
+  /// No description provided for @editorDiscardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل التعديلات؟'**
+  String get editorDiscardTitle;
+
+  /// No description provided for @editorDiscardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك تعديلات غير محفوظة وستضيع لو خرجت الآن.'**
+  String get editorDiscardBody;
+
+  /// No description provided for @editorKeepEditing.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة التعديل'**
+  String get editorKeepEditing;
+
+  /// No description provided for @editorDiscard.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل'**
+  String get editorDiscard;
+
+  /// No description provided for @editorSaveNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ ينشئ نسخة جديدة في ألبوم Thalab ولا يمسّ الأصل، ولا ينقل بيانات الموقع والبيانات الوصفية (EXIF/GPS) إلى النسخة.'**
+  String get editorSaveNote;
+
+  /// No description provided for @editorNoChangeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تعديلات بعد'**
+  String get editorNoChangeTitle;
+
+  /// No description provided for @editorNoChangeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ نسخة كما هي يعيد ترميز الصورة وينزع بيانات الموقع والبيانات الوصفية (EXIF/GPS) منها، وقد يقلّل جودتها قليلًا. الأصل لن يُمسّ.'**
+  String get editorNoChangeBody;
+
+  /// No description provided for @editorNoChangeDownscaled.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة أكبر من حد التحرير، فستُحفظ النسخة بأبعاد أصغر من الأصل.'**
+  String get editorNoChangeDownscaled;
+
+  /// No description provided for @editorSaveCopyAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ نسخة على أي حال'**
+  String get editorSaveCopyAnyway;
+
+  /// No description provided for @editorSavedNewCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الصورة المعدّلة كنسخة جديدة في ألبوم Thalab ✓ الأصل كما هو، وبيانات الموقع لم تُنقل إلى النسخة.'**
+  String get editorSavedNewCopy;
+
+  /// No description provided for @editorSavedDownscaled.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت النسخة بأبعاد أصغر من الأصل لأن الصورة أكبر من حد التحرير.'**
+  String get editorSavedDownscaled;
+
+  /// No description provided for @editorSavedFormatChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت النسخة بصيغة JPEG لأن صيغة الأصل لا تُحفظ هنا.'**
+  String get editorSavedFormatChanged;
+
+  /// No description provided for @editorSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الصورة. حاول مرة أخرى.'**
+  String get editorSaveFailed;
+
+  /// No description provided for @editorSavingWait.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري الحفظ... انتظر لحظة'**
+  String get editorSavingWait;
+
+  /// No description provided for @editorTabCrop.
+  ///
+  /// In ar, this message translates to:
+  /// **'قص وتدوير'**
+  String get editorTabCrop;
+
+  /// No description provided for @editorTabAdjust.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإضاءة'**
+  String get editorTabAdjust;
+
+  /// No description provided for @editorTabFilters.
+  ///
+  /// In ar, this message translates to:
+  /// **'فلاتر'**
+  String get editorTabFilters;
+
+  /// No description provided for @editorRotateLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدوير لليسار'**
+  String get editorRotateLeft;
+
+  /// No description provided for @editorRotateRight.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدوير لليمين'**
+  String get editorRotateRight;
+
+  /// No description provided for @editorFlip.
+  ///
+  /// In ar, this message translates to:
+  /// **'قلب أفقي'**
+  String get editorFlip;
+
+  /// No description provided for @editorAngleReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة زاوية التدوير الدقيق إلى صفر'**
+  String get editorAngleReset;
+
+  /// No description provided for @editorAngleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاوية التدوير الدقيق'**
+  String get editorAngleLabel;
+
+  /// No description provided for @editorBrightness.
+  ///
+  /// In ar, this message translates to:
+  /// **'السطوع'**
+  String get editorBrightness;
+
+  /// No description provided for @editorContrast.
+  ///
+  /// In ar, this message translates to:
+  /// **'التباين'**
+  String get editorContrast;
+
+  /// No description provided for @editorSaturation.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشبع'**
+  String get editorSaturation;
+
+  /// No description provided for @editorWarmth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفء'**
+  String get editorWarmth;
+
+  /// No description provided for @editorResetValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة {label} إلى القيمة الأصلية'**
+  String editorResetValue(String label);
+
+  /// No description provided for @editorAspectFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'حر'**
+  String get editorAspectFree;
+
+  /// No description provided for @editorAspectOriginal.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصلي'**
+  String get editorAspectOriginal;
+
+  /// No description provided for @editorFilterOriginal.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصلي'**
+  String get editorFilterOriginal;
+
+  /// No description provided for @editorFilterWarm.
+  ///
+  /// In ar, this message translates to:
+  /// **'دافئ'**
+  String get editorFilterWarm;
+
+  /// No description provided for @editorFilterCool.
+  ///
+  /// In ar, this message translates to:
+  /// **'بارد'**
+  String get editorFilterCool;
+
+  /// No description provided for @editorFilterCinematic.
+  ///
+  /// In ar, this message translates to:
+  /// **'سينمائي'**
+  String get editorFilterCinematic;
+
+  /// No description provided for @editorFilterMono.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبيض وأسود'**
+  String get editorFilterMono;
+
+  /// No description provided for @editorFilterVivid.
+  ///
+  /// In ar, this message translates to:
+  /// **'حيوي'**
+  String get editorFilterVivid;
+
+  /// No description provided for @editorFilterVintage.
+  ///
+  /// In ar, this message translates to:
+  /// **'قديم'**
+  String get editorFilterVintage;
+
+  /// No description provided for @editorFilterFaded.
+  ///
+  /// In ar, this message translates to:
+  /// **'باهت'**
+  String get editorFilterFaded;
+
+  /// No description provided for @editorFilterLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'فلتر {name}'**
+  String editorFilterLabel(String name);
+
+  /// No description provided for @editorCropHandle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبض قص: اسحب لتغيير حجم إطار القص'**
+  String get editorCropHandle;
+
+  /// No description provided for @editorCropMove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إطار القص: اسحب لتحريكه'**
+  String get editorCropMove;
 }
 
 class _AppLocalizationsDelegate
