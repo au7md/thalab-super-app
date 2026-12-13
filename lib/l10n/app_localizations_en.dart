@@ -4104,4 +4104,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zakatCopied => 'Result copied ✓';
+
+  @override
+  String get commonCopy => 'Copy result';
+
+  @override
+  String get commonShare => 'Share';
+
+  @override
+  String get commonCopied => 'Copied ✓';
+
+  @override
+  String get quickUnitTitle => 'Unit & area converter';
+
+  @override
+  String get quickCoordTitle => 'Coordinate converter (DD ⇄ DMS)';
+
+  @override
+  String get quickAgeTitle => 'Exact age calculator';
+
+  @override
+  String get quickPasswordTitle => 'Password generator';
+
+  @override
+  String get quickTextTitle => 'Text analyzer';
+
+  @override
+  String get quickZakatTitle => 'Zakat calculator';
+
+  @override
+  String get quickPercentTitle => 'Percentage calculator';
+
+  @override
+  String get quickDateDiffTitle => 'Date difference & add days';
+
+  @override
+  String get percentModeOf => '% of a value';
+
+  @override
+  String get percentModeRatio => 'Part of a whole';
+
+  @override
+  String get percentModeChange => 'Percent change';
+
+  @override
+  String get percentLabel => 'Percent %';
+
+  @override
+  String get percentValueLabel => 'Value';
+
+  @override
+  String get percentPartLabel => 'Part';
+
+  @override
+  String get percentWholeLabel => 'Whole';
+
+  @override
+  String get percentFromLabel => 'From (first value)';
+
+  @override
+  String get percentToLabel => 'To (second value)';
+
+  @override
+  String get percentResult => 'Result';
+
+  @override
+  String get percentDivZero => 'Cannot divide by zero';
+
+  @override
+  String get percentHint => 'Everything is calculated on your device, offline.';
+
+  @override
+  String get dateStartLabel => 'First date';
+
+  @override
+  String get dateEndLabel => 'Second date';
+
+  @override
+  String get datePick => 'Tap to pick';
+
+  @override
+  String get dateDiffResult => 'Difference between the dates';
+
+  @override
+  String get dateDays => 'days';
+
+  @override
+  String get dateWeeks => 'weeks';
+
+  @override
+  String get dateAddLabel =>
+      'Add days to the first date (negative to subtract)';
+
+  @override
+  String get dateAddResult => 'Resulting date';
+
+  @override
+  String get dateDiffHint => 'Whole calendar days, including leap years.';
+
+  @override
+  String get passwordNotStored =>
+      'Generated on your device only; never stored, logged, or backed up.';
 }

@@ -4077,4 +4077,105 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get zakatCopied => 'تم نسخ النتيجة ✓';
+
+  @override
+  String get commonCopy => 'نسخ النتيجة';
+
+  @override
+  String get commonShare => 'مشاركة';
+
+  @override
+  String get commonCopied => 'تم النسخ ✓';
+
+  @override
+  String get quickUnitTitle => 'محول الوحدات والمساحة';
+
+  @override
+  String get quickCoordTitle => 'محول الإحداثيات (DD ⇄ DMS)';
+
+  @override
+  String get quickAgeTitle => 'حاسبة العمر الدقيق';
+
+  @override
+  String get quickPasswordTitle => 'مولد كلمات المرور';
+
+  @override
+  String get quickTextTitle => 'محلل النصوص';
+
+  @override
+  String get quickZakatTitle => 'حاسبة الزكاة';
+
+  @override
+  String get quickPercentTitle => 'حاسبة النسبة المئوية';
+
+  @override
+  String get quickDateDiffTitle => 'فرق التواريخ وإضافة أيام';
+
+  @override
+  String get percentModeOf => '٪ من قيمة';
+
+  @override
+  String get percentModeRatio => 'نسبة جزء من كل';
+
+  @override
+  String get percentModeChange => 'نسبة التغيّر';
+
+  @override
+  String get percentLabel => 'النسبة ٪';
+
+  @override
+  String get percentValueLabel => 'القيمة';
+
+  @override
+  String get percentPartLabel => 'الجزء';
+
+  @override
+  String get percentWholeLabel => 'الكل';
+
+  @override
+  String get percentFromLabel => 'من (القيمة الأولى)';
+
+  @override
+  String get percentToLabel => 'إلى (القيمة الثانية)';
+
+  @override
+  String get percentResult => 'النتيجة';
+
+  @override
+  String get percentDivZero => 'لا يمكن القسمة على صفر';
+
+  @override
+  String get percentHint => 'كل الحساب على جهازك، بدون أي اتصال.';
+
+  @override
+  String get dateStartLabel => 'التاريخ الأول';
+
+  @override
+  String get dateEndLabel => 'التاريخ الثاني';
+
+  @override
+  String get datePick => 'اضغط للاختيار';
+
+  @override
+  String get dateDiffResult => 'الفرق بين التاريخين';
+
+  @override
+  String get dateDays => 'يوم';
+
+  @override
+  String get dateWeeks => 'أسبوع';
+
+  @override
+  String get dateAddLabel => 'أضف أيامًا للتاريخ الأول (سالب للطرح)';
+
+  @override
+  String get dateAddResult => 'التاريخ الناتج';
+
+  @override
+  String get dateDiffHint =>
+      'الفرق أيام تقويمية كاملة، ويشمل أثر السنوات الكبيسة.';
+
+  @override
+  String get passwordNotStored =>
+      'تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.';
 }

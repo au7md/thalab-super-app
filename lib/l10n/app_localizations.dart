@@ -7187,6 +7187,204 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم نسخ النتيجة ✓'**
   String get zakatCopied;
+
+  /// No description provided for @commonCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ النتيجة'**
+  String get commonCopy;
+
+  /// No description provided for @commonShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get commonShare;
+
+  /// No description provided for @commonCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ ✓'**
+  String get commonCopied;
+
+  /// No description provided for @quickUnitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محول الوحدات والمساحة'**
+  String get quickUnitTitle;
+
+  /// No description provided for @quickCoordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محول الإحداثيات (DD ⇄ DMS)'**
+  String get quickCoordTitle;
+
+  /// No description provided for @quickAgeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاسبة العمر الدقيق'**
+  String get quickAgeTitle;
+
+  /// No description provided for @quickPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مولد كلمات المرور'**
+  String get quickPasswordTitle;
+
+  /// No description provided for @quickTextTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محلل النصوص'**
+  String get quickTextTitle;
+
+  /// No description provided for @quickZakatTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاسبة الزكاة'**
+  String get quickZakatTitle;
+
+  /// No description provided for @quickPercentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاسبة النسبة المئوية'**
+  String get quickPercentTitle;
+
+  /// No description provided for @quickDateDiffTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرق التواريخ وإضافة أيام'**
+  String get quickDateDiffTitle;
+
+  /// No description provided for @percentModeOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'٪ من قيمة'**
+  String get percentModeOf;
+
+  /// No description provided for @percentModeRatio.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة جزء من كل'**
+  String get percentModeRatio;
+
+  /// No description provided for @percentModeChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة التغيّر'**
+  String get percentModeChange;
+
+  /// No description provided for @percentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسبة ٪'**
+  String get percentLabel;
+
+  /// No description provided for @percentValueLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيمة'**
+  String get percentValueLabel;
+
+  /// No description provided for @percentPartLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء'**
+  String get percentPartLabel;
+
+  /// No description provided for @percentWholeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get percentWholeLabel;
+
+  /// No description provided for @percentFromLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'من (القيمة الأولى)'**
+  String get percentFromLabel;
+
+  /// No description provided for @percentToLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى (القيمة الثانية)'**
+  String get percentToLabel;
+
+  /// No description provided for @percentResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتيجة'**
+  String get percentResult;
+
+  /// No description provided for @percentDivZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن القسمة على صفر'**
+  String get percentDivZero;
+
+  /// No description provided for @percentHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الحساب على جهازك، بدون أي اتصال.'**
+  String get percentHint;
+
+  /// No description provided for @dateStartLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ الأول'**
+  String get dateStartLabel;
+
+  /// No description provided for @dateEndLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ الثاني'**
+  String get dateEndLabel;
+
+  /// No description provided for @datePick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للاختيار'**
+  String get datePick;
+
+  /// No description provided for @dateDiffResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق بين التاريخين'**
+  String get dateDiffResult;
+
+  /// No description provided for @dateDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم'**
+  String get dateDays;
+
+  /// No description provided for @dateWeeks.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع'**
+  String get dateWeeks;
+
+  /// No description provided for @dateAddLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أيامًا للتاريخ الأول (سالب للطرح)'**
+  String get dateAddLabel;
+
+  /// No description provided for @dateAddResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ الناتج'**
+  String get dateAddResult;
+
+  /// No description provided for @dateDiffHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق أيام تقويمية كاملة، ويشمل أثر السنوات الكبيسة.'**
+  String get dateDiffHint;
+
+  /// No description provided for @passwordNotStored.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.'**
+  String get passwordNotStored;
 }
 
 class _AppLocalizationsDelegate

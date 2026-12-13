@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
@@ -14,6 +12,7 @@ import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import 'geo_math.dart';
+import 'quick_tools_math.dart' hide ZakatResult, computeZakat;
 import 'tool_kit.dart';
 import 'zakat_math.dart';
 
@@ -21,29 +20,53 @@ part 'quick_tool_bodies.dart';
 
 /// الأدوات السريعة: كل أداة تُفتح كـ Bottom Sheet فوق الشاشة.
 class QuickUtilitiesSheet {
-  static void showUnitConverter(BuildContext context) =>
-      present(context, 'محول الوحدات والمساحة', const _UnitConverterBody());
+  static void showUnitConverter(BuildContext context) => present(
+        context,
+        AppLocalizations.of(context).quickUnitTitle,
+        const _UnitConverterBody(),
+      );
 
   static void showCoordConverter(BuildContext context) => present(
-    context,
-    'محول الإحداثيات (DD ⇄ DMS)',
-    const _CoordinateConverterBody(),
-  );
+        context,
+        AppLocalizations.of(context).quickCoordTitle,
+        const _CoordinateConverterBody(),
+      );
 
-  static void showAgeCalculator(BuildContext context) =>
-      present(context, 'حاسبة العمر الدقيق', const _AgeCalculatorBody());
+  static void showAgeCalculator(BuildContext context) => present(
+        context,
+        AppLocalizations.of(context).quickAgeTitle,
+        const _AgeCalculatorBody(),
+      );
 
-  static void showPasswordGenerator(BuildContext context) =>
-      present(context, 'مولد كلمات المرور', const _PasswordGeneratorBody());
+  static void showPasswordGenerator(BuildContext context) => present(
+        context,
+        AppLocalizations.of(context).quickPasswordTitle,
+        const _PasswordGeneratorBody(),
+      );
 
-  static void showTextAnalyzer(BuildContext context) =>
-      present(context, 'محلل النصوص الذكي', const _TextAnalyzerBody());
+  static void showTextAnalyzer(BuildContext context) => present(
+        context,
+        AppLocalizations.of(context).quickTextTitle,
+        const _TextAnalyzerBody(),
+      );
 
   static void showZakatCalculator(BuildContext context) => present(
-    context,
-    AppLocalizations.of(context).zakatTitle,
-    const _ZakatCalculatorBody(),
-  );
+        context,
+        AppLocalizations.of(context).zakatTitle,
+        const _ZakatCalculatorBody(),
+      );
+
+  static void showPercentCalculator(BuildContext context) => present(
+        context,
+        AppLocalizations.of(context).quickPercentTitle,
+        const _PercentCalculatorBody(),
+      );
+
+  static void showDateDiffCalculator(BuildContext context) => present(
+        context,
+        AppLocalizations.of(context).quickDateDiffTitle,
+        const _DateDiffBody(),
+      );
 
   /// يعرض أي أداة داخل ورقة سفلية موحّدة (العنوان ثابت والمحتوى قابل للتمرير).
   static void present(BuildContext context, String title, Widget child) {
@@ -96,7 +119,7 @@ class QuickUtilitiesSheet {
             Flexible(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                child: child,
+                child: FadeSlideIn(child: child),
               ),
             ),
           ],
@@ -107,5 +130,5 @@ class QuickUtilitiesSheet {
 }
 
 // -------------------------------------------------------------------------
-// 1. محول الوحدات (المساحات المصرية + الزوايا + الحجم)
+// 1. محول الوحدات (مساحات مصرية + طول/وزن/حجم/سرعة/وقت/بيانات/زوايا/حرارة)
 // -------------------------------------------------------------------------
