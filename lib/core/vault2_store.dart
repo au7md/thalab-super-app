@@ -447,12 +447,10 @@ class Vault2Store extends ChangeNotifier {
     bool preferPhoto = false,
   }) async {
     final key = _key;
-    if (key == null) throw const Vault2Exception('الخزنة مقفولة');
-    if (bytes.isEmpty) throw const Vault2Exception('الملف فاضي');
+    if (key == null) throw Vault2Exception(vaultL10n().vaultLockedError);
+    if (bytes.isEmpty) throw Vault2Exception(vaultL10n().vaultFileEmpty);
     if (bytes.length > maxFileBytes) {
-      throw const Vault2Exception(
-        'الملف أكبر من 40 ميجا، جرّب ملفاً أصغر',
-      );
+      throw Vault2Exception(vaultL10n().vaultFileTooBig);
     }
     final id = _newId('i');
     final file = await _blobFile(id);
@@ -483,7 +481,7 @@ class Vault2Store extends ChangeNotifier {
       try {
         await file.delete();
       } catch (_) {}
-      throw const Vault2Exception('تعذّر التحقق من تشفير الملف، لم يُحفظ');
+      throw Vault2Exception(vaultL10n().vaultFileEncryptVerifyFailed);
     }
 
     var kind = Vault2Kind.file;
@@ -502,7 +500,7 @@ class Vault2Store extends ChangeNotifier {
     final item = Vault2Item(
       id: id,
       kind: kind,
-      name: name.trim().isEmpty ? 'ملف' : name.trim(),
+      name: name.trim().isEmpty ? vaultL10n().vaultKindFile : name.trim(),
       folderId: folderId,
       mime: mime,
       size: bytes.length,
@@ -514,7 +512,7 @@ class Vault2Store extends ChangeNotifier {
       items = before;
       await _deleteBlobs(id);
       notifyListeners();
-      throw const Vault2Exception('تعذّر حفظ الفهرس، لم يُضف الملف');
+      throw Vault2Exception(vaultL10n().vaultIndexSaveFailedFileNotAdded);
     }
     return item;
   }
@@ -522,7 +520,7 @@ class Vault2Store extends ChangeNotifier {
   Future<Vault2Item?> addNote(
     String title,
     String body, {
-    String tag = 'شخصي',
+    String tag = vaultTagPersonalCode,
     String folderId = '',
     bool pinned = false,
   }) async {
@@ -531,7 +529,7 @@ class Vault2Store extends ChangeNotifier {
     final item = Vault2Item(
       id: _newId('n'),
       kind: Vault2Kind.note,
-      name: title.trim().isEmpty ? 'ملاحظة سريعة' : title.trim(),
+      name: title.trim().isEmpty ? vaultL10n().hubQuickNoteTitle : title.trim(),
       folderId: folderId,
       addedAtMs: DateTime.now().millisecondsSinceEpoch,
       text: body.trim(),
@@ -560,7 +558,7 @@ class Vault2Store extends ChangeNotifier {
     final item = Vault2Item(
       id: _newId('c'),
       kind: Vault2Kind.capsule,
-      name: title.trim().isEmpty ? 'رسالة إلى المستقبل' : title.trim(),
+      name: title.trim().isEmpty ? vaultL10n().hubFutureMessageTitle : title.trim(),
       folderId: folderId,
       addedAtMs: DateTime.now().millisecondsSinceEpoch,
       text: body.trim(),
@@ -592,7 +590,7 @@ class Vault2Store extends ChangeNotifier {
       for (final x in items)
         if (x.id == id)
           x.copyWith(
-            name: t.isEmpty ? 'ملاحظة سريعة' : t,
+            name: t.isEmpty ? vaultL10n().hubQuickNoteTitle : t,
             text: body?.trim(),
             tag: tag,
             pinned: pinned,
@@ -753,9 +751,9 @@ class Vault2Store extends ChangeNotifier {
   }) async {
     final key = _key;
     if (key == null) {
-      return const Vault2MigrationReport(
+      return Vault2MigrationReport(
         saved: false,
-        error: 'الخزنة مقفولة',
+        error: vaultL10n().vaultLockedError,
       );
     }
     final fresh = pendingLegacyItems(
@@ -777,9 +775,9 @@ class Vault2Store extends ChangeNotifier {
     if (!await _saveIndex(prefs, key)) {
       items = before;
       notifyListeners();
-      return const Vault2MigrationReport(
+      return Vault2MigrationReport(
         saved: false,
-        error: 'تعذّر حفظ الفهرس المشفّر',
+        error: vaultL10n().vaultMigrationSaveIndexFailed,
       );
     }
 
@@ -790,9 +788,9 @@ class Vault2Store extends ChangeNotifier {
       items = before;
       await _saveIndex(prefs, key);
       notifyListeners();
-      return const Vault2MigrationReport(
+      return Vault2MigrationReport(
         saved: false,
-        error: 'الفهرس المشفّر لم يُفك بعد الكتابة',
+        error: vaultL10n().vaultMigrationIndexUnreadable,
       );
     }
     final reread = Vault2Index.parse(plain);
@@ -802,7 +800,7 @@ class Vault2Store extends ChangeNotifier {
       final matches =
           reread.items.where((x) => x.legacyId == src.legacyId).toList();
       if (matches.length != 1) {
-        failures.add('«${src.name}»: مش موجود بعد الحفظ');
+        failures.add(vaultL10n().vaultMigrationItemMissing(src.name));
         continue;
       }
       final got = matches.first;
@@ -813,7 +811,7 @@ class Vault2Store extends ChangeNotifier {
           got.pinned == src.pinned &&
           got.openAtMs == src.openAtMs;
       if (!same) {
-        failures.add('«${src.name}»: المحتوى اختلف بعد إعادة القراءة');
+        failures.add(vaultL10n().vaultMigrationItemChanged(src.name));
       } else {
         verified++;
       }
@@ -830,7 +828,7 @@ class Vault2Store extends ChangeNotifier {
         notesFound: notesCount,
         capsulesFound: capsCount,
         failures: failures,
-        error: 'فشل التحقق من ${failures.length} عنصر، رجعنا كل حاجة زي ما كانت',
+        error: vaultL10n().vaultMigrationVerifyFailed(failures.length),
       );
     }
 

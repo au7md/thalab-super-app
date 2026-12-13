@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -2939,7 +2940,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last) {
+    String title,
+    String plays,
+    String time,
+    String last,
+  ) {
     return '$title، $plays، وقت الاستماع $time، آخر استماعة $last';
   }
 
@@ -5703,8 +5708,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonGreetingEvening => 'مساء الخير';
 
   @override
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear) {
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  ) {
     return '$weekday $day $month  •  $hijriDay $hijriMonth $hijriYear هـ';
   }
 
@@ -6203,4 +6214,515 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commonSemanticSeparator => '، ';
+
+  @override
+  String get vaultTitle => 'الخزنة';
+
+  @override
+  String get vaultBiometricReason => 'افتح الخزنة';
+
+  @override
+  String get vaultEnterPinToOpen => 'اكتب الرقم السري لفتح الخزنة';
+
+  @override
+  String get vaultPinReenter => 'أعد إدخال الرقم للتأكيد';
+
+  @override
+  String get vaultPinMismatch => 'الرقمان غير متطابقين، ابدأ من جديد';
+
+  @override
+  String get vaultSetupFailed => 'تعذّر تجهيز الخزنة، حاول مرة أخرى';
+
+  @override
+  String get vaultCreated => 'تم إنشاء الخزنة ✓';
+
+  @override
+  String get vaultPinChanged => 'تم تغيير الرقم ✓';
+
+  @override
+  String get vaultTooManyAttempts => 'محاولات كثيرة، الخزنة مقفولة مؤقتاً';
+
+  @override
+  String vaultWrongPinAttempts(int count) {
+    return 'الرقم غير صحيح ($count محاولات متبقية)';
+  }
+
+  @override
+  String get vaultCurrentPinLabel => 'الرقم الحالي (6 أرقام)';
+
+  @override
+  String get vaultCurrentPinWrong => 'الرقم الحالي غير صحيح';
+
+  @override
+  String get vaultNewPinLabel => 'اكتب الرقم الجديد (6 أرقام)';
+
+  @override
+  String get vaultCreatePinTitle => 'أنشئ رقماً سرياً (6 أرقام)';
+
+  @override
+  String get vaultEnterPinTitle => 'أدخل الرقم السري';
+
+  @override
+  String vaultLockedRetryIn(int seconds) {
+    return 'مقفولة مؤقتاً، حاول بعد $seconds ث';
+  }
+
+  @override
+  String get vaultPinRuleHint => '6 أرقام، وتجنّب رقم مكرّر بالكامل';
+
+  @override
+  String vaultFailedAttempts(int fails, int max) {
+    return 'محاولات خاطئة: $fails من $max';
+  }
+
+  @override
+  String get vaultVerifying => 'جارٍ التحقق...';
+
+  @override
+  String get vaultUnlockBiometric => 'فتح بالبصمة';
+
+  @override
+  String get vaultDeleteDigit => 'حذف رقم';
+
+  @override
+  String get vaultCancelPinChange => 'إلغاء تغيير الرقم';
+
+  @override
+  String get vaultLockTooltip => 'قفل الخزنة';
+
+  @override
+  String get vaultDisableBiometric => 'إيقاف الفتح بالبصمة';
+
+  @override
+  String get vaultEnableBiometric => 'تفعيل الفتح بالبصمة';
+
+  @override
+  String get vaultBiometricEnabled => 'تم تفعيل الفتح بالبصمة ✓';
+
+  @override
+  String get vaultBiometricDisabled => 'تم إيقاف الفتح بالبصمة';
+
+  @override
+  String get vaultChangePin => 'تغيير الرقم السري';
+
+  @override
+  String get vaultWipeTitle => 'مسح الخزنة؟';
+
+  @override
+  String get vaultWipeBody =>
+      'هيتحذف كل شيء داخل الخزنة: الصور والملفات والملاحظات والكبسولات.\n\nنسخة الخزنة القديمة على الجهاز مش هتتأثر إطلاقاً.';
+
+  @override
+  String get vaultWipeConfirm => 'امسح الجديدة فقط';
+
+  @override
+  String get vaultWiped => 'تم مسح الخزنة. النسخة القديمة كما هي';
+
+  @override
+  String get vaultWipeMenu => 'مسح الخزنة';
+
+  @override
+  String get vaultLegacyMigrateTitle => 'نقل الخزنة القديمة';
+
+  @override
+  String vaultLegacyOfferBody(int notes, int capsules) {
+    return 'في الخزنة القديمة $notes ملاحظة و$capsules كبسولة.\n\nأنقلهم للخزنة دي مرة واحدة؟ هطلب رقم الخزنة القديمة (4 أرقام).\n\nالأصل هيفضل زي ما هو على الجهاز كنسخة احتياطية، ولو حصل أي خطأ في النقل مفيش حاجة هتتغيّر.';
+  }
+
+  @override
+  String get vaultLater => 'لاحقاً';
+
+  @override
+  String get vaultMigrateNow => 'انقل الآن';
+
+  @override
+  String get vaultNoLegacy => 'مفيش خزنة قديمة على الجهاز';
+
+  @override
+  String get vaultLegacyPinLabel => 'رقم الخزنة القديمة (4 أرقام)';
+
+  @override
+  String get vaultLegacyPinWrong => 'الرقم غير صحيح — لم يتغيّر شيء';
+
+  @override
+  String get vaultLegacyOpenFailed => 'تعذّر فتح الخزنة القديمة، لم يتغيّر شيء';
+
+  @override
+  String vaultMigrationSuccessBody(int verified, int notes, int capsules) {
+    return 'اتنقل $verified عنصر واتحقق من كل واحد بعد التشفير.\n\nالملاحظات: $notes • الكبسولات: $capsules\n\nالخزنة القديمة وبياناتها زي ما هي على الجهاز كنسخة احتياطية.';
+  }
+
+  @override
+  String get vaultMigrationFailed => 'فشل النقل';
+
+  @override
+  String vaultMigrationFailureBody(String error, int verified) {
+    return '$error\n\nاتحقق من $verified عنصر.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.';
+  }
+
+  @override
+  String vaultMigrationFailureBodyWithFailures(
+    String error,
+    int verified,
+    int failed,
+  ) {
+    return '$error\n\nاتحقق من $verified عنصر، وفشل $failed.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.';
+  }
+
+  @override
+  String get vaultMigrationSuccessTitle => 'تم النقل والتحقق ✓';
+
+  @override
+  String get vaultMigrationFailureTitle => 'النقل ما تمّش';
+
+  @override
+  String get vaultOk => 'تمام';
+
+  @override
+  String get vaultMigrateAllMenu => 'نقل كل شيء من الخزنة القديمة';
+
+  @override
+  String get vaultOpenLegacyMenu => 'فتح الخزنة القديمة (نسخة احتياطية)';
+
+  @override
+  String get vaultDeleteLegacyMenu => 'حذف نسخة الخزنة القديمة';
+
+  @override
+  String vaultLegacyBanner(int notes, int capsules) {
+    return 'في الخزنة القديمة $notes ملاحظة و$capsules كبسولة لسه ما اتنقلوش';
+  }
+
+  @override
+  String get vaultMigrateAction => 'انقل';
+
+  @override
+  String get vaultNotYetTitle => 'مش هينفع دلوقتي';
+
+  @override
+  String get vaultDeleteLegacyBlockedBody =>
+      'لسه فيه محتوى في الخزنة القديمة ما اتنقلش.\n\nانقل كل حاجة الأول، وبعدها تقدر تحذف النسخة القديمة من هنا.';
+
+  @override
+  String get vaultDeleteLegacyTitle => 'حذف نسخة الخزنة القديمة؟';
+
+  @override
+  String vaultDeleteLegacyBody(int notes, int capsules) {
+    return 'هيتحذف من الجهاز: $notes ملاحظة و$capsules كبسولة في الخزنة القديمة، مع رقمها السري القديم.\n\nكل حاجة اتنقلت واتحقق منها في الخزنة دي بالفعل.\n\nده مش قابل للتراجع.';
+  }
+
+  @override
+  String get vaultKeepIt => 'سيبه';
+
+  @override
+  String get vaultDeleteLegacyConfirm => 'احذف القديمة';
+
+  @override
+  String get vaultLegacyDeleted => 'اتحذفت نسخة الخزنة القديمة';
+
+  @override
+  String get vaultLockedError => 'الخزنة مقفولة';
+
+  @override
+  String get vaultMigrationSaveIndexFailed => 'تعذّر حفظ الفهرس المشفّر';
+
+  @override
+  String get vaultMigrationIndexUnreadable =>
+      'الفهرس المشفّر لم يُفك بعد الكتابة';
+
+  @override
+  String vaultMigrationItemMissing(String name) {
+    return '«$name»: مش موجود بعد الحفظ';
+  }
+
+  @override
+  String vaultMigrationItemChanged(String name) {
+    return '«$name»: المحتوى اختلف بعد إعادة القراءة';
+  }
+
+  @override
+  String vaultMigrationVerifyFailed(int count) {
+    return 'فشل التحقق من $count عنصر، رجعنا كل حاجة زي ما كانت';
+  }
+
+  @override
+  String get vaultMigratedNoteTitle => 'ملاحظة منقولة';
+
+  @override
+  String get vaultAddPhoto => 'صورة من الجهاز';
+
+  @override
+  String get vaultAddPhotoSub => 'تتشفّر وتُخزَّن داخل الخزنة';
+
+  @override
+  String get vaultAddFile => 'ملف من الجهاز';
+
+  @override
+  String get vaultAddFileSub => 'حتى 40 ميجا للملف الواحد';
+
+  @override
+  String get vaultNewNote => 'ملاحظة جديدة';
+
+  @override
+  String get vaultCapsuleSub => 'رسالة لنفسك تُفتح في تاريخ تحدده';
+
+  @override
+  String get vaultNewFolder => 'مجلد جديد';
+
+  @override
+  String vaultImportTooBig(String name) {
+    return '$name: أكبر من 40 ميجا';
+  }
+
+  @override
+  String vaultImportedCount(int count) {
+    return 'تم تشفير وحفظ $count ملف ✓';
+  }
+
+  @override
+  String get vaultFolderNameLabel => 'اسم المجلد';
+
+  @override
+  String get vaultCreate => 'إنشاء';
+
+  @override
+  String get vaultFolderCreateFailed => 'تعذّر إنشاء المجلد';
+
+  @override
+  String get vaultFolderCreated => 'تم إنشاء المجلد ✓';
+
+  @override
+  String get vaultPickerUnavailable =>
+      'اختيار الملفات غير متاح على هذه النسخة من التطبيق';
+
+  @override
+  String get vaultPickerOpenFailed => 'تعذّر فتح مستكشف الملفات';
+
+  @override
+  String get vaultTitleLabel => 'العنوان';
+
+  @override
+  String get vaultContentLabel => 'المحتوى';
+
+  @override
+  String get vaultTagAccounts => 'حسابات';
+
+  @override
+  String get vaultTagStudy => 'دراسة';
+
+  @override
+  String get vaultNoteSaveFailed => 'تعذّر حفظ الملاحظة';
+
+  @override
+  String get vaultNoteSaved => 'تم حفظ الملاحظة ✓';
+
+  @override
+  String get vaultUpdated => 'تم التحديث ✓';
+
+  @override
+  String get vaultUpdateFailed => 'تعذّر التحديث';
+
+  @override
+  String get vaultUpdate => 'تحديث';
+
+  @override
+  String get vaultConfirm => 'تأكيد';
+
+  @override
+  String get vaultPhotoDecryptFailed => 'تعذّر فك تشفير الصورة';
+
+  @override
+  String get vaultFilePrepareFailed => 'تعذّر تجهيز الملف';
+
+  @override
+  String get vaultShareFailed => 'تعذّر المشاركة';
+
+  @override
+  String get vaultDeleteTitle => 'حذف من الخزنة؟';
+
+  @override
+  String vaultDeleteBody(String name) {
+    return '«$name» هيتحذف نهائياً. لا يمكن التراجع.';
+  }
+
+  @override
+  String get vaultDeleted => 'تم الحذف';
+
+  @override
+  String get vaultDeleteFailed => 'تعذّر الحذف';
+
+  @override
+  String get vaultShareCopy => 'مشاركة نسخة';
+
+  @override
+  String get vaultShareCopySub => 'تُفكّ مؤقتاً للمشاركة فقط';
+
+  @override
+  String get vaultMoveToFolder => 'نقل إلى مجلد';
+
+  @override
+  String get vaultUnpin => 'إلغاء التثبيت';
+
+  @override
+  String get vaultPinTop => 'تثبيت في الأعلى';
+
+  @override
+  String get vaultNoFolder => 'بدون مجلد';
+
+  @override
+  String get vaultMoved => 'تم النقل ✓';
+
+  @override
+  String get vaultMoveFailed => 'تعذّر النقل';
+
+  @override
+  String get vaultTabPhotos => 'صور';
+
+  @override
+  String get vaultTabFiles => 'ملفات';
+
+  @override
+  String get vaultTabNotes => 'ملاحظات';
+
+  @override
+  String get vaultTabCapsules => 'كبسولات';
+
+  @override
+  String get vaultTabFolders => 'مجلدات';
+
+  @override
+  String get vaultEmptyPhotosTitle => 'لا صور بعد';
+
+  @override
+  String get vaultEmptyPhotosSub =>
+      'اضغط «إضافة» واختر صورة من الجهاز، وهتتشفّر هنا';
+
+  @override
+  String get vaultEmptyFilesTitle => 'لا ملفات بعد';
+
+  @override
+  String get vaultEmptyFilesSub => 'أي ملف من الجهاز يتشفّر ويتخزّن هنا';
+
+  @override
+  String get vaultEmptyNotesTitle => 'لا ملاحظات هنا';
+
+  @override
+  String get vaultEmptyNotesSub =>
+      'تقدر تضيف ملاحظة جديدة، أو تستورد ملاحظات الخزنة القديمة من القائمة';
+
+  @override
+  String get vaultEmptyCapsulesTitle => 'لا كبسولات بعد';
+
+  @override
+  String get vaultEmptyCapsulesSub =>
+      'اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ اللي تحدده';
+
+  @override
+  String get vaultEmptyFoldersTitle => 'لا مجلدات بعد';
+
+  @override
+  String get vaultEmptyFoldersSub =>
+      'أنشئ مجلداً من «إضافة» ونظّم صورك وملفاتك';
+
+  @override
+  String vaultFolderItemCount(int count) {
+    return '$count عنصر';
+  }
+
+  @override
+  String get vaultRename => 'إعادة تسمية';
+
+  @override
+  String get vaultDeleteFolder => 'حذف المجلد';
+
+  @override
+  String vaultDeleteFolderTitle(String name) {
+    return 'حذف مجلد «$name»';
+  }
+
+  @override
+  String get vaultDeleteFolderEmptyBody =>
+      'المجلد فاضي، حذفه مش هيأثر على أي شيء.';
+
+  @override
+  String vaultDeleteFolderBody(int count) {
+    return 'فيه $count عنصر داخل المجلد. تحب تعمل إيه؟';
+  }
+
+  @override
+  String get vaultMoveItemsToNoFolder => 'انقل العناصر لبدون مجلد';
+
+  @override
+  String get vaultDeleteEverything => 'احذف كل حاجة';
+
+  @override
+  String get vaultFolderDeleteFailed => 'تعذّر حذف المجلد';
+
+  @override
+  String get vaultFolderDeleted => 'تم حذف المجلد';
+
+  @override
+  String get vaultDone => 'تم';
+
+  @override
+  String get vaultCapsuleOpen => 'مفتوحة';
+
+  @override
+  String vaultCapsuleOpensOn(String date, String when) {
+    return 'تُفتح في $date • $when';
+  }
+
+  @override
+  String vaultCapsuleLockedBody(String date) {
+    return 'الكبسولة دي مقفولة لحد $date.\n\nمش هينفع تُقرأ قبل الميعاد.';
+  }
+
+  @override
+  String get vaultCapsuleEmpty => 'الكبسولة فاضية';
+
+  @override
+  String get vaultMessageLabel => 'الرسالة';
+
+  @override
+  String get vaultCapsuleOpensAtLabel => 'تُفتح في';
+
+  @override
+  String get vaultChoose => 'اختار';
+
+  @override
+  String get vaultCapsuleSaveFailed => 'تعذّر حفظ الكبسولة';
+
+  @override
+  String get vaultCapsuleSaved => 'اتحفظت الكبسولة ✓';
+
+  @override
+  String get vaultSaveCapsule => 'حفظ الكبسولة';
+
+  @override
+  String get vaultFileEmpty => 'الملف فاضي';
+
+  @override
+  String get vaultFileTooBig => 'الملف أكبر من 40 ميجا، جرّب ملفاً أصغر';
+
+  @override
+  String get vaultFileEncryptVerifyFailed =>
+      'تعذّر التحقق من تشفير الملف، لم يُحفظ';
+
+  @override
+  String get vaultIndexSaveFailedFileNotAdded =>
+      'تعذّر حفظ الفهرس، لم يُضف الملف';
+
+  @override
+  String vaultSizeBytes(String size) {
+    return '$size بايت';
+  }
+
+  @override
+  String vaultSizeKb(String size) {
+    return '$size ك.ب';
+  }
+
+  @override
+  String vaultSizeMb(String size) {
+    return '$size م.ب';
+  }
 }

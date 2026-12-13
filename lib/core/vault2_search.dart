@@ -1,3 +1,6 @@
+import 'package:flutter/widgets.dart';
+
+import '../l10n/app_localizations.dart';
 import 'arabic_text.dart';
 import 'vault2_models.dart';
 
@@ -25,7 +28,14 @@ List<String> vaultSearchFields(
   final fields = <String>[item.name, folderName];
   switch (item.kind) {
     case Vault2Kind.note:
-      fields.addAll([item.text, item.tag]);
+      // الوسم يُبحث برمزه وبتسميتيه العربية والإنجليزية معًا، فالبحث
+      // يعمل باللغتين مهما كانت لغة الواجهة أو صيغة الوسم المخزّنة.
+      fields.addAll([
+        item.text,
+        item.tag,
+        vaultTagLabel(lookupAppLocalizations(const Locale('ar')), item.tag),
+        vaultTagLabel(lookupAppLocalizations(const Locale('en')), item.tag),
+      ]);
     case Vault2Kind.capsule:
       if (vaultCapsuleIsOpen(item, nowMs)) fields.add(item.text);
     case Vault2Kind.photo:

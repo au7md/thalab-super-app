@@ -170,6 +170,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Future<void> _biometric() async {
+    final l10n = AppLocalizations.of(context);
     if (_authBusy) return;
     _authBusy = true;
     try {
@@ -177,7 +178,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
           await _localAuth.isDeviceSupported();
       if (!can) return;
       final ok = await _localAuth.authenticate(
-        localizedReason: 'افتح الخزنة',
+        localizedReason: l10n.vaultBiometricReason,
         options: const AuthenticationOptions(
           biometricOnly: false,
           stickyAuth: true,
@@ -190,7 +191,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
           setState(() => _unlocked = true);
           await _maybeOfferMigration();
         } else if (mounted) {
-          _toast('اكتب الرقم السري لفتح الخزنة');
+          _toast(l10n.vaultEnterPinToOpen);
         }
       }
     } catch (e) {
@@ -218,6 +219,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Future<void> _submitPin() async {
+    final l10n = AppLocalizations.of(context);
     final pin = _entered;
     setState(() {
       _entered = '';
@@ -227,20 +229,20 @@ class _Vault2ScreenState extends State<Vault2Screen>
       if (!_hasPin || _changing) {
         if (_first == null) {
           setState(() => _first = pin);
-          _toast('أعد إدخال الرقم للتأكيد');
+          _toast(l10n.vaultPinReenter);
           return;
         }
         if (_first != pin) {
           setState(() => _first = null);
           Haptics.heavyImpact();
-          _toast('الرقمان غير متطابقين، ابدأ من جديد');
+          _toast(l10n.vaultPinMismatch);
           return;
         }
         final ok =
             _changing ? await _store.changePin(pin) : await _store.setup(pin);
         if (!ok) {
           Haptics.heavyImpact();
-          _toast('تعذّر تجهيز الخزنة، حاول مرة أخرى');
+          _toast(l10n.vaultSetupFailed);
           return;
         }
         if (_bioEnabled) await _store.storeKeyForBiometrics();
@@ -252,7 +254,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
           _unlocked = true;
         });
         Haptics.mediumImpact();
-        _toast(created ? 'تم إنشاء الخزنة ✓' : 'تم تغيير الرقم ✓');
+        _toast(created ? l10n.vaultCreated : l10n.vaultPinChanged);
         if (created) await _maybeOfferMigration();
         return;
       }
@@ -278,11 +280,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
       });
       _startTicker();
       if (until != null) {
-        _toast('محاولات كثيرة، الخزنة مقفولة مؤقتاً');
+        _toast(l10n.vaultTooManyAttempts);
       } else {
-        _toast(
-          'الرقم غير صحيح (${Vault2Store.maxFails - fails} محاولات متبقية)',
-        );
+        _toast(l10n.vaultWrongPinAttempts(Vault2Store.maxFails - fails));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -290,11 +290,12 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Future<void> _changePinFlow() async {
-    final current = await _askPin('الرقم الحالي (6 أرقام)', maxLength: 6);
+    final l10n = AppLocalizations.of(context);
+    final current = await _askPin(l10n.vaultCurrentPinLabel, maxLength: 6);
     if (current == null || current.isEmpty) return;
     final ok = await _store.unlock(current);
     if (!ok) {
-      _toast('الرقم الحالي غير صحيح');
+      _toast(l10n.vaultCurrentPinWrong);
       return;
     }
     if (!mounted) return;
@@ -304,27 +305,25 @@ class _Vault2ScreenState extends State<Vault2Screen>
       _entered = '';
       _unlocked = false;
     });
-    _toast('اكتب الرقم الجديد (6 أرقام)');
+    _toast(l10n.vaultNewPinLabel);
   }
 
   Future<void> _wipeFlow() async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('مسح الخزنة؟'),
-        content: const Text(
-          'هيتحذف كل شيء داخل الخزنة: الصور والملفات والملاحظات والكبسولات.\n\n'
-          'نسخة الخزنة القديمة على الجهاز مش هتتأثر إطلاقاً.',
-        ),
+        title: Text(l10n.vaultWipeTitle),
+        content: Text(l10n.vaultWipeBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('إلغاء'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('امسح الجديدة فقط'),
+            child: Text(l10n.vaultWipeConfirm),
           ),
         ],
       ),
@@ -344,19 +343,21 @@ class _Vault2ScreenState extends State<Vault2Screen>
       _tab = 0;
       _folder = '';
     });
-    _toast('تم مسح الخزنة. النسخة القديمة كما هي');
+    _toast(l10n.vaultWiped);
   }
 
   Future<void> _toggleBio() async {
+    final l10n = AppLocalizations.of(context);
     final v = !_bioEnabled;
     setState(() => _bioEnabled = v);
     await _store.setBiometricEnabled(v);
-    _toast(v ? 'تم تفعيل الفتح بالبصمة ✓' : 'تم إيقاف الفتح بالبصمة');
+    _toast(v ? l10n.vaultBiometricEnabled : l10n.vaultBiometricDisabled);
   }
 
   // ------------------------------------------------------------- النقل من القديمة
   /// يعرض النقل مرة واحدة بعد الفتح، لو فيه محتوى قديم لسه ما اتنقلش.
   Future<void> _maybeOfferMigration() async {
+    final l10n = AppLocalizations.of(context);
     if (_migrationOffered || !mounted) return;
     _migrationOffered = true;
     final prefs = await SharedPreferences.getInstance();
@@ -371,21 +372,16 @@ class _Vault2ScreenState extends State<Vault2Screen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('نقل الخزنة القديمة'),
-        content: Text(
-          'في الخزنة القديمة $notes ملاحظة و$caps كبسولة.\n\n'
-          'أنقلهم للخزنة دي مرة واحدة؟ هطلب رقم الخزنة القديمة (4 أرقام).\n\n'
-          'الأصل هيفضل زي ما هو على الجهاز كنسخة احتياطية، '
-          'ولو حصل أي خطأ في النقل مفيش حاجة هتتغيّر.',
-        ),
+        title: Text(l10n.vaultLegacyMigrateTitle),
+        content: Text(l10n.vaultLegacyOfferBody(notes, caps)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('لاحقاً'),
+            child: Text(l10n.vaultLater),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('انقل الآن'),
+            child: Text(l10n.vaultMigrateNow),
           ),
         ],
       ),
@@ -396,15 +392,16 @@ class _Vault2ScreenState extends State<Vault2Screen>
   /// نقل كل شيء: يفتح القديمة برقمها، يفك كل عنصر، يشفّره بالمفتاح الجديد،
   /// ويتحقق من كل عنصر بعد إعادة القراءة. لا يكتب ولا يحذف من القديمة.
   Future<void> _migrateLegacyFlow() async {
+    final l10n = AppLocalizations.of(context);
     if (_busy) return;
     final prefs = await SharedPreferences.getInstance();
     final hash = prefs.getString(_kOldPinHash);
     final plain = prefs.getString(_kOldPlainPin);
     if (hash == null && plain == null) {
-      _toast('مفيش خزنة قديمة على الجهاز');
+      _toast(l10n.vaultNoLegacy);
       return;
     }
-    final pin = await _askPin('رقم الخزنة القديمة (4 أرقام)', maxLength: 4);
+    final pin = await _askPin(l10n.vaultLegacyPinLabel, maxLength: 4);
     if (pin == null || pin.isEmpty) return;
 
     var pinOk = false;
@@ -418,7 +415,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
       pinOk = plain == pin;
     }
     if (!pinOk) {
-      _toast('الرقم غير صحيح — لم يتغيّر شيء');
+      _toast(l10n.vaultLegacyPinWrong);
       return;
     }
 
@@ -427,7 +424,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
     try {
       final opened = await _hub.unlockVault(pin);
       if (!opened) {
-        _toast('تعذّر فتح الخزنة القديمة، لم يتغيّر شيء');
+        _toast(l10n.vaultLegacyOpenFailed);
         return;
       }
       final notes = <Map<String, dynamic>>[
@@ -450,21 +447,21 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Future<void> _showMigrationReport(Vault2MigrationReport r) async {
+    final l10n = AppLocalizations.of(context);
     if (!mounted) return;
     final ok = r.ok;
     final body = ok
-        ? 'اتنقل ${r.verified} عنصر واتحقق من كل واحد بعد التشفير.\n\n'
-            'الملاحظات: ${r.notesFound} • الكبسولات: ${r.capsulesFound}\n\n'
-            'الخزنة القديمة وبياناتها زي ما هي على الجهاز كنسخة احتياطية.'
-        : '${r.error ?? 'فشل النقل'}\n\n'
-            'اتحقق من ${r.verified} عنصر'
-            '${r.failures.isEmpty ? '' : '، وفشل ${r.failed}'}.\n\n'
-            'مفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، '
-            'والخزنة دي رجعت لحالتها قبل النقل.';
+        ? l10n.vaultMigrationSuccessBody(
+            r.verified, r.notesFound, r.capsulesFound)
+        : r.failures.isEmpty
+            ? l10n.vaultMigrationFailureBody(
+                r.error ?? l10n.vaultMigrationFailed, r.verified)
+            : l10n.vaultMigrationFailureBodyWithFailures(
+                r.error ?? l10n.vaultMigrationFailed, r.verified, r.failed);
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(ok ? 'تم النقل والتحقق ✓' : 'النقل ما تمّش'),
+        title: Text(ok ? l10n.vaultMigrationSuccessTitle : l10n.vaultMigrationFailureTitle),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -485,7 +482,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('تمام'),
+            child: Text(l10n.vaultOk),
           ),
         ],
       ),
@@ -502,6 +499,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
 
   /// حذف نسخة الخزنة القديمة بعد ما يتأكد إن كل حاجة اتنقلت.
   Future<void> _deleteOldCopyFlow() async {
+    final l10n = AppLocalizations.of(context);
     final migrated = await _store.legacyMigrated();
     final prefs = await SharedPreferences.getInstance();
     final notes = prefs.getInt(_kOldNotesCount) ?? 0;
@@ -511,15 +509,12 @@ class _Vault2ScreenState extends State<Vault2Screen>
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('مش هينفع دلوقتي'),
-          content: const Text(
-            'لسه فيه محتوى في الخزنة القديمة ما اتنقلش.\n\n'
-            'انقل كل حاجة الأول، وبعدها تقدر تحذف النسخة القديمة من هنا.',
-          ),
+          title: Text(l10n.vaultNotYetTitle),
+          content: Text(l10n.vaultDeleteLegacyBlockedBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('تمام'),
+              child: Text(l10n.vaultOk),
             ),
           ],
         ),
@@ -530,22 +525,17 @@ class _Vault2ScreenState extends State<Vault2Screen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف نسخة الخزنة القديمة؟'),
-        content: Text(
-          'هيتحذف من الجهاز: $notes ملاحظة و$caps كبسولة في الخزنة القديمة، '
-          'مع رقمها السري القديم.\n\n'
-          'كل حاجة اتنقلت واتحقق منها في الخزنة دي بالفعل.\n\n'
-          'ده مش قابل للتراجع.',
-        ),
+        title: Text(l10n.vaultDeleteLegacyTitle),
+        content: Text(l10n.vaultDeleteLegacyBody(notes, caps)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('سيبه'),
+            child: Text(l10n.vaultKeepIt),
           ),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('احذف القديمة'),
+            child: Text(l10n.vaultDeleteLegacyConfirm),
           ),
         ],
       ),
@@ -576,11 +566,12 @@ class _Vault2ScreenState extends State<Vault2Screen>
       _legacyCount = 0;
       _legacyCapsCount = 0;
     });
-    _toast('اتحذفت نسخة الخزنة القديمة');
+    _toast(l10n.vaultLegacyDeleted);
   }
 
   // ------------------------------------------------------------- الإضافة
   void _showAddSheet() {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -593,8 +584,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library_rounded),
-              title: const Text('صورة من الجهاز'),
-              subtitle: const Text('تتشفّر وتُخزَّن داخل الخزنة'),
+              title: Text(l10n.vaultAddPhoto),
+              subtitle: Text(l10n.vaultAddPhotoSub),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickAndImport(imagesOnly: true);
@@ -602,8 +593,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
             ),
             ListTile(
               leading: const Icon(Icons.upload_file_rounded),
-              title: const Text('ملف من الجهاز'),
-              subtitle: const Text('حتى 40 ميجا للملف الواحد'),
+              title: Text(l10n.vaultAddFile),
+              subtitle: Text(l10n.vaultAddFileSub),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickAndImport(imagesOnly: false);
@@ -611,7 +602,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
             ),
             ListTile(
               leading: const Icon(Icons.sticky_note_2_rounded),
-              title: const Text('ملاحظة جديدة'),
+              title: Text(l10n.vaultNewNote),
               onTap: () {
                 Navigator.pop(ctx);
                 _noteEditor();
@@ -619,8 +610,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
             ),
             ListTile(
               leading: const Icon(Icons.lock_clock_rounded),
-              title: const Text('كبسولة زمن'),
-              subtitle: const Text('رسالة لنفسك تُفتح في تاريخ تحدده'),
+              title: Text(l10n.vaultKindCapsule),
+              subtitle: Text(l10n.vaultCapsuleSub),
               onTap: () {
                 Navigator.pop(ctx);
                 _addCapsuleSheet();
@@ -628,7 +619,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
             ),
             ListTile(
               leading: const Icon(Icons.create_new_folder_rounded),
-              title: const Text('مجلد جديد'),
+              title: Text(l10n.vaultNewFolder),
               onTap: () {
                 Navigator.pop(ctx);
                 _folderDialog();
@@ -642,6 +633,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Future<void> _pickAndImport({required bool imagesOnly}) async {
+    final l10n = AppLocalizations.of(context);
     if (_busy) return;
     setState(() => _busy = true);
     _pauseLock = true;
@@ -657,7 +649,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
           final file = File(f.path);
           final len = await file.length();
           if (len > Vault2Store.maxFileBytes) {
-            errors.add('${f.name}: أكبر من 40 ميجا');
+            errors.add(l10n.vaultImportTooBig(f.name));
             continue;
           }
           final bytes = await file.readAsBytes();
@@ -676,7 +668,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
       if (!mounted) return;
       if (ok > 0) {
         Haptics.mediumImpact();
-        _toast('تم تشفير وحفظ $ok ملف ✓');
+        _toast(l10n.vaultImportedCount(ok));
       }
       if (errors.isNotEmpty) _toast(errors.first);
     } catch (e) {
@@ -690,24 +682,25 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Future<void> _folderDialog() async {
+    final l10n = AppLocalizations.of(context);
     final c = TextEditingController();
     final name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('مجلد جديد'),
+        title: Text(l10n.vaultNewFolder),
         content: TextField(
           controller: c,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'اسم المجلد'),
+          decoration: InputDecoration(labelText: l10n.vaultFolderNameLabel),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, c.text),
-            child: const Text('إنشاء'),
+            child: Text(l10n.vaultCreate),
           ),
         ],
       ),
@@ -716,16 +709,19 @@ class _Vault2ScreenState extends State<Vault2Screen>
     final f = await _store.addFolder(name);
     if (!mounted) return;
     if (f == null) {
-      _toast('تعذّر إنشاء المجلد');
+      _toast(l10n.vaultFolderCreateFailed);
     } else {
-      _toast('تم إنشاء المجلد ✓');
+      _toast(l10n.vaultFolderCreated);
     }
   }
 
   void _noteEditor({Vault2Item? existing}) {
+    final l10n = AppLocalizations.of(context);
     final title = TextEditingController(text: existing?.name ?? '');
     final body = TextEditingController(text: existing?.text ?? '');
-    String tag = existing?.tag ?? 'شخصي';
+    // الوسم يُخزَّن رمزًا ثابتًا؛ الوسوم العربية القديمة تُطبَّع للرمز
+    // حتى لا تنكسر الشارة المختارة عند تبديل لغة الواجهة.
+    String tag = vaultTagCode(existing?.tag ?? vaultTagPersonalCode);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -748,21 +744,25 @@ class _Vault2ScreenState extends State<Vault2Screen>
               children: [
                 TextField(
                   controller: title,
-                  decoration: const InputDecoration(labelText: 'العنوان'),
+                  decoration: InputDecoration(labelText: l10n.vaultTitleLabel),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: body,
                   maxLines: 5,
-                  decoration: const InputDecoration(labelText: 'المحتوى'),
+                  decoration: InputDecoration(labelText: l10n.vaultContentLabel),
                 ),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
                   children: [
-                    for (final t in const ['شخصي', 'حسابات', 'دراسة'])
+                    for (final t in const [
+                      vaultTagPersonalCode,
+                      vaultTagAccountsCode,
+                      vaultTagStudyCode,
+                    ])
                       ChoiceChip(
-                        label: Text(t),
+                        label: Text(vaultTagLabel(l10n, t)),
                         selected: tag == t,
                         onSelected: (_) => setS(() => tag = t),
                       ),
@@ -793,7 +793,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
                         );
                         if (mounted) {
                           _toast(
-                            item == null ? 'تعذّر حفظ الملاحظة' : 'تم حفظ الملاحظة ✓',
+                            item == null ? l10n.vaultNoteSaveFailed : l10n.vaultNoteSaved,
                           );
                         }
                       } else {
@@ -804,11 +804,11 @@ class _Vault2ScreenState extends State<Vault2Screen>
                           tag: tag,
                         );
                         if (mounted) {
-                          _toast(ok ? 'تم التحديث ✓' : 'تعذّر التحديث');
+                          _toast(ok ? l10n.vaultUpdated : l10n.vaultUpdateFailed);
                         }
                       }
                     },
-                    child: Text(existing == null ? 'حفظ' : 'تحديث'),
+                    child: Text(existing == null ? l10n.commonSave : l10n.vaultUpdate),
                   ),
                 ),
               ],
@@ -820,6 +820,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Future<String?> _askPin(String title, {int maxLength = 6}) async {
+    final l10n = AppLocalizations.of(context);
     final c = TextEditingController();
     final value = await showDialog<String>(
       context: context,
@@ -835,11 +836,11 @@ class _Vault2ScreenState extends State<Vault2Screen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, c.text),
-            child: const Text('تأكيد'),
+            child: Text(l10n.vaultConfirm),
           ),
         ],
       ),
@@ -849,10 +850,11 @@ class _Vault2ScreenState extends State<Vault2Screen>
 
   // ------------------------------------------------------------- عرض العناصر
   Future<void> _openPhoto(Vault2Item item) async {
+    final l10n = AppLocalizations.of(context);
     final bytes = await _store.readItemBytes(item.id);
     if (!mounted) return;
     if (bytes == null) {
-      _toast('تعذّر فك تشفير الصورة');
+      _toast(l10n.vaultPhotoDecryptFailed);
       return;
     }
     Navigator.of(context).push(
@@ -868,36 +870,38 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Future<void> _shareItem(Vault2Item item) async {
+    final l10n = AppLocalizations.of(context);
     final path = await _store.exportToTemp(item.id);
     if (path == null) {
-      _toast('تعذّر تجهيز الملف');
+      _toast(l10n.vaultFilePrepareFailed);
       return;
     }
     _pauseLock = true;
     try {
       await Share.shareXFiles([XFile(path)], subject: item.name);
     } catch (e) {
-      _toast('تعذّر المشاركة');
+      _toast(l10n.vaultShareFailed);
     } finally {
       _pauseLock = false;
     }
   }
 
   Future<void> _confirmDelete(Vault2Item item) async {
+    final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف من الخزنة؟'),
-        content: Text('«${item.name}» هيتحذف نهائياً. لا يمكن التراجع.'),
+        title: Text(l10n.vaultDeleteTitle),
+        content: Text(l10n.vaultDeleteBody(item.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('إلغاء'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -905,10 +909,11 @@ class _Vault2ScreenState extends State<Vault2Screen>
     if (ok != true) return;
     final done = await _store.deleteItem(item.id);
     if (!mounted) return;
-    _toast(done ? 'تم الحذف' : 'تعذّر الحذف');
+    _toast(done ? l10n.vaultDeleted : l10n.vaultDeleteFailed);
   }
 
   Future<void> _itemActions(Vault2Item item) async {
+    final l10n = AppLocalizations.of(context);
     final action = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -921,25 +926,25 @@ class _Vault2ScreenState extends State<Vault2Screen>
           children: [
             ListTile(
               leading: const Icon(Icons.ios_share_rounded),
-              title: const Text('مشاركة نسخة'),
-              subtitle: const Text('تُفكّ مؤقتاً للمشاركة فقط'),
+              title: Text(l10n.vaultShareCopy),
+              subtitle: Text(l10n.vaultShareCopySub),
               onTap: () => Navigator.pop(ctx, 'share'),
             ),
             ListTile(
               leading: const Icon(Icons.drive_file_move_rounded),
-              title: const Text('نقل إلى مجلد'),
+              title: Text(l10n.vaultMoveToFolder),
               onTap: () => Navigator.pop(ctx, 'move'),
             ),
             if (item.kind == Vault2Kind.note)
               ListTile(
                 leading: const Icon(Icons.push_pin_rounded),
-                title: Text(item.pinned ? 'إلغاء التثبيت' : 'تثبيت في الأعلى'),
+                title: Text(item.pinned ? l10n.vaultUnpin : l10n.vaultPinTop),
                 onTap: () => Navigator.pop(ctx, 'pin'),
               ),
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded,
                   color: Colors.redAccent),
-              title: const Text('حذف'),
+              title: Text(l10n.commonDelete),
               onTap: () => Navigator.pop(ctx, 'delete'),
             ),
             const SizedBox(height: 8),
@@ -965,14 +970,15 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Future<void> _moveDialog(Vault2Item item) async {
+    final l10n = AppLocalizations.of(context);
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('نقل إلى مجلد'),
+        title: Text(l10n.vaultMoveToFolder),
         children: [
           SimpleDialogOption(
             onPressed: () => Navigator.pop(ctx, 'root'),
-            child: const Text('بدون مجلد'),
+            child: Text(l10n.vaultNoFolder),
           ),
           for (final f in _store.folders)
             SimpleDialogOption(
@@ -985,7 +991,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
     if (choice == null) return;
     final ok = await _store.moveItem(item.id, choice == 'root' ? '' : choice);
     if (!mounted) return;
-    _toast(ok ? 'تم النقل ✓' : 'تعذّر النقل');
+    _toast(ok ? l10n.vaultMoved : l10n.vaultMoveFailed);
   }
 
   // ------------------------------------------------------------- الواجهة
@@ -1002,6 +1008,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Widget _buildLock(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final primary = Theme.of(context).colorScheme.primary;
     final creating = !_hasPin || _changing;
     final locked = _lockUntil != null;
@@ -1009,18 +1016,18 @@ class _Vault2ScreenState extends State<Vault2Screen>
         locked ? _lockUntil!.difference(DateTime.now()).inSeconds + 1 : 0;
 
     final title = locked
-        ? 'مقفولة مؤقتاً، حاول بعد $remain ث'
+        ? l10n.vaultLockedRetryIn(remain)
         : creating
             ? (_first == null
                 ? (_changing
-                    ? 'اكتب الرقم الجديد (6 أرقام)'
-                    : 'أنشئ رقماً سرياً (6 أرقام)')
-                : 'أعد إدخال الرقم للتأكيد')
-            : 'أدخل الرقم السري';
+                    ? l10n.vaultNewPinLabel
+                    : l10n.vaultCreatePinTitle)
+                : l10n.vaultPinReenter)
+            : l10n.vaultEnterPinTitle;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('الخزنة')),
+      appBar: AppBar(title: Text(l10n.vaultTitle)),
       body: SafeArea(
         child: Column(
           children: [
@@ -1046,7 +1053,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
             ),
             if (_fails > 0 && !locked)
               Text(
-                'محاولات خاطئة: $_fails من ${Vault2Store.maxFails}',
+                l10n.vaultFailedAttempts(_fails, Vault2Store.maxFails),
                 style: const TextStyle(fontSize: 11, color: Colors.orange),
               ),
             const SizedBox(height: 8),
@@ -1066,7 +1073,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'جارٍ التحقق...',
+                          l10n.vaultVerifying,
                           style: TextStyle(
                             fontSize: 12,
                             color: thalabMuted(context),
@@ -1122,7 +1129,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
                           ? Icons.fingerprint_rounded
                           : Icons.circle_outlined,
                       (_hasPin && _bioEnabled && !locked) ? _biometric : null,
-                      (_hasPin && _bioEnabled) ? 'فتح بالبصمة' : null,
+                      (_hasPin && _bioEnabled) ? l10n.vaultUnlockBiometric : null,
                     ),
                     _pinKey(context, '0', () => _onDigit('0')),
                     _iconKey(context, Icons.backspace_outlined, () {
@@ -1134,7 +1141,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
                           ),
                         );
                       }
-                    }, 'حذف رقم'),
+                    }, l10n.vaultDeleteDigit),
                   ],
                 ),
               ),
@@ -1149,7 +1156,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
                           _entered = '';
                           _unlocked = _store.unlocked;
                         }),
-                child: const Text('إلغاء تغيير الرقم'),
+                child: Text(l10n.vaultCancelPinChange),
               )
             else
               const SizedBox(height: 8),
@@ -1190,6 +1197,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Widget _buildVault(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final primary = Theme.of(context).colorScheme.primary;
     return AnimatedBuilder(
       animation: _store,
@@ -1197,10 +1205,10 @@ class _Vault2ScreenState extends State<Vault2Screen>
         return Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            title: const Text('الخزنة'),
+            title: Text(l10n.vaultTitle),
             actions: [
               IconButton(
-                tooltip: 'قفل الخزنة',
+                tooltip: l10n.vaultLockTooltip,
                 icon: Icon(Icons.lock_outline_rounded, color: primary),
                 onPressed: () {
                   _store.lock();
@@ -1225,29 +1233,29 @@ class _Vault2ScreenState extends State<Vault2Screen>
                     value: 'bio',
                     child: Text(
                       _bioEnabled
-                          ? 'إيقاف الفتح بالبصمة'
-                          : 'تفعيل الفتح بالبصمة',
+                          ? l10n.vaultDisableBiometric
+                          : l10n.vaultEnableBiometric,
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'pin',
-                    child: Text('تغيير الرقم السري'),
+                    child: Text(l10n.vaultChangePin),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'migrate',
-                    child: Text('نقل كل شيء من الخزنة القديمة'),
+                    child: Text(l10n.vaultMigrateAllMenu),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'old',
-                    child: Text('فتح الخزنة القديمة (نسخة احتياطية)'),
+                    child: Text(l10n.vaultOpenLegacyMenu),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'drop',
-                    child: Text('حذف نسخة الخزنة القديمة'),
+                    child: Text(l10n.vaultDeleteLegacyMenu),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'wipe',
-                    child: Text('مسح الخزنة'),
+                    child: Text(l10n.vaultWipeMenu),
                   ),
                 ],
               ),
@@ -1258,7 +1266,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
             foregroundColor: ThalabTheme.onAccent,
             onPressed: _busy ? null : _showAddSheet,
             icon: const Icon(Icons.add_rounded),
-            label: const Text('إضافة'),
+            label: Text(l10n.commonAdd),
           ),
           body: Column(
             children: [
@@ -1290,6 +1298,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
 
   /// تنبيه واضح: فيه محتوى في الخزنة القديمة لسه ما اتنقلش.
   Widget _legacyBanner() {
+    final l10n = AppLocalizations.of(context);
     final primary = Theme.of(context).colorScheme.primary;
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -1305,14 +1314,13 @@ class _Vault2ScreenState extends State<Vault2Screen>
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'في الخزنة القديمة $_legacyCount ملاحظة و$_legacyCapsCount '
-              'كبسولة لسه ما اتنقلوش',
+              l10n.vaultLegacyBanner(_legacyCount, _legacyCapsCount),
               style: const TextStyle(fontSize: 12, height: 1.5),
             ),
           ),
           TextButton(
             onPressed: _busy ? null : _migrateLegacyFlow,
-            child: const Text('انقل'),
+            child: Text(l10n.vaultMigrateAction),
           ),
         ],
       ),
@@ -1462,8 +1470,15 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Widget _tabsRow() {
+    final l10n = AppLocalizations.of(context);
     final primary = Theme.of(context).colorScheme.primary;
-    final labels = ['صور', 'ملفات', 'ملاحظات', 'كبسولات', 'مجلدات'];
+    final labels = [
+      l10n.vaultTabPhotos,
+      l10n.vaultTabFiles,
+      l10n.vaultTabNotes,
+      l10n.vaultTabCapsules,
+      l10n.vaultTabFolders,
+    ];
     final icons = [
       Icons.photo_library_rounded,
       Icons.insert_drive_file_rounded,
@@ -1509,9 +1524,10 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Widget _folderRow() {
+    final l10n = AppLocalizations.of(context);
     final entries = <MapEntry<String, String>>[
-      const MapEntry<String, String>('', 'الكل'),
-      const MapEntry<String, String>('root', 'بدون مجلد'),
+      MapEntry<String, String>('', l10n.commonAll),
+      MapEntry<String, String>('root', l10n.vaultNoFolder),
       for (final f in _store.folders) MapEntry<String, String>(f.id, f.name),
     ];
     return SizedBox(
@@ -1580,9 +1596,10 @@ class _Vault2ScreenState extends State<Vault2Screen>
       );
 
   Widget _photosGrid(List<Vault2Item> photos) {
+    final l10n = AppLocalizations.of(context);
     if (photos.isEmpty) {
       return _empty(
-          'لا صور بعد', 'اضغط «إضافة» واختر صورة من الجهاز، وهتتشفّر هنا');
+          l10n.vaultEmptyPhotosTitle, l10n.vaultEmptyPhotosSub);
     }
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
@@ -1621,8 +1638,9 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Widget _filesList(List<Vault2Item> files) {
+    final l10n = AppLocalizations.of(context);
     if (files.isEmpty) {
-      return _empty('لا ملفات بعد', 'أي ملف من الجهاز يتشفّر ويتخزّن هنا');
+      return _empty(l10n.vaultEmptyFilesTitle, l10n.vaultEmptyFilesSub);
     }
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
@@ -1659,10 +1677,11 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Widget _notesList(List<Vault2Item> notes) {
+    final l10n = AppLocalizations.of(context);
     if (notes.isEmpty) {
       return _empty(
-        'لا ملاحظات هنا',
-        'تقدر تضيف ملاحظة جديدة، أو تستورد ملاحظات الخزنة القديمة من القائمة',
+        l10n.vaultEmptyNotesTitle,
+        l10n.vaultEmptyNotesSub,
       );
     }
     return ListView.separated(
@@ -1706,10 +1725,11 @@ class _Vault2ScreenState extends State<Vault2Screen>
   // ------------------------------------------------------------- الكبسولات
 
   Widget _capsulesList(List<Vault2Item> caps) {
+    final l10n = AppLocalizations.of(context);
     if (caps.isEmpty) {
       return _empty(
-        'لا كبسولات بعد',
-        'اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ اللي تحدده',
+        l10n.vaultEmptyCapsulesTitle,
+        l10n.vaultEmptyCapsulesSub,
       );
     }
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -1720,7 +1740,6 @@ class _Vault2ScreenState extends State<Vault2Screen>
       itemBuilder: (c, i) {
         final item = caps[i];
         final open = vaultCapsuleIsOpen(item, now);
-        final l10n = AppLocalizations.of(c);
         final daysLeft = vaultCapsuleDaysLeft(item, now);
         return Card(
           margin: EdgeInsets.zero,
@@ -1737,9 +1756,13 @@ class _Vault2ScreenState extends State<Vault2Screen>
             ),
             subtitle: Text(
               open
-                  ? (item.text.trim().isEmpty ? 'مفتوحة' : item.text.trim())
-                  : 'تُفتح في ${vault2DayLabel(item.openAtMs)} • '
-                      '${daysLeft <= 1 ? l10n.vaultCapsuleOpensTomorrow : l10n.vaultCapsuleOpensInDays(daysLeft)}',
+                  ? (item.text.trim().isEmpty ? l10n.vaultCapsuleOpen : item.text.trim())
+                  : l10n.vaultCapsuleOpensOn(
+                      vault2DayLabel(item.openAtMs),
+                      daysLeft <= 1
+                          ? l10n.vaultCapsuleOpensTomorrow
+                          : l10n.vaultCapsuleOpensInDays(daysLeft),
+                    ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12, color: thalabMuted(context)),
@@ -1754,19 +1777,18 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Future<void> _openCapsule(Vault2Item item, bool open) async {
+    final l10n = AppLocalizations.of(context);
     if (!open) {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
           title: Text(item.name),
-          content: Text(
-            'الكبسولة دي مقفولة لحد ${vault2DayLabel(item.openAtMs)}.\n\n'
-            'مش هينفع تُقرأ قبل الميعاد.',
-          ),
+          content:
+              Text(l10n.vaultCapsuleLockedBody(vault2DayLabel(item.openAtMs))),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('تمام'),
+              child: Text(l10n.vaultOk),
             ),
           ],
         ),
@@ -1779,14 +1801,14 @@ class _Vault2ScreenState extends State<Vault2Screen>
         title: Text(item.name),
         content: SingleChildScrollView(
           child: Text(
-            item.text.trim().isEmpty ? 'الكبسولة فاضية' : item.text,
+            item.text.trim().isEmpty ? l10n.vaultCapsuleEmpty : item.text,
             style: const TextStyle(height: 1.7),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('تمام'),
+            child: Text(l10n.vaultOk),
           ),
         ],
       ),
@@ -1794,6 +1816,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   void _addCapsuleSheet() {
+    final l10n = AppLocalizations.of(context);
     final title = TextEditingController();
     final body = TextEditingController();
     var when = DateTime.now().add(const Duration(days: 30));
@@ -1817,26 +1840,26 @@ class _Vault2ScreenState extends State<Vault2Screen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'كبسولة زمن',
+                Text(
+                  l10n.vaultKindCapsule,
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: title,
-                  decoration: const InputDecoration(labelText: 'العنوان'),
+                  decoration: InputDecoration(labelText: l10n.vaultTitleLabel),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: body,
                   maxLines: 5,
-                  decoration: const InputDecoration(labelText: 'الرسالة'),
+                  decoration: InputDecoration(labelText: l10n.vaultMessageLabel),
                 ),
                 const SizedBox(height: 12),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.event_rounded),
-                  title: const Text('تُفتح في'),
+                  title: Text(l10n.vaultCapsuleOpensAtLabel),
                   subtitle: Text(vault2DayLabel(when.millisecondsSinceEpoch)),
                   trailing: TextButton(
                     onPressed: () async {
@@ -1850,7 +1873,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
                       );
                       if (picked != null) setS(() => when = picked);
                     },
-                    child: const Text('اختار'),
+                    child: Text(l10n.vaultChoose),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -1878,11 +1901,11 @@ class _Vault2ScreenState extends State<Vault2Screen>
                       );
                       if (mounted) {
                         _toast(
-                          item == null ? 'تعذّر حفظ الكبسولة' : 'اتحفظت الكبسولة ✓',
+                          item == null ? l10n.vaultCapsuleSaveFailed : l10n.vaultCapsuleSaved,
                         );
                       }
                     },
-                    child: const Text('حفظ الكبسولة'),
+                    child: Text(l10n.vaultSaveCapsule),
                   ),
                 ),
               ],
@@ -1894,9 +1917,10 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Widget _foldersList() {
+    final l10n = AppLocalizations.of(context);
     if (_store.folders.isEmpty) {
       return _empty(
-          'لا مجلدات بعد', 'أنشئ مجلداً من «إضافة» ونظّم صورك وملفاتك');
+          l10n.vaultEmptyFoldersTitle, l10n.vaultEmptyFoldersSub);
     }
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
@@ -1913,7 +1937,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
             ),
             title: Text(f.name),
             subtitle: Text(
-              '${_store.itemsInFolder(f.id)} عنصر',
+              l10n.vaultFolderItemCount(_store.itemsInFolder(f.id)),
               style: TextStyle(fontSize: 11, color: thalabMuted(context)),
             ),
             onTap: () => setState(() {
@@ -1923,7 +1947,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
             trailing: PopupMenuButton<String>(
               onSelected: (v) async {
                 if (v == 'rename') {
-                  final name = await _askText('اسم المجلد', f.name);
+                  final name = await _askText(l10n.vaultFolderNameLabel, f.name);
                   if (name != null && name.trim().isNotEmpty) {
                     await _store.renameFolder(f.id, name);
                   }
@@ -1931,9 +1955,10 @@ class _Vault2ScreenState extends State<Vault2Screen>
                   await _deleteFolderFlow(f);
                 }
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'rename', child: Text('إعادة تسمية')),
-                PopupMenuItem(value: 'delete', child: Text('حذف المجلد')),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'rename', child: Text(l10n.vaultRename)),
+                PopupMenuItem(
+                    value: 'delete', child: Text(l10n.vaultDeleteFolder)),
               ],
             ),
           ),
@@ -1943,30 +1968,31 @@ class _Vault2ScreenState extends State<Vault2Screen>
   }
 
   Future<void> _deleteFolderFlow(Vault2Folder folder) async {
+    final l10n = AppLocalizations.of(context);
     final count = _store.itemsInFolder(folder.id);
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('حذف مجلد «${folder.name}»'),
+        title: Text(l10n.vaultDeleteFolderTitle(folder.name)),
         content: Text(
           count == 0
-              ? 'المجلد فاضي، حذفه مش هيأثر على أي شيء.'
-              : 'فيه $count عنصر داخل المجلد. تحب تعمل إيه؟',
+              ? l10n.vaultDeleteFolderEmptyBody
+              : l10n.vaultDeleteFolderBody(count),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
+            child: Text(l10n.commonCancel),
           ),
           if (count > 0)
             TextButton(
               onPressed: () => Navigator.pop(ctx, 'move'),
-              child: const Text('انقل العناصر لبدون مجلد'),
+              child: Text(l10n.vaultMoveItemsToNoFolder),
             ),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, 'delete'),
-            child: const Text('احذف كل حاجة'),
+            child: Text(l10n.vaultDeleteEverything),
           ),
         ],
       ),
@@ -1978,16 +2004,17 @@ class _Vault2ScreenState extends State<Vault2Screen>
     );
     if (!mounted) return;
     if (!ok) {
-      _toast('تعذّر حذف المجلد');
+      _toast(l10n.vaultFolderDeleteFailed);
       return;
     }
     setState(() {
       if (_folder == folder.id) _folder = '';
     });
-    _toast('تم حذف المجلد');
+    _toast(l10n.vaultFolderDeleted);
   }
 
   Future<String?> _askText(String label, [String initial = '']) async {
+    final l10n = AppLocalizations.of(context);
     final c = TextEditingController(text: initial);
     final value = await showDialog<String>(
       context: context,
@@ -1997,11 +2024,11 @@ class _Vault2ScreenState extends State<Vault2Screen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, c.text),
-            child: const Text('تم'),
+            child: Text(l10n.vaultDone),
           ),
         ],
       ),

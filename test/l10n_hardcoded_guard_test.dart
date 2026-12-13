@@ -1,6 +1,8 @@
 // حارس التوطين (U0): يمنع رجوع عربية صلبة في واجهة الملفات
 // المستخرجة إلى ARB (الأساس المشترك + سجل/مركز «المزيد» + البحث
-// الشامل). أي نص واجهة جديد يروح ARB عربي+إنجليزي معًا.
+// الشامل + الخزنة الموحّدة U2). أي نص واجهة جديد يروح ARB
+// عربي+إنجليزي معًا. الخزنة القديمة (vault_screen) خارج القائمة
+// عمدًا حتى قرار إبقائها/حذفها (U2ب في تدقيق التوطين).
 //
 // قائمة السماح المقصودة فقط:
 // - كلمات بحث سجل «المزيد» (keywords): عربية وإنجليزية بالتصميم
@@ -15,11 +17,15 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/locale_format.dart';
+import 'package:thalab_app/core/vault2_models.dart';
+import 'package:thalab_app/core/vault2_search.dart';
+import 'package:thalab_app/features/more/vault2/vault2_helpers.dart';
 import 'package:thalab_app/features/more/more_registry.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
-/// الملفات المستخرجة بالكامل في U0+U1؛ تُضاف إليها ملفات كل
+/// الملفات المستخرجة بالكامل في U0+U1+U2؛ تُضاف إليها ملفات كل
 /// وحدة توطين لاحقة عند استخراجها.
 const _extractedFiles = [
   'lib/core/locale_format.dart',
@@ -37,6 +43,14 @@ const _extractedFiles = [
   'lib/features/more/more_hub_screen.dart',
   'lib/features/more/more_hub_widgets.dart',
   'lib/features/search/global_search_screen.dart',
+  // U2: الخزنة الموحّدة (شاشة + مساعدات + منتقي + نماذج/مخزن/بحث).
+  'lib/features/more/vault2/vault2_screen.dart',
+  'lib/features/more/vault2/vault2_helpers.dart',
+  'lib/features/more/vault2/vault2_picker.dart',
+  'lib/core/vault2_models.dart',
+  'lib/core/vault2_store.dart',
+  'lib/core/vault2_search.dart',
+  'lib/core/vault2_crypto.dart',
 ];
 
 /// سلاسل عربية مسموحة حرفيًا (انظر الترويسة).
@@ -149,7 +163,7 @@ List<(int, int)> _keywordRanges(String src) {
 }
 
 void main() {
-  group('حارس العربية الصلبة في الملفات المستخرجة (U0+U1)', () {
+  group('حارس العربية الصلبة في الملفات المستخرجة (U0+U1+U2)', () {
     for (final path in _extractedFiles) {
       test(path, () {
         final src = File(path).readAsStringSync();
@@ -163,9 +177,11 @@ void main() {
                 !_allowlistedLiterals.contains(lit.content))
               lit.content,
         ];
-        expect(violations, isEmpty,
-            reason:
-                'نص عربي صلب في $path — انقله إلى ARB (ar+en): $violations');
+        expect(
+          violations,
+          isEmpty,
+          reason: 'نص عربي صلب في $path — انقله إلى ARB (ar+en): $violations',
+        );
       });
     }
 
@@ -238,6 +254,90 @@ void main() {
         hijriYear: 1448,
       );
       expect(line, 'الأحد 13 ديسمبر  •  3 رجب 1448 هـ');
+    });
+  });
+
+  group('الخزنة الموحّدة (U2)', () {
+    final ar = lookupAppLocalizations(const Locale('ar'));
+    final en = lookupAppLocalizations(const Locale('en'));
+
+    test('العربي مطابق للنصوص الأصلية والإنجليزي بلا عربية', () {
+      expect(ar.vaultTitle, 'الخزنة');
+      expect(ar.vaultWipeTitle, 'مسح الخزنة؟');
+      expect(ar.vaultPinReenter, 'أعد إدخال الرقم للتأكيد');
+      expect(ar.vaultWrongPinAttempts(3), 'الرقم غير صحيح (3 محاولات متبقية)');
+      expect(
+        ar.vaultLegacyBanner(2, 1),
+        'في الخزنة القديمة 2 ملاحظة و1 كبسولة لسه ما اتنقلوش',
+      );
+      expect(
+        ar.vaultDeleteBody('سرّي'),
+        '«سرّي» هيتحذف نهائياً. لا يمكن التراجع.',
+      );
+      expect(ar.vaultFolderItemCount(5), '5 عنصر');
+      expect(en.vaultTitle, 'Vault');
+      expect(en.vaultWrongPinAttempts(1), 'Wrong PIN (1 attempt left)');
+      expect(en.vaultWrongPinAttempts(3), 'Wrong PIN (3 attempts left)');
+      expect(en.vaultImportedCount(2), '2 files encrypted and saved ✓');
+      for (final text in [
+        en.vaultWipeBody,
+        en.vaultLegacyOfferBody(2, 1),
+        en.vaultMigrationSuccessBody(3, 2, 1),
+        en.vaultMigrationFailureBodyWithFailures('x', 2, 1),
+        en.vaultDeleteLegacyBody(2, 1),
+        en.vaultEmptyNotesSub,
+        en.vaultLockedError,
+        en.vaultPickerUnavailable,
+      ]) {
+        expect(_arabic.hasMatch(text), isFalse, reason: text);
+      }
+    });
+
+    test('وسوم الملاحظات رموز ثابتة وتسمياتها باللغتين', () {
+      expect(vaultTagCode('حسابات'), vaultTagAccountsCode);
+      expect(vaultTagCode('Accounts'), vaultTagAccountsCode);
+      expect(vaultTagCode('personal'), vaultTagPersonalCode);
+      expect(vaultTagCode('وسم حر'), 'وسم حر');
+      expect(vaultTagLabel(ar, vaultTagStudyCode), 'دراسة');
+      expect(vaultTagLabel(en, 'دراسة'), 'Study');
+      expect(vaultTagLabel(en, 'وسم حر'), 'وسم حر');
+    });
+
+    test('بحث الخزنة بالوسم يعمل بالعربية والإنجليزية والرمز', () {
+      const item = Vault2Item(
+        id: 'n1',
+        kind: Vault2Kind.note,
+        name: 'note',
+        addedAtMs: 1,
+        text: 'body',
+        tag: vaultTagAccountsCode,
+      );
+      for (final q in ['حسابات', 'accounts', 'Accounts']) {
+        expect(vaultItemMatches(item, q, nowMs: 2), isTrue, reason: q);
+      }
+      const legacy = Vault2Item(
+        id: 'n2',
+        kind: Vault2Kind.note,
+        name: 'note',
+        addedAtMs: 1,
+        tag: 'دراسة',
+      );
+      expect(vaultItemMatches(legacy, 'study', nowMs: 2), isTrue);
+      expect(vaultItemMatches(legacy, 'دراسة', nowMs: 2), isTrue);
+    });
+
+    test('حجم الملف وقاعدة الرقم يتبعان لغة الواجهة', () {
+      final controller = LocaleController.instance;
+      final before = controller.locale.value;
+      addTearDown(() => controller.locale.value = before);
+      controller.locale.value = LocaleController.arabic;
+      expect(vault2SizeLabel(512), '512 بايت');
+      expect(vault2SizeLabel(2048), '2.0 ك.ب');
+      expect(Vault2Pin.ruleHint(), '6 أرقام، وتجنّب رقم مكرّر بالكامل');
+      controller.locale.value = LocaleController.english;
+      expect(vault2SizeLabel(512), '512 B');
+      expect(vault2SizeLabel(3 * 1024 * 1024), '3.0 MB');
+      expect(_arabic.hasMatch(Vault2Pin.ruleHint()), isFalse);
     });
   });
 }

@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../core/vault2_models.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// دوال وعناصر مساعدة لشاشة الخزنة 2 (البند 7: تقسيم الملفات الكبيرة).
 
@@ -17,9 +18,12 @@ import '../../../core/vault2_models.dart';
   }
 
   String vault2SizeLabel(int bytes) {
-    if (bytes < 1024) return '$bytes بايت';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} ك.ب';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} م.ب';
+    final l10n = vaultL10n();
+    if (bytes < 1024) return l10n.vaultSizeBytes('$bytes');
+    if (bytes < 1024 * 1024) {
+      return l10n.vaultSizeKb((bytes / 1024).toStringAsFixed(1));
+    }
+    return l10n.vaultSizeMb((bytes / (1024 * 1024)).toStringAsFixed(1));
   }
 
   String vault2DateLabel(int ms) {
@@ -44,6 +48,7 @@ class Vault2PhotoViewer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -57,12 +62,12 @@ class Vault2PhotoViewer extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            tooltip: 'مشاركة نسخة',
+            tooltip: l10n.vaultShareCopy,
             icon: const Icon(Icons.ios_share_rounded),
             onPressed: onShare,
           ),
           IconButton(
-            tooltip: 'حذف',
+            tooltip: l10n.commonDelete,
             icon: const Icon(Icons.delete_outline_rounded),
             onPressed: () {
               Navigator.of(context).pop();

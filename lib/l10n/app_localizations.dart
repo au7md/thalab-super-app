@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ];
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// اسم التطبيق
@@ -5176,7 +5176,11 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{title}، {plays}، وقت الاستماع {time}، آخر استماعة {last}'**
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last);
+    String title,
+    String plays,
+    String time,
+    String last,
+  );
 
   /// No description provided for @musicStatsPlayTrack.
   ///
@@ -10042,8 +10046,14 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'{weekday} {day} {month}  •  {hijriDay} {hijriMonth} {hijriYear} هـ'**
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear);
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  );
 
   /// No description provided for @commonErrorTitle.
   ///
@@ -10956,6 +10966,910 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'، '**
   String get commonSemanticSeparator;
+
+  /// No description provided for @vaultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخزنة'**
+  String get vaultTitle;
+
+  /// No description provided for @vaultBiometricReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الخزنة'**
+  String get vaultBiometricReason;
+
+  /// No description provided for @vaultEnterPinToOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الرقم السري لفتح الخزنة'**
+  String get vaultEnterPinToOpen;
+
+  /// No description provided for @vaultPinReenter.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد إدخال الرقم للتأكيد'**
+  String get vaultPinReenter;
+
+  /// No description provided for @vaultPinMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقمان غير متطابقين، ابدأ من جديد'**
+  String get vaultPinMismatch;
+
+  /// No description provided for @vaultSetupFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تجهيز الخزنة، حاول مرة أخرى'**
+  String get vaultSetupFailed;
+
+  /// No description provided for @vaultCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الخزنة ✓'**
+  String get vaultCreated;
+
+  /// No description provided for @vaultPinChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير الرقم ✓'**
+  String get vaultPinChanged;
+
+  /// No description provided for @vaultTooManyAttempts.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كثيرة، الخزنة مقفولة مؤقتاً'**
+  String get vaultTooManyAttempts;
+
+  /// No description provided for @vaultWrongPinAttempts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم غير صحيح ({count} محاولات متبقية)'**
+  String vaultWrongPinAttempts(int count);
+
+  /// No description provided for @vaultCurrentPinLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم الحالي (6 أرقام)'**
+  String get vaultCurrentPinLabel;
+
+  /// No description provided for @vaultCurrentPinWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم الحالي غير صحيح'**
+  String get vaultCurrentPinWrong;
+
+  /// No description provided for @vaultNewPinLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الرقم الجديد (6 أرقام)'**
+  String get vaultNewPinLabel;
+
+  /// No description provided for @vaultCreatePinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ رقماً سرياً (6 أرقام)'**
+  String get vaultCreatePinTitle;
+
+  /// No description provided for @vaultEnterPinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الرقم السري'**
+  String get vaultEnterPinTitle;
+
+  /// No description provided for @vaultLockedRetryIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة مؤقتاً، حاول بعد {seconds} ث'**
+  String vaultLockedRetryIn(int seconds);
+
+  /// No description provided for @vaultPinRuleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'6 أرقام، وتجنّب رقم مكرّر بالكامل'**
+  String get vaultPinRuleHint;
+
+  /// No description provided for @vaultFailedAttempts.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات خاطئة: {fails} من {max}'**
+  String vaultFailedAttempts(int fails, int max);
+
+  /// No description provided for @vaultVerifying.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحقق...'**
+  String get vaultVerifying;
+
+  /// No description provided for @vaultUnlockBiometric.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح بالبصمة'**
+  String get vaultUnlockBiometric;
+
+  /// No description provided for @vaultDeleteDigit.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف رقم'**
+  String get vaultDeleteDigit;
+
+  /// No description provided for @vaultCancelPinChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء تغيير الرقم'**
+  String get vaultCancelPinChange;
+
+  /// No description provided for @vaultLockTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل الخزنة'**
+  String get vaultLockTooltip;
+
+  /// No description provided for @vaultDisableBiometric.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الفتح بالبصمة'**
+  String get vaultDisableBiometric;
+
+  /// No description provided for @vaultEnableBiometric.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الفتح بالبصمة'**
+  String get vaultEnableBiometric;
+
+  /// No description provided for @vaultBiometricEnabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تفعيل الفتح بالبصمة ✓'**
+  String get vaultBiometricEnabled;
+
+  /// No description provided for @vaultBiometricDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقاف الفتح بالبصمة'**
+  String get vaultBiometricDisabled;
+
+  /// No description provided for @vaultChangePin.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الرقم السري'**
+  String get vaultChangePin;
+
+  /// No description provided for @vaultWipeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الخزنة؟'**
+  String get vaultWipeTitle;
+
+  /// No description provided for @vaultWipeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتحذف كل شيء داخل الخزنة: الصور والملفات والملاحظات والكبسولات.\n\nنسخة الخزنة القديمة على الجهاز مش هتتأثر إطلاقاً.'**
+  String get vaultWipeBody;
+
+  /// No description provided for @vaultWipeConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الجديدة فقط'**
+  String get vaultWipeConfirm;
+
+  /// No description provided for @vaultWiped.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم مسح الخزنة. النسخة القديمة كما هي'**
+  String get vaultWiped;
+
+  /// No description provided for @vaultWipeMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الخزنة'**
+  String get vaultWipeMenu;
+
+  /// No description provided for @vaultLegacyMigrateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل الخزنة القديمة'**
+  String get vaultLegacyMigrateTitle;
+
+  /// No description provided for @vaultLegacyOfferBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الخزنة القديمة {notes} ملاحظة و{capsules} كبسولة.\n\nأنقلهم للخزنة دي مرة واحدة؟ هطلب رقم الخزنة القديمة (4 أرقام).\n\nالأصل هيفضل زي ما هو على الجهاز كنسخة احتياطية، ولو حصل أي خطأ في النقل مفيش حاجة هتتغيّر.'**
+  String vaultLegacyOfferBody(int notes, int capsules);
+
+  /// No description provided for @vaultLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقاً'**
+  String get vaultLater;
+
+  /// No description provided for @vaultMigrateNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقل الآن'**
+  String get vaultMigrateNow;
+
+  /// No description provided for @vaultNoLegacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش خزنة قديمة على الجهاز'**
+  String get vaultNoLegacy;
+
+  /// No description provided for @vaultLegacyPinLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الخزنة القديمة (4 أرقام)'**
+  String get vaultLegacyPinLabel;
+
+  /// No description provided for @vaultLegacyPinWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم غير صحيح — لم يتغيّر شيء'**
+  String get vaultLegacyPinWrong;
+
+  /// No description provided for @vaultLegacyOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الخزنة القديمة، لم يتغيّر شيء'**
+  String get vaultLegacyOpenFailed;
+
+  /// No description provided for @vaultMigrationSuccessBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتنقل {verified} عنصر واتحقق من كل واحد بعد التشفير.\n\nالملاحظات: {notes} • الكبسولات: {capsules}\n\nالخزنة القديمة وبياناتها زي ما هي على الجهاز كنسخة احتياطية.'**
+  String vaultMigrationSuccessBody(int verified, int notes, int capsules);
+
+  /// No description provided for @vaultMigrationFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل النقل'**
+  String get vaultMigrationFailed;
+
+  /// No description provided for @vaultMigrationFailureBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{error}\n\nاتحقق من {verified} عنصر.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.'**
+  String vaultMigrationFailureBody(String error, int verified);
+
+  /// No description provided for @vaultMigrationFailureBodyWithFailures.
+  ///
+  /// In ar, this message translates to:
+  /// **'{error}\n\nاتحقق من {verified} عنصر، وفشل {failed}.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.'**
+  String vaultMigrationFailureBodyWithFailures(
+    String error,
+    int verified,
+    int failed,
+  );
+
+  /// No description provided for @vaultMigrationSuccessTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النقل والتحقق ✓'**
+  String get vaultMigrationSuccessTitle;
+
+  /// No description provided for @vaultMigrationFailureTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقل ما تمّش'**
+  String get vaultMigrationFailureTitle;
+
+  /// No description provided for @vaultOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get vaultOk;
+
+  /// No description provided for @vaultMigrateAllMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل كل شيء من الخزنة القديمة'**
+  String get vaultMigrateAllMenu;
+
+  /// No description provided for @vaultOpenLegacyMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الخزنة القديمة (نسخة احتياطية)'**
+  String get vaultOpenLegacyMenu;
+
+  /// No description provided for @vaultDeleteLegacyMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نسخة الخزنة القديمة'**
+  String get vaultDeleteLegacyMenu;
+
+  /// No description provided for @vaultLegacyBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الخزنة القديمة {notes} ملاحظة و{capsules} كبسولة لسه ما اتنقلوش'**
+  String vaultLegacyBanner(int notes, int capsules);
+
+  /// No description provided for @vaultMigrateAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقل'**
+  String get vaultMigrateAction;
+
+  /// No description provided for @vaultNotYetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هينفع دلوقتي'**
+  String get vaultNotYetTitle;
+
+  /// No description provided for @vaultDeleteLegacyBlockedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه فيه محتوى في الخزنة القديمة ما اتنقلش.\n\nانقل كل حاجة الأول، وبعدها تقدر تحذف النسخة القديمة من هنا.'**
+  String get vaultDeleteLegacyBlockedBody;
+
+  /// No description provided for @vaultDeleteLegacyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف نسخة الخزنة القديمة؟'**
+  String get vaultDeleteLegacyTitle;
+
+  /// No description provided for @vaultDeleteLegacyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتحذف من الجهاز: {notes} ملاحظة و{capsules} كبسولة في الخزنة القديمة، مع رقمها السري القديم.\n\nكل حاجة اتنقلت واتحقق منها في الخزنة دي بالفعل.\n\nده مش قابل للتراجع.'**
+  String vaultDeleteLegacyBody(int notes, int capsules);
+
+  /// No description provided for @vaultKeepIt.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيبه'**
+  String get vaultKeepIt;
+
+  /// No description provided for @vaultDeleteLegacyConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف القديمة'**
+  String get vaultDeleteLegacyConfirm;
+
+  /// No description provided for @vaultLegacyDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحذفت نسخة الخزنة القديمة'**
+  String get vaultLegacyDeleted;
+
+  /// No description provided for @vaultLockedError.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخزنة مقفولة'**
+  String get vaultLockedError;
+
+  /// No description provided for @vaultMigrationSaveIndexFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الفهرس المشفّر'**
+  String get vaultMigrationSaveIndexFailed;
+
+  /// No description provided for @vaultMigrationIndexUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفهرس المشفّر لم يُفك بعد الكتابة'**
+  String get vaultMigrationIndexUnreadable;
+
+  /// No description provided for @vaultMigrationItemMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{name}»: مش موجود بعد الحفظ'**
+  String vaultMigrationItemMissing(String name);
+
+  /// No description provided for @vaultMigrationItemChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{name}»: المحتوى اختلف بعد إعادة القراءة'**
+  String vaultMigrationItemChanged(String name);
+
+  /// No description provided for @vaultMigrationVerifyFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل التحقق من {count} عنصر، رجعنا كل حاجة زي ما كانت'**
+  String vaultMigrationVerifyFailed(int count);
+
+  /// No description provided for @vaultMigratedNoteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة منقولة'**
+  String get vaultMigratedNoteTitle;
+
+  /// No description provided for @vaultAddPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة من الجهاز'**
+  String get vaultAddPhoto;
+
+  /// No description provided for @vaultAddPhotoSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتشفّر وتُخزَّن داخل الخزنة'**
+  String get vaultAddPhotoSub;
+
+  /// No description provided for @vaultAddFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف من الجهاز'**
+  String get vaultAddFile;
+
+  /// No description provided for @vaultAddFileSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى 40 ميجا للملف الواحد'**
+  String get vaultAddFileSub;
+
+  /// No description provided for @vaultNewNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة جديدة'**
+  String get vaultNewNote;
+
+  /// No description provided for @vaultCapsuleSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة لنفسك تُفتح في تاريخ تحدده'**
+  String get vaultCapsuleSub;
+
+  /// No description provided for @vaultNewFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجلد جديد'**
+  String get vaultNewFolder;
+
+  /// No description provided for @vaultImportTooBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: أكبر من 40 ميجا'**
+  String vaultImportTooBig(String name);
+
+  /// No description provided for @vaultImportedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تشفير وحفظ {count} ملف ✓'**
+  String vaultImportedCount(int count);
+
+  /// No description provided for @vaultFolderNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المجلد'**
+  String get vaultFolderNameLabel;
+
+  /// No description provided for @vaultCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء'**
+  String get vaultCreate;
+
+  /// No description provided for @vaultFolderCreateFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إنشاء المجلد'**
+  String get vaultFolderCreateFailed;
+
+  /// No description provided for @vaultFolderCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء المجلد ✓'**
+  String get vaultFolderCreated;
+
+  /// No description provided for @vaultPickerUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار الملفات غير متاح على هذه النسخة من التطبيق'**
+  String get vaultPickerUnavailable;
+
+  /// No description provided for @vaultPickerOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح مستكشف الملفات'**
+  String get vaultPickerOpenFailed;
+
+  /// No description provided for @vaultTitleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get vaultTitleLabel;
+
+  /// No description provided for @vaultContentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحتوى'**
+  String get vaultContentLabel;
+
+  /// No description provided for @vaultTagAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابات'**
+  String get vaultTagAccounts;
+
+  /// No description provided for @vaultTagStudy.
+  ///
+  /// In ar, this message translates to:
+  /// **'دراسة'**
+  String get vaultTagStudy;
+
+  /// No description provided for @vaultNoteSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الملاحظة'**
+  String get vaultNoteSaveFailed;
+
+  /// No description provided for @vaultNoteSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الملاحظة ✓'**
+  String get vaultNoteSaved;
+
+  /// No description provided for @vaultUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التحديث ✓'**
+  String get vaultUpdated;
+
+  /// No description provided for @vaultUpdateFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحديث'**
+  String get vaultUpdateFailed;
+
+  /// No description provided for @vaultUpdate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get vaultUpdate;
+
+  /// No description provided for @vaultConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get vaultConfirm;
+
+  /// No description provided for @vaultPhotoDecryptFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فك تشفير الصورة'**
+  String get vaultPhotoDecryptFailed;
+
+  /// No description provided for @vaultFilePrepareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تجهيز الملف'**
+  String get vaultFilePrepareFailed;
+
+  /// No description provided for @vaultShareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر المشاركة'**
+  String get vaultShareFailed;
+
+  /// No description provided for @vaultDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف من الخزنة؟'**
+  String get vaultDeleteTitle;
+
+  /// No description provided for @vaultDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'«{name}» هيتحذف نهائياً. لا يمكن التراجع.'**
+  String vaultDeleteBody(String name);
+
+  /// No description provided for @vaultDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحذف'**
+  String get vaultDeleted;
+
+  /// No description provided for @vaultDeleteFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحذف'**
+  String get vaultDeleteFailed;
+
+  /// No description provided for @vaultShareCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة نسخة'**
+  String get vaultShareCopy;
+
+  /// No description provided for @vaultShareCopySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُفكّ مؤقتاً للمشاركة فقط'**
+  String get vaultShareCopySub;
+
+  /// No description provided for @vaultMoveToFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل إلى مجلد'**
+  String get vaultMoveToFolder;
+
+  /// No description provided for @vaultUnpin.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التثبيت'**
+  String get vaultUnpin;
+
+  /// No description provided for @vaultPinTop.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت في الأعلى'**
+  String get vaultPinTop;
+
+  /// No description provided for @vaultNoFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون مجلد'**
+  String get vaultNoFolder;
+
+  /// No description provided for @vaultMoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النقل ✓'**
+  String get vaultMoved;
+
+  /// No description provided for @vaultMoveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر النقل'**
+  String get vaultMoveFailed;
+
+  /// No description provided for @vaultTabPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور'**
+  String get vaultTabPhotos;
+
+  /// No description provided for @vaultTabFiles.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملفات'**
+  String get vaultTabFiles;
+
+  /// No description provided for @vaultTabNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get vaultTabNotes;
+
+  /// No description provided for @vaultTabCapsules.
+  ///
+  /// In ar, this message translates to:
+  /// **'كبسولات'**
+  String get vaultTabCapsules;
+
+  /// No description provided for @vaultTabFolders.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجلدات'**
+  String get vaultTabFolders;
+
+  /// No description provided for @vaultEmptyPhotosTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا صور بعد'**
+  String get vaultEmptyPhotosTitle;
+
+  /// No description provided for @vaultEmptyPhotosSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «إضافة» واختر صورة من الجهاز، وهتتشفّر هنا'**
+  String get vaultEmptyPhotosSub;
+
+  /// No description provided for @vaultEmptyFilesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا ملفات بعد'**
+  String get vaultEmptyFilesTitle;
+
+  /// No description provided for @vaultEmptyFilesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي ملف من الجهاز يتشفّر ويتخزّن هنا'**
+  String get vaultEmptyFilesSub;
+
+  /// No description provided for @vaultEmptyNotesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا ملاحظات هنا'**
+  String get vaultEmptyNotesTitle;
+
+  /// No description provided for @vaultEmptyNotesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تضيف ملاحظة جديدة، أو تستورد ملاحظات الخزنة القديمة من القائمة'**
+  String get vaultEmptyNotesSub;
+
+  /// No description provided for @vaultEmptyCapsulesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا كبسولات بعد'**
+  String get vaultEmptyCapsulesTitle;
+
+  /// No description provided for @vaultEmptyCapsulesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ اللي تحدده'**
+  String get vaultEmptyCapsulesSub;
+
+  /// No description provided for @vaultEmptyFoldersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مجلدات بعد'**
+  String get vaultEmptyFoldersTitle;
+
+  /// No description provided for @vaultEmptyFoldersSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ مجلداً من «إضافة» ونظّم صورك وملفاتك'**
+  String get vaultEmptyFoldersSub;
+
+  /// No description provided for @vaultFolderItemCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} عنصر'**
+  String vaultFolderItemCount(int count);
+
+  /// No description provided for @vaultRename.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تسمية'**
+  String get vaultRename;
+
+  /// No description provided for @vaultDeleteFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المجلد'**
+  String get vaultDeleteFolder;
+
+  /// No description provided for @vaultDeleteFolderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف مجلد «{name}»'**
+  String vaultDeleteFolderTitle(String name);
+
+  /// No description provided for @vaultDeleteFolderEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجلد فاضي، حذفه مش هيأثر على أي شيء.'**
+  String get vaultDeleteFolderEmptyBody;
+
+  /// No description provided for @vaultDeleteFolderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه {count} عنصر داخل المجلد. تحب تعمل إيه؟'**
+  String vaultDeleteFolderBody(int count);
+
+  /// No description provided for @vaultMoveItemsToNoFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقل العناصر لبدون مجلد'**
+  String get vaultMoveItemsToNoFolder;
+
+  /// No description provided for @vaultDeleteEverything.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف كل حاجة'**
+  String get vaultDeleteEverything;
+
+  /// No description provided for @vaultFolderDeleteFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حذف المجلد'**
+  String get vaultFolderDeleteFailed;
+
+  /// No description provided for @vaultFolderDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف المجلد'**
+  String get vaultFolderDeleted;
+
+  /// No description provided for @vaultDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get vaultDone;
+
+  /// No description provided for @vaultCapsuleOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوحة'**
+  String get vaultCapsuleOpen;
+
+  /// No description provided for @vaultCapsuleOpensOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُفتح في {date} • {when}'**
+  String vaultCapsuleOpensOn(String date, String when);
+
+  /// No description provided for @vaultCapsuleLockedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكبسولة دي مقفولة لحد {date}.\n\nمش هينفع تُقرأ قبل الميعاد.'**
+  String vaultCapsuleLockedBody(String date);
+
+  /// No description provided for @vaultCapsuleEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكبسولة فاضية'**
+  String get vaultCapsuleEmpty;
+
+  /// No description provided for @vaultMessageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسالة'**
+  String get vaultMessageLabel;
+
+  /// No description provided for @vaultCapsuleOpensAtLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُفتح في'**
+  String get vaultCapsuleOpensAtLabel;
+
+  /// No description provided for @vaultChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار'**
+  String get vaultChoose;
+
+  /// No description provided for @vaultCapsuleSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الكبسولة'**
+  String get vaultCapsuleSaveFailed;
+
+  /// No description provided for @vaultCapsuleSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظت الكبسولة ✓'**
+  String get vaultCapsuleSaved;
+
+  /// No description provided for @vaultSaveCapsule.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الكبسولة'**
+  String get vaultSaveCapsule;
+
+  /// No description provided for @vaultFileEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف فاضي'**
+  String get vaultFileEmpty;
+
+  /// No description provided for @vaultFileTooBig.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف أكبر من 40 ميجا، جرّب ملفاً أصغر'**
+  String get vaultFileTooBig;
+
+  /// No description provided for @vaultFileEncryptVerifyFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحقق من تشفير الملف، لم يُحفظ'**
+  String get vaultFileEncryptVerifyFailed;
+
+  /// No description provided for @vaultIndexSaveFailedFileNotAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الفهرس، لم يُضف الملف'**
+  String get vaultIndexSaveFailedFileNotAdded;
+
+  /// No description provided for @vaultSizeBytes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} بايت'**
+  String vaultSizeBytes(String size);
+
+  /// No description provided for @vaultSizeKb.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} ك.ب'**
+  String vaultSizeKb(String size);
+
+  /// No description provided for @vaultSizeMb.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} م.ب'**
+  String vaultSizeMb(String size);
 }
 
 class _AppLocalizationsDelegate
@@ -10985,8 +11899,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }
