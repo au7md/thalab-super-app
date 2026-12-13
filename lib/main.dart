@@ -100,7 +100,8 @@ class ThalabApp extends StatelessWidget {
               valueListenable: LocaleController.instance.locale,
               builder: (_, currentLocale, __) {
                 return MaterialApp(
-                  title: 'الثعلب',
+                  onGenerateTitle: (context) =>
+                      AppLocalizations.of(context).appTitle,
                   debugShowCheckedModeBanner: false,
                   theme: ThalabTheme.buildLightTheme(currentAccent),
                   darkTheme: ThalabTheme.buildDarkTheme(currentAccent),

@@ -356,7 +356,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // أسماء المؤذنين أعلام تبقى بالعربية في كل اللغات.
-                Text(s.name,
+                Text(s.nameFor(l10n),
                     style: const TextStyle(
                         fontSize: 13, fontWeight: FontWeight.w800)),
                 Text(
@@ -403,14 +403,14 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
             )
           else if (done)
             IconButton(
-              tooltip: l10n.notifSoundDeleteTooltip(s.name),
+              tooltip: l10n.notifSoundDeleteTooltip(s.nameFor(l10n)),
               visualDensity: VisualDensity.compact,
               onPressed: () => _deleteSound(s.id),
               icon: const Icon(Icons.delete_outline_rounded, size: 20),
             )
           else
             IconButton(
-              tooltip: l10n.notifSoundDownloadTooltip(s.name),
+              tooltip: l10n.notifSoundDownloadTooltip(s.nameFor(l10n)),
               visualDensity: VisualDensity.compact,
               onPressed: () => _downloadSound(s.id),
               icon: const Icon(Icons.download_rounded, size: 20),

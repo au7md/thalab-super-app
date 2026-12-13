@@ -1,5 +1,6 @@
 import 'package:adhan/adhan.dart';
 
+import '../l10n/app_localizations.dart';
 import 'prayer_settings.dart';
 
 /// يختار طريقة حساب المواقيت حسب المنطقة الجغرافية.
@@ -42,14 +43,9 @@ String activeMethodKey(double lat, double lng) =>
         ? PrayerSettings.methodOverride
         : _methodKeyFor(lat, lng);
 
-/// اسم طريقة الحساب الفعلية المستخدمة (للعرض في الإعدادات).
-String activeMethodLabel(double lat, double lng) {
-  final key = activeMethodKey(lat, lng);
-  for (final m in PrayerSettings.methods) {
-    if (m.$1 == key) return m.$2;
-  }
-  return key;
-}
+/// اسم طريقة الحساب الفعلية بلغة الواجهة (للعرض في الإعدادات).
+String activeMethodLabel(AppLocalizations l10n, double lat, double lng) =>
+    PrayerSettings.methodLabelFor(l10n, activeMethodKey(lat, lng));
 
 /// فجر الغد محسوبًا فعليًا لتاريخ الغد، لا فجر اليوم + 24 ساعة
 /// (يختلف بدقيقة تقريبًا يوميًا، وبساعة كاملة عشية انتقال التوقيت الصيفي).

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/app_localizations.dart';
 import 'design_tokens.dart';
 import 'page_transitions.dart';
 
@@ -26,18 +27,25 @@ import 'page_transitions.dart';
 /// تستخدم [gradientEnd] طرفًا ثانيًا بدل [secondary] مباشرة، فيبقى
 /// [onAccent] محققًا AA فوق الطرفين معًا (يحرسه اختبار شريط التنقل).
 enum ThalabAccentPreset {
-  foxOrange('برتقالي الثعلب', Color(0xFFE86A17), Color(0xFFFF8C3B),
-      Color(0xFF121316), Color(0xFF121316)),
-  royalBlue('الأزرق الملكي', Color(0xFF2563EB), Color(0xFF60A5FA),
-      Color(0xFFFFFFFF), Color(0xFF121316)),
-  emerald('الأخضر الزمردي', Color(0xFF059669), Color(0xFF34D399),
-      Color(0xFF121316), Color(0xFF121316)),
-  amethyst('البنفسجي الفاخر', Color(0xFF7C3AED), Color(0xFFA78BFA),
-      Color(0xFFFFFFFF), Color(0xFF121316)),
-  crimson('الياقوتي الدافئ', Color(0xFFE11D48), Color(0xFFFB7185),
-      Color(0xFFFFFFFF), Color(0xFF121316));
+  foxOrange(Color(0xFFE86A17), Color(0xFFFF8C3B), Color(0xFF121316),
+      Color(0xFF121316)),
+  royalBlue(Color(0xFF2563EB), Color(0xFF60A5FA), Color(0xFFFFFFFF),
+      Color(0xFF121316)),
+  emerald(Color(0xFF059669), Color(0xFF34D399), Color(0xFF121316),
+      Color(0xFF121316)),
+  amethyst(Color(0xFF7C3AED), Color(0xFFA78BFA), Color(0xFFFFFFFF),
+      Color(0xFF121316)),
+  crimson(Color(0xFFE11D48), Color(0xFFFB7185), Color(0xFFFFFFFF),
+      Color(0xFF121316));
 
-  final String label;
+  /// اسم اللون بلغة الواجهة (مفاتيح accent* في ARB).
+  String labelFor(AppLocalizations l10n) => switch (this) {
+        ThalabAccentPreset.foxOrange => l10n.accentFoxOrange,
+        ThalabAccentPreset.royalBlue => l10n.accentRoyalBlue,
+        ThalabAccentPreset.emerald => l10n.accentEmerald,
+        ThalabAccentPreset.amethyst => l10n.accentAmethyst,
+        ThalabAccentPreset.crimson => l10n.accentCrimson,
+      };
   final Color primary;
   final Color secondary;
 
@@ -48,7 +56,6 @@ enum ThalabAccentPreset {
   final Color onAccentSecondary;
 
   const ThalabAccentPreset(
-    this.label,
     this.primary,
     this.secondary,
     this.onAccent,

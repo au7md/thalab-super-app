@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/app_localizations.dart';
+import 'locale_controller.dart';
 import 'tool_organization.dart';
 import 'study_habits_logic.dart';
 import 'user_gender.dart';
@@ -42,6 +44,11 @@ class ThalabHubService extends ChangeNotifier {
   ThalabHubService._();
   static final ThalabHubService instance = ThalabHubService._();
 
+  /// نصوص العرض بلغة التطبيق الحالية (الخدمة بلا BuildContext؛
+  /// تغيير اللغة يعيد بناء الواجهة فتُقرأ من جديد).
+  AppLocalizations get _l10n =>
+      lookupAppLocalizations(LocaleController.instance.locale.value);
+
   bool _loaded = false;
   Future<void>? _running;
 
@@ -49,8 +56,14 @@ class ThalabHubService extends ChangeNotifier {
   String userName = '';
   UserGender userGender = UserGender.male;
   String userAvatarId = 'fox_classic';
-  String userBio = 'أسعى للإنجاز والالتزام يوماً بعد يوم';
-  String userFaculty = 'طالب ومجتهد في الثعلب';
+  // null = لم يُحفظ شيء بعد، فيظهر الافتراضي بلغة الواجهة؛
+  // والقيمة المحفوظة (حتى الفارغة) بيانات مستخدم لا تُترجم.
+  String? _userBio;
+  String? _userFaculty;
+  String get userBio => _userBio ?? _l10n.hubDefaultBio;
+  set userBio(String value) => _userBio = value;
+  String get userFaculty => _userFaculty ?? _l10n.hubDefaultFaculty;
+  set userFaculty(String value) => _userFaculty = value;
   int dailyFocusGoalMinutes = 60;
   int dailyHabitsGoal = 3;
 
@@ -227,8 +240,7 @@ class ThalabHubService extends ChangeNotifier {
     final newSalt = VaultCrypto.newSalt();
     final kek = await VaultCrypto.deriveKeyAsync(newPin, newSalt);
     final wrapped = VaultCrypto.encryptText(VaultCrypto.bytesToB64(key), kek);
-    if (VaultCrypto.decryptText(wrapped, kek) !=
-        VaultCrypto.bytesToB64(key)) {
+    if (VaultCrypto.decryptText(wrapped, kek) != VaultCrypto.bytesToB64(key)) {
       return false;
     }
     await _writeVaultKekBundle(prefs, newSalt, wrapped);
@@ -254,8 +266,7 @@ class ThalabHubService extends ChangeNotifier {
       if (bundle != null) {
         final kek = await VaultCrypto.deriveKeyAsync(pin, bundle.$1);
         final dekText = VaultCrypto.decryptText(bundle.$2, kek);
-        final bytes =
-            dekText == null ? null : VaultCrypto.b64ToBytes(dekText);
+        final bytes = dekText == null ? null : VaultCrypto.b64ToBytes(dekText);
         if (bytes == null || bytes.length != VaultCrypto.keyLen) {
           return false;
         }
@@ -271,8 +282,7 @@ class ThalabHubService extends ChangeNotifier {
     final newSalt = VaultCrypto.newSalt();
     final kek = await VaultCrypto.deriveKeyAsync(pin, newSalt);
     final wrapped = VaultCrypto.encryptText(VaultCrypto.bytesToB64(dek), kek);
-    if (VaultCrypto.decryptText(wrapped, kek) !=
-        VaultCrypto.bytesToB64(dek)) {
+    if (VaultCrypto.decryptText(wrapped, kek) != VaultCrypto.bytesToB64(dek)) {
       return false;
     }
     await _writeVaultKekBundle(
@@ -468,9 +478,8 @@ class ThalabHubService extends ChangeNotifier {
       await prefs.setString('user_gender', userGender.storageValue);
     }
     userAvatarId = prefs.getString('user_avatar_id') ?? 'fox_classic';
-    userBio =
-        prefs.getString('user_bio') ?? 'أسعى للإنجاز والالتزام يوماً بعد يوم';
-    userFaculty = prefs.getString('user_faculty') ?? 'طالب ومجتهد في الثعلب';
+    _userBio = prefs.getString('user_bio');
+    _userFaculty = prefs.getString('user_faculty');
     dailyFocusGoalMinutes = prefs.getInt('daily_focus_goal_min') ?? 60;
     dailyHabitsGoal = prefs.getInt('daily_habits_goal') ?? 3;
 
@@ -537,9 +546,17 @@ class ThalabHubService extends ChangeNotifier {
       habits = parseHabits(rawHabits);
     } else {
       habits = [
-        {'title': 'أذكار الصباح والمساء', 'done': false, 'route': 'adhkar'},
-        {'title': 'قراءة ورد القرآن اليومي', 'done': false, 'route': 'quran'},
-        {'title': 'جلسة تركيز بومودورو', 'done': false, 'route': 'pomodoro'},
+        {
+          'title': _l10n.hubDefaultHabitAdhkar,
+          'done': false,
+          'route': 'adhkar'
+        },
+        {'title': _l10n.hubDefaultHabitQuran, 'done': false, 'route': 'quran'},
+        {
+          'title': _l10n.hubDefaultHabitFocus,
+          'done': false,
+          'route': 'pomodoro'
+        },
       ];
       await _saveHabits(prefs);
     }
@@ -681,58 +698,58 @@ class ThalabHubService extends ChangeNotifier {
     final lvl = userLevel;
     final isFemale = userGender.isFemale;
     if (lvl >= 10) {
-      return isFemale ? 'أسطورة الثعلب الذهبية' : 'أسطورة الثعلب الذهبي';
+      return isFemale ? _l10n.hubRankLegendFemale : _l10n.hubRankLegendMale;
     }
     if (lvl >= 6) {
-      return isFemale ? 'ثعلبة الإنجاز المتألقة' : 'ثعلب الإنجاز المحترف';
+      return isFemale ? _l10n.hubRankAchieverFemale : _l10n.hubRankAchieverMale;
     }
     if (lvl >= 3) {
-      return isFemale ? 'مثابرة في طريق القمة' : 'مثابر في طريق القمة';
+      return isFemale ? _l10n.hubRankStriverFemale : _l10n.hubRankStriverMale;
     }
-    return isFemale ? 'مستكشفة الثعلب' : 'مستكشف الثعلب';
+    return isFemale ? _l10n.hubRankExplorerFemale : _l10n.hubRankExplorerMale;
   }
 
   // --- الأوسمة والشارات المفتوحة ---
   List<Map<String, dynamic>> get badgesList => [
         {
           'id': 'first_step',
-          'title': 'البداية القوية',
-          'desc': 'أكمل أول جلسة تركيز أو عادة يومية',
+          'title': _l10n.hubBadgeFirstStepTitle,
+          'desc': _l10n.hubBadgeFirstStepDesc,
           'icon': '🚀',
           'unlocked': pomodoroCount >= 1 || lifetimeHabitsDone >= 1,
         },
         {
           'id': 'focus_master',
-          'title': 'سيد التركيز',
-          'desc': 'اجمع 120 دقيقة من التركيز العميق',
+          'title': _l10n.hubBadgeFocusMasterTitle,
+          'desc': _l10n.hubBadgeFocusMasterDesc,
           'icon': '🧠',
           'unlocked': totalFocusMinutes >= 120,
         },
         {
           'id': 'quran_companion',
-          'title': 'رفيق القرآن',
-          'desc': 'اقرأ 20 صفحة من الختمة المباركة',
+          'title': _l10n.hubBadgeQuranCompanionTitle,
+          'desc': _l10n.hubBadgeQuranCompanionDesc,
           'icon': '📖',
           'unlocked': khatmahRead >= 20,
         },
         {
           'id': 'vault_keeper',
-          'title': 'حارس الأسرار',
-          'desc': 'احفظ 3 ملاحظات في الخزنة',
+          'title': _l10n.hubBadgeVaultKeeperTitle,
+          'desc': _l10n.hubBadgeVaultKeeperDesc,
           'icon': '🔐',
           'unlocked': vaultNoteCount >= 3,
         },
         {
           'id': 'streak_3',
-          'title': 'شعلة الالتزام',
-          'desc': 'حافظ على نشاطك لمدة 3 أيام متتالية',
+          'title': _l10n.hubBadgeStreakTitle,
+          'desc': _l10n.hubBadgeStreakDesc,
           'icon': '🔥',
           'unlocked': streakDays >= 3,
         },
         {
           'id': 'scholar',
-          'title': 'طالب متفوق',
-          'desc': 'أضف موادك الدراسية وابدأ خطتك',
+          'title': _l10n.hubBadgeScholarTitle,
+          'desc': _l10n.hubBadgeScholarDesc,
           'icon': '🎓',
           'unlocked': subjects.isNotEmpty,
         },
@@ -761,8 +778,7 @@ class ThalabHubService extends ChangeNotifier {
       focusSessionsLastDays(focusHistory, DateTime.now(), 7);
 
   /// سلسلة أيام التركيز المتتالية (غير سلسلة نشاط التطبيق العامة).
-  int get focusStreakDays =>
-      focusCurrentStreak(focusHistory, DateTime.now());
+  int get focusStreakDays => focusCurrentStreak(focusHistory, DateTime.now());
 
   int get focusLongestStreakDays => focusLongestStreak(focusHistory);
 
@@ -777,8 +793,8 @@ class ThalabHubService extends ChangeNotifier {
   bool get focusHabitDoneToday =>
       habits.any((h) => h['route'] == 'pomodoro' && h['done'] == true);
 
-  int get totalStudyTargetMinutes =>
-      subjects.fold<int>(0, (sum, s) => sum + (((s['target'] as num?)?.toInt() ?? 0) * 60));
+  int get totalStudyTargetMinutes => subjects.fold<int>(
+      0, (sum, s) => sum + (((s['target'] as num?)?.toInt() ?? 0) * 60));
 
   int get totalStudyDoneMinutes => subjects.fold<int>(
         0,
@@ -1022,7 +1038,7 @@ class ThalabHubService extends ChangeNotifier {
   Future<void> addNote(
     String title,
     String body, {
-    String tag = 'شخصي',
+    String? tag,
     bool pinned = false,
     bool isSecretAccount = false,
     String? secretUser,
@@ -1033,9 +1049,9 @@ class ThalabHubService extends ChangeNotifier {
     final now = DateTime.now();
     final note = <String, dynamic>{
       'id': '${now.millisecondsSinceEpoch}',
-      'title': title.trim().isEmpty ? 'ملاحظة سريعة' : title.trim(),
+      'title': title.trim().isEmpty ? _l10n.hubQuickNoteTitle : title.trim(),
       'body': body.trim(),
-      'tag': tag,
+      'tag': tag ?? _l10n.hubTagPersonal,
       'pinned': pinned,
       'isSecretAccount': isSecretAccount,
       'secretUser': secretUser ?? '',
@@ -1055,7 +1071,7 @@ class ThalabHubService extends ChangeNotifier {
     String id,
     String title,
     String body, {
-    String tag = 'شخصي',
+    String? tag,
     bool isSecretAccount = false,
     String? secretUser,
     String? secretPass,
@@ -1068,9 +1084,9 @@ class ThalabHubService extends ChangeNotifier {
     final now = DateTime.now();
     final updated = <String, dynamic>{
       ...old,
-      'title': title.trim().isEmpty ? 'ملاحظة سريعة' : title.trim(),
+      'title': title.trim().isEmpty ? _l10n.hubQuickNoteTitle : title.trim(),
       'body': body.trim(),
-      'tag': tag,
+      'tag': tag ?? _l10n.hubTagPersonal,
       'isSecretAccount': isSecretAccount,
       'secretUser': secretUser ?? '',
       'secretPass': secretPass ?? '',
@@ -1130,7 +1146,8 @@ class ThalabHubService extends ChangeNotifier {
     final now = DateTime.now();
     timeCapsules.insert(0, {
       'id': '${now.millisecondsSinceEpoch}',
-      'title': title.trim().isEmpty ? 'رسالة إلى المستقبل' : title.trim(),
+      'title':
+          title.trim().isEmpty ? _l10n.hubFutureMessageTitle : title.trim(),
       'message': message.trim(),
       'createdAt': '${now.year}/${now.month}/${now.day}',
       'unlockAtMs': unlockDate.millisecondsSinceEpoch,
@@ -1215,7 +1232,8 @@ class ThalabHubService extends ChangeNotifier {
         'sadaqahDuaCount': sadaqahDuaCount,
       },
       'quran': {
-        'completedPages': qPrefs.getStringList('quran_completed_pages') ?? <String>[],
+        'completedPages':
+            qPrefs.getStringList('quran_completed_pages') ?? <String>[],
         'bookmarks': qPrefs.getStringList('quran_bookmarks') ?? <String>[],
         'favSurahs': qPrefs.getStringList('quran_fav_surahs') ?? <String>[],
         'lastPage': qPrefs.getInt('quran_last_page') ?? 1,

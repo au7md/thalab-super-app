@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../core/design_tokens.dart';
 import '../core/haptics.dart';
 import '../core/motion.dart';
+import '../core/locale_controller.dart';
 import '../core/theme.dart';
 import '../l10n/app_localizations.dart';
 
@@ -39,11 +40,12 @@ class ThalabFloatingNavBar extends StatelessWidget {
     Icons.grid_view_rounded,
   ];
 
-  /// أسماء الأقسام بلغة الواجهة؛ العربية احتياط إن غاب مندوب التوطين
-  /// (اختبارات تعرض الشريط وحده) بدل أن ينهار الشريط.
+  /// أسماء الأقسام بلغة الواجهة؛ ولغة التطبيق المحفوظة احتياط إن
+  /// غاب مندوب التوطين (اختبارات تعرض الشريط وحده) بدل نص صلب.
   static List<String> labelsOf(BuildContext context) {
-    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
-    if (l10n == null) return const ['رفيق', 'المعرض', 'الموسيقى', 'المزيد'];
+    final l10n =
+        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+            lookupAppLocalizations(LocaleController.instance.locale.value);
     return [l10n.navRafiq, l10n.navGallery, l10n.navMusic, l10n.navMore];
   }
 
@@ -194,7 +196,9 @@ class ThalabFloatingNavBar extends StatelessWidget {
         // يكتشف قارئ الشاشة الاختصارات بدل أن تبقى سرًا بصريًا.
         hint: onLongPress == null
             ? null
-            : (l10n?.navLongPressHint ?? 'اضغط مطوّلًا لاختصارات هذا القسم'),
+            : (l10n?.navLongPressHint ??
+                lookupAppLocalizations(LocaleController.instance.locale.value)
+                    .navLongPressHint),
         onTap: handleTap,
         onLongPress: onLongPress == null ? null : handleLongPress,
         child: GestureDetector(

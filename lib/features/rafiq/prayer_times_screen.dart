@@ -515,7 +515,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       'qatar' => l10n.methodQatar,
       'turkey' => l10n.methodTurkey,
       'northamerica' => l10n.methodNorthAmerica,
-      _ => activeMethodLabel(_coords.latitude, _coords.longitude),
+      _ => activeMethodLabel(l10n, _coords.latitude, _coords.longitude),
     };
     final madhab = PrayerSettings.asrMadhab == 'hanafi'
         ? l10n.asrMadhabHanafi

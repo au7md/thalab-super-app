@@ -48,8 +48,6 @@
   "onboardingAppearance": "مظهر التطبيق",
   "onboardingPermissionsTitle": "لنضمن وصول الأذان في وقته",
   "onboardingPermissionsSubtitle": "كل إذن له سبب واضح، ويمكنك تغييره لاحقاً من «تشخيص الأذان».",
-  "onboardingEnableAllDone": "كل الأساسيات مفعّلة",
-  "onboardingEnableAll": "تفعيل الأساسيات دفعة واحدة",
   "onboardingPermNotificationsTitle": "الإشعارات",
   "onboardingPermNotificationsWhy": "ليصلك الأذان والأذكار والتذكيرات.",
   "onboardingPermBatteryTitle": "استثناء البطارية",
@@ -88,7 +86,6 @@
   "settingsOffsetNone": "بدون تعديل",
   "settingsOffsetLess": "دقيقة أقل",
   "settingsOffsetMore": "دقيقة أكثر",
-  "settingsBackupGroup": "النسخ الاحتياطي والبيانات",
   "settingsBackupTitle": "النسخ الاحتياطي والاستعادة",
   "settingsBackupSub": "تصدير بياناتك أو استرجاعها من شاشة النسخ الاحتياطي",
   "settingsExperienceGroup": "التجربة",
@@ -393,7 +390,6 @@
   "qrClearHistoryTitle": "مسح كل السجل؟",
   "qrClearHistoryBody": "ستُحذف كل الرموز المحفوظة والمفضلة من هذا الجهاز.",
   "qrDeleteEntry": "حذف من السجل",
-  "qrReuseEntry": "استخدام هذا الرمز",
   "qrCharsCount": "{count} حرف",
   "@qrCharsCount": {
     "placeholders": {
@@ -498,7 +494,6 @@
       }
     }
   },
-  "recorderChapters": "فصول التسجيل",
   "recorderChapterAt": "فصل عند {time} — اضغط للانتقال إليه",
   "@recorderChapterAt": {
     "placeholders": {
@@ -1331,7 +1326,6 @@
   },
   "locEmptySubtitle": "القائمة الأوفلاين محدودة بمحافظات مصر ومدن عربية مختارة — جرّب GPS أو كتابة أقصر",
   "galleryTrashTitle": "سلة المحذوفات",
-  "galleryTrashTooltip": "فتح سلة المحذوفات",
   "galleryTrashEmptyTitle": "السلة فارغة",
   "galleryTrashEmptySubtitle": "العناصر التي تنقلها إلى السلة من المعرض تظهر هنا لتستعيدها أو تحذفها نهائيًا. يحذف نظام أندرويد عناصر السلة نهائيًا بعد نحو 30 يومًا.",
   "galleryTrashNote": "هذه سلة نظام أندرويد لما نقله الثعلب فقط. الاستعادة والحذف النهائي يطلبان موافقة النظام، ويحذف النظام العناصر نهائيًا بعد نحو 30 يومًا من نقلها.",
@@ -1616,7 +1610,6 @@
   "notifPermGranted": "مفعّل",
   "notifPermDenied": "مقفول — الأذان والتذكيرات مش هيوصلوا",
   "notifPermEnable": "تفعيل",
-  "notifPermOpenSettings": "فتح الإعدادات",
   "notifExactTitle": "دقة التذكيرات",
   "notifExactOn": "تصل في وقتها بالضبط",
   "notifExactOff": "قد تتأخر دقائق. الأذان نفسه دقيق دائمًا لأنه منبّه نظام يتجاوز وضع السكون، لكن تنبيهات قبل/بعد والأذكار تحتاج إذن المنبهات الدقيقة.",
@@ -2325,7 +2318,6 @@
   "habitsStreakNone": "لا سلسلة بعد — أنجز عادة اليوم لتبدأ",
   "habitsLast7": "آخر 7 أيام",
   "habitsAutoNote": "عادات القرآن والأذكار والتركيز تكتمل تلقائيًا عند فعلها فعلًا من أقسامها. لا تذكيرات مجدولة للعادات حاليًا.",
-  "commonCopyResult": "نسخ النتيجة",
   "gisUtmTitle": "UTM ⇄ إحداثيات جغرافية",
   "gisBearingTitle": "المسافة والاتجاه (Azimuth)",
   "gisPolygonTitle": "مساحة ومحيط قطعة أرض",
@@ -2691,7 +2683,6 @@
   "quickAgeTitle": "حاسبة العمر الدقيق",
   "quickPasswordTitle": "مولد كلمات المرور",
   "quickTextTitle": "محلل النصوص",
-  "quickZakatTitle": "حاسبة الزكاة",
   "quickPercentTitle": "حاسبة النسبة المئوية",
   "quickDateDiffTitle": "فرق التواريخ وإضافة أيام",
   "percentModeOf": "٪ من قيمة",
@@ -2708,7 +2699,6 @@
   "percentHint": "كل الحساب على جهازك، بدون أي اتصال.",
   "dateStartLabel": "التاريخ الأول",
   "dateEndLabel": "التاريخ الثاني",
-  "datePick": "اضغط للاختيار",
   "dateDiffResult": "الفرق بين التاريخين",
   "dateDays": "يوم",
   "dateWeeks": "أسبوع",
@@ -2954,7 +2944,6 @@
   "qrReaderClearHistoryTitle": "مسح سجل القراءة؟",
   "qrReaderClearHistoryBody": "ستُحذف كل القراءات المحفوظة من هذا الجهاز.",
   "qrReaderDeleteEntry": "حذف من السجل",
-  "qrReaderReuseEntry": "تحليل هذه القراءة مجددًا",
   "qrReaderResultSemantics": "نتيجة التحليل: {kind} — {title}",
   "@qrReaderResultSemantics": {
     "placeholders": {
@@ -3623,5 +3612,355 @@
   },
   "adhkarSourceLabel": "المصدر",
   "adhkarSourceUnverified": "لم يُوثق مصدره بعد",
-  "adhkarHisnAttribution": "مختارات من «حصن المسلم من أذكار الكتاب والسنة» لسعيد بن علي بن وهف القحطاني — ليست الكتاب كاملًا"
+  "adhkarHisnAttribution": "مختارات من «حصن المسلم من أذكار الكتاب والسنة» لسعيد بن علي بن وهف القحطاني — ليست الكتاب كاملًا",
+  "commonWeekdayMon": "الإثنين",
+  "commonWeekdayTue": "الثلاثاء",
+  "commonWeekdayWed": "الأربعاء",
+  "commonWeekdayThu": "الخميس",
+  "commonWeekdayFri": "الجمعة",
+  "commonWeekdaySat": "السبت",
+  "commonWeekdaySun": "الأحد",
+  "commonMonthJan": "يناير",
+  "commonMonthFeb": "فبراير",
+  "commonMonthMar": "مارس",
+  "commonMonthApr": "أبريل",
+  "commonMonthMay": "مايو",
+  "commonMonthJun": "يونيو",
+  "commonMonthJul": "يوليو",
+  "commonMonthAug": "أغسطس",
+  "commonMonthSep": "سبتمبر",
+  "commonMonthOct": "أكتوبر",
+  "commonMonthNov": "نوفمبر",
+  "commonMonthDec": "ديسمبر",
+  "commonHijriMonthMuharram": "محرم",
+  "commonHijriMonthSafar": "صفر",
+  "commonHijriMonthRabiAlAwwal": "ربيع الأول",
+  "commonHijriMonthRabiAlAkhir": "ربيع الآخر",
+  "commonHijriMonthJumadaAlUla": "جمادى الأولى",
+  "commonHijriMonthJumadaAlAkhirah": "جمادى الآخرة",
+  "commonHijriMonthRajab": "رجب",
+  "commonHijriMonthShaban": "شعبان",
+  "commonHijriMonthRamadan": "رمضان",
+  "commonHijriMonthShawwal": "شوال",
+  "commonHijriMonthDhuAlQadah": "ذو القعدة",
+  "commonHijriMonthDhuAlHijjah": "ذو الحجة",
+  "commonDayLetterMon": "ن",
+  "commonDayLetterTue": "ث",
+  "commonDayLetterWed": "ر",
+  "commonDayLetterThu": "خ",
+  "commonDayLetterFri": "ج",
+  "commonDayLetterSat": "س",
+  "commonDayLetterSun": "ح",
+  "commonGreetingNight": "ليلة سعيدة",
+  "commonGreetingMorning": "صباح الخير",
+  "commonGreetingDay": "نهارك سعيد",
+  "commonGreetingEvening": "مساء الخير",
+  "commonDateLine": "{weekday} {day} {month}  •  {hijriDay} {hijriMonth} {hijriYear} هـ",
+  "@commonDateLine": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "hijriDay": {
+        "type": "int"
+      },
+      "hijriMonth": {
+        "type": "String"
+      },
+      "hijriYear": {
+        "type": "int"
+      }
+    }
+  },
+  "commonErrorTitle": "حدث خطأ",
+  "commonRetry": "إعادة المحاولة",
+  "commonAll": "الكل",
+  "hubDefaultBio": "أسعى للإنجاز والالتزام يوماً بعد يوم",
+  "hubDefaultFaculty": "طالب ومجتهد في الثعلب",
+  "hubDefaultHabitAdhkar": "أذكار الصباح والمساء",
+  "hubDefaultHabitQuran": "قراءة ورد القرآن اليومي",
+  "hubDefaultHabitFocus": "جلسة تركيز بومودورو",
+  "hubRankLegendFemale": "أسطورة الثعلب الذهبية",
+  "hubRankLegendMale": "أسطورة الثعلب الذهبي",
+  "hubRankAchieverFemale": "ثعلبة الإنجاز المتألقة",
+  "hubRankAchieverMale": "ثعلب الإنجاز المحترف",
+  "hubRankStriverFemale": "مثابرة في طريق القمة",
+  "hubRankStriverMale": "مثابر في طريق القمة",
+  "hubRankExplorerFemale": "مستكشفة الثعلب",
+  "hubRankExplorerMale": "مستكشف الثعلب",
+  "hubBadgeFirstStepTitle": "البداية القوية",
+  "hubBadgeFirstStepDesc": "أكمل أول جلسة تركيز أو عادة يومية",
+  "hubBadgeFocusMasterTitle": "سيد التركيز",
+  "hubBadgeFocusMasterDesc": "اجمع 120 دقيقة من التركيز العميق",
+  "hubBadgeQuranCompanionTitle": "رفيق القرآن",
+  "hubBadgeQuranCompanionDesc": "اقرأ 20 صفحة من الختمة المباركة",
+  "hubBadgeVaultKeeperTitle": "حارس الأسرار",
+  "hubBadgeVaultKeeperDesc": "احفظ 3 ملاحظات في الخزنة",
+  "hubBadgeStreakTitle": "شعلة الالتزام",
+  "hubBadgeStreakDesc": "حافظ على نشاطك لمدة 3 أيام متتالية",
+  "hubBadgeScholarTitle": "طالب متفوق",
+  "hubBadgeScholarDesc": "أضف موادك الدراسية وابدأ خطتك",
+  "hubTagPersonal": "شخصي",
+  "hubQuickNoteTitle": "ملاحظة سريعة",
+  "hubFutureMessageTitle": "رسالة إلى المستقبل",
+  "adhanSoundHaramName": "أذان الحرم المكي",
+  "adhanSoundHaramNote": "مدمج في التطبيق — يعمل بدون إنترنت",
+  "adhanSoundNourMaghribiName": "الشيخ نور الدين المغربي",
+  "adhanSoundNourMaghribiNote": "أداء مغربي متميز",
+  "adhanSoundAbdulBasitName": "الشيخ عبد الباسط عبد الصمد",
+  "adhanSoundAbdulBasitNote": "الأذان الكلاسيكي الأصيل",
+  "adhanSoundMustafaIsmailName": "الشيخ مصطفى إسماعيل",
+  "adhanSoundMustafaIsmailNote": "مقامات مصرية عريقة",
+  "adhanSoundFajrKuwaitName": "أذان الفجر — الكويت",
+  "adhanSoundFajrKuwaitNote": "نبرة الفجر الكويتية الهادئة",
+  "adhanSoundMisharyAfasyName": "الشيخ مشاري العفاسي",
+  "adhanSoundMisharyAfasyNote": "أذان هادئ وعذب",
+  "adhanSoundNasserQatamiName": "الشيخ ناصر القطامي",
+  "adhanSoundNasserQatamiNote": "نبرة خاشعة ومميزة",
+  "adhanSoundFajrEgyptName": "أذان الفجر — مصر",
+  "adhanSoundFajrEgyptNote": "نبرة الفجر المصرية الأصيلة",
+  "adhanSoundHamadDaghreeriName": "الشيخ حمد الدغريري",
+  "adhanSoundHamadDaghreeriNote": "أداء ندي ومؤثر",
+  "adhanSoundHamzaMajaliName": "الشيخ حمزة المجالي",
+  "adhanSoundHamzaMajaliNote": "صوت جهوري خاشع",
+  "adhanSoundUnknown": "صوت غير معروف: {id}",
+  "@adhanSoundUnknown": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "adhanDownloadSizeMismatch": "حجم الملف غير مطابق بعد التنزيل ({actual} ≠ {expected})",
+  "@adhanDownloadSizeMismatch": {
+    "placeholders": {
+      "actual": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "adhanDownloadChecksumMismatch": "بصمة الملف غير مطابقة — اتمسح ونزّله تاني",
+  "moreCategoryGis": "المساحة و GIS",
+  "moreCategoryTools": "أدوات عامة",
+  "moreCategoryFaith": "إسلاميات",
+  "moreToolStudentHubTitle": "ركن الطلاب",
+  "moreToolStudentHubSubtitle": "أهداف، جدول، وحاسبة GPA",
+  "moreToolFocusTitle": "واحة التركيز",
+  "moreToolFocusSubtitle": "بومودورو وأصوات محيطية",
+  "moreToolHabitsTitle": "متتبع العادات",
+  "moreToolHabitsSubtitle": "مربوط بالقرآن والأذكار والتركيز",
+  "moreToolVaultTitle": "الخزنة",
+  "moreToolVaultSubtitle": "ملاحظات وصور وملفات وكبسولات — رقم سري واحد",
+  "moreToolUnitsTitle": "المساحة والوحدات",
+  "moreToolUnitsSubtitle": "فدان، قيراط، سهم، هكتار وأكثر",
+  "moreToolCoordsTitle": "إحداثيات GIS",
+  "moreToolCoordsSubtitle": "درجات عشرية ⇄ درجة/دقيقة/ثانية",
+  "moreToolUtmTitle": "UTM ⇄ إحداثيات",
+  "moreToolUtmSubtitle": "Lat/Lon وUTM على مرجع WGS84",
+  "moreToolBearingTitle": "المسافة والاتجاه",
+  "moreToolBearingSubtitle": "سمت، مسافة، واتجاه ربعي",
+  "moreToolPolygonAreaTitle": "مساحة قطعة أرض",
+  "moreToolPolygonAreaSubtitle": "من الإحداثيات: م² وفدان، مشاريع وتصدير CSV/GPX",
+  "moreToolLevelingTitle": "جدول الميزانية",
+  "moreToolLevelingSubtitle": "مناسيب BS/FS بطريقة HI",
+  "moreToolScaleTitle": "مقياس الرسم",
+  "moreToolScaleSubtitle": "طول ومساحة الخريطة ⇄ الطبيعة",
+  "moreToolReportProblemTitle": "بلّغ عن مشكلة",
+  "moreToolReportProblemSubtitle": "اكتب اللي حصل وابعت السجل معاه",
+  "moreToolErrorLogTitle": "سجل الأخطاء",
+  "moreToolErrorLogSubtitle": "آخر الأخطاء على الجهاز ومشاركتها",
+  "moreToolVoiceStudioTitle": "استوديو الصوت",
+  "moreToolVoiceStudioSubtitle": "تسجيل وقص وتصدير",
+  "moreToolAgeTitle": "حاسبة العمر",
+  "moreToolAgeSubtitle": "عمرك بالسنة والشهر واليوم",
+  "moreToolPasswordTitle": "كلمات المرور",
+  "moreToolPasswordSubtitle": "مولّد كلمات قوية",
+  "moreToolTextTitle": "محلل النصوص",
+  "moreToolTextSubtitle": "كلمات وأحرف وزمن القراءة",
+  "moreToolPercentTitle": "حاسبة النسبة المئوية",
+  "moreToolPercentSubtitle": "٪ من قيمة، جزء من كل، ونسبة التغيّر",
+  "moreToolDateDiffTitle": "فرق التواريخ",
+  "moreToolDateDiffSubtitle": "الأيام بين تاريخين وإضافة أيام لتاريخ",
+  "moreToolQrTitle": "منشئ رمز QR",
+  "moreToolQrSubtitle": "نص ورابط وواي فاي وجهة اتصال — على جهازك",
+  "moreToolQrReaderTitle": "قارئ رمز QR",
+  "moreToolQrReaderSubtitle": "الصق محتوى رمز وحلّله بأمان قبل فتحه",
+  "moreToolBackupTitle": "النسخ الاحتياطي",
+  "moreToolBackupSubtitle": "تصدير واستعادة بياناتك (من غير الخزنة)",
+  "moreToolZakatTitle": "حاسبة الزكاة",
+  "moreToolZakatSubtitle": "النصاب والمبلغ المستحق",
+  "moreToolAdhkarTitle": "الأذكار",
+  "moreToolAdhkarSubtitle": "الصباح والمساء ومختارات من حصن المسلم والمفضلة",
+  "moreToolTasbihTitle": "السبحة",
+  "moreToolTasbihSubtitle": "عدّاد تسبيح بالاهتزاز",
+  "moreToolQiblaTitle": "القبلة",
+  "moreToolQiblaSubtitle": "بوصلة اتجاه القبلة",
+  "moreToolQuranTitle": "ورد القرآن",
+  "moreToolQuranSubtitle": "المصحف والختمة",
+  "moreHubSettingsTooltip": "الإعدادات والتخصيص والنسخ الاحتياطي",
+  "moreHubThemeLightTooltip": "الوضع الفاتح",
+  "moreHubThemeDarkTooltip": "الوضع الليلي",
+  "moreHubModulesTitle": "منظومة الإنتاجية والدراسة",
+  "moreHubSearchResults": "نتائج البحث",
+  "moreHubToolbox": "صندوق الأدوات",
+  "moreHubNoTool": "لا توجد أداة بهذا الاسم",
+  "moreHubShareApp": "مشاركة التطبيق",
+  "moreHubShareText": "الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، الخزنة المشفّرة، المعرض والصوتيات، وأدوات الدراسة والمساحة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://github.com/au7md/thalab/releases/latest",
+  "moreHubShareSubject": "تطبيق الثعلب",
+  "moreHubGreetingWithName": "{greeting}، {name}",
+  "@moreHubGreetingWithName": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moreHubStreakDays": "{count} يوم",
+  "@moreHubStreakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubLevel": "مستوى {level}",
+  "@moreHubLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubXpToNext": "متبقي {xp} نقطة للمستوى {level}",
+  "@moreHubXpToNext": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubMetricHabits": "العادات",
+  "moreHubMetricFocus": "التركيز",
+  "moreHubMetricStudy": "الدراسة",
+  "moreHubMetricKhatmah": "الختمة",
+  "moreHubFocusMinutes": "{done}/{goal}د",
+  "@moreHubFocusMinutes": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubWeekCommitment": "التزامك آخر 7 أيام",
+  "moreHubBadgesCount": "{unlocked}/6 أوسمة",
+  "@moreHubBadgesCount": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubSearchHint": "ابحث عن أداة أو قسم...",
+  "moreHubClearSearch": "مسح البحث",
+  "moreHubModuleSubjects": "{count} مواد • {percent}%",
+  "@moreHubModuleSubjects": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubModuleFocusToday": "{minutes} د اليوم",
+  "@moreHubModuleFocusToday": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubModuleHabits": "{done} من {total}",
+  "@moreHubModuleHabits": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubModuleVaultItems": "{count} عنصر",
+  "@moreHubModuleVaultItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreHubModuleVaultLegacy": "{count} عنصر في النسخة القديمة",
+  "@moreHubModuleVaultLegacy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "globalSearchTitle": "بحث شامل",
+  "globalSearchHint": "ابحث عن أداة أو ذكر أو سورة…",
+  "globalSearchEmptyTitle": "ابحث في كل الثعلب",
+  "globalSearchEmptySubtitle": "أدوات المزيد، أقسام الأذكار، وسور القرآن — من مكان واحد وبلا تشكيل.",
+  "globalSearchNoResultsTitle": "لا نتائج",
+  "globalSearchNoResultsSubtitle": "جرّب كلمة أخرى أو جزءًا من الاسم.",
+  "globalSearchSurahsHeader": "سور القرآن",
+  "globalSearchSurahTitle": "سورة {name}",
+  "@globalSearchSurahTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "globalSearchSurahSubtitle": "{verses} آية • صفحة {page}",
+  "@globalSearchSurahSubtitle": {
+    "placeholders": {
+      "verses": {
+        "type": "int"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "globalSearchAdhkarHeader": "الأذكار",
+  "globalSearchAdhkarCount": "{count} ذكرًا",
+  "@globalSearchAdhkarCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "globalSearchToolsHeader": "الأدوات والوحدات",
+  "commonSemanticSeparator": "، "
 }

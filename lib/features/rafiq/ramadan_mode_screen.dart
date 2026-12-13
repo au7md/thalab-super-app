@@ -295,7 +295,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         'qatar' => l10n.methodQatar,
         'turkey' => l10n.methodTurkey,
         'northamerica' => l10n.methodNorthAmerica,
-        _ => activeMethodLabel(_lat, _lng),
+        _ => activeMethodLabel(l10n, _lat, _lng),
       };
 
   @override

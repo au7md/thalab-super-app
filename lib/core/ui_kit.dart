@@ -9,6 +9,8 @@ import 'design_tokens.dart';
 import 'fox_mascot.dart';
 import 'haptics.dart';
 import 'motion.dart';
+import '../l10n/app_localizations.dart';
+import 'locale_controller.dart';
 import 'theme.dart';
 
 /// لون النص الفرعي المتوافق مع الوضعين.
@@ -298,29 +300,35 @@ class ThalabLoading extends StatelessWidget {
 
 /// حالة خطأ موحدة: الثعلب + رسالة + زر إعادة محاولة اختياري.
 class FoxErrorState extends StatelessWidget {
-  final String title;
+  /// عنوان صريح؛ غيابه يعني عنوان الخطأ العام بلغة الواجهة.
+  final String? title;
   final String subtitle;
   final VoidCallback? onRetry;
 
   const FoxErrorState({
     super.key,
-    this.title = 'حدث خطأ',
+    this.title,
     required this.subtitle,
     this.onRetry,
   });
 
   @override
   Widget build(BuildContext context) {
+    // احتياط لغة التطبيق المحفوظة إن غاب مندوب التوطين (اختبارات
+    // تعرض الحالة وحدها) بدل نص عربي صلب.
+    final l10n =
+        Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+            lookupAppLocalizations(LocaleController.instance.locale.value);
     return FoxEmptyState(
       mood: FoxMood.sleepy,
-      title: title,
+      title: title ?? l10n.commonErrorTitle,
       subtitle: subtitle,
       action: onRetry == null
           ? null
           : ElevatedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('إعادة المحاولة'),
+              label: Text(l10n.commonRetry),
             ),
     );
   }
