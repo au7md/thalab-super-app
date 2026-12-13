@@ -104,7 +104,7 @@ void main() {
     expect(find.text('Appearance & accent color'), findsOneWidget);
     expect(find.text('اللغة / Language'), findsOneWidget);
     expect(
-      find.textContaining('Experimental: English currently covers'),
+      find.textContaining('Experimental: English is expanding'),
       findsOneWidget,
     );
     expect(t.takeException(), isNull);

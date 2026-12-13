@@ -201,7 +201,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsLanguagePilotNote =>
-      'تجريبي: الترجمة الإنجليزية تشمل حاليًا شاشة الترحيب والإعدادات فقط، وباقي التطبيق بالعربية.';
+      'تجريبي: الترجمة الإنجليزية تتوسع شاشةً شاشة؛ الشاشات غير المترجمة بعد تبقى بالعربية.';
 
   @override
   String get settingsLanguageArabic => 'العربية';
@@ -4288,4 +4288,195 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get videoStudioExportProgress => 'تقدم التصدير';
+
+  @override
+  String get trimmerTitle => 'قص وتحرير';
+
+  @override
+  String get trimmerLoadError => 'تعذر فتح هذا الملف الصوتي أو معرفة مدته';
+
+  @override
+  String get trimmerRetry => 'حاول مرة أخرى';
+
+  @override
+  String get trimmerUndo => 'تراجع';
+
+  @override
+  String trimmerEditsCount(String count) {
+    return 'تعديلات: $count';
+  }
+
+  @override
+  String get trimmerStart => 'البداية';
+
+  @override
+  String get trimmerEnd => 'النهاية';
+
+  @override
+  String get trimmerSelected => 'المحدد';
+
+  @override
+  String trimmerTotalDuration(String time) {
+    return 'إجمالي المدة: $time';
+  }
+
+  @override
+  String get trimmerKeep => 'قص الأطراف';
+
+  @override
+  String get trimmerKeepHint => 'احتفظ بالمحدد فقط';
+
+  @override
+  String get trimmerCut => 'حذف المحدد';
+
+  @override
+  String get trimmerCutHint => 'ألصق الباقي ببعضه';
+
+  @override
+  String get trimmerFineTune => 'ضبط دقيق';
+
+  @override
+  String get trimmerSelectAll => 'تحديد الكل';
+
+  @override
+  String get trimmerAtPlayhead => 'عند المؤشر';
+
+  @override
+  String get trimmerBookmarks => 'علامات التسجيل';
+
+  @override
+  String get trimmerBookmarksHint =>
+      'اضغط على علامة للانتقال إليها، واضغط مطولاً لتجعلها بداية التحديد.';
+
+  @override
+  String trimmerBookmarkLabel(String time) {
+    return 'علامة عند $time';
+  }
+
+  @override
+  String get trimmerPlay => 'تشغيل المحدد';
+
+  @override
+  String get trimmerPause => 'إيقاف مؤقت';
+
+  @override
+  String get trimmerBack3 => 'رجوع 3 ثوانٍ';
+
+  @override
+  String get trimmerForward3 => 'تقدّم 3 ثوانٍ';
+
+  @override
+  String get trimmerLoopOn => 'التكرار داخل التحديد: مفعّل';
+
+  @override
+  String get trimmerLoopOff => 'التكرار داخل التحديد: متوقف';
+
+  @override
+  String trimmerSpeed(String speed) {
+    return 'سرعة التشغيل $speed، اضغط للتغيير';
+  }
+
+  @override
+  String trimmerWaveformLabel(String start, String end, String selected) {
+    return 'الموجة الصوتية، التحديد من $start إلى $end، مدته $selected';
+  }
+
+  @override
+  String get trimmerWaveformHint =>
+      'اسحب المقبضين لتغيير التحديد، أو استخدم منزلقي البداية والنهاية في الضبط الدقيق';
+
+  @override
+  String get trimmerStartSlider => 'بداية التحديد';
+
+  @override
+  String get trimmerEndSlider => 'نهاية التحديد';
+
+  @override
+  String get trimmerBusyKeep => 'جاري قص الأطراف…';
+
+  @override
+  String get trimmerBusyCut => 'جاري حذف الجزء المحدد…';
+
+  @override
+  String get trimmerBusyUndo => 'جاري التراجع…';
+
+  @override
+  String get trimmerBusySave => 'جاري الحفظ…';
+
+  @override
+  String get trimmerKeepDone => 'تم قص الأطراف — اضغط حفظ عند الانتهاء';
+
+  @override
+  String get trimmerCutDone => 'تم حذف الجزء المحدد — اضغط حفظ عند الانتهاء';
+
+  @override
+  String get trimmerEditFailed => 'تعذر تنفيذ التعديل على هذا الملف';
+
+  @override
+  String trimmerEditFailedDetail(String detail) {
+    return 'تعذر تنفيذ التعديل: $detail';
+  }
+
+  @override
+  String get trimmerCutUnsupported =>
+      'حذف جزء من ملف غير AAC غير مدعوم بعد — قصّ الأطراف يعمل';
+
+  @override
+  String get trimmerKeepWhole => 'التحديد يغطي الملف كله — حرّك المقبضين أولاً';
+
+  @override
+  String get trimmerCutWhole =>
+      'لا يمكن حذف الملف بالكامل أو ترك أقل من 0.3 ثانية';
+
+  @override
+  String get trimmerSelectionTooShort =>
+      'التحديد أقصر من 0.2 ثانية — وسّعه أولاً';
+
+  @override
+  String get trimmerInvalidRange => 'نطاق التحديد غير صالح لهذا الملف';
+
+  @override
+  String get trimmerSaveSheetTitle => 'عندك جزء محدد لم يُقص بعد';
+
+  @override
+  String trimmerSaveSheetBody(String selected, String total) {
+    return 'المحدد: $selected من $total';
+  }
+
+  @override
+  String get trimmerSaveSelectedOnly => 'احفظ الجزء المحدد فقط';
+
+  @override
+  String get trimmerSaveSelectedOnlySub => 'قص الأطراف ثم الحفظ';
+
+  @override
+  String get trimmerSaveAsIs => 'احفظ الملف كما هو';
+
+  @override
+  String get trimmerSaveAsIsSub => 'تجاهل التحديد الحالي';
+
+  @override
+  String get trimmerSaved => 'تم الحفظ في Music/Thalab Recordings ✓';
+
+  @override
+  String get trimmerSaveFailed => 'تعذر حفظ الملف، حاول مرة أخرى';
+
+  @override
+  String get trimmerDiscardTitle => 'تجاهل التعديلات؟';
+
+  @override
+  String get trimmerDiscardBody =>
+      'عندك تعديلات أو تحديد لم يُحفظ بعد، وسيضيع لو خرجت الآن.';
+
+  @override
+  String get trimmerKeepEditing => 'أكمل التحرير';
+
+  @override
+  String get trimmerDiscardExit => 'تجاهل وخروج';
+
+  @override
+  String get trimmerTrimmedSuffix => 'مقصوص';
+
+  @override
+  String get trimmerCopySuffix => 'نسخة';
 }

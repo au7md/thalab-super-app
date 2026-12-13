@@ -203,7 +203,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguagePilotNote =>
-      'Experimental: English currently covers only the welcome screen and Settings; the rest of the app stays in Arabic.';
+      'Experimental: English is expanding screen by screen; screens not translated yet stay in Arabic.';
 
   @override
   String get settingsLanguageArabic => 'العربية';
@@ -4316,4 +4316,199 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoStudioExportProgress => 'Export progress';
+
+  @override
+  String get trimmerTitle => 'Trim & edit';
+
+  @override
+  String get trimmerLoadError =>
+      'Could not open this audio file or read its duration';
+
+  @override
+  String get trimmerRetry => 'Try again';
+
+  @override
+  String get trimmerUndo => 'Undo';
+
+  @override
+  String trimmerEditsCount(String count) {
+    return 'Edits: $count';
+  }
+
+  @override
+  String get trimmerStart => 'Start';
+
+  @override
+  String get trimmerEnd => 'End';
+
+  @override
+  String get trimmerSelected => 'Selected';
+
+  @override
+  String trimmerTotalDuration(String time) {
+    return 'Total duration: $time';
+  }
+
+  @override
+  String get trimmerKeep => 'Trim edges';
+
+  @override
+  String get trimmerKeepHint => 'Keep only the selection';
+
+  @override
+  String get trimmerCut => 'Delete selection';
+
+  @override
+  String get trimmerCutHint => 'Join the rest together';
+
+  @override
+  String get trimmerFineTune => 'Fine tune';
+
+  @override
+  String get trimmerSelectAll => 'Select all';
+
+  @override
+  String get trimmerAtPlayhead => 'At playhead';
+
+  @override
+  String get trimmerBookmarks => 'Recording bookmarks';
+
+  @override
+  String get trimmerBookmarksHint =>
+      'Tap a bookmark to jump to it; long-press to make it the selection start.';
+
+  @override
+  String trimmerBookmarkLabel(String time) {
+    return 'Bookmark at $time';
+  }
+
+  @override
+  String get trimmerPlay => 'Play selection';
+
+  @override
+  String get trimmerPause => 'Pause';
+
+  @override
+  String get trimmerBack3 => 'Back 3 seconds';
+
+  @override
+  String get trimmerForward3 => 'Forward 3 seconds';
+
+  @override
+  String get trimmerLoopOn => 'Loop within selection: on';
+
+  @override
+  String get trimmerLoopOff => 'Loop within selection: off';
+
+  @override
+  String trimmerSpeed(String speed) {
+    return 'Playback speed $speed, tap to change';
+  }
+
+  @override
+  String trimmerWaveformLabel(String start, String end, String selected) {
+    return 'Waveform, selection from $start to $end, $selected long';
+  }
+
+  @override
+  String get trimmerWaveformHint =>
+      'Drag the handles to change the selection, or use the start and end sliders under Fine tune';
+
+  @override
+  String get trimmerStartSlider => 'Selection start';
+
+  @override
+  String get trimmerEndSlider => 'Selection end';
+
+  @override
+  String get trimmerBusyKeep => 'Trimming edges…';
+
+  @override
+  String get trimmerBusyCut => 'Deleting the selected part…';
+
+  @override
+  String get trimmerBusyUndo => 'Undoing…';
+
+  @override
+  String get trimmerBusySave => 'Saving…';
+
+  @override
+  String get trimmerKeepDone => 'Edges trimmed — tap Save when done';
+
+  @override
+  String get trimmerCutDone => 'Selected part deleted — tap Save when done';
+
+  @override
+  String get trimmerEditFailed => 'Could not edit this file';
+
+  @override
+  String trimmerEditFailedDetail(String detail) {
+    return 'Could not edit: $detail';
+  }
+
+  @override
+  String get trimmerCutUnsupported =>
+      'Deleting part of a non-AAC file is not supported yet — trimming edges works';
+
+  @override
+  String get trimmerKeepWhole =>
+      'The selection covers the whole file — move the handles first';
+
+  @override
+  String get trimmerCutWhole =>
+      'You cannot delete the whole file or leave less than 0.3 seconds';
+
+  @override
+  String get trimmerSelectionTooShort =>
+      'The selection is shorter than 0.2 seconds — widen it first';
+
+  @override
+  String get trimmerInvalidRange =>
+      'This selection range is not valid for this file';
+
+  @override
+  String get trimmerSaveSheetTitle =>
+      'You have a selection that has not been trimmed yet';
+
+  @override
+  String trimmerSaveSheetBody(String selected, String total) {
+    return 'Selected: $selected of $total';
+  }
+
+  @override
+  String get trimmerSaveSelectedOnly => 'Save only the selected part';
+
+  @override
+  String get trimmerSaveSelectedOnlySub => 'Trim the edges, then save';
+
+  @override
+  String get trimmerSaveAsIs => 'Save the file as is';
+
+  @override
+  String get trimmerSaveAsIsSub => 'Ignore the current selection';
+
+  @override
+  String get trimmerSaved => 'Saved to Music/Thalab Recordings ✓';
+
+  @override
+  String get trimmerSaveFailed => 'Could not save the file, try again';
+
+  @override
+  String get trimmerDiscardTitle => 'Discard edits?';
+
+  @override
+  String get trimmerDiscardBody =>
+      'You have unsaved edits or a selection; they will be lost if you leave now.';
+
+  @override
+  String get trimmerKeepEditing => 'Keep editing';
+
+  @override
+  String get trimmerDiscardExit => 'Discard and exit';
+
+  @override
+  String get trimmerTrimmedSuffix => 'trimmed';
+
+  @override
+  String get trimmerCopySuffix => 'copy';
 }
