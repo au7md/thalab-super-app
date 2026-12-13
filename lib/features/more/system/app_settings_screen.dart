@@ -24,6 +24,7 @@ import '../../../core/update_checker.dart';
 import '../developer_sheet.dart';
 import '../licenses_screen.dart';
 import 'report_problem.dart';
+import 'update_banner.dart';
 
 /// شاشة الإعدادات الموحدة: خريطة واحدة لكل إعدادات التطبيق مع بحث
 /// فيها (core/settings_map.dart). الإعدادات التي تعيش هنا تُضبط هنا،
@@ -43,6 +44,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   bool _haptic = true;
   bool _vaultSecure = true;
   bool _updateCheck = true;
+  UpdateCheckResult? _updateResult;
 
   final _searchCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
@@ -101,6 +103,50 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   Future<void> _setUpdateCheck(bool v) async {
     await UpdateChecker.setEnabled(v);
     if (mounted) setState(() => _updateCheck = v);
+  }
+
+  /// فحص يدوي صريح بطلب المستخدم: يشتغل حتى لو الفحص التلقائي مقفول،
+  /// ويعرض حالته بصدق (بيفحص/أحدث نسخة/فيه تحديث/فشل) بدل الصمت.
+  Future<void> _checkUpdateNow() async {
+    setState(() =>
+        _updateResult = const UpdateCheckResult(UpdateCheckState.checking));
+    final result = await UpdateChecker.check(force: true);
+    if (mounted) setState(() => _updateResult = result);
+  }
+
+  Widget _updateCheckRow(AppLocalizations l10n) {
+    final result = _updateResult;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: result?.state == UpdateCheckState.checking
+                  ? null
+                  : _checkUpdateNow,
+              icon: const Icon(Icons.system_update_rounded, size: 18),
+              label: Text(l10n.updateCheckNow),
+            ),
+          ),
+          if (result != null)
+            UpdateBanner.status(
+              state: result.state,
+              version: result.version,
+              onRetry: _checkUpdateNow,
+              onDismiss: result.state == UpdateCheckState.available &&
+                      result.version != null
+                  ? () async {
+                      await UpdateChecker.dismiss(result.version!);
+                      if (mounted) setState(() => _updateResult = null);
+                    }
+                  : () => setState(() => _updateResult = null),
+            ),
+        ],
+      ),
+    );
   }
 
   Future<void> _setHaptic(bool v) async {
@@ -287,7 +333,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     await RafiqNotificationsService.instance.resyncFromSavedLocation();
   }
 
-  String _asrMadhabLabel(AppLocalizations l10n, String value, String fallback) =>
+  String _asrMadhabLabel(
+          AppLocalizations l10n, String value, String fallback) =>
       switch (value) {
         'shafi' => l10n.asrMadhabShafi,
         'hanafi' => l10n.asrMadhabHanafi,
@@ -1088,6 +1135,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             _updateCheck,
             _setUpdateCheck,
           ),
+          _updateCheckRow(l10n),
         ],
         6,
         anchor: SettingsAnchor.experience,

@@ -4806,4 +4806,201 @@ class AppLocalizationsEn extends AppLocalizations {
   String qrReaderResultSemantics(String kind, String title) {
     return 'Analysis result: $kind — $title';
   }
+
+  @override
+  String get errorLogTitle => 'Error log';
+
+  @override
+  String get errorLogShare => 'Share the log';
+
+  @override
+  String get errorLogCopyAll => 'Copy the whole log';
+
+  @override
+  String get errorLogCopyEntry => 'Copy this error';
+
+  @override
+  String get errorLogCopied => 'Copied';
+
+  @override
+  String get errorLogClear => 'Clear the log';
+
+  @override
+  String get errorLogClearTitle => 'Clear the log?';
+
+  @override
+  String get errorLogClearBody =>
+      'All errors recorded on this device will be removed. This cannot be undone.';
+
+  @override
+  String get errorLogClearConfirm => 'Clear';
+
+  @override
+  String get errorLogCleared => 'Log cleared';
+
+  @override
+  String get errorLogLoading => 'Loading the log…';
+
+  @override
+  String get errorLogEmptyTitle => 'No errors recorded';
+
+  @override
+  String get errorLogEmptyBody =>
+      'If something goes wrong in the app it will show up here, and it stays on your device.';
+
+  @override
+  String errorLogTotalCount(int count) {
+    return '$count recorded errors';
+  }
+
+  @override
+  String errorLogDistinctCount(int count) {
+    return '$count distinct kinds';
+  }
+
+  @override
+  String errorLogLatest(String time) {
+    return 'Latest error: $time';
+  }
+
+  @override
+  String errorLogRepeatCount(int count) {
+    return 'Repeated $count times';
+  }
+
+  @override
+  String errorLogFirstSeen(String time) {
+    return 'First seen: $time';
+  }
+
+  @override
+  String get errorLogKindUi => 'Interface error';
+
+  @override
+  String get errorLogKindAsync => 'Async error';
+
+  @override
+  String get errorLogKindOther => 'Error';
+
+  @override
+  String get errorLogPrivacyNote =>
+      'The log stays on your device: it is never sent anywhere and is excluded from backups. Paths, coordinates, and tokens are masked with ••• before copying or sharing, and nothing leaves the device unless you share it yourself.';
+
+  @override
+  String get errorLogExportTitle => 'Thalab error log';
+
+  @override
+  String get errorLogExportEmpty => 'No errors recorded.';
+
+  @override
+  String get reportTitle => 'Report a problem';
+
+  @override
+  String get reportIntro =>
+      'Describe what happened. The message opens in your phone\'s share sheet and you choose where to send it — nothing is sent on its own.';
+
+  @override
+  String get reportNoteLabel => 'Problem description';
+
+  @override
+  String get reportNoteHint =>
+      'Example: when I open the Mushaf and tap a surah, the app closes';
+
+  @override
+  String get reportIncludeLog => 'Attach the error log';
+
+  @override
+  String reportIncludeLogSub(int count) {
+    return '$count recorded errors, with paths and tokens masked';
+  }
+
+  @override
+  String get reportIncludeLogEmpty => 'No recorded errors to attach';
+
+  @override
+  String get reportViewLog => 'View the log before sending';
+
+  @override
+  String get reportPrepare => 'Prepare message to share';
+
+  @override
+  String get reportBodyTitle => 'Problem report for the Thalab app';
+
+  @override
+  String get reportDescriptionLabel => 'Description:';
+
+  @override
+  String get reportNoDescription => '(no description)';
+
+  @override
+  String get reportDeviceLabel => 'Device details:';
+
+  @override
+  String reportAppVersion(String value) {
+    return 'App version: $value';
+  }
+
+  @override
+  String reportPlatform(String value) {
+    return 'Platform: $value';
+  }
+
+  @override
+  String reportLocale(String value) {
+    return 'Language: $value';
+  }
+
+  @override
+  String get reportLogNotIncluded =>
+      '(error log not attached, by the user\'s choice)';
+
+  @override
+  String get reportSubject => 'Problem report — Thalab';
+
+  @override
+  String whatsNewTitle(String version) {
+    return 'What\'s new in $version';
+  }
+
+  @override
+  String get whatsNewOk => 'Got it';
+
+  @override
+  String updateAvailableTitle(String version) {
+    return 'Version $version is available';
+  }
+
+  @override
+  String get updateAvailableSub =>
+      'Download the update from the releases page.';
+
+  @override
+  String get updateCopyLink => 'Copy download link';
+
+  @override
+  String get updateLinkCopied => 'Releases page link copied';
+
+  @override
+  String get updateDismiss => 'Dismiss';
+
+  @override
+  String get updateChecking => 'Checking for updates…';
+
+  @override
+  String updateUpToDate(String version) {
+    return 'You\'re on the latest version ($version).';
+  }
+
+  @override
+  String get updateError =>
+      'Couldn\'t check for updates right now. Try again when you\'re back online.';
+
+  @override
+  String get updateRetry => 'Try again';
+
+  @override
+  String get updateDisabled => 'Automatic update checks are off in Settings.';
+
+  @override
+  String get updateCheckNow => 'Check now';
 }

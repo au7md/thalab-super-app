@@ -2965,5 +2965,144 @@
         "type": "String"
       }
     }
-  }
+  },
+  "errorLogTitle": "سجل الأخطاء",
+  "errorLogShare": "مشاركة السجل",
+  "errorLogCopyAll": "نسخ السجل كله",
+  "errorLogCopyEntry": "نسخ هذا الخطأ",
+  "errorLogCopied": "تم النسخ",
+  "errorLogClear": "مسح السجل",
+  "errorLogClearTitle": "مسح السجل؟",
+  "errorLogClearBody": "هيتشال كل الأخطاء المسجلة على الجهاز. مفيش رجوع.",
+  "errorLogClearConfirm": "امسح",
+  "errorLogCleared": "اتمسح السجل",
+  "errorLogLoading": "بنجيب السجل…",
+  "errorLogEmptyTitle": "مفيش أخطاء مسجلة",
+  "errorLogEmptyBody": "لو حصل خطأ في التطبيق هيظهر هنا تلقائيًا، ويفضل على جهازك بس.",
+  "errorLogTotalCount": "{count} خطأ مسجل",
+  "@errorLogTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLogDistinctCount": "{count} نوع مختلف",
+  "@errorLogDistinctCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLogLatest": "آخر خطأ: {time}",
+  "@errorLogLatest": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLogRepeatCount": "تكرر {count} مرة",
+  "@errorLogRepeatCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLogFirstSeen": "أول مرة: {time}",
+  "@errorLogFirstSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLogKindUi": "خطأ واجهة",
+  "errorLogKindAsync": "خطأ غير متزامن",
+  "errorLogKindOther": "خطأ",
+  "errorLogPrivacyNote": "السجل على جهازك بس: مش بيتبعت لأي مكان، ومش داخل في النسخ الاحتياطي. المسارات والإحداثيات والرموز بتتغطى بعلامة ••• قبل النسخ أو المشاركة، ومفيش حاجة بتطلع إلا لما تشاركها بنفسك.",
+  "errorLogExportTitle": "سجل أخطاء الثعلب",
+  "errorLogExportEmpty": "لا توجد أخطاء مسجلة.",
+  "reportTitle": "بلّغ عن مشكلة",
+  "reportIntro": "اكتب اللي حصل. الرسالة هتتفتح في مشاركة الموبايل وانت تختار تبعتها فين — مفيش حاجة بتتبعت لوحدها.",
+  "reportNoteLabel": "وصف المشكلة",
+  "reportNoteHint": "مثال: لما بفتح المصحف وبضغط على السورة التطبيق بيقفل",
+  "reportIncludeLog": "إرفاق سجل الأخطاء",
+  "reportIncludeLogSub": "{count} خطأ مسجل، منقّح من المسارات والرموز",
+  "@reportIncludeLogSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportIncludeLogEmpty": "مفيش أخطاء مسجلة للإرفاق",
+  "reportViewLog": "عرض السجل قبل الإرسال",
+  "reportPrepare": "تجهيز الرسالة للمشاركة",
+  "reportBodyTitle": "بلاغ عن مشكلة في تطبيق الثعلب",
+  "reportDescriptionLabel": "الوصف:",
+  "reportNoDescription": "(بدون وصف)",
+  "reportDeviceLabel": "بيانات الجهاز:",
+  "reportAppVersion": "إصدار التطبيق: {value}",
+  "@reportAppVersion": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPlatform": "النظام: {value}",
+  "@reportPlatform": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reportLocale": "اللغة: {value}",
+  "@reportLocale": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "reportLogNotIncluded": "(سجل الأخطاء غير مرفق باختيار المستخدم)",
+  "reportSubject": "بلاغ عن مشكلة — الثعلب",
+  "whatsNewTitle": "الجديد في {version}",
+  "@whatsNewTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewOk": "تمام",
+  "updateAvailableTitle": "نسخة {version} متاحة",
+  "@updateAvailableTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailableSub": "التحديث بينزّل من صفحة الإصدارات.",
+  "updateCopyLink": "انسخ رابط التحميل",
+  "updateLinkCopied": "اتنسخ رابط صفحة الإصدارات",
+  "updateDismiss": "إخفاء",
+  "updateChecking": "بندور على تحديث…",
+  "updateUpToDate": "إنت على أحدث نسخة ({version}).",
+  "@updateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateError": "معرفناش نفحص التحديث دلوقتي. جرّب تاني لما النت يرجع.",
+  "updateRetry": "حاول تاني",
+  "updateDisabled": "فحص التحديثات التلقائي مقفول من الإعدادات.",
+  "updateCheckNow": "افحص دلوقتي"
 }

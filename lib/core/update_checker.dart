@@ -7,6 +7,65 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_info.dart';
 import 'release_notes.dart';
 
+/// حالة فحص التحديث كما تظهر للمستخدم — كل حالة لها نصها الصادق،
+/// ولا حالة تتظاهر بغيرها (الفشل ليس «إنت على أحدث نسخة»).
+enum UpdateCheckState {
+  /// المستخدم قافل الفحص التلقائي: لا شبكة ولا تنبيه.
+  disabled,
+
+  /// الفحص شغال دلوقتي.
+  checking,
+
+  /// فيه نسخة منشورة أحدث من اللي عندنا.
+  available,
+
+  /// آخر نسخة منشورة هي اللي عندنا أو أقدم.
+  upToDate,
+
+  /// الفحص فشل (شبكة/رد غريب): لا نعرف، ونقول إننا لا نعرف.
+  error,
+}
+
+/// نتيجة فحص واحدة: الحالة + رقم النسخة الأحدث لو وُجدت.
+class UpdateCheckResult {
+  const UpdateCheckResult(this.state, {this.version, this.dismissed = false});
+
+  final UpdateCheckState state;
+
+  /// رقم النسخة الأحدث عند [UpdateCheckState.available]، وإلا null.
+  final String? version;
+
+  /// المستخدم أخفى تنبيه هذه النسخة بعينها: الحالة تظل available
+  /// (هذه هي الحقيقة) لكن الشريط لا يظهر.
+  final bool dismissed;
+
+  /// هل يظهر شريط التحديث؟ فقط لنسخة أحدث لم تُخفَ.
+  bool get showBanner =>
+      state == UpdateCheckState.available && version != null && !dismissed;
+}
+
+/// يحسم حالة الفحص من مدخلات نقية — قابل للاختبار بلا شبكة ولا تخزين.
+UpdateCheckResult resolveUpdateState({
+  required bool enabled,
+  required String? latest,
+  required bool fetchFailed,
+  required String current,
+  String? dismissedVersion,
+}) {
+  if (!enabled) return const UpdateCheckResult(UpdateCheckState.disabled);
+  if (fetchFailed || latest == null || latest.isEmpty) {
+    return const UpdateCheckResult(UpdateCheckState.error);
+  }
+  if (compareVersions(latest, current) <= 0) {
+    return const UpdateCheckResult(UpdateCheckState.upToDate);
+  }
+  return UpdateCheckResult(
+    UpdateCheckState.available,
+    version: latest,
+    dismissed: dismissedVersion == latest,
+  );
+}
+
 /// فحص هادي لآخر نسخة منشورة: مرة كل 24 ساعة كتير، ولو النت قطع
 /// أو الرد غريب بنسكت من غير أي إزعاج للمستخدم. الفحص التلقائي
 /// يقدر المستخدم يوقفه من الإعدادات ([setEnabled])، وساعتها مفيش
@@ -15,7 +74,8 @@ class UpdateChecker {
   UpdateChecker._();
 
   /// آخر إصدار منشور بيتقرأ من إصدارات مستودع التحميل العام.
-  static const String releasesUrl = 'https://github.com/au7md/thalab/releases/latest';
+  static const String releasesUrl =
+      'https://github.com/au7md/thalab/releases/latest';
   static const String _api =
       'https://api.github.com/repos/au7md/thalab/releases/latest';
 
@@ -60,10 +120,45 @@ class UpdateChecker {
     }
   }
 
-  /// فحص محفوظ: مابيضربش الشبكة أكتر من مرة كل 24 ساعة إلا لو [force].
-  static Future<String?> latest({bool force = false}) async {
+  /// فحص كامل بحالته الصريحة. الفحص التلقائي ([force] = false) يحترم
+  /// إيقاف المستخدم وكاش الـ24 ساعة؛ الفحص اليدوي الصريح ([force])
+  /// بطلب مباشر من المستخدم فيتجاوز الاثنين. فشل محفوظ في الكاش
+  /// يظهر [UpdateCheckState.error] لا «أحدث نسخة».
+  static Future<UpdateCheckResult> check({bool force = false}) async {
     // إيقاف المستخدم يلغي الفحص التلقائي تمامًا؛ الفحص اليدوي
     // الصريح (force) يفضل شغال لأنه بطلب مباشر منه.
+    if (!force && !await isEnabled()) {
+      return const UpdateCheckResult(UpdateCheckState.disabled);
+    }
+    final prefs = await SharedPreferences.getInstance();
+    final last = int.tryParse(prefs.getString(_kLastCheck) ?? '') ?? 0;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final cached = prefs.getString(_kLatest);
+
+    String? latest;
+    var failed = false;
+    if (!force && cached != null && now - last < _every.inMilliseconds) {
+      // سلسلة فاضية في الكاش = آخر محاولة فشلت، ونقول ذلك بصدق.
+      failed = cached.isEmpty;
+      latest = failed ? null : cached;
+    } else {
+      latest = await _fetchLatest();
+      failed = latest == null;
+      await prefs.setString(_kLastCheck, '$now');
+      // بنحفظ حتى الفشل كسلسلة فاضية عشان ما نعيدش المحاولة كل فتحة.
+      await prefs.setString(_kLatest, latest ?? '');
+    }
+    return resolveUpdateState(
+      enabled: true,
+      latest: latest,
+      fetchFailed: failed,
+      current: AppInfo.version,
+      dismissedVersion: prefs.getString(_kDismissed),
+    );
+  }
+
+  /// فحص محفوظ: مابيضربش الشبكة أكتر من مرة كل 24 ساعة إلا لو [force].
+  static Future<String?> latest({bool force = false}) async {
     if (!force && !await isEnabled()) return null;
     final prefs = await SharedPreferences.getInstance();
     final last = int.tryParse(prefs.getString(_kLastCheck) ?? '') ?? 0;
@@ -76,19 +171,14 @@ class UpdateChecker {
 
     final fetched = await _fetchLatest();
     await prefs.setString(_kLastCheck, '$now');
-    // بنحفظ حتى الفشل كسلسلة فاضية عشان ما نعيدش المحاولة كل فتحة.
     await prefs.setString(_kLatest, fetched ?? '');
     return fetched;
   }
 
-  /// نسخة أحدث من اللي عندنا، أو null.
+  /// نسخة أحدث من اللي عندنا، أو null (مخفية أو لا جديد أو فشل/إيقاف).
   static Future<String?> newerVersion({bool force = false}) async {
-    final v = await latest(force: force);
-    if (v == null || v.isEmpty) return null;
-    if (compareVersions(v, AppInfo.version) <= 0) return null;
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getString(_kDismissed) == v) return null;
-    return v;
+    final result = await check(force: force);
+    return result.showBanner ? result.version : null;
   }
 
   /// المستخدم شاف التنبيه وقرر يخفيه لهذه النسخة.

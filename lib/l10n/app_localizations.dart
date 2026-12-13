@@ -8465,6 +8465,336 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نتيجة التحليل: {kind} — {title}'**
   String qrReaderResultSemantics(String kind, String title);
+
+  /// No description provided for @errorLogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الأخطاء'**
+  String get errorLogTitle;
+
+  /// No description provided for @errorLogShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة السجل'**
+  String get errorLogShare;
+
+  /// No description provided for @errorLogCopyAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ السجل كله'**
+  String get errorLogCopyAll;
+
+  /// No description provided for @errorLogCopyEntry.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ هذا الخطأ'**
+  String get errorLogCopyEntry;
+
+  /// No description provided for @errorLogCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ'**
+  String get errorLogCopied;
+
+  /// No description provided for @errorLogClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح السجل'**
+  String get errorLogClear;
+
+  /// No description provided for @errorLogClearTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح السجل؟'**
+  String get errorLogClearTitle;
+
+  /// No description provided for @errorLogClearBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتشال كل الأخطاء المسجلة على الجهاز. مفيش رجوع.'**
+  String get errorLogClearBody;
+
+  /// No description provided for @errorLogClearConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح'**
+  String get errorLogClearConfirm;
+
+  /// No description provided for @errorLogCleared.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتمسح السجل'**
+  String get errorLogCleared;
+
+  /// No description provided for @errorLogLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنجيب السجل…'**
+  String get errorLogLoading;
+
+  /// No description provided for @errorLogEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أخطاء مسجلة'**
+  String get errorLogEmptyTitle;
+
+  /// No description provided for @errorLogEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو حصل خطأ في التطبيق هيظهر هنا تلقائيًا، ويفضل على جهازك بس.'**
+  String get errorLogEmptyBody;
+
+  /// No description provided for @errorLogTotalCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} خطأ مسجل'**
+  String errorLogTotalCount(int count);
+
+  /// No description provided for @errorLogDistinctCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} نوع مختلف'**
+  String errorLogDistinctCount(int count);
+
+  /// No description provided for @errorLogLatest.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر خطأ: {time}'**
+  String errorLogLatest(String time);
+
+  /// No description provided for @errorLogRepeatCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرر {count} مرة'**
+  String errorLogRepeatCount(int count);
+
+  /// No description provided for @errorLogFirstSeen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول مرة: {time}'**
+  String errorLogFirstSeen(String time);
+
+  /// No description provided for @errorLogKindUi.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطأ واجهة'**
+  String get errorLogKindUi;
+
+  /// No description provided for @errorLogKindAsync.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطأ غير متزامن'**
+  String get errorLogKindAsync;
+
+  /// No description provided for @errorLogKindOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطأ'**
+  String get errorLogKindOther;
+
+  /// No description provided for @errorLogPrivacyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل على جهازك بس: مش بيتبعت لأي مكان، ومش داخل في النسخ الاحتياطي. المسارات والإحداثيات والرموز بتتغطى بعلامة ••• قبل النسخ أو المشاركة، ومفيش حاجة بتطلع إلا لما تشاركها بنفسك.'**
+  String get errorLogPrivacyNote;
+
+  /// No description provided for @errorLogExportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل أخطاء الثعلب'**
+  String get errorLogExportTitle;
+
+  /// No description provided for @errorLogExportEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أخطاء مسجلة.'**
+  String get errorLogExportEmpty;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلّغ عن مشكلة'**
+  String get reportTitle;
+
+  /// No description provided for @reportIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اللي حصل. الرسالة هتتفتح في مشاركة الموبايل وانت تختار تبعتها فين — مفيش حاجة بتتبعت لوحدها.'**
+  String get reportIntro;
+
+  /// No description provided for @reportNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصف المشكلة'**
+  String get reportNoteLabel;
+
+  /// No description provided for @reportNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: لما بفتح المصحف وبضغط على السورة التطبيق بيقفل'**
+  String get reportNoteHint;
+
+  /// No description provided for @reportIncludeLog.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرفاق سجل الأخطاء'**
+  String get reportIncludeLog;
+
+  /// No description provided for @reportIncludeLogSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} خطأ مسجل، منقّح من المسارات والرموز'**
+  String reportIncludeLogSub(int count);
+
+  /// No description provided for @reportIncludeLogEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أخطاء مسجلة للإرفاق'**
+  String get reportIncludeLogEmpty;
+
+  /// No description provided for @reportViewLog.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض السجل قبل الإرسال'**
+  String get reportViewLog;
+
+  /// No description provided for @reportPrepare.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجهيز الرسالة للمشاركة'**
+  String get reportPrepare;
+
+  /// No description provided for @reportBodyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلاغ عن مشكلة في تطبيق الثعلب'**
+  String get reportBodyTitle;
+
+  /// No description provided for @reportDescriptionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف:'**
+  String get reportDescriptionLabel;
+
+  /// No description provided for @reportNoDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'(بدون وصف)'**
+  String get reportNoDescription;
+
+  /// No description provided for @reportDeviceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الجهاز:'**
+  String get reportDeviceLabel;
+
+  /// No description provided for @reportAppVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصدار التطبيق: {value}'**
+  String reportAppVersion(String value);
+
+  /// No description provided for @reportPlatform.
+  ///
+  /// In ar, this message translates to:
+  /// **'النظام: {value}'**
+  String reportPlatform(String value);
+
+  /// No description provided for @reportLocale.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة: {value}'**
+  String reportLocale(String value);
+
+  /// No description provided for @reportLogNotIncluded.
+  ///
+  /// In ar, this message translates to:
+  /// **'(سجل الأخطاء غير مرفق باختيار المستخدم)'**
+  String get reportLogNotIncluded;
+
+  /// No description provided for @reportSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلاغ عن مشكلة — الثعلب'**
+  String get reportSubject;
+
+  /// No description provided for @whatsNewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجديد في {version}'**
+  String whatsNewTitle(String version);
+
+  /// No description provided for @whatsNewOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get whatsNewOk;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة {version} متاحة'**
+  String updateAvailableTitle(String version);
+
+  /// No description provided for @updateAvailableSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديث بينزّل من صفحة الإصدارات.'**
+  String get updateAvailableSub;
+
+  /// No description provided for @updateCopyLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ رابط التحميل'**
+  String get updateCopyLink;
+
+  /// No description provided for @updateLinkCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتنسخ رابط صفحة الإصدارات'**
+  String get updateLinkCopied;
+
+  /// No description provided for @updateDismiss.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get updateDismiss;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'بندور على تحديث…'**
+  String get updateChecking;
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت على أحدث نسخة ({version}).'**
+  String updateUpToDate(String version);
+
+  /// No description provided for @updateError.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفناش نفحص التحديث دلوقتي. جرّب تاني لما النت يرجع.'**
+  String get updateError;
+
+  /// No description provided for @updateRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول تاني'**
+  String get updateRetry;
+
+  /// No description provided for @updateDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص التحديثات التلقائي مقفول من الإعدادات.'**
+  String get updateDisabled;
+
+  /// No description provided for @updateCheckNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'افحص دلوقتي'**
+  String get updateCheckNow;
 }
 
 class _AppLocalizationsDelegate

@@ -1883,5 +1883,81 @@
         "type": "String"
       }
     }
-  }
+  },
+  "errorLogTitle": "Error log",
+  "errorLogShare": "Share the log",
+  "errorLogCopyAll": "Copy the whole log",
+  "errorLogCopyEntry": "Copy this error",
+  "errorLogCopied": "Copied",
+  "errorLogClear": "Clear the log",
+  "errorLogClearTitle": "Clear the log?",
+  "errorLogClearBody": "All errors recorded on this device will be removed. This cannot be undone.",
+  "errorLogClearConfirm": "Clear",
+  "errorLogCleared": "Log cleared",
+  "errorLogLoading": "Loading the log…",
+  "errorLogEmptyTitle": "No errors recorded",
+  "errorLogEmptyBody": "If something goes wrong in the app it will show up here, and it stays on your device.",
+  "errorLogTotalCount": "{count} recorded errors",
+  "errorLogDistinctCount": "{count} distinct kinds",
+  "errorLogLatest": "Latest error: {time}",
+  "errorLogRepeatCount": "Repeated {count} times",
+  "errorLogFirstSeen": "First seen: {time}",
+  "errorLogKindUi": "Interface error",
+  "errorLogKindAsync": "Async error",
+  "errorLogKindOther": "Error",
+  "errorLogPrivacyNote": "The log stays on your device: it is never sent anywhere and is excluded from backups. Paths, coordinates, and tokens are masked with ••• before copying or sharing, and nothing leaves the device unless you share it yourself.",
+  "errorLogExportTitle": "Thalab error log",
+  "errorLogExportEmpty": "No errors recorded.",
+  "reportTitle": "Report a problem",
+  "reportIntro": "Describe what happened. The message opens in your phone's share sheet and you choose where to send it — nothing is sent on its own.",
+  "reportNoteLabel": "Problem description",
+  "reportNoteHint": "Example: when I open the Mushaf and tap a surah, the app closes",
+  "reportIncludeLog": "Attach the error log",
+  "reportIncludeLogSub": "{count} recorded errors, with paths and tokens masked",
+  "reportIncludeLogEmpty": "No recorded errors to attach",
+  "reportViewLog": "View the log before sending",
+  "reportPrepare": "Prepare message to share",
+  "reportBodyTitle": "Problem report for the Thalab app",
+  "reportDescriptionLabel": "Description:",
+  "reportNoDescription": "(no description)",
+  "reportDeviceLabel": "Device details:",
+  "reportAppVersion": "App version: {value}",
+  "reportPlatform": "Platform: {value}",
+  "reportLocale": "Language: {value}",
+  "reportLogNotIncluded": "(error log not attached, by the user's choice)",
+  "reportSubject": "Problem report — Thalab",
+  "whatsNewTitle": "What's new in {version}",
+  "@whatsNewTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNewOk": "Got it",
+  "updateAvailableTitle": "Version {version} is available",
+  "@updateAvailableTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailableSub": "Download the update from the releases page.",
+  "updateCopyLink": "Copy download link",
+  "updateLinkCopied": "Releases page link copied",
+  "updateDismiss": "Dismiss",
+  "updateChecking": "Checking for updates…",
+  "updateUpToDate": "You're on the latest version ({version}).",
+  "@updateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateError": "Couldn't check for updates right now. Try again when you're back online.",
+  "updateRetry": "Try again",
+  "updateDisabled": "Automatic update checks are off in Settings.",
+  "updateCheckNow": "Check now"
 }
