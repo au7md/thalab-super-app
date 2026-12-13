@@ -13,6 +13,7 @@ import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/tab_back_guard.dart';
 import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
 import '../../core/ui_kit.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
@@ -134,11 +135,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
 
     final q = normalizeArabic(_query.trim());
     if (q.isNotEmpty) {
-      base = base.where((t) {
-        return normalizeArabic(c.titleOf(t)).contains(q) ||
-            normalizeArabic(t.subtitle).contains(q) ||
-            normalizeArabic(t.folder).contains(q);
-      }).toList();
+      base = base.where((t) => trackMatchesQuery(t, c.titleOf(t), q)).toList();
     }
 
     if (!keepOrder) {
@@ -156,10 +153,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           base.sort((a, b) => a.durationSeconds.compareTo(b.durationSeconds));
           break;
         case 'artist':
-          base.sort((a, b) {
-            final r = normalizeArabic(a.subtitle).compareTo(normalizeArabic(b.subtitle));
-            return r != 0 ? r : normalizeArabic(c.titleOf(a)).compareTo(normalizeArabic(c.titleOf(b)));
-          });
+          base.sort((a, b) => compareTracksByMeta(a, b, byAlbum: false, titleOf: c.titleOf));
+          break;
+        case 'album':
+          base.sort((a, b) => compareTracksByMeta(a, b, byAlbum: true, titleOf: c.titleOf));
           break;
         case 'plays':
           base.sort((a, b) => (c.playCounts[b.id] ?? 0).compareTo(c.playCounts[a.id] ?? 0));
@@ -302,14 +299,15 @@ class _MusicStudioScreenState extends State<MusicStudioScreen> with WidgetsBindi
           color: _cardBg,
           initialValue: _sort,
           onSelected: _setSort,
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'newest', child: Text('الأحدث إضافة')),
-            PopupMenuItem(value: 'oldest', child: Text('الأقدم إضافة')),
-            PopupMenuItem(value: 'name', child: Text('أبجدياً (أ - ي)')),
-            PopupMenuItem(value: 'duration', child: Text('الأطول مدة')),
-            PopupMenuItem(value: 'shortest', child: Text('الأقصر مدة')),
-            PopupMenuItem(value: 'artist', child: Text('حسب المؤدي')),
-            PopupMenuItem(value: 'plays', child: Text('الأكثر استماعاً')),
+          itemBuilder: (ctx) => [
+            const PopupMenuItem(value: 'newest', child: Text('الأحدث إضافة')),
+            const PopupMenuItem(value: 'oldest', child: Text('الأقدم إضافة')),
+            const PopupMenuItem(value: 'name', child: Text('أبجدياً (أ - ي)')),
+            const PopupMenuItem(value: 'duration', child: Text('الأطول مدة')),
+            const PopupMenuItem(value: 'shortest', child: Text('الأقصر مدة')),
+            PopupMenuItem(value: 'artist', child: Text(AppLocalizations.of(ctx).musicSortByArtist)),
+            PopupMenuItem(value: 'album', child: Text(AppLocalizations.of(ctx).musicSortByAlbum)),
+            const PopupMenuItem(value: 'plays', child: Text('الأكثر استماعاً')),
           ],
         ),
         IconButton(

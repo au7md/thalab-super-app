@@ -1096,6 +1096,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تسبيح آخر سبعة أيام، مجموع الأسبوع {total}، وأعلى يوم {best}'**
   String tasbihHistorySemantics(String total, String best);
+
+  /// No description provided for @musicArtist.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤدي'**
+  String get musicArtist;
+
+  /// No description provided for @musicAlbum.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألبوم'**
+  String get musicAlbum;
+
+  /// No description provided for @musicSortByArtist.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب المؤدي'**
+  String get musicSortByArtist;
+
+  /// No description provided for @musicSortByAlbum.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب الألبوم'**
+  String get musicSortByAlbum;
 }
 
 class _AppLocalizationsDelegate

@@ -557,4 +557,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String tasbihHistorySemantics(String total, String best) {
     return 'Tasbih over the last seven days, week total $total, best day $best';
   }
+
+  @override
+  String get musicArtist => 'Artist';
+
+  @override
+  String get musicAlbum => 'Album';
+
+  @override
+  String get musicSortByArtist => 'By artist';
+
+  @override
+  String get musicSortByAlbum => 'By album';
 }

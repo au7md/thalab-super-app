@@ -166,5 +166,9 @@
   "tasbihWeekTotal": "Week total: {total}",
   "tasbihCounterSemantics": "{phrase}, counter {count} of {target}, tap to count",
   "tasbihGoalSemantics": "Goal {count} of {target}, tap to change the goal",
-  "tasbihHistorySemantics": "Tasbih over the last seven days, week total {total}, best day {best}"
+  "tasbihHistorySemantics": "Tasbih over the last seven days, week total {total}, best day {best}",
+  "musicArtist": "Artist",
+  "musicAlbum": "Album",
+  "musicSortByArtist": "By artist",
+  "musicSortByAlbum": "By album"
 }
