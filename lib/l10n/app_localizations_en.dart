@@ -5261,4 +5261,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String navShortcutsTitle(String section) {
     return '$section shortcuts';
   }
+
+  @override
+  String get galleryThumbLoading => 'Loading thumbnail';
+
+  @override
+  String get galleryThumbUnavailable => 'Thumbnail unavailable';
 }

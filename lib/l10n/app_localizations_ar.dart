@@ -5225,4 +5225,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String navShortcutsTitle(String section) {
     return 'اختصارات $section';
   }
+
+  @override
+  String get galleryThumbLoading => 'جارٍ تحميل المصغّرة';
+
+  @override
+  String get galleryThumbUnavailable => 'المصغّرة غير متاحة';
 }

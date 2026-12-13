@@ -3304,5 +3304,7 @@
         "example": "رفيق"
       }
     }
-  }
+  },
+  "galleryThumbLoading": "جارٍ تحميل المصغّرة",
+  "galleryThumbUnavailable": "المصغّرة غير متاحة"
 }

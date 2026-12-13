@@ -2041,5 +2041,7 @@
         "example": "رفيق"
       }
     }
-  }
+  },
+  "galleryThumbLoading": "Loading thumbnail",
+  "galleryThumbUnavailable": "Thumbnail unavailable"
 }
