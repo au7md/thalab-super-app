@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'audio_channel_hub.dart';
+import 'listening_stats.dart';
 import 'music_models.dart';
 import 'playlist_logic.dart';
 
@@ -22,8 +23,10 @@ class MusicController extends ChangeNotifier {
   final AudioChannelHub _hub = AudioChannelHub.instance;
 
   // حالات عالية التكرار (لا تعيد بناء الشاشة كلها)
-  final ValueNotifier<Duration> position = ValueNotifier<Duration>(Duration.zero);
-  final ValueNotifier<Duration> duration = ValueNotifier<Duration>(Duration.zero);
+  final ValueNotifier<Duration> position =
+      ValueNotifier<Duration>(Duration.zero);
+  final ValueNotifier<Duration> duration =
+      ValueNotifier<Duration>(Duration.zero);
   final ValueNotifier<bool> playing = ValueNotifier<bool>(false);
   final ValueNotifier<int> sleepLeft = ValueNotifier<int>(0);
   final ValueNotifier<String> sleepLabel = ValueNotifier<String>('');
@@ -44,6 +47,13 @@ class MusicController extends ChangeNotifier {
   Map<String, String> customTitles = <String, String>{};
   Map<String, int> playCounts = <String, int>{};
   List<String> recentIds = <String>[];
+
+  /// وقت الاستماع المتراكم وآخر استماعة محسوبة لكل مقطع
+  /// (العدّ نفسه في [playCounts] — انظر listening_stats.dart
+  /// لتعريف الاستماعة الصادق وعتبتها).
+  Map<String, TrackListeningStat> listeningStats =
+      <String, TrackListeningStat>{};
+  final PlaySessionTracker _session = PlaySessionTracker();
   final Map<String, int> _resume = <String, int>{};
 
   // ---------------- الطابور والتشغيل ----------------
@@ -61,9 +71,11 @@ class MusicController extends ChangeNotifier {
   bool sleepAtTrackEnd = false;
   double _fadeVol = 1.0;
 
-  ThalabAudioTrack? get current =>
-      (_orderPos >= 0 && _orderPos < _order.length) ? _queue[_order[_orderPos]] : null;
-  List<ThalabAudioTrack> get queueInPlayOrder => _order.map((i) => _queue[i]).toList();
+  ThalabAudioTrack? get current => (_orderPos >= 0 && _orderPos < _order.length)
+      ? _queue[_order[_orderPos]]
+      : null;
+  List<ThalabAudioTrack> get queueInPlayOrder =>
+      _order.map((i) => _queue[i]).toList();
   int get currentOrderPos => _orderPos;
   bool get hasQueue => _queue.isNotEmpty;
 
@@ -90,12 +102,19 @@ class MusicController extends ChangeNotifier {
       if (st.processingState == ProcessingState.completed) {
         _onCompleted();
       }
-      if (!st.playing) _persistPosition();
+      if (!st.playing) {
+        _persistPosition();
+        _flushSessionSeconds(save: true);
+      }
       _pushNotification();
       notifyListeners();
     });
     player.positionStream.listen((p) {
       position.value = p;
+      if (_session.onPosition(p, playing: player.playing)) {
+        final t = current;
+        if (t != null && t.id == _session.trackId) _countPlay(t);
+      }
       if (p.inSeconds != _lastPersistSec && p.inSeconds % 5 == 0) {
         _lastPersistSec = p.inSeconds;
         _persistPosition();
@@ -111,10 +130,21 @@ class MusicController extends ChangeNotifier {
 
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    favorites = (prefs.getStringList('audio_favorite_ids') ?? <String>[]).toSet();
-    recentIds = prefs.getStringList('audio_recent_ids') ?? <String>[];
+    // قيمة مخزّنة بنوع خاطئ (نسخة مشوّهة/محرّرة يدويًا) ترمي عند
+    // القراءة المكتوبة النوع — تُعامل كغيابها ولا تُسقط القسم.
+    List<String> stringList(String key) {
+      try {
+        return prefs.getStringList(key) ?? <String>[];
+      } catch (_) {
+        return <String>[];
+      }
+    }
+
+    favorites = stringList('audio_favorite_ids').toSet();
+    recentIds = stringList('audio_recent_ids');
     shuffle = prefs.getBool('audio_shuffle') ?? false;
-    repeat = RepeatMode.values[(prefs.getInt('audio_repeat_mode') ?? 0).clamp(0, 2)];
+    repeat =
+        RepeatMode.values[(prefs.getInt('audio_repeat_mode') ?? 0).clamp(0, 2)];
     speed = prefs.getDouble('audio_speed') ?? 1.0;
 
     // فكّ متسامح: قيمة مشوّهة (نسخة معدّلة/قديمة) تُتخطى بدل ما
@@ -125,6 +155,8 @@ class MusicController extends ChangeNotifier {
     _resume
       ..clear()
       ..addAll(decodeIdCounts(prefs.getString('audio_resume_positions')));
+    listeningStats =
+        decodeListeningStats(prefs.getString(listeningStatsPrefsKey));
   }
 
   Future<void> _saveJson(String key, Object value) async {
@@ -135,7 +167,8 @@ class MusicController extends ChangeNotifier {
   // ===================================================================
   // المكتبة
   // ===================================================================
-  Future<void> loadLibrary({bool restoreLast = false, bool silent = false}) async {
+  Future<void> loadLibrary(
+      {bool restoreLast = false, bool silent = false}) async {
     if (!silent) {
       isLoading = true;
       notifyListeners();
@@ -146,7 +179,9 @@ class MusicController extends ChangeNotifier {
       if (has == false) {
         granted = await _hub.invoke<bool>('requestAudioPermission') ?? false;
       }
-    } catch (e) { debugPrint('music_controller.dart: requestAudioPermission failed: $e'); }
+    } catch (e) {
+      debugPrint('music_controller.dart: requestAudioPermission failed: $e');
+    }
     permissionDenied = !granted;
 
     final collected = <ThalabAudioTrack>[];
@@ -155,7 +190,8 @@ class MusicController extends ChangeNotifier {
 
     if (granted) {
       try {
-        final raw = await AudioChannelHub.channel.invokeMethod<List<dynamic>>('getDeviceAudios');
+        final raw = await AudioChannelHub.channel
+            .invokeMethod<List<dynamic>>('getDeviceAudios');
         for (final item in raw ?? <dynamic>[]) {
           if (item is! Map) continue;
           final path = item['path']?.toString() ?? '';
@@ -169,7 +205,8 @@ class MusicController extends ChangeNotifier {
           collected.add(ThalabAudioTrack(
             id: item['id']?.toString() ?? path,
             title: cleanAudioTitle(item['title']?.toString() ?? 'ملف صوتي'),
-            subtitle: isRec ? 'تسجيلات الثعلب' : (artist.isEmpty ? folder : artist),
+            subtitle:
+                isRec ? 'تسجيلات الثعلب' : (artist.isEmpty ? folder : artist),
             folder: folder,
             path: path,
             durationSeconds: (item['durationSec'] as num?)?.toInt() ?? 0,
@@ -229,6 +266,10 @@ class MusicController extends ChangeNotifier {
 
     collected.sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
     tracks = collected;
+    // لا تنظيف تلقائي لإحصاء مقاطع غائبة عن هذه القراءة: غياب مؤقت
+    // (بطاقة ذاكرة غير مركّبة/إذن جزئي) ليس حذفًا، ومسح الإحصاء
+    // عندها فقدان بيانات. العرض يجمع فوق مكتبة اليوم فقط، والحذف
+    // الصريح من التطبيق يطهّر إحصاء المحذوف فورًا.
     isLoading = false;
     notifyListeners();
 
@@ -249,17 +290,21 @@ class MusicController extends ChangeNotifier {
       _order = List<int>.generate(_queue.length, (i) => i);
       _orderPos = idx;
       _completionHandled = false;
+      _beginSession(_queue[idx]);
       notifyListeners();
       await player.setFilePath(_queue[idx].path);
       await player.setSpeed(speed);
       if (lastPos > 0) await player.seek(Duration(milliseconds: lastPos));
-    } catch (e) { debugPrint('music_controller.dart: restore playback state failed: $e'); }
+    } catch (e) {
+      debugPrint('music_controller.dart: restore playback state failed: $e');
+    }
   }
 
   // ===================================================================
   // التشغيل والطابور
   // ===================================================================
-  Future<void> playList(List<ThalabAudioTrack> list, int index, {bool forceShuffle = false}) async {
+  Future<void> playList(List<ThalabAudioTrack> list, int index,
+      {bool forceShuffle = false}) async {
     if (list.isEmpty) return;
     final i = index.clamp(0, list.length - 1);
     _queue = List<ThalabAudioTrack>.from(list);
@@ -278,7 +323,8 @@ class MusicController extends ChangeNotifier {
 
   Future<void> playShuffled(List<ThalabAudioTrack> list) async {
     if (list.isEmpty) return;
-    await playList(list, math.Random().nextInt(list.length), forceShuffle: true);
+    await playList(list, math.Random().nextInt(list.length),
+        forceShuffle: true);
   }
 
   void _buildShuffle(int firstQueueIndex) {
@@ -291,7 +337,8 @@ class MusicController extends ChangeNotifier {
     _orderPos = 0;
   }
 
-  Future<void> _playOrderPos(int pos, {bool autoplay = true, Duration? startAt}) async {
+  Future<void> _playOrderPos(int pos,
+      {bool autoplay = true, Duration? startAt}) async {
     if (pos < 0 || pos >= _order.length) return;
     _orderPos = pos;
     final t = _queue[_order[pos]];
@@ -309,7 +356,7 @@ class MusicController extends ChangeNotifier {
         _say('نكمل من ${fmtDurationShort(resumeAt)}');
       }
       if (autoplay) player.play();
-      _registerPlay(t);
+      _beginSession(t);
       _persistSession(t);
     } catch (_) {
       _say('تعذر تشغيل "${titleOf(t)}"');
@@ -333,6 +380,8 @@ class MusicController extends ChangeNotifier {
     } else {
       if (player.processingState == ProcessingState.completed) {
         await player.seek(Duration.zero);
+        final t = current;
+        if (t != null) _beginSession(t);
       }
       player.play();
     }
@@ -397,6 +446,10 @@ class MusicController extends ChangeNotifier {
     if (_completionHandled) return;
     _completionHandled = true;
     final t = current;
+    if (t != null && _session.trackId == t.id && _session.onCompleted()) {
+      _countPlay(t);
+    }
+    _flushSessionSeconds(save: true);
     if (t != null) {
       _resume.remove(t.id);
       _saveJson('audio_resume_positions', _resume);
@@ -410,6 +463,9 @@ class MusicController extends ChangeNotifier {
     }
     if (repeat == RepeatMode.one) {
       _completionHandled = false;
+      // إعادة المقطع جلسة جديدة: تُحسب من جديد بعد عتبتها
+      // (كانت الإعادة لا تُحسب أبدًا رغم سماعها كاملة).
+      if (t != null) _beginSession(t);
       player.seek(Duration.zero);
       player.play();
       return;
@@ -457,6 +513,7 @@ class MusicController extends ChangeNotifier {
   }
 
   Future<void> stopAndClear() async {
+    _endSession();
     cancelSleep();
     await player.stop();
     _queue = <ThalabAudioTrack>[];
@@ -494,7 +551,9 @@ class MusicController extends ChangeNotifier {
   }
 
   void removeFromQueueAt(int orderIdx) {
-    if (orderIdx < 0 || orderIdx >= _order.length || orderIdx == _orderPos) return;
+    if (orderIdx < 0 || orderIdx >= _order.length || orderIdx == _orderPos) {
+      return;
+    }
     final qIdx = _order[orderIdx];
     _queue.removeAt(qIdx);
     _order.removeAt(orderIdx);
@@ -613,11 +672,12 @@ class MusicController extends ChangeNotifier {
 
   /// مقاطع القائمة غير الموجودة في المكتبة الحالية (حُذفت من خارج
   /// التطبيق). تبقى محفوظة حتى يطلب المستخدم التنظيف صراحةً.
-  int playlistUnavailable(String name) =>
-      playlistUnavailableCount(playlists[name] ?? const <String>[], tracks.map((t) => t.id).toSet());
+  int playlistUnavailable(String name) => playlistUnavailableCount(
+      playlists[name] ?? const <String>[], tracks.map((t) => t.id).toSet());
 
   Future<int> prunePlaylist(String name) async {
-    final removed = playlistPrune(playlists, name, tracks.map((t) => t.id).toSet());
+    final removed =
+        playlistPrune(playlists, name, tracks.map((t) => t.id).toSet());
     if (removed > 0) {
       notifyListeners();
       await _saveJson('audio_custom_playlists', playlists);
@@ -627,19 +687,32 @@ class MusicController extends ChangeNotifier {
 
   List<ThalabAudioTrack> playlistTracks(String name) {
     final byId = <String, ThalabAudioTrack>{for (final t in tracks) t.id: t};
-    return (playlists[name] ?? <String>[]).map((id) => byId[id]).whereType<ThalabAudioTrack>().toList();
+    return (playlists[name] ?? <String>[])
+        .map((id) => byId[id])
+        .whereType<ThalabAudioTrack>()
+        .toList();
   }
 
-  List<ThalabAudioTrack> get favoriteTracks => tracks.where((t) => favorites.contains(t.id)).toList();
+  List<ThalabAudioTrack> get favoriteTracks =>
+      tracks.where((t) => favorites.contains(t.id)).toList();
 
   List<ThalabAudioTrack> get recentTracks {
     final byId = <String, ThalabAudioTrack>{for (final t in tracks) t.id: t};
-    return recentIds.map((id) => byId[id]).whereType<ThalabAudioTrack>().toList();
+    return recentIds
+        .map((id) => byId[id])
+        .whereType<ThalabAudioTrack>()
+        .toList();
   }
 
   List<ThalabAudioTrack> get topTracks {
     final byId = <String, ThalabAudioTrack>{for (final t in tracks) t.id: t};
-    return topPlayedIds(playCounts, recentIds).map((id) => byId[id]).whereType<ThalabAudioTrack>().toList();
+    return mostPlayedIds(
+      libraryIds: byId.keys,
+      playCounts: playCounts,
+      stats: listeningStats,
+      titleOf: (id) => titleOf(byId[id]!),
+      limit: 50,
+    ).map((id) => byId[id]!).toList();
   }
 
   /// قائمة ذكية: أحدث ما أُضيف للمكتبة (حتى 50).
@@ -683,7 +756,9 @@ class MusicController extends ChangeNotifier {
           final f = File(t.path);
           if (await f.exists()) await f.delete();
           deletedIds.add(t.id);
-        } catch (e) { debugPrint('music_controller.dart: delete recording file failed: $e'); }
+        } catch (e) {
+          debugPrint('music_controller.dart: delete recording file failed: $e');
+        }
       } else {
         deviceIds.add(t.id);
         devicePaths.add(t.path);
@@ -700,7 +775,9 @@ class MusicController extends ChangeNotifier {
         if (removed != null) {
           deletedIds.addAll(removed.map((e) => e.toString()));
         }
-      } catch (e) { debugPrint('music_controller.dart: delete device recording failed: $e'); }
+      } catch (e) {
+        debugPrint('music_controller.dart: delete device recording failed: $e');
+      }
     }
     if (deletedIds.isEmpty) return 0;
 
@@ -709,7 +786,13 @@ class MusicController extends ChangeNotifier {
       await _hub.invoke<bool>('hideMediaNotification');
     }
     _purgeFromQueue(deletedIds);
+    if (cur != null && deletedIds.contains(cur.id)) _endSession();
     favorites.removeAll(deletedIds);
+    for (final id in deletedIds) {
+      playCounts.remove(id);
+      listeningStats.remove(id);
+    }
+    recentIds.removeWhere(deletedIds.contains);
     for (final l in playlists.values) {
       l.removeWhere(deletedIds.contains);
     }
@@ -726,6 +809,7 @@ class MusicController extends ChangeNotifier {
     await _saveJson('audio_play_counts', playCounts);
     await _saveJson('audio_custom_titles', customTitles);
     await _saveJson('audio_resume_positions', _resume);
+    await _saveListeningStats();
     await loadLibrary(silent: true);
     return deletedIds.length;
   }
@@ -734,7 +818,8 @@ class MusicController extends ChangeNotifier {
     var n = 0;
     for (final t in list) {
       try {
-        final out = await AudioChannelHub.channel.invokeMethod<String>('exportToMusicFolder', <String, dynamic>{
+        final out = await AudioChannelHub.channel
+                .invokeMethod<String>('exportToMusicFolder', <String, dynamic>{
               'srcPath': t.path,
               'title': AudioStudioUtils.safeFileName(titleOf(t)),
               'subFolder': 'Thalab Recordings',
@@ -811,11 +896,88 @@ class MusicController extends ChangeNotifier {
   // ===================================================================
   // إحصاءات واستكمال وإشعار
   // ===================================================================
-  void _registerPlay(ThalabAudioTrack t) {
+  /// بلوغ عتبة الاستماع الفعلي في جلسة: هنا فقط تُحسب الاستماعة
+  /// ويدخل المقطع «آخر ما استمعت إليه» ويُختم وقت آخر استماعة.
+  void _countPlay(ThalabAudioTrack t) {
     playCounts[t.id] = (playCounts[t.id] ?? 0) + 1;
     recentIds = recentPush(recentIds, t.id);
+    final prev = listeningStats[t.id] ?? const TrackListeningStat();
+    listeningStats[t.id] = prev.copyWith(
+      lastPlayedMs: DateTime.now().millisecondsSinceEpoch,
+    );
     _saveJson('audio_play_counts', playCounts);
-    SharedPreferences.getInstance().then((p) => p.setStringList('audio_recent_ids', recentIds));
+    _saveListeningStats();
+    SharedPreferences.getInstance()
+        .then((p) => p.setStringList('audio_recent_ids', recentIds));
+    notifyListeners();
+  }
+
+  void _beginSession(ThalabAudioTrack t) {
+    final leftover = _session.begin(t.id, t.durationSeconds);
+    if (leftover != null) _addListenedSeconds(leftover.id, leftover.seconds);
+  }
+
+  void _endSession() {
+    final done = _session.end();
+    if (done != null) _addListenedSeconds(done.id, done.seconds);
+    _saveListeningStats();
+  }
+
+  /// تفريغ تراكم الجلسة الجارية إلى إجمالي المقطع دون إنهائها
+  /// (عند الإيقاف المؤقت/الاكتمال) حتى لا يضيع وقت سُمع فعلًا
+  /// لو أُغلق التطبيق بعدها.
+  void _flushSessionSeconds({bool save = false}) {
+    final drained = _session.drain();
+    if (drained == null) return;
+    _addListenedSeconds(drained.id, drained.seconds);
+    if (save) _saveListeningStats();
+  }
+
+  void _addListenedSeconds(String id, double seconds) {
+    if (seconds <= 0) return;
+    final prev = listeningStats[id] ?? const TrackListeningStat();
+    listeningStats[id] =
+        prev.copyWith(listenedSeconds: prev.listenedSeconds + seconds);
+  }
+
+  Future<void> _saveListeningStats() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+        listeningStatsPrefsKey, encodeListeningStats(listeningStats));
+  }
+
+  // ---- واجهة الإحصاءات للعرض ----
+  ListeningSummary get listeningSummary => summarizeListening(
+        libraryIds: tracks.map((t) => t.id),
+        playCounts: playCounts,
+        stats: listeningStats,
+      );
+
+  double listenedSecondsOf(ThalabAudioTrack t) =>
+      listeningStats[t.id]?.listenedSeconds ?? 0;
+
+  int? lastPlayedMsOf(ThalabAudioTrack t) {
+    final ms = listeningStats[t.id]?.lastPlayedMs ?? 0;
+    return ms > 0 ? ms : null;
+  }
+
+  /// مسح كل إحصاءات الاستماع (عدّات ووقت وحديثة) بطلب صريح —
+  /// بيانات على الجهاز يملكها المستخدم وحده.
+  Future<void> clearListeningStats() async {
+    // جلسة جارية تبدأ من الصفر بعد المسح حتى لا يعيد تفريغها
+    // زرع وقت ما قبل المسح.
+    final cur = current;
+    if (cur != null && _session.active) {
+      _session.begin(cur.id, cur.durationSeconds);
+    }
+    playCounts = <String, int>{};
+    recentIds = <String>[];
+    listeningStats = <String, TrackListeningStat>{};
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('audio_play_counts');
+    await prefs.remove('audio_recent_ids');
+    await prefs.remove(listeningStatsPrefsKey);
   }
 
   Future<void> _persistSession(ThalabAudioTrack t) async {

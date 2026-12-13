@@ -14,6 +14,7 @@ import '../../l10n/app_localizations.dart';
 import 'audio_trimmer_screen.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
+import 'music_stats_view.dart';
 
 RoundedRectangleBorder _sheetShape([double r = 28]) =>
     RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(r)));
@@ -255,7 +256,12 @@ Future<void> showTrackInfo(BuildContext context, ThalabAudioTrack t) {
     ['المجلد', t.folder],
     ['المصدر', t.sourceType == 'device' ? 'مكتبة الجهاز' : (t.sourceType == 'recording' ? 'تسجيل الثعلب' : 'مستخرج من فيديو')],
     ['أُضيف في', '${added.year}/${two(added.month)}/${two(added.day)}'],
-    ['مرات التشغيل', '$plays'],
+    [l10n.musicStatsTotalPlays, l10n.musicStatsPlayCount(plays)],
+    [
+      l10n.musicStatsListenedTime,
+      formatListenedDuration(l10n, c.listenedSecondsOf(t))
+    ],
+    [l10n.musicStatsLastPlayed, formatLastPlayed(l10n, c.lastPlayedMsOf(t))],
     ['المكان', t.path],
   ];
   return showModalBottomSheet<void>(
