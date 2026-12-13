@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import 'adhan_sounds.dart';
 import 'locale_controller.dart';
 import 'hijri_personal.dart';
+import 'prayer_journal.dart';
 import 'prayer_calc.dart';
 
 /// نصوص الإشعارات بلغة الواجهة المحفوظة (الخدمة بلا BuildContext)؛
@@ -739,6 +740,44 @@ class RafiqNotificationsService {
 
     // الأذان يُجدوَل عبر النظام الأصلي (يحترم وضع الصامت)
     await _nativeSchedule(nativeEntries);
+
+    // تذكير «سجلّ صلاتي» اللطيف (R1): اختياري بعد الأذان على قناة
+    // الصلوات نفسها، ويُلغى لأي صلاة سجّلها المستخدم في يومها.
+    // إعادة المزامنة بعد كل تسجيل تجعل الإلغاء فعليًا لا وعدًا.
+    final journalRemind =
+        prefs.getInt(PrayerJournalStore.remindMinutesKey) ?? 0;
+    if (journalRemind > 0) {
+      final journal =
+          PrayerJournal.decode(prefs.getString(PrayerJournalStore.prefsKey));
+      final names = <String, String>{
+        'fajr': _l10n.prayerFajr,
+        'dhuhr': _l10n.prayerDhuhr,
+        'asr': _l10n.prayerAsr,
+        'maghrib': _l10n.prayerMaghrib,
+        'isha': _l10n.prayerIsha,
+      };
+      final plan = prayerJournalReminderPlan(
+        journal: journal,
+        remindMinutes: journalRemind,
+        now: now,
+        daysAhead: _daysAhead,
+        prayerTimesOf: (day) {
+          final pt = PrayerTimes(coords, DateComponents.from(day), params);
+          return [pt.fajr, pt.dhuhr, pt.asr, pt.maghrib, pt.isha];
+        },
+      );
+      for (final reminder in plan) {
+        await _schedule(
+          id: idCounter++,
+          title:
+              _l10n.notifPrayerJournalTitle(names[reminder.prayerKey] ?? ''),
+          body: _l10n.notifPrayerJournalBody(userName),
+          when: _toTz(reminder.notifyAt),
+          channelId: 'rafiq_prayers_$_cv',
+          channelName: _l10n.notifChannelPrayersName,
+        );
+      }
+    }
 
     // ---- التذكيرات اليومية (تتكرر كل يوم عبر matchDateTimeComponents) ----
     if (prefs.getBool('notif_azkar_morning') ?? true) {

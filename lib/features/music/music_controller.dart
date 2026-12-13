@@ -13,6 +13,7 @@ import '../../l10n/app_localizations.dart';
 import 'audio_channel_hub.dart';
 import 'eq_logic.dart';
 import 'library_radio.dart';
+import 'long_audio_shelf.dart';
 import 'listening_stats.dart';
 import 'lyrics_logic.dart';
 import 'm3u_playlist.dart';
@@ -84,6 +85,10 @@ class MusicController extends ChangeNotifier {
   /// محطات «محطة مكتبتي» المحفوظة: قواعد قابلة لإعادة التوليد
   /// (وضع + خلط) بلا معرّفات مقاطع — انظر library_radio.dart.
   List<LibraryRadioStation> radioStations = <LibraryRadioStation>[];
+
+  /// عناصر «رفّ الصوتيات الطويلة» (Mu2): مواضع وعلامات وسرعات
+  /// بمفاتيح اسم/مدة — انظر long_audio_shelf.dart لقرار النسخة.
+  List<LongShelfItem> longShelf = <LongShelfItem>[];
 
   /// وقت الاستماع المتراكم وآخر استماعة محسوبة لكل مقطع
   /// (العدّ نفسه في [playCounts] — انظر listening_stats.dart
@@ -204,6 +209,7 @@ class MusicController extends ChangeNotifier {
 
     radioStations =
         decodeLibraryRadioStations(stringOrNull(libraryRadioStationsPrefsKey));
+    longShelf = decodeLongShelf(stringOrNull(longShelfPrefsKey));
     lyrics = decodeLyricsStore(stringOrNull(lyricsPrefsKey));
     eqSettings = decodeEqSettings(stringOrNull(eqPrefsKey));
     _hookEqRestore();
@@ -510,7 +516,9 @@ class MusicController extends ChangeNotifier {
   /// حتى لا يعيد المشغّل خلط طابور رآه المستخدم مرتبًا، فيكذب
   /// العرض. خلط المحطة نفسه يحدث عند التوليد قبل العرض.
   Future<void> playList(List<ThalabAudioTrack> list, int index,
-      {bool forceShuffle = false, bool exactOrder = false}) async {
+      {bool forceShuffle = false,
+      bool exactOrder = false,
+      Duration? startAt}) async {
     if (list.isEmpty) return;
     final i = index.clamp(0, list.length - 1);
     _queue = List<ThalabAudioTrack>.from(list);
@@ -528,7 +536,7 @@ class MusicController extends ChangeNotifier {
       _order = List<int>.generate(_queue.length, (k) => k);
       _orderPos = i;
     }
-    await _playOrderPos(_orderPos);
+    await _playOrderPos(_orderPos, startAt: startAt);
   }
 
   Future<void> playShuffled(List<ThalabAudioTrack> list) async {
@@ -663,6 +671,15 @@ class MusicController extends ChangeNotifier {
     if (t != null) {
       _resume.remove(t.id);
       _saveJson('audio_resume_positions', _resume);
+      // إنهاء عنصر رف يعلّمه منتهيًا بموضعه الأخير لا يصفّره:
+      // «من البداية» قرار صريح في الرف، لا أثر جانبي للإنهاء.
+      final shelfItem = longShelfItemForTrack(t);
+      if (shelfItem != null && repeat != RepeatMode.one) {
+        _updateLongShelfItem(shelfItem.copyWith(
+          positionSeconds: t.durationSeconds,
+          lastPlayedMs: DateTime.now().millisecondsSinceEpoch,
+        ));
+      }
     }
     if (sleepAtTrackEnd) {
       cancelSleep();
@@ -989,6 +1006,118 @@ class MusicController extends ChangeNotifier {
     }
   }
 
+  // ===================================================================
+  // رفّ الصوتيات الطويلة (Mu2)
+  // ===================================================================
+  LongShelfItem? longShelfItemForTrack(ThalabAudioTrack track) {
+    final key = longShelfKeyOf(titleOf(track), track.durationSeconds);
+    for (final item in longShelf) {
+      if (item.key == key) return item;
+    }
+    return null;
+  }
+
+  bool isOnLongShelf(ThalabAudioTrack track) =>
+      longShelfItemForTrack(track) != null;
+
+  /// إضافة مقطع للرف؛ false إن كان عليه أصلًا أو بلغ السقف —
+  /// لا تصفير لموضع عنصر موجود بإعادة إضافته.
+  Future<bool> addToLongShelf(ThalabAudioTrack track) async {
+    if (isOnLongShelf(track) || longShelf.length >= longShelfCap) {
+      return false;
+    }
+    longShelf = <LongShelfItem>[
+      ...longShelf,
+      LongShelfItem.fromTrack(
+        track,
+        displayTitle: titleOf(track),
+        nowMs: DateTime.now().millisecondsSinceEpoch,
+      ),
+    ];
+    notifyListeners();
+    await _saveLongShelf();
+    return true;
+  }
+
+  Future<void> removeFromLongShelf(String key) async {
+    longShelf = longShelf.where((item) => item.key != key).toList();
+    notifyListeners();
+    await _saveLongShelf();
+  }
+
+  void _updateLongShelfItem(LongShelfItem updated) {
+    longShelf = <LongShelfItem>[
+      for (final item in longShelf) item.key == updated.key ? updated : item,
+    ];
+    notifyListeners();
+    _saveLongShelf();
+  }
+
+  Future<void> _saveLongShelf() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (longShelf.isEmpty) {
+      await prefs.remove(longShelfPrefsKey);
+    } else {
+      await prefs.setString(longShelfPrefsKey, encodeLongShelf(longShelf));
+    }
+  }
+
+  /// تشغيل عنصر رف من موضعه (أو من علامة/البداية) بسرعته هو:
+  /// السرعة تُضبط قبل التشغيل وتُحفظ كسرعة المشغّل الحالية حتى
+  /// لا يكذب مؤشر السرعة في المشغّل الكامل.
+  Future<bool> playLongShelfItem(
+    LongShelfItem item, {
+    int? fromSeconds,
+  }) async {
+    final track = resolveLongShelfTrack(item, tracks, titleOf: titleOf);
+    if (track == null) return false;
+    await setSpeed(item.speed);
+    final start = fromSeconds ?? item.positionSeconds;
+    await playList(
+      <ThalabAudioTrack>[track],
+      0,
+      exactOrder: true,
+      startAt: start > 0 ? Duration(seconds: start) : Duration.zero,
+    );
+    return true;
+  }
+
+  Future<void> setLongShelfSpeed(LongShelfItem item, double speed) async {
+    _updateLongShelfItem(item.copyWith(speed: speed));
+    // العنصر الجاري تشغيله تتغير سرعته فورًا لا عند التشغيل القادم.
+    final playing = current;
+    if (playing != null && longShelfItemForTrack(playing)?.key == item.key) {
+      await setSpeed(speed);
+    }
+  }
+
+  /// علامة عند موضع التشغيل الحالي لعنصر الرف الجاري؛ null إن لم
+  /// يكن هذا العنصر هو الجاري — لا علامة بموضع مخترع.
+  Future<LongShelfBookmark?> addLongShelfBookmarkHere(
+    LongShelfItem item,
+    String note,
+  ) async {
+    final playing = current;
+    if (playing == null ||
+        longShelfItemForTrack(playing)?.key != item.key) {
+      return null;
+    }
+    final seconds = position.value.inSeconds;
+    final updated = item.withBookmark(seconds, note);
+    _updateLongShelfItem(updated);
+    for (final bookmark in updated.bookmarks) {
+      if (bookmark.positionSeconds == seconds) return bookmark;
+    }
+    return null;
+  }
+
+  Future<void> deleteLongShelfBookmark(
+    LongShelfItem item,
+    int positionSeconds,
+  ) async {
+    _updateLongShelfItem(item.withoutBookmark(positionSeconds));
+  }
+
   List<ThalabAudioTrack> get favoriteTracks =>
       tracks.where((t) => favorites.contains(t.id)).toList();
 
@@ -1295,6 +1424,15 @@ class MusicController extends ChangeNotifier {
     if (t.durationSeconds >= 480 && ms > 0) {
       _resume[t.id] = ms;
       await prefs.setString('audio_resume_positions', jsonEncode(_resume));
+    }
+    // موضع عنصر الرف يتبع التشغيل نفسه أينما بدأ (من الرف أو من
+    // المكتبة)، فلا يكذب «استكمل من» بعد جلسة خارج الرف.
+    final shelfItem = longShelfItemForTrack(t);
+    if (shelfItem != null && ms > 0) {
+      _updateLongShelfItem(shelfItem.copyWith(
+        positionSeconds: ms ~/ 1000,
+        lastPlayedMs: DateTime.now().millisecondsSinceEpoch,
+      ));
     }
   }
 

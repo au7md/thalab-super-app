@@ -13,6 +13,8 @@ import '../media/gallery_screen.dart';
 import '../music/music_studio_screen.dart';
 import '../rafiq/hifz_screen.dart';
 import '../rafiq/hijri_personal_screen.dart';
+import '../rafiq/prayer_journal_screen.dart';
+import '../rafiq/travel_companion_screen.dart';
 import 'system/report_problem.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/qr_reader_screen.dart';
@@ -103,6 +105,10 @@ class MoreTool {
         'hifz' => l10n.moreToolHifzTitle,
         'hijri_personal' => l10n.moreToolHijriPersonalTitle,
         'collage' => l10n.moreToolCollageTitle,
+        'prayer_journal' => l10n.moreToolPrayerJournalTitle,
+        'long_shelf' => l10n.moreToolLongShelfTitle,
+        'compare_cull' => l10n.moreToolCompareCullTitle,
+        'travel' => l10n.moreToolTravelTitle,
         _ => id,
       };
 
@@ -141,6 +147,10 @@ class MoreTool {
         'hifz' => l10n.moreToolHifzSubtitle,
         'hijri_personal' => l10n.moreToolHijriPersonalSubtitle,
         'collage' => l10n.moreToolCollageSubtitle,
+        'prayer_journal' => l10n.moreToolPrayerJournalSubtitle,
+        'long_shelf' => l10n.moreToolLongShelfSubtitle,
+        'compare_cull' => l10n.moreToolCompareCullSubtitle,
+        'travel' => l10n.moreToolTravelSubtitle,
         _ => '',
       };
 
@@ -696,6 +706,81 @@ class MoreRegistry {
       ],
       // اللوحة تبدأ من تحديد المعرض؛ المدخل يفتح الصور مباشرة.
       open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 1)),
+    ),
+    MoreTool(
+      id: 'prayer_journal',
+      icon: Icons.fact_check_rounded,
+      color: const Color(0xFF0F766E),
+      category: MoreCategory.faith,
+      keywords: const [
+        'سجل صلاتي',
+        'صلاة',
+        'قضاء',
+        'تسجيل الصلاة',
+        'prayer journal',
+        'prayer log',
+        'prayer tracker',
+        'makeup prayer'
+      ],
+      open: (c) => _push(c, const PrayerJournalScreen()),
+    ),
+    MoreTool(
+      id: 'long_shelf',
+      icon: Icons.headphones_rounded,
+      color: const Color(0xFF7C3AED),
+      category: MoreCategory.tools,
+      keywords: const [
+        'رف الصوتيات',
+        'دروس',
+        'كتاب صوتي',
+        'بودكاست',
+        'استكمال',
+        'علامات استماع',
+        'long audio',
+        'audiobook',
+        'podcast',
+        'lessons',
+        'resume',
+        'bookmarks'
+      ],
+      open: (c) => _push(c,
+          const MusicStudioScreen(initialTabIndex: 3, initialSmart: 'shelf')),
+    ),
+    MoreTool(
+      id: 'compare_cull',
+      icon: Icons.compare_rounded,
+      color: const Color(0xFF0369A1),
+      category: MoreCategory.tools,
+      keywords: const [
+        'قارن',
+        'مقارنة صور',
+        'فرز صور',
+        'تنظيف المعرض',
+        'compare photos',
+        'cull',
+        'side by side',
+        'clean gallery'
+      ],
+      // المقارنة تبدأ من تحديد المعرض؛ المدخل يفتح الصور مباشرة.
+      open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 1)),
+    ),
+    MoreTool(
+      id: 'travel',
+      icon: Icons.flight_rounded,
+      color: const Color(0xFF0369A1),
+      category: MoreCategory.faith,
+      keywords: const [
+        'سفر',
+        'رحلة',
+        'رفيق السفر',
+        'مواقيت السفر',
+        'محطات',
+        'travel',
+        'trip',
+        'journey',
+        'travel prayer times'
+      ],
+      open: (c) => _push(c, const TravelCompanionScreen()),
     ),
   ];
 

@@ -21,6 +21,8 @@ class _RafiqTabState extends State<RafiqTab> {
   int _hifzDueCount = 0;
   int _hifzTotalCount = 0;
   String _hijriPersonalNext = '';
+  int _prayerJournalToday = 0;
+  String _travelNextStop = '';
 
   @override
   void initState() {
@@ -151,6 +153,12 @@ class _RafiqTabState extends State<RafiqTab> {
         }
       }
       _hijriPersonalNext = nearestTitle;
+      _prayerJournalToday =
+          PrayerJournal.decode(prefs.getString(PrayerJournalStore.prefsKey))
+              .markedCountOn(DateTime.now());
+      final trips = TravelStore.decode(prefs.getString(TravelStore.prefsKey));
+      _travelNextStop =
+          trips.isEmpty ? '' : (trips.first.activeStop?.label ?? '');
       _hijriOffset = prefs.getInt('hijri_day_offset') ?? 0;
       _locationName = locLabel;
       _prayerTimes = pt;
@@ -646,6 +654,30 @@ class _RafiqTabState extends State<RafiqTab> {
         icon: Icons.event_rounded,
         color: const Color(0xFF0F766E),
         onTap: () => _open(const HijriPersonalScreen()),
+      ),
+      // «سجلّ صلاتي» (R1): عدّاد ما سجّله اليوم فعلًا من الخمس.
+      _RafiqGridTile(
+        index: 9,
+        title: l10n.rafiqHomeTilePrayerJournal,
+        value: '$_prayerJournalToday/5',
+        subtitle: _prayerJournalToday == 0
+            ? l10n.rafiqHomePrayerJournalStart
+            : l10n.rafiqHomePrayerJournalToday,
+        icon: Icons.fact_check_rounded,
+        color: const Color(0xFF0F766E),
+        onTap: () => _open(const PrayerJournalScreen()),
+      ),
+      // «رفيق السفر» (R3): المحطة النشطة لأول رحلة كما اختارها.
+      _RafiqGridTile(
+        index: 10,
+        title: l10n.rafiqHomeTileTravel,
+        value: _travelNextStop.isEmpty ? '—' : _travelNextStop,
+        subtitle: _travelNextStop.isEmpty
+            ? l10n.rafiqHomeTravelNone
+            : l10n.travelActiveStop,
+        icon: Icons.flight_rounded,
+        color: const Color(0xFF0369A1),
+        onTap: () => _open(const TravelCompanionScreen()),
       ),
     ];
 

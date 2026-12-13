@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
+import 'prayer_journal_screen.dart';
 import 'prayer_location_sheet.dart';
 import 'prayer_times_ui.dart';
 
@@ -326,6 +327,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       appBar: AppBar(
         title: Text(l10n.prayerTimesTitle),
         actions: [
+          IconButton(
+            tooltip: l10n.prayerJournalOpenTooltip,
+            icon: Icon(Icons.fact_check_rounded,
+                color: ThalabTheme.foxOrange),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => const PrayerJournalScreen()),
+            ),
+          ),
           IconButton(
             tooltip: l10n.prayerNotificationsHubTooltip,
             icon: Icon(Icons.notifications_active_rounded,

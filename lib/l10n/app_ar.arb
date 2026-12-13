@@ -6655,5 +6655,589 @@
         "type": "String"
       }
     }
-  }
+  },
+  "profileAvatarClassic": "الثعلب القيادي",
+  "profileAvatarScholar": "ثعلب الدراسة",
+  "profileAvatarSpiritual": "رفيق الطاعة",
+  "profileAvatarCreative": "المبدع الرقمي",
+  "profileAvatarExplorer": "المستكشف",
+  "profileSaved": "تم حفظ ملفك الشخصي وتحديث الهوية ✓",
+  "profileShareCard": "🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: {name} ({rank})\n⭐ المستوى: {level} ({xp} XP)\n🔥 سلسلة الالتزام: {streak} يوم متتالي\n⏱️ إجمالي التركيز: {focusMinutes} دقيقة ({sessions} جلسة)\n📖 الختمة المباركة: {khatmah} / 604 صفحة ({khatmahPct}%)\n🏆 الأوسمة المفتوحة: {unlocked} من {total}\n",
+  "@profileShareCard": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "String"
+      },
+      "level": {
+        "type": "int"
+      },
+      "xp": {
+        "type": "int"
+      },
+      "streak": {
+        "type": "int"
+      },
+      "focusMinutes": {
+        "type": "int"
+      },
+      "sessions": {
+        "type": "int"
+      },
+      "khatmah": {
+        "type": "int"
+      },
+      "khatmahPct": {
+        "type": "int"
+      },
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "profileShareSubject": "إنجازي في تطبيق الثعلب",
+  "profileTitle": "الملف الشخصي والهوية",
+  "profileEditTooltip": "تعديل الملف",
+  "profileShareCardTooltip": "مشاركة بطاقة الإنجاز",
+  "profileAddName": "أضف اسمك",
+  "profileStreakDays": "{days} يوم",
+  "@profileStreakDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLevelRank": "المستوى {level} • {rank}",
+  "@profileLevelRank": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "String"
+      }
+    }
+  },
+  "profileNoMotto": "بدون شعار بعد",
+  "profileXpPoints": "نقاط الخبرة: {xp} XP",
+  "@profileXpPoints": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      }
+    }
+  },
+  "profileXpToNext": "متبقي {xp} XP للمستوى {level}",
+  "@profileXpToNext": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "profileYourName": "اسمك",
+  "profilePersonalName": "الاسم الشخصي",
+  "profileNameHint": "اتركه فارغًا لو لا تريد اسمًا",
+  "profileShortcutIndicators": "المؤشرات",
+  "profileShortcutBadges": "الأوسمة",
+  "profileShortcutCustomize": "التخصيص",
+  "profileShareCardAction": "مشاركة البطاقة",
+  "profileLiveIndicators": "مؤشرات الإنجاز الحية",
+  "profileKhatmahLabel": "الختمة",
+  "profileHabitsLabel": "العادات",
+  "profileFocusToday": "تركيز اليوم",
+  "profileFocusTodayValue": "{done}/{goal} د",
+  "@profileFocusTodayValue": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "profileFocusSessionsDone": "جلسات التركيز المكتملة:",
+  "profileSessionsCount": "{count} جلسة",
+  "@profileSessionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileBadgesOpen": "الأوسمة والشارات المفتوحة:",
+  "profileBadgesCount": "{unlocked} / {total} وسام",
+  "@profileBadgesCount": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "profileYourBadges": "🏆 أوسمتك ({unlocked}/{total})",
+  "@profileYourBadges": {
+    "placeholders": {
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "profileBadgeSemantics": "{icon} {title}: {desc} {state}",
+  "@profileBadgeSemantics": {
+    "placeholders": {
+      "icon": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      },
+      "desc": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "profileBadgeUnlockedState": "(مفتوح ✓)",
+  "profileBadgeLockedState": "(مقفل 🔒)",
+  "profileBadgeUnlocked": "مفتوح",
+  "profileBadgeLocked": "مقفل",
+  "profileChooseAvatar": "اختر شخصية الثعلب المعبرة عنك",
+  "profileMottoAndGoal": "الشعار والهدف اليومي",
+  "profileMottoLabel": "شعارك التحفيزي",
+  "profileGender": "الجنس",
+  "profileMale": "ذكر",
+  "profileFemale": "أنثى",
+  "profileFocusGoal": "هدف التركيز المستهدف:",
+  "profileFocusGoalMinutes": "{minutes} دقيقة",
+  "@profileFocusGoalMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "profileSaveChanges": "حفظ التغييرات الجديدة",
+  "licensesFontAmiri": "خط Amiri",
+  "licensesFontAmiriQuran": "خط Amiri Quran",
+  "licensesFontReadex": "خط Readex Pro",
+  "licensesQuranTextTitle": "نص القرآن الكريم",
+  "licensesQuranTextBody": "نص الآيات وبيانات السور والصفحات والأجزاء محزومة داخل التطبيق وتعمل بدون إنترنت، عبر حزمة quran الإصدار 1.3.3 من pub.dev (المشروع: github.com/aqeelshamz/quran، ورخصة الحزمة MIT).\nالحزمة لا توثّق مصدر نصّها الأصلي، لذلك لا ينسب التطبيق النص إلى طبعة أو جهة بعينها. صور صفحات المصحف المصوّرة منفصلة عن هذا النص ومذكور إسنادها في إدخال «صور صفحات المصحف».",
+  "licensesMushafImagesTitle": "صور صفحات المصحف",
+  "licensesMushafImagesBody": "حقوق الرسم لمجمع الملك فهد، ومساهمة quran.ws مرخّصة برخصة المشاع الإبداعي CC BY 4.0 (نسب المصنّف 4.0 دولي).\nنص الرخصة: https://creativecommons.org/licenses/by/4.0/\nتفاصيل الإسناد في ملف NOTICE بمستودع thalab-legal.",
+  "licensesAdhanTitle": "تسجيلات الأذان",
+  "licensesAdhanBody": "تسجيلات الأذان بأصوات: أذان الحرم المكي (مدمج في التطبيق)، والشيخ نور الدين المغربي، والشيخ عبد الباسط عبد الصمد، والشيخ مصطفى إسماعيل، وأذان الفجر — الكويت، والشيخ مشاري العفاسي، والشيخ ناصر القطامي، وأذان الفجر — مصر، والشيخ حمد الدغريري، والشيخ حمزة المجالي. التسجيلات غير المدمجة تُنزَّل عند الطلب من مستودع المشروع.\nحقوق هذه التسجيلات غير موثّقة في مستودع المشروع: لا نص رخصة ولا إذن موثّق، وحقوق الصور المضمّنة داخل بعض ملفاتها غير موثّقة كذلك، والتفاصيل في ملف NOTICE.md بالمستودع.",
+  "licensesAmbienceTitle": "أصوات الأجواء",
+  "licensesAmbienceBody": "أصوات الأجواء في مؤقّت التركيز (مطر هادئ، غابة، موقد دافئ) تُبث من شبكة Pixabay (cdn.pixabay.com).\nحقوق هذه الأصوات غير موثّقة في مستودع المشروع: لا مؤلف ولا نص رخصة مسجّل، وهي تُبث عند التشغيل ولا تُحزم في التطبيق، والتفاصيل في ملف NOTICE.md بالمستودع.",
+  "licensesAdhkarTitle": "الأذكار والأدعية",
+  "licensesAdhkarBody": "مرجع كل ذكر مذكور معه داخل التطبيق.",
+  "licensesLegalese": "جميع الحقوق محفوظة للمطوّر، عدا ما تخصّه تراخيص الطرف الثالث أدناه.",
+  "backupLastInfo": "آخر نسخة: {time}  •  {size} كيلوبايت",
+  "@backupLastInfo": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "backupShareSubject": "نسخة احتياطية - تطبيق الثعلب",
+  "backupCopied": "تم نسخ البيانات للحافظة ✓ (تُمسح تلقائيًا بعد دقيقتين)",
+  "backupCreateFailed": "تعذر إنشاء النسخة: {error}",
+  "@backupCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSummaryHabits": "العادات",
+  "backupSummarySubjects": "المواد",
+  "backupRestoreAction": "استعادة",
+  "backupPasteFirst": "الصق محتوى ملف النسخة الاحتياطية أولاً",
+  "backupNotThalab": "هذا الملف ليس نسخة احتياطية من تطبيق الثعلب",
+  "backupRestoreTitle": "استعادة النسخة؟",
+  "backupRestoreBody": "ستُستبدل بياناتك الحالية بالنسخة:\n{summary}\n\nلا يمكن التراجع.",
+  "@backupRestoreBody": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestored": "تمت استعادة البيانات ✓",
+  "backupRestoreFailed": "فشلت الاستعادة، تأكد من محتوى الملف",
+  "backupTitle": "النسخ الاحتياطي",
+  "backupDataSafe": "بياناتك في أمان",
+  "backupNoneThisSession": "لم تُنشأ نسخة في هذه الجلسة بعد",
+  "backupIncludes": "يشمل: الملف الشخصي، الإحصائيات، العادات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل الخزنة (الملاحظات والحسابات والكبسولات): هي مشفّرة برقمك السري، والنسخة ملف نصي عادي. لو تحتاجها احتفظ بها داخل التطبيق.",
+  "backupUnencryptedWarning": "\nتنبيه: النسخة غير مشفّرة، وقد تشمل موقعك المحفوظ وتاريخ ميلادك إن أدخلته. احفظها في مكان آمن ولا تشاركها إلا مع نفسك.",
+  "backupShareFile": "مشاركة ملف",
+  "backupCopyToClipboard": "نسخ للحافظة",
+  "backupRestoreSection": "استعادة نسخة",
+  "backupRestoreHint": "افتح ملف النسخة (JSON) في أي محرر نصوص، انسخ محتواه، والصقه هنا.",
+  "backupRestoreData": "استعادة البيانات",
+  "backupCryptoOutOfRange": "خارج الحدود",
+  "releaseNote111Split": "نسخة مقسومة حسب نوع المعالج، فحجم التحميل أصغر لكل جهاز.",
+  "releaseNote111Size": "تقليل حجم التطبيق بـR8 وتقليص الموارد.",
+  "releaseNote111ErrorLog": "سجل أخطاء محلي تقدر تشوفه وتبعته بنفسك.",
+  "releaseNote111Font": "تحسين عرض النصوص لما تكبّر خط الموبايل.",
+  "releaseNote110First": "أول إصدار رسمي: مواقيت الصلاة والأذان، المصحف، الأذكار، القبلة، التقويم الهجري.",
+  "releaseNote110Gallery": "المعرض والصوتيات وأدوات يومية.",
+  "releaseNote110Vault": "الخزنة الموحّدة برقم سري واحد وبصمة.",
+  "moreToolPrayerJournalTitle": "سجلّ صلاتي",
+  "moreToolPrayerJournalSubtitle": "سجّل صلواتك بهدوء وراجع أسبوعك",
+  "rafiqHomeTilePrayerJournal": "سجلّ صلاتي",
+  "rafiqHomePrayerJournalToday": "سجّلت اليوم",
+  "rafiqHomePrayerJournalStart": "ابدأ التسجيل",
+  "prayerJournalTitle": "سجلّ صلاتي",
+  "prayerJournalSubtitle": "تسجيلك لنفسك فقط — بلا أحكام ولا نقاط",
+  "prayerJournalMarkOnTime": "في وقتها",
+  "prayerJournalMarkLate": "متأخرة",
+  "prayerJournalMarkMakeup": "قضاء",
+  "prayerJournalClearMark": "امسح تسجيل {name}",
+  "@prayerJournalClearMark": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerJournalMarkSemantics": "سجّل {name}: {mark}",
+  "@prayerJournalMarkSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mark": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerJournalToday": "اليوم",
+  "prayerJournalYesterday": "أمس",
+  "prayerJournalPrevDay": "اليوم السابق",
+  "prayerJournalNextDay": "اليوم التالي",
+  "prayerJournalDayCount": "سجّلت {count} من 5",
+  "@prayerJournalDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerJournalWeekTitle": "آخر 7 أيام",
+  "prayerJournalWeekSummary": "سجّلت {marked} من {possible} صلاة، وأيام مكتملة: {days}",
+  "@prayerJournalWeekSummary": {
+    "placeholders": {
+      "marked": {
+        "type": "int"
+      },
+      "possible": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerJournalStreak": "سلسلة أيام مكتملة: {days}",
+  "@prayerJournalStreak": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerJournalStreakNone": "لا سلسلة بعد — يوم واحد مكتمل يبدأها",
+  "prayerJournalRemindTitle": "تذكير لطيف بعد الأذان",
+  "prayerJournalRemindSub": "يُلغى تلقائيًا لصلاة سجّلتها، ولا يصلك إن أطفأته",
+  "prayerJournalRemindOff": "مطفأ",
+  "prayerJournalRemindMinutes": "بعد {minutes} دقيقة",
+  "@prayerJournalRemindMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "prayerJournalBackupTitle": "إدخال السجل في النسخة الاحتياطية",
+  "prayerJournalBackupSub": "مفعّل افتراضيًا. إن أطفأته بقي سجلك على هذا الجهاز فقط",
+  "prayerJournalHonestyNote": "«متأخرة» و«قضاء» وصفك لنفسك فقط؛ التطبيق لا يحكم على صلاتك ولا يقيّمها، ولا يشارك سجلك مع أحد.",
+  "prayerJournalOpenTooltip": "سجلّ صلاتي",
+  "notifPrayerJournalTitle": "سجّلت {name}؟",
+  "@notifPrayerJournalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPrayerJournalBody": "{name}، ضغطة واحدة في سجلّ صلاتي تكفي — أو تجاهل هذا التذكير.",
+  "@notifPrayerJournalBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moreToolLongShelfTitle": "رفّ الصوتيات الطويلة",
+  "moreToolLongShelfSubtitle": "دروس وكتب صوتية تستكملها من حيث وقفت",
+  "musicShelfTitle": "رفّ الصوتيات الطويلة",
+  "musicShelfEntrySub": "استئناف وعلامات وسرعة لكل درس أو كتاب صوتي",
+  "musicShelfEmptyTitle": "رفّك فارغ بعد",
+  "musicShelfEmptySub": "أضف درسًا أو كتابًا صوتيًا طويلًا من مكتبتك، وسيحفظ الرف موضعك وعلاماتك.",
+  "musicShelfCandidates": "طويلة في مكتبتك — أضفها للرف",
+  "musicShelfAdd": "أضف للرف",
+  "musicShelfAdded": "أُضيف «{title}» للرف",
+  "@musicShelfAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfRemove": "أزل من الرف",
+  "musicShelfRemoved": "أُزيل «{title}» من الرف",
+  "@musicShelfRemoved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfResume": "استكمل من {time}",
+  "@musicShelfResume": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfStart": "ابدأ الاستماع",
+  "musicShelfRestart": "من البداية",
+  "musicShelfRemaining": "بقي {time}",
+  "@musicShelfRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfFinished": "أنهيته — أحسنت",
+  "musicShelfNotFound": "ملفه غير موجود في مكتبة هذا الجهاز — بقي على الرف بموضعه وعلاماته",
+  "musicShelfSpeed": "سرعة هذا العنصر",
+  "musicShelfBookmarks": "علامات الاستماع",
+  "musicShelfBookmarkAt": "علامة عند {time}",
+  "@musicShelfBookmarkAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfBookmarkAdd": "علامة هنا",
+  "musicShelfBookmarkNoteHint": "ملاحظة قصيرة (اختيارية)",
+  "musicShelfBookmarkDelete": "احذف العلامة عند {time}",
+  "@musicShelfBookmarkDelete": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfBookmarkSaved": "حُفظت العلامة عند {time}",
+  "@musicShelfBookmarkSaved": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicShelfBookmarkNeedsPlaying": "شغّل هذا العنصر أولًا ثم ضع علامتك عند موضعك الحالي",
+  "musicShelfHonestyNote": "ملفاتك المحلية فقط: لا كتالوج بودكاست ولا جلب من الشبكة. المواضع والعلامات تُحفظ بمفتاح الاسم والمدة لا بمسار الجهاز.",
+  "moreToolCompareCullTitle": "قارن وصفِّ",
+  "moreToolCompareCullSubtitle": "قارن صورًا جنبًا لجنب وفرز جلسة تصوير بسرعة",
+  "galleryCompareTitle": "قارن وصفِّ",
+  "galleryCompareAction": "قارن وصفِّ المحدد",
+  "galleryCompareModeCompare": "مقارنة",
+  "galleryCompareModeCull": "فرز سريع",
+  "galleryCompareSyncZoom": "تكبير متزامن",
+  "galleryCompareSyncZoomSub": "حرّك أو كبّر صورة فتتحرك البقية معها بنفس القدر",
+  "galleryCompareKeep": "احتفظ",
+  "galleryCompareTrash": "للسلة",
+  "galleryCompareSkip": "تخطَّ",
+  "galleryCompareUndo": "تراجع",
+  "galleryCompareProgress": "{current} من {total}",
+  "@galleryCompareProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareSummary": "احتفظت بـ{keep}، وللسلة {trash}",
+  "@galleryCompareSummary": {
+    "placeholders": {
+      "keep": {
+        "type": "int"
+      },
+      "trash": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareApplyTrash": "انقل {count} للسلة",
+  "@galleryCompareApplyTrash": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareApplyConfirm": "ستُنقل {count} صورة لسلة النظام القابلة للاستعادة. لا حذف نهائي هنا.",
+  "@galleryCompareApplyConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareDoneTitle": "انتهت الجلسة",
+  "galleryCompareDoneSub": "راجع قراراتك ثم نفّذ النقل للسلة، أو ارجع وغيّر أي قرار.",
+  "galleryCompareKeptBadge": "محفوظة",
+  "galleryCompareTrashBadge": "للسلة",
+  "galleryComparePhotoSemantics": "صورة {index} من {total}",
+  "@galleryComparePhotoSemantics": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareKeepSemantics": "احتفظ بالصورة {index}",
+  "@galleryCompareKeepSemantics": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareTrashSemantics": "انقل الصورة {index} للسلة",
+  "@galleryCompareTrashSemantics": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryCompareHonestyNote": "لا حذف تلقائي ولا «أفضل صورة» يقترحها التطبيق: كل قرار قرارك، والنقل لسلة النظام القابلة للاستعادة فقط.",
+  "galleryCompareTooMany": "جلسة الفرز حتى {count} صورة في المرة",
+  "@galleryCompareTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreToolTravelTitle": "رفيق السفر",
+  "moreToolTravelSubtitle": "مواقيت وقبلة محطات رحلتك قبل أن تسافر",
+  "rafiqHomeTileTravel": "رفيق السفر",
+  "rafiqHomeTravelNone": "خطط رحلة",
+  "travelTitle": "رفيق السفر",
+  "travelSubtitle": "رحلات بمحطات: مواقيت وقبلة كل محطة وعدّاد لصلاتها القادمة",
+  "travelEmptyTitle": "لا رحلات بعد",
+  "travelEmptySub": "أنشئ رحلة وأضف محطاتها من أماكنك المحفوظة أو مدن التطبيق، لترى مواقيتها قبل السفر.",
+  "travelNewTrip": "رحلة جديدة",
+  "travelTripName": "اسم الرحلة",
+  "travelTripNameHint": "مثل: عمرة الشتاء",
+  "travelDeleteTrip": "احذف الرحلة",
+  "travelDeleteTripConfirm": "ستُحذف رحلة «{name}» بمحطاتها من هذا الجهاز.",
+  "@travelDeleteTripConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "travelAddStop": "أضف محطة",
+  "travelPickStopTitle": "اختر محطة",
+  "travelSavedPlaces": "أماكنك المحفوظة",
+  "travelCities": "مدن التطبيق",
+  "travelSearchCity": "ابحث عن مدينة",
+  "travelStopAdded": "أُضيفت محطة {name}",
+  "@travelStopAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "travelStopExists": "هذه المحطة في الرحلة أصلًا",
+  "travelActiveStop": "المحطة النشطة",
+  "travelMakeActive": "اجعلها النشطة",
+  "travelNextPrayer": "الصلاة القادمة في {place}: {name} بعد {countdown}",
+  "@travelNextPrayer": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "countdown": {
+        "type": "String"
+      }
+    }
+  },
+  "travelQiblaBearing": "قبلتها {degrees}° من الشمال",
+  "@travelQiblaBearing": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "travelArrivalDay": "يوم الوصول: {day}",
+  "@travelArrivalDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "travelSetArrival": "حدّد يوم الوصول",
+  "travelClearArrival": "امسح يوم الوصول",
+  "travelMoveUp": "حرّك المحطة لأعلى",
+  "travelMoveDown": "حرّك المحطة لأسفل",
+  "travelRemoveStop": "أزل المحطة",
+  "travelDayCard": "بطاقة يوم السفر",
+  "travelDeviceTimeNote": "أوقات المحطات معروضة بتوقيت جهازك الحالي لا بتوقيت المحطة المحلي؛ العدّاد للصلاة القادمة صحيح دائمًا.",
+  "travelScholarsNote": "التطبيق يعرض المواقيت فقط ولا يفتي في القصر والجمع — لأحكام السفر اسأل أهل العلم.",
+  "travelNoStops": "أضف أول محطة لترى مواقيتها وقبلتها"
 }

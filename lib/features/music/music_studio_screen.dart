@@ -16,6 +16,7 @@ import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/ui_kit.dart';
 import 'library_radio_view.dart';
+import 'long_audio_shelf_view.dart';
 import 'm3u_playlist_sheet.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
@@ -69,7 +70,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
   String _sort = 'newest';
   String? _folder;
   String? _playlist;
-  String? _smart; // recent | top | added | stats | radio
+  String? _smart; // recent | top | added | stats | radio | shelf
   final Set<String> _selected = <String>{};
 
   bool get _selecting => _selected.isNotEmpty;
@@ -124,7 +125,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
   bool get _showsTrackList => !((_tab == 1 && _folder == null) ||
       (_tab == 3 && _playlist == null && _smart == null) ||
       _smart == 'stats' ||
-      _smart == 'radio');
+      _smart == 'radio' ||
+      _smart == 'shelf');
 
   List<ThalabAudioTrack> _visibleTracks() {
     List<ThalabAudioTrack> base;
@@ -210,6 +212,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     if (_tab == 3 && _smart == 'added') return l.musicSmartAdded;
     if (_tab == 3 && _smart == 'stats') return l.musicStatsTitle;
     if (_tab == 3 && _smart == 'radio') return l.musicRadioTitle;
+    if (_tab == 3 && _smart == 'shelf') return l.musicShelfTitle;
     return l.musicAudioTitleCount(c.tracks.length);
   }
 
@@ -621,6 +624,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     if (_tab == 1 && _folder == null) return _buildFolders(bottomPad);
     if (_tab == 3 && _smart == 'stats') return _buildStats(bottomPad);
     if (_tab == 3 && _smart == 'radio') return _buildRadio(bottomPad);
+    if (_tab == 3 && _smart == 'shelf') return _buildShelf(bottomPad);
     if (_tab == 3 && _playlist == null && _smart == null) {
       return _buildPlaylists(bottomPad);
     }
@@ -876,6 +880,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         _buildStatsEntry(),
         const SizedBox(height: 10),
         _buildRadioEntry(),
+        const SizedBox(height: 10),
+        _buildShelfEntry(),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -1170,6 +1176,79 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
       onToggleFavorite: (id) => c.toggleFavorite(id),
       onSaveStation: c.saveRadioStation,
       onDeleteStation: c.deleteRadioStation,
+    );
+  }
+
+  /// مدخل «رفّ الصوتيات الطويلة» من تبويب القوائم بجانب محطة
+  /// مكتبتي: دروس وكتب صوتية تُستكمل، لا قوائم أغانٍ قصيرة.
+  Widget _buildShelfEntry() {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      label: '${l10n.musicShelfTitle} — ${l10n.musicShelfEntrySub}',
+      child: ExcludeSemantics(
+        child: PressableScale(
+          onTap: () => setState(() => _smart = 'shelf'),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFF7C3AED)
+                      .withValues(alpha: _isDark ? 0.24 : 0.12),
+                  _cardBg,
+                ],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                  color: const Color(0xFF7C3AED).withValues(alpha: 0.35)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.headphones_rounded,
+                    color: Color(0xFF7C3AED), size: 26),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.musicShelfTitle,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w900, fontSize: 14)),
+                      const SizedBox(height: 2),
+                      Text(l10n.musicShelfEntrySub,
+                          style: TextStyle(
+                              fontSize: 12, color: thalabMuted(context))),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_left_rounded, color: thalabMuted(context)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShelf(double bottomPad) {
+    final playing = c.current;
+    return LongAudioShelfView(
+      shelf: c.longShelf,
+      tracks: c.tracks,
+      titleOf: c.titleOf,
+      query: _query,
+      bottomPadding: bottomPad,
+      playingKey:
+          playing == null ? null : c.longShelfItemForTrack(playing)?.key,
+      onPlayItem: c.playLongShelfItem,
+      onAddTrack: c.addToLongShelf,
+      onRemoveItem: c.removeFromLongShelf,
+      onSetSpeed: c.setLongShelfSpeed,
+      onBookmarkHere: c.addLongShelfBookmarkHere,
+      onDeleteBookmark: c.deleteLongShelfBookmark,
     );
   }
 
