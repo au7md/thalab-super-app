@@ -8903,6 +8903,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذر فتح الرابط'**
   String get developerLinkFailed;
+
+  /// No description provided for @splashTagline.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيقك اليومي المتكامل'**
+  String get splashTagline;
+
+  /// No description provided for @splashWelcomeBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بعودتك يا {name}'**
+  String splashWelcomeBack(String name);
+
+  /// No description provided for @splashLoading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تجهيز الثعلب'**
+  String get splashLoading;
+
+  /// No description provided for @onboardingStepProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {current} من {total}'**
+  String onboardingStepProgress(int current, int total);
+
+  /// No description provided for @onboardingLanguageQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'لغة التطبيق'**
+  String get onboardingLanguageQuestion;
+
+  /// No description provided for @onboardingChoicesNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك تغيير اللغة والمظهر في أي وقت من الإعدادات.'**
+  String get onboardingChoicesNote;
+
+  /// No description provided for @onboardingPermissionsOptionalNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلها اختيارية هنا: يمكنك المتابعة دون أيٍّ منها، ولن يُطلب أي إذن إلا عند ضغط زرّه. يمكنك تفعيلها لاحقًا من «تشخيص الأذان والإشعارات» في رفيق.'**
+  String get onboardingPermissionsOptionalNote;
+
+  /// No description provided for @onboardingPermGranted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل'**
+  String get onboardingPermGranted;
+
+  /// No description provided for @onboardingPermActionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{action}: {title}'**
+  String onboardingPermActionLabel(String action, String title);
+
+  /// No description provided for @onboardingReplayDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'عودة للإعدادات'**
+  String get onboardingReplayDone;
+
+  /// No description provided for @settingsReplayOnboarding.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة جولة الترحيب'**
+  String get settingsReplayOnboarding;
+
+  /// No description provided for @settingsReplayOnboardingSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة اللغة والمظهر والأذونات دون حذف أي بيانات'**
+  String get settingsReplayOnboardingSub;
 }
 
 class _AppLocalizationsDelegate

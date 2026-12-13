@@ -53,6 +53,10 @@ class PressableScale extends StatefulWidget {
   /// تسمية قارئ الشاشة الصريحة؛ عند غيابها تُستخرج من نصوص [child].
   final String? semanticLabel;
 
+  /// حالة الاختيار لعناصر الاختيار (لغة/مظهر/جنس): عند تمريرها تُعلن
+  /// لقارئ الشاشة («محدد»)، وغيابها يعني زرًا عاديًا بلا حالة اختيار.
+  final bool? selected;
+
   const PressableScale({
     super.key,
     required this.child,
@@ -61,6 +65,7 @@ class PressableScale extends StatefulWidget {
     this.pressedScale = 0.95,
     this.haptic = true,
     this.semanticLabel,
+    this.selected,
   });
 
   @override
@@ -96,6 +101,7 @@ class _PressableScaleState extends State<PressableScale> {
       container: true,
       button: true,
       enabled: _enabled,
+      selected: widget.selected,
       label: widget.semanticLabel,
       onTap: widget.onTap == null ? null : _handleTap,
       onLongPress: widget.onLongPress,

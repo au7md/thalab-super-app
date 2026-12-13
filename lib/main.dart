@@ -26,6 +26,7 @@ import 'features/onboarding/splash_screen.dart';
 import 'core/fox_mascot.dart';
 import 'core/ui_kit.dart';
 import 'features/onboarding/onboarding_screen.dart';
+import 'features/onboarding/onboarding_state.dart';
 import 'features/rafiq/tasbih_screen.dart';
 import 'features/rafiq/prayer_times_screen.dart';
 import 'features/rafiq/notifications_hub_screen.dart';

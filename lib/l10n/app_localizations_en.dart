@@ -5068,4 +5068,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get developerLinkFailed => 'Couldn\'t open the link';
+
+  @override
+  String get splashTagline => 'Your all-in-one daily companion';
+
+  @override
+  String splashWelcomeBack(String name) {
+    return 'Welcome back, $name';
+  }
+
+  @override
+  String get splashLoading => 'Preparing Thalab';
+
+  @override
+  String onboardingStepProgress(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get onboardingLanguageQuestion => 'App language';
+
+  @override
+  String get onboardingChoicesNote =>
+      'You can change the language and appearance anytime in Settings.';
+
+  @override
+  String get onboardingPermissionsOptionalNote =>
+      'All of these are optional here: you can continue without any of them, and no permission is requested until you tap its own button. You can enable them later from “Adhan & notifications diagnostics” in Rafiq.';
+
+  @override
+  String get onboardingPermGranted => 'Enabled';
+
+  @override
+  String onboardingPermActionLabel(String action, String title) {
+    return '$action: $title';
+  }
+
+  @override
+  String get onboardingReplayDone => 'Back to Settings';
+
+  @override
+  String get settingsReplayOnboarding => 'Replay the welcome tour';
+
+  @override
+  String get settingsReplayOnboardingSub =>
+      'Review language, appearance, and permissions without deleting any data';
 }

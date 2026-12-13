@@ -52,6 +52,10 @@ class FoxMascot extends StatefulWidget {
 class _FoxMascotState extends State<FoxMascot> with SingleTickerProviderStateMixin {
   late final AnimationController _c;
 
+  /// تقليل الحركة من النظام: الثعلب يقف ثابتًا في وضع محايد بدل
+  /// التنفس والتمايل المستمرين.
+  bool _reducedMotion = false;
+
   Duration _durationFor(FoxMood m) {
     switch (m) {
       case FoxMood.sleepy:
@@ -71,11 +75,23 @@ class _FoxMascotState extends State<FoxMascot> with SingleTickerProviderStateMix
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reducedMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (_reducedMotion) {
+      _c.stop();
+      _c.value = 0.5;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant FoxMascot old) {
     super.didUpdateWidget(old);
     if (old.mood != widget.mood) {
       _c.duration = _durationFor(widget.mood);
-      _c.repeat(reverse: true);
+      if (!_reducedMotion) _c.repeat(reverse: true);
     }
   }
 
@@ -88,7 +104,10 @@ class _FoxMascotState extends State<FoxMascot> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     final s = widget.size;
-    return AnimatedBuilder(
+    // زخرفي لقارئ الشاشة: العناوين حوله تحمل المعنى، وشارة الحالة
+    // رمز تعبيري كان سيُقرأ بصوت عالٍ بلا فائدة.
+    return ExcludeSemantics(
+      child: AnimatedBuilder(
       animation: _c,
       builder: (context, _) {
         final t = Curves.easeInOut.transform(_c.value);
@@ -177,6 +196,7 @@ class _FoxMascotState extends State<FoxMascot> with SingleTickerProviderStateMix
           ),
         );
       },
+      ),
     );
   }
 }
@@ -259,9 +279,22 @@ class _FoxConfettiState extends State<FoxConfetti> with SingleTickerProviderStat
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+      _c.stop();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // الاحتفال حركة خالصة: مع تقليل الحركة لا يظهر أصلًا.
+    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+      return const SizedBox.shrink();
+    }
     return IgnorePointer(
-      child: LayoutBuilder(
+      child: ExcludeSemantics(
+        child: LayoutBuilder(
         builder: (context, box) {
           return AnimatedBuilder(
             animation: _c,
@@ -284,6 +317,7 @@ class _FoxConfettiState extends State<FoxConfetti> with SingleTickerProviderStat
             },
           );
         },
+        ),
       ),
     );
   }

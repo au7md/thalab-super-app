@@ -59,7 +59,7 @@ class _RafiqTabState extends State<RafiqTab> {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final prefs = await SharedPreferences.getInstance();
-      if (!(prefs.getBool('perm_flow_done_v2') ?? false)) {
+      if (!(prefs.getBool(OnboardingState.permFlowKey) ?? false)) {
         _askNotificationPermissions();
       }
     });

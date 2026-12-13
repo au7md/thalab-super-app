@@ -25,6 +25,7 @@ import '../developer_sheet.dart';
 import '../licenses_screen.dart';
 import 'report_problem.dart';
 import 'update_banner.dart';
+import '../../onboarding/onboarding_screen.dart';
 
 /// شاشة الإعدادات الموحدة: خريطة واحدة لكل إعدادات التطبيق مع بحث
 /// فيها (core/settings_map.dart). الإعدادات التي تعيش هنا تُضبط هنا،
@@ -1170,6 +1171,23 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               l10n.settingsAboutDeveloperTitle,
               l10n.settingsAboutDeveloperSub,
               () => showDeveloperSheet(context),
+            ),
+            const Divider(height: 1),
+            _navTile(
+              Icons.restart_alt_rounded,
+              l10n.settingsReplayOnboarding,
+              l10n.settingsReplayOnboardingSub,
+              () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => OnboardingScreen(
+                      replay: true,
+                      homeBuilder: (_) => const AppSettingsScreen(),
+                    ),
+                  ),
+                );
+              },
             ),
             const Divider(height: 1),
             _navTile(
