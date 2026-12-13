@@ -1557,5 +1557,21 @@
         "type": "int"
       }
     }
-  }
+  },
+  "backupEncryptTitle": "Encrypt backup with a password",
+  "backupEncryptSubtitle": "Extra protection if you store or send the backup off your device",
+  "backupPasswordLabel": "Backup password",
+  "backupPasswordConfirmLabel": "Confirm password",
+  "backupPasswordHint": "At least 8 characters — choose a strong one you will remember",
+  "backupPasswordTooShort": "Password too short: at least 8 characters",
+  "backupPasswordMismatch": "Passwords do not match",
+  "backupPasswordWarning": "Important: the password is not stored in the app or anywhere else. If you forget it, this backup can never be restored and there is no way to recover it.",
+  "backupShowPassword": "Show password",
+  "backupHidePassword": "Hide password",
+  "backupEncryptedDetected": "This is a password-encrypted backup",
+  "backupRestorePasswordTitle": "Encrypted backup password",
+  "backupRestorePasswordBody": "Enter the password you chose when creating this backup. It will not be stored.",
+  "backupWrongPassword": "Wrong password or modified file — no data was restored",
+  "backupUnsupportedEncrypted": "This encrypted backup is from a newer version — update the app and try again",
+  "backupEncryptedNote": "The encrypted backup holds the same content as the plain one (without the vault and secrets), but only your password can read it."
 }

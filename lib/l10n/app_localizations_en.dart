@@ -3903,4 +3903,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String vaultCapsuleOpensInDays(int days) {
     return 'Opens in $days days';
   }
+
+  @override
+  String get backupEncryptTitle => 'Encrypt backup with a password';
+
+  @override
+  String get backupEncryptSubtitle =>
+      'Extra protection if you store or send the backup off your device';
+
+  @override
+  String get backupPasswordLabel => 'Backup password';
+
+  @override
+  String get backupPasswordConfirmLabel => 'Confirm password';
+
+  @override
+  String get backupPasswordHint =>
+      'At least 8 characters — choose a strong one you will remember';
+
+  @override
+  String get backupPasswordTooShort =>
+      'Password too short: at least 8 characters';
+
+  @override
+  String get backupPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get backupPasswordWarning =>
+      'Important: the password is not stored in the app or anywhere else. If you forget it, this backup can never be restored and there is no way to recover it.';
+
+  @override
+  String get backupShowPassword => 'Show password';
+
+  @override
+  String get backupHidePassword => 'Hide password';
+
+  @override
+  String get backupEncryptedDetected => 'This is a password-encrypted backup';
+
+  @override
+  String get backupRestorePasswordTitle => 'Encrypted backup password';
+
+  @override
+  String get backupRestorePasswordBody =>
+      'Enter the password you chose when creating this backup. It will not be stored.';
+
+  @override
+  String get backupWrongPassword =>
+      'Wrong password or modified file — no data was restored';
+
+  @override
+  String get backupUnsupportedEncrypted =>
+      'This encrypted backup is from a newer version — update the app and try again';
+
+  @override
+  String get backupEncryptedNote =>
+      'The encrypted backup holds the same content as the plain one (without the vault and secrets), but only your password can read it.';
 }

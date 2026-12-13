@@ -2574,5 +2574,21 @@
         "type": "int"
       }
     }
-  }
+  },
+  "backupEncryptTitle": "تشفير النسخة بكلمة مرور",
+  "backupEncryptSubtitle": "حماية إضافية لو هتحفظ النسخة أو تبعتها بره جهازك",
+  "backupPasswordLabel": "كلمة مرور النسخة",
+  "backupPasswordConfirmLabel": "تأكيد كلمة المرور",
+  "backupPasswordHint": "8 أحرف على الأقل — اختر كلمة قوية تتذكرها",
+  "backupPasswordTooShort": "كلمة المرور قصيرة: 8 أحرف على الأقل",
+  "backupPasswordMismatch": "كلمتا المرور غير متطابقتين",
+  "backupPasswordWarning": "تنبيه مهم: كلمة المرور لا تُحفظ في التطبيق ولا عندنا. لو نسيتها فلن يمكن استعادة هذه النسخة أبدًا، ولا توجد طريقة لاسترجاعها.",
+  "backupShowPassword": "إظهار كلمة المرور",
+  "backupHidePassword": "إخفاء كلمة المرور",
+  "backupEncryptedDetected": "هذه نسخة مشفّرة بكلمة مرور",
+  "backupRestorePasswordTitle": "كلمة مرور النسخة المشفّرة",
+  "backupRestorePasswordBody": "أدخل كلمة المرور التي اخترتها عند إنشاء هذه النسخة. لن تُحفظ.",
+  "backupWrongPassword": "كلمة المرور خاطئة أو الملف مُعدَّل — لم تُستعد أي بيانات",
+  "backupUnsupportedEncrypted": "هذه النسخة المشفّرة من إصدار أحدث — حدّث التطبيق ثم حاول مجددًا",
+  "backupEncryptedNote": "النسخة المشفّرة تحمل نفس محتوى العادية (من غير الخزنة والأسرار)، لكن لا تُقرأ إلا بكلمة مرورك."
 }

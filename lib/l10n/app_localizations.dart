@@ -6827,6 +6827,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تُفتح بعد {days} يوم'**
   String vaultCapsuleOpensInDays(int days);
+
+  /// No description provided for @backupEncryptTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشفير النسخة بكلمة مرور'**
+  String get backupEncryptTitle;
+
+  /// No description provided for @backupEncryptSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حماية إضافية لو هتحفظ النسخة أو تبعتها بره جهازك'**
+  String get backupEncryptSubtitle;
+
+  /// No description provided for @backupPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة مرور النسخة'**
+  String get backupPasswordLabel;
+
+  /// No description provided for @backupPasswordConfirmLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد كلمة المرور'**
+  String get backupPasswordConfirmLabel;
+
+  /// No description provided for @backupPasswordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'8 أحرف على الأقل — اختر كلمة قوية تتذكرها'**
+  String get backupPasswordHint;
+
+  /// No description provided for @backupPasswordTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور قصيرة: 8 أحرف على الأقل'**
+  String get backupPasswordTooShort;
+
+  /// No description provided for @backupPasswordMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتا المرور غير متطابقتين'**
+  String get backupPasswordMismatch;
+
+  /// No description provided for @backupPasswordWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه مهم: كلمة المرور لا تُحفظ في التطبيق ولا عندنا. لو نسيتها فلن يمكن استعادة هذه النسخة أبدًا، ولا توجد طريقة لاسترجاعها.'**
+  String get backupPasswordWarning;
+
+  /// No description provided for @backupShowPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get backupShowPassword;
+
+  /// No description provided for @backupHidePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get backupHidePassword;
+
+  /// No description provided for @backupEncryptedDetected.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه نسخة مشفّرة بكلمة مرور'**
+  String get backupEncryptedDetected;
+
+  /// No description provided for @backupRestorePasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة مرور النسخة المشفّرة'**
+  String get backupRestorePasswordTitle;
+
+  /// No description provided for @backupRestorePasswordBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل كلمة المرور التي اخترتها عند إنشاء هذه النسخة. لن تُحفظ.'**
+  String get backupRestorePasswordBody;
+
+  /// No description provided for @backupWrongPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور خاطئة أو الملف مُعدَّل — لم تُستعد أي بيانات'**
+  String get backupWrongPassword;
+
+  /// No description provided for @backupUnsupportedEncrypted.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه النسخة المشفّرة من إصدار أحدث — حدّث التطبيق ثم حاول مجددًا'**
+  String get backupUnsupportedEncrypted;
+
+  /// No description provided for @backupEncryptedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة المشفّرة تحمل نفس محتوى العادية (من غير الخزنة والأسرار)، لكن لا تُقرأ إلا بكلمة مرورك.'**
+  String get backupEncryptedNote;
 }
 
 class _AppLocalizationsDelegate
