@@ -582,5 +582,94 @@
         "type": "int"
       }
     }
+  },
+  "musicTabAll": "All audio",
+  "musicTabFolders": "Folders",
+  "musicTabFavorites": "Favorites",
+  "musicTabPlaylists": "Playlists",
+  "musicTabRecordings": "Recordings & extracted",
+  "musicSmartRecent": "Recently played",
+  "musicSmartTop": "Most played",
+  "musicSmartAdded": "Recently added",
+  "musicPlaylistCreate": "Create a new playlist",
+  "musicPlaylistNew": "New playlist",
+  "musicPlaylistRename": "Rename playlist",
+  "musicPlaylistDelete": "Delete playlist",
+  "musicPlaylistDeleteTitle": "Delete this playlist?",
+  "musicPlaylistDeleteBody": "\"{name}\" will be deleted for good; the tracks themselves stay in your library.",
+  "@musicPlaylistDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlaylistNameTaken": "That name is already used",
+  "musicPlaylistNameHint": "e.g. Focus, Travel, Recitations…",
+  "musicPlaylistEmptyTitle": "No playlists yet 🎵",
+  "musicPlaylistEmptyBody": "Create a playlist for your favourite tracks and I'll keep it here.",
+  "musicPlaylistNoAvailable": "This playlist has no available tracks right now",
+  "musicPlaylistPlay": "Play",
+  "musicPlaylistUnavailable": "{count} tracks are unavailable now (deleted from the device?)",
+  "@musicPlaylistUnavailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicPlaylistPrune": "Remove unavailable tracks",
+  "musicPlaylistPruned": "Removed {count} unavailable tracks from the playlist",
+  "@musicPlaylistPruned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicAddToPlaylist": "Add to a playlist",
+  "musicAddManyToPlaylist": "Add {count} tracks to a playlist",
+  "@musicAddManyToPlaylist": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicPlaylistNewShort": "New",
+  "musicNoPlaylistsYet": "No playlists yet — create a new one now",
+  "musicAddedToPlaylist": "Added to \"{name}\" ✓",
+  "@musicAddedToPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRemovedFromPlaylist": "Removed from \"{name}\"",
+  "@musicRemovedFromPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRemoveFromNamedPlaylist": "Remove from \"{name}\"",
+  "@musicRemoveFromNamedPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicMoveUpInPlaylist": "Move up in playlist",
+  "musicMoveDownInPlaylist": "Move down in playlist",
+  "musicPlaylistCardSemantics": "Playlist {name}",
+  "@musicPlaylistCardSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

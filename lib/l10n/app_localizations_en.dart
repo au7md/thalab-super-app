@@ -1722,4 +1722,121 @@ class AppLocalizationsEn extends AppLocalizations {
   String galleryViewerCounter(int current, int total) {
     return '$current of $total';
   }
+
+  @override
+  String get musicTabAll => 'All audio';
+
+  @override
+  String get musicTabFolders => 'Folders';
+
+  @override
+  String get musicTabFavorites => 'Favorites';
+
+  @override
+  String get musicTabPlaylists => 'Playlists';
+
+  @override
+  String get musicTabRecordings => 'Recordings & extracted';
+
+  @override
+  String get musicSmartRecent => 'Recently played';
+
+  @override
+  String get musicSmartTop => 'Most played';
+
+  @override
+  String get musicSmartAdded => 'Recently added';
+
+  @override
+  String get musicPlaylistCreate => 'Create a new playlist';
+
+  @override
+  String get musicPlaylistNew => 'New playlist';
+
+  @override
+  String get musicPlaylistRename => 'Rename playlist';
+
+  @override
+  String get musicPlaylistDelete => 'Delete playlist';
+
+  @override
+  String get musicPlaylistDeleteTitle => 'Delete this playlist?';
+
+  @override
+  String musicPlaylistDeleteBody(String name) {
+    return '\"$name\" will be deleted for good; the tracks themselves stay in your library.';
+  }
+
+  @override
+  String get musicPlaylistNameTaken => 'That name is already used';
+
+  @override
+  String get musicPlaylistNameHint => 'e.g. Focus, Travel, Recitations…';
+
+  @override
+  String get musicPlaylistEmptyTitle => 'No playlists yet 🎵';
+
+  @override
+  String get musicPlaylistEmptyBody =>
+      'Create a playlist for your favourite tracks and I\'ll keep it here.';
+
+  @override
+  String get musicPlaylistNoAvailable =>
+      'This playlist has no available tracks right now';
+
+  @override
+  String get musicPlaylistPlay => 'Play';
+
+  @override
+  String musicPlaylistUnavailable(int count) {
+    return '$count tracks are unavailable now (deleted from the device?)';
+  }
+
+  @override
+  String get musicPlaylistPrune => 'Remove unavailable tracks';
+
+  @override
+  String musicPlaylistPruned(int count) {
+    return 'Removed $count unavailable tracks from the playlist';
+  }
+
+  @override
+  String get musicAddToPlaylist => 'Add to a playlist';
+
+  @override
+  String musicAddManyToPlaylist(int count) {
+    return 'Add $count tracks to a playlist';
+  }
+
+  @override
+  String get musicPlaylistNewShort => 'New';
+
+  @override
+  String get musicNoPlaylistsYet => 'No playlists yet — create a new one now';
+
+  @override
+  String musicAddedToPlaylist(String name) {
+    return 'Added to \"$name\" ✓';
+  }
+
+  @override
+  String musicRemovedFromPlaylist(String name) {
+    return 'Removed from \"$name\"';
+  }
+
+  @override
+  String musicRemoveFromNamedPlaylist(String name) {
+    return 'Remove from \"$name\"';
+  }
+
+  @override
+  String get musicMoveUpInPlaylist => 'Move up in playlist';
+
+  @override
+  String get musicMoveDownInPlaylist => 'Move down in playlist';
+
+  @override
+  String musicPlaylistCardSemantics(String name) {
+    return 'Playlist $name';
+  }
 }

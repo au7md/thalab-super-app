@@ -106,11 +106,19 @@ Future<void> showTrackMenu(
               const Divider(height: 22),
               item(Icons.skip_next_rounded, 'تشغيل بعد الحالي', () => c.playNext(track)),
               item(Icons.queue_music_rounded, 'إضافة لنهاية الطابور', () => c.addToQueue(track)),
-              item(Icons.playlist_add_rounded, 'إضافة لقائمة تشغيل',
+              item(Icons.playlist_add_rounded, AppLocalizations.of(ctx).musicAddToPlaylist,
                   () => showAddToPlaylistSheet(context, <ThalabAudioTrack>[track])),
-              if (inPlaylist != null)
-                item(Icons.playlist_remove_rounded, 'إزالة من "$inPlaylist"',
+              if (inPlaylist != null) ...[
+                item(Icons.arrow_upward_rounded,
+                    AppLocalizations.of(ctx).musicMoveUpInPlaylist,
+                    () => c.moveInPlaylist(inPlaylist, track.id, -1)),
+                item(Icons.arrow_downward_rounded,
+                    AppLocalizations.of(ctx).musicMoveDownInPlaylist,
+                    () => c.moveInPlaylist(inPlaylist, track.id, 1)),
+                item(Icons.playlist_remove_rounded,
+                    AppLocalizations.of(ctx).musicRemoveFromNamedPlaylist(inPlaylist),
                     () => c.removeFromPlaylist(inPlaylist, track.id)),
+              ],
               item(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
                   isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة', () => c.toggleFavorite(track.id),
                   color: isFav ? Colors.redAccent : null),
@@ -172,11 +180,13 @@ Future<void> showRenameDialog(BuildContext context, ThalabAudioTrack track) asyn
       actions: [
         if (c.customTitles.containsKey(track.id))
           TextButton(onPressed: () => Navigator.pop(ctx, '\u0000reset'), child: const Text('الاسم الأصلي')),
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+        TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppLocalizations.of(ctx).commonCancel)),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
           onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-          child: const Text('حفظ'),
+          child: Text(AppLocalizations.of(ctx).commonSave),
         ),
       ],
     ),
@@ -293,6 +303,7 @@ Future<void> showAddToPlaylistSheet(BuildContext context, List<ThalabAudioTrack>
     builder: (ctx) => AnimatedBuilder(
       animation: c,
       builder: (ctx, _) {
+        final l = AppLocalizations.of(ctx);
         final names = c.playlists.keys.toList();
         return SafeArea(
           child: ConstrainedBox(
@@ -308,25 +319,25 @@ Future<void> showAddToPlaylistSheet(BuildContext context, List<ThalabAudioTrack>
                     children: [
                       Expanded(
                         child: Text(
-                          list.length == 1 ? 'إضافة إلى قائمة تشغيل' : 'إضافة ${list.length} مقاطع لقائمة',
+                          list.length == 1 ? l.musicAddToPlaylist : l.musicAddManyToPlaylist(list.length),
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
                         ),
                       ),
                       TextButton.icon(
                         onPressed: () async {
-                          final name = await _askName(ctx, 'قائمة تشغيل جديدة', '', 'مثال: تلاوات خاشعة، تركيز، سفر…');
+                          final name = await _askName(ctx, l.musicPlaylistNew, '', l.musicPlaylistNameHint);
                           if (name == null || name.isEmpty) return;
                           final ok = await c.createPlaylist(name);
                           if (!ok) {
-                            messenger.showSnackBar(const SnackBar(content: Text('الاسم مستخدم بالفعل')));
+                            messenger.showSnackBar(SnackBar(content: Text(l.musicPlaylistNameTaken)));
                             return;
                           }
                           await c.addToPlaylist(name, list.map((t) => t.id));
-                          messenger.showSnackBar(SnackBar(content: Text('أُضيفت إلى "$name" ✓')));
+                          messenger.showSnackBar(SnackBar(content: Text(l.musicAddedToPlaylist(name))));
                           if (ctx.mounted) Navigator.pop(ctx);
                         },
                         icon: Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
-                        label: Text('جديدة', style: TextStyle(color: ThalabTheme.foxOrange)),
+                        label: Text(l.musicPlaylistNewShort, style: TextStyle(color: ThalabTheme.foxOrange)),
                       ),
                     ],
                   ),
@@ -335,7 +346,7 @@ Future<void> showAddToPlaylistSheet(BuildContext context, List<ThalabAudioTrack>
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Center(
-                        child: Text('لا توجد قوائم بعد — أنشئ قائمة جديدة الآن',
+                        child: Text(l.musicNoPlaylistsYet,
                             style: TextStyle(color: thalabMuted(ctx))),
                       ),
                     )
@@ -356,10 +367,10 @@ Future<void> showAddToPlaylistSheet(BuildContext context, List<ThalabAudioTrack>
                             onTap: () async {
                               if (list.length == 1 && all) {
                                 await c.removeFromPlaylist(n, list.first.id);
-                                messenger.showSnackBar(SnackBar(content: Text('أُزيلت من "$n"')));
+                                messenger.showSnackBar(SnackBar(content: Text(l.musicRemovedFromPlaylist(n))));
                               } else {
                                 await c.addToPlaylist(n, list.map((t) => t.id));
-                                messenger.showSnackBar(SnackBar(content: Text('أُضيفت إلى "$n" ✓')));
+                                messenger.showSnackBar(SnackBar(content: Text(l.musicAddedToPlaylist(n))));
                               }
                               if (ctx.mounted) Navigator.pop(ctx);
                             },
@@ -396,9 +407,11 @@ Future<String?> _askName(BuildContext context, String title, String initial, Str
   );
 }
 
-Future<String?> askPlaylistName(BuildContext context, {String initial = ''}) =>
-    _askName(context, initial.isEmpty ? 'قائمة تشغيل جديدة' : 'إعادة تسمية القائمة', initial,
-        'مثال: تلاوات خاشعة، تركيز، سفر…');
+Future<String?> askPlaylistName(BuildContext context, {String initial = ''}) {
+  final l = AppLocalizations.of(context);
+  return _askName(context, initial.isEmpty ? l.musicPlaylistNew : l.musicPlaylistRename,
+      initial, l.musicPlaylistNameHint);
+}
 
 // =====================================================================
 // مؤقّت النوم
