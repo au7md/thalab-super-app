@@ -4599,4 +4599,211 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trimmerCopySuffix => 'copy';
+
+  @override
+  String get qrReaderTitle => 'QR code reader';
+
+  @override
+  String get qrReaderIntro =>
+      'Paste the content of any QR code (from your phone camera or any scanner app) and we will classify and show it safely before you open or share anything. There is no in-app camera scanner yet.';
+
+  @override
+  String get qrReaderInputLabel => 'Code content';
+
+  @override
+  String get qrReaderInputHint => 'Paste the content here…';
+
+  @override
+  String get qrReaderPaste => 'Paste from clipboard';
+
+  @override
+  String get qrReaderAnalyze => 'Analyze content';
+
+  @override
+  String get qrReaderClearInput => 'Clear input';
+
+  @override
+  String get qrReaderEmptyClipboard =>
+      'Clipboard is empty — copy the code content first';
+
+  @override
+  String get qrReaderTooLong =>
+      'This is longer than a QR code can hold — shorten it and try again';
+
+  @override
+  String get qrReaderKindUrl => 'Link';
+
+  @override
+  String get qrReaderKindWifi => 'Wi-Fi network';
+
+  @override
+  String get qrReaderKindContact => 'Contact';
+
+  @override
+  String get qrReaderKindEmail => 'Email';
+
+  @override
+  String get qrReaderKindPhone => 'Phone number';
+
+  @override
+  String get qrReaderKindSms => 'Text message';
+
+  @override
+  String get qrReaderKindGeo => 'Location';
+
+  @override
+  String get qrReaderKindText => 'Text';
+
+  @override
+  String get qrReaderKindBlocked => 'Blocked content';
+
+  @override
+  String qrReaderHost(String host) {
+    return 'Domain: $host';
+  }
+
+  @override
+  String get qrReaderOpen => 'Open…';
+
+  @override
+  String get qrReaderOpenConfirmTitle => 'Open this content?';
+
+  @override
+  String get qrReaderOpenConfirmBody =>
+      'The following address will open outside the app. Make sure it is exactly what you expect:';
+
+  @override
+  String get qrReaderOpenConfirmAction => 'Open';
+
+  @override
+  String get qrReaderCopy => 'Copy';
+
+  @override
+  String get qrReaderCopied => 'Copied ✓';
+
+  @override
+  String get qrReaderShare => 'Share';
+
+  @override
+  String get qrReaderRawLabel => 'Raw content';
+
+  @override
+  String get qrReaderShowRaw => 'Show raw content';
+
+  @override
+  String get qrReaderHideRaw => 'Hide raw content';
+
+  @override
+  String qrReaderBlockedNote(String scheme) {
+    return 'This content uses the “$scheme:” scheme, which we do not open or share from here for your safety. You can only view it as text.';
+  }
+
+  @override
+  String get qrReaderWarnInsecureHttp =>
+      'Unencrypted link (http) — do not enter passwords or payment details there.';
+
+  @override
+  String get qrReaderWarnIpHost =>
+      'The host is a raw IP address instead of a known domain — check its source.';
+
+  @override
+  String get qrReaderWarnPunycode =>
+      'Punycode domain (xn--) that may impersonate a known name with look-alike letters.';
+
+  @override
+  String get qrReaderWarnCredentials =>
+      'The link embeds login credentials before the domain — a common phishing trick.';
+
+  @override
+  String get qrReaderWarnShortener =>
+      'Link shortener: the real destination stays hidden until you open it.';
+
+  @override
+  String get qrReaderWarnWifiOpen =>
+      'Open network with no password — traffic on it is unprotected.';
+
+  @override
+  String get qrReaderWarnWifiWep =>
+      'WEP encryption is old and effectively broken — treat this network as open.';
+
+  @override
+  String get qrReaderWarnAssumedHttps =>
+      'We added https:// because the content was a bare domain.';
+
+  @override
+  String get qrReaderWifiPasswordHidden => 'Password hidden';
+
+  @override
+  String get qrReaderShowPassword => 'Show password';
+
+  @override
+  String get qrReaderHidePassword => 'Hide password';
+
+  @override
+  String get qrReaderCopyPassword => 'Copy password';
+
+  @override
+  String get qrReaderCopySsid => 'Copy network name';
+
+  @override
+  String qrReaderWifiShareNote(String ssid) {
+    return 'Wi-Fi network: $ssid (password is not shared from here)';
+  }
+
+  @override
+  String get qrReaderWifiNoAutoJoin =>
+      'We will not join your phone to this network automatically; copy the password and paste it in Wi-Fi settings yourself if you trust the source.';
+
+  @override
+  String get qrReaderCall => 'Call…';
+
+  @override
+  String get qrReaderMail => 'Write email…';
+
+  @override
+  String get qrReaderMessage => 'Message…';
+
+  @override
+  String get qrReaderOpenMap => 'Open in maps…';
+
+  @override
+  String get qrReaderSubject => 'Subject';
+
+  @override
+  String get qrReaderBody => 'Message';
+
+  @override
+  String get qrReaderCoordinates => 'Coordinates';
+
+  @override
+  String get qrReaderHistoryTitle => 'Reading history';
+
+  @override
+  String get qrReaderHistoryEmpty =>
+      'No saved readings yet — analyze some content and it will appear here.';
+
+  @override
+  String get qrReaderHistoryPrivacy =>
+      'Reading history stays on your device only and is excluded from backups (it may hold Wi-Fi passwords).';
+
+  @override
+  String get qrReaderClearHistory => 'Clear reading history';
+
+  @override
+  String get qrReaderClearHistoryTitle => 'Clear reading history?';
+
+  @override
+  String get qrReaderClearHistoryBody =>
+      'All saved readings will be deleted from this device.';
+
+  @override
+  String get qrReaderDeleteEntry => 'Delete from history';
+
+  @override
+  String get qrReaderReuseEntry => 'Analyze this reading again';
+
+  @override
+  String qrReaderResultSemantics(String kind, String title) {
+    return 'Analysis result: $kind — $title';
+  }
 }

@@ -366,7 +366,9 @@ String _unescapeWifi(String value) =>
     parseWifiPayload(String payload) {
   if (!payload.startsWith('WIFI:')) return null;
   String? field(String key) {
-    final match = RegExp('(?:^|;)$key:((?:\\\\.|[^;])*)').firstMatch(payload);
+    // الحقل الأول يسبقه ':' من WIFI: نفسها لا ';' — بدونها يضيع
+    // نوع التشفير T (أول حقل دائمًا) ويُقرأ WPA دائمًا.
+    final match = RegExp('(?:^|[;:])$key:((?:\\\\.|[^;])*)').firstMatch(payload);
     final raw = match?.group(1);
     return raw == null ? null : _unescapeWifi(raw);
   }
