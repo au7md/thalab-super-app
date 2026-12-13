@@ -932,5 +932,81 @@
   "notifTestAdhanButton": "Test adhan in 5 seconds",
   "notifTestAdhanHint": "Lock the screen; the test adhan plays in 5 seconds",
   "notifResyncButton": "Reschedule all notifications",
-  "notifResyncDone": "All notifications rescheduled"
+  "notifResyncDone": "All notifications rescheduled",
+  "verseCardSubtitle": "Save it, highlight it, or design its card and share it",
+  "verseCardColors": "Colors",
+  "verseCardLayout": "Layout",
+  "verseCardLayoutCalm": "Calm",
+  "verseCardLayoutOrnate": "Ornate",
+  "verseCardLayoutArch": "Arch",
+  "verseCardBackground": "Background",
+  "verseCardBgGradient": "Gradient",
+  "verseCardBgSolid": "Solid",
+  "verseCardBgDots": "Dots",
+  "verseCardBgArches": "Arches",
+  "verseCardRatio": "Size",
+  "verseCardRatioAuto": "Auto",
+  "verseCardRatioSquare": "Square",
+  "verseCardRatioStory": "Story",
+  "verseCardFontSize": "Font size",
+  "verseCardFontDecrease": "Decrease font size",
+  "verseCardFontIncrease": "Increase font size",
+  "verseCardFontReset": "Reset font size",
+  "verseCardAlign": "Verse alignment",
+  "verseCardAlignCenter": "Center",
+  "verseCardAlignStart": "Right",
+  "verseCardAlignJustify": "Justify",
+  "verseCardShowRef": "Surah name and verse number",
+  "verseCardShowApp": "Logo and app name",
+  "verseCardShowSource": "Text source line",
+  "verseCardSourceLine": "Verse text via the quran 1.3.3 package — its original source is undocumented",
+  "verseCardReference": "Surah {surah}  •  Verse {verse}",
+  "@verseCardReference": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "String"
+      }
+    }
+  },
+  "verseCardBrand": "Thalab app",
+  "verseCardBrandShort": "Thalab",
+  "verseCardThemePaper": "Paper",
+  "verseCardThemeSand": "Sand",
+  "verseCardThemeSky": "Sky",
+  "verseCardThemeBerry": "Berry",
+  "verseCardThemeEmerald": "Emerald",
+  "verseCardThemeNight": "Night",
+  "verseCardThemeRose": "Rose",
+  "verseCardThemeSea": "Sea",
+  "verseCardSaveMark": "Save",
+  "verseCardHighlight": "Highlight",
+  "verseCardNote": "Note",
+  "verseCardNoteTitle": "Note on verse {verse}",
+  "@verseCardNoteTitle": {
+    "placeholders": {
+      "verse": {
+        "type": "String"
+      }
+    }
+  },
+  "verseCardNoteHint": "Write your personal note…",
+  "verseCardCopy": "Copy verse",
+  "verseCardCopied": "Copied",
+  "verseCardShareText": "Share text",
+  "verseCardShareImage": "Share as image",
+  "verseCardSaveImage": "Save as image",
+  "verseCardPreparing": "Preparing…",
+  "verseCardSavedToGallery": "Card saved to the Thalab album in your gallery",
+  "verseCardSaveFailed": "Couldn't save the image to the gallery — try sharing instead",
+  "verseCardCaptureFailed": "Couldn't prepare the image — try again or share as text",
+  "verseCardShareImageFailed": "Couldn't share the image — share it as text instead",
+  "verseCardMarkSaved": "Verse saved to My Verses",
+  "verseCardMarkRemoved": "Bookmark removed",
+  "verseCardHighlighted": "Verse highlighted",
+  "verseCardHighlightRemoved": "Highlight removed",
+  "verseCardNoteSaved": "Note saved to My Verses",
+  "verseCardNoteDeleted": "Note deleted"
 }

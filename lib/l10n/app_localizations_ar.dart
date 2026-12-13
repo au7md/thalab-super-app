@@ -2567,4 +2567,189 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifResyncDone => 'تمت إعادة جدولة كل التنبيهات';
+
+  @override
+  String get verseCardSubtitle => 'احفظها أو ظلّلها أو صمّم بطاقتها وشاركها';
+
+  @override
+  String get verseCardColors => 'الألوان';
+
+  @override
+  String get verseCardLayout => 'التخطيط';
+
+  @override
+  String get verseCardLayoutCalm => 'هادئ';
+
+  @override
+  String get verseCardLayoutOrnate => 'مزخرف';
+
+  @override
+  String get verseCardLayoutArch => 'قوس';
+
+  @override
+  String get verseCardBackground => 'الخلفية';
+
+  @override
+  String get verseCardBgGradient => 'تدرّج';
+
+  @override
+  String get verseCardBgSolid => 'سادة';
+
+  @override
+  String get verseCardBgDots => 'نقاط';
+
+  @override
+  String get verseCardBgArches => 'أقواس';
+
+  @override
+  String get verseCardRatio => 'الأبعاد';
+
+  @override
+  String get verseCardRatioAuto => 'تلقائي';
+
+  @override
+  String get verseCardRatioSquare => 'مربع';
+
+  @override
+  String get verseCardRatioStory => 'قصة';
+
+  @override
+  String get verseCardFontSize => 'حجم الخط';
+
+  @override
+  String get verseCardFontDecrease => 'تصغير الخط';
+
+  @override
+  String get verseCardFontIncrease => 'تكبير الخط';
+
+  @override
+  String get verseCardFontReset => 'إعادة حجم الخط الافتراضي';
+
+  @override
+  String get verseCardAlign => 'محاذاة الآية';
+
+  @override
+  String get verseCardAlignCenter => 'وسط';
+
+  @override
+  String get verseCardAlignStart => 'يمين';
+
+  @override
+  String get verseCardAlignJustify => 'ضبط';
+
+  @override
+  String get verseCardShowRef => 'اسم السورة ورقم الآية';
+
+  @override
+  String get verseCardShowApp => 'الشعار واسم التطبيق';
+
+  @override
+  String get verseCardShowSource => 'سطر مصدر النص';
+
+  @override
+  String get verseCardSourceLine =>
+      'نص الآية عبر حزمة quran 1.3.3 — مصدرها الأصلي غير موثّق';
+
+  @override
+  String verseCardReference(String surah, String verse) {
+    return 'سورة $surah  •  آية $verse';
+  }
+
+  @override
+  String get verseCardBrand => 'تطبيق الثعلب';
+
+  @override
+  String get verseCardBrandShort => 'الثعلب';
+
+  @override
+  String get verseCardThemePaper => 'ورقي';
+
+  @override
+  String get verseCardThemeSand => 'رملي';
+
+  @override
+  String get verseCardThemeSky => 'سماوي';
+
+  @override
+  String get verseCardThemeBerry => 'توتي';
+
+  @override
+  String get verseCardThemeEmerald => 'زمردي';
+
+  @override
+  String get verseCardThemeNight => 'ليلي';
+
+  @override
+  String get verseCardThemeRose => 'وردي';
+
+  @override
+  String get verseCardThemeSea => 'بحري';
+
+  @override
+  String get verseCardSaveMark => 'حفظ';
+
+  @override
+  String get verseCardHighlight => 'تظليل';
+
+  @override
+  String get verseCardNote => 'ملاحظة';
+
+  @override
+  String verseCardNoteTitle(String verse) {
+    return 'ملاحظة على الآية $verse';
+  }
+
+  @override
+  String get verseCardNoteHint => 'اكتب ملاحظتك الشخصية…';
+
+  @override
+  String get verseCardCopy => 'نسخ الآية';
+
+  @override
+  String get verseCardCopied => 'تم النسخ';
+
+  @override
+  String get verseCardShareText => 'مشاركة نص';
+
+  @override
+  String get verseCardShareImage => 'مشاركة كصورة';
+
+  @override
+  String get verseCardSaveImage => 'حفظ كصورة';
+
+  @override
+  String get verseCardPreparing => 'جارٍ التجهيز…';
+
+  @override
+  String get verseCardSavedToGallery => 'حُفظت البطاقة في ألبوم Thalab بالمعرض';
+
+  @override
+  String get verseCardSaveFailed =>
+      'تعذّر حفظ الصورة في المعرض، جرّب المشاركة بدلاً من ذلك';
+
+  @override
+  String get verseCardCaptureFailed =>
+      'تعذّر تجهيز الصورة، جرّب مرة أخرى أو شارك كنص';
+
+  @override
+  String get verseCardShareImageFailed =>
+      'تعذّرت مشاركة الصورة، شاركها كنص بدلاً منها';
+
+  @override
+  String get verseCardMarkSaved => 'حُفظت الآية في آياتي';
+
+  @override
+  String get verseCardMarkRemoved => 'أُزيل الحفظ';
+
+  @override
+  String get verseCardHighlighted => 'ظُلّلت الآية';
+
+  @override
+  String get verseCardHighlightRemoved => 'أُزيل التظليل';
+
+  @override
+  String get verseCardNoteSaved => 'حُفظت الملاحظة في آياتي';
+
+  @override
+  String get verseCardNoteDeleted => 'حُذفت الملاحظة';
 }

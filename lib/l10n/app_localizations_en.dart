@@ -2584,4 +2584,191 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifResyncDone => 'All notifications rescheduled';
+
+  @override
+  String get verseCardSubtitle =>
+      'Save it, highlight it, or design its card and share it';
+
+  @override
+  String get verseCardColors => 'Colors';
+
+  @override
+  String get verseCardLayout => 'Layout';
+
+  @override
+  String get verseCardLayoutCalm => 'Calm';
+
+  @override
+  String get verseCardLayoutOrnate => 'Ornate';
+
+  @override
+  String get verseCardLayoutArch => 'Arch';
+
+  @override
+  String get verseCardBackground => 'Background';
+
+  @override
+  String get verseCardBgGradient => 'Gradient';
+
+  @override
+  String get verseCardBgSolid => 'Solid';
+
+  @override
+  String get verseCardBgDots => 'Dots';
+
+  @override
+  String get verseCardBgArches => 'Arches';
+
+  @override
+  String get verseCardRatio => 'Size';
+
+  @override
+  String get verseCardRatioAuto => 'Auto';
+
+  @override
+  String get verseCardRatioSquare => 'Square';
+
+  @override
+  String get verseCardRatioStory => 'Story';
+
+  @override
+  String get verseCardFontSize => 'Font size';
+
+  @override
+  String get verseCardFontDecrease => 'Decrease font size';
+
+  @override
+  String get verseCardFontIncrease => 'Increase font size';
+
+  @override
+  String get verseCardFontReset => 'Reset font size';
+
+  @override
+  String get verseCardAlign => 'Verse alignment';
+
+  @override
+  String get verseCardAlignCenter => 'Center';
+
+  @override
+  String get verseCardAlignStart => 'Right';
+
+  @override
+  String get verseCardAlignJustify => 'Justify';
+
+  @override
+  String get verseCardShowRef => 'Surah name and verse number';
+
+  @override
+  String get verseCardShowApp => 'Logo and app name';
+
+  @override
+  String get verseCardShowSource => 'Text source line';
+
+  @override
+  String get verseCardSourceLine =>
+      'Verse text via the quran 1.3.3 package — its original source is undocumented';
+
+  @override
+  String verseCardReference(String surah, String verse) {
+    return 'Surah $surah  •  Verse $verse';
+  }
+
+  @override
+  String get verseCardBrand => 'Thalab app';
+
+  @override
+  String get verseCardBrandShort => 'Thalab';
+
+  @override
+  String get verseCardThemePaper => 'Paper';
+
+  @override
+  String get verseCardThemeSand => 'Sand';
+
+  @override
+  String get verseCardThemeSky => 'Sky';
+
+  @override
+  String get verseCardThemeBerry => 'Berry';
+
+  @override
+  String get verseCardThemeEmerald => 'Emerald';
+
+  @override
+  String get verseCardThemeNight => 'Night';
+
+  @override
+  String get verseCardThemeRose => 'Rose';
+
+  @override
+  String get verseCardThemeSea => 'Sea';
+
+  @override
+  String get verseCardSaveMark => 'Save';
+
+  @override
+  String get verseCardHighlight => 'Highlight';
+
+  @override
+  String get verseCardNote => 'Note';
+
+  @override
+  String verseCardNoteTitle(String verse) {
+    return 'Note on verse $verse';
+  }
+
+  @override
+  String get verseCardNoteHint => 'Write your personal note…';
+
+  @override
+  String get verseCardCopy => 'Copy verse';
+
+  @override
+  String get verseCardCopied => 'Copied';
+
+  @override
+  String get verseCardShareText => 'Share text';
+
+  @override
+  String get verseCardShareImage => 'Share as image';
+
+  @override
+  String get verseCardSaveImage => 'Save as image';
+
+  @override
+  String get verseCardPreparing => 'Preparing…';
+
+  @override
+  String get verseCardSavedToGallery =>
+      'Card saved to the Thalab album in your gallery';
+
+  @override
+  String get verseCardSaveFailed =>
+      'Couldn\'t save the image to the gallery — try sharing instead';
+
+  @override
+  String get verseCardCaptureFailed =>
+      'Couldn\'t prepare the image — try again or share as text';
+
+  @override
+  String get verseCardShareImageFailed =>
+      'Couldn\'t share the image — share it as text instead';
+
+  @override
+  String get verseCardMarkSaved => 'Verse saved to My Verses';
+
+  @override
+  String get verseCardMarkRemoved => 'Bookmark removed';
+
+  @override
+  String get verseCardHighlighted => 'Verse highlighted';
+
+  @override
+  String get verseCardHighlightRemoved => 'Highlight removed';
+
+  @override
+  String get verseCardNoteSaved => 'Note saved to My Verses';
+
+  @override
+  String get verseCardNoteDeleted => 'Note deleted';
 }

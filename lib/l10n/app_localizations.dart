@@ -4510,6 +4510,360 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تمت إعادة جدولة كل التنبيهات'**
   String get notifResyncDone;
+
+  /// No description provided for @verseCardSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظها أو ظلّلها أو صمّم بطاقتها وشاركها'**
+  String get verseCardSubtitle;
+
+  /// No description provided for @verseCardColors.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألوان'**
+  String get verseCardColors;
+
+  /// No description provided for @verseCardLayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخطيط'**
+  String get verseCardLayout;
+
+  /// No description provided for @verseCardLayoutCalm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هادئ'**
+  String get verseCardLayoutCalm;
+
+  /// No description provided for @verseCardLayoutOrnate.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزخرف'**
+  String get verseCardLayoutOrnate;
+
+  /// No description provided for @verseCardLayoutArch.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوس'**
+  String get verseCardLayoutArch;
+
+  /// No description provided for @verseCardBackground.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخلفية'**
+  String get verseCardBackground;
+
+  /// No description provided for @verseCardBgGradient.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدرّج'**
+  String get verseCardBgGradient;
+
+  /// No description provided for @verseCardBgSolid.
+  ///
+  /// In ar, this message translates to:
+  /// **'سادة'**
+  String get verseCardBgSolid;
+
+  /// No description provided for @verseCardBgDots.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط'**
+  String get verseCardBgDots;
+
+  /// No description provided for @verseCardBgArches.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقواس'**
+  String get verseCardBgArches;
+
+  /// No description provided for @verseCardRatio.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأبعاد'**
+  String get verseCardRatio;
+
+  /// No description provided for @verseCardRatioAuto.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي'**
+  String get verseCardRatioAuto;
+
+  /// No description provided for @verseCardRatioSquare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مربع'**
+  String get verseCardRatioSquare;
+
+  /// No description provided for @verseCardRatioStory.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصة'**
+  String get verseCardRatioStory;
+
+  /// No description provided for @verseCardFontSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الخط'**
+  String get verseCardFontSize;
+
+  /// No description provided for @verseCardFontDecrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصغير الخط'**
+  String get verseCardFontDecrease;
+
+  /// No description provided for @verseCardFontIncrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكبير الخط'**
+  String get verseCardFontIncrease;
+
+  /// No description provided for @verseCardFontReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة حجم الخط الافتراضي'**
+  String get verseCardFontReset;
+
+  /// No description provided for @verseCardAlign.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاذاة الآية'**
+  String get verseCardAlign;
+
+  /// No description provided for @verseCardAlignCenter.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسط'**
+  String get verseCardAlignCenter;
+
+  /// No description provided for @verseCardAlignStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمين'**
+  String get verseCardAlignStart;
+
+  /// No description provided for @verseCardAlignJustify.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضبط'**
+  String get verseCardAlignJustify;
+
+  /// No description provided for @verseCardShowRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم السورة ورقم الآية'**
+  String get verseCardShowRef;
+
+  /// No description provided for @verseCardShowApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشعار واسم التطبيق'**
+  String get verseCardShowApp;
+
+  /// No description provided for @verseCardShowSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'سطر مصدر النص'**
+  String get verseCardShowSource;
+
+  /// No description provided for @verseCardSourceLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص الآية عبر حزمة quran 1.3.3 — مصدرها الأصلي غير موثّق'**
+  String get verseCardSourceLine;
+
+  /// No description provided for @verseCardReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {surah}  •  آية {verse}'**
+  String verseCardReference(String surah, String verse);
+
+  /// No description provided for @verseCardBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق الثعلب'**
+  String get verseCardBrand;
+
+  /// No description provided for @verseCardBrandShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب'**
+  String get verseCardBrandShort;
+
+  /// No description provided for @verseCardThemePaper.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورقي'**
+  String get verseCardThemePaper;
+
+  /// No description provided for @verseCardThemeSand.
+  ///
+  /// In ar, this message translates to:
+  /// **'رملي'**
+  String get verseCardThemeSand;
+
+  /// No description provided for @verseCardThemeSky.
+  ///
+  /// In ar, this message translates to:
+  /// **'سماوي'**
+  String get verseCardThemeSky;
+
+  /// No description provided for @verseCardThemeBerry.
+  ///
+  /// In ar, this message translates to:
+  /// **'توتي'**
+  String get verseCardThemeBerry;
+
+  /// No description provided for @verseCardThemeEmerald.
+  ///
+  /// In ar, this message translates to:
+  /// **'زمردي'**
+  String get verseCardThemeEmerald;
+
+  /// No description provided for @verseCardThemeNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلي'**
+  String get verseCardThemeNight;
+
+  /// No description provided for @verseCardThemeRose.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردي'**
+  String get verseCardThemeRose;
+
+  /// No description provided for @verseCardThemeSea.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحري'**
+  String get verseCardThemeSea;
+
+  /// No description provided for @verseCardSaveMark.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get verseCardSaveMark;
+
+  /// No description provided for @verseCardHighlight.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظليل'**
+  String get verseCardHighlight;
+
+  /// No description provided for @verseCardNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get verseCardNote;
+
+  /// No description provided for @verseCardNoteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة على الآية {verse}'**
+  String verseCardNoteTitle(String verse);
+
+  /// No description provided for @verseCardNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ملاحظتك الشخصية…'**
+  String get verseCardNoteHint;
+
+  /// No description provided for @verseCardCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ الآية'**
+  String get verseCardCopy;
+
+  /// No description provided for @verseCardCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ'**
+  String get verseCardCopied;
+
+  /// No description provided for @verseCardShareText.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة نص'**
+  String get verseCardShareText;
+
+  /// No description provided for @verseCardShareImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة كصورة'**
+  String get verseCardShareImage;
+
+  /// No description provided for @verseCardSaveImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ كصورة'**
+  String get verseCardSaveImage;
+
+  /// No description provided for @verseCardPreparing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التجهيز…'**
+  String get verseCardPreparing;
+
+  /// No description provided for @verseCardSavedToGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت البطاقة في ألبوم Thalab بالمعرض'**
+  String get verseCardSavedToGallery;
+
+  /// No description provided for @verseCardSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الصورة في المعرض، جرّب المشاركة بدلاً من ذلك'**
+  String get verseCardSaveFailed;
+
+  /// No description provided for @verseCardCaptureFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تجهيز الصورة، جرّب مرة أخرى أو شارك كنص'**
+  String get verseCardCaptureFailed;
+
+  /// No description provided for @verseCardShareImageFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت مشاركة الصورة، شاركها كنص بدلاً منها'**
+  String get verseCardShareImageFailed;
+
+  /// No description provided for @verseCardMarkSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت الآية في آياتي'**
+  String get verseCardMarkSaved;
+
+  /// No description provided for @verseCardMarkRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيل الحفظ'**
+  String get verseCardMarkRemoved;
+
+  /// No description provided for @verseCardHighlighted.
+  ///
+  /// In ar, this message translates to:
+  /// **'ظُلّلت الآية'**
+  String get verseCardHighlighted;
+
+  /// No description provided for @verseCardHighlightRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيل التظليل'**
+  String get verseCardHighlightRemoved;
+
+  /// No description provided for @verseCardNoteSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت الملاحظة في آياتي'**
+  String get verseCardNoteSaved;
+
+  /// No description provided for @verseCardNoteDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذفت الملاحظة'**
+  String get verseCardNoteDeleted;
 }
 
 class _AppLocalizationsDelegate

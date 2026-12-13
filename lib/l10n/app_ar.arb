@@ -1808,5 +1808,81 @@
   "notifTestAdhanButton": "أذان تجريبي بعد 5 ثوانٍ",
   "notifTestAdhanHint": "أغلق الشاشة، والأذان التجريبي بعد 5 ثوانٍ",
   "notifResyncButton": "إعادة جدولة كل التنبيهات",
-  "notifResyncDone": "تمت إعادة جدولة كل التنبيهات"
+  "notifResyncDone": "تمت إعادة جدولة كل التنبيهات",
+  "verseCardSubtitle": "احفظها أو ظلّلها أو صمّم بطاقتها وشاركها",
+  "verseCardColors": "الألوان",
+  "verseCardLayout": "التخطيط",
+  "verseCardLayoutCalm": "هادئ",
+  "verseCardLayoutOrnate": "مزخرف",
+  "verseCardLayoutArch": "قوس",
+  "verseCardBackground": "الخلفية",
+  "verseCardBgGradient": "تدرّج",
+  "verseCardBgSolid": "سادة",
+  "verseCardBgDots": "نقاط",
+  "verseCardBgArches": "أقواس",
+  "verseCardRatio": "الأبعاد",
+  "verseCardRatioAuto": "تلقائي",
+  "verseCardRatioSquare": "مربع",
+  "verseCardRatioStory": "قصة",
+  "verseCardFontSize": "حجم الخط",
+  "verseCardFontDecrease": "تصغير الخط",
+  "verseCardFontIncrease": "تكبير الخط",
+  "verseCardFontReset": "إعادة حجم الخط الافتراضي",
+  "verseCardAlign": "محاذاة الآية",
+  "verseCardAlignCenter": "وسط",
+  "verseCardAlignStart": "يمين",
+  "verseCardAlignJustify": "ضبط",
+  "verseCardShowRef": "اسم السورة ورقم الآية",
+  "verseCardShowApp": "الشعار واسم التطبيق",
+  "verseCardShowSource": "سطر مصدر النص",
+  "verseCardSourceLine": "نص الآية عبر حزمة quran 1.3.3 — مصدرها الأصلي غير موثّق",
+  "verseCardReference": "سورة {surah}  •  آية {verse}",
+  "@verseCardReference": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "String"
+      }
+    }
+  },
+  "verseCardBrand": "تطبيق الثعلب",
+  "verseCardBrandShort": "الثعلب",
+  "verseCardThemePaper": "ورقي",
+  "verseCardThemeSand": "رملي",
+  "verseCardThemeSky": "سماوي",
+  "verseCardThemeBerry": "توتي",
+  "verseCardThemeEmerald": "زمردي",
+  "verseCardThemeNight": "ليلي",
+  "verseCardThemeRose": "وردي",
+  "verseCardThemeSea": "بحري",
+  "verseCardSaveMark": "حفظ",
+  "verseCardHighlight": "تظليل",
+  "verseCardNote": "ملاحظة",
+  "verseCardNoteTitle": "ملاحظة على الآية {verse}",
+  "@verseCardNoteTitle": {
+    "placeholders": {
+      "verse": {
+        "type": "String"
+      }
+    }
+  },
+  "verseCardNoteHint": "اكتب ملاحظتك الشخصية…",
+  "verseCardCopy": "نسخ الآية",
+  "verseCardCopied": "تم النسخ",
+  "verseCardShareText": "مشاركة نص",
+  "verseCardShareImage": "مشاركة كصورة",
+  "verseCardSaveImage": "حفظ كصورة",
+  "verseCardPreparing": "جارٍ التجهيز…",
+  "verseCardSavedToGallery": "حُفظت البطاقة في ألبوم Thalab بالمعرض",
+  "verseCardSaveFailed": "تعذّر حفظ الصورة في المعرض، جرّب المشاركة بدلاً من ذلك",
+  "verseCardCaptureFailed": "تعذّر تجهيز الصورة، جرّب مرة أخرى أو شارك كنص",
+  "verseCardShareImageFailed": "تعذّرت مشاركة الصورة، شاركها كنص بدلاً منها",
+  "verseCardMarkSaved": "حُفظت الآية في آياتي",
+  "verseCardMarkRemoved": "أُزيل الحفظ",
+  "verseCardHighlighted": "ظُلّلت الآية",
+  "verseCardHighlightRemoved": "أُزيل التظليل",
+  "verseCardNoteSaved": "حُفظت الملاحظة في آياتي",
+  "verseCardNoteDeleted": "حُذفت الملاحظة"
 }
