@@ -558,5 +558,183 @@
   },
   "@hijriSourceNote": {
     "description": "ملحوظة مصدر صادقة: جدول أم القرى لا رصد محلي"
-  }
+  },
+  "ramadanTitle": "وضع رمضان",
+  "ramadanDayOf": "اليوم {day} من رمضان",
+  "@ramadanDayOf": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanDaysLeft": "متبقي {days} يوم على رمضان",
+  "@ramadanDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanKareem": "رمضان كريم",
+  "ramadanHeaderIn": "تقبّل الله صيامك وقيامك",
+  "ramadanHeaderBefore": "استعد لرمضان بنيّة صادقة وورد ثابت",
+  "ramadanImsakia": "الإمساكية",
+  "ramadanImsakFajr": "الإمساك (الفجر)",
+  "ramadanIftarMaghrib": "الإفطار (المغرب)",
+  "ramadanUntilImsak": "متبقي على الإمساك",
+  "ramadanUntilIftar": "متبقي على الإفطار",
+  "ramadanCountdownSemantics": "{label}: {hours} ساعة و{minutes} دقيقة",
+  "@ramadanCountdownSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanTimetableShow": "عرض إمساكية الشهر كاملة ({days} يومًا تقديريًا)",
+  "@ramadanTimetableShow": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanTimetableHide": "إخفاء إمساكية الشهر",
+  "ramadanTimetableDay": "{day} رمضان • {date}",
+  "@ramadanTimetableDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ramadanToday": "اليوم",
+  "ramadanRowSemantics": "{day} رمضان، {date}، الإمساك {imsak}، الإفطار {iftar}",
+  "@ramadanRowSemantics": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      },
+      "imsak": {
+        "type": "String"
+      },
+      "iftar": {
+        "type": "String"
+      }
+    }
+  },
+  "ramadanWirdTitle": "ورد اليوم من الختمة",
+  "ramadanWirdRange": "من صفحة {start} إلى صفحة {end}  •  {pages} صفحة",
+  "@ramadanWirdRange": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanWirdStart": "ابدأ ورد اليوم",
+  "ramadanWirdProgressSemantics": "تقدّم الختمة: اليوم {day} من {total}",
+  "@ramadanWirdProgressSemantics": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanTrackerTitle": "عبادات اليوم",
+  "ramadanFast": "الصيام",
+  "ramadanQiyam": "القيام",
+  "ramadanSadaqa": "الصدقة",
+  "ramadanOfDays": "{done} من {total}",
+  "@ramadanOfDays": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanGoalsTitle": "أهدافي في رمضان",
+  "ramadanGoalDays": "{days} يوم",
+  "@ramadanGoalDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanGoalDecrease": "إنقاص هدف {label}",
+  "@ramadanGoalDecrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "ramadanGoalIncrease": "زيادة هدف {label}",
+  "@ramadanGoalIncrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "ramadanBeforeNote": "الورد اليومي ومتتبع الصيام والقيام والصدقة بيفتحوا تلقائياً أول يوم في رمضان. تقدر تجهّز أهدافك وتشوف الإمساكية من دلوقتي.",
+  "ramadanSourceTitle": "مصدر المواعيد ودقّتها",
+  "ramadanSourceBody": "بداية رمضان وطوله ({days} يومًا) تقدير من تقويم أم القرى الحسابي مع تعديلك الهجري ({offset} يوم)، وقد يختلف عن الرؤية المحلية للهلال. الإمساك هو وقت الفجر والإفطار هو وقت المغرب، محسوبان بطريقة «{method}» لموقعك المحفوظ، ويسري عليهما تعديلك اليدوي لدقائق الصلاة إن وُجد.",
+  "@ramadanSourceBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "offset": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "ramadanSourceDefaultLocation": "تنبيه: لم يُحفظ موقع بعد، فالمواعيد محسوبة افتراضيًا على القاهرة. حدّد موقعك من شاشة مواقيت الصلاة لدقّة أعلى.",
+  "ramadanCardValueDay": "اليوم {day}",
+  "@ramadanCardValueDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanCardDaysValue": "{days} يوم",
+  "@ramadanCardDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanCardUntilStart": "على بداية رمضان"
 }

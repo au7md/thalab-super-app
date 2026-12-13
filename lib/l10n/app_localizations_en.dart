@@ -1030,4 +1030,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hijriBackToToday => 'Back to today';
+
+  @override
+  String get ramadanTitle => 'Ramadan mode';
+
+  @override
+  String ramadanDayOf(int day) {
+    return 'Day $day of Ramadan';
+  }
+
+  @override
+  String ramadanDaysLeft(int days) {
+    return '$days days until Ramadan';
+  }
+
+  @override
+  String get ramadanKareem => 'Ramadan Kareem';
+
+  @override
+  String get ramadanHeaderIn =>
+      'May Allah accept your fasting and night prayers';
+
+  @override
+  String get ramadanHeaderBefore =>
+      'Prepare for Ramadan with a sincere intention and a steady wird';
+
+  @override
+  String get ramadanImsakia => 'Imsakiya (fasting timetable)';
+
+  @override
+  String get ramadanImsakFajr => 'Imsak (Fajr)';
+
+  @override
+  String get ramadanIftarMaghrib => 'Iftar (Maghrib)';
+
+  @override
+  String get ramadanUntilImsak => 'Time until imsak';
+
+  @override
+  String get ramadanUntilIftar => 'Time until iftar';
+
+  @override
+  String ramadanCountdownSemantics(String label, int hours, int minutes) {
+    return '$label: $hours hours and $minutes minutes';
+  }
+
+  @override
+  String ramadanTimetableShow(int days) {
+    return 'Show the full month timetable ($days days, estimated)';
+  }
+
+  @override
+  String get ramadanTimetableHide => 'Hide the month timetable';
+
+  @override
+  String ramadanTimetableDay(int day, String date) {
+    return 'Ramadan $day • $date';
+  }
+
+  @override
+  String get ramadanToday => 'Today';
+
+  @override
+  String ramadanRowSemantics(int day, String date, String imsak, String iftar) {
+    return 'Ramadan $day, $date, imsak $imsak, iftar $iftar';
+  }
+
+  @override
+  String get ramadanWirdTitle => 'Today\'s khatma wird';
+
+  @override
+  String ramadanWirdRange(int start, int end, int pages) {
+    return 'Pages $start to $end  •  $pages pages';
+  }
+
+  @override
+  String get ramadanWirdStart => 'Start today\'s wird';
+
+  @override
+  String ramadanWirdProgressSemantics(int day, int total) {
+    return 'Khatma progress: day $day of $total';
+  }
+
+  @override
+  String get ramadanTrackerTitle => 'Today\'s worship';
+
+  @override
+  String get ramadanFast => 'Fasting';
+
+  @override
+  String get ramadanQiyam => 'Night prayer';
+
+  @override
+  String get ramadanSadaqa => 'Charity';
+
+  @override
+  String ramadanOfDays(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get ramadanGoalsTitle => 'My Ramadan goals';
+
+  @override
+  String ramadanGoalDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String ramadanGoalDecrease(String label) {
+    return 'Decrease the $label goal';
+  }
+
+  @override
+  String ramadanGoalIncrease(String label) {
+    return 'Increase the $label goal';
+  }
+
+  @override
+  String get ramadanBeforeNote =>
+      'The daily wird and the fasting, night-prayer, and charity tracker open automatically on the first day of Ramadan. You can set your goals and view the timetable now.';
+
+  @override
+  String get ramadanSourceTitle => 'Where these times come from';
+
+  @override
+  String ramadanSourceBody(int days, String offset, String method) {
+    return 'Ramadan\'s start and length ($days days) are estimated from the Umm al-Qura calculated calendar with your Hijri adjustment ($offset days), and may differ from your local moon sighting. Imsak is Fajr time and iftar is Maghrib time, calculated with the “$method” method for your saved location; your manual prayer-minute adjustments apply if set.';
+  }
+
+  @override
+  String get ramadanSourceDefaultLocation =>
+      'Note: no location is saved yet, so times default to Cairo. Set your location from the prayer-times screen for better accuracy.';
+
+  @override
+  String ramadanCardValueDay(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String ramadanCardDaysValue(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get ramadanCardUntilStart => 'until Ramadan begins';
 }

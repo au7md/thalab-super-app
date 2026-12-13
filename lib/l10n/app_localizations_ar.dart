@@ -1022,4 +1022,147 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hijriBackToToday => 'العودة لليوم';
+
+  @override
+  String get ramadanTitle => 'وضع رمضان';
+
+  @override
+  String ramadanDayOf(int day) {
+    return 'اليوم $day من رمضان';
+  }
+
+  @override
+  String ramadanDaysLeft(int days) {
+    return 'متبقي $days يوم على رمضان';
+  }
+
+  @override
+  String get ramadanKareem => 'رمضان كريم';
+
+  @override
+  String get ramadanHeaderIn => 'تقبّل الله صيامك وقيامك';
+
+  @override
+  String get ramadanHeaderBefore => 'استعد لرمضان بنيّة صادقة وورد ثابت';
+
+  @override
+  String get ramadanImsakia => 'الإمساكية';
+
+  @override
+  String get ramadanImsakFajr => 'الإمساك (الفجر)';
+
+  @override
+  String get ramadanIftarMaghrib => 'الإفطار (المغرب)';
+
+  @override
+  String get ramadanUntilImsak => 'متبقي على الإمساك';
+
+  @override
+  String get ramadanUntilIftar => 'متبقي على الإفطار';
+
+  @override
+  String ramadanCountdownSemantics(String label, int hours, int minutes) {
+    return '$label: $hours ساعة و$minutes دقيقة';
+  }
+
+  @override
+  String ramadanTimetableShow(int days) {
+    return 'عرض إمساكية الشهر كاملة ($days يومًا تقديريًا)';
+  }
+
+  @override
+  String get ramadanTimetableHide => 'إخفاء إمساكية الشهر';
+
+  @override
+  String ramadanTimetableDay(int day, String date) {
+    return '$day رمضان • $date';
+  }
+
+  @override
+  String get ramadanToday => 'اليوم';
+
+  @override
+  String ramadanRowSemantics(int day, String date, String imsak, String iftar) {
+    return '$day رمضان، $date، الإمساك $imsak، الإفطار $iftar';
+  }
+
+  @override
+  String get ramadanWirdTitle => 'ورد اليوم من الختمة';
+
+  @override
+  String ramadanWirdRange(int start, int end, int pages) {
+    return 'من صفحة $start إلى صفحة $end  •  $pages صفحة';
+  }
+
+  @override
+  String get ramadanWirdStart => 'ابدأ ورد اليوم';
+
+  @override
+  String ramadanWirdProgressSemantics(int day, int total) {
+    return 'تقدّم الختمة: اليوم $day من $total';
+  }
+
+  @override
+  String get ramadanTrackerTitle => 'عبادات اليوم';
+
+  @override
+  String get ramadanFast => 'الصيام';
+
+  @override
+  String get ramadanQiyam => 'القيام';
+
+  @override
+  String get ramadanSadaqa => 'الصدقة';
+
+  @override
+  String ramadanOfDays(int done, int total) {
+    return '$done من $total';
+  }
+
+  @override
+  String get ramadanGoalsTitle => 'أهدافي في رمضان';
+
+  @override
+  String ramadanGoalDays(int days) {
+    return '$days يوم';
+  }
+
+  @override
+  String ramadanGoalDecrease(String label) {
+    return 'إنقاص هدف $label';
+  }
+
+  @override
+  String ramadanGoalIncrease(String label) {
+    return 'زيادة هدف $label';
+  }
+
+  @override
+  String get ramadanBeforeNote =>
+      'الورد اليومي ومتتبع الصيام والقيام والصدقة بيفتحوا تلقائياً أول يوم في رمضان. تقدر تجهّز أهدافك وتشوف الإمساكية من دلوقتي.';
+
+  @override
+  String get ramadanSourceTitle => 'مصدر المواعيد ودقّتها';
+
+  @override
+  String ramadanSourceBody(int days, String offset, String method) {
+    return 'بداية رمضان وطوله ($days يومًا) تقدير من تقويم أم القرى الحسابي مع تعديلك الهجري ($offset يوم)، وقد يختلف عن الرؤية المحلية للهلال. الإمساك هو وقت الفجر والإفطار هو وقت المغرب، محسوبان بطريقة «$method» لموقعك المحفوظ، ويسري عليهما تعديلك اليدوي لدقائق الصلاة إن وُجد.';
+  }
+
+  @override
+  String get ramadanSourceDefaultLocation =>
+      'تنبيه: لم يُحفظ موقع بعد، فالمواعيد محسوبة افتراضيًا على القاهرة. حدّد موقعك من شاشة مواقيت الصلاة لدقّة أعلى.';
+
+  @override
+  String ramadanCardValueDay(int day) {
+    return 'اليوم $day';
+  }
+
+  @override
+  String ramadanCardDaysValue(int days) {
+    return '$days يوم';
+  }
+
+  @override
+  String get ramadanCardUntilStart => 'على بداية رمضان';
 }

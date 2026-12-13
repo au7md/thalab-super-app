@@ -1930,6 +1930,228 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'العودة لليوم'**
   String get hijriBackToToday;
+
+  /// No description provided for @ramadanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع رمضان'**
+  String get ramadanTitle;
+
+  /// No description provided for @ramadanDayOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم {day} من رمضان'**
+  String ramadanDayOf(int day);
+
+  /// No description provided for @ramadanDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {days} يوم على رمضان'**
+  String ramadanDaysLeft(int days);
+
+  /// No description provided for @ramadanKareem.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان كريم'**
+  String get ramadanKareem;
+
+  /// No description provided for @ramadanHeaderIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبّل الله صيامك وقيامك'**
+  String get ramadanHeaderIn;
+
+  /// No description provided for @ramadanHeaderBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعد لرمضان بنيّة صادقة وورد ثابت'**
+  String get ramadanHeaderBefore;
+
+  /// No description provided for @ramadanImsakia.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإمساكية'**
+  String get ramadanImsakia;
+
+  /// No description provided for @ramadanImsakFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإمساك (الفجر)'**
+  String get ramadanImsakFajr;
+
+  /// No description provided for @ramadanIftarMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإفطار (المغرب)'**
+  String get ramadanIftarMaghrib;
+
+  /// No description provided for @ramadanUntilImsak.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي على الإمساك'**
+  String get ramadanUntilImsak;
+
+  /// No description provided for @ramadanUntilIftar.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي على الإفطار'**
+  String get ramadanUntilIftar;
+
+  /// No description provided for @ramadanCountdownSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{label}: {hours} ساعة و{minutes} دقيقة'**
+  String ramadanCountdownSemantics(String label, int hours, int minutes);
+
+  /// No description provided for @ramadanTimetableShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض إمساكية الشهر كاملة ({days} يومًا تقديريًا)'**
+  String ramadanTimetableShow(int days);
+
+  /// No description provided for @ramadanTimetableHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء إمساكية الشهر'**
+  String get ramadanTimetableHide;
+
+  /// No description provided for @ramadanTimetableDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} رمضان • {date}'**
+  String ramadanTimetableDay(int day, String date);
+
+  /// No description provided for @ramadanToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get ramadanToday;
+
+  /// No description provided for @ramadanRowSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} رمضان، {date}، الإمساك {imsak}، الإفطار {iftar}'**
+  String ramadanRowSemantics(int day, String date, String imsak, String iftar);
+
+  /// No description provided for @ramadanWirdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم من الختمة'**
+  String get ramadanWirdTitle;
+
+  /// No description provided for @ramadanWirdRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من صفحة {start} إلى صفحة {end}  •  {pages} صفحة'**
+  String ramadanWirdRange(int start, int end, int pages);
+
+  /// No description provided for @ramadanWirdStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ ورد اليوم'**
+  String get ramadanWirdStart;
+
+  /// No description provided for @ramadanWirdProgressSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدّم الختمة: اليوم {day} من {total}'**
+  String ramadanWirdProgressSemantics(int day, int total);
+
+  /// No description provided for @ramadanTrackerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عبادات اليوم'**
+  String get ramadanTrackerTitle;
+
+  /// No description provided for @ramadanFast.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيام'**
+  String get ramadanFast;
+
+  /// No description provided for @ramadanQiyam.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيام'**
+  String get ramadanQiyam;
+
+  /// No description provided for @ramadanSadaqa.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصدقة'**
+  String get ramadanSadaqa;
+
+  /// No description provided for @ramadanOfDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total}'**
+  String ramadanOfDays(int done, int total);
+
+  /// No description provided for @ramadanGoalsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهدافي في رمضان'**
+  String get ramadanGoalsTitle;
+
+  /// No description provided for @ramadanGoalDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوم'**
+  String ramadanGoalDays(int days);
+
+  /// No description provided for @ramadanGoalDecrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص هدف {label}'**
+  String ramadanGoalDecrease(String label);
+
+  /// No description provided for @ramadanGoalIncrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة هدف {label}'**
+  String ramadanGoalIncrease(String label);
+
+  /// No description provided for @ramadanBeforeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورد اليومي ومتتبع الصيام والقيام والصدقة بيفتحوا تلقائياً أول يوم في رمضان. تقدر تجهّز أهدافك وتشوف الإمساكية من دلوقتي.'**
+  String get ramadanBeforeNote;
+
+  /// No description provided for @ramadanSourceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصدر المواعيد ودقّتها'**
+  String get ramadanSourceTitle;
+
+  /// No description provided for @ramadanSourceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بداية رمضان وطوله ({days} يومًا) تقدير من تقويم أم القرى الحسابي مع تعديلك الهجري ({offset} يوم)، وقد يختلف عن الرؤية المحلية للهلال. الإمساك هو وقت الفجر والإفطار هو وقت المغرب، محسوبان بطريقة «{method}» لموقعك المحفوظ، ويسري عليهما تعديلك اليدوي لدقائق الصلاة إن وُجد.'**
+  String ramadanSourceBody(int days, String offset, String method);
+
+  /// No description provided for @ramadanSourceDefaultLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه: لم يُحفظ موقع بعد، فالمواعيد محسوبة افتراضيًا على القاهرة. حدّد موقعك من شاشة مواقيت الصلاة لدقّة أعلى.'**
+  String get ramadanSourceDefaultLocation;
+
+  /// No description provided for @ramadanCardValueDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم {day}'**
+  String ramadanCardValueDay(int day);
+
+  /// No description provided for @ramadanCardDaysValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوم'**
+  String ramadanCardDaysValue(int days);
+
+  /// No description provided for @ramadanCardUntilStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'على بداية رمضان'**
+  String get ramadanCardUntilStart;
 }
 
 class _AppLocalizationsDelegate
