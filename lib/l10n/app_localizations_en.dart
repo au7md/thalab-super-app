@@ -3036,4 +3036,330 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorCropMove => 'Crop frame: drag to move it';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get studentsTitle => 'Student hub';
+
+  @override
+  String get studentsPomodoroTooltip => 'Study timer (Pomodoro)';
+
+  @override
+  String get studentsTabGoals => 'Goals';
+
+  @override
+  String get studentsTabSchedule => 'Schedule';
+
+  @override
+  String get studentsTabGpa => 'GPA calculator';
+
+  @override
+  String get studentsTabCards => 'Flashcards';
+
+  @override
+  String get studentsAddSubject => 'Add subject';
+
+  @override
+  String get studentsSubjectNameHint =>
+      'Subject name (e.g. GIS, plane surveying)';
+
+  @override
+  String get studentsTargetHours => 'Target hours';
+
+  @override
+  String get studentsAddExam => 'Add exam';
+
+  @override
+  String get studentsExamNameHint => 'Subject / exam name';
+
+  @override
+  String get studentsPickDate => 'Pick a date';
+
+  @override
+  String get studentsUpcomingExams => 'Upcoming exams';
+
+  @override
+  String get studentsPastExams => 'Past exams';
+
+  @override
+  String get studentsNoExams => 'No exams recorded';
+
+  @override
+  String get studentsDeleteExam => 'Delete exam';
+
+  @override
+  String get studentsExamToday => 'Today';
+
+  @override
+  String get studentsExamTomorrow => 'Tomorrow';
+
+  @override
+  String get studentsDaysUnit => 'days';
+
+  @override
+  String studentsExamInDays(String days) {
+    return 'In $days days';
+  }
+
+  @override
+  String get studentsEmptyTitle => 'Start your study journey 📚';
+
+  @override
+  String get studentsEmptySubtitle =>
+      'Add your subjects, set target study hours, and link them straight to the Pomodoro timer.';
+
+  @override
+  String get studentsDeleteSubject => 'Delete subject';
+
+  @override
+  String get studentsDeleteSubjectTitle => 'Delete subject?';
+
+  @override
+  String studentsDeleteSubjectBody(String name) {
+    return 'Progress for “$name” will be permanently deleted.';
+  }
+
+  @override
+  String studentsDoneOfTarget(String done, String target) {
+    return '$done of $target hours done';
+  }
+
+  @override
+  String get studentsMinus30 => 'Subtract 30 minutes';
+
+  @override
+  String get studentsPlus30 => 'Add 30 minutes';
+
+  @override
+  String get studentsStartFocus => 'Start a focus session for this subject';
+
+  @override
+  String studentsMinutesShort(String value) {
+    return '$value min';
+  }
+
+  @override
+  String studentsHoursShort(String value) {
+    return '$value h';
+  }
+
+  @override
+  String studentsHoursMinutesShort(String hours, String minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get studentsDaySat => 'Saturday';
+
+  @override
+  String get studentsDaySun => 'Sunday';
+
+  @override
+  String get studentsDayMon => 'Monday';
+
+  @override
+  String get studentsDayTue => 'Tuesday';
+
+  @override
+  String get studentsDayWed => 'Wednesday';
+
+  @override
+  String get studentsDayThu => 'Thursday';
+
+  @override
+  String get studentsDayFri => 'Friday';
+
+  @override
+  String studentsScheduleHint(String day) {
+    return 'Add a class or task for $day... (start with a time like 09:00 to sort)';
+  }
+
+  @override
+  String get studentsAddTask => 'Add task';
+
+  @override
+  String studentsNoTasksDay(String day) {
+    return 'No tasks for $day';
+  }
+
+  @override
+  String get studentsNoTasksSubtitle =>
+      'Add your classes and tasks and follow them day by day.';
+
+  @override
+  String get studentsDeleteTask => 'Delete task';
+
+  @override
+  String get studentsGpaSemester => 'This semester\'s GPA';
+
+  @override
+  String get studentsGpaCumulative => 'Expected cumulative GPA';
+
+  @override
+  String studentsGpaSemesterCredits(String credits) {
+    return '$credits credits this semester';
+  }
+
+  @override
+  String studentsGpaSemesterPart(String gpa) {
+    return 'Semester: $gpa';
+  }
+
+  @override
+  String get studentsGpaPrevTitle => 'Previous GPA (optional, for cumulative)';
+
+  @override
+  String get studentsGpaPrevCredits => 'Previously earned credits';
+
+  @override
+  String get studentsGpaPrevValue => 'Your previous GPA';
+
+  @override
+  String get studentsGpaPrevInvalid =>
+      'Enter credits above zero and a GPA between 0 and 4 to compute the cumulative.';
+
+  @override
+  String get studentsGpaCourseName => 'Subject name';
+
+  @override
+  String studentsGpaCourseFallback(String number) {
+    return 'Subject $number';
+  }
+
+  @override
+  String studentsGpaCreditsUnit(String credits) {
+    return '$credits cr';
+  }
+
+  @override
+  String get studentsGpaCreditsLabel => 'Credit hours';
+
+  @override
+  String get studentsGpaGradeLabel => 'Grade';
+
+  @override
+  String get studentsGpaAddCourse => 'Add subject';
+
+  @override
+  String get studentsGpaNote =>
+      'Saved automatically on your device. Cumulative = (previous GPA × its credits + semester GPA × its credits) ÷ total credits. Grade scale is out of 4.0.';
+
+  @override
+  String get studentsCardsEmptyTitle => 'No cards yet';
+
+  @override
+  String get studentsCardsEmptySubtitle =>
+      'Add a card with a question and its answer, and review by flipping until you know it.';
+
+  @override
+  String get studentsCardsAdd => 'Add card';
+
+  @override
+  String get studentsCardsFront => 'Front (question)';
+
+  @override
+  String get studentsCardsBack => 'Back (answer)';
+
+  @override
+  String studentsCardsKnownCount(String known, String total) {
+    return 'You know $known of $total cards';
+  }
+
+  @override
+  String get studentsCardsStudy => 'Start review';
+
+  @override
+  String get studentsCardsShuffle => 'Shuffle cards';
+
+  @override
+  String get studentsCardsFlipHint => 'Tap to flip the card';
+
+  @override
+  String get studentsCardsShowAnswer => 'Show answer';
+
+  @override
+  String get studentsCardsShowQuestion => 'Show question';
+
+  @override
+  String get studentsCardsKnow => 'I know it ✓';
+
+  @override
+  String get studentsCardsDontKnow => 'Not yet';
+
+  @override
+  String get studentsCardsNext => 'Next card';
+
+  @override
+  String get studentsCardsPrev => 'Previous card';
+
+  @override
+  String studentsCardsPosition(String current, String total) {
+    return 'Card $current of $total';
+  }
+
+  @override
+  String get studentsCardsDelete => 'Delete card';
+
+  @override
+  String get studentsCardsKnownBadge => 'Known';
+
+  @override
+  String get studentsCardsResetKnown => 'Reset known marks';
+
+  @override
+  String get habitsTitle => 'Habits & tasks tracker';
+
+  @override
+  String get habitsTodayProgress => 'Today\'s progress';
+
+  @override
+  String habitsDoneOfTotal(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get habitsAddHint => 'Add a new habit...';
+
+  @override
+  String get habitsAdd => 'Add habit';
+
+  @override
+  String get habitsDelete => 'Delete habit';
+
+  @override
+  String get habitsGo => 'Open';
+
+  @override
+  String get habitsGoAdhkar => 'Open adhkar';
+
+  @override
+  String get habitsGoQuran => 'Open the Mushaf';
+
+  @override
+  String get habitsGoPomodoro => 'Open the focus timer';
+
+  @override
+  String get habitsEmptyTitle => 'No habits yet';
+
+  @override
+  String get habitsEmptySubtitle =>
+      'Add a small habit and repeat it daily; the list resets each new day and your history stays.';
+
+  @override
+  String habitsStreak(String days) {
+    return '$days-day streak';
+  }
+
+  @override
+  String get habitsStreakNone =>
+      'No streak yet — complete a habit today to start';
+
+  @override
+  String get habitsLast7 => 'Last 7 days';
+
+  @override
+  String get habitsAutoNote =>
+      'Quran, adhkar and focus habits complete automatically when you actually do them in their sections. Habit reminders are not scheduled yet.';
 }

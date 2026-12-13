@@ -3019,4 +3019,327 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editorCropMove => 'إطار القص: اسحب لتحريكه';
+
+  @override
+  String get commonAdd => 'إضافة';
+
+  @override
+  String get studentsTitle => 'ركن الطلاب المتكامل';
+
+  @override
+  String get studentsPomodoroTooltip => 'مؤقت المذاكرة (بومودورو)';
+
+  @override
+  String get studentsTabGoals => 'الأهداف';
+
+  @override
+  String get studentsTabSchedule => 'الجدول';
+
+  @override
+  String get studentsTabGpa => 'حاسبة GPA';
+
+  @override
+  String get studentsTabCards => 'بطاقات المراجعة';
+
+  @override
+  String get studentsAddSubject => 'إضافة مادة';
+
+  @override
+  String get studentsSubjectNameHint => 'اسم المادة (مثال: GIS، مساحة مستوية)';
+
+  @override
+  String get studentsTargetHours => 'الساعات المستهدفة';
+
+  @override
+  String get studentsAddExam => 'إضافة امتحان';
+
+  @override
+  String get studentsExamNameHint => 'اسم المادة / الامتحان';
+
+  @override
+  String get studentsPickDate => 'اختر التاريخ';
+
+  @override
+  String get studentsUpcomingExams => 'الامتحانات القادمة';
+
+  @override
+  String get studentsPastExams => 'امتحانات سابقة';
+
+  @override
+  String get studentsNoExams => 'لا توجد امتحانات مسجلة';
+
+  @override
+  String get studentsDeleteExam => 'حذف الامتحان';
+
+  @override
+  String get studentsExamToday => 'اليوم';
+
+  @override
+  String get studentsExamTomorrow => 'غدًا';
+
+  @override
+  String get studentsDaysUnit => 'يوم';
+
+  @override
+  String studentsExamInDays(String days) {
+    return 'بعد $days يوم';
+  }
+
+  @override
+  String get studentsEmptyTitle => 'ابدأ رحلتك الدراسية 📚';
+
+  @override
+  String get studentsEmptySubtitle =>
+      'أضف موادك وحدّد ساعات المذاكرة المستهدفة، واربطها بمؤقت بومودورو مباشرة.';
+
+  @override
+  String get studentsDeleteSubject => 'حذف المادة';
+
+  @override
+  String get studentsDeleteSubjectTitle => 'حذف المادة؟';
+
+  @override
+  String studentsDeleteSubjectBody(String name) {
+    return 'سيُحذف تقدم «$name» نهائياً.';
+  }
+
+  @override
+  String studentsDoneOfTarget(String done, String target) {
+    return 'تم $done من $target ساعة';
+  }
+
+  @override
+  String get studentsMinus30 => 'إنقاص 30 دقيقة';
+
+  @override
+  String get studentsPlus30 => 'إضافة 30 دقيقة';
+
+  @override
+  String get studentsStartFocus => 'ابدأ جلسة تركيز لهذه المادة';
+
+  @override
+  String studentsMinutesShort(String value) {
+    return '$value د';
+  }
+
+  @override
+  String studentsHoursShort(String value) {
+    return '$value س';
+  }
+
+  @override
+  String studentsHoursMinutesShort(String hours, String minutes) {
+    return '$hours س $minutes د';
+  }
+
+  @override
+  String get studentsDaySat => 'السبت';
+
+  @override
+  String get studentsDaySun => 'الأحد';
+
+  @override
+  String get studentsDayMon => 'الإثنين';
+
+  @override
+  String get studentsDayTue => 'الثلاثاء';
+
+  @override
+  String get studentsDayWed => 'الأربعاء';
+
+  @override
+  String get studentsDayThu => 'الخميس';
+
+  @override
+  String get studentsDayFri => 'الجمعة';
+
+  @override
+  String studentsScheduleHint(String day) {
+    return 'أضف حصة أو مهمة ليوم $day... (اكتب الوقت أولًا مثل 09:00 للترتيب)';
+  }
+
+  @override
+  String get studentsAddTask => 'إضافة المهمة';
+
+  @override
+  String studentsNoTasksDay(String day) {
+    return 'لا توجد مهام ليوم $day';
+  }
+
+  @override
+  String get studentsNoTasksSubtitle => 'أضف حصصك ومهامك واتابعها يوماً بيوم.';
+
+  @override
+  String get studentsDeleteTask => 'حذف المهمة';
+
+  @override
+  String get studentsGpaSemester => 'معدل هذا الفصل (GPA)';
+
+  @override
+  String get studentsGpaCumulative => 'المعدل التراكمي المتوقع';
+
+  @override
+  String studentsGpaSemesterCredits(String credits) {
+    return '$credits ساعة في هذا الفصل';
+  }
+
+  @override
+  String studentsGpaSemesterPart(String gpa) {
+    return 'فصل: $gpa';
+  }
+
+  @override
+  String get studentsGpaPrevTitle => 'المعدل السابق (اختياري، لحساب التراكمي)';
+
+  @override
+  String get studentsGpaPrevCredits => 'الساعات المكتسبة سابقاً';
+
+  @override
+  String get studentsGpaPrevValue => 'معدلك السابق';
+
+  @override
+  String get studentsGpaPrevInvalid =>
+      'أدخل ساعات أكبر من صفر ومعدلًا بين 0 و4 ليُحسب التراكمي.';
+
+  @override
+  String get studentsGpaCourseName => 'اسم المادة';
+
+  @override
+  String studentsGpaCourseFallback(String number) {
+    return 'مادة $number';
+  }
+
+  @override
+  String studentsGpaCreditsUnit(String credits) {
+    return '$credits س';
+  }
+
+  @override
+  String get studentsGpaCreditsLabel => 'الساعات المعتمدة';
+
+  @override
+  String get studentsGpaGradeLabel => 'التقدير';
+
+  @override
+  String get studentsGpaAddCourse => 'إضافة مادة';
+
+  @override
+  String get studentsGpaNote =>
+      'المعدل يُحفظ تلقائياً على جهازك. التراكمي = (المعدل السابق × ساعاته + معدل الفصل × ساعاته) ÷ إجمالي الساعات. سلّم التقدير من 4.0.';
+
+  @override
+  String get studentsCardsEmptyTitle => 'لا بطاقات بعد';
+
+  @override
+  String get studentsCardsEmptySubtitle =>
+      'أضف بطاقة بسؤال وجوابه، وراجعها بقلبها حتى تحفظها.';
+
+  @override
+  String get studentsCardsAdd => 'إضافة بطاقة';
+
+  @override
+  String get studentsCardsFront => 'الوجه (السؤال)';
+
+  @override
+  String get studentsCardsBack => 'الظهر (الجواب)';
+
+  @override
+  String studentsCardsKnownCount(String known, String total) {
+    return 'تعرف $known من $total بطاقة';
+  }
+
+  @override
+  String get studentsCardsStudy => 'ابدأ المراجعة';
+
+  @override
+  String get studentsCardsShuffle => 'خلط البطاقات';
+
+  @override
+  String get studentsCardsFlipHint => 'اضغط لقلب البطاقة';
+
+  @override
+  String get studentsCardsShowAnswer => 'إظهار الجواب';
+
+  @override
+  String get studentsCardsShowQuestion => 'إظهار السؤال';
+
+  @override
+  String get studentsCardsKnow => 'أعرفها ✓';
+
+  @override
+  String get studentsCardsDontKnow => 'لا أعرفها بعد';
+
+  @override
+  String get studentsCardsNext => 'البطاقة التالية';
+
+  @override
+  String get studentsCardsPrev => 'البطاقة السابقة';
+
+  @override
+  String studentsCardsPosition(String current, String total) {
+    return 'بطاقة $current من $total';
+  }
+
+  @override
+  String get studentsCardsDelete => 'حذف البطاقة';
+
+  @override
+  String get studentsCardsKnownBadge => 'محفوظة';
+
+  @override
+  String get studentsCardsResetKnown => 'إعادة تعيين «أعرفها»';
+
+  @override
+  String get habitsTitle => 'متتبع العادات والمهام';
+
+  @override
+  String get habitsTodayProgress => 'إنجاز اليوم';
+
+  @override
+  String habitsDoneOfTotal(String done, String total) {
+    return '$done من $total';
+  }
+
+  @override
+  String get habitsAddHint => 'أضف عادة جديدة...';
+
+  @override
+  String get habitsAdd => 'إضافة العادة';
+
+  @override
+  String get habitsDelete => 'حذف العادة';
+
+  @override
+  String get habitsGo => 'انتقل';
+
+  @override
+  String get habitsGoAdhkar => 'انتقل إلى الأذكار';
+
+  @override
+  String get habitsGoQuran => 'انتقل إلى المصحف';
+
+  @override
+  String get habitsGoPomodoro => 'انتقل إلى مؤقت التركيز';
+
+  @override
+  String get habitsEmptyTitle => 'لا عادات بعد';
+
+  @override
+  String get habitsEmptySubtitle =>
+      'أضف عادة صغيرة وكررها كل يوم؛ تُصفَّر القائمة مع بداية يوم جديد ويبقى سجلّك.';
+
+  @override
+  String habitsStreak(String days) {
+    return 'سلسلة $days يوم';
+  }
+
+  @override
+  String get habitsStreakNone => 'لا سلسلة بعد — أنجز عادة اليوم لتبدأ';
+
+  @override
+  String get habitsLast7 => 'آخر 7 أيام';
+
+  @override
+  String get habitsAutoNote =>
+      'عادات القرآن والأذكار والتركيز تكتمل تلقائيًا عند فعلها فعلًا من أقسامها. لا تذكيرات مجدولة للعادات حاليًا.';
 }
