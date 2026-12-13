@@ -3934,4 +3934,147 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get backupEncryptedNote =>
       'النسخة المشفّرة تحمل نفس محتوى العادية (من غير الخزنة والأسرار)، لكن لا تُقرأ إلا بكلمة مرورك.';
+
+  @override
+  String get zakatTitle => 'حاسبة الزكاة';
+
+  @override
+  String get zakatGoldPrice => 'سعر جرام الذهب عيار 24 اليوم';
+
+  @override
+  String get zakatSilverPrice => 'سعر جرام الفضة اليوم';
+
+  @override
+  String get zakatCurrency => 'جنيه';
+
+  @override
+  String get zakatCash => 'المدخرات النقدية';
+
+  @override
+  String get zakatGoldGrams => 'ذهب بالجرام';
+
+  @override
+  String get zakatKarat => 'العيار';
+
+  @override
+  String zakatKaratValue(String karat) {
+    return 'عيار $karat';
+  }
+
+  @override
+  String get zakatSilverGrams => 'فضة بالجرام';
+
+  @override
+  String get zakatTradeGoods => 'عروض التجارة (قيمتها الحالية)';
+
+  @override
+  String get zakatOtherAssets => 'أموال أخرى تضيفها بنفسك (اختياري)';
+
+  @override
+  String get zakatDebts => 'ديون عليك';
+
+  @override
+  String get zakatDeductDebts => 'خصم الديون من المال';
+
+  @override
+  String get zakatDeductDebtsSub =>
+      'خصم الديون محل اختلاف بين أهل العلم؛ اختر ما تطمئن إليه أو اسأل عالمًا مؤهلًا';
+
+  @override
+  String get zakatNisabBasis => 'تقدير النصاب بـ';
+
+  @override
+  String get zakatBasisGold => 'الذهب (85 جم)';
+
+  @override
+  String get zakatBasisSilver => 'الفضة (595 جم)';
+
+  @override
+  String get zakatBasisNote =>
+      'تقدير نصاب النقود بالذهب أو الفضة محل اختلاف معاصر؛ الافتراضي هنا الذهب كما كان';
+
+  @override
+  String get zakatDueTitle => 'الزكاة المستحقة (2.5%)';
+
+  @override
+  String get zakatNeedGoldPrice => 'أدخل سعر جرام الذهب عيار 24 لتحديد النصاب';
+
+  @override
+  String get zakatNeedSilverPrice => 'أدخل سعر جرام الفضة لتحديد النصاب';
+
+  @override
+  String get zakatReached =>
+      'بلغ المال النصاب: تجب الزكاة إذا مرّ عليه حول هجري كامل وهو بالغ النصاب';
+
+  @override
+  String zakatBelow(String amount) {
+    return 'لم يبلغ المال النصاب (ينقصه $amount)';
+  }
+
+  @override
+  String get zakatBreakdown => 'تفصيل الحساب';
+
+  @override
+  String get zakatRowCash => 'النقود';
+
+  @override
+  String get zakatRowGold => 'قيمة الذهب';
+
+  @override
+  String get zakatRowSilver => 'قيمة الفضة';
+
+  @override
+  String get zakatRowTrade => 'عروض التجارة';
+
+  @override
+  String get zakatRowOther => 'أموال أخرى أضفتها';
+
+  @override
+  String get zakatRowGross => 'المجموع قبل الديون';
+
+  @override
+  String get zakatRowDebt => 'الديون المخصومة';
+
+  @override
+  String get zakatRowNet => 'صافي المال';
+
+  @override
+  String get zakatRowNisab => 'النصاب';
+
+  @override
+  String get zakatHawlNote =>
+      'تنبيه الحول: الزكاة على المال الذي مرّ عليه عام هجري كامل (حول) وهو بالغ النصاب؛ الحاسبة لا تعرف تاريخ بلوغ مالك النصاب، فتذكّر موعد حولك بنفسك.';
+
+  @override
+  String get zakatSources =>
+      'المصادر: نصاب الذهب 85 جرامًا (20 دينارًا) والفضة 595 جرامًا (200 درهم) تقدير معاصر شائع لأوزان النصاب الشرعية، وحديث «ليس فيما دون خمس أواق صدقة» متفق عليه (البخاري 1405، مسلم 979)، والنسبة ربع العشر 2.5% كما في كتاب أبي بكر (البخاري 1454)، ومصارف الزكاة في سورة التوبة، الآية 60.';
+
+  @override
+  String get zakatDisclaimer =>
+      'هذه حاسبة مساعدة وليست فتوى. مسائل كزكاة الحلي والرواتب والأسهم وخصم الديون مختلف فيها بين أهل العلم ولا تحسمها الحاسبة؛ أدخل ما تراه داخلًا في مالك، وراجع عالمًا مؤهلًا لحالتك الخاصة.';
+
+  @override
+  String get zakatSaveHistory => 'حفظ في السجل';
+
+  @override
+  String get zakatSaved => 'حُفظ الحساب في السجل على هذا الجهاز';
+
+  @override
+  String get zakatHistory => 'سجل الحسابات';
+
+  @override
+  String get zakatHistoryNote =>
+      'محفوظ على هذا الجهاز فقط، ولا يدخل النسخة الاحتياطية';
+
+  @override
+  String get zakatHistoryEmpty => 'لا حسابات محفوظة بعد';
+
+  @override
+  String get zakatClearHistory => 'مسح السجل';
+
+  @override
+  String get zakatCopyResult => 'نسخ النتيجة';
+
+  @override
+  String get zakatCopied => 'تم نسخ النتيجة ✓';
 }

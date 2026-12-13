@@ -6923,6 +6923,270 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'النسخة المشفّرة تحمل نفس محتوى العادية (من غير الخزنة والأسرار)، لكن لا تُقرأ إلا بكلمة مرورك.'**
   String get backupEncryptedNote;
+
+  /// No description provided for @zakatTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاسبة الزكاة'**
+  String get zakatTitle;
+
+  /// No description provided for @zakatGoldPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر جرام الذهب عيار 24 اليوم'**
+  String get zakatGoldPrice;
+
+  /// No description provided for @zakatSilverPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر جرام الفضة اليوم'**
+  String get zakatSilverPrice;
+
+  /// No description provided for @zakatCurrency.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنيه'**
+  String get zakatCurrency;
+
+  /// No description provided for @zakatCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدخرات النقدية'**
+  String get zakatCash;
+
+  /// No description provided for @zakatGoldGrams.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذهب بالجرام'**
+  String get zakatGoldGrams;
+
+  /// No description provided for @zakatKarat.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيار'**
+  String get zakatKarat;
+
+  /// No description provided for @zakatKaratValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيار {karat}'**
+  String zakatKaratValue(String karat);
+
+  /// No description provided for @zakatSilverGrams.
+  ///
+  /// In ar, this message translates to:
+  /// **'فضة بالجرام'**
+  String get zakatSilverGrams;
+
+  /// No description provided for @zakatTradeGoods.
+  ///
+  /// In ar, this message translates to:
+  /// **'عروض التجارة (قيمتها الحالية)'**
+  String get zakatTradeGoods;
+
+  /// No description provided for @zakatOtherAssets.
+  ///
+  /// In ar, this message translates to:
+  /// **'أموال أخرى تضيفها بنفسك (اختياري)'**
+  String get zakatOtherAssets;
+
+  /// No description provided for @zakatDebts.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديون عليك'**
+  String get zakatDebts;
+
+  /// No description provided for @zakatDeductDebts.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم الديون من المال'**
+  String get zakatDeductDebts;
+
+  /// No description provided for @zakatDeductDebtsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم الديون محل اختلاف بين أهل العلم؛ اختر ما تطمئن إليه أو اسأل عالمًا مؤهلًا'**
+  String get zakatDeductDebtsSub;
+
+  /// No description provided for @zakatNisabBasis.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدير النصاب بـ'**
+  String get zakatNisabBasis;
+
+  /// No description provided for @zakatBasisGold.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذهب (85 جم)'**
+  String get zakatBasisGold;
+
+  /// No description provided for @zakatBasisSilver.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفضة (595 جم)'**
+  String get zakatBasisSilver;
+
+  /// No description provided for @zakatBasisNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدير نصاب النقود بالذهب أو الفضة محل اختلاف معاصر؛ الافتراضي هنا الذهب كما كان'**
+  String get zakatBasisNote;
+
+  /// No description provided for @zakatDueTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزكاة المستحقة (2.5%)'**
+  String get zakatDueTitle;
+
+  /// No description provided for @zakatNeedGoldPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعر جرام الذهب عيار 24 لتحديد النصاب'**
+  String get zakatNeedGoldPrice;
+
+  /// No description provided for @zakatNeedSilverPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل سعر جرام الفضة لتحديد النصاب'**
+  String get zakatNeedSilverPrice;
+
+  /// No description provided for @zakatReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلغ المال النصاب: تجب الزكاة إذا مرّ عليه حول هجري كامل وهو بالغ النصاب'**
+  String get zakatReached;
+
+  /// No description provided for @zakatBelow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يبلغ المال النصاب (ينقصه {amount})'**
+  String zakatBelow(String amount);
+
+  /// No description provided for @zakatBreakdown.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفصيل الحساب'**
+  String get zakatBreakdown;
+
+  /// No description provided for @zakatRowCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقود'**
+  String get zakatRowCash;
+
+  /// No description provided for @zakatRowGold.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة الذهب'**
+  String get zakatRowGold;
+
+  /// No description provided for @zakatRowSilver.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة الفضة'**
+  String get zakatRowSilver;
+
+  /// No description provided for @zakatRowTrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'عروض التجارة'**
+  String get zakatRowTrade;
+
+  /// No description provided for @zakatRowOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أموال أخرى أضفتها'**
+  String get zakatRowOther;
+
+  /// No description provided for @zakatRowGross.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع قبل الديون'**
+  String get zakatRowGross;
+
+  /// No description provided for @zakatRowDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'الديون المخصومة'**
+  String get zakatRowDebt;
+
+  /// No description provided for @zakatRowNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي المال'**
+  String get zakatRowNet;
+
+  /// No description provided for @zakatRowNisab.
+  ///
+  /// In ar, this message translates to:
+  /// **'النصاب'**
+  String get zakatRowNisab;
+
+  /// No description provided for @zakatHawlNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه الحول: الزكاة على المال الذي مرّ عليه عام هجري كامل (حول) وهو بالغ النصاب؛ الحاسبة لا تعرف تاريخ بلوغ مالك النصاب، فتذكّر موعد حولك بنفسك.'**
+  String get zakatHawlNote;
+
+  /// No description provided for @zakatSources.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصادر: نصاب الذهب 85 جرامًا (20 دينارًا) والفضة 595 جرامًا (200 درهم) تقدير معاصر شائع لأوزان النصاب الشرعية، وحديث «ليس فيما دون خمس أواق صدقة» متفق عليه (البخاري 1405، مسلم 979)، والنسبة ربع العشر 2.5% كما في كتاب أبي بكر (البخاري 1454)، ومصارف الزكاة في سورة التوبة، الآية 60.'**
+  String get zakatSources;
+
+  /// No description provided for @zakatDisclaimer.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه حاسبة مساعدة وليست فتوى. مسائل كزكاة الحلي والرواتب والأسهم وخصم الديون مختلف فيها بين أهل العلم ولا تحسمها الحاسبة؛ أدخل ما تراه داخلًا في مالك، وراجع عالمًا مؤهلًا لحالتك الخاصة.'**
+  String get zakatDisclaimer;
+
+  /// No description provided for @zakatSaveHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ في السجل'**
+  String get zakatSaveHistory;
+
+  /// No description provided for @zakatSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ الحساب في السجل على هذا الجهاز'**
+  String get zakatSaved;
+
+  /// No description provided for @zakatHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الحسابات'**
+  String get zakatHistory;
+
+  /// No description provided for @zakatHistoryNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظ على هذا الجهاز فقط، ولا يدخل النسخة الاحتياطية'**
+  String get zakatHistoryNote;
+
+  /// No description provided for @zakatHistoryEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حسابات محفوظة بعد'**
+  String get zakatHistoryEmpty;
+
+  /// No description provided for @zakatClearHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح السجل'**
+  String get zakatClearHistory;
+
+  /// No description provided for @zakatCopyResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ النتيجة'**
+  String get zakatCopyResult;
+
+  /// No description provided for @zakatCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ النتيجة ✓'**
+  String get zakatCopied;
 }
 
 class _AppLocalizationsDelegate

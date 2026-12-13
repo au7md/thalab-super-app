@@ -348,7 +348,16 @@ class MoreRegistry {
       icon: Icons.volunteer_activism_rounded,
       color: const Color(0xFF0F766E),
       category: MoreCategory.faith,
-      keywords: const ['زكاة', 'نصاب', 'ذهب', 'مال'],
+      keywords: const [
+        'زكاة',
+        'نصاب',
+        'ذهب',
+        'فضة',
+        'مال',
+        'zakat',
+        'nisab',
+        'silver'
+      ],
       open: (c) async => QuickUtilitiesSheet.showZakatCalculator(c),
     ),
     MoreTool(

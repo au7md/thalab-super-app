@@ -9,11 +9,13 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/haptics.dart';
+import '../../../core/motion.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import 'geo_math.dart';
 import 'tool_kit.dart';
+import 'zakat_math.dart';
 
 part 'quick_tool_bodies.dart';
 
@@ -37,8 +39,11 @@ class QuickUtilitiesSheet {
   static void showTextAnalyzer(BuildContext context) =>
       present(context, 'محلل النصوص الذكي', const _TextAnalyzerBody());
 
-  static void showZakatCalculator(BuildContext context) =>
-      present(context, 'حاسبة الزكاة', const _ZakatCalculatorBody());
+  static void showZakatCalculator(BuildContext context) => present(
+    context,
+    AppLocalizations.of(context).zakatTitle,
+    const _ZakatCalculatorBody(),
+  );
 
   /// يعرض أي أداة داخل ورقة سفلية موحّدة (العنوان ثابت والمحتوى قابل للتمرير).
   static void present(BuildContext context, String title, Widget child) {
