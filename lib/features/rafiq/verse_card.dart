@@ -8,19 +8,31 @@ import 'package:flutter/foundation.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
+import 'package:photo_manager/photo_manager.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/haptics.dart';
+import '../../core/motion.dart';
 import '../../core/theme.dart';
+import '../../l10n/app_localizations.dart';
+import '../media/media_events.dart';
 import 'verse_library.dart';
 
 /// عرض البطاقة المنطقي. الصورة المُصدَّرة = هذا العرض × 2.5 ≈ 1000px.
 const double kVerseCardWidth = 400;
+
+/// سطر الإسناد الصادق (#57): نص الآيات من حزمة quran 1.3.3 المحزومة،
+/// والحزمة لا توثّق مصدر نصّها الأصلي — فلا نسبة لطبعة أو جهة بعينها.
+/// النص نفسه يأتي دائمًا من مصدر التطبيق (quran.getVerse في القارئ)،
+/// ولا يُكتب أو يُخترع هنا أبدًا.
+const String kVerseCardSourceLineAr =
+    'نص الآية عبر حزمة quran 1.3.3 — مصدرها الأصلي غير موثّق';
 
 class VerseCardTheme {
   final String name;
@@ -30,42 +42,58 @@ class VerseCardTheme {
   const VerseCardTheme(this.name, this.colors, this.text, this.accent);
 }
 
+/// الثيمات مرتبة بترتيب الحفظ: الفهرس محفوظ في التفضيلات، فالجديد
+/// يُضاف في الآخر فقط حتى لا يتغيّر معنى فهرس محفوظ عند مستخدم.
+/// لون التمييز مختار ليقرأ سطر المرجع الصغير بتباين ≥ 4.5 على طرفي
+/// التدرّج (كان برتقالي الثعلب الخام 2.78 على «ورقي»).
 List<VerseCardTheme> verseCardThemes = <VerseCardTheme>[
   VerseCardTheme(
     'ورقي',
     [Color(0xFFFFFBF4), Color(0xFFFFEBD2)],
     Color(0xFF2A2118),
-    ThalabTheme.foxOrange,
+    Color(0xFFB44A08),
   ),
   VerseCardTheme(
     'رملي',
     [Color(0xFFFDF4DE), Color(0xFFF1D794)],
     Color(0xFF3A2C0F),
-    Color(0xFF8A5A0B),
+    Color(0xFF7A4D06),
   ),
   VerseCardTheme(
     'سماوي',
     [Color(0xFFF0F7FF), Color(0xFFCFE4F8)],
     Color(0xFF14263B),
-    Color(0xFF2563EB),
+    Color(0xFF1D4ED8),
   ),
   VerseCardTheme(
     'توتي',
     [Color(0xFFF6F0FC), Color(0xFFE0D2F3)],
     Color(0xFF2B1B3D),
-    Color(0xFF7C3AED),
+    Color(0xFF6D28D9),
   ),
   VerseCardTheme(
     'زمردي',
     [Color(0xFF0F3D30), Color(0xFF1E6B52)],
     Color(0xFFF6FFF9),
-    Color(0xFFF3D27A),
+    Color(0xFFF7DC8F),
   ),
   VerseCardTheme(
     'ليلي',
     [Color(0xFF161A23), Color(0xFF2B3140)],
     Color(0xFFF4F1EA),
     Color(0xFFF7B267),
+  ),
+  VerseCardTheme(
+    'وردي',
+    [Color(0xFFFFF5F7), Color(0xFFF8D7DE)],
+    Color(0xFF3D1220),
+    Color(0xFF9D2248),
+  ),
+  VerseCardTheme(
+    'بحري',
+    [Color(0xFF0B3542), Color(0xFF14586B)],
+    Color(0xFFF2E8CF),
+    Color(0xFFFFD98A),
   ),
 ];
 
@@ -77,8 +105,85 @@ String toArabicDigits(int number) {
   }).join();
 }
 
-/// بطاقة الآية. layout: 0 هادئ، 1 مزخرف. ratio: 0 تلقائي، 1 مربع، 2 قصة.
-/// المعاينة والصورة المُصدَّرة من نفس هذا الودجت تماماً.
+/// تفضيلات تصميم البطاقة المحفوظة.
+///
+/// قرار النسخة الاحتياطية: كل مفاتيح `verse_card_*` تدخل النسخة
+/// الاحتياطية (انظر backup_prefs.dart — القائمة قائمة منع للأسرار
+/// والمحلي للجهاز، وهذه تفضيلات تصميم عادية لا سرّ فيها ولا مسار
+/// جهاز، وقيمتها أن يجد المستخدم قالبه على جهازه الجديد). الصورة
+/// المحفوظة نفسها ملف معرض لا يدخل نسخة التفضيلات. القرار مختبَر
+/// في verse_card_test.dart (تصدير واسترجاع كل المفاتيح).
+class VerseCardPrefs {
+  int theme;
+  double font;
+  int layout; // 0 هادئ، 1 مزخرف، 2 قوس
+  int ratio; // 0 تلقائي، 1 مربع، 2 قصة
+  int align; // 0 وسط، 1 يمين (بداية RTL)، 2 ضبط
+  int background; // 0 تدرّج، 1 سادة، 2 نقاط، 3 أقواس
+  bool showRef;
+  bool showApp;
+  bool showSource;
+
+  VerseCardPrefs({
+    this.theme = 0,
+    this.font = 24,
+    this.layout = 0,
+    this.ratio = 0,
+    this.align = 0,
+    this.background = 0,
+    this.showRef = true,
+    this.showApp = true,
+    this.showSource = true,
+  });
+
+  static const List<String> keys = <String>[
+    'verse_card_theme',
+    'verse_card_font',
+    'verse_card_layout',
+    'verse_card_ratio',
+    'verse_card_align',
+    'verse_card_background',
+    'verse_card_show_ref',
+    'verse_card_show_app',
+    'verse_card_show_source',
+  ];
+
+  /// يقرأ ويقصّ كل قيمة لمداها: نسخة احتياطية قديمة/معدّلة يدويًا
+  /// لا يجوز أن توقّع الورقة بفهرس خارج القائمة.
+  factory VerseCardPrefs.fromPrefs(SharedPreferences p) => VerseCardPrefs(
+        theme: (p.getInt('verse_card_theme') ?? 0)
+            .clamp(0, verseCardThemes.length - 1),
+        font: (p.getDouble('verse_card_font') ?? 24).clamp(16.0, 32.0),
+        layout: (p.getInt('verse_card_layout') ?? 0).clamp(0, 2),
+        ratio: (p.getInt('verse_card_ratio') ?? 0).clamp(0, 2),
+        align: (p.getInt('verse_card_align') ?? 0).clamp(0, 2),
+        background: (p.getInt('verse_card_background') ?? 0).clamp(0, 3),
+        showRef: p.getBool('verse_card_show_ref') ?? true,
+        showApp: p.getBool('verse_card_show_app') ?? true,
+        showSource: p.getBool('verse_card_show_source') ?? true,
+      );
+
+  Future<void> save(SharedPreferences p) async {
+    await p.setInt('verse_card_theme', theme);
+    await p.setDouble('verse_card_font', font);
+    await p.setInt('verse_card_layout', layout);
+    await p.setInt('verse_card_ratio', ratio);
+    await p.setInt('verse_card_align', align);
+    await p.setInt('verse_card_background', background);
+    await p.setBool('verse_card_show_ref', showRef);
+    await p.setBool('verse_card_show_app', showApp);
+    await p.setBool('verse_card_show_source', showSource);
+  }
+
+  TextAlign get textAlign => switch (align) {
+        1 => TextAlign.right,
+        2 => TextAlign.justify,
+        _ => TextAlign.center,
+      };
+}
+
+/// بطاقة الآية. المعاينة والصورة المُصدَّرة من نفس هذا الودجت تمامًا،
+/// فما يراه المستخدم هو ما يُحفظ/يُشارك بلا فرق.
 class VerseCardArt extends StatelessWidget {
   final String verse;
   final String surah;
@@ -87,8 +192,17 @@ class VerseCardArt extends StatelessWidget {
   final double fontSize;
   final bool showSurah;
   final bool showApp;
+  final bool showSource;
   final int layout;
   final int ratio;
+  final int align;
+  final int background;
+
+  /// نصوص البطاقة نفسها (مرجع/شعار/مصدر) تأتي مترجمة من الورقة؛
+  /// الافتراضي عربي لمن يستعمل الودجت مباشرة.
+  final String? referenceLabel;
+  final String? brandLabel;
+  final String? sourceLabel;
 
   const VerseCardArt({
     super.key,
@@ -99,14 +213,28 @@ class VerseCardArt extends StatelessWidget {
     required this.fontSize,
     required this.showSurah,
     required this.showApp,
+    this.showSource = true,
     this.layout = 0,
     this.ratio = 0,
+    this.align = 0,
+    this.background = 0,
+    this.referenceLabel,
+    this.brandLabel,
+    this.sourceLabel,
   });
+
+  TextAlign get _textAlign => switch (align) {
+        1 => TextAlign.right,
+        2 => TextAlign.justify,
+        _ => TextAlign.center,
+      };
 
   @override
   Widget build(BuildContext context) {
     final t = theme;
     final ornate = layout == 1;
+    final arch = layout == 2;
+    final framed = ornate || arch;
     final len = verse.length;
     final autoScale = len > 420 ? 0.82 : (len > 220 ? 0.9 : 1.0);
     final verseSize = fontSize * autoScale;
@@ -114,11 +242,12 @@ class VerseCardArt extends StatelessWidget {
         ? kVerseCardWidth
         : (ratio == 2 ? kVerseCardWidth * 16 / 9 : 0.0);
 
-    // مساحة محجوزة لشارة التطبيق (أعلى البطاقة في المزخرف، وأسفلها في الهادئ)
-    final double topPad = (ornate && showApp) ? 74 : 44;
-    final double bottomPad = (!ornate && showApp) ? 62 : 44;
+    // مساحة محجوزة لشارة التطبيق (أعلى البطاقة في المؤطر، وأسفلها في الهادئ)
+    final double topPad = (framed && showApp) ? 74 : 44;
+    final double bottomPad = (!framed && showApp) ? 62 : 44;
 
-    final Widget reference = ornate
+    final referenceText = referenceLabel ?? 'سورة $surah  •  آية $verseDigits';
+    final Widget reference = framed
         ? Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
@@ -126,7 +255,7 @@ class VerseCardArt extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
-              'سورة $surah  •  آية $verseDigits',
+              referenceText,
               style: TextStyle(
                 color: t.accent,
                 fontWeight: FontWeight.w800,
@@ -135,7 +264,7 @@ class VerseCardArt extends StatelessWidget {
             ),
           )
         : Text(
-            'سورة $surah  •  آية $verseDigits',
+            referenceText,
             style: TextStyle(
               color: t.accent,
               fontWeight: FontWeight.w700,
@@ -147,24 +276,27 @@ class VerseCardArt extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(38, topPad, 38, bottomPad),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (ornate) ...[
+          if (framed) ...[
             _Ornament(color: t.accent),
             const SizedBox(height: 22),
           ] else ...[
-            Container(
-              width: 34,
-              height: 2,
-              decoration: BoxDecoration(
-                color: t.accent.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(2),
+            Center(
+              child: Container(
+                width: 34,
+                height: 2,
+                decoration: BoxDecoration(
+                  color: t.accent.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
             const SizedBox(height: 24),
           ],
           Text(
             '﴿$verse﴾',
-            textAlign: TextAlign.center,
+            textAlign: _textAlign,
             textDirection: TextDirection.rtl,
             style: GoogleFonts.amiriQuran(
               fontSize: verseSize,
@@ -174,18 +306,32 @@ class VerseCardArt extends StatelessWidget {
           ),
           if (showSurah) ...[
             const SizedBox(height: 22),
-            if (ornate) ...[
+            if (framed) ...[
               _Ornament(color: t.accent),
               const SizedBox(height: 16),
             ] else ...[
-              Container(
-                width: 34,
-                height: 1.5,
-                color: t.accent.withValues(alpha: 0.35),
+              Center(
+                child: Container(
+                  width: 34,
+                  height: 1.5,
+                  color: t.accent.withValues(alpha: 0.35),
+                ),
               ),
               const SizedBox(height: 14),
             ],
-            reference,
+            Center(child: reference),
+          ],
+          if (showSource) ...[
+            const SizedBox(height: 14),
+            Text(
+              sourceLabel ?? kVerseCardSourceLineAr,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: t.text.withValues(alpha: 0.62),
+                fontSize: 9.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ],
       ),
@@ -197,18 +343,18 @@ class VerseCardArt extends StatelessWidget {
         ClipOval(
           child: Image.asset(
             'assets/images/fox_head.png',
-            width: ornate ? 30 : 20,
-            height: ornate ? 30 : 20,
+            width: framed ? 30 : 20,
+            height: framed ? 30 : 20,
             fit: BoxFit.cover,
           ),
         ),
         const SizedBox(width: 8),
         Text(
-          ornate ? 'الثعلب' : 'تطبيق الثعلب',
+          brandLabel ?? (framed ? 'الثعلب' : 'تطبيق الثعلب'),
           style: TextStyle(
-            color: ornate ? t.accent : t.text.withValues(alpha: 0.6),
-            fontWeight: ornate ? FontWeight.w900 : FontWeight.w700,
-            fontSize: ornate ? 15 : 11,
+            color: framed ? t.accent : t.text.withValues(alpha: 0.6),
+            fontWeight: framed ? FontWeight.w900 : FontWeight.w700,
+            fontSize: framed ? 15 : 11,
           ),
         ),
       ],
@@ -220,15 +366,45 @@ class VerseCardArt extends StatelessWidget {
         width: kVerseCardWidth,
         constraints: BoxConstraints(minHeight: minH),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: t.colors,
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-          ),
+          gradient: background == 1
+              ? null
+              : LinearGradient(
+                  colors: t.colors,
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                ),
+          color: background == 1 ? t.colors.first : null,
         ),
         child: Stack(
           alignment: Alignment.center,
           children: [
+            if (background == 2 || background == 3)
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _CardPatternPainter(
+                    color: t.accent,
+                    arches: background == 3,
+                  ),
+                ),
+              ),
+            if (arch)
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(170),
+                        bottom: Radius.circular(20),
+                      ),
+                      border: Border.all(
+                        color: t.accent.withValues(alpha: 0.45),
+                        width: 1.3,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             if (ornate) ...[
               Positioned.fill(
                 child: Padding(
@@ -284,8 +460,8 @@ class VerseCardArt extends StatelessWidget {
             content,
             if (showApp)
               Positioned(
-                top: ornate ? 26 : null,
-                bottom: ornate ? null : 22,
+                top: framed ? 26 : null,
+                bottom: framed ? null : 22,
                 left: 0,
                 right: 0,
                 child: Center(child: brand),
@@ -295,6 +471,54 @@ class VerseCardArt extends StatelessWidget {
       ),
     );
   }
+}
+
+/// نقش خلفية مرسوم بالكود (بلا أصول جديدة): نقاط هادئة أو أقواس
+/// متكررة بشفافية منخفضة حتى لا تنافس نص الآية.
+class _CardPatternPainter extends CustomPainter {
+  final Color color;
+  final bool arches;
+  const _CardPatternPainter({required this.color, required this.arches});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (arches) {
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..color = color.withValues(alpha: 0.13);
+      const w = 56.0;
+      const h = 84.0;
+      for (double x = -w / 2; x < size.width + w; x += w) {
+        for (double y = -h / 3; y < size.height + h; y += h) {
+          final rect = Rect.fromLTWH(x, y, w, h);
+          final path = Path()
+            ..moveTo(rect.left, rect.bottom)
+            ..lineTo(rect.left, rect.top + w / 2)
+            ..arcToPoint(
+              Offset(rect.right, rect.top + w / 2),
+              radius: const Radius.circular(w / 2),
+            )
+            ..lineTo(rect.right, rect.bottom);
+          canvas.drawPath(path, paint);
+        }
+      }
+    } else {
+      final paint = Paint()..color = color.withValues(alpha: 0.16);
+      const step = 26.0;
+      var row = 0;
+      for (double y = step / 2; y < size.height; y += step, row++) {
+        final offset = row.isOdd ? step / 2 : 0.0;
+        for (double x = step / 2 + offset; x < size.width; x += step) {
+          canvas.drawCircle(Offset(x, y), 1.7, paint);
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CardPatternPainter old) =>
+      old.color != color || old.arches != arches;
 }
 
 class _Ornament extends StatelessWidget {
@@ -324,32 +548,65 @@ class _Ornament extends StatelessWidget {
 }
 
 /// يلتقط البطاقة كصورة JPEG بحجم معقول (لا تتجاوز ~2400px طولاً).
-Future<Uint8List?> captureVerseCard(GlobalKey key) async {
+///
+/// صحّة الالتقاط:
+/// - ننتظر نهاية الإطار واكتمال الرسم، فلا تُلتقط معاينة قبل آخر
+///   تغيير في القالب/الخط.
+/// - زوايا البطاقة مستديرة وشفافة، وJPEG بلا قناة ألفا كان يحوّلها
+///   سوداء؛ تُسطّح الشفافية على لون خلفية البطاقة نفسه قبل الترميز.
+Future<Uint8List?> captureVerseCard(GlobalKey key, {Color? background}) async {
   try {
     final boundary =
         key.currentContext?.findRenderObject() as RenderRepaintBoundary?;
     if (boundary == null) return null;
+    if (boundary.debugNeedsPaint) {
+      // جدولة إطار صراحة: انتظار endOfFrame وحده قد يعلّق إن لم يكن
+      // هناك إطار قادم (شاشة ساكنة بعد آخر تغيير في القالب).
+      SchedulerBinding.instance.scheduleFrame();
+      await SchedulerBinding.instance.endOfFrame;
+    }
     final h = boundary.size.height;
     final ratio = h <= 0 ? 2.5 : (2400 / h).clamp(1.0, 2.5).toDouble();
     final image = await boundary.toImage(pixelRatio: ratio);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     if (data == null) return null;
-    return await compute(_pngToJpeg, data.buffer.asUint8List());
+    final bg = background ?? Colors.white;
+    return await compute(
+      _flattenToJpeg,
+      (data.buffer.asUint8List(), bg.toARGB32()),
+    );
   } catch (e) {
     debugPrint('verse card capture failed: $e');
     return null;
   }
 }
 
-Uint8List _pngToJpeg(Uint8List png) {
+/// يُسطّح PNG ذا شفافية على [backgroundArgb] ويرمّزه JPEG.
+/// مكشوف للاختبار: الزاوية الشفافة يجب أن تخرج بلون الخلفية لا أسود.
+@visibleForTesting
+Uint8List flattenVerseCardJpeg(Uint8List png, int backgroundArgb) =>
+    _flattenToJpeg((png, backgroundArgb));
+
+Uint8List _flattenToJpeg((Uint8List, int) args) {
+  final (png, argb) = args;
   final decoded = img.decodePng(png);
   if (decoded == null) return png;
-  return Uint8List.fromList(img.encodeJpg(decoded, quality: 90));
+  final flat = img.Image(width: decoded.width, height: decoded.height);
+  img.fill(
+    flat,
+    color: img.ColorRgb8(
+      (argb >> 16) & 0xFF,
+      (argb >> 8) & 0xFF,
+      argb & 0xFF,
+    ),
+  );
+  img.compositeImage(flat, decoded);
+  return Uint8List.fromList(img.encodeJpg(flat, quality: 90));
 }
 
 // =============================================================================
-// ورقة واحدة: معاينة + تخصيص + نسخ + مشاركة (بدل خطوتين منفصلتين)
+// ورقة واحدة: معاينة + تخصيص + نسخ + مشاركة + حفظ (بدل خطوات منفصلة)
 // =============================================================================
 class VerseShareSheet extends StatefulWidget {
   final int surahNum;
@@ -377,14 +634,9 @@ class VerseShareSheet extends StatefulWidget {
 class _VerseShareSheetState extends State<VerseShareSheet> {
   final GlobalKey _cardKey = GlobalKey();
 
-  int _theme = 0;
-  double _font = 24;
-  int _layout = 0;
-  int _ratio = 0;
-  bool _showRef = true;
-  bool _showApp = true;
-
+  VerseCardPrefs _prefs = VerseCardPrefs();
   bool _busy = false;
+  bool _saving = false;
   bool _copied = false;
   String? _note;
   VerseMark? _mark;
@@ -402,29 +654,12 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
     }
     final p = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() {
-      _theme = (p.getInt('verse_card_theme') ?? 0).clamp(
-        0,
-        verseCardThemes.length - 1,
-      );
-      _font = (p.getDouble('verse_card_font') ?? 24)
-          .clamp(16.0, 32.0)
-          .toDouble();
-      _layout = (p.getInt('verse_card_layout') ?? 0).clamp(0, 1);
-      _ratio = (p.getInt('verse_card_ratio') ?? 0).clamp(0, 2);
-      _showRef = p.getBool('verse_card_show_ref') ?? true;
-      _showApp = p.getBool('verse_card_show_app') ?? true;
-    });
+    setState(() => _prefs = VerseCardPrefs.fromPrefs(p));
   }
 
   Future<void> _savePrefs() async {
     final p = await SharedPreferences.getInstance();
-    await p.setInt('verse_card_theme', _theme);
-    await p.setDouble('verse_card_font', _font);
-    await p.setInt('verse_card_layout', _layout);
-    await p.setInt('verse_card_ratio', _ratio);
-    await p.setBool('verse_card_show_ref', _showRef);
-    await p.setBool('verse_card_show_app', _showApp);
+    await _prefs.save(p);
   }
 
   void _update(VoidCallback fn) {
@@ -432,21 +667,27 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
     _savePrefs();
   }
 
-  String get _digits => toArabicDigits(widget.verseNum);
+  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
 
-  String get _plainText =>
-      '﴿${widget.verseText}﴾\n— سورة ${widget.surahName} • آية $_digits';
+  String get _digits =>
+      _isArabic ? toArabicDigits(widget.verseNum) : '${widget.verseNum}';
+
+  String _reference(AppLocalizations l10n) =>
+      l10n.verseCardReference(widget.surahName, _digits);
+
+  String _plainText(AppLocalizations l10n) =>
+      '﴿${widget.verseText}﴾\n— ${_reference(l10n)}';
 
   void _flash(String text) {
     setState(() => _note = text);
-    Future<void>.delayed(const Duration(seconds: 2), () {
+    Future<void>.delayed(const Duration(seconds: 3), () {
       if (mounted) setState(() => _note = null);
     });
   }
 
-  Future<void> _copy() async {
+  Future<void> _copy(AppLocalizations l10n) async {
     Haptics.selectionClick();
-    await Clipboard.setData(ClipboardData(text: _plainText));
+    await Clipboard.setData(ClipboardData(text: _plainText(l10n)));
     if (!mounted) return;
     setState(() => _copied = true);
     Future<void>.delayed(const Duration(milliseconds: 1600), () {
@@ -454,43 +695,93 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
     });
   }
 
-  Future<void> _shareText() async {
+  Future<void> _shareText(AppLocalizations l10n) async {
     Haptics.selectionClick();
     try {
-      await Share.share(_plainText);
+      await Share.share(_plainText(l10n));
     } catch (e) {
       debugPrint('verse text share failed: $e');
     }
   }
 
-  Future<void> _shareImage() async {
+  String get _fileName => 'thalab_verse_${widget.surahNum}_${widget.verseNum}_'
+      '${DateTime.now().millisecondsSinceEpoch}.jpg';
+
+  Future<void> _shareImage(AppLocalizations l10n) async {
     if (_busy) return;
     Haptics.lightImpact();
     setState(() => _busy = true);
-    final bytes = await captureVerseCard(_cardKey);
+    final bytes = await captureVerseCard(
+      _cardKey,
+      background: verseCardThemes[_prefs.theme].colors.first,
+    );
     if (bytes == null) {
       if (!mounted) return;
       setState(() => _busy = false);
-      _flash('تعذّر تجهيز الصورة، جرّب مرة أخرى أو شارك كنص');
+      _flash(l10n.verseCardCaptureFailed);
       return;
     }
     try {
       final dir = await getTemporaryDirectory();
-      final file = File(
-        '${dir.path}/thalab_verse_${widget.surahNum}_${widget.verseNum}.jpg',
-      );
+      // اسم فريد كل مرة: إعادة استعمال نفس المسار كانت قد تُرسل
+      // نسخة مخزّنة من قالب سابق في بعض تطبيقات المشاركة.
+      final file = File('${dir.path}/$_fileName');
       await file.writeAsBytes(bytes, flush: true);
       await Share.shareXFiles([
         XFile(file.path, mimeType: 'image/jpeg'),
-      ], text: _plainText);
+      ], text: _plainText(l10n));
     } catch (e) {
       debugPrint('verse image share failed: $e');
-      if (mounted) _flash('تعذّرت مشاركة الصورة، شاركنا كنص بدلاً منها');
+      if (mounted) _flash(l10n.verseCardShareImageFailed);
     }
     if (mounted) setState(() => _busy = false);
   }
 
-  Future<void> _toggleBookmark() async {
+  /// حفظ مباشر في المعرض (ألبوم Thalab) بنفس طريق محرر الصور:
+  /// photo_manager الموجودة أصلًا، وإشعار المعرض بالأصل الجديد.
+  Future<void> _saveImage(AppLocalizations l10n) async {
+    if (_busy) return;
+    Haptics.lightImpact();
+    setState(() {
+      _busy = true;
+      _saving = true;
+    });
+    final bytes = await captureVerseCard(
+      _cardKey,
+      background: verseCardThemes[_prefs.theme].colors.first,
+    );
+    if (bytes == null) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _saving = false;
+      });
+      _flash(l10n.verseCardCaptureFailed);
+      return;
+    }
+    try {
+      final name = _fileName;
+      final saved = await PhotoManager.editor.saveImage(
+        bytes,
+        filename: name,
+        title: name,
+        relativePath: 'Pictures/Thalab',
+      );
+      MediaEvents.savedAsset(saved);
+      if (mounted) _flash(l10n.verseCardSavedToGallery);
+    } catch (e) {
+      debugPrint('verse image save failed: $e');
+      if (mounted) _flash(l10n.verseCardSaveFailed);
+    }
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _saving = false;
+      });
+    }
+  }
+
+  Future<void> _toggleBookmark(AppLocalizations l10n) async {
     Haptics.selectionClick();
     final next = await VerseLibraryStore.update(
       widget.surahNum,
@@ -500,10 +791,14 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
     if (!mounted) return;
     setState(() => _mark = next);
     widget.onMarksChanged?.call();
-    _flash(next?.bookmarked == true ? 'حُفظت الآية في آياتي' : 'أُزيل الحفظ');
+    _flash(
+      next?.bookmarked == true
+          ? l10n.verseCardMarkSaved
+          : l10n.verseCardMarkRemoved,
+    );
   }
 
-  Future<void> _toggleHighlight() async {
+  Future<void> _toggleHighlight(AppLocalizations l10n) async {
     Haptics.selectionClick();
     final next = await VerseLibraryStore.update(
       widget.surahNum,
@@ -513,33 +808,37 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
     if (!mounted) return;
     setState(() => _mark = next);
     widget.onMarksChanged?.call();
-    _flash(next?.highlighted == true ? 'ظُلّلت الآية' : 'أُزيل التظليل');
+    _flash(
+      next?.highlighted == true
+          ? l10n.verseCardHighlighted
+          : l10n.verseCardHighlightRemoved,
+    );
   }
 
-  Future<void> _editNote() async {
+  Future<void> _editNote(AppLocalizations l10n) async {
     Haptics.selectionClick();
     final controller = TextEditingController(text: _mark?.note ?? '');
     final saved = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('ملاحظة على الآية $_digits'),
+        title: Text(l10n.verseCardNoteTitle(_digits)),
         content: TextField(
           controller: controller,
           maxLines: 4,
           autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'اكتب ملاحظتك الشخصية…',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            hintText: l10n.verseCardNoteHint,
+            border: const OutlineInputBorder(),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
+            child: Text(l10n.commonCancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('حفظ'),
+            child: Text(l10n.commonSave),
           ),
         ],
       ),
@@ -554,7 +853,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
     if (!mounted) return;
     setState(() => _mark = next);
     widget.onMarksChanged?.call();
-    _flash(saved.isEmpty ? 'حُذفت الملاحظة' : 'حُفظت الملاحظة في آياتي');
+    _flash(saved.isEmpty ? l10n.verseCardNoteDeleted : l10n.verseCardNoteSaved);
   }
 
   Widget _markAction({
@@ -566,38 +865,59 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
     required Color border,
   }) {
     return Expanded(
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 44),
-          backgroundColor: active
-              ? ThalabTheme.foxOrange.withValues(alpha: 0.14)
-              : null,
-          side: BorderSide(
-            color: active ? ThalabTheme.foxOrange : border,
-            width: active ? 1.6 : 1,
+      child: Semantics(
+        button: true,
+        selected: active,
+        label: label,
+        child: OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 44),
+            backgroundColor:
+                active ? ThalabTheme.foxOrange.withValues(alpha: 0.14) : null,
+            side: BorderSide(
+              color: active ? ThalabTheme.foxOrange : border,
+              width: active ? 1.6 : 1,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          onPressed: onTap,
+          icon: Icon(icon, size: 18, color: ThalabTheme.foxOrange),
+          label:
+              Text(label, style: TextStyle(color: textColor, fontSize: 12.5)),
         ),
-        onPressed: onTap,
-        icon: Icon(icon, size: 18, color: ThalabTheme.foxOrange),
-        label: Text(label, style: TextStyle(color: textColor, fontSize: 12.5)),
       ),
     );
   }
 
+  List<String> _themeNames(AppLocalizations l10n) => [
+        l10n.verseCardThemePaper,
+        l10n.verseCardThemeSand,
+        l10n.verseCardThemeSky,
+        l10n.verseCardThemeBerry,
+        l10n.verseCardThemeEmerald,
+        l10n.verseCardThemeNight,
+        l10n.verseCardThemeRose,
+        l10n.verseCardThemeSea,
+      ];
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final textColor = isDark
-        ? ThalabTheme.darkTextPrimary
-        : ThalabTheme.darkSlate;
+    final textColor =
+        isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
     final border = isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
     final muted = isDark ? Colors.white60 : ThalabTheme.mutedSlate;
     final screenH = MediaQuery.of(context).size.height;
-    final t = verseCardThemes[_theme];
+    final t = verseCardThemes[_prefs.theme];
+    final themeNames = _themeNames(l10n);
+    // حركة عناصر التحكم من توكنات الحركة وتحترم تقليل الحركة؛
+    // المعاينة نفسها فورية بلا أنيميشن حتى لا يُلتقط إطار وسط حركة.
+    final controlDuration =
+        ThalabMotion.effective(context, ThalabMotion.navItem);
 
     return Container(
       height: screenH * 0.92,
@@ -625,7 +945,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'سورة ${widget.surahName} • آية $_digits',
+                        _reference(l10n),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
@@ -634,14 +954,14 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'احفظها أو ظلّلها أو صمّم بطاقتها وشاركها',
+                        l10n.verseCardSubtitle,
                         style: TextStyle(fontSize: 11.5, color: muted),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  tooltip: 'إغلاق',
+                  tooltip: l10n.commonClose,
                   icon: Icon(Icons.close_rounded, color: textColor),
                   onPressed: () => Navigator.pop(context),
                 ),
@@ -654,7 +974,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // المعاينة
+                  // المعاينة الحية: نفس ودجت الصورة المُصدَّرة.
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
@@ -669,18 +989,33 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                           fit: BoxFit.contain,
                           child: SizedBox(
                             width: kVerseCardWidth,
-                            child: RepaintBoundary(
-                              key: _cardKey,
-                              child: VerseCardArt(
-                                verse: widget.verseText,
-                                surah: widget.surahName,
-                                verseDigits: _digits,
-                                theme: t,
-                                fontSize: _font,
-                                showSurah: _showRef,
-                                showApp: _showApp,
-                                layout: _layout,
-                                ratio: _ratio,
+                            child: Semantics(
+                              image: true,
+                              label:
+                                  '${_reference(l10n)} — ${themeNames[_prefs.theme]}. ${widget.verseText}',
+                              child: ExcludeSemantics(
+                                child: RepaintBoundary(
+                                  key: _cardKey,
+                                  child: VerseCardArt(
+                                    verse: widget.verseText,
+                                    surah: widget.surahName,
+                                    verseDigits: _digits,
+                                    theme: t,
+                                    fontSize: _prefs.font,
+                                    showSurah: _prefs.showRef,
+                                    showApp: _prefs.showApp,
+                                    showSource: _prefs.showSource,
+                                    layout: _prefs.layout,
+                                    ratio: _prefs.ratio,
+                                    align: _prefs.align,
+                                    background: _prefs.background,
+                                    referenceLabel: _reference(l10n),
+                                    brandLabel: _prefs.layout == 0
+                                        ? l10n.verseCardBrand
+                                        : l10n.verseCardBrandShort,
+                                    sourceLabel: l10n.verseCardSourceLine,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -689,89 +1024,181 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  _label('الألوان', textColor),
+                  _label(l10n.verseCardColors, textColor),
                   SizedBox(
-                    height: 70,
+                    height: 74,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: verseCardThemes.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 14),
+                      separatorBuilder: (_, __) => const SizedBox(width: 8),
                       itemBuilder: (_, i) {
                         final th = verseCardThemes[i];
-                        final selected = i == _theme;
-                        return GestureDetector(
-                          onTap: () => _update(() => _theme = i),
-                          child: Column(
-                            children: [
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                width: 42,
-                                height: 42,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: LinearGradient(colors: th.colors),
-                                  border: Border.all(
-                                    color: selected
-                                        ? ThalabTheme.foxOrange
-                                        : border,
-                                    width: selected ? 2.6 : 1,
-                                  ),
+                        final selected = i == _prefs.theme;
+                        return Semantics(
+                          button: true,
+                          selected: selected,
+                          label: themeNames[i],
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () => _update(() => _prefs.theme = i),
+                            child: SizedBox(
+                              width: 52,
+                              child: ExcludeSemantics(
+                                child: Column(
+                                  children: [
+                                    AnimatedContainer(
+                                      duration: controlDuration,
+                                      curve: ThalabMotion.micro,
+                                      width: 42,
+                                      height: 42,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient:
+                                            LinearGradient(colors: th.colors),
+                                        border: Border.all(
+                                          color: selected
+                                              ? ThalabTheme.foxOrange
+                                              : border,
+                                          width: selected ? 2.6 : 1,
+                                        ),
+                                      ),
+                                      child: selected
+                                          ? Icon(
+                                              Icons.check_rounded,
+                                              size: 20,
+                                              color: th.accent,
+                                            )
+                                          : null,
+                                    ),
+                                    const SizedBox(height: 5),
+                                    Text(
+                                      themeNames[i],
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: selected
+                                            ? FontWeight.w800
+                                            : FontWeight.w500,
+                                        color: textColor,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                child: selected
-                                    ? Icon(
-                                        Icons.check_rounded,
-                                        size: 20,
-                                        color: th.accent,
-                                      )
-                                    : null,
                               ),
-                              const SizedBox(height: 5),
-                              Text(
-                                th.name,
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: selected
-                                      ? FontWeight.w800
-                                      : FontWeight.w500,
-                                  color: textColor,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         );
                       },
                     ),
                   ),
                   const SizedBox(height: 10),
-                  _label('التخطيط', textColor),
+                  _label(l10n.verseCardLayout, textColor),
                   _Segmented(
-                    labels: const ['هادئ', 'مزخرف'],
-                    selected: _layout,
-                    onChanged: (i) => _update(() => _layout = i),
+                    labels: [
+                      l10n.verseCardLayoutCalm,
+                      l10n.verseCardLayoutOrnate,
+                      l10n.verseCardLayoutArch,
+                    ],
+                    selected: _prefs.layout,
+                    onChanged: (i) => _update(() => _prefs.layout = i),
                   ),
                   const SizedBox(height: 16),
-                  _label('الأبعاد', textColor),
+                  _label(l10n.verseCardBackground, textColor),
                   _Segmented(
-                    labels: const ['تلقائي', 'مربع', 'قصة'],
-                    selected: _ratio,
-                    onChanged: (i) => _update(() => _ratio = i),
+                    labels: [
+                      l10n.verseCardBgGradient,
+                      l10n.verseCardBgSolid,
+                      l10n.verseCardBgDots,
+                      l10n.verseCardBgArches,
+                    ],
+                    selected: _prefs.background,
+                    onChanged: (i) => _update(() => _prefs.background = i),
                   ),
                   const SizedBox(height: 16),
-                  _label('حجم الخط', textColor),
+                  _label(l10n.verseCardRatio, textColor),
+                  _Segmented(
+                    labels: [
+                      l10n.verseCardRatioAuto,
+                      l10n.verseCardRatioSquare,
+                      l10n.verseCardRatioStory,
+                    ],
+                    selected: _prefs.ratio,
+                    onChanged: (i) => _update(() => _prefs.ratio = i),
+                  ),
+                  const SizedBox(height: 16),
+                  _label(l10n.verseCardAlign, textColor),
+                  _Segmented(
+                    labels: [
+                      l10n.verseCardAlignCenter,
+                      l10n.verseCardAlignStart,
+                      l10n.verseCardAlignJustify,
+                    ],
+                    selected: _prefs.align,
+                    onChanged: (i) => _update(() => _prefs.align = i),
+                  ),
+                  const SizedBox(height: 16),
                   Row(
                     children: [
-                      Icon(Icons.text_decrease_rounded, size: 18, color: muted),
+                      Expanded(
+                          child: _label(l10n.verseCardFontSize, textColor)),
+                      Text(
+                        '${_prefs.font.round()}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: muted,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.verseCardFontReset,
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(Icons.restart_alt_rounded,
+                            size: 18, color: muted),
+                        onPressed: _prefs.font == 24
+                            ? null
+                            : () => _update(() => _prefs.font = 24),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      IconButton(
+                        tooltip: l10n.verseCardFontDecrease,
+                        icon: Icon(Icons.text_decrease_rounded,
+                            size: 18, color: muted),
+                        onPressed: _prefs.font <= 16
+                            ? null
+                            : () => _update(
+                                  () => _prefs.font =
+                                      (_prefs.font - 1).clamp(16.0, 32.0),
+                                ),
+                      ),
                       Expanded(
                         child: Slider(
-                          value: _font,
+                          value: _prefs.font,
                           min: 16,
                           max: 32,
+                          divisions: 16,
+                          label: '${_prefs.font.round()}',
+                          semanticFormatterCallback: (v) =>
+                              '${l10n.verseCardFontSize} ${v.round()}',
                           activeColor: ThalabTheme.foxOrange,
-                          onChanged: (v) => setState(() => _font = v),
+                          onChanged: (v) => setState(() => _prefs.font = v),
                           onChangeEnd: (_) => _savePrefs(),
                         ),
                       ),
-                      Icon(Icons.text_increase_rounded, size: 20, color: muted),
+                      IconButton(
+                        tooltip: l10n.verseCardFontIncrease,
+                        icon: Icon(Icons.text_increase_rounded,
+                            size: 20, color: muted),
+                        onPressed: _prefs.font >= 32
+                            ? null
+                            : () => _update(
+                                  () => _prefs.font =
+                                      (_prefs.font + 1).clamp(16.0, 32.0),
+                                ),
+                      ),
                     ],
                   ),
                   Container(
@@ -780,30 +1207,49 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(color: border),
                     ),
-                    child: Column(
-                      children: [
-                        SwitchListTile(
-                          dense: true,
-                          title: Text(
-                            'اسم السورة ورقم الآية',
-                            style: TextStyle(fontSize: 13, color: textColor),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Column(
+                        children: [
+                          SwitchListTile(
+                            dense: true,
+                            title: Text(
+                              l10n.verseCardShowRef,
+                              style: TextStyle(fontSize: 13, color: textColor),
+                            ),
+                            activeThumbColor: ThalabTheme.foxOrange,
+                            value: _prefs.showRef,
+                            onChanged: (v) => _update(() => _prefs.showRef = v),
                           ),
-                          activeThumbColor: ThalabTheme.foxOrange,
-                          value: _showRef,
-                          onChanged: (v) => _update(() => _showRef = v),
-                        ),
-                        Divider(height: 1, color: border),
-                        SwitchListTile(
-                          dense: true,
-                          title: Text(
-                            'الشعار واسم التطبيق',
-                            style: TextStyle(fontSize: 13, color: textColor),
+                          Divider(height: 1, color: border),
+                          SwitchListTile(
+                            dense: true,
+                            title: Text(
+                              l10n.verseCardShowSource,
+                              style: TextStyle(fontSize: 13, color: textColor),
+                            ),
+                            subtitle: Text(
+                              l10n.verseCardSourceLine,
+                              style: TextStyle(fontSize: 10.5, color: muted),
+                            ),
+                            activeThumbColor: ThalabTheme.foxOrange,
+                            value: _prefs.showSource,
+                            onChanged: (v) =>
+                                _update(() => _prefs.showSource = v),
                           ),
-                          activeThumbColor: ThalabTheme.foxOrange,
-                          value: _showApp,
-                          onChanged: (v) => _update(() => _showApp = v),
-                        ),
-                      ],
+                          Divider(height: 1, color: border),
+                          SwitchListTile(
+                            dense: true,
+                            title: Text(
+                              l10n.verseCardShowApp,
+                              style: TextStyle(fontSize: 13, color: textColor),
+                            ),
+                            activeThumbColor: ThalabTheme.foxOrange,
+                            value: _prefs.showApp,
+                            onChanged: (v) => _update(() => _prefs.showApp = v),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -828,12 +1274,15 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                 if (_note != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      _note!,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: ThalabTheme.foxOrange,
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        _note!,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: ThalabTheme.foxOrange,
+                        ),
                       ),
                     ),
                   ),
@@ -843,27 +1292,27 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                       icon: _mark?.bookmarked == true
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
-                      label: 'حفظ',
+                      label: l10n.verseCardSaveMark,
                       active: _mark?.bookmarked == true,
-                      onTap: _toggleBookmark,
+                      onTap: () => _toggleBookmark(l10n),
                       textColor: textColor,
                       border: border,
                     ),
                     const SizedBox(width: 10),
                     _markAction(
                       icon: Icons.highlight_rounded,
-                      label: 'تظليل',
+                      label: l10n.verseCardHighlight,
                       active: _mark?.highlighted == true,
-                      onTap: _toggleHighlight,
+                      onTap: () => _toggleHighlight(l10n),
                       textColor: textColor,
                       border: border,
                     ),
                     const SizedBox(width: 10),
                     _markAction(
                       icon: Icons.edit_note_rounded,
-                      label: 'ملاحظة',
+                      label: l10n.verseCardNote,
                       active: (_mark?.note ?? '').isNotEmpty,
-                      onTap: _editNote,
+                      onTap: () => _editNote(l10n),
                       textColor: textColor,
                       border: border,
                     ),
@@ -880,13 +1329,15 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        onPressed: _copy,
+                        onPressed: () => _copy(l10n),
                         icon: Icon(
                           _copied ? Icons.check_rounded : Icons.copy_rounded,
                           size: 18,
                           color: ThalabTheme.foxOrange,
                         ),
-                        label: Text(_copied ? 'تم النسخ' : 'نسخ الآية'),
+                        label: Text(
+                          _copied ? l10n.verseCardCopied : l10n.verseCardCopy,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -898,42 +1349,79 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        onPressed: _shareText,
+                        onPressed: () => _shareText(l10n),
                         icon: Icon(
                           Icons.notes_rounded,
                           size: 18,
                           color: ThalabTheme.foxOrange,
                         ),
-                        label: const Text('مشاركة نص'),
+                        label: Text(l10n.verseCardShareText),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: ThalabTheme.foxOrange,
-                      foregroundColor: ThalabTheme.onAccent,
-                      minimumSize: const Size(0, 50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 50),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        onPressed: _busy ? null : () => _saveImage(l10n),
+                        icon: _busy && _saving
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Icon(
+                                Icons.download_rounded,
+                                size: 20,
+                                color: ThalabTheme.foxOrange,
+                              ),
+                        label: Text(
+                          _busy && _saving
+                              ? l10n.verseCardPreparing
+                              : l10n.verseCardSaveImage,
+                        ),
                       ),
                     ),
-                    onPressed: _busy ? null : _shareImage,
-                    icon: _busy
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Icon(Icons.image_rounded, size: 20),
-                    label: Text(_busy ? 'جارٍ التجهيز…' : 'مشاركة كصورة'),
-                  ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: ThalabTheme.foxOrange,
+                          foregroundColor: ThalabTheme.onAccent,
+                          minimumSize: const Size(0, 50),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        onPressed: _busy ? null : () => _shareImage(l10n),
+                        icon: _busy && !_saving
+                            ? SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: ThalabTheme.onAccent,
+                                ),
+                              )
+                            : const Icon(Icons.image_rounded, size: 20),
+                        label: Text(
+                          _busy && !_saving
+                              ? l10n.verseCardPreparing
+                              : l10n.verseCardShareImage,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -973,9 +1461,8 @@ class _Segmented extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final textColor = isDark
-        ? ThalabTheme.darkTextPrimary
-        : ThalabTheme.darkSlate;
+    final textColor =
+        isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
     final border = isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
     return Container(
       padding: const EdgeInsets.all(3),
@@ -988,25 +1475,38 @@ class _Segmented extends StatelessWidget {
         children: [
           for (int i = 0; i < labels.length; i++)
             Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onChanged(i),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: i == selected
-                        ? ThalabTheme.foxOrange
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Text(
-                    labels[i],
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: i == selected ? Colors.white : textColor,
+              child: Semantics(
+                button: true,
+                selected: i == selected,
+                label: labels[i],
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(11),
+                  onTap: () => onChanged(i),
+                  child: AnimatedContainer(
+                    duration:
+                        ThalabMotion.effective(context, ThalabMotion.navItem),
+                    curve: ThalabMotion.micro,
+                    constraints: const BoxConstraints(minHeight: 44),
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: i == selected
+                          ? ThalabTheme.foxOrange
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: ExcludeSemantics(
+                      child: Text(
+                        labels[i],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color:
+                              i == selected ? ThalabTheme.onAccent : textColor,
+                        ),
+                      ),
                     ),
                   ),
                 ),
