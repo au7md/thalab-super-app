@@ -4567,4 +4567,210 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trimmerCopySuffix => 'نسخة';
+
+  @override
+  String get qrReaderTitle => 'قارئ رمز QR';
+
+  @override
+  String get qrReaderIntro =>
+      'الصق محتوى أي رمز QR (من كاميرا هاتفك أو أي تطبيق ماسح) وسنصنّفه ونعرضه بأمان قبل أن تفتح أو تشارك أي شيء. لا يوجد ماسح كاميرا داخل التطبيق بعد.';
+
+  @override
+  String get qrReaderInputLabel => 'محتوى الرمز';
+
+  @override
+  String get qrReaderInputHint => 'الصق المحتوى هنا…';
+
+  @override
+  String get qrReaderPaste => 'لصق من الحافظة';
+
+  @override
+  String get qrReaderAnalyze => 'تحليل المحتوى';
+
+  @override
+  String get qrReaderClearInput => 'مسح الإدخال';
+
+  @override
+  String get qrReaderEmptyClipboard => 'الحافظة فارغة — انسخ محتوى الرمز أولًا';
+
+  @override
+  String get qrReaderTooLong =>
+      'المحتوى أطول من أن يكون رمز QR — قصّره وحاول مجددًا';
+
+  @override
+  String get qrReaderKindUrl => 'رابط';
+
+  @override
+  String get qrReaderKindWifi => 'شبكة واي فاي';
+
+  @override
+  String get qrReaderKindContact => 'جهة اتصال';
+
+  @override
+  String get qrReaderKindEmail => 'بريد إلكتروني';
+
+  @override
+  String get qrReaderKindPhone => 'رقم هاتف';
+
+  @override
+  String get qrReaderKindSms => 'رسالة نصية';
+
+  @override
+  String get qrReaderKindGeo => 'موقع جغرافي';
+
+  @override
+  String get qrReaderKindText => 'نص';
+
+  @override
+  String get qrReaderKindBlocked => 'محتوى محظور الفتح';
+
+  @override
+  String qrReaderHost(String host) {
+    return 'النطاق: $host';
+  }
+
+  @override
+  String get qrReaderOpen => 'فتح…';
+
+  @override
+  String get qrReaderOpenConfirmTitle => 'فتح هذا المحتوى؟';
+
+  @override
+  String get qrReaderOpenConfirmBody =>
+      'سيُفتح العنوان التالي خارج التطبيق. تأكد أنه كما تتوقع تمامًا:';
+
+  @override
+  String get qrReaderOpenConfirmAction => 'فتح';
+
+  @override
+  String get qrReaderCopy => 'نسخ';
+
+  @override
+  String get qrReaderCopied => 'تم النسخ ✓';
+
+  @override
+  String get qrReaderShare => 'مشاركة';
+
+  @override
+  String get qrReaderRawLabel => 'المحتوى الخام';
+
+  @override
+  String get qrReaderShowRaw => 'إظهار المحتوى الخام';
+
+  @override
+  String get qrReaderHideRaw => 'إخفاء المحتوى الخام';
+
+  @override
+  String qrReaderBlockedNote(String scheme) {
+    return 'هذا المحتوى يستخدم مخطط «$scheme:» الذي لا نفتحه ولا نشاركه من هنا حفاظًا على أمانك. يمكنك الاطّلاع عليه كنص فقط.';
+  }
+
+  @override
+  String get qrReaderWarnInsecureHttp =>
+      'رابط غير مشفّر (http) — لا تُدخل فيه كلمات سر أو بيانات دفع.';
+
+  @override
+  String get qrReaderWarnIpHost =>
+      'المضيف عنوان IP مباشر بدل اسم نطاق معروف — تحقق من مصدره.';
+
+  @override
+  String get qrReaderWarnPunycode =>
+      'النطاق بصيغة punycode ‏(xn--) وقد ينتحل اسمًا معروفًا بحروف مشابهة.';
+
+  @override
+  String get qrReaderWarnCredentials =>
+      'الرابط يحمل بيانات دخول مضمّنة قبل اسم النطاق — أسلوب شائع للتصيّد.';
+
+  @override
+  String get qrReaderWarnShortener =>
+      'مختصر روابط: الوجهة الحقيقية مخفية حتى تفتحه.';
+
+  @override
+  String get qrReaderWarnWifiOpen =>
+      'شبكة مفتوحة بلا كلمة سر — حركة المرور عليها غير محمية.';
+
+  @override
+  String get qrReaderWarnWifiWep =>
+      'تشفير WEP قديم ومكسور عمليًا — عامل الشبكة كأنها مفتوحة.';
+
+  @override
+  String get qrReaderWarnAssumedHttps =>
+      'أضفنا https:// لأن المحتوى كان نطاقًا بلا مخطط.';
+
+  @override
+  String get qrReaderWifiPasswordHidden => 'كلمة السر مخفية';
+
+  @override
+  String get qrReaderShowPassword => 'إظهار كلمة السر';
+
+  @override
+  String get qrReaderHidePassword => 'إخفاء كلمة السر';
+
+  @override
+  String get qrReaderCopyPassword => 'نسخ كلمة السر';
+
+  @override
+  String get qrReaderCopySsid => 'نسخ اسم الشبكة';
+
+  @override
+  String qrReaderWifiShareNote(String ssid) {
+    return 'شبكة واي فاي: $ssid (كلمة السر لا تُشارك من هنا)';
+  }
+
+  @override
+  String get qrReaderWifiNoAutoJoin =>
+      'لن نصل هاتفك بالشبكة تلقائيًا؛ انسخ كلمة السر والصقها في إعدادات الواي فاي بنفسك إن وثقت بالمصدر.';
+
+  @override
+  String get qrReaderCall => 'اتصال…';
+
+  @override
+  String get qrReaderMail => 'كتابة بريد…';
+
+  @override
+  String get qrReaderMessage => 'رسالة…';
+
+  @override
+  String get qrReaderOpenMap => 'فتح في الخرائط…';
+
+  @override
+  String get qrReaderSubject => 'الموضوع';
+
+  @override
+  String get qrReaderBody => 'النص';
+
+  @override
+  String get qrReaderCoordinates => 'الإحداثيات';
+
+  @override
+  String get qrReaderHistoryTitle => 'سجل القراءة';
+
+  @override
+  String get qrReaderHistoryEmpty =>
+      'لا قراءات محفوظة بعد — حلّل محتوى وسيظهر هنا.';
+
+  @override
+  String get qrReaderHistoryPrivacy =>
+      'سجل القراءة يبقى على جهازك فقط ولا يدخل النسخة الاحتياطية (قد يحمل كلمات سر واي فاي).';
+
+  @override
+  String get qrReaderClearHistory => 'مسح سجل القراءة';
+
+  @override
+  String get qrReaderClearHistoryTitle => 'مسح سجل القراءة؟';
+
+  @override
+  String get qrReaderClearHistoryBody =>
+      'ستُحذف كل القراءات المحفوظة من هذا الجهاز.';
+
+  @override
+  String get qrReaderDeleteEntry => 'حذف من السجل';
+
+  @override
+  String get qrReaderReuseEntry => 'تحليل هذه القراءة مجددًا';
+
+  @override
+  String qrReaderResultSemantics(String kind, String title) {
+    return 'نتيجة التحليل: $kind — $title';
+  }
 }

@@ -8099,6 +8099,372 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نسخة'**
   String get trimmerCopySuffix;
+
+  /// No description provided for @qrReaderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قارئ رمز QR'**
+  String get qrReaderTitle;
+
+  /// No description provided for @qrReaderIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق محتوى أي رمز QR (من كاميرا هاتفك أو أي تطبيق ماسح) وسنصنّفه ونعرضه بأمان قبل أن تفتح أو تشارك أي شيء. لا يوجد ماسح كاميرا داخل التطبيق بعد.'**
+  String get qrReaderIntro;
+
+  /// No description provided for @qrReaderInputLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتوى الرمز'**
+  String get qrReaderInputLabel;
+
+  /// No description provided for @qrReaderInputHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق المحتوى هنا…'**
+  String get qrReaderInputHint;
+
+  /// No description provided for @qrReaderPaste.
+  ///
+  /// In ar, this message translates to:
+  /// **'لصق من الحافظة'**
+  String get qrReaderPaste;
+
+  /// No description provided for @qrReaderAnalyze.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحليل المحتوى'**
+  String get qrReaderAnalyze;
+
+  /// No description provided for @qrReaderClearInput.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الإدخال'**
+  String get qrReaderClearInput;
+
+  /// No description provided for @qrReaderEmptyClipboard.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحافظة فارغة — انسخ محتوى الرمز أولًا'**
+  String get qrReaderEmptyClipboard;
+
+  /// No description provided for @qrReaderTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحتوى أطول من أن يكون رمز QR — قصّره وحاول مجددًا'**
+  String get qrReaderTooLong;
+
+  /// No description provided for @qrReaderKindUrl.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط'**
+  String get qrReaderKindUrl;
+
+  /// No description provided for @qrReaderKindWifi.
+  ///
+  /// In ar, this message translates to:
+  /// **'شبكة واي فاي'**
+  String get qrReaderKindWifi;
+
+  /// No description provided for @qrReaderKindContact.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهة اتصال'**
+  String get qrReaderKindContact;
+
+  /// No description provided for @qrReaderKindEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'بريد إلكتروني'**
+  String get qrReaderKindEmail;
+
+  /// No description provided for @qrReaderKindPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم هاتف'**
+  String get qrReaderKindPhone;
+
+  /// No description provided for @qrReaderKindSms.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة نصية'**
+  String get qrReaderKindSms;
+
+  /// No description provided for @qrReaderKindGeo.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقع جغرافي'**
+  String get qrReaderKindGeo;
+
+  /// No description provided for @qrReaderKindText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص'**
+  String get qrReaderKindText;
+
+  /// No description provided for @qrReaderKindBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتوى محظور الفتح'**
+  String get qrReaderKindBlocked;
+
+  /// No description provided for @qrReaderHost.
+  ///
+  /// In ar, this message translates to:
+  /// **'النطاق: {host}'**
+  String qrReaderHost(String host);
+
+  /// No description provided for @qrReaderOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح…'**
+  String get qrReaderOpen;
+
+  /// No description provided for @qrReaderOpenConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح هذا المحتوى؟'**
+  String get qrReaderOpenConfirmTitle;
+
+  /// No description provided for @qrReaderOpenConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُفتح العنوان التالي خارج التطبيق. تأكد أنه كما تتوقع تمامًا:'**
+  String get qrReaderOpenConfirmBody;
+
+  /// No description provided for @qrReaderOpenConfirmAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح'**
+  String get qrReaderOpenConfirmAction;
+
+  /// No description provided for @qrReaderCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get qrReaderCopy;
+
+  /// No description provided for @qrReaderCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النسخ ✓'**
+  String get qrReaderCopied;
+
+  /// No description provided for @qrReaderShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get qrReaderShare;
+
+  /// No description provided for @qrReaderRawLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحتوى الخام'**
+  String get qrReaderRawLabel;
+
+  /// No description provided for @qrReaderShowRaw.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار المحتوى الخام'**
+  String get qrReaderShowRaw;
+
+  /// No description provided for @qrReaderHideRaw.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء المحتوى الخام'**
+  String get qrReaderHideRaw;
+
+  /// No description provided for @qrReaderBlockedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا المحتوى يستخدم مخطط «{scheme}:» الذي لا نفتحه ولا نشاركه من هنا حفاظًا على أمانك. يمكنك الاطّلاع عليه كنص فقط.'**
+  String qrReaderBlockedNote(String scheme);
+
+  /// No description provided for @qrReaderWarnInsecureHttp.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط غير مشفّر (http) — لا تُدخل فيه كلمات سر أو بيانات دفع.'**
+  String get qrReaderWarnInsecureHttp;
+
+  /// No description provided for @qrReaderWarnIpHost.
+  ///
+  /// In ar, this message translates to:
+  /// **'المضيف عنوان IP مباشر بدل اسم نطاق معروف — تحقق من مصدره.'**
+  String get qrReaderWarnIpHost;
+
+  /// No description provided for @qrReaderWarnPunycode.
+  ///
+  /// In ar, this message translates to:
+  /// **'النطاق بصيغة punycode ‏(xn--) وقد ينتحل اسمًا معروفًا بحروف مشابهة.'**
+  String get qrReaderWarnPunycode;
+
+  /// No description provided for @qrReaderWarnCredentials.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرابط يحمل بيانات دخول مضمّنة قبل اسم النطاق — أسلوب شائع للتصيّد.'**
+  String get qrReaderWarnCredentials;
+
+  /// No description provided for @qrReaderWarnShortener.
+  ///
+  /// In ar, this message translates to:
+  /// **'مختصر روابط: الوجهة الحقيقية مخفية حتى تفتحه.'**
+  String get qrReaderWarnShortener;
+
+  /// No description provided for @qrReaderWarnWifiOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'شبكة مفتوحة بلا كلمة سر — حركة المرور عليها غير محمية.'**
+  String get qrReaderWarnWifiOpen;
+
+  /// No description provided for @qrReaderWarnWifiWep.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشفير WEP قديم ومكسور عمليًا — عامل الشبكة كأنها مفتوحة.'**
+  String get qrReaderWarnWifiWep;
+
+  /// No description provided for @qrReaderWarnAssumedHttps.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضفنا https:// لأن المحتوى كان نطاقًا بلا مخطط.'**
+  String get qrReaderWarnAssumedHttps;
+
+  /// No description provided for @qrReaderWifiPasswordHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر مخفية'**
+  String get qrReaderWifiPasswordHidden;
+
+  /// No description provided for @qrReaderShowPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة السر'**
+  String get qrReaderShowPassword;
+
+  /// No description provided for @qrReaderHidePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة السر'**
+  String get qrReaderHidePassword;
+
+  /// No description provided for @qrReaderCopyPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ كلمة السر'**
+  String get qrReaderCopyPassword;
+
+  /// No description provided for @qrReaderCopySsid.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ اسم الشبكة'**
+  String get qrReaderCopySsid;
+
+  /// No description provided for @qrReaderWifiShareNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'شبكة واي فاي: {ssid} (كلمة السر لا تُشارك من هنا)'**
+  String qrReaderWifiShareNote(String ssid);
+
+  /// No description provided for @qrReaderWifiNoAutoJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن نصل هاتفك بالشبكة تلقائيًا؛ انسخ كلمة السر والصقها في إعدادات الواي فاي بنفسك إن وثقت بالمصدر.'**
+  String get qrReaderWifiNoAutoJoin;
+
+  /// No description provided for @qrReaderCall.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال…'**
+  String get qrReaderCall;
+
+  /// No description provided for @qrReaderMail.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتابة بريد…'**
+  String get qrReaderMail;
+
+  /// No description provided for @qrReaderMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة…'**
+  String get qrReaderMessage;
+
+  /// No description provided for @qrReaderOpenMap.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح في الخرائط…'**
+  String get qrReaderOpenMap;
+
+  /// No description provided for @qrReaderSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموضوع'**
+  String get qrReaderSubject;
+
+  /// No description provided for @qrReaderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص'**
+  String get qrReaderBody;
+
+  /// No description provided for @qrReaderCoordinates.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإحداثيات'**
+  String get qrReaderCoordinates;
+
+  /// No description provided for @qrReaderHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل القراءة'**
+  String get qrReaderHistoryTitle;
+
+  /// No description provided for @qrReaderHistoryEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا قراءات محفوظة بعد — حلّل محتوى وسيظهر هنا.'**
+  String get qrReaderHistoryEmpty;
+
+  /// No description provided for @qrReaderHistoryPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل القراءة يبقى على جهازك فقط ولا يدخل النسخة الاحتياطية (قد يحمل كلمات سر واي فاي).'**
+  String get qrReaderHistoryPrivacy;
+
+  /// No description provided for @qrReaderClearHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح سجل القراءة'**
+  String get qrReaderClearHistory;
+
+  /// No description provided for @qrReaderClearHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح سجل القراءة؟'**
+  String get qrReaderClearHistoryTitle;
+
+  /// No description provided for @qrReaderClearHistoryBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف كل القراءات المحفوظة من هذا الجهاز.'**
+  String get qrReaderClearHistoryBody;
+
+  /// No description provided for @qrReaderDeleteEntry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف من السجل'**
+  String get qrReaderDeleteEntry;
+
+  /// No description provided for @qrReaderReuseEntry.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحليل هذه القراءة مجددًا'**
+  String get qrReaderReuseEntry;
+
+  /// No description provided for @qrReaderResultSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتيجة التحليل: {kind} — {title}'**
+  String qrReaderResultSemantics(String kind, String title);
 }
 
 class _AppLocalizationsDelegate

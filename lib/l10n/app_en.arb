@@ -1791,5 +1791,97 @@
   "editorCoverHint": "Drag over what you want to hide: an opaque stroke fully covers it in the saved copy.",
   "editorBlurHint": "Drag a rectangle over what you want to blur. The blur is flattened into the saved copy.",
   "editorTextToolHint": "Tap the photo to add text, or drag existing text to move it.",
-  "editorDrawCanvas": "Drawing canvas over the photo: drag to draw or blur with the selected tool"
+  "editorDrawCanvas": "Drawing canvas over the photo: drag to draw or blur with the selected tool",
+  "qrReaderTitle": "QR code reader",
+  "qrReaderIntro": "Paste the content of any QR code (from your phone camera or any scanner app) and we will classify and show it safely before you open or share anything. There is no in-app camera scanner yet.",
+  "qrReaderInputLabel": "Code content",
+  "qrReaderInputHint": "Paste the content here…",
+  "qrReaderPaste": "Paste from clipboard",
+  "qrReaderAnalyze": "Analyze content",
+  "qrReaderClearInput": "Clear input",
+  "qrReaderEmptyClipboard": "Clipboard is empty — copy the code content first",
+  "qrReaderTooLong": "This is longer than a QR code can hold — shorten it and try again",
+  "qrReaderKindUrl": "Link",
+  "qrReaderKindWifi": "Wi-Fi network",
+  "qrReaderKindContact": "Contact",
+  "qrReaderKindEmail": "Email",
+  "qrReaderKindPhone": "Phone number",
+  "qrReaderKindSms": "Text message",
+  "qrReaderKindGeo": "Location",
+  "qrReaderKindText": "Text",
+  "qrReaderKindBlocked": "Blocked content",
+  "qrReaderHost": "Domain: {host}",
+  "@qrReaderHost": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "qrReaderOpen": "Open…",
+  "qrReaderOpenConfirmTitle": "Open this content?",
+  "qrReaderOpenConfirmBody": "The following address will open outside the app. Make sure it is exactly what you expect:",
+  "qrReaderOpenConfirmAction": "Open",
+  "qrReaderCopy": "Copy",
+  "qrReaderCopied": "Copied ✓",
+  "qrReaderShare": "Share",
+  "qrReaderRawLabel": "Raw content",
+  "qrReaderShowRaw": "Show raw content",
+  "qrReaderHideRaw": "Hide raw content",
+  "qrReaderBlockedNote": "This content uses the “{scheme}:” scheme, which we do not open or share from here for your safety. You can only view it as text.",
+  "@qrReaderBlockedNote": {
+    "placeholders": {
+      "scheme": {
+        "type": "String"
+      }
+    }
+  },
+  "qrReaderWarnInsecureHttp": "Unencrypted link (http) — do not enter passwords or payment details there.",
+  "qrReaderWarnIpHost": "The host is a raw IP address instead of a known domain — check its source.",
+  "qrReaderWarnPunycode": "Punycode domain (xn--) that may impersonate a known name with look-alike letters.",
+  "qrReaderWarnCredentials": "The link embeds login credentials before the domain — a common phishing trick.",
+  "qrReaderWarnShortener": "Link shortener: the real destination stays hidden until you open it.",
+  "qrReaderWarnWifiOpen": "Open network with no password — traffic on it is unprotected.",
+  "qrReaderWarnWifiWep": "WEP encryption is old and effectively broken — treat this network as open.",
+  "qrReaderWarnAssumedHttps": "We added https:// because the content was a bare domain.",
+  "qrReaderWifiPasswordHidden": "Password hidden",
+  "qrReaderShowPassword": "Show password",
+  "qrReaderHidePassword": "Hide password",
+  "qrReaderCopyPassword": "Copy password",
+  "qrReaderCopySsid": "Copy network name",
+  "qrReaderWifiShareNote": "Wi-Fi network: {ssid} (password is not shared from here)",
+  "@qrReaderWifiShareNote": {
+    "placeholders": {
+      "ssid": {
+        "type": "String"
+      }
+    }
+  },
+  "qrReaderWifiNoAutoJoin": "We will not join your phone to this network automatically; copy the password and paste it in Wi-Fi settings yourself if you trust the source.",
+  "qrReaderCall": "Call…",
+  "qrReaderMail": "Write email…",
+  "qrReaderMessage": "Message…",
+  "qrReaderOpenMap": "Open in maps…",
+  "qrReaderSubject": "Subject",
+  "qrReaderBody": "Message",
+  "qrReaderCoordinates": "Coordinates",
+  "qrReaderHistoryTitle": "Reading history",
+  "qrReaderHistoryEmpty": "No saved readings yet — analyze some content and it will appear here.",
+  "qrReaderHistoryPrivacy": "Reading history stays on your device only and is excluded from backups (it may hold Wi-Fi passwords).",
+  "qrReaderClearHistory": "Clear reading history",
+  "qrReaderClearHistoryTitle": "Clear reading history?",
+  "qrReaderClearHistoryBody": "All saved readings will be deleted from this device.",
+  "qrReaderDeleteEntry": "Delete from history",
+  "qrReaderReuseEntry": "Analyze this reading again",
+  "qrReaderResultSemantics": "Analysis result: {kind} — {title}",
+  "@qrReaderResultSemantics": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

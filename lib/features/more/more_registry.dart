@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../music/music_studio_screen.dart';
 import 'system/report_problem.dart';
 import 'utilities/gis_tools.dart';
+import 'utilities/qr_reader_screen.dart';
 import 'utilities/qr_screen.dart';
 import 'utilities/quick_utilities.dart';
 import '../../core/theme.dart';
@@ -348,6 +349,30 @@ class MoreRegistry {
         'barcode',
       ],
       open: (c) => _push(c, const QrToolScreen()),
+    ),
+
+    MoreTool(
+      id: 'qr-reader',
+      title: 'قارئ رمز QR',
+      subtitle: 'الصق محتوى رمز وحلّله بأمان قبل فتحه',
+      icon: Icons.qr_code_scanner_rounded,
+      color: const Color(0xFF374151),
+      category: MoreCategory.tools,
+      keywords: const [
+        'qr',
+        'قارئ',
+        'مسح',
+        'ماسح',
+        'رمز',
+        'باركود',
+        'رابط',
+        'واي فاي',
+        'reader',
+        'scanner',
+        'scan',
+        'barcode',
+      ],
+      open: (c) => _push(c, const QrReaderScreen()),
     ),
     MoreTool(
       id: 'backup',
