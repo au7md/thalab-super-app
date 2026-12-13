@@ -90,7 +90,7 @@ class SettingsEntry {
     this.keywords = const [],
   }) : assert(
           destination != SettingsDestination.inPlace || anchor != null,
-          'إدخال داخل الشاشة يحتاج مرساة تمرير',
+          'inPlace entry requires a scroll anchor',
         );
 }
 

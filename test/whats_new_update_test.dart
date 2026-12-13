@@ -89,20 +89,22 @@ void main() {
 
   group('نصوص الإصدارات', () {
     test('الإصدار الجاري له نصوص عربية وإنجليزية', () {
-      expect(releaseNotesFor(AppInfo.version), isNotEmpty);
-      expect(releaseNotesFor(AppInfo.version, languageCode: 'en'), isNotEmpty);
-      expect(releaseNotesFor(AppInfo.version, languageCode: 'en')!.first,
-          isNot(releaseNotesFor(AppInfo.version)!.first));
+      final ar = lookupAppLocalizations(const Locale('ar'));
+      final en = lookupAppLocalizations(const Locale('en'));
+      expect(releaseNotesFor(AppInfo.version, ar), isNotEmpty);
+      expect(releaseNotesFor(AppInfo.version, en), isNotEmpty);
+      expect(releaseNotesFor(AppInfo.version, en)!.first,
+          isNot(releaseNotesFor(AppInfo.version, ar)!.first));
     });
 
     test('إصدار غير مسجل: null لا نصوص مخترعة', () {
-      expect(releaseNotesFor('99.0.0'), isNull);
-      expect(releaseNotesFor(''), isNull);
+      expect(releaseNotesFor('99.0.0', lookupAppLocalizations(const Locale('ar'))), isNull);
+      expect(releaseNotesFor('', lookupAppLocalizations(const Locale('ar'))), isNull);
     });
 
     test('لا نصوص لإصدارات مستقبلية لم تُبنَ بعد', () {
       // الصدق: الخريطة لا تحمل إلا إصدارات وُجدت فعلًا (<= الجاري).
-      for (final v in kWhatIsNew.keys) {
+      for (final v in kWhatIsNew(lookupAppLocalizations(const Locale('ar'))).keys) {
         expect(compareVersions(v, AppInfo.version), lessThanOrEqualTo(0),
             reason: 'نصوص $v سابقة لأوانها: الإصدار الجاري ${AppInfo.version}');
       }

@@ -9854,4 +9854,335 @@ class AppLocalizationsAr extends AppLocalizations {
   String notifHijriPersonalBody(String name, String timing) {
     return 'تذكير من تقويمك الهجري الشخصي يا $name — $timing.';
   }
+
+  @override
+  String get profileAvatarClassic => 'الثعلب القيادي';
+
+  @override
+  String get profileAvatarScholar => 'ثعلب الدراسة';
+
+  @override
+  String get profileAvatarSpiritual => 'رفيق الطاعة';
+
+  @override
+  String get profileAvatarCreative => 'المبدع الرقمي';
+
+  @override
+  String get profileAvatarExplorer => 'المستكشف';
+
+  @override
+  String get profileSaved => 'تم حفظ ملفك الشخصي وتحديث الهوية ✓';
+
+  @override
+  String profileShareCard(
+      String name,
+      String rank,
+      int level,
+      int xp,
+      int streak,
+      int focusMinutes,
+      int sessions,
+      int khatmah,
+      int khatmahPct,
+      int unlocked,
+      int total) {
+    return '🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: $name ($rank)\n⭐ المستوى: $level ($xp XP)\n🔥 سلسلة الالتزام: $streak يوم متتالي\n⏱️ إجمالي التركيز: $focusMinutes دقيقة ($sessions جلسة)\n📖 الختمة المباركة: $khatmah / 604 صفحة ($khatmahPct%)\n🏆 الأوسمة المفتوحة: $unlocked من $total\n';
+  }
+
+  @override
+  String get profileShareSubject => 'إنجازي في تطبيق الثعلب';
+
+  @override
+  String get profileTitle => 'الملف الشخصي والهوية';
+
+  @override
+  String get profileEditTooltip => 'تعديل الملف';
+
+  @override
+  String get profileShareCardTooltip => 'مشاركة بطاقة الإنجاز';
+
+  @override
+  String get profileAddName => 'أضف اسمك';
+
+  @override
+  String profileStreakDays(int days) {
+    return '$days يوم';
+  }
+
+  @override
+  String profileLevelRank(int level, String rank) {
+    return 'المستوى $level • $rank';
+  }
+
+  @override
+  String get profileNoMotto => 'بدون شعار بعد';
+
+  @override
+  String profileXpPoints(int xp) {
+    return 'نقاط الخبرة: $xp XP';
+  }
+
+  @override
+  String profileXpToNext(int xp, int level) {
+    return 'متبقي $xp XP للمستوى $level';
+  }
+
+  @override
+  String get profileYourName => 'اسمك';
+
+  @override
+  String get profilePersonalName => 'الاسم الشخصي';
+
+  @override
+  String get profileNameHint => 'اتركه فارغًا لو لا تريد اسمًا';
+
+  @override
+  String get profileShortcutIndicators => 'المؤشرات';
+
+  @override
+  String get profileShortcutBadges => 'الأوسمة';
+
+  @override
+  String get profileShortcutCustomize => 'التخصيص';
+
+  @override
+  String get profileShareCardAction => 'مشاركة البطاقة';
+
+  @override
+  String get profileLiveIndicators => 'مؤشرات الإنجاز الحية';
+
+  @override
+  String get profileKhatmahLabel => 'الختمة';
+
+  @override
+  String get profileHabitsLabel => 'العادات';
+
+  @override
+  String get profileFocusToday => 'تركيز اليوم';
+
+  @override
+  String profileFocusTodayValue(int done, int goal) {
+    return '$done/$goal د';
+  }
+
+  @override
+  String get profileFocusSessionsDone => 'جلسات التركيز المكتملة:';
+
+  @override
+  String profileSessionsCount(int count) {
+    return '$count جلسة';
+  }
+
+  @override
+  String get profileBadgesOpen => 'الأوسمة والشارات المفتوحة:';
+
+  @override
+  String profileBadgesCount(int unlocked, int total) {
+    return '$unlocked / $total وسام';
+  }
+
+  @override
+  String profileYourBadges(int unlocked, int total) {
+    return '🏆 أوسمتك ($unlocked/$total)';
+  }
+
+  @override
+  String profileBadgeSemantics(
+      String icon, String title, String desc, String state) {
+    return '$icon $title: $desc $state';
+  }
+
+  @override
+  String get profileBadgeUnlockedState => '(مفتوح ✓)';
+
+  @override
+  String get profileBadgeLockedState => '(مقفل 🔒)';
+
+  @override
+  String get profileBadgeUnlocked => 'مفتوح';
+
+  @override
+  String get profileBadgeLocked => 'مقفل';
+
+  @override
+  String get profileChooseAvatar => 'اختر شخصية الثعلب المعبرة عنك';
+
+  @override
+  String get profileMottoAndGoal => 'الشعار والهدف اليومي';
+
+  @override
+  String get profileMottoLabel => 'شعارك التحفيزي';
+
+  @override
+  String get profileGender => 'الجنس';
+
+  @override
+  String get profileMale => 'ذكر';
+
+  @override
+  String get profileFemale => 'أنثى';
+
+  @override
+  String get profileFocusGoal => 'هدف التركيز المستهدف:';
+
+  @override
+  String profileFocusGoalMinutes(int minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String get profileSaveChanges => 'حفظ التغييرات الجديدة';
+
+  @override
+  String get licensesFontAmiri => 'خط Amiri';
+
+  @override
+  String get licensesFontAmiriQuran => 'خط Amiri Quran';
+
+  @override
+  String get licensesFontReadex => 'خط Readex Pro';
+
+  @override
+  String get licensesQuranTextTitle => 'نص القرآن الكريم';
+
+  @override
+  String get licensesQuranTextBody =>
+      'نص الآيات وبيانات السور والصفحات والأجزاء محزومة داخل التطبيق وتعمل بدون إنترنت، عبر حزمة quran الإصدار 1.3.3 من pub.dev (المشروع: github.com/aqeelshamz/quran، ورخصة الحزمة MIT).\nالحزمة لا توثّق مصدر نصّها الأصلي، لذلك لا ينسب التطبيق النص إلى طبعة أو جهة بعينها. صور صفحات المصحف المصوّرة منفصلة عن هذا النص ومذكور إسنادها في إدخال «صور صفحات المصحف».';
+
+  @override
+  String get licensesMushafImagesTitle => 'صور صفحات المصحف';
+
+  @override
+  String get licensesMushafImagesBody =>
+      'حقوق الرسم لمجمع الملك فهد، ومساهمة quran.ws مرخّصة برخصة المشاع الإبداعي CC BY 4.0 (نسب المصنّف 4.0 دولي).\nنص الرخصة: https://creativecommons.org/licenses/by/4.0/\nتفاصيل الإسناد في ملف NOTICE بمستودع thalab-legal.';
+
+  @override
+  String get licensesAdhanTitle => 'تسجيلات الأذان';
+
+  @override
+  String get licensesAdhanBody =>
+      'تسجيلات الأذان بأصوات: أذان الحرم المكي (مدمج في التطبيق)، والشيخ نور الدين المغربي، والشيخ عبد الباسط عبد الصمد، والشيخ مصطفى إسماعيل، وأذان الفجر — الكويت، والشيخ مشاري العفاسي، والشيخ ناصر القطامي، وأذان الفجر — مصر، والشيخ حمد الدغريري، والشيخ حمزة المجالي. التسجيلات غير المدمجة تُنزَّل عند الطلب من مستودع المشروع.\nحقوق هذه التسجيلات غير موثّقة في مستودع المشروع: لا نص رخصة ولا إذن موثّق، وحقوق الصور المضمّنة داخل بعض ملفاتها غير موثّقة كذلك، والتفاصيل في ملف NOTICE.md بالمستودع.';
+
+  @override
+  String get licensesAmbienceTitle => 'أصوات الأجواء';
+
+  @override
+  String get licensesAmbienceBody =>
+      'أصوات الأجواء في مؤقّت التركيز (مطر هادئ، غابة، موقد دافئ) تُبث من شبكة Pixabay (cdn.pixabay.com).\nحقوق هذه الأصوات غير موثّقة في مستودع المشروع: لا مؤلف ولا نص رخصة مسجّل، وهي تُبث عند التشغيل ولا تُحزم في التطبيق، والتفاصيل في ملف NOTICE.md بالمستودع.';
+
+  @override
+  String get licensesAdhkarTitle => 'الأذكار والأدعية';
+
+  @override
+  String get licensesAdhkarBody => 'مرجع كل ذكر مذكور معه داخل التطبيق.';
+
+  @override
+  String get licensesLegalese =>
+      'جميع الحقوق محفوظة للمطوّر، عدا ما تخصّه تراخيص الطرف الثالث أدناه.';
+
+  @override
+  String backupLastInfo(String time, String size) {
+    return 'آخر نسخة: $time  •  $size كيلوبايت';
+  }
+
+  @override
+  String get backupShareSubject => 'نسخة احتياطية - تطبيق الثعلب';
+
+  @override
+  String get backupCopied =>
+      'تم نسخ البيانات للحافظة ✓ (تُمسح تلقائيًا بعد دقيقتين)';
+
+  @override
+  String backupCreateFailed(String error) {
+    return 'تعذر إنشاء النسخة: $error';
+  }
+
+  @override
+  String get backupSummaryHabits => 'العادات';
+
+  @override
+  String get backupSummarySubjects => 'المواد';
+
+  @override
+  String get backupRestoreAction => 'استعادة';
+
+  @override
+  String get backupPasteFirst => 'الصق محتوى ملف النسخة الاحتياطية أولاً';
+
+  @override
+  String get backupNotThalab => 'هذا الملف ليس نسخة احتياطية من تطبيق الثعلب';
+
+  @override
+  String get backupRestoreTitle => 'استعادة النسخة؟';
+
+  @override
+  String backupRestoreBody(String summary) {
+    return 'ستُستبدل بياناتك الحالية بالنسخة:\n$summary\n\nلا يمكن التراجع.';
+  }
+
+  @override
+  String get backupRestored => 'تمت استعادة البيانات ✓';
+
+  @override
+  String get backupRestoreFailed => 'فشلت الاستعادة، تأكد من محتوى الملف';
+
+  @override
+  String get backupTitle => 'النسخ الاحتياطي';
+
+  @override
+  String get backupDataSafe => 'بياناتك في أمان';
+
+  @override
+  String get backupNoneThisSession => 'لم تُنشأ نسخة في هذه الجلسة بعد';
+
+  @override
+  String get backupIncludes =>
+      'يشمل: الملف الشخصي، الإحصائيات، العادات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل الخزنة (الملاحظات والحسابات والكبسولات): هي مشفّرة برقمك السري، والنسخة ملف نصي عادي. لو تحتاجها احتفظ بها داخل التطبيق.';
+
+  @override
+  String get backupUnencryptedWarning =>
+      '\nتنبيه: النسخة غير مشفّرة، وقد تشمل موقعك المحفوظ وتاريخ ميلادك إن أدخلته. احفظها في مكان آمن ولا تشاركها إلا مع نفسك.';
+
+  @override
+  String get backupShareFile => 'مشاركة ملف';
+
+  @override
+  String get backupCopyToClipboard => 'نسخ للحافظة';
+
+  @override
+  String get backupRestoreSection => 'استعادة نسخة';
+
+  @override
+  String get backupRestoreHint =>
+      'افتح ملف النسخة (JSON) في أي محرر نصوص، انسخ محتواه، والصقه هنا.';
+
+  @override
+  String get backupRestoreData => 'استعادة البيانات';
+
+  @override
+  String get backupCryptoOutOfRange => 'خارج الحدود';
+
+  @override
+  String get releaseNote111Split =>
+      'نسخة مقسومة حسب نوع المعالج، فحجم التحميل أصغر لكل جهاز.';
+
+  @override
+  String get releaseNote111Size => 'تقليل حجم التطبيق بـR8 وتقليص الموارد.';
+
+  @override
+  String get releaseNote111ErrorLog =>
+      'سجل أخطاء محلي تقدر تشوفه وتبعته بنفسك.';
+
+  @override
+  String get releaseNote111Font => 'تحسين عرض النصوص لما تكبّر خط الموبايل.';
+
+  @override
+  String get releaseNote110First =>
+      'أول إصدار رسمي: مواقيت الصلاة والأذان، المصحف، الأذكار، القبلة، التقويم الهجري.';
+
+  @override
+  String get releaseNote110Gallery => 'المعرض والصوتيات وأدوات يومية.';
+
+  @override
+  String get releaseNote110Vault => 'الخزنة الموحّدة برقم سري واحد وبصمة.';
 }

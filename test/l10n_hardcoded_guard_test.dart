@@ -148,6 +148,20 @@ const _extractedFiles = [
   'lib/features/more/utilities/quick_tool_bodies.dart',
   'lib/features/more/utilities/quick_tools_math.dart',
   'lib/features/more/utilities/quick_utilities.dart',
+  // U9ب: الملف الشخصي والتراخيص والنسخ الاحتياطي.
+  'lib/features/more/system/profile_and_settings.dart',
+  'lib/features/more/licenses_screen.dart',
+  'lib/features/more/backup/backup_screen.dart',
+  'lib/core/backup_crypto.dart',
+  // U10: المشترك المتبقي (ملاحظات إصدار من ARB، وملفات بيانات/تطبيع/
+  // كلمات بحث مقصودة بقائمة السماح أدناه).
+  'lib/core/release_notes.dart',
+  'lib/features/more/utilities/geo_math.dart',
+  'lib/core/study_habits_logic.dart',
+  'lib/core/arabic_text.dart',
+  'lib/core/user_gender.dart',
+  'lib/core/settings_map.dart',
+  'lib/features/more/more_registry.dart',
 ];
 
 /// سلاسل عربية مسموحة حرفيًا (انظر الترويسة).
@@ -255,6 +269,13 @@ const _allowlistedLiterals = {
   'غير AAC',
   // علامات ترقيم تقسيم الجمل في محلل النصوص، لا نص واجهة (U9أ).
   r'[.!؟?!۔\n]+',
+  // أرقام مشرقية/فارسية وفواصل عربية تُقرأ من إدخال المستخدم (U10).
+  '۰۱۲۳۴۵۶۷۸۹', '٫', '٬',
+  // أسماء أيام قديمة مخزّنة في الجداول تُرحَّل لرموز ثابتة (U10).
+  'السبت', 'الأحد', 'الإثنين', 'الاثنين', 'الثلاثاء', 'الأربعاء',
+  'الخميس', 'الجمعة',
+  // قيمتا الجنس المخزّنتان تاريخيًا (U10).
+  'ذكر', 'أنثى',
 };
 
 final _arabic = RegExp(r'[\u0600-\u06FF]');
@@ -347,7 +368,7 @@ List<_Literal> _stringLiterals(String src) {
 /// مديات كتل `keywords: const [...]` (كلمات بحث ثنائية اللغة).
 List<(int, int)> _keywordRanges(String src) {
   final ranges = <(int, int)>[];
-  for (final m in RegExp(r'keywords:\s*const\s*\[').allMatches(src)) {
+  for (final m in RegExp(r'keywords:\s*(?:const\s*)?\[').allMatches(src)) {
     var depth = 1;
     var i = m.end;
     while (i < src.length && depth > 0) {

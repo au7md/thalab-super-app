@@ -5126,5 +5126,187 @@
         "type": "String"
       }
     }
-  }
+  },
+  "profileAvatarClassic": "The leader fox",
+  "profileAvatarScholar": "Study fox",
+  "profileAvatarSpiritual": "Companion of worship",
+  "profileAvatarCreative": "Digital creator",
+  "profileAvatarExplorer": "The explorer",
+  "profileSaved": "Your profile was saved and identity updated ✓",
+  "profileShareCard": "🦊 My achievement card in the Thalab app\n👤 Name: {name} ({rank})\n⭐ Level: {level} ({xp} XP)\n🔥 Commitment streak: {streak} days in a row\n⏱️ Total focus: {focusMinutes} minutes ({sessions} sessions)\n📖 Blessed khatmah: {khatmah} / 604 pages ({khatmahPct}%)\n🏆 Unlocked badges: {unlocked} of {total}\n",
+  "@profileShareCard": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "rank": {"type": "String"},
+      "level": {"type": "int"},
+      "xp": {"type": "int"},
+      "streak": {"type": "int"},
+      "focusMinutes": {"type": "int"},
+      "sessions": {"type": "int"},
+      "khatmah": {"type": "int"},
+      "khatmahPct": {"type": "int"},
+      "unlocked": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "profileShareSubject": "My achievement in the Thalab app",
+  "profileTitle": "Profile & identity",
+  "profileEditTooltip": "Edit profile",
+  "profileShareCardTooltip": "Share achievement card",
+  "profileAddName": "Add your name",
+  "profileStreakDays": "{days} days",
+  "@profileStreakDays": {
+    "placeholders": {
+      "days": {"type": "int"}
+    }
+  },
+  "profileLevelRank": "Level {level} • {rank}",
+  "@profileLevelRank": {
+    "placeholders": {
+      "level": {"type": "int"},
+      "rank": {"type": "String"}
+    }
+  },
+  "profileNoMotto": "No motto yet",
+  "profileXpPoints": "Experience points: {xp} XP",
+  "@profileXpPoints": {
+    "placeholders": {
+      "xp": {"type": "int"}
+    }
+  },
+  "profileXpToNext": "{xp} XP left to level {level}",
+  "@profileXpToNext": {
+    "placeholders": {
+      "xp": {"type": "int"},
+      "level": {"type": "int"}
+    }
+  },
+  "profileYourName": "Your name",
+  "profilePersonalName": "Personal name",
+  "profileNameHint": "Leave empty if you do not want a name",
+  "profileShortcutIndicators": "Indicators",
+  "profileShortcutBadges": "Badges",
+  "profileShortcutCustomize": "Customize",
+  "profileShareCardAction": "Share card",
+  "profileLiveIndicators": "Live achievement indicators",
+  "profileKhatmahLabel": "Khatmah",
+  "profileHabitsLabel": "Habits",
+  "profileFocusToday": "Today's focus",
+  "profileFocusTodayValue": "{done}/{goal}m",
+  "@profileFocusTodayValue": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "goal": {"type": "int"}
+    }
+  },
+  "profileFocusSessionsDone": "Completed focus sessions:",
+  "profileSessionsCount": "{count} sessions",
+  "@profileSessionsCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profileBadgesOpen": "Unlocked badges:",
+  "profileBadgesCount": "{unlocked} / {total} badges",
+  "@profileBadgesCount": {
+    "placeholders": {
+      "unlocked": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "profileYourBadges": "🏆 Your badges ({unlocked}/{total})",
+  "@profileYourBadges": {
+    "placeholders": {
+      "unlocked": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "profileBadgeSemantics": "{icon} {title}: {desc} {state}",
+  "@profileBadgeSemantics": {
+    "placeholders": {
+      "icon": {"type": "String"},
+      "title": {"type": "String"},
+      "desc": {"type": "String"},
+      "state": {"type": "String"}
+    }
+  },
+  "profileBadgeUnlockedState": "(unlocked ✓)",
+  "profileBadgeLockedState": "(locked 🔒)",
+  "profileBadgeUnlocked": "Unlocked",
+  "profileBadgeLocked": "Locked",
+  "profileChooseAvatar": "Choose the fox character that expresses you",
+  "profileMottoAndGoal": "Motto & daily goal",
+  "profileMottoLabel": "Your motivational motto",
+  "profileGender": "Gender",
+  "profileMale": "Male",
+  "profileFemale": "Female",
+  "profileFocusGoal": "Target focus goal:",
+  "profileFocusGoalMinutes": "{minutes} minutes",
+  "@profileFocusGoalMinutes": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "profileSaveChanges": "Save new changes",
+  "licensesFontAmiri": "Amiri font",
+  "licensesFontAmiriQuran": "Amiri Quran font",
+  "licensesFontReadex": "Readex Pro font",
+  "licensesQuranTextTitle": "Quran text",
+  "licensesQuranTextBody": "Verse text and surah/page/juz data are bundled in the app and work offline, via the quran package version 1.3.3 from pub.dev (project: github.com/aqeelshamz/quran, package license MIT).\nThe package does not document the source of its original text, so the app does not attribute the text to any specific edition or authority. The photographed Mushaf page images are separate from this text and their attribution is in the “Mushaf page images” entry.",
+  "licensesMushafImagesTitle": "Mushaf page images",
+  "licensesMushafImagesBody": "Artwork rights belong to the King Fahd Complex, and the quran.ws contribution is licensed under Creative Commons CC BY 4.0 (Attribution 4.0 International).\nLicense text: https://creativecommons.org/licenses/by/4.0/\nAttribution details are in the NOTICE file in the thalab-legal repository.",
+  "licensesAdhanTitle": "Adhan recordings",
+  "licensesAdhanBody": "Adhan recordings by: Adhan of the Grand Mosque in Makkah (built into the app), Sheikh Nour Eddine Al-Maghribi, Sheikh Abdul Basit Abdul Samad, Sheikh Mustafa Ismail, Fajr adhan — Kuwait, Sheikh Mishary Alafasy, Sheikh Nasser Al-Qatami, Fajr adhan — Egypt, Sheikh Hamad Al-Daghreeri, and Sheikh Hamza Al-Majali. Non-built-in recordings download on demand from the project repository.\nRights for these recordings are undocumented in the project repository: no license text or documented permission, and rights for images embedded in some files are likewise undocumented; details are in NOTICE.md in the repository.",
+  "licensesAmbienceTitle": "Ambience sounds",
+  "licensesAmbienceBody": "Ambience sounds in the focus timer (gentle rain, forest, warm fireplace) are streamed from the Pixabay CDN (cdn.pixabay.com).\nRights for these sounds are undocumented in the project repository: no author or license text recorded; they are streamed at playback and not bundled in the app, and details are in NOTICE.md in the repository.",
+  "licensesAdhkarTitle": "Adhkar and supplications",
+  "licensesAdhkarBody": "The source of each dhikr is stated with it inside the app.",
+  "licensesLegalese": "All rights reserved to the developer, except as covered by the third-party licenses below.",
+  "backupLastInfo": "Last backup: {time}  •  {size} KB",
+  "@backupLastInfo": {
+    "placeholders": {
+      "time": {"type": "String"},
+      "size": {"type": "String"}
+    }
+  },
+  "backupShareSubject": "Backup - Thalab app",
+  "backupCopied": "Data copied to clipboard ✓ (auto-cleared after two minutes)",
+  "backupCreateFailed": "Could not create backup: {error}",
+  "@backupCreateFailed": {
+    "placeholders": {
+      "error": {"type": "String"}
+    }
+  },
+  "backupSummaryHabits": "Habits",
+  "backupSummarySubjects": "Subjects",
+  "backupRestoreAction": "Restore",
+  "backupPasteFirst": "Paste the backup file content first",
+  "backupNotThalab": "This file is not a Thalab backup",
+  "backupRestoreTitle": "Restore backup?",
+  "backupRestoreBody": "Your current data will be replaced by the backup:\n{summary}\n\nThis cannot be undone.",
+  "@backupRestoreBody": {
+    "placeholders": {
+      "summary": {"type": "String"}
+    }
+  },
+  "backupRestored": "Data restored ✓",
+  "backupRestoreFailed": "Restore failed; check the file content",
+  "backupTitle": "Backup",
+  "backupDataSafe": "Your data is safe",
+  "backupNoneThisSession": "No backup created in this session yet",
+  "backupIncludes": "Includes: profile, statistics, habits, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the vault (notes, accounts, and capsules): it is encrypted with your PIN, and the backup is a plain text file. If you need it, keep it inside the app.",
+  "backupUnencryptedWarning": "\nWarning: the backup is unencrypted and may include your saved location and birth date if you entered them. Keep it somewhere safe and share it only with yourself.",
+  "backupShareFile": "Share file",
+  "backupCopyToClipboard": "Copy to clipboard",
+  "backupRestoreSection": "Restore a backup",
+  "backupRestoreHint": "Open the backup file (JSON) in any text editor, copy its content, and paste it here.",
+  "backupRestoreData": "Restore data",
+  "backupCryptoOutOfRange": "Out of range",
+  "releaseNote111Split": "Split builds per processor type, so each device downloads less.",
+  "releaseNote111Size": "Smaller app size with R8 and resource shrinking.",
+  "releaseNote111ErrorLog": "A local error log you can view and send yourself.",
+  "releaseNote111Font": "Better text layout when you enlarge the system font.",
+  "releaseNote110First": "First official release: prayer times and adhan, Mushaf, adhkar, qibla, Hijri calendar.",
+  "releaseNote110Gallery": "Gallery, audio, and everyday tools.",
+  "releaseNote110Vault": "Unified vault with one PIN and fingerprint."
 }

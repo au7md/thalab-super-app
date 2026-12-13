@@ -181,7 +181,7 @@ object AdhanScheduler {
 
 class AdhanReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val title = intent.getStringExtra("title") ?: "الأذان"
+        val title = intent.getStringExtra("title") ?: ThalabLocale.pick(context, "الأذان", "Adhan")
         val body = intent.getStringExtra("body") ?: ""
         val svc = Intent(context, AdhanService::class.java).apply {
             action = AdhanService.ACTION_PLAY
@@ -217,14 +217,14 @@ class AdhanService : Service() {
         fun ensureChannels(ctx: Context) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val main = NotificationChannel(CHANNEL_ID, "الأذان", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "تشغيل الأذان في وقته (يحترم وضع الصامت)"
+            val main = NotificationChannel(CHANNEL_ID, ThalabLocale.pick(ctx, "الأذان", "Adhan"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = ThalabLocale.pick(ctx, "تشغيل الأذان في وقته (يحترم وضع الصامت)", "Plays the adhan on time (respects silent mode)")
                 setSound(null, null)
                 enableVibration(true)
             }
             nm.createNotificationChannel(main)
-            val fb = NotificationChannel(FALLBACK_CHANNEL_ID, "الأذان (احتياطي)", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "يُستعمل فقط إذا منع النظام تشغيل خدمة الأذان"
+            val fb = NotificationChannel(FALLBACK_CHANNEL_ID, ThalabLocale.pick(ctx, "الأذان (احتياطي)", "Adhan (fallback)"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = ThalabLocale.pick(ctx, "يُستعمل فقط إذا منع النظام تشغيل خدمة الأذان", "Used only if the system blocks the adhan service")
             }
             nm.createNotificationChannel(fb)
         }
@@ -254,7 +254,7 @@ class AdhanService : Service() {
     private var player: MediaPlayer? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var focusRequest: AudioFocusRequest? = null
-    private var curTitle = "الأذان"
+    private var curTitle = ""
     private var curBody = ""
     private var useRinger = true
 
@@ -272,7 +272,7 @@ class AdhanService : Service() {
             finish(keepNotification = false)
             return START_NOT_STICKY
         }
-        curTitle = intent?.getStringExtra("title") ?: "الأذان"
+        curTitle = intent?.getStringExtra("title") ?: ThalabLocale.pick(this, "الأذان", "Adhan")
         curBody = intent?.getStringExtra("body") ?: ""
         val muezzin = intent?.getStringExtra("muezzin") ?: ""
         useRinger = intent?.getBooleanExtra("followRinger", true) ?: true
@@ -318,7 +318,7 @@ class AdhanService : Service() {
     private fun waitForNormalMode(muezzin: String) {
         pendingMuezzin = muezzin
         waitingForNormal = true
-        curBody = "الموبايل صامت: حوّله للوضع العادي ليُسمع الأذان"
+        curBody = ThalabLocale.pick(this, "الموبايل صامت: حوّله للوضع العادي ليُسمع الأذان", "Phone is silent: switch to normal mode to hear the adhan")
         (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
             .notify(NOTIF_ID, buildNotification(withStop = true))
         registerRingerListener()
@@ -529,7 +529,7 @@ class AdhanService : Service() {
                 this, 9, Intent(this, AdhanService::class.java).setAction(ACTION_STOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            b.addAction(0, "إيقاف الأذان", stop)
+            b.addAction(0, ThalabLocale.pick(this, "إيقاف الأذان", "Stop adhan"), stop)
         }
         return b.build()
     }
@@ -601,7 +601,7 @@ object AdhanChannel {
                         val e = AdhanEntry(
                             id = 9999,
                             whenMs = System.currentTimeMillis() + delay * 1000L,
-                            title = call.argument<String>("title") ?: "تجربة الأذان",
+                            title = call.argument<String>("title") ?: ThalabLocale.pick(ctx, "تجربة الأذان", "Adhan test"),
                             body = call.argument<String>("body") ?: "",
                             muezzin = call.argument<String>("muezzin") ?: "",
                             followRinger = call.argument<Boolean>("followRinger") ?: true
@@ -612,7 +612,7 @@ object AdhanChannel {
                     "playNow" -> {
                         val svc = Intent(ctx, AdhanService::class.java).apply {
                             action = AdhanService.ACTION_PLAY
-                            putExtra("title", call.argument<String>("title") ?: "تجربة الأذان")
+                            putExtra("title", call.argument<String>("title") ?: ThalabLocale.pick(ctx, "تجربة الأذان", "Adhan test"))
                             putExtra("body", call.argument<String>("body") ?: "")
                             putExtra("muezzin", call.argument<String>("muezzin") ?: "")
                             putExtra("followRinger", call.argument<Boolean>("followRinger") ?: true)

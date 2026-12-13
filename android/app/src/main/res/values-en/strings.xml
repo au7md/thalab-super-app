@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Thalab</string>
+    <string name="widget_prayer_label">Next prayer</string>
+    <string name="widget_prayer_day_label">Today\'s prayer times</string>
+    <string name="widget_verse_label">Verse of the day</string>
+    <string name="widget_remaining">Remaining</string>
+</resources>

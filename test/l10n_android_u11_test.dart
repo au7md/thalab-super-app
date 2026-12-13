@@ -1,0 +1,127 @@
+// حارس توطين أندرويد الأصلي (U11): الأسطح التي تعمل والتطبيق
+// مقفول (الأذان/التشغيل/التسجيل/الودجات) تقرأ لغة التطبيق نفسها
+// من تفضيل Flutter، وموارد المانيفست/الودجات لها مقابل إنجليزي
+// كامل. أي نص عربي أصلي جديد لازم يمر بـ ThalabLocale.pick أو
+// مورد values + values-en، لا يرجع صلبًا في Kotlin/XML.
+
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+final _arabic = RegExp(r'[\u0600-\u06FF]');
+final _stringEntry = RegExp(r'<string name="([^"]+)">([^<]*)</string>');
+final _kotlinLiteral = RegExp(r'"((?:\\.|[^"\\])*)"');
+
+Map<String, String> _resources(String dir) {
+  final out = <String, String>{};
+  for (final name in ['strings.xml', 'widget_strings.xml']) {
+    final file = File('$dir/$name');
+    expect(file.existsSync(), isTrue, reason: 'missing ${file.path}');
+    for (final match in _stringEntry.allMatches(file.readAsStringSync())) {
+      out[match.group(1)!] = match.group(2)!;
+    }
+  }
+  return out;
+}
+
+void main() {
+  group('U11 native Android localization', () {
+    test('Arabic and English Android resources have identical keys', () {
+      final arabic = _resources('android/app/src/main/res/values');
+      final english = _resources('android/app/src/main/res/values-en');
+
+      expect(english.keys.toSet(), arabic.keys.toSet());
+      expect(arabic.values.every((v) => v.trim().isNotEmpty), isTrue);
+      expect(english.values.every((v) => v.trim().isNotEmpty), isTrue);
+      expect(english.values.any(_arabic.hasMatch), isFalse);
+
+      // Arabic stays verbatim; English app name matches appTitle.
+      expect(arabic['app_name'], 'الثعلب');
+      expect(english['app_name'], 'Thalab');
+      expect(arabic['widget_prayer_label'], 'الصلاة القادمة');
+      expect(arabic['widget_prayer_day_label'], 'مواقيت اليوم');
+      expect(arabic['widget_verse_label'], 'آية اليوم');
+      expect(arabic['widget_remaining'], 'يتبقى');
+    });
+
+    test('manifest and widget layouts reference string resources', () {
+      final manifest =
+          File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+      expect(manifest, contains('android:label="@string/app_name"'));
+      expect(
+        manifest,
+        contains('android:label="@string/widget_prayer_label"'),
+      );
+      expect(
+        manifest,
+        contains('android:label="@string/widget_prayer_day_label"'),
+      );
+      expect(manifest, contains('android:label="@string/widget_verse_label"'));
+
+      for (final layout in [
+        'widget_prayer_small.xml',
+        'widget_prayer_wide.xml',
+      ]) {
+        final xml =
+            File('android/app/src/main/res/layout/$layout').readAsStringSync();
+        expect(xml, contains('android:text="@string/widget_remaining"'));
+        expect(_arabic.hasMatch(xml), isFalse, reason: layout);
+      }
+    });
+
+    test('native runtime follows the in-app locale preference', () {
+      final locale = File(
+        'android/app/src/main/kotlin/com/au7md/thalab_app/ThalabLocale.kt',
+      ).readAsStringSync();
+      expect(locale, contains('"FlutterSharedPreferences"'));
+      expect(locale, contains('"flutter.app_locale"'));
+      expect(locale, contains('== "en"'));
+      expect(locale, contains('fun pick('));
+
+      final store = File(
+        'android/app/src/main/kotlin/com/au7md/thalab_app/ThalabWidgetStore.kt',
+      ).readAsStringSync();
+      expect(store, contains('SimpleDateFormat("h:mm a", Locale.US)'));
+      expect(store, contains('Locale.ENGLISH'));
+      expect(store, contains('ThalabLocale.isEnglish(context)'));
+    });
+
+    test('no hard-coded Arabic Kotlin UI literal bypasses pick', () {
+      final dir = Directory(
+        'android/app/src/main/kotlin/com/au7md/thalab_app',
+      );
+      final offenders = <String>[];
+      var pickCount = 0;
+
+      for (final entity in dir.listSync().whereType<File>()) {
+        if (!entity.path.endsWith('.kt')) continue;
+        final lines = entity.readAsLinesSync();
+        for (var i = 0; i < lines.length; i++) {
+          final line = lines[i];
+          pickCount += 'ThalabLocale.pick('.allMatches(line).length;
+          if (line.contains('ThalabLocale.pick(')) continue;
+          final trimmed = line.trimLeft();
+          // Quoted Arabic inside Kotlin comments documents behaviour;
+          // it is not a user-facing literal.
+          if (trimmed.startsWith('//') ||
+              trimmed.startsWith('/*') ||
+              trimmed.startsWith('*')) {
+            continue;
+          }
+          final code = line.split(' //').first;
+          for (final match in _kotlinLiteral.allMatches(code)) {
+            final literal = match.group(1)!;
+            if (!_arabic.hasMatch(literal)) continue;
+            // AM/PM markers are selected only inside the Arabic branch
+            // of ThalabWidgetStore.timeText; English uses h:mm a.
+            if (literal == 'ص' || literal == 'م') continue;
+            offenders.add('${entity.path}:${i + 1}: $literal');
+          }
+        }
+      }
+
+      expect(offenders, isEmpty, reason: offenders.join('\n'));
+      expect(pickCount, greaterThanOrEqualTo(50));
+    });
+  });
+}

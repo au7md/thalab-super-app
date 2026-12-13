@@ -17090,6 +17090,576 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تذكير من تقويمك الهجري الشخصي يا {name} — {timing}.'**
   String notifHijriPersonalBody(String name, String timing);
+
+  /// No description provided for @profileAvatarClassic.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب القيادي'**
+  String get profileAvatarClassic;
+
+  /// No description provided for @profileAvatarScholar.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثعلب الدراسة'**
+  String get profileAvatarScholar;
+
+  /// No description provided for @profileAvatarSpiritual.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيق الطاعة'**
+  String get profileAvatarSpiritual;
+
+  /// No description provided for @profileAvatarCreative.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبدع الرقمي'**
+  String get profileAvatarCreative;
+
+  /// No description provided for @profileAvatarExplorer.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستكشف'**
+  String get profileAvatarExplorer;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ ملفك الشخصي وتحديث الهوية ✓'**
+  String get profileSaved;
+
+  /// No description provided for @profileShareCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: {name} ({rank})\n⭐ المستوى: {level} ({xp} XP)\n🔥 سلسلة الالتزام: {streak} يوم متتالي\n⏱️ إجمالي التركيز: {focusMinutes} دقيقة ({sessions} جلسة)\n📖 الختمة المباركة: {khatmah} / 604 صفحة ({khatmahPct}%)\n🏆 الأوسمة المفتوحة: {unlocked} من {total}\n'**
+  String profileShareCard(
+      String name,
+      String rank,
+      int level,
+      int xp,
+      int streak,
+      int focusMinutes,
+      int sessions,
+      int khatmah,
+      int khatmahPct,
+      int unlocked,
+      int total);
+
+  /// No description provided for @profileShareSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنجازي في تطبيق الثعلب'**
+  String get profileShareSubject;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي والهوية'**
+  String get profileTitle;
+
+  /// No description provided for @profileEditTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الملف'**
+  String get profileEditTooltip;
+
+  /// No description provided for @profileShareCardTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة بطاقة الإنجاز'**
+  String get profileShareCardTooltip;
+
+  /// No description provided for @profileAddName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف اسمك'**
+  String get profileAddName;
+
+  /// No description provided for @profileStreakDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوم'**
+  String profileStreakDays(int days);
+
+  /// No description provided for @profileLevelRank.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى {level} • {rank}'**
+  String profileLevelRank(int level, String rank);
+
+  /// No description provided for @profileNoMotto.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون شعار بعد'**
+  String get profileNoMotto;
+
+  /// No description provided for @profileXpPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقاط الخبرة: {xp} XP'**
+  String profileXpPoints(int xp);
+
+  /// No description provided for @profileXpToNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {xp} XP للمستوى {level}'**
+  String profileXpToNext(int xp, int level);
+
+  /// No description provided for @profileYourName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك'**
+  String get profileYourName;
+
+  /// No description provided for @profilePersonalName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الشخصي'**
+  String get profilePersonalName;
+
+  /// No description provided for @profileNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتركه فارغًا لو لا تريد اسمًا'**
+  String get profileNameHint;
+
+  /// No description provided for @profileShortcutIndicators.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤشرات'**
+  String get profileShortcutIndicators;
+
+  /// No description provided for @profileShortcutBadges.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوسمة'**
+  String get profileShortcutBadges;
+
+  /// No description provided for @profileShortcutCustomize.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخصيص'**
+  String get profileShortcutCustomize;
+
+  /// No description provided for @profileShareCardAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة البطاقة'**
+  String get profileShareCardAction;
+
+  /// No description provided for @profileLiveIndicators.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤشرات الإنجاز الحية'**
+  String get profileLiveIndicators;
+
+  /// No description provided for @profileKhatmahLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختمة'**
+  String get profileKhatmahLabel;
+
+  /// No description provided for @profileHabitsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العادات'**
+  String get profileHabitsLabel;
+
+  /// No description provided for @profileFocusToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'تركيز اليوم'**
+  String get profileFocusToday;
+
+  /// No description provided for @profileFocusTodayValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done}/{goal} د'**
+  String profileFocusTodayValue(int done, int goal);
+
+  /// No description provided for @profileFocusSessionsDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسات التركيز المكتملة:'**
+  String get profileFocusSessionsDone;
+
+  /// No description provided for @profileSessionsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} جلسة'**
+  String profileSessionsCount(int count);
+
+  /// No description provided for @profileBadgesOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأوسمة والشارات المفتوحة:'**
+  String get profileBadgesOpen;
+
+  /// No description provided for @profileBadgesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{unlocked} / {total} وسام'**
+  String profileBadgesCount(int unlocked, int total);
+
+  /// No description provided for @profileYourBadges.
+  ///
+  /// In ar, this message translates to:
+  /// **'🏆 أوسمتك ({unlocked}/{total})'**
+  String profileYourBadges(int unlocked, int total);
+
+  /// No description provided for @profileBadgeSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{icon} {title}: {desc} {state}'**
+  String profileBadgeSemantics(
+      String icon, String title, String desc, String state);
+
+  /// No description provided for @profileBadgeUnlockedState.
+  ///
+  /// In ar, this message translates to:
+  /// **'(مفتوح ✓)'**
+  String get profileBadgeUnlockedState;
+
+  /// No description provided for @profileBadgeLockedState.
+  ///
+  /// In ar, this message translates to:
+  /// **'(مقفل 🔒)'**
+  String get profileBadgeLockedState;
+
+  /// No description provided for @profileBadgeUnlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوح'**
+  String get profileBadgeUnlocked;
+
+  /// No description provided for @profileBadgeLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفل'**
+  String get profileBadgeLocked;
+
+  /// No description provided for @profileChooseAvatar.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر شخصية الثعلب المعبرة عنك'**
+  String get profileChooseAvatar;
+
+  /// No description provided for @profileMottoAndGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشعار والهدف اليومي'**
+  String get profileMottoAndGoal;
+
+  /// No description provided for @profileMottoLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'شعارك التحفيزي'**
+  String get profileMottoLabel;
+
+  /// No description provided for @profileGender.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنس'**
+  String get profileGender;
+
+  /// No description provided for @profileMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر'**
+  String get profileMale;
+
+  /// No description provided for @profileFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنثى'**
+  String get profileFemale;
+
+  /// No description provided for @profileFocusGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف التركيز المستهدف:'**
+  String get profileFocusGoal;
+
+  /// No description provided for @profileFocusGoalMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} دقيقة'**
+  String profileFocusGoalMinutes(int minutes);
+
+  /// No description provided for @profileSaveChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التغييرات الجديدة'**
+  String get profileSaveChanges;
+
+  /// No description provided for @licensesFontAmiri.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط Amiri'**
+  String get licensesFontAmiri;
+
+  /// No description provided for @licensesFontAmiriQuran.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط Amiri Quran'**
+  String get licensesFontAmiriQuran;
+
+  /// No description provided for @licensesFontReadex.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط Readex Pro'**
+  String get licensesFontReadex;
+
+  /// No description provided for @licensesQuranTextTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص القرآن الكريم'**
+  String get licensesQuranTextTitle;
+
+  /// No description provided for @licensesQuranTextBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص الآيات وبيانات السور والصفحات والأجزاء محزومة داخل التطبيق وتعمل بدون إنترنت، عبر حزمة quran الإصدار 1.3.3 من pub.dev (المشروع: github.com/aqeelshamz/quran، ورخصة الحزمة MIT).\nالحزمة لا توثّق مصدر نصّها الأصلي، لذلك لا ينسب التطبيق النص إلى طبعة أو جهة بعينها. صور صفحات المصحف المصوّرة منفصلة عن هذا النص ومذكور إسنادها في إدخال «صور صفحات المصحف».'**
+  String get licensesQuranTextBody;
+
+  /// No description provided for @licensesMushafImagesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور صفحات المصحف'**
+  String get licensesMushafImagesTitle;
+
+  /// No description provided for @licensesMushafImagesBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حقوق الرسم لمجمع الملك فهد، ومساهمة quran.ws مرخّصة برخصة المشاع الإبداعي CC BY 4.0 (نسب المصنّف 4.0 دولي).\nنص الرخصة: https://creativecommons.org/licenses/by/4.0/\nتفاصيل الإسناد في ملف NOTICE بمستودع thalab-legal.'**
+  String get licensesMushafImagesBody;
+
+  /// No description provided for @licensesAdhanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيلات الأذان'**
+  String get licensesAdhanTitle;
+
+  /// No description provided for @licensesAdhanBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيلات الأذان بأصوات: أذان الحرم المكي (مدمج في التطبيق)، والشيخ نور الدين المغربي، والشيخ عبد الباسط عبد الصمد، والشيخ مصطفى إسماعيل، وأذان الفجر — الكويت، والشيخ مشاري العفاسي، والشيخ ناصر القطامي، وأذان الفجر — مصر، والشيخ حمد الدغريري، والشيخ حمزة المجالي. التسجيلات غير المدمجة تُنزَّل عند الطلب من مستودع المشروع.\nحقوق هذه التسجيلات غير موثّقة في مستودع المشروع: لا نص رخصة ولا إذن موثّق، وحقوق الصور المضمّنة داخل بعض ملفاتها غير موثّقة كذلك، والتفاصيل في ملف NOTICE.md بالمستودع.'**
+  String get licensesAdhanBody;
+
+  /// No description provided for @licensesAmbienceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصوات الأجواء'**
+  String get licensesAmbienceTitle;
+
+  /// No description provided for @licensesAmbienceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصوات الأجواء في مؤقّت التركيز (مطر هادئ، غابة، موقد دافئ) تُبث من شبكة Pixabay (cdn.pixabay.com).\nحقوق هذه الأصوات غير موثّقة في مستودع المشروع: لا مؤلف ولا نص رخصة مسجّل، وهي تُبث عند التشغيل ولا تُحزم في التطبيق، والتفاصيل في ملف NOTICE.md بالمستودع.'**
+  String get licensesAmbienceBody;
+
+  /// No description provided for @licensesAdhkarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار والأدعية'**
+  String get licensesAdhkarTitle;
+
+  /// No description provided for @licensesAdhkarBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرجع كل ذكر مذكور معه داخل التطبيق.'**
+  String get licensesAdhkarBody;
+
+  /// No description provided for @licensesLegalese.
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع الحقوق محفوظة للمطوّر، عدا ما تخصّه تراخيص الطرف الثالث أدناه.'**
+  String get licensesLegalese;
+
+  /// No description provided for @backupLastInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر نسخة: {time}  •  {size} كيلوبايت'**
+  String backupLastInfo(String time, String size);
+
+  /// No description provided for @backupShareSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة احتياطية - تطبيق الثعلب'**
+  String get backupShareSubject;
+
+  /// No description provided for @backupCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ البيانات للحافظة ✓ (تُمسح تلقائيًا بعد دقيقتين)'**
+  String get backupCopied;
+
+  /// No description provided for @backupCreateFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر إنشاء النسخة: {error}'**
+  String backupCreateFailed(String error);
+
+  /// No description provided for @backupSummaryHabits.
+  ///
+  /// In ar, this message translates to:
+  /// **'العادات'**
+  String get backupSummaryHabits;
+
+  /// No description provided for @backupSummarySubjects.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواد'**
+  String get backupSummarySubjects;
+
+  /// No description provided for @backupRestoreAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة'**
+  String get backupRestoreAction;
+
+  /// No description provided for @backupPasteFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق محتوى ملف النسخة الاحتياطية أولاً'**
+  String get backupPasteFirst;
+
+  /// No description provided for @backupNotThalab.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الملف ليس نسخة احتياطية من تطبيق الثعلب'**
+  String get backupNotThalab;
+
+  /// No description provided for @backupRestoreTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة النسخة؟'**
+  String get backupRestoreTitle;
+
+  /// No description provided for @backupRestoreBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُستبدل بياناتك الحالية بالنسخة:\n{summary}\n\nلا يمكن التراجع.'**
+  String backupRestoreBody(String summary);
+
+  /// No description provided for @backupRestored.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت استعادة البيانات ✓'**
+  String get backupRestored;
+
+  /// No description provided for @backupRestoreFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشلت الاستعادة، تأكد من محتوى الملف'**
+  String get backupRestoreFailed;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ الاحتياطي'**
+  String get backupTitle;
+
+  /// No description provided for @backupDataSafe.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك في أمان'**
+  String get backupDataSafe;
+
+  /// No description provided for @backupNoneThisSession.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُنشأ نسخة في هذه الجلسة بعد'**
+  String get backupNoneThisSession;
+
+  /// No description provided for @backupIncludes.
+  ///
+  /// In ar, this message translates to:
+  /// **'يشمل: الملف الشخصي، الإحصائيات، العادات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل الخزنة (الملاحظات والحسابات والكبسولات): هي مشفّرة برقمك السري، والنسخة ملف نصي عادي. لو تحتاجها احتفظ بها داخل التطبيق.'**
+  String get backupIncludes;
+
+  /// No description provided for @backupUnencryptedWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'\nتنبيه: النسخة غير مشفّرة، وقد تشمل موقعك المحفوظ وتاريخ ميلادك إن أدخلته. احفظها في مكان آمن ولا تشاركها إلا مع نفسك.'**
+  String get backupUnencryptedWarning;
+
+  /// No description provided for @backupShareFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة ملف'**
+  String get backupShareFile;
+
+  /// No description provided for @backupCopyToClipboard.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ للحافظة'**
+  String get backupCopyToClipboard;
+
+  /// No description provided for @backupRestoreSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة نسخة'**
+  String get backupRestoreSection;
+
+  /// No description provided for @backupRestoreHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح ملف النسخة (JSON) في أي محرر نصوص، انسخ محتواه، والصقه هنا.'**
+  String get backupRestoreHint;
+
+  /// No description provided for @backupRestoreData.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة البيانات'**
+  String get backupRestoreData;
+
+  /// No description provided for @backupCryptoOutOfRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'خارج الحدود'**
+  String get backupCryptoOutOfRange;
+
+  /// No description provided for @releaseNote111Split.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة مقسومة حسب نوع المعالج، فحجم التحميل أصغر لكل جهاز.'**
+  String get releaseNote111Split;
+
+  /// No description provided for @releaseNote111Size.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليل حجم التطبيق بـR8 وتقليص الموارد.'**
+  String get releaseNote111Size;
+
+  /// No description provided for @releaseNote111ErrorLog.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل أخطاء محلي تقدر تشوفه وتبعته بنفسك.'**
+  String get releaseNote111ErrorLog;
+
+  /// No description provided for @releaseNote111Font.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحسين عرض النصوص لما تكبّر خط الموبايل.'**
+  String get releaseNote111Font;
+
+  /// No description provided for @releaseNote110First.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول إصدار رسمي: مواقيت الصلاة والأذان، المصحف، الأذكار، القبلة، التقويم الهجري.'**
+  String get releaseNote110First;
+
+  /// No description provided for @releaseNote110Gallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعرض والصوتيات وأدوات يومية.'**
+  String get releaseNote110Gallery;
+
+  /// No description provided for @releaseNote110Vault.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخزنة الموحّدة برقم سري واحد وبصمة.'**
+  String get releaseNote110Vault;
 }
 
 class _AppLocalizationsDelegate

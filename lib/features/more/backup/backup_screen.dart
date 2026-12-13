@@ -87,7 +87,10 @@ class _BackupScreenState extends State<BackupScreen> {
       Haptics.mediumImpact();
       setState(
         () => _lastInfo =
-            'آخر نسخة: ${DateTime.now().hour.toString().padLeft(2, '0')}:${DateTime.now().minute.toString().padLeft(2, '0')}  •  ${(json.length / 1024).toStringAsFixed(1)} كيلوبايت',
+            l10n.backupLastInfo(
+              '${DateTime.now().hour.toString().padLeft(2, '0')}:${DateTime.now().minute.toString().padLeft(2, '0')}',
+              (json.length / 1024).toStringAsFixed(1),
+            ),
       );
       if (share) {
         // الملف المؤقت بيتكتب بس عند المشاركة، مش عند النسخ للحافظة.
@@ -96,10 +99,10 @@ class _BackupScreenState extends State<BackupScreen> {
         await file.writeAsString(json, flush: true);
         await Share.shareXFiles([
           XFile(file.path),
-        ], subject: 'نسخة احتياطية - تطبيق الثعلب');
+        ], subject: l10n.backupShareSubject);
       } else {
         await Clipboard.setData(ClipboardData(text: json));
-        _toast('تم نسخ البيانات للحافظة ✓ (تُمسح تلقائيًا بعد دقيقتين)');
+        _toast(l10n.backupCopied);
         _clipTimer?.cancel();
         _clipTimer = Timer(const Duration(minutes: 2), () async {
           final cur = await Clipboard.getData(Clipboard.kTextPlain);
@@ -109,7 +112,7 @@ class _BackupScreenState extends State<BackupScreen> {
         });
       }
     } catch (e) {
-      _toast('تعذر إنشاء النسخة: $e');
+      _toast(l10n.backupCreateFailed('$e'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -120,8 +123,8 @@ class _BackupScreenState extends State<BackupScreen> {
     final m = decoded is Map ? decoded : <String, dynamic>{};
     int len(String k) => (m[k] is List) ? (m[k] as List).length : 0;
     return {
-      'العادات': len('habits'),
-      'المواد': len('subjects'),
+      AppLocalizations.of(context).backupSummaryHabits: len('habits'),
+      AppLocalizations.of(context).backupSummarySubjects: len('subjects'),
     };
   }
 
@@ -187,7 +190,7 @@ class _BackupScreenState extends State<BackupScreen> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, ctrl.text),
-              child: const Text('استعادة'),
+              child: Text(l10n.backupRestoreAction),
             ),
           ],
         ),
@@ -202,7 +205,7 @@ class _BackupScreenState extends State<BackupScreen> {
     final l10n = AppLocalizations.of(context);
     var raw = _pasteCtrl.text.trim();
     if (raw.isEmpty) {
-      _toast('الصق محتوى ملف النسخة الاحتياطية أولاً');
+      _toast(l10n.backupPasteFirst);
       return;
     }
     if (BackupCrypto.isEncryptedBackupJson(raw)) {
@@ -219,7 +222,7 @@ class _BackupScreenState extends State<BackupScreen> {
               ? l10n.backupUnsupportedEncrypted
               : e.error == BackupCryptoError.wrongPasswordOrTampered
                   ? l10n.backupWrongPassword
-                  : 'هذا الملف ليس نسخة احتياطية من تطبيق الثعلب',
+                  : l10n.backupNotThalab,
         );
         return;
       }
@@ -228,26 +231,28 @@ class _BackupScreenState extends State<BackupScreen> {
     final sum = _summary(raw);
     if (jsonDecodeSafe(raw) is! Map ||
         (jsonDecodeSafe(raw) as Map)['app'] != 'Thalab Super App') {
-      _toast('هذا الملف ليس نسخة احتياطية من تطبيق الثعلب');
+      _toast(l10n.backupNotThalab);
       return;
     }
     if (!mounted) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('استعادة النسخة؟'),
+        title: Text(l10n.backupRestoreTitle),
         content: Text(
-          'ستُستبدل بياناتك الحالية بالنسخة:\n${sum.entries.map((e) => '${e.key}: ${e.value}').join('\n')}\n\nلا يمكن التراجع.',
+          l10n.backupRestoreBody(
+            sum.entries.map((e) => '${e.key}: ${e.value}').join('\n'),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('إلغاء'),
+            child: Text(l10n.commonCancel),
           ),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('استعادة'),
+            child: Text(l10n.backupRestoreAction),
           ),
         ],
       ),
@@ -259,9 +264,9 @@ class _BackupScreenState extends State<BackupScreen> {
     setState(() => _busy = false);
     if (done) {
       _pasteCtrl.clear();
-      _toast('تمت استعادة البيانات ✓');
+      _toast(l10n.backupRestored);
     } else {
-      _toast('فشلت الاستعادة، تأكد من محتوى الملف');
+      _toast(l10n.backupRestoreFailed);
     }
   }
 
@@ -274,7 +279,7 @@ class _BackupScreenState extends State<BackupScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('النسخ الاحتياطي')),
+      appBar: AppBar(title: Text(l10n.backupTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -297,8 +302,8 @@ class _BackupScreenState extends State<BackupScreen> {
                   size: 36,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'بياناتك في أمان',
+                Text(
+                  l10n.backupDataSafe,
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w900,
@@ -307,7 +312,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _lastInfo ?? 'لم تُنشأ نسخة في هذه الجلسة بعد',
+                  _lastInfo ?? l10n.backupNoneThisSession,
                   style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
               ],
@@ -315,7 +320,8 @@ class _BackupScreenState extends State<BackupScreen> {
           ),
           const SizedBox(height: 14),
           Text(
-            'يشمل: الملف الشخصي، الإحصائيات، العادات، المواد، الجدول، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل الخزنة (الملاحظات والحسابات والكبسولات): هي مشفّرة برقمك السري، والنسخة ملف نصي عادي. لو تحتاجها احتفظ بها داخل التطبيق.${_encrypt ? '' : '\nتنبيه: النسخة غير مشفّرة، وقد تشمل موقعك المحفوظ وتاريخ ميلادك إن أدخلته. احفظها في مكان آمن ولا تشاركها إلا مع نفسك.'}',
+            l10n.backupIncludes +
+                (_encrypt ? '' : l10n.backupUnencryptedWarning),
             style: TextStyle(color: thalabMuted(context), fontSize: 12),
           ),
           const SizedBox(height: 12),
@@ -444,7 +450,7 @@ class _BackupScreenState extends State<BackupScreen> {
                   ),
                   onPressed: _busy ? null : () => _export(share: true),
                   icon: const Icon(Icons.share_rounded, size: 18),
-                  label: const Text('مشاركة ملف'),
+                  label: Text(l10n.backupShareFile),
                 ),
               ),
               const SizedBox(width: 10),
@@ -452,19 +458,19 @@ class _BackupScreenState extends State<BackupScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _busy ? null : () => _export(share: false),
                   icon: const Icon(Icons.copy_rounded, size: 18),
-                  label: const Text('نسخ للحافظة'),
+                  label: Text(l10n.backupCopyToClipboard),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 22),
-          const Text(
-            'استعادة نسخة',
+          Text(
+            l10n.backupRestoreSection,
             style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
           ),
           const SizedBox(height: 6),
           Text(
-            'افتح ملف النسخة (JSON) في أي محرر نصوص، انسخ محتواه، والصقه هنا.',
+            l10n.backupRestoreHint,
             style: TextStyle(color: thalabMuted(context), fontSize: 12),
           ),
           const SizedBox(height: 10),
@@ -490,7 +496,7 @@ class _BackupScreenState extends State<BackupScreen> {
           OutlinedButton.icon(
             onPressed: _busy ? null : _restore,
             icon: const Icon(Icons.restore_rounded, size: 18),
-            label: const Text('استعادة البيانات'),
+            label: Text(l10n.backupRestoreData),
           ),
           if (_busy)
             const Padding(

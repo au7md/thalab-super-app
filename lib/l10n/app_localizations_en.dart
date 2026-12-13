@@ -10042,4 +10042,340 @@ class AppLocalizationsEn extends AppLocalizations {
   String notifHijriPersonalBody(String name, String timing) {
     return 'A reminder from your personal Hijri calendar, $name — $timing.';
   }
+
+  @override
+  String get profileAvatarClassic => 'The leader fox';
+
+  @override
+  String get profileAvatarScholar => 'Study fox';
+
+  @override
+  String get profileAvatarSpiritual => 'Companion of worship';
+
+  @override
+  String get profileAvatarCreative => 'Digital creator';
+
+  @override
+  String get profileAvatarExplorer => 'The explorer';
+
+  @override
+  String get profileSaved => 'Your profile was saved and identity updated ✓';
+
+  @override
+  String profileShareCard(
+      String name,
+      String rank,
+      int level,
+      int xp,
+      int streak,
+      int focusMinutes,
+      int sessions,
+      int khatmah,
+      int khatmahPct,
+      int unlocked,
+      int total) {
+    return '🦊 My achievement card in the Thalab app\n👤 Name: $name ($rank)\n⭐ Level: $level ($xp XP)\n🔥 Commitment streak: $streak days in a row\n⏱️ Total focus: $focusMinutes minutes ($sessions sessions)\n📖 Blessed khatmah: $khatmah / 604 pages ($khatmahPct%)\n🏆 Unlocked badges: $unlocked of $total\n';
+  }
+
+  @override
+  String get profileShareSubject => 'My achievement in the Thalab app';
+
+  @override
+  String get profileTitle => 'Profile & identity';
+
+  @override
+  String get profileEditTooltip => 'Edit profile';
+
+  @override
+  String get profileShareCardTooltip => 'Share achievement card';
+
+  @override
+  String get profileAddName => 'Add your name';
+
+  @override
+  String profileStreakDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String profileLevelRank(int level, String rank) {
+    return 'Level $level • $rank';
+  }
+
+  @override
+  String get profileNoMotto => 'No motto yet';
+
+  @override
+  String profileXpPoints(int xp) {
+    return 'Experience points: $xp XP';
+  }
+
+  @override
+  String profileXpToNext(int xp, int level) {
+    return '$xp XP left to level $level';
+  }
+
+  @override
+  String get profileYourName => 'Your name';
+
+  @override
+  String get profilePersonalName => 'Personal name';
+
+  @override
+  String get profileNameHint => 'Leave empty if you do not want a name';
+
+  @override
+  String get profileShortcutIndicators => 'Indicators';
+
+  @override
+  String get profileShortcutBadges => 'Badges';
+
+  @override
+  String get profileShortcutCustomize => 'Customize';
+
+  @override
+  String get profileShareCardAction => 'Share card';
+
+  @override
+  String get profileLiveIndicators => 'Live achievement indicators';
+
+  @override
+  String get profileKhatmahLabel => 'Khatmah';
+
+  @override
+  String get profileHabitsLabel => 'Habits';
+
+  @override
+  String get profileFocusToday => 'Today\'s focus';
+
+  @override
+  String profileFocusTodayValue(int done, int goal) {
+    return '$done/${goal}m';
+  }
+
+  @override
+  String get profileFocusSessionsDone => 'Completed focus sessions:';
+
+  @override
+  String profileSessionsCount(int count) {
+    return '$count sessions';
+  }
+
+  @override
+  String get profileBadgesOpen => 'Unlocked badges:';
+
+  @override
+  String profileBadgesCount(int unlocked, int total) {
+    return '$unlocked / $total badges';
+  }
+
+  @override
+  String profileYourBadges(int unlocked, int total) {
+    return '🏆 Your badges ($unlocked/$total)';
+  }
+
+  @override
+  String profileBadgeSemantics(
+      String icon, String title, String desc, String state) {
+    return '$icon $title: $desc $state';
+  }
+
+  @override
+  String get profileBadgeUnlockedState => '(unlocked ✓)';
+
+  @override
+  String get profileBadgeLockedState => '(locked 🔒)';
+
+  @override
+  String get profileBadgeUnlocked => 'Unlocked';
+
+  @override
+  String get profileBadgeLocked => 'Locked';
+
+  @override
+  String get profileChooseAvatar =>
+      'Choose the fox character that expresses you';
+
+  @override
+  String get profileMottoAndGoal => 'Motto & daily goal';
+
+  @override
+  String get profileMottoLabel => 'Your motivational motto';
+
+  @override
+  String get profileGender => 'Gender';
+
+  @override
+  String get profileMale => 'Male';
+
+  @override
+  String get profileFemale => 'Female';
+
+  @override
+  String get profileFocusGoal => 'Target focus goal:';
+
+  @override
+  String profileFocusGoalMinutes(int minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String get profileSaveChanges => 'Save new changes';
+
+  @override
+  String get licensesFontAmiri => 'Amiri font';
+
+  @override
+  String get licensesFontAmiriQuran => 'Amiri Quran font';
+
+  @override
+  String get licensesFontReadex => 'Readex Pro font';
+
+  @override
+  String get licensesQuranTextTitle => 'Quran text';
+
+  @override
+  String get licensesQuranTextBody =>
+      'Verse text and surah/page/juz data are bundled in the app and work offline, via the quran package version 1.3.3 from pub.dev (project: github.com/aqeelshamz/quran, package license MIT).\nThe package does not document the source of its original text, so the app does not attribute the text to any specific edition or authority. The photographed Mushaf page images are separate from this text and their attribution is in the “Mushaf page images” entry.';
+
+  @override
+  String get licensesMushafImagesTitle => 'Mushaf page images';
+
+  @override
+  String get licensesMushafImagesBody =>
+      'Artwork rights belong to the King Fahd Complex, and the quran.ws contribution is licensed under Creative Commons CC BY 4.0 (Attribution 4.0 International).\nLicense text: https://creativecommons.org/licenses/by/4.0/\nAttribution details are in the NOTICE file in the thalab-legal repository.';
+
+  @override
+  String get licensesAdhanTitle => 'Adhan recordings';
+
+  @override
+  String get licensesAdhanBody =>
+      'Adhan recordings by: Adhan of the Grand Mosque in Makkah (built into the app), Sheikh Nour Eddine Al-Maghribi, Sheikh Abdul Basit Abdul Samad, Sheikh Mustafa Ismail, Fajr adhan — Kuwait, Sheikh Mishary Alafasy, Sheikh Nasser Al-Qatami, Fajr adhan — Egypt, Sheikh Hamad Al-Daghreeri, and Sheikh Hamza Al-Majali. Non-built-in recordings download on demand from the project repository.\nRights for these recordings are undocumented in the project repository: no license text or documented permission, and rights for images embedded in some files are likewise undocumented; details are in NOTICE.md in the repository.';
+
+  @override
+  String get licensesAmbienceTitle => 'Ambience sounds';
+
+  @override
+  String get licensesAmbienceBody =>
+      'Ambience sounds in the focus timer (gentle rain, forest, warm fireplace) are streamed from the Pixabay CDN (cdn.pixabay.com).\nRights for these sounds are undocumented in the project repository: no author or license text recorded; they are streamed at playback and not bundled in the app, and details are in NOTICE.md in the repository.';
+
+  @override
+  String get licensesAdhkarTitle => 'Adhkar and supplications';
+
+  @override
+  String get licensesAdhkarBody =>
+      'The source of each dhikr is stated with it inside the app.';
+
+  @override
+  String get licensesLegalese =>
+      'All rights reserved to the developer, except as covered by the third-party licenses below.';
+
+  @override
+  String backupLastInfo(String time, String size) {
+    return 'Last backup: $time  •  $size KB';
+  }
+
+  @override
+  String get backupShareSubject => 'Backup - Thalab app';
+
+  @override
+  String get backupCopied =>
+      'Data copied to clipboard ✓ (auto-cleared after two minutes)';
+
+  @override
+  String backupCreateFailed(String error) {
+    return 'Could not create backup: $error';
+  }
+
+  @override
+  String get backupSummaryHabits => 'Habits';
+
+  @override
+  String get backupSummarySubjects => 'Subjects';
+
+  @override
+  String get backupRestoreAction => 'Restore';
+
+  @override
+  String get backupPasteFirst => 'Paste the backup file content first';
+
+  @override
+  String get backupNotThalab => 'This file is not a Thalab backup';
+
+  @override
+  String get backupRestoreTitle => 'Restore backup?';
+
+  @override
+  String backupRestoreBody(String summary) {
+    return 'Your current data will be replaced by the backup:\n$summary\n\nThis cannot be undone.';
+  }
+
+  @override
+  String get backupRestored => 'Data restored ✓';
+
+  @override
+  String get backupRestoreFailed => 'Restore failed; check the file content';
+
+  @override
+  String get backupTitle => 'Backup';
+
+  @override
+  String get backupDataSafe => 'Your data is safe';
+
+  @override
+  String get backupNoneThisSession => 'No backup created in this session yet';
+
+  @override
+  String get backupIncludes =>
+      'Includes: profile, statistics, habits, subjects, schedule, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the vault (notes, accounts, and capsules): it is encrypted with your PIN, and the backup is a plain text file. If you need it, keep it inside the app.';
+
+  @override
+  String get backupUnencryptedWarning =>
+      '\nWarning: the backup is unencrypted and may include your saved location and birth date if you entered them. Keep it somewhere safe and share it only with yourself.';
+
+  @override
+  String get backupShareFile => 'Share file';
+
+  @override
+  String get backupCopyToClipboard => 'Copy to clipboard';
+
+  @override
+  String get backupRestoreSection => 'Restore a backup';
+
+  @override
+  String get backupRestoreHint =>
+      'Open the backup file (JSON) in any text editor, copy its content, and paste it here.';
+
+  @override
+  String get backupRestoreData => 'Restore data';
+
+  @override
+  String get backupCryptoOutOfRange => 'Out of range';
+
+  @override
+  String get releaseNote111Split =>
+      'Split builds per processor type, so each device downloads less.';
+
+  @override
+  String get releaseNote111Size =>
+      'Smaller app size with R8 and resource shrinking.';
+
+  @override
+  String get releaseNote111ErrorLog =>
+      'A local error log you can view and send yourself.';
+
+  @override
+  String get releaseNote111Font =>
+      'Better text layout when you enlarge the system font.';
+
+  @override
+  String get releaseNote110First =>
+      'First official release: prayer times and adhan, Mushaf, adhkar, qibla, Hijri calendar.';
+
+  @override
+  String get releaseNote110Gallery => 'Gallery, audio, and everyday tools.';
+
+  @override
+  String get releaseNote110Vault =>
+      'Unified vault with one PIN and fingerprint.';
 }

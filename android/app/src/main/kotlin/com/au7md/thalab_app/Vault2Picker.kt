@@ -29,7 +29,7 @@ object Vault2Picker {
                 when (call.method) {
                     "pick" -> {
                         if (pending != null) {
-                            result.error("busy", "نافذة الاختيار مفتوحة بالفعل", null)
+                            result.error("busy", ThalabLocale.pick(activity, "نافذة الاختيار مفتوحة بالفعل", "Picker is already open"), null)
                             return@setMethodCallHandler
                         }
                         val mime = call.argument<String>("mime") ?: "*/*"
@@ -51,7 +51,7 @@ object Vault2Picker {
                             pendingMaxBytes = 0L
                             result.error(
                                 "launch_failed",
-                                e.message ?: "تعذّر فتح مستكشف الملفات",
+                                e.message ?: ThalabLocale.pick(activity, "تعذّر فتح مستكشف الملفات", "Could not open the file explorer"),
                                 null
                             )
                         }
@@ -97,6 +97,7 @@ object Vault2Picker {
             try {
                 var name = "ملف"
                 var declaredSize = -1L
+                var name = ThalabLocale.pick(activity, "ملف", "File")
                 activity.contentResolver.query(uri, null, null, null, null)?.use { c ->
                     if (c.moveToFirst()) {
                         val nameIdx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)

@@ -130,18 +130,24 @@ object ThalabWidgetStore {
         return sb.toString()
     }
 
-    /** "٥:١٢ م" */
-    fun timeText(ms: Long): String {
+    /** "٥:١٢ م" بالعربية، "5:12 PM" بالإنجليزية — حسب لغة التطبيق. */
+    fun timeText(context: Context, ms: Long): String {
         if (ms <= 0L) return "—"
         val d = Date(ms)
+        if (ThalabLocale.isEnglish(context)) {
+            return SimpleDateFormat("h:mm a", Locale.US).format(d)
+        }
         val hm = SimpleDateFormat("h:mm", Locale.US).format(d)
         val hour = SimpleDateFormat("H", Locale.US).format(d).toIntOrNull() ?: 0
         return arabic(hm) + " " + if (hour < 12) "ص" else "م"
     }
 
-    /** "الجمعة ٦ ديسمبر" */
-    fun dateLine(): String {
+    /** "الجمعة ٦ ديسمبر" بالعربية، "Friday 6 December" بالإنجليزية. */
+    fun dateLine(context: Context): String {
         val now = Date()
+        if (ThalabLocale.isEnglish(context)) {
+            return SimpleDateFormat("EEEE d MMMM", Locale.ENGLISH).format(now)
+        }
         val day = SimpleDateFormat("EEEE d MMMM", Locale("ar")).format(now)
         return arabic(day)
     }

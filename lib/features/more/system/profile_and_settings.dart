@@ -10,20 +10,19 @@ import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/user_gender.dart';
+import '../../../l10n/app_localizations.dart';
 
 export 'app_settings_screen.dart';
 
 /// قائمة شخصيات الثعلب القابلة للاختيار في الملف الشخصي
 class FoxAvatarOption {
   final String id;
-  final String label;
   final String emoji;
   final Color color;
   final FoxMood mood;
 
   const FoxAvatarOption({
     required this.id,
-    required this.label,
     required this.emoji,
     required this.color,
     required this.mood,
@@ -33,40 +32,45 @@ class FoxAvatarOption {
 List<FoxAvatarOption> kFoxAvatars = [
   FoxAvatarOption(
     id: 'fox_classic',
-    label: 'الثعلب القيادي',
     emoji: '🦊',
     color: ThalabTheme.foxOrange,
     mood: FoxMood.happy,
   ),
   FoxAvatarOption(
     id: 'fox_scholar',
-    label: 'ثعلب الدراسة',
     emoji: '🎓',
     color: Color(0xFF2563EB),
     mood: FoxMood.studying,
   ),
   FoxAvatarOption(
     id: 'fox_spiritual',
-    label: 'رفيق الطاعة',
     emoji: '🌙',
     color: Color(0xFF059669),
     mood: FoxMood.praying,
   ),
   FoxAvatarOption(
     id: 'fox_creative',
-    label: 'المبدع الرقمي',
     emoji: '🎧',
     color: Color(0xFF7C3AED),
     mood: FoxMood.listening,
   ),
   FoxAvatarOption(
     id: 'fox_explorer',
-    label: 'المستكشف',
     emoji: '🧭',
     color: Color(0xFFD97706),
     mood: FoxMood.idle,
   ),
 ];
+
+extension FoxAvatarLabel on FoxAvatarOption {
+  String labelFor(AppLocalizations l10n) => switch (id) {
+        'fox_scholar' => l10n.profileAvatarScholar,
+        'fox_spiritual' => l10n.profileAvatarSpiritual,
+        'fox_creative' => l10n.profileAvatarCreative,
+        'fox_explorer' => l10n.profileAvatarExplorer,
+        _ => l10n.profileAvatarClassic,
+      };
+}
 
 FoxAvatarOption getAvatarOption(String id) {
   return kFoxAvatars.firstWhere(
@@ -86,6 +90,7 @@ class UserProfileScreen extends StatefulWidget {
 }
 
 class _UserProfileScreenState extends State<UserProfileScreen> {
+  AppLocalizations get l10n => AppLocalizations.of(context);
   final _hub = ThalabHubService.instance;
   final TextEditingController _nameCtrl = TextEditingController();
   final TextEditingController _bioCtrl = TextEditingController();
@@ -170,11 +175,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           backgroundColor: Theme.of(context).colorScheme.primary,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          content: const Row(
+          content: Row(
             children: [
               Icon(Icons.check_circle_rounded, color: Colors.white),
               SizedBox(width: 10),
-              Text('تم حفظ ملفك الشخصي وتحديث الهوية ✓',
+              Text(l10n.profileSaved,
                   style: TextStyle(fontWeight: FontWeight.bold)),
             ],
           ),
@@ -186,16 +191,20 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   void _shareAchievementCard() {
     Haptics.lightImpact();
     final khatmahPct = ((_hub.khatmahRead / 604) * 100).clamp(0, 100).round();
-    final summary = '''
-🦊 بطاقة إنجازي في تطبيق الثعلب
-👤 الاسم: ${_hub.userName} (${_hub.userRankTitle})
-⭐ المستوى: ${_hub.userLevel} (${_hub.totalXp} XP)
-🔥 سلسلة الالتزام: ${_hub.streakDays} يوم متتالي
-⏱️ إجمالي التركيز: ${_hub.totalFocusMinutes} دقيقة (${_hub.pomodoroCount} جلسة)
-📖 الختمة المباركة: ${_hub.khatmahRead} / 604 صفحة ($khatmahPct%)
-🏆 الأوسمة المفتوحة: ${_hub.unlockedBadgesCount} من ${_hub.badgesList.length}
-''';
-    Share.share(summary, subject: 'إنجازي في تطبيق الثعلب');
+    final summary = l10n.profileShareCard(
+      _hub.userName,
+      _hub.userRankTitle,
+      _hub.userLevel,
+      _hub.totalXp,
+      _hub.streakDays,
+      _hub.totalFocusMinutes,
+      _hub.pomodoroCount,
+      _hub.khatmahRead,
+      khatmahPct,
+      _hub.unlockedBadgesCount,
+      _hub.badgesList.length,
+    );
+    Share.share(summary, subject: l10n.profileShareSubject);
   }
 
   @override
@@ -215,15 +224,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         return Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            title: const Text('الملف الشخصي والهوية'),
+            title: Text(l10n.profileTitle),
             actions: [
               IconButton(
-                tooltip: 'تعديل الملف',
+                tooltip: l10n.profileEditTooltip,
                 icon: Icon(Icons.edit_rounded, color: primary),
                 onPressed: _focusName,
               ),
               IconButton(
-                tooltip: 'مشاركة بطاقة الإنجاز',
+                tooltip: l10n.profileShareCardTooltip,
                 icon: Icon(Icons.ios_share_rounded, color: primary),
                 onPressed: _shareAchievementCard,
               ),
@@ -291,7 +300,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       Expanded(
                                         child: Text(
                                           _nameCtrl.text.trim().isEmpty
-                                              ? 'أضف اسمك'
+                                              ? l10n.profileAddName
                                               : _nameCtrl.text.trim(),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -317,7 +326,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                 style: TextStyle(fontSize: 12)),
                                             const SizedBox(width: 3),
                                             Text(
-                                              '${_hub.streakDays} يوم',
+                                              l10n.profileStreakDays(_hub.streakDays),
                                               style: const TextStyle(
                                                 color: Colors.white,
                                                 fontWeight: FontWeight.w800,
@@ -338,7 +347,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Text(
-                                      'المستوى ${_hub.userLevel} • ${_hub.userRankTitle}',
+                                      l10n.profileLevelRank(_hub.userLevel, _hub.userRankTitle),
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontSize: 11.5,
@@ -349,7 +358,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   const SizedBox(height: 6),
                                   Text(
                                     _bioCtrl.text.trim().isEmpty
-                                        ? 'بدون شعار بعد'
+                                        ? l10n.profileNoMotto
                                         : _bioCtrl.text.trim(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -369,7 +378,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Flexible(child: Text(
-                                  'نقاط الخبرة: ${_hub.totalXp} XP',
+                                  l10n.profileXpPoints(_hub.totalXp),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -379,7 +388,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 )),
                                 const SizedBox(width: 8),
                                 Flexible(child: Text(
-                                  'متبقي ${_hub.xpToNextLevel} XP للمستوى ${_hub.userLevel + 1}',
+                                  l10n.profileXpToNext(_hub.xpToNextLevel, _hub.userLevel + 1),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -415,7 +424,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('اسمك',
+                        Text(l10n.profileYourName,
                             style: TextStyle(
                                 fontWeight: FontWeight.w900, fontSize: 15)),
                         const SizedBox(height: 12),
@@ -425,8 +434,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           textInputAction: TextInputAction.done,
                           onChanged: (_) => _markDirty(),
                           decoration: InputDecoration(
-                            labelText: 'الاسم الشخصي',
-                            hintText: 'اتركه فارغًا لو لا تريد اسمًا',
+                            labelText: l10n.profilePersonalName,
+                            hintText: l10n.profileNameHint,
                             prefixIcon: const Icon(Icons.person_rounded),
                             filled: true,
                             fillColor: Theme.of(context).scaffoldBackgroundColor,
@@ -444,13 +453,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       children: [
-                        _shortcutChip(Icons.insights_rounded, 'المؤشرات',
+                        _shortcutChip(Icons.insights_rounded, l10n.profileShortcutIndicators,
                             () => _goTo(_sectionIndicators)),
-                        _shortcutChip(Icons.emoji_events_rounded, 'الأوسمة',
+                        _shortcutChip(Icons.emoji_events_rounded, l10n.profileShortcutBadges,
                             () => _goTo(_sectionBadges)),
-                        _shortcutChip(Icons.tune_rounded, 'التخصيص',
+                        _shortcutChip(Icons.tune_rounded, l10n.profileShortcutCustomize,
                             () => _goTo(_sectionCustomize)),
-                        _shortcutChip(Icons.ios_share_rounded, 'مشاركة البطاقة',
+                        _shortcutChip(Icons.ios_share_rounded, l10n.profileShareCardAction,
                             _shareAchievementCard),
                       ],
                     ),
@@ -472,7 +481,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Flexible(child: Text('مؤشرات الإنجاز الحية',
+                            Flexible(child: Text(l10n.profileLiveIndicators,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                     fontWeight: FontWeight.w900, fontSize: 15))),
@@ -480,7 +489,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               onPressed: _shareAchievementCard,
                               icon: Icon(Icons.share_rounded,
                                   size: 16, color: primary),
-                              label: Text('مشاركة البطاقة',
+                              label: Text(l10n.profileShareCardAction,
                                   style: TextStyle(
                                       color: primary,
                                       fontSize: 12,
@@ -493,21 +502,21 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
                             _circularMetric(
-                              label: 'الختمة',
+                              label: l10n.profileKhatmahLabel,
                               valueText: '${_hub.khatmahRead}/604',
                               progress: khatmahPct,
                               color: const Color(0xFF059669),
                             ),
                             _circularMetric(
-                              label: 'العادات',
+                              label: l10n.profileHabitsLabel,
                               valueText:
                                   '${_hub.completedHabitsCount}/${_hub.habits.length}',
                               progress: habitsPct,
                               color: primary,
                             ),
                             _circularMetric(
-                              label: 'تركيز اليوم',
-                              valueText: '${_hub.focusTodayMinutes}/$_focusGoalMin د',
+                              label: l10n.profileFocusToday,
+                              valueText: l10n.profileFocusTodayValue(_hub.focusTodayMinutes, _focusGoalMin),
                               progress: focusTodayPct,
                               color: const Color(0xFF2563EB),
                             ),
@@ -517,10 +526,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Flexible(child: Text('جلسات التركيز المكتملة:',
+                            Flexible(child: Text(l10n.profileFocusSessionsDone,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(color: thalabMuted(context)))),
-                            Text('${_hub.pomodoroCount} جلسة',
+                            Text(l10n.profileSessionsCount(_hub.pomodoroCount),
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: primary)),
@@ -530,11 +539,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Flexible(child: Text('الأوسمة والشارات المفتوحة:',
+                            Flexible(child: Text(l10n.profileBadgesOpen,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(color: thalabMuted(context)))),
                             Text(
-                                '${_hub.unlockedBadgesCount} / ${_hub.badgesList.length} وسام',
+                                l10n.profileBadgesCount(_hub.unlockedBadgesCount, _hub.badgesList.length),
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: primary)),
@@ -547,7 +556,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   KeyedSubtree(key: _sectionBadges, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   // 4. خزانة الأوسمة والشارات (Trophy Showcase)
                   Text(
-                      '🏆 أوسمتك (${_hub.unlockedBadgesCount}/${_hub.badgesList.length})',
+                      l10n.profileYourBadges(_hub.unlockedBadgesCount, _hub.badgesList.length),
                       style: const TextStyle(
                           fontWeight: FontWeight.w800, fontSize: 14.5)),
                   const SizedBox(height: 10),
@@ -571,7 +580,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                '${b['icon']} ${b['title']}: ${b['desc']} ${unlocked ? "(مفتوح ✓)" : "(مقفل 🔒)"}',
+                                l10n.profileBadgeSemantics(b['icon'], b['title'], b['desc'], unlocked ? l10n.profileBadgeUnlockedState : l10n.profileBadgeLockedState),
                               ),
                             ),
                           );
@@ -613,7 +622,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                unlocked ? 'مفتوح' : 'مقفل',
+                                unlocked ? l10n.profileBadgeUnlocked : l10n.profileBadgeLocked,
                                 style: TextStyle(
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.bold,
@@ -635,7 +644,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(24), border: Border.all(color: Theme.of(context).dividerColor)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           // (تعديل) اختيار شخصية الأفاتار التفاعلية
-                          const Text('اختر شخصية الثعلب المعبرة عنك',
+                          Text(l10n.profileChooseAvatar,
                               style: TextStyle(
                                   fontWeight: FontWeight.w800, fontSize: 14)),
                           const SizedBox(height: 10),
@@ -680,7 +689,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                 const TextStyle(fontSize: 24)),
                                         const SizedBox(height: 4),
                                         Text(
-                                          opt.label,
+                                          opt.labelFor(l10n),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           textAlign: TextAlign.center,
@@ -714,7 +723,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('الشعار والهدف اليومي',
+                                Text(l10n.profileMottoAndGoal,
                                     style: TextStyle(
                                         fontWeight: FontWeight.w900,
                                         fontSize: 15)),
@@ -723,7 +732,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   controller: _bioCtrl,
                                   onChanged: (_) => _markDirty(),
                                   decoration: InputDecoration(
-                                    labelText: 'شعارك التحفيزي',
+                                    labelText: l10n.profileMottoLabel,
                                     prefixIcon:
                                         const Icon(Icons.format_quote_rounded),
                                     filled: true,
@@ -735,7 +744,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 16),
-                                const Text('الجنس',
+                                Text(l10n.profileGender,
                                     style:
                                         TextStyle(fontWeight: FontWeight.bold)),
                                 const SizedBox(height: 8),
@@ -743,7 +752,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   children: [
                                     Expanded(
                                       child: ChoiceChip(
-                                        label: const Center(child: Text('ذكر')),
+                                        label: Center(child: Text(l10n.profileMale)),
                                         selected: _gender == UserGender.male,
                                         selectedColor: primary,
                                         labelStyle: TextStyle(
@@ -764,7 +773,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     Expanded(
                                       child: ChoiceChip(
                                         label:
-                                            const Center(child: Text('أنثى')),
+                                            Center(child: Text(l10n.profileFemale)),
                                         selected: _gender == UserGender.female,
                                         selectedColor: primary,
                                         labelStyle: TextStyle(
@@ -788,10 +797,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Text('هدف التركيز المستهدف:',
+                                    Text(l10n.profileFocusGoal,
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold)),
-                                    Text('$_focusGoalMin دقيقة',
+                                    Text(l10n.profileFocusGoalMinutes(_focusGoalMin),
                                         style: TextStyle(
                                             color: primary,
                                             fontWeight: FontWeight.w900)),
@@ -834,7 +843,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   ),
                   onPressed: _save,
                   icon: const Icon(Icons.check_circle_rounded),
-                  label: const Text('حفظ التغييرات الجديدة',
+                  label: Text(l10n.profileSaveChanges,
                       style:
                           TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
                 ),

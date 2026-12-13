@@ -35,12 +35,12 @@ class ThalabPrayerDayWidgetReceiver : ThalabWidgetBase() {
 
         views.setTextViewText(
             R.id.w_day_title,
-            "مواقيت اليوم  •  " + ThalabWidgetStore.dateLine()
+            ThalabLocale.pick(context, "مواقيت اليوم", "Today's prayer times") + "  •  " + ThalabWidgetStore.dateLine(context)
         )
 
         if (slots.isEmpty()) {
             views.setInt(R.id.w_bg, "setBackgroundResource", R.drawable.widget_bg_default)
-            views.setTextViewText(R.id.w_day_title, "لا توجد مواقيت محفوظة")
+            views.setTextViewText(R.id.w_day_title, ThalabLocale.pick(context, "لا توجد مواقيت محفوظة", "No saved prayer times"))
             for (i in rowIds.indices) views.setViewVisibility(rowIds[i], View.GONE)
             return views
         }
@@ -62,7 +62,7 @@ class ThalabPrayerDayWidgetReceiver : ThalabWidgetBase() {
                 rowNameIds[i],
                 (if (isNext) "◀ " else "") + slot.name
             )
-            views.setTextViewText(rowTimeIds[i], ThalabWidgetStore.timeText(slot.atMs))
+            views.setTextViewText(rowTimeIds[i], ThalabWidgetStore.timeText(context, slot.atMs))
             views.setTextColor(
                 rowNameIds[i],
                 if (isNext) 0xFFFFD48A.toInt() else 0xFFFFFFFF.toInt()
@@ -77,11 +77,11 @@ class ThalabPrayerDayWidgetReceiver : ThalabWidgetBase() {
             val mins = ((next.atMs - now) / 60000L).coerceAtLeast(0L)
             val h = mins / 60
             val m = mins % 60
-            val span = if (h > 0) "${ThalabWidgetStore.arabic(h.toString())} س ${ThalabWidgetStore.arabic(m.toString())} د"
-            else "${ThalabWidgetStore.arabic(m.toString())} دقيقة"
-            "متبقي $span على ${next.name}"
+            val span = if (h > 0) ThalabLocale.pick(context, "${ThalabWidgetStore.arabic(h.toString())} س ${ThalabWidgetStore.arabic(m.toString())} د", "$h h $m m")
+            else ThalabLocale.pick(context, "${ThalabWidgetStore.arabic(m.toString())} دقيقة", "$m min")
+            ThalabLocale.pick(context, "متبقي $span على ${next.name}", "$span left until ${next.name}")
         } else {
-            "انتهت مواقيت اليوم — افتح التطبيق للتحديث"
+            ThalabLocale.pick(context, "انتهت مواقيت اليوم — افتح التطبيق للتحديث", "Today's prayer times are done — open the app to update")
         }
         views.setTextViewText(R.id.w_day_footer, remainText)
         return views

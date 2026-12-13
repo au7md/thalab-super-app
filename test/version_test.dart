@@ -1,6 +1,9 @@
 import 'dart:io';
 
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thalab_app/l10n/app_localizations.dart';
 import 'package:thalab_app/core/app_info.dart';
 import 'package:thalab_app/core/release_notes.dart';
 
@@ -15,7 +18,7 @@ void main() {
   });
 
   test('لكل إصدار حالي نصوص «الجديد في النسخة»', () {
-    expect(releaseNotesFor(AppInfo.version), isNotNull,
+    expect(releaseNotesFor(AppInfo.version, lookupAppLocalizations(const Locale('ar'))), isNotNull,
         reason: 'ضيف نصوص الإصدار ${AppInfo.version} في kWhatIsNew');
   });
 

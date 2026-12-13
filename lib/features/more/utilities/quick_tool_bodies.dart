@@ -129,7 +129,7 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
           : l10n.unitNegativeImpossible;
     } else if (_category == 'area' && _value != null) {
       final m2 = _value! * (unitFactors['area']![_fromUnit] ?? 1.0);
-      sub = l10n.unitEgyptianSystem('${feddanBreakdown(m2)}');
+      sub = l10n.unitEgyptianSystem(feddanBreakdown(m2).format(l10n));
     }
 
     return Column(
