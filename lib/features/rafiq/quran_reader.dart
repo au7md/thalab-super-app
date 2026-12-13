@@ -197,12 +197,19 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final prefs = await SharedPreferences.getInstance();
     final key = _currentPage.toString();
     if (!_completedPages.contains(key)) {
+      final doneBefore = _completedPages.length;
       setState(() => _completedPages.add(key));
       await prefs.setStringList(
         'quran_completed_pages',
         _completedPages.toList(),
       );
       await prefs.setInt('khatmah_pages_read', _completedPages.length);
+      // سجل ورد اليوم والسلسلة في خطة الختمة.
+      await KhatmaPlanStore.recordPageDelta(
+        prefs,
+        delta: 1,
+        donePagesBefore: doneBefore,
+      );
     }
     if (_currentPage < 604 && _pageController.hasClients) {
       await _pageController.nextPage(
@@ -224,6 +231,11 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       _completedPages.toList(),
     );
     await prefs.setInt('khatmah_pages_read', _completedPages.length);
+    await KhatmaPlanStore.recordPageDelta(
+      prefs,
+      delta: -1,
+      donePagesBefore: _completedPages.length + 1,
+    );
     if (mounted) {
       ScaffoldMessenger.of(
         context,

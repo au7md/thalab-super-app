@@ -736,5 +736,151 @@
       }
     }
   },
-  "ramadanCardUntilStart": "على بداية رمضان"
+  "ramadanCardUntilStart": "على بداية رمضان",
+  "khatmaShortcut": "الورد",
+  "khatmaTitle": "ختمة القرآن",
+  "khatmaSubtitle": "وردك اليومي وخطة إتمام المصحف",
+  "khatmaOfKhatma": "من الختمة",
+  "khatmaCompleted": "ختمة مكتملة",
+  "khatmaPagesDone": "صفحة منجزة",
+  "khatmaPagesRemaining": "صفحة متبقية",
+  "khatmaDaysLeft": "يوم متبقٍ",
+  "khatmaStreak": "سلسلة أيام",
+  "khatmaTodayTitle": "ورد اليوم",
+  "khatmaTodayProgress": "{done} من {target} صفحة اليوم",
+  "@khatmaTodayProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaTodayRemaining": "تبقّى {count} صفحة من ورد اليوم",
+  "@khatmaTodayRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaTodayComplete": "أتممت ورد اليوم",
+  "khatmaWirdRange": "من صفحة {start} إلى {end}",
+  "@khatmaWirdRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaStartWird": "ابدأ ورد اليوم (ص {page})",
+  "@khatmaStartWird": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaFinishedButton": "ختمت القرآن، بارك الله فيك",
+  "khatmaPlanTitle": "خطة الختمة",
+  "khatmaModeByDays": "بالمدة",
+  "khatmaModeByPages": "بصفحات يومية",
+  "khatmaDaysChip": "{days} يوم",
+  "@khatmaDaysChip": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPagesChip": "{pages} ص/يوم",
+  "@khatmaPagesChip": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPagesPerDayValue": "{pages} صفحة يوميًا",
+  "@khatmaPagesPerDayValue": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaTotalDaysValue": "ختمة كاملة في {days} يومًا",
+  "@khatmaTotalDaysValue": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPaceAhead": "متقدم على الخطة بـ{pages} صفحة",
+  "@khatmaPaceAhead": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPaceOnTrack": "على إيقاع الخطة",
+  "khatmaPaceBehind": "متأخر عن الخطة بـ{pages} صفحة",
+  "@khatmaPaceBehind": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPaceNotStarted": "اختر هدفًا لبدء تتبّع الإيقاع وتاريخ الإتمام",
+  "khatmaExpectedFinish": "الإتمام المتوقع: {date}",
+  "@khatmaExpectedFinish": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaPlannedFinish": "حسب الخطة: {date}",
+  "@khatmaPlannedFinish": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaWeekTitle": "آخر 7 أيام",
+  "khatmaWeekDaySemantics": "{date}: {pages} صفحة",
+  "@khatmaWeekDaySemantics": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaProgressSemantics": "أنجزت {done} من 604 صفحة، {percent}٪ من الختمة",
+  "@khatmaProgressSemantics": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaReset": "تصفير",
+  "khatmaResetTitle": "تصفير الختمة؟",
+  "khatmaResetBody": "ستُمسح علامات الإتمام لكل الصفحات وسجل الأيام، ولا يمكن التراجع عن ذلك.",
+  "khatmaSourceNote": "الورد محسوب على ترقيم المصحف المدني (604 صفحات) المعتمد في قارئ المصحف داخل التطبيق."
 }
