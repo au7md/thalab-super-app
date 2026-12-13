@@ -93,6 +93,8 @@ class GalleryMediaMeta {
   }
 }
 
+// أسماء الشهور هنا كلمات بحث ثنائية اللغة (تُطابَق مهما كانت لغة
+// الواجهة)، لا نص عرض — العرض من ARB عبر LocaleFormat.
 const List<String> _monthsAr = [
   'يناير',
   'فبراير',

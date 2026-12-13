@@ -5194,5 +5194,175 @@
         "type": "int"
       }
     }
-  }
+  },
+  "galleryCategoryPhotos": "الصور",
+  "galleryCategoryVideos": "الفيديوهات",
+  "galleryCategoryAlbums": "الألبومات",
+  "galleryCategoryFavorites": "المفضلة",
+  "galleryCategoryScreenshots": "لقطات الشاشة",
+  "galleryCategoryThalabEdits": "تعديلات الثعلب",
+  "galleryFavRemovedCount": "أُزيل {count} من المفضلة",
+  "@galleryFavRemovedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryFavAddedCount": "أُضيف {count} إلى المفضلة",
+  "@galleryFavAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gallerySharePreparing": "جاري تجهيز الملفات للمشاركة...",
+  "galleryPdfMaxImages": "الحد الأقصى {count} صورة في ملف PDF واحد، قلّل التحديد وأعد المحاولة",
+  "@galleryPdfMaxImages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryPdfSavedTo": "تم حفظ ملف PDF في: {path}",
+  "@galleryPdfSavedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryPdfSavedAppFolder": "تم حفظ ملف PDF في مجلد التطبيق — اضغط \"مشاركة\" لحفظه في مكان تاني",
+  "galleryPdfCreateFailed": "تعذر إنشاء ملف PDF: {error}",
+  "@galleryPdfCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySelectionClear": "إلغاء التحديد",
+  "gallerySelectedCount": "محدد ({count})",
+  "@gallerySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gallerySelectAll": "تحديد الكل",
+  "galleryDeselectAll": "إلغاء تحديد الكل",
+  "galleryConvertToPdf": "تحويل إلى PDF",
+  "galleryShareSelected": "مشاركة المحدد",
+  "galleryDeleteSelected": "حذف المحدد",
+  "gallerySmartTitle": "المعرض الذكي",
+  "galleryMenuSelect": "تحديد",
+  "galleryMenuThumbSize": "حجم المصغّرات ({count})",
+  "@galleryMenuThumbSize": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryMenuRefresh": "تحديث المعرض",
+  "galleryLimitedAccess": "الوصول للوسائط محدود — بعض صورك غير ظاهرة.",
+  "galleryManageAccess": "إدارة",
+  "galleryStatVideo": "الفيديو",
+  "galleryEmptyScreenshots": "لا توجد لقطات شاشة ضمن الوسائط المحمّلة",
+  "galleryEmptyThalabEdits": "ستظهر هنا الصور والفيديوهات التي تعدّلها بالثعلب",
+  "galleryEmptyFavorites": "لا توجد صور أو فيديوهات في المفضلة بعد 💛\nاضغط النجمة داخل أي صورة لإضافتها",
+  "galleryEmptySection": "لا توجد وسائط في هذا القسم",
+  "galleryPermissionTitle": "السماح بالوصول إلى الصور والفيديوهات",
+  "galleryPermissionBody": "لعرض صورك وفيديوهاتك وتنظيم الألبومات وتحريرها مباشرة داخل تطبيق الثعلب، يرجى منح صلاحية الوصول للوسائط.",
+  "galleryPermissionGrant": "منح الصلاحية الآن",
+  "galleryAllMedia": "كل الوسائط",
+  "galleryItemCount": "{count, plural, =0{فارغ} =1{عنصر واحد} =2{عنصران} few{{count} عناصر} many{{count} عنصراً} other{{count} عنصراً}}",
+  "@galleryItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryWeekdayMonday": "الاثنين",
+  "galleryViewerDeleteTitle": "حذف من الجهاز؟",
+  "galleryViewerDeleteVideoBody": "سيتم حذف هذا الفيديو نهائيًا من جهازك.",
+  "galleryViewerDeletePhotoBody": "سيتم حذف هذه الصورة نهائيًا من جهازك.",
+  "galleryViewerDeleteFailed": "لم يتم حذف الملف",
+  "galleryViewerSlideshowRunning": "عرض الشرائح يعمل — اضغط على الشاشة للإيقاف",
+  "galleryViewerUseAsFailed": "تعذّر فتح الخيار",
+  "galleryViewerOpenWithFailed": "تعذّر فتح الملف",
+  "galleryViewerPdfCreating": "جاري إنشاء ملف PDF...",
+  "galleryViewerPdfReadFailed": "تعذّر قراءة الصورة",
+  "galleryViewerPdfSavedTo": "تم حفظ الـ PDF في: {path}",
+  "@galleryViewerPdfSavedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryViewerPdfSavedAppFolder": "تم حفظ الـ PDF في مجلد التطبيق — اضغط \"مشاركة\" لحفظه في مكان تاني",
+  "galleryViewerPdfCreateFailed": "تعذّر إنشاء الـ PDF: {error}",
+  "@galleryViewerPdfCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryViewerPickAlbum": "اختر الألبوم",
+  "galleryViewerNewAlbum": "ألبوم جديد",
+  "galleryViewerNewAlbumName": "اسم الألبوم الجديد",
+  "galleryViewerNewAlbumHint": "مثال: رحلة الصيف",
+  "galleryViewerCreate": "إنشاء",
+  "galleryViewerMoving": "جاري النقل...",
+  "galleryViewerCopying": "جاري النسخ...",
+  "galleryViewerTransferFailed": "تعذّر إتمام العملية",
+  "galleryViewerMovedTo": "تم النقل إلى \"{name}\"",
+  "@galleryViewerMovedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryViewerCopiedOriginalKept": "تم النسخ، لكن لم يُحذف الأصل (لم تُمنح الموافقة)",
+  "galleryViewerCopiedTo": "تم النسخ إلى \"{name}\"",
+  "@galleryViewerCopiedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryViewerFileNameCopied": "تم نسخ اسم الملف",
+  "galleryViewerCopyToAlbum": "نسخ إلى ألبوم",
+  "galleryViewerMoveToAlbum": "نقل إلى ألبوم",
+  "galleryViewerUseAs": "استخدام كخلفية / صورة جهة اتصال",
+  "galleryViewerSlideshow": "عرض الشرائح",
+  "galleryViewerOpenWith": "فتح بواسطة تطبيق آخر",
+  "galleryViewerCopyFileName": "نسخ اسم الملف",
+  "galleryViewerSeekSeconds": "{seconds} ث",
+  "@galleryViewerSeekSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryViewerVideoPlayFailed": "تعذّر تشغيل هذا الفيديو",
+  "galleryViewerPortraitView": "عرض عمودي",
+  "galleryViewerRotateScreen": "تدوير الشاشة",
+  "galleryViewerPlaybackOptions": "خيارات التشغيل",
+  "galleryViewerPrevious": "السابق",
+  "galleryViewerRewind10": "رجوع 10 ثوانٍ",
+  "galleryViewerForward10": "تقدّم 10 ثوانٍ",
+  "galleryViewerPlaybackSpeed": "سرعة التشغيل",
+  "galleryViewerLoopVideo": "تكرار الفيديو",
+  "galleryViewerFillScreen": "ملء الشاشة (قص الأطراف الزائدة)",
+  "galleryViewerTouchLock": "قفل اللمس"
 }

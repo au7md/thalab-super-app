@@ -16,6 +16,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:flutter/foundation.dart' show compute;
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
+import '../../core/locale_format.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'media_file_info.dart';
@@ -221,24 +222,31 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     }
   }
   Future<void> _deleteCurrent(AssetEntity asset) async {
+    final l10n = AppLocalizations.of(context);
     final isVideo = asset.type == AssetType.video;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: const Text('حذف من الجهاز؟',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+        title: Text(l10n.galleryViewerDeleteTitle,
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.w900)),
         content: Text(
-          isVideo ? 'سيتم حذف هذا الفيديو نهائيًا من جهازك.' : 'سيتم حذف هذه الصورة نهائيًا من جهازك.',
+          isVideo
+              ? l10n.galleryViewerDeleteVideoBody
+              : l10n.galleryViewerDeletePhotoBody,
           style: const TextStyle(color: Colors.white70),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف',
-                style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+            child: Text(l10n.commonDelete,
+                style: const TextStyle(
+                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -254,7 +262,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     if (!mounted) return;
     if (deleted.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('لم يتم حذف الملف')),
+        SnackBar(content: Text(l10n.galleryViewerDeleteFailed)),
       );
       return;
     }
@@ -470,26 +478,18 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
 
   // ───────────────────────── أدوات مساعدة ─────────────────────────
   static const MethodChannel _toolsChannel = MethodChannel('com.au7md.thalab_app/media_tools');
-  static const List<String> _months = [
-    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
-  ];
-  static const List<String> _monthsEn = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ];
-
-  bool get _isEnglish => Localizations.localeOf(context).languageCode == 'en';
 
   bool _slideshow = false;
   Timer? _slideTimer;
 
+  // أسماء الشهور و«ص/م» من ARB المشترك (LocaleFormat/commonAm/Pm)
+  // لا مصفوفة شهور خاصة بالعارض.
   String _dateLabel(DateTime d) =>
-      '${d.day} ${(_isEnglish ? _monthsEn : _months)[d.month - 1]} ${d.year}';
+      '${d.day} ${LocaleFormat.monthName(AppLocalizations.of(context), d.month)} ${d.year}';
   String _timeLabel(DateTime d) {
+    final l10n = AppLocalizations.of(context);
     final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
-    final suffix =
-        _isEnglish ? (d.hour < 12 ? 'AM' : 'PM') : (d.hour < 12 ? 'ص' : 'م');
+    final suffix = d.hour < 12 ? l10n.commonAm : l10n.commonPm;
     return '$h:${d.minute.toString().padLeft(2, '0')} $suffix';
   }
 
@@ -527,7 +527,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       _slideshow = true;
       _chromeVisible = false;
     });
-    _toast('عرض الشرائح يعمل — اضغط على الشاشة للإيقاف');
+    _toast(AppLocalizations.of(context).galleryViewerSlideshowRunning);
     _slideTimer = Timer.periodic(const Duration(seconds: 3), (_) {
       if (!mounted) return;
       final cur = _items[_currentIndex];
@@ -549,25 +549,28 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   }
 
   Future<void> _useAs(AssetEntity asset) async {
+    final l10n = AppLocalizations.of(context);
     try {
       await _toolsChannel.invokeMethod('useAs', {'id': asset.id, 'video': false});
     } on PlatformException catch (e) {
-      _toast(e.message ?? 'تعذّر فتح الخيار');
+      _toast(e.message ?? l10n.galleryViewerUseAsFailed);
     }
   }
 
   Future<void> _openWith(AssetEntity asset) async {
+    final l10n = AppLocalizations.of(context);
     try {
       await _toolsChannel.invokeMethod(
           'openWith', {'id': asset.id, 'video': asset.type == AssetType.video});
     } on PlatformException catch (e) {
-      _toast(e.message ?? 'تعذّر فتح الملف');
+      _toast(e.message ?? l10n.galleryViewerOpenWithFailed);
     }
   }
 
   Future<void> _imageToPdf(AssetEntity asset) async {
+    final l10n = AppLocalizations.of(context);
     try {
-      _toast('جاري إنشاء ملف PDF...');
+      _toast(l10n.galleryViewerPdfCreating);
       const maxSide = 2000;
       final w = asset.orientatedWidth;
       final h = asset.orientatedHeight;
@@ -579,7 +582,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         quality: 88,
       );
       if (bytes == null) {
-        _toast('تعذّر قراءة الصورة');
+        _toast(l10n.galleryViewerPdfReadFailed);
         return;
       }
       final pdf = pw.Document();
@@ -599,21 +602,22 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
           content: Text(saved.inDownloads
-              ? 'تم حفظ الـ PDF في: ${file.path}'
-              : 'تم حفظ الـ PDF في مجلد التطبيق — اضغط "مشاركة" لحفظه في مكان تاني'),
+              ? l10n.galleryViewerPdfSavedTo(file.path)
+              : l10n.galleryViewerPdfSavedAppFolder),
           action: SnackBarAction(
-            label: 'مشاركة',
+            label: l10n.commonShare,
             textColor: ThalabTheme.foxOrange,
             onPressed: () => Share.shareXFiles([XFile(file.path)]),
           ),
         ));
     } catch (e) {
-      _toast('تعذّر إنشاء الـ PDF: $e');
+      _toast(l10n.galleryViewerPdfCreateFailed('$e'));
     }
   }
 
   // ───── نسخ / نقل إلى ألبوم ─────
   Future<String?> _pickAlbumDir(AssetEntity asset) async {
+    final l10n = AppLocalizations.of(context);
     final isVideo = asset.type == AssetType.video;
     final paths = (await PhotoManager.getAssetPathList(type: RequestType.common))
         .where((p) => !p.isAll)
@@ -644,18 +648,22 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(8, 14, 8, 14),
             children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text('اختر الألبوم',
-                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(l10n.galleryViewerPickAlbum,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold)),
               ),
               ListTile(
                 leading: CircleAvatar(
                   backgroundColor: ThalabTheme.foxOrange,
                   child: Icon(Icons.add_rounded, color: Colors.white),
                 ),
-                title: const Text('ألبوم جديد',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                title: Text(l10n.galleryViewerNewAlbum,
+                    style: const TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.w700)),
                 onTap: () => Navigator.pop(ctx, '__new__'),
               ),
               for (final c in choices)
@@ -683,18 +691,22 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: const Color(0xFF1E1E1E),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: const Text('اسم الألبوم الجديد', style: TextStyle(color: Colors.white)),
+        title: Text(l10n.galleryViewerNewAlbumName,
+            style: const TextStyle(color: Colors.white)),
         content: TextField(
           controller: ctrl,
           autofocus: true,
           style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(hintText: 'مثال: رحلة الصيف'),
+          decoration: InputDecoration(hintText: l10n.galleryViewerNewAlbumHint),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.commonCancel)),
           TextButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('إنشاء', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(l10n.galleryViewerCreate,
+                style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -729,12 +741,13 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   }
 
   Future<void> _transfer(AssetEntity asset, {required bool move}) async {
+    final l10n = AppLocalizations.of(context);
     final dir = await _pickAlbumDir(asset);
     if (dir == null || !mounted) return;
-    _toast(move ? 'جاري النقل...' : 'جاري النسخ...');
+    _toast(move ? l10n.galleryViewerMoving : l10n.galleryViewerCopying);
     final ok = await _copyToDir(asset, dir);
     if (!ok) {
-      _toast('تعذّر إتمام العملية');
+      _toast(l10n.galleryViewerTransferFailed);
       return;
     }
     if (move) {
@@ -744,12 +757,12 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       } catch (e) { debugPrint('media_viewer_screen.dart: delete photo failed: $e'); }
       if (deleted.isNotEmpty) {
         _removeItem(asset.id);
-        _toast('تم النقل إلى "${dir.split('/').last}"');
+        _toast(l10n.galleryViewerMovedTo(dir.split('/').last));
       } else {
-        _toast('تم النسخ، لكن لم يُحذف الأصل (لم تُمنح الموافقة)');
+        _toast(l10n.galleryViewerCopiedOriginalKept);
       }
     } else {
-      _toast('تم النسخ إلى "${dir.split('/').last}"');
+      _toast(l10n.galleryViewerCopiedTo(dir.split('/').last));
     }
     MediaEvents.bump();
   }
@@ -814,7 +827,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         break;
       case 'copyName':
         Clipboard.setData(ClipboardData(text: a.title ?? ''));
-        _toast('تم نسخ اسم الملف');
+        _toast(AppLocalizations.of(context).galleryViewerFileNameCopied);
         break;
     }
   }
@@ -867,14 +880,14 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               child: const Icon(Icons.more_vert_rounded, color: Colors.white),
             ),
             itemBuilder: (_) => [
-              _menuItem('copyAlbum', Icons.copy_rounded, 'نسخ إلى ألبوم'),
-              _menuItem('moveAlbum', Icons.drive_file_move_outline, 'نقل إلى ألبوم'),
+              _menuItem('copyAlbum', Icons.copy_rounded, l10n.galleryViewerCopyToAlbum),
+              _menuItem('moveAlbum', Icons.drive_file_move_outline, l10n.galleryViewerMoveToAlbum),
               const PopupMenuDivider(height: 1),
-              if (isImage) _menuItem('pdf', Icons.picture_as_pdf_outlined, 'تحويل إلى PDF'),
-              if (isImage) _menuItem('useAs', Icons.wallpaper_rounded, 'استخدام كخلفية / صورة جهة اتصال'),
-              if (isImage) _menuItem('slideshow', Icons.slideshow_rounded, 'عرض الشرائح'),
-              _menuItem('openWith', Icons.open_in_new_rounded, 'فتح بواسطة تطبيق آخر'),
-              _menuItem('copyName', Icons.drive_file_rename_outline_rounded, 'نسخ اسم الملف'),
+              if (isImage) _menuItem('pdf', Icons.picture_as_pdf_outlined, l10n.galleryConvertToPdf),
+              if (isImage) _menuItem('useAs', Icons.wallpaper_rounded, l10n.galleryViewerUseAs),
+              if (isImage) _menuItem('slideshow', Icons.slideshow_rounded, l10n.galleryViewerSlideshow),
+              _menuItem('openWith', Icons.open_in_new_rounded, l10n.galleryViewerOpenWith),
+              _menuItem('copyName', Icons.drive_file_rename_outline_rounded, l10n.galleryViewerCopyFileName),
             ],
           ),
         ],
@@ -1448,7 +1461,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
         .clamp(0, total.inMilliseconds);
     _controller!.seekTo(Duration(milliseconds: targetMs));
     setState(() {
-      _seekHudText = seconds > 0 ? '+$seconds ث' : '$seconds ث';
+      _seekHudText = AppLocalizations.of(context)
+          .galleryViewerSeekSeconds(seconds > 0 ? '+$seconds' : '$seconds');
     });
     Future.delayed(const Duration(milliseconds: 650), () {
       if (mounted) setState(() => _seekHudText = '');
@@ -1494,8 +1508,10 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   @override
   Widget build(BuildContext context) {
     if (_failed) {
-      return const Center(
-        child: Text('تعذّر تشغيل هذا الفيديو', style: TextStyle(color: Colors.white70)),
+      return Center(
+        child: Text(
+            AppLocalizations.of(context).galleryViewerVideoPlayFailed,
+            style: const TextStyle(color: Colors.white70)),
       );
     }
     if (!_isReady || _controller == null) {
@@ -1656,7 +1672,11 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                           style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                       const SizedBox(width: 2),
                       IconButton(
-                        tooltip: _isLandscape ? 'عرض عمودي' : 'تدوير الشاشة',
+                        tooltip: _isLandscape
+                            ? AppLocalizations.of(context)
+                                .galleryViewerPortraitView
+                            : AppLocalizations.of(context)
+                                .galleryViewerRotateScreen,
                         icon: Icon(
                           _isLandscape
                               ? Icons.stay_current_portrait_rounded
@@ -1667,7 +1687,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                         onPressed: _toggleOrientation,
                       ),
                       IconButton(
-                        tooltip: 'خيارات التشغيل',
+                        tooltip: AppLocalizations.of(context).galleryViewerPlaybackOptions,
                         icon: const Icon(Icons.tune_rounded, color: Colors.white, size: 22),
                         onPressed: _showPlayerOptions,
                       ),
@@ -1677,14 +1697,14 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       IconButton(
-                        tooltip: 'السابق',
+                        tooltip: AppLocalizations.of(context).galleryViewerPrevious,
                         iconSize: 26,
                         color: widget.hasPrevious ? Colors.white : Colors.white30,
                         icon: const Icon(Icons.skip_previous_rounded),
                         onPressed: widget.hasPrevious ? widget.onPrevious : null,
                       ),
                       IconButton(
-                        tooltip: 'رجوع 10 ثوانٍ',
+                        tooltip: AppLocalizations.of(context).galleryViewerRewind10,
                         iconSize: 30,
                         color: Colors.white,
                         icon: const Icon(Icons.replay_10_rounded),
@@ -1722,14 +1742,14 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                         ),
                       ),
                       IconButton(
-                        tooltip: 'تقدّم 10 ثوانٍ',
+                        tooltip: AppLocalizations.of(context).galleryViewerForward10,
                         iconSize: 30,
                         color: Colors.white,
                         icon: const Icon(Icons.forward_10_rounded),
                         onPressed: () => _seekRelative(10),
                       ),
                       IconButton(
-                        tooltip: 'التالي',
+                        tooltip: AppLocalizations.of(context).commonNext,
                         iconSize: 26,
                         color: widget.hasNext ? Colors.white : Colors.white30,
                         icon: const Icon(Icons.skip_next_rounded),
@@ -1746,6 +1766,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   }
 
   void _showPlayerOptions() {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
       backgroundColor: const Color(0xFF1E1E1E),
@@ -1764,10 +1785,15 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('خيارات التشغيل',
-                    style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold)),
+                Text(l10n.galleryViewerPlaybackOptions,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold)),
                 const SizedBox(height: 14),
-                const Text('سرعة التشغيل', style: TextStyle(color: Colors.white60, fontSize: 12.5)),
+                Text(l10n.galleryViewerPlaybackSpeed,
+                    style:
+                        const TextStyle(color: Colors.white60, fontSize: 12.5)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -1793,7 +1819,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   activeThumbColor: ThalabTheme.foxOrange,
-                  title: const Text('تكرار الفيديو', style: TextStyle(color: Colors.white)),
+                  title: Text(l10n.galleryViewerLoopVideo, style: const TextStyle(color: Colors.white)),
                   value: _isLooping,
                   onChanged: (v) {
                     setState(() => _isLooping = v);
@@ -1804,7 +1830,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   activeThumbColor: ThalabTheme.foxOrange,
-                  title: const Text('ملء الشاشة (قص الأطراف الزائدة)', style: TextStyle(color: Colors.white)),
+                  title: Text(l10n.galleryViewerFillScreen, style: const TextStyle(color: Colors.white)),
                   value: _isZoomFill,
                   onChanged: (v) {
                     setState(() => _isZoomFill = v);
@@ -1814,7 +1840,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.lock_outline_rounded, color: Colors.white70),
-                  title: const Text('قفل اللمس', style: TextStyle(color: Colors.white)),
+                  title: Text(l10n.galleryViewerTouchLock, style: const TextStyle(color: Colors.white)),
                   onTap: () {
                     Navigator.pop(ctx);
                     widget.onToggleLock();

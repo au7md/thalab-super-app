@@ -3665,5 +3665,175 @@
         "type": "int"
       }
     }
-  }
+  },
+  "galleryCategoryPhotos": "Photos",
+  "galleryCategoryVideos": "Videos",
+  "galleryCategoryAlbums": "Albums",
+  "galleryCategoryFavorites": "Favorites",
+  "galleryCategoryScreenshots": "Screenshots",
+  "galleryCategoryThalabEdits": "Thalab edits",
+  "galleryFavRemovedCount": "Removed {count} from favorites",
+  "@galleryFavRemovedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryFavAddedCount": "Added {count} to favorites",
+  "@galleryFavAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gallerySharePreparing": "Preparing files to share...",
+  "galleryPdfMaxImages": "Maximum {count} images in one PDF; select fewer and try again",
+  "@galleryPdfMaxImages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryPdfSavedTo": "PDF saved to: {path}",
+  "@galleryPdfSavedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryPdfSavedAppFolder": "PDF saved in the app folder — tap \"Share\" to save it somewhere else",
+  "galleryPdfCreateFailed": "Couldn't create the PDF: {error}",
+  "@galleryPdfCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySelectionClear": "Clear selection",
+  "gallerySelectedCount": "Selected ({count})",
+  "@gallerySelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gallerySelectAll": "Select all",
+  "galleryDeselectAll": "Deselect all",
+  "galleryConvertToPdf": "Convert to PDF",
+  "galleryShareSelected": "Share selected",
+  "galleryDeleteSelected": "Delete selected",
+  "gallerySmartTitle": "Smart gallery",
+  "galleryMenuSelect": "Select",
+  "galleryMenuThumbSize": "Thumbnail size ({count})",
+  "@galleryMenuThumbSize": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryMenuRefresh": "Refresh gallery",
+  "galleryLimitedAccess": "Media access is limited — some of your photos aren't shown.",
+  "galleryManageAccess": "Manage",
+  "galleryStatVideo": "Video",
+  "galleryEmptyScreenshots": "No screenshots among the loaded media",
+  "galleryEmptyThalabEdits": "Photos and videos you edit with Thalab will appear here",
+  "galleryEmptyFavorites": "No photos or videos in favorites yet 💛\nTap the star inside any photo to add it",
+  "galleryEmptySection": "No media in this section",
+  "galleryPermissionTitle": "Allow access to photos and videos",
+  "galleryPermissionBody": "To show your photos and videos, organize albums, and edit them right inside Thalab, please grant media access.",
+  "galleryPermissionGrant": "Grant permission now",
+  "galleryAllMedia": "All media",
+  "galleryItemCount": "{count, plural, =0{Empty} =1{1 item} other{{count} items}}",
+  "@galleryItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryWeekdayMonday": "Monday",
+  "galleryViewerDeleteTitle": "Delete from device?",
+  "galleryViewerDeleteVideoBody": "This video will be permanently deleted from your device.",
+  "galleryViewerDeletePhotoBody": "This photo will be permanently deleted from your device.",
+  "galleryViewerDeleteFailed": "The file was not deleted",
+  "galleryViewerSlideshowRunning": "Slideshow running — tap the screen to stop",
+  "galleryViewerUseAsFailed": "Couldn't open that option",
+  "galleryViewerOpenWithFailed": "Couldn't open the file",
+  "galleryViewerPdfCreating": "Creating PDF...",
+  "galleryViewerPdfReadFailed": "Couldn't read the photo",
+  "galleryViewerPdfSavedTo": "PDF saved to: {path}",
+  "@galleryViewerPdfSavedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryViewerPdfSavedAppFolder": "PDF saved in the app folder — tap \"Share\" to save it somewhere else",
+  "galleryViewerPdfCreateFailed": "Couldn't create the PDF: {error}",
+  "@galleryViewerPdfCreateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryViewerPickAlbum": "Choose album",
+  "galleryViewerNewAlbum": "New album",
+  "galleryViewerNewAlbumName": "New album name",
+  "galleryViewerNewAlbumHint": "e.g. Summer trip",
+  "galleryViewerCreate": "Create",
+  "galleryViewerMoving": "Moving...",
+  "galleryViewerCopying": "Copying...",
+  "galleryViewerTransferFailed": "Couldn't complete the operation",
+  "galleryViewerMovedTo": "Moved to \"{name}\"",
+  "@galleryViewerMovedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryViewerCopiedOriginalKept": "Copied, but the original was not deleted (consent was not granted)",
+  "galleryViewerCopiedTo": "Copied to \"{name}\"",
+  "@galleryViewerCopiedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryViewerFileNameCopied": "File name copied",
+  "galleryViewerCopyToAlbum": "Copy to album",
+  "galleryViewerMoveToAlbum": "Move to album",
+  "galleryViewerUseAs": "Use as wallpaper / contact photo",
+  "galleryViewerSlideshow": "Slideshow",
+  "galleryViewerOpenWith": "Open with another app",
+  "galleryViewerCopyFileName": "Copy file name",
+  "galleryViewerSeekSeconds": "{seconds}s",
+  "@galleryViewerSeekSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryViewerVideoPlayFailed": "This video couldn't be played",
+  "galleryViewerPortraitView": "Portrait view",
+  "galleryViewerRotateScreen": "Rotate screen",
+  "galleryViewerPlaybackOptions": "Playback options",
+  "galleryViewerPrevious": "Previous",
+  "galleryViewerRewind10": "Back 10 seconds",
+  "galleryViewerForward10": "Forward 10 seconds",
+  "galleryViewerPlaybackSpeed": "Playback speed",
+  "galleryViewerLoopVideo": "Loop video",
+  "galleryViewerFillScreen": "Fill screen (crop extra edges)",
+  "galleryViewerTouchLock": "Touch lock"
 }
