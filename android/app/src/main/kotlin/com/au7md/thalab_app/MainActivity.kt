@@ -350,6 +350,13 @@ class MainActivity : FlutterFragmentActivity() {
                     when {
                         !File(srcPath).exists() ->
                             result.error("EDIT_ERR", "الملف غير موجود", null)
+                        // وضع مجهول أو نطاق فاسد خطأ صريح: قبل كده كان
+                        // أي وضع غير keep يتحول لحذف، ونطاق فاسد في
+                        // التحويل ينسخ الملف كله بصمت.
+                        mode != "keep" && mode != "cut" ->
+                            result.error("EDIT_ERR", "وضع تحرير غير معروف", null)
+                        dstPath.isEmpty() || startMs < 0L || endMs <= startMs ->
+                            result.error("EDIT_ERR", "نطاق التحديد غير صالح", null)
                         AudioStudioTools.isAacSource(srcPath) -> {
                             // نسخ مضغوط سريع لكنه قد يطول مع الملفات الكبيرة:
                             // خيط خلفي حتى لا تتجمد الواجهة.
@@ -658,33 +665,66 @@ class MainActivity : FlutterFragmentActivity() {
 
     private fun saveAudioToPublicMusic(srcPath: String, title: String, subFolder: String): String {
         val srcFile = File(srcPath)
-        if (!srcFile.exists()) return ""
-        val cleanName = if (title.endsWith(".m4a")) title else "$title.m4a"
+        if (!srcFile.exists() || srcFile.length() == 0L) return ""
+        // الامتداد يطابق المحتوى: حفظ أصل MP3 كما هو لا يُسمّى .m4a.
+        val knownExts = setOf("m4a", "aac", "mp3", "wav", "ogg", "oga", "opus", "flac", "amr", "3gp")
+        val rawName = title.replace('/', ' ').replace('\\', ' ').trim()
+        val ext = rawName.substringAfterLast('.', "").lowercase()
+        val cleanName = if (ext in knownExts) rawName else "$rawName.m4a"
+        val mime = when (cleanName.substringAfterLast('.').lowercase()) {
+            "mp3" -> "audio/mpeg"
+            "wav" -> "audio/x-wav"
+            "ogg", "oga", "opus" -> "audio/ogg"
+            "flac" -> "audio/flac"
+            "amr" -> "audio/amr"
+            "3gp" -> "audio/3gpp"
+            "aac" -> "audio/aac"
+            else -> "audio/mp4"
+        }
+        // فشل الحفظ يرجع "" صراحة: قبل كده كان يرجع مسارًا مُختلقًا أو
+        // مسار المصدر المؤقت، فتعلن الواجهة نجاحًا لم يحدث.
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
                     put(MediaStore.Audio.Media.DISPLAY_NAME, cleanName)
-                    put(MediaStore.Audio.Media.TITLE, title)
-                    put(MediaStore.Audio.Media.MIME_TYPE, "audio/mp4")
+                    put(MediaStore.Audio.Media.TITLE, cleanName.substringBeforeLast('.'))
+                    put(MediaStore.Audio.Media.MIME_TYPE, mime)
                     put(MediaStore.Audio.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MUSIC}/$subFolder")
                     put(MediaStore.Audio.Media.IS_MUSIC, 1)
                 }
                 val uri = contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
-                if (uri != null) {
-                    contentResolver.openOutputStream(uri)?.use { out ->
-                        FileInputStream(srcFile).use { input -> input.copyTo(out) }
+                    ?: return ""
+                try {
+                    val out = contentResolver.openOutputStream(uri) ?: throw IllegalStateException("no output stream")
+                    out.use { o -> FileInputStream(srcFile).use { input -> input.copyTo(o) } }
+                } catch (e: Exception) {
+                    try { contentResolver.delete(uri, null, null) } catch (_: Exception) {}
+                    throw e
+                }
+                // الاسم الفعلي قد يختلف عند التصادم (النظام يضيف (1))،
+                // فنقرأه من النظام بدل ادّعاء الاسم المطلوب.
+                var actualName = cleanName
+                contentResolver.query(uri, arrayOf(MediaStore.Audio.Media.DISPLAY_NAME), null, null, null)?.use { c ->
+                    if (c.moveToFirst()) {
+                        c.getString(0)?.takeIf { it.isNotEmpty() }?.let { actualName = it }
                     }
                 }
-                "${Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)}/$subFolder/$cleanName"
+                "${Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)}/$subFolder/$actualName"
             } else {
                 val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), subFolder)
                 if (!dir.exists()) dir.mkdirs()
-                val dst = File(dir, cleanName)
-                srcFile.copyTo(dst, overwrite = true)
+                // بلا كتابة فوق ملف موجود: قصّة جديدة لا تمسح قصّة قديمة.
+                var dst = File(dir, cleanName)
+                var n = 1
+                while (dst.exists()) {
+                    dst = File(dir, "${cleanName.substringBeforeLast('.')} ($n).${cleanName.substringAfterLast('.')}")
+                    n++
+                }
+                srcFile.copyTo(dst, overwrite = false)
                 dst.absolutePath
             }
         } catch (_: Exception) {
-            srcPath
+            ""
         }
     }
 
@@ -766,11 +806,16 @@ class MainActivity : FlutterFragmentActivity() {
         }
         extractor.selectTrack(audioTrackIndex)
         val muxer = MediaMuxer(dstPath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+        try {
         val outTrack = muxer.addTrack(format)
         muxer.start()
 
-        val buffer = ByteBuffer.allocate(256 * 1024)
+        val maxInput = if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) {
+            format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE)
+        } else 0
+        val buffer = ByteBuffer.allocate(maxInput.coerceIn(256 * 1024, 4 * 1024 * 1024))
         val info = MediaCodec.BufferInfo()
+        var written = 0
         val cutGapUs = (endUs - startUs).coerceAtLeast(0L)
 
         if (mode == "keep") {
@@ -786,6 +831,7 @@ class MainActivity : FlutterFragmentActivity() {
                     info.presentationTimeUs = sampleTime - startUs
                     info.flags = extractor.sampleFlags
                     muxer.writeSampleData(outTrack, buffer, info)
+                    written++
                 }
                 extractor.advance()
             }
@@ -801,20 +847,25 @@ class MainActivity : FlutterFragmentActivity() {
                     info.presentationTimeUs = sampleTime
                     info.flags = extractor.sampleFlags
                     muxer.writeSampleData(outTrack, buffer, info)
+                    written++
                 } else if (sampleTime > endUs) {
                     info.offset = 0
                     info.size = sampleSize
                     info.presentationTimeUs = (sampleTime - cutGapUs).coerceAtLeast(0L)
                     info.flags = extractor.sampleFlags
                     muxer.writeSampleData(outTrack, buffer, info)
+                    written++
                 }
                 extractor.advance()
             }
         }
 
+        if (written == 0) throw IllegalStateException("لا عيّنات صوتية داخل النطاق المحدد")
         muxer.stop()
-        muxer.release()
-        extractor.release()
+        } finally {
+            try { muxer.release() } catch (_: Exception) {}
+            try { extractor.release() } catch (_: Exception) {}
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

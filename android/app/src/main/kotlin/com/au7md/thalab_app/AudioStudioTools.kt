@@ -142,7 +142,7 @@ object AudioStudioTools {
 
     /**
      * يحوّل/يقص أي ملف صوتي (MP3, WAV, OGG, FLAC, ...) إلى M4A (AAC) بمكتبة Media3 الرسمية.
-     * لو endMs <= startMs يُحوَّل الملف كاملاً. يجب استدعاؤها من الـ main thread.
+     * نطاق غير صالح (endMs <= startMs) يفشل صراحة. يجب استدعاؤها من الـ main thread.
      */
     fun transcodeToM4a(
         context: Context,
@@ -152,6 +152,11 @@ object AudioStudioTools {
         endMs: Long,
         onDone: (Boolean, String?) -> Unit
     ) {
+        // نطاق فاسد خطأ صريح، لا تحويل للملف كله بصمت.
+        if (startMs < 0L || endMs <= startMs) {
+            onDone(false, "نطاق التحديد غير صالح")
+            return
+        }
         try {
             active?.cancel()
         } catch (_: Exception) {

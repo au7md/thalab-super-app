@@ -71,7 +71,7 @@
   "settingsAppearanceGroup": "المظهر والهوية اللونية",
   "settingsAccentLabel": "لون الثيم المفضل للتطبيق:",
   "settingsLanguageGroup": "اللغة / Language",
-  "settingsLanguagePilotNote": "تجريبي: الترجمة الإنجليزية تشمل حاليًا شاشة الترحيب والإعدادات فقط، وباقي التطبيق بالعربية.",
+  "settingsLanguagePilotNote": "تجريبي: الترجمة الإنجليزية تتوسع شاشةً شاشة؛ الشاشات غير المترجمة بعد تبقى بالعربية.",
   "settingsLanguageArabic": "العربية",
   "settingsLanguageEnglish": "English",
   "settingsNotificationsGroup": "الأذان والتنبيهات",
@@ -2724,5 +2724,120 @@
   "videoStudioAspectOriginal": "أصلي",
   "videoStudioTrimStartHandle": "مقبض بداية القص",
   "videoStudioTrimEndHandle": "مقبض نهاية القص",
-  "videoStudioExportProgress": "تقدم التصدير"
+  "videoStudioExportProgress": "تقدم التصدير",
+  "trimmerTitle": "قص وتحرير",
+  "trimmerLoadError": "تعذر فتح هذا الملف الصوتي أو معرفة مدته",
+  "trimmerRetry": "حاول مرة أخرى",
+  "trimmerUndo": "تراجع",
+  "trimmerEditsCount": "تعديلات: {count}",
+  "@trimmerEditsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "trimmerStart": "البداية",
+  "trimmerEnd": "النهاية",
+  "trimmerSelected": "المحدد",
+  "trimmerTotalDuration": "إجمالي المدة: {time}",
+  "@trimmerTotalDuration": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trimmerKeep": "قص الأطراف",
+  "trimmerKeepHint": "احتفظ بالمحدد فقط",
+  "trimmerCut": "حذف المحدد",
+  "trimmerCutHint": "ألصق الباقي ببعضه",
+  "trimmerFineTune": "ضبط دقيق",
+  "trimmerSelectAll": "تحديد الكل",
+  "trimmerAtPlayhead": "عند المؤشر",
+  "trimmerBookmarks": "علامات التسجيل",
+  "trimmerBookmarksHint": "اضغط على علامة للانتقال إليها، واضغط مطولاً لتجعلها بداية التحديد.",
+  "trimmerBookmarkLabel": "علامة عند {time}",
+  "@trimmerBookmarkLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trimmerPlay": "تشغيل المحدد",
+  "trimmerPause": "إيقاف مؤقت",
+  "trimmerBack3": "رجوع 3 ثوانٍ",
+  "trimmerForward3": "تقدّم 3 ثوانٍ",
+  "trimmerLoopOn": "التكرار داخل التحديد: مفعّل",
+  "trimmerLoopOff": "التكرار داخل التحديد: متوقف",
+  "trimmerSpeed": "سرعة التشغيل {speed}، اضغط للتغيير",
+  "@trimmerSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "trimmerWaveformLabel": "الموجة الصوتية، التحديد من {start} إلى {end}، مدته {selected}",
+  "@trimmerWaveformLabel": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "selected": {
+        "type": "String"
+      }
+    }
+  },
+  "trimmerWaveformHint": "اسحب المقبضين لتغيير التحديد، أو استخدم منزلقي البداية والنهاية في الضبط الدقيق",
+  "trimmerStartSlider": "بداية التحديد",
+  "trimmerEndSlider": "نهاية التحديد",
+  "trimmerBusyKeep": "جاري قص الأطراف…",
+  "trimmerBusyCut": "جاري حذف الجزء المحدد…",
+  "trimmerBusyUndo": "جاري التراجع…",
+  "trimmerBusySave": "جاري الحفظ…",
+  "trimmerKeepDone": "تم قص الأطراف — اضغط حفظ عند الانتهاء",
+  "trimmerCutDone": "تم حذف الجزء المحدد — اضغط حفظ عند الانتهاء",
+  "trimmerEditFailed": "تعذر تنفيذ التعديل على هذا الملف",
+  "trimmerEditFailedDetail": "تعذر تنفيذ التعديل: {detail}",
+  "@trimmerEditFailedDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "trimmerCutUnsupported": "حذف جزء من ملف غير AAC غير مدعوم بعد — قصّ الأطراف يعمل",
+  "trimmerKeepWhole": "التحديد يغطي الملف كله — حرّك المقبضين أولاً",
+  "trimmerCutWhole": "لا يمكن حذف الملف بالكامل أو ترك أقل من 0.3 ثانية",
+  "trimmerSelectionTooShort": "التحديد أقصر من 0.2 ثانية — وسّعه أولاً",
+  "trimmerInvalidRange": "نطاق التحديد غير صالح لهذا الملف",
+  "trimmerSaveSheetTitle": "عندك جزء محدد لم يُقص بعد",
+  "trimmerSaveSheetBody": "المحدد: {selected} من {total}",
+  "@trimmerSaveSheetBody": {
+    "placeholders": {
+      "selected": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "trimmerSaveSelectedOnly": "احفظ الجزء المحدد فقط",
+  "trimmerSaveSelectedOnlySub": "قص الأطراف ثم الحفظ",
+  "trimmerSaveAsIs": "احفظ الملف كما هو",
+  "trimmerSaveAsIsSub": "تجاهل التحديد الحالي",
+  "trimmerSaved": "تم الحفظ في Music/Thalab Recordings ✓",
+  "trimmerSaveFailed": "تعذر حفظ الملف، حاول مرة أخرى",
+  "trimmerDiscardTitle": "تجاهل التعديلات؟",
+  "trimmerDiscardBody": "عندك تعديلات أو تحديد لم يُحفظ بعد، وسيضيع لو خرجت الآن.",
+  "trimmerKeepEditing": "أكمل التحرير",
+  "trimmerDiscardExit": "تجاهل وخروج",
+  "trimmerTrimmedSuffix": "مقصوص",
+  "trimmerCopySuffix": "نسخة"
 }

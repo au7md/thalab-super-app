@@ -452,7 +452,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLanguagePilotNote.
   ///
   /// In ar, this message translates to:
-  /// **'تجريبي: الترجمة الإنجليزية تشمل حاليًا شاشة الترحيب والإعدادات فقط، وباقي التطبيق بالعربية.'**
+  /// **'تجريبي: الترجمة الإنجليزية تتوسع شاشةً شاشة؛ الشاشات غير المترجمة بعد تبقى بالعربية.'**
   String get settingsLanguagePilotNote;
 
   /// No description provided for @settingsLanguageArabic.
@@ -7595,6 +7595,348 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تقدم التصدير'**
   String get videoStudioExportProgress;
+
+  /// No description provided for @trimmerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قص وتحرير'**
+  String get trimmerTitle;
+
+  /// No description provided for @trimmerLoadError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح هذا الملف الصوتي أو معرفة مدته'**
+  String get trimmerLoadError;
+
+  /// No description provided for @trimmerRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاول مرة أخرى'**
+  String get trimmerRetry;
+
+  /// No description provided for @trimmerUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get trimmerUndo;
+
+  /// No description provided for @trimmerEditsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديلات: {count}'**
+  String trimmerEditsCount(String count);
+
+  /// No description provided for @trimmerStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'البداية'**
+  String get trimmerStart;
+
+  /// No description provided for @trimmerEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهاية'**
+  String get trimmerEnd;
+
+  /// No description provided for @trimmerSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحدد'**
+  String get trimmerSelected;
+
+  /// No description provided for @trimmerTotalDuration.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المدة: {time}'**
+  String trimmerTotalDuration(String time);
+
+  /// No description provided for @trimmerKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'قص الأطراف'**
+  String get trimmerKeep;
+
+  /// No description provided for @trimmerKeepHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'احتفظ بالمحدد فقط'**
+  String get trimmerKeepHint;
+
+  /// No description provided for @trimmerCut.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المحدد'**
+  String get trimmerCut;
+
+  /// No description provided for @trimmerCutHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألصق الباقي ببعضه'**
+  String get trimmerCutHint;
+
+  /// No description provided for @trimmerFineTune.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضبط دقيق'**
+  String get trimmerFineTune;
+
+  /// No description provided for @trimmerSelectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل'**
+  String get trimmerSelectAll;
+
+  /// No description provided for @trimmerAtPlayhead.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند المؤشر'**
+  String get trimmerAtPlayhead;
+
+  /// No description provided for @trimmerBookmarks.
+  ///
+  /// In ar, this message translates to:
+  /// **'علامات التسجيل'**
+  String get trimmerBookmarks;
+
+  /// No description provided for @trimmerBookmarksHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على علامة للانتقال إليها، واضغط مطولاً لتجعلها بداية التحديد.'**
+  String get trimmerBookmarksHint;
+
+  /// No description provided for @trimmerBookmarkLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'علامة عند {time}'**
+  String trimmerBookmarkLabel(String time);
+
+  /// No description provided for @trimmerPlay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل المحدد'**
+  String get trimmerPlay;
+
+  /// No description provided for @trimmerPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get trimmerPause;
+
+  /// No description provided for @trimmerBack3.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع 3 ثوانٍ'**
+  String get trimmerBack3;
+
+  /// No description provided for @trimmerForward3.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدّم 3 ثوانٍ'**
+  String get trimmerForward3;
+
+  /// No description provided for @trimmerLoopOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكرار داخل التحديد: مفعّل'**
+  String get trimmerLoopOn;
+
+  /// No description provided for @trimmerLoopOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكرار داخل التحديد: متوقف'**
+  String get trimmerLoopOff;
+
+  /// No description provided for @trimmerSpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'سرعة التشغيل {speed}، اضغط للتغيير'**
+  String trimmerSpeed(String speed);
+
+  /// No description provided for @trimmerWaveformLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموجة الصوتية، التحديد من {start} إلى {end}، مدته {selected}'**
+  String trimmerWaveformLabel(String start, String end, String selected);
+
+  /// No description provided for @trimmerWaveformHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب المقبضين لتغيير التحديد، أو استخدم منزلقي البداية والنهاية في الضبط الدقيق'**
+  String get trimmerWaveformHint;
+
+  /// No description provided for @trimmerStartSlider.
+  ///
+  /// In ar, this message translates to:
+  /// **'بداية التحديد'**
+  String get trimmerStartSlider;
+
+  /// No description provided for @trimmerEndSlider.
+  ///
+  /// In ar, this message translates to:
+  /// **'نهاية التحديد'**
+  String get trimmerEndSlider;
+
+  /// No description provided for @trimmerBusyKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري قص الأطراف…'**
+  String get trimmerBusyKeep;
+
+  /// No description provided for @trimmerBusyCut.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري حذف الجزء المحدد…'**
+  String get trimmerBusyCut;
+
+  /// No description provided for @trimmerBusyUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري التراجع…'**
+  String get trimmerBusyUndo;
+
+  /// No description provided for @trimmerBusySave.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري الحفظ…'**
+  String get trimmerBusySave;
+
+  /// No description provided for @trimmerKeepDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم قص الأطراف — اضغط حفظ عند الانتهاء'**
+  String get trimmerKeepDone;
+
+  /// No description provided for @trimmerCutDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الجزء المحدد — اضغط حفظ عند الانتهاء'**
+  String get trimmerCutDone;
+
+  /// No description provided for @trimmerEditFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تنفيذ التعديل على هذا الملف'**
+  String get trimmerEditFailed;
+
+  /// No description provided for @trimmerEditFailedDetail.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تنفيذ التعديل: {detail}'**
+  String trimmerEditFailedDetail(String detail);
+
+  /// No description provided for @trimmerCutUnsupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف جزء من ملف غير AAC غير مدعوم بعد — قصّ الأطراف يعمل'**
+  String get trimmerCutUnsupported;
+
+  /// No description provided for @trimmerKeepWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديد يغطي الملف كله — حرّك المقبضين أولاً'**
+  String get trimmerKeepWhole;
+
+  /// No description provided for @trimmerCutWhole.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن حذف الملف بالكامل أو ترك أقل من 0.3 ثانية'**
+  String get trimmerCutWhole;
+
+  /// No description provided for @trimmerSelectionTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديد أقصر من 0.2 ثانية — وسّعه أولاً'**
+  String get trimmerSelectionTooShort;
+
+  /// No description provided for @trimmerInvalidRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'نطاق التحديد غير صالح لهذا الملف'**
+  String get trimmerInvalidRange;
+
+  /// No description provided for @trimmerSaveSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك جزء محدد لم يُقص بعد'**
+  String get trimmerSaveSheetTitle;
+
+  /// No description provided for @trimmerSaveSheetBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحدد: {selected} من {total}'**
+  String trimmerSaveSheetBody(String selected, String total);
+
+  /// No description provided for @trimmerSaveSelectedOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ الجزء المحدد فقط'**
+  String get trimmerSaveSelectedOnly;
+
+  /// No description provided for @trimmerSaveSelectedOnlySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'قص الأطراف ثم الحفظ'**
+  String get trimmerSaveSelectedOnlySub;
+
+  /// No description provided for @trimmerSaveAsIs.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ الملف كما هو'**
+  String get trimmerSaveAsIs;
+
+  /// No description provided for @trimmerSaveAsIsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل التحديد الحالي'**
+  String get trimmerSaveAsIsSub;
+
+  /// No description provided for @trimmerSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحفظ في Music/Thalab Recordings ✓'**
+  String get trimmerSaved;
+
+  /// No description provided for @trimmerSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حفظ الملف، حاول مرة أخرى'**
+  String get trimmerSaveFailed;
+
+  /// No description provided for @trimmerDiscardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل التعديلات؟'**
+  String get trimmerDiscardTitle;
+
+  /// No description provided for @trimmerDiscardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندك تعديلات أو تحديد لم يُحفظ بعد، وسيضيع لو خرجت الآن.'**
+  String get trimmerDiscardBody;
+
+  /// No description provided for @trimmerKeepEditing.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل التحرير'**
+  String get trimmerKeepEditing;
+
+  /// No description provided for @trimmerDiscardExit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل وخروج'**
+  String get trimmerDiscardExit;
+
+  /// No description provided for @trimmerTrimmedSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقصوص'**
+  String get trimmerTrimmedSuffix;
+
+  /// No description provided for @trimmerCopySuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة'**
+  String get trimmerCopySuffix;
 }
 
 class _AppLocalizationsDelegate
