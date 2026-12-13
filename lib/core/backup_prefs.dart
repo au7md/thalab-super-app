@@ -75,6 +75,10 @@ const Set<String> _vaultContentKeys = <String>{
 /// مستوى الصوت، احترام الصامت، مواعيد الأذكار) تدخل النسخة عمدًا:
 /// تفضيلات مستخدم لا بيانات جهاز، والصوت غير المنزَّل على الجهاز
 /// الجديد يتحوّل للمدمج حتى يُنزَّل (AdhanSounds.resolvedId).
+/// وسوم المعرض (gallery_asset_tags_json) قرارها موثّق في
+/// gallery_organize.dart: مربوطة بمعرّفات MediaStore خاصة بالجهاز،
+/// ونصّها حرّ قد يكون حساسًا، فلا تخرج في نسخة نصية — استعادة على
+/// جهاز جديد لا تُرجع الوسوم، وهذا ثمن مقصود ومعلن.
 const Set<String> _deviceLocalKeys = <String>{
   'error_log_v1',
   'notif_last_error',
@@ -105,6 +109,7 @@ const Set<String> _deviceLocalKeys = <String>{
   'zakat_history_v1',
   // سجل قراءة QR: نفس سبب سجل المنشئ (كلمات سر واي فاي ملصوقة).
   'qr_reader_history_v1',
+  'gallery_asset_tags_json',
 };
 
 /// مفاتيح الموسيقى اللي قيمها تحمل معرّفات مقاطع. قرار النسخة:
@@ -215,7 +220,9 @@ Map<String, dynamic> backupSnapshotPrefs(SharedPreferences prefs) {
 /// يرجع الإعدادات من النسخة، ويرجّع عدد المفاتيح اللي اتطبّقت.
 /// بيرفض أي مفتاح سرّي حتى لو موجود في الملف.
 Future<int> restoreBackupPrefs(
-    SharedPreferences prefs, Map<dynamic, dynamic> data) async {
+  SharedPreferences prefs,
+  Map<dynamic, dynamic> data,
+) async {
   var applied = 0;
   for (final entry in data.entries) {
     final key = '${entry.key}';

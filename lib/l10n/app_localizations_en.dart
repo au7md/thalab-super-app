@@ -5113,4 +5113,78 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsReplayOnboardingSub =>
       'Review language, appearance, and permissions without deleting any data';
+
+  @override
+  String get galleryTagsCategory => 'Tags';
+
+  @override
+  String get galleryMemoriesCategory => 'Memories';
+
+  @override
+  String get galleryDuplicatesCategory => 'Possible duplicates';
+
+  @override
+  String get galleryTagsAction => 'Tag selected';
+
+  @override
+  String galleryTagsSheetTitle(String count) {
+    return 'Tags for $count items';
+  }
+
+  @override
+  String get galleryTagsHint => 'New tag… separate several with commas';
+
+  @override
+  String get galleryTagsAdd => 'Add';
+
+  @override
+  String get galleryTagsEmptySheet =>
+      'No tags yet — write your first tag to organize your photos.';
+
+  @override
+  String get galleryTagsSaved => 'Tags saved';
+
+  @override
+  String get galleryTagsAll => 'All tagged';
+
+  @override
+  String get galleryTagsEmpty =>
+      'Nothing tagged yet.\nSelect photos and tap the tag icon to add your tags.';
+
+  @override
+  String galleryTagsEmptyForTag(String tag) {
+    return 'No loaded items carry the tag “$tag”.';
+  }
+
+  @override
+  String galleryTagChipSemantics(String tag, String count) {
+    return 'Tag $tag, $count items';
+  }
+
+  @override
+  String get galleryMemoriesEmpty =>
+      'No memories on this day from previous years.';
+
+  @override
+  String galleryMemoriesHeader(String count) {
+    return 'On this day — $count items from previous years';
+  }
+
+  @override
+  String galleryMemoryYearsAgo(String years) {
+    return '$years years ago';
+  }
+
+  @override
+  String get galleryDuplicatesEmpty =>
+      'No possible duplicates in the loaded library — it looks clean.';
+
+  @override
+  String galleryDuplicatesHeader(String groups, String count) {
+    return '$groups possible-duplicate groups ($count items)';
+  }
+
+  @override
+  String get galleryDuplicatesNote =>
+      'Detected from metadata only (name, dimensions, duration, creation date) without reading file contents or location — review before deleting; nothing is auto-deleted.';
 }

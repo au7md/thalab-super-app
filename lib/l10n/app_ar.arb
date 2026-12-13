@@ -3204,5 +3204,72 @@
         "type": "String"
       }
     }
-  }
+  },
+  "galleryTagsCategory": "الوسوم",
+  "galleryMemoriesCategory": "ذكريات",
+  "galleryDuplicatesCategory": "مكررات محتملة",
+  "galleryTagsAction": "وسوم المحدد",
+  "galleryTagsSheetTitle": "وسوم {count} عنصر",
+  "@galleryTagsSheetTitle": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryTagsHint": "وسم جديد… افصل بفاصلة لعدة وسوم",
+  "galleryTagsAdd": "إضافة",
+  "galleryTagsEmptySheet": "لا وسوم بعد — اكتب أول وسم لتنظيم صورك.",
+  "galleryTagsSaved": "حُفظت الوسوم",
+  "galleryTagsAll": "كل الموسوم",
+  "galleryTagsEmpty": "لا عناصر موسومة بعد.\nحدّد صورًا واضغط أيقونة الوسم لإضافة وسومك.",
+  "galleryTagsEmptyForTag": "لا عناصر تحمل وسم «{tag}» ضمن المحمّل.",
+  "@galleryTagsEmptyForTag": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryTagChipSemantics": "وسم {tag}، {count} عنصر",
+  "@galleryTagChipSemantics": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryMemoriesEmpty": "لا ذكريات في مثل هذا اليوم من سنوات سابقة.",
+  "galleryMemoriesHeader": "في مثل هذا اليوم — {count} عنصر من سنوات سابقة",
+  "@galleryMemoriesHeader": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryMemoryYearsAgo": "قبل {years} سنة",
+  "@galleryMemoryYearsAgo": {
+    "placeholders": {
+      "years": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDuplicatesEmpty": "لا مكررات محتملة ضمن المحمّل — مكتبتك نظيفة على الأرجح.",
+  "galleryDuplicatesHeader": "{groups} مجموعة مكررات محتملة ({count} عنصر)",
+  "@galleryDuplicatesHeader": {
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDuplicatesNote": "كشف بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا قراءة محتوى الملفات وبلا موقع — راجع بنفسك قبل أي حذف، ولا حذف تلقائي أبدًا."
 }

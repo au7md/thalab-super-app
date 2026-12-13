@@ -5078,4 +5078,77 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsReplayOnboardingSub =>
       'مراجعة اللغة والمظهر والأذونات دون حذف أي بيانات';
+
+  @override
+  String get galleryTagsCategory => 'الوسوم';
+
+  @override
+  String get galleryMemoriesCategory => 'ذكريات';
+
+  @override
+  String get galleryDuplicatesCategory => 'مكررات محتملة';
+
+  @override
+  String get galleryTagsAction => 'وسوم المحدد';
+
+  @override
+  String galleryTagsSheetTitle(String count) {
+    return 'وسوم $count عنصر';
+  }
+
+  @override
+  String get galleryTagsHint => 'وسم جديد… افصل بفاصلة لعدة وسوم';
+
+  @override
+  String get galleryTagsAdd => 'إضافة';
+
+  @override
+  String get galleryTagsEmptySheet => 'لا وسوم بعد — اكتب أول وسم لتنظيم صورك.';
+
+  @override
+  String get galleryTagsSaved => 'حُفظت الوسوم';
+
+  @override
+  String get galleryTagsAll => 'كل الموسوم';
+
+  @override
+  String get galleryTagsEmpty =>
+      'لا عناصر موسومة بعد.\nحدّد صورًا واضغط أيقونة الوسم لإضافة وسومك.';
+
+  @override
+  String galleryTagsEmptyForTag(String tag) {
+    return 'لا عناصر تحمل وسم «$tag» ضمن المحمّل.';
+  }
+
+  @override
+  String galleryTagChipSemantics(String tag, String count) {
+    return 'وسم $tag، $count عنصر';
+  }
+
+  @override
+  String get galleryMemoriesEmpty =>
+      'لا ذكريات في مثل هذا اليوم من سنوات سابقة.';
+
+  @override
+  String galleryMemoriesHeader(String count) {
+    return 'في مثل هذا اليوم — $count عنصر من سنوات سابقة';
+  }
+
+  @override
+  String galleryMemoryYearsAgo(String years) {
+    return 'قبل $years سنة';
+  }
+
+  @override
+  String get galleryDuplicatesEmpty =>
+      'لا مكررات محتملة ضمن المحمّل — مكتبتك نظيفة على الأرجح.';
+
+  @override
+  String galleryDuplicatesHeader(String groups, String count) {
+    return '$groups مجموعة مكررات محتملة ($count عنصر)';
+  }
+
+  @override
+  String get galleryDuplicatesNote =>
+      'كشف بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا قراءة محتوى الملفات وبلا موقع — راجع بنفسك قبل أي حذف، ولا حذف تلقائي أبدًا.';
 }
