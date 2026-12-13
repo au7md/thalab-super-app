@@ -3271,5 +3271,38 @@
       }
     }
   },
-  "galleryDuplicatesNote": "كشف بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا قراءة محتوى الملفات وبلا موقع — راجع بنفسك قبل أي حذف، ولا حذف تلقائي أبدًا."
+  "galleryDuplicatesNote": "كشف بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا قراءة محتوى الملفات وبلا موقع — راجع بنفسك قبل أي حذف، ولا حذف تلقائي أبدًا.",
+  "navRafiq": "رفيق",
+  "navGallery": "المعرض",
+  "navMusic": "الموسيقى",
+  "navMore": "المزيد",
+  "navLongPressHint": "اضغط مطوّلًا لاختصارات هذا القسم",
+  "navExitHint": "اضغط مرة أخرى للخروج 🦊",
+  "quickMushaf": "المصحف",
+  "quickKhatma": "ختمتي",
+  "quickAdhkar": "الأذكار",
+  "quickTasbih": "السبحة",
+  "quickQibla": "القبلة",
+  "quickPrayerTimes": "المواقيت",
+  "quickPhotos": "الصور",
+  "quickVideos": "الفيديوهات",
+  "quickAlbums": "الألبومات",
+  "quickFavorites": "المفضلة",
+  "quickPlaylists": "قوائم التشغيل",
+  "quickFolders": "المجلدات",
+  "quickRecordings": "التسجيلات",
+  "quickStudents": "ركن الطلاب",
+  "quickFocus": "واحة التركيز",
+  "quickHabits": "العادات",
+  "quickVault": "الخزنة",
+  "navShortcutsTitle": "اختصارات {section}",
+  "@navShortcutsTitle": {
+    "description": "عنوان ورقة اختصارات الضغط المطوّل على قسم في شريط التنقل",
+    "placeholders": {
+      "section": {
+        "type": "String",
+        "example": "رفيق"
+      }
+    }
+  }
 }

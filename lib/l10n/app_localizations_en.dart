@@ -5187,4 +5187,78 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get galleryDuplicatesNote =>
       'Detected from metadata only (name, dimensions, duration, creation date) without reading file contents or location — review before deleting; nothing is auto-deleted.';
+
+  @override
+  String get navRafiq => 'Rafiq';
+
+  @override
+  String get navGallery => 'Gallery';
+
+  @override
+  String get navMusic => 'Music';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get navLongPressHint => 'Long-press for this section\'s shortcuts';
+
+  @override
+  String get navExitHint => 'Press again to exit 🦊';
+
+  @override
+  String get quickMushaf => 'Mushaf';
+
+  @override
+  String get quickKhatma => 'My khatma';
+
+  @override
+  String get quickAdhkar => 'Adhkar';
+
+  @override
+  String get quickTasbih => 'Tasbih';
+
+  @override
+  String get quickQibla => 'Qibla';
+
+  @override
+  String get quickPrayerTimes => 'Prayer times';
+
+  @override
+  String get quickPhotos => 'Photos';
+
+  @override
+  String get quickVideos => 'Videos';
+
+  @override
+  String get quickAlbums => 'Albums';
+
+  @override
+  String get quickFavorites => 'Favorites';
+
+  @override
+  String get quickPlaylists => 'Playlists';
+
+  @override
+  String get quickFolders => 'Folders';
+
+  @override
+  String get quickRecordings => 'Recordings';
+
+  @override
+  String get quickStudents => 'Students\' corner';
+
+  @override
+  String get quickFocus => 'Focus oasis';
+
+  @override
+  String get quickHabits => 'Habits';
+
+  @override
+  String get quickVault => 'Vault';
+
+  @override
+  String navShortcutsTitle(String section) {
+    return '$section shortcuts';
+  }
 }

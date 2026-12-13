@@ -7,9 +7,17 @@ import '../core/design_tokens.dart';
 import '../core/haptics.dart';
 import '../core/motion.dart';
 import '../core/theme.dart';
+import '../l10n/app_localizations.dart';
 
 /// التبويب السفلي: شريط عائم بمؤشر منزلق يتحرك بسلاسة بين الأقسام الأربعة،
 /// الأيقونة والاسم ظاهران دائماً (أسهل في التعلّم)، والضغط المطوّل يفتح اختصارات القسم.
+///
+/// تباين التبويب النشط: المقدمة [ThalabAccentPreset.onAccent] فوق تدرّج
+/// [ThalabAccentPreset.primary] ← [ThalabAccentPreset.gradientEnd]،
+/// فيتحقق WCAG AA (≥ 4.5:1) فوق طرفي التدرّج في كل ألوان التمييز —
+/// الأبيض الثابت سابقًا كان يهبط إلى 3.23:1 فوق البرتقالي وأقل من
+/// 2.8:1 فوق الأطراف الفاتحة. غير النشط أيضًا فوق AA مقابل تدرّج
+/// الشريط نفسه في الوضعين. يحرس ذلك `test/floating_nav_bar_test.dart`.
 class ThalabFloatingNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
@@ -24,7 +32,6 @@ class ThalabFloatingNavBar extends StatelessWidget {
     this.onLongPress,
   });
 
-  static const List<String> _labels = ['رفيق', 'المعرض', 'الموسيقى', 'المزيد'];
   static const List<IconData> _icons = [
     Icons.pets_rounded,
     Icons.movie_creation_rounded,
@@ -32,11 +39,30 @@ class ThalabFloatingNavBar extends StatelessWidget {
     Icons.grid_view_rounded,
   ];
 
+  /// أسماء الأقسام بلغة الواجهة؛ العربية احتياط إن غاب مندوب التوطين
+  /// (اختبارات تعرض الشريط وحده) بدل أن ينهار الشريط.
+  static List<String> labelsOf(BuildContext context) {
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    if (l10n == null) return const ['رفيق', 'المعرض', 'الموسيقى', 'المزيد'];
+    return [l10n.navRafiq, l10n.navGallery, l10n.navMusic, l10n.navMore];
+  }
+
+  /// طرفا تدرّج خلفية الشريط نفسه (لاختبار تباين غير النشط).
+  static List<Color> barGradient(bool isDark) => isDark
+      ? const [Color(0xFF1E2025), Color(0xFF16171B)]
+      : const [Color(0xFFFFFFFF), Color(0xFFFFF8F0)];
+
+  /// لون أيقونة/اسم قسم غير نشط فوق [barGradient].
+  static Color inactiveColor(bool isDark) =>
+      isDark ? Colors.white70 : ThalabTheme.darkSlate.withValues(alpha: 0.78);
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.of(context).padding.bottom;
     final idx = currentIndex.clamp(0, 3);
+    final preset = ThemeController.instance.accent.value;
+    final labels = labelsOf(context);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -46,17 +72,16 @@ class ThalabFloatingNavBar extends StatelessWidget {
         ThalabSpacing.xl + bottomInset * 0.6,
       ),
       child: Container(
-        height: 68,
+        // ارتفاع أدنى لا ثابت: يكبر الشريط مع تكبير النص بدل فيض الاسم.
+        constraints: const BoxConstraints(minHeight: 68),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: isDark
-                ? const [Color(0xFF1E2025), Color(0xFF16171B)]
-                : const [Color(0xFFFFFFFF), Color(0xFFFFF8F0)],
+            colors: barGradient(isDark),
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
           borderRadius: ThalabRadius.navAll,
-          boxShadow: ThalabElevation.floatingBar(ThalabTheme.foxOrange),
+          boxShadow: ThalabElevation.floatingBar(preset.primary),
           border: Border.all(
             color: isDark ? ThalabTheme.darkBorder : Colors.white,
             width: 2,
@@ -65,39 +90,41 @@ class ThalabFloatingNavBar extends StatelessWidget {
         child: Stack(
           children: [
             // المؤشر المنزلق (يحترم RTL: القسم الأول عند اليمين)
-            AnimatedAlign(
-              duration:
-                  ThalabMotion.effective(context, ThalabMotion.navIndicator),
-              curve: ThalabMotion.enter,
-              alignment: AlignmentDirectional(-1 + 2 * idx / 3, 0),
-              child: FractionallySizedBox(
-                widthFactor: 0.25,
-                heightFactor: 1,
-                child: Padding(
-                  padding: const EdgeInsets.all(ThalabSpacing.sm),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          ThalabTheme.foxOrange,
-                          ThalabTheme.foxOrangeLight
-                        ],
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
+            Positioned.fill(
+              child: AnimatedAlign(
+                duration:
+                    ThalabMotion.effective(context, ThalabMotion.navIndicator),
+                curve: ThalabMotion.enter,
+                alignment: AlignmentDirectional(-1 + 2 * idx / 3, 0),
+                child: FractionallySizedBox(
+                  widthFactor: 0.25,
+                  heightFactor: 1,
+                  child: Padding(
+                    padding: const EdgeInsets.all(ThalabSpacing.sm),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [preset.primary, preset.gradientEnd],
+                          begin: Alignment.topRight,
+                          end: Alignment.bottomLeft,
+                        ),
+                        borderRadius: ThalabRadius.cardAll,
+                        boxShadow: ThalabElevation.accentGlow(preset.primary),
                       ),
-                      borderRadius: ThalabRadius.cardAll,
-                      boxShadow:
-                          ThalabElevation.accentGlow(ThalabTheme.foxOrange),
                     ),
                   ),
                 ),
               ),
             ),
-            Row(
-              children: [
-                for (var i = 0; i < 4; i++)
-                  Expanded(child: _buildItem(context, i, isDark)),
-              ],
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < 4; i++)
+                    Expanded(
+                        child: _buildItem(context, i, isDark, preset, labels)),
+                ],
+              ),
             ),
           ],
         ),
@@ -105,15 +132,27 @@ class ThalabFloatingNavBar extends StatelessWidget {
     );
   }
 
-  Widget _buildItem(BuildContext context, int i, bool isDark) {
+  Widget _buildItem(BuildContext context, int i, bool isDark,
+      ThalabAccentPreset preset, List<String> labels) {
     final active = i == currentIndex;
-    final inactive =
-        isDark ? Colors.white70 : ThalabTheme.darkSlate.withValues(alpha: 0.78);
-    final color = active ? Colors.white : inactive;
+    final color = active ? preset.onAccent : inactiveColor(isDark);
+    final reduced = ThalabMotion.reduced(context);
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+
+    void handleTap() {
+      Haptics.selectionClick();
+      onTap(i);
+    }
+
+    void handleLongPress() {
+      Haptics.mediumImpact();
+      onLongPress!(i);
+    }
 
     Widget icon = Icon(_icons[i], color: color, size: ThalabIconSize.md);
     if (i == 0) {
-      // رفيق: أثر الثعلب مع هلال صغير
+      // رفيق: أثر الثعلب مع هلال صغير بلون المقدمة نفسه، فلا يهبط
+      // تباينه فوق التدرّج كما كان اللون الكريمي السابق (1.88:1).
       icon = Stack(
         clipBehavior: Clip.none,
         children: [
@@ -124,50 +163,84 @@ class ThalabFloatingNavBar extends StatelessWidget {
             child: Icon(
               Icons.brightness_3_rounded,
               size: 11,
-              color: active ? const Color(0xFFFFE4B5) : ThalabTheme.foxOrange,
+              color: active ? color : preset.primary,
             ),
           ),
         ],
       );
     }
 
-    return Semantics(
-      button: true,
-      selected: active,
-      label: _labels[i],
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          Haptics.selectionClick();
-          onTap(i);
-        },
-        onLongPress: onLongPress == null
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      actions: <Type, Action<Intent>>{
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            handleTap();
+            return null;
+          },
+        ),
+        ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+          onInvoke: (_) {
+            handleTap();
+            return null;
+          },
+        ),
+      },
+      child: Semantics(
+        container: true,
+        button: true,
+        selected: active,
+        label: labels[i],
+        // يكتشف قارئ الشاشة الاختصارات بدل أن تبقى سرًا بصريًا.
+        hint: onLongPress == null
             ? null
-            : () {
-                Haptics.mediumImpact();
-                onLongPress!(i);
-              },
-        child: ExcludeSemantics(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AnimatedScale(
-                scale: active ? 1.12 : 1.0,
-                duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-                curve: Curves.easeOutBack,
-                child: icon,
+            : (l10n?.navLongPressHint ?? 'اضغط مطوّلًا لاختصارات هذا القسم'),
+        onTap: handleTap,
+        onLongPress: onLongPress == null ? null : handleLongPress,
+        child: GestureDetector(
+          // عقدة الزر الدلالية أعلاه هي المعلنة؛ عقدة GestureDetector
+          // الخاصة كانت ستفصل التسمية/الحالة عن إجراءات التفعيل.
+          excludeFromSemantics: true,
+          behavior: HitTestBehavior.opaque,
+          onTap: handleTap,
+          onLongPress: onLongPress == null ? null : handleLongPress,
+          child: ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: ThalabSpacing.xs,
+                vertical: ThalabSpacing.md,
               ),
-              const SizedBox(height: 3),
-              AnimatedDefaultTextStyle(
-                duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-                style: TextStyle(
-                  color: color,
-                  fontSize: ThalabType.captionLg,
-                  fontWeight: active ? ThalabType.bold : ThalabType.medium,
-                ),
-                child: Text(_labels[i], maxLines: 1),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedScale(
+                    // تقليل الحركة: لا تكبير أصلًا، لا مجرد مدة صفر.
+                    scale: active && !reduced ? 1.12 : 1.0,
+                    duration:
+                        ThalabMotion.effective(context, ThalabMotion.navItem),
+                    curve: Curves.easeOutBack,
+                    child: icon,
+                  ),
+                  const SizedBox(height: 3),
+                  AnimatedDefaultTextStyle(
+                    duration:
+                        ThalabMotion.effective(context, ThalabMotion.navItem),
+                    style: TextStyle(
+                      color: color,
+                      fontSize: ThalabType.captionLg,
+                      fontWeight: active ? ThalabType.bold : ThalabType.medium,
+                    ),
+                    child: Text(
+                      labels[i],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

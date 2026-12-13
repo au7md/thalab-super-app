@@ -9089,6 +9089,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كشف بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا قراءة محتوى الملفات وبلا موقع — راجع بنفسك قبل أي حذف، ولا حذف تلقائي أبدًا.'**
   String get galleryDuplicatesNote;
+
+  /// No description provided for @navRafiq.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيق'**
+  String get navRafiq;
+
+  /// No description provided for @navGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعرض'**
+  String get navGallery;
+
+  /// No description provided for @navMusic.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموسيقى'**
+  String get navMusic;
+
+  /// No description provided for @navMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get navMore;
+
+  /// No description provided for @navLongPressHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مطوّلًا لاختصارات هذا القسم'**
+  String get navLongPressHint;
+
+  /// No description provided for @navExitHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط مرة أخرى للخروج 🦊'**
+  String get navExitHint;
+
+  /// No description provided for @quickMushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف'**
+  String get quickMushaf;
+
+  /// No description provided for @quickKhatma.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمتي'**
+  String get quickKhatma;
+
+  /// No description provided for @quickAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار'**
+  String get quickAdhkar;
+
+  /// No description provided for @quickTasbih.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبحة'**
+  String get quickTasbih;
+
+  /// No description provided for @quickQibla.
+  ///
+  /// In ar, this message translates to:
+  /// **'القبلة'**
+  String get quickQibla;
+
+  /// No description provided for @quickPrayerTimes.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواقيت'**
+  String get quickPrayerTimes;
+
+  /// No description provided for @quickPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصور'**
+  String get quickPhotos;
+
+  /// No description provided for @quickVideos.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفيديوهات'**
+  String get quickVideos;
+
+  /// No description provided for @quickAlbums.
+  ///
+  /// In ar, this message translates to:
+  /// **'الألبومات'**
+  String get quickAlbums;
+
+  /// No description provided for @quickFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة'**
+  String get quickFavorites;
+
+  /// No description provided for @quickPlaylists.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوائم التشغيل'**
+  String get quickPlaylists;
+
+  /// No description provided for @quickFolders.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجلدات'**
+  String get quickFolders;
+
+  /// No description provided for @quickRecordings.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسجيلات'**
+  String get quickRecordings;
+
+  /// No description provided for @quickStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'ركن الطلاب'**
+  String get quickStudents;
+
+  /// No description provided for @quickFocus.
+  ///
+  /// In ar, this message translates to:
+  /// **'واحة التركيز'**
+  String get quickFocus;
+
+  /// No description provided for @quickHabits.
+  ///
+  /// In ar, this message translates to:
+  /// **'العادات'**
+  String get quickHabits;
+
+  /// No description provided for @quickVault.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخزنة'**
+  String get quickVault;
+
+  /// عنوان ورقة اختصارات الضغط المطوّل على قسم في شريط التنقل
+  ///
+  /// In ar, this message translates to:
+  /// **'اختصارات {section}'**
+  String navShortcutsTitle(String section);
 }
 
 class _AppLocalizationsDelegate

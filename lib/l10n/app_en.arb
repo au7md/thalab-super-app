@@ -2008,5 +2008,38 @@
   "galleryMemoryYearsAgo": "{years} years ago",
   "galleryDuplicatesEmpty": "No possible duplicates in the loaded library — it looks clean.",
   "galleryDuplicatesHeader": "{groups} possible-duplicate groups ({count} items)",
-  "galleryDuplicatesNote": "Detected from metadata only (name, dimensions, duration, creation date) without reading file contents or location — review before deleting; nothing is auto-deleted."
+  "galleryDuplicatesNote": "Detected from metadata only (name, dimensions, duration, creation date) without reading file contents or location — review before deleting; nothing is auto-deleted.",
+  "navRafiq": "Rafiq",
+  "navGallery": "Gallery",
+  "navMusic": "Music",
+  "navMore": "More",
+  "navLongPressHint": "Long-press for this section's shortcuts",
+  "navExitHint": "Press again to exit 🦊",
+  "quickMushaf": "Mushaf",
+  "quickKhatma": "My khatma",
+  "quickAdhkar": "Adhkar",
+  "quickTasbih": "Tasbih",
+  "quickQibla": "Qibla",
+  "quickPrayerTimes": "Prayer times",
+  "quickPhotos": "Photos",
+  "quickVideos": "Videos",
+  "quickAlbums": "Albums",
+  "quickFavorites": "Favorites",
+  "quickPlaylists": "Playlists",
+  "quickFolders": "Folders",
+  "quickRecordings": "Recordings",
+  "quickStudents": "Students' corner",
+  "quickFocus": "Focus oasis",
+  "quickHabits": "Habits",
+  "quickVault": "Vault",
+  "navShortcutsTitle": "{section} shortcuts",
+  "@navShortcutsTitle": {
+    "description": "عنوان ورقة اختصارات الضغط المطوّل على قسم في شريط التنقل",
+    "placeholders": {
+      "section": {
+        "type": "String",
+        "example": "رفيق"
+      }
+    }
+  }
 }

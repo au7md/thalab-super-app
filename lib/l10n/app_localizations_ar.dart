@@ -5151,4 +5151,78 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get galleryDuplicatesNote =>
       'كشف بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا قراءة محتوى الملفات وبلا موقع — راجع بنفسك قبل أي حذف، ولا حذف تلقائي أبدًا.';
+
+  @override
+  String get navRafiq => 'رفيق';
+
+  @override
+  String get navGallery => 'المعرض';
+
+  @override
+  String get navMusic => 'الموسيقى';
+
+  @override
+  String get navMore => 'المزيد';
+
+  @override
+  String get navLongPressHint => 'اضغط مطوّلًا لاختصارات هذا القسم';
+
+  @override
+  String get navExitHint => 'اضغط مرة أخرى للخروج 🦊';
+
+  @override
+  String get quickMushaf => 'المصحف';
+
+  @override
+  String get quickKhatma => 'ختمتي';
+
+  @override
+  String get quickAdhkar => 'الأذكار';
+
+  @override
+  String get quickTasbih => 'السبحة';
+
+  @override
+  String get quickQibla => 'القبلة';
+
+  @override
+  String get quickPrayerTimes => 'المواقيت';
+
+  @override
+  String get quickPhotos => 'الصور';
+
+  @override
+  String get quickVideos => 'الفيديوهات';
+
+  @override
+  String get quickAlbums => 'الألبومات';
+
+  @override
+  String get quickFavorites => 'المفضلة';
+
+  @override
+  String get quickPlaylists => 'قوائم التشغيل';
+
+  @override
+  String get quickFolders => 'المجلدات';
+
+  @override
+  String get quickRecordings => 'التسجيلات';
+
+  @override
+  String get quickStudents => 'ركن الطلاب';
+
+  @override
+  String get quickFocus => 'واحة التركيز';
+
+  @override
+  String get quickHabits => 'العادات';
+
+  @override
+  String get quickVault => 'الخزنة';
+
+  @override
+  String navShortcutsTitle(String section) {
+    return 'اختصارات $section';
+  }
 }
