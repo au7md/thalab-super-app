@@ -5033,4 +5033,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get developerLinkFailed => 'تعذر فتح الرابط';
+
+  @override
+  String get splashTagline => 'رفيقك اليومي المتكامل';
+
+  @override
+  String splashWelcomeBack(String name) {
+    return 'أهلاً بعودتك يا $name';
+  }
+
+  @override
+  String get splashLoading => 'جارٍ تجهيز الثعلب';
+
+  @override
+  String onboardingStepProgress(int current, int total) {
+    return 'الخطوة $current من $total';
+  }
+
+  @override
+  String get onboardingLanguageQuestion => 'لغة التطبيق';
+
+  @override
+  String get onboardingChoicesNote =>
+      'يمكنك تغيير اللغة والمظهر في أي وقت من الإعدادات.';
+
+  @override
+  String get onboardingPermissionsOptionalNote =>
+      'كلها اختيارية هنا: يمكنك المتابعة دون أيٍّ منها، ولن يُطلب أي إذن إلا عند ضغط زرّه. يمكنك تفعيلها لاحقًا من «تشخيص الأذان والإشعارات» في رفيق.';
+
+  @override
+  String get onboardingPermGranted => 'مفعّل';
+
+  @override
+  String onboardingPermActionLabel(String action, String title) {
+    return '$action: $title';
+  }
+
+  @override
+  String get onboardingReplayDone => 'عودة للإعدادات';
+
+  @override
+  String get settingsReplayOnboarding => 'إعادة جولة الترحيب';
+
+  @override
+  String get settingsReplayOnboardingSub =>
+      'مراجعة اللغة والمظهر والأذونات دون حذف أي بيانات';
 }

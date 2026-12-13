@@ -3165,5 +3165,44 @@
     }
   },
   "developerLinkCopied": "تعذر فتح الرابط، تم نسخه للحافظة",
-  "developerLinkFailed": "تعذر فتح الرابط"
+  "developerLinkFailed": "تعذر فتح الرابط",
+  "splashTagline": "رفيقك اليومي المتكامل",
+  "splashWelcomeBack": "أهلاً بعودتك يا {name}",
+  "splashLoading": "جارٍ تجهيز الثعلب",
+  "onboardingStepProgress": "الخطوة {current} من {total}",
+  "onboardingLanguageQuestion": "لغة التطبيق",
+  "onboardingChoicesNote": "يمكنك تغيير اللغة والمظهر في أي وقت من الإعدادات.",
+  "onboardingPermissionsOptionalNote": "كلها اختيارية هنا: يمكنك المتابعة دون أيٍّ منها، ولن يُطلب أي إذن إلا عند ضغط زرّه. يمكنك تفعيلها لاحقًا من «تشخيص الأذان والإشعارات» في رفيق.",
+  "onboardingPermGranted": "مفعّل",
+  "onboardingPermActionLabel": "{action}: {title}",
+  "onboardingReplayDone": "عودة للإعدادات",
+  "settingsReplayOnboarding": "إعادة جولة الترحيب",
+  "settingsReplayOnboardingSub": "مراجعة اللغة والمظهر والأذونات دون حذف أي بيانات",
+  "@splashWelcomeBack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@onboardingStepProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "@onboardingPermActionLabel": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

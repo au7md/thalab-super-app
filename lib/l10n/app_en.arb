@@ -1977,5 +1977,17 @@
   "developerLicenses": "Licenses & attribution",
   "developerAppVersion": "App version {version}",
   "developerLinkCopied": "Couldn't open the link, so it was copied",
-  "developerLinkFailed": "Couldn't open the link"
+  "developerLinkFailed": "Couldn't open the link",
+  "splashTagline": "Your all-in-one daily companion",
+  "splashWelcomeBack": "Welcome back, {name}",
+  "splashLoading": "Preparing Thalab",
+  "onboardingStepProgress": "Step {current} of {total}",
+  "onboardingLanguageQuestion": "App language",
+  "onboardingChoicesNote": "You can change the language and appearance anytime in Settings.",
+  "onboardingPermissionsOptionalNote": "All of these are optional here: you can continue without any of them, and no permission is requested until you tap its own button. You can enable them later from “Adhan & notifications diagnostics” in Rafiq.",
+  "onboardingPermGranted": "Enabled",
+  "onboardingPermActionLabel": "{action}: {title}",
+  "onboardingReplayDone": "Back to Settings",
+  "settingsReplayOnboarding": "Replay the welcome tour",
+  "settingsReplayOnboardingSub": "Review language, appearance, and permissions without deleting any data"
 }
