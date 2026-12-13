@@ -9,8 +9,8 @@ import '../features/more/backup/backup_screen.dart';
 import '../features/more/focus/pomodoro_screen.dart';
 import '../features/more/more_hub_screen.dart';
 import '../features/more/productivity/productivity_suite.dart';
-import '../features/more/system/app_settings_screen.dart';
 import '../features/more/system/error_log_screen.dart';
+import '../features/more/system/profile_and_settings.dart';
 import '../features/more/vault/vault_screen.dart';
 import '../features/more/vault2/vault2_screen.dart';
 import '../features/music/music_studio_screen.dart';
@@ -29,6 +29,7 @@ import '../features/rafiq/tasbih_screen.dart';
 enum AppRoute {
   moreHub,
   appSettings,
+  profile,
   notificationsHub,
   prayerTimes,
   qibla,
@@ -58,6 +59,8 @@ class AppRoutes {
         return const MoreHubScreen();
       case AppRoute.appSettings:
         return const AppSettingsScreen();
+      case AppRoute.profile:
+        return const UserProfileScreen();
       case AppRoute.notificationsHub:
         return const NotificationsHubScreen();
       case AppRoute.prayerTimes:

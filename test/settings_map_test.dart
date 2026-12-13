@@ -1,0 +1,214 @@
+// خريطة الإعدادات الموحدة + بحث الإعدادات: منطق نقي وواجهة.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:thalab_app/core/locale_controller.dart';
+import 'package:thalab_app/core/settings_map.dart';
+import 'package:thalab_app/core/theme.dart';
+import 'package:thalab_app/features/more/system/app_settings_screen.dart';
+import 'package:thalab_app/l10n/app_localizations.dart';
+
+import 'support/screen_harness.dart';
+
+/// نص عرض عربي ثابت للاختبار النقي (الواجهة تأخذه من ARB فعليًا).
+String _arText(SettingsEntry e) => switch (e.id) {
+      'muezzin_sound' => 'المؤذن وصوت الأذان اختيار المؤذن ومستوى الصوت',
+      'theme_mode' => 'وضع المظهر فاتح أو ليلي أو حسب نظام الجهاز',
+      'backup' => 'النسخ الاحتياطي والاستعادة تصدير بياناتك',
+      'licenses' => 'التراخيص والإسناد تراخيص الحزم',
+      _ => e.id,
+    };
+
+List<String> _ids(String q) =>
+    searchSettingsMap(q, displayTextOf: _arText).map((e) => e.id).toList();
+
+Widget _app({Locale locale = LocaleController.arabic}) => MaterialApp(
+      theme: ThalabTheme.lightTheme,
+      locale: locale,
+      supportedLocales: LocaleController.supported,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const AppSettingsScreen(),
+    );
+
+Future<void> _pump(WidgetTester t, {Locale? locale}) async {
+  t.view.physicalSize = const Size(1080, 2340);
+  t.view.devicePixelRatio = 2.75;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(_app(locale: locale ?? LocaleController.arabic));
+  for (var i = 0; i < 5; i++) {
+    await t.pump(const Duration(milliseconds: 200));
+  }
+}
+
+void main() {
+  group('سجل الخريطة', () {
+    test('معرّفات فريدة وكل قسم له إدخالات وكل داخلي له مرساة', () {
+      final ids = kSettingsMap.map((e) => e.id).toList();
+      expect(ids.toSet().length, ids.length);
+      for (final section in SettingsSection.values) {
+        expect(kSettingsMap.any((e) => e.section == section), isTrue,
+            reason: 'قسم فارغ: $section');
+      }
+      for (final e in kSettingsMap) {
+        if (e.destination == SettingsDestination.inPlace) {
+          expect(e.anchor, isNotNull, reason: e.id);
+        }
+      }
+    });
+
+    test('الإعدادات المبعثرة كلها في الخريطة بوجهاتها الأصلية', () {
+      SettingsEntry byId(String id) =>
+          kSettingsMap.firstWhere((e) => e.id == id);
+      expect(byId('profile').destination, SettingsDestination.profile);
+      expect(byId('muezzin_sound').destination,
+          SettingsDestination.notificationsHub);
+      expect(
+          byId('prayer_location').destination, SettingsDestination.prayerTimes);
+      expect(byId('hijri_offset').destination, SettingsDestination.hijriEvents);
+      expect(byId('backup').destination, SettingsDestination.backup);
+      expect(byId('licenses').destination, SettingsDestination.licenses);
+      expect(byId('error_log').destination, SettingsDestination.errorLog);
+      expect(byId('report_problem').destination,
+          SettingsDestination.reportProblem);
+    });
+  });
+
+  group('بحث الإعدادات', () {
+    test('عربي بلا همزات وتاء مربوطة يجد الإعداد', () {
+      expect(_ids('الاذان'), contains('muezzin_sound'));
+      expect(_ids('التراخيص'), contains('licenses'));
+      expect(_ids('نسخ احتياطي'), contains('backup'));
+      expect(_ids('اللغه'), contains('language'));
+    });
+
+    test('إنجليزي يجد الإعداد نفسه من كلمات البحث', () {
+      expect(_ids('muezzin'), contains('muezzin_sound'));
+      expect(_ids('dark'), contains('theme_mode'));
+      expect(_ids('screenshot'), contains('vault_secure'));
+    });
+
+    test('كل كلمات البحث مطلوبة معًا', () {
+      expect(_ids('صوت الأذان'), contains('muezzin_sound'));
+      expect(_ids('صوت النسخ'), isNot(contains('muezzin_sound')));
+      expect(_ids('صوت النسخ'), isNot(contains('backup')));
+    });
+
+    test('بحث فارغ يعيد الكل، وبلا نتيجة يعيد فارغًا', () {
+      expect(_ids('  ').length, kSettingsMap.length);
+      expect(_ids('زززز'), isEmpty);
+    });
+
+    test('اسم القسم نفسه قابل للبحث', () {
+      final hits = searchSettingsMap(
+        'الخصوصية',
+        displayTextOf: _arText,
+        sectionTextOf: (s) =>
+            s == SettingsSection.dataPrivacy ? 'البيانات والخصوصية' : '',
+      ).map((e) => e.id);
+      expect(hits, containsAll(['backup', 'vault_secure']));
+    });
+  });
+
+  group('تجميع الأقسام', () {
+    test('ترتيب الأقسام ثابت والفارغ يسقط', () {
+      final groups = groupSettingsEntries(kSettingsMap);
+      expect(groups.map((g) => g.$1), SettingsSection.values);
+      final only = groupSettingsEntries(
+          kSettingsMap.where((e) => e.id == 'backup').toList());
+      expect(only.length, 1);
+      expect(only.single.$1, SettingsSection.dataPrivacy);
+      expect(groupSettingsEntries(const []), isEmpty);
+    });
+  });
+
+  group('واجهة الإعدادات الموحدة', () {
+    setUpAll(loadFonts);
+    setUp(() {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      LocaleController.instance.locale.value = LocaleController.arabic;
+    });
+
+    testWidgets('بحث «المؤذن» يعرض نتيجته مجمّعة ويخفي باقي المجموعات',
+        (t) async {
+      await _pump(t);
+      expect(find.byType(TextField), findsOneWidget);
+      await t.enterText(find.byType(TextField), 'المؤذن');
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.text('المؤذن وصوت الأذان'), findsOneWidget);
+      expect(find.text('الأذان والتنبيهات'), findsOneWidget);
+      expect(find.text('المظهر والهوية اللونية'), findsNothing);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    });
+
+    testWidgets('بحث إنجليزي في الواجهة العربية يجد الوضع الليلي ويمسح',
+        (t) async {
+      await _pump(t);
+      await t.enterText(find.byType(TextField), 'dark');
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.text('وضع المظهر'), findsOneWidget);
+      expect(find.text('في هذه الشاشة'), findsWidgets);
+
+      await t.tap(find.byTooltip('مسح البحث'));
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.text('الملف الشخصي'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    });
+
+    testWidgets('نقر نتيجة داخلية يمسح البحث ويمرّر لمجموعتها', (t) async {
+      await _pump(t);
+      await t.enterText(find.byType(TextField), 'haptics');
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.text('الاهتزاز التفاعلي'), findsOneWidget);
+      await t.tap(find.text('الاهتزاز التفاعلي'));
+      for (var i = 0; i < 8; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+      // البحث اتمسح والمجموعات رجعت، ومجموعة التجربة ظاهرة بعد التمرير.
+      expect(find.text('التجربة'), findsOneWidget);
+      expect(find.byTooltip('مسح البحث'), findsNothing);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    });
+
+    testWidgets('لا نتائج: حالة فارغة صادقة بالعربية', (t) async {
+      await _pump(t);
+      await t.enterText(find.byType(TextField), 'زززز');
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.text('لا إعداد بهذا الاسم'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    });
+
+    testWidgets('الإنجليزية: بحث ونتائج موطّنة', (t) async {
+      await _pump(t, locale: LocaleController.english);
+      await t.enterText(find.byType(TextField), 'licenses');
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.text('Licenses & attribution'), findsOneWidget);
+      expect(find.text('About & help'), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    });
+  });
+}

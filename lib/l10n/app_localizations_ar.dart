@@ -287,6 +287,113 @@ class AppLocalizationsAr extends AppLocalizations {
       'منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة';
 
   @override
+  String get settingsSearchHint =>
+      'ابحث في كل الإعدادات… (مثال: المؤذن، النسخ الاحتياطي، dark)';
+
+  @override
+  String get settingsSearchClear => 'مسح البحث';
+
+  @override
+  String get settingsNoResultsTitle => 'لا إعداد بهذا الاسم';
+
+  @override
+  String get settingsNoResultsSub =>
+      'جرّب كلمة أخرى أو جزءًا من الاسم، بالعربية أو الإنجليزية.';
+
+  @override
+  String get settingsProfileGroup => 'الملف الشخصي';
+
+  @override
+  String get settingsProfileTitle => 'الملف الشخصي والهوية';
+
+  @override
+  String get settingsProfileSub =>
+      'الاسم، شخصية الثعلب، الجنس، الشعار وهدف التركيز اليومي';
+
+  @override
+  String get settingsThemeModeTitle => 'وضع المظهر';
+
+  @override
+  String get settingsThemeModeSub => 'فاتح أو ليلي أو حسب نظام الجهاز';
+
+  @override
+  String get settingsAccentTitle => 'لون الثيم';
+
+  @override
+  String get settingsAccentSub => 'لون التمييز المستخدم في التطبيق كله';
+
+  @override
+  String get settingsLanguageTitle => 'لغة التطبيق';
+
+  @override
+  String get settingsLanguageSub => 'العربية أو الإنجليزية (تجريبي)';
+
+  @override
+  String get settingsMuezzinTitle => 'المؤذن وصوت الأذان';
+
+  @override
+  String get settingsMuezzinSub =>
+      'اختيار المؤذن ومستوى الصوت وتنزيل التسجيلات — في مركز الإشعارات';
+
+  @override
+  String get settingsReminderTimesTitle => 'أوقات تذكير الأذكار والورد';
+
+  @override
+  String get settingsReminderTimesSub =>
+      'أذكار الصباح والمساء والنوم والورد اليومي — في مركز الإشعارات';
+
+  @override
+  String get settingsPrayerLocationTitle => 'موقع مواقيت الصلاة';
+
+  @override
+  String get settingsPrayerLocationSub =>
+      'المحافظة أو الموقع المباشر — في شاشة مواقيت الصلاة';
+
+  @override
+  String get settingsHijriOffsetTitle => 'فرق الهلال (التقويم الهجري)';
+
+  @override
+  String get settingsHijriOffsetSub =>
+      'تقديم أو تأخير التاريخ الهجري حتى يومين — في شاشة المناسبات';
+
+  @override
+  String get settingsDataPrivacyGroup => 'البيانات والخصوصية';
+
+  @override
+  String get settingsAboutGroup => 'حول التطبيق والمساعدة';
+
+  @override
+  String get settingsLicensesTitle => 'التراخيص والإسناد';
+
+  @override
+  String get settingsLicensesSub => 'تراخيص الحزم وإسناد المحتوى ومصادره';
+
+  @override
+  String get settingsErrorLogTitle => 'سجل الأخطاء';
+
+  @override
+  String get settingsErrorLogSub => 'آخر الأخطاء على الجهاز ومشاركتها أو مسحها';
+
+  @override
+  String get settingsReportTitle => 'بلّغ عن مشكلة';
+
+  @override
+  String get settingsReportSub => 'اكتب ما حدث وأرسل السجل معه';
+
+  @override
+  String get settingsAboutDeveloperTitle => 'عن المطوّر';
+
+  @override
+  String get settingsAboutDeveloperSub =>
+      'التواصل مع المطوّر ورقم إصدار التطبيق';
+
+  @override
+  String get settingsVersionTitle => 'إصدار التطبيق';
+
+  @override
+  String get settingsHereBadge => 'في هذه الشاشة';
+
+  @override
   String get prayerFajr => 'الفجر';
 
   @override
