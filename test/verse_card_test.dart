@@ -170,12 +170,14 @@ void main() {
     });
 
     testWidgets('سطر المصدر الصادق يظهر ويختفي بمفتاحه', (t) async {
+      final sourceLine =
+          lookupAppLocalizations(const Locale('ar')).verseCardSourceLine;
       await t.pumpWidget(_app(SingleChildScrollView(child: _art())));
-      expect(find.text(kVerseCardSourceLineAr), findsOneWidget);
-      expect(kVerseCardSourceLineAr, contains('غير موثّق'));
+      expect(find.text(sourceLine), findsOneWidget);
+      expect(sourceLine, contains('غير موثّق'));
       await t.pumpWidget(
           _app(SingleChildScrollView(child: _art(showSource: false))));
-      expect(find.text(kVerseCardSourceLineAr), findsNothing);
+      expect(find.text(sourceLine), findsNothing);
     });
 
     testWidgets('تخطيط القوس يرسم بلا فيض عند خط كبير', (t) async {

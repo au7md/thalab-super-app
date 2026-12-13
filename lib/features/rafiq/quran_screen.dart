@@ -37,6 +37,13 @@ const String kMushafPagesDirName = 'mushaf_pages_v2';
 String _mushafPageUrl(int page) =>
     '$kMushafPagesBaseUrl/page_${page.toString().padLeft(3, '0')}.webp';
 
+/// أرقام الآيات في الواجهة: مشرقية في العربية وغربية في الإنجليزية
+/// (رقم الآية داخل نص المصحف نفسه يبقى مشرقيًا دائمًا).
+String _verseDigits(BuildContext context, int verse) =>
+    Localizations.localeOf(context).languageCode == 'ar'
+        ? toArabicDigits(verse)
+        : '$verse';
+
 class QuranScreen extends StatefulWidget {
   const QuranScreen({super.key});
 
@@ -236,25 +243,20 @@ class _QuranScreenState extends State<QuranScreen>
       await prefs.setBool('mushaf_offline_downloaded', missing == 0);
       if (missing == 0 && mounted) setState(() => _offlineReady = true);
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       final messenger = ScaffoldMessenger.of(context);
       messenger.hideCurrentSnackBar();
       if (missing == 0) {
         messenger.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'تم تنزيل المصحف كاملًا (604 صفحة) وسيعمل الآن بدون إنترنت.',
-            ),
-          ),
+          SnackBar(content: Text(l10n.mushafDownloadComplete)),
         );
       } else {
         messenger.showSnackBar(
           SnackBar(
             duration: const Duration(seconds: 10),
-            content: Text(
-              'تعذّر تنزيل $missing صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.',
-            ),
+            content: Text(l10n.mushafDownloadPartial(missing)),
             action: SnackBarAction(
-              label: 'إعادة المحاولة',
+              label: l10n.commonRetry,
               onPressed: _startOfflineDownloadAll,
             ),
           ),
@@ -281,6 +283,7 @@ class _QuranScreenState extends State<QuranScreen>
   }
 
   void _openBookmarksSheet() {
+    final l10n = AppLocalizations.of(context);
     final sorted = _bookmarkedPages.map(int.parse).toList()..sort();
     showModalBottomSheet(
       context: context,
@@ -294,7 +297,7 @@ class _QuranScreenState extends State<QuranScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'العلامات المرجعية المحفوظة',
+              l10n.mushafBookmarksTitle,
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
@@ -306,7 +309,7 @@ class _QuranScreenState extends State<QuranScreen>
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: Text(
-                  'لا توجد علامات مرجعية محفوظة بعد',
+                  l10n.mushafBookmarksEmpty,
                   style: TextStyle(color: thalabMuted(context)),
                 ),
               )
@@ -322,7 +325,12 @@ class _QuranScreenState extends State<QuranScreen>
                       size: 16,
                       color: ThalabTheme.foxOrange,
                     ),
-                    label: Text('ص $p (${quran.getSurahNameArabic(surahNum)})'),
+                    label: Text(
+                      l10n.mushafBookmarkChip(
+                        p,
+                        quran.getSurahNameArabic(surahNum),
+                      ),
+                    ),
                     onPressed: () {
                       Navigator.pop(context);
                       _openPage(p, khatmahOverride: false);
@@ -338,6 +346,7 @@ class _QuranScreenState extends State<QuranScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final lastPageSurah = quran.getPageData(_lastPage).first['surah'] as int;
     final lastSurahName = quran.getSurahNameArabic(lastPageSurah);
     final int pagesPerDay = _pagesPerDay;
@@ -346,7 +355,9 @@ class _QuranScreenState extends State<QuranScreen>
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text(_isKhatmahMode ? 'الختمة' : 'المصحف')),
+      appBar: AppBar(
+        title: Text(_isKhatmahMode ? l10n.mushafKhatmaTitle : l10n.mushafTitle),
+      ),
       body: Column(
         children: [
           Padding(
@@ -382,12 +393,14 @@ class _QuranScreenState extends State<QuranScreen>
     showSearch(
       context: context,
       delegate: _QuranSmartSearchDelegate(
+        l10n: AppLocalizations.of(context),
         onSelectPage: (page) => _openPage(page, khatmahOverride: false),
       ),
     );
   }
 
   void _openJumpDialog() {
+    final l10n = AppLocalizations.of(context);
     final ctrl = TextEditingController();
     showDialog<void>(
       context: context,
@@ -407,9 +420,9 @@ class _QuranScreenState extends State<QuranScreen>
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
           ),
-          title: const Text(
-            'الانتقال إلى صفحة',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+          title: Text(
+            l10n.mushafJumpTitle,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
           ),
           content: TextField(
             controller: ctrl,
@@ -431,7 +444,7 @@ class _QuranScreenState extends State<QuranScreen>
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('إلغاء'),
+              child: Text(l10n.commonCancel),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -442,7 +455,7 @@ class _QuranScreenState extends State<QuranScreen>
                 ),
               ),
               onPressed: go,
-              child: const Text('انتقال'),
+              child: Text(l10n.mushafJumpAction),
             ),
           ],
         );
@@ -477,6 +490,7 @@ class _QuranScreenState extends State<QuranScreen>
   }
 
   Widget _buildDownloadBanner() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
@@ -497,7 +511,7 @@ class _QuranScreenState extends State<QuranScreen>
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'جاري التنزيل للقراءة بدون إنترنت: $_downloadedOfflineCount / 604',
+              l10n.mushafDownloadingOffline(_downloadedOfflineCount),
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
@@ -512,27 +526,28 @@ class _QuranScreenState extends State<QuranScreen>
 
   /// كل الاختصارات في شريط واحد أعلى الشاشة.
   Widget _buildShortcutsBar() {
+    final l10n = AppLocalizations.of(context);
     final items = <_TopShortcut>[
       _TopShortcut(
-        'بحث',
+        l10n.commonSearch,
         Icons.search_rounded,
         const Color(0xFF2563EB),
         _openSearch,
       ),
       _TopShortcut(
-        'انتقال',
+        l10n.mushafJumpAction,
         Icons.input_rounded,
         const Color(0xFF7C3AED),
         _openJumpDialog,
       ),
       _TopShortcut(
-        'العلامات',
+        l10n.mushafShortcutBookmarks,
         Icons.bookmark_rounded,
         const Color(0xFFBE123C),
         _openBookmarksSheet,
       ),
       _TopShortcut(
-        'آياتي',
+        l10n.mushafShortcutMyVerses,
         Icons.auto_stories_rounded,
         const Color(0xFF0F766E),
         () => Navigator.of(context).push(
@@ -544,7 +559,7 @@ class _QuranScreenState extends State<QuranScreen>
         ),
       ),
       _TopShortcut(
-        AppLocalizations.of(context).khatmaShortcut,
+        l10n.khatmaShortcut,
         Icons.flag_rounded,
         ThalabTheme.foxOrange,
         _openKhatmaPlan,
@@ -552,22 +567,18 @@ class _QuranScreenState extends State<QuranScreen>
       // لو المصحف محمّل بالكامل، الاختصار يتحوّل لتأكيد جاهزية العمل بدون إنترنت
       if (_offlineReady)
         _TopShortcut(
-          'المصحف محمّل',
+          l10n.mushafDownloadedShortcut,
           Icons.offline_pin_rounded,
           const Color(0xFF0F766E),
           () {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'المصحف كامل (604 صفحة) محفوظ على جهازك ويعمل بدون إنترنت ✓',
-                ),
-              ),
+              SnackBar(content: Text(l10n.mushafDownloadedFull)),
             );
           },
         )
       else
         _TopShortcut(
-          'بدون نت',
+          l10n.mushafOfflineShortcut,
           Icons.download_for_offline_rounded,
           const Color(0xFF0F766E),
           _startOfflineDownloadAll,
@@ -625,6 +636,7 @@ class _QuranScreenState extends State<QuranScreen>
     required double progress,
     required int juz,
   }) {
+    final l10n = AppLocalizations.of(context);
     final percent = (progress * 100).round();
     return GestureDetector(
       onTap: () => _openPage(_lastPage, khatmahOverride: _isKhatmahMode),
@@ -668,7 +680,7 @@ class _QuranScreenState extends State<QuranScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'سورة $surahName',
+                        l10n.mushafSurahTitle(surahName),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.amiri(
@@ -679,7 +691,17 @@ class _QuranScreenState extends State<QuranScreen>
                         ),
                       ),
                       Text(
-                        '${_isKhatmahMode ? 'الختمة • ' : ''}ص $_lastPage • الجزء $juz • ورد اليوم $pagesPerDay ص',
+                        _isKhatmahMode
+                            ? l10n.mushafContinueMetaKhatma(
+                                _lastPage,
+                                juz,
+                                pagesPerDay,
+                              )
+                            : l10n.mushafContinueMeta(
+                                _lastPage,
+                                juz,
+                                pagesPerDay,
+                              ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -717,6 +739,7 @@ class _QuranScreenState extends State<QuranScreen>
   }
 
   Widget _buildTabSwitcher() {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -740,9 +763,9 @@ class _QuranScreenState extends State<QuranScreen>
         ),
         dividerColor: Colors.transparent,
         splashFactory: NoSplash.splashFactory,
-        tabs: const [
-          Tab(height: 36, text: 'السور'),
-          Tab(height: 36, text: 'الأجزاء'),
+        tabs: [
+          Tab(height: 36, text: l10n.mushafSurahsLabel),
+          Tab(height: 36, text: l10n.mushafJuzTab),
         ],
       ),
     );
@@ -806,6 +829,7 @@ class _QuranScreenState extends State<QuranScreen>
   }
 
   Widget _buildSurahsList() {
+    final l10n = AppLocalizations.of(context);
     final all = List<int>.generate(114, (i) => i + 1);
     final makkiCount =
         all.where((n) => quran.getPlaceOfRevelation(n) == 'Makkah').length;
@@ -830,11 +854,11 @@ class _QuranScreenState extends State<QuranScreen>
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
-              _filterChip('الكل', 0, 114),
-              _filterChip('مكية', 1, makkiCount),
-              _filterChip('مدنية', 2, 114 - makkiCount),
+              _filterChip(l10n.commonAll, 0, 114),
+              _filterChip(l10n.mushafMakki, 1, makkiCount),
+              _filterChip(l10n.mushafMadani, 2, 114 - makkiCount),
               _filterChip(
-                'المفضلة',
+                l10n.mushafFilterFavorites,
                 3,
                 _favSurahs.length,
                 icon: Icons.star_rounded,
@@ -858,7 +882,7 @@ class _QuranScreenState extends State<QuranScreen>
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'لا توجد سور مفضلة بعد',
+                          l10n.mushafFavEmpty,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
@@ -867,7 +891,7 @@ class _QuranScreenState extends State<QuranScreen>
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'اضغط النجمة بجانب أي سورة لإضافتها هنا',
+                          l10n.mushafFavEmptyHint,
                           style: TextStyle(
                             fontSize: 12,
                             color: thalabMuted(context),
@@ -897,11 +921,13 @@ class _QuranScreenState extends State<QuranScreen>
 
                       return _QuranRow(
                         number: '$surahNum',
-                        title: 'سورة $nameAr',
+                        title: l10n.mushafSurahTitle(nameAr),
                         amiriTitle: true,
-                        meta:
-                            '${isMakki ? 'مكية' : 'مدنية'} • $versesCount آية',
-                        trailing: 'ص $startPage',
+                        meta: l10n.mushafSurahMeta(
+                          isMakki ? l10n.mushafMakki : l10n.mushafMadani,
+                          versesCount,
+                        ),
+                        trailing: l10n.mushafPageShort(startPage),
                         accent: accent,
                         current: pages.contains(_lastPage),
                         textColor: _textColor,
@@ -921,6 +947,7 @@ class _QuranScreenState extends State<QuranScreen>
   }
 
   Widget _buildJuzList() {
+    final l10n = AppLocalizations.of(context);
     final int juzNow = _currentJuz();
     return _listShell(
       ListView.separated(
@@ -937,11 +964,13 @@ class _QuranScreenState extends State<QuranScreen>
 
           return _QuranRow(
             number: '$juzNum',
-            title: 'الجزء $juzNum',
+            title: l10n.mushafJuzTitle(juzNum),
             amiriTitle: false,
-            meta:
-                'يبدأ من سورة ${quran.getSurahNameArabic(firstSurah)} • آية $firstVerse',
-            trailing: 'ص $page',
+            meta: l10n.mushafJuzStartMeta(
+              quran.getSurahNameArabic(firstSurah),
+              firstVerse,
+            ),
+            trailing: l10n.mushafPageShort(page),
             accent: ThalabTheme.foxOrange,
             current: juzNum == juzNow,
             textColor: _textColor,
@@ -1036,6 +1065,7 @@ class _QuranRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -1096,9 +1126,9 @@ class _QuranRow extends StatelessWidget {
                             color: accent,
                             borderRadius: BorderRadius.circular(7),
                           ),
-                          child: const Text(
-                            'أنت هنا',
-                            style: TextStyle(
+                          child: Text(
+                            l10n.mushafYouAreHere,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 9.5,
                               fontWeight: FontWeight.w800,
@@ -1148,7 +1178,7 @@ class _QuranRow extends StatelessWidget {
               IconButton(
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                tooltip: isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة',
+                tooltip: isFav ? l10n.mushafFavRemove : l10n.mushafFavAdd,
                 icon: Icon(
                   isFav ? Icons.star_rounded : Icons.star_border_rounded,
                   color: isFav ? const Color(0xFFF59E0B) : mutedColor,

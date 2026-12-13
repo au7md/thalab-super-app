@@ -8,6 +8,7 @@ import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import '../../l10n/app_localizations.dart';
 import 'verse_library.dart';
 
 /// مكتبة «آياتي»: كل آية حفظها المستخدم أو ظلّلها أو كتب عليها ملاحظة،
@@ -62,12 +63,15 @@ class _VerseLibraryScreenState extends State<VerseLibraryScreen> {
     await _load();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('أُزيلت الآية من آياتي')),
+      SnackBar(
+        content: Text(AppLocalizations.of(context).myVersesRemoved),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor =
         isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
@@ -78,8 +82,8 @@ class _VerseLibraryScreenState extends State<VerseLibraryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title:
-            const Text('آياتي', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: Text(l10n.myVersesTitle,
+            style: const TextStyle(fontWeight: FontWeight.w900)),
         centerTitle: true,
       ),
       body: _loading
@@ -91,11 +95,11 @@ class _VerseLibraryScreenState extends State<VerseLibraryScreen> {
                       ThalabSpacing.xl, ThalabSpacing.xxxl, 0),
                   child: Row(
                     children: [
-                      for (final (i, label) in const [
-                        (0, 'الكل'),
-                        (1, 'محفوظة'),
-                        (2, 'مظللة'),
-                        (3, 'ملاحظات'),
+                      for (final (i, label) in [
+                        (0, l10n.commonAll),
+                        (1, l10n.myVersesFilterSaved),
+                        (2, l10n.myVersesFilterHighlighted),
+                        (3, l10n.myVersesFilterNotes),
                       ])
                         Padding(
                           padding: const EdgeInsetsDirectional.only(
@@ -123,11 +127,10 @@ class _VerseLibraryScreenState extends State<VerseLibraryScreen> {
                 ),
                 Expanded(
                   child: visible.isEmpty
-                      ? const FoxEmptyState(
+                      ? FoxEmptyState(
                           mood: FoxMood.sleepy,
-                          title: 'لا آيات هنا بعد',
-                          subtitle:
-                              'اضغط أي آية في المصحف العثماني، أو اضغط مطوّلًا على صفحة المصوّر، ثم احفظها أو ظلّلها أو اكتب ملاحظتك.',
+                          title: l10n.myVersesEmptyTitle,
+                          subtitle: l10n.myVersesEmptySubtitle,
                         )
                       : ListView.separated(
                           padding: const EdgeInsets.all(ThalabSpacing.xxxl),
@@ -143,8 +146,10 @@ class _VerseLibraryScreenState extends State<VerseLibraryScreen> {
                               delay:
                                   Duration(milliseconds: 60 * (i.clamp(0, 8))),
                               child: PressableScale(
-                                semanticLabel:
-                                    'سورة ${quran.getSurahNameArabic(mark.surah)} آية ${mark.verse}',
+                                semanticLabel: l10n.myVersesSemantic(
+                                  quran.getSurahNameArabic(mark.surah),
+                                  mark.verse,
+                                ),
                                 onTap: () {
                                   Navigator.pop(context);
                                   widget.onOpenPage(quran.getPageNumber(
@@ -168,7 +173,11 @@ class _VerseLibraryScreenState extends State<VerseLibraryScreen> {
                                         children: [
                                           Expanded(
                                             child: Text(
-                                              'سورة ${quran.getSurahNameArabic(mark.surah)} • آية ${mark.verse}',
+                                              l10n.mushafVerseRef(
+                                                quran.getSurahNameArabic(
+                                                    mark.surah),
+                                                mark.verse,
+                                              ),
                                               style: TextStyle(
                                                 fontWeight: ThalabType.bold,
                                                 color: ThalabTheme.foxOrange,
@@ -184,7 +193,7 @@ class _VerseLibraryScreenState extends State<VerseLibraryScreen> {
                                                 size: 18,
                                                 color: ThalabTheme.foxOrange),
                                           IconButton(
-                                            tooltip: 'إزالة من آياتي',
+                                            tooltip: l10n.myVersesRemoveTooltip,
                                             icon: Icon(
                                                 Icons.delete_outline_rounded,
                                                 size: 19,

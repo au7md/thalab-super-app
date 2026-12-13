@@ -12103,6 +12103,552 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بعد العشاء حتى الفجر'**
   String get prayerNaflWitrSub;
+
+  /// No description provided for @mushafOfflineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل المصحف المصور أوفلاين'**
+  String get mushafOfflineTitle;
+
+  /// No description provided for @mushafOfflineBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل ترغب في تنزيل صفحات المصحف الشريف المصور (604 صفحة) على جهازك الآن لتتمكن من القراءة في أي وقت بدون إنترنت؟'**
+  String get mushafOfflineBody;
+
+  /// No description provided for @mushafOfflineLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقاً (قراءة بالإنترنت)'**
+  String get mushafOfflineLater;
+
+  /// No description provided for @mushafDownloadStartedBg.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأ تنزيل صفحات المصحف في الخلفية بنجاح'**
+  String get mushafDownloadStartedBg;
+
+  /// No description provided for @mushafDownloadNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل الآن'**
+  String get mushafDownloadNow;
+
+  /// No description provided for @mushafPageUnmarked.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي إتمام هذه الصفحة'**
+  String get mushafPageUnmarked;
+
+  /// No description provided for @mushafJumpQuickTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الانتقال السريع لصفحة'**
+  String get mushafJumpQuickTitle;
+
+  /// No description provided for @mushafJumpHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رقم الصفحة (1 - 604)'**
+  String get mushafJumpHint;
+
+  /// No description provided for @mushafJumpAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقال'**
+  String get mushafJumpAction;
+
+  /// No description provided for @mushafDisplaySettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات عرض المصحف'**
+  String get mushafDisplaySettings;
+
+  /// No description provided for @mushafModeImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصور'**
+  String get mushafModeImage;
+
+  /// No description provided for @mushafModeUthmani.
+  ///
+  /// In ar, this message translates to:
+  /// **'العثماني'**
+  String get mushafModeUthmani;
+
+  /// No description provided for @mushafModeImageDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصور: صفحات المصحف كما هي في المصحف المطبوع.'**
+  String get mushafModeImageDesc;
+
+  /// No description provided for @mushafModeUthmaniDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'العثماني: نص قابل للتحديد والنسخ، ويمكن تكبير حجمه.'**
+  String get mushafModeUthmaniDesc;
+
+  /// No description provided for @mushafUthmaniFontSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الخط العثماني: {size}'**
+  String mushafUthmaniFontSize(int size);
+
+  /// No description provided for @mushafPageAppearance.
+  ///
+  /// In ar, this message translates to:
+  /// **'مظهر الصفحة'**
+  String get mushafPageAppearance;
+
+  /// No description provided for @mushafAppearanceAuto.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي'**
+  String get mushafAppearanceAuto;
+
+  /// No description provided for @mushafAppearanceLight.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get mushafAppearanceLight;
+
+  /// No description provided for @mushafAppearanceDark.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلي'**
+  String get mushafAppearanceDark;
+
+  /// No description provided for @mushafAppearanceAutoDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلقائي يتبع مظهر التطبيق (فاتح أو ليلي).'**
+  String get mushafAppearanceAutoDesc;
+
+  /// No description provided for @mushafDownloadStartedOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدأ تنزيل صفحات المصحف المصور للعمل أوفلاين'**
+  String get mushafDownloadStartedOffline;
+
+  /// No description provided for @mushafDownloadAllPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل كل الصفحات (604) للقراءة بدون إنترنت'**
+  String get mushafDownloadAllPages;
+
+  /// No description provided for @mushafSurahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name}'**
+  String mushafSurahTitle(String name);
+
+  /// No description provided for @mushafJuzPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء {juz}  •  صفحة ⁦{page} / 604⁩'**
+  String mushafJuzPage(int juz, int page);
+
+  /// No description provided for @mushafBookmarkTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ علامة مرجعية'**
+  String get mushafBookmarkTooltip;
+
+  /// No description provided for @mushafSharePageTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الصفحة'**
+  String get mushafSharePageTooltip;
+
+  /// No description provided for @mushafSharePageText.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقرأ الآن سورة {name} - صفحة {page} من تطبيق الثعلب.'**
+  String mushafSharePageText(String name, int page);
+
+  /// No description provided for @mushafDisplaySettingsTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات العرض (مصور / نصي)'**
+  String get mushafDisplaySettingsTooltip;
+
+  /// No description provided for @mushafPageOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة ⁦{page} / 604⁩'**
+  String mushafPageOf(int page);
+
+  /// No description provided for @mushafPageReadDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت قراءة الصفحة ✓'**
+  String get mushafPageReadDone;
+
+  /// No description provided for @mushafMarkPageComplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام الصفحة في الختمة'**
+  String get mushafMarkPageComplete;
+
+  /// No description provided for @mushafPageImageError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل صورة الصفحة لعدم توفر اتصال بالإنترنت.\nيمكنك التبديل الفوري إلى النص العثماني (أميري) أو تنزيل الصفحات عند توفر الشبكة.'**
+  String get mushafPageImageError;
+
+  /// No description provided for @mushafSwitchUthmaniNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويل للنص العثماني الآن'**
+  String get mushafSwitchUthmaniNow;
+
+  /// No description provided for @mushafPageVersesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات صفحة {page} — اختر آية'**
+  String mushafPageVersesTitle(int page);
+
+  /// No description provided for @mushafMakki.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكية'**
+  String get mushafMakki;
+
+  /// No description provided for @mushafMadani.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدنية'**
+  String get mushafMadani;
+
+  /// No description provided for @mushafSurahVerseCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'آياتها {count}'**
+  String mushafSurahVerseCount(int count);
+
+  /// No description provided for @mushafVerseChip.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية {verse}'**
+  String mushafVerseChip(String verse);
+
+  /// No description provided for @mushafSurahMeta.
+  ///
+  /// In ar, this message translates to:
+  /// **'{place} • {count} آية'**
+  String mushafSurahMeta(String place, int count);
+
+  /// No description provided for @mushafVerseRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name} • آية {verse}'**
+  String mushafVerseRef(String name, int verse);
+
+  /// No description provided for @mushafPageShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ص {page}'**
+  String mushafPageShort(int page);
+
+  /// No description provided for @mushafSearchResultsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, other{{count} نتيجة}}'**
+  String mushafSearchResultsCount(int count);
+
+  /// No description provided for @mushafSearchResultsCapped.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} نتيجة • تم عرض أول {cap} آية، ضيّق البحث لنتائج أدق'**
+  String mushafSearchResultsCapped(int count, int cap);
+
+  /// No description provided for @mushafSurahsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السور'**
+  String get mushafSurahsLabel;
+
+  /// No description provided for @mushafVersesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات'**
+  String get mushafVersesLabel;
+
+  /// No description provided for @mushafSearchSearching.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري البحث في المصحف...'**
+  String get mushafSearchSearching;
+
+  /// No description provided for @mushafVerseCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ الآية'**
+  String get mushafVerseCopied;
+
+  /// No description provided for @mushafSearchVerseHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للفتح • اضغط مطولاً للنسخ'**
+  String get mushafSearchVerseHint;
+
+  /// No description provided for @mushafSearchNoResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتائج لـ «{query}»'**
+  String mushafSearchNoResults(String query);
+
+  /// No description provided for @mushafSearchNoResultsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب كلمة أقصر أو تأكد من كتابة اسم السورة'**
+  String get mushafSearchNoResultsHint;
+
+  /// No description provided for @mushafSearchIdleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في القرآن الكريم'**
+  String get mushafSearchIdleTitle;
+
+  /// No description provided for @mushafSearchIdleSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم سورة، أو كلمة من آية، وستظهر النتائج فوراً.'**
+  String get mushafSearchIdleSubtitle;
+
+  /// No description provided for @mushafSearchRecent.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمليات بحث أخيرة'**
+  String get mushafSearchRecent;
+
+  /// No description provided for @mushafSearchClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح'**
+  String get mushafSearchClear;
+
+  /// No description provided for @mushafSearchSuggestedSurahs.
+  ///
+  /// In ar, this message translates to:
+  /// **'سور مقترحة'**
+  String get mushafSearchSuggestedSurahs;
+
+  /// No description provided for @mushafSearchTip.
+  ///
+  /// In ar, this message translates to:
+  /// **'للبحث عن آية، اكتب كلمة واحدة من نصها، مثل «الصلاة» أو «النور». اضغط مطولاً على أي آية لنسخها.'**
+  String get mushafSearchTip;
+
+  /// No description provided for @mushafSearchFieldLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن سورة أو كلمة...'**
+  String get mushafSearchFieldLabel;
+
+  /// No description provided for @mushafTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف'**
+  String get mushafTitle;
+
+  /// No description provided for @mushafKhatmaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختمة'**
+  String get mushafKhatmaTitle;
+
+  /// No description provided for @mushafDownloadComplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تنزيل المصحف كاملًا (604 صفحة) وسيعمل الآن بدون إنترنت.'**
+  String get mushafDownloadComplete;
+
+  /// No description provided for @mushafDownloadPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تنزيل {count} صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.'**
+  String mushafDownloadPartial(int count);
+
+  /// No description provided for @mushafBookmarksTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العلامات المرجعية المحفوظة'**
+  String get mushafBookmarksTitle;
+
+  /// No description provided for @mushafBookmarksEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد علامات مرجعية محفوظة بعد'**
+  String get mushafBookmarksEmpty;
+
+  /// No description provided for @mushafBookmarkChip.
+  ///
+  /// In ar, this message translates to:
+  /// **'ص {page} ({name})'**
+  String mushafBookmarkChip(int page, String name);
+
+  /// No description provided for @mushafJumpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الانتقال إلى صفحة'**
+  String get mushafJumpTitle;
+
+  /// No description provided for @mushafDownloadingOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري التنزيل للقراءة بدون إنترنت: {count} / 604'**
+  String mushafDownloadingOffline(int count);
+
+  /// No description provided for @mushafShortcutBookmarks.
+  ///
+  /// In ar, this message translates to:
+  /// **'العلامات'**
+  String get mushafShortcutBookmarks;
+
+  /// No description provided for @mushafShortcutMyVerses.
+  ///
+  /// In ar, this message translates to:
+  /// **'آياتي'**
+  String get mushafShortcutMyVerses;
+
+  /// No description provided for @mushafDownloadedShortcut.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف محمّل'**
+  String get mushafDownloadedShortcut;
+
+  /// No description provided for @mushafDownloadedFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف كامل (604 صفحة) محفوظ على جهازك ويعمل بدون إنترنت ✓'**
+  String get mushafDownloadedFull;
+
+  /// No description provided for @mushafOfflineShortcut.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون نت'**
+  String get mushafOfflineShortcut;
+
+  /// No description provided for @mushafContinueMeta.
+  ///
+  /// In ar, this message translates to:
+  /// **'ص {page} • الجزء {juz} • ورد اليوم {pages} ص'**
+  String mushafContinueMeta(int page, int juz, int pages);
+
+  /// No description provided for @mushafContinueMetaKhatma.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختمة • ص {page} • الجزء {juz} • ورد اليوم {pages} ص'**
+  String mushafContinueMetaKhatma(int page, int juz, int pages);
+
+  /// No description provided for @mushafJuzTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجزاء'**
+  String get mushafJuzTab;
+
+  /// No description provided for @mushafFilterFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة'**
+  String get mushafFilterFavorites;
+
+  /// No description provided for @mushafFavEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سور مفضلة بعد'**
+  String get mushafFavEmpty;
+
+  /// No description provided for @mushafFavEmptyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط النجمة بجانب أي سورة لإضافتها هنا'**
+  String get mushafFavEmptyHint;
+
+  /// No description provided for @mushafJuzTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء {juz}'**
+  String mushafJuzTitle(int juz);
+
+  /// No description provided for @mushafJuzStartMeta.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ من سورة {name} • آية {verse}'**
+  String mushafJuzStartMeta(String name, int verse);
+
+  /// No description provided for @mushafYouAreHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت هنا'**
+  String get mushafYouAreHere;
+
+  /// No description provided for @mushafFavRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من المفضلة'**
+  String get mushafFavRemove;
+
+  /// No description provided for @mushafFavAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة للمفضلة'**
+  String get mushafFavAdd;
+
+  /// No description provided for @myVersesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آياتي'**
+  String get myVersesTitle;
+
+  /// No description provided for @myVersesFilterSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظة'**
+  String get myVersesFilterSaved;
+
+  /// No description provided for @myVersesFilterHighlighted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مظللة'**
+  String get myVersesFilterHighlighted;
+
+  /// No description provided for @myVersesFilterNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get myVersesFilterNotes;
+
+  /// No description provided for @myVersesEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا آيات هنا بعد'**
+  String get myVersesEmptyTitle;
+
+  /// No description provided for @myVersesEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط أي آية في المصحف العثماني، أو اضغط مطوّلًا على صفحة المصوّر، ثم احفظها أو ظلّلها أو اكتب ملاحظتك.'**
+  String get myVersesEmptySubtitle;
+
+  /// No description provided for @myVersesRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيلت الآية من آياتي'**
+  String get myVersesRemoved;
+
+  /// No description provided for @myVersesRemoveTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من آياتي'**
+  String get myVersesRemoveTooltip;
+
+  /// No description provided for @myVersesSemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name} آية {verse}'**
+  String myVersesSemantic(String name, int verse);
 }
 
 class _AppLocalizationsDelegate

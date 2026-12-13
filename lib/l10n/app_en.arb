@@ -2960,5 +2960,286 @@
     }
   },
   "prayerNaflWitr": "Witr",
-  "prayerNaflWitrSub": "After Isha until Fajr"
+  "prayerNaflWitrSub": "After Isha until Fajr",
+  "mushafOfflineTitle": "Download the imaged mushaf for offline use",
+  "mushafOfflineBody": "Would you like to download the imaged mushaf pages (604 pages) to your device now so you can read anytime without internet?",
+  "mushafOfflineLater": "Later (read online)",
+  "mushafDownloadStartedBg": "Mushaf pages started downloading in the background",
+  "mushafDownloadNow": "Download now",
+  "mushafPageUnmarked": "This page's completion was undone",
+  "mushafJumpQuickTitle": "Jump to a page",
+  "mushafJumpHint": "Enter a page number (1 - 604)",
+  "mushafJumpAction": "Go",
+  "mushafDisplaySettings": "Mushaf display settings",
+  "mushafModeImage": "Imaged",
+  "mushafModeUthmani": "Uthmani",
+  "mushafModeImageDesc": "Imaged: the mushaf pages as they appear in the printed mushaf.",
+  "mushafModeUthmaniDesc": "Uthmani: selectable, copyable text whose size you can enlarge.",
+  "mushafUthmaniFontSize": "Uthmani font size: {size}",
+  "@mushafUthmaniFontSize": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafPageAppearance": "Page appearance",
+  "mushafAppearanceAuto": "Auto",
+  "mushafAppearanceLight": "Light",
+  "mushafAppearanceDark": "Dark",
+  "mushafAppearanceAutoDesc": "Auto follows the app appearance (light or dark).",
+  "mushafDownloadStartedOffline": "Started downloading the imaged mushaf pages for offline use",
+  "mushafDownloadAllPages": "Download all pages (604) to read without internet",
+  "mushafSurahTitle": "Surah {name}",
+  "@mushafSurahTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafJuzPage": "Juz {juz}  •  Page ⁦{page} / 604⁩",
+  "@mushafJuzPage": {
+    "placeholders": {
+      "juz": {
+        "type": "int"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafBookmarkTooltip": "Save bookmark",
+  "mushafSharePageTooltip": "Share page",
+  "mushafSharePageText": "I'm reading Surah {name} - page {page} in the Thalab app.",
+  "@mushafSharePageText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafDisplaySettingsTooltip": "Display settings (imaged / text)",
+  "mushafPageOf": "Page ⁦{page} / 604⁩",
+  "@mushafPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafPageReadDone": "Page read ✓",
+  "mushafMarkPageComplete": "Mark page complete in the khatma",
+  "mushafPageImageError": "Couldn't load the page image because there's no internet connection.\nYou can switch to the Uthmani text (Amiri) right away, or download the pages when the network is available.",
+  "mushafSwitchUthmaniNow": "Switch to Uthmani text now",
+  "mushafPageVersesTitle": "Verses on page {page} — pick a verse",
+  "@mushafPageVersesTitle": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafMakki": "Makki",
+  "mushafMadani": "Madani",
+  "mushafSurahVerseCount": "{count} verses",
+  "@mushafSurahVerseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafVerseChip": "Verse {verse}",
+  "@mushafVerseChip": {
+    "placeholders": {
+      "verse": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafSurahMeta": "{place} • {count} verses",
+  "@mushafSurahMeta": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafVerseRef": "Surah {name} • Verse {verse}",
+  "@mushafVerseRef": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafPageShort": "p. {page}",
+  "@mushafPageShort": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafSearchResultsCount": "{count, plural, =1{{count} result} other{{count} results}}",
+  "@mushafSearchResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafSearchResultsCapped": "{count} results • Showing the first {cap} verses; narrow the search for more precise results",
+  "@mushafSearchResultsCapped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafSurahsLabel": "Surahs",
+  "mushafVersesLabel": "Verses",
+  "mushafSearchSearching": "Searching the mushaf...",
+  "mushafVerseCopied": "Verse copied",
+  "mushafSearchVerseHint": "Tap to open • Long-press to copy",
+  "mushafSearchNoResults": "No results for “{query}”",
+  "@mushafSearchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafSearchNoResultsHint": "Try a shorter word or check the surah name spelling",
+  "mushafSearchIdleTitle": "Search the Holy Quran",
+  "mushafSearchIdleSubtitle": "Type a surah name, or a word from a verse, and results will appear instantly.",
+  "mushafSearchRecent": "Recent searches",
+  "mushafSearchClear": "Clear",
+  "mushafSearchSuggestedSurahs": "Suggested surahs",
+  "mushafSearchTip": "To search for a verse, type one word from its text, such as «الصلاة» or «النور». Long-press any verse to copy it.",
+  "mushafSearchFieldLabel": "Search for a surah or a word...",
+  "mushafTitle": "Mushaf",
+  "mushafKhatmaTitle": "Khatma",
+  "mushafDownloadComplete": "The full mushaf (604 pages) has downloaded and will now work without internet.",
+  "mushafDownloadPartial": "{count} pages couldn't be downloaded. Check your internet connection and try again; what has downloaded stays saved.",
+  "@mushafDownloadPartial": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafBookmarksTitle": "Saved bookmarks",
+  "mushafBookmarksEmpty": "No saved bookmarks yet",
+  "mushafBookmarkChip": "p. {page} ({name})",
+  "@mushafBookmarkChip": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafJumpTitle": "Go to page",
+  "mushafDownloadingOffline": "Downloading for offline reading: {count} / 604",
+  "@mushafDownloadingOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafShortcutBookmarks": "Bookmarks",
+  "mushafShortcutMyVerses": "My verses",
+  "mushafDownloadedShortcut": "Mushaf downloaded",
+  "mushafDownloadedFull": "The full mushaf (604 pages) is saved on your device and works without internet ✓",
+  "mushafOfflineShortcut": "Offline",
+  "mushafContinueMeta": "p. {page} • Juz {juz} • Today's wird {pages} pp.",
+  "@mushafContinueMeta": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "juz": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafContinueMetaKhatma": "Khatma • p. {page} • Juz {juz} • Today's wird {pages} pp.",
+  "@mushafContinueMetaKhatma": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "juz": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafJuzTab": "Juz",
+  "mushafFilterFavorites": "Favorites",
+  "mushafFavEmpty": "No favorite surahs yet",
+  "mushafFavEmptyHint": "Tap the star beside any surah to add it here",
+  "mushafJuzTitle": "Juz {juz}",
+  "@mushafJuzTitle": {
+    "placeholders": {
+      "juz": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafJuzStartMeta": "Starts at Surah {name} • Verse {verse}",
+  "@mushafJuzStartMeta": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafYouAreHere": "You are here",
+  "mushafFavRemove": "Remove from favorites",
+  "mushafFavAdd": "Add to favorites",
+  "myVersesTitle": "My verses",
+  "myVersesFilterSaved": "Saved",
+  "myVersesFilterHighlighted": "Highlighted",
+  "myVersesFilterNotes": "Notes",
+  "myVersesEmptyTitle": "No verses here yet",
+  "myVersesEmptySubtitle": "Tap any verse in the Uthmani mushaf, or long-press an imaged page, then save it, highlight it, or write your note.",
+  "myVersesRemoved": "Verse removed from My Verses",
+  "myVersesRemoveTooltip": "Remove from My Verses",
+  "myVersesSemantic": "Surah {name}, verse {verse}",
+  "@myVersesSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  }
 }

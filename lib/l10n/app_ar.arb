@@ -4398,5 +4398,286 @@
     }
   },
   "prayerNaflWitr": "الوتر",
-  "prayerNaflWitrSub": "بعد العشاء حتى الفجر"
+  "prayerNaflWitrSub": "بعد العشاء حتى الفجر",
+  "mushafOfflineTitle": "تنزيل المصحف المصور أوفلاين",
+  "mushafOfflineBody": "هل ترغب في تنزيل صفحات المصحف الشريف المصور (604 صفحة) على جهازك الآن لتتمكن من القراءة في أي وقت بدون إنترنت؟",
+  "mushafOfflineLater": "لاحقاً (قراءة بالإنترنت)",
+  "mushafDownloadStartedBg": "بدأ تنزيل صفحات المصحف في الخلفية بنجاح",
+  "mushafDownloadNow": "تنزيل الآن",
+  "mushafPageUnmarked": "أُلغي إتمام هذه الصفحة",
+  "mushafJumpQuickTitle": "الانتقال السريع لصفحة",
+  "mushafJumpHint": "أدخل رقم الصفحة (1 - 604)",
+  "mushafJumpAction": "انتقال",
+  "mushafDisplaySettings": "إعدادات عرض المصحف",
+  "mushafModeImage": "المصور",
+  "mushafModeUthmani": "العثماني",
+  "mushafModeImageDesc": "المصور: صفحات المصحف كما هي في المصحف المطبوع.",
+  "mushafModeUthmaniDesc": "العثماني: نص قابل للتحديد والنسخ، ويمكن تكبير حجمه.",
+  "mushafUthmaniFontSize": "حجم الخط العثماني: {size}",
+  "@mushafUthmaniFontSize": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafPageAppearance": "مظهر الصفحة",
+  "mushafAppearanceAuto": "تلقائي",
+  "mushafAppearanceLight": "فاتح",
+  "mushafAppearanceDark": "ليلي",
+  "mushafAppearanceAutoDesc": "التلقائي يتبع مظهر التطبيق (فاتح أو ليلي).",
+  "mushafDownloadStartedOffline": "بدأ تنزيل صفحات المصحف المصور للعمل أوفلاين",
+  "mushafDownloadAllPages": "تنزيل كل الصفحات (604) للقراءة بدون إنترنت",
+  "mushafSurahTitle": "سورة {name}",
+  "@mushafSurahTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafJuzPage": "الجزء {juz}  •  صفحة ⁦{page} / 604⁩",
+  "@mushafJuzPage": {
+    "placeholders": {
+      "juz": {
+        "type": "int"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafBookmarkTooltip": "حفظ علامة مرجعية",
+  "mushafSharePageTooltip": "مشاركة الصفحة",
+  "mushafSharePageText": "أقرأ الآن سورة {name} - صفحة {page} من تطبيق الثعلب.",
+  "@mushafSharePageText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafDisplaySettingsTooltip": "إعدادات العرض (مصور / نصي)",
+  "mushafPageOf": "صفحة ⁦{page} / 604⁩",
+  "@mushafPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafPageReadDone": "تمت قراءة الصفحة ✓",
+  "mushafMarkPageComplete": "إتمام الصفحة في الختمة",
+  "mushafPageImageError": "تعذر تحميل صورة الصفحة لعدم توفر اتصال بالإنترنت.\nيمكنك التبديل الفوري إلى النص العثماني (أميري) أو تنزيل الصفحات عند توفر الشبكة.",
+  "mushafSwitchUthmaniNow": "التحويل للنص العثماني الآن",
+  "mushafPageVersesTitle": "آيات صفحة {page} — اختر آية",
+  "@mushafPageVersesTitle": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafMakki": "مكية",
+  "mushafMadani": "مدنية",
+  "mushafSurahVerseCount": "آياتها {count}",
+  "@mushafSurahVerseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafVerseChip": "آية {verse}",
+  "@mushafVerseChip": {
+    "placeholders": {
+      "verse": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafSurahMeta": "{place} • {count} آية",
+  "@mushafSurahMeta": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafVerseRef": "سورة {name} • آية {verse}",
+  "@mushafVerseRef": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafPageShort": "ص {page}",
+  "@mushafPageShort": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafSearchResultsCount": "{count, plural, other{{count} نتيجة}}",
+  "@mushafSearchResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafSearchResultsCapped": "{count} نتيجة • تم عرض أول {cap} آية، ضيّق البحث لنتائج أدق",
+  "@mushafSearchResultsCapped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "cap": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafSurahsLabel": "السور",
+  "mushafVersesLabel": "الآيات",
+  "mushafSearchSearching": "جاري البحث في المصحف...",
+  "mushafVerseCopied": "تم نسخ الآية",
+  "mushafSearchVerseHint": "اضغط للفتح • اضغط مطولاً للنسخ",
+  "mushafSearchNoResults": "لا توجد نتائج لـ «{query}»",
+  "@mushafSearchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafSearchNoResultsHint": "جرّب كلمة أقصر أو تأكد من كتابة اسم السورة",
+  "mushafSearchIdleTitle": "ابحث في القرآن الكريم",
+  "mushafSearchIdleSubtitle": "اكتب اسم سورة، أو كلمة من آية، وستظهر النتائج فوراً.",
+  "mushafSearchRecent": "عمليات بحث أخيرة",
+  "mushafSearchClear": "مسح",
+  "mushafSearchSuggestedSurahs": "سور مقترحة",
+  "mushafSearchTip": "للبحث عن آية، اكتب كلمة واحدة من نصها، مثل «الصلاة» أو «النور». اضغط مطولاً على أي آية لنسخها.",
+  "mushafSearchFieldLabel": "ابحث عن سورة أو كلمة...",
+  "mushafTitle": "المصحف",
+  "mushafKhatmaTitle": "الختمة",
+  "mushafDownloadComplete": "تم تنزيل المصحف كاملًا (604 صفحة) وسيعمل الآن بدون إنترنت.",
+  "mushafDownloadPartial": "تعذّر تنزيل {count} صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.",
+  "@mushafDownloadPartial": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafBookmarksTitle": "العلامات المرجعية المحفوظة",
+  "mushafBookmarksEmpty": "لا توجد علامات مرجعية محفوظة بعد",
+  "mushafBookmarkChip": "ص {page} ({name})",
+  "@mushafBookmarkChip": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafJumpTitle": "الانتقال إلى صفحة",
+  "mushafDownloadingOffline": "جاري التنزيل للقراءة بدون إنترنت: {count} / 604",
+  "@mushafDownloadingOffline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafShortcutBookmarks": "العلامات",
+  "mushafShortcutMyVerses": "آياتي",
+  "mushafDownloadedShortcut": "المصحف محمّل",
+  "mushafDownloadedFull": "المصحف كامل (604 صفحة) محفوظ على جهازك ويعمل بدون إنترنت ✓",
+  "mushafOfflineShortcut": "بدون نت",
+  "mushafContinueMeta": "ص {page} • الجزء {juz} • ورد اليوم {pages} ص",
+  "@mushafContinueMeta": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "juz": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafContinueMetaKhatma": "الختمة • ص {page} • الجزء {juz} • ورد اليوم {pages} ص",
+  "@mushafContinueMetaKhatma": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "juz": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafJuzTab": "الأجزاء",
+  "mushafFilterFavorites": "المفضلة",
+  "mushafFavEmpty": "لا توجد سور مفضلة بعد",
+  "mushafFavEmptyHint": "اضغط النجمة بجانب أي سورة لإضافتها هنا",
+  "mushafJuzTitle": "الجزء {juz}",
+  "@mushafJuzTitle": {
+    "placeholders": {
+      "juz": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafJuzStartMeta": "يبدأ من سورة {name} • آية {verse}",
+  "@mushafJuzStartMeta": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "mushafYouAreHere": "أنت هنا",
+  "mushafFavRemove": "إزالة من المفضلة",
+  "mushafFavAdd": "إضافة للمفضلة",
+  "myVersesTitle": "آياتي",
+  "myVersesFilterSaved": "محفوظة",
+  "myVersesFilterHighlighted": "مظللة",
+  "myVersesFilterNotes": "ملاحظات",
+  "myVersesEmptyTitle": "لا آيات هنا بعد",
+  "myVersesEmptySubtitle": "اضغط أي آية في المصحف العثماني، أو اضغط مطوّلًا على صفحة المصوّر، ثم احفظها أو ظلّلها أو اكتب ملاحظتك.",
+  "myVersesRemoved": "أُزيلت الآية من آياتي",
+  "myVersesRemoveTooltip": "إزالة من آياتي",
+  "myVersesSemantic": "سورة {name} آية {verse}",
+  "@myVersesSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  }
 }
