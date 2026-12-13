@@ -8,6 +8,8 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/locale_controller.dart';
+import '../../l10n/app_localizations.dart';
 import 'audio_channel_hub.dart';
 import 'eq_logic.dart';
 import 'library_radio.dart';
@@ -20,6 +22,9 @@ import 'playlist_logic.dart';
 /// العقل المركزي لقسم الموسيقى: مشغّل واحد للتطبيق كله (يكمل التشغيل بين الأقسام)،
 /// المكتبة، الطابور، المفضلة، القوائم، المؤقّت، الإحصاءات، واستكمال الاستماع.
 class MusicController extends ChangeNotifier {
+  /// نصوص رسائل/بيانات المتحكم بلغة الواجهة المحفوظة (بلا BuildContext).
+  AppLocalizations get _l10n =>
+      lookupAppLocalizations(LocaleController.instance.locale.value);
   MusicController._();
   static final MusicController instance = MusicController._();
 
@@ -393,7 +398,7 @@ class MusicController extends ChangeNotifier {
           if (item is! Map) continue;
           final path = item['path']?.toString() ?? '';
           if (path.isEmpty || !seenPaths.add(path)) continue;
-          final folder = item['folder']?.toString() ?? 'ملفات صوتية';
+          final folder = item['folder']?.toString() ?? _l10n.musicFolderAudioFiles;
           final isRec = folder == 'Thalab Recordings';
           if (isRec) deviceRecNames.add(AudioStudioUtils.bookmarkKey(path));
           // الفنان/الألبوم من وسوم الملف نفسه؛ التسجيلات بلا وسوم صادقة.
@@ -401,9 +406,9 @@ class MusicController extends ChangeNotifier {
           final album = isRec ? '' : sanitizeAudioMeta(item['album']);
           collected.add(ThalabAudioTrack(
             id: item['id']?.toString() ?? path,
-            title: cleanAudioTitle(item['title']?.toString() ?? 'ملف صوتي'),
+            title: cleanAudioTitle(item['title']?.toString() ?? _l10n.musicFallbackTrackTitle),
             subtitle:
-                isRec ? 'تسجيلات الثعلب' : (artist.isEmpty ? folder : artist),
+                isRec ? _l10n.musicRecordingsSubtitle : (artist.isEmpty ? folder : artist),
             folder: folder,
             path: path,
             durationSeconds: (item['durationSec'] as num?)?.toInt() ?? 0,
@@ -430,7 +435,7 @@ class MusicController extends ChangeNotifier {
           collected.add(ThalabAudioTrack(
             id: f.path,
             title: key,
-            subtitle: 'تسجيلات الثعلب',
+            subtitle: _l10n.musicRecordingsSubtitle,
             folder: 'Thalab Recordings',
             path: f.path,
             durationSeconds: 0,
@@ -449,7 +454,7 @@ class MusicController extends ChangeNotifier {
           collected.add(ThalabAudioTrack(
             id: f.path,
             title: AudioStudioUtils.bookmarkKey(f.path),
-            subtitle: 'مستخرج من فيديو',
+            subtitle: _l10n.musicExtractedSubtitle,
             folder: 'Thalab Extracted',
             path: f.path,
             durationSeconds: 0,
@@ -558,13 +563,13 @@ class MusicController extends ChangeNotifier {
       final resumeAt = startAt ?? _resumePositionFor(t);
       if (resumeAt != null) {
         await player.seek(resumeAt);
-        _say('نكمل من ${fmtDurationShort(resumeAt)}');
+        _say(_l10n.musicResumeFrom(fmtDurationShort(resumeAt)));
       }
       if (autoplay) player.play();
       _beginSession(t);
       _persistSession(t);
     } catch (_) {
-      _say('تعذر تشغيل "${titleOf(t)}"');
+      _say(_l10n.musicPlayFailedTitle(titleOf(t)));
     }
   }
 
@@ -663,7 +668,7 @@ class MusicController extends ChangeNotifier {
       cancelSleep();
       player.pause();
       player.seek(Duration.zero);
-      _say('انتهى المقطع — تم إيقاف التشغيل بحسب المؤقّت');
+      _say(_l10n.musicSleepTrackEndStopped);
       return;
     }
     if (repeat == RepeatMode.one) {
@@ -739,7 +744,7 @@ class MusicController extends ChangeNotifier {
     final qi = _queue.length;
     _queue.add(t);
     _order.insert(_orderPos + 1, qi);
-    _say('سيُشغَّل بعد المقطع الحالي');
+    _say(_l10n.musicWillPlayNext);
     notifyListeners();
   }
 
@@ -751,7 +756,7 @@ class MusicController extends ChangeNotifier {
     final qi = _queue.length;
     _queue.add(t);
     _order.add(qi);
-    _say('أُضيف إلى نهاية الطابور');
+    _say(_l10n.musicAddedToQueueEnd);
     notifyListeners();
   }
 
@@ -1159,19 +1164,19 @@ class MusicController extends ChangeNotifier {
         player.pause();
         _fadeVol = 1.0;
         player.setVolume(1.0);
-        _say('انتهى المؤقّت — تم إيقاف التشغيل بهدوء');
+        _say(_l10n.musicSleepTimerDone);
         notifyListeners();
       }
     });
-    _say('تم تفعيل "$label" ($minutes دقيقة)');
+    _say(_l10n.musicSleepTimerActivated(label, minutes));
     notifyListeners();
   }
 
   void startSleepAtTrackEnd() {
     cancelSleep(silent: true);
     sleepAtTrackEnd = true;
-    sleepLabel.value = 'حتى نهاية المقطع';
-    _say('سيتوقف التشغيل عند نهاية المقطع الحالي');
+    sleepLabel.value = _l10n.musicUntilTrackEnd;
+    _say(_l10n.musicSleepWillStopAtEnd);
     notifyListeners();
   }
 
@@ -1298,7 +1303,7 @@ class MusicController extends ChangeNotifier {
     if (t == null) return;
     _hub.invoke<bool>('updateMediaNotification', <String, dynamic>{
       'title': titleOf(t),
-      'subtitle': t.subtitle.trim().isEmpty ? 'الثعلب' : t.subtitle,
+      'subtitle': t.subtitle.trim().isEmpty ? _l10n.appTitle : t.subtitle,
       'isPlaying': player.playing,
       'durationMs': duration.value.inMilliseconds,
       'positionMs': position.value.inMilliseconds,

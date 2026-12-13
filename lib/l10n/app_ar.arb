@@ -6142,5 +6142,518 @@
   },
   "hifzRecordSelf": "سمّع بصوتك في المسجل",
   "hifzHonestyNote": "النص من مصحف التطبيق نفسه. لا تصحيح نطق هنا؛ التقييم تقييمك لنفسك.",
-  "hifzVerseAction": "احفظ هذا المقطع"
+  "hifzVerseAction": "احفظ هذا المقطع",
+  "moreToolHijriPersonalTitle": "تقويمي الهجري",
+  "moreToolHijriPersonalSubtitle": "مناسباتك الشخصية بالتاريخ الهجري تتكرر كل سنة",
+  "rafiqHomeTileHijriPersonal": "مناسباتي الهجرية",
+  "rafiqHomeHijriPersonalNone": "أضف أول مناسبة",
+  "hijriPersonalTitle": "تقويمي الهجري الشخصي",
+  "hijriPersonalSubtitle": "مناسباتك بالتاريخ الهجري على تقويم أم القرى، تتكرر كل سنة.",
+  "hijriPersonalEmptyTitle": "لا مناسبات شخصية بعد",
+  "hijriPersonalEmptySubtitle": "أضف ميلادًا أو زواجًا أو ذكرى بتاريخها الهجري، وستظهر هنا بعدّاد لأقرب وقوع.",
+  "hijriPersonalAdd": "أضف مناسبة",
+  "hijriPersonalEdit": "تعديل المناسبة",
+  "hijriPersonalName": "اسم المناسبة",
+  "hijriPersonalNameHint": "مثال: ميلاد أمي",
+  "hijriPersonalDay": "اليوم",
+  "hijriPersonalMonth": "الشهر",
+  "hijriPersonalOriginYear": "سنة المناسبة الأصلية (اختياري)",
+  "hijriPersonalRemind": "التذكير قبلها",
+  "hijriPersonalRemindSameDay": "في يومها",
+  "hijriPersonalRemindOneDay": "قبلها بيوم",
+  "hijriPersonalRemindWeek": "قبلها بأسبوع",
+  "hijriPersonalInvalid": "أدخل اسمًا ويومًا من 1 إلى 30.",
+  "hijriPersonalSaved": "حُفظت المناسبة.",
+  "hijriPersonalDeleted": "حُذفت المناسبة.",
+  "hijriPersonalDelete": "حذف المناسبة",
+  "hijriPersonalDeleteConfirm": "تُحذف هذه المناسبة من تقويمك الشخصي؟",
+  "hijriPersonalToday": "اليوم",
+  "hijriPersonalTomorrow": "غدًا",
+  "hijriPersonalInDays": "بعد {days} يوم",
+  "@hijriPersonalInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriPersonalDateLabel": "{day} {month} {year}هـ",
+  "@hijriPersonalDateLabel": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriPersonalTurning": "يكمل {years} سنة هجرية",
+  "@hijriPersonalTurning": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "hijriPersonalClamped": "هذا الشهر 29 يومًا هذه السنة، فتقع في آخره.",
+  "hijriPersonalMoonNote": "التواريخ على تقويم أم القرى وقد تختلف يومًا عن رؤية الهلال في بلدك؛ تعديل فرق الهلال في شاشة التقويم يسري هنا أيضًا.",
+  "hijriPersonalSaveFromConverter": "احفظ هذا التاريخ كمناسبة شخصية",
+  "hijriMonthNames": "محرم,صفر,ربيع الأول,ربيع الآخر,جمادى الأولى,جمادى الآخرة,رجب,شعبان,رمضان,شوال,ذو القعدة,ذو الحجة",
+  "moreToolCollageTitle": "لوحاتي",
+  "moreToolCollageSubtitle": "حدّد 2 إلى 9 صور في المعرض واجمعها في لوحة واحدة",
+  "collageTitle": "لوحاتي",
+  "collageAction": "اجمع في لوحة",
+  "collageCount": "{count} صور",
+  "@collageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collageLayout": "الشبكة",
+  "collageGap": "المسافة بين الصور",
+  "collageRadius": "استدارة الزوايا",
+  "collageBackground": "لون الخلفية",
+  "collageSave": "احفظ اللوحة في المعرض",
+  "collageSaved": "حُفظت اللوحة صورةً جديدة في المعرض، والأصول كما هي.",
+  "collageSavedPartial": "حُفظت اللوحة، لكن {count} صورة لم تُقرأ فبقيت خليتها فارغة.",
+  "@collageSavedPartial": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collageSaveFailed": "تعذّر حفظ اللوحة. حاول مرة أخرى.",
+  "collageHonestyNote": "تُحفظ اللوحة بإعادة ترميز كاملة بلا بيانات موقع أو EXIF، والأصول لا تُمسّ.",
+  "collagePickHint": "حدّد من صورتين إلى 9 صور أولًا.",
+  "recorderQualitySaver": "موفّرة",
+  "recorderQualityHigh": "عالية",
+  "recorderQualityExcellent": "ممتازة",
+  "recorderMicPermission": "نحتاج صلاحية الميكروفون لبدء التسجيل",
+  "recorderSettingsAction": "الإعدادات",
+  "recorderStartFailed": "تعذر بدء التسجيل: {error}",
+  "@recorderStartFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "recorderSavedToMusic": "تم حفظ التسجيل في Music/Thalab Recordings ✓",
+  "recorderSaveFailed": "تعذر حفظ التسجيل",
+  "recorderCancelTitle": "إلغاء التسجيل؟",
+  "recorderCancelBody": "سيُحذف التسجيل الحالي ولا يمكن استرجاعه.",
+  "recorderKeepRecording": "متابعة التسجيل",
+  "recorderSavedCheck": "تم حفظ التسجيل ✓",
+  "recorderPlayFailed": "تعذر تشغيل هذا التسجيل",
+  "recorderRenameTitle": "إعادة تسمية التسجيل",
+  "recorderDeleteTitle": "حذف التسجيل؟",
+  "recorderDeleted": "تم الحذف",
+  "recorderDeleteFailed": "لم يتم الحذف",
+  "recorderInfoDate": "التاريخ",
+  "recorderInProgressTitle": "التسجيل جارٍ",
+  "recorderSaveBeforeExit": "تريد حفظ التسجيل قبل الخروج؟",
+  "recorderContinue": "متابعة",
+  "recorderSaveAndExit": "حفظ وخروج",
+  "recorderStudioTitle": "استوديو التسجيل",
+  "recorderMyRecordings": "تسجيلاتي ({count})",
+  "@recorderMyRecordings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recorderAutoSaveNote": "تُحفظ تلقائياً في: Music/Thalab Recordings",
+  "recorderEmpty": "لا توجد تسجيلات بعد — اضغط الميكروفون للبدء",
+  "recorderPausedBadge": "⏸ متوقف مؤقتاً",
+  "recorderRecordingBadge": "● جاري التسجيل",
+  "recorderReadyBadge": "جاهز للتسجيل (AAC / M4A)",
+  "recorderCancelDeleteTooltip": "إلغاء وحذف",
+  "recorderResumeTooltip": "استئناف",
+  "recorderPauseTooltip": "إيقاف مؤقت",
+  "recorderBookmarkTooltip": "علامة مرجعية",
+  "recorderBackgroundNote": "يستمر التسجيل لو خرجت من التطبيق، وتقدر تتحكم فيه من الإشعار.",
+  "recorderPreviewPlayPause": "تشغيل أو إيقاف المعاينة",
+  "recorderDetailsAction": "تفاصيل",
+  "musicTotalDurationHM": "{hours} س {minutes} د",
+  "@musicTotalDurationHM": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "musicTotalDurationM": "{minutes} د",
+  "@musicTotalDurationM": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "musicTracksCount": "{count, plural, =0{فارغة} =1{مقطع واحد} =2{مقطعان} few{{count} مقاطع} many{{count} مقطعاً} other{{count} مقطعاً}}",
+  "@musicTracksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicFolderAudioFiles": "ملفات صوتية",
+  "musicFallbackTrackTitle": "ملف صوتي",
+  "musicRecordingsSubtitle": "تسجيلات الثعلب",
+  "musicExtractedSubtitle": "مستخرج من فيديو",
+  "musicResumeFrom": "نكمل من {time}",
+  "@musicResumeFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlayFailedTitle": "تعذر تشغيل \"{title}\"",
+  "@musicPlayFailedTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicSleepTrackEndStopped": "انتهى المقطع — تم إيقاف التشغيل بحسب المؤقّت",
+  "musicWillPlayNext": "سيُشغَّل بعد المقطع الحالي",
+  "musicAddedToQueueEnd": "أُضيف إلى نهاية الطابور",
+  "musicSleepTimerDone": "انتهى المؤقّت — تم إيقاف التشغيل بهدوء",
+  "musicSleepTimerActivated": "تم تفعيل \"{label}\" ({minutes} دقيقة)",
+  "@musicSleepTimerActivated": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "musicSleepWillStopAtEnd": "سيتوقف التشغيل عند نهاية المقطع الحالي",
+  "unitCategoryArea": "المساحة",
+  "unitCategoryLength": "الطول",
+  "unitCategoryWeight": "الوزن",
+  "unitCategoryVolume": "الحجم",
+  "unitCategorySpeed": "السرعة",
+  "unitCategoryTime": "الوقت",
+  "unitCategoryData": "البيانات",
+  "unitCategoryAngles": "الزوايا",
+  "unitCategoryTemperature": "الحرارة",
+  "unitNameSqm": "متر مربع",
+  "unitNameFeddan": "فدان",
+  "unitNameQirat": "قيراط",
+  "unitNameSahm": "سهم",
+  "unitNameSqQasaba": "قصبة مربعة",
+  "unitNameHectare": "هكتار",
+  "unitNameSqKm": "كيلومتر مربع",
+  "unitNameSqFt": "قدم مربع",
+  "unitNameSqYd": "ياردة مربعة",
+  "unitNameAcre": "أكر (Acre)",
+  "unitNameMeter": "متر",
+  "unitNameKm": "كيلومتر",
+  "unitNameCm": "سنتيمتر",
+  "unitNameMm": "مليمتر",
+  "unitNameQasaba": "قصبة",
+  "unitNameMile": "ميل",
+  "unitNameNauticalMile": "ميل بحري",
+  "unitNameYard": "ياردة",
+  "unitNameFoot": "قدم",
+  "unitNameInch": "بوصة",
+  "unitNameKg": "كيلوجرام",
+  "unitNameGram": "جرام",
+  "unitNameTonne": "طن",
+  "unitNamePound": "رطل (باوند)",
+  "unitNameOunce": "أوقية",
+  "unitNameLiter": "لتر",
+  "unitNameMl": "مليلتر",
+  "unitNameCubicMeter": "متر مكعب",
+  "unitNameGallonUs": "جالون (US)",
+  "unitNameDegree": "درجة",
+  "unitNameGon": "جراد (Gon)",
+  "unitNameRadian": "راديان",
+  "unitNameArcMinute": "دقيقة قوسية",
+  "unitNameArcSecond": "ثانية قوسية",
+  "unitNameKmh": "كيلومتر/ساعة",
+  "unitNameMs": "متر/ثانية",
+  "unitNameMph": "ميل/ساعة",
+  "unitNameKnot": "عقدة (ميل بحري/ساعة)",
+  "unitNameSecond": "ثانية",
+  "unitNameMinute": "دقيقة",
+  "unitNameHour": "ساعة",
+  "unitNameDay": "يوم",
+  "unitNameWeek": "أسبوع",
+  "unitNameByte": "بايت",
+  "unitNameKb": "كيلوبايت (KB)",
+  "unitNameMb": "ميجابايت (MB)",
+  "unitNameGb": "جيجابايت (GB)",
+  "unitNameTb": "تيرابايت (TB)",
+  "unitNameKib": "كيبي بايت (KiB)",
+  "unitNameMib": "ميبي بايت (MiB)",
+  "unitNameGib": "جيبي بايت (GiB)",
+  "unitNameCelsius": "سيلزيوس",
+  "unitNameFahrenheit": "فهرنهايت",
+  "unitNameKelvin": "كلفن",
+  "unitBelowAbsoluteZero": "تحت الصفر المطلق (-273.15° سيلزيوس) لا توجد حرارة",
+  "unitNegativeImpossible": "هذه الكمية لا تكون سالبة",
+  "unitEgyptianSystem": "بالنظام المصري: {breakdown}",
+  "@unitEgyptianSystem": {
+    "placeholders": {
+      "breakdown": {
+        "type": "String"
+      }
+    }
+  },
+  "unitValueLabel": "القيمة",
+  "unitFromLabel": "من",
+  "unitToLabel": "إلى",
+  "unitSwapTooltip": "تبديل الوحدتين",
+  "coordLatRange": "خط العرض يجب أن يكون بين -90 و 90",
+  "coordLonRange": "خط الطول يجب أن يكون بين -180 و 180",
+  "coordMinSecNumeric": "الدقائق والثواني أرقام فقط",
+  "coordMinSecRange": "الدقائق والثواني يجب أن تكون من 0 إلى أقل من 60",
+  "coordDegreeRange": "الدرجات يجب أن تكون بين -180 و 180",
+  "coordFractionalDegree": "درجة كسرية مع دقائق/ثوانٍ تُحسب مرتين؛ اجعل الدرجة صحيحة",
+  "coordSignConflict": "تعارض: إشارة سالبة مع شمال/شرق — اختر واحدًا",
+  "coordHigherPrecision": "بدقة أعلى: {value}°",
+  "@coordHigherPrecision": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "coordDecimalDegrees": "الدرجات العشرية (Decimal Degrees)",
+  "coordKindGeneral": "عام",
+  "coordKindLat": "خط عرض (N/S)",
+  "coordKindLon": "خط طول (E/W)",
+  "coordDegreeField": "درجة °",
+  "coordMinuteField": "دقيقة ′",
+  "coordSecondField": "ثانية ″",
+  "coordNoDirection": "بدون اتجاه",
+  "coordNorthEast": "شمال / شرق",
+  "coordSouthWest": "جنوب / غرب",
+  "coordConvertedTitle": "الإحداثي المحوّل",
+  "coordHint": "الجنوب والغرب سالبان في الصيغة العشرية. التقريب لأقرب 0.01 ثانية.",
+  "agePickHint": "اختر تاريخ ميلادك وسيُحفظ على جهازك للمرات القادمة، ويدخل نسختك الاحتياطية إن صدّرتها بنفسك.",
+  "ageSummary": "عمري {years} سنة و{months} شهر و{days} يوم (إجمالي {totalDays} يوم)",
+  "@ageSummary": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "totalDays": {
+        "type": "int"
+      }
+    }
+  },
+  "ageNowTitle": "عمرك الآن",
+  "ageValue": "{years} سنة  •  {months} شهر  •  {days} يوم",
+  "@ageValue": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ageSub": "إجمالي الأيام: {totalDays}  •  الأسابيع: {weeks}  •  الساعات تقريبًا: {hours}",
+  "@ageSub": {
+    "placeholders": {
+      "totalDays": {
+        "type": "int"
+      },
+      "weeks": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "ageNextBirthday": "عيد ميلادك القادم",
+  "ageBirthdayToday": "اليوم",
+  "ageBirthdayInDays": "بعد {days} يوم",
+  "@ageBirthdayInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ageBornOn": "وُلدت يوم",
+  "ageBirthDate": "تاريخ الميلاد",
+  "ageTapToPick": "اضغط للاختيار",
+  "passwordStrengthWeak": "ضعيفة",
+  "passwordStrengthMedium": "متوسطة",
+  "passwordStrengthStrong": "قوية",
+  "passwordStrengthVeryStrong": "قوية جداً",
+  "passwordStrengthTitle": "قوة كلمة المرور: {strength}  (إنتروبيا ≈ {bits} بت)",
+  "@passwordStrengthTitle": {
+    "placeholders": {
+      "strength": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordStrengthSemantics": "قوة كلمة المرور {strength}، إنتروبيا {bits} بت",
+  "@passwordStrengthSemantics": {
+    "placeholders": {
+      "strength": {
+        "type": "String"
+      },
+      "bits": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordGenerateNew": "توليد جديد",
+  "passwordLengthChars": "{length} حرف",
+  "@passwordLengthChars": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordLengthSemantics": "طول كلمة المرور {length} حرف",
+  "@passwordLengthSemantics": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordLengthLabel": "الطول: {length} حرف",
+  "@passwordLengthLabel": {
+    "placeholders": {
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordUpper": "أحرف كبيرة (A-Z)",
+  "passwordLower": "أحرف صغيرة (a-z)",
+  "passwordNumbers": "أرقام (0-9)",
+  "passwordSymbols": "رموز خاصة (!@#$)",
+  "passwordExcludeAmbiguous": "استبعاد الأحرف المتشابهة (O 0 l 1 I)",
+  "textSecondsShort": "{seconds} ث",
+  "@textSecondsShort": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "textMinutesShort": "{minutes} د",
+  "@textMinutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "textMinutesSecondsShort": "{minutes} د {seconds} ث",
+  "@textMinutesSecondsShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "textSummary": "الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}",
+  "@textSummary": {
+    "placeholders": {
+      "words": {
+        "type": "int"
+      },
+      "chars": {
+        "type": "int"
+      },
+      "charsNoSpace": {
+        "type": "int"
+      },
+      "sentences": {
+        "type": "int"
+      },
+      "paragraphs": {
+        "type": "int"
+      },
+      "readTime": {
+        "type": "String"
+      }
+    }
+  },
+  "textInputLabel": "النص",
+  "textInputHint": "اكتب أو الصق النص هنا...",
+  "textPaste": "لصق",
+  "textClear": "مسح",
+  "textStatWords": "الكلمات",
+  "textStatChars": "الأحرف",
+  "textStatNoSpaces": "بدون مسافات",
+  "textStatSentences": "الجمل",
+  "textStatParagraphs": "الفقرات",
+  "textStatLines": "الأسطر",
+  "textStatReadingTime": "زمن القراءة",
+  "textStatSpeakingTime": "زمن الإلقاء",
+  "textTimesHint": "زمنا القراءة والإلقاء تقريبيان (180 و130 كلمة/دقيقة)، والأحرف تُعدّ بنقاط يونيكود فلا تتضاعف الرموز التعبيرية.",
+  "percentValue": "{value}٪",
+  "@percentValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "notifHijriPersonalTimingWeek": "بعد أسبوع",
+  "notifHijriPersonalTitle": "مناسبتك: {label}",
+  "@notifHijriPersonalTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "notifHijriPersonalBody": "تذكير من تقويمك الهجري الشخصي يا {name} — {timing}.",
+  "@notifHijriPersonalBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "timing": {
+        "type": "String"
+      }
+    }
+  }
 }

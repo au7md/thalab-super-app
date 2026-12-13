@@ -592,7 +592,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         children: [
           Expanded(
             child: Text(
-              '${l10n.musicSummaryTracks(tracks.length)}${secs > 0 ? ' • ${fmtTotalArabic(secs)}' : ''}',
+              '${l10n.musicSummaryTracks(tracks.length)}${secs > 0 ? ' • ${fmtTotalLocalized(l10n, secs)}' : ''}',
               style: TextStyle(
                   color: thalabMuted(context),
                   fontSize: 12,
@@ -793,7 +793,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                         color: Colors.white.withValues(alpha: 0.22),
                         borderRadius: BorderRadius.circular(10)),
                     child: Text(
-                      '${tracksCountAr(list.length)}${secs > 0 ? ' • ${fmtTotalArabic(secs)}' : ''}',
+                      '${tracksCountLocalized(l10n, list.length)}${secs > 0 ? ' • ${fmtTotalLocalized(l10n, secs)}' : ''}',
                       style: const TextStyle(
                           color: Colors.white,
                           fontSize: 10.5,
@@ -946,7 +946,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
             return Semantics(
               button: true,
               label:
-                  '${l.musicPlaylistSemanticsFull(l.musicPlaylistCardSemantics(name), tracksCountAr(list.length))}'
+                  '${l.musicPlaylistSemanticsFull(l.musicPlaylistCardSemantics(name), tracksCountLocalized(l, list.length))}'
                   '${unavailable > 0 ? l.musicPlaylistSemanticsUnavailable(l.musicPlaylistUnavailable(unavailable)) : ''}',
               child: PressableScale(
                 onTap: () => setState(() => _playlist = name),
@@ -984,7 +984,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                                     fontSize: 14.5)),
                             const SizedBox(height: 2),
                             Text(
-                                '${tracksCountAr(list.length)}${secs > 0 ? ' • ${fmtTotalArabic(secs)}' : ''}'
+                                '${tracksCountLocalized(l, list.length)}${secs > 0 ? ' • ${fmtTotalLocalized(l, secs)}' : ''}'
                                 '${unavailable > 0 ? ' • ${l.musicPlaylistUnavailable(unavailable)}' : ''}',
                                 style: TextStyle(
                                     fontSize: 12, color: thalabMuted(context))),

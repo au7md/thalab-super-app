@@ -9051,4 +9051,807 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hifzVerseAction => 'احفظ هذا المقطع';
+
+  @override
+  String get moreToolHijriPersonalTitle => 'تقويمي الهجري';
+
+  @override
+  String get moreToolHijriPersonalSubtitle =>
+      'مناسباتك الشخصية بالتاريخ الهجري تتكرر كل سنة';
+
+  @override
+  String get rafiqHomeTileHijriPersonal => 'مناسباتي الهجرية';
+
+  @override
+  String get rafiqHomeHijriPersonalNone => 'أضف أول مناسبة';
+
+  @override
+  String get hijriPersonalTitle => 'تقويمي الهجري الشخصي';
+
+  @override
+  String get hijriPersonalSubtitle =>
+      'مناسباتك بالتاريخ الهجري على تقويم أم القرى، تتكرر كل سنة.';
+
+  @override
+  String get hijriPersonalEmptyTitle => 'لا مناسبات شخصية بعد';
+
+  @override
+  String get hijriPersonalEmptySubtitle =>
+      'أضف ميلادًا أو زواجًا أو ذكرى بتاريخها الهجري، وستظهر هنا بعدّاد لأقرب وقوع.';
+
+  @override
+  String get hijriPersonalAdd => 'أضف مناسبة';
+
+  @override
+  String get hijriPersonalEdit => 'تعديل المناسبة';
+
+  @override
+  String get hijriPersonalName => 'اسم المناسبة';
+
+  @override
+  String get hijriPersonalNameHint => 'مثال: ميلاد أمي';
+
+  @override
+  String get hijriPersonalDay => 'اليوم';
+
+  @override
+  String get hijriPersonalMonth => 'الشهر';
+
+  @override
+  String get hijriPersonalOriginYear => 'سنة المناسبة الأصلية (اختياري)';
+
+  @override
+  String get hijriPersonalRemind => 'التذكير قبلها';
+
+  @override
+  String get hijriPersonalRemindSameDay => 'في يومها';
+
+  @override
+  String get hijriPersonalRemindOneDay => 'قبلها بيوم';
+
+  @override
+  String get hijriPersonalRemindWeek => 'قبلها بأسبوع';
+
+  @override
+  String get hijriPersonalInvalid => 'أدخل اسمًا ويومًا من 1 إلى 30.';
+
+  @override
+  String get hijriPersonalSaved => 'حُفظت المناسبة.';
+
+  @override
+  String get hijriPersonalDeleted => 'حُذفت المناسبة.';
+
+  @override
+  String get hijriPersonalDelete => 'حذف المناسبة';
+
+  @override
+  String get hijriPersonalDeleteConfirm =>
+      'تُحذف هذه المناسبة من تقويمك الشخصي؟';
+
+  @override
+  String get hijriPersonalToday => 'اليوم';
+
+  @override
+  String get hijriPersonalTomorrow => 'غدًا';
+
+  @override
+  String hijriPersonalInDays(int days) {
+    return 'بعد $days يوم';
+  }
+
+  @override
+  String hijriPersonalDateLabel(int day, String month, int year) {
+    return '$day $month $yearهـ';
+  }
+
+  @override
+  String hijriPersonalTurning(int years) {
+    return 'يكمل $years سنة هجرية';
+  }
+
+  @override
+  String get hijriPersonalClamped =>
+      'هذا الشهر 29 يومًا هذه السنة، فتقع في آخره.';
+
+  @override
+  String get hijriPersonalMoonNote =>
+      'التواريخ على تقويم أم القرى وقد تختلف يومًا عن رؤية الهلال في بلدك؛ تعديل فرق الهلال في شاشة التقويم يسري هنا أيضًا.';
+
+  @override
+  String get hijriPersonalSaveFromConverter => 'احفظ هذا التاريخ كمناسبة شخصية';
+
+  @override
+  String get hijriMonthNames =>
+      'محرم,صفر,ربيع الأول,ربيع الآخر,جمادى الأولى,جمادى الآخرة,رجب,شعبان,رمضان,شوال,ذو القعدة,ذو الحجة';
+
+  @override
+  String get moreToolCollageTitle => 'لوحاتي';
+
+  @override
+  String get moreToolCollageSubtitle =>
+      'حدّد 2 إلى 9 صور في المعرض واجمعها في لوحة واحدة';
+
+  @override
+  String get collageTitle => 'لوحاتي';
+
+  @override
+  String get collageAction => 'اجمع في لوحة';
+
+  @override
+  String collageCount(int count) {
+    return '$count صور';
+  }
+
+  @override
+  String get collageLayout => 'الشبكة';
+
+  @override
+  String get collageGap => 'المسافة بين الصور';
+
+  @override
+  String get collageRadius => 'استدارة الزوايا';
+
+  @override
+  String get collageBackground => 'لون الخلفية';
+
+  @override
+  String get collageSave => 'احفظ اللوحة في المعرض';
+
+  @override
+  String get collageSaved =>
+      'حُفظت اللوحة صورةً جديدة في المعرض، والأصول كما هي.';
+
+  @override
+  String collageSavedPartial(int count) {
+    return 'حُفظت اللوحة، لكن $count صورة لم تُقرأ فبقيت خليتها فارغة.';
+  }
+
+  @override
+  String get collageSaveFailed => 'تعذّر حفظ اللوحة. حاول مرة أخرى.';
+
+  @override
+  String get collageHonestyNote =>
+      'تُحفظ اللوحة بإعادة ترميز كاملة بلا بيانات موقع أو EXIF، والأصول لا تُمسّ.';
+
+  @override
+  String get collagePickHint => 'حدّد من صورتين إلى 9 صور أولًا.';
+
+  @override
+  String get recorderQualitySaver => 'موفّرة';
+
+  @override
+  String get recorderQualityHigh => 'عالية';
+
+  @override
+  String get recorderQualityExcellent => 'ممتازة';
+
+  @override
+  String get recorderMicPermission => 'نحتاج صلاحية الميكروفون لبدء التسجيل';
+
+  @override
+  String get recorderSettingsAction => 'الإعدادات';
+
+  @override
+  String recorderStartFailed(String error) {
+    return 'تعذر بدء التسجيل: $error';
+  }
+
+  @override
+  String get recorderSavedToMusic =>
+      'تم حفظ التسجيل في Music/Thalab Recordings ✓';
+
+  @override
+  String get recorderSaveFailed => 'تعذر حفظ التسجيل';
+
+  @override
+  String get recorderCancelTitle => 'إلغاء التسجيل؟';
+
+  @override
+  String get recorderCancelBody => 'سيُحذف التسجيل الحالي ولا يمكن استرجاعه.';
+
+  @override
+  String get recorderKeepRecording => 'متابعة التسجيل';
+
+  @override
+  String get recorderSavedCheck => 'تم حفظ التسجيل ✓';
+
+  @override
+  String get recorderPlayFailed => 'تعذر تشغيل هذا التسجيل';
+
+  @override
+  String get recorderRenameTitle => 'إعادة تسمية التسجيل';
+
+  @override
+  String get recorderDeleteTitle => 'حذف التسجيل؟';
+
+  @override
+  String get recorderDeleted => 'تم الحذف';
+
+  @override
+  String get recorderDeleteFailed => 'لم يتم الحذف';
+
+  @override
+  String get recorderInfoDate => 'التاريخ';
+
+  @override
+  String get recorderInProgressTitle => 'التسجيل جارٍ';
+
+  @override
+  String get recorderSaveBeforeExit => 'تريد حفظ التسجيل قبل الخروج؟';
+
+  @override
+  String get recorderContinue => 'متابعة';
+
+  @override
+  String get recorderSaveAndExit => 'حفظ وخروج';
+
+  @override
+  String get recorderStudioTitle => 'استوديو التسجيل';
+
+  @override
+  String recorderMyRecordings(int count) {
+    return 'تسجيلاتي ($count)';
+  }
+
+  @override
+  String get recorderAutoSaveNote =>
+      'تُحفظ تلقائياً في: Music/Thalab Recordings';
+
+  @override
+  String get recorderEmpty => 'لا توجد تسجيلات بعد — اضغط الميكروفون للبدء';
+
+  @override
+  String get recorderPausedBadge => '⏸ متوقف مؤقتاً';
+
+  @override
+  String get recorderRecordingBadge => '● جاري التسجيل';
+
+  @override
+  String get recorderReadyBadge => 'جاهز للتسجيل (AAC / M4A)';
+
+  @override
+  String get recorderCancelDeleteTooltip => 'إلغاء وحذف';
+
+  @override
+  String get recorderResumeTooltip => 'استئناف';
+
+  @override
+  String get recorderPauseTooltip => 'إيقاف مؤقت';
+
+  @override
+  String get recorderBookmarkTooltip => 'علامة مرجعية';
+
+  @override
+  String get recorderBackgroundNote =>
+      'يستمر التسجيل لو خرجت من التطبيق، وتقدر تتحكم فيه من الإشعار.';
+
+  @override
+  String get recorderPreviewPlayPause => 'تشغيل أو إيقاف المعاينة';
+
+  @override
+  String get recorderDetailsAction => 'تفاصيل';
+
+  @override
+  String musicTotalDurationHM(int hours, int minutes) {
+    return '$hours س $minutes د';
+  }
+
+  @override
+  String musicTotalDurationM(int minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String musicTracksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطعاً',
+      many: '$count مقطعاً',
+      few: '$count مقاطع',
+      two: 'مقطعان',
+      one: 'مقطع واحد',
+      zero: 'فارغة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get musicFolderAudioFiles => 'ملفات صوتية';
+
+  @override
+  String get musicFallbackTrackTitle => 'ملف صوتي';
+
+  @override
+  String get musicRecordingsSubtitle => 'تسجيلات الثعلب';
+
+  @override
+  String get musicExtractedSubtitle => 'مستخرج من فيديو';
+
+  @override
+  String musicResumeFrom(String time) {
+    return 'نكمل من $time';
+  }
+
+  @override
+  String musicPlayFailedTitle(String title) {
+    return 'تعذر تشغيل \"$title\"';
+  }
+
+  @override
+  String get musicSleepTrackEndStopped =>
+      'انتهى المقطع — تم إيقاف التشغيل بحسب المؤقّت';
+
+  @override
+  String get musicWillPlayNext => 'سيُشغَّل بعد المقطع الحالي';
+
+  @override
+  String get musicAddedToQueueEnd => 'أُضيف إلى نهاية الطابور';
+
+  @override
+  String get musicSleepTimerDone => 'انتهى المؤقّت — تم إيقاف التشغيل بهدوء';
+
+  @override
+  String musicSleepTimerActivated(String label, int minutes) {
+    return 'تم تفعيل \"$label\" ($minutes دقيقة)';
+  }
+
+  @override
+  String get musicSleepWillStopAtEnd =>
+      'سيتوقف التشغيل عند نهاية المقطع الحالي';
+
+  @override
+  String get unitCategoryArea => 'المساحة';
+
+  @override
+  String get unitCategoryLength => 'الطول';
+
+  @override
+  String get unitCategoryWeight => 'الوزن';
+
+  @override
+  String get unitCategoryVolume => 'الحجم';
+
+  @override
+  String get unitCategorySpeed => 'السرعة';
+
+  @override
+  String get unitCategoryTime => 'الوقت';
+
+  @override
+  String get unitCategoryData => 'البيانات';
+
+  @override
+  String get unitCategoryAngles => 'الزوايا';
+
+  @override
+  String get unitCategoryTemperature => 'الحرارة';
+
+  @override
+  String get unitNameSqm => 'متر مربع';
+
+  @override
+  String get unitNameFeddan => 'فدان';
+
+  @override
+  String get unitNameQirat => 'قيراط';
+
+  @override
+  String get unitNameSahm => 'سهم';
+
+  @override
+  String get unitNameSqQasaba => 'قصبة مربعة';
+
+  @override
+  String get unitNameHectare => 'هكتار';
+
+  @override
+  String get unitNameSqKm => 'كيلومتر مربع';
+
+  @override
+  String get unitNameSqFt => 'قدم مربع';
+
+  @override
+  String get unitNameSqYd => 'ياردة مربعة';
+
+  @override
+  String get unitNameAcre => 'أكر (Acre)';
+
+  @override
+  String get unitNameMeter => 'متر';
+
+  @override
+  String get unitNameKm => 'كيلومتر';
+
+  @override
+  String get unitNameCm => 'سنتيمتر';
+
+  @override
+  String get unitNameMm => 'مليمتر';
+
+  @override
+  String get unitNameQasaba => 'قصبة';
+
+  @override
+  String get unitNameMile => 'ميل';
+
+  @override
+  String get unitNameNauticalMile => 'ميل بحري';
+
+  @override
+  String get unitNameYard => 'ياردة';
+
+  @override
+  String get unitNameFoot => 'قدم';
+
+  @override
+  String get unitNameInch => 'بوصة';
+
+  @override
+  String get unitNameKg => 'كيلوجرام';
+
+  @override
+  String get unitNameGram => 'جرام';
+
+  @override
+  String get unitNameTonne => 'طن';
+
+  @override
+  String get unitNamePound => 'رطل (باوند)';
+
+  @override
+  String get unitNameOunce => 'أوقية';
+
+  @override
+  String get unitNameLiter => 'لتر';
+
+  @override
+  String get unitNameMl => 'مليلتر';
+
+  @override
+  String get unitNameCubicMeter => 'متر مكعب';
+
+  @override
+  String get unitNameGallonUs => 'جالون (US)';
+
+  @override
+  String get unitNameDegree => 'درجة';
+
+  @override
+  String get unitNameGon => 'جراد (Gon)';
+
+  @override
+  String get unitNameRadian => 'راديان';
+
+  @override
+  String get unitNameArcMinute => 'دقيقة قوسية';
+
+  @override
+  String get unitNameArcSecond => 'ثانية قوسية';
+
+  @override
+  String get unitNameKmh => 'كيلومتر/ساعة';
+
+  @override
+  String get unitNameMs => 'متر/ثانية';
+
+  @override
+  String get unitNameMph => 'ميل/ساعة';
+
+  @override
+  String get unitNameKnot => 'عقدة (ميل بحري/ساعة)';
+
+  @override
+  String get unitNameSecond => 'ثانية';
+
+  @override
+  String get unitNameMinute => 'دقيقة';
+
+  @override
+  String get unitNameHour => 'ساعة';
+
+  @override
+  String get unitNameDay => 'يوم';
+
+  @override
+  String get unitNameWeek => 'أسبوع';
+
+  @override
+  String get unitNameByte => 'بايت';
+
+  @override
+  String get unitNameKb => 'كيلوبايت (KB)';
+
+  @override
+  String get unitNameMb => 'ميجابايت (MB)';
+
+  @override
+  String get unitNameGb => 'جيجابايت (GB)';
+
+  @override
+  String get unitNameTb => 'تيرابايت (TB)';
+
+  @override
+  String get unitNameKib => 'كيبي بايت (KiB)';
+
+  @override
+  String get unitNameMib => 'ميبي بايت (MiB)';
+
+  @override
+  String get unitNameGib => 'جيبي بايت (GiB)';
+
+  @override
+  String get unitNameCelsius => 'سيلزيوس';
+
+  @override
+  String get unitNameFahrenheit => 'فهرنهايت';
+
+  @override
+  String get unitNameKelvin => 'كلفن';
+
+  @override
+  String get unitBelowAbsoluteZero =>
+      'تحت الصفر المطلق (-273.15° سيلزيوس) لا توجد حرارة';
+
+  @override
+  String get unitNegativeImpossible => 'هذه الكمية لا تكون سالبة';
+
+  @override
+  String unitEgyptianSystem(String breakdown) {
+    return 'بالنظام المصري: $breakdown';
+  }
+
+  @override
+  String get unitValueLabel => 'القيمة';
+
+  @override
+  String get unitFromLabel => 'من';
+
+  @override
+  String get unitToLabel => 'إلى';
+
+  @override
+  String get unitSwapTooltip => 'تبديل الوحدتين';
+
+  @override
+  String get coordLatRange => 'خط العرض يجب أن يكون بين -90 و 90';
+
+  @override
+  String get coordLonRange => 'خط الطول يجب أن يكون بين -180 و 180';
+
+  @override
+  String get coordMinSecNumeric => 'الدقائق والثواني أرقام فقط';
+
+  @override
+  String get coordMinSecRange =>
+      'الدقائق والثواني يجب أن تكون من 0 إلى أقل من 60';
+
+  @override
+  String get coordDegreeRange => 'الدرجات يجب أن تكون بين -180 و 180';
+
+  @override
+  String get coordFractionalDegree =>
+      'درجة كسرية مع دقائق/ثوانٍ تُحسب مرتين؛ اجعل الدرجة صحيحة';
+
+  @override
+  String get coordSignConflict =>
+      'تعارض: إشارة سالبة مع شمال/شرق — اختر واحدًا';
+
+  @override
+  String coordHigherPrecision(String value) {
+    return 'بدقة أعلى: $value°';
+  }
+
+  @override
+  String get coordDecimalDegrees => 'الدرجات العشرية (Decimal Degrees)';
+
+  @override
+  String get coordKindGeneral => 'عام';
+
+  @override
+  String get coordKindLat => 'خط عرض (N/S)';
+
+  @override
+  String get coordKindLon => 'خط طول (E/W)';
+
+  @override
+  String get coordDegreeField => 'درجة °';
+
+  @override
+  String get coordMinuteField => 'دقيقة ′';
+
+  @override
+  String get coordSecondField => 'ثانية ″';
+
+  @override
+  String get coordNoDirection => 'بدون اتجاه';
+
+  @override
+  String get coordNorthEast => 'شمال / شرق';
+
+  @override
+  String get coordSouthWest => 'جنوب / غرب';
+
+  @override
+  String get coordConvertedTitle => 'الإحداثي المحوّل';
+
+  @override
+  String get coordHint =>
+      'الجنوب والغرب سالبان في الصيغة العشرية. التقريب لأقرب 0.01 ثانية.';
+
+  @override
+  String get agePickHint =>
+      'اختر تاريخ ميلادك وسيُحفظ على جهازك للمرات القادمة، ويدخل نسختك الاحتياطية إن صدّرتها بنفسك.';
+
+  @override
+  String ageSummary(int years, int months, int days, int totalDays) {
+    return 'عمري $years سنة و$months شهر و$days يوم (إجمالي $totalDays يوم)';
+  }
+
+  @override
+  String get ageNowTitle => 'عمرك الآن';
+
+  @override
+  String ageValue(int years, int months, int days) {
+    return '$years سنة  •  $months شهر  •  $days يوم';
+  }
+
+  @override
+  String ageSub(int totalDays, int weeks, int hours) {
+    return 'إجمالي الأيام: $totalDays  •  الأسابيع: $weeks  •  الساعات تقريبًا: $hours';
+  }
+
+  @override
+  String get ageNextBirthday => 'عيد ميلادك القادم';
+
+  @override
+  String get ageBirthdayToday => 'اليوم';
+
+  @override
+  String ageBirthdayInDays(int days) {
+    return 'بعد $days يوم';
+  }
+
+  @override
+  String get ageBornOn => 'وُلدت يوم';
+
+  @override
+  String get ageBirthDate => 'تاريخ الميلاد';
+
+  @override
+  String get ageTapToPick => 'اضغط للاختيار';
+
+  @override
+  String get passwordStrengthWeak => 'ضعيفة';
+
+  @override
+  String get passwordStrengthMedium => 'متوسطة';
+
+  @override
+  String get passwordStrengthStrong => 'قوية';
+
+  @override
+  String get passwordStrengthVeryStrong => 'قوية جداً';
+
+  @override
+  String passwordStrengthTitle(String strength, int bits) {
+    return 'قوة كلمة المرور: $strength  (إنتروبيا ≈ $bits بت)';
+  }
+
+  @override
+  String passwordStrengthSemantics(String strength, int bits) {
+    return 'قوة كلمة المرور $strength، إنتروبيا $bits بت';
+  }
+
+  @override
+  String get passwordGenerateNew => 'توليد جديد';
+
+  @override
+  String passwordLengthChars(int length) {
+    return '$length حرف';
+  }
+
+  @override
+  String passwordLengthSemantics(int length) {
+    return 'طول كلمة المرور $length حرف';
+  }
+
+  @override
+  String passwordLengthLabel(int length) {
+    return 'الطول: $length حرف';
+  }
+
+  @override
+  String get passwordUpper => 'أحرف كبيرة (A-Z)';
+
+  @override
+  String get passwordLower => 'أحرف صغيرة (a-z)';
+
+  @override
+  String get passwordNumbers => 'أرقام (0-9)';
+
+  @override
+  String get passwordSymbols => 'رموز خاصة (!@#\$)';
+
+  @override
+  String get passwordExcludeAmbiguous => 'استبعاد الأحرف المتشابهة (O 0 l 1 I)';
+
+  @override
+  String textSecondsShort(int seconds) {
+    return '$seconds ث';
+  }
+
+  @override
+  String textMinutesShort(int minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String textMinutesSecondsShort(int minutes, int seconds) {
+    return '$minutes د $seconds ث';
+  }
+
+  @override
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime) {
+    return 'الكلمات: $words، الأحرف: $chars (بدون مسافات $charsNoSpace)، الجمل: $sentences، الفقرات: $paragraphs، زمن القراءة تقريبًا $readTime';
+  }
+
+  @override
+  String get textInputLabel => 'النص';
+
+  @override
+  String get textInputHint => 'اكتب أو الصق النص هنا...';
+
+  @override
+  String get textPaste => 'لصق';
+
+  @override
+  String get textClear => 'مسح';
+
+  @override
+  String get textStatWords => 'الكلمات';
+
+  @override
+  String get textStatChars => 'الأحرف';
+
+  @override
+  String get textStatNoSpaces => 'بدون مسافات';
+
+  @override
+  String get textStatSentences => 'الجمل';
+
+  @override
+  String get textStatParagraphs => 'الفقرات';
+
+  @override
+  String get textStatLines => 'الأسطر';
+
+  @override
+  String get textStatReadingTime => 'زمن القراءة';
+
+  @override
+  String get textStatSpeakingTime => 'زمن الإلقاء';
+
+  @override
+  String get textTimesHint =>
+      'زمنا القراءة والإلقاء تقريبيان (180 و130 كلمة/دقيقة)، والأحرف تُعدّ بنقاط يونيكود فلا تتضاعف الرموز التعبيرية.';
+
+  @override
+  String percentValue(String value) {
+    return '$value٪';
+  }
+
+  @override
+  String get notifHijriPersonalTimingWeek => 'بعد أسبوع';
+
+  @override
+  String notifHijriPersonalTitle(String label) {
+    return 'مناسبتك: $label';
+  }
+
+  @override
+  String notifHijriPersonalBody(String name, String timing) {
+    return 'تذكير من تقويمك الهجري الشخصي يا $name — $timing.';
+  }
 }

@@ -15673,6 +15673,1423 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'احفظ هذا المقطع'**
   String get hifzVerseAction;
+
+  /// No description provided for @moreToolHijriPersonalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقويمي الهجري'**
+  String get moreToolHijriPersonalTitle;
+
+  /// No description provided for @moreToolHijriPersonalSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسباتك الشخصية بالتاريخ الهجري تتكرر كل سنة'**
+  String get moreToolHijriPersonalSubtitle;
+
+  /// No description provided for @rafiqHomeTileHijriPersonal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسباتي الهجرية'**
+  String get rafiqHomeTileHijriPersonal;
+
+  /// No description provided for @rafiqHomeHijriPersonalNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أول مناسبة'**
+  String get rafiqHomeHijriPersonalNone;
+
+  /// No description provided for @hijriPersonalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقويمي الهجري الشخصي'**
+  String get hijriPersonalTitle;
+
+  /// No description provided for @hijriPersonalSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسباتك بالتاريخ الهجري على تقويم أم القرى، تتكرر كل سنة.'**
+  String get hijriPersonalSubtitle;
+
+  /// No description provided for @hijriPersonalEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مناسبات شخصية بعد'**
+  String get hijriPersonalEmptyTitle;
+
+  /// No description provided for @hijriPersonalEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ميلادًا أو زواجًا أو ذكرى بتاريخها الهجري، وستظهر هنا بعدّاد لأقرب وقوع.'**
+  String get hijriPersonalEmptySubtitle;
+
+  /// No description provided for @hijriPersonalAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف مناسبة'**
+  String get hijriPersonalAdd;
+
+  /// No description provided for @hijriPersonalEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المناسبة'**
+  String get hijriPersonalEdit;
+
+  /// No description provided for @hijriPersonalName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المناسبة'**
+  String get hijriPersonalName;
+
+  /// No description provided for @hijriPersonalNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: ميلاد أمي'**
+  String get hijriPersonalNameHint;
+
+  /// No description provided for @hijriPersonalDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get hijriPersonalDay;
+
+  /// No description provided for @hijriPersonalMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر'**
+  String get hijriPersonalMonth;
+
+  /// No description provided for @hijriPersonalOriginYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنة المناسبة الأصلية (اختياري)'**
+  String get hijriPersonalOriginYear;
+
+  /// No description provided for @hijriPersonalRemind.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكير قبلها'**
+  String get hijriPersonalRemind;
+
+  /// No description provided for @hijriPersonalRemindSameDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'في يومها'**
+  String get hijriPersonalRemindSameDay;
+
+  /// No description provided for @hijriPersonalRemindOneDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبلها بيوم'**
+  String get hijriPersonalRemindOneDay;
+
+  /// No description provided for @hijriPersonalRemindWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبلها بأسبوع'**
+  String get hijriPersonalRemindWeek;
+
+  /// No description provided for @hijriPersonalInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل اسمًا ويومًا من 1 إلى 30.'**
+  String get hijriPersonalInvalid;
+
+  /// No description provided for @hijriPersonalSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت المناسبة.'**
+  String get hijriPersonalSaved;
+
+  /// No description provided for @hijriPersonalDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذفت المناسبة.'**
+  String get hijriPersonalDeleted;
+
+  /// No description provided for @hijriPersonalDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المناسبة'**
+  String get hijriPersonalDelete;
+
+  /// No description provided for @hijriPersonalDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحذف هذه المناسبة من تقويمك الشخصي؟'**
+  String get hijriPersonalDeleteConfirm;
+
+  /// No description provided for @hijriPersonalToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get hijriPersonalToday;
+
+  /// No description provided for @hijriPersonalTomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'غدًا'**
+  String get hijriPersonalTomorrow;
+
+  /// No description provided for @hijriPersonalInDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد {days} يوم'**
+  String hijriPersonalInDays(int days);
+
+  /// No description provided for @hijriPersonalDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {month} {year}هـ'**
+  String hijriPersonalDateLabel(int day, String month, int year);
+
+  /// No description provided for @hijriPersonalTurning.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكمل {years} سنة هجرية'**
+  String hijriPersonalTurning(int years);
+
+  /// No description provided for @hijriPersonalClamped.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر 29 يومًا هذه السنة، فتقع في آخره.'**
+  String get hijriPersonalClamped;
+
+  /// No description provided for @hijriPersonalMoonNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'التواريخ على تقويم أم القرى وقد تختلف يومًا عن رؤية الهلال في بلدك؛ تعديل فرق الهلال في شاشة التقويم يسري هنا أيضًا.'**
+  String get hijriPersonalMoonNote;
+
+  /// No description provided for @hijriPersonalSaveFromConverter.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ هذا التاريخ كمناسبة شخصية'**
+  String get hijriPersonalSaveFromConverter;
+
+  /// No description provided for @hijriMonthNames.
+  ///
+  /// In ar, this message translates to:
+  /// **'محرم,صفر,ربيع الأول,ربيع الآخر,جمادى الأولى,جمادى الآخرة,رجب,شعبان,رمضان,شوال,ذو القعدة,ذو الحجة'**
+  String get hijriMonthNames;
+
+  /// No description provided for @moreToolCollageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحاتي'**
+  String get moreToolCollageTitle;
+
+  /// No description provided for @moreToolCollageSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد 2 إلى 9 صور في المعرض واجمعها في لوحة واحدة'**
+  String get moreToolCollageSubtitle;
+
+  /// No description provided for @collageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحاتي'**
+  String get collageTitle;
+
+  /// No description provided for @collageAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجمع في لوحة'**
+  String get collageAction;
+
+  /// No description provided for @collageCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صور'**
+  String collageCount(int count);
+
+  /// No description provided for @collageLayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشبكة'**
+  String get collageLayout;
+
+  /// No description provided for @collageGap.
+  ///
+  /// In ar, this message translates to:
+  /// **'المسافة بين الصور'**
+  String get collageGap;
+
+  /// No description provided for @collageRadius.
+  ///
+  /// In ar, this message translates to:
+  /// **'استدارة الزوايا'**
+  String get collageRadius;
+
+  /// No description provided for @collageBackground.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون الخلفية'**
+  String get collageBackground;
+
+  /// No description provided for @collageSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ اللوحة في المعرض'**
+  String get collageSave;
+
+  /// No description provided for @collageSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت اللوحة صورةً جديدة في المعرض، والأصول كما هي.'**
+  String get collageSaved;
+
+  /// No description provided for @collageSavedPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت اللوحة، لكن {count} صورة لم تُقرأ فبقيت خليتها فارغة.'**
+  String collageSavedPartial(int count);
+
+  /// No description provided for @collageSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ اللوحة. حاول مرة أخرى.'**
+  String get collageSaveFailed;
+
+  /// No description provided for @collageHonestyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحفظ اللوحة بإعادة ترميز كاملة بلا بيانات موقع أو EXIF، والأصول لا تُمسّ.'**
+  String get collageHonestyNote;
+
+  /// No description provided for @collagePickHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد من صورتين إلى 9 صور أولًا.'**
+  String get collagePickHint;
+
+  /// No description provided for @recorderQualitySaver.
+  ///
+  /// In ar, this message translates to:
+  /// **'موفّرة'**
+  String get recorderQualitySaver;
+
+  /// No description provided for @recorderQualityHigh.
+  ///
+  /// In ar, this message translates to:
+  /// **'عالية'**
+  String get recorderQualityHigh;
+
+  /// No description provided for @recorderQualityExcellent.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممتازة'**
+  String get recorderQualityExcellent;
+
+  /// No description provided for @recorderMicPermission.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحتاج صلاحية الميكروفون لبدء التسجيل'**
+  String get recorderMicPermission;
+
+  /// No description provided for @recorderSettingsAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get recorderSettingsAction;
+
+  /// No description provided for @recorderStartFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر بدء التسجيل: {error}'**
+  String recorderStartFailed(String error);
+
+  /// No description provided for @recorderSavedToMusic.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ التسجيل في Music/Thalab Recordings ✓'**
+  String get recorderSavedToMusic;
+
+  /// No description provided for @recorderSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر حفظ التسجيل'**
+  String get recorderSaveFailed;
+
+  /// No description provided for @recorderCancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التسجيل؟'**
+  String get recorderCancelTitle;
+
+  /// No description provided for @recorderCancelBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف التسجيل الحالي ولا يمكن استرجاعه.'**
+  String get recorderCancelBody;
+
+  /// No description provided for @recorderKeepRecording.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة التسجيل'**
+  String get recorderKeepRecording;
+
+  /// No description provided for @recorderSavedCheck.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ التسجيل ✓'**
+  String get recorderSavedCheck;
+
+  /// No description provided for @recorderPlayFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تشغيل هذا التسجيل'**
+  String get recorderPlayFailed;
+
+  /// No description provided for @recorderRenameTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تسمية التسجيل'**
+  String get recorderRenameTitle;
+
+  /// No description provided for @recorderDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التسجيل؟'**
+  String get recorderDeleteTitle;
+
+  /// No description provided for @recorderDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحذف'**
+  String get recorderDeleted;
+
+  /// No description provided for @recorderDeleteFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم الحذف'**
+  String get recorderDeleteFailed;
+
+  /// No description provided for @recorderInfoDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get recorderInfoDate;
+
+  /// No description provided for @recorderInProgressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسجيل جارٍ'**
+  String get recorderInProgressTitle;
+
+  /// No description provided for @recorderSaveBeforeExit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تريد حفظ التسجيل قبل الخروج؟'**
+  String get recorderSaveBeforeExit;
+
+  /// No description provided for @recorderContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get recorderContinue;
+
+  /// No description provided for @recorderSaveAndExit.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ وخروج'**
+  String get recorderSaveAndExit;
+
+  /// No description provided for @recorderStudioTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استوديو التسجيل'**
+  String get recorderStudioTitle;
+
+  /// No description provided for @recorderMyRecordings.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيلاتي ({count})'**
+  String recorderMyRecordings(int count);
+
+  /// No description provided for @recorderAutoSaveNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحفظ تلقائياً في: Music/Thalab Recordings'**
+  String get recorderAutoSaveNote;
+
+  /// No description provided for @recorderEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تسجيلات بعد — اضغط الميكروفون للبدء'**
+  String get recorderEmpty;
+
+  /// No description provided for @recorderPausedBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'⏸ متوقف مؤقتاً'**
+  String get recorderPausedBadge;
+
+  /// No description provided for @recorderRecordingBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'● جاري التسجيل'**
+  String get recorderRecordingBadge;
+
+  /// No description provided for @recorderReadyBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز للتسجيل (AAC / M4A)'**
+  String get recorderReadyBadge;
+
+  /// No description provided for @recorderCancelDeleteTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء وحذف'**
+  String get recorderCancelDeleteTooltip;
+
+  /// No description provided for @recorderResumeTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'استئناف'**
+  String get recorderResumeTooltip;
+
+  /// No description provided for @recorderPauseTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get recorderPauseTooltip;
+
+  /// No description provided for @recorderBookmarkTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'علامة مرجعية'**
+  String get recorderBookmarkTooltip;
+
+  /// No description provided for @recorderBackgroundNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يستمر التسجيل لو خرجت من التطبيق، وتقدر تتحكم فيه من الإشعار.'**
+  String get recorderBackgroundNote;
+
+  /// No description provided for @recorderPreviewPlayPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل أو إيقاف المعاينة'**
+  String get recorderPreviewPlayPause;
+
+  /// No description provided for @recorderDetailsAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل'**
+  String get recorderDetailsAction;
+
+  /// No description provided for @musicTotalDurationHM.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} س {minutes} د'**
+  String musicTotalDurationHM(int hours, int minutes);
+
+  /// No description provided for @musicTotalDurationM.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د'**
+  String musicTotalDurationM(int minutes);
+
+  /// No description provided for @musicTracksCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{فارغة} =1{مقطع واحد} =2{مقطعان} few{{count} مقاطع} many{{count} مقطعاً} other{{count} مقطعاً}}'**
+  String musicTracksCount(int count);
+
+  /// No description provided for @musicFolderAudioFiles.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملفات صوتية'**
+  String get musicFolderAudioFiles;
+
+  /// No description provided for @musicFallbackTrackTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف صوتي'**
+  String get musicFallbackTrackTitle;
+
+  /// No description provided for @musicRecordingsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيلات الثعلب'**
+  String get musicRecordingsSubtitle;
+
+  /// No description provided for @musicExtractedSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستخرج من فيديو'**
+  String get musicExtractedSubtitle;
+
+  /// No description provided for @musicResumeFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'نكمل من {time}'**
+  String musicResumeFrom(String time);
+
+  /// No description provided for @musicPlayFailedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تشغيل \"{title}\"'**
+  String musicPlayFailedTitle(String title);
+
+  /// No description provided for @musicSleepTrackEndStopped.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى المقطع — تم إيقاف التشغيل بحسب المؤقّت'**
+  String get musicSleepTrackEndStopped;
+
+  /// No description provided for @musicWillPlayNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُشغَّل بعد المقطع الحالي'**
+  String get musicWillPlayNext;
+
+  /// No description provided for @musicAddedToQueueEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف إلى نهاية الطابور'**
+  String get musicAddedToQueueEnd;
+
+  /// No description provided for @musicSleepTimerDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى المؤقّت — تم إيقاف التشغيل بهدوء'**
+  String get musicSleepTimerDone;
+
+  /// No description provided for @musicSleepTimerActivated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تفعيل \"{label}\" ({minutes} دقيقة)'**
+  String musicSleepTimerActivated(String label, int minutes);
+
+  /// No description provided for @musicSleepWillStopAtEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتوقف التشغيل عند نهاية المقطع الحالي'**
+  String get musicSleepWillStopAtEnd;
+
+  /// No description provided for @unitCategoryArea.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة'**
+  String get unitCategoryArea;
+
+  /// No description provided for @unitCategoryLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطول'**
+  String get unitCategoryLength;
+
+  /// No description provided for @unitCategoryWeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوزن'**
+  String get unitCategoryWeight;
+
+  /// No description provided for @unitCategoryVolume.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم'**
+  String get unitCategoryVolume;
+
+  /// No description provided for @unitCategorySpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'السرعة'**
+  String get unitCategorySpeed;
+
+  /// No description provided for @unitCategoryTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get unitCategoryTime;
+
+  /// No description provided for @unitCategoryData.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات'**
+  String get unitCategoryData;
+
+  /// No description provided for @unitCategoryAngles.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزوايا'**
+  String get unitCategoryAngles;
+
+  /// No description provided for @unitCategoryTemperature.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحرارة'**
+  String get unitCategoryTemperature;
+
+  /// No description provided for @unitNameSqm.
+  ///
+  /// In ar, this message translates to:
+  /// **'متر مربع'**
+  String get unitNameSqm;
+
+  /// No description provided for @unitNameFeddan.
+  ///
+  /// In ar, this message translates to:
+  /// **'فدان'**
+  String get unitNameFeddan;
+
+  /// No description provided for @unitNameQirat.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيراط'**
+  String get unitNameQirat;
+
+  /// No description provided for @unitNameSahm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سهم'**
+  String get unitNameSahm;
+
+  /// No description provided for @unitNameSqQasaba.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصبة مربعة'**
+  String get unitNameSqQasaba;
+
+  /// No description provided for @unitNameHectare.
+  ///
+  /// In ar, this message translates to:
+  /// **'هكتار'**
+  String get unitNameHectare;
+
+  /// No description provided for @unitNameSqKm.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيلومتر مربع'**
+  String get unitNameSqKm;
+
+  /// No description provided for @unitNameSqFt.
+  ///
+  /// In ar, this message translates to:
+  /// **'قدم مربع'**
+  String get unitNameSqFt;
+
+  /// No description provided for @unitNameSqYd.
+  ///
+  /// In ar, this message translates to:
+  /// **'ياردة مربعة'**
+  String get unitNameSqYd;
+
+  /// No description provided for @unitNameAcre.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكر (Acre)'**
+  String get unitNameAcre;
+
+  /// No description provided for @unitNameMeter.
+  ///
+  /// In ar, this message translates to:
+  /// **'متر'**
+  String get unitNameMeter;
+
+  /// No description provided for @unitNameKm.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيلومتر'**
+  String get unitNameKm;
+
+  /// No description provided for @unitNameCm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنتيمتر'**
+  String get unitNameCm;
+
+  /// No description provided for @unitNameMm.
+  ///
+  /// In ar, this message translates to:
+  /// **'مليمتر'**
+  String get unitNameMm;
+
+  /// No description provided for @unitNameQasaba.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصبة'**
+  String get unitNameQasaba;
+
+  /// No description provided for @unitNameMile.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميل'**
+  String get unitNameMile;
+
+  /// No description provided for @unitNameNauticalMile.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميل بحري'**
+  String get unitNameNauticalMile;
+
+  /// No description provided for @unitNameYard.
+  ///
+  /// In ar, this message translates to:
+  /// **'ياردة'**
+  String get unitNameYard;
+
+  /// No description provided for @unitNameFoot.
+  ///
+  /// In ar, this message translates to:
+  /// **'قدم'**
+  String get unitNameFoot;
+
+  /// No description provided for @unitNameInch.
+  ///
+  /// In ar, this message translates to:
+  /// **'بوصة'**
+  String get unitNameInch;
+
+  /// No description provided for @unitNameKg.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيلوجرام'**
+  String get unitNameKg;
+
+  /// No description provided for @unitNameGram.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرام'**
+  String get unitNameGram;
+
+  /// No description provided for @unitNameTonne.
+  ///
+  /// In ar, this message translates to:
+  /// **'طن'**
+  String get unitNameTonne;
+
+  /// No description provided for @unitNamePound.
+  ///
+  /// In ar, this message translates to:
+  /// **'رطل (باوند)'**
+  String get unitNamePound;
+
+  /// No description provided for @unitNameOunce.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقية'**
+  String get unitNameOunce;
+
+  /// No description provided for @unitNameLiter.
+  ///
+  /// In ar, this message translates to:
+  /// **'لتر'**
+  String get unitNameLiter;
+
+  /// No description provided for @unitNameMl.
+  ///
+  /// In ar, this message translates to:
+  /// **'مليلتر'**
+  String get unitNameMl;
+
+  /// No description provided for @unitNameCubicMeter.
+  ///
+  /// In ar, this message translates to:
+  /// **'متر مكعب'**
+  String get unitNameCubicMeter;
+
+  /// No description provided for @unitNameGallonUs.
+  ///
+  /// In ar, this message translates to:
+  /// **'جالون (US)'**
+  String get unitNameGallonUs;
+
+  /// No description provided for @unitNameDegree.
+  ///
+  /// In ar, this message translates to:
+  /// **'درجة'**
+  String get unitNameDegree;
+
+  /// No description provided for @unitNameGon.
+  ///
+  /// In ar, this message translates to:
+  /// **'جراد (Gon)'**
+  String get unitNameGon;
+
+  /// No description provided for @unitNameRadian.
+  ///
+  /// In ar, this message translates to:
+  /// **'راديان'**
+  String get unitNameRadian;
+
+  /// No description provided for @unitNameArcMinute.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقيقة قوسية'**
+  String get unitNameArcMinute;
+
+  /// No description provided for @unitNameArcSecond.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثانية قوسية'**
+  String get unitNameArcSecond;
+
+  /// No description provided for @unitNameKmh.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيلومتر/ساعة'**
+  String get unitNameKmh;
+
+  /// No description provided for @unitNameMs.
+  ///
+  /// In ar, this message translates to:
+  /// **'متر/ثانية'**
+  String get unitNameMs;
+
+  /// No description provided for @unitNameMph.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميل/ساعة'**
+  String get unitNameMph;
+
+  /// No description provided for @unitNameKnot.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقدة (ميل بحري/ساعة)'**
+  String get unitNameKnot;
+
+  /// No description provided for @unitNameSecond.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثانية'**
+  String get unitNameSecond;
+
+  /// No description provided for @unitNameMinute.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقيقة'**
+  String get unitNameMinute;
+
+  /// No description provided for @unitNameHour.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعة'**
+  String get unitNameHour;
+
+  /// No description provided for @unitNameDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم'**
+  String get unitNameDay;
+
+  /// No description provided for @unitNameWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوع'**
+  String get unitNameWeek;
+
+  /// No description provided for @unitNameByte.
+  ///
+  /// In ar, this message translates to:
+  /// **'بايت'**
+  String get unitNameByte;
+
+  /// No description provided for @unitNameKb.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيلوبايت (KB)'**
+  String get unitNameKb;
+
+  /// No description provided for @unitNameMb.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميجابايت (MB)'**
+  String get unitNameMb;
+
+  /// No description provided for @unitNameGb.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيجابايت (GB)'**
+  String get unitNameGb;
+
+  /// No description provided for @unitNameTb.
+  ///
+  /// In ar, this message translates to:
+  /// **'تيرابايت (TB)'**
+  String get unitNameTb;
+
+  /// No description provided for @unitNameKib.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيبي بايت (KiB)'**
+  String get unitNameKib;
+
+  /// No description provided for @unitNameMib.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميبي بايت (MiB)'**
+  String get unitNameMib;
+
+  /// No description provided for @unitNameGib.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيبي بايت (GiB)'**
+  String get unitNameGib;
+
+  /// No description provided for @unitNameCelsius.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيلزيوس'**
+  String get unitNameCelsius;
+
+  /// No description provided for @unitNameFahrenheit.
+  ///
+  /// In ar, this message translates to:
+  /// **'فهرنهايت'**
+  String get unitNameFahrenheit;
+
+  /// No description provided for @unitNameKelvin.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلفن'**
+  String get unitNameKelvin;
+
+  /// No description provided for @unitBelowAbsoluteZero.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحت الصفر المطلق (-273.15° سيلزيوس) لا توجد حرارة'**
+  String get unitBelowAbsoluteZero;
+
+  /// No description provided for @unitNegativeImpossible.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الكمية لا تكون سالبة'**
+  String get unitNegativeImpossible;
+
+  /// No description provided for @unitEgyptianSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالنظام المصري: {breakdown}'**
+  String unitEgyptianSystem(String breakdown);
+
+  /// No description provided for @unitValueLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيمة'**
+  String get unitValueLabel;
+
+  /// No description provided for @unitFromLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'من'**
+  String get unitFromLabel;
+
+  /// No description provided for @unitToLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى'**
+  String get unitToLabel;
+
+  /// No description provided for @unitSwapTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل الوحدتين'**
+  String get unitSwapTooltip;
+
+  /// No description provided for @coordLatRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط العرض يجب أن يكون بين -90 و 90'**
+  String get coordLatRange;
+
+  /// No description provided for @coordLonRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط الطول يجب أن يكون بين -180 و 180'**
+  String get coordLonRange;
+
+  /// No description provided for @coordMinSecNumeric.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدقائق والثواني أرقام فقط'**
+  String get coordMinSecNumeric;
+
+  /// No description provided for @coordMinSecRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدقائق والثواني يجب أن تكون من 0 إلى أقل من 60'**
+  String get coordMinSecRange;
+
+  /// No description provided for @coordDegreeRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرجات يجب أن تكون بين -180 و 180'**
+  String get coordDegreeRange;
+
+  /// No description provided for @coordFractionalDegree.
+  ///
+  /// In ar, this message translates to:
+  /// **'درجة كسرية مع دقائق/ثوانٍ تُحسب مرتين؛ اجعل الدرجة صحيحة'**
+  String get coordFractionalDegree;
+
+  /// No description provided for @coordSignConflict.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعارض: إشارة سالبة مع شمال/شرق — اختر واحدًا'**
+  String get coordSignConflict;
+
+  /// No description provided for @coordHigherPrecision.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدقة أعلى: {value}°'**
+  String coordHigherPrecision(String value);
+
+  /// No description provided for @coordDecimalDegrees.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرجات العشرية (Decimal Degrees)'**
+  String get coordDecimalDegrees;
+
+  /// No description provided for @coordKindGeneral.
+  ///
+  /// In ar, this message translates to:
+  /// **'عام'**
+  String get coordKindGeneral;
+
+  /// No description provided for @coordKindLat.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط عرض (N/S)'**
+  String get coordKindLat;
+
+  /// No description provided for @coordKindLon.
+  ///
+  /// In ar, this message translates to:
+  /// **'خط طول (E/W)'**
+  String get coordKindLon;
+
+  /// No description provided for @coordDegreeField.
+  ///
+  /// In ar, this message translates to:
+  /// **'درجة °'**
+  String get coordDegreeField;
+
+  /// No description provided for @coordMinuteField.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقيقة ′'**
+  String get coordMinuteField;
+
+  /// No description provided for @coordSecondField.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثانية ″'**
+  String get coordSecondField;
+
+  /// No description provided for @coordNoDirection.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون اتجاه'**
+  String get coordNoDirection;
+
+  /// No description provided for @coordNorthEast.
+  ///
+  /// In ar, this message translates to:
+  /// **'شمال / شرق'**
+  String get coordNorthEast;
+
+  /// No description provided for @coordSouthWest.
+  ///
+  /// In ar, this message translates to:
+  /// **'جنوب / غرب'**
+  String get coordSouthWest;
+
+  /// No description provided for @coordConvertedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإحداثي المحوّل'**
+  String get coordConvertedTitle;
+
+  /// No description provided for @coordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنوب والغرب سالبان في الصيغة العشرية. التقريب لأقرب 0.01 ثانية.'**
+  String get coordHint;
+
+  /// No description provided for @agePickHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر تاريخ ميلادك وسيُحفظ على جهازك للمرات القادمة، ويدخل نسختك الاحتياطية إن صدّرتها بنفسك.'**
+  String get agePickHint;
+
+  /// No description provided for @ageSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمري {years} سنة و{months} شهر و{days} يوم (إجمالي {totalDays} يوم)'**
+  String ageSummary(int years, int months, int days, int totalDays);
+
+  /// No description provided for @ageNowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمرك الآن'**
+  String get ageNowTitle;
+
+  /// No description provided for @ageValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{years} سنة  •  {months} شهر  •  {days} يوم'**
+  String ageValue(int years, int months, int days);
+
+  /// No description provided for @ageSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الأيام: {totalDays}  •  الأسابيع: {weeks}  •  الساعات تقريبًا: {hours}'**
+  String ageSub(int totalDays, int weeks, int hours);
+
+  /// No description provided for @ageNextBirthday.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد ميلادك القادم'**
+  String get ageNextBirthday;
+
+  /// No description provided for @ageBirthdayToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get ageBirthdayToday;
+
+  /// No description provided for @ageBirthdayInDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد {days} يوم'**
+  String ageBirthdayInDays(int days);
+
+  /// No description provided for @ageBornOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'وُلدت يوم'**
+  String get ageBornOn;
+
+  /// No description provided for @ageBirthDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد'**
+  String get ageBirthDate;
+
+  /// No description provided for @ageTapToPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للاختيار'**
+  String get ageTapToPick;
+
+  /// No description provided for @passwordStrengthWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضعيفة'**
+  String get passwordStrengthWeak;
+
+  /// No description provided for @passwordStrengthMedium.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسطة'**
+  String get passwordStrengthMedium;
+
+  /// No description provided for @passwordStrengthStrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوية'**
+  String get passwordStrengthStrong;
+
+  /// No description provided for @passwordStrengthVeryStrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوية جداً'**
+  String get passwordStrengthVeryStrong;
+
+  /// No description provided for @passwordStrengthTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوة كلمة المرور: {strength}  (إنتروبيا ≈ {bits} بت)'**
+  String passwordStrengthTitle(String strength, int bits);
+
+  /// No description provided for @passwordStrengthSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوة كلمة المرور {strength}، إنتروبيا {bits} بت'**
+  String passwordStrengthSemantics(String strength, int bits);
+
+  /// No description provided for @passwordGenerateNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'توليد جديد'**
+  String get passwordGenerateNew;
+
+  /// No description provided for @passwordLengthChars.
+  ///
+  /// In ar, this message translates to:
+  /// **'{length} حرف'**
+  String passwordLengthChars(int length);
+
+  /// No description provided for @passwordLengthSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'طول كلمة المرور {length} حرف'**
+  String passwordLengthSemantics(int length);
+
+  /// No description provided for @passwordLengthLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطول: {length} حرف'**
+  String passwordLengthLabel(int length);
+
+  /// No description provided for @passwordUpper.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحرف كبيرة (A-Z)'**
+  String get passwordUpper;
+
+  /// No description provided for @passwordLower.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحرف صغيرة (a-z)'**
+  String get passwordLower;
+
+  /// No description provided for @passwordNumbers.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرقام (0-9)'**
+  String get passwordNumbers;
+
+  /// No description provided for @passwordSymbols.
+  ///
+  /// In ar, this message translates to:
+  /// **'رموز خاصة (!@#\$)'**
+  String get passwordSymbols;
+
+  /// No description provided for @passwordExcludeAmbiguous.
+  ///
+  /// In ar, this message translates to:
+  /// **'استبعاد الأحرف المتشابهة (O 0 l 1 I)'**
+  String get passwordExcludeAmbiguous;
+
+  /// No description provided for @textSecondsShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{seconds} ث'**
+  String textSecondsShort(int seconds);
+
+  /// No description provided for @textMinutesShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د'**
+  String textMinutesShort(int minutes);
+
+  /// No description provided for @textMinutesSecondsShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د {seconds} ث'**
+  String textMinutesSecondsShort(int minutes, int seconds);
+
+  /// No description provided for @textSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}'**
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime);
+
+  /// No description provided for @textInputLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص'**
+  String get textInputLabel;
+
+  /// No description provided for @textInputHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب أو الصق النص هنا...'**
+  String get textInputHint;
+
+  /// No description provided for @textPaste.
+  ///
+  /// In ar, this message translates to:
+  /// **'لصق'**
+  String get textPaste;
+
+  /// No description provided for @textClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح'**
+  String get textClear;
+
+  /// No description provided for @textStatWords.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكلمات'**
+  String get textStatWords;
+
+  /// No description provided for @textStatChars.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحرف'**
+  String get textStatChars;
+
+  /// No description provided for @textStatNoSpaces.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون مسافات'**
+  String get textStatNoSpaces;
+
+  /// No description provided for @textStatSentences.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمل'**
+  String get textStatSentences;
+
+  /// No description provided for @textStatParagraphs.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفقرات'**
+  String get textStatParagraphs;
+
+  /// No description provided for @textStatLines.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسطر'**
+  String get textStatLines;
+
+  /// No description provided for @textStatReadingTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'زمن القراءة'**
+  String get textStatReadingTime;
+
+  /// No description provided for @textStatSpeakingTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'زمن الإلقاء'**
+  String get textStatSpeakingTime;
+
+  /// No description provided for @textTimesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'زمنا القراءة والإلقاء تقريبيان (180 و130 كلمة/دقيقة)، والأحرف تُعدّ بنقاط يونيكود فلا تتضاعف الرموز التعبيرية.'**
+  String get textTimesHint;
+
+  /// No description provided for @percentValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value}٪'**
+  String percentValue(String value);
+
+  /// No description provided for @notifHijriPersonalTimingWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد أسبوع'**
+  String get notifHijriPersonalTimingWeek;
+
+  /// No description provided for @notifHijriPersonalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسبتك: {label}'**
+  String notifHijriPersonalTitle(String label);
+
+  /// No description provided for @notifHijriPersonalBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير من تقويمك الهجري الشخصي يا {name} — {timing}.'**
+  String notifHijriPersonalBody(String name, String timing);
 }
 
 class _AppLocalizationsDelegate

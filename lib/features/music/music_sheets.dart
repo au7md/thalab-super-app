@@ -383,7 +383,7 @@ Future<void> showAddToPlaylistSheet(BuildContext context, List<ThalabAudioTrack>
                               color: ThalabTheme.foxOrange,
                             ),
                             title: Text(n, style: const TextStyle(fontWeight: FontWeight.w800)),
-                            subtitle: Text(tracksCountAr(ids.length)),
+                            subtitle: Text(tracksCountLocalized(AppLocalizations.of(ctx), ids.length)),
                             onTap: () async {
                               if (list.length == 1 && all) {
                                 await c.removeFromPlaylist(n, list.first.id);

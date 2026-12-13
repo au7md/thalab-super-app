@@ -72,6 +72,12 @@ const _extractedFiles = [
   // R2: حفظي موطّن من اليوم الأول.
   'lib/features/rafiq/hifz.dart',
   'lib/features/rafiq/hifz_screen.dart',
+  // R4: تقويمي الهجري الشخصي موطّن من اليوم الأول.
+  'lib/core/hijri_personal.dart',
+  'lib/features/rafiq/hijri_personal_screen.dart',
+  // G4: لوحاتي موطّنة من اليوم الأول.
+  'lib/features/media/gallery_collage.dart',
+  'lib/features/media/gallery_collage_screen.dart',
   // U2: الخزنة الموحّدة (شاشة + مساعدات + منتقي + نماذج/مخزن/بحث).
   'lib/features/more/vault2/vault2_screen.dart',
   'lib/features/more/vault2/vault2_helpers.dart',
@@ -130,6 +136,18 @@ const _extractedFiles = [
   'lib/features/music/music_sheets.dart',
   'lib/features/music/music_studio_screen.dart',
   'lib/features/music/music_studio_widgets.dart',
+  // U8ب: المسجل والنماذج والمتحكم والقاصّ (انظر قائمة السماح).
+  'lib/features/music/voice_recorder_screen.dart',
+  'lib/features/music/music_models.dart',
+  'lib/features/music/music_controller.dart',
+  'lib/features/music/m3u_playlist.dart',
+  'lib/features/music/audio_trimmer_screen.dart',
+  'lib/features/music/audio_trim_logic.dart',
+  'lib/features/music/audio_channel_hub.dart',
+  // U9أ: الأدوات السريعة (رموز وحدات ثابتة والعرض من ARB).
+  'lib/features/more/utilities/quick_tool_bodies.dart',
+  'lib/features/more/utilities/quick_tools_math.dart',
+  'lib/features/more/utilities/quick_utilities.dart',
 ];
 
 /// سلاسل عربية مسموحة حرفيًا (انظر الترويسة).
@@ -227,6 +245,16 @@ const _allowlistedLiterals = {
   // فواصل الوسوم ولاحقة النسخة في gallery_organize.dart.
   r'[,،;؛\n]',
   r'[\s_\-]+(copy|نسخه|نسخة)[\s_\-]*\d*\s*$',
+  // تطبيع بحث الموسيقى/M3U: حروف تُطوى للمقارنة فقط (U8ب).
+  '[إأآٱ]', 'ٱ',
+  // بادئة/بديل اسم ملف التسجيل على القرص: ثابتة عمدًا لأن مفاتيح
+  // الفصول والعناوين مشتقة من اسم الملف (U8ب).
+  'تسجيل_',
+  'تسجيل',
+  // مطابقة رسالة خطأ النظام الأصلي في القاصّ، لا نص واجهة (U8ب).
+  'غير AAC',
+  // علامات ترقيم تقسيم الجمل في محلل النصوص، لا نص واجهة (U9أ).
+  r'[.!؟?!۔\n]+',
 };
 
 final _arabic = RegExp(r'[\u0600-\u06FF]');

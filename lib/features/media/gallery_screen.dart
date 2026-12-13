@@ -26,6 +26,7 @@ import 'gallery_grid.dart';
 import 'gallery_grouping.dart';
 import 'gallery_trash.dart';
 import 'gallery_trash_screen.dart';
+import 'gallery_collage_screen.dart';
 import 'gallery_dupes.dart';
 import 'gallery_organize.dart';
 import 'gallery_smart_album_sheet.dart';
@@ -1334,6 +1335,24 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 color: ThalabTheme.foxOrange),
             onPressed: () => _selectAll(list),
           ),
+          if (_onlyImagesSelected &&
+              _selected.length >= 2 &&
+              _selected.length <= 9)
+            IconButton(
+              tooltip: AppLocalizations.of(context).collageAction,
+              icon: Icon(Icons.dashboard_rounded,
+                  color: ThalabTheme.foxOrange),
+              onPressed: () async {
+                final assets = _selected.values.toList();
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => GalleryCollageScreen(assets: assets),
+                  ),
+                );
+                if (mounted) _clearSelection();
+              },
+            ),
           if (_onlyImagesSelected)
             IconButton(
               tooltip: l10n.galleryConvertToPdf,

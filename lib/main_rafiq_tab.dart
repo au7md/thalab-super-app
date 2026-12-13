@@ -20,6 +20,7 @@ class _RafiqTabState extends State<RafiqTab> {
   int _verseMarksCount = 0;
   int _hifzDueCount = 0;
   int _hifzTotalCount = 0;
+  String _hijriPersonalNext = '';
 
   @override
   void initState() {
@@ -131,12 +132,25 @@ class _RafiqTabState extends State<RafiqTab> {
       _verseMarksCount =
           VerseLibraryStore.decode(prefs.getString(VerseLibraryStore.prefsKey))
               .length;
-      final hifzItems =
-          HifzStore.decode(prefs.getString(HifzStore.prefsKey));
+      final hifzItems = HifzStore.decode(prefs.getString(HifzStore.prefsKey));
       _hifzTotalCount = hifzItems.length;
       _hifzDueCount =
           HifzStore.dueCount(hifzItems, hifzDayNumber(DateTime.now()));
       _tasbihRounds = prefs.getInt('tasbih_rounds') ?? 0;
+      final personalEvents = HijriPersonalStore.decode(
+          prefs.getString(HijriPersonalStore.prefsKey));
+      var nearestDays = 1 << 30;
+      var nearestTitle = '';
+      for (final e in personalEvents) {
+        final next = nextPersonalOccurrence(e,
+            today: DateTime.now(),
+            offsetDays: prefs.getInt('hijri_day_offset') ?? 0);
+        if (next != null && next.daysUntil < nearestDays) {
+          nearestDays = next.daysUntil;
+          nearestTitle = e.title;
+        }
+      }
+      _hijriPersonalNext = nearestTitle;
       _hijriOffset = prefs.getInt('hijri_day_offset') ?? 0;
       _locationName = locLabel;
       _prayerTimes = pt;
@@ -620,6 +634,18 @@ class _RafiqTabState extends State<RafiqTab> {
         icon: Icons.record_voice_over_rounded,
         color: const Color(0xFF0F766E),
         onTap: () => _open(const HifzScreen()),
+      ),
+      // «تقويمي الهجري الشخصي» (R4): أقرب مناسبة شخصية باسمها.
+      _RafiqGridTile(
+        index: 8,
+        title: l10n.rafiqHomeTileHijriPersonal,
+        value: _hijriPersonalNext.isEmpty ? '—' : _hijriPersonalNext,
+        subtitle: _hijriPersonalNext.isEmpty
+            ? l10n.rafiqHomeHijriPersonalNone
+            : l10n.hijriPersonalTitle,
+        icon: Icons.event_rounded,
+        color: const Color(0xFF0F766E),
+        onTap: () => _open(const HijriPersonalScreen()),
       ),
     ];
 

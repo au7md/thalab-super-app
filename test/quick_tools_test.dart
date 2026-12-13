@@ -30,34 +30,34 @@ void main() {
 
   group('محول الوحدات', () {
     test('فدان وقيراط وسهم', () {
-      expect(convertUnit('المساحة', 'فدان', 'متر مربع', 1),
+      expect(convertUnit('area', 'feddan', 'sqm', 1),
           closeTo(4200.8333, 1e-6));
-      expect(convertUnit('المساحة', 'فدان', 'قيراط', 1), closeTo(24, 1e-9));
-      expect(convertUnit('المساحة', 'قيراط', 'سهم', 1), closeTo(24, 1e-9));
+      expect(convertUnit('area', 'feddan', 'qirat', 1), closeTo(24, 1e-9));
+      expect(convertUnit('area', 'qirat', 'sahm', 1), closeTo(24, 1e-9));
     });
     test('سرعة ووقت وبيانات (فئات جديدة)', () {
-      expect(convertUnit('السرعة', 'متر/ثانية', 'كيلومتر/ساعة', 10),
+      expect(convertUnit('speed', 'ms', 'kmh', 10),
           closeTo(36, 1e-9));
-      expect(convertUnit('السرعة', 'عقدة (ميل بحري/ساعة)', 'كيلومتر/ساعة', 1),
+      expect(convertUnit('speed', 'knot', 'kmh', 1),
           1.852);
-      expect(convertUnit('الوقت', 'يوم', 'ساعة', 2), 48);
+      expect(convertUnit('time', 'day', 'hour', 2), 48);
       expect(
-          convertUnit('البيانات', 'جيجابايت (GB)', 'ميجابايت (MB)', 1), 1000);
-      expect(convertUnit('البيانات', 'جيبي بايت (GiB)', 'ميبي بايت (MiB)', 1),
+          convertUnit('data', 'gb', 'mb', 1), 1000);
+      expect(convertUnit('data', 'gib', 'mib', 1),
           1024);
     });
     test('حرارة ونقاط معروفة', () {
-      expect(convertUnit('الحرارة', 'سيلزيوس', 'فهرنهايت', 100), 212);
-      expect(convertUnit('الحرارة', 'فهرنهايت', 'سيلزيوس', 32), 0);
-      expect(convertUnit('الحرارة', 'كلفن', 'سيلزيوس', 0), -273.15);
+      expect(convertUnit('temperature', 'celsius', 'fahrenheit', 100), 212);
+      expect(convertUnit('temperature', 'fahrenheit', 'celsius', 32), 0);
+      expect(convertUnit('temperature', 'kelvin', 'celsius', 0), -273.15);
     });
     test('قيم مستحيلة مرفوضة', () {
-      expect(convertUnit('المساحة', 'فدان', 'متر مربع', -1), isNull);
-      expect(convertUnit('الوزن', 'كيلوجرام', 'جرام', -5), isNull);
-      expect(convertUnit('الحرارة', 'سيلزيوس', 'كلفن', -300), isNull);
-      expect(convertUnit('الحرارة', 'كلفن', 'سيلزيوس', -1), isNull);
+      expect(convertUnit('area', 'feddan', 'sqm', -1), isNull);
+      expect(convertUnit('weight', 'kg', 'gram', -5), isNull);
+      expect(convertUnit('temperature', 'celsius', 'kelvin', -300), isNull);
+      expect(convertUnit('temperature', 'kelvin', 'celsius', -1), isNull);
       // الزوايا السالبة مشروعة.
-      expect(convertUnit('الزوايا', 'درجة', 'راديان', -180),
+      expect(convertUnit('angles', 'degree', 'radian', -180),
           closeTo(-math.pi, 1e-12));
     });
     test('ذهاب وعودة يرجع للأصل', () {

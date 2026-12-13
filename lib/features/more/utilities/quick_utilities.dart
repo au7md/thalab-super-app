@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/haptics.dart';
+import '../../../core/locale_format.dart';
 import '../../../core/motion.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';

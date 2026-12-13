@@ -17,6 +17,7 @@ import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/ui_kit.dart';
 import '../../core/rafiq_notifications_service.dart';
+import 'hijri_personal_screen.dart';
 import 'ramadan_mode_screen.dart';
 
 /// مناسبة هجرية: المعرّف ثابت، والعنوان والوصف والفضل من ARB
@@ -1240,6 +1241,37 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       ],
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 48)),
+                  onPressed: () {
+                    // التاريخ الهجري المعروض أيًّا كان اتجاه التحويل.
+                    final h = _convertFromGregorian
+                        ? HijriDates.gregorianToHijri(_converterGregorian)
+                        : (
+                            year: _converterHijriYear,
+                            month: _converterHijriMonth,
+                            day: _converterHijriDay,
+                          );
+                    if (h == null) return;
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => HijriPersonalScreen(
+                          initialMonth: h.month,
+                          initialDay: h.day,
+                          initialYear: h.year,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.event_rounded, size: 18),
+                  label: Text(l10n.hijriPersonalSaveFromConverter),
                 ),
               ),
               const SizedBox(height: 12),

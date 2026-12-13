@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import '../media/gallery_screen.dart';
 import '../music/music_studio_screen.dart';
 import '../rafiq/hifz_screen.dart';
+import '../rafiq/hijri_personal_screen.dart';
 import 'system/report_problem.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/qr_reader_screen.dart';
@@ -100,6 +101,8 @@ class MoreTool {
         'quran' => l10n.moreToolQuranTitle,
         'smart_albums' => l10n.moreToolSmartAlbumsTitle,
         'hifz' => l10n.moreToolHifzTitle,
+        'hijri_personal' => l10n.moreToolHijriPersonalTitle,
+        'collage' => l10n.moreToolCollageTitle,
         _ => id,
       };
 
@@ -136,6 +139,8 @@ class MoreTool {
         'quran' => l10n.moreToolQuranSubtitle,
         'smart_albums' => l10n.moreToolSmartAlbumsSubtitle,
         'hifz' => l10n.moreToolHifzSubtitle,
+        'hijri_personal' => l10n.moreToolHijriPersonalSubtitle,
+        'collage' => l10n.moreToolCollageSubtitle,
         _ => '',
       };
 
@@ -656,6 +661,41 @@ class MoreRegistry {
         'spaced'
       ],
       open: (c) => _push(c, const HifzScreen()),
+    ),
+    MoreTool(
+      id: 'hijri_personal',
+      icon: Icons.event_rounded,
+      color: const Color(0xFF0F766E),
+      category: MoreCategory.faith,
+      keywords: const [
+        'تقويم',
+        'هجري',
+        'مناسبة',
+        'ميلاد',
+        'ذكرى',
+        'hijri',
+        'calendar',
+        'occasion',
+        'birthday',
+        'anniversary'
+      ],
+      open: (c) => _push(c, const HijriPersonalScreen()),
+    ),
+    MoreTool(
+      id: 'collage',
+      icon: Icons.dashboard_rounded,
+      color: const Color(0xFFBE123C),
+      category: MoreCategory.tools,
+      keywords: const [
+        'لوحات',
+        'تجميع صور',
+        'كولاج',
+        'collage',
+        'grid',
+        'combine photos'
+      ],
+      // اللوحة تبدأ من تحديد المعرض؛ المدخل يفتح الصور مباشرة.
+      open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 1)),
     ),
   ];
 

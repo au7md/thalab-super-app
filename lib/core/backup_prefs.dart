@@ -86,6 +86,9 @@ const Set<String> _vaultContentKeys = <String>{
 /// خطة «حفظي» (hifz_plan_v1) تدخل النسخة عمدًا: مراجع مقاطع وتقدّم
 /// مراجعة اختاره المستخدم، بلا نص آيات وبلا أسرار وبلا مسارات —
 /// القرار كاملًا في hifz.dart ومختبَر في backup_prefs_test.
+/// مناسبات «تقويمي الهجري الشخصي» (hijri_personal_events_v1) تدخل
+/// النسخة عمدًا: مناسبات اختارها المستخدم بلا أسرار وبلا إحداثيات —
+/// القرار كاملًا في hijri_personal.dart ومختبَر في backup_prefs_test.
 const Set<String> _deviceLocalKeys = <String>{
   'error_log_v1',
   'notif_last_error',

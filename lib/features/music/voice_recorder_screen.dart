@@ -42,10 +42,16 @@ class _Rec {
 }
 
 class _Quality {
-  final String label;
+  final String code;
   final int bitrate;
   final int sampleRate;
-  const _Quality(this.label, this.bitrate, this.sampleRate);
+  const _Quality(this.code, this.bitrate, this.sampleRate);
+
+  String labelFor(AppLocalizations l10n) => switch (code) {
+        'saver' => l10n.recorderQualitySaver,
+        'high' => l10n.recorderQualityHigh,
+        _ => l10n.recorderQualityExcellent,
+      };
 }
 
 /// استوديو التسجيل: تسجيل بجودة مختارة، علامات مرجعية، إيقاف مؤقت، تحكم من الإشعار،
@@ -58,10 +64,11 @@ class VoiceRecorderScreen extends StatefulWidget {
 }
 
 class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
+  AppLocalizations get l10n => AppLocalizations.of(context);
   static const List<_Quality> _qualities = <_Quality>[
-    _Quality('موفّرة', 64000, 44100),
-    _Quality('عالية', 128000, 44100),
-    _Quality('ممتازة', 192000, 48000),
+    _Quality('saver', 64000, 44100),
+    _Quality('high', 128000, 44100),
+    _Quality('excellent', 192000, 48000),
   ];
 
   final AudioChannelHub _hub = AudioChannelHub.instance;
@@ -209,9 +216,9 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
-          content: const Text('نحتاج صلاحية الميكروفون لبدء التسجيل'),
+          content: Text(l10n.recorderMicPermission),
           action: SnackBarAction(
-            label: 'الإعدادات',
+            label: l10n.recorderSettingsAction,
             onPressed: () => RafiqNotificationsService.instance.nativeAction('openAppSettings'),
           ),
         ));
@@ -222,8 +229,11 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     if (!await recDir.exists()) await recDir.create(recursive: true);
     final n = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
+    // بادئة اسم الملف على القرص ثابتة عمدًا (مفاتيح الفصول مشتقة من
+    // اسم الملف) فلا تتبع لغة الواجهة.
+    const filePrefix = 'تسجيل_';
     final label =
-        'تسجيل_${n.year}-${two(n.month)}-${two(n.day)}_${two(n.hour)}-${two(n.minute)}-${two(n.second)}';
+        '$filePrefix${n.year}-${two(n.month)}-${two(n.day)}_${two(n.hour)}-${two(n.minute)}-${two(n.second)}';
     final path = '${recDir.path}/$label.m4a';
     final q = _qualities[_qualityIdx];
 
@@ -237,7 +247,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           false;
       if (!ok || !mounted) return;
     } on PlatformException catch (e) {
-      _toast('تعذر بدء التسجيل: ${e.message ?? ''}');
+      _toast(l10n.recorderStartFailed(e.message ?? ''));
       return;
     }
 
@@ -307,9 +317,9 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     Haptics.mediumImpact();
     if (saved.isNotEmpty) {
       await AudioStudioUtils.saveBookmarks(saved, marks);
-      _toast('تم حفظ التسجيل في Music/Thalab Recordings ✓');
+      _toast(l10n.recorderSavedToMusic);
     } else {
-      _toast('تعذر حفظ التسجيل');
+      _toast(l10n.recorderSaveFailed);
     }
     await _loadRecordings();
     if (saved.isNotEmpty) {
@@ -324,14 +334,14 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('إلغاء التسجيل؟'),
-        content: const Text('سيُحذف التسجيل الحالي ولا يمكن استرجاعه.'),
+        title: Text(l10n.recorderCancelTitle),
+        content: Text(l10n.recorderCancelBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('متابعة التسجيل')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.recorderKeepRecording)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -372,7 +382,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         _isPaused = false;
       });
       if (path.isNotEmpty) AudioStudioUtils.saveBookmarks(path, marks);
-      _toast('تم حفظ التسجيل ✓');
+      _toast(l10n.recorderSavedCheck);
       _loadRecordings();
     } else if (action == 'cancelled') {
       _uiTimer?.cancel();
@@ -416,7 +426,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       await _preview.setFilePath(r.path);
       _preview.play();
     } catch (_) {
-      _toast('تعذر تشغيل هذا التسجيل');
+      _toast(l10n.recorderPlayFailed);
       if (mounted) setState(() => _playingId = null);
     }
   }
@@ -441,14 +451,14 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     final newName = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('إعادة تسمية التسجيل'),
+        title: Text(l10n.recorderRenameTitle),
         content: TextField(controller: ctrl, autofocus: true),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.commonCancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('حفظ'),
+            child: Text(l10n.commonSave),
           ),
         ],
       ),
@@ -464,14 +474,14 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف التسجيل؟'),
-        content: Text('سيُحذف "${_titleOf(r)}" من جهازك نهائياً.'),
+        title: Text(l10n.recorderDeleteTitle),
+        content: Text(l10n.musicDeleteTrackBody(_titleOf(r))),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.commonCancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -498,7 +508,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       } catch (e) { debugPrint('voice_recorder_screen.dart: delete device recording failed: $e'); }
     }
     if (done) await AudioStudioUtils.removeBookmarks(r.path);
-    _toast(done ? 'تم الحذف' : 'لم يتم الحذف');
+    _toast(done ? l10n.recorderDeleted : l10n.recorderDeleteFailed);
     await _loadRecordings();
   }
 
@@ -520,7 +530,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       await _preview.seek(Duration(seconds: sec));
       _preview.play();
     } catch (_) {
-      _toast('تعذر تشغيل هذا التسجيل');
+      _toast(l10n.recorderPlayFailed);
       if (mounted) setState(() => _playingId = null);
     }
   }
@@ -598,10 +608,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
             children: [
               Text(_titleOf(r), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
               const SizedBox(height: 14),
-              _infoRow('المدة', AudioStudioUtils.clock(r.durationSec.toDouble(), hundredths: false)),
-              _infoRow('الحجم', size),
-              _infoRow('التاريخ', '${d.year}/${two(d.month)}/${two(d.day)} • ${two(d.hour)}:${two(d.minute)}'),
-              _infoRow('المكان', r.path),
+              _infoRow(l10n.musicInfoDuration, AudioStudioUtils.clock(r.durationSec.toDouble(), hundredths: false)),
+              _infoRow(l10n.musicInfoSize, size),
+              _infoRow(l10n.recorderInfoDate, '${d.year}/${two(d.month)}/${two(d.day)} • ${two(d.hour)}:${two(d.minute)}'),
+              _infoRow(l10n.musicInfoLocation, r.path),
             ],
           ),
         ),
@@ -635,18 +645,18 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         final choice = await showDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('التسجيل جارٍ'),
-            content: const Text('تريد حفظ التسجيل قبل الخروج؟'),
+            title: Text(l10n.recorderInProgressTitle),
+            content: Text(l10n.recorderSaveBeforeExit),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, 'stay'), child: const Text('متابعة')),
+              TextButton(onPressed: () => Navigator.pop(ctx, 'stay'), child: Text(l10n.recorderContinue)),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, 'discard'),
-                child: const Text('حذف', style: TextStyle(color: Colors.redAccent)),
+                child: Text(l10n.commonDelete, style: const TextStyle(color: Colors.redAccent)),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
                 onPressed: () => Navigator.pop(ctx, 'save'),
-                child: const Text('حفظ وخروج'),
+                child: Text(l10n.recorderSaveAndExit),
               ),
             ],
           ),
@@ -666,7 +676,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       },
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(title: const Text('استوديو التسجيل')),
+        appBar: AppBar(title: Text(l10n.recorderStudioTitle)),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 40),
           children: [
@@ -676,12 +686,12 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               children: [
                 Icon(Icons.folder_special_rounded, size: 19, color: ThalabTheme.foxOrange),
                 const SizedBox(width: 7),
-                Text('تسجيلاتي (${_recs.length})',
+                Text(l10n.recorderMyRecordings(_recs.length),
                     style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
               ],
             ),
             const SizedBox(height: 3),
-            Text('تُحفظ تلقائياً في: Music/Thalab Recordings',
+            Text(l10n.recorderAutoSaveNote,
                 style: TextStyle(color: thalabMuted(context), fontSize: 11.5)),
             const SizedBox(height: 10),
             if (_loading)
@@ -693,7 +703,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 36),
                 child: Center(
-                  child: Text('لا توجد تسجيلات بعد — اضغط الميكروفون للبدء',
+                  child: Text(l10n.recorderEmpty,
                       style: TextStyle(color: thalabMuted(context))),
                 ),
               )
@@ -724,8 +734,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
             ),
             child: Text(
               _isRecording
-                  ? (_isPaused ? '⏸ متوقف مؤقتاً' : '● جاري التسجيل')
-                  : 'جاهز للتسجيل (AAC / M4A)',
+                  ? (_isPaused ? l10n.recorderPausedBadge : l10n.recorderRecordingBadge)
+                  : l10n.recorderReadyBadge,
               style: TextStyle(color: accent, fontWeight: FontWeight.w800, fontSize: 12.5),
             ),
           ),
@@ -757,7 +767,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: ChoiceChip(
-                    label: Text('${_qualities[i].label} • ${_qualities[i].bitrate ~/ 1000}k',
+                    label: Text('${_qualities[i].labelFor(AppLocalizations.of(context))} • ${_qualities[i].bitrate ~/ 1000}k',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w800,
@@ -800,14 +810,14 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
             children: [
               if (_isRecording)
                 IconButton(
-                  tooltip: 'إلغاء وحذف',
+                  tooltip: l10n.recorderCancelDeleteTooltip,
                   iconSize: 28,
                   icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
                   onPressed: _discard,
                 ),
               if (_isRecording)
                 IconButton(
-                  tooltip: _isPaused ? 'استئناف' : 'إيقاف مؤقت',
+                  tooltip: _isPaused ? l10n.recorderResumeTooltip : l10n.recorderPauseTooltip,
                   iconSize: 40,
                   icon: Icon(_isPaused ? Icons.play_circle_filled_rounded : Icons.pause_circle_filled_rounded),
                   onPressed: _togglePause,
@@ -833,7 +843,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               ),
               if (_isRecording)
                 IconButton(
-                  tooltip: 'علامة مرجعية',
+                  tooltip: l10n.recorderBookmarkTooltip,
                   iconSize: 28,
                   icon: Icon(Icons.flag_rounded, color: ThalabTheme.foxOrange),
                   onPressed: () {
@@ -856,7 +866,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Text(
-                'يستمر التسجيل لو خرجت من التطبيق، وتقدر تتحكم فيه من الإشعار.',
+                l10n.recorderBackgroundNote,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: thalabMuted(context), fontSize: 11.5),
               ),
@@ -887,7 +897,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           Row(
             children: [
               IconButton(
-                tooltip: 'تشغيل أو إيقاف المعاينة',
+                tooltip: l10n.recorderPreviewPlayPause,
                 iconSize: 38,
                 icon: Icon(
                   playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded,
@@ -909,7 +919,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                 ),
               ),
               IconButton(
-                tooltip: 'قص وتحرير',
+                tooltip: l10n.trimmerTitle,
                 icon: Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange, size: 21),
                 onPressed: () => _openTrimmer(r),
               ),
@@ -921,11 +931,11 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                   if (v == 'info') _showInfo(r);
                   if (v == 'delete') _delete(r);
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'share', child: Text('مشاركة')),
-                  PopupMenuItem(value: 'rename', child: Text('إعادة تسمية')),
-                  PopupMenuItem(value: 'info', child: Text('تفاصيل')),
-                  PopupMenuItem(value: 'delete', child: Text('حذف', style: TextStyle(color: Colors.redAccent))),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'share', child: Text(l10n.commonShare)),
+                  PopupMenuItem(value: 'rename', child: Text(l10n.musicTrackRename)),
+                  PopupMenuItem(value: 'info', child: Text(l10n.recorderDetailsAction)),
+                  PopupMenuItem(value: 'delete', child: Text(l10n.commonDelete, style: const TextStyle(color: Colors.redAccent))),
                 ],
               ),
             ],

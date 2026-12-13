@@ -9238,4 +9238,808 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hifzVerseAction => 'Memorize this passage';
+
+  @override
+  String get moreToolHijriPersonalTitle => 'My Hijri Calendar';
+
+  @override
+  String get moreToolHijriPersonalSubtitle =>
+      'Your personal occasions on the Hijri date, every year';
+
+  @override
+  String get rafiqHomeTileHijriPersonal => 'My Hijri occasions';
+
+  @override
+  String get rafiqHomeHijriPersonalNone => 'Add your first occasion';
+
+  @override
+  String get hijriPersonalTitle => 'My Hijri Calendar';
+
+  @override
+  String get hijriPersonalSubtitle =>
+      'Your occasions on the Hijri date using the Umm al-Qura calendar, repeating every year.';
+
+  @override
+  String get hijriPersonalEmptyTitle => 'No personal occasions yet';
+
+  @override
+  String get hijriPersonalEmptySubtitle =>
+      'Add a birthday, wedding, or anniversary by its Hijri date and it will appear here with a countdown.';
+
+  @override
+  String get hijriPersonalAdd => 'Add an occasion';
+
+  @override
+  String get hijriPersonalEdit => 'Edit occasion';
+
+  @override
+  String get hijriPersonalName => 'Occasion name';
+
+  @override
+  String get hijriPersonalNameHint => 'Example: Mum\'s birthday';
+
+  @override
+  String get hijriPersonalDay => 'Day';
+
+  @override
+  String get hijriPersonalMonth => 'Month';
+
+  @override
+  String get hijriPersonalOriginYear => 'Original year (optional)';
+
+  @override
+  String get hijriPersonalRemind => 'Remind me';
+
+  @override
+  String get hijriPersonalRemindSameDay => 'On the day';
+
+  @override
+  String get hijriPersonalRemindOneDay => 'One day before';
+
+  @override
+  String get hijriPersonalRemindWeek => 'One week before';
+
+  @override
+  String get hijriPersonalInvalid => 'Enter a name and a day from 1 to 30.';
+
+  @override
+  String get hijriPersonalSaved => 'Occasion saved.';
+
+  @override
+  String get hijriPersonalDeleted => 'Occasion deleted.';
+
+  @override
+  String get hijriPersonalDelete => 'Delete occasion';
+
+  @override
+  String get hijriPersonalDeleteConfirm =>
+      'Delete this occasion from your personal calendar?';
+
+  @override
+  String get hijriPersonalToday => 'Today';
+
+  @override
+  String get hijriPersonalTomorrow => 'Tomorrow';
+
+  @override
+  String hijriPersonalInDays(int days) {
+    return 'In $days days';
+  }
+
+  @override
+  String hijriPersonalDateLabel(int day, String month, int year) {
+    return '$day $month $year AH';
+  }
+
+  @override
+  String hijriPersonalTurning(int years) {
+    return 'Turns $years Hijri years';
+  }
+
+  @override
+  String get hijriPersonalClamped =>
+      'This month has 29 days this year, so it falls on its last day.';
+
+  @override
+  String get hijriPersonalMoonNote =>
+      'Dates follow the Umm al-Qura calendar and may differ by a day from moon sighting in your country; the crescent offset in the calendar screen applies here too.';
+
+  @override
+  String get hijriPersonalSaveFromConverter =>
+      'Save this date as a personal occasion';
+
+  @override
+  String get hijriMonthNames =>
+      'Muharram,Safar,Rabi al-Awwal,Rabi al-Thani,Jumada al-Ula,Jumada al-Akhirah,Rajab,Shaaban,Ramadan,Shawwal,Dhul-Qadah,Dhul-Hijjah';
+
+  @override
+  String get moreToolCollageTitle => 'My Collages';
+
+  @override
+  String get moreToolCollageSubtitle =>
+      'Select 2 to 9 photos in the gallery and combine them into one collage';
+
+  @override
+  String get collageTitle => 'My Collages';
+
+  @override
+  String get collageAction => 'Make a collage';
+
+  @override
+  String collageCount(int count) {
+    return '$count photos';
+  }
+
+  @override
+  String get collageLayout => 'Layout';
+
+  @override
+  String get collageGap => 'Gap between photos';
+
+  @override
+  String get collageRadius => 'Corner roundness';
+
+  @override
+  String get collageBackground => 'Background color';
+
+  @override
+  String get collageSave => 'Save collage to gallery';
+
+  @override
+  String get collageSaved =>
+      'Collage saved as a new image in the gallery; originals are untouched.';
+
+  @override
+  String collageSavedPartial(int count) {
+    return 'Collage saved, but $count photo(s) could not be read and their cells stayed empty.';
+  }
+
+  @override
+  String get collageSaveFailed => 'Could not save the collage. Try again.';
+
+  @override
+  String get collageHonestyNote =>
+      'The collage is saved fully re-encoded with no location or EXIF data, and originals are untouched.';
+
+  @override
+  String get collagePickHint => 'Select between 2 and 9 photos first.';
+
+  @override
+  String get recorderQualitySaver => 'Saver';
+
+  @override
+  String get recorderQualityHigh => 'High';
+
+  @override
+  String get recorderQualityExcellent => 'Excellent';
+
+  @override
+  String get recorderMicPermission =>
+      'Microphone permission is needed to start recording';
+
+  @override
+  String get recorderSettingsAction => 'Settings';
+
+  @override
+  String recorderStartFailed(String error) {
+    return 'Could not start recording: $error';
+  }
+
+  @override
+  String get recorderSavedToMusic =>
+      'Recording saved in Music/Thalab Recordings ✓';
+
+  @override
+  String get recorderSaveFailed => 'Could not save the recording';
+
+  @override
+  String get recorderCancelTitle => 'Cancel recording?';
+
+  @override
+  String get recorderCancelBody =>
+      'The current recording will be deleted and cannot be recovered.';
+
+  @override
+  String get recorderKeepRecording => 'Keep recording';
+
+  @override
+  String get recorderSavedCheck => 'Recording saved ✓';
+
+  @override
+  String get recorderPlayFailed => 'Could not play this recording';
+
+  @override
+  String get recorderRenameTitle => 'Rename recording';
+
+  @override
+  String get recorderDeleteTitle => 'Delete recording?';
+
+  @override
+  String get recorderDeleted => 'Deleted';
+
+  @override
+  String get recorderDeleteFailed => 'Not deleted';
+
+  @override
+  String get recorderInfoDate => 'Date';
+
+  @override
+  String get recorderInProgressTitle => 'Recording in progress';
+
+  @override
+  String get recorderSaveBeforeExit => 'Save the recording before leaving?';
+
+  @override
+  String get recorderContinue => 'Continue';
+
+  @override
+  String get recorderSaveAndExit => 'Save and exit';
+
+  @override
+  String get recorderStudioTitle => 'Recording studio';
+
+  @override
+  String recorderMyRecordings(int count) {
+    return 'My recordings ($count)';
+  }
+
+  @override
+  String get recorderAutoSaveNote =>
+      'Saved automatically in: Music/Thalab Recordings';
+
+  @override
+  String get recorderEmpty => 'No recordings yet — tap the microphone to start';
+
+  @override
+  String get recorderPausedBadge => '⏸ Paused';
+
+  @override
+  String get recorderRecordingBadge => '● Recording';
+
+  @override
+  String get recorderReadyBadge => 'Ready to record (AAC / M4A)';
+
+  @override
+  String get recorderCancelDeleteTooltip => 'Cancel and delete';
+
+  @override
+  String get recorderResumeTooltip => 'Resume';
+
+  @override
+  String get recorderPauseTooltip => 'Pause';
+
+  @override
+  String get recorderBookmarkTooltip => 'Bookmark';
+
+  @override
+  String get recorderBackgroundNote =>
+      'Recording continues if you leave the app, and you can control it from the notification.';
+
+  @override
+  String get recorderPreviewPlayPause => 'Play or pause preview';
+
+  @override
+  String get recorderDetailsAction => 'Details';
+
+  @override
+  String musicTotalDurationHM(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String musicTotalDurationM(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String musicTracksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '1 track',
+      zero: 'Empty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get musicFolderAudioFiles => 'Audio files';
+
+  @override
+  String get musicFallbackTrackTitle => 'Audio file';
+
+  @override
+  String get musicRecordingsSubtitle => 'Thalab recordings';
+
+  @override
+  String get musicExtractedSubtitle => 'Extracted from video';
+
+  @override
+  String musicResumeFrom(String time) {
+    return 'Resuming from $time';
+  }
+
+  @override
+  String musicPlayFailedTitle(String title) {
+    return 'Could not play \"$title\"';
+  }
+
+  @override
+  String get musicSleepTrackEndStopped =>
+      'Track ended — playback stopped by the timer';
+
+  @override
+  String get musicWillPlayNext => 'Will play after the current track';
+
+  @override
+  String get musicAddedToQueueEnd => 'Added to the end of the queue';
+
+  @override
+  String get musicSleepTimerDone => 'Timer finished — playback stopped gently';
+
+  @override
+  String musicSleepTimerActivated(String label, int minutes) {
+    return '\"$label\" activated ($minutes minutes)';
+  }
+
+  @override
+  String get musicSleepWillStopAtEnd =>
+      'Playback will stop at the end of the current track';
+
+  @override
+  String get unitCategoryArea => 'Area';
+
+  @override
+  String get unitCategoryLength => 'Length';
+
+  @override
+  String get unitCategoryWeight => 'Weight';
+
+  @override
+  String get unitCategoryVolume => 'Volume';
+
+  @override
+  String get unitCategorySpeed => 'Speed';
+
+  @override
+  String get unitCategoryTime => 'Time';
+
+  @override
+  String get unitCategoryData => 'Data';
+
+  @override
+  String get unitCategoryAngles => 'Angles';
+
+  @override
+  String get unitCategoryTemperature => 'Temperature';
+
+  @override
+  String get unitNameSqm => 'Square meter';
+
+  @override
+  String get unitNameFeddan => 'Feddan';
+
+  @override
+  String get unitNameQirat => 'Qirat';
+
+  @override
+  String get unitNameSahm => 'Sahm';
+
+  @override
+  String get unitNameSqQasaba => 'Square qasaba';
+
+  @override
+  String get unitNameHectare => 'Hectare';
+
+  @override
+  String get unitNameSqKm => 'Square kilometer';
+
+  @override
+  String get unitNameSqFt => 'Square foot';
+
+  @override
+  String get unitNameSqYd => 'Square yard';
+
+  @override
+  String get unitNameAcre => 'Acre';
+
+  @override
+  String get unitNameMeter => 'Meter';
+
+  @override
+  String get unitNameKm => 'Kilometer';
+
+  @override
+  String get unitNameCm => 'Centimeter';
+
+  @override
+  String get unitNameMm => 'Millimeter';
+
+  @override
+  String get unitNameQasaba => 'Qasaba';
+
+  @override
+  String get unitNameMile => 'Mile';
+
+  @override
+  String get unitNameNauticalMile => 'Nautical mile';
+
+  @override
+  String get unitNameYard => 'Yard';
+
+  @override
+  String get unitNameFoot => 'Foot';
+
+  @override
+  String get unitNameInch => 'Inch';
+
+  @override
+  String get unitNameKg => 'Kilogram';
+
+  @override
+  String get unitNameGram => 'Gram';
+
+  @override
+  String get unitNameTonne => 'Tonne';
+
+  @override
+  String get unitNamePound => 'Pound (lb)';
+
+  @override
+  String get unitNameOunce => 'Ounce';
+
+  @override
+  String get unitNameLiter => 'Liter';
+
+  @override
+  String get unitNameMl => 'Milliliter';
+
+  @override
+  String get unitNameCubicMeter => 'Cubic meter';
+
+  @override
+  String get unitNameGallonUs => 'Gallon (US)';
+
+  @override
+  String get unitNameDegree => 'Degree';
+
+  @override
+  String get unitNameGon => 'Gon';
+
+  @override
+  String get unitNameRadian => 'Radian';
+
+  @override
+  String get unitNameArcMinute => 'Arcminute';
+
+  @override
+  String get unitNameArcSecond => 'Arcsecond';
+
+  @override
+  String get unitNameKmh => 'km/h';
+
+  @override
+  String get unitNameMs => 'm/s';
+
+  @override
+  String get unitNameMph => 'mph';
+
+  @override
+  String get unitNameKnot => 'Knot (nautical mile/hour)';
+
+  @override
+  String get unitNameSecond => 'Second';
+
+  @override
+  String get unitNameMinute => 'Minute';
+
+  @override
+  String get unitNameHour => 'Hour';
+
+  @override
+  String get unitNameDay => 'Day';
+
+  @override
+  String get unitNameWeek => 'Week';
+
+  @override
+  String get unitNameByte => 'Byte';
+
+  @override
+  String get unitNameKb => 'Kilobyte (KB)';
+
+  @override
+  String get unitNameMb => 'Megabyte (MB)';
+
+  @override
+  String get unitNameGb => 'Gigabyte (GB)';
+
+  @override
+  String get unitNameTb => 'Terabyte (TB)';
+
+  @override
+  String get unitNameKib => 'Kibibyte (KiB)';
+
+  @override
+  String get unitNameMib => 'Mebibyte (MiB)';
+
+  @override
+  String get unitNameGib => 'Gibibyte (GiB)';
+
+  @override
+  String get unitNameCelsius => 'Celsius';
+
+  @override
+  String get unitNameFahrenheit => 'Fahrenheit';
+
+  @override
+  String get unitNameKelvin => 'Kelvin';
+
+  @override
+  String get unitBelowAbsoluteZero =>
+      'Below absolute zero (-273.15° Celsius) there is no temperature';
+
+  @override
+  String get unitNegativeImpossible => 'This quantity cannot be negative';
+
+  @override
+  String unitEgyptianSystem(String breakdown) {
+    return 'In the Egyptian system: $breakdown';
+  }
+
+  @override
+  String get unitValueLabel => 'Value';
+
+  @override
+  String get unitFromLabel => 'From';
+
+  @override
+  String get unitToLabel => 'To';
+
+  @override
+  String get unitSwapTooltip => 'Swap units';
+
+  @override
+  String get coordLatRange => 'Latitude must be between -90 and 90';
+
+  @override
+  String get coordLonRange => 'Longitude must be between -180 and 180';
+
+  @override
+  String get coordMinSecNumeric => 'Minutes and seconds must be numbers';
+
+  @override
+  String get coordMinSecRange =>
+      'Minutes and seconds must be from 0 to under 60';
+
+  @override
+  String get coordDegreeRange => 'Degrees must be between -180 and 180';
+
+  @override
+  String get coordFractionalDegree =>
+      'A fractional degree with minutes/seconds counts twice; make the degree a whole number';
+
+  @override
+  String get coordSignConflict =>
+      'Conflict: negative sign with north/east — choose one';
+
+  @override
+  String coordHigherPrecision(String value) {
+    return 'Higher precision: $value°';
+  }
+
+  @override
+  String get coordDecimalDegrees => 'Decimal degrees';
+
+  @override
+  String get coordKindGeneral => 'General';
+
+  @override
+  String get coordKindLat => 'Latitude (N/S)';
+
+  @override
+  String get coordKindLon => 'Longitude (E/W)';
+
+  @override
+  String get coordDegreeField => 'Degree °';
+
+  @override
+  String get coordMinuteField => 'Minute ′';
+
+  @override
+  String get coordSecondField => 'Second ″';
+
+  @override
+  String get coordNoDirection => 'No direction';
+
+  @override
+  String get coordNorthEast => 'North / East';
+
+  @override
+  String get coordSouthWest => 'South / West';
+
+  @override
+  String get coordConvertedTitle => 'Converted coordinate';
+
+  @override
+  String get coordHint =>
+      'South and west are negative in decimal form. Rounded to the nearest 0.01 second.';
+
+  @override
+  String get agePickHint =>
+      'Pick your birth date; it will be saved on your device for next time and included in your backup if you export one yourself.';
+
+  @override
+  String ageSummary(int years, int months, int days, int totalDays) {
+    return 'I am $years years, $months months, and $days days old ($totalDays days in total)';
+  }
+
+  @override
+  String get ageNowTitle => 'Your age now';
+
+  @override
+  String ageValue(int years, int months, int days) {
+    return '$years years  •  $months months  •  $days days';
+  }
+
+  @override
+  String ageSub(int totalDays, int weeks, int hours) {
+    return 'Total days: $totalDays  •  Weeks: $weeks  •  Hours approx.: $hours';
+  }
+
+  @override
+  String get ageNextBirthday => 'Your next birthday';
+
+  @override
+  String get ageBirthdayToday => 'Today';
+
+  @override
+  String ageBirthdayInDays(int days) {
+    return 'In $days days';
+  }
+
+  @override
+  String get ageBornOn => 'Born on';
+
+  @override
+  String get ageBirthDate => 'Birth date';
+
+  @override
+  String get ageTapToPick => 'Tap to pick';
+
+  @override
+  String get passwordStrengthWeak => 'Weak';
+
+  @override
+  String get passwordStrengthMedium => 'Medium';
+
+  @override
+  String get passwordStrengthStrong => 'Strong';
+
+  @override
+  String get passwordStrengthVeryStrong => 'Very strong';
+
+  @override
+  String passwordStrengthTitle(String strength, int bits) {
+    return 'Password strength: $strength  (entropy ≈ $bits bits)';
+  }
+
+  @override
+  String passwordStrengthSemantics(String strength, int bits) {
+    return 'Password strength $strength, entropy $bits bits';
+  }
+
+  @override
+  String get passwordGenerateNew => 'Generate new';
+
+  @override
+  String passwordLengthChars(int length) {
+    return '$length characters';
+  }
+
+  @override
+  String passwordLengthSemantics(int length) {
+    return 'Password length $length characters';
+  }
+
+  @override
+  String passwordLengthLabel(int length) {
+    return 'Length: $length characters';
+  }
+
+  @override
+  String get passwordUpper => 'Uppercase (A-Z)';
+
+  @override
+  String get passwordLower => 'Lowercase (a-z)';
+
+  @override
+  String get passwordNumbers => 'Numbers (0-9)';
+
+  @override
+  String get passwordSymbols => 'Special symbols (!@#\$)';
+
+  @override
+  String get passwordExcludeAmbiguous =>
+      'Exclude similar characters (O 0 l 1 I)';
+
+  @override
+  String textSecondsShort(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String textMinutesShort(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String textMinutesSecondsShort(int minutes, int seconds) {
+    return '${minutes}m ${seconds}s';
+  }
+
+  @override
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime) {
+    return 'Words: $words, characters: $chars (without spaces $charsNoSpace), sentences: $sentences, paragraphs: $paragraphs, reading time approx. $readTime';
+  }
+
+  @override
+  String get textInputLabel => 'Text';
+
+  @override
+  String get textInputHint => 'Type or paste text here...';
+
+  @override
+  String get textPaste => 'Paste';
+
+  @override
+  String get textClear => 'Clear';
+
+  @override
+  String get textStatWords => 'Words';
+
+  @override
+  String get textStatChars => 'Characters';
+
+  @override
+  String get textStatNoSpaces => 'Without spaces';
+
+  @override
+  String get textStatSentences => 'Sentences';
+
+  @override
+  String get textStatParagraphs => 'Paragraphs';
+
+  @override
+  String get textStatLines => 'Lines';
+
+  @override
+  String get textStatReadingTime => 'Reading time';
+
+  @override
+  String get textStatSpeakingTime => 'Speaking time';
+
+  @override
+  String get textTimesHint =>
+      'Reading and speaking times are approximate (180 and 130 words/minute), and characters are counted by Unicode code points so emoji are not double-counted.';
+
+  @override
+  String percentValue(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get notifHijriPersonalTimingWeek => 'in a week';
+
+  @override
+  String notifHijriPersonalTitle(String label) {
+    return 'Your occasion: $label';
+  }
+
+  @override
+  String notifHijriPersonalBody(String name, String timing) {
+    return 'A reminder from your personal Hijri calendar, $name — $timing.';
+  }
 }
