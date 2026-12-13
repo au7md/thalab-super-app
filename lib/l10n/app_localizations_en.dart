@@ -5171,8 +5171,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String galleryMemoryYearsAgo(String years) {
+  String get galleryMemoryYearsAgoOne => '1 year ago';
+
+  @override
+  String get galleryMemoryYearsAgoTwo => '2 years ago';
+
+  @override
+  String galleryMemoryYearsAgoMany(String years) {
     return '$years years ago';
+  }
+
+  @override
+  String galleryMemorySectionSemantic(String label, String count) {
+    return '$label, $count items';
   }
 
   @override
@@ -5186,7 +5197,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryDuplicatesNote =>
-      'Detected from metadata only (name, dimensions, duration, creation date) without reading file contents or location — review before deleting; nothing is auto-deleted.';
+      'Initial detection uses metadata only (name, dimensions, duration, creation date) and no location, so these are possible, not confirmed. Optional verification reads only each candidate\'s size and a sample fingerprint from its start, middle, and end. Nothing is auto-deleted — review yourself; any deletion goes to the recoverable system trash.';
+
+  @override
+  String get galleryDupReasonName => 'Same base name and dimensions';
+
+  @override
+  String get galleryDupReasonMoment =>
+      'Same creation moment and dimensions, different name';
+
+  @override
+  String galleryDupGroupTitle(String count) {
+    return 'Group of $count items';
+  }
+
+  @override
+  String galleryDupKeepOldest(String name) {
+    return 'Suggested to keep (oldest): $name';
+  }
+
+  @override
+  String galleryDupKeepFavorite(String name) {
+    return 'Suggested to keep (protected favorite): $name';
+  }
+
+  @override
+  String galleryDupSelectExtras(String count) {
+    return 'Select extras ($count)';
+  }
+
+  @override
+  String galleryDupExtrasSelected(String count) {
+    return 'Selected $count extras — review them, then tap delete to move them to trash, or clear the selection';
+  }
+
+  @override
+  String get galleryDupVerify => 'Verify by size + sample fingerprint';
+
+  @override
+  String galleryDupVerifying(String done, String total) {
+    return 'Verifying… $done of $total';
+  }
+
+  @override
+  String galleryDupVerifyDone(String count) {
+    return 'Verified $count candidate items';
+  }
+
+  @override
+  String get galleryDupVerifyCancelled =>
+      'Verification cancelled — results read so far stay shown';
+
+  @override
+  String get galleryDupVerdictSame =>
+      'Size and sample fingerprint match — most likely identical copies';
+
+  @override
+  String get galleryDupVerdictDiffSize => 'Sizes differ — not identical copies';
+
+  @override
+  String get galleryDupVerdictDiffSample =>
+      'Same size but sample fingerprint differs — most likely different content';
+
+  @override
+  String get galleryDupVerdictUnreadable =>
+      'At least one item could not be read — no verdict for this group';
+
+  @override
+  String galleryDupSizeEach(String size) {
+    return 'Size: $size each';
+  }
+
+  @override
+  String galleryDupReclaimable(String size) {
+    return 'Moving all suggested extras to trash would free about $size (estimate from sizes read)';
+  }
+
+  @override
+  String galleryDupGroupSemantic(String title, String reason, String keep) {
+    return '$title. $reason. $keep';
+  }
 
   @override
   String get navRafiq => 'Rafiq';

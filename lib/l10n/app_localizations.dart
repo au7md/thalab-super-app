@@ -9066,11 +9066,29 @@ abstract class AppLocalizations {
   /// **'في مثل هذا اليوم — {count} عنصر من سنوات سابقة'**
   String galleryMemoriesHeader(String count);
 
-  /// No description provided for @galleryMemoryYearsAgo.
+  /// No description provided for @galleryMemoryYearsAgoOne.
   ///
   /// In ar, this message translates to:
-  /// **'قبل {years} سنة'**
-  String galleryMemoryYearsAgo(String years);
+  /// **'قبل سنة'**
+  String get galleryMemoryYearsAgoOne;
+
+  /// No description provided for @galleryMemoryYearsAgoTwo.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل سنتين'**
+  String get galleryMemoryYearsAgoTwo;
+
+  /// No description provided for @galleryMemoryYearsAgoMany.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل {years} سنوات'**
+  String galleryMemoryYearsAgoMany(String years);
+
+  /// No description provided for @galleryMemorySectionSemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'{label}، {count} عنصر'**
+  String galleryMemorySectionSemantic(String label, String count);
 
   /// No description provided for @galleryDuplicatesEmpty.
   ///
@@ -9087,8 +9105,116 @@ abstract class AppLocalizations {
   /// No description provided for @galleryDuplicatesNote.
   ///
   /// In ar, this message translates to:
-  /// **'كشف بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا قراءة محتوى الملفات وبلا موقع — راجع بنفسك قبل أي حذف، ولا حذف تلقائي أبدًا.'**
+  /// **'الكشف الأولي بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا موقع، فهي محتملة لا مؤكدة. التحقق الاختياري يقرأ حجم المرشحات وبصمة عينة من أولها ووسطها وآخرها فقط. لا حذف تلقائي أبدًا — راجع بنفسك، وأي حذف يمر بسلة النظام القابلة للاستعادة.'**
   String get galleryDuplicatesNote;
+
+  /// No description provided for @galleryDupReasonName.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس الاسم الأساسي والأبعاد'**
+  String get galleryDupReasonName;
+
+  /// No description provided for @galleryDupReasonMoment.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس لحظة الإنشاء والأبعاد باسم مختلف'**
+  String get galleryDupReasonMoment;
+
+  /// No description provided for @galleryDupGroupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموعة من {count} عناصر'**
+  String galleryDupGroupTitle(String count);
+
+  /// No description provided for @galleryDupKeepOldest.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقترح إبقاؤه (الأقدم): {name}'**
+  String galleryDupKeepOldest(String name);
+
+  /// No description provided for @galleryDupKeepFavorite.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقترح إبقاؤه (مفضلة محمية): {name}'**
+  String galleryDupKeepFavorite(String name);
+
+  /// No description provided for @galleryDupSelectExtras.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الزائد ({count})'**
+  String galleryDupSelectExtras(String count);
+
+  /// No description provided for @galleryDupExtrasSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُدّد {count} عنصر زائد — راجعها ثم اضغط حذف لنقلها إلى السلة، أو ألغِ التحديد'**
+  String galleryDupExtrasSelected(String count);
+
+  /// No description provided for @galleryDupVerify.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق بالحجم وبصمة عينة'**
+  String get galleryDupVerify;
+
+  /// No description provided for @galleryDupVerifying.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحقق… {done} من {total}'**
+  String galleryDupVerifying(String done, String total);
+
+  /// No description provided for @galleryDupVerifyDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل التحقق من {count} عنصر مرشح'**
+  String galleryDupVerifyDone(String count);
+
+  /// No description provided for @galleryDupVerifyCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي التحقق — ما قُرئ قبل الإلغاء يبقى معروضًا'**
+  String get galleryDupVerifyCancelled;
+
+  /// No description provided for @galleryDupVerdictSame.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم وبصمة العينة متطابقان — نسخ متطابقة على الأرجح'**
+  String get galleryDupVerdictSame;
+
+  /// No description provided for @galleryDupVerdictDiffSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحجام مختلفة — ليست نسخًا متطابقة'**
+  String get galleryDupVerdictDiffSize;
+
+  /// No description provided for @galleryDupVerdictDiffSample.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم واحد لكن بصمة العينة مختلفة — محتوى مختلف على الأرجح'**
+  String get galleryDupVerdictDiffSample;
+
+  /// No description provided for @galleryDupVerdictUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت قراءة عنصر على الأقل — لا حكم على هذه المجموعة'**
+  String get galleryDupVerdictUnreadable;
+
+  /// No description provided for @galleryDupSizeEach.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم: {size} لكل نسخة'**
+  String galleryDupSizeEach(String size);
+
+  /// No description provided for @galleryDupReclaimable.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو نقلت الزائد المقترح كله إلى السلة يتحرر نحو {size} (تقدير من الأحجام المقروءة)'**
+  String galleryDupReclaimable(String size);
+
+  /// No description provided for @galleryDupGroupSemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'{title}. {reason}. {keep}'**
+  String galleryDupGroupSemantic(String title, String reason, String keep);
 
   /// No description provided for @navRafiq.
   ///

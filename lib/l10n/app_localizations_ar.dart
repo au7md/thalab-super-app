@@ -5135,8 +5135,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String galleryMemoryYearsAgo(String years) {
-    return 'قبل $years سنة';
+  String get galleryMemoryYearsAgoOne => 'قبل سنة';
+
+  @override
+  String get galleryMemoryYearsAgoTwo => 'قبل سنتين';
+
+  @override
+  String galleryMemoryYearsAgoMany(String years) {
+    return 'قبل $years سنوات';
+  }
+
+  @override
+  String galleryMemorySectionSemantic(String label, String count) {
+    return '$label، $count عنصر';
   }
 
   @override
@@ -5150,7 +5161,85 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get galleryDuplicatesNote =>
-      'كشف بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا قراءة محتوى الملفات وبلا موقع — راجع بنفسك قبل أي حذف، ولا حذف تلقائي أبدًا.';
+      'الكشف الأولي بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا موقع، فهي محتملة لا مؤكدة. التحقق الاختياري يقرأ حجم المرشحات وبصمة عينة من أولها ووسطها وآخرها فقط. لا حذف تلقائي أبدًا — راجع بنفسك، وأي حذف يمر بسلة النظام القابلة للاستعادة.';
+
+  @override
+  String get galleryDupReasonName => 'نفس الاسم الأساسي والأبعاد';
+
+  @override
+  String get galleryDupReasonMoment => 'نفس لحظة الإنشاء والأبعاد باسم مختلف';
+
+  @override
+  String galleryDupGroupTitle(String count) {
+    return 'مجموعة من $count عناصر';
+  }
+
+  @override
+  String galleryDupKeepOldest(String name) {
+    return 'المقترح إبقاؤه (الأقدم): $name';
+  }
+
+  @override
+  String galleryDupKeepFavorite(String name) {
+    return 'المقترح إبقاؤه (مفضلة محمية): $name';
+  }
+
+  @override
+  String galleryDupSelectExtras(String count) {
+    return 'تحديد الزائد ($count)';
+  }
+
+  @override
+  String galleryDupExtrasSelected(String count) {
+    return 'حُدّد $count عنصر زائد — راجعها ثم اضغط حذف لنقلها إلى السلة، أو ألغِ التحديد';
+  }
+
+  @override
+  String get galleryDupVerify => 'تحقق بالحجم وبصمة عينة';
+
+  @override
+  String galleryDupVerifying(String done, String total) {
+    return 'جارٍ التحقق… $done من $total';
+  }
+
+  @override
+  String galleryDupVerifyDone(String count) {
+    return 'اكتمل التحقق من $count عنصر مرشح';
+  }
+
+  @override
+  String get galleryDupVerifyCancelled =>
+      'أُلغي التحقق — ما قُرئ قبل الإلغاء يبقى معروضًا';
+
+  @override
+  String get galleryDupVerdictSame =>
+      'الحجم وبصمة العينة متطابقان — نسخ متطابقة على الأرجح';
+
+  @override
+  String get galleryDupVerdictDiffSize => 'الأحجام مختلفة — ليست نسخًا متطابقة';
+
+  @override
+  String get galleryDupVerdictDiffSample =>
+      'الحجم واحد لكن بصمة العينة مختلفة — محتوى مختلف على الأرجح';
+
+  @override
+  String get galleryDupVerdictUnreadable =>
+      'تعذّرت قراءة عنصر على الأقل — لا حكم على هذه المجموعة';
+
+  @override
+  String galleryDupSizeEach(String size) {
+    return 'الحجم: $size لكل نسخة';
+  }
+
+  @override
+  String galleryDupReclaimable(String size) {
+    return 'لو نقلت الزائد المقترح كله إلى السلة يتحرر نحو $size (تقدير من الأحجام المقروءة)';
+  }
+
+  @override
+  String galleryDupGroupSemantic(String title, String reason, String keep) {
+    return '$title. $reason. $keep';
+  }
 
   @override
   String get navRafiq => 'رفيق';

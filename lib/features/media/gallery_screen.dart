@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show Platform;
+import 'dart:io' show File, Platform;
 import '../../core/pdf_export.dart';
 import 'dart:math' as math;
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
@@ -26,7 +26,9 @@ import 'gallery_grid.dart';
 import 'gallery_grouping.dart';
 import 'gallery_trash.dart';
 import 'gallery_trash_screen.dart';
+import 'gallery_dupes.dart';
 import 'gallery_organize.dart';
+import 'media_file_info.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
@@ -101,6 +103,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Timer? _changeDebounce;
   bool _disposed = false;
 
+  // تحقق المكررات الاختياري: أدلة ذاكرة فقط (حجم + بصمة عينة)،
+  // لا تُحفظ ولا تدخل نسخة احتياطية، وتُنسى بإغلاق الشاشة.
+  final Map<String, GalleryDupEvidence> _dupEvidence = {};
+  final Set<String> _dupUnreadable = {};
+  bool _verifyingDups = false;
+  int _verifyDone = 0;
+  int _verifyTotal = 0;
+  int _verifyToken = 0;
+
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
   Color get _borderColor =>
@@ -173,6 +184,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   @override
   void dispose() {
     _disposed = true;
+    _verifyToken++; // إلغاء أي تحقق جارٍ عند إغلاق الشاشة
     _changeDebounce?.cancel();
     PhotoManager.removeChangeCallback(_onMediaChanged);
     MediaEvents.revision.removeListener(_onRevision);
@@ -643,21 +655,32 @@ class _GalleryScreenState extends State<GalleryScreen> {
               .toList();
           break;
         case 8:
-          final ids = galleryMemoriesOnThisDay(
+          // ترتيب الذكريات مقصود (الأقرب سنة أولًا) لا يفرضه ترتيب الشبكة
+          final byId = {for (final a in _allAssets) a.id: a};
+          base = galleryMemoriesOnThisDay(
             _allAssets.map(_assetMetaOf).toList(),
             today: DateTime.now(),
-          ).map((m) => m.id).toSet();
-          base = _allAssets.where((a) => ids.contains(a.id)).toList();
+          ).map((m) => byId[m.id]).whereType<AssetEntity>().toList();
           break;
         case 9:
-          final ids = findGalleryDuplicates(
+          // ترتيب المجموعات مقصود (الأكبر أولًا، وداخلها الأقدم أولًا)
+          final byId = {for (final a in _allAssets) a.id: a};
+          base = findGalleryDuplicates(
             _allAssets.map(_assetMetaOf).toList(),
-          ).expand((g) => g.items).map((m) => m.id).toSet();
-          base = _allAssets.where((a) => ids.contains(a.id)).toList();
+          )
+              .expand((g) => g.items)
+              .map((m) => byId[m.id])
+              .whereType<AssetEntity>()
+              .toList();
           break;
         default:
           base = List<AssetEntity>.from(_allAssets);
       }
+    }
+    // الذكريات/المكررات بلا بحث: ترتيبها المنسّق هو العرض نفسه،
+    // وفرض ترتيب الشبكة كان يبعثر المجموعات والسنوات.
+    if (!_searching && (_selectedCategory == 8 || _selectedCategory == 9)) {
+      return base;
     }
     // البحث أبعد من اسم الملف: مجلد/شهر/نوع/أبعاد/مفضلة + فلاتر سريعة،
     // ووسوم المستخدم تطابق أيضًا حتى لو لم يطابق اسم الملف.
@@ -1433,7 +1456,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
         list.isNotEmpty &&
         !_flatSort &&
         _grouping != GalleryGrouping.none &&
+        _selectedCategory != 8 &&
         _selectedCategory != 9;
+    // أقسام الذكريات بالسنة / المكررات بالمجموعة (بلا بحث؛ البحث شبكة مسطحة)
+    final sectioned = !showAlbums &&
+        !_searching &&
+        list.isNotEmpty &&
+        (_selectedCategory == 8 || _selectedCategory == 9);
     final groups = grouped
         ? groupGalleryIndices(
             list.map((a) => a.createDateTime).toList(),
@@ -1480,6 +1509,11 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 _albumsSliver()
               else if (list.isEmpty)
                 SliverFillRemaining(hasScrollBody: false, child: _emptyState())
+              else if (sectioned)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 120),
+                  sliver: _organizeSectionsSliver(list),
+                )
               else if (!grouped)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 120),
@@ -1595,8 +1629,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
       title = l10n.galleryMemoriesHeader('${list.length}');
       note = list.isEmpty
           ? null
-          : l10n.galleryMemoryYearsAgo(
-              '${galleryMemoryYearsAgo(list.map((a) => a.createDateTime).reduce((x, y) => x.isBefore(y) ? x : y), DateTime.now())}');
+          : galleryDayMonthLabel(DateTime.now(),
+              arabic: _isArabic, now: DateTime.now());
     } else {
       final groups =
           findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList());
@@ -1624,6 +1658,431 @@ class _GalleryScreenState extends State<GalleryScreen> {
                     color: thalabMuted(context),
                     fontSize: ThalabType.captionLg,
                     height: 1.5)),
+          ],
+          if (_selectedCategory == 9 && list.isNotEmpty)
+            _dupVerifyControls(list),
+        ],
+      ),
+    );
+  }
+
+  String _formatBytes(int bytes) {
+    final l10n = AppLocalizations.of(context);
+    return formatMediaBytes(bytes, [
+      l10n.galleryViewerUnitByte,
+      l10n.galleryViewerUnitKilobyte,
+      l10n.galleryViewerUnitMegabyte,
+      l10n.galleryViewerUnitGigabyte,
+    ]);
+  }
+
+  String _yearsAgoLabel(int years) {
+    final l10n = AppLocalizations.of(context);
+    return switch (years) {
+      1 => l10n.galleryMemoryYearsAgoOne,
+      2 => l10n.galleryMemoryYearsAgoTwo,
+      _ => l10n.galleryMemoryYearsAgoMany('$years'),
+    };
+  }
+
+  /// زر التحقق الاختياري + تقدمه وإلغاؤه + تقدير ما يتحرر.
+  /// التحقق يقرأ المرشحات فقط وبضغطة صريحة؛ لا قراءة عند فتح القسم.
+  Widget _dupVerifyControls(List<AssetEntity> list) {
+    final l10n = AppLocalizations.of(context);
+    final groups = findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList());
+    final reclaimable = galleryDupReclaimableBytes(
+      [
+        for (final g in groups) galleryDupKeepPlan(g.items, _favoriteIds),
+      ],
+      _dupEvidence,
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: ThalabSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AnimatedSwitcher(
+            duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+            switchInCurve: ThalabMotion.enter,
+            switchOutCurve: ThalabMotion.exit,
+            child: _verifyingDups
+                ? Row(
+                    key: const ValueKey('verifying'),
+                    children: [
+                      const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: ThalabSpacing.md),
+                      Expanded(
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            l10n.galleryDupVerifying(
+                                '$_verifyDone', '$_verifyTotal'),
+                            style: const TextStyle(
+                                fontSize: ThalabType.bodySm,
+                                fontWeight: ThalabType.semibold),
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => _verifyToken++,
+                        child: Text(l10n.commonCancel),
+                      ),
+                    ],
+                  )
+                : Semantics(
+                    key: const ValueKey('verify'),
+                    button: true,
+                    label: l10n.galleryDupVerify,
+                    child: OutlinedButton.icon(
+                      onPressed: _verifyDuplicates,
+                      icon: const Icon(Icons.fact_check_rounded, size: 18),
+                      label: Text(l10n.galleryDupVerify),
+                    ),
+                  ),
+          ),
+          if (reclaimable != null) ...[
+            const SizedBox(height: ThalabSpacing.sm),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.galleryDupReclaimable(_formatBytes(reclaimable)),
+                style: TextStyle(
+                    color: thalabMuted(context),
+                    fontSize: ThalabType.captionLg,
+                    height: 1.5),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// تحقق اختياري من المرشحات فقط: حجم دقيق + بصمة عينة
+  /// (أول/وسط/آخر 64KiB) لكل أصل لم يُقرأ بعد. تسلسلي قابل للإلغاء
+  /// حتى لا نضغط القرص، وما قُرئ يبقى معروضًا عند الإلغاء.
+  Future<void> _verifyDuplicates() async {
+    if (_verifyingDups) return;
+    final l10n = AppLocalizations.of(context);
+    final byId = {for (final a in _allAssets) a.id: a};
+    final candidates =
+        findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList())
+            .expand((g) => g.items)
+            .map((m) => byId[m.id])
+            .whereType<AssetEntity>()
+            // ما تعذّرت قراءته سابقًا يُعاد محاولته بضغطة جديدة صريحة
+            .where((a) => !_dupEvidence.containsKey(a.id))
+            .toList();
+    if (candidates.isEmpty) {
+      _snack(l10n.galleryDupVerifyDone('${_dupEvidence.length}'));
+      return;
+    }
+    final token = ++_verifyToken;
+    setState(() {
+      _dupUnreadable.removeAll(candidates.map((a) => a.id));
+      _verifyingDups = true;
+      _verifyDone = 0;
+      _verifyTotal = candidates.length;
+    });
+    var done = 0;
+    for (final asset in candidates) {
+      if (_disposed || token != _verifyToken) break;
+      final evidence = await _readDupEvidence(asset);
+      if (_disposed || token != _verifyToken) break;
+      done++;
+      if (mounted) {
+        setState(() {
+          if (evidence != null) {
+            _dupEvidence[asset.id] = evidence;
+          } else {
+            _dupUnreadable.add(asset.id);
+          }
+          _verifyDone = done;
+        });
+      }
+    }
+    if (_disposed || !mounted) return;
+    final cancelled = token != _verifyToken;
+    setState(() => _verifyingDups = false);
+    _snack(cancelled
+        ? l10n.galleryDupVerifyCancelled
+        : l10n.galleryDupVerifyDone('$done'));
+  }
+
+  /// قراءة دليل أصل واحد؛ null عند أي تعذر (لا ملف/حجم صفر/خطأ قراءة)
+  /// فيُعرض «لا حكم» بدل تخمين. لا يُقرأ من الملف إلا نطاقات العينة.
+  Future<GalleryDupEvidence?> _readDupEvidence(AssetEntity asset) async {
+    try {
+      final File? file = await asset.originFile ?? await asset.file;
+      if (file == null) return null;
+      final size = await file.length();
+      if (size <= 0) return null;
+      final chunks = <List<int>>[];
+      for (final (start, end) in galleryDupSampleRanges(size)) {
+        final bytes = <int>[];
+        await for (final part in file.openRead(start, end)) {
+          bytes.addAll(part);
+          if (bytes.length > end - start) break;
+        }
+        if (bytes.length != end - start) return null; // ملف تغيّر أثناء القراءة
+        chunks.add(bytes);
+      }
+      return GalleryDupEvidence(size, galleryDupFingerprint(size, chunks));
+    } catch (e) {
+      debugPrint('dup evidence ${asset.id}: $e');
+      return null;
+    }
+  }
+
+  /// تحديد الزائد المقترح لمجموعة — تحديد فقط، لا حذف: الحذف يبقى
+  /// بزر المستخدم وحوار السلة/النهائي الحاليين.
+  void _selectDupExtras(GalleryDupKeepPlan plan) {
+    final byId = {for (final a in _allAssets) a.id: a};
+    final extras =
+        plan.extraIds.map((id) => byId[id]).whereType<AssetEntity>().toList();
+    if (extras.isEmpty) return;
+    Haptics.selectionClick();
+    setState(() {
+      for (final a in extras) {
+        _selected[a.id] = a;
+      }
+      _isSelectionMode = true;
+    });
+    _snack(AppLocalizations.of(context)
+        .galleryDupExtrasSelected('${extras.length}'));
+  }
+
+  /// أقسام الذكريات (بالسنة) أو المكررات (بالمجموعة) فوق الشبكة نفسها:
+  /// التحديد والعارض يعملان بمؤشرات القائمة المعروضة كما هما.
+  Widget _organizeSectionsSliver(List<AssetEntity> list) {
+    final indexById = {for (var i = 0; i < list.length; i++) list[i].id: i};
+    List<int> indicesOf(Iterable<String> ids) =>
+        ids.map((id) => indexById[id]).whereType<int>().toList();
+    if (_selectedCategory == 8) {
+      final sections = groupGalleryMemoriesByYear(
+        galleryMemoriesOnThisDay(_allAssets.map(_assetMetaOf).toList(),
+            today: DateTime.now()),
+        today: DateTime.now(),
+      );
+      return SliverMainAxisGroup(
+        slivers: [
+          for (final section in sections) ...[
+            SliverToBoxAdapter(child: _memorySectionHeader(section)),
+            _gridSliver(list, indicesOf(section.items.map((m) => m.id))),
+          ],
+        ],
+      );
+    }
+    final groups = findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList());
+    return SliverMainAxisGroup(
+      slivers: [
+        for (final group in groups) ...[
+          SliverToBoxAdapter(child: _dupGroupHeader(group)),
+          _gridSliver(list, indicesOf(group.items.map((m) => m.id))),
+        ],
+      ],
+    );
+  }
+
+  Widget _memorySectionHeader(GalleryMemorySection section) {
+    final l10n = AppLocalizations.of(context);
+    final label = '${_yearsAgoLabel(section.yearsAgo)} — '
+        '${galleryDayMonthLabel(section.anchor, arabic: _isArabic, now: DateTime.now())}';
+    return Semantics(
+      header: true,
+      label:
+          l10n.galleryMemorySectionSemantic(label, '${section.items.length}'),
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
+          child: Row(
+            children: [
+              const Icon(Icons.history_rounded,
+                  size: 18, color: Color(0xFFDB2777)),
+              const SizedBox(width: ThalabSpacing.md),
+              Text(label,
+                  style: const TextStyle(
+                      fontSize: 14.5, fontWeight: ThalabType.heavy)),
+              const SizedBox(width: ThalabSpacing.md),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFDB2777).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text('${section.items.length}',
+                    style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: ThalabType.bold,
+                        color: Color(0xFFDB2777))),
+              ),
+              const SizedBox(width: ThalabSpacing.lg),
+              Expanded(
+                child: Container(
+                  height: 1.2,
+                  color: const Color(0xFFDB2777).withValues(alpha: 0.2),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// رأس مجموعة مكررات: سبب الاشتباه، المقترح إبقاؤه وسببه، حكم
+  /// التحقق إن وجد، وزر تحديد الزائد (معطّل عند ثبوت الاختلاف).
+  Widget _dupGroupHeader(GalleryDuplicateGroup group) {
+    final l10n = AppLocalizations.of(context);
+    final plan = galleryDupKeepPlan(group.items, _favoriteIds);
+    final keep = group.items.firstWhere((m) => m.id == plan.keepId);
+    final verdict = assessGalleryDupGroup(
+      group.items.map((m) => m.id).toList(),
+      _dupEvidence,
+      unreadableIds: _dupUnreadable,
+    );
+    final title = l10n.galleryDupGroupTitle('${group.items.length}');
+    final reason = group.reason == GalleryDuplicateReason.sameNameAndDimensions
+        ? l10n.galleryDupReasonName
+        : l10n.galleryDupReasonMoment;
+    final keepLabel = plan.keepIsFavorite
+        ? l10n.galleryDupKeepFavorite(keep.title)
+        : l10n.galleryDupKeepOldest(keep.title);
+    final first = group.items.first;
+    final dims = '${first.width}×${first.height}'
+        '${first.isVideo ? ' • ${galleryFormatDuration(first.durationSeconds)}' : ''}';
+    final (verdictText, verdictColor) = switch (verdict) {
+      GalleryDupVerdict.sameSizeAndSample => (
+          l10n.galleryDupVerdictSame,
+          const Color(0xFF1E7E6C)
+        ),
+      GalleryDupVerdict.differentSize => (
+          l10n.galleryDupVerdictDiffSize,
+          const Color(0xFFB45309)
+        ),
+      GalleryDupVerdict.differentSample => (
+          l10n.galleryDupVerdictDiffSample,
+          const Color(0xFFB45309)
+        ),
+      GalleryDupVerdict.unreadable => (
+          l10n.galleryDupVerdictUnreadable,
+          thalabMuted(context)
+        ),
+      GalleryDupVerdict.unverified => (null, thalabMuted(context)),
+    };
+    final knownSizes = group.items
+        .map((m) => _dupEvidence[m.id]?.sizeBytes)
+        .whereType<int>()
+        .toSet();
+    final canSelectExtras = plan.extraIds.isNotEmpty &&
+        verdict != GalleryDupVerdict.differentSize &&
+        verdict != GalleryDupVerdict.differentSample;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(0, 14, 0, 8),
+      padding: const EdgeInsets.all(ThalabSpacing.xl),
+      decoration: BoxDecoration(
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(ThalabRadius.md),
+        border: Border.all(color: _borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            label: l10n.galleryDupGroupSemantic(title, reason, keepLabel),
+            child: ExcludeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.content_copy_rounded,
+                          size: 18, color: Color(0xFF475569)),
+                      const SizedBox(width: ThalabSpacing.md),
+                      Expanded(
+                        child: Text(title,
+                            style: const TextStyle(
+                                fontSize: ThalabType.bodyLg,
+                                fontWeight: ThalabType.heavy)),
+                      ),
+                      Text(dims,
+                          style: TextStyle(
+                              color: thalabMuted(context),
+                              fontSize: ThalabType.captionLg,
+                              fontWeight: ThalabType.semibold)),
+                    ],
+                  ),
+                  const SizedBox(height: ThalabSpacing.xs),
+                  Text('$reason • $keepLabel',
+                      style: TextStyle(
+                          color: thalabMuted(context),
+                          fontSize: ThalabType.captionLg,
+                          height: 1.5)),
+                  if (knownSizes.length == 1)
+                    Text(
+                        l10n.galleryDupSizeEach(
+                            _formatBytes(knownSizes.single)),
+                        style: TextStyle(
+                            color: thalabMuted(context),
+                            fontSize: ThalabType.captionLg,
+                            height: 1.5)),
+                ],
+              ),
+            ),
+          ),
+          AnimatedSwitcher(
+            duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+            switchInCurve: ThalabMotion.enter,
+            switchOutCurve: ThalabMotion.exit,
+            child: verdictText == null
+                ? const SizedBox.shrink(key: ValueKey('no-verdict'))
+                : Padding(
+                    key: ValueKey(verdict),
+                    padding: const EdgeInsets.only(top: ThalabSpacing.sm),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Row(
+                        children: [
+                          Icon(
+                            verdict == GalleryDupVerdict.sameSizeAndSample
+                                ? Icons.check_circle_rounded
+                                : Icons.info_rounded,
+                            size: 16,
+                            color: verdictColor,
+                          ),
+                          const SizedBox(width: ThalabSpacing.sm),
+                          Expanded(
+                            child: Text(verdictText,
+                                style: TextStyle(
+                                    color: verdictColor,
+                                    fontSize: ThalabType.captionLg,
+                                    fontWeight: ThalabType.semibold,
+                                    height: 1.5)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+          ),
+          if (plan.extraIds.isNotEmpty) ...[
+            const SizedBox(height: ThalabSpacing.md),
+            Semantics(
+              button: true,
+              enabled: canSelectExtras,
+              label: l10n.galleryDupSelectExtras('${plan.extraIds.length}'),
+              child: FilledButton.tonalIcon(
+                onPressed:
+                    canSelectExtras ? () => _selectDupExtras(plan) : null,
+                icon: const Icon(Icons.checklist_rounded, size: 18),
+                label: Text(
+                    l10n.galleryDupSelectExtras('${plan.extraIds.length}')),
+              ),
+            ),
           ],
         ],
       ),
