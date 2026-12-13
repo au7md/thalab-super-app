@@ -35,6 +35,8 @@ void main() {
     expect(isBackupSecretKey('prayer_method_override'), isFalse);
     expect(isBackupSecretKey('saved_lat'), isFalse);
     expect(isBackupSecretKey('quran_last_page'), isFalse);
+    // خطة «حفظي» تدخل عمدًا: مراجع وتقدّم بلا نص وبلا أسرار (hifz.dart).
+    expect(isBackupSecretKey('hifz_plan_v1'), isFalse);
     expect(isBackupSecretKey('user_bio'), isFalse);
   });
 

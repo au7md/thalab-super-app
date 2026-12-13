@@ -22,6 +22,7 @@ import '../../core/motion.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../media/media_events.dart';
+import 'hifz.dart';
 import 'verse_library.dart';
 
 /// عرض البطاقة المنطقي. الصورة المُصدَّرة = هذا العرض × 2.5 ≈ 1000px.
@@ -1319,6 +1320,35 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                       border: border,
                     ),
                   ],
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 46),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    onPressed: () async {
+                      final added = await HifzStore.add(
+                        widget.surahNum,
+                        widget.verseNum,
+                        widget.verseNum,
+                      );
+                      if (!mounted) return;
+                      setState(() => _note = added
+                          ? l10n.hifzAdded
+                          : l10n.hifzAlreadyAdded);
+                    },
+                    icon: Icon(
+                      Icons.record_voice_over_rounded,
+                      size: 18,
+                      color: ThalabTheme.foxOrange,
+                    ),
+                    label: Text(l10n.hifzVerseAction),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Row(

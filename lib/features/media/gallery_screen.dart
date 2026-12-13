@@ -28,6 +28,8 @@ import 'gallery_trash.dart';
 import 'gallery_trash_screen.dart';
 import 'gallery_dupes.dart';
 import 'gallery_organize.dart';
+import 'gallery_smart_album_sheet.dart';
+import 'gallery_smart_albums.dart';
 import 'media_file_info.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
@@ -83,6 +85,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
   GalleryTags _tags = GalleryTags.empty;
   String? _selectedTag; // null = كل الموسوم
 
+  // الألبومات الذكية (G1): قواعد صريحة محفوظة، عضويتها تُحسب من
+  // المكتبة المحمّلة عند العرض. قرار النسخة الاحتياطية موثّق في
+  // gallery_smart_albums.dart (القواعد تدخل، الوسائط/المعرّفات لا).
+  SmartAlbums _smartAlbums = SmartAlbums.empty;
+  String? _selectedSmartAlbumId;
+
   // البحث
   bool _searching = false;
   String _query = '';
@@ -119,9 +127,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Color get _textColor =>
       _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
-  // عدد الفئات ثابت (0-6 أساسية، 7-9 وسوم/ذكريات/مكررات)؛
+  // عدد الفئات ثابت (0-6 أساسية، 7-10 وسوم/ذكريات/مكررات/ذكية)؛
   // أسماؤها كلها من ARB عبر _categoryLabel.
-  static const int _categoryCount = 10;
+  static const int _categoryCount = 11;
   static final List<Color> _categoryColors = [
     ThalabTheme.foxOrange,
     Color(0xFF1E7E6C),
@@ -133,6 +141,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     Color(0xFFB45309),
     Color(0xFFDB2777),
     Color(0xFF475569),
+    Color(0xFF7C3AED),
   ];
   static const List<IconData> _categoryIcons = [
     Icons.apps_rounded,
@@ -145,6 +154,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     Icons.sell_rounded,
     Icons.history_rounded,
     Icons.content_copy_rounded,
+    Icons.auto_awesome_rounded,
   ];
 
   String _categoryLabel(AppLocalizations l10n, int idx) => switch (idx) {
@@ -157,6 +167,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         7 => l10n.galleryTagsCategory,
         8 => l10n.galleryMemoriesCategory,
         9 => l10n.galleryDuplicatesCategory,
+        10 => l10n.gallerySmartCategory,
         _ => l10n.commonAll,
       };
 
@@ -236,6 +247,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
     final prefs = await SharedPreferences.getInstance();
     final savedFavs = (prefs.getStringList(_favKey) ?? []).toSet();
     final savedTags = GalleryTags.decode(prefs.getString(galleryTagsPrefsKey));
+    final savedSmartAlbums =
+        SmartAlbums.decode(prefs.getString(gallerySmartAlbumsPrefsKey));
     final savedCols =
         (prefs.getInt('gallery_grid_cols') ?? 3).clamp(2, 6).toInt();
     final savedSortIdx = prefs.getInt('gallery_sort_type') ?? 0;
@@ -252,6 +265,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       setState(() {
         _favoriteIds = savedFavs;
         _tags = savedTags;
+        _smartAlbums = savedSmartAlbums;
         _gridColumns = savedCols;
         _sortType = GallerySort
             .values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
@@ -318,6 +332,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       setState(() {
         _favoriteIds = savedFavs;
         _tags = savedTags;
+        _smartAlbums = savedSmartAlbums;
         _gridColumns = savedCols;
         _sortType = GallerySort
             .values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
@@ -359,6 +374,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
           _selectedAlbum = still.isEmpty ? null : still.first;
         }
       });
+      if (_selectedSmartAlbumId != null &&
+          _smartAlbums.byId(_selectedSmartAlbumId) == null) {
+        _selectedSmartAlbumId = null;
+      }
       if (_selectedAlbum != null) await _reloadAlbum(silent: true);
       await _loadFavAssets();
       if (_selectedCategory >= 7) _loadEverything();
@@ -480,6 +499,113 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Future<void> _saveTags() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(galleryTagsPrefsKey, _tags.encode());
+  }
+
+  // ───────────────────────── الألبومات الذكية (G1) ─────────────────────────
+
+  SmartAlbumRule? get _selectedSmartAlbum =>
+      _selectedCategory == 10 ? _smartAlbums.byId(_selectedSmartAlbumId) : null;
+
+  bool get _inSmartAlbumView => _selectedSmartAlbum != null;
+
+  /// ترجمة أصل لقواعد الألبوم الذكي: وجود موقع فقط بلا إحداثيات.
+  /// أندرويد 10+ يحجب موقع MediaStore من القوائم أصلًا، فغيابه هناك
+  /// «غير معروف» لا «بدون موقع»؛ على iOS غيابه يعني فعلًا لا موقع.
+  /// لا نقرأ EXIF كل ملف لملء الفراغ: بطيء ويمس موقعًا لا نحتاجه.
+  SmartAlbumAssetMeta _smartMetaOf(AssetEntity a) => SmartAlbumAssetMeta(
+        media: GalleryMediaMeta(
+          title: a.title ?? '',
+          folder: a.relativePath ?? '',
+          isVideo: a.type == AssetType.video,
+          created: a.createDateTime,
+          width: a.orientatedWidth,
+          height: a.orientatedHeight,
+          durationSeconds: a.duration,
+          isFavorite: _favoriteIds.contains(a.id),
+        ),
+        tags: _tags.tagsFor(a.id),
+        hasLocation: a.latLng != null
+            ? true
+            : (Platform.isIOS || Platform.isMacOS ? false : null),
+      );
+
+  List<AssetEntity> _smartMembers(SmartAlbumRule rule) =>
+      smartAlbumMembers(rule, _allAssets, _smartMetaOf);
+
+  Future<void> _saveSmartAlbums() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(gallerySmartAlbumsPrefsKey, _smartAlbums.encode());
+  }
+
+  Future<void> _createOrEditSmartAlbum([SmartAlbumRule? existing]) async {
+    // المعاينة والعضوية يحتاجان المكتبة كلها لا أول صفحة.
+    await _loadEverything();
+    if (!mounted) return;
+    // بيانات المعاينة تُبنى مرة واحدة؛ كل ضغطة في الورقة تعيد
+    // المطابقة فقط لا ترجمة المكتبة كلها من جديد.
+    final metas = _allAssets.map(_smartMetaOf).toList();
+    final saved = await showSmartAlbumEditor(
+      context,
+      existing: existing,
+      loadedCount: metas.length,
+      countMatches: (draft) => smartAlbumMembers(draft, metas, (m) => m).length,
+    );
+    if (saved == null || !mounted) return;
+    final next = _smartAlbums.upsert(saved);
+    if (identical(next, _smartAlbums) && existing == null) return;
+    setState(() {
+      _smartAlbums = next;
+      _selectedCategory = 10;
+      _selectedSmartAlbumId = saved.id;
+      _selectedAlbum = null;
+      _isSelectionMode = false;
+      _selected.clear();
+    });
+    await _saveSmartAlbums();
+    if (mounted) _snack(AppLocalizations.of(context).gallerySmartSaved);
+  }
+
+  Future<void> _deleteSmartAlbum(SmartAlbumRule rule) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: _cardBg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: Text(l10n.gallerySmartDeleteTitle,
+            style: const TextStyle(fontWeight: FontWeight.w900)),
+        content: Text(l10n.gallerySmartDeleteBody(rule.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.commonDelete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() {
+      _smartAlbums = _smartAlbums.remove(rule.id);
+      if (_selectedSmartAlbumId == rule.id) _selectedSmartAlbumId = null;
+    });
+    await _saveSmartAlbums();
+    _snack(l10n.gallerySmartDeleted(rule.name));
+  }
+
+  void _openSmartAlbum(SmartAlbumRule rule) {
+    setState(() {
+      _selectedCategory = 10;
+      _selectedSmartAlbumId = rule.id;
+      _selectedAlbum = null;
+      _isSelectionMode = false;
+      _selected.clear();
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    _loadEverything();
   }
 
   /// ورقة وسوم التحديد: شرائح تبديل للوسوم الموجودة + إدخال جديد.
@@ -667,6 +793,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
               .map((m) => byId[m.id])
               .whereType<AssetEntity>()
               .toList();
+          break;
+        case 10:
+          final rule = _selectedSmartAlbum;
+          base = rule == null ? <AssetEntity>[] : _smartMembers(rule);
           break;
         default:
           base = List<AssetEntity>.from(_allAssets);
@@ -1148,10 +1278,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final list = (_selectedCategory == 3 && _selectedAlbum == null)
+    final list = ((_selectedCategory == 3 && _selectedAlbum == null) ||
+            (_selectedCategory == 10 && _selectedSmartAlbum == null))
         ? <AssetEntity>[]
         : _displayedAssets;
-    final canPopNow = !(_isSelectionMode || _searching || _inAlbumView);
+    final canPopNow =
+        !(_isSelectionMode || _searching || _inAlbumView || _inSmartAlbumView);
     TabBackGuard.mark(1, !canPopNow);
 
     return PopScope(
@@ -1164,6 +1296,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
           _stopSearch();
         } else if (_inAlbumView) {
           setState(() => _selectedAlbum = null);
+        } else if (_inSmartAlbumView) {
+          setState(() => _selectedSmartAlbumId = null);
         }
       },
       child: Scaffold(
@@ -1281,16 +1415,20 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
     return AppBar(
       backgroundColor: Colors.transparent,
-      leading: _inAlbumView
+      leading: (_inAlbumView || _inSmartAlbumView)
           ? IconButton(
               tooltip: l10n.commonBack,
               icon: const Icon(Icons.arrow_back_rounded),
-              onPressed: () => setState(() => _selectedAlbum = null),
+              onPressed: () => setState(() {
+                _selectedAlbum = null;
+                _selectedSmartAlbumId = null;
+              }),
             )
           : null,
-      title: Text(
-          _inAlbumView
-              ? galleryAlbumTitle(l10n, _selectedAlbum!)
+      title: Text(_inAlbumView
+          ? galleryAlbumTitle(l10n, _selectedAlbum!)
+          : _inSmartAlbumView
+              ? _selectedSmartAlbum!.name
               : l10n.gallerySmartTitle),
       actions: [
         IconButton(
@@ -1446,15 +1584,24 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   Widget _buildBody(List<AssetEntity> list) {
     final showAlbums = _selectedCategory == 3 && _selectedAlbum == null;
+    final showSmartAlbums =
+        _selectedCategory == 10 && _selectedSmartAlbum == null;
     // لو المحتوى المفلتر (فيديوهات/بحث...) أقصر من الشاشة نكمّل التحميل تلقائيًا
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || showAlbums || _loadingMore || !_hasMoreToLoad) return;
+      if (!mounted ||
+          showAlbums ||
+          showSmartAlbums ||
+          _loadingMore ||
+          !_hasMoreToLoad) {
+        return;
+      }
       if (_scroll.hasClients && _scroll.position.maxScrollExtent < 700) {
         _loadMore();
       }
     });
     // التجميع الزمني لا معنى له مع ترتيب الاسم، ولا عند اختيار «بدون تجميع»
     final grouped = !showAlbums &&
+        !showSmartAlbums &&
         list.isNotEmpty &&
         !_flatSort &&
         _grouping != GalleryGrouping.none &&
@@ -1462,6 +1609,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         _selectedCategory != 9;
     // أقسام الذكريات بالسنة / المكررات بالمجموعة (بلا بحث؛ البحث شبكة مسطحة)
     final sectioned = !showAlbums &&
+        !showSmartAlbums &&
         !_searching &&
         list.isNotEmpty &&
         (_selectedCategory == 8 || _selectedCategory == 9);
@@ -1491,7 +1639,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 : const AlwaysScrollableScrollPhysics(),
             slivers: [
               if (_isLimited) SliverToBoxAdapter(child: _limitedBanner()),
-              if (!_inAlbumView && !_searching)
+              if (!_inAlbumView && !_inSmartAlbumView && !_searching)
                 SliverToBoxAdapter(child: _statsCard()),
               SliverPersistentHeader(
                 pinned: true,
@@ -1505,10 +1653,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
               ),
               if (_searching && !showAlbums)
                 SliverToBoxAdapter(child: _filterBar(list.length)),
-              if (!_inAlbumView && !_searching && _selectedCategory >= 7)
+              if (!_inAlbumView &&
+                  !_searching &&
+                  _selectedCategory >= 7 &&
+                  !showSmartAlbums)
                 SliverToBoxAdapter(child: _organizeHeader(list)),
               if (showAlbums)
                 _albumsSliver()
+              else if (showSmartAlbums)
+                _smartAlbumsSliver()
               else if (list.isEmpty)
                 SliverFillRemaining(hasScrollBody: false, child: _emptyState())
               else if (sectioned)
@@ -1584,6 +1737,50 @@ class _GalleryScreenState extends State<GalleryScreen> {
   /// عدد المكررات وحدود كشفها الصادقة (9).
   Widget _organizeHeader(List<AssetEntity> list) {
     final l10n = AppLocalizations.of(context);
+    if (_selectedCategory == 10) {
+      final rule = _selectedSmartAlbum;
+      if (rule == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+            ThalabSpacing.xxxl, ThalabSpacing.md, ThalabSpacing.xxxl, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              liveRegion: true,
+              child: Text(
+                smartAlbumRuleSummary(l10n, rule),
+                style: const TextStyle(
+                    fontSize: ThalabType.bodyLg, fontWeight: ThalabType.heavy),
+              ),
+            ),
+            const SizedBox(height: ThalabSpacing.xs),
+            Text(l10n.gallerySmartHeaderNote,
+                style: TextStyle(
+                    color: thalabMuted(context),
+                    fontSize: ThalabType.captionLg,
+                    height: 1.5)),
+            Row(
+              children: [
+                TextButton.icon(
+                  onPressed: () => _createOrEditSmartAlbum(rule),
+                  icon: const Icon(Icons.tune_rounded, size: 18),
+                  label: Text(l10n.gallerySmartEditAction(rule.name)),
+                ),
+                TextButton.icon(
+                  onPressed: () => _deleteSmartAlbum(rule),
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      size: 18, color: Colors.redAccent),
+                  label: Text(l10n.gallerySmartDeleteAction(rule.name),
+                      style: const TextStyle(color: Colors.redAccent)),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
     if (_selectedCategory == 7) {
       final tags = _tags.allTags;
       if (tags.isEmpty) return const SizedBox.shrink();
@@ -2175,6 +2372,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     setState(() {
       _selectedCategory = idx;
       _selectedAlbum = null;
+      if (idx == 10) _selectedSmartAlbumId = null;
       _isSelectionMode = false;
       _selected.clear();
     });
@@ -2183,6 +2381,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
     // الوسوم/الذكريات/المكررات تحتاج المكتبة كلها لا أول صفحة فقط،
     // وإلا بدت النتائج ناقصة بصمت (نفس قرار البحث).
     if (idx >= 7) _loadEverything();
+    // عدّادات/أغلفة الألبومات الذكية بجانب العادية تحتاج المكتبة كلها،
+    // وإلا بدت ناقصة (الشارة «+» تبقى صادقة أثناء التحميل).
+    if (idx == 3 && !_smartAlbums.isEmpty) _loadEverything();
   }
 
   Widget _categoryBar() {
@@ -2377,6 +2578,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
       msg = AppLocalizations.of(context).galleryMemoriesEmpty;
     } else if (_selectedCategory == 9) {
       msg = AppLocalizations.of(context).galleryDuplicatesEmpty;
+    } else if (_selectedCategory == 10) {
+      final l10n = AppLocalizations.of(context);
+      final rule = _selectedSmartAlbum;
+      msg = rule == null
+          ? l10n.gallerySmartEmpty
+          : l10n.gallerySmartAlbumEmpty(rule.name);
     } else {
       msg = l10n.galleryEmptySection;
     }
@@ -2450,12 +2657,240 @@ class _GalleryScreenState extends State<GalleryScreen> {
     );
   }
 
-  /// صيغة عربية صحيحة للعدد: عنصر / عنصران / 3 عناصر / 11 عنصراً
+  /// بطاقة ألبوم ذكي: غلاف أول عضو مطابق، شارة «ذكي»، عدد الأعضاء
+  /// في المحمّل (بـ«+» إن لم تكتمل المكتبة)، وملخص القواعد نفسه.
+  /// أزرار التحرير/الحذف خارج منطقة الفتح دلاليًا حتى يصلها قارئ
+  /// الشاشة زرًّا زرًّا.
+  Widget _smartAlbumCard(SmartAlbumRule rule, int index) {
+    final l10n = AppLocalizations.of(context);
+    final members = _smartMembers(rule);
+    final partial = _allAssets.length < _allTotal;
+    final countLabel = partial
+        ? l10n.gallerySmartCountPartial('${members.length}')
+        : galleryCountLabel(l10n, members.length);
+    final summary = smartAlbumRuleSummary(l10n, rule);
+    return FadeSlideIn(
+      delay: Duration(milliseconds: (index % 8) * 45),
+      child: Container(
+        decoration: BoxDecoration(
+          color: _cardBg,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: _borderColor),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: PressableScale(
+                semanticLabel: l10n.gallerySmartCardSemantic(
+                    rule.name, countLabel, summary),
+                onTap: () => _openSmartAlbum(rule),
+                onLongPress: () => _createOrEditSmartAlbum(rule),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(21)),
+                        child: members.isEmpty
+                            ? Container(
+                                color: _borderColor.withValues(alpha: 0.3),
+                                child: Icon(Icons.auto_awesome_rounded,
+                                    size: 42, color: ThalabTheme.foxOrange),
+                              )
+                            : AssetThumb(asset: members.first, size: 360),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  rule.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13.5),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF7C3AED)
+                                      .withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.auto_awesome_rounded,
+                                        size: 12, color: Color(0xFF7C3AED)),
+                                    const SizedBox(width: 3),
+                                    Text(l10n.gallerySmartBadge,
+                                        style: const TextStyle(
+                                            color: Color(0xFF7C3AED),
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w800)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 5),
+                          Text(countLabel,
+                              style: TextStyle(
+                                  color: ThalabTheme.foxOrange,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 3),
+                          Text(
+                            summary,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: thalabMuted(context),
+                                fontSize: 10.5,
+                                height: 1.4,
+                                fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton.icon(
+                    onPressed: () => _createOrEditSmartAlbum(rule),
+                    icon: const Icon(Icons.tune_rounded, size: 17),
+                    label: Text(l10n.gallerySmartEditAction(rule.name),
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.gallerySmartDeleteAction(rule.name),
+                  onPressed: () => _deleteSmartAlbum(rule),
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      color: Colors.redAccent),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
+  Widget _smartAlbumsGridSliver() {
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      sliver: SliverGrid(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 0.72,
+        ),
+        delegate: SliverChildBuilderDelegate(
+          (context, index) =>
+              _smartAlbumCard(_smartAlbums.albums[index], index),
+          childCount: _smartAlbums.length,
+        ),
+      ),
+    );
+  }
+
+  /// فئة الألبومات الذكية: شرح صادق، زر إنشاء، وبطاقات الألبومات.
+  Widget _smartAlbumsSliver() {
+    final l10n = AppLocalizations.of(context);
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+                ThalabSpacing.xxxl, ThalabSpacing.md, ThalabSpacing.xxxl, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(l10n.gallerySmartSectionTitle,
+                      style: const TextStyle(
+                          fontSize: ThalabType.bodyLg,
+                          fontWeight: ThalabType.heavy)),
+                ),
+                const SizedBox(height: ThalabSpacing.xs),
+                Text(l10n.gallerySmartHeaderNote,
+                    style: TextStyle(
+                        color: thalabMuted(context),
+                        fontSize: ThalabType.captionLg,
+                        height: 1.5)),
+                const SizedBox(height: ThalabSpacing.md),
+                FilledButton.icon(
+                  onPressed: () => _createOrEditSmartAlbum(),
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(l10n.gallerySmartCreate),
+                ),
+                if (_smartAlbums.isEmpty) ...[
+                  const SizedBox(height: ThalabSpacing.huge),
+                  Text(l10n.gallerySmartEmpty,
+                      style: TextStyle(
+                          color: thalabMuted(context),
+                          fontSize: ThalabType.body,
+                          height: 1.6,
+                          fontWeight: FontWeight.w600)),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (!_smartAlbums.isEmpty) _smartAlbumsGridSliver(),
+        const SliverToBoxAdapter(child: SizedBox(height: 112)),
+      ],
+    );
+  }
+
+  /// الألبومات العادية، وقبلها الألبومات الذكية بشارتها (G1: تظهر
+  /// بجانب الألبومات العادية لا في جزيرة منفصلة).
   Widget _albumsSliver() {
-    if (_albums.isEmpty) {
+    if (_albums.isEmpty && _smartAlbums.isEmpty) {
       return SliverFillRemaining(hasScrollBody: false, child: _emptyState());
     }
+    final l10n = AppLocalizations.of(context);
+    return SliverMainAxisGroup(
+      slivers: [
+        if (!_smartAlbums.isEmpty) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  ThalabSpacing.xxxl, ThalabSpacing.md, ThalabSpacing.xxxl, 0),
+              child: Semantics(
+                header: true,
+                child: Text(l10n.gallerySmartSectionTitle,
+                    style: const TextStyle(
+                        fontSize: ThalabType.bodyLg,
+                        fontWeight: ThalabType.heavy)),
+              ),
+            ),
+          ),
+          _smartAlbumsGridSliver(),
+        ],
+        if (_albums.isNotEmpty) _regularAlbumsSliver(),
+      ],
+    );
+  }
+
+  Widget _regularAlbumsSliver() {
     // ترتيب العرض فقط؛ _albums تبقى كما حُمّلت حتى لا يضيع الغلاف/العدد
     final order = sortedAlbumIndices(
       _albums

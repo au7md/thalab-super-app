@@ -285,7 +285,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       ...RafiqNotificationsService.fajrMuezzins,
       ...RafiqNotificationsService.generalMuezzins,
     ]) {
-      if (m.id == muezzinId) return m.name;
+      if (m.id == muezzinId) return m.nameFor(AppLocalizations.of(context));
     }
     return AdhanSounds.nameOf(muezzinId);
   }
@@ -319,8 +319,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       for (final u in _userSounds)
         MuezzinOption(
           u.id,
-          u.name,
-          l10n.notifUserSoundOptionNote(_formatSize(l10n, u.bytes)),
+          nameOverride: u.name,
+          noteOverride:
+              l10n.notifUserSoundOptionNote(_formatSize(l10n, u.bytes)),
         ),
     ];
   }
@@ -345,15 +346,16 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       return switch (e.error) {
         UserAdhanError.unsupportedType => l10n.notifUserSoundErrUnsupported,
         UserAdhanError.tooLarge => l10n.notifUserSoundErrTooLarge(
-          '${UserAdhanSounds.maxBytes ~/ (1024 * 1024)}',
-        ),
+            '${UserAdhanSounds.maxBytes ~/ (1024 * 1024)}',
+          ),
         UserAdhanError.tooSmall => l10n.notifUserSoundErrTooSmall,
         UserAdhanError.tooMany => l10n.notifUserSoundErrTooMany(
-          '${UserAdhanSounds.maxCount}',
-        ),
+            '${UserAdhanSounds.maxCount}',
+          ),
         UserAdhanError.emptyName => l10n.notifUserSoundErrEmptyName,
         UserAdhanError.notFound ||
-        UserAdhanError.copyFailed => l10n.notifUserSoundErrFailed,
+        UserAdhanError.copyFailed =>
+          l10n.notifUserSoundErrFailed,
       };
     }
     return l10n.notifUserSoundErrFailed;
@@ -751,7 +753,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       ),
     );
   }
-
 
   Future<void> _previewMuezzin(String key, String muezzinId) async {
     final l10n = AppLocalizations.of(context);
@@ -1385,7 +1386,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       items: muezzins
                           .map((m) => DropdownMenuItem(
                                 value: m.id,
-                                child: Text(m.name,
+                                child: Text(m.nameFor(l10n),
                                     overflow: TextOverflow.ellipsis),
                               ))
                           .toList(),

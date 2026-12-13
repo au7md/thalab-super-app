@@ -2042,6 +2042,168 @@
   "galleryDupSizeEach": "Size: {size} each",
   "galleryDupReclaimable": "Moving all suggested extras to trash would free about {size} (estimate from sizes read)",
   "galleryDupGroupSemantic": "{title}. {reason}. {keep}",
+  "gallerySmartCategory": "Smart albums",
+  "gallerySmartBadge": "Smart",
+  "gallerySmartCreate": "New smart album",
+  "gallerySmartEditTitle": "Edit smart album",
+  "gallerySmartNameLabel": "Album name",
+  "gallerySmartNameHint": "e.g. Travel videos",
+  "gallerySmartRulesTitle": "Rules — every enabled rule must match",
+  "gallerySmartTypeLabel": "Type",
+  "gallerySmartTagsLabel": "Tags an item must have",
+  "gallerySmartTagsHint": "tag, another tag…",
+  "gallerySmartMatchAllTags": "All tags together",
+  "gallerySmartMatchAnyTag": "Any of the tags",
+  "gallerySmartFolderLabel": "Folder contains",
+  "gallerySmartFolderHint": "e.g. Camera or WhatsApp",
+  "gallerySmartNameContainsLabel": "File name contains",
+  "gallerySmartDateLabel": "Date created",
+  "gallerySmartDateFrom": "From {date}",
+  "@gallerySmartDateFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartDateTo": "Until {date}",
+  "@gallerySmartDateTo": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartDatePickFrom": "Pick start date",
+  "gallerySmartDatePickTo": "Pick end date",
+  "gallerySmartDateClear": "Clear dates",
+  "gallerySmartOrientationLabel": "Orientation",
+  "gallerySmartMinDurationLabel": "Video duration at least",
+  "gallerySmartDurationAny": "Any duration",
+  "gallerySmartDurationSeconds": "{seconds} seconds",
+  "@gallerySmartDurationSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartDurationMinutes": "{minutes} minutes",
+  "@gallerySmartDurationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartMinSizeLabel": "Image resolution at least",
+  "gallerySmartSizeAny": "Any resolution",
+  "gallerySmartSizeMp": "{mp} megapixels",
+  "@gallerySmartSizeMp": {
+    "placeholders": {
+      "mp": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartLocationLabel": "Location in item metadata",
+  "gallerySmartLocationAny": "Does not matter",
+  "gallerySmartLocationWith": "Has a location",
+  "gallerySmartLocationWithout": "No location",
+  "gallerySmartLocationNote": "Only whether a location exists, as reported by the system — never coordinates. The system may hide it, in which case an item matches neither option.",
+  "gallerySmartSourceLabel": "Source",
+  "gallerySmartSourceAny": "Any source",
+  "gallerySmartSourceScreenshot": "Screenshots",
+  "gallerySmartSourceThalab": "Thalab edits",
+  "gallerySmartPreview": "Matches {count} of {loaded} loaded items",
+  "@gallerySmartPreview": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "loaded": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartNameRequired": "Give the album a name",
+  "gallerySmartRuleRequired": "Enable at least one rule, otherwise the album would match everything",
+  "gallerySmartBackupNote": "The rules (including the name and their text) are saved in backups so they return on a new device; media, their IDs, and any coordinates never are.",
+  "gallerySmartSaved": "Smart album saved",
+  "gallerySmartDeleted": "Deleted the smart album “{name}” — the media itself was untouched",
+  "@gallerySmartDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartDeleteTitle": "Delete this smart album?",
+  "gallerySmartDeleteBody": "Only the definition and rules of “{name}” will be deleted. Photos and videos stay as they are.",
+  "@gallerySmartDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartEmpty": "No smart albums yet.\nCreate one with your own rules — a tag, a type, a period — and it updates itself as matching media arrives.",
+  "gallerySmartAlbumEmpty": "No loaded items match the rules of “{name}” yet. The rules stay, and any new matching item will appear automatically.",
+  "@gallerySmartAlbumEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartCardSemantic": "Smart album {name}, {count}, {rules}",
+  "@gallerySmartCardSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "rules": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartRulesCount": "{count} rules",
+  "@gallerySmartRulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartEditAction": "Edit rules of {name}",
+  "@gallerySmartEditAction": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartDeleteAction": "Delete {name}",
+  "@gallerySmartDeleteAction": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartSectionTitle": "Your smart albums",
+  "gallerySmartCountPartial": "{count}+ in loaded media",
+  "@gallerySmartCountPartial": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "gallerySmartHeaderNote": "An album built from your explicit rules, updated automatically — no automatic content classification.",
   "navRafiq": "Rafiq",
   "navGallery": "Gallery",
   "navMusic": "Music",
@@ -2391,6 +2553,8 @@
   "moreToolQiblaSubtitle": "A compass for the qibla direction",
   "moreToolQuranTitle": "Quran wird",
   "moreToolQuranSubtitle": "The Mushaf and the khatmah",
+  "moreToolSmartAlbumsTitle": "Smart albums",
+  "moreToolSmartAlbumsSubtitle": "Gallery albums by your rules: tag, type, period, favorites",
   "moreHubSettingsTooltip": "Settings, personalization, and backup",
   "moreHubThemeLightTooltip": "Light mode",
   "moreHubThemeDarkTooltip": "Dark mode",
@@ -3835,5 +3999,619 @@
   "galleryViewerPlaybackSpeed": "Playback speed",
   "galleryViewerLoopVideo": "Loop video",
   "galleryViewerFillScreen": "Fill screen (crop extra edges)",
-  "galleryViewerTouchLock": "Touch lock"
+  "galleryViewerTouchLock": "Touch lock",
+  "musicRadioTitle": "My library radio",
+  "musicRadioEntrySub": "A queue generated by declared rules from your library",
+  "musicRadioIntro": "Explicit rules from your library and listening stats, on your device only — no cloud recommendations and no hidden \"AI\". Pick a mode and you will see its rule and queue before playing.",
+  "musicRadioModeRediscover": "Not heard in a while",
+  "musicRadioModeFavorites": "My favorites",
+  "musicRadioModeRecentlyAdded": "Recently added",
+  "musicRadioModeUnplayed": "Never played",
+  "musicRadioModeMostPlayed": "Most played",
+  "musicRadioRuleRediscover": "Tracks with a counted play whose last counted play was over 30 days ago, or before play times were recorded, and that are not in \"Recently played\". Oldest play first.",
+  "musicRadioRuleFavorites": "Your favorites only, most played first.",
+  "musicRadioRuleRecentlyAdded": "Your whole library, newest additions first.",
+  "musicRadioRuleUnplayed": "No counted play and no accumulated listening time at all, oldest additions first.",
+  "musicRadioRuleMostPlayed": "Tracks with a counted play, highest count then longest listening time first.",
+  "musicRadioQueueCount": "{shown} of {eligible} matching the rule",
+  "@musicRadioQueueCount": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "eligible": {
+        "type": "int"
+      }
+    }
+  },
+  "musicRadioShuffle": "Shuffle order",
+  "musicRadioShuffleHonesty": "Shuffling only reorders the same tracks the rule selected — it adds nothing from outside the rule and removes nothing, and playback follows the order shown.",
+  "musicRadioRegenerate": "Regenerate",
+  "musicRadioPlayQueue": "Play station",
+  "musicRadioEmptyTitle": "No tracks match this rule yet",
+  "musicRadioEmptySub": "Try another mode; as you listen and add favorites, the station fills from your own library.",
+  "musicRadioSearchResults": "Search results inside the station: {count}",
+  "@musicRadioSearchResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicRadioSearchEmpty": "No results for your search inside this station",
+  "musicRadioSaveStation": "Save as station",
+  "musicRadioStationNameHint": "Station name",
+  "musicRadioStationSaved": "Station \"{name}\" saved — a rule regenerated from your library, not a frozen list",
+  "@musicRadioStationSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioStationNameTaken": "That name is already used",
+  "musicRadioStationCapReached": "Saved-station limit reached — delete a station first",
+  "musicRadioSavedStations": "My saved stations",
+  "musicRadioOrderShuffled": "shuffled order",
+  "musicRadioOrderRule": "rule order",
+  "musicRadioStationRule": "{mode} • {order}",
+  "@musicRadioStationRule": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioDeleteStation": "Delete station {name}",
+  "@musicRadioDeleteStation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioStationDeleted": "Station \"{name}\" deleted",
+  "@musicRadioStationDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioFavAdd": "Add \"{title}\" to favorites",
+  "@musicRadioFavAdd": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioFavRemove": "Remove \"{title}\" from favorites",
+  "@musicRadioFavRemove": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioTrackSemantics": "{title}, {reason}",
+  "@musicRadioTrackSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioReasonLastPlayed": "Last counted play: {when}",
+  "@musicRadioReasonLastPlayed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioReasonNoTime": "Played before play times were recorded",
+  "musicRadioReasonAdded": "Added: {when}",
+  "@musicRadioReasonAdded": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioReasonUnplayed": "No counted play yet",
+  "moreToolLibraryRadioTitle": "My library radio",
+  "moreToolLibraryRadioSubtitle": "A rule-generated queue from your audio",
+  "musicRadioModeArtist": "One artist",
+  "musicRadioRuleArtist": "Only tracks by \"{artist}\", most played first.",
+  "@musicRadioRuleArtist": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "musicRadioPickArtist": "Pick an artist from your library to generate their queue.",
+  "musicRadioArtistCount": "{artist} ({count})",
+  "@musicRadioArtistCount": {
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifDefaultName": "friend",
+  "notifMuezzinDefaultName": "Default system alert",
+  "notifMuezzinDefaultNote": "Standard notification tone",
+  "notifMuezzinHaramGeneralNote": "The spirituality of the Grand Mosque",
+  "notifMuezzinFajrKuwaitNote": "The calm Kuwaiti Fajr adhan",
+  "notifHijriTasuaaAshura": "Tasuaa and Ashura",
+  "notifHijriAshuraDay": "The blessed Day of Ashura",
+  "notifHijriLastTenStart": "Start of the last ten nights of Ramadan",
+  "notifHijriTarwiyah": "Day of Tarwiyah",
+  "notifHijriArafahFull": "The blessed Day of Arafah (fasting it expiates two years)",
+  "notifHijriWhiteDaysFull": "White days (13–15 of the Hijri month)",
+  "notifChannelRafiqName": "Rafiq faith notifications",
+  "notifChannelRafiqDesc": "Adhan, adhkar, and occasion alerts",
+  "notifTestTitle": "Rafiq — the faith oasis",
+  "notifTestBody": "Hello {name}, Rafiq notifications are working now.",
+  "@notifTestBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifTestAdhanTitle": "Scheduled adhan test",
+  "notifTestAdhanBody": "Hello {name}, the adhan works with Thalab's new system.",
+  "@notifTestAdhanBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifTestPluginTitle": "Scheduled notification test",
+  "notifTestPluginBody": "Hello {name}, library scheduling works.",
+  "@notifTestPluginBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifBeforePrayerTitle": "{prayer} prayer is near, {name}",
+  "@notifBeforePrayerTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifBeforePrayerBody": "{minutes} minutes until the {prayer} adhan — get ready for wudu and prayer.",
+  "@notifBeforePrayerBody": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "notifAdhanTitle": "It is now time for the {prayer} adhan{note}",
+  "@notifAdhanTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "notifFajrNote": " • Prayer is better than sleep",
+  "notifAdhanBody": "Establish your prayer, {name} ({muezzin})",
+  "@notifAdhanBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "muezzin": {
+        "type": "String"
+      }
+    }
+  },
+  "notifIqamaTitle": "Time for the {prayer} iqama",
+  "@notifIqamaTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "notifIqamaBody": "Establish your prayer, {name} — straighten the rows, and may Allah accept your worship.",
+  "@notifIqamaBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifChannelPrayersName": "Prayer times - Rafiq",
+  "notifMorningTitle": "Morning adhkar, {name}",
+  "@notifMorningTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMorningBody": "Fortify your day with the remembrance of Allah — open the morning wird in Rafiq",
+  "notifEveningTitle": "Evening adhkar, {name}",
+  "@notifEveningTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifEveningBody": "We have entered the evening and dominion belongs to Allah — time for the evening adhkar",
+  "notifSleepTitle": "Sleep adhkar, {name}",
+  "@notifSleepTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifSleepBody": "End your day with the sleep adhkar and Surah Al-Mulk",
+  "notifWirdTitle": "Your daily Quran wird, {name}",
+  "@notifWirdTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifWirdBody": "Do not abandon the Quran today — follow your khatma progress",
+  "notifHijriTimingTomorrow": "the occasion starts tomorrow",
+  "notifHijriTimingToday": "make the most of this blessed day",
+  "notifHijriOccasionTitle": "Islamic occasion: {label}",
+  "@notifHijriOccasionTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "notifHijriBody": "A reminder from Thalab's Hijri calendar, {name} — {timing}.",
+  "@notifHijriBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "timing": {
+        "type": "String"
+      }
+    }
+  },
+  "notifChannelEventsName": "Hijri occasions - Rafiq",
+  "notifChannelAzkarName": "Daily adhkar - Rafiq",
+  "notifChannelAzkarDesc": "Reminders for morning and evening adhkar and the wird",
+  "musicPlayNext": "Play next",
+  "musicAddToQueueEnd": "Add to end of queue",
+  "musicRemoveFromFavorites": "Remove from favorites",
+  "musicAddToFavorites": "Add to favorites",
+  "musicTrackRename": "Rename",
+  "musicSaveCopyToRecordings": "Save a copy in Music/Thalab Recordings",
+  "musicSavedCheck": "Saved ✓",
+  "musicSaveFailed": "Could not save",
+  "musicTrackDetails": "Track details",
+  "musicDeleteFromDevice": "Delete from device",
+  "musicRenameNote": "The name changes inside Thalab only; the original file is untouched.",
+  "musicOriginalName": "Original name",
+  "musicDeleteTrackTitle": "Delete track?",
+  "musicDeleteTracksTitle": "Delete {count} tracks?",
+  "@musicDeleteTracksTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicDeleteTrackBody": "\"{name}\" will be permanently deleted from your device.",
+  "@musicDeleteTrackBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "musicDeleteTracksBody": "The selected tracks will be permanently deleted from your device.",
+  "musicDeletedCount": "Deleted {count} ✓",
+  "@musicDeletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicDeleteFailed": "Not deleted (permission may have been denied)",
+  "musicInfoName": "Name",
+  "musicInfoDuration": "Duration",
+  "musicInfoSize": "Size",
+  "musicInfoFolder": "Folder",
+  "musicInfoSource": "Source",
+  "musicSourceDevice": "Device library",
+  "musicSourceRecording": "Thalab recording",
+  "musicSourceVideo": "Extracted from video",
+  "musicInfoAdded": "Added on",
+  "musicInfoLocation": "Location",
+  "musicSleepTimer": "Sleep timer",
+  "musicSleepTimerNote": "Playback stops gently, fading out over the last 20 seconds",
+  "musicMinutesCount": "{minutes} minutes",
+  "@musicMinutesCount": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "musicUntilTrackEnd": "Until the track ends",
+  "musicStopSleepTimer": "Stop current timer",
+  "musicRelaxTitle": "Focus & relax mode",
+  "musicRelaxNote": "Starts your audio with a timer that stops it gently:",
+  "musicPresetFocusLabel": "Focus session (25 min)",
+  "musicPresetFocus": "Focus session",
+  "musicPresetSleepLabel": "Listening before sleep (30 min)",
+  "musicPresetSleep": "Listening before sleep",
+  "musicPresetReadingLabel": "Quiet reading (45 min)",
+  "musicPresetReading": "Quiet reading",
+  "musicShuffleContinuous": "Continuous shuffle",
+  "musicQueueTitle": "Current queue ({count})",
+  "@musicQueueTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicClearRest": "Clear the rest",
+  "musicQueueHint": "Drag the handle to reorder, tap a track to jump to it.",
+  "musicQueueEmpty": "Queue is empty",
+  "musicRemoveFromQueue": "Remove from queue",
+  "musicNothingPlaying": "No track is playing",
+  "musicNowPlaying": "Now playing",
+  "musicTrackInfoTooltip": "Track info",
+  "musicSleepAtTrackEnd": "Will stop at the end of the track",
+  "musicShuffleTooltip": "Shuffle",
+  "musicPreviousTrack": "Previous track",
+  "musicNextTrack": "Next track",
+  "musicRepeatTooltip": "Repeat",
+  "musicBack10": "Back 10 seconds",
+  "musicSpeedTooltip": "Speed",
+  "musicQueueTooltip": "Queue",
+  "musicForward10": "Forward 10 seconds",
+  "musicAudioTitleCount": "Audio ({count})",
+  "@musicAudioTitleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicSortTooltip": "Sort",
+  "musicSortNewest": "Recently added",
+  "musicSortOldest": "Oldest added",
+  "musicSortName": "Alphabetical (A–Z)",
+  "musicSortLongest": "Longest",
+  "musicSortShortest": "Shortest",
+  "musicSortMostPlayed": "Most played",
+  "musicRefreshLibrary": "Refresh library",
+  "musicClearSelection": "Clear selection",
+  "musicSelectedCount": "{count} selected",
+  "@musicSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicSelectAll": "Select all",
+  "musicPlaySelected": "Play selected",
+  "musicAddToPlaylistShort": "Add to a playlist",
+  "musicSavedFilesCount": "Saved {count} files in Music/Thalab Recordings ✓",
+  "@musicSavedFilesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicAddToQueue": "Add to queue",
+  "musicSaveCopyToMusic": "Save a copy in Music",
+  "musicRecorderTitle": "Voice recorder",
+  "musicRecorderSub": "Record, trim, and edit",
+  "musicRelaxMode": "Relax mode",
+  "musicSleepFocusTimer": "Sleep & focus timer",
+  "musicSearchInFolder": "Search in {folder}...",
+  "@musicSearchInFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "musicSearchHint": "Search by name, folder, or artist...",
+  "musicClearSearch": "Clear search",
+  "musicSummaryTracks": "{count} tracks",
+  "@musicSummaryTracks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musicShuffleAction": "Shuffle",
+  "musicPermissionTitle": "Audio access permission needed",
+  "musicPermissionSub": "Allow Thalab to read your audio files to show them here.",
+  "musicGrantPermission": "Grant permission",
+  "musicEmptySectionTitle": "No audio files in this section",
+  "musicEmptySectionSub": "Try changing the search or rescanning device audio.",
+  "musicEmptyFavoritesTitle": "No favorite tracks yet",
+  "musicEmptyFavoritesSub": "Tap the heart next to any track to see it here.",
+  "musicEmptyPlaylistTitle": "Playlist is empty",
+  "musicEmptyPlaylistSub": "Add tracks from the ⋮ options menu next to any track.",
+  "musicEmptyRecordingsTitle": "No recordings or extracted tracks",
+  "musicEmptyRecordingsSub": "Record your voice in \"Voice recorder\" or extract audio from a gallery video.",
+  "musicRescanDevice": "Rescan device audio",
+  "musicEmptyFoldersTitle": "No audio folders",
+  "musicEmptyFoldersSub": "Folders are formed automatically from your files' locations on the device.",
+  "musicPlaylistSemanticsFull": "{semantics}, {count}",
+  "@musicPlaylistSemanticsFull": {
+    "placeholders": {
+      "semantics": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlaylistSemanticsUnavailable": ", {unavailable}",
+  "@musicPlaylistSemanticsUnavailable": {
+    "placeholders": {
+      "unavailable": {
+        "type": "String"
+      }
+    }
+  },
+  "musicStatsEntrySemantics": "{title}, {subtitle}",
+  "@musicStatsEntrySemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "subtitle": {
+        "type": "String"
+      }
+    }
+  },
+  "musicPlayPauseTooltip": "Play or pause",
+  "musicClosePlayer": "Close player",
+  "musicMoreOptions": "More options",
+  "moreToolHifzTitle": "My Hifz",
+  "moreToolHifzSubtitle": "Memorize Quran passages with self-recitation and spaced review",
+  "rafiqHomeTileHifz": "My Hifz",
+  "rafiqHomeHifzDue": "due today",
+  "rafiqHomeHifzStart": "Start your first passage",
+  "hifzTitle": "My Hifz",
+  "hifzSubtitle": "Recite to yourself, grade honestly, and spaced review reminds you in time.",
+  "hifzDueToday": "Due today: {count}",
+  "@hifzDueToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzTotalPassages": "Passages: {count}",
+  "@hifzTotalPassages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzMastered": "Mastered: {count}",
+  "@hifzMastered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzEmptyTitle": "No memorization passages yet",
+  "hifzEmptySubtitle": "Add a passage from a surah, or tap a verse in the Mushaf and choose “Memorize this passage”.",
+  "hifzAdd": "Add a passage",
+  "hifzSurah": "Surah",
+  "hifzFromVerse": "From verse",
+  "hifzToVerse": "To verse",
+  "hifzRangeError": "Invalid range; this surah has {count} verses.",
+  "@hifzRangeError": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzAlreadyAdded": "This passage is already in your plan and its progress is kept.",
+  "hifzAdded": "Passage added to your plan.",
+  "hifzPassageLabel": "Surah {name}, verses {from}–{to}",
+  "@hifzPassageLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzDueNow": "Due now",
+  "hifzDueInDays": "In {days} days",
+  "@hifzDueInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzBoxLabel": "Retention level {box} of 5",
+  "@hifzBoxLabel": {
+    "placeholders": {
+      "box": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzDelete": "Delete passage",
+  "hifzDeleteConfirm": "Delete this passage and its progress from your plan?",
+  "hifzDeleted": "Passage deleted.",
+  "hifzSessionTitle": "Self-recitation",
+  "hifzMaskFull": "Full text",
+  "hifzMaskAlternate": "Every other word",
+  "hifzMaskFirst": "First word only",
+  "hifzMaskHidden": "Fully hidden",
+  "hifzReveal": "Reveal text to check",
+  "hifzGradeAgain": "Again tomorrow",
+  "hifzGradeGood": "Good",
+  "hifzGradeEasy": "Easy",
+  "hifzNextReview": "Next review in {days} days.",
+  "@hifzNextReview": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "hifzRecordSelf": "Record your recitation",
+  "hifzHonestyNote": "The text is from the app's own Mushaf. There is no pronunciation correction here; the grade is your own.",
+  "hifzVerseAction": "Memorize this passage"
 }

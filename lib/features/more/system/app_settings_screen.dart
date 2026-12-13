@@ -184,9 +184,14 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 child: _languageChoice(
                   l10n.settingsLanguageArabic,
                   current.languageCode != 'en',
-                  () => LocaleController.instance.setLocale(
-                    LocaleController.arabic,
-                  ),
+                  () async {
+                    await LocaleController.instance
+                        .setLocale(LocaleController.arabic);
+                    // نصوص الإشعارات تُخبز وقت الجدولة: إعادة جدولة
+                    // حتى تصل باللغة الجديدة لا القديمة.
+                    await RafiqNotificationsService.instance
+                        .resyncFromSavedLocation();
+                  },
                 ),
               ),
               const SizedBox(width: 10),
@@ -194,9 +199,14 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                 child: _languageChoice(
                   l10n.settingsLanguageEnglish,
                   current.languageCode == 'en',
-                  () => LocaleController.instance.setLocale(
-                    LocaleController.english,
-                  ),
+                  () async {
+                    await LocaleController.instance
+                        .setLocale(LocaleController.english);
+                    // نصوص الإشعارات تُخبز وقت الجدولة: إعادة جدولة
+                    // حتى تصل باللغة الجديدة لا القديمة.
+                    await RafiqNotificationsService.instance
+                        .resyncFromSavedLocation();
+                  },
                 ),
               ),
             ],

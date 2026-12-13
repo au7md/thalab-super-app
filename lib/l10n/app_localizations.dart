@@ -9288,6 +9288,336 @@ abstract class AppLocalizations {
   /// **'{title}. {reason}. {keep}'**
   String galleryDupGroupSemantic(String title, String reason, String keep);
 
+  /// No description provided for @gallerySmartCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبومات ذكية'**
+  String get gallerySmartCategory;
+
+  /// No description provided for @gallerySmartBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكي'**
+  String get gallerySmartBadge;
+
+  /// No description provided for @gallerySmartCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبوم ذكي جديد'**
+  String get gallerySmartCreate;
+
+  /// No description provided for @gallerySmartEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الألبوم الذكي'**
+  String get gallerySmartEditTitle;
+
+  /// No description provided for @gallerySmartNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الألبوم'**
+  String get gallerySmartNameLabel;
+
+  /// No description provided for @gallerySmartNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: فيديوهات السفر'**
+  String get gallerySmartNameHint;
+
+  /// No description provided for @gallerySmartRulesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القواعد — كل قاعدة مفعّلة يجب أن تطابق'**
+  String get gallerySmartRulesTitle;
+
+  /// No description provided for @gallerySmartTypeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get gallerySmartTypeLabel;
+
+  /// No description provided for @gallerySmartTagsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسوم يجب أن يحملها العنصر'**
+  String get gallerySmartTagsLabel;
+
+  /// No description provided for @gallerySmartTagsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسم، وسم آخر…'**
+  String get gallerySmartTagsHint;
+
+  /// No description provided for @gallerySmartMatchAllTags.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الوسوم معًا'**
+  String get gallerySmartMatchAllTags;
+
+  /// No description provided for @gallerySmartMatchAnyTag.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي وسم منها'**
+  String get gallerySmartMatchAnyTag;
+
+  /// No description provided for @gallerySmartFolderLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجلد يحتوي على'**
+  String get gallerySmartFolderLabel;
+
+  /// No description provided for @gallerySmartFolderHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: Camera أو WhatsApp'**
+  String get gallerySmartFolderHint;
+
+  /// No description provided for @gallerySmartNameContainsLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الملف يحتوي على'**
+  String get gallerySmartNameContainsLabel;
+
+  /// No description provided for @gallerySmartDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الإنشاء'**
+  String get gallerySmartDateLabel;
+
+  /// No description provided for @gallerySmartDateFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {date}'**
+  String gallerySmartDateFrom(String date);
+
+  /// No description provided for @gallerySmartDateTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى {date}'**
+  String gallerySmartDateTo(String date);
+
+  /// No description provided for @gallerySmartDatePickFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر تاريخ البداية'**
+  String get gallerySmartDatePickFrom;
+
+  /// No description provided for @gallerySmartDatePickTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر تاريخ النهاية'**
+  String get gallerySmartDatePickTo;
+
+  /// No description provided for @gallerySmartDateClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح التواريخ'**
+  String get gallerySmartDateClear;
+
+  /// No description provided for @gallerySmartOrientationLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاتجاه'**
+  String get gallerySmartOrientationLabel;
+
+  /// No description provided for @gallerySmartMinDurationLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة الفيديو على الأقل'**
+  String get gallerySmartMinDurationLabel;
+
+  /// No description provided for @gallerySmartDurationAny.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي مدة'**
+  String get gallerySmartDurationAny;
+
+  /// No description provided for @gallerySmartDurationSeconds.
+  ///
+  /// In ar, this message translates to:
+  /// **'{seconds} ثانية'**
+  String gallerySmartDurationSeconds(String seconds);
+
+  /// No description provided for @gallerySmartDurationMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} دقيقة'**
+  String gallerySmartDurationMinutes(String minutes);
+
+  /// No description provided for @gallerySmartMinSizeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة الصورة على الأقل'**
+  String get gallerySmartMinSizeLabel;
+
+  /// No description provided for @gallerySmartSizeAny.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي دقة'**
+  String get gallerySmartSizeAny;
+
+  /// No description provided for @gallerySmartSizeMp.
+  ///
+  /// In ar, this message translates to:
+  /// **'{mp} ميجابكسل'**
+  String gallerySmartSizeMp(String mp);
+
+  /// No description provided for @gallerySmartLocationLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع في بيانات العنصر'**
+  String get gallerySmartLocationLabel;
+
+  /// No description provided for @gallerySmartLocationAny.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يهم'**
+  String get gallerySmartLocationAny;
+
+  /// No description provided for @gallerySmartLocationWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه موقع'**
+  String get gallerySmartLocationWith;
+
+  /// No description provided for @gallerySmartLocationWithout.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون موقع'**
+  String get gallerySmartLocationWithout;
+
+  /// No description provided for @gallerySmartLocationNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجود الموقع فقط كما يبلّغه النظام، بلا إحداثيات أبدًا؛ وقد يحجب النظام الموقع فلا يطابق العنصر أيًّا من الخيارين.'**
+  String get gallerySmartLocationNote;
+
+  /// No description provided for @gallerySmartSourceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر'**
+  String get gallerySmartSourceLabel;
+
+  /// No description provided for @gallerySmartSourceAny.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي مصدر'**
+  String get gallerySmartSourceAny;
+
+  /// No description provided for @gallerySmartSourceScreenshot.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقطات الشاشة'**
+  String get gallerySmartSourceScreenshot;
+
+  /// No description provided for @gallerySmartSourceThalab.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديلات الثعلب'**
+  String get gallerySmartSourceThalab;
+
+  /// No description provided for @gallerySmartPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'يطابق {count} من {loaded} عنصر محمّل'**
+  String gallerySmartPreview(String count, String loaded);
+
+  /// No description provided for @gallerySmartNameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمًا للألبوم'**
+  String get gallerySmartNameRequired;
+
+  /// No description provided for @gallerySmartRuleRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل قاعدة واحدة على الأقل، وإلا طابق الألبوم كل شيء'**
+  String get gallerySmartRuleRequired;
+
+  /// No description provided for @gallerySmartBackupNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحفظ القواعد (ومنها الاسم ونصوصها) في النسخة الاحتياطية لتعود على جهاز جديد؛ لا تدخل الوسائط ولا معرّفاتها ولا أي إحداثيات.'**
+  String get gallerySmartBackupNote;
+
+  /// No description provided for @gallerySmartSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ الألبوم الذكي'**
+  String get gallerySmartSaved;
+
+  /// No description provided for @gallerySmartDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف الألبوم الذكي «{name}» — الوسائط نفسها لم تُمس'**
+  String gallerySmartDeleted(String name);
+
+  /// No description provided for @gallerySmartDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الألبوم الذكي؟'**
+  String get gallerySmartDeleteTitle;
+
+  /// No description provided for @gallerySmartDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف تعريف «{name}» وقواعده فقط. الصور والفيديوهات تبقى كما هي.'**
+  String gallerySmartDeleteBody(String name);
+
+  /// No description provided for @gallerySmartEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا ألبومات ذكية بعد.\nأنشئ ألبومًا بقواعدك — وسم ونوع وفترة مثلًا — وسيتحدّث وحده كلما أضفت وسائط تطابقه.'**
+  String get gallerySmartEmpty;
+
+  /// No description provided for @gallerySmartAlbumEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا عناصر تطابق قواعد «{name}» ضمن المحمّل بعد. القواعد باقية، وسيظهر أي عنصر جديد يطابقها تلقائيًا.'**
+  String gallerySmartAlbumEmpty(String name);
+
+  /// No description provided for @gallerySmartCardSemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبوم ذكي {name}، {count}، {rules}'**
+  String gallerySmartCardSemantic(String name, String count, String rules);
+
+  /// No description provided for @gallerySmartRulesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} قاعدة'**
+  String gallerySmartRulesCount(String count);
+
+  /// No description provided for @gallerySmartEditAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل قواعد {name}'**
+  String gallerySmartEditAction(String name);
+
+  /// No description provided for @gallerySmartDeleteAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {name}'**
+  String gallerySmartDeleteAction(String name);
+
+  /// No description provided for @gallerySmartSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبوماتك الذكية'**
+  String get gallerySmartSectionTitle;
+
+  /// No description provided for @gallerySmartCountPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count}+ ضمن المحمّل'**
+  String gallerySmartCountPartial(String count);
+
+  /// No description provided for @gallerySmartHeaderNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبوم بقواعد صريحة منك، يتحدّث تلقائيًا — لا تصنيف تلقائي للمحتوى.'**
+  String get gallerySmartHeaderNote;
+
   /// No description provided for @navRafiq.
   ///
   /// In ar, this message translates to:
@@ -10848,6 +11178,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المصحف والختمة'**
   String get moreToolQuranSubtitle;
+
+  /// No description provided for @moreToolSmartAlbumsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبومات ذكية'**
+  String get moreToolSmartAlbumsTitle;
+
+  /// No description provided for @moreToolSmartAlbumsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبومات معرض بقواعدك: وسم ونوع وفترة ومفضلة'**
+  String get moreToolSmartAlbumsSubtitle;
 
   /// No description provided for @moreHubSettingsTooltip.
   ///
@@ -13939,6 +14281,1398 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قفل اللمس'**
   String get galleryViewerTouchLock;
+
+  /// No description provided for @musicRadioTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محطة مكتبتي'**
+  String get musicRadioTitle;
+
+  /// No description provided for @musicRadioEntrySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'طابور مولّد بقواعد معلنة من مكتبتك'**
+  String get musicRadioEntrySub;
+
+  /// No description provided for @musicRadioIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'قواعد صريحة من مكتبتك وإحصاء استماعك على جهازك فقط — لا توصيات سحابية ولا «ذكاء» مخفي. اختر وضعًا وسترى قاعدته وطابوره قبل التشغيل.'**
+  String get musicRadioIntro;
+
+  /// No description provided for @musicRadioModeRediscover.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم أسمعه منذ زمن'**
+  String get musicRadioModeRediscover;
+
+  /// No description provided for @musicRadioModeFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفضلتي'**
+  String get musicRadioModeFavorites;
+
+  /// No description provided for @musicRadioModeRecentlyAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحدث ما أُضيف'**
+  String get musicRadioModeRecentlyAdded;
+
+  /// No description provided for @musicRadioModeUnplayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم أسمعه قط'**
+  String get musicRadioModeUnplayed;
+
+  /// No description provided for @musicRadioModeMostPlayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر استماعًا'**
+  String get musicRadioModeMostPlayed;
+
+  /// No description provided for @musicRadioRuleRediscover.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاطع حُسبت لها استماعة، وآخرها منذ أكثر من ٣٠ يومًا أو قبل بدء تسجيل الوقت، وليست في «آخر ما استمعت إليه». الأقدم استماعًا أولًا.'**
+  String get musicRadioRuleRediscover;
+
+  /// No description provided for @musicRadioRuleFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفضلتك فقط، الأكثر استماعًا أولًا.'**
+  String get musicRadioRuleFavorites;
+
+  /// No description provided for @musicRadioRuleRecentlyAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل مكتبتك، الأحدث إضافة أولًا.'**
+  String get musicRadioRuleRecentlyAdded;
+
+  /// No description provided for @musicRadioRuleUnplayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا استماعة محسوبة ولا وقت استماع متراكم إطلاقًا، الأقدم إضافة أولًا.'**
+  String get musicRadioRuleUnplayed;
+
+  /// No description provided for @musicRadioRuleMostPlayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاطع حُسبت لها استماعة، الأكثر عدًّا ثم الأطول وقت استماع أولًا.'**
+  String get musicRadioRuleMostPlayed;
+
+  /// No description provided for @musicRadioQueueCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{shown} من {eligible} مطابقة للقاعدة'**
+  String musicRadioQueueCount(int shown, int eligible);
+
+  /// No description provided for @musicRadioShuffle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلط الترتيب'**
+  String get musicRadioShuffle;
+
+  /// No description provided for @musicRadioShuffleHonesty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخلط يعيد ترتيب نفس المقاطع المختارة بالقاعدة فقط — لا يضيف مقاطع من خارجها ولا يحذف منها، والتشغيل يتبع الترتيب المعروض نفسه.'**
+  String get musicRadioShuffleHonesty;
+
+  /// No description provided for @musicRadioRegenerate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التوليد'**
+  String get musicRadioRegenerate;
+
+  /// No description provided for @musicRadioPlayQueue.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل المحطة'**
+  String get musicRadioPlayQueue;
+
+  /// No description provided for @musicRadioEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مقاطع تطابق هذه القاعدة بعد'**
+  String get musicRadioEmptyTitle;
+
+  /// No description provided for @musicRadioEmptySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب وضعًا آخر؛ كلما استمعت وأضفت إلى المفضلة امتلأت المحطة من مكتبتك نفسها.'**
+  String get musicRadioEmptySub;
+
+  /// No description provided for @musicRadioSearchResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتائج البحث داخل المحطة: {count}'**
+  String musicRadioSearchResults(int count);
+
+  /// No description provided for @musicRadioSearchEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج لبحثك داخل هذه المحطة'**
+  String get musicRadioSearchEmpty;
+
+  /// No description provided for @musicRadioSaveStation.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ كمحطة'**
+  String get musicRadioSaveStation;
+
+  /// No description provided for @musicRadioStationNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المحطة'**
+  String get musicRadioStationNameHint;
+
+  /// No description provided for @musicRadioStationSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت المحطة «{name}» — قاعدة تُعاد توليدها من مكتبتك، لا قائمة مجمّدة'**
+  String musicRadioStationSaved(String name);
+
+  /// No description provided for @musicRadioStationNameTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم مستخدم بالفعل'**
+  String get musicRadioStationNameTaken;
+
+  /// No description provided for @musicRadioStationCapReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلغتَ حد المحطات المحفوظة — احذف محطة أولًا'**
+  String get musicRadioStationCapReached;
+
+  /// No description provided for @musicRadioSavedStations.
+  ///
+  /// In ar, this message translates to:
+  /// **'محطاتي المحفوظة'**
+  String get musicRadioSavedStations;
+
+  /// No description provided for @musicRadioOrderShuffled.
+  ///
+  /// In ar, this message translates to:
+  /// **'بترتيب مخلوط'**
+  String get musicRadioOrderShuffled;
+
+  /// No description provided for @musicRadioOrderRule.
+  ///
+  /// In ar, this message translates to:
+  /// **'بترتيب القاعدة'**
+  String get musicRadioOrderRule;
+
+  /// No description provided for @musicRadioStationRule.
+  ///
+  /// In ar, this message translates to:
+  /// **'{mode} • {order}'**
+  String musicRadioStationRule(String mode, String order);
+
+  /// No description provided for @musicRadioDeleteStation.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المحطة {name}'**
+  String musicRadioDeleteStation(String name);
+
+  /// No description provided for @musicRadioStationDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذفت المحطة «{name}»'**
+  String musicRadioStationDeleted(String name);
+
+  /// No description provided for @musicRadioFavAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة «{title}» إلى المفضلة'**
+  String musicRadioFavAdd(String title);
+
+  /// No description provided for @musicRadioFavRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة «{title}» من المفضلة'**
+  String musicRadioFavRemove(String title);
+
+  /// No description provided for @musicRadioTrackSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{title}، {reason}'**
+  String musicRadioTrackSemantics(String title, String reason);
+
+  /// No description provided for @musicRadioReasonLastPlayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر استماعة محسوبة: {when}'**
+  String musicRadioReasonLastPlayed(String when);
+
+  /// No description provided for @musicRadioReasonNoTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُمع قبل بدء تسجيل وقت آخر استماعة'**
+  String get musicRadioReasonNoTime;
+
+  /// No description provided for @musicRadioReasonAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف: {when}'**
+  String musicRadioReasonAdded(String when);
+
+  /// No description provided for @musicRadioReasonUnplayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُحسب له استماعة بعد'**
+  String get musicRadioReasonUnplayed;
+
+  /// No description provided for @moreToolLibraryRadioTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محطة مكتبتي'**
+  String get moreToolLibraryRadioTitle;
+
+  /// No description provided for @moreToolLibraryRadioSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طابور مولّد بقواعد من صوتياتك'**
+  String get moreToolLibraryRadioSubtitle;
+
+  /// No description provided for @musicRadioModeArtist.
+  ///
+  /// In ar, this message translates to:
+  /// **'فنان واحد'**
+  String get musicRadioModeArtist;
+
+  /// No description provided for @musicRadioRuleArtist.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاطع «{artist}» فقط، الأكثر استماعًا أولًا.'**
+  String musicRadioRuleArtist(String artist);
+
+  /// No description provided for @musicRadioPickArtist.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر فنانًا من مكتبتك لتوليد طابوره.'**
+  String get musicRadioPickArtist;
+
+  /// No description provided for @musicRadioArtistCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{artist} ({count})'**
+  String musicRadioArtistCount(String artist, int count);
+
+  /// No description provided for @notifDefaultName.
+  ///
+  /// In ar, this message translates to:
+  /// **'صديقي'**
+  String get notifDefaultName;
+
+  /// No description provided for @notifMuezzinDefaultName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه النظام الافتراضي'**
+  String get notifMuezzinDefaultName;
+
+  /// No description provided for @notifMuezzinDefaultNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'نغمة إشعار قياسية'**
+  String get notifMuezzinDefaultNote;
+
+  /// No description provided for @notifMuezzinHaramGeneralNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'روحانية المسجد الحرام'**
+  String get notifMuezzinHaramGeneralNote;
+
+  /// No description provided for @notifMuezzinFajrKuwaitNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان الفجر الكويتي الهادئ'**
+  String get notifMuezzinFajrKuwaitNote;
+
+  /// No description provided for @notifHijriTasuaaAshura.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاسوعاء وعاشوراء'**
+  String get notifHijriTasuaaAshura;
+
+  /// No description provided for @notifHijriAshuraDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم عاشوراء المبارك'**
+  String get notifHijriAshuraDay;
+
+  /// No description provided for @notifHijriLastTenStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'بداية العشر الأواخر من رمضان'**
+  String get notifHijriLastTenStart;
+
+  /// No description provided for @notifHijriTarwiyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم التروية'**
+  String get notifHijriTarwiyah;
+
+  /// No description provided for @notifHijriArafahFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم عرفة المبارك (صيامه يكفّر سنتين)'**
+  String get notifHijriArafahFull;
+
+  /// No description provided for @notifHijriWhiteDaysFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام البيض (13–15 من الشهر الهجري)'**
+  String get notifHijriWhiteDaysFull;
+
+  /// No description provided for @notifChannelRafiqName.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات رفيق الإيمانية'**
+  String get notifChannelRafiqName;
+
+  /// No description provided for @notifChannelRafiqDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات الأذان والأذكار والمناسبات'**
+  String get notifChannelRafiqDesc;
+
+  /// No description provided for @notifTestTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيق — الواحة الإيمانية'**
+  String get notifTestTitle;
+
+  /// No description provided for @notifTestBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً يا {name}، إشعارات رفيق تعمل الآن.'**
+  String notifTestBody(String name);
+
+  /// No description provided for @notifTestAdhanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجربة الأذان المجدول'**
+  String get notifTestAdhanTitle;
+
+  /// No description provided for @notifTestAdhanBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً يا {name}، الأذان يعمل بنظام الثعلب الجديد.'**
+  String notifTestAdhanBody(String name);
+
+  /// No description provided for @notifTestPluginTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختبار الإشعار المجدول'**
+  String get notifTestPluginTitle;
+
+  /// No description provided for @notifTestPluginBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً يا {name}، جدولة المكتبة تعمل.'**
+  String notifTestPluginBody(String name);
+
+  /// No description provided for @notifBeforePrayerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتربت صلاة {prayer} يا {name}'**
+  String notifBeforePrayerTitle(String prayer, String name);
+
+  /// No description provided for @notifBeforePrayerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {minutes} دقيقة على أذان {prayer} — استعد للوضوء والصلاة.'**
+  String notifBeforePrayerBody(int minutes, String prayer);
+
+  /// No description provided for @notifAdhanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حان الآن موعد أذان {prayer}{note}'**
+  String notifAdhanTitle(String prayer, String note);
+
+  /// No description provided for @notifFajrNote.
+  ///
+  /// In ar, this message translates to:
+  /// **' • الصلاة خير من النوم'**
+  String get notifFajrNote;
+
+  /// No description provided for @notifAdhanBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقم صلاتك يا {name} ({muezzin})'**
+  String notifAdhanBody(String name, String muezzin);
+
+  /// No description provided for @notifIqamaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حان موعد إقامة صلاة {prayer}'**
+  String notifIqamaTitle(String prayer);
+
+  /// No description provided for @notifIqamaBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقم صلاتك يا {name} — سوِّ الصفوف وتقبّل الله طاعتك.'**
+  String notifIqamaBody(String name);
+
+  /// No description provided for @notifChannelPrayersName.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت الصلاة - رفيق'**
+  String get notifChannelPrayersName;
+
+  /// No description provided for @notifMorningTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصباح يا {name}'**
+  String notifMorningTitle(String name);
+
+  /// No description provided for @notifMorningBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصّن يومك بذكر الله — افتح وِرد الصباح في رفيق'**
+  String get notifMorningBody;
+
+  /// No description provided for @notifEveningTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار المساء يا {name}'**
+  String notifEveningTitle(String name);
+
+  /// No description provided for @notifEveningBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمسينا وأمسى الملك لله — موعد أذكار المساء الآن'**
+  String get notifEveningBody;
+
+  /// No description provided for @notifSleepTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار النوم يا {name}'**
+  String notifSleepTitle(String name);
+
+  /// No description provided for @notifSleepBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختم يومك بأذكار النوم وسورة الملك'**
+  String get notifSleepBody;
+
+  /// No description provided for @notifWirdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وِردك القرآني اليومي يا {name}'**
+  String notifWirdTitle(String name);
+
+  /// No description provided for @notifWirdBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تهجر القرآن اليوم — تابع تقدمك في الختمة'**
+  String get notifWirdBody;
+
+  /// No description provided for @notifHijriTimingTomorrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبدأ المناسبة غداً'**
+  String get notifHijriTimingTomorrow;
+
+  /// No description provided for @notifHijriTimingToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اغتنم فضل اليوم'**
+  String get notifHijriTimingToday;
+
+  /// No description provided for @notifHijriOccasionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسبة إسلامية: {label}'**
+  String notifHijriOccasionTitle(String label);
+
+  /// No description provided for @notifHijriBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير من تقويم الثعلب الهجري يا {name} — {timing}.'**
+  String notifHijriBody(String name, String timing);
+
+  /// No description provided for @notifChannelEventsName.
+  ///
+  /// In ar, this message translates to:
+  /// **'المناسبات الهجرية - رفيق'**
+  String get notifChannelEventsName;
+
+  /// No description provided for @notifChannelAzkarName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار اليومية - رفيق'**
+  String get notifChannelAzkarName;
+
+  /// No description provided for @notifChannelAzkarDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بأذكار الصباح والمساء والورد'**
+  String get notifChannelAzkarDesc;
+
+  /// No description provided for @musicPlayNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل بعد الحالي'**
+  String get musicPlayNext;
+
+  /// No description provided for @musicAddToQueueEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة لنهاية الطابور'**
+  String get musicAddToQueueEnd;
+
+  /// No description provided for @musicRemoveFromFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من المفضلة'**
+  String get musicRemoveFromFavorites;
+
+  /// No description provided for @musicAddToFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة للمفضلة'**
+  String get musicAddToFavorites;
+
+  /// No description provided for @musicTrackRename.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تسمية'**
+  String get musicTrackRename;
+
+  /// No description provided for @musicSaveCopyToRecordings.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ نسخة في Music/Thalab Recordings'**
+  String get musicSaveCopyToRecordings;
+
+  /// No description provided for @musicSavedCheck.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحفظ ✓'**
+  String get musicSavedCheck;
+
+  /// No description provided for @musicSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر الحفظ'**
+  String get musicSaveFailed;
+
+  /// No description provided for @musicTrackDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل المقطع'**
+  String get musicTrackDetails;
+
+  /// No description provided for @musicDeleteFromDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف من الجهاز'**
+  String get musicDeleteFromDevice;
+
+  /// No description provided for @musicRenameNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم يتغير داخل الثعلب فقط، ولا يمس الملف الأصلي.'**
+  String get musicRenameNote;
+
+  /// No description provided for @musicOriginalName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الأصلي'**
+  String get musicOriginalName;
+
+  /// No description provided for @musicDeleteTrackTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المقطع؟'**
+  String get musicDeleteTrackTitle;
+
+  /// No description provided for @musicDeleteTracksTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف {count} مقاطع؟'**
+  String musicDeleteTracksTitle(int count);
+
+  /// No description provided for @musicDeleteTrackBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف \"{name}\" من جهازك نهائياً.'**
+  String musicDeleteTrackBody(String name);
+
+  /// No description provided for @musicDeleteTracksBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف المقاطع المحددة من جهازك نهائياً.'**
+  String get musicDeleteTracksBody;
+
+  /// No description provided for @musicDeletedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف {count} ✓'**
+  String musicDeletedCount(int count);
+
+  /// No description provided for @musicDeleteFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم الحذف (ربما رفضت الإذن)'**
+  String get musicDeleteFailed;
+
+  /// No description provided for @musicInfoName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get musicInfoName;
+
+  /// No description provided for @musicInfoDuration.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة'**
+  String get musicInfoDuration;
+
+  /// No description provided for @musicInfoSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم'**
+  String get musicInfoSize;
+
+  /// No description provided for @musicInfoFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجلد'**
+  String get musicInfoFolder;
+
+  /// No description provided for @musicInfoSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر'**
+  String get musicInfoSource;
+
+  /// No description provided for @musicSourceDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتبة الجهاز'**
+  String get musicSourceDevice;
+
+  /// No description provided for @musicSourceRecording.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الثعلب'**
+  String get musicSourceRecording;
+
+  /// No description provided for @musicSourceVideo.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستخرج من فيديو'**
+  String get musicSourceVideo;
+
+  /// No description provided for @musicInfoAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف في'**
+  String get musicInfoAdded;
+
+  /// No description provided for @musicInfoLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكان'**
+  String get musicInfoLocation;
+
+  /// No description provided for @musicSleepTimer.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤقّت النوم'**
+  String get musicSleepTimer;
+
+  /// No description provided for @musicSleepTimerNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتوقف التشغيل بهدوء مع خفوت تدريجي في آخر 20 ثانية'**
+  String get musicSleepTimerNote;
+
+  /// No description provided for @musicMinutesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} دقيقة'**
+  String musicMinutesCount(int minutes);
+
+  /// No description provided for @musicUntilTrackEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى نهاية المقطع'**
+  String get musicUntilTrackEnd;
+
+  /// No description provided for @musicStopSleepTimer.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف المؤقّت الحالي'**
+  String get musicStopSleepTimer;
+
+  /// No description provided for @musicRelaxTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع التركيز والاسترخاء'**
+  String get musicRelaxTitle;
+
+  /// No description provided for @musicRelaxNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ تشغيل صوتياتك مع مؤقّت يوقفها بهدوء:'**
+  String get musicRelaxNote;
+
+  /// No description provided for @musicPresetFocusLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسة تركيز (25 د)'**
+  String get musicPresetFocusLabel;
+
+  /// No description provided for @musicPresetFocus.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسة تركيز'**
+  String get musicPresetFocus;
+
+  /// No description provided for @musicPresetSleepLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'استماع قبل النوم (30 د)'**
+  String get musicPresetSleepLabel;
+
+  /// No description provided for @musicPresetSleep.
+  ///
+  /// In ar, this message translates to:
+  /// **'استماع قبل النوم'**
+  String get musicPresetSleep;
+
+  /// No description provided for @musicPresetReadingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة هادئة (45 د)'**
+  String get musicPresetReadingLabel;
+
+  /// No description provided for @musicPresetReading.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة هادئة'**
+  String get musicPresetReading;
+
+  /// No description provided for @musicShuffleContinuous.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل عشوائي مستمر'**
+  String get musicShuffleContinuous;
+
+  /// No description provided for @musicQueueTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة التشغيل الحالية ({count})'**
+  String musicQueueTitle(int count);
+
+  /// No description provided for @musicClearRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الباقي'**
+  String get musicClearRest;
+
+  /// No description provided for @musicQueueHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب المقبض لإعادة الترتيب، وإضغط على مقطع للقفز إليه.'**
+  String get musicQueueHint;
+
+  /// No description provided for @musicQueueEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطابور فارغ'**
+  String get musicQueueEmpty;
+
+  /// No description provided for @musicRemoveFromQueue.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من قائمة التشغيل'**
+  String get musicRemoveFromQueue;
+
+  /// No description provided for @musicNothingPlaying.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد مقطع قيد التشغيل'**
+  String get musicNothingPlaying;
+
+  /// No description provided for @musicNowPlaying.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التشغيل'**
+  String get musicNowPlaying;
+
+  /// No description provided for @musicTrackInfoTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلومات المقطع'**
+  String get musicTrackInfoTooltip;
+
+  /// No description provided for @musicSleepAtTrackEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتوقف عند نهاية المقطع'**
+  String get musicSleepAtTrackEnd;
+
+  /// No description provided for @musicShuffleTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشغيل العشوائي'**
+  String get musicShuffleTooltip;
+
+  /// No description provided for @musicPreviousTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقطع السابق'**
+  String get musicPreviousTrack;
+
+  /// No description provided for @musicNextTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقطع التالي'**
+  String get musicNextTrack;
+
+  /// No description provided for @musicRepeatTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكرار التشغيل'**
+  String get musicRepeatTooltip;
+
+  /// No description provided for @musicBack10.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع 10 ثوانٍ'**
+  String get musicBack10;
+
+  /// No description provided for @musicSpeedTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'السرعة'**
+  String get musicSpeedTooltip;
+
+  /// No description provided for @musicQueueTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطابور'**
+  String get musicQueueTooltip;
+
+  /// No description provided for @musicForward10.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدّم 10 ثوانٍ'**
+  String get musicForward10;
+
+  /// No description provided for @musicAudioTitleCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوتيات ({count})'**
+  String musicAudioTitleCount(int count);
+
+  /// No description provided for @musicSortTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب'**
+  String get musicSortTooltip;
+
+  /// No description provided for @musicSortNewest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحدث إضافة'**
+  String get musicSortNewest;
+
+  /// No description provided for @musicSortOldest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقدم إضافة'**
+  String get musicSortOldest;
+
+  /// No description provided for @musicSortName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبجدياً (أ - ي)'**
+  String get musicSortName;
+
+  /// No description provided for @musicSortLongest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأطول مدة'**
+  String get musicSortLongest;
+
+  /// No description provided for @musicSortShortest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقصر مدة'**
+  String get musicSortShortest;
+
+  /// No description provided for @musicSortMostPlayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر استماعاً'**
+  String get musicSortMostPlayed;
+
+  /// No description provided for @musicRefreshLibrary.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث المكتبة'**
+  String get musicRefreshLibrary;
+
+  /// No description provided for @musicClearSelection.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التحديد'**
+  String get musicClearSelection;
+
+  /// No description provided for @musicSelectedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد {count}'**
+  String musicSelectedCount(int count);
+
+  /// No description provided for @musicSelectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل'**
+  String get musicSelectAll;
+
+  /// No description provided for @musicPlaySelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل المحدد'**
+  String get musicPlaySelected;
+
+  /// No description provided for @musicAddToPlaylistShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة لقائمة تشغيل'**
+  String get musicAddToPlaylistShort;
+
+  /// No description provided for @musicSavedFilesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ {count} ملف في Music/Thalab Recordings ✓'**
+  String musicSavedFilesCount(int count);
+
+  /// No description provided for @musicAddToQueue.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة للطابور'**
+  String get musicAddToQueue;
+
+  /// No description provided for @musicSaveCopyToMusic.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ نسخة في Music'**
+  String get musicSaveCopyToMusic;
+
+  /// No description provided for @musicRecorderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجل الصوت'**
+  String get musicRecorderTitle;
+
+  /// No description provided for @musicRecorderSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل وقص وتحرير'**
+  String get musicRecorderSub;
+
+  /// No description provided for @musicRelaxMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع الاسترخاء'**
+  String get musicRelaxMode;
+
+  /// No description provided for @musicSleepFocusTimer.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤقّت النوم والتركيز'**
+  String get musicSleepFocusTimer;
+
+  /// No description provided for @musicSearchInFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث داخل {folder}...'**
+  String musicSearchInFolder(String folder);
+
+  /// No description provided for @musicSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو المجلد أو المؤدي...'**
+  String get musicSearchHint;
+
+  /// No description provided for @musicClearSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح البحث'**
+  String get musicClearSearch;
+
+  /// No description provided for @musicSummaryTracks.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مقطع'**
+  String musicSummaryTracks(int count);
+
+  /// No description provided for @musicShuffleAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشوائي'**
+  String get musicShuffleAction;
+
+  /// No description provided for @musicPermissionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحتاج إذن الوصول للصوتيات'**
+  String get musicPermissionTitle;
+
+  /// No description provided for @musicPermissionSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح للثعلب بقراءة ملفاتك الصوتية ليعرضها لك هنا.'**
+  String get musicPermissionSub;
+
+  /// No description provided for @musicGrantPermission.
+  ///
+  /// In ar, this message translates to:
+  /// **'منح الإذن'**
+  String get musicGrantPermission;
+
+  /// No description provided for @musicEmptySectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ملفات صوتية في هذا القسم'**
+  String get musicEmptySectionTitle;
+
+  /// No description provided for @musicEmptySectionSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تغيير البحث أو إعادة فحص صوتيات الجهاز.'**
+  String get musicEmptySectionSub;
+
+  /// No description provided for @musicEmptyFavoritesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مقاطع مفضلة بعد'**
+  String get musicEmptyFavoritesTitle;
+
+  /// No description provided for @musicEmptyFavoritesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على القلب بجانب أي مقطع ليظهر هنا.'**
+  String get musicEmptyFavoritesSub;
+
+  /// No description provided for @musicEmptyPlaylistTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القائمة فارغة'**
+  String get musicEmptyPlaylistTitle;
+
+  /// No description provided for @musicEmptyPlaylistSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف مقاطع من قائمة الخيارات ⋮ بجانب أي مقطع.'**
+  String get musicEmptyPlaylistSub;
+
+  /// No description provided for @musicEmptyRecordingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تسجيلات أو مقاطع مستخرجة'**
+  String get musicEmptyRecordingsTitle;
+
+  /// No description provided for @musicEmptyRecordingsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل صوتك من \"مسجل الصوت\" أو استخرج الصوت من فيديو في المعرض.'**
+  String get musicEmptyRecordingsSub;
+
+  /// No description provided for @musicRescanDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة فحص صوتيات الجهاز'**
+  String get musicRescanDevice;
+
+  /// No description provided for @musicEmptyFoldersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مجلدات صوتية'**
+  String get musicEmptyFoldersTitle;
+
+  /// No description provided for @musicEmptyFoldersSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجلدات بتتكوّن تلقائياً من أماكن ملفاتك على الجهاز.'**
+  String get musicEmptyFoldersSub;
+
+  /// No description provided for @musicPlaylistSemanticsFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'{semantics}، {count}'**
+  String musicPlaylistSemanticsFull(String semantics, String count);
+
+  /// No description provided for @musicPlaylistSemanticsUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'، {unavailable}'**
+  String musicPlaylistSemanticsUnavailable(String unavailable);
+
+  /// No description provided for @musicStatsEntrySemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{title}، {subtitle}'**
+  String musicStatsEntrySemantics(String title, String subtitle);
+
+  /// No description provided for @musicPlayPauseTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل أو إيقاف مؤقت'**
+  String get musicPlayPauseTooltip;
+
+  /// No description provided for @musicClosePlayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق المشغّل'**
+  String get musicClosePlayer;
+
+  /// No description provided for @musicMoreOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات إضافية'**
+  String get musicMoreOptions;
+
+  /// No description provided for @moreToolHifzTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظي'**
+  String get moreToolHifzTitle;
+
+  /// No description provided for @moreToolHifzSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ مقاطع من المصحف بتسميع ذاتي وتكرار متباعد'**
+  String get moreToolHifzSubtitle;
+
+  /// No description provided for @rafiqHomeTileHifz.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظي'**
+  String get rafiqHomeTileHifz;
+
+  /// No description provided for @rafiqHomeHifzDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة اليوم'**
+  String get rafiqHomeHifzDue;
+
+  /// No description provided for @rafiqHomeHifzStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ أول مقطع'**
+  String get rafiqHomeHifzStart;
+
+  /// No description provided for @hifzTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظي'**
+  String get hifzTitle;
+
+  /// No description provided for @hifzSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع على نفسك، وقيّم بصدق، والتكرار المتباعد يذكّرك في وقته.'**
+  String get hifzSubtitle;
+
+  /// No description provided for @hifzDueToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق اليوم: {count}'**
+  String hifzDueToday(int count);
+
+  /// No description provided for @hifzTotalPassages.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقاطع: {count}'**
+  String hifzTotalPassages(int count);
+
+  /// No description provided for @hifzMastered.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتقنتها: {count}'**
+  String hifzMastered(int count);
+
+  /// No description provided for @hifzEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مقاطع حفظ بعد'**
+  String get hifzEmptyTitle;
+
+  /// No description provided for @hifzEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف مقطعًا من سورة، أو اضغط آية في المصحف واختر «احفظ هذا المقطع».'**
+  String get hifzEmptySubtitle;
+
+  /// No description provided for @hifzAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف مقطعًا'**
+  String get hifzAdd;
+
+  /// No description provided for @hifzSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'السورة'**
+  String get hifzSurah;
+
+  /// No description provided for @hifzFromVerse.
+  ///
+  /// In ar, this message translates to:
+  /// **'من آية'**
+  String get hifzFromVerse;
+
+  /// No description provided for @hifzToVerse.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى آية'**
+  String get hifzToVerse;
+
+  /// No description provided for @hifzRangeError.
+  ///
+  /// In ar, this message translates to:
+  /// **'النطاق غير صحيح؛ آيات هذه السورة {count}.'**
+  String hifzRangeError(int count);
+
+  /// No description provided for @hifzAlreadyAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا المقطع في خطتك أصلًا وتقدّمه محفوظ.'**
+  String get hifzAlreadyAdded;
+
+  /// No description provided for @hifzAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف المقطع إلى خطتك.'**
+  String get hifzAdded;
+
+  /// No description provided for @hifzPassageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name}، الآيات {from}–{to}'**
+  String hifzPassageLabel(String name, int from, int to);
+
+  /// No description provided for @hifzDueNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق الآن'**
+  String get hifzDueNow;
+
+  /// No description provided for @hifzDueInDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد {days} يوم'**
+  String hifzDueInDays(int days);
+
+  /// No description provided for @hifzBoxLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى التثبيت {box} من 5'**
+  String hifzBoxLabel(int box);
+
+  /// No description provided for @hifzDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المقطع'**
+  String get hifzDelete;
+
+  /// No description provided for @hifzDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحذف هذا المقطع وتقدّمه من خطتك؟'**
+  String get hifzDeleteConfirm;
+
+  /// No description provided for @hifzDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف المقطع.'**
+  String get hifzDeleted;
+
+  /// No description provided for @hifzSessionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسميع ذاتي'**
+  String get hifzSessionTitle;
+
+  /// No description provided for @hifzMaskFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص كاملًا'**
+  String get hifzMaskFull;
+
+  /// No description provided for @hifzMaskAlternate.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة وكلمة'**
+  String get hifzMaskAlternate;
+
+  /// No description provided for @hifzMaskFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول كلمة'**
+  String get hifzMaskFirst;
+
+  /// No description provided for @hifzMaskHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخفي كله'**
+  String get hifzMaskHidden;
+
+  /// No description provided for @hifzReveal.
+  ///
+  /// In ar, this message translates to:
+  /// **'أظهر النص للمراجعة'**
+  String get hifzReveal;
+
+  /// No description provided for @hifzGradeAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد غدًا'**
+  String get hifzGradeAgain;
+
+  /// No description provided for @hifzGradeGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'جيد'**
+  String get hifzGradeGood;
+
+  /// No description provided for @hifzGradeEasy.
+  ///
+  /// In ar, this message translates to:
+  /// **'سهل'**
+  String get hifzGradeEasy;
+
+  /// No description provided for @hifzNextReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة القادمة بعد {days} يوم.'**
+  String hifzNextReview(int days);
+
+  /// No description provided for @hifzRecordSelf.
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع بصوتك في المسجل'**
+  String get hifzRecordSelf;
+
+  /// No description provided for @hifzHonestyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص من مصحف التطبيق نفسه. لا تصحيح نطق هنا؛ التقييم تقييمك لنفسك.'**
+  String get hifzHonestyNote;
+
+  /// No description provided for @hifzVerseAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ هذا المقطع'**
+  String get hifzVerseAction;
 }
 
 class _AppLocalizationsDelegate
