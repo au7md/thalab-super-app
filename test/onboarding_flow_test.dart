@@ -191,7 +191,7 @@ void main() {
     }
     expect(find.text('App language'), findsOneWidget);
     expect(
-        find.textContaining('Experimental: English currently covers'),
+        find.textContaining('Experimental: English is expanding'),
         findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('app_locale'), 'en');
