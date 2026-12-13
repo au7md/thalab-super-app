@@ -1,11 +1,15 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_data.dart';
 import '../../core/adhkar_progress.dart';
+import '../../core/design_tokens.dart';
 import '../../core/haptics.dart';
+import '../../core/motion.dart';
 import '../../core/ui_kit.dart';
 
 /// قارئ الذكر: الذكر الحالي ذهبي، والمقروء بيطلع فوق بشكل متحرك، والتالي بيحل مكانه.
@@ -33,6 +37,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   static const Color _ink = Color(0xFF3B2A05);
 
   bool _loaded = false;
+  Set<String> _favoriteKeys = {};
   int _doneCount = 0;
   int _tap = 0;
   double _font = 22;
@@ -53,12 +58,43 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
 
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
+    // دخول مباشر (بحث شامل مثلًا) يرحّل تقدّم الشاشة القديمة أيضًا.
+    await AdhkarProgress.migrateLegacyDailyProgress(p,
+        itemsByCategory: {widget.categoryKey: widget.items});
     final v = p.getInt(_storeKey) ?? 0;
+    final favs =
+        (p.getStringList(AdhkarProgress.favoritesPrefsKey) ?? const [])
+            .toSet();
     if (!mounted) return;
     setState(() {
       _doneCount = v.clamp(0, widget.items.length);
+      _favoriteKeys = favs;
       _loaded = true;
     });
+  }
+
+  /// المفضلة بمفتاح الشاشة القديمة نفسه (`adhkar_favorites`).
+  Future<void> _toggleFavorite(DhikrItem item) async {
+    Haptics.selectionClick();
+    final id = item.text.hashCode.toString();
+    setState(() {
+      if (_favoriteKeys.contains(id)) {
+        _favoriteKeys.remove(id);
+      } else {
+        _favoriteKeys.add(id);
+      }
+    });
+    final p = await SharedPreferences.getInstance();
+    await p.setStringList(
+        AdhkarProgress.favoritesPrefsKey, _favoriteKeys.toList());
+  }
+
+  void _copyItem(DhikrItem item) {
+    Clipboard.setData(ClipboardData(text: item.text));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      content: Text('تم نسخ الذكر بنجاح'),
+      duration: Duration(seconds: 1),
+    ));
   }
 
   Future<void> _save(int v) async {
@@ -145,7 +181,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   _finishedCard()
                 else
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 450),
+                    duration: ThalabMotion.effective(context, ThalabMotion.entrance),
                     switchInCurve: Curves.easeOutCubic,
                     switchOutCurve: Curves.easeIn,
                     transitionBuilder: (child, anim) => FadeTransition(
@@ -191,8 +227,15 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
       padding: const EdgeInsets.only(top: 6),
       child: Column(
         children: [
-          InkWell(
-            borderRadius: BorderRadius.circular(16),
+          Semantics(
+            button: true,
+            expanded: _doneOpen,
+            label:
+                '${_doneOpen ? 'طيّ' : 'عرض'} الأذكار المقروءة، تم قراءة $_doneCount',
+            onTap: () => setState(() => _doneOpen = !_doneOpen),
+            child: ExcludeSemantics(
+              child: InkWell(
+            borderRadius: ThalabRadius.mdAll,
             onTap: () => setState(() => _doneOpen = !_doneOpen),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -216,16 +259,20 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                   ),
                   AnimatedRotation(
                     turns: _doneOpen ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 300),
+                    duration:
+                        ThalabMotion.effective(context, ThalabMotion.navItem),
                     child:
                         Icon(Icons.expand_more_rounded, color: widget.accent),
                   ),
                 ],
               ),
             ),
+              ),
+            ),
           ),
           AnimatedSize(
-            duration: const Duration(milliseconds: 320),
+            duration:
+                ThalabMotion.effective(context, ThalabMotion.navIndicator),
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
             child: _doneOpen
@@ -280,7 +327,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             borderRadius: BorderRadius.circular(6),
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: ratio),
-              duration: const Duration(milliseconds: 600),
+              duration:
+                  ThalabMotion.effective(context, ThalabMotion.entrance),
               curve: Curves.easeOutCubic,
               builder: (_, v, __) => LinearProgressIndicator(
                 value: v,
@@ -297,7 +345,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
 
   Widget _doneCard(int i, DhikrItem item) {
     return AnimatedOpacity(
-      duration: const Duration(milliseconds: 300),
+      duration: ThalabMotion.effective(context, ThalabMotion.navItem),
       opacity: 0.8,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -383,6 +431,40 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
           ],
           const SizedBox(height: 14),
           _referenceLine(item.reference, _ink.withValues(alpha: 0.75)),
+          const SizedBox(height: ThalabSpacing.md),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              IconButton(
+                tooltip: _favoriteKeys.contains(item.text.hashCode.toString())
+                    ? 'إزالة من المفضلة'
+                    : 'إضافة للمفضلة',
+                icon: Icon(
+                  _favoriteKeys.contains(item.text.hashCode.toString())
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  size: 20,
+                  color: _favoriteKeys.contains(item.text.hashCode.toString())
+                      ? Colors.redAccent
+                      : _ink.withValues(alpha: 0.7),
+                ),
+                onPressed: () => _toggleFavorite(item),
+              ),
+              IconButton(
+                tooltip: 'مشاركة الذكر',
+                icon: Icon(Icons.share_rounded,
+                    size: 19, color: _ink.withValues(alpha: 0.7)),
+                onPressed: () => Share.share(
+                    '${item.text}\n\n(${item.reference}) — تطبيق الثعلب'),
+              ),
+              IconButton(
+                tooltip: 'نسخ الذكر',
+                icon: Icon(Icons.copy_rounded,
+                    size: 19, color: _ink.withValues(alpha: 0.7)),
+                onPressed: () => _copyItem(item),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -507,17 +589,23 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   Widget _counterBar() {
     final item = widget.items[_doneCount];
     final remaining = item.count - _tap;
-    return Material(
+    return Semantics(
+      button: true,
+      label:
+          'اضغط للتسبيح، الذكر ${_doneCount + 1}، المتبقي $remaining من ${item.count}',
+      onTap: _tapCurrent,
+      child: ExcludeSemantics(
+        child: Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: ThalabRadius.xxlAll,
         onTap: _tapCurrent,
         child: Container(
           height: 76,
           padding: const EdgeInsets.symmetric(horizontal: 18),
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: [_gold1, _gold2]),
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: ThalabRadius.xxlAll,
             boxShadow: [
               BoxShadow(
                   color: _gold1.withValues(alpha: 0.3),
@@ -566,6 +654,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               ),
             ],
           ),
+        ),
+      ),
         ),
       ),
     );

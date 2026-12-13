@@ -4,7 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:thalab_app/features/rafiq/quran_screen.dart';
-import 'package:thalab_app/features/rafiq/adhkar_screen.dart';
+import 'package:thalab_app/features/rafiq/adhkar_hub_screen.dart';
 import 'package:thalab_app/features/rafiq/prayer_times_screen.dart';
 import 'package:thalab_app/features/more/more_hub_screen.dart';
 
@@ -25,8 +25,8 @@ void main() {
     });
 
     testWidgets('الأذكار عند خط $label', (t) async {
-      await renderScreen(t, const AdhkarScreen(), textScale: scale);
-      expect(find.byType(AdhkarScreen), findsOneWidget);
+      await renderScreen(t, const AdhkarHubScreen(), textScale: scale);
+      expect(find.byType(AdhkarHubScreen), findsOneWidget);
       _noError(t.takeException());
       await unmountScreen(t);
     });

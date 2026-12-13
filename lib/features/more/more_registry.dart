@@ -328,11 +328,11 @@ class MoreRegistry {
     MoreTool(
       id: 'adhkar',
       title: 'الأذكار',
-      subtitle: 'أذكار الصباح والمساء وغيرها',
+      subtitle: 'الصباح والمساء ومختارات من حصن المسلم والمفضلة',
       icon: Icons.auto_stories_rounded,
       color: const Color(0xFFB45309),
       category: MoreCategory.faith,
-      keywords: const ['أذكار', 'صباح', 'مساء', 'دعاء'],
+      keywords: const ['أذكار', 'صباح', 'مساء', 'دعاء', 'حصن', 'مفضلة'],
       open: (c) => AppRoutes.push(c, AppRoute.adhkar),
     ),
     MoreTool(

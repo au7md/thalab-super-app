@@ -14,7 +14,7 @@ import '../features/more/system/error_log_screen.dart';
 import '../features/more/vault/vault_screen.dart';
 import '../features/more/vault2/vault2_screen.dart';
 import '../features/music/music_studio_screen.dart';
-import '../features/rafiq/adhkar_screen.dart';
+import '../features/rafiq/adhkar_hub_screen.dart';
 import '../features/rafiq/hijri_events_screen.dart';
 import '../features/rafiq/notifications_hub_screen.dart';
 import '../features/rafiq/prayer_times_screen.dart';
@@ -67,7 +67,8 @@ class AppRoutes {
       case AppRoute.quran:
         return const QuranScreen();
       case AppRoute.adhkar:
-        return const AdhkarScreen();
+        // مدخل موحّد واحد: مركز الأذكار (المزيد/العادات/أي مسار قديم).
+        return const AdhkarHubScreen();
       case AppRoute.tasbih:
         return const TasbihScreen();
       case AppRoute.hijriEvents:

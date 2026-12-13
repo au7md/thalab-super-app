@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_data.dart';
+import '../../core/adhkar_progress.dart';
+import '../../core/design_tokens.dart';
 import '../../core/ui_kit.dart';
 import 'adhkar_reader_screen.dart';
 
@@ -25,8 +27,28 @@ class AdhkarCategory {
   });
 }
 
+/// أذكار المفضلة المحفوظة، بترتيب الشاشة القديمة نفسه (صباح، مساء،
+/// بعد الصلاة، نوم، استيقاظ، مختارات الحصن، رقية) وبمفتاحها نفسه
+/// `adhkar_favorites` (hashCode النص) — فلا تضيع مفضلة عند التوحيد.
+List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
+  final combined = <DhikrItem>[
+    ...AdhkarRepository.morningAdhkar,
+    ...AdhkarRepository.eveningAdhkar,
+    ...AdhkarRepository.afterPrayerAdhkar,
+    ...AdhkarRepository.sleepAdhkar,
+    ...AdhkarRepository.wakingUpAdhkar,
+    ...AdhkarRepository.hisnAlMuslimAdhkar,
+    ...AdhkarRepository.ruqyahAdhkar,
+  ];
+  return combined
+      .where((d) => favoriteKeys.contains(d.text.hashCode.toString()))
+      .toList();
+}
+
 /// كل الأقسام. الأسماء الحسنى بتتحوّل لنفس شكل الذكر عشان تتقري بنفس الشاشة.
-List<AdhkarCategory> adhkarCategories() {
+/// قسم المفضلة يُضاف فقط عند تمرير [favoriteItems] (مركز الأذكار) حتى لا
+/// يظهر مكررًا في البحث الشامل بجانب أقسامه الأصلية.
+List<AdhkarCategory> adhkarCategories({List<DhikrItem>? favoriteItems}) {
   final names = AdhkarRepository.namesOfAllah
       .map((a) => DhikrItem(
             text: '${a.name}\n${a.meaning}',
@@ -100,11 +122,25 @@ List<AdhkarCategory> adhkarCategories() {
       color: const Color(0xFF0F766E),
       items: AdhkarRepository.ruqyahAdhkar,
     ),
+    if (favoriteItems != null)
+      AdhkarCategory(
+        key: 'favorites',
+        title: 'المفضلة',
+        subtitle: 'أذكارك المحفوظة',
+        icon: Icons.favorite_rounded,
+        color: const Color(0xFFE11D48),
+        items: favoriteItems,
+      ),
   ];
 }
 
+/// مركز الأذكار الموحّد: المدخل الوحيد لكل الأذكار (رفيق، المزيد،
+/// العادات، الاختصارات، مختارات الحصن، البانر الوقتي).
+/// [initialCategoryKey] يفتح قسمًا بعينه داخل المركز فورًا (الرجوع
+/// يعود للمركز) بدل شاشات قديمة منفصلة لكل مدخل.
 class AdhkarHubScreen extends StatefulWidget {
-  const AdhkarHubScreen({super.key});
+  final String? initialCategoryKey;
+  const AdhkarHubScreen({super.key, this.initialCategoryKey});
 
   @override
   State<AdhkarHubScreen> createState() => _AdhkarHubScreenState();
@@ -112,12 +148,32 @@ class AdhkarHubScreen extends StatefulWidget {
 
 class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
   Map<String, int> _done = {};
+  List<DhikrItem> _favoriteItems = const [];
   String _query = '';
+  bool _openedInitial = false;
+  late final Future<void> _loadFuture;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _loadFuture = _load();
+    if (widget.initialCategoryKey != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openInitial());
+    }
+  }
+
+  Future<void> _openInitial() async {
+    if (_openedInitial) return;
+    _openedInitial = true;
+    await _loadFuture;
+    if (!mounted) return;
+    for (final c in adhkarCategories(favoriteItems: _favoriteItems)) {
+      if (c.key == widget.initialCategoryKey) {
+        await _open(c);
+        return;
+      }
+    }
+    // مفتاح غير معروف: نبقى في المركز بدل شاشة فارغة.
   }
 
   String get _dateKey {
@@ -127,15 +183,33 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
 
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
+    final favorites = favoriteAdhkarItems(
+        (p.getStringList(AdhkarProgress.favoritesPrefsKey) ?? const [])
+            .toSet());
+    final cats = adhkarCategories(favoriteItems: favorites);
+    // تقدّم الشاشة القديمة لليوم نفسه يُرحَّل قبل عرض الأرقام.
+    await AdhkarProgress.migrateLegacyDailyProgress(p,
+        itemsByCategory: {for (final c in cats) c.key: c.items});
     final m = <String, int>{};
-    for (final c in adhkarCategories()) {
-      m[c.key] = p.getInt('adhkar_v2_${c.key}_$_dateKey') ?? 0;
+    for (final c in cats) {
+      final v = p.getInt('adhkar_v2_${c.key}_$_dateKey') ?? 0;
+      m[c.key] = v.clamp(0, c.items.length);
     }
     if (!mounted) return;
-    setState(() => _done = m);
+    setState(() {
+      _done = m;
+      _favoriteItems = favorites;
+    });
   }
 
   Future<void> _open(AdhkarCategory c) async {
+    if (c.items.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text(
+            'لم تُضف أي أذكار للمفضلة بعد — اضغط على أيقونة القلب في أي ذكر لحفظه'),
+      ));
+      return;
+    }
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
@@ -166,17 +240,20 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cats = adhkarCategories();
+    final cats = adhkarCategories(favoriteItems: _favoriteItems);
+    final baseCats = adhkarCategories();
     final banner = _bannerCategory();
     final grid = cats;
-    final total = cats.fold<int>(0, (s, c) => s + c.items.length);
+    // المفضلة تكرار لأذكار من أقسام أخرى فلا تُحسب في المجموع.
+    final total = baseCats.fold<int>(0, (s, c) => s + c.items.length);
     final q = _query.trim();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 40),
+          padding: const EdgeInsets.fromLTRB(
+              ThalabSpacing.huge, ThalabSpacing.md, ThalabSpacing.huge, 40),
           children: [
             Row(
               children: [
@@ -194,7 +271,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${cats.length} أقسام · $total ذكرًا',
+                        '${baseCats.length} أقسام · $total ذكرًا',
                         style: TextStyle(
                           fontSize: 13,
                           color: theme.colorScheme.onSurface
@@ -224,7 +301,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             ),
             const SizedBox(height: 16),
             if (q.isNotEmpty)
-              ..._searchResults(cats, q)
+              ..._searchResults(baseCats, q)
             else ...[
               _bannerCard(banner),
               const SizedBox(height: 14),
@@ -257,16 +334,17 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     return FadeSlideIn(
       child: PressableScale(
         onTap: () => _open(c),
+        semanticLabel: 'فتح ${c.title}، أُنجز $done من ${c.items.length}',
         child: Container(
           clipBehavior: Clip.antiAlias,
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(ThalabSpacing.mega),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [c.color, c.color.withValues(alpha: 0.55)],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: ThalabRadius.cardAll,
           ),
           child: Stack(
             children: [
@@ -345,9 +423,12 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
       delay: Duration(milliseconds: 120 + index * 80),
       child: PressableScale(
         onTap: () => _open(c),
+        semanticLabel: c.items.isEmpty
+            ? '${c.title}: فارغة، اضغط لمعرفة كيفية الإضافة'
+            : 'فتح ${c.title}، أُنجز $done من ${c.items.length}',
         child: Container(
           clipBehavior: Clip.antiAlias,
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(ThalabSpacing.xxl),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
@@ -357,7 +438,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: ThalabRadius.xxlAll,
             border:
                 Border.all(color: c.color.withValues(alpha: 0.32), width: 1.2),
           ),
@@ -435,6 +516,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             padding: const EdgeInsets.only(bottom: 10),
             child: PressableScale(
               onTap: () => _open(c),
+              semanticLabel:
+                  'فتح قسم ${c.title}${it.subChapter.isEmpty ? '' : '، باب ${it.subChapter}'}',
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
