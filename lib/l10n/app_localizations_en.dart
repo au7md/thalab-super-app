@@ -1175,4 +1175,144 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ramadanCardUntilStart => 'until Ramadan begins';
+
+  @override
+  String get khatmaShortcut => 'Wird';
+
+  @override
+  String get khatmaTitle => 'Quran Khatma';
+
+  @override
+  String get khatmaSubtitle => 'Your daily wird and mushaf completion plan';
+
+  @override
+  String get khatmaOfKhatma => 'of the khatma';
+
+  @override
+  String get khatmaCompleted => 'Khatma complete';
+
+  @override
+  String get khatmaPagesDone => 'pages done';
+
+  @override
+  String get khatmaPagesRemaining => 'pages left';
+
+  @override
+  String get khatmaDaysLeft => 'days left';
+
+  @override
+  String get khatmaStreak => 'day streak';
+
+  @override
+  String get khatmaTodayTitle => 'Today\'s wird';
+
+  @override
+  String khatmaTodayProgress(String done, String target) {
+    return '$done of $target pages today';
+  }
+
+  @override
+  String khatmaTodayRemaining(String count) {
+    return '$count pages left in today\'s wird';
+  }
+
+  @override
+  String get khatmaTodayComplete => 'Today\'s wird is complete';
+
+  @override
+  String khatmaWirdRange(String start, String end) {
+    return 'From page $start to $end';
+  }
+
+  @override
+  String khatmaStartWird(String page) {
+    return 'Start today\'s wird (p. $page)';
+  }
+
+  @override
+  String get khatmaFinishedButton =>
+      'You completed the Quran — may Allah bless you';
+
+  @override
+  String get khatmaPlanTitle => 'Khatma plan';
+
+  @override
+  String get khatmaModeByDays => 'By duration';
+
+  @override
+  String get khatmaModeByPages => 'By pages per day';
+
+  @override
+  String khatmaDaysChip(String days) {
+    return '$days days';
+  }
+
+  @override
+  String khatmaPagesChip(String pages) {
+    return '$pages pp./day';
+  }
+
+  @override
+  String khatmaPagesPerDayValue(String pages) {
+    return '$pages pages a day';
+  }
+
+  @override
+  String khatmaTotalDaysValue(String days) {
+    return 'A full khatma in $days days';
+  }
+
+  @override
+  String khatmaPaceAhead(String pages) {
+    return '$pages pages ahead of plan';
+  }
+
+  @override
+  String get khatmaPaceOnTrack => 'On pace with your plan';
+
+  @override
+  String khatmaPaceBehind(String pages) {
+    return '$pages pages behind plan';
+  }
+
+  @override
+  String get khatmaPaceNotStarted =>
+      'Choose a goal to start tracking pace and finish date';
+
+  @override
+  String khatmaExpectedFinish(String date) {
+    return 'Expected finish: $date';
+  }
+
+  @override
+  String khatmaPlannedFinish(String date) {
+    return 'Planned finish: $date';
+  }
+
+  @override
+  String get khatmaWeekTitle => 'Last 7 days';
+
+  @override
+  String khatmaWeekDaySemantics(String date, String pages) {
+    return '$date: $pages pages';
+  }
+
+  @override
+  String khatmaProgressSemantics(String done, String percent) {
+    return '$done of 604 pages done, $percent% of the khatma';
+  }
+
+  @override
+  String get khatmaReset => 'Reset';
+
+  @override
+  String get khatmaResetTitle => 'Reset the khatma?';
+
+  @override
+  String get khatmaResetBody =>
+      'Completion marks for every page and the daily log will be erased. This cannot be undone.';
+
+  @override
+  String get khatmaSourceNote =>
+      'The wird is calculated on the Madani mushaf pagination (604 pages) used by the in-app mushaf reader.';
 }

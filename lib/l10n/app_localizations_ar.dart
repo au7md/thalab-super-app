@@ -1165,4 +1165,143 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ramadanCardUntilStart => 'على بداية رمضان';
+
+  @override
+  String get khatmaShortcut => 'الورد';
+
+  @override
+  String get khatmaTitle => 'ختمة القرآن';
+
+  @override
+  String get khatmaSubtitle => 'وردك اليومي وخطة إتمام المصحف';
+
+  @override
+  String get khatmaOfKhatma => 'من الختمة';
+
+  @override
+  String get khatmaCompleted => 'ختمة مكتملة';
+
+  @override
+  String get khatmaPagesDone => 'صفحة منجزة';
+
+  @override
+  String get khatmaPagesRemaining => 'صفحة متبقية';
+
+  @override
+  String get khatmaDaysLeft => 'يوم متبقٍ';
+
+  @override
+  String get khatmaStreak => 'سلسلة أيام';
+
+  @override
+  String get khatmaTodayTitle => 'ورد اليوم';
+
+  @override
+  String khatmaTodayProgress(String done, String target) {
+    return '$done من $target صفحة اليوم';
+  }
+
+  @override
+  String khatmaTodayRemaining(String count) {
+    return 'تبقّى $count صفحة من ورد اليوم';
+  }
+
+  @override
+  String get khatmaTodayComplete => 'أتممت ورد اليوم';
+
+  @override
+  String khatmaWirdRange(String start, String end) {
+    return 'من صفحة $start إلى $end';
+  }
+
+  @override
+  String khatmaStartWird(String page) {
+    return 'ابدأ ورد اليوم (ص $page)';
+  }
+
+  @override
+  String get khatmaFinishedButton => 'ختمت القرآن، بارك الله فيك';
+
+  @override
+  String get khatmaPlanTitle => 'خطة الختمة';
+
+  @override
+  String get khatmaModeByDays => 'بالمدة';
+
+  @override
+  String get khatmaModeByPages => 'بصفحات يومية';
+
+  @override
+  String khatmaDaysChip(String days) {
+    return '$days يوم';
+  }
+
+  @override
+  String khatmaPagesChip(String pages) {
+    return '$pages ص/يوم';
+  }
+
+  @override
+  String khatmaPagesPerDayValue(String pages) {
+    return '$pages صفحة يوميًا';
+  }
+
+  @override
+  String khatmaTotalDaysValue(String days) {
+    return 'ختمة كاملة في $days يومًا';
+  }
+
+  @override
+  String khatmaPaceAhead(String pages) {
+    return 'متقدم على الخطة بـ$pages صفحة';
+  }
+
+  @override
+  String get khatmaPaceOnTrack => 'على إيقاع الخطة';
+
+  @override
+  String khatmaPaceBehind(String pages) {
+    return 'متأخر عن الخطة بـ$pages صفحة';
+  }
+
+  @override
+  String get khatmaPaceNotStarted =>
+      'اختر هدفًا لبدء تتبّع الإيقاع وتاريخ الإتمام';
+
+  @override
+  String khatmaExpectedFinish(String date) {
+    return 'الإتمام المتوقع: $date';
+  }
+
+  @override
+  String khatmaPlannedFinish(String date) {
+    return 'حسب الخطة: $date';
+  }
+
+  @override
+  String get khatmaWeekTitle => 'آخر 7 أيام';
+
+  @override
+  String khatmaWeekDaySemantics(String date, String pages) {
+    return '$date: $pages صفحة';
+  }
+
+  @override
+  String khatmaProgressSemantics(String done, String percent) {
+    return 'أنجزت $done من 604 صفحة، $percent٪ من الختمة';
+  }
+
+  @override
+  String get khatmaReset => 'تصفير';
+
+  @override
+  String get khatmaResetTitle => 'تصفير الختمة؟';
+
+  @override
+  String get khatmaResetBody =>
+      'ستُمسح علامات الإتمام لكل الصفحات وسجل الأيام، ولا يمكن التراجع عن ذلك.';
+
+  @override
+  String get khatmaSourceNote =>
+      'الورد محسوب على ترقيم المصحف المدني (604 صفحات) المعتمد في قارئ المصحف داخل التطبيق.';
 }

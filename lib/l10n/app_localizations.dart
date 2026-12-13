@@ -2152,6 +2152,222 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'على بداية رمضان'**
   String get ramadanCardUntilStart;
+
+  /// No description provided for @khatmaShortcut.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورد'**
+  String get khatmaShortcut;
+
+  /// No description provided for @khatmaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة القرآن'**
+  String get khatmaTitle;
+
+  /// No description provided for @khatmaSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك اليومي وخطة إتمام المصحف'**
+  String get khatmaSubtitle;
+
+  /// No description provided for @khatmaOfKhatma.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الختمة'**
+  String get khatmaOfKhatma;
+
+  /// No description provided for @khatmaCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة مكتملة'**
+  String get khatmaCompleted;
+
+  /// No description provided for @khatmaPagesDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة منجزة'**
+  String get khatmaPagesDone;
+
+  /// No description provided for @khatmaPagesRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة متبقية'**
+  String get khatmaPagesRemaining;
+
+  /// No description provided for @khatmaDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم متبقٍ'**
+  String get khatmaDaysLeft;
+
+  /// No description provided for @khatmaStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلسلة أيام'**
+  String get khatmaStreak;
+
+  /// No description provided for @khatmaTodayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم'**
+  String get khatmaTodayTitle;
+
+  /// No description provided for @khatmaTodayProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {target} صفحة اليوم'**
+  String khatmaTodayProgress(String done, String target);
+
+  /// No description provided for @khatmaTodayRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقّى {count} صفحة من ورد اليوم'**
+  String khatmaTodayRemaining(String count);
+
+  /// No description provided for @khatmaTodayComplete.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت ورد اليوم'**
+  String get khatmaTodayComplete;
+
+  /// No description provided for @khatmaWirdRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'من صفحة {start} إلى {end}'**
+  String khatmaWirdRange(String start, String end);
+
+  /// No description provided for @khatmaStartWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ ورد اليوم (ص {page})'**
+  String khatmaStartWird(String page);
+
+  /// No description provided for @khatmaFinishedButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمت القرآن، بارك الله فيك'**
+  String get khatmaFinishedButton;
+
+  /// No description provided for @khatmaPlanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة الختمة'**
+  String get khatmaPlanTitle;
+
+  /// No description provided for @khatmaModeByDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالمدة'**
+  String get khatmaModeByDays;
+
+  /// No description provided for @khatmaModeByPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'بصفحات يومية'**
+  String get khatmaModeByPages;
+
+  /// No description provided for @khatmaDaysChip.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days} يوم'**
+  String khatmaDaysChip(String days);
+
+  /// No description provided for @khatmaPagesChip.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} ص/يوم'**
+  String khatmaPagesChip(String pages);
+
+  /// No description provided for @khatmaPagesPerDayValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} صفحة يوميًا'**
+  String khatmaPagesPerDayValue(String pages);
+
+  /// No description provided for @khatmaTotalDaysValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة كاملة في {days} يومًا'**
+  String khatmaTotalDaysValue(String days);
+
+  /// No description provided for @khatmaPaceAhead.
+  ///
+  /// In ar, this message translates to:
+  /// **'متقدم على الخطة بـ{pages} صفحة'**
+  String khatmaPaceAhead(String pages);
+
+  /// No description provided for @khatmaPaceOnTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'على إيقاع الخطة'**
+  String get khatmaPaceOnTrack;
+
+  /// No description provided for @khatmaPaceBehind.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر عن الخطة بـ{pages} صفحة'**
+  String khatmaPaceBehind(String pages);
+
+  /// No description provided for @khatmaPaceNotStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر هدفًا لبدء تتبّع الإيقاع وتاريخ الإتمام'**
+  String get khatmaPaceNotStarted;
+
+  /// No description provided for @khatmaExpectedFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإتمام المتوقع: {date}'**
+  String khatmaExpectedFinish(String date);
+
+  /// No description provided for @khatmaPlannedFinish.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب الخطة: {date}'**
+  String khatmaPlannedFinish(String date);
+
+  /// No description provided for @khatmaWeekTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 7 أيام'**
+  String get khatmaWeekTitle;
+
+  /// No description provided for @khatmaWeekDaySemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date}: {pages} صفحة'**
+  String khatmaWeekDaySemantics(String date, String pages);
+
+  /// No description provided for @khatmaProgressSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنجزت {done} من 604 صفحة، {percent}٪ من الختمة'**
+  String khatmaProgressSemantics(String done, String percent);
+
+  /// No description provided for @khatmaReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفير'**
+  String get khatmaReset;
+
+  /// No description provided for @khatmaResetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفير الختمة؟'**
+  String get khatmaResetTitle;
+
+  /// No description provided for @khatmaResetBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُمسح علامات الإتمام لكل الصفحات وسجل الأيام، ولا يمكن التراجع عن ذلك.'**
+  String get khatmaResetBody;
+
+  /// No description provided for @khatmaSourceNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورد محسوب على ترقيم المصحف المدني (604 صفحات) المعتمد في قارئ المصحف داخل التطبيق.'**
+  String get khatmaSourceNote;
 }
 
 class _AppLocalizationsDelegate
