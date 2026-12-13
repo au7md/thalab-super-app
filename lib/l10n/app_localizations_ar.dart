@@ -2041,4 +2041,175 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get galleryTrashItemImage => 'صورة في السلة';
+
+  @override
+  String get focusTitle => 'واحة التركيز (بومودورو)';
+
+  @override
+  String focusTodayGoal(String today, String goal) {
+    return 'اليوم: $today د من $goal د';
+  }
+
+  @override
+  String get focusGoalReached => 'وصلت لهدف التركيز اليومي';
+
+  @override
+  String get focusGeneral => 'تركيز عام (بدون مادة)';
+
+  @override
+  String focusStudySubject(String name) {
+    return '📚 مذاكرة: $name';
+  }
+
+  @override
+  String get focusAmbientTitle => 'أصوات التركيز الخلفية';
+
+  @override
+  String get focusSoundNone => 'بدون صوت';
+
+  @override
+  String get focusSoundRain => 'مطر هادئ';
+
+  @override
+  String get focusSoundForest => 'غابة';
+
+  @override
+  String get focusSoundFire => 'موقد دافئ';
+
+  @override
+  String get focusSoundError => 'تعذر تشغيل الصوت المحيطي (تأكد من الإنترنت)';
+
+  @override
+  String get focusWorkSession => 'جلسة العمل (دقيقة)';
+
+  @override
+  String get focusBreak => 'الاستراحة (دقيقة)';
+
+  @override
+  String focusMinutesShort(String minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String get focusPhaseWork => 'تركيز';
+
+  @override
+  String get focusPhaseBreak => 'استراحة';
+
+  @override
+  String get focusPhaseLongBreak => 'استراحة طويلة';
+
+  @override
+  String focusSessionsThisRun(String count) {
+    return 'جلسات هذه الجولة: $count';
+  }
+
+  @override
+  String focusCycle(String done) {
+    return 'الدورة: $done من 4 جلسات';
+  }
+
+  @override
+  String get focusStart => 'ابدأ';
+
+  @override
+  String get focusPause => 'إيقاف مؤقت';
+
+  @override
+  String get focusResume => 'استئناف';
+
+  @override
+  String get focusReset => 'إعادة';
+
+  @override
+  String get focusFinishEarly => 'إنهاء الجلسة الآن';
+
+  @override
+  String get focusSkipBreak => 'تخطي الاستراحة';
+
+  @override
+  String get focusTimerNote =>
+      'المؤقت يعمل بموعد نهائي ثابت: يبقى صحيحًا في الخلفية، ولو أُغلق التطبيق تُحسب الجلسة المنتهية عند عودتك مرة واحدة.';
+
+  @override
+  String focusTimerSemantics(String phase, String time) {
+    return '$phase، المتبقي $time';
+  }
+
+  @override
+  String get focusStatsTitle => 'إحصاء التركيز';
+
+  @override
+  String get focusStatTodaySessions => 'جلسات اليوم';
+
+  @override
+  String get focusStatWeek => 'دقائق آخر 7 أيام';
+
+  @override
+  String get focusStatStreak => 'سلسلة التركيز (يوم)';
+
+  @override
+  String get focusStatTotal => 'الإجمالي (جلسة / دقيقة)';
+
+  @override
+  String get focusStatBestDay => 'أفضل يوم (دقيقة)';
+
+  @override
+  String get focusStatLongestStreak => 'أطول سلسلة (يوم)';
+
+  @override
+  String get focusLast7Days => 'آخر 7 أيام';
+
+  @override
+  String focusDayBarSemantics(String day, String minutes) {
+    return '$day: $minutes دقيقة';
+  }
+
+  @override
+  String get focusNoHistory =>
+      'لا جلسات مسجلة في السجل اليومي بعد — أكمل أول جلسة وستظهر هنا إحصاءاتك وسلسلتك.';
+
+  @override
+  String get focusHistoryNote =>
+      'السجل اليومي يبدأ من أول جلسة بعد هذا التحديث؛ الإجمالي العام يشمل جلساتك الأقدم.';
+
+  @override
+  String get focusHabitTitle => 'عادة التركيز اليومية';
+
+  @override
+  String get focusHabitDone => 'مكتملة اليوم — أحسنت';
+
+  @override
+  String get focusHabitPending =>
+      'إكمال جلسة تركيز اليوم سيعلّم هذه العادة تلقائيًا.';
+
+  @override
+  String get focusHabitMissing => 'لا توجد عادة تركيز في عاداتك اليومية بعد.';
+
+  @override
+  String get focusHabitAdd => 'أضف عادة تركيز';
+
+  @override
+  String get focusHabitDefaultTitle => 'جلسة تركيز بومودورو';
+
+  @override
+  String get focusWeekdayMon => 'الاثنين';
+
+  @override
+  String get focusWeekdayTue => 'الثلاثاء';
+
+  @override
+  String get focusWeekdayWed => 'الأربعاء';
+
+  @override
+  String get focusWeekdayThu => 'الخميس';
+
+  @override
+  String get focusWeekdayFri => 'الجمعة';
+
+  @override
+  String get focusWeekdaySat => 'السبت';
+
+  @override
+  String get focusWeekdaySun => 'الأحد';
 }

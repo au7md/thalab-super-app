@@ -3628,6 +3628,312 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صورة في السلة'**
   String get galleryTrashItemImage;
+
+  /// No description provided for @focusTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'واحة التركيز (بومودورو)'**
+  String get focusTitle;
+
+  /// No description provided for @focusTodayGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم: {today} د من {goal} د'**
+  String focusTodayGoal(String today, String goal);
+
+  /// No description provided for @focusGoalReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت لهدف التركيز اليومي'**
+  String get focusGoalReached;
+
+  /// No description provided for @focusGeneral.
+  ///
+  /// In ar, this message translates to:
+  /// **'تركيز عام (بدون مادة)'**
+  String get focusGeneral;
+
+  /// No description provided for @focusStudySubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'📚 مذاكرة: {name}'**
+  String focusStudySubject(String name);
+
+  /// No description provided for @focusAmbientTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصوات التركيز الخلفية'**
+  String get focusAmbientTitle;
+
+  /// No description provided for @focusSoundNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون صوت'**
+  String get focusSoundNone;
+
+  /// No description provided for @focusSoundRain.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطر هادئ'**
+  String get focusSoundRain;
+
+  /// No description provided for @focusSoundForest.
+  ///
+  /// In ar, this message translates to:
+  /// **'غابة'**
+  String get focusSoundForest;
+
+  /// No description provided for @focusSoundFire.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقد دافئ'**
+  String get focusSoundFire;
+
+  /// No description provided for @focusSoundError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تشغيل الصوت المحيطي (تأكد من الإنترنت)'**
+  String get focusSoundError;
+
+  /// No description provided for @focusWorkSession.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسة العمل (دقيقة)'**
+  String get focusWorkSession;
+
+  /// No description provided for @focusBreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستراحة (دقيقة)'**
+  String get focusBreak;
+
+  /// No description provided for @focusMinutesShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د'**
+  String focusMinutesShort(String minutes);
+
+  /// No description provided for @focusPhaseWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'تركيز'**
+  String get focusPhaseWork;
+
+  /// No description provided for @focusPhaseBreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'استراحة'**
+  String get focusPhaseBreak;
+
+  /// No description provided for @focusPhaseLongBreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'استراحة طويلة'**
+  String get focusPhaseLongBreak;
+
+  /// No description provided for @focusSessionsThisRun.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسات هذه الجولة: {count}'**
+  String focusSessionsThisRun(String count);
+
+  /// No description provided for @focusCycle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدورة: {done} من 4 جلسات'**
+  String focusCycle(String done);
+
+  /// No description provided for @focusStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get focusStart;
+
+  /// No description provided for @focusPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get focusPause;
+
+  /// No description provided for @focusResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استئناف'**
+  String get focusResume;
+
+  /// No description provided for @focusReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة'**
+  String get focusReset;
+
+  /// No description provided for @focusFinishEarly.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء الجلسة الآن'**
+  String get focusFinishEarly;
+
+  /// No description provided for @focusSkipBreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي الاستراحة'**
+  String get focusSkipBreak;
+
+  /// No description provided for @focusTimerNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤقت يعمل بموعد نهائي ثابت: يبقى صحيحًا في الخلفية، ولو أُغلق التطبيق تُحسب الجلسة المنتهية عند عودتك مرة واحدة.'**
+  String get focusTimerNote;
+
+  /// No description provided for @focusTimerSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{phase}، المتبقي {time}'**
+  String focusTimerSemantics(String phase, String time);
+
+  /// No description provided for @focusStatsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحصاء التركيز'**
+  String get focusStatsTitle;
+
+  /// No description provided for @focusStatTodaySessions.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسات اليوم'**
+  String get focusStatTodaySessions;
+
+  /// No description provided for @focusStatWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقائق آخر 7 أيام'**
+  String get focusStatWeek;
+
+  /// No description provided for @focusStatStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلسلة التركيز (يوم)'**
+  String get focusStatStreak;
+
+  /// No description provided for @focusStatTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي (جلسة / دقيقة)'**
+  String get focusStatTotal;
+
+  /// No description provided for @focusStatBestDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'أفضل يوم (دقيقة)'**
+  String get focusStatBestDay;
+
+  /// No description provided for @focusStatLongestStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطول سلسلة (يوم)'**
+  String get focusStatLongestStreak;
+
+  /// No description provided for @focusLast7Days.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر 7 أيام'**
+  String get focusLast7Days;
+
+  /// No description provided for @focusDayBarSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day}: {minutes} دقيقة'**
+  String focusDayBarSemantics(String day, String minutes);
+
+  /// No description provided for @focusNoHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا جلسات مسجلة في السجل اليومي بعد — أكمل أول جلسة وستظهر هنا إحصاءاتك وسلسلتك.'**
+  String get focusNoHistory;
+
+  /// No description provided for @focusHistoryNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل اليومي يبدأ من أول جلسة بعد هذا التحديث؛ الإجمالي العام يشمل جلساتك الأقدم.'**
+  String get focusHistoryNote;
+
+  /// No description provided for @focusHabitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادة التركيز اليومية'**
+  String get focusHabitTitle;
+
+  /// No description provided for @focusHabitDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتملة اليوم — أحسنت'**
+  String get focusHabitDone;
+
+  /// No description provided for @focusHabitPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'إكمال جلسة تركيز اليوم سيعلّم هذه العادة تلقائيًا.'**
+  String get focusHabitPending;
+
+  /// No description provided for @focusHabitMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عادة تركيز في عاداتك اليومية بعد.'**
+  String get focusHabitMissing;
+
+  /// No description provided for @focusHabitAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف عادة تركيز'**
+  String get focusHabitAdd;
+
+  /// No description provided for @focusHabitDefaultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جلسة تركيز بومودورو'**
+  String get focusHabitDefaultTitle;
+
+  /// No description provided for @focusWeekdayMon.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاثنين'**
+  String get focusWeekdayMon;
+
+  /// No description provided for @focusWeekdayTue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثلاثاء'**
+  String get focusWeekdayTue;
+
+  /// No description provided for @focusWeekdayWed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعاء'**
+  String get focusWeekdayWed;
+
+  /// No description provided for @focusWeekdayThu.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخميس'**
+  String get focusWeekdayThu;
+
+  /// No description provided for @focusWeekdayFri.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعة'**
+  String get focusWeekdayFri;
+
+  /// No description provided for @focusWeekdaySat.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبت'**
+  String get focusWeekdaySat;
+
+  /// No description provided for @focusWeekdaySun.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحد'**
+  String get focusWeekdaySun;
 }
 
 class _AppLocalizationsDelegate

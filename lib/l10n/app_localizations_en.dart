@@ -2052,4 +2052,177 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryTrashItemImage => 'Image in trash';
+
+  @override
+  String get focusTitle => 'Focus Oasis (Pomodoro)';
+
+  @override
+  String focusTodayGoal(String today, String goal) {
+    return 'Today: $today of $goal min';
+  }
+
+  @override
+  String get focusGoalReached => 'Daily focus goal reached';
+
+  @override
+  String get focusGeneral => 'General focus (no subject)';
+
+  @override
+  String focusStudySubject(String name) {
+    return '📚 Study: $name';
+  }
+
+  @override
+  String get focusAmbientTitle => 'Background focus sounds';
+
+  @override
+  String get focusSoundNone => 'No sound';
+
+  @override
+  String get focusSoundRain => 'Gentle rain';
+
+  @override
+  String get focusSoundForest => 'Forest';
+
+  @override
+  String get focusSoundFire => 'Warm fireplace';
+
+  @override
+  String get focusSoundError =>
+      'Could not play the ambient sound (check your connection)';
+
+  @override
+  String get focusWorkSession => 'Work session (minutes)';
+
+  @override
+  String get focusBreak => 'Break (minutes)';
+
+  @override
+  String focusMinutesShort(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get focusPhaseWork => 'Focus';
+
+  @override
+  String get focusPhaseBreak => 'Break';
+
+  @override
+  String get focusPhaseLongBreak => 'Long break';
+
+  @override
+  String focusSessionsThisRun(String count) {
+    return 'Sessions this run: $count';
+  }
+
+  @override
+  String focusCycle(String done) {
+    return 'Cycle: $done of 4 sessions';
+  }
+
+  @override
+  String get focusStart => 'Start';
+
+  @override
+  String get focusPause => 'Pause';
+
+  @override
+  String get focusResume => 'Resume';
+
+  @override
+  String get focusReset => 'Reset';
+
+  @override
+  String get focusFinishEarly => 'Finish session now';
+
+  @override
+  String get focusSkipBreak => 'Skip break';
+
+  @override
+  String get focusTimerNote =>
+      'The timer runs to a fixed deadline: it stays correct in the background, and if the app is closed a finished session is counted once when you return.';
+
+  @override
+  String focusTimerSemantics(String phase, String time) {
+    return '$phase, $time remaining';
+  }
+
+  @override
+  String get focusStatsTitle => 'Focus statistics';
+
+  @override
+  String get focusStatTodaySessions => 'Sessions today';
+
+  @override
+  String get focusStatWeek => 'Minutes, last 7 days';
+
+  @override
+  String get focusStatStreak => 'Focus streak (days)';
+
+  @override
+  String get focusStatTotal => 'Total (sessions / minutes)';
+
+  @override
+  String get focusStatBestDay => 'Best day (minutes)';
+
+  @override
+  String get focusStatLongestStreak => 'Longest streak (days)';
+
+  @override
+  String get focusLast7Days => 'Last 7 days';
+
+  @override
+  String focusDayBarSemantics(String day, String minutes) {
+    return '$day: $minutes minutes';
+  }
+
+  @override
+  String get focusNoHistory =>
+      'No sessions in the daily log yet — finish your first session and your stats and streak will appear here.';
+
+  @override
+  String get focusHistoryNote =>
+      'The daily log starts with your first session after this update; the overall total includes your older sessions.';
+
+  @override
+  String get focusHabitTitle => 'Daily focus habit';
+
+  @override
+  String get focusHabitDone => 'Done today — well done';
+
+  @override
+  String get focusHabitPending =>
+      'Completing a focus session today will mark this habit automatically.';
+
+  @override
+  String get focusHabitMissing =>
+      'You don\'t have a focus habit in your daily habits yet.';
+
+  @override
+  String get focusHabitAdd => 'Add a focus habit';
+
+  @override
+  String get focusHabitDefaultTitle => 'Pomodoro focus session';
+
+  @override
+  String get focusWeekdayMon => 'Monday';
+
+  @override
+  String get focusWeekdayTue => 'Tuesday';
+
+  @override
+  String get focusWeekdayWed => 'Wednesday';
+
+  @override
+  String get focusWeekdayThu => 'Thursday';
+
+  @override
+  String get focusWeekdayFri => 'Friday';
+
+  @override
+  String get focusWeekdaySat => 'Saturday';
+
+  @override
+  String get focusWeekdaySun => 'Sunday';
 }

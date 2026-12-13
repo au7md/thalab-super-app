@@ -727,5 +727,114 @@
   "gallerySharePartial": "Prepared {done} of {total} for sharing; the rest could not be prepared",
   "galleryShareFailed": "Could not prepare files for sharing",
   "galleryTrashItemVideo": "Video in trash",
-  "galleryTrashItemImage": "Image in trash"
+  "galleryTrashItemImage": "Image in trash",
+  "focusTitle": "Focus Oasis (Pomodoro)",
+  "focusTodayGoal": "Today: {today} of {goal} min",
+  "@focusTodayGoal": {
+    "placeholders": {
+      "today": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "focusGoalReached": "Daily focus goal reached",
+  "focusGeneral": "General focus (no subject)",
+  "focusStudySubject": "📚 Study: {name}",
+  "@focusStudySubject": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focusAmbientTitle": "Background focus sounds",
+  "focusSoundNone": "No sound",
+  "focusSoundRain": "Gentle rain",
+  "focusSoundForest": "Forest",
+  "focusSoundFire": "Warm fireplace",
+  "focusSoundError": "Could not play the ambient sound (check your connection)",
+  "focusWorkSession": "Work session (minutes)",
+  "focusBreak": "Break (minutes)",
+  "focusMinutesShort": "{minutes} min",
+  "@focusMinutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "focusPhaseWork": "Focus",
+  "focusPhaseBreak": "Break",
+  "focusPhaseLongBreak": "Long break",
+  "focusSessionsThisRun": "Sessions this run: {count}",
+  "@focusSessionsThisRun": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "focusCycle": "Cycle: {done} of 4 sessions",
+  "@focusCycle": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      }
+    }
+  },
+  "focusStart": "Start",
+  "focusPause": "Pause",
+  "focusResume": "Resume",
+  "focusReset": "Reset",
+  "focusFinishEarly": "Finish session now",
+  "focusSkipBreak": "Skip break",
+  "focusTimerNote": "The timer runs to a fixed deadline: it stays correct in the background, and if the app is closed a finished session is counted once when you return.",
+  "focusTimerSemantics": "{phase}, {time} remaining",
+  "@focusTimerSemantics": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "focusStatsTitle": "Focus statistics",
+  "focusStatTodaySessions": "Sessions today",
+  "focusStatWeek": "Minutes, last 7 days",
+  "focusStatStreak": "Focus streak (days)",
+  "focusStatTotal": "Total (sessions / minutes)",
+  "focusStatBestDay": "Best day (minutes)",
+  "focusStatLongestStreak": "Longest streak (days)",
+  "focusLast7Days": "Last 7 days",
+  "focusDayBarSemantics": "{day}: {minutes} minutes",
+  "@focusDayBarSemantics": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "focusNoHistory": "No sessions in the daily log yet — finish your first session and your stats and streak will appear here.",
+  "focusHistoryNote": "The daily log starts with your first session after this update; the overall total includes your older sessions.",
+  "focusHabitTitle": "Daily focus habit",
+  "focusHabitDone": "Done today — well done",
+  "focusHabitPending": "Completing a focus session today will mark this habit automatically.",
+  "focusHabitMissing": "You don't have a focus habit in your daily habits yet.",
+  "focusHabitAdd": "Add a focus habit",
+  "focusHabitDefaultTitle": "Pomodoro focus session",
+  "focusWeekdayMon": "Monday",
+  "focusWeekdayTue": "Tuesday",
+  "focusWeekdayWed": "Wednesday",
+  "focusWeekdayThu": "Thursday",
+  "focusWeekdayFri": "Friday",
+  "focusWeekdaySat": "Saturday",
+  "focusWeekdaySun": "Sunday"
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../features/more/focus/focus_stats.dart';
 import 'backup_prefs.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -37,6 +38,11 @@ class ThalabHubService extends ChangeNotifier {
   int pomodoroCount = 0;
   int totalFocusMinutes = 0;
   int focusTodayMinutes = 0;
+
+  /// سجل التركيز اليومي (يوم ← دقائق/جلسات) — يبدأ من أول جلسة بعد
+  /// إدخاله، ولا يُوزَّع الماضي عليه. يدخل النسخة الاحتياطية عبر
+  /// لقطة الإعدادات (بيانات إنجاز، لا أسرار). انظر focus_stats.dart.
+  Map<String, FocusDay> focusHistory = {};
   int sadaqahDuaCount = 0;
   int streakDays = 1;
   int lifetimeHabitsDone = 0;
@@ -482,6 +488,21 @@ class ThalabHubService extends ChangeNotifier {
       focusTodayMinutes = prefs.getInt('thalab_focus_today_min') ?? 0;
     }
 
+    // سجل التركيز اليومي + بذر دقائق اليوم المعروفة عند أول تشغيل
+    // (عدد جلسات اليوم قبل السجل غير معروف فلا يُخترع: جلسات=0).
+    focusHistory = decodeFocusHistory(
+      prefs.getString('focus_history_v1_json'),
+    );
+    if (focusHistory.isEmpty && focusTodayMinutes > 0) {
+      focusHistory = {
+        today: FocusDay(minutes: focusTodayMinutes),
+      };
+      await prefs.setString(
+        'focus_history_v1_json',
+        encodeFocusHistory(focusHistory),
+      );
+    }
+
     // سجل العادات
     habitHistory = {};
     final rawHist = prefs.getString('thalab_habit_history_json');
@@ -727,6 +748,33 @@ class ThalabHubService extends ChangeNotifier {
       ? 0.0
       : (focusTodayMinutes / dailyFocusGoalMinutes).clamp(0.0, 1.0);
 
+  /// جلسات التركيز المكتملة اليوم (من السجل اليومي).
+  int get focusSessionsToday =>
+      focusHistory[dayKey(DateTime.now())]?.sessions ?? 0;
+
+  int get focusWeekMinutes =>
+      focusMinutesLastDays(focusHistory, DateTime.now(), 7);
+
+  int get focusWeekSessions =>
+      focusSessionsLastDays(focusHistory, DateTime.now(), 7);
+
+  /// سلسلة أيام التركيز المتتالية (غير سلسلة نشاط التطبيق العامة).
+  int get focusStreakDays =>
+      focusCurrentStreak(focusHistory, DateTime.now());
+
+  int get focusLongestStreakDays => focusLongestStreak(focusHistory);
+
+  int get focusBestDayMinutesValue => focusBestDayMinutes(focusHistory);
+
+  List<MapEntry<DateTime, FocusDay>> focusLast7Days() =>
+      focusLastDays(focusHistory, DateTime.now(), 7);
+
+  /// هل عادة التركيز موجودة/مكتملة اليوم؟ (ربط الجلسة بالعادة موجود
+  /// أصلًا في completeFocusSession لكنه لم يكن يظهر في شاشة التركيز.)
+  bool get hasFocusHabit => habits.any((h) => h['route'] == 'pomodoro');
+  bool get focusHabitDoneToday =>
+      habits.any((h) => h['route'] == 'pomodoro' && h['done'] == true);
+
   int get totalStudyTargetMinutes =>
       subjects.fold<int>(0, (sum, s) => sum + ((s['target'] as int) * 60));
 
@@ -756,26 +804,53 @@ class ThalabHubService extends ChangeNotifier {
     return out;
   }
 
-  /// تسجيل إتمام جلسة بومودورو
+  /// تسجيل إتمام جلسة بومودورو (أو إنهاء مبكر بدقائق كاملة منقضية).
+  ///
+  /// إعادة التحميل أولًا تصلح عبور منتصف الليل: قبلها كانت دقائق أمس
+  /// في الذاكرة تُضاف لليوم وتُكتب بتاريخ اليوم، والعادات لا تتصفّر.
+  /// [countsForHabit] للإنهاء المبكر القصير: تُحسب الدقائق ولا تُكمل
+  /// العادة (انظر focusEarlyFinishCountsForHabit). [at] لاستعادة جلسة
+  /// انتهت أثناء إغلاق التطبيق: تُسجَّل في يوم انتهائها الفعلي.
   Future<void> completeFocusSession({
     required int minutes,
     String? linkedSubjectName,
+    bool countsForHabit = true,
+    DateTime? at,
   }) async {
+    await init(force: true);
     final prefs = await SharedPreferences.getInstance();
+    final when = at ?? DateTime.now();
+    final credited = minutes < 0 ? 0 : minutes;
+    // جلسة انتهت أمس واكتُشفت اليوم: تُسجَّل في يومها ولا تلوّث
+    // دقائق اليوم ولا عادة اليوم.
+    final isToday = dayKey(when) == dayKey(DateTime.now());
     pomodoroCount++;
-    totalFocusMinutes += minutes;
-    focusTodayMinutes += minutes;
+    totalFocusMinutes += credited;
+    if (isToday) focusTodayMinutes += credited;
+    focusHistory = recordFocusSession(
+      focusHistory,
+      at: when,
+      minutes: credited,
+    );
     await prefs.setInt('pomodoro_count', pomodoroCount);
     await prefs.setInt('total_focus_minutes', totalFocusMinutes);
-    await prefs.setString('thalab_focus_today_date', dayKey(DateTime.now()));
-    await prefs.setInt('thalab_focus_today_min', focusTodayMinutes);
+    if (isToday) {
+      await prefs.setString('thalab_focus_today_date', dayKey(when));
+      await prefs.setInt('thalab_focus_today_min', focusTodayMinutes);
+    }
+    await prefs.setString(
+      'focus_history_v1_json',
+      encodeFocusHistory(focusHistory),
+    );
 
     var habitsChanged = false;
-    for (final h in habits) {
-      if (h['route'] == 'pomodoro' && h['done'] != true) {
-        h['done'] = true;
-        lifetimeHabitsDone++;
-        habitsChanged = true;
+    if (countsForHabit && isToday) {
+      for (final h in habits) {
+        if (h['route'] == 'pomodoro' && h['done'] != true) {
+          h['done'] = true;
+          lifetimeHabitsDone++;
+          habitsChanged = true;
+        }
       }
     }
     if (habitsChanged) {
@@ -787,7 +862,7 @@ class ThalabHubService extends ChangeNotifier {
       final idx = subjects.indexWhere((s) => s['name'] == linkedSubjectName);
       if (idx != -1) {
         final currentMin = (subjects[idx]['doneMinutes'] as int?) ?? 0;
-        final newMin = currentMin + minutes;
+        final newMin = currentMin + credited;
         subjects[idx]['doneMinutes'] = newMin;
         subjects[idx]['done'] = newMin ~/ 60;
         await _saveSubjects(prefs);
