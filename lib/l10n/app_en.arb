@@ -1573,5 +1573,63 @@
   "backupRestorePasswordBody": "Enter the password you chose when creating this backup. It will not be stored.",
   "backupWrongPassword": "Wrong password or modified file — no data was restored",
   "backupUnsupportedEncrypted": "This encrypted backup is from a newer version — update the app and try again",
-  "backupEncryptedNote": "The encrypted backup holds the same content as the plain one (without the vault and secrets), but only your password can read it."
+  "backupEncryptedNote": "The encrypted backup holds the same content as the plain one (without the vault and secrets), but only your password can read it.",
+  "zakatTitle": "Zakat calculator",
+  "zakatGoldPrice": "Today's price per gram of 24k gold",
+  "zakatSilverPrice": "Today's price per gram of silver",
+  "zakatCurrency": "EGP",
+  "zakatCash": "Cash savings",
+  "zakatGoldGrams": "Gold (grams)",
+  "zakatKarat": "Karat",
+  "zakatKaratValue": "{karat}k",
+  "@zakatKaratValue": {
+    "placeholders": {
+      "karat": {
+        "type": "String"
+      }
+    }
+  },
+  "zakatSilverGrams": "Silver (grams)",
+  "zakatTradeGoods": "Trade goods (current value)",
+  "zakatOtherAssets": "Other assets you add yourself (optional)",
+  "zakatDebts": "Debts you owe",
+  "zakatDeductDebts": "Deduct debts from wealth",
+  "zakatDeductDebtsSub": "Deducting debts is a matter of scholarly difference; choose what you are confident in or ask a qualified scholar",
+  "zakatNisabBasis": "Estimate nisab by",
+  "zakatBasisGold": "Gold (85 g)",
+  "zakatBasisSilver": "Silver (595 g)",
+  "zakatBasisNote": "Estimating the cash nisab by gold or silver differs among contemporary scholars; gold is the default here, as before",
+  "zakatDueTitle": "Zakat due (2.5%)",
+  "zakatNeedGoldPrice": "Enter the 24k gold price per gram to determine the nisab",
+  "zakatNeedSilverPrice": "Enter the silver price per gram to determine the nisab",
+  "zakatReached": "Wealth reaches the nisab: zakat is due once a full lunar year (hawl) passes while it remains at or above the nisab",
+  "zakatBelow": "Wealth is below the nisab (short by {amount})",
+  "@zakatBelow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "zakatBreakdown": "Calculation breakdown",
+  "zakatRowCash": "Cash",
+  "zakatRowGold": "Gold value",
+  "zakatRowSilver": "Silver value",
+  "zakatRowTrade": "Trade goods",
+  "zakatRowOther": "Other assets you added",
+  "zakatRowGross": "Total before debts",
+  "zakatRowDebt": "Debts deducted",
+  "zakatRowNet": "Net wealth",
+  "zakatRowNisab": "Nisab",
+  "zakatHawlNote": "Hawl reminder: zakat applies to wealth that has completed a full lunar year at or above the nisab. The calculator does not know when your wealth reached the nisab, so keep track of your hawl date yourself.",
+  "zakatSources": "Sources: the gold nisab of 85 g (20 dinars) and silver nisab of 595 g (200 dirhams) are the common contemporary gram equivalents of the classical nisab weights; the hadith “No charity is due on less than five awaq” is agreed upon (al-Bukhari 1405, Muslim 979); the rate is one quarter of a tenth, 2.5%, as in Abu Bakr's letter (al-Bukhari 1454); zakat categories are in Qur'an 9:60.",
+  "zakatDisclaimer": "This is an assisting calculator, not a fatwa. Matters such as jewelry, salaries, stocks, and debt deduction differ among scholars and are not decided here; enter what you consider part of your wealth, and consult a qualified scholar for your own case.",
+  "zakatSaveHistory": "Save to history",
+  "zakatSaved": "Calculation saved to history on this device",
+  "zakatHistory": "Calculation history",
+  "zakatHistoryNote": "Stored on this device only; not included in backups",
+  "zakatHistoryEmpty": "No saved calculations yet",
+  "zakatClearHistory": "Clear history",
+  "zakatCopyResult": "Copy result",
+  "zakatCopied": "Result copied ✓"
 }

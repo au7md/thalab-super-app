@@ -3959,4 +3959,149 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupEncryptedNote =>
       'The encrypted backup holds the same content as the plain one (without the vault and secrets), but only your password can read it.';
+
+  @override
+  String get zakatTitle => 'Zakat calculator';
+
+  @override
+  String get zakatGoldPrice => 'Today\'s price per gram of 24k gold';
+
+  @override
+  String get zakatSilverPrice => 'Today\'s price per gram of silver';
+
+  @override
+  String get zakatCurrency => 'EGP';
+
+  @override
+  String get zakatCash => 'Cash savings';
+
+  @override
+  String get zakatGoldGrams => 'Gold (grams)';
+
+  @override
+  String get zakatKarat => 'Karat';
+
+  @override
+  String zakatKaratValue(String karat) {
+    return '${karat}k';
+  }
+
+  @override
+  String get zakatSilverGrams => 'Silver (grams)';
+
+  @override
+  String get zakatTradeGoods => 'Trade goods (current value)';
+
+  @override
+  String get zakatOtherAssets => 'Other assets you add yourself (optional)';
+
+  @override
+  String get zakatDebts => 'Debts you owe';
+
+  @override
+  String get zakatDeductDebts => 'Deduct debts from wealth';
+
+  @override
+  String get zakatDeductDebtsSub =>
+      'Deducting debts is a matter of scholarly difference; choose what you are confident in or ask a qualified scholar';
+
+  @override
+  String get zakatNisabBasis => 'Estimate nisab by';
+
+  @override
+  String get zakatBasisGold => 'Gold (85 g)';
+
+  @override
+  String get zakatBasisSilver => 'Silver (595 g)';
+
+  @override
+  String get zakatBasisNote =>
+      'Estimating the cash nisab by gold or silver differs among contemporary scholars; gold is the default here, as before';
+
+  @override
+  String get zakatDueTitle => 'Zakat due (2.5%)';
+
+  @override
+  String get zakatNeedGoldPrice =>
+      'Enter the 24k gold price per gram to determine the nisab';
+
+  @override
+  String get zakatNeedSilverPrice =>
+      'Enter the silver price per gram to determine the nisab';
+
+  @override
+  String get zakatReached =>
+      'Wealth reaches the nisab: zakat is due once a full lunar year (hawl) passes while it remains at or above the nisab';
+
+  @override
+  String zakatBelow(String amount) {
+    return 'Wealth is below the nisab (short by $amount)';
+  }
+
+  @override
+  String get zakatBreakdown => 'Calculation breakdown';
+
+  @override
+  String get zakatRowCash => 'Cash';
+
+  @override
+  String get zakatRowGold => 'Gold value';
+
+  @override
+  String get zakatRowSilver => 'Silver value';
+
+  @override
+  String get zakatRowTrade => 'Trade goods';
+
+  @override
+  String get zakatRowOther => 'Other assets you added';
+
+  @override
+  String get zakatRowGross => 'Total before debts';
+
+  @override
+  String get zakatRowDebt => 'Debts deducted';
+
+  @override
+  String get zakatRowNet => 'Net wealth';
+
+  @override
+  String get zakatRowNisab => 'Nisab';
+
+  @override
+  String get zakatHawlNote =>
+      'Hawl reminder: zakat applies to wealth that has completed a full lunar year at or above the nisab. The calculator does not know when your wealth reached the nisab, so keep track of your hawl date yourself.';
+
+  @override
+  String get zakatSources =>
+      'Sources: the gold nisab of 85 g (20 dinars) and silver nisab of 595 g (200 dirhams) are the common contemporary gram equivalents of the classical nisab weights; the hadith “No charity is due on less than five awaq” is agreed upon (al-Bukhari 1405, Muslim 979); the rate is one quarter of a tenth, 2.5%, as in Abu Bakr\'s letter (al-Bukhari 1454); zakat categories are in Qur\'an 9:60.';
+
+  @override
+  String get zakatDisclaimer =>
+      'This is an assisting calculator, not a fatwa. Matters such as jewelry, salaries, stocks, and debt deduction differ among scholars and are not decided here; enter what you consider part of your wealth, and consult a qualified scholar for your own case.';
+
+  @override
+  String get zakatSaveHistory => 'Save to history';
+
+  @override
+  String get zakatSaved => 'Calculation saved to history on this device';
+
+  @override
+  String get zakatHistory => 'Calculation history';
+
+  @override
+  String get zakatHistoryNote =>
+      'Stored on this device only; not included in backups';
+
+  @override
+  String get zakatHistoryEmpty => 'No saved calculations yet';
+
+  @override
+  String get zakatClearHistory => 'Clear history';
+
+  @override
+  String get zakatCopyResult => 'Copy result';
+
+  @override
+  String get zakatCopied => 'Result copied ✓';
 }

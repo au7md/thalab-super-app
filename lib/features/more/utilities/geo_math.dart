@@ -642,6 +642,9 @@ double? parseNum(String input) {
       b.write(i1);
     } else if (i2 >= 0) {
       b.write(i2);
+    } else if (ch == '٬' || ch == ' ' || ch == '\u00A0') {
+      // فاصل آلاف عربي/مسافة: يُتجاهل (١٬٠٠٠ = 1000).
+      continue;
     } else if (ch == '٫' || ch == ',') {
       b.write('.');
     } else if (ch == '٬') {
