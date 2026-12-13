@@ -142,7 +142,8 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
     const channel = MethodChannel('com.au7md.thalab_app/audio_studio');
     var ok = false;
     try {
-      ok = await channel.invokeMethod('openExternalUrl', {'url': url}) == true;
+      ok = await channel.invokeMethod('openUserConfirmedUrl', {'url': url}) ==
+          true;
     } catch (_) {
       ok = false;
     }
