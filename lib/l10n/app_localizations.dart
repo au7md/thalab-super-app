@@ -9371,6 +9371,210 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المصغّرة غير متاحة'**
   String get galleryThumbUnavailable;
+
+  /// No description provided for @musicM3uExport.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير كملف M3U'**
+  String get musicM3uExport;
+
+  /// No description provided for @musicM3uImport.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد قائمة M3U'**
+  String get musicM3uImport;
+
+  /// No description provided for @musicM3uExportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير «{name}»'**
+  String musicM3uExportTitle(String name);
+
+  /// No description provided for @musicM3uExportBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُكتب {exported} مقطع في ملف M3U، وسيُتخطى {skipped} مقطع غير متاح الآن في مكتبتك.'**
+  String musicM3uExportBody(int exported, int skipped);
+
+  /// No description provided for @musicM3uPathCaveat.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف يحمل مسارات الملفات كما هي على هذا الجهاز، وقد لا تُفتح على جهاز آخر إن اختلفت أماكن الملفات. عند الاستيراد هنا نطابق بالمسار أو اسم الملف أو العنوان، ونخبرك بما لم يُطابَق.'**
+  String get musicM3uPathCaveat;
+
+  /// No description provided for @musicM3uShareFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الملف'**
+  String get musicM3uShareFile;
+
+  /// No description provided for @musicM3uCopyText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ النص'**
+  String get musicM3uCopyText;
+
+  /// No description provided for @musicM3uCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'نُسخ محتوى M3U إلى الحافظة ✓'**
+  String get musicM3uCopied;
+
+  /// No description provided for @musicM3uExportEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مقاطع متاحة في هذه القائمة لتصديرها الآن.'**
+  String get musicM3uExportEmpty;
+
+  /// No description provided for @musicM3uImportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد قائمة M3U'**
+  String get musicM3uImportTitle;
+
+  /// No description provided for @musicM3uImportBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ملف ‎.m3u‎ أو الصق محتواه. سنطابق مداخله بمقاطع مكتبتك الحالية وننشئ قائمة جديدة، ونخبرك بالمطابَق وغير المطابَق — لا شيء يُسقط بصمت.'**
+  String get musicM3uImportBody;
+
+  /// No description provided for @musicM3uImportNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم القائمة الجديدة'**
+  String get musicM3uImportNameLabel;
+
+  /// No description provided for @musicM3uImportPasteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتوى M3U'**
+  String get musicM3uImportPasteLabel;
+
+  /// No description provided for @musicM3uImportPasteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'#EXTM3U\n#EXTINF:180,عنوان المقطع\n/storage/emulated/0/Music/song.mp3'**
+  String get musicM3uImportPasteHint;
+
+  /// No description provided for @musicM3uPickFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار ملف'**
+  String get musicM3uPickFile;
+
+  /// No description provided for @musicM3uPasteClipboard.
+  ///
+  /// In ar, this message translates to:
+  /// **'لصق من الحافظة'**
+  String get musicM3uPasteClipboard;
+
+  /// No description provided for @musicM3uImportAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد'**
+  String get musicM3uImportAction;
+
+  /// No description provided for @musicM3uPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجدنا {count} مدخل في المحتوى الحالي.'**
+  String musicM3uPreview(int count);
+
+  /// No description provided for @musicM3uNoEntries.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مداخل مقاطع في هذا المحتوى — تأكد أنه ملف M3U صالح.'**
+  String get musicM3uNoEntries;
+
+  /// No description provided for @musicM3uFileTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف أكبر من 2 ميجابايت، وهو أكبر بكثير من أي قائمة M3U معتادة، فلم نقرأه.'**
+  String get musicM3uFileTooLarge;
+
+  /// No description provided for @musicM3uPickFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر اختيار الملف أو قراءته.'**
+  String get musicM3uPickFailed;
+
+  /// No description provided for @musicM3uClipboardEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحافظة فارغة — انسخ محتوى M3U أولًا.'**
+  String get musicM3uClipboardEmpty;
+
+  /// No description provided for @musicM3uResultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتيجة الاستيراد'**
+  String get musicM3uResultTitle;
+
+  /// No description provided for @musicM3uResultCreated.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُنشئت قائمة «{name}» وفيها {matched} من {total} مدخل.'**
+  String musicM3uResultCreated(String name, int matched, int total);
+
+  /// No description provided for @musicM3uResultNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُطابَق أي مدخل من {total} بمقاطع مكتبتك، فلم تُنشأ قائمة. تأكد أن الملفات نفسها موجودة على هذا الجهاز.'**
+  String musicM3uResultNone(int total);
+
+  /// No description provided for @musicM3uUnmatchedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مطابَق: {count}'**
+  String musicM3uUnmatchedCount(int count);
+
+  /// No description provided for @musicM3uAmbiguousCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملتبس بين أكثر من مقطع (لم نختر عنك): {count}'**
+  String musicM3uAmbiguousCount(int count);
+
+  /// No description provided for @musicM3uDuplicateCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكرر في الملف (أُضيف مرة واحدة): {count}'**
+  String musicM3uDuplicateCount(int count);
+
+  /// No description provided for @musicM3uTruncatedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'مداخل زائدة عن حد الاستيراد تُخطّيت: {count}'**
+  String musicM3uTruncatedCount(int count);
+
+  /// No description provided for @musicM3uUnmatchedListTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواقع غير المطابَقة:'**
+  String get musicM3uUnmatchedListTitle;
+
+  /// No description provided for @musicM3uAmbiguousListTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواقع الملتبسة:'**
+  String get musicM3uAmbiguousListTitle;
+
+  /// No description provided for @musicM3uAndMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'… و{count} أخرى'**
+  String musicM3uAndMore(int count);
+
+  /// No description provided for @musicM3uOpenPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح القائمة'**
+  String get musicM3uOpenPlaylist;
+
+  /// No description provided for @musicM3uDefaultName.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة مستوردة'**
+  String get musicM3uDefaultName;
 }
 
 class _AppLocalizationsDelegate
