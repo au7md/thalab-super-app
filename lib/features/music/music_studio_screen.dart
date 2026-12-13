@@ -15,6 +15,7 @@ import '../../core/tab_back_guard.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/ui_kit.dart';
+import 'm3u_playlist_sheet.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
 import 'music_sheets.dart';
@@ -317,6 +318,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                 if (n == null || n.isEmpty) return;
                 final ok = await c.renamePlaylist(name, n);
                 if (ok && mounted) setState(() => _playlist = n);
+              } else if (v == 'exportM3u') {
+                await showM3uExportDialog(context, name);
               } else if (v == 'delete') {
                 await _confirmDeletePlaylist(name);
                 if (mounted && !c.playlists.containsKey(name)) _backOut();
@@ -332,6 +335,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                   PopupMenuItem(
                       value: 'prune',
                       child: Text('${l.musicPlaylistPrune} ($unavailable)')),
+                PopupMenuItem(
+                    value: 'exportM3u', child: Text(l.musicM3uExport)),
                 PopupMenuItem(
                     value: 'delete', child: Text(l.musicPlaylistDelete)),
               ];
@@ -859,26 +864,56 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         ),
         _buildStatsEntry(),
         const SizedBox(height: 12),
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 48),
-            side: BorderSide(color: ThalabTheme.foxOrange),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          ),
-          onPressed: () async {
-            final n = await askPlaylistName(context);
-            if (n == null || n.isEmpty) return;
-            final ok = await c.createPlaylist(n);
-            if (!ok && mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l.musicPlaylistNameTaken)));
-            }
-          },
-          icon: Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
-          label: Text(l.musicPlaylistCreate,
-              style: TextStyle(
-                  color: ThalabTheme.foxOrange, fontWeight: FontWeight.w800)),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  side: BorderSide(color: ThalabTheme.foxOrange),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                ),
+                onPressed: () async {
+                  final n = await askPlaylistName(context);
+                  if (n == null || n.isEmpty) return;
+                  final ok = await c.createPlaylist(n);
+                  if (!ok && mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(l.musicPlaylistNameTaken)));
+                  }
+                },
+                icon: Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
+                label: Text(l.musicPlaylistCreate,
+                    style: TextStyle(
+                        color: ThalabTheme.foxOrange,
+                        fontWeight: FontWeight.w800)),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  side: BorderSide(color: ThalabTheme.foxOrange),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                ),
+                onPressed: () async {
+                  final created = await showM3uImportDialog(context);
+                  if (created != null && mounted) {
+                    setState(() => _playlist = created);
+                  }
+                },
+                icon: Icon(Icons.playlist_add_rounded,
+                    color: ThalabTheme.foxOrange),
+                label: Text(l.musicM3uImport,
+                    style: TextStyle(
+                        color: ThalabTheme.foxOrange,
+                        fontWeight: FontWeight.w800)),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         if (names.isEmpty)

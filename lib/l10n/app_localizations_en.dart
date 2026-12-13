@@ -5357,4 +5357,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryThumbUnavailable => 'Thumbnail unavailable';
+
+  @override
+  String get musicM3uExport => 'Export as M3U file';
+
+  @override
+  String get musicM3uImport => 'Import M3U playlist';
+
+  @override
+  String musicM3uExportTitle(String name) {
+    return 'Export “$name”';
+  }
+
+  @override
+  String musicM3uExportBody(int exported, int skipped) {
+    return '$exported tracks will be written to the M3U file; $skipped tracks unavailable in your library right now will be skipped.';
+  }
+
+  @override
+  String get musicM3uPathCaveat =>
+      'The file carries file paths exactly as they are on this device, and they may not open on another device if the files live elsewhere. When importing here we match by path, file name, or title, and tell you what did not match.';
+
+  @override
+  String get musicM3uShareFile => 'Share file';
+
+  @override
+  String get musicM3uCopyText => 'Copy text';
+
+  @override
+  String get musicM3uCopied => 'M3U content copied to clipboard ✓';
+
+  @override
+  String get musicM3uExportEmpty =>
+      'This playlist has no available tracks to export right now.';
+
+  @override
+  String get musicM3uImportTitle => 'Import M3U playlist';
+
+  @override
+  String get musicM3uImportBody =>
+      'Pick an .m3u file or paste its content. We match its entries against your current library, create a new playlist, and report matched and unmatched — nothing is dropped silently.';
+
+  @override
+  String get musicM3uImportNameLabel => 'New playlist name';
+
+  @override
+  String get musicM3uImportPasteLabel => 'M3U content';
+
+  @override
+  String get musicM3uImportPasteHint =>
+      '#EXTM3U\n#EXTINF:180,Track title\n/storage/emulated/0/Music/song.mp3';
+
+  @override
+  String get musicM3uPickFile => 'Pick a file';
+
+  @override
+  String get musicM3uPasteClipboard => 'Paste from clipboard';
+
+  @override
+  String get musicM3uImportAction => 'Import';
+
+  @override
+  String musicM3uPreview(int count) {
+    return 'Found $count entries in the current content.';
+  }
+
+  @override
+  String get musicM3uNoEntries =>
+      'No track entries in this content — make sure it is a valid M3U file.';
+
+  @override
+  String get musicM3uFileTooLarge =>
+      'The file is larger than 2 MB, far bigger than any usual M3U playlist, so we did not read it.';
+
+  @override
+  String get musicM3uPickFailed => 'Could not pick or read the file.';
+
+  @override
+  String get musicM3uClipboardEmpty =>
+      'Clipboard is empty — copy M3U content first.';
+
+  @override
+  String get musicM3uResultTitle => 'Import result';
+
+  @override
+  String musicM3uResultCreated(String name, int matched, int total) {
+    return 'Created playlist “$name” with $matched of $total entries.';
+  }
+
+  @override
+  String musicM3uResultNone(int total) {
+    return 'None of the $total entries matched tracks in your library, so no playlist was created. Make sure the files themselves are on this device.';
+  }
+
+  @override
+  String musicM3uUnmatchedCount(int count) {
+    return 'Unmatched: $count';
+  }
+
+  @override
+  String musicM3uAmbiguousCount(int count) {
+    return 'Ambiguous between several tracks (we did not choose for you): $count';
+  }
+
+  @override
+  String musicM3uDuplicateCount(int count) {
+    return 'Duplicated in the file (added once): $count';
+  }
+
+  @override
+  String musicM3uTruncatedCount(int count) {
+    return 'Entries beyond the import limit were skipped: $count';
+  }
+
+  @override
+  String get musicM3uUnmatchedListTitle => 'Unmatched locations:';
+
+  @override
+  String get musicM3uAmbiguousListTitle => 'Ambiguous locations:';
+
+  @override
+  String musicM3uAndMore(int count) {
+    return '… and $count more';
+  }
+
+  @override
+  String get musicM3uOpenPlaylist => 'Open playlist';
+
+  @override
+  String get musicM3uDefaultName => 'Imported playlist';
 }

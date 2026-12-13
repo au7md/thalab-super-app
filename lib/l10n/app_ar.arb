@@ -3416,5 +3416,118 @@
     }
   },
   "galleryThumbLoading": "جارٍ تحميل المصغّرة",
-  "galleryThumbUnavailable": "المصغّرة غير متاحة"
+  "galleryThumbUnavailable": "المصغّرة غير متاحة",
+  "musicM3uExport": "تصدير كملف M3U",
+  "musicM3uImport": "استيراد قائمة M3U",
+  "musicM3uExportTitle": "تصدير «{name}»",
+  "@musicM3uExportTitle": {
+      "placeholders": {
+          "name": {
+              "type": "String"
+          }
+      }
+  },
+  "musicM3uExportBody": "سيُكتب {exported} مقطع في ملف M3U، وسيُتخطى {skipped} مقطع غير متاح الآن في مكتبتك.",
+  "@musicM3uExportBody": {
+      "placeholders": {
+          "exported": {
+              "type": "int"
+          },
+          "skipped": {
+              "type": "int"
+          }
+      }
+  },
+  "musicM3uPathCaveat": "الملف يحمل مسارات الملفات كما هي على هذا الجهاز، وقد لا تُفتح على جهاز آخر إن اختلفت أماكن الملفات. عند الاستيراد هنا نطابق بالمسار أو اسم الملف أو العنوان، ونخبرك بما لم يُطابَق.",
+  "musicM3uShareFile": "مشاركة الملف",
+  "musicM3uCopyText": "نسخ النص",
+  "musicM3uCopied": "نُسخ محتوى M3U إلى الحافظة ✓",
+  "musicM3uExportEmpty": "لا مقاطع متاحة في هذه القائمة لتصديرها الآن.",
+  "musicM3uImportTitle": "استيراد قائمة M3U",
+  "musicM3uImportBody": "اختر ملف ‎.m3u‎ أو الصق محتواه. سنطابق مداخله بمقاطع مكتبتك الحالية وننشئ قائمة جديدة، ونخبرك بالمطابَق وغير المطابَق — لا شيء يُسقط بصمت.",
+  "musicM3uImportNameLabel": "اسم القائمة الجديدة",
+  "musicM3uImportPasteLabel": "محتوى M3U",
+  "musicM3uImportPasteHint": "#EXTM3U\n#EXTINF:180,عنوان المقطع\n/storage/emulated/0/Music/song.mp3",
+  "musicM3uPickFile": "اختيار ملف",
+  "musicM3uPasteClipboard": "لصق من الحافظة",
+  "musicM3uImportAction": "استيراد",
+  "musicM3uPreview": "وجدنا {count} مدخل في المحتوى الحالي.",
+  "@musicM3uPreview": {
+      "placeholders": {
+          "count": {
+              "type": "int"
+          }
+      }
+  },
+  "musicM3uNoEntries": "لا مداخل مقاطع في هذا المحتوى — تأكد أنه ملف M3U صالح.",
+  "musicM3uFileTooLarge": "الملف أكبر من 2 ميجابايت، وهو أكبر بكثير من أي قائمة M3U معتادة، فلم نقرأه.",
+  "musicM3uPickFailed": "تعذّر اختيار الملف أو قراءته.",
+  "musicM3uClipboardEmpty": "الحافظة فارغة — انسخ محتوى M3U أولًا.",
+  "musicM3uResultTitle": "نتيجة الاستيراد",
+  "musicM3uResultCreated": "أُنشئت قائمة «{name}» وفيها {matched} من {total} مدخل.",
+  "@musicM3uResultCreated": {
+      "placeholders": {
+          "name": {
+              "type": "String"
+          },
+          "matched": {
+              "type": "int"
+          },
+          "total": {
+              "type": "int"
+          }
+      }
+  },
+  "musicM3uResultNone": "لم يُطابَق أي مدخل من {total} بمقاطع مكتبتك، فلم تُنشأ قائمة. تأكد أن الملفات نفسها موجودة على هذا الجهاز.",
+  "@musicM3uResultNone": {
+      "placeholders": {
+          "total": {
+              "type": "int"
+          }
+      }
+  },
+  "musicM3uUnmatchedCount": "غير مطابَق: {count}",
+  "@musicM3uUnmatchedCount": {
+      "placeholders": {
+          "count": {
+              "type": "int"
+          }
+      }
+  },
+  "musicM3uAmbiguousCount": "ملتبس بين أكثر من مقطع (لم نختر عنك): {count}",
+  "@musicM3uAmbiguousCount": {
+      "placeholders": {
+          "count": {
+              "type": "int"
+          }
+      }
+  },
+  "musicM3uDuplicateCount": "مكرر في الملف (أُضيف مرة واحدة): {count}",
+  "@musicM3uDuplicateCount": {
+      "placeholders": {
+          "count": {
+              "type": "int"
+          }
+      }
+  },
+  "musicM3uTruncatedCount": "مداخل زائدة عن حد الاستيراد تُخطّيت: {count}",
+  "@musicM3uTruncatedCount": {
+      "placeholders": {
+          "count": {
+              "type": "int"
+          }
+      }
+  },
+  "musicM3uUnmatchedListTitle": "المواقع غير المطابَقة:",
+  "musicM3uAmbiguousListTitle": "المواقع الملتبسة:",
+  "musicM3uAndMore": "… و{count} أخرى",
+  "@musicM3uAndMore": {
+      "placeholders": {
+          "count": {
+              "type": "int"
+          }
+      }
+  },
+  "musicM3uOpenPlaylist": "فتح القائمة",
+  "musicM3uDefaultName": "قائمة مستوردة"
 }

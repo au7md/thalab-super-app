@@ -5320,4 +5320,132 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get galleryThumbUnavailable => 'المصغّرة غير متاحة';
+
+  @override
+  String get musicM3uExport => 'تصدير كملف M3U';
+
+  @override
+  String get musicM3uImport => 'استيراد قائمة M3U';
+
+  @override
+  String musicM3uExportTitle(String name) {
+    return 'تصدير «$name»';
+  }
+
+  @override
+  String musicM3uExportBody(int exported, int skipped) {
+    return 'سيُكتب $exported مقطع في ملف M3U، وسيُتخطى $skipped مقطع غير متاح الآن في مكتبتك.';
+  }
+
+  @override
+  String get musicM3uPathCaveat =>
+      'الملف يحمل مسارات الملفات كما هي على هذا الجهاز، وقد لا تُفتح على جهاز آخر إن اختلفت أماكن الملفات. عند الاستيراد هنا نطابق بالمسار أو اسم الملف أو العنوان، ونخبرك بما لم يُطابَق.';
+
+  @override
+  String get musicM3uShareFile => 'مشاركة الملف';
+
+  @override
+  String get musicM3uCopyText => 'نسخ النص';
+
+  @override
+  String get musicM3uCopied => 'نُسخ محتوى M3U إلى الحافظة ✓';
+
+  @override
+  String get musicM3uExportEmpty =>
+      'لا مقاطع متاحة في هذه القائمة لتصديرها الآن.';
+
+  @override
+  String get musicM3uImportTitle => 'استيراد قائمة M3U';
+
+  @override
+  String get musicM3uImportBody =>
+      'اختر ملف ‎.m3u‎ أو الصق محتواه. سنطابق مداخله بمقاطع مكتبتك الحالية وننشئ قائمة جديدة، ونخبرك بالمطابَق وغير المطابَق — لا شيء يُسقط بصمت.';
+
+  @override
+  String get musicM3uImportNameLabel => 'اسم القائمة الجديدة';
+
+  @override
+  String get musicM3uImportPasteLabel => 'محتوى M3U';
+
+  @override
+  String get musicM3uImportPasteHint =>
+      '#EXTM3U\n#EXTINF:180,عنوان المقطع\n/storage/emulated/0/Music/song.mp3';
+
+  @override
+  String get musicM3uPickFile => 'اختيار ملف';
+
+  @override
+  String get musicM3uPasteClipboard => 'لصق من الحافظة';
+
+  @override
+  String get musicM3uImportAction => 'استيراد';
+
+  @override
+  String musicM3uPreview(int count) {
+    return 'وجدنا $count مدخل في المحتوى الحالي.';
+  }
+
+  @override
+  String get musicM3uNoEntries =>
+      'لا مداخل مقاطع في هذا المحتوى — تأكد أنه ملف M3U صالح.';
+
+  @override
+  String get musicM3uFileTooLarge =>
+      'الملف أكبر من 2 ميجابايت، وهو أكبر بكثير من أي قائمة M3U معتادة، فلم نقرأه.';
+
+  @override
+  String get musicM3uPickFailed => 'تعذّر اختيار الملف أو قراءته.';
+
+  @override
+  String get musicM3uClipboardEmpty => 'الحافظة فارغة — انسخ محتوى M3U أولًا.';
+
+  @override
+  String get musicM3uResultTitle => 'نتيجة الاستيراد';
+
+  @override
+  String musicM3uResultCreated(String name, int matched, int total) {
+    return 'أُنشئت قائمة «$name» وفيها $matched من $total مدخل.';
+  }
+
+  @override
+  String musicM3uResultNone(int total) {
+    return 'لم يُطابَق أي مدخل من $total بمقاطع مكتبتك، فلم تُنشأ قائمة. تأكد أن الملفات نفسها موجودة على هذا الجهاز.';
+  }
+
+  @override
+  String musicM3uUnmatchedCount(int count) {
+    return 'غير مطابَق: $count';
+  }
+
+  @override
+  String musicM3uAmbiguousCount(int count) {
+    return 'ملتبس بين أكثر من مقطع (لم نختر عنك): $count';
+  }
+
+  @override
+  String musicM3uDuplicateCount(int count) {
+    return 'مكرر في الملف (أُضيف مرة واحدة): $count';
+  }
+
+  @override
+  String musicM3uTruncatedCount(int count) {
+    return 'مداخل زائدة عن حد الاستيراد تُخطّيت: $count';
+  }
+
+  @override
+  String get musicM3uUnmatchedListTitle => 'المواقع غير المطابَقة:';
+
+  @override
+  String get musicM3uAmbiguousListTitle => 'المواقع الملتبسة:';
+
+  @override
+  String musicM3uAndMore(int count) {
+    return '… و$count أخرى';
+  }
+
+  @override
+  String get musicM3uOpenPlaylist => 'فتح القائمة';
+
+  @override
+  String get musicM3uDefaultName => 'قائمة مستوردة';
 }

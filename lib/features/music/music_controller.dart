@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'audio_channel_hub.dart';
 import 'listening_stats.dart';
+import 'm3u_playlist.dart';
 import 'music_models.dart';
 import 'playlist_logic.dart';
 
@@ -691,6 +692,50 @@ class MusicController extends ChangeNotifier {
         .map((id) => byId[id])
         .whereType<ThalabAudioTrack>()
         .toList();
+  }
+
+  List<M3uTrackRef> get _m3uLibrary => tracks
+      .map((t) => M3uTrackRef(
+            id: t.id,
+            path: t.path,
+            title: titleOf(t),
+            artist: t.artist,
+            durationSeconds: t.durationSeconds,
+          ))
+      .toList();
+
+  /// تصدير قائمة بصيغة M3U: مسارات هذا الجهاز كما هي (قد لا تُحلّ
+  /// على جهاز آخر — الواجهة تُفصح عن ذلك)، والمقاطع غير المتاحة
+  /// تُعدّ متخطّاة في النتيجة بدل إخفائها.
+  M3uExportResult exportPlaylistM3u(String name) => buildM3uExport(
+        playlistName: name,
+        ids: playlists[name] ?? const <String>[],
+        library: _m3uLibrary,
+      );
+
+  /// استيراد محتوى M3U كقائمة جديدة: يطابق بمكتبة الجهاز الحالية
+  /// ويرجع نتيجة التحليل والمطابقة كاملة لتُعرض للمستخدم — لا
+  /// إسقاط صامت. بلا أي مطابقة لا تُنشأ قائمة فارغة، واسم مكرر
+  /// يُفرَّد برقم ويُبلَّغ الاسم الفعلي في النتيجة.
+  Future<({String? playlistName, M3uParseResult parsed, M3uMatchResult match})>
+      importM3uPlaylist({
+    required String desiredName,
+    required String fallbackName,
+    required String content,
+  }) async {
+    final parsed = parseM3u(content);
+    final match = matchM3uEntries(parsed.entries, _m3uLibrary);
+    final created = applyM3uImport(
+      playlists,
+      desiredName: desiredName,
+      fallbackName: fallbackName,
+      match: match,
+    );
+    if (created != null) {
+      notifyListeners();
+      await _saveJson('audio_custom_playlists', playlists);
+    }
+    return (playlistName: created, parsed: parsed, match: match);
   }
 
   List<ThalabAudioTrack> get favoriteTracks =>
