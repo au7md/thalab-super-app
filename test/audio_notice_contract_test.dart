@@ -16,9 +16,9 @@ void main() {
       File('lib/features/more/focus/pomodoro_screen.dart').readAsStringSync();
 
   test('كل تسجيل أذان في الكود مذكور في NOTICE بملفه وبصمته وحجمه', () {
-    // AdhanSound('id', 'الاسم', 'ملاحظة', bytes, 'sha256')
+    // AdhanSound('id', bytes, 'sha256') — الاسم والملاحظة في ARB.
     final sounds = RegExp(
-      r"AdhanSound\('([a-z_]+)',\s*'[^']*',\s*'[^']*',\s*(\d+),\s*'([0-9a-f]{64})'\)",
+      r"AdhanSound\('([a-z_]+)',\s*(\d+),\s*'([0-9a-f]{64})'\)",
     ).allMatches(adhanCode).toList();
     expect(sounds, hasLength(10), reason: 'عدد تسجيلات الأذان في الكود');
     for (final m in sounds) {
