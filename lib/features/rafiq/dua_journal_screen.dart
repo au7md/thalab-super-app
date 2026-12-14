@@ -212,7 +212,7 @@ class _DuaJournalScreenState extends State<DuaJournalScreen> {
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: ThalabTheme.foxOrange,
+                      backgroundColor: const Color(0xFF4B2A85),
                       foregroundColor: ThalabTheme.onAccent,
                       minimumSize: const Size(0, 50),
                     ),
@@ -358,15 +358,28 @@ class _DuaJournalScreenState extends State<DuaJournalScreen> {
               _DuaFilter.answered => e.answered,
             })
         .toList();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.duaTitle)),
+      backgroundColor:
+          isDark ? const Color(0xFF100C1E) : const Color(0xFFFBF6EC),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(l10n.duaTitle,
+            style: TextStyle(
+                color:
+                    isDark ? const Color(0xFFE3D7FA) : const Color(0xFF4B2A85),
+                fontWeight: FontWeight.w900)),
+      ),
       floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: const Color(0xFF4B2A85),
+        foregroundColor: Colors.white,
         onPressed: () => _editSheet(),
         icon: const Icon(Icons.add_rounded),
         label: Text(l10n.duaAdd),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 14, 18, 110),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 110),
         children: [
           Text(
             l10n.duaSubtitle,
@@ -383,6 +396,10 @@ class _DuaJournalScreenState extends State<DuaJournalScreen> {
               ])
                 ChoiceChip(
                   label: Text(label),
+                  selectedColor: const Color(0xFF4B2A85),
+                  labelStyle: TextStyle(
+                      color: _filter == filter ? Colors.white : null,
+                      fontWeight: FontWeight.w800),
                   selected: _filter == filter,
                   onSelected: (_) => setState(() => _filter = filter),
                 ),
@@ -466,78 +483,92 @@ class _DuaJournalScreenState extends State<DuaJournalScreen> {
 
   Widget _entryCard(AppLocalizations l10n, DuaEntry entry) {
     final linkLabel = _linkLabel(l10n, entry.link);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 8, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Chip(
-                  avatar: const Icon(Icons.person_rounded, size: 16),
-                  label: Text(l10n.duaYours),
-                  visualDensity: VisualDensity.compact,
-                ),
-                if (entry.answered) ...[
-                  const SizedBox(width: 8),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return FadeSlideIn(
+      child: Card(
+        color: isDark ? const Color(0xFF1B1530) : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(
+            color: entry.answered
+                ? const Color(0xFFC9A24B).withValues(alpha: 0.7)
+                : const Color(0xFF4B2A85).withValues(alpha: 0.25),
+            width: 1.2,
+          ),
+        ),
+        margin: const EdgeInsets.only(bottom: 12),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 8, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
                   Chip(
-                    avatar: const Icon(Icons.check_circle_rounded, size: 16),
-                    label: Text(l10n.duaAnswered),
+                    avatar: const Icon(Icons.person_rounded, size: 16),
+                    label: Text(l10n.duaYours),
                     visualDensity: VisualDensity.compact,
                   ),
+                  if (entry.answered) ...[
+                    const SizedBox(width: 8),
+                    Chip(
+                      avatar: const Icon(Icons.check_circle_rounded, size: 16),
+                      label: Text(l10n.duaAnswered),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
+                  const Spacer(),
+                  IconButton(
+                    tooltip: l10n.duaEdit,
+                    icon: const Icon(Icons.edit_rounded),
+                    onPressed: () => _editSheet(existing: entry),
+                  ),
+                  IconButton(
+                    tooltip: l10n.duaDelete,
+                    icon: const Icon(Icons.delete_outline_rounded),
+                    onPressed: () => _delete(entry),
+                  ),
                 ],
-                const Spacer(),
-                IconButton(
-                  tooltip: l10n.duaEdit,
-                  icon: const Icon(Icons.edit_rounded),
-                  onPressed: () => _editSheet(existing: entry),
-                ),
-                IconButton(
-                  tooltip: l10n.duaDelete,
-                  icon: const Icon(Icons.delete_outline_rounded),
-                  onPressed: () => _delete(entry),
+              ),
+              const SizedBox(height: 8),
+              Text(entry.text,
+                  style: const TextStyle(fontSize: 16, height: 1.6)),
+              if (linkLabel != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  linkLabel,
+                  style: TextStyle(fontSize: 12, color: thalabMuted(context)),
                 ),
               ],
-            ),
-            const SizedBox(height: 8),
-            Text(entry.text, style: const TextStyle(fontSize: 16, height: 1.6)),
-            if (linkLabel != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
-                linkLabel,
+                entry.answered
+                    ? l10n.duaAnsweredOn(_dateLabel(l10n, entry.answeredAtMs!))
+                    : l10n.duaCreatedOn(_dateLabel(l10n, entry.createdAtMs)),
                 style: TextStyle(fontSize: 12, color: thalabMuted(context)),
               ),
-            ],
-            const SizedBox(height: 6),
-            Text(
-              entry.answered
-                  ? l10n.duaAnsweredOn(_dateLabel(l10n, entry.answeredAtMs!))
-                  : l10n.duaCreatedOn(_dateLabel(l10n, entry.createdAtMs)),
-              style: TextStyle(fontSize: 12, color: thalabMuted(context)),
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton.icon(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(0, 48),
-                ),
-                onPressed: () => _toggleAnswered(entry),
-                icon: Icon(
-                  entry.answered
-                      ? Icons.undo_rounded
-                      : Icons.check_circle_outline_rounded,
-                  size: 18,
-                ),
-                label: Text(
-                  entry.answered
-                      ? l10n.duaUnmarkAnswered
-                      : l10n.duaMarkAnswered,
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                  ),
+                  onPressed: () => _toggleAnswered(entry),
+                  icon: Icon(
+                    entry.answered
+                        ? Icons.undo_rounded
+                        : Icons.check_circle_outline_rounded,
+                    size: 18,
+                  ),
+                  label: Text(
+                    entry.answered
+                        ? l10n.duaUnmarkAnswered
+                        : l10n.duaMarkAnswered,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

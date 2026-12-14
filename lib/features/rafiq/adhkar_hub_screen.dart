@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/adhkar_data.dart';
 import '../../core/adhkar_progress.dart';
 import '../../core/design_tokens.dart';
+import '../../core/motion.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/ui_kit.dart';
@@ -260,12 +261,13 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     final total = baseCats.fold<int>(0, (s, c) => s + c.items.length);
     final q = _query.trim();
 
+    final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor:
+          isDark ? const Color(0xFF100C1E) : const Color(0xFFFBF6EC),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-              ThalabSpacing.huge, ThalabSpacing.md, ThalabSpacing.huge, 40),
+          padding: const EdgeInsets.fromLTRB(20, ThalabSpacing.md, 20, 40),
           children: [
             Row(
               children: [
@@ -278,10 +280,20 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         style: TextStyle(
                           fontSize: 30,
                           fontWeight: FontWeight.w900,
-                          color: theme.colorScheme.onSurface,
+                          color: isDark
+                              ? const Color(0xFFE3D7FA)
+                              : const Color(0xFF4B2A85),
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      Container(
+                        width: 44,
+                        height: 3,
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFC9A24B),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
                       Text(
                         l10n.adhkarHubStats(baseCats.length, total),
                         style: TextStyle(
@@ -323,18 +335,61 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(child: _tile(grid[r * 2], 0)),
+                      Expanded(child: _tile(grid[r * 2], r * 2)),
                       const SizedBox(width: 12),
                       Expanded(
                         child: r * 2 + 1 < grid.length
-                            ? _tile(grid[r * 2 + 1], 1)
+                            ? _tile(grid[r * 2 + 1], r * 2 + 1)
                             : const SizedBox.shrink(),
                       ),
                     ],
                   ),
                 ),
               ],
+              const SizedBox(height: 14),
+              _sourceHonestyCard(baseCats, total),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// كارت صدق المصدر: كم ذكرًا موثّقًا برقمه من المجموع، بلا نسبة مخترعة.
+  Widget _sourceHonestyCard(List<AdhkarCategory> cats, int total) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final verified =
+        cats.expand((c) => c.items).where((d) => d.hasVerifiedSource).length;
+    return FadeSlideIn(
+      delay: const Duration(milliseconds: 330),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1B1530) : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+              color: const Color(0xFFC9A24B).withValues(alpha: 0.55),
+              width: 1.2),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.verified_rounded,
+                color: Color(0xFFC9A24B), size: 26),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                '${l10n.adhkarSourceLabel}: $verified / $total',
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 14,
+                  color: isDark
+                      ? const Color(0xFFE3D7FA)
+                      : const Color(0xFF4B2A85),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -353,12 +408,12 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
           clipBehavior: Clip.antiAlias,
           padding: const EdgeInsets.all(ThalabSpacing.mega),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [c.color, c.color.withValues(alpha: 0.55)],
+            gradient: const LinearGradient(
+              colors: [Color(0xFF131E3A), Color(0xFF3B2A6E)],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
-            borderRadius: ThalabRadius.cardAll,
+            borderRadius: BorderRadius.circular(28),
           ),
           child: Stack(
             children: [
@@ -367,6 +422,11 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 bottom: -18,
                 child: Icon(c.icon,
                     size: 130, color: Colors.white.withValues(alpha: 0.14)),
+              ),
+              const PositionedDirectional(
+                end: 2,
+                top: 0,
+                child: _FloatingCrescent(),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -403,21 +463,54 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         color: Colors.white.withValues(alpha: 0.9),
                         fontSize: 13),
                   ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Text(
-                      l10n.adhkarNowProgress(done, c.items.length),
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800),
-                    ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      _ProgressRing(
+                        ratio: c.items.isEmpty
+                            ? 0
+                            : (done / c.items.length).clamp(0.0, 1.0),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.adhkarNowProgress(done, c.items.length),
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 8),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: TweenAnimationBuilder<double>(
+                                tween: Tween(
+                                    begin: 0,
+                                    end: c.items.isEmpty
+                                        ? 0
+                                        : (done / c.items.length)
+                                            .clamp(0.0, 1.0)),
+                                duration: ThalabMotion.effective(
+                                    context, const Duration(milliseconds: 650)),
+                                curve: Curves.easeOutCubic,
+                                builder: (_, v, __) => LinearProgressIndicator(
+                                  value: v,
+                                  minHeight: 7,
+                                  backgroundColor:
+                                      Colors.white.withValues(alpha: 0.18),
+                                  valueColor:
+                                      const AlwaysStoppedAnimation<Color>(
+                                          Color(0xFFC9A24B)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -435,7 +528,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     final done = _done[c.key] ?? 0;
     final complete = done >= c.items.length && c.items.isNotEmpty;
     return FadeSlideIn(
-      delay: Duration(milliseconds: 120 + index * 80),
+      delay: Duration(milliseconds: 55 * index),
       child: PressableScale(
         onTap: () => _open(c),
         semanticLabel: c.items.isEmpty
@@ -453,7 +546,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
-            borderRadius: ThalabRadius.xxlAll,
+            borderRadius: BorderRadius.circular(20),
             border:
                 Border.all(color: c.color.withValues(alpha: 0.32), width: 1.2),
           ),
@@ -509,6 +602,26 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(5),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(
+                          begin: 0,
+                          end: c.items.isEmpty
+                              ? 0
+                              : (done / c.items.length).clamp(0.0, 1.0)),
+                      duration: ThalabMotion.effective(
+                          context, const Duration(milliseconds: 650)),
+                      curve: Curves.easeOutCubic,
+                      builder: (_, v, __) => LinearProgressIndicator(
+                        value: v,
+                        minHeight: 6,
+                        backgroundColor: c.color.withValues(alpha: 0.15),
+                        valueColor: AlwaysStoppedAnimation<Color>(c.color),
+                      ),
                     ),
                   ),
                 ],
@@ -575,5 +688,91 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
       ));
     }
     return out;
+  }
+}
+
+/// حلقة تقدّم ورد اليوم في بطل المركز، تمتلئ بحركة وتقف مع تقليل الحركة.
+class _ProgressRing extends StatelessWidget {
+  final double ratio;
+  const _ProgressRing({required this.ratio});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 58,
+      height: 58,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: ratio),
+        duration:
+            ThalabMotion.effective(context, const Duration(milliseconds: 650)),
+        curve: Curves.easeOutCubic,
+        builder: (_, v, __) => Stack(
+          fit: StackFit.expand,
+          children: [
+            CircularProgressIndicator(
+              value: v,
+              strokeWidth: 6,
+              backgroundColor: Colors.white.withValues(alpha: 0.18),
+              valueColor:
+                  const AlwaysStoppedAnimation<Color>(Color(0xFFC9A24B)),
+            ),
+            Center(
+              child: Text(
+                '${(v * 100).round()}%',
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// هلال ذهبي يطفو بهدوء في بطل المركز؛ ثابت مع تقليل حركة النظام.
+class _FloatingCrescent extends StatefulWidget {
+  const _FloatingCrescent();
+
+  @override
+  State<_FloatingCrescent> createState() => _FloatingCrescentState();
+}
+
+class _FloatingCrescentState extends State<_FloatingCrescent>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ThalabMotion.reduced(context)) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, child) => Transform.translate(
+        offset: Offset(0, -5 * Curves.easeInOut.transform(_c.value)),
+        child: child,
+      ),
+      child: const Icon(Icons.nightlight_round,
+          color: Color(0xFFC9A24B), size: 30),
+    );
   }
 }
