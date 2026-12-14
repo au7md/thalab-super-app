@@ -34,7 +34,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 // الصوت المدمج الافتراضي — لازم يطابق AdhanSounds.bundledId في Dart.
-private const val BUNDLED_ADHAN = "haram"
+private const val BUNDLED_ADHAN = "aaqib_azeez"
 
 // اختيار «تنبيه النظام الافتراضي» — لازم يطابق kNativeDefaultSound في Dart.
 // نغمة إشعار قصيرة، لا الأذان الكامل.

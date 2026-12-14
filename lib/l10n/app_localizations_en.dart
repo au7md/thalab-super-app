@@ -329,7 +329,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMuezzinSub =>
-      'Choose the muezzin, volume, and downloads — in the notifications center';
+      'Choose the muezzin, volume, and import your own sound — in the notifications center';
 
   @override
   String get settingsReminderTimesTitle => 'Adhkar & wird reminder times';
@@ -2471,29 +2471,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Volume is zero: the adhan will show as a notification with no sound.';
 
   @override
-  String get notifSoundsSection => 'Adhan sounds (download on demand)';
+  String get notifSoundsSection => 'Adhan sounds (built in, licensed)';
 
   @override
   String get notifSoundsIntro =>
-      'One adhan is built into the app and always works offline. The other nine download when you choose them; downloads are verified and resume if the connection drops. The built-in one can never be deleted.';
+      'Four documented licensed adhan recordings are built into the app: they always work offline with no download and cannot be deleted. The Malmö Fajr adhan is for Fajr only. You can also import your own sound below.';
 
   @override
   String get notifSoundBundledNote => 'Built in — always works offline';
-
-  @override
-  String notifSoundDownloading(String percent) {
-    return 'Downloading… $percent%';
-  }
-
-  @override
-  String notifSoundOnDevice(String size) {
-    return 'On this device • $size MB';
-  }
-
-  @override
-  String notifSoundDownloadSize(String size) {
-    return 'Download • $size MB';
-  }
 
   @override
   String get notifSoundInApp => 'In the app';
@@ -2502,20 +2487,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String notifSoundDeleteTooltip(String name) {
     return 'Delete $name from this device';
   }
-
-  @override
-  String notifSoundDownloadTooltip(String name) {
-    return 'Download $name';
-  }
-
-  @override
-  String notifSoundDownloaded(String name) {
-    return 'Downloaded $name';
-  }
-
-  @override
-  String get notifSoundDownloadFailed =>
-      'Download did not finish — check your connection and try again';
 
   @override
   String notifSoundDeleted(String name) {
@@ -2595,7 +2566,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifUserSoundDeleteBody =>
-      'The file will be deleted from inside the app, and any prayer using it returns to the built-in Haram adhan.';
+      'The file will be deleted from inside the app, and any prayer using it returns to the built-in default adhan.';
 
   @override
   String get notifUserSoundErrUnsupported =>
@@ -2688,12 +2659,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifSoundReady => 'Sound is on this device';
 
   @override
-  String get notifSoundDownloadingFallback =>
-      'Downloading… the built-in Haram adhan plays until it finishes';
-
-  @override
   String get notifSoundNotDownloaded =>
-      'Sound not downloaded — it downloads when chosen; the built-in one plays meanwhile';
+      'Sound not available on this device — the built-in default plays until you import it again';
 
   @override
   String get notifPreviewListen => 'Listen to this muezzin';
@@ -2703,7 +2670,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifPreviewFallback =>
-      'Previewing the built-in Haram adhan until the chosen sound downloads';
+      'Previewing the built-in default adhan because the chosen sound is not available on this device';
 
   @override
   String get notifRemindersIndependentNote =>
@@ -6155,80 +6122,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hubFutureMessageTitle => 'Message to the future';
 
   @override
-  String get adhanSoundHaramName => 'Adhan of the Grand Mosque (Makkah)';
-
-  @override
-  String get adhanSoundHaramNote => 'Built into the app — works offline';
-
-  @override
-  String get adhanSoundNourMaghribiName => 'Sheikh Nour Eddine Al-Maghribi';
-
-  @override
-  String get adhanSoundNourMaghribiNote => 'A distinctive Moroccan performance';
-
-  @override
-  String get adhanSoundAbdulBasitName => 'Sheikh Abdul Basit Abdul Samad';
-
-  @override
-  String get adhanSoundAbdulBasitNote => 'The authentic classic adhan';
-
-  @override
-  String get adhanSoundMustafaIsmailName => 'Sheikh Mustafa Ismail';
-
-  @override
-  String get adhanSoundMustafaIsmailNote => 'Time-honored Egyptian maqams';
-
-  @override
-  String get adhanSoundFajrKuwaitName => 'Fajr adhan — Kuwait';
-
-  @override
-  String get adhanSoundFajrKuwaitNote => 'The calm Kuwaiti Fajr tone';
-
-  @override
-  String get adhanSoundMisharyAfasyName => 'Sheikh Mishary Alafasy';
-
-  @override
-  String get adhanSoundMisharyAfasyNote => 'A calm, sweet adhan';
-
-  @override
-  String get adhanSoundNasserQatamiName => 'Sheikh Nasser Al-Qatami';
-
-  @override
-  String get adhanSoundNasserQatamiNote => 'A reverent, distinctive tone';
-
-  @override
-  String get adhanSoundFajrEgyptName => 'Fajr adhan — Egypt';
-
-  @override
-  String get adhanSoundFajrEgyptNote => 'The authentic Egyptian Fajr tone';
-
-  @override
-  String get adhanSoundHamadDaghreeriName => 'Sheikh Hamad Al-Daghreeri';
-
-  @override
-  String get adhanSoundHamadDaghreeriNote => 'A tender, moving performance';
-
-  @override
-  String get adhanSoundHamzaMajaliName => 'Sheikh Hamza Al-Majali';
-
-  @override
-  String get adhanSoundHamzaMajaliNote => 'A resonant, reverent voice';
-
-  @override
-  String adhanSoundUnknown(String id) {
-    return 'Unknown sound: $id';
-  }
-
-  @override
-  String adhanDownloadSizeMismatch(int actual, int expected) {
-    return 'Downloaded file size mismatch ($actual ≠ $expected)';
-  }
-
-  @override
-  String get adhanDownloadChecksumMismatch =>
-      'File checksum mismatch — it was deleted, download it again';
-
-  @override
   String get moreCategoryGis => 'Surveying & GIS';
 
   @override
@@ -8606,13 +8499,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifMuezzinDefaultNote => 'Standard notification tone';
 
   @override
-  String get notifMuezzinHaramGeneralNote =>
-      'The spirituality of the Grand Mosque';
-
-  @override
-  String get notifMuezzinFajrKuwaitNote => 'The calm Kuwaiti Fajr adhan';
-
-  @override
   String get notifHijriTasuaaAshura => 'Tasuaa and Ashura';
 
   @override
@@ -10271,11 +10157,67 @@ class AppLocalizationsEn extends AppLocalizations {
       'Artwork rights belong to the King Fahd Complex, and the quran.ws contribution is licensed under Creative Commons CC BY 4.0 (Attribution 4.0 International).\nLicense text: https://creativecommons.org/licenses/by/4.0/\nAttribution details are in the NOTICE file in the thalab-legal repository.';
 
   @override
+  String get adhanSoundAaqibAzeezName => 'Aaqib Azeez';
+
+  @override
+  String get adhanSoundAaqibAzeezNote => 'Default adhan — CC0';
+
+  @override
+  String get adhanSoundBeautifulName => 'Beautiful adhan — Adam-synagda';
+
+  @override
+  String get adhanSoundBeautifulNote => 'Licensed recording — CC0';
+
+  @override
+  String get adhanSoundProphetMosqueName =>
+      'Adhan of the Prophet\'s Mosque — Madinah';
+
+  @override
+  String get adhanSoundProphetMosqueNote => 'Recorded by ejaz215 — CC BY 3.0';
+
+  @override
+  String get adhanSoundMalmoFajrName =>
+      'Eid al-Fitr Fajr adhan — Besim Azemi (Malmö)';
+
+  @override
+  String get adhanSoundMalmoFajrNote => 'Fajr only — CC BY 3.0';
+
+  @override
+  String get licensesAdhanAuthorLabel => 'Author/recorder';
+
+  @override
+  String get licensesAdhanLicenseLabel => 'License';
+
+  @override
+  String get licensesAdhanSourceLabel => 'Source';
+
+  @override
+  String get licensesAdhanChangesLabel => 'Changes';
+
+  @override
+  String get licensesAdhanChangesConverted =>
+      'Converted to MP3, trimmed silence at both ends, loudness-normalized';
+
+  @override
+  String get licensesAdhanChangesExtracted =>
+      'Audio extracted from the video, converted to MP3, trimmed silence at both ends, loudness-normalized';
+
+  @override
+  String get adhanMigrationNoticeTitle => 'Adhan sounds have changed';
+
+  @override
+  String get adhanMigrationNoticeBody =>
+      'Out of respect for recording owners\' rights, we removed the old adhan sounds whose licenses were undocumented and moved your selection to the new licensed default. There are now four licensed built-in recordings that work offline; choose one or import your own sound from the notifications center. A sound you imported yourself was not touched.';
+
+  @override
+  String get adhanMigrationNoticeOk => 'OK';
+
+  @override
   String get licensesAdhanTitle => 'Adhan recordings';
 
   @override
   String get licensesAdhanBody =>
-      'Adhan recordings by: Adhan of the Grand Mosque in Makkah (built into the app), Sheikh Nour Eddine Al-Maghribi, Sheikh Abdul Basit Abdul Samad, Sheikh Mustafa Ismail, Fajr adhan — Kuwait, Sheikh Mishary Alafasy, Sheikh Nasser Al-Qatami, Fajr adhan — Egypt, Sheikh Hamad Al-Daghreeri, and Sheikh Hamza Al-Majali. Non-built-in recordings download on demand from the project repository.\nRights for these recordings are undocumented in the project repository: no license text or documented permission, and rights for images embedded in some files are likewise undocumented; details are in NOTICE.md in the repository.\nSource as stated by the project owner on 2026-12-13: Islamic websites such as IslamWeb — no redistribution permission is claimed. A sound you import yourself is your sole responsibility and is not included in backups.';
+      'The four built-in adhan recordings are licensed and documented from Wikimedia Commons (obtained and license-verified on 2026-12-14): Aaqib Azeez (CC0 1.0), Beautiful adhan by Adam-synagda (CC0 1.0), adhan of the Prophet\'s Mosque recorded by ejaz215 (CC BY 3.0), and the Eid al-Fitr Fajr adhan by Besim Azemi from the Islamic Center Malmö (CC BY 3.0, Fajr only). Attribution, source link, and changes for each recording are in its own entry below; full details with hashes are in NOTICE.md in the repository.\nThe previous recordings with undocumented rights were removed out of respect for their owners\' rights, and any old selection you had was moved to the licensed default. A sound you import yourself is your sole responsibility and is not included in backups.';
 
   @override
   String get licensesAmbienceTitle => 'Ambience sounds';

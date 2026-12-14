@@ -83,21 +83,21 @@ else
 fi
 
 say ""
-# ملاحظة: بناء الإصدار بيقصّر مسارات الموارد (res/raw/abdul_basit.mp3 -> res/-0.mp3)،
+# ملاحظة: بناء الإصدار بيقصّر مسارات الموارد (res/raw/aaqib_azeez.mp3 -> res/-0.mp3)،
 # فالملفات مش هتظهر بالاسم الأصلي في الـzip. الفحص الصحيح: عدد ملفات mp3 في الـAPK،
 # وأسماء الموارد في جدول الموارد نفسه (اللي الكود بيوصلها بيه وقت التشغيل).
 MP3FILES=$(unzip -Z1 "$APK" 2>/dev/null | grep -c '\.mp3$')
 say "mp3 files in apk  ${MP3FILES:-0}"
-# البند 9: صوت واحد مدمج بس (أذان الحرم) — الباقي بيتنزّل عند الطلب.
-if [ "${MP3FILES:-0}" -eq 1 ]; then
-  pass "صوت أذان مدمج واحد داخل الـAPK (تنزيل عند الطلب للباقي)"
-elif [ "${MP3FILES:-0}" -ge 2 ]; then
-  fail "الـAPK فيه ${MP3FILES} ملفات أذان — المفروض واحد مدمج بس"
+# أربعة أصوات أذان مرخّصة مدمجة (NOTICE.md) — لا تنزيل عند الطلب.
+if [ "${MP3FILES:-0}" -eq 4 ]; then
+  pass "أربعة أصوات أذان مرخّصة مدمجة داخل الـAPK"
+elif [ "${MP3FILES:-0}" -gt 4 ]; then
+  fail "الـAPK فيه ${MP3FILES} ملفات أذان — المفروض أربعة مدمجة بس"
 else
-  fail "الصوت المدمج ناقص داخل الـAPK"
+  fail "أصوات أذان مدمجة ناقصة داخل الـAPK (${MP3FILES:-0}/4)"
 fi
 
-EXPECTED="haram"
+EXPECTED="aaqib_azeez beautiful_adhan prophet_mosque malmo_fajr"
 if [ -n "${BT:-}" ] && [ -x "$BT/aapt" ]; then
   "$BT/aapt" dump resources "$APK" > /tmp/res.txt 2>&1 || true
   MISSING=""

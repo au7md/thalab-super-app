@@ -109,7 +109,7 @@
   "settingsLanguageTitle": "لغة التطبيق",
   "settingsLanguageSub": "العربية أو الإنجليزية (تجريبي)",
   "settingsMuezzinTitle": "المؤذن وصوت الأذان",
-  "settingsMuezzinSub": "اختيار المؤذن ومستوى الصوت وتنزيل التسجيلات — في مركز الإشعارات",
+  "settingsMuezzinSub": "اختيار المؤذن ومستوى الصوت واستيراد صوتك — في مركز الإشعارات",
   "settingsReminderTimesTitle": "أوقات تذكير الأذكار والورد",
   "settingsReminderTimesSub": "أذكار الصباح والمساء والنوم والورد اليومي — في مركز الإشعارات",
   "settingsPrayerLocationTitle": "موقع مواقيت الصلاة",
@@ -1668,33 +1668,9 @@
   "notifVolumeLabel": "مستوى صوت المؤذن",
   "notifVolumeNote": "يُطبَّق على الأذان الفعلي والمعاينة فورًا.",
   "notifVolumeZero": "الصوت صفر: الأذان هيظهر إشعارًا من غير صوت.",
-  "notifSoundsSection": "أصوات الأذان (تنزيل عند الطلب)",
-  "notifSoundsIntro": "أذان واحد مدمج جوه التطبيق بيشتغل دايماً بدون إنترنت. التسعة الباقيين بينزلوا لما تختارهم، والتنزيل بيتحقق من الملف وبيستكمل لو النت قطع. المدمج مايتحذفش أبداً.",
+  "notifSoundsSection": "أصوات الأذان (مدمجة ومرخّصة)",
+  "notifSoundsIntro": "أربعة تسجيلات أذان مرخّصة موثقة مدمجة جوه التطبيق، بتشتغل دايماً بدون إنترنت وبدون تنزيل، ومابتتحذفش. أذان فجر مالمو للفجر فقط. تقدر كمان تستورد صوتك الخاص من جهازك تحت.",
   "notifSoundBundledNote": "مدمج — يعمل دايماً بدون إنترنت",
-  "notifSoundDownloading": "بينزل… {percent}%",
-  "@notifSoundDownloading": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "notifSoundOnDevice": "متاح على الجهاز • {size} م.ب",
-  "@notifSoundOnDevice": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "notifSoundDownloadSize": "تنزيل • {size} م.ب",
-  "@notifSoundDownloadSize": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "notifSoundInApp": "داخل التطبيق",
   "notifSoundDeleteTooltip": "حذف {name} من الجهاز",
   "@notifSoundDeleteTooltip": {
@@ -1704,23 +1680,6 @@
       }
     }
   },
-  "notifSoundDownloadTooltip": "تنزيل {name}",
-  "@notifSoundDownloadTooltip": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "notifSoundDownloaded": "تم تنزيل {name}",
-  "@notifSoundDownloaded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "notifSoundDownloadFailed": "التنزيل ماكملش — اتأكد من النت وجرّب تاني",
   "notifSoundDeleted": "تم حذف {name} من الجهاز",
   "@notifSoundDeleted": {
     "placeholders": {
@@ -1822,7 +1781,7 @@
       }
     }
   },
-  "notifUserSoundDeleteBody": "سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع لأذان الحرم المدمج.",
+  "notifUserSoundDeleteBody": "سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع للصوت الافتراضي المدمج.",
   "notifUserSoundErrUnsupported": "الصيغة غير مدعومة — اختر ملفًا صوتيًا بصيغة MP3 أو M4A أو AAC أو OGG أو WAV أو FLAC",
   "notifUserSoundErrTooLarge": "الملف أكبر من الحد المسموح ({max} م.ب)",
   "@notifUserSoundErrTooLarge": {
@@ -1896,11 +1855,10 @@
     }
   },
   "notifSoundReady": "الصوت متاح على الجهاز",
-  "notifSoundDownloadingFallback": "بينزل… لحد ما يخلص هيشتغل أذان الحرم المدمج",
-  "notifSoundNotDownloaded": "الصوت مش محمّل — هيتنزّل لما تختاره، والمدمج بيشتغل لحد ما يخلص",
+  "notifSoundNotDownloaded": "الصوت مش متاح على الجهاز — هيشتغل الافتراضي المدمج لحد ما تستورده من جديد",
   "notifPreviewListen": "استماع إلى هذا المؤذن",
   "notifPreviewStop": "إيقاف المعاينة",
-  "notifPreviewFallback": "المعاينة دلوقتي بصوت الحرم المدمج لحد ما الصوت المختار ينزل",
+  "notifPreviewFallback": "المعاينة دلوقتي بالصوت الافتراضي المدمج لأن الصوت المختار مش متاح على الجهاز",
   "notifRemindersIndependentNote": "تنبيهات قبل/بعد مستقلة عن مفتاح الأذان: تقدر توقف الأذان وتسيب التنبيهات، أو العكس.",
   "notifRemindersSection": "الأذكار والمناسبات",
   "notifMorning": "أذكار الصباح",
@@ -3985,46 +3943,6 @@
   "hubTagPersonal": "شخصي",
   "hubQuickNoteTitle": "ملاحظة سريعة",
   "hubFutureMessageTitle": "رسالة إلى المستقبل",
-  "adhanSoundHaramName": "أذان الحرم المكي",
-  "adhanSoundHaramNote": "مدمج في التطبيق — يعمل بدون إنترنت",
-  "adhanSoundNourMaghribiName": "الشيخ نور الدين المغربي",
-  "adhanSoundNourMaghribiNote": "أداء مغربي متميز",
-  "adhanSoundAbdulBasitName": "الشيخ عبد الباسط عبد الصمد",
-  "adhanSoundAbdulBasitNote": "الأذان الكلاسيكي الأصيل",
-  "adhanSoundMustafaIsmailName": "الشيخ مصطفى إسماعيل",
-  "adhanSoundMustafaIsmailNote": "مقامات مصرية عريقة",
-  "adhanSoundFajrKuwaitName": "أذان الفجر — الكويت",
-  "adhanSoundFajrKuwaitNote": "نبرة الفجر الكويتية الهادئة",
-  "adhanSoundMisharyAfasyName": "الشيخ مشاري العفاسي",
-  "adhanSoundMisharyAfasyNote": "أذان هادئ وعذب",
-  "adhanSoundNasserQatamiName": "الشيخ ناصر القطامي",
-  "adhanSoundNasserQatamiNote": "نبرة خاشعة ومميزة",
-  "adhanSoundFajrEgyptName": "أذان الفجر — مصر",
-  "adhanSoundFajrEgyptNote": "نبرة الفجر المصرية الأصيلة",
-  "adhanSoundHamadDaghreeriName": "الشيخ حمد الدغريري",
-  "adhanSoundHamadDaghreeriNote": "أداء ندي ومؤثر",
-  "adhanSoundHamzaMajaliName": "الشيخ حمزة المجالي",
-  "adhanSoundHamzaMajaliNote": "صوت جهوري خاشع",
-  "adhanSoundUnknown": "صوت غير معروف: {id}",
-  "@adhanSoundUnknown": {
-    "placeholders": {
-      "id": {
-        "type": "String"
-      }
-    }
-  },
-  "adhanDownloadSizeMismatch": "حجم الملف غير مطابق بعد التنزيل ({actual} ≠ {expected})",
-  "@adhanDownloadSizeMismatch": {
-    "placeholders": {
-      "actual": {
-        "type": "int"
-      },
-      "expected": {
-        "type": "int"
-      }
-    }
-  },
-  "adhanDownloadChecksumMismatch": "بصمة الملف غير مطابقة — اتمسح ونزّله تاني",
   "moreCategoryGis": "المساحة و GIS",
   "moreCategoryTools": "أدوات عامة",
   "moreCategoryFaith": "إسلاميات",
@@ -5681,8 +5599,6 @@
   "notifDefaultName": "صديقي",
   "notifMuezzinDefaultName": "تنبيه النظام الافتراضي",
   "notifMuezzinDefaultNote": "نغمة إشعار قياسية",
-  "notifMuezzinHaramGeneralNote": "روحانية المسجد الحرام",
-  "notifMuezzinFajrKuwaitNote": "أذان الفجر الكويتي الهادئ",
   "notifHijriTasuaaAshura": "تاسوعاء وعاشوراء",
   "notifHijriAshuraDay": "يوم عاشوراء المبارك",
   "notifHijriLastTenStart": "بداية العشر الأواخر من رمضان",
@@ -6842,8 +6758,25 @@
   "licensesQuranTextBody": "نص الآيات وبيانات السور والصفحات والأجزاء محزومة داخل التطبيق وتعمل بدون إنترنت، عبر حزمة quran الإصدار 1.3.3 من pub.dev (المشروع: github.com/aqeelshamz/quran، ورخصة الحزمة MIT).\nالحزمة لا توثّق مصدر نصّها الأصلي، لذلك لا ينسب التطبيق النص إلى طبعة أو جهة بعينها. صور صفحات المصحف المصوّرة منفصلة عن هذا النص ومذكور إسنادها في إدخال «صور صفحات المصحف».",
   "licensesMushafImagesTitle": "صور صفحات المصحف",
   "licensesMushafImagesBody": "حقوق الرسم لمجمع الملك فهد، ومساهمة quran.ws مرخّصة برخصة المشاع الإبداعي CC BY 4.0 (نسب المصنّف 4.0 دولي).\nنص الرخصة: https://creativecommons.org/licenses/by/4.0/\nتفاصيل الإسناد في ملف NOTICE بمستودع thalab-legal.",
+  "adhanSoundAaqibAzeezName": "عاقب عزيز",
+  "adhanSoundAaqibAzeezNote": "الأذان الافتراضي — CC0",
+  "adhanSoundBeautifulName": "أذان جميل — آدم سيناغدا",
+  "adhanSoundBeautifulNote": "تسجيل مرخّص CC0",
+  "adhanSoundProphetMosqueName": "أذان المسجد النبوي — المدينة",
+  "adhanSoundProphetMosqueNote": "تسجيل ejaz215 — CC BY 3.0",
+  "adhanSoundMalmoFajrName": "أذان فجر عيد الفطر — بسيم عزيمي (مالمو)",
+  "adhanSoundMalmoFajrNote": "للفجر فقط — CC BY 3.0",
+  "licensesAdhanAuthorLabel": "المؤلف/المسجّل",
+  "licensesAdhanLicenseLabel": "الرخصة",
+  "licensesAdhanSourceLabel": "المصدر",
+  "licensesAdhanChangesLabel": "التعديلات",
+  "licensesAdhanChangesConverted": "تحويل الصيغة إلى MP3، قصّ صمت الطرفين، تطبيع مستوى الصوت",
+  "licensesAdhanChangesExtracted": "استخراج الصوت من الفيديو، تحويل الصيغة إلى MP3، قصّ صمت الطرفين، تطبيع مستوى الصوت",
+  "adhanMigrationNoticeTitle": "تغيّرت أصوات الأذان",
+  "adhanMigrationNoticeBody": "احترامًا لحقوق أصحاب التسجيلات، أزلنا أصوات الأذان القديمة اللي ماكانتش رخصتها موثقة، وحوّلنا اختيارك للصوت الافتراضي المرخّص الجديد. دلوقتي فيه أربعة تسجيلات مرخّصة مدمجة بتشتغل بدون إنترنت، وتقدر تختار منها أو تستورد صوتك الخاص من مركز الإشعارات. صوتك المستورد بنفسك ماتمسّش.",
+  "adhanMigrationNoticeOk": "تمام",
   "licensesAdhanTitle": "تسجيلات الأذان",
-  "licensesAdhanBody": "تسجيلات الأذان بأصوات: أذان الحرم المكي (مدمج في التطبيق)، والشيخ نور الدين المغربي، والشيخ عبد الباسط عبد الصمد، والشيخ مصطفى إسماعيل، وأذان الفجر — الكويت، والشيخ مشاري العفاسي، والشيخ ناصر القطامي، وأذان الفجر — مصر، والشيخ حمد الدغريري، والشيخ حمزة المجالي. التسجيلات غير المدمجة تُنزَّل عند الطلب من مستودع المشروع.\nحقوق هذه التسجيلات غير موثّقة في مستودع المشروع: لا نص رخصة ولا إذن موثّق، وحقوق الصور المضمّنة داخل بعض ملفاتها غير موثّقة كذلك، والتفاصيل في ملف NOTICE.md بالمستودع.\nالمصدر كما صرّح به صاحب المشروع في 2026-12-13: مواقع إسلامية مثل IslamWeb — لا إذن مدّعى بإعادة النشر. الصوت الذي تستورده بنفسك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية.",
+  "licensesAdhanBody": "تسجيلات الأذان الأربعة المدمجة مرخّصة وموثقة من ويكيميديا كومنز (حُصل عليها وتُحقّق من رخصتها في 2026-12-14): عاقب عزيز (CC0 1.0)، وأذان جميل لآدم سيناغدا (CC0 1.0)، وأذان المسجد النبوي بتسجيل ejaz215 (CC BY 3.0)، وأذان فجر عيد الفطر لبسيم عزيمي من المركز الإسلامي بمالمو (CC BY 3.0، للفجر فقط). نسب كل تسجيل ورابط مصدره وتعديلاته في إدخاله الخاص أسفل، والتفاصيل الكاملة بالبصمات في ملف NOTICE.md بالمستودع.\nالتسجيلات السابقة غير موثقة الحقوق أُزيلت من التطبيق احترامًا لحقوق أصحابها، واختيارك القديم إن وجد اتحوّل للافتراضي المرخّص. الصوت الذي تستورده بنفسك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية.",
   "licensesAmbienceTitle": "أصوات الأجواء",
   "licensesAmbienceBody": "أصوات الأجواء في مؤقّت التركيز (مطر هادئ، غابة، موقد دافئ) تُبث من شبكة Pixabay (cdn.pixabay.com).\nحقوق هذه الأصوات غير موثّقة في مستودع المشروع: لا مؤلف ولا نص رخصة مسجّل، وهي تُبث عند التشغيل ولا تُحزم في التطبيق، والتفاصيل في ملف NOTICE.md بالمستودع.",
   "licensesAdhkarTitle": "الأذكار والأدعية",
