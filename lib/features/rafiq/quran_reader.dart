@@ -29,7 +29,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       _readerTheme == 'dark' ||
       (_readerTheme == 'auto' &&
           Theme.of(context).brightness == Brightness.dark);
-  Color get _accent => Theme.of(context).colorScheme.primary;
+  Color get _accent =>
+      _isNight ? const Color(0xFFB79CED) : const Color(0xFF4B2A85);
   bool _isChromeVisible = true;
   Set<String> _bookmarks = {};
   Set<String> _completedPages = {};
@@ -78,14 +79,13 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       _docsPath = dir.path;
       _isImageMushaf = prefs.getBool('quran_is_image_mode') ?? true;
       _fontSize = prefs.getDouble('quran_font_size') ?? 23.0;
-      _readerTheme =
-          prefs.getString('quran_reader_theme') ??
+      _readerTheme = prefs.getString('quran_reader_theme') ??
           ((prefs.getBool('quran_night_paper') ?? false) ? 'dark' : 'auto');
       _isKhatmahMode = widget.isKhatmahMode;
       _offlineReady = alreadyDownloaded;
       _bookmarks = (prefs.getStringList('quran_bookmarks') ?? []).toSet();
-      _completedPages = (prefs.getStringList('quran_completed_pages') ?? [])
-          .toSet();
+      _completedPages =
+          (prefs.getStringList('quran_completed_pages') ?? []).toSet();
     });
 
     // بعد تحديث مصدر الصور: احذف مجلد PNG القديم (كان من Quran.com) مرة واحدة.
@@ -212,7 +212,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     }
     if (_currentPage < 604 && _pageController.hasClients && mounted) {
       await _pageController.nextPage(
-        duration: ThalabMotion.effective(context, const Duration(milliseconds: 420)),
+        duration:
+            ThalabMotion.effective(context, const Duration(milliseconds: 420)),
         curve: Curves.easeOutCubic,
       );
     }
@@ -326,9 +327,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   void _openDisplaySettings() {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark
-        ? ThalabTheme.darkTextPrimary
-        : ThalabTheme.darkSlate;
+    final textColor =
+        isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
     showModalBottomSheet(
       context: context,
       backgroundColor: Theme.of(context).cardColor,
@@ -500,12 +500,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final isBookmarked = _bookmarks.contains(_currentPage.toString());
     final isCompleted = _completedPages.contains(_currentPage.toString());
 
-    final Color paperBg = _isNight
-        ? ThalabTheme.darkBackground
-        : ThalabTheme.creamBackground;
-    final Color appBarTextColor = _isNight
-        ? ThalabTheme.darkTextPrimary
-        : ThalabTheme.darkSlate;
+    final Color paperBg =
+        _isNight ? const Color(0xFF100C1E) : const Color(0xFFFBF6EC);
+    final Color appBarTextColor =
+        _isNight ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
     return Scaffold(
       backgroundColor: paperBg,
@@ -531,7 +529,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                       ),
                     ),
                     Text(
-                      l10n.mushafJuzPage(juzNumber, _currentPage),
+                      '${l10n.mushafJuzTitle} $juzNumber · ${((_currentPage - 1) ~/ 10) + 1}',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -550,7 +548,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                         .clamp(0.0, 1.0)
                         .toDouble(),
                   ),
-                  duration: ThalabMotion.effective(context, const Duration(milliseconds: 700)),
+                  duration: ThalabMotion.effective(
+                      context, const Duration(milliseconds: 700)),
                   curve: Curves.easeOutCubic,
                   builder: (_, v, __) => LinearProgressIndicator(
                     value: v,
@@ -562,6 +561,20 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               ),
               iconTheme: IconThemeData(color: appBarTextColor),
               actions: [
+                IconButton(
+                  tooltip: l10n.mushafModeImage,
+                  icon: Icon(
+                      _isImageMushaf
+                          ? Icons.text_fields_rounded
+                          : Icons.image_outlined,
+                      color: _accent),
+                  onPressed: () async {
+                    final v = !_isImageMushaf;
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool('quran_is_image_mode', v);
+                    setState(() => _isImageMushaf = v);
+                  },
+                ),
                 IconButton(
                   tooltip: l10n.mushafBookmarkTooltip,
                   icon: Icon(
@@ -679,12 +692,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     Expanded(
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: isCompleted
-                              ? const Color(0xFF1B8A5A)
-                              : _accent,
-                          foregroundColor: isCompleted
-                              ? Colors.white
-                              : ThalabTheme.onAccent,
+                          backgroundColor:
+                              isCompleted ? const Color(0xFF1B8A5A) : _accent,
+                          foregroundColor:
+                              isCompleted ? Colors.white : ThalabTheme.onAccent,
                           minimumSize: const Size(0, ThalabTouch.min),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
@@ -693,7 +704,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                         onPressed: _markPageAndAdvance,
                         onLongPress: _unmarkCurrentPage,
                         icon: AnimatedSwitcher(
-                          duration: ThalabMotion.effective(context, const Duration(milliseconds: 250)),
+                          duration: ThalabMotion.effective(
+                              context, const Duration(milliseconds: 250)),
                           child: Icon(
                             isCompleted
                                 ? Icons.check_circle_rounded
@@ -703,7 +715,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                           ),
                         ),
                         label: AnimatedSwitcher(
-                          duration: ThalabMotion.effective(context, const Duration(milliseconds: 250)),
+                          duration: ThalabMotion.effective(
+                              context, const Duration(milliseconds: 250)),
                           child: Text(
                             isCompleted
                                 ? l10n.mushafPageReadDone
@@ -864,16 +877,13 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         minScale: 1.0,
         maxScale: 3.0,
         child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
             color: _isNight
                 ? ThalabTheme.darkBackground
                 : ThalabTheme.creamBackground,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: _accent.withValues(alpha: _isNight ? 0.35 : 0.35),
-              width: 1.4,
-            ),
+            border: Border.all(color: const Color(0xFFC9A24B), width: 2),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: _isNight ? 0.25 : 0.04),
@@ -939,11 +949,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                         ),
                       ),
                     ),
-                    for (
-                      int v = seg['start'] as int;
-                      v <= (seg['end'] as int);
-                      v++
-                    )
+                    for (int v = seg['start'] as int;
+                        v <= (seg['end'] as int);
+                        v++)
                       _pageVerseTile(seg['surah'] as int, v, ctx),
                   ],
                 ],
@@ -961,9 +969,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     return ListTile(
       dense: true,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      tileColor: mark?.highlighted == true
-          ? _accent.withValues(alpha: 0.14)
-          : null,
+      tileColor:
+          mark?.highlighted == true ? _accent.withValues(alpha: 0.14) : null,
       leading: CircleAvatar(
         radius: 16,
         backgroundColor: _accent.withValues(alpha: 0.12),
@@ -1011,9 +1018,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final segments = quran.getPageData(pageNum);
     // ليلي: أبيض صريح لأن الحركات الرفيعة تختفي مع الرمادي الفاتح
     final textColor = _isNight ? Colors.white : ThalabTheme.darkSlate;
-    final frameBg = _isNight
-        ? ThalabTheme.darkCardSurface
-        : ThalabTheme.cardSurface;
+    final frameBg =
+        _isNight ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
@@ -1158,7 +1164,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 6),
                           child: ActionChip(
-                            backgroundColor: _accent.withValues(alpha: 0.08),
+                            backgroundColor: const Color(0xFFE3D7FA),
                             side: BorderSide(
                               color: _accent.withValues(alpha: 0.25),
                             ),
@@ -1169,7 +1175,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                                 fontWeight: FontWeight.bold,
                                 // الخام يهبط تحت AA نصًا صغيرًا
                                 // (برتقالي 3.06:1)؛ المضبوط ≥4.5:1.
-                                color: thalabColorOnSurface(_accent,
+                                color: thalabColorOnSurface(
+                                    _accent,
                                     Theme.of(context).brightness ==
                                         Brightness.dark,
                                     4.5),
@@ -1566,13 +1573,13 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
 
   Color _borderOf(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
-      ? ThalabTheme.darkBorder
-      : ThalabTheme.softBorder;
+          ? ThalabTheme.darkBorder
+          : ThalabTheme.softBorder;
 
   Color _textOf(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
-      ? ThalabTheme.darkTextPrimary
-      : ThalabTheme.darkSlate;
+          ? ThalabTheme.darkTextPrimary
+          : ThalabTheme.darkSlate;
 
   Widget _sectionLabel(BuildContext context, String text, int count) {
     return Padding(
@@ -1628,7 +1635,8 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
           GestureDetector(
             onTap: () => setState(() => _filter = i),
             child: AnimatedContainer(
-              duration: ThalabMotion.effective(context, const Duration(milliseconds: 200)),
+              duration: ThalabMotion.effective(
+                  context, const Duration(milliseconds: 200)),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(
                 color: _filter == i
@@ -1636,9 +1644,8 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
                     : Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: _filter == i
-                      ? ThalabTheme.foxOrange
-                      : _borderOf(context),
+                  color:
+                      _filter == i ? ThalabTheme.foxOrange : _borderOf(context),
                 ),
               ),
               child: Text(
