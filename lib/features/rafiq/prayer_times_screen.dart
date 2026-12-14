@@ -29,8 +29,7 @@ import 'prayer_location_sheet.dart';
 import 'prayer_times_ui.dart';
 
 class PrayerTimesScreen extends StatefulWidget {
-  final int initialTab;
-  const PrayerTimesScreen({super.key, this.initialTab = 0});
+  const PrayerTimesScreen({super.key});
 
   @override
   State<PrayerTimesScreen> createState() => _PrayerTimesScreenState();
