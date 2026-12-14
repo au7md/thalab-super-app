@@ -164,6 +164,11 @@ const _extractedFiles = [
   // U8أ: أوراق الموسيقى والاستوديو والمشغّل الكامل.
   'lib/features/music/music_sheets.dart',
   'lib/features/music/music_studio_screen.dart',
+  'lib/features/music/music_studio_build.dart',
+  'lib/features/music/music_studio_data.dart',
+  'lib/features/music/music_studio_entries.dart',
+  'lib/features/music/music_studio_lists.dart',
+  'lib/features/music/music_studio_player.dart',
   'lib/features/music/music_studio_widgets.dart',
   // U8ب: المسجل والنماذج والمتحكم والقاصّ (انظر قائمة السماح).
   'lib/features/music/voice_recorder_screen.dart',
