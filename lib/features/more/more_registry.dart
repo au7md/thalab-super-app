@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 
 import '../media/gallery_screen.dart';
 import '../media/photo_stories_screen.dart';
-import '../music/practice_transcript_screens.dart';
 import '../music/ringtone_maker_screen.dart';
 import '../music/music_studio_screen.dart';
 import '../rafiq/dua_journal_screen.dart';
@@ -21,6 +20,7 @@ import '../rafiq/hijri_personal_screen.dart';
 import '../rafiq/prayer_journal_screen.dart';
 import '../rafiq/travel_companion_screen.dart';
 import 'dashboard_screen.dart';
+import 'expenses_screen.dart';
 import 'medications_screen.dart';
 import 'system/report_problem.dart';
 import 'utilities/gis_tools.dart';
@@ -39,10 +39,10 @@ enum MoreCategory {
   const MoreCategory(this.icon);
 
   String labelFor(AppLocalizations l10n) => switch (this) {
-        MoreCategory.gis => l10n.moreCategoryGis,
-        MoreCategory.tools => l10n.moreCategoryTools,
-        MoreCategory.faith => l10n.moreCategoryFaith,
-      };
+    MoreCategory.gis => l10n.moreCategoryGis,
+    MoreCategory.tools => l10n.moreCategoryTools,
+    MoreCategory.faith => l10n.moreCategoryFaith,
+  };
 }
 
 /// عنصر واحد (أداة أو وحدة كبيرة) في سجل «المزيد».
@@ -72,8 +72,8 @@ class MoreTool {
     required this.open,
     this.category,
     this.keywords = const [],
-  })  : _titleOverride = title,
-        _subtitleOverride = subtitle;
+  }) : _titleOverride = title,
+       _subtitleOverride = subtitle;
 
   bool get isModule => category == null;
 
@@ -120,9 +120,9 @@ class MoreTool {
         'medications' => l10n.moreToolMedicationsTitle,
         'photo_stories' => l10n.moreToolPhotoStoriesTitle,
         'ringtone_maker' => l10n.moreToolRingtoneMakerTitle,
-        'practice_studio' => l10n.moreToolPracticeStudioTitle,
-        'transcript_desk' => l10n.moreToolTranscriptDeskTitle,
         'dashboard' => l10n.moreToolDashboardTitle,
+        'expenses' => l10n.moreToolExpensesTitle,
+        'private_album' => l10n.moreToolPrivateAlbumTitle,
         _ => id,
       };
 
@@ -169,9 +169,9 @@ class MoreTool {
         'medications' => l10n.moreToolMedicationsSubtitle,
         'photo_stories' => l10n.moreToolPhotoStoriesSubtitle,
         'ringtone_maker' => l10n.moreToolRingtoneMakerSubtitle,
-        'practice_studio' => l10n.moreToolPracticeStudioSubtitle,
-        'transcript_desk' => l10n.moreToolTranscriptDeskSubtitle,
         'dashboard' => l10n.moreToolDashboardSubtitle,
+        'expenses' => l10n.moreToolExpensesSubtitle,
+        'private_album' => l10n.moreToolPrivateAlbumSubtitle,
         _ => '',
       };
 
@@ -884,49 +884,6 @@ class MoreRegistry {
       ],
       open: (c) => _push(c, const RingtoneMakerScreen()),
     ),
-    // استوديو التدريب (Mu1): ركن موسيقى يدخل السجل فيصل للبحث
-    // الشامل والمفضلة/الأخيرة، ويفتح شاشته مباشرة.
-    MoreTool(
-      id: 'practice_studio',
-      icon: Icons.repeat_rounded,
-      color: const Color(0xFF0F766E),
-      category: MoreCategory.tools,
-      keywords: const [
-        'تدريب',
-        'استوديو التدريب',
-        'تكرار مقطع',
-        'مترونوم',
-        'إبطاء',
-        'حفظ أناشيد',
-        'practice studio',
-        'a-b loop',
-        'loop section',
-        'metronome',
-        'slow down',
-      ],
-      open: (c) => _push(c, const PracticeStudioScreen()),
-    ),
-    // مكتب التفريغ اليدوي (Mu5): تفريغ بيد المستخدم صراحة،
-    // بلا تفريغ تلقائي مدّعى.
-    MoreTool(
-      id: 'transcript_desk',
-      icon: Icons.subtitles_rounded,
-      color: const Color(0xFF0369A1),
-      category: MoreCategory.tools,
-      keywords: const [
-        'تفريغ',
-        'مكتب التفريغ',
-        'تفريغ يدوي',
-        'ختم زمني',
-        'srt',
-        'transcript',
-        'transcribe',
-        'transcription',
-        'timestamps',
-        'subtitles',
-      ],
-      open: (c) => _push(c, const TranscriptDeskScreen()),
-    ),
     // «لوحتي» (Mo5): بلاطات حالة حية قراءة فقط من الأقسام الأربعة
     // بترتيب المستخدم؛ تدخل السجل فيصلها البحث الشامل والمفضلة/
     // الأخيرة، وترتيب بلاطاتها يدخل النسخة الاحتياطية (قرار موثّق
@@ -947,6 +904,50 @@ class MoreRegistry {
         'overview',
       ],
       open: (c) => _push(c, const DashboardScreen()),
+    ),
+    // «مصروفاتي» (Mo1): قيود وميزانية على الجهاز، حمولة حساسة
+    // اختيارية في النسخة المشفّرة فقط (قرارها في expenses.dart).
+    MoreTool(
+      id: 'expenses',
+      icon: Icons.account_balance_wallet_rounded,
+      color: const Color(0xFF1E7E6C),
+      category: MoreCategory.tools,
+      keywords: const [
+        'مصروفاتي',
+        'مصاريف',
+        'مصروف',
+        'دخل',
+        'ميزانية',
+        'فلوس',
+        'expenses',
+        'expense tracker',
+        'income',
+        'budget',
+        'money',
+      ],
+      open: (c) => _push(c, const ExpensesScreen()),
+    ),
+    // «ألبومي الخاص» (G5): ركن معرض يفتح فئته المقفلة مباشرة؛
+    // إخفاء داخل التطبيق خلف بصمة الجهاز، لا تشفير (قراره في
+    // gallery_private_album.dart).
+    MoreTool(
+      id: 'private_album',
+      icon: Icons.lock_rounded,
+      color: const Color(0xFF475569),
+      category: MoreCategory.tools,
+      keywords: const [
+        'ألبومي الخاص',
+        'صور مخفية',
+        'إخفاء صور',
+        'ألبوم خاص',
+        'قفل الصور',
+        'private album',
+        'hidden photos',
+        'hide photos',
+        'photo vault',
+      ],
+      open: (c) =>
+          _push(c, const GalleryScreen(initialCategoryIndex: 12)),
     ),
   ];
 

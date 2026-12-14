@@ -97,7 +97,8 @@ const Set<String> _vaultContentKeys = <String>{
 /// رحلات «رفيق السفر» (travel_trips_v1) تدخل النسخة عمدًا: محطات
 /// اختارها المستخدم بإحداثيات مدوّرة ~110م كالأماكن المحفوظة —
 /// القرار كاملًا في travel_companion.dart ومختبَر.
-/// الحمولة الحساسة الاختيارية (R5 دفتر دعائي + Mo4 أدويتي): بيانات
+/// الحمولة الحساسة الاختيارية (R5 دفتر دعائي + Mo4 أدويتي +
+/// Mo1 مصروفاتي): بيانات
 /// حميمة/صحية مستبعدة افتراضيًا قطعًا، ولا تدخل إلا بشرطين معًا —
 /// موافقة صريحة بمفتاح في شاشة الركن، ونسخة مشفّرة بكلمة مرور
 /// (انظر [sensitiveBackupOptInKeys] ووسيطي snapshot/restore).
@@ -145,6 +146,12 @@ const Set<String> _deviceLocalKeys = <String>{
   // جهاز بلا الملف يرجع الأذان للمدمج حتى يُستورد من جديد
   // (AdhanSounds.resolvedId) — انظر UserAdhanSounds.
   'user_adhan_sounds_v1',
+  // «ألبومي الخاص» (G5): قائمتا الإخفاء معرّفات MediaStore خاصة
+  // بهذا الجهاز وتكشفان ما أخفاه المستخدم، فمستبعدتان قطعًا من
+  // كل نسخة — عادية أو مشفّرة — ولا تُزرعان من نسخة مستوردة.
+  // القرار كاملًا في gallery_private_album.dart ومختبَر.
+  'gallery_private_ids_v1',
+  'gallery_private_album_ids_v1',
 };
 
 /// مفاتيح الموسيقى اللي قيمها تحمل معرّفات مقاطع. قرار النسخة:
@@ -197,11 +204,6 @@ const Set<String> _audioIdListKeys = <String>{
 /// الجديد بمطابقة مكتبته، وما فُقد يُعلن في الشاشة (قرار كامل في
 /// photo_stories.dart ومختبَر). اسم الوسم في الوصفة يخرج داخل
 /// نسخة المستخدم وحده، والوسوم نفسها مستبعدة بقرارها السابق.
-/// مقاطع «استوديو التدريب» (audio_practice_segments_v1) وتفريغات
-/// «مكتب التفريغ اليدوي» (audio_transcripts_v1) تدخل النسخة عمدًا
-/// بلا تنقية: تعريفات ونصوص كتبها المستخدم بمفاتيح اسم/مدة فقط
-/// بلا مسارات جهاز وبلا معرّفات MediaStore، والصوت نفسه لا يدخل
-/// أبدًا (قرار كامل في practice_transcript.dart ومختبَر).
 /// سجل «صانع النغمات» (audio_ringtone_history_v1) يدخل عمدًا بلا
 /// تنقية: أسماء ونوع ونطاق قصّ ونتيجة، بلا ملفات وبلا مسارات
 /// جهاز وبلا معرّفات MediaStore (قرار كامل في ringtone_maker.dart
@@ -218,6 +220,8 @@ const Map<String, String> sensitiveBackupOptInKeys = <String, String>{
   'dua_journal_v1': 'dua_journal_backup_optin',
   'medications_v1': 'medications_backup_optin',
   'medication_log_v1': 'medications_backup_optin',
+  // «مصروفاتي» (Mo1): قيود مالية وعملة وميزانية في حمولة واحدة.
+  'expenses_v1': 'expenses_backup_optin',
 };
 
 /// مفاتيح قرارات الجهاز التي لا تسافر في أي نسخة (موافقات الحمولة
@@ -227,6 +231,8 @@ const Set<String> _deviceDecisionKeys = <String>{
   'dua_journal_backup_optin',
   'medications_backup_optin',
   'dua_journal_lock_enabled',
+  'expenses_backup_optin',
+  'expenses_remind_month_end',
 };
 
 /// تجريد المعرّفات الشبيهة بالمسارات من قيمة مفتاح موسيقى معروف.

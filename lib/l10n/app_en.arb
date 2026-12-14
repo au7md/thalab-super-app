@@ -6071,140 +6071,6 @@
     }
   },
   "ringtoneMakeFromTrimmer": "Make it a ringtone",
-  "moreToolPracticeStudioTitle": "Practice Studio",
-  "moreToolPracticeStudioSubtitle": "Loop an A–B section slower, with a metronome",
-  "moreToolTranscriptDeskTitle": "Transcript Desk",
-  "moreToolTranscriptDeskSubtitle": "Transcribe by hand with timestamps; export text or SRT",
-  "practiceTitle": "Practice Studio",
-  "practiceEntrySub": "A–B looping, slow-down and a metronome for learning",
-  "practiceHonest": "Speed comes from the app player itself, and the metronome is a pulse generated on your device — no audio files, no network.",
-  "practicePickTrack": "Choose a track to practise",
-  "practiceChangeTrack": "Change track",
-  "practiceSetA": "Set A here",
-  "practiceSetB": "Set B here",
-  "practiceLoop": "Loop A–B",
-  "practiceSpeed": "Speed",
-  "practiceMetronome": "Metronome",
-  "practiceBpm": "{bpm} BPM",
-  "@practiceBpm": {
-    "placeholders": {
-      "bpm": {
-        "type": "int"
-      }
-    }
-  },
-  "practiceMetronomeStart": "Start metronome",
-  "practiceMetronomeStop": "Stop metronome",
-  "practiceSaveSegment": "Save practice segment",
-  "practiceSegmentName": "Practice segment name",
-  "practiceSegmentNameHint": "e.g. The hard part, verse to memorise…",
-  "practiceSaved": "Practice segment saved",
-  "practiceInvalidRange": "Set A before B inside the track first",
-  "practiceSegmentsTitle": "My practice segments",
-  "practiceSegmentsEmpty": "No saved segments yet — set A and B and save your first",
-  "practicePlaySegment": "Play practice segment {name}",
-  "@practicePlaySegment": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceDeleteSegment": "Delete practice segment {name}",
-  "@practiceDeleteSegment": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceTrackMissing": "This segment's file is not on this device",
-  "practiceRange": "{start} → {end}",
-  "@practiceRange": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceChaptersTitle": "From recording chapters",
-  "practiceChapterHint": "Tap a chapter to make it A and the next chapter B",
-  "practicePosition": "Position {position} of {duration}",
-  "@practicePosition": {
-    "placeholders": {
-      "position": {
-        "type": "String"
-      },
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptTitle": "Transcript Desk",
-  "transcriptEntrySub": "By hand: timestamps, export and review cards",
-  "transcriptHonest": "Transcription by your own hand, plainly — there is no automatic transcription in the app. Play slowly, type, and stamp with one tap.",
-  "transcriptPickTrack": "Choose a recording or lesson to transcribe",
-  "transcriptChangeTrack": "Change track",
-  "transcriptAddLine": "Add a line at the current position",
-  "transcriptLineHint": "Type what you hear now…",
-  "transcriptLinesEmpty": "No lines yet — play the track and write your first stamped line",
-  "transcriptExportSrt": "Share SRT",
-  "transcriptExportText": "Share text",
-  "transcriptCopy": "Copy transcript",
-  "transcriptCopied": "Transcript copied",
-  "transcriptToFlashcards": "Turn lines into review cards",
-  "transcriptFlashcardsAdded": "{count, plural, =0{No new cards — already there} =1{Added 1 review card} other{Added {count} review cards}}",
-  "@transcriptFlashcardsAdded": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "transcriptEditLine": "Edit line at {time}",
-  "@transcriptEditLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptDeleteLine": "Delete line at {time}",
-  "@transcriptDeleteLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptSeekLine": "Jump to {time} and play",
-  "@transcriptSeekLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptCardFront": "{title} at {time} — what was said?",
-  "@transcriptCardFront": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptSaved": "Line saved",
-  "recorderStartRecording": "Start recording",
-  "recorderStopAndSave": "Stop recording and save",
-  "recorderChapterDeleteHint": "Long-press to delete the chapter",
-  "musicLoadingLibrary": "Loading your library…",
-  "recorderLoading": "Loading your recordings…",
   "moreToolDashboardTitle": "My Dashboard",
   "moreToolDashboardSubtitle": "Live tiles from your four sections, in your order",
   "dashboardTitle": "My Dashboard",
@@ -6233,5 +6099,90 @@
   "dashboardListeningMinutes": "{minutes} minutes in total",
   "dashboardListeningEmpty": "No counted listening yet",
   "dashboardDragHandle": "Drag to reorder the {title} tile",
-  "dashboardTileSemantics": "{title}: {value}"
+  "dashboardTileSemantics": "{title}: {value}",
+  "privateAlbumTitle": "My Private Album",
+  "privateAlbumLockedTitle": "Your private album is locked",
+  "privateAlbumLockedBody": "What you hid does not appear in the gallery grid, its search, or favorites inside Thalab. Unlock with your device fingerprint or PIN. Honest note: this is hiding inside Thalab only, not encryption — the files stay in device storage and appear in other apps.",
+  "privateAlbumUnlock": "Unlock with fingerprint or device PIN",
+  "privateAlbumUnlockFailed": "Authentication didn't complete, so the album stays locked.",
+  "privateAlbumGateUnavailable": "This device has no fingerprint or lock PIN, so the private album cannot be protected. Set a screen lock in device settings first.",
+  "privateAlbumAuthReason": "Unlock your private album",
+  "privateAlbumHideAction": "Hide in my private album",
+  "privateAlbumUnhideAction": "Unhide from my private album",
+  "privateAlbumHideConfirmTitle": "Hide in your private album?",
+  "privateAlbumHideConfirmBody": "The selected items will disappear from the gallery grid, its search, and favorites inside Thalab, and you'll find them in “My Private Album” after your fingerprint or device PIN. This is hiding inside Thalab only, not encryption: the files stay on the device and appear in other apps.",
+  "privateAlbumHiddenCount": "Hid {count} items in your private album",
+  "privateAlbumUnhiddenCount": "Unhid {count} items from your private album",
+  "privateAlbumHideAlbum": "Hide this whole album",
+  "privateAlbumAlbumHidden": "Hid the whole “{name}” album",
+  "privateAlbumHiddenAlbumsTitle": "Whole hidden albums",
+  "privateAlbumUnhideAlbum": "Unhide album",
+  "privateAlbumAlbumUnhidden": "Unhid the “{name}” album",
+  "privateAlbumStillHiddenByAlbum": "Some items are still hidden because their whole album is hidden; unhide the album from the hidden albums section.",
+  "privateAlbumEmptyTitle": "Nothing hidden yet",
+  "privateAlbumEmptyBody": "Select photos or videos in the gallery and choose “Hide in my private album”, or long-press an album to hide it whole.",
+  "privateAlbumHonestNote": "Hiding inside Thalab only, not encryption: the files stay in device storage and appear in other apps. The hide list never enters any backup.",
+  "privateAlbumLockNow": "Lock now",
+  "moreToolPrivateAlbumTitle": "My Private Album",
+  "moreToolPrivateAlbumSubtitle": "Photos hidden from the gallery behind your fingerprint",
+  "moreToolExpensesTitle": "My Expenses",
+  "moreToolExpensesSubtitle": "Expenses, income, and a monthly budget on your device",
+  "expensesTitle": "My Expenses",
+  "expensesAdd": "New entry",
+  "expensesEdit": "Edit entry",
+  "expensesDeleteConfirmTitle": "Delete this entry?",
+  "expensesDeleteConfirmBody": "The entry will be permanently deleted from your device.",
+  "expensesKindExpense": "Expense",
+  "expensesKindIncome": "Income",
+  "expensesAmountLabel": "Amount",
+  "expensesAmountHint": "Example: 150.50",
+  "expensesAmountInvalid": "Enter a positive amount with at most two decimal places.",
+  "expensesCategoryLabel": "Category",
+  "expensesCatFood": "Food & drink",
+  "expensesCatTransport": "Transport",
+  "expensesCatHome": "Home",
+  "expensesCatBills": "Bills & services",
+  "expensesCatHealth": "Health",
+  "expensesCatEducation": "Education",
+  "expensesCatFamily": "Family",
+  "expensesCatCharity": "Charity & zakat",
+  "expensesCatShopping": "Shopping",
+  "expensesCatSalary": "Salary",
+  "expensesCatBusiness": "Work & business",
+  "expensesCatGift": "Gift",
+  "expensesCatOther": "Other",
+  "expensesNoteLabel": "Note (optional)",
+  "expensesNoteHint": "Example: supermarket",
+  "expensesDateLabel": "Date",
+  "expensesIncomeTotal": "Month income",
+  "expensesExpenseTotal": "Month expenses",
+  "expensesNetTotal": "Net",
+  "expensesBudgetLabel": "Monthly budget",
+  "expensesBudgetSet": "Set budget",
+  "expensesBudgetNone": "No monthly budget yet",
+  "expensesBudgetRemaining": "{amount} of the budget remains",
+  "expensesBudgetOver": "Over budget by {amount}",
+  "expensesBudgetSemantic": "Month expenses {spent} of a {budget} budget",
+  "expensesByCategoryTitle": "Expenses by category",
+  "expensesEmptyTitle": "No entries this month",
+  "expensesEmptyBody": "Add your first expense or income with “New entry” and the month summary will appear here.",
+  "expensesSearchHint": "Search notes and categories",
+  "expensesSearchEmpty": "No entries match your search.",
+  "expensesPrevMonth": "Previous month",
+  "expensesNextMonth": "Next month",
+  "expensesCurrencyLabel": "Currency symbol",
+  "expensesCurrencyHint": "Example: EGP or $",
+  "expensesCurrencyNote": "One currency for all entries. Changing the symbol does not convert or revalue amounts.",
+  "expensesBackupTitle": "Include expenses in the encrypted backup",
+  "expensesBackupSubtitle": "Financial data excluded by default. If enabled, it only enters a password-encrypted backup you export yourself — never the plain backup.",
+  "expensesRemindTitle": "Month-end reminder",
+  "expensesRemindSubtitle": "A general reminder on the last day of the month to review your expenses, with no amount in its text.",
+  "expensesZakatButton": "Suggest a cash balance for zakat",
+  "expensesZakatConfirmTitle": "Open the zakat calculator with this balance?",
+  "expensesZakatConfirmBody": "The net of all your recorded entries is {amount}. It will be typed into the calculator's cash field for you to edit or confirm yourself; it is not saved or sent anywhere.",
+  "expensesZakatConfirmAction": "Open calculator",
+  "expensesZakatNoBalance": "Your entries' net is not positive, so there is no balance to suggest for zakat.",
+  "expensesHonestNote": "No bank link and no exchange rates: entries you write yourself, staying on your device.",
+  "notifExpensesTitle": "Review this month's expenses",
+  "notifExpensesBody": "Last day of the month: review your expenses and budget in “My Expenses”."
 }

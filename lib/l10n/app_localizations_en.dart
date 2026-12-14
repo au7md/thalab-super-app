@@ -11450,210 +11450,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ringtoneMakeFromTrimmer => 'Make it a ringtone';
 
   @override
-  String get moreToolPracticeStudioTitle => 'Practice Studio';
-
-  @override
-  String get moreToolPracticeStudioSubtitle =>
-      'Loop an A–B section slower, with a metronome';
-
-  @override
-  String get moreToolTranscriptDeskTitle => 'Transcript Desk';
-
-  @override
-  String get moreToolTranscriptDeskSubtitle =>
-      'Transcribe by hand with timestamps; export text or SRT';
-
-  @override
-  String get practiceTitle => 'Practice Studio';
-
-  @override
-  String get practiceEntrySub =>
-      'A–B looping, slow-down and a metronome for learning';
-
-  @override
-  String get practiceHonest =>
-      'Speed comes from the app player itself, and the metronome is a pulse generated on your device — no audio files, no network.';
-
-  @override
-  String get practicePickTrack => 'Choose a track to practise';
-
-  @override
-  String get practiceChangeTrack => 'Change track';
-
-  @override
-  String get practiceSetA => 'Set A here';
-
-  @override
-  String get practiceSetB => 'Set B here';
-
-  @override
-  String get practiceLoop => 'Loop A–B';
-
-  @override
-  String get practiceSpeed => 'Speed';
-
-  @override
-  String get practiceMetronome => 'Metronome';
-
-  @override
-  String practiceBpm(int bpm) {
-    return '$bpm BPM';
-  }
-
-  @override
-  String get practiceMetronomeStart => 'Start metronome';
-
-  @override
-  String get practiceMetronomeStop => 'Stop metronome';
-
-  @override
-  String get practiceSaveSegment => 'Save practice segment';
-
-  @override
-  String get practiceSegmentName => 'Practice segment name';
-
-  @override
-  String get practiceSegmentNameHint =>
-      'e.g. The hard part, verse to memorise…';
-
-  @override
-  String get practiceSaved => 'Practice segment saved';
-
-  @override
-  String get practiceInvalidRange => 'Set A before B inside the track first';
-
-  @override
-  String get practiceSegmentsTitle => 'My practice segments';
-
-  @override
-  String get practiceSegmentsEmpty =>
-      'No saved segments yet — set A and B and save your first';
-
-  @override
-  String practicePlaySegment(String name) {
-    return 'Play practice segment $name';
-  }
-
-  @override
-  String practiceDeleteSegment(String name) {
-    return 'Delete practice segment $name';
-  }
-
-  @override
-  String get practiceTrackMissing =>
-      'This segment\'s file is not on this device';
-
-  @override
-  String practiceRange(String start, String end) {
-    return '$start → $end';
-  }
-
-  @override
-  String get practiceChaptersTitle => 'From recording chapters';
-
-  @override
-  String get practiceChapterHint =>
-      'Tap a chapter to make it A and the next chapter B';
-
-  @override
-  String practicePosition(String position, String duration) {
-    return 'Position $position of $duration';
-  }
-
-  @override
-  String get transcriptTitle => 'Transcript Desk';
-
-  @override
-  String get transcriptEntrySub =>
-      'By hand: timestamps, export and review cards';
-
-  @override
-  String get transcriptHonest =>
-      'Transcription by your own hand, plainly — there is no automatic transcription in the app. Play slowly, type, and stamp with one tap.';
-
-  @override
-  String get transcriptPickTrack =>
-      'Choose a recording or lesson to transcribe';
-
-  @override
-  String get transcriptChangeTrack => 'Change track';
-
-  @override
-  String get transcriptAddLine => 'Add a line at the current position';
-
-  @override
-  String get transcriptLineHint => 'Type what you hear now…';
-
-  @override
-  String get transcriptLinesEmpty =>
-      'No lines yet — play the track and write your first stamped line';
-
-  @override
-  String get transcriptExportSrt => 'Share SRT';
-
-  @override
-  String get transcriptExportText => 'Share text';
-
-  @override
-  String get transcriptCopy => 'Copy transcript';
-
-  @override
-  String get transcriptCopied => 'Transcript copied';
-
-  @override
-  String get transcriptToFlashcards => 'Turn lines into review cards';
-
-  @override
-  String transcriptFlashcardsAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Added $count review cards',
-      one: 'Added 1 review card',
-      zero: 'No new cards — already there',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String transcriptEditLine(String time) {
-    return 'Edit line at $time';
-  }
-
-  @override
-  String transcriptDeleteLine(String time) {
-    return 'Delete line at $time';
-  }
-
-  @override
-  String transcriptSeekLine(String time) {
-    return 'Jump to $time and play';
-  }
-
-  @override
-  String transcriptCardFront(String title, String time) {
-    return '$title at $time — what was said?';
-  }
-
-  @override
-  String get transcriptSaved => 'Line saved';
-
-  @override
-  String get recorderStartRecording => 'Start recording';
-
-  @override
-  String get recorderStopAndSave => 'Stop recording and save';
-
-  @override
-  String get recorderChapterDeleteHint => 'Long-press to delete the chapter';
-
-  @override
-  String get musicLoadingLibrary => 'Loading your library…';
-
-  @override
-  String get recorderLoading => 'Loading your recordings…';
-
-  @override
   String get moreToolDashboardTitle => 'My Dashboard';
 
   @override
@@ -11760,4 +11556,294 @@ class AppLocalizationsEn extends AppLocalizations {
   String dashboardTileSemantics(String title, String value) {
     return '$title: $value';
   }
+
+  @override
+  String get privateAlbumTitle => 'My Private Album';
+
+  @override
+  String get privateAlbumLockedTitle => 'Your private album is locked';
+
+  @override
+  String get privateAlbumLockedBody =>
+      'What you hid does not appear in the gallery grid, its search, or favorites inside Thalab. Unlock with your device fingerprint or PIN. Honest note: this is hiding inside Thalab only, not encryption — the files stay in device storage and appear in other apps.';
+
+  @override
+  String get privateAlbumUnlock => 'Unlock with fingerprint or device PIN';
+
+  @override
+  String get privateAlbumUnlockFailed =>
+      'Authentication didn\'t complete, so the album stays locked.';
+
+  @override
+  String get privateAlbumGateUnavailable =>
+      'This device has no fingerprint or lock PIN, so the private album cannot be protected. Set a screen lock in device settings first.';
+
+  @override
+  String get privateAlbumAuthReason => 'Unlock your private album';
+
+  @override
+  String get privateAlbumHideAction => 'Hide in my private album';
+
+  @override
+  String get privateAlbumUnhideAction => 'Unhide from my private album';
+
+  @override
+  String get privateAlbumHideConfirmTitle => 'Hide in your private album?';
+
+  @override
+  String get privateAlbumHideConfirmBody =>
+      'The selected items will disappear from the gallery grid, its search, and favorites inside Thalab, and you\'ll find them in “My Private Album” after your fingerprint or device PIN. This is hiding inside Thalab only, not encryption: the files stay on the device and appear in other apps.';
+
+  @override
+  String privateAlbumHiddenCount(int count) {
+    return 'Hid $count items in your private album';
+  }
+
+  @override
+  String privateAlbumUnhiddenCount(int count) {
+    return 'Unhid $count items from your private album';
+  }
+
+  @override
+  String get privateAlbumHideAlbum => 'Hide this whole album';
+
+  @override
+  String privateAlbumAlbumHidden(String name) {
+    return 'Hid the whole “$name” album';
+  }
+
+  @override
+  String get privateAlbumHiddenAlbumsTitle => 'Whole hidden albums';
+
+  @override
+  String get privateAlbumUnhideAlbum => 'Unhide album';
+
+  @override
+  String privateAlbumAlbumUnhidden(String name) {
+    return 'Unhid the “$name” album';
+  }
+
+  @override
+  String get privateAlbumStillHiddenByAlbum =>
+      'Some items are still hidden because their whole album is hidden; unhide the album from the hidden albums section.';
+
+  @override
+  String get privateAlbumEmptyTitle => 'Nothing hidden yet';
+
+  @override
+  String get privateAlbumEmptyBody =>
+      'Select photos or videos in the gallery and choose “Hide in my private album”, or long-press an album to hide it whole.';
+
+  @override
+  String get privateAlbumHonestNote =>
+      'Hiding inside Thalab only, not encryption: the files stay in device storage and appear in other apps. The hide list never enters any backup.';
+
+  @override
+  String get privateAlbumLockNow => 'Lock now';
+
+  @override
+  String get moreToolPrivateAlbumTitle => 'My Private Album';
+
+  @override
+  String get moreToolPrivateAlbumSubtitle =>
+      'Photos hidden from the gallery behind your fingerprint';
+
+  @override
+  String get moreToolExpensesTitle => 'My Expenses';
+
+  @override
+  String get moreToolExpensesSubtitle =>
+      'Expenses, income, and a monthly budget on your device';
+
+  @override
+  String get expensesTitle => 'My Expenses';
+
+  @override
+  String get expensesAdd => 'New entry';
+
+  @override
+  String get expensesEdit => 'Edit entry';
+
+  @override
+  String get expensesDeleteConfirmTitle => 'Delete this entry?';
+
+  @override
+  String get expensesDeleteConfirmBody =>
+      'The entry will be permanently deleted from your device.';
+
+  @override
+  String get expensesKindExpense => 'Expense';
+
+  @override
+  String get expensesKindIncome => 'Income';
+
+  @override
+  String get expensesAmountLabel => 'Amount';
+
+  @override
+  String get expensesAmountHint => 'Example: 150.50';
+
+  @override
+  String get expensesAmountInvalid =>
+      'Enter a positive amount with at most two decimal places.';
+
+  @override
+  String get expensesCategoryLabel => 'Category';
+
+  @override
+  String get expensesCatFood => 'Food & drink';
+
+  @override
+  String get expensesCatTransport => 'Transport';
+
+  @override
+  String get expensesCatHome => 'Home';
+
+  @override
+  String get expensesCatBills => 'Bills & services';
+
+  @override
+  String get expensesCatHealth => 'Health';
+
+  @override
+  String get expensesCatEducation => 'Education';
+
+  @override
+  String get expensesCatFamily => 'Family';
+
+  @override
+  String get expensesCatCharity => 'Charity & zakat';
+
+  @override
+  String get expensesCatShopping => 'Shopping';
+
+  @override
+  String get expensesCatSalary => 'Salary';
+
+  @override
+  String get expensesCatBusiness => 'Work & business';
+
+  @override
+  String get expensesCatGift => 'Gift';
+
+  @override
+  String get expensesCatOther => 'Other';
+
+  @override
+  String get expensesNoteLabel => 'Note (optional)';
+
+  @override
+  String get expensesNoteHint => 'Example: supermarket';
+
+  @override
+  String get expensesDateLabel => 'Date';
+
+  @override
+  String get expensesIncomeTotal => 'Month income';
+
+  @override
+  String get expensesExpenseTotal => 'Month expenses';
+
+  @override
+  String get expensesNetTotal => 'Net';
+
+  @override
+  String get expensesBudgetLabel => 'Monthly budget';
+
+  @override
+  String get expensesBudgetSet => 'Set budget';
+
+  @override
+  String get expensesBudgetNone => 'No monthly budget yet';
+
+  @override
+  String expensesBudgetRemaining(String amount) {
+    return '$amount of the budget remains';
+  }
+
+  @override
+  String expensesBudgetOver(String amount) {
+    return 'Over budget by $amount';
+  }
+
+  @override
+  String expensesBudgetSemantic(String spent, String budget) {
+    return 'Month expenses $spent of a $budget budget';
+  }
+
+  @override
+  String get expensesByCategoryTitle => 'Expenses by category';
+
+  @override
+  String get expensesEmptyTitle => 'No entries this month';
+
+  @override
+  String get expensesEmptyBody =>
+      'Add your first expense or income with “New entry” and the month summary will appear here.';
+
+  @override
+  String get expensesSearchHint => 'Search notes and categories';
+
+  @override
+  String get expensesSearchEmpty => 'No entries match your search.';
+
+  @override
+  String get expensesPrevMonth => 'Previous month';
+
+  @override
+  String get expensesNextMonth => 'Next month';
+
+  @override
+  String get expensesCurrencyLabel => 'Currency symbol';
+
+  @override
+  String get expensesCurrencyHint => 'Example: EGP or \$';
+
+  @override
+  String get expensesCurrencyNote =>
+      'One currency for all entries. Changing the symbol does not convert or revalue amounts.';
+
+  @override
+  String get expensesBackupTitle => 'Include expenses in the encrypted backup';
+
+  @override
+  String get expensesBackupSubtitle =>
+      'Financial data excluded by default. If enabled, it only enters a password-encrypted backup you export yourself — never the plain backup.';
+
+  @override
+  String get expensesRemindTitle => 'Month-end reminder';
+
+  @override
+  String get expensesRemindSubtitle =>
+      'A general reminder on the last day of the month to review your expenses, with no amount in its text.';
+
+  @override
+  String get expensesZakatButton => 'Suggest a cash balance for zakat';
+
+  @override
+  String get expensesZakatConfirmTitle =>
+      'Open the zakat calculator with this balance?';
+
+  @override
+  String expensesZakatConfirmBody(String amount) {
+    return 'The net of all your recorded entries is $amount. It will be typed into the calculator\'s cash field for you to edit or confirm yourself; it is not saved or sent anywhere.';
+  }
+
+  @override
+  String get expensesZakatConfirmAction => 'Open calculator';
+
+  @override
+  String get expensesZakatNoBalance =>
+      'Your entries\' net is not positive, so there is no balance to suggest for zakat.';
+
+  @override
+  String get expensesHonestNote =>
+      'No bank link and no exchange rates: entries you write yourself, staying on your device.';
+
+  @override
+  String get notifExpensesTitle => 'Review this month\'s expenses';
+
+  @override
+  String get notifExpensesBody =>
+      'Last day of the month: review your expenses and budget in “My Expenses”.';
 }

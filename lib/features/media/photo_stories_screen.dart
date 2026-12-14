@@ -18,6 +18,7 @@ import '../../l10n/app_localizations.dart';
 import '../music/music_controller.dart';
 import '../music/music_models.dart' hide normalizeArabic;
 import 'gallery_organize.dart';
+import 'gallery_private_album.dart';
 import 'media_thumb_cache.dart';
 import 'photo_stories.dart';
 
@@ -47,6 +48,10 @@ class _PhotoStoriesScreenState extends State<PhotoStoriesScreen> {
   Set<String> _favoriteIds = const <String>{};
   List<AssetEntity> _recentImages = const <AssetEntity>[];
 
+  // «ألبومي الخاص» (G5): المخفي لا يدخل أي قصة — لا مصدر ألبوم
+  // مخفي، ولا عنصر مخفي عبر وسم/مفضلة/ذكريات.
+  Set<String> _hiddenIds = const <String>{};
+
   final MusicController _music = MusicController.instance;
 
   @override
@@ -62,6 +67,10 @@ class _PhotoStoriesScreenState extends State<PhotoStoriesScreen> {
     final favorites =
         (prefs.getStringList('gallery_favorite_ids') ?? const <String>[])
             .toSet();
+    final private = PrivateAlbumStore.decode(
+      prefs.getStringList(PrivateAlbumStore.assetIdsKey),
+      prefs.getStringList(PrivateAlbumStore.albumIdsKey),
+    );
     // مكتبة الموسيقى لاختيار المقطع وحلّ وصفات مستعادة بالاسم.
     await _music.init();
 
@@ -88,10 +97,19 @@ class _PhotoStoriesScreenState extends State<PhotoStoriesScreen> {
         filterOption: filter,
       );
       final albums = <_AlbumChoice>[];
+      final hiddenIds = {...private.assetIds};
       AssetPathEntity? allPath;
       for (final p in paths) {
         if (p.isAll) {
           allPath = p;
+          continue;
+        }
+        if (private.albumIds.contains(p.id)) {
+          final count = await p.assetCountAsync;
+          if (count > 0) {
+            final members = await p.getAssetListRange(start: 0, end: count);
+            hiddenIds.addAll(members.map((a) => a.id));
+          }
           continue;
         }
         if (albums.length >= 60) continue;
@@ -103,7 +121,9 @@ class _PhotoStoriesScreenState extends State<PhotoStoriesScreen> {
         final total = await allPath.assetCountAsync;
         final end = total > 1000 ? 1000 : total;
         if (end > 0) {
-          recent = await allPath.getAssetListRange(start: 0, end: end);
+          recent = (await allPath.getAssetListRange(start: 0, end: end))
+              .where((a) => !hiddenIds.contains(a.id))
+              .toList();
         }
       }
       if (!mounted) return;
@@ -112,6 +132,7 @@ class _PhotoStoriesScreenState extends State<PhotoStoriesScreen> {
         _tags = tags;
         _favoriteIds = favorites;
         _albums = albums;
+        _hiddenIds = hiddenIds;
         _recentImages = recent;
         _hasPermission = true;
         _loading = false;
@@ -170,7 +191,9 @@ class _PhotoStoriesScreenState extends State<PhotoStoriesScreen> {
                 ? photoStorySlidesCap + 1
                 : total;
             if (end <= 0) return const <AssetEntity>[];
-            return album.path.getAssetListRange(start: 0, end: end);
+            return (await album.path.getAssetListRange(start: 0, end: end))
+                .where((a) => !_hiddenIds.contains(a.id))
+                .toList();
           }
         }
         return const <AssetEntity>[];
@@ -203,6 +226,7 @@ class _PhotoStoriesScreenState extends State<PhotoStoriesScreen> {
     final byId = <String, AssetEntity>{for (final a in _recentImages) a.id: a};
     final out = <AssetEntity>[];
     for (final id in ids) {
+      if (_hiddenIds.contains(id)) continue;
       if (out.length > photoStorySlidesCap) break;
       final known = byId[id];
       if (known != null) {

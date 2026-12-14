@@ -908,7 +908,9 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
 //    خيارات موسومة بيد المستخدم + تنبيه «ليست فتوى».
 // -------------------------------------------------------------------------
 class _ZakatCalculatorBody extends StatefulWidget {
-  const _ZakatCalculatorBody();
+  /// رصيد مقترح من «مصروفاتي» بتأكيد صريح؛ قابل للتعديل كأي إدخال.
+  final String? initialCashText;
+  const _ZakatCalculatorBody({this.initialCashText});
 
   @override
   State<_ZakatCalculatorBody> createState() => _ZakatCalculatorBodyState();
@@ -931,6 +933,9 @@ class _ZakatCalculatorBodyState extends State<_ZakatCalculatorBody> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialCashText != null) {
+      _cashCtrl.text = widget.initialCashText!;
+    }
     _loadSaved();
   }
 

@@ -19486,336 +19486,6 @@ abstract class AppLocalizations {
   /// **'اجعله نغمة'**
   String get ringtoneMakeFromTrimmer;
 
-  /// No description provided for @moreToolPracticeStudioTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'استوديو التدريب'**
-  String get moreToolPracticeStudioTitle;
-
-  /// No description provided for @moreToolPracticeStudioSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'كرّر مقطع A–B بسرعة أبطأ ومترونوم'**
-  String get moreToolPracticeStudioSubtitle;
-
-  /// No description provided for @moreToolTranscriptDeskTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مكتب التفريغ اليدوي'**
-  String get moreToolTranscriptDeskTitle;
-
-  /// No description provided for @moreToolTranscriptDeskSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'فرّغ بيدك بأختام زمنية وصدّر نصًا أو SRT'**
-  String get moreToolTranscriptDeskSubtitle;
-
-  /// No description provided for @practiceTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'استوديو التدريب'**
-  String get practiceTitle;
-
-  /// No description provided for @practiceEntrySub.
-  ///
-  /// In ar, this message translates to:
-  /// **'تكرار A–B وإبطاء ومترونوم للتعلم والحفظ'**
-  String get practiceEntrySub;
-
-  /// No description provided for @practiceHonest.
-  ///
-  /// In ar, this message translates to:
-  /// **'السرعة من مشغّل التطبيق نفسه، والمترونوم نبضة مولّدة على جهازك — بلا ملفات صوت وبلا شبكة.'**
-  String get practiceHonest;
-
-  /// No description provided for @practicePickTrack.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر مقطعًا للتدريب'**
-  String get practicePickTrack;
-
-  /// No description provided for @practiceChangeTrack.
-  ///
-  /// In ar, this message translates to:
-  /// **'تغيير المقطع'**
-  String get practiceChangeTrack;
-
-  /// No description provided for @practiceSetA.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعيين A هنا'**
-  String get practiceSetA;
-
-  /// No description provided for @practiceSetB.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعيين B هنا'**
-  String get practiceSetB;
-
-  /// No description provided for @practiceLoop.
-  ///
-  /// In ar, this message translates to:
-  /// **'تكرار A–B'**
-  String get practiceLoop;
-
-  /// No description provided for @practiceSpeed.
-  ///
-  /// In ar, this message translates to:
-  /// **'السرعة'**
-  String get practiceSpeed;
-
-  /// No description provided for @practiceMetronome.
-  ///
-  /// In ar, this message translates to:
-  /// **'المترونوم'**
-  String get practiceMetronome;
-
-  /// No description provided for @practiceBpm.
-  ///
-  /// In ar, this message translates to:
-  /// **'{bpm} نبضة/دقيقة'**
-  String practiceBpm(int bpm);
-
-  /// No description provided for @practiceMetronomeStart.
-  ///
-  /// In ar, this message translates to:
-  /// **'تشغيل المترونوم'**
-  String get practiceMetronomeStart;
-
-  /// No description provided for @practiceMetronomeStop.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف المترونوم'**
-  String get practiceMetronomeStop;
-
-  /// No description provided for @practiceSaveSegment.
-  ///
-  /// In ar, this message translates to:
-  /// **'حفظ مقطع التدريب'**
-  String get practiceSaveSegment;
-
-  /// No description provided for @practiceSegmentName.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسم مقطع التدريب'**
-  String get practiceSegmentName;
-
-  /// No description provided for @practiceSegmentNameHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'مثال: المقطع الصعب، آية الحفظ…'**
-  String get practiceSegmentNameHint;
-
-  /// No description provided for @practiceSaved.
-  ///
-  /// In ar, this message translates to:
-  /// **'حُفظ مقطع التدريب'**
-  String get practiceSaved;
-
-  /// No description provided for @practiceInvalidRange.
-  ///
-  /// In ar, this message translates to:
-  /// **'عيّن A قبل B داخل المقطع أولًا'**
-  String get practiceInvalidRange;
-
-  /// No description provided for @practiceSegmentsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مقاطع تدريبي'**
-  String get practiceSegmentsTitle;
-
-  /// No description provided for @practiceSegmentsEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا مقاطع محفوظة بعد — عيّن A وB واحفظ أول مقطع'**
-  String get practiceSegmentsEmpty;
-
-  /// No description provided for @practicePlaySegment.
-  ///
-  /// In ar, this message translates to:
-  /// **'تشغيل مقطع التدريب {name}'**
-  String practicePlaySegment(String name);
-
-  /// No description provided for @practiceDeleteSegment.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف مقطع التدريب {name}'**
-  String practiceDeleteSegment(String name);
-
-  /// No description provided for @practiceTrackMissing.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملف هذا المقطع غير موجود على هذا الجهاز'**
-  String get practiceTrackMissing;
-
-  /// No description provided for @practiceRange.
-  ///
-  /// In ar, this message translates to:
-  /// **'{start} ← {end}'**
-  String practiceRange(String start, String end);
-
-  /// No description provided for @practiceChaptersTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'من فصول التسجيل'**
-  String get practiceChaptersTitle;
-
-  /// No description provided for @practiceChapterHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'نقر فصل يجعله A والفصل التالي B'**
-  String get practiceChapterHint;
-
-  /// No description provided for @practicePosition.
-  ///
-  /// In ar, this message translates to:
-  /// **'الموضع {position} من {duration}'**
-  String practicePosition(String position, String duration);
-
-  /// No description provided for @transcriptTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مكتب التفريغ اليدوي'**
-  String get transcriptTitle;
-
-  /// No description provided for @transcriptEntrySub.
-  ///
-  /// In ar, this message translates to:
-  /// **'تفريغ بيدك: أختام زمنية وتصدير وبطاقات مراجعة'**
-  String get transcriptEntrySub;
-
-  /// No description provided for @transcriptHonest.
-  ///
-  /// In ar, this message translates to:
-  /// **'تفريغ بيدك صراحة — لا تفريغ تلقائي في التطبيق. شغّل ببطء، واكتب، واختم بضغطة.'**
-  String get transcriptHonest;
-
-  /// No description provided for @transcriptPickTrack.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر تسجيلًا أو درسًا لتفريغه'**
-  String get transcriptPickTrack;
-
-  /// No description provided for @transcriptChangeTrack.
-  ///
-  /// In ar, this message translates to:
-  /// **'تغيير المقطع'**
-  String get transcriptChangeTrack;
-
-  /// No description provided for @transcriptAddLine.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة سطر عند الموضع الحالي'**
-  String get transcriptAddLine;
-
-  /// No description provided for @transcriptLineHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب ما تسمعه الآن…'**
-  String get transcriptLineHint;
-
-  /// No description provided for @transcriptLinesEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا أسطر بعد — شغّل المقطع واكتب أول سطر بختمه الزمني'**
-  String get transcriptLinesEmpty;
-
-  /// No description provided for @transcriptExportSrt.
-  ///
-  /// In ar, this message translates to:
-  /// **'مشاركة SRT'**
-  String get transcriptExportSrt;
-
-  /// No description provided for @transcriptExportText.
-  ///
-  /// In ar, this message translates to:
-  /// **'مشاركة نص'**
-  String get transcriptExportText;
-
-  /// No description provided for @transcriptCopy.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسخ التفريغ'**
-  String get transcriptCopy;
-
-  /// No description provided for @transcriptCopied.
-  ///
-  /// In ar, this message translates to:
-  /// **'نُسخ التفريغ'**
-  String get transcriptCopied;
-
-  /// No description provided for @transcriptToFlashcards.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحويل الأسطر لبطاقات مراجعة'**
-  String get transcriptToFlashcards;
-
-  /// No description provided for @transcriptFlashcardsAdded.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =0{لا بطاقات جديدة — موجودة أصلًا} =1{أُضيفت بطاقة مراجعة واحدة} =2{أُضيفت بطاقتا مراجعة} few{أُضيفت {count} بطاقات مراجعة} many{أُضيفت {count} بطاقة مراجعة} other{أُضيفت {count} بطاقة مراجعة}}'**
-  String transcriptFlashcardsAdded(int count);
-
-  /// No description provided for @transcriptEditLine.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل سطر {time}'**
-  String transcriptEditLine(String time);
-
-  /// No description provided for @transcriptDeleteLine.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف سطر {time}'**
-  String transcriptDeleteLine(String time);
-
-  /// No description provided for @transcriptSeekLine.
-  ///
-  /// In ar, this message translates to:
-  /// **'القفز إلى {time} وتشغيله'**
-  String transcriptSeekLine(String time);
-
-  /// No description provided for @transcriptCardFront.
-  ///
-  /// In ar, this message translates to:
-  /// **'{title} عند {time} — ماذا قيل؟'**
-  String transcriptCardFront(String title, String time);
-
-  /// No description provided for @transcriptSaved.
-  ///
-  /// In ar, this message translates to:
-  /// **'حُفظ السطر'**
-  String get transcriptSaved;
-
-  /// No description provided for @recorderStartRecording.
-  ///
-  /// In ar, this message translates to:
-  /// **'بدء التسجيل'**
-  String get recorderStartRecording;
-
-  /// No description provided for @recorderStopAndSave.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف التسجيل وحفظه'**
-  String get recorderStopAndSave;
-
-  /// No description provided for @recorderChapterDeleteHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ضغط مطوّل لحذف الفصل'**
-  String get recorderChapterDeleteHint;
-
-  /// No description provided for @musicLoadingLibrary.
-  ///
-  /// In ar, this message translates to:
-  /// **'جارٍ تحميل مكتبتك…'**
-  String get musicLoadingLibrary;
-
-  /// No description provided for @recorderLoading.
-  ///
-  /// In ar, this message translates to:
-  /// **'جارٍ تحميل تسجيلاتك…'**
-  String get recorderLoading;
-
   /// No description provided for @moreToolDashboardTitle.
   ///
   /// In ar, this message translates to:
@@ -19989,6 +19659,516 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{title}: {value}'**
   String dashboardTileSemantics(String title, String value);
+
+  /// No description provided for @privateAlbumTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبومي الخاص'**
+  String get privateAlbumTitle;
+
+  /// No description provided for @privateAlbumLockedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبومك الخاص مقفل'**
+  String get privateAlbumLockedTitle;
+
+  /// No description provided for @privateAlbumLockedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما أخفيته لا يظهر في شبكة المعرض ولا بحثه ولا المفضلة داخل الثعلب. افتحه ببصمة جهازك أو رمزه. تنبيه صادق: هذا إخفاء داخل الثعلب فقط وليس تشفيرًا — الملفات تبقى في تخزين الجهاز وتظهر في تطبيقات أخرى.'**
+  String get privateAlbumLockedBody;
+
+  /// No description provided for @privateAlbumUnlock.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح ببصمة الجهاز أو رمزه'**
+  String get privateAlbumUnlock;
+
+  /// No description provided for @privateAlbumUnlockFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تتم المصادقة، وبقي الألبوم مقفلًا.'**
+  String get privateAlbumUnlockFailed;
+
+  /// No description provided for @privateAlbumGateUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بصمة ولا رمز قفل على هذا الجهاز، فلا يمكن حماية الألبوم الخاص. فعّل قفل شاشة من إعدادات الجهاز أولًا.'**
+  String get privateAlbumGateUnavailable;
+
+  /// No description provided for @privateAlbumAuthReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح ألبومك الخاص'**
+  String get privateAlbumAuthReason;
+
+  /// No description provided for @privateAlbumHideAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء في ألبومي الخاص'**
+  String get privateAlbumHideAction;
+
+  /// No description provided for @privateAlbumUnhideAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار من ألبومي الخاص'**
+  String get privateAlbumUnhideAction;
+
+  /// No description provided for @privateAlbumHideConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء في ألبومك الخاص؟'**
+  String get privateAlbumHideConfirmTitle;
+
+  /// No description provided for @privateAlbumHideConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستختفي العناصر المحددة من شبكة المعرض وبحثه والمفضلة داخل الثعلب، وتجدها في «ألبومي الخاص» بعد بصمة جهازك أو رمزه. هذا إخفاء داخل الثعلب فقط وليس تشفيرًا: الملفات تبقى على الجهاز وتظهر في تطبيقات أخرى.'**
+  String get privateAlbumHideConfirmBody;
+
+  /// No description provided for @privateAlbumHiddenCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُخفي {count} عنصر في ألبومك الخاص'**
+  String privateAlbumHiddenCount(int count);
+
+  /// No description provided for @privateAlbumUnhiddenCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُظهر {count} عنصر من ألبومك الخاص'**
+  String privateAlbumUnhiddenCount(int count);
+
+  /// No description provided for @privateAlbumHideAlbum.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء هذا الألبوم كاملًا'**
+  String get privateAlbumHideAlbum;
+
+  /// No description provided for @privateAlbumAlbumHidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُخفي ألبوم «{name}» كاملًا'**
+  String privateAlbumAlbumHidden(String name);
+
+  /// No description provided for @privateAlbumHiddenAlbumsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبومات مخفية كاملة'**
+  String get privateAlbumHiddenAlbumsTitle;
+
+  /// No description provided for @privateAlbumUnhideAlbum.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار الألبوم'**
+  String get privateAlbumUnhideAlbum;
+
+  /// No description provided for @privateAlbumAlbumUnhidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُظهر ألبوم «{name}»'**
+  String privateAlbumAlbumUnhidden(String name);
+
+  /// No description provided for @privateAlbumStillHiddenByAlbum.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعض العناصر ما تزال مخفية لأن ألبومها مخفي كاملًا؛ أظهر الألبوم من قسم الألبومات المخفية.'**
+  String get privateAlbumStillHiddenByAlbum;
+
+  /// No description provided for @privateAlbumEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء مخفي بعد'**
+  String get privateAlbumEmptyTitle;
+
+  /// No description provided for @privateAlbumEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد صورًا أو فيديوهات في المعرض واختر «إخفاء في ألبومي الخاص»، أو أخفِ ألبومًا كاملًا بالضغط المطوّل عليه.'**
+  String get privateAlbumEmptyBody;
+
+  /// No description provided for @privateAlbumHonestNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإخفاء داخل الثعلب فقط وليس تشفيرًا: الملفات تبقى في تخزين الجهاز وتظهر في تطبيقات أخرى. قائمة الإخفاء لا تدخل أي نسخة احتياطية.'**
+  String get privateAlbumHonestNote;
+
+  /// No description provided for @privateAlbumLockNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل الآن'**
+  String get privateAlbumLockNow;
+
+  /// No description provided for @moreToolPrivateAlbumTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبومي الخاص'**
+  String get moreToolPrivateAlbumTitle;
+
+  /// No description provided for @moreToolPrivateAlbumSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور مخفية من المعرض خلف بصمة جهازك'**
+  String get moreToolPrivateAlbumSubtitle;
+
+  /// No description provided for @moreToolExpensesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروفاتي'**
+  String get moreToolExpensesTitle;
+
+  /// No description provided for @moreToolExpensesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروفات ودخل وميزانية شهرية على جهازك'**
+  String get moreToolExpensesSubtitle;
+
+  /// No description provided for @expensesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروفاتي'**
+  String get expensesTitle;
+
+  /// No description provided for @expensesAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد جديد'**
+  String get expensesAdd;
+
+  /// No description provided for @expensesEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل القيد'**
+  String get expensesEdit;
+
+  /// No description provided for @expensesDeleteConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا القيد؟'**
+  String get expensesDeleteConfirmTitle;
+
+  /// No description provided for @expensesDeleteConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف القيد نهائيًا من جهازك.'**
+  String get expensesDeleteConfirmBody;
+
+  /// No description provided for @expensesKindExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get expensesKindExpense;
+
+  /// No description provided for @expensesKindIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل'**
+  String get expensesKindIncome;
+
+  /// No description provided for @expensesAmountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get expensesAmountLabel;
+
+  /// No description provided for @expensesAmountHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 150.50'**
+  String get expensesAmountHint;
+
+  /// No description provided for @expensesAmountInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغًا موجبًا بخانتين عشريتين على الأكثر.'**
+  String get expensesAmountInvalid;
+
+  /// No description provided for @expensesCategoryLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفئة'**
+  String get expensesCategoryLabel;
+
+  /// No description provided for @expensesCatFood.
+  ///
+  /// In ar, this message translates to:
+  /// **'طعام وشراب'**
+  String get expensesCatFood;
+
+  /// No description provided for @expensesCatTransport.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواصلات'**
+  String get expensesCatTransport;
+
+  /// No description provided for @expensesCatHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت'**
+  String get expensesCatHome;
+
+  /// No description provided for @expensesCatBills.
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتير وخدمات'**
+  String get expensesCatBills;
+
+  /// No description provided for @expensesCatHealth.
+  ///
+  /// In ar, this message translates to:
+  /// **'صحة'**
+  String get expensesCatHealth;
+
+  /// No description provided for @expensesCatEducation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليم'**
+  String get expensesCatEducation;
+
+  /// No description provided for @expensesCatFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'العائلة'**
+  String get expensesCatFamily;
+
+  /// No description provided for @expensesCatCharity.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدقة وزكاة'**
+  String get expensesCatCharity;
+
+  /// No description provided for @expensesCatShopping.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوّق'**
+  String get expensesCatShopping;
+
+  /// No description provided for @expensesCatSalary.
+  ///
+  /// In ar, this message translates to:
+  /// **'راتب'**
+  String get expensesCatSalary;
+
+  /// No description provided for @expensesCatBusiness.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمل وتجارة'**
+  String get expensesCatBusiness;
+
+  /// No description provided for @expensesCatGift.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدية'**
+  String get expensesCatGift;
+
+  /// No description provided for @expensesCatOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get expensesCatOther;
+
+  /// No description provided for @expensesNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة (اختيارية)'**
+  String get expensesNoteLabel;
+
+  /// No description provided for @expensesNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: سوبر ماركت'**
+  String get expensesNoteHint;
+
+  /// No description provided for @expensesDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get expensesDateLabel;
+
+  /// No description provided for @expensesIncomeTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل الشهر'**
+  String get expensesIncomeTotal;
+
+  /// No description provided for @expensesExpenseTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف الشهر'**
+  String get expensesExpenseTotal;
+
+  /// No description provided for @expensesNetTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي'**
+  String get expensesNetTotal;
+
+  /// No description provided for @expensesBudgetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية الشهرية'**
+  String get expensesBudgetLabel;
+
+  /// No description provided for @expensesBudgetSet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين الميزانية'**
+  String get expensesBudgetSet;
+
+  /// No description provided for @expensesBudgetNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا ميزانية شهرية بعد'**
+  String get expensesBudgetNone;
+
+  /// No description provided for @expensesBudgetRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقّى {amount} من الميزانية'**
+  String expensesBudgetRemaining(String amount);
+
+  /// No description provided for @expensesBudgetOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاوزت الميزانية بمقدار {amount}'**
+  String expensesBudgetOver(String amount);
+
+  /// No description provided for @expensesBudgetSemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف الشهر {spent} من ميزانية {budget}'**
+  String expensesBudgetSemantic(String spent, String budget);
+
+  /// No description provided for @expensesByCategoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروف حسب الفئة'**
+  String get expensesByCategoryTitle;
+
+  /// No description provided for @expensesEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا قيود هذا الشهر'**
+  String get expensesEmptyTitle;
+
+  /// No description provided for @expensesEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أول مصروف أو دخل بزر «قيد جديد»، وستظهر ملخصات الشهر هنا.'**
+  String get expensesEmptyBody;
+
+  /// No description provided for @expensesSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في الملاحظات والفئات'**
+  String get expensesSearchHint;
+
+  /// No description provided for @expensesSearchEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا قيود تطابق بحثك.'**
+  String get expensesSearchEmpty;
+
+  /// No description provided for @expensesPrevMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر السابق'**
+  String get expensesPrevMonth;
+
+  /// No description provided for @expensesNextMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر التالي'**
+  String get expensesNextMonth;
+
+  /// No description provided for @expensesCurrencyLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز العملة'**
+  String get expensesCurrencyLabel;
+
+  /// No description provided for @expensesCurrencyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: ج.م أو EGP'**
+  String get expensesCurrencyHint;
+
+  /// No description provided for @expensesCurrencyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملة واحدة لكل القيود. تغيير الرمز لا يحوّل المبالغ ولا يعيد تقييمها.'**
+  String get expensesCurrencyNote;
+
+  /// No description provided for @expensesBackupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدخال المصروفات في النسخة المشفّرة'**
+  String get expensesBackupTitle;
+
+  /// No description provided for @expensesBackupSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات مالية مستبعدة افتراضيًا. إن فعّلته، تدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.'**
+  String get expensesBackupSubtitle;
+
+  /// No description provided for @expensesRemindTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير نهاية الشهر'**
+  String get expensesRemindTitle;
+
+  /// No description provided for @expensesRemindSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه عام آخر يوم من الشهر لمراجعة مصروفاتك، بلا أي مبلغ في نصه.'**
+  String get expensesRemindSubtitle;
+
+  /// No description provided for @expensesZakatButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح رصيد نقدي للزكاة'**
+  String get expensesZakatButton;
+
+  /// No description provided for @expensesZakatConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح حاسبة الزكاة بهذا الرصيد؟'**
+  String get expensesZakatConfirmTitle;
+
+  /// No description provided for @expensesZakatConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي كل قيودك المسجّلة {amount}. سيُكتب في خانة النقد بالحاسبة لتعدّله أو تؤكّده بنفسك؛ لا يُحفظ ولا يُرسل لأي مكان.'**
+  String expensesZakatConfirmBody(String amount);
+
+  /// No description provided for @expensesZakatConfirmAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الحاسبة'**
+  String get expensesZakatConfirmAction;
+
+  /// No description provided for @expensesZakatNoBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي قيودك ليس موجبًا، فلا رصيد يُقترح للزكاة.'**
+  String get expensesZakatNoBalance;
+
+  /// No description provided for @expensesHonestNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا ربط بنكي ولا أسعار صرف: قيود تكتبها بنفسك وتبقى على جهازك.'**
+  String get expensesHonestNote;
+
+  /// No description provided for @notifExpensesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة مصروفات الشهر'**
+  String get notifExpensesTitle;
+
+  /// No description provided for @notifExpensesBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر يوم من الشهر: راجع مصروفاتك وميزانيتك في «مصروفاتي».'**
+  String get notifExpensesBody;
 }
 
 class _AppLocalizationsDelegate

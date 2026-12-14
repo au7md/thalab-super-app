@@ -11242,208 +11242,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ringtoneMakeFromTrimmer => 'اجعله نغمة';
 
   @override
-  String get moreToolPracticeStudioTitle => 'استوديو التدريب';
-
-  @override
-  String get moreToolPracticeStudioSubtitle =>
-      'كرّر مقطع A–B بسرعة أبطأ ومترونوم';
-
-  @override
-  String get moreToolTranscriptDeskTitle => 'مكتب التفريغ اليدوي';
-
-  @override
-  String get moreToolTranscriptDeskSubtitle =>
-      'فرّغ بيدك بأختام زمنية وصدّر نصًا أو SRT';
-
-  @override
-  String get practiceTitle => 'استوديو التدريب';
-
-  @override
-  String get practiceEntrySub => 'تكرار A–B وإبطاء ومترونوم للتعلم والحفظ';
-
-  @override
-  String get practiceHonest =>
-      'السرعة من مشغّل التطبيق نفسه، والمترونوم نبضة مولّدة على جهازك — بلا ملفات صوت وبلا شبكة.';
-
-  @override
-  String get practicePickTrack => 'اختر مقطعًا للتدريب';
-
-  @override
-  String get practiceChangeTrack => 'تغيير المقطع';
-
-  @override
-  String get practiceSetA => 'تعيين A هنا';
-
-  @override
-  String get practiceSetB => 'تعيين B هنا';
-
-  @override
-  String get practiceLoop => 'تكرار A–B';
-
-  @override
-  String get practiceSpeed => 'السرعة';
-
-  @override
-  String get practiceMetronome => 'المترونوم';
-
-  @override
-  String practiceBpm(int bpm) {
-    return '$bpm نبضة/دقيقة';
-  }
-
-  @override
-  String get practiceMetronomeStart => 'تشغيل المترونوم';
-
-  @override
-  String get practiceMetronomeStop => 'إيقاف المترونوم';
-
-  @override
-  String get practiceSaveSegment => 'حفظ مقطع التدريب';
-
-  @override
-  String get practiceSegmentName => 'اسم مقطع التدريب';
-
-  @override
-  String get practiceSegmentNameHint => 'مثال: المقطع الصعب، آية الحفظ…';
-
-  @override
-  String get practiceSaved => 'حُفظ مقطع التدريب';
-
-  @override
-  String get practiceInvalidRange => 'عيّن A قبل B داخل المقطع أولًا';
-
-  @override
-  String get practiceSegmentsTitle => 'مقاطع تدريبي';
-
-  @override
-  String get practiceSegmentsEmpty =>
-      'لا مقاطع محفوظة بعد — عيّن A وB واحفظ أول مقطع';
-
-  @override
-  String practicePlaySegment(String name) {
-    return 'تشغيل مقطع التدريب $name';
-  }
-
-  @override
-  String practiceDeleteSegment(String name) {
-    return 'حذف مقطع التدريب $name';
-  }
-
-  @override
-  String get practiceTrackMissing => 'ملف هذا المقطع غير موجود على هذا الجهاز';
-
-  @override
-  String practiceRange(String start, String end) {
-    return '$start ← $end';
-  }
-
-  @override
-  String get practiceChaptersTitle => 'من فصول التسجيل';
-
-  @override
-  String get practiceChapterHint => 'نقر فصل يجعله A والفصل التالي B';
-
-  @override
-  String practicePosition(String position, String duration) {
-    return 'الموضع $position من $duration';
-  }
-
-  @override
-  String get transcriptTitle => 'مكتب التفريغ اليدوي';
-
-  @override
-  String get transcriptEntrySub =>
-      'تفريغ بيدك: أختام زمنية وتصدير وبطاقات مراجعة';
-
-  @override
-  String get transcriptHonest =>
-      'تفريغ بيدك صراحة — لا تفريغ تلقائي في التطبيق. شغّل ببطء، واكتب، واختم بضغطة.';
-
-  @override
-  String get transcriptPickTrack => 'اختر تسجيلًا أو درسًا لتفريغه';
-
-  @override
-  String get transcriptChangeTrack => 'تغيير المقطع';
-
-  @override
-  String get transcriptAddLine => 'إضافة سطر عند الموضع الحالي';
-
-  @override
-  String get transcriptLineHint => 'اكتب ما تسمعه الآن…';
-
-  @override
-  String get transcriptLinesEmpty =>
-      'لا أسطر بعد — شغّل المقطع واكتب أول سطر بختمه الزمني';
-
-  @override
-  String get transcriptExportSrt => 'مشاركة SRT';
-
-  @override
-  String get transcriptExportText => 'مشاركة نص';
-
-  @override
-  String get transcriptCopy => 'نسخ التفريغ';
-
-  @override
-  String get transcriptCopied => 'نُسخ التفريغ';
-
-  @override
-  String get transcriptToFlashcards => 'تحويل الأسطر لبطاقات مراجعة';
-
-  @override
-  String transcriptFlashcardsAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'أُضيفت $count بطاقة مراجعة',
-      many: 'أُضيفت $count بطاقة مراجعة',
-      few: 'أُضيفت $count بطاقات مراجعة',
-      two: 'أُضيفت بطاقتا مراجعة',
-      one: 'أُضيفت بطاقة مراجعة واحدة',
-      zero: 'لا بطاقات جديدة — موجودة أصلًا',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String transcriptEditLine(String time) {
-    return 'تعديل سطر $time';
-  }
-
-  @override
-  String transcriptDeleteLine(String time) {
-    return 'حذف سطر $time';
-  }
-
-  @override
-  String transcriptSeekLine(String time) {
-    return 'القفز إلى $time وتشغيله';
-  }
-
-  @override
-  String transcriptCardFront(String title, String time) {
-    return '$title عند $time — ماذا قيل؟';
-  }
-
-  @override
-  String get transcriptSaved => 'حُفظ السطر';
-
-  @override
-  String get recorderStartRecording => 'بدء التسجيل';
-
-  @override
-  String get recorderStopAndSave => 'إيقاف التسجيل وحفظه';
-
-  @override
-  String get recorderChapterDeleteHint => 'ضغط مطوّل لحذف الفصل';
-
-  @override
-  String get musicLoadingLibrary => 'جارٍ تحميل مكتبتك…';
-
-  @override
-  String get recorderLoading => 'جارٍ تحميل تسجيلاتك…';
-
-  @override
   String get moreToolDashboardTitle => 'لوحتي';
 
   @override
@@ -11550,4 +11348,292 @@ class AppLocalizationsAr extends AppLocalizations {
   String dashboardTileSemantics(String title, String value) {
     return '$title: $value';
   }
+
+  @override
+  String get privateAlbumTitle => 'ألبومي الخاص';
+
+  @override
+  String get privateAlbumLockedTitle => 'ألبومك الخاص مقفل';
+
+  @override
+  String get privateAlbumLockedBody =>
+      'ما أخفيته لا يظهر في شبكة المعرض ولا بحثه ولا المفضلة داخل الثعلب. افتحه ببصمة جهازك أو رمزه. تنبيه صادق: هذا إخفاء داخل الثعلب فقط وليس تشفيرًا — الملفات تبقى في تخزين الجهاز وتظهر في تطبيقات أخرى.';
+
+  @override
+  String get privateAlbumUnlock => 'فتح ببصمة الجهاز أو رمزه';
+
+  @override
+  String get privateAlbumUnlockFailed =>
+      'لم تتم المصادقة، وبقي الألبوم مقفلًا.';
+
+  @override
+  String get privateAlbumGateUnavailable =>
+      'لا توجد بصمة ولا رمز قفل على هذا الجهاز، فلا يمكن حماية الألبوم الخاص. فعّل قفل شاشة من إعدادات الجهاز أولًا.';
+
+  @override
+  String get privateAlbumAuthReason => 'افتح ألبومك الخاص';
+
+  @override
+  String get privateAlbumHideAction => 'إخفاء في ألبومي الخاص';
+
+  @override
+  String get privateAlbumUnhideAction => 'إظهار من ألبومي الخاص';
+
+  @override
+  String get privateAlbumHideConfirmTitle => 'إخفاء في ألبومك الخاص؟';
+
+  @override
+  String get privateAlbumHideConfirmBody =>
+      'ستختفي العناصر المحددة من شبكة المعرض وبحثه والمفضلة داخل الثعلب، وتجدها في «ألبومي الخاص» بعد بصمة جهازك أو رمزه. هذا إخفاء داخل الثعلب فقط وليس تشفيرًا: الملفات تبقى على الجهاز وتظهر في تطبيقات أخرى.';
+
+  @override
+  String privateAlbumHiddenCount(int count) {
+    return 'أُخفي $count عنصر في ألبومك الخاص';
+  }
+
+  @override
+  String privateAlbumUnhiddenCount(int count) {
+    return 'أُظهر $count عنصر من ألبومك الخاص';
+  }
+
+  @override
+  String get privateAlbumHideAlbum => 'إخفاء هذا الألبوم كاملًا';
+
+  @override
+  String privateAlbumAlbumHidden(String name) {
+    return 'أُخفي ألبوم «$name» كاملًا';
+  }
+
+  @override
+  String get privateAlbumHiddenAlbumsTitle => 'ألبومات مخفية كاملة';
+
+  @override
+  String get privateAlbumUnhideAlbum => 'إظهار الألبوم';
+
+  @override
+  String privateAlbumAlbumUnhidden(String name) {
+    return 'أُظهر ألبوم «$name»';
+  }
+
+  @override
+  String get privateAlbumStillHiddenByAlbum =>
+      'بعض العناصر ما تزال مخفية لأن ألبومها مخفي كاملًا؛ أظهر الألبوم من قسم الألبومات المخفية.';
+
+  @override
+  String get privateAlbumEmptyTitle => 'لا شيء مخفي بعد';
+
+  @override
+  String get privateAlbumEmptyBody =>
+      'حدّد صورًا أو فيديوهات في المعرض واختر «إخفاء في ألبومي الخاص»، أو أخفِ ألبومًا كاملًا بالضغط المطوّل عليه.';
+
+  @override
+  String get privateAlbumHonestNote =>
+      'الإخفاء داخل الثعلب فقط وليس تشفيرًا: الملفات تبقى في تخزين الجهاز وتظهر في تطبيقات أخرى. قائمة الإخفاء لا تدخل أي نسخة احتياطية.';
+
+  @override
+  String get privateAlbumLockNow => 'قفل الآن';
+
+  @override
+  String get moreToolPrivateAlbumTitle => 'ألبومي الخاص';
+
+  @override
+  String get moreToolPrivateAlbumSubtitle =>
+      'صور مخفية من المعرض خلف بصمة جهازك';
+
+  @override
+  String get moreToolExpensesTitle => 'مصروفاتي';
+
+  @override
+  String get moreToolExpensesSubtitle =>
+      'مصروفات ودخل وميزانية شهرية على جهازك';
+
+  @override
+  String get expensesTitle => 'مصروفاتي';
+
+  @override
+  String get expensesAdd => 'قيد جديد';
+
+  @override
+  String get expensesEdit => 'تعديل القيد';
+
+  @override
+  String get expensesDeleteConfirmTitle => 'حذف هذا القيد؟';
+
+  @override
+  String get expensesDeleteConfirmBody => 'سيُحذف القيد نهائيًا من جهازك.';
+
+  @override
+  String get expensesKindExpense => 'مصروف';
+
+  @override
+  String get expensesKindIncome => 'دخل';
+
+  @override
+  String get expensesAmountLabel => 'المبلغ';
+
+  @override
+  String get expensesAmountHint => 'مثال: 150.50';
+
+  @override
+  String get expensesAmountInvalid =>
+      'أدخل مبلغًا موجبًا بخانتين عشريتين على الأكثر.';
+
+  @override
+  String get expensesCategoryLabel => 'الفئة';
+
+  @override
+  String get expensesCatFood => 'طعام وشراب';
+
+  @override
+  String get expensesCatTransport => 'مواصلات';
+
+  @override
+  String get expensesCatHome => 'البيت';
+
+  @override
+  String get expensesCatBills => 'فواتير وخدمات';
+
+  @override
+  String get expensesCatHealth => 'صحة';
+
+  @override
+  String get expensesCatEducation => 'تعليم';
+
+  @override
+  String get expensesCatFamily => 'العائلة';
+
+  @override
+  String get expensesCatCharity => 'صدقة وزكاة';
+
+  @override
+  String get expensesCatShopping => 'تسوّق';
+
+  @override
+  String get expensesCatSalary => 'راتب';
+
+  @override
+  String get expensesCatBusiness => 'عمل وتجارة';
+
+  @override
+  String get expensesCatGift => 'هدية';
+
+  @override
+  String get expensesCatOther => 'أخرى';
+
+  @override
+  String get expensesNoteLabel => 'ملاحظة (اختيارية)';
+
+  @override
+  String get expensesNoteHint => 'مثال: سوبر ماركت';
+
+  @override
+  String get expensesDateLabel => 'التاريخ';
+
+  @override
+  String get expensesIncomeTotal => 'دخل الشهر';
+
+  @override
+  String get expensesExpenseTotal => 'مصروف الشهر';
+
+  @override
+  String get expensesNetTotal => 'الصافي';
+
+  @override
+  String get expensesBudgetLabel => 'الميزانية الشهرية';
+
+  @override
+  String get expensesBudgetSet => 'تعيين الميزانية';
+
+  @override
+  String get expensesBudgetNone => 'بلا ميزانية شهرية بعد';
+
+  @override
+  String expensesBudgetRemaining(String amount) {
+    return 'تبقّى $amount من الميزانية';
+  }
+
+  @override
+  String expensesBudgetOver(String amount) {
+    return 'تجاوزت الميزانية بمقدار $amount';
+  }
+
+  @override
+  String expensesBudgetSemantic(String spent, String budget) {
+    return 'مصروف الشهر $spent من ميزانية $budget';
+  }
+
+  @override
+  String get expensesByCategoryTitle => 'المصروف حسب الفئة';
+
+  @override
+  String get expensesEmptyTitle => 'لا قيود هذا الشهر';
+
+  @override
+  String get expensesEmptyBody =>
+      'أضف أول مصروف أو دخل بزر «قيد جديد»، وستظهر ملخصات الشهر هنا.';
+
+  @override
+  String get expensesSearchHint => 'ابحث في الملاحظات والفئات';
+
+  @override
+  String get expensesSearchEmpty => 'لا قيود تطابق بحثك.';
+
+  @override
+  String get expensesPrevMonth => 'الشهر السابق';
+
+  @override
+  String get expensesNextMonth => 'الشهر التالي';
+
+  @override
+  String get expensesCurrencyLabel => 'رمز العملة';
+
+  @override
+  String get expensesCurrencyHint => 'مثال: ج.م أو EGP';
+
+  @override
+  String get expensesCurrencyNote =>
+      'عملة واحدة لكل القيود. تغيير الرمز لا يحوّل المبالغ ولا يعيد تقييمها.';
+
+  @override
+  String get expensesBackupTitle => 'إدخال المصروفات في النسخة المشفّرة';
+
+  @override
+  String get expensesBackupSubtitle =>
+      'بيانات مالية مستبعدة افتراضيًا. إن فعّلته، تدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.';
+
+  @override
+  String get expensesRemindTitle => 'تذكير نهاية الشهر';
+
+  @override
+  String get expensesRemindSubtitle =>
+      'تنبيه عام آخر يوم من الشهر لمراجعة مصروفاتك، بلا أي مبلغ في نصه.';
+
+  @override
+  String get expensesZakatButton => 'اقتراح رصيد نقدي للزكاة';
+
+  @override
+  String get expensesZakatConfirmTitle => 'فتح حاسبة الزكاة بهذا الرصيد؟';
+
+  @override
+  String expensesZakatConfirmBody(String amount) {
+    return 'صافي كل قيودك المسجّلة $amount. سيُكتب في خانة النقد بالحاسبة لتعدّله أو تؤكّده بنفسك؛ لا يُحفظ ولا يُرسل لأي مكان.';
+  }
+
+  @override
+  String get expensesZakatConfirmAction => 'فتح الحاسبة';
+
+  @override
+  String get expensesZakatNoBalance =>
+      'صافي قيودك ليس موجبًا، فلا رصيد يُقترح للزكاة.';
+
+  @override
+  String get expensesHonestNote =>
+      'لا ربط بنكي ولا أسعار صرف: قيود تكتبها بنفسك وتبقى على جهازك.';
+
+  @override
+  String get notifExpensesTitle => 'مراجعة مصروفات الشهر';
+
+  @override
+  String get notifExpensesBody =>
+      'آخر يوم من الشهر: راجع مصروفاتك وميزانيتك في «مصروفاتي».';
 }

@@ -12,6 +12,7 @@ import 'adhan_sounds.dart';
 import 'locale_controller.dart';
 import 'dua_journal.dart';
 import 'hijri_personal.dart';
+import 'expenses.dart';
 import 'medications.dart';
 import 'prayer_journal.dart';
 import 'prayer_calc.dart';
@@ -877,6 +878,23 @@ class RafiqNotificationsService {
         channelId: 'rafiq_azkar_$_cv',
         channelName: _l10n.notifChannelAzkarName,
         channelDescription: _l10n.notifChannelAzkarDesc,
+      );
+    }
+
+    // تذكير «مصروفاتي» (Mo1) نهاية الشهر: اختياري، نص عام لا
+    // يحمل أي مبلغ أو قيد، على قناة المناسبات نفسها.
+    var expensesId = 2600; // بعد نطاق الأدوية (2000+240)
+    for (final at in expensesMonthEndReminderPlan(
+      enabled: prefs.getBool(ExpensesStore.remindMonthEndKey) ?? false,
+      now: now,
+    )) {
+      await _schedule(
+        id: expensesId++,
+        title: _l10n.notifExpensesTitle,
+        body: _l10n.notifExpensesBody,
+        when: _toTz(at),
+        channelId: 'rafiq_events_$_cv',
+        channelName: _l10n.notifChannelEventsName,
       );
     }
 

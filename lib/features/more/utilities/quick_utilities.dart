@@ -51,10 +51,16 @@ class QuickUtilitiesSheet {
         const _TextAnalyzerBody(),
       );
 
-  static void showZakatCalculator(BuildContext context) => present(
+  /// [initialCashText] رصيد نقدي مقترح من «مصروفاتي» بعد تأكيد
+  /// صريح من المستخدم كل مرة؛ يُكتب في خانة النقد ليعدّله بنفسه.
+  static void showZakatCalculator(
+    BuildContext context, {
+    String? initialCashText,
+  }) =>
+      present(
         context,
         AppLocalizations.of(context).zakatTitle,
-        const _ZakatCalculatorBody(),
+        _ZakatCalculatorBody(initialCashText: initialCashText),
       );
 
   static void showPercentCalculator(BuildContext context) => present(

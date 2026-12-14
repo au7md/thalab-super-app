@@ -31,6 +31,7 @@ import 'gallery_compare.dart';
 import 'gallery_compare_screen.dart';
 import 'gallery_dupes.dart';
 import 'gallery_organize.dart';
+import 'gallery_private_album.dart';
 import 'gallery_smart_album_sheet.dart';
 import 'gallery_smart_albums.dart';
 import 'media_file_info.dart';
@@ -39,21 +40,24 @@ import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
 import 'photo_stories_screen.dart';
 
-// تقسيم مرحلة 4 دفعة 2: حالات فارغة/إذن + ألبومات عادية وذكية +
-// شبكة الوسائط ورأس الشريط المثبّت وشريحة الإحصاء — نقل حرفي بلا
-// تغيير سلوك (part من نفس المكتبة، فالخصوصيات كما هي).
-part 'gallery_screen_sections.dart';
-
 class GalleryScreen extends StatefulWidget {
   final int
-      initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة
-  const GalleryScreen({super.key, this.initialCategoryIndex = 0});
+      initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة, 12: ألبومي الخاص
+
+  /// حقن للاختبار: بديل مصادقة بوابة «ألبومي الخاص» الحقيقية.
+  final Future<bool> Function()? privateAuthOverride;
+  const GalleryScreen({
+    super.key,
+    this.initialCategoryIndex = 0,
+    this.privateAuthOverride,
+  });
 
   @override
   State<GalleryScreen> createState() => _GalleryScreenState();
 }
 
-class _GalleryScreenState extends State<GalleryScreen> {
+class _GalleryScreenState extends State<GalleryScreen>
+    with WidgetsBindingObserver {
   static const int _pageSize = 240;
   static const String _favKey = 'gallery_favorite_ids';
 
@@ -100,6 +104,26 @@ class _GalleryScreenState extends State<GalleryScreen> {
   SmartAlbums _smartAlbums = SmartAlbums.empty;
   String? _selectedSmartAlbumId;
 
+  // «ألبومي الخاص» (G5): إخفاء داخل التطبيق خلف بوابة بصمة/رمز
+  // جهاز، لا تشفير — القرار والصدق في gallery_private_album.dart.
+  // المخفي يخرج من كل عرض عام (شبكة/بحث/مفضلة/وسوم/ذكريات/
+  // مكررات/ألبومات ذكية/أغلفة) ولا يظهر إلا في فئته بعد الفتح،
+  // ويُقفل عند مغادرة الفئة أو خروج التطبيق للخلفية.
+  PrivateAlbumData _private = PrivateAlbumData.empty;
+  Set<String> _privateAlbumMembers = {};
+  List<AssetEntity> _privateAssets = [];
+  Map<String, String> _privateAlbumNames = {};
+  bool _privateUnlocked = false;
+  bool _privateAuthBusy = false;
+
+  bool get _inPrivateCategory => _selectedCategory == 12;
+  Set<String> get _hiddenIds => {..._private.assetIds, ..._privateAlbumMembers};
+  bool _isHidden(String id) => isPrivateHidden(
+        id,
+        assetIds: _private.assetIds,
+        albumMemberIds: _privateAlbumMembers,
+      );
+
   // البحث
   bool _searching = false;
   String _query = '';
@@ -137,11 +161,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
       _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
   // عدد الفئات ثابت (0-6 أساسية، 7-10 وسوم/ذكريات/مكررات/ذكية،
-  // 11 قصصي G3 تفتح شاشتها ولا تفلتر الشبكة)؛ أسماؤها من ARB.
-  static const int _categoryCount = 12;
-  // getter لا static final: لونا التمييز يتبعان اختيار المستخدم
-  // الحالي بدل تجميد أول قيمة قُرئت.
-  static List<Color> get _categoryColors => [
+  // 11 قصصي G3 تفتح شاشتها ولا تفلتر الشبكة، 12 ألبومي الخاص G5
+  // المقفل ببوابة الجهاز)؛ أسماؤها من ARB.
+  static const int _categoryCount = 13;
+  static final List<Color> _categoryColors = [
     ThalabTheme.foxOrange,
     Color(0xFF1E7E6C),
     Color(0xFF7C3AED),
@@ -154,6 +177,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     Color(0xFF475569),
     Color(0xFF7C3AED),
     Color(0xFFDB2777),
+    Color(0xFF475569),
   ];
   static const List<IconData> _categoryIcons = [
     Icons.apps_rounded,
@@ -168,6 +192,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     Icons.content_copy_rounded,
     Icons.auto_awesome_rounded,
     Icons.slideshow_rounded,
+    Icons.lock_rounded,
   ];
 
   String _categoryLabel(AppLocalizations l10n, int idx) => switch (idx) {
@@ -182,6 +207,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         9 => l10n.galleryDuplicatesCategory,
         10 => l10n.gallerySmartCategory,
         11 => l10n.storiesTitle,
+        12 => l10n.privateAlbumTitle,
         _ => l10n.commonAll,
       };
 
@@ -193,6 +219,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     _selectedCategory =
         widget.initialCategoryIndex.clamp(0, _categoryCount - 1);
     _scroll.addListener(_onScroll);
+    WidgetsBinding.instance.addObserver(this);
     _loadAssets();
     // أي تغيير في وسائط الجهاز (تصوير/حذف/حفظ من التطبيق) يحدّث المعرض بصمت
     PhotoManager.addChangeCallback(_onMediaChanged);
@@ -202,8 +229,27 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   @override
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // خروج التطبيق للخلفية يقفل «ألبومي الخاص» فورًا: العودة
+    // تحتاج بصمة/رمزًا من جديد، فلا يبقى مفتوحًا لمن يمسك الهاتف.
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      if (_privateUnlocked && mounted) {
+        setState(() {
+          _privateUnlocked = false;
+          _isSelectionMode = false;
+          _selected.clear();
+        });
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _disposed = true;
+    WidgetsBinding.instance.removeObserver(this);
     _verifyToken++; // إلغاء أي تحقق جارٍ عند إغلاق الشاشة
     _changeDebounce?.cancel();
     PhotoManager.removeChangeCallback(_onMediaChanged);
@@ -263,6 +309,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     final savedTags = GalleryTags.decode(prefs.getString(galleryTagsPrefsKey));
     final savedSmartAlbums =
         SmartAlbums.decode(prefs.getString(gallerySmartAlbumsPrefsKey));
+    final savedPrivate = PrivateAlbumStore.decode(
+      prefs.getStringList(PrivateAlbumStore.assetIdsKey),
+      prefs.getStringList(PrivateAlbumStore.albumIdsKey),
+    );
     final savedCols =
         (prefs.getInt('gallery_grid_cols') ?? 3).clamp(2, 6).toInt();
     final savedSortIdx = prefs.getInt('gallery_sort_type') ?? 0;
@@ -280,6 +330,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         _favoriteIds = savedFavs;
         _tags = savedTags;
         _smartAlbums = savedSmartAlbums;
+        _private = savedPrivate;
         _gridColumns = savedCols;
         _sortType = GallerySort
             .values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
@@ -347,6 +398,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         _favoriteIds = savedFavs;
         _tags = savedTags;
         _smartAlbums = savedSmartAlbums;
+        _private = savedPrivate;
         _gridColumns = savedCols;
         _sortType = GallerySort
             .values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
@@ -362,14 +414,42 @@ class _GalleryScreenState extends State<GalleryScreen> {
         _isLoading = false;
       });
 
+      // عضوية الألبومات المخفية كاملة تُحسب الآن فتشمل ما أُضيف
+      // إليها بعد إخفائها؛ والألبوم المخفي نفسه لا يظهر في القائمة.
+      final privateMembers = <String>{};
+      final privateNames = <String, String>{};
+      for (final path in paths) {
+        if (!savedPrivate.albumIds.contains(path.id) || path.isAll) {
+          continue;
+        }
+        privateNames[path.id] = path.name;
+        try {
+          final count = await path.assetCountAsync;
+          if (count > 0) {
+            final members =
+                await path.getAssetListRange(start: 0, end: count);
+            privateMembers.addAll(members.map((a) => a.id));
+          }
+        } catch (e) {
+          debugPrint('private album members: $e');
+        }
+      }
+      final hiddenNow = {...savedPrivate.assetIds, ...privateMembers};
+
       // الألبومات: عدد + غلاف مرة واحدة (بدل FutureBuilder يتكرر مع كل إعادة بناء)
+      // الغلاف أول عنصر غير مخفي: غلاف مخفي كان سيسرّب صورته.
       final metas = <AlbumMeta>[];
       for (final p in paths) {
+        if (savedPrivate.albumIds.contains(p.id) && !p.isAll) continue;
         try {
           final c = await p.assetCountAsync;
           if (c == 0) continue;
-          final first = await p.getAssetListRange(start: 0, end: 1);
-          metas.add(AlbumMeta(p, c, first.isEmpty ? null : first.first));
+          final first = await p.getAssetListRange(
+            start: 0,
+            end: math.min(c, hiddenNow.isEmpty ? 1 : 30),
+          );
+          final cover = first.where((a) => !hiddenNow.contains(a.id));
+          metas.add(AlbumMeta(p, c, cover.isEmpty ? null : cover.first));
         } catch (e) {
           debugPrint('album meta: $e');
         }
@@ -381,6 +461,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
       if (!mounted) return;
       setState(() {
+        _privateAlbumMembers = privateMembers;
+        _privateAlbumNames = privateNames;
         _albums = metas;
         if (_selectedAlbum != null) {
           final still =
@@ -394,7 +476,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
       }
       if (_selectedAlbum != null) await _reloadAlbum(silent: true);
       await _loadFavAssets();
-      if (_selectedCategory >= 7) _loadEverything();
+      await _loadPrivateAssets();
+      // «ألبومي الخاص» يُحلّ بمعرّفاته فقط؛ تحميل المكتبة كلها
+      // عنده بلا حاجة ويوسّع ما في الذاكرة بلا داعٍ.
+      if (_selectedCategory >= 7 && !_inPrivateCategory) {
+        _loadEverything();
+      }
     } catch (e) {
       debugPrint('gallery load failed: $e');
       if (mounted) setState(() => _isLoading = false);
@@ -499,6 +586,187 @@ class _GalleryScreenState extends State<GalleryScreen> {
     await prefs.setStringList(_favKey, _favoriteIds.toList());
   }
 
+  // ───────────────────────── ألبومي الخاص (G5) ─────────────────────────
+
+  /// حلّ عناصر الألبوم الخاص بمعرّفاتها (فردي + عضوية ألبومات
+  /// مخفية) وتنقية معرّفات ملفات حُذفت من الجهاز من القائمة
+  /// الفردية، كتنقية المفضلة. لا تُعرض النتيجة إلا بعد الفتح.
+  Future<void> _loadPrivateAssets() async {
+    final ids = _hiddenIds.toList();
+    if (ids.isEmpty) {
+      if (mounted) setState(() => _privateAssets = []);
+      return;
+    }
+    final byId = {for (final a in _allAssets) a.id: a};
+    final out = <AssetEntity>[];
+    final missingIndividual = <String>[];
+    for (final id in ids) {
+      final a = byId[id];
+      if (a != null) {
+        out.add(a);
+        continue;
+      }
+      try {
+        final fetched = await AssetEntity.fromId(id);
+        if (fetched != null) {
+          out.add(fetched);
+        } else if (_private.assetIds.contains(id)) {
+          missingIndividual.add(id);
+        }
+      } catch (_) {
+        if (_private.assetIds.contains(id)) missingIndividual.add(id);
+      }
+    }
+    out.sort((a, b) => b.createDateTime.compareTo(a.createDateTime));
+    if (!mounted) return;
+    if (missingIndividual.isNotEmpty) {
+      _private = _private.copyWith(
+        assetIds: {..._private.assetIds}..removeAll(missingIndividual),
+      );
+      await PrivateAlbumStore.save(_private);
+    }
+    if (mounted) setState(() => _privateAssets = out);
+  }
+
+  Future<void> _unlockPrivate() async {
+    if (_privateAuthBusy) return;
+    final l10n = AppLocalizations.of(context);
+    _privateAuthBusy = true;
+    final available = widget.privateAuthOverride != null ||
+        await privateAlbumGateAvailable();
+    if (!available) {
+      _privateAuthBusy = false;
+      if (mounted) _snack(l10n.privateAlbumGateUnavailable);
+      return;
+    }
+    final ok = await authenticatePrivateAlbum(
+      reason: l10n.privateAlbumAuthReason,
+      override: widget.privateAuthOverride,
+    );
+    _privateAuthBusy = false;
+    if (!mounted) return;
+    if (ok) {
+      Haptics.selectionClick();
+      setState(() => _privateUnlocked = true);
+      await _loadPrivateAssets();
+    } else {
+      _snack(l10n.privateAlbumUnlockFailed);
+    }
+  }
+
+  void _lockPrivate() {
+    setState(() {
+      _privateUnlocked = false;
+      _isSelectionMode = false;
+      _selected.clear();
+    });
+    Haptics.selectionClick();
+  }
+
+  /// بوابة قبل أي إخفاء: بلا بصمة/رمز جهاز لا إخفاء، حتى لا
+  /// يُحبس ما أُخفي بلا وسيلة فتح.
+  Future<bool> _privateGateReady() async {
+    if (widget.privateAuthOverride != null) return true;
+    if (await privateAlbumGateAvailable()) return true;
+    if (mounted) {
+      _snack(AppLocalizations.of(context).privateAlbumGateUnavailable);
+    }
+    return false;
+  }
+
+  Future<bool> _confirmHide(String actionLabel) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.privateAlbumHideConfirmTitle),
+        content: Text(l10n.privateAlbumHideConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(actionLabel),
+          ),
+        ],
+      ),
+    );
+    return ok == true && mounted;
+  }
+
+  Future<void> _hideSelected() async {
+    if (_selected.isEmpty) return;
+    if (!await _privateGateReady() || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    if (!await _confirmHide(l10n.privateAlbumHideAction)) return;
+    final ids = _selected.keys.toSet();
+    _private = _private.copyWith(assetIds: {..._private.assetIds, ...ids});
+    await PrivateAlbumStore.save(_private);
+    if (!mounted) return;
+    setState(() {
+      _isSelectionMode = false;
+      _selected.clear();
+    });
+    await _loadPrivateAssets();
+    if (mounted) _snack(l10n.privateAlbumHiddenCount(ids.length));
+  }
+
+  Future<void> _unhideSelected() async {
+    if (_selected.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    final ids = _selected.keys.toSet();
+    _private = _private.copyWith(
+      assetIds: {..._private.assetIds}..removeAll(ids),
+    );
+    await PrivateAlbumStore.save(_private);
+    if (!mounted) return;
+    final stillHidden = ids.where(_privateAlbumMembers.contains).length;
+    setState(() {
+      _isSelectionMode = false;
+      _selected.clear();
+    });
+    await _loadPrivateAssets();
+    if (!mounted) return;
+    _snack(stillHidden > 0
+        ? l10n.privateAlbumStillHiddenByAlbum
+        : l10n.privateAlbumUnhiddenCount(ids.length));
+  }
+
+  Future<void> _hideAlbum(AlbumMeta meta) async {
+    if (meta.path.isAll) return;
+    if (!await _privateGateReady() || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    if (!await _confirmHide(l10n.privateAlbumHideAlbum)) return;
+    _private = _private.copyWith(
+      albumIds: {..._private.albumIds, meta.path.id},
+    );
+    await PrivateAlbumStore.save(_private);
+    if (!mounted) return;
+    setState(() {
+      _selectedAlbum = null;
+      _isSelectionMode = false;
+      _selected.clear();
+    });
+    await _loadAssets(silent: true);
+    if (mounted) {
+      _snack(l10n.privateAlbumAlbumHidden(galleryAlbumTitle(l10n, meta)));
+    }
+  }
+
+  Future<void> _unhideAlbum(String albumId) async {
+    final l10n = AppLocalizations.of(context);
+    final name = _privateAlbumNames[albumId] ?? '';
+    _private = _private.copyWith(
+      albumIds: {..._private.albumIds}..remove(albumId),
+    );
+    await PrivateAlbumStore.save(_private);
+    if (!mounted) return;
+    await _loadAssets(silent: true);
+    if (mounted) _snack(l10n.privateAlbumAlbumUnhidden(name));
+  }
+
   /// ترجمة أصل لبيانات وصفية بلا موقع/مسار (الخصوصية بالبناء).
   GalleryAssetMeta _assetMetaOf(AssetEntity a) => GalleryAssetMeta(
         id: a.id,
@@ -543,8 +811,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
             : (Platform.isIOS || Platform.isMacOS ? false : null),
       );
 
-  List<AssetEntity> _smartMembers(SmartAlbumRule rule) =>
-      smartAlbumMembers(rule, _allAssets, _smartMetaOf);
+  /// أعضاء الألبوم الذكي بلا المخفي: غلافه وعدده من هذه القائمة،
+  /// فدخول مخفي فيها كان سيسرّب صورته وعددًا يشمله.
+  List<AssetEntity> _smartMembers(SmartAlbumRule rule) => smartAlbumMembers(
+        rule,
+        _allAssets.where((a) => !_isHidden(a.id)).toList(),
+        _smartMetaOf,
+      );
 
   Future<void> _saveSmartAlbums() async {
     final prefs = await SharedPreferences.getInstance();
@@ -754,7 +1027,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   List<AssetEntity> get _displayedAssets {
     List<AssetEntity> base;
-    if (_inAlbumView) {
+    if (_inPrivateCategory) {
+      // «ألبومي الخاص» مقفلًا لا يعرض شيئًا أبدًا، ومفتوحًا يعرض
+      // المخفي وحده (بحثه داخل القسم بعد الفتح فقط).
+      base = _privateUnlocked
+          ? List<AssetEntity>.from(_privateAssets)
+          : <AssetEntity>[];
+    } else if (_inAlbumView) {
       base = List<AssetEntity>.from(_albumAssets);
     } else {
       switch (_selectedCategory) {
@@ -801,7 +1080,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
           // ترتيب المجموعات مقصود (الأكبر أولًا، وداخلها الأقدم أولًا)
           final byId = {for (final a in _allAssets) a.id: a};
           base = findGalleryDuplicates(
-            _allAssets.map(_assetMetaOf).toList(),
+            _allAssets
+                .where((a) => !_isHidden(a.id))
+                .map(_assetMetaOf)
+                .toList(),
           )
               .expand((g) => g.items)
               .map((m) => byId[m.id])
@@ -815,6 +1097,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
         default:
           base = List<AssetEntity>.from(_allAssets);
       }
+    }
+    // المخفي يخرج من كل عرض عام قبل البحث والترتيب والوسوم:
+    // شبكة وبحث ومفضلة ووسوم وذكريات ومكررات وألبومات ذكية
+    // وألبوم عادي — قرار واحد هنا يحكمها كلها.
+    if (!_inPrivateCategory && _hiddenIds.isNotEmpty) {
+      base = base.where((a) => !_isHidden(a.id)).toList();
     }
     // الذكريات/المكررات بلا بحث: ترتيبها المنسّق هو العرض نفسه،
     // وفرض ترتيب الشبكة كان يبعثر المجموعات والسنوات.
@@ -1004,14 +1292,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
             ],
             OutlinedButton.icon(
               onPressed: () => Navigator.pop(ctx, 'forever'),
-              icon: Icon(Icons.delete_forever_rounded,
-                  color: thalabDangerOnSurface(
-                      isDark: Theme.of(ctx).brightness == Brightness.dark)),
+              icon: const Icon(Icons.delete_forever_rounded,
+                  color: Colors.redAccent),
               label: Text(l10n.galleryTrashDeleteForever,
-                  style: TextStyle(
-                      color: thalabDangerOnSurface(
-                          isDark:
-                              Theme.of(ctx).brightness == Brightness.dark))),
+                  style: const TextStyle(color: Colors.redAccent)),
             ),
             Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -1218,7 +1502,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   void _startSearch() {
     setState(() => _searching = true);
-    _loadEverything();
+    // بحث «ألبومي الخاص» المفتوح داخل عناصره المحلولة فقط.
+    if (!_inPrivateCategory) _loadEverything();
   }
 
   void _stopSearch() {
@@ -1423,9 +1708,23 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 _allSelectedAreFav
                     ? Icons.favorite_border_rounded
                     : Icons.favorite_rounded,
-                color: thalabDangerOnSurface(isDark: _isDark)),
+                color: Colors.redAccent),
             onPressed: _toggleFavoriteSelected,
           ),
+          if (_inPrivateCategory)
+            IconButton(
+              tooltip: l10n.privateAlbumUnhideAction,
+              icon: Icon(Icons.visibility_rounded,
+                  color: ThalabTheme.foxOrange),
+              onPressed: _unhideSelected,
+            )
+          else
+            IconButton(
+              tooltip: l10n.privateAlbumHideAction,
+              icon: Icon(Icons.visibility_off_rounded,
+                  color: ThalabTheme.foxOrange),
+              onPressed: _hideSelected,
+            ),
           IconButton(
             tooltip: AppLocalizations.of(context).galleryTagsAction,
             icon: Icon(Icons.sell_rounded, color: ThalabTheme.foxOrange),
@@ -1438,8 +1737,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
           ),
           IconButton(
             tooltip: l10n.galleryDeleteSelected,
-            icon: Icon(Icons.delete_outline_rounded,
-                color: thalabDangerOnSurface(isDark: _isDark)),
+            icon: const Icon(Icons.delete_outline_rounded,
+                color: Colors.redAccent),
             onPressed: _deleteSelected,
           ),
         ],
@@ -1497,13 +1796,23 @@ class _GalleryScreenState extends State<GalleryScreen> {
           ? galleryAlbumTitle(l10n, _selectedAlbum!)
           : _inSmartAlbumView
               ? _selectedSmartAlbum!.name
-              : l10n.gallerySmartTitle),
+              : _inPrivateCategory
+                  ? l10n.privateAlbumTitle
+                  : l10n.gallerySmartTitle),
       actions: [
-        IconButton(
-          tooltip: l10n.commonSearch,
-          icon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
-          onPressed: _startSearch,
-        ),
+        if (_inAlbumView && !_selectedAlbum!.path.isAll)
+          IconButton(
+            tooltip: l10n.privateAlbumHideAlbum,
+            icon: Icon(Icons.visibility_off_rounded,
+                color: ThalabTheme.foxOrange),
+            onPressed: () => _hideAlbum(_selectedAlbum!),
+          ),
+        if (!_inPrivateCategory || _privateUnlocked)
+          IconButton(
+            tooltip: l10n.commonSearch,
+            icon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
+            onPressed: _startSearch,
+          ),
         PopupMenuButton<GallerySort>(
           tooltip: l10n.gallerySortTooltip,
           icon: Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
@@ -1707,7 +2016,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 : const AlwaysScrollableScrollPhysics(),
             slivers: [
               if (_isLimited) SliverToBoxAdapter(child: _limitedBanner()),
-              if (!_inAlbumView && !_inSmartAlbumView && !_searching)
+              if (!_inAlbumView &&
+                  !_inSmartAlbumView &&
+                  !_searching &&
+                  !_inPrivateCategory)
                 SliverToBoxAdapter(child: _statsCard()),
               SliverPersistentHeader(
                 pinned: true,
@@ -1724,9 +2036,17 @@ class _GalleryScreenState extends State<GalleryScreen> {
               if (!_inAlbumView &&
                   !_searching &&
                   _selectedCategory >= 7 &&
+                  !_inPrivateCategory &&
                   !showSmartAlbums)
                 SliverToBoxAdapter(child: _organizeHeader(list)),
-              if (showAlbums)
+              if (_inPrivateCategory && _privateUnlocked && !_searching)
+                SliverToBoxAdapter(child: _privateHeader()),
+              if (_inPrivateCategory && !_privateUnlocked)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _privateLocked(),
+                )
+              else if (showAlbums)
                 _albumsSliver()
               else if (showSmartAlbums)
                 _smartAlbumsSliver()
@@ -1792,7 +2112,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   bool get _hasMoreToLoad {
-    if (_selectedCategory == 4) return false;
+    if (_selectedCategory == 4 || _inPrivateCategory) return false;
     // 7-9 تُحمَّل كاملة عند الدخول؛ مؤشر «المزيد» هنا كان سيكذب.
     if (_selectedCategory >= 7 && !_inAlbumView) {
       return _allAssets.length < _allTotal;
@@ -1838,12 +2158,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 ),
                 TextButton.icon(
                   onPressed: () => _deleteSmartAlbum(rule),
-                  icon: Icon(Icons.delete_outline_rounded,
-                      size: 18,
-                      color: thalabDangerOnSurface(isDark: _isDark)),
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      size: 18, color: Colors.redAccent),
                   label: Text(l10n.gallerySmartDeleteAction(rule.name),
-                      style: TextStyle(
-                          color: thalabDangerOnSurface(isDark: _isDark))),
+                      style: const TextStyle(color: Colors.redAccent)),
                 ),
               ],
             ),
@@ -1880,13 +2198,17 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 () => setState(() => _selectedTag = null)),
             for (final entry in tags) ...[
               const SizedBox(width: ThalabSpacing.md),
+              // عدّاد الشريحة بلا المخفي: عدّ يشمله كان سيسرّب
+              // وجود عناصر مخفية موسومة بهذا الوسم.
               chip(
-                '${entry.tag} (${entry.count})',
+                '${entry.tag} (${_tags.assetIdsForTag(entry.tag).where((id) => !_isHidden(id)).length})',
                 _selectedTag != null &&
                     galleryTagKey(_selectedTag!) == galleryTagKey(entry.tag),
                 () => setState(() => _selectedTag = entry.tag),
-                semantics:
-                    l10n.galleryTagChipSemantics(entry.tag, '${entry.count}'),
+                semantics: l10n.galleryTagChipSemantics(
+                  entry.tag,
+                  '${_tags.assetIdsForTag(entry.tag).where((id) => !_isHidden(id)).length}',
+                ),
               ),
             ],
           ],
@@ -1902,7 +2224,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
           : galleryDayMonthLabel(l10n, DateTime.now(), now: DateTime.now());
     } else {
       final groups =
-          findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList());
+          findGalleryDuplicates(_allAssets
+            .where((a) => !_isHidden(a.id))
+            .map(_assetMetaOf)
+            .toList());
       title =
           l10n.galleryDuplicatesHeader('${groups.length}', '${list.length}');
       note = l10n.galleryDuplicatesNote;
@@ -1958,7 +2283,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
   /// التحقق يقرأ المرشحات فقط وبضغطة صريحة؛ لا قراءة عند فتح القسم.
   Widget _dupVerifyControls(List<AssetEntity> list) {
     final l10n = AppLocalizations.of(context);
-    final groups = findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList());
+    final groups = findGalleryDuplicates(_allAssets
+            .where((a) => !_isHidden(a.id))
+            .map(_assetMetaOf)
+            .toList());
     final reclaimable = galleryDupReclaimableBytes(
       [
         for (final g in groups) galleryDupKeepPlan(g.items, _favoriteIds),
@@ -2039,7 +2367,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     final l10n = AppLocalizations.of(context);
     final byId = {for (final a in _allAssets) a.id: a};
     final candidates =
-        findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList())
+        findGalleryDuplicates(_allAssets
+            .where((a) => !_isHidden(a.id))
+            .map(_assetMetaOf)
+            .toList())
             .expand((g) => g.items)
             .map((m) => byId[m.id])
             .whereType<AssetEntity>()
@@ -2146,7 +2477,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
         ],
       );
     }
-    final groups = findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList());
+    final groups = findGalleryDuplicates(_allAssets
+            .where((a) => !_isHidden(a.id))
+            .map(_assetMetaOf)
+            .toList());
     return SliverMainAxisGroup(
       slivers: [
         for (final group in groups) ...[
@@ -2170,10 +2504,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
           padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
           child: Row(
             children: [
-              Icon(Icons.history_rounded,
-                  size: 18,
-                  color: thalabReadableOnSurface(const Color(0xFFDB2777),
-                      isDark: _isDark)),
+              const Icon(Icons.history_rounded,
+                  size: 18, color: Color(0xFFDB2777)),
               const SizedBox(width: ThalabSpacing.md),
               Text(label,
                   style: const TextStyle(
@@ -2186,12 +2518,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text('${section.items.length}',
-                    style: TextStyle(
+                    style: const TextStyle(
                         fontSize: 11,
                         fontWeight: ThalabType.bold,
-                        color: thalabReadableOnSurface(
-                            const Color(0xFFDB2777),
-                            isDark: _isDark))),
+                        color: Color(0xFFDB2777))),
               ),
               const SizedBox(width: ThalabSpacing.lg),
               Expanded(
@@ -2231,15 +2561,15 @@ class _GalleryScreenState extends State<GalleryScreen> {
     final (verdictText, verdictColor) = switch (verdict) {
       GalleryDupVerdict.sameSizeAndSample => (
           l10n.galleryDupVerdictSame,
-          thalabReadableOnSurface(const Color(0xFF1E7E6C), isDark: _isDark)
+          const Color(0xFF1E7E6C)
         ),
       GalleryDupVerdict.differentSize => (
           l10n.galleryDupVerdictDiffSize,
-          thalabReadableOnSurface(const Color(0xFFB45309), isDark: _isDark)
+          const Color(0xFFB45309)
         ),
       GalleryDupVerdict.differentSample => (
           l10n.galleryDupVerdictDiffSample,
-          thalabReadableOnSurface(const Color(0xFFB45309), isDark: _isDark)
+          const Color(0xFFB45309)
         ),
       GalleryDupVerdict.unreadable => (
           l10n.galleryDupVerdictUnreadable,
@@ -2274,11 +2604,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.content_copy_rounded,
-                          size: 18,
-                          color: thalabReadableOnSurface(
-                              const Color(0xFF475569),
-                              isDark: _isDark)),
+                      const Icon(Icons.content_copy_rounded,
+                          size: 18, color: Color(0xFF475569)),
                       const SizedBox(width: ThalabSpacing.md),
                       Expanded(
                         child: Text(title,
@@ -2377,9 +2704,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       ),
       child: Row(
         children: [
-          Icon(Icons.info_outline_rounded,
-              color: thalabReadableOnSurface(Colors.amber, isDark: _isDark),
-              size: 20),
+          const Icon(Icons.info_outline_rounded, color: Colors.amber, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(l10n.galleryLimitedAccess,
@@ -2410,8 +2735,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
               ThalabTheme.foxOrange.withValues(alpha: _isDark ? 0.22 : 0.12),
               _cardBg
             ],
-            begin: AlignmentDirectional.topEnd,
-            end: AlignmentDirectional.bottomStart,
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(22),
           border:
@@ -2424,21 +2749,21 @@ class _GalleryScreenState extends State<GalleryScreen> {
             _MiniStatChip(
               icon: Icons.photo_rounded,
               label: l10n.galleryCategoryPhotos,
-              count: '$_imageTotal',
+              count: '${_imageTotal - _privateAssets.where((a) => a.type == AssetType.image).length}',
               onTap: () => _goCategory(1),
             ),
             Container(width: 1, height: 22, color: _borderColor),
             _MiniStatChip(
               icon: Icons.videocam_rounded,
               label: l10n.galleryStatVideo,
-              count: '$_videoTotal',
+              count: '${_videoTotal - _privateAssets.where((a) => a.type == AssetType.video).length}',
               onTap: () => _goCategory(2),
             ),
             Container(width: 1, height: 22, color: _borderColor),
             _MiniStatChip(
               icon: Icons.favorite_rounded,
               label: l10n.galleryCategoryFavorites,
-              count: '${_favoriteIds.length}',
+              count: '${_favoriteIds.where((id) => !_isHidden(id)).length}',
               onTap: () => _goCategory(4),
             ),
           ],
@@ -2457,6 +2782,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
       return;
     }
     setState(() {
+      // مغادرة «ألبومي الخاص» تقفله: العودة تحتاج بصمة/رمزًا.
+      if (idx != 12) _privateUnlocked = false;
       _selectedCategory = idx;
       _selectedAlbum = null;
       if (idx == 10) _selectedSmartAlbumId = null;
@@ -2465,9 +2792,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
     if (idx == 4) _loadFavAssets();
+    if (idx == 12) _loadPrivateAssets();
     // الوسوم/الذكريات/المكررات تحتاج المكتبة كلها لا أول صفحة فقط،
     // وإلا بدت النتائج ناقصة بصمت (نفس قرار البحث).
-    if (idx >= 7) _loadEverything();
+    if (idx >= 7 && idx != 12) _loadEverything();
     // عدّادات/أغلفة الألبومات الذكية بجانب العادية تحتاج المكتبة كلها،
     // وإلا بدت ناقصة (الشارة «+» تبقى صادقة أثناء التحميل).
     if (idx == 3 && !_smartAlbums.isEmpty) _loadEverything();
@@ -2475,71 +2803,52 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   Widget _categoryBar() {
     return ListView.separated(
-      // الحشوة الرأسية 5 + شريحة 48 = ارتفاع الشريط المثبّت (58)
-      // كما هو، لكن هدف اللمس نفسه يبلغ الحد الأدنى 48.
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
       scrollDirection: Axis.horizontal,
       itemCount: _categoryCount,
       separatorBuilder: (_, __) => const SizedBox(width: 8),
       itemBuilder: (context, idx) {
         final selected = _selectedCategory == idx;
         final color = _categoryColors[idx];
-        final label = _categoryLabel(AppLocalizations.of(context), idx);
-        // مقدمة الشريحة المحددة: أبيض أو أسود أيهما أعلى تباينًا
-        // فوق لون الفئة الصلب — الأعلى منهما ≥4.58:1 دائمًا،
-        // بخلاف الأبيض فوق تدرّج مخفف (كان يهبط تحت 3.5:1).
-        final onSelected =
-            color.computeLuminance() > 0.179 ? Colors.black : Colors.white;
-        return Semantics(
-          button: true,
-          selected: selected,
-          label: label,
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () => _goCategory(idx),
-          child: ExcludeSemantics(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => _goCategory(idx),
-              child: AnimatedContainer(
-                duration: ThalabMotion.effective(context, ThalabMotion.press),
-                constraints:
-                    const BoxConstraints(minHeight: ThalabTouch.min),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: selected ? color : _cardBg,
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                      color: selected ? Colors.transparent : _borderColor),
-                  boxShadow: selected
-                      ? [
-                          BoxShadow(
-                              color: color.withValues(alpha: 0.35),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3))
-                        ]
-                      : null,
+          child: AnimatedContainer(
+            duration: ThalabMotion.effective(context, ThalabMotion.press),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              gradient: selected
+                  ? LinearGradient(
+                      colors: [color, color.withValues(alpha: 0.7)])
+                  : null,
+              color: selected ? null : _cardBg,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                  color: selected ? Colors.transparent : _borderColor),
+              boxShadow: selected
+                  ? [
+                      BoxShadow(
+                          color: color.withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3))
+                    ]
+                  : null,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(_categoryIcons[idx],
+                    size: 18, color: selected ? Colors.white : color),
+                const SizedBox(width: 6),
+                Text(
+                  _categoryLabel(AppLocalizations.of(context), idx),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
+                    color: selected ? Colors.white : _textColor,
+                  ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(_categoryIcons[idx],
-                        size: 18,
-                        color: selected
-                            ? onSelected
-                            : thalabReadableOnSurface(color,
-                                isDark: _isDark)),
-                    const SizedBox(width: 6),
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight:
-                            selected ? FontWeight.w900 : FontWeight.w700,
-                        color: selected ? onSelected : _textColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              ],
             ),
           ),
         );
@@ -2665,4 +2974,648 @@ class _GalleryScreenState extends State<GalleryScreen> {
     );
   }
 
+  Widget _emptyState() {
+    final l10n = AppLocalizations.of(context);
+    String msg;
+    if (_searching && (_query.trim().isNotEmpty || _filter.isActive)) {
+      msg = AppLocalizations.of(context).gallerySearchNoResults;
+    } else if (_selectedCategory == 5) {
+      msg = l10n.galleryEmptyScreenshots;
+    } else if (_selectedCategory == 6) {
+      msg = l10n.galleryEmptyThalabEdits;
+    } else if (_selectedCategory == 4) {
+      msg = l10n.galleryEmptyFavorites;
+    } else if (_selectedCategory == 7) {
+      msg = _selectedTag == null
+          ? l10n.galleryTagsEmpty
+          : l10n.galleryTagsEmptyForTag(_selectedTag!);
+    } else if (_selectedCategory == 8) {
+      msg = AppLocalizations.of(context).galleryMemoriesEmpty;
+    } else if (_selectedCategory == 9) {
+      msg = AppLocalizations.of(context).galleryDuplicatesEmpty;
+    } else if (_selectedCategory == 10) {
+      final l10n = AppLocalizations.of(context);
+      final rule = _selectedSmartAlbum;
+      msg = rule == null
+          ? l10n.gallerySmartEmpty
+          : l10n.gallerySmartAlbumEmpty(rule.name);
+    } else if (_inPrivateCategory) {
+      msg = '${l10n.privateAlbumEmptyTitle}\n${l10n.privateAlbumEmptyBody}';
+    } else {
+      msg = l10n.galleryEmptySection;
+    }
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 80),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const FoxMascot(size: 96, mood: FoxMood.sleepy),
+            const SizedBox(height: 14),
+            Text(
+              msg,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  color: thalabMuted(context),
+                  fontSize: 14,
+                  height: 1.6,
+                  fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPermissionPlaceholder() {
+    final l10n = AppLocalizations.of(context);
+    // حالة موحدة قابلة للتمرير بدل عمود ثابت يفيض شاشة صغيرة/خطًا مكبرًا.
+    return FoxEmptyState(
+      mood: FoxMood.camera,
+      title: l10n.galleryPermissionTitle,
+      subtitle: l10n.galleryPermissionBody,
+      action: ElevatedButton.icon(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: ThalabTheme.foxOrange,
+          foregroundColor: ThalabTheme.onAccent,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        ),
+        onPressed: () async {
+          final ps = await PhotoManager.requestPermissionExtend();
+          if (!ps.isAuth && !ps.hasAccess) {
+            await PhotoManager.openSetting();
+          }
+          _loadAssets();
+        },
+        icon: const Icon(Icons.lock_open_rounded),
+        label: Text(l10n.galleryPermissionGrant,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
+      ),
+    );
+  }
+
+  /// بطاقة ألبوم ذكي: غلاف أول عضو مطابق، شارة «ذكي»، عدد الأعضاء
+  /// في المحمّل (بـ«+» إن لم تكتمل المكتبة)، وملخص القواعد نفسه.
+  /// أزرار التحرير/الحذف خارج منطقة الفتح دلاليًا حتى يصلها قارئ
+  /// الشاشة زرًّا زرًّا.
+  Widget _smartAlbumCard(SmartAlbumRule rule, int index) {
+    final l10n = AppLocalizations.of(context);
+    final members = _smartMembers(rule);
+    final partial = _allAssets.length < _allTotal;
+    final countLabel = partial
+        ? l10n.gallerySmartCountPartial('${members.length}')
+        : galleryCountLabel(l10n, members.length);
+    final summary = smartAlbumRuleSummary(l10n, rule);
+    return FadeSlideIn(
+      delay: Duration(milliseconds: (index % 8) * 45),
+      child: Container(
+        decoration: BoxDecoration(
+          color: _cardBg,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: _borderColor),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: PressableScale(
+                semanticLabel: l10n.gallerySmartCardSemantic(
+                    rule.name, countLabel, summary),
+                onTap: () => _openSmartAlbum(rule),
+                onLongPress: () => _createOrEditSmartAlbum(rule),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(21)),
+                        child: members.isEmpty
+                            ? Container(
+                                color: _borderColor.withValues(alpha: 0.3),
+                                child: Icon(Icons.auto_awesome_rounded,
+                                    size: 42, color: ThalabTheme.foxOrange),
+                              )
+                            : AssetThumb(asset: members.first, size: 360),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  rule.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13.5),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF7C3AED)
+                                      .withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.auto_awesome_rounded,
+                                        size: 12, color: Color(0xFF7C3AED)),
+                                    const SizedBox(width: 3),
+                                    Text(l10n.gallerySmartBadge,
+                                        style: const TextStyle(
+                                            color: Color(0xFF7C3AED),
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w800)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 5),
+                          Text(countLabel,
+                              style: TextStyle(
+                                  color: ThalabTheme.foxOrange,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 3),
+                          Text(
+                            summary,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: thalabMuted(context),
+                                fontSize: 10.5,
+                                height: 1.4,
+                                fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton.icon(
+                    onPressed: () => _createOrEditSmartAlbum(rule),
+                    icon: const Icon(Icons.tune_rounded, size: 17),
+                    label: Text(l10n.gallerySmartEditAction(rule.name),
+                        maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.gallerySmartDeleteAction(rule.name),
+                  onPressed: () => _deleteSmartAlbum(rule),
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      color: Colors.redAccent),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _smartAlbumsGridSliver() {
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      sliver: SliverGrid(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 0.72,
+        ),
+        delegate: SliverChildBuilderDelegate(
+          (context, index) =>
+              _smartAlbumCard(_smartAlbums.albums[index], index),
+          childCount: _smartAlbums.length,
+        ),
+      ),
+    );
+  }
+
+  /// فئة الألبومات الذكية: شرح صادق، زر إنشاء، وبطاقات الألبومات.
+  Widget _smartAlbumsSliver() {
+    final l10n = AppLocalizations.of(context);
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+                ThalabSpacing.xxxl, ThalabSpacing.md, ThalabSpacing.xxxl, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(l10n.gallerySmartSectionTitle,
+                      style: const TextStyle(
+                          fontSize: ThalabType.bodyLg,
+                          fontWeight: ThalabType.heavy)),
+                ),
+                const SizedBox(height: ThalabSpacing.xs),
+                Text(l10n.gallerySmartHeaderNote,
+                    style: TextStyle(
+                        color: thalabMuted(context),
+                        fontSize: ThalabType.captionLg,
+                        height: 1.5)),
+                const SizedBox(height: ThalabSpacing.md),
+                FilledButton.icon(
+                  onPressed: () => _createOrEditSmartAlbum(),
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(l10n.gallerySmartCreate),
+                ),
+                if (_smartAlbums.isEmpty) ...[
+                  const SizedBox(height: ThalabSpacing.huge),
+                  Text(l10n.gallerySmartEmpty,
+                      style: TextStyle(
+                          color: thalabMuted(context),
+                          fontSize: ThalabType.body,
+                          height: 1.6,
+                          fontWeight: FontWeight.w600)),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (!_smartAlbums.isEmpty) _smartAlbumsGridSliver(),
+        const SliverToBoxAdapter(child: SizedBox(height: 112)),
+      ],
+    );
+  }
+
+  /// شاشة قفل «ألبومي الخاص»: لا مصغّرات ولا أعداد ولا أسماء
+  /// ملفات قبل المصادقة — أيقونة ونص صادق وزر فتح فقط.
+  Widget _privateLocked() {
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(28, 24, 28, 110),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.lock_rounded,
+              size: 64,
+              color: ThalabTheme.foxOrange,
+            ),
+            const SizedBox(height: 16),
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.privateAlbumLockedTitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              l10n.privateAlbumLockedBody,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: thalabMuted(context),
+                fontSize: 14,
+                height: 1.6,
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: ThalabTheme.foxOrange,
+                foregroundColor: ThalabTheme.onAccent,
+                minimumSize: const Size(0, 52),
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+              ),
+              onPressed: _privateAuthBusy ? null : _unlockPrivate,
+              icon: const Icon(Icons.fingerprint_rounded),
+              label: Text(l10n.privateAlbumUnlock),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// رأس «ألبومي الخاص» مفتوحًا: صدق الإخفاء، قفل فوري، وقائمة
+  /// الألبومات المخفية كاملة بإظهار كلٍّ منها.
+  Widget _privateHeader() {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.visibility_off_rounded, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.privateAlbumHonestNote,
+                  style: TextStyle(
+                    color: thalabMuted(context),
+                    fontSize: 13,
+                    height: 1.55,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: _lockPrivate,
+                icon: const Icon(Icons.lock_rounded, size: 18),
+                label: Text(l10n.privateAlbumLockNow),
+              ),
+            ],
+          ),
+          if (_private.albumIds.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.privateAlbumHiddenAlbumsTitle,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            for (final albumId in _private.albumIds)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.photo_album_rounded),
+                title: Text(_privateAlbumNames[albumId] ?? albumId),
+                trailing: TextButton(
+                  onPressed: () => _unhideAlbum(albumId),
+                  child: Text(l10n.privateAlbumUnhideAlbum),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// الألبومات العادية، وقبلها الألبومات الذكية بشارتها (G1: تظهر
+  /// بجانب الألبومات العادية لا في جزيرة منفصلة).
+  Widget _albumsSliver() {
+    if (_albums.isEmpty && _smartAlbums.isEmpty) {
+      return SliverFillRemaining(hasScrollBody: false, child: _emptyState());
+    }
+    final l10n = AppLocalizations.of(context);
+    return SliverMainAxisGroup(
+      slivers: [
+        if (!_smartAlbums.isEmpty) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  ThalabSpacing.xxxl, ThalabSpacing.md, ThalabSpacing.xxxl, 0),
+              child: Semantics(
+                header: true,
+                child: Text(l10n.gallerySmartSectionTitle,
+                    style: const TextStyle(
+                        fontSize: ThalabType.bodyLg,
+                        fontWeight: ThalabType.heavy)),
+              ),
+            ),
+          ),
+          _smartAlbumsGridSliver(),
+        ],
+        if (_albums.isNotEmpty) _regularAlbumsSliver(),
+      ],
+    );
+  }
+
+  Widget _regularAlbumsSliver() {
+    // ترتيب العرض فقط؛ _albums تبقى كما حُمّلت حتى لا يضيع الغلاف/العدد
+    final order = sortedAlbumIndices(
+      _albums
+          .map((m) => GalleryAlbumSortKey(
+                name: galleryAlbumTitle(AppLocalizations.of(context), m),
+                isAll: m.path.isAll,
+                count: m.count,
+                latest: m.cover?.createDateTime,
+              ))
+          .toList(),
+      _albumSort,
+    );
+    final albums = order.map((i) => _albums[i]).toList();
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+      sliver: SliverGrid(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 0.92,
+        ),
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            final meta = albums[index];
+            return FadeSlideIn(
+              delay: Duration(milliseconds: (index % 8) * 45),
+              child: PressableScale(
+                semanticLabel:
+                    AppLocalizations.of(context).galleryAlbumCardSemantic(
+                  galleryAlbumTitle(AppLocalizations.of(context), meta),
+                  galleryCountLabel(AppLocalizations.of(context), meta.count),
+                ),
+                onTap: () => _openAlbum(meta),
+                onLongPress:
+                    meta.path.isAll ? null : () => _hideAlbum(meta),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: _cardBg,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: _borderColor),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(21)),
+                          child: meta.cover == null
+                              ? Container(
+                                  color: _borderColor.withValues(alpha: 0.3),
+                                  child: Icon(Icons.folder_rounded,
+                                      size: 42, color: ThalabTheme.foxOrange),
+                                )
+                              : AssetThumb(asset: meta.cover!, size: 360),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              galleryAlbumTitle(
+                                  AppLocalizations.of(context), meta),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 13.5),
+                            ),
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 9, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: ThalabTheme.foxOrange
+                                    .withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                galleryCountLabel(
+                                    AppLocalizations.of(context), meta.count),
+                                style: TextStyle(
+                                    color: ThalabTheme.foxOrange,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            if (meta.cover != null) ...[
+                              const SizedBox(height: 5),
+                              Text(
+                                AppLocalizations.of(context).galleryAlbumLatest(
+                                  galleryDayMonthLabel(
+                                    AppLocalizations.of(context),
+                                    meta.cover!.createDateTime,
+                                    now: DateTime.now(),
+                                  ),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    color: thalabMuted(context),
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+          childCount: albums.length,
+        ),
+      ),
+    );
+  }
+
+  Widget _gridSliver(List<AssetEntity> list, List<int> indices) {
+    return SliverGrid(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: _gridColumns,
+        mainAxisSpacing: 4,
+        crossAxisSpacing: 4,
+      ),
+      delegate: SliverChildBuilderDelegate(
+        (context, j) => GalleryMediaTile(
+          asset: list[indices[j]],
+          isFav: _favoriteIds.contains(list[indices[j]].id),
+          isSelected: _selected.containsKey(list[indices[j]].id),
+          selectionMode: _isSelectionMode,
+          columns: _gridColumns,
+          onToggle: _toggleSelection,
+          onOpen: () => _openViewer(list, indices[j]),
+        ),
+        childCount: indices.length,
+      ),
+    );
+  }
+}
+
+class _PinnedBarDelegate extends SliverPersistentHeaderDelegate {
+  final double height;
+  final Color background;
+  final Widget child;
+  _PinnedBarDelegate(
+      {required this.height, required this.background, required this.child});
+
+  @override
+  double get minExtent => height;
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return Container(
+      color: overlapsContent
+          ? background.withValues(alpha: 0.96)
+          : Colors.transparent,
+      child: child,
+    );
+  }
+
+  @override
+  bool shouldRebuild(covariant _PinnedBarDelegate old) =>
+      old.child != child ||
+      old.background != background ||
+      old.height != height;
+}
+
+class _MiniStatChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String count;
+  final VoidCallback onTap;
+
+  const _MiniStatChip({
+    required this.icon,
+    required this.label,
+    required this.count,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return PressableScale(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 16, color: ThalabTheme.foxOrange),
+                const SizedBox(width: 4),
+                Text(count,
+                    style: const TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w900)),
+              ],
+            ),
+            Text(label,
+                style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+          ],
+        ),
+      ),
+    );
+  }
 }
