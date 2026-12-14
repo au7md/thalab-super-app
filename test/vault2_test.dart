@@ -297,8 +297,18 @@ void main() {
       expect(await store.setup('123456'), isTrue);
       final report = await store.migrateLegacy(
         notes: <Map<String, dynamic>>[
-          {'id': '1', 'title': 'ملاحظة أولى', 'body': 'نص أول', 'tag': 'حسابات'},
-          {'id': '2', 'title': 'ملاحظة تانية', 'body': 'نص تاني', 'pinned': true},
+          {
+            'id': '1',
+            'title': 'ملاحظة أولى',
+            'body': 'نص أول',
+            'tag': 'حسابات'
+          },
+          {
+            'id': '2',
+            'title': 'ملاحظة تانية',
+            'body': 'نص تاني',
+            'pinned': true
+          },
         ],
         capsules: <Map<String, dynamic>>[
           {
@@ -350,6 +360,18 @@ void main() {
           reason: 'الملح والمغلّف لازم يتكتبوا حزمة ذرية واحدة');
     });
 
+    test('نتائج الإنشاء مكتوبة النوع لكل سبب', () async {
+      final store = Vault2Store.instance;
+      store.lock();
+      expect(await store.setupDetailed('12345'), Vault2SetupResult.invalidPin);
+      expect(await store.setupDetailed('111111'), Vault2SetupResult.weakPin);
+      expect(await store.setupDetailed('135790'), Vault2SetupResult.success);
+      expect(
+          await store.setupDetailed('246801'), Vault2SetupResult.alreadyExists);
+      expect(
+          await store.changePinDetailed('000000'), Vault2SetupResult.weakPin);
+    });
+
     test('إنشاء فوق فهرس موجود بلا مفتاح مرفوض', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         Vault2Store.kIndex: 'v2:existing-encrypted-index',
@@ -358,8 +380,14 @@ void main() {
       store.lock();
       expect(await store.setup('135790'), isFalse);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(Vault2Store.kIndex),
-          'v2:existing-encrypted-index');
+      expect(
+          prefs.getString(Vault2Store.kIndex), 'v2:existing-encrypted-index');
+      expect(
+          await store.setupDetailed('135790'), Vault2SetupResult.orphanIndex);
+      expect(await store.hasOrphanIndex(), isTrue);
+      await store.deleteOrphanIndex();
+      expect(await store.hasOrphanIndex(), isFalse);
+      expect(await store.setupDetailed('135790'), Vault2SetupResult.success);
     });
 
     test('مفاتيح الخزنة القديمة ما اتغيّرتش بعد النقل', () async {

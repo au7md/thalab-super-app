@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3027,11 +3026,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  ) {
+      String title, String plays, String time, String last) {
     return '$title, $plays, listening time $time, last played $last';
   }
 
@@ -6014,14 +6009,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonGreetingEvening => 'Good evening';
 
   @override
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  ) {
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear) {
     return '$weekday, $month $day  •  $hijriDay $hijriMonth $hijriYear AH';
   }
 
@@ -6506,6 +6495,80 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultPinMismatch => 'The PINs do not match. Start again';
 
   @override
+  String get vaultPinWeakExplain =>
+      'That PIN repeats one digit and is too easy to guess, so it is not accepted. Choose 6 digits that are not all the same.';
+
+  @override
+  String get vaultPinInvalidExplain => 'The PIN must be exactly 6 digits.';
+
+  @override
+  String get vaultAlreadyExistsExplain =>
+      'A vault already exists on this device. Open it with its current PIN, or wipe it in settings if you are sure.';
+
+  @override
+  String get vaultCryptoVerifyFailed =>
+      'Vault encryption could not be verified before saving, so nothing was saved. Try again.';
+
+  @override
+  String get vaultIndexSaveFailedExplain =>
+      'The vault index could not be saved on this device, so the vault was not created. Check storage space and try again.';
+
+  @override
+  String get vaultOrphanTitle => 'Vault content found without its key';
+
+  @override
+  String get vaultOrphanBody =>
+      'An encrypted vault index exists on this device but its opening key is missing, so it cannot be opened and a new vault cannot be created over it without losing it. Nothing was deleted or changed. You can go back and keep it as is, or permanently delete this orphan index and create a new vault.';
+
+  @override
+  String get vaultOrphanKeep => 'Keep it and go back';
+
+  @override
+  String get vaultOrphanDelete => 'Delete orphan index';
+
+  @override
+  String get vaultOrphanDeleteTitle => 'Permanently delete the orphan content?';
+
+  @override
+  String get vaultOrphanDeleteBody =>
+      'The encrypted index with no key will be deleted and cannot be recovered. The old vault is not touched. Afterwards you can create a new vault.';
+
+  @override
+  String get vaultOrphanDeleted =>
+      'Orphan index deleted. You can now create a new vault.';
+
+  @override
+  String get verseToolbarCopy => 'Copy';
+
+  @override
+  String get verseToolbarBookmark => 'Bookmark';
+
+  @override
+  String get verseToolbarImage => 'Image';
+
+  @override
+  String get verseToolbarShare => 'Share';
+
+  @override
+  String get verseToolbarMore => 'More';
+
+  @override
+  String get verseToolbarListen => 'Listen';
+
+  @override
+  String get verseListenUnavailable =>
+      'Verse recitation audio is not available in the app yet, and we will not claim a reciter voice that does not exist.';
+
+  @override
+  String get verseCopiedToast => 'Verse copied';
+
+  @override
+  String get verseBookmarkAdded => 'Verse saved to My Verses';
+
+  @override
+  String get verseBookmarkRemoved => 'Verse bookmark removed';
+
+  @override
   String get vaultSetupFailed => 'Could not set up the vault. Try again';
 
   @override
@@ -6669,10 +6732,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String vaultMigrationFailureBodyWithFailures(
-    String error,
-    int verified,
-    int failed,
-  ) {
+      String error, int verified, int failed) {
     String _temp0 = intl.Intl.pluralLogic(
       verified,
       locale: localeName,
@@ -9880,14 +9940,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  ) {
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime) {
     return 'Words: $words, characters: $chars (without spaces $charsNoSpace), sentences: $sentences, paragraphs: $paragraphs, reading time approx. $readTime';
   }
 
@@ -9969,18 +10023,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String profileShareCard(
-    String name,
-    String rank,
-    int level,
-    int xp,
-    int streak,
-    int focusMinutes,
-    int sessions,
-    int khatmah,
-    int khatmahPct,
-    int unlocked,
-    int total,
-  ) {
+      String name,
+      String rank,
+      int level,
+      int xp,
+      int streak,
+      int focusMinutes,
+      int sessions,
+      int khatmah,
+      int khatmahPct,
+      int unlocked,
+      int total) {
     return '🦊 My achievement card in the Thalab app\n👤 Name: $name ($rank)\n⭐ Level: $level ($xp XP)\n🔥 Commitment streak: $streak days in a row\n⏱️ Total focus: $focusMinutes minutes ($sessions sessions)\n📖 Blessed khatmah: $khatmah / 604 pages ($khatmahPct%)\n🏆 Unlocked badges: $unlocked of $total\n';
   }
 
@@ -10083,11 +10136,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String profileBadgeSemantics(
-    String icon,
-    String title,
-    String desc,
-    String state,
-  ) {
+      String icon, String title, String desc, String state) {
     return '$icon $title: $desc $state';
   }
 
@@ -11095,11 +11144,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String medAdherenceBody(
-    int scheduled,
-    int taken,
-    int skipped,
-    int unconfirmed,
-  ) {
+      int scheduled, int taken, int skipped, int unconfirmed) {
     return 'Scheduled $scheduled — taken $taken, skipped $skipped, unconfirmed $unconfirmed. Numbers for your own review, not a judgment from the app.';
   }
 

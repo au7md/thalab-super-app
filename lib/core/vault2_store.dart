@@ -19,6 +19,19 @@ class Vault2Exception implements Exception {
   String toString() => message;
 }
 
+/// نتيجة إنشاء/تغيير رقم الخزنة، مكتوبة النوع حتى تعرض الواجهة
+/// سببًا واضحًا لكل حالة بدل رسالة واحدة غامضة.
+enum Vault2SetupResult {
+  success,
+  invalidPin,
+  weakPin,
+  alreadyExists,
+  orphanIndex,
+  cryptoVerifyFailed,
+  indexSaveFailed,
+  locked,
+}
+
 /// خزنة الثعلب الجديدة: صور وملفات وملاحظات مشفّرة، مجلدات، ورقم سري من 6 أرقام.
 ///
 /// مستقلّة تماماً عن الخزنة القديمة (ThalabHubService + vault_crypto):
@@ -156,6 +169,23 @@ class Vault2Store extends ChangeNotifier {
     return _readKekBundle(prefs) != null;
   }
 
+  /// فهرس محتوى موجود بلا حزمة مفاتيح: محتوى حقيقي فقد مفتاحه.
+  Future<bool> hasOrphanIndex() async {
+    final prefs = await _prefs;
+    if (_readKekBundle(prefs) != null) return false;
+    final idx = prefs.getString(kIndex);
+    return idx != null && idx.isNotEmpty;
+  }
+
+  /// حذف صريح للفهرس اليتيم فقط، بعد تأكيد المستخدم في شاشة
+  /// الاسترداد. لا يمس الخزنة القديمة ولا أي مفتاح آخر.
+  Future<void> deleteOrphanIndex() async {
+    if (!await hasOrphanIndex()) return;
+    final prefs = await _prefs;
+    await prefs.remove(kIndex);
+    notifyListeners();
+  }
+
   Future<DateTime?> lockUntil() async {
     final prefs = await _prefs;
     final ms = prefs.getInt(kLockUntil) ?? 0;
@@ -185,36 +215,45 @@ class Vault2Store extends ChangeNotifier {
 
   // ------------------------------------------------------------ الإنشاء والفتح
   /// أول مرة: ينشئ مفتاحاً جديداً ويغلّفه بالرقم السري. لا يمسّ أي بيانات قديمة.
-  Future<bool> setup(String pin) async {
-    if (!Vault2Pin.isValid(pin) || Vault2Pin.isWeak(pin)) return false;
+  Future<bool> setup(String pin) async =>
+      await setupDetailed(pin) == Vault2SetupResult.success;
+
+  Future<Vault2SetupResult> setupDetailed(String pin) async {
+    if (!Vault2Pin.isValid(pin)) return Vault2SetupResult.invalidPin;
+    if (Vault2Pin.isWeak(pin)) return Vault2SetupResult.weakPin;
     final prefs = await _prefs;
-    if (_readKekBundle(prefs) != null) return false;
+    if (_readKekBundle(prefs) != null) {
+      return Vault2SetupResult.alreadyExists;
+    }
     // فهرس موجود بلا مفتاح مغلّف = محتوى حقيقي فقد مفتاحه؛ إنشاء
     // مفتاح جديد فوقه يمسحه نهائيًا، فنرفض بدل التدمير الصامت.
     final existingIndex = prefs.getString(kIndex);
-    if (existingIndex != null && existingIndex.isNotEmpty) return false;
+    if (existingIndex != null && existingIndex.isNotEmpty) {
+      return Vault2SetupResult.orphanIndex;
+    }
 
     final dek = Vault2Crypto.randomBytes(Vault2Crypto.keyLen);
     final kekSalt = Vault2Crypto.newSalt();
     final kek = await Vault2Crypto.deriveKeyAsync(pin, kekSalt);
     final dekB64 = Vault2Crypto.bytesToB64(dek);
     final wrapped = Vault2Crypto.encryptText(dekB64, kek);
-    // نتحقق من اللف قبل أي كتابة: لا نكتب مفتاحاً لا يمكن فكّه.
-    if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) return false;
+    if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) {
+      return Vault2SetupResult.cryptoVerifyFailed;
+    }
 
     _key = dek;
     folders = [];
     items = [];
     if (!await _saveIndex(prefs, dek)) {
       _key = null;
-      return false;
+      return Vault2SetupResult.indexSaveFailed;
     }
     await _writeKekBundle(prefs, kekSalt, wrapped);
     await _dropLegacyPinHash(prefs);
     await prefs.setInt(kFails, 0);
     await prefs.remove(kLockUntil);
     notifyListeners();
-    return true;
+    return Vault2SetupResult.success;
   }
 
   /// فتح بالرقم السري. يفشل بهدوء لو الرقم غلط (لا حذف ولا تعديل).
@@ -276,23 +315,27 @@ class Vault2Store extends ChangeNotifier {
   }
 
   /// تغيير الرقم: يعيد لفّ نفس المفتاح برقم جديد، فلا يُعاد تشفير أي ملف.
-  Future<bool> changePin(String newPin) async {
+  Future<bool> changePin(String newPin) async =>
+      await changePinDetailed(newPin) == Vault2SetupResult.success;
+
+  Future<Vault2SetupResult> changePinDetailed(String newPin) async {
     final key = _key;
-    if (key == null || !Vault2Pin.isValid(newPin) || Vault2Pin.isWeak(newPin)) {
-      return false;
-    }
+    if (key == null) return Vault2SetupResult.locked;
+    if (!Vault2Pin.isValid(newPin)) return Vault2SetupResult.invalidPin;
+    if (Vault2Pin.isWeak(newPin)) return Vault2SetupResult.weakPin;
     final prefs = await _prefs;
     final salt = Vault2Crypto.newSalt();
     final kek = await Vault2Crypto.deriveKeyAsync(newPin, salt);
     final dekB64 = Vault2Crypto.bytesToB64(key);
     final wrapped = Vault2Crypto.encryptText(dekB64, kek);
-    if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) return false;
-
+    if (Vault2Crypto.decryptText(wrapped, kek) != dekB64) {
+      return Vault2SetupResult.cryptoVerifyFailed;
+    }
     await _writeKekBundle(prefs, salt, wrapped);
     await _dropLegacyPinHash(prefs);
     if (prefs.getBool(kBio) == true) await storeKeyForBiometrics();
     notifyListeners();
-    return true;
+    return Vault2SetupResult.success;
   }
 
   /// تسجيل محاولة خاطئة؛ يُرجع عدد المحاولات الحالي.
@@ -419,7 +462,12 @@ class Vault2Store extends ChangeNotifier {
     folders = folders.where((f) => f.id != id).toList();
     items = [
       for (final i in items)
-        if (i.folderId != id) i else if (!deleteItems) i.copyWith(folderId: '') else i,
+        if (i.folderId != id)
+          i
+        else if (!deleteItems)
+          i.copyWith(folderId: '')
+        else
+          i,
     ];
     if (deleteItems) {
       items = items.where((i) => i.folderId != id).toList();
@@ -558,7 +606,9 @@ class Vault2Store extends ChangeNotifier {
     final item = Vault2Item(
       id: _newId('c'),
       kind: Vault2Kind.capsule,
-      name: title.trim().isEmpty ? vaultL10n().hubFutureMessageTitle : title.trim(),
+      name: title.trim().isEmpty
+          ? vaultL10n().hubFutureMessageTitle
+          : title.trim(),
       folderId: folderId,
       addedAtMs: DateTime.now().millisecondsSinceEpoch,
       text: body.trim(),
