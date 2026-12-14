@@ -18,6 +18,9 @@ import 'tool_kit.dart';
 import 'zakat_math.dart';
 
 part 'quick_tool_bodies.dart';
+part 'quick_tool_bodies_text.dart';
+part 'quick_tool_bodies_money.dart';
+part 'quick_tool_bodies_math.dart';
 
 /// الأدوات السريعة: كل أداة تُفتح كـ Bottom Sheet فوق الشاشة.
 class QuickUtilitiesSheet {
