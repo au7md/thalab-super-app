@@ -665,7 +665,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
             tooltip: previewing
                 ? l10n.notifPreviewStop
                 : l10n.notifUserSoundPreviewTooltip(u.name),
-            visualDensity: VisualDensity.compact,
             onPressed: () => _previewMuezzin('', u.id),
             icon: Icon(
               previewing
@@ -676,13 +675,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           ),
           IconButton(
             tooltip: l10n.notifUserSoundRenameTooltip(u.name),
-            visualDensity: VisualDensity.compact,
             onPressed: () => _renameUserSound(u),
             icon: const Icon(Icons.edit_outlined, size: 20),
           ),
           IconButton(
             tooltip: l10n.notifSoundDeleteTooltip(u.name),
-            visualDensity: VisualDensity.compact,
             onPressed: () => _deleteUserSound(u),
             icon: const Icon(Icons.delete_outline_rounded, size: 20),
           ),
@@ -961,7 +958,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     style: OutlinedButton.styleFrom(
                       foregroundColor: ThalabTheme.foxOrange,
                       side: BorderSide(color: ThalabTheme.foxOrange),
-                      minimumSize: const Size(0, 38),
+                      minimumSize: const Size(0, 48),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
                     ),
@@ -1001,7 +998,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               ),
               IconButton(
                 tooltip: l10n.notifStatusRefresh,
-                visualDensity: VisualDensity.compact,
                 onPressed: _refreshDiagnostics,
                 icon: Icon(Icons.refresh_rounded,
                     color: ThalabTheme.foxOrange, size: 20),
@@ -1264,7 +1260,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   style: OutlinedButton.styleFrom(
                     foregroundColor: p.color,
                     side: BorderSide(color: p.color),
-                    minimumSize: const Size(0, 44),
+                    minimumSize: const Size(0, 48),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14)),
                   ),
@@ -1522,7 +1518,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           if (onTimeTap != null)
             IconButton(
               tooltip: l10n.notifChangeTimeTooltip(title),
-              visualDensity: VisualDensity.compact,
               onPressed: onTimeTap,
               icon: Icon(Icons.schedule_rounded,
                   color: ThalabTheme.foxOrange, size: 20),
@@ -1701,7 +1696,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: ThalabTheme.foxOrange,
-                        minimumSize: const Size(0, 46),
+                        minimumSize: const Size(0, 48),
                       ),
                       onPressed: () async {
                         await RafiqNotificationsService.instance
@@ -1722,7 +1717,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       style: OutlinedButton.styleFrom(
                         foregroundColor: ThalabTheme.foxOrange,
                         side: BorderSide(color: ThalabTheme.foxOrange),
-                        minimumSize: const Size(0, 46),
+                        minimumSize: const Size(0, 48),
                       ),
                       onPressed: () async {
                         await RafiqNotificationsService.instance
