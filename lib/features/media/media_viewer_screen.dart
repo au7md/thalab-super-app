@@ -24,6 +24,7 @@ import 'video_studio_logic.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../music/music_controller.dart';
+import 'gallery_private_album.dart';
 import 'media_events.dart';
 import 'photo_editor_screen.dart';
 
@@ -620,8 +621,14 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   Future<String?> _pickAlbumDir(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
     final isVideo = asset.type == AssetType.video;
+    // ألبوم مخفي كاملًا لا يظهر حتى كوجهة نقل/نسخ باسمه وعدده.
+    final prefs = await SharedPreferences.getInstance();
+    final privateAlbumIds =
+        (prefs.getStringList(PrivateAlbumStore.albumIdsKey) ??
+                const <String>[])
+            .toSet();
     final paths = (await PhotoManager.getAssetPathList(type: RequestType.common))
-        .where((p) => !p.isAll)
+        .where((p) => !p.isAll && !privateAlbumIds.contains(p.id))
         .toList();
     final choices = <_AlbumChoice>[];
     for (final p in paths) {

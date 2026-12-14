@@ -21,7 +21,10 @@ import '../rafiq/hijri_personal_screen.dart';
 import '../rafiq/prayer_journal_screen.dart';
 import '../rafiq/travel_companion_screen.dart';
 import 'dashboard_screen.dart';
+import 'expenses_screen.dart';
+import 'inbox/share_inbox_screen.dart';
 import 'medications_screen.dart';
+import 'scanner/document_scanner_screen.dart';
 import 'system/report_problem.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/qr_reader_screen.dart';
@@ -123,6 +126,10 @@ class MoreTool {
         'practice_studio' => l10n.moreToolPracticeStudioTitle,
         'transcript_desk' => l10n.moreToolTranscriptDeskTitle,
         'dashboard' => l10n.moreToolDashboardTitle,
+        'expenses' => l10n.moreToolExpensesTitle,
+        'private_album' => l10n.moreToolPrivateAlbumTitle,
+        'document_scanner' => l10n.moreToolScannerTitle,
+        'share_inbox' => l10n.moreToolShareInboxTitle,
         _ => id,
       };
 
@@ -172,6 +179,10 @@ class MoreTool {
         'practice_studio' => l10n.moreToolPracticeStudioSubtitle,
         'transcript_desk' => l10n.moreToolTranscriptDeskSubtitle,
         'dashboard' => l10n.moreToolDashboardSubtitle,
+        'expenses' => l10n.moreToolExpensesSubtitle,
+        'private_album' => l10n.moreToolPrivateAlbumSubtitle,
+        'document_scanner' => l10n.moreToolScannerSubtitle,
+        'share_inbox' => l10n.moreToolShareInboxSubtitle,
         _ => '',
       };
 
@@ -947,6 +958,97 @@ class MoreRegistry {
         'overview',
       ],
       open: (c) => _push(c, const DashboardScreen()),
+    ),
+    // «مصروفاتي» (Mo1): قيود وميزانية على الجهاز، حمولة حساسة
+    // اختيارية في النسخة المشفّرة فقط (قرارها في expenses.dart).
+    MoreTool(
+      id: 'expenses',
+      icon: Icons.account_balance_wallet_rounded,
+      color: const Color(0xFF1E7E6C),
+      category: MoreCategory.tools,
+      keywords: const [
+        'مصروفاتي',
+        'مصاريف',
+        'مصروف',
+        'دخل',
+        'ميزانية',
+        'فلوس',
+        'expenses',
+        'expense tracker',
+        'income',
+        'budget',
+        'money',
+      ],
+      open: (c) => _push(c, const ExpensesScreen()),
+    ),
+    // «ألبومي الخاص» (G5): ركن معرض يفتح فئته المقفلة مباشرة؛
+    // إخفاء داخل التطبيق خلف بصمة الجهاز، لا تشفير (قراره في
+    // gallery_private_album.dart).
+    MoreTool(
+      id: 'private_album',
+      icon: Icons.lock_rounded,
+      color: const Color(0xFF475569),
+      category: MoreCategory.tools,
+      keywords: const [
+        'ألبومي الخاص',
+        'صور مخفية',
+        'إخفاء صور',
+        'ألبوم خاص',
+        'قفل الصور',
+        'private album',
+        'hidden photos',
+        'hide photos',
+        'photo vault',
+      ],
+      open: (c) =>
+          _push(c, const GalleryScreen(initialCategoryIndex: 12)),
+    ),
+    // «ماسح المستندات» (Mo2): قص يدوي بأركان ومنظور وتحسين
+    // تباين وحفظ PDF، بحزم قائمة وبلا OCR/كشف حواف مُدّعى.
+    // بياناته الوصفية تدخل النسخة والملفات لا (قرار موثّق في
+    // document_scanner.dart).
+    MoreTool(
+      id: 'document_scanner',
+      icon: Icons.document_scanner_rounded,
+      color: const Color(0xFF0369A1),
+      category: MoreCategory.tools,
+      keywords: const [
+        'ماسح',
+        'مستندات',
+        'مسح',
+        'pdf',
+        'قص',
+        'أوراق',
+        'scanner',
+        'document scanner',
+        'scan',
+        'crop',
+        'papers',
+      ],
+      open: (c) => _push(c, const DocumentScannerScreen()),
+    ),
+    // «صندوق الوارد» (Mo3): مشاركة من تطبيقات أخرى إلى الثعلب
+    // وتنظيمها؛ بلا جلب محتوى روابط، وفتح آمن مصنّف كقارئ QR.
+    // عناصره النصية تدخل النسخة والصور ملفات لا (قرار موثّق في
+    // share_inbox.dart).
+    MoreTool(
+      id: 'share_inbox',
+      icon: Icons.inbox_rounded,
+      color: const Color(0xFF7C3AED),
+      category: MoreCategory.tools,
+      keywords: const [
+        'صندوق الوارد',
+        'مشاركة',
+        'لاحقا',
+        'روابط محفوظة',
+        'وارد',
+        'inbox',
+        'share',
+        'read later',
+        'saved links',
+        'later',
+      ],
+      open: (c) => _push(c, const ShareInboxScreen()),
     ),
   ];
 

@@ -5,4 +5,5 @@
     <string name="widget_prayer_day_label">Today\'s prayer times</string>
     <string name="widget_verse_label">Verse of the day</string>
     <string name="widget_remaining">Remaining</string>
+    <string name="share_inbox_label">Save to Thalab inbox</string>
 </resources>

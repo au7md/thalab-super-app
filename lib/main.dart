@@ -51,6 +51,8 @@ import 'features/rafiq/travel_companion.dart';
 import 'features/rafiq/travel_companion_screen.dart';
 import 'features/search/global_search_screen.dart';
 import 'features/more/more_hub_screen.dart';
+import 'features/more/inbox/share_inbox_intake.dart';
+import 'features/more/inbox/share_inbox_screen.dart';
 import 'features/more/academic/academic_hub.dart';
 import 'features/more/productivity/productivity_suite.dart';
 import 'features/more/focus/pomodoro_screen.dart';
@@ -177,6 +179,22 @@ class _MainShellScreenState extends State<MainShellScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) maybeShowWhatsNew(context);
     });
+    // «صندوق الوارد» (Mo3): مشاركة من تطبيق آخر تُحفظ فورًا
+    // ويُبلَّغ المستخدم بتنبيه يفتح الصندوق، بلا مقاطعة ما يفعله.
+    ShareInboxIntake.onReceived = (savedCount) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.inboxReceived(savedCount)),
+          action: SnackBarAction(
+            label: l10n.inboxOpenInbox,
+            onPressed: () => _openScreen(const ShareInboxScreen()),
+          ),
+        ),
+      );
+    };
+    ShareInboxIntake.start();
   }
 
   void _select(int index) {

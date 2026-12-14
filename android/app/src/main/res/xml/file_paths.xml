@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- مسارات FileProvider: كاش تصوير المستندات فقط، لا شيء آخر يُشارك. -->
+<paths>
+    <cache-path name="scanner_capture" path="scanner_capture/" />
+</paths>

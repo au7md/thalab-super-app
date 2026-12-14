@@ -39,6 +39,8 @@ const _knownArabicFiles = <String, String>{
   'lib/features/rafiq/quran_reader.dart': 'search normalization letters',
   'lib/features/rafiq/quran_screen.dart': 'Eastern digit input range',
   'lib/features/rafiq/verse_card.dart': 'Eastern Arabic digits',
+  'lib/core/expenses.dart': 'Eastern digit amount input',
+  'lib/features/more/expenses_screen.dart': 'Eastern digit amount input',
   // أسماء ملفات/مطابقة خطأ نظام ثابتة عمدًا (U8ب).
   'lib/features/music/audio_channel_hub.dart': 'recording fallback title',
   'lib/features/music/audio_trim_logic.dart': 'recording fallback title',

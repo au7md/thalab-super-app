@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3038,7 +3039,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last) {
+    String title,
+    String plays,
+    String time,
+    String last,
+  ) {
     return '$title، $plays، وقت الاستماع $time، آخر استماعة $last';
   }
 
@@ -6000,8 +6005,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonGreetingEvening => 'مساء الخير';
 
   @override
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear) {
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  ) {
     return '$weekday $day $month  •  $hijriDay $hijriMonth $hijriYear هـ';
   }
 
@@ -6655,7 +6666,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String vaultMigrationFailureBodyWithFailures(
-      String error, int verified, int failed) {
+    String error,
+    int verified,
+    int failed,
+  ) {
     return '$error\n\nاتحقق من $verified عنصر، وفشل $failed.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.';
   }
 
@@ -9792,8 +9806,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String textSummary(int words, int chars, int charsNoSpace, int sentences,
-      int paragraphs, String readTime) {
+  String textSummary(
+    int words,
+    int chars,
+    int charsNoSpace,
+    int sentences,
+    int paragraphs,
+    String readTime,
+  ) {
     return 'الكلمات: $words، الأحرف: $chars (بدون مسافات $charsNoSpace)، الجمل: $sentences، الفقرات: $paragraphs، زمن القراءة تقريبًا $readTime';
   }
 
@@ -9875,17 +9895,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String profileShareCard(
-      String name,
-      String rank,
-      int level,
-      int xp,
-      int streak,
-      int focusMinutes,
-      int sessions,
-      int khatmah,
-      int khatmahPct,
-      int unlocked,
-      int total) {
+    String name,
+    String rank,
+    int level,
+    int xp,
+    int streak,
+    int focusMinutes,
+    int sessions,
+    int khatmah,
+    int khatmahPct,
+    int unlocked,
+    int total,
+  ) {
     return '🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: $name ($rank)\n⭐ المستوى: $level ($xp XP)\n🔥 سلسلة الالتزام: $streak يوم متتالي\n⏱️ إجمالي التركيز: $focusMinutes دقيقة ($sessions جلسة)\n📖 الختمة المباركة: $khatmah / 604 صفحة ($khatmahPct%)\n🏆 الأوسمة المفتوحة: $unlocked من $total\n';
   }
 
@@ -9988,7 +10009,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String profileBadgeSemantics(
-      String icon, String title, String desc, String state) {
+    String icon,
+    String title,
+    String desc,
+    String state,
+  ) {
     return '$icon $title: $desc $state';
   }
 
@@ -10905,7 +10930,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String medAdherenceBody(
-      int scheduled, int taken, int skipped, int unconfirmed) {
+    int scheduled,
+    int taken,
+    int skipped,
+    int unconfirmed,
+  ) {
     return 'مجدولة $scheduled — أُخذت $taken، تُخطيت $skipped، بلا تأكيد $unconfirmed. أرقام لمراجعتك أنت، لا تقييم من التطبيق.';
   }
 
@@ -11550,4 +11579,556 @@ class AppLocalizationsAr extends AppLocalizations {
   String dashboardTileSemantics(String title, String value) {
     return '$title: $value';
   }
+
+  @override
+  String get privateAlbumTitle => 'ألبومي الخاص';
+
+  @override
+  String get privateAlbumLockedTitle => 'ألبومك الخاص مقفل';
+
+  @override
+  String get privateAlbumLockedBody =>
+      'ما أخفيته لا يظهر في شبكة المعرض ولا بحثه ولا المفضلة داخل الثعلب. افتحه ببصمة جهازك أو رمزه. تنبيه صادق: هذا إخفاء داخل الثعلب فقط وليس تشفيرًا — الملفات تبقى في تخزين الجهاز وتظهر في تطبيقات أخرى.';
+
+  @override
+  String get privateAlbumUnlock => 'فتح ببصمة الجهاز أو رمزه';
+
+  @override
+  String get privateAlbumUnlockFailed =>
+      'لم تتم المصادقة، وبقي الألبوم مقفلًا.';
+
+  @override
+  String get privateAlbumGateUnavailable =>
+      'لا توجد بصمة ولا رمز قفل على هذا الجهاز، فلا يمكن حماية الألبوم الخاص. فعّل قفل شاشة من إعدادات الجهاز أولًا.';
+
+  @override
+  String get privateAlbumAuthReason => 'افتح ألبومك الخاص';
+
+  @override
+  String get privateAlbumHideAction => 'إخفاء في ألبومي الخاص';
+
+  @override
+  String get privateAlbumUnhideAction => 'إظهار من ألبومي الخاص';
+
+  @override
+  String get privateAlbumHideConfirmTitle => 'إخفاء في ألبومك الخاص؟';
+
+  @override
+  String get privateAlbumHideConfirmBody =>
+      'ستختفي العناصر المحددة من شبكة المعرض وبحثه والمفضلة داخل الثعلب، وتجدها في «ألبومي الخاص» بعد بصمة جهازك أو رمزه. هذا إخفاء داخل الثعلب فقط وليس تشفيرًا: الملفات تبقى على الجهاز وتظهر في تطبيقات أخرى.';
+
+  @override
+  String privateAlbumHiddenCount(int count) {
+    return 'أُخفي $count عنصر في ألبومك الخاص';
+  }
+
+  @override
+  String privateAlbumUnhiddenCount(int count) {
+    return 'أُظهر $count عنصر من ألبومك الخاص';
+  }
+
+  @override
+  String get privateAlbumHideAlbum => 'إخفاء هذا الألبوم كاملًا';
+
+  @override
+  String privateAlbumAlbumHidden(String name) {
+    return 'أُخفي ألبوم «$name» كاملًا';
+  }
+
+  @override
+  String get privateAlbumHiddenAlbumsTitle => 'ألبومات مخفية كاملة';
+
+  @override
+  String get privateAlbumUnhideAlbum => 'إظهار الألبوم';
+
+  @override
+  String privateAlbumAlbumUnhidden(String name) {
+    return 'أُظهر ألبوم «$name»';
+  }
+
+  @override
+  String get privateAlbumStillHiddenByAlbum =>
+      'بعض العناصر ما تزال مخفية لأن ألبومها مخفي كاملًا؛ أظهر الألبوم من قسم الألبومات المخفية.';
+
+  @override
+  String get privateAlbumEmptyTitle => 'لا شيء مخفي بعد';
+
+  @override
+  String get privateAlbumEmptyBody =>
+      'حدّد صورًا أو فيديوهات في المعرض واختر «إخفاء في ألبومي الخاص»، أو أخفِ ألبومًا كاملًا بالضغط المطوّل عليه.';
+
+  @override
+  String get privateAlbumHonestNote =>
+      'الإخفاء داخل الثعلب فقط وليس تشفيرًا: الملفات تبقى في تخزين الجهاز وتظهر في تطبيقات أخرى. قائمة الإخفاء لا تدخل أي نسخة احتياطية.';
+
+  @override
+  String get privateAlbumLockNow => 'قفل الآن';
+
+  @override
+  String get moreToolPrivateAlbumTitle => 'ألبومي الخاص';
+
+  @override
+  String get moreToolPrivateAlbumSubtitle =>
+      'صور مخفية من المعرض خلف بصمة جهازك';
+
+  @override
+  String get moreToolExpensesTitle => 'مصروفاتي';
+
+  @override
+  String get moreToolExpensesSubtitle =>
+      'مصروفات ودخل وميزانية شهرية على جهازك';
+
+  @override
+  String get expensesTitle => 'مصروفاتي';
+
+  @override
+  String get expensesAdd => 'قيد جديد';
+
+  @override
+  String get expensesEdit => 'تعديل القيد';
+
+  @override
+  String get expensesDeleteConfirmTitle => 'حذف هذا القيد؟';
+
+  @override
+  String get expensesDeleteConfirmBody => 'سيُحذف القيد نهائيًا من جهازك.';
+
+  @override
+  String get expensesKindExpense => 'مصروف';
+
+  @override
+  String get expensesKindIncome => 'دخل';
+
+  @override
+  String get expensesAmountLabel => 'المبلغ';
+
+  @override
+  String get expensesAmountHint => 'مثال: 150.50';
+
+  @override
+  String get expensesAmountInvalid =>
+      'أدخل مبلغًا موجبًا بخانتين عشريتين على الأكثر.';
+
+  @override
+  String get expensesCategoryLabel => 'الفئة';
+
+  @override
+  String get expensesCatFood => 'طعام وشراب';
+
+  @override
+  String get expensesCatTransport => 'مواصلات';
+
+  @override
+  String get expensesCatHome => 'البيت';
+
+  @override
+  String get expensesCatBills => 'فواتير وخدمات';
+
+  @override
+  String get expensesCatHealth => 'صحة';
+
+  @override
+  String get expensesCatEducation => 'تعليم';
+
+  @override
+  String get expensesCatFamily => 'العائلة';
+
+  @override
+  String get expensesCatCharity => 'صدقة وزكاة';
+
+  @override
+  String get expensesCatShopping => 'تسوّق';
+
+  @override
+  String get expensesCatSalary => 'راتب';
+
+  @override
+  String get expensesCatBusiness => 'عمل وتجارة';
+
+  @override
+  String get expensesCatGift => 'هدية';
+
+  @override
+  String get expensesCatOther => 'أخرى';
+
+  @override
+  String get expensesNoteLabel => 'ملاحظة (اختيارية)';
+
+  @override
+  String get expensesNoteHint => 'مثال: سوبر ماركت';
+
+  @override
+  String get expensesDateLabel => 'التاريخ';
+
+  @override
+  String get expensesIncomeTotal => 'دخل الشهر';
+
+  @override
+  String get expensesExpenseTotal => 'مصروف الشهر';
+
+  @override
+  String get expensesNetTotal => 'الصافي';
+
+  @override
+  String get expensesBudgetLabel => 'الميزانية الشهرية';
+
+  @override
+  String get expensesBudgetSet => 'تعيين الميزانية';
+
+  @override
+  String get expensesBudgetNone => 'بلا ميزانية شهرية بعد';
+
+  @override
+  String expensesBudgetRemaining(String amount) {
+    return 'تبقّى $amount من الميزانية';
+  }
+
+  @override
+  String expensesBudgetOver(String amount) {
+    return 'تجاوزت الميزانية بمقدار $amount';
+  }
+
+  @override
+  String expensesBudgetSemantic(String spent, String budget) {
+    return 'مصروف الشهر $spent من ميزانية $budget';
+  }
+
+  @override
+  String get expensesByCategoryTitle => 'المصروف حسب الفئة';
+
+  @override
+  String get expensesEmptyTitle => 'لا قيود هذا الشهر';
+
+  @override
+  String get expensesEmptyBody =>
+      'أضف أول مصروف أو دخل بزر «قيد جديد»، وستظهر ملخصات الشهر هنا.';
+
+  @override
+  String get expensesSearchHint => 'ابحث في الملاحظات والفئات';
+
+  @override
+  String get expensesSearchEmpty => 'لا قيود تطابق بحثك.';
+
+  @override
+  String get expensesPrevMonth => 'الشهر السابق';
+
+  @override
+  String get expensesNextMonth => 'الشهر التالي';
+
+  @override
+  String get expensesCurrencyLabel => 'رمز العملة';
+
+  @override
+  String get expensesCurrencyHint => 'مثال: ج.م أو EGP';
+
+  @override
+  String get expensesCurrencyNote =>
+      'عملة واحدة لكل القيود. تغيير الرمز لا يحوّل المبالغ ولا يعيد تقييمها.';
+
+  @override
+  String get expensesBackupTitle => 'إدخال المصروفات في النسخة المشفّرة';
+
+  @override
+  String get expensesBackupSubtitle =>
+      'بيانات مالية مستبعدة افتراضيًا. إن فعّلته، تدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.';
+
+  @override
+  String get expensesRemindTitle => 'تذكير نهاية الشهر';
+
+  @override
+  String get expensesRemindSubtitle =>
+      'تنبيه عام آخر يوم من الشهر لمراجعة مصروفاتك، بلا أي مبلغ في نصه.';
+
+  @override
+  String get expensesZakatButton => 'اقتراح رصيد نقدي للزكاة';
+
+  @override
+  String get expensesZakatConfirmTitle => 'فتح حاسبة الزكاة بهذا الرصيد؟';
+
+  @override
+  String expensesZakatConfirmBody(String amount) {
+    return 'صافي كل قيودك المسجّلة $amount. سيُكتب في خانة النقد بالحاسبة لتعدّله أو تؤكّده بنفسك؛ لا يُحفظ ولا يُرسل لأي مكان.';
+  }
+
+  @override
+  String get expensesZakatConfirmAction => 'فتح الحاسبة';
+
+  @override
+  String get expensesZakatNoBalance =>
+      'صافي قيودك ليس موجبًا، فلا رصيد يُقترح للزكاة.';
+
+  @override
+  String get expensesHonestNote =>
+      'لا ربط بنكي ولا أسعار صرف: قيود تكتبها بنفسك وتبقى على جهازك.';
+
+  @override
+  String get notifExpensesTitle => 'مراجعة مصروفات الشهر';
+
+  @override
+  String get notifExpensesBody =>
+      'آخر يوم من الشهر: راجع مصروفاتك وميزانيتك في «مصروفاتي».';
+
+  @override
+  String get moreToolScannerTitle => 'ماسح المستندات';
+
+  @override
+  String get moreToolScannerSubtitle => 'صوّر مستندًا وقصّه يدويًا واحفظه PDF';
+
+  @override
+  String get moreToolShareInboxTitle => 'صندوق الوارد';
+
+  @override
+  String get moreToolShareInboxSubtitle =>
+      'شارك نصًا أو رابطًا أو صورة من أي تطبيق ونظّمها هنا';
+
+  @override
+  String get scannerTitle => 'ماسح المستندات';
+
+  @override
+  String get scannerHonestNote =>
+      'قصّ يدوي بأركان تسحبها بنفسك وتحسين تباين — بلا استخراج نص (OCR) وبلا كشف حواف تلقائي. الكاميرا كاميرا نظامك، والملف يبقى على جهازك.';
+
+  @override
+  String get scannerNew => 'مستند جديد';
+
+  @override
+  String get scannerCamera => 'تصوير بالكاميرا';
+
+  @override
+  String get scannerPickImages => 'اختيار صور';
+
+  @override
+  String get scannerSearchHint => 'ابحث بالعنوان أو الوسم';
+
+  @override
+  String get scannerFavoritesOnly => 'المفضلة فقط';
+
+  @override
+  String get scannerEmptyTitle => 'لا مستندات بعد';
+
+  @override
+  String get scannerEmptySubtitle =>
+      'صوّر أول مستند أو اختر صوره، ثم قصّ أركانه واحفظه PDF.';
+
+  @override
+  String scannerPagesCount(int count) {
+    return '$count صفحة';
+  }
+
+  @override
+  String get scannerFileMissing =>
+      'ملف هذا المستند غير موجود على هذا الجهاز (العناوين والوسوم تنتقل في النسخة الاحتياطية، الملفات لا).';
+
+  @override
+  String get scannerSharePdf => 'مشاركة PDF';
+
+  @override
+  String get scannerSaveDownloads => 'حفظ نسخة في التنزيلات';
+
+  @override
+  String get scannerSaveVault => 'حفظ في الخزنة';
+
+  @override
+  String get scannerVaultLocked =>
+      'الخزنة مقفلة — افتحها أولًا ثم عد للحفظ فيها.';
+
+  @override
+  String get scannerVaultSaved => 'حُفظ المستند في الخزنة مشفّرًا.';
+
+  @override
+  String get scannerDownloadsSaved => 'حُفظت نسخة في مجلد التنزيلات.';
+
+  @override
+  String get scannerDownloadsSavedApp =>
+      'حُفظت نسخة في مجلد التطبيق (التنزيلات غير متاحة).';
+
+  @override
+  String scannerDeleteConfirm(String title) {
+    return 'حذف «$title» وملفه من هذا الجهاز؟';
+  }
+
+  @override
+  String get scannerEditTitleTags => 'العنوان والوسوم';
+
+  @override
+  String get scannerTitleHint => 'عنوان المستند';
+
+  @override
+  String get scannerTagsHint => 'وسوم مفصولة بفواصل';
+
+  @override
+  String get scannerFavorite => 'إضافة للمفضلة';
+
+  @override
+  String get scannerUnfavorite => 'إزالة من المفضلة';
+
+  @override
+  String get scannerEditorTitle => 'تجهيز الصفحات';
+
+  @override
+  String get scannerCornersHint =>
+      'اسحب الأركان الأربعة على حدود المستند. لا كشف تلقائي — أنت من يحدّد القص.';
+
+  @override
+  String get scannerCornerInvalid =>
+      'الأركان متقاطعة أو ضيقة جدًا — حرّكها حتى تحيط بالمستند.';
+
+  @override
+  String scannerCornerLabel(int n) {
+    return 'ركن $n';
+  }
+
+  @override
+  String get scannerRotate => 'تدوير الصفحة';
+
+  @override
+  String get scannerEnhanceOriginal => 'أصلية';
+
+  @override
+  String get scannerEnhanceGrayscale => 'رمادية';
+
+  @override
+  String get scannerEnhanceDocument => 'مستند';
+
+  @override
+  String get scannerEnhanceColor => 'ألوان';
+
+  @override
+  String get scannerAddPageCamera => 'إضافة صفحة بالكاميرا';
+
+  @override
+  String get scannerAddPagePick => 'إضافة صفحة من الصور';
+
+  @override
+  String get scannerRemovePage => 'حذف الصفحة';
+
+  @override
+  String get scannerMoveEarlier => 'تقديم الصفحة';
+
+  @override
+  String get scannerMoveLater => 'تأخير الصفحة';
+
+  @override
+  String scannerPageLabel(int n, int total) {
+    return 'صفحة $n من $total';
+  }
+
+  @override
+  String get scannerSaveDocument => 'حفظ المستند PDF';
+
+  @override
+  String get scannerProcessing => 'جارٍ تجهيز الصفحات…';
+
+  @override
+  String get scannerPickFailed => 'تعذّر اختيار الصور.';
+
+  @override
+  String get scannerCameraFailed => 'تعذّر فتح الكاميرا.';
+
+  @override
+  String get scannerNoCamera =>
+      'لا تطبيق كاميرا متاح على هذا الجهاز — اختر صورًا بدلًا من ذلك.';
+
+  @override
+  String get scannerPageUnreadable =>
+      'صفحة لم تُقرأ وتُخطّيت — تحقق من باقي الصفحات.';
+
+  @override
+  String get scannerSaved => 'حُفظ المستند.';
+
+  @override
+  String get scannerDefaultTitle => 'مستند ممسوح';
+
+  @override
+  String get scannerDiscardConfirm => 'تجاهل الصفحات غير المحفوظة؟';
+
+  @override
+  String get inboxTitle => 'صندوق الوارد';
+
+  @override
+  String get inboxHonestNote =>
+      'شارك نصًا أو رابطًا أو صورة من أي تطبيق إلى الثعلب فتصل هنا. لا نجلب محتوى الروابط ولا معايناتها — يُحفظ ما شاركته حرفيًا، والرابط لا يُفتح إلا بضغطتك.';
+
+  @override
+  String get inboxSearchHint => 'ابحث في العنوان أو النص أو الوسم';
+
+  @override
+  String get inboxFilterAll => 'الكل';
+
+  @override
+  String get inboxFilterFavorites => 'المفضلة';
+
+  @override
+  String get inboxFilterArchived => 'المؤرشفة';
+
+  @override
+  String get inboxEmptyTitle => 'الصندوق فارغ';
+
+  @override
+  String get inboxEmptySubtitle =>
+      'من أي تطبيق اضغط مشاركة واختر «حفظ في صندوق وارد الثعلب»، أو أضف نصًا يدويًا هنا.';
+
+  @override
+  String get inboxAddManual => 'إضافة يدوية';
+
+  @override
+  String get inboxAddHint => 'الصق نصًا أو رابطًا لحفظه لاحقًا';
+
+  @override
+  String get inboxOpen => 'فتح';
+
+  @override
+  String get inboxOpenFailed => 'تعذّر فتح هذا الرابط.';
+
+  @override
+  String get inboxSaveDua => 'حفظ كدعاء';
+
+  @override
+  String get inboxDuaSaved => 'حُفظ في دفتر دعائي.';
+
+  @override
+  String get inboxArchive => 'أرشفة';
+
+  @override
+  String get inboxUnarchive => 'إلغاء الأرشفة';
+
+  @override
+  String get inboxDeleteConfirm => 'حذف هذا العنصر من الصندوق؟';
+
+  @override
+  String get inboxEditTitleTags => 'العنوان والوسوم';
+
+  @override
+  String get inboxTitleHint => 'عنوان العنصر';
+
+  @override
+  String get inboxTagsHint => 'وسوم مفصولة بفواصل';
+
+  @override
+  String get inboxRedactedNote =>
+      'حُجب محتوى حساس عند الحفظ (كلمة سر أو مخطط خطر) فلا يُخزَّن ولا يُفتح.';
+
+  @override
+  String get inboxImageMissing =>
+      'صورة هذا العنصر غير موجودة على هذا الجهاز (العناوين تنتقل في النسخة الاحتياطية، الصور لا).';
+
+  @override
+  String inboxReceived(int count) {
+    return 'وصل $count إلى صندوق الوارد';
+  }
+
+  @override
+  String get inboxOpenInbox => 'فتح الصندوق';
+
+  @override
+  String get inboxKindLink => 'رابط';
+
+  @override
+  String get inboxKindText => 'نص';
+
+  @override
+  String get inboxKindImage => 'صورة';
+
+  @override
+  String get inboxAlreadySaved => 'موجود في الصندوق أصلًا.';
 }
