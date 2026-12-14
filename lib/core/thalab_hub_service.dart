@@ -1207,8 +1207,12 @@ class ThalabHubService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// تصدير نسخة احتياطية كاملة بصيغة JSON
-  Future<String> exportBackupJson() async {
+  /// تصدير نسخة احتياطية كاملة بصيغة JSON.
+  ///
+  /// [includeSensitiveOptIn] للمسار المشفّر فقط: الحمولة الحساسة
+  /// الاختيارية (دفتر دعائي/أدويتي بموافقة صريحة) لا تخرج في
+  /// نسخة عادية أبدًا — انظر backup_prefs.
+  Future<String> exportBackupJson({bool includeSensitiveOptIn = false}) async {
     await init(force: true);
     final qPrefs = await SharedPreferences.getInstance();
     final payload = {
@@ -1248,7 +1252,8 @@ class ThalabHubService extends ChangeNotifier {
       'favoriteTools': favoriteTools,
       // البند 10: كل إعدادات التطبيق (مواقيت، مؤذن، أذكار، ورد، مظهر، موقع...)
       // ما عدا أي مفتاح سرّي أو خاص بالخزنة.
-      'prefs': backupSnapshotPrefs(qPrefs),
+      'prefs': backupSnapshotPrefs(qPrefs,
+          includeSensitiveOptIn: includeSensitiveOptIn),
     };
     return const JsonEncoder.withIndent('  ').convert(payload);
   }
@@ -1257,10 +1262,12 @@ class ThalabHubService extends ChangeNotifier {
   ///
   /// التشفير يلفّ ناتج [exportBackupJson] نفسه، فاستبعاد الخزنة
   /// والأسرار (backup_prefs.dart) يسري على النسخة المشفّرة حرفيًا،
-  /// ولا يوجد مسار تصدير موازٍ قد يتسرب منه سر. كلمة المرور لا
+  /// ولا يوجد مسار تصدير موازٍ قد يتسرب منه سر. الاستثناء الوحيد
+  /// المقصود: الحمولة الحساسة الاختيارية (دفتر دعائي/أدويتي) تدخل
+  /// هنا فقط إن وافق صاحبها صراحةً في شاشتها. كلمة المرور لا
   /// تُخزَّن ولا تُسجَّل؛ نسيانها يعني النسخة غير قابلة للاستعادة.
   Future<String> exportEncryptedBackupJson(String password) async {
-    final plain = await exportBackupJson();
+    final plain = await exportBackupJson(includeSensitiveOptIn: true);
     return BackupCrypto.encryptBackupJsonAsync(plain, password);
   }
 
@@ -1279,7 +1286,8 @@ class ThalabHubService extends ChangeNotifier {
     String? password,
   }) async {
     var plain = jsonStr;
-    if (BackupCrypto.isEncryptedBackupJson(jsonStr)) {
+    final wasEncrypted = BackupCrypto.isEncryptedBackupJson(jsonStr);
+    if (wasEncrypted) {
       if (password == null || password.isEmpty) {
         return BackupImportResult.passwordRequired;
       }
@@ -1412,7 +1420,8 @@ class ThalabHubService extends ChangeNotifier {
       // الإعدادات الكاملة (نسخة v3 وما بعدها). بتتطبّق بعد الحقول القديمة
       // عشان أحدث نسخة تكسب لو الملف فيه الاتنين.
       if (decoded['prefs'] is Map) {
-        await restoreBackupPrefs(prefs, decoded['prefs'] as Map);
+        await restoreBackupPrefs(prefs, decoded['prefs'] as Map,
+            allowSensitive: wasEncrypted);
         // لقطة الإعدادات قد تحمل قيمة الجنس العربية القديمة؛ تُطبَّع بعدها.
         final restoredGender = prefs.getString('user_gender');
         if (restoredGender != null) {

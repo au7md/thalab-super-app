@@ -22,6 +22,7 @@ import 'music_controller.dart';
 import 'music_models.dart';
 import 'music_sheets.dart';
 import 'music_stats_view.dart';
+import 'ringtone_maker_screen.dart';
 import 'voice_recorder_screen.dart';
 
 // نصدّر هذه الأنواع لأن ملفات أخرى (المزيد/المعرض) كانت تستوردها من هنا.
@@ -882,6 +883,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         _buildRadioEntry(),
         const SizedBox(height: 10),
         _buildShelfEntry(),
+        const SizedBox(height: 10),
+        _buildRingtoneEntry(),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -1219,6 +1222,63 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                               fontWeight: FontWeight.w900, fontSize: 14)),
                       const SizedBox(height: 2),
                       Text(l10n.musicShelfEntrySub,
+                          style: TextStyle(
+                              fontSize: 12, color: thalabMuted(context))),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_left_rounded, color: thalabMuted(context)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// مدخل «صانع النغمات» (Mu3) من تبويب القوائم بجانب الرفّ:
+  /// قصّ مقطع وتعيينه نغمة رنين/منبّه/إشعار.
+  Widget _buildRingtoneEntry() {
+    final l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      label: '${l10n.ringtoneTitle} — ${l10n.ringtoneEntrySub}',
+      child: ExcludeSemantics(
+        child: PressableScale(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+                builder: (_) => const RingtoneMakerScreen()),
+          ),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFFB45309)
+                      .withValues(alpha: _isDark ? 0.24 : 0.12),
+                  _cardBg,
+                ],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                  color: const Color(0xFFB45309).withValues(alpha: 0.35)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.ring_volume_rounded,
+                    color: Color(0xFFB45309), size: 26),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.ringtoneTitle,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w900, fontSize: 14)),
+                      const SizedBox(height: 2),
+                      Text(l10n.ringtoneEntrySub,
                           style: TextStyle(
                               fontSize: 12, color: thalabMuted(context))),
                     ],

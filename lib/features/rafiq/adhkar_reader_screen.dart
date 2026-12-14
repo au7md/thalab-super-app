@@ -7,11 +7,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_data.dart';
 import '../../core/adhkar_progress.dart';
+import '../../core/dua_journal.dart';
 import '../../core/design_tokens.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
+import 'dua_journal_screen.dart';
 
 /// قارئ الذكر: الذكر الحالي ذهبي، والمقروء بيطلع فوق بشكل متحرك، والتالي بيحل مكانه.
 class AdhkarReaderScreen extends StatefulWidget {
@@ -490,6 +492,26 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                     size: 19, color: _ink.withValues(alpha: 0.7)),
                 onPressed: () => _copyItem(item),
               ),
+              // «دفتر دعائي» (R5): الربط للذكر الموثّق المصدر فقط،
+              // وبوصفه وإسناده — نص الذكر لا يُنسخ إلى الدفتر.
+              if (item.hasVerifiedSource)
+                IconButton(
+                  tooltip: l10n.duaAdhkarAction,
+                  icon: Icon(Icons.menu_book_rounded,
+                      size: 19, color: _ink.withValues(alpha: 0.7)),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => DuaJournalScreen(
+                          initialLink: DuaLink.adhkar(
+                            adhkarReference: item.reference,
+                            adhkarSource: item.source,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
             ],
           ),
         ],

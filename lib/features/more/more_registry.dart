@@ -6,15 +6,20 @@ import 'dart:async';
 import '../../core/app_routes.dart';
 import '../../core/arabic_text.dart';
 import '../../l10n/app_localizations.dart';
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../media/gallery_screen.dart';
+import '../media/photo_stories_screen.dart';
+import '../music/ringtone_maker_screen.dart';
 import '../music/music_studio_screen.dart';
+import '../rafiq/dua_journal_screen.dart';
 import '../rafiq/hifz_screen.dart';
 import '../rafiq/hijri_personal_screen.dart';
 import '../rafiq/prayer_journal_screen.dart';
 import '../rafiq/travel_companion_screen.dart';
+import 'medications_screen.dart';
 import 'system/report_problem.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/qr_reader_screen.dart';
@@ -32,10 +37,10 @@ enum MoreCategory {
   const MoreCategory(this.icon);
 
   String labelFor(AppLocalizations l10n) => switch (this) {
-        MoreCategory.gis => l10n.moreCategoryGis,
-        MoreCategory.tools => l10n.moreCategoryTools,
-        MoreCategory.faith => l10n.moreCategoryFaith,
-      };
+    MoreCategory.gis => l10n.moreCategoryGis,
+    MoreCategory.tools => l10n.moreCategoryTools,
+    MoreCategory.faith => l10n.moreCategoryFaith,
+  };
 }
 
 /// عنصر واحد (أداة أو وحدة كبيرة) في سجل «المزيد».
@@ -65,8 +70,8 @@ class MoreTool {
     required this.open,
     this.category,
     this.keywords = const [],
-  })  : _titleOverride = title,
-        _subtitleOverride = subtitle;
+  }) : _titleOverride = title,
+       _subtitleOverride = subtitle;
 
   bool get isModule => category == null;
 
@@ -109,6 +114,10 @@ class MoreTool {
         'long_shelf' => l10n.moreToolLongShelfTitle,
         'compare_cull' => l10n.moreToolCompareCullTitle,
         'travel' => l10n.moreToolTravelTitle,
+        'dua_journal' => l10n.moreToolDuaJournalTitle,
+        'medications' => l10n.moreToolMedicationsTitle,
+        'photo_stories' => l10n.moreToolPhotoStoriesTitle,
+        'ringtone_maker' => l10n.moreToolRingtoneMakerTitle,
         _ => id,
       };
 
@@ -151,6 +160,10 @@ class MoreTool {
         'long_shelf' => l10n.moreToolLongShelfSubtitle,
         'compare_cull' => l10n.moreToolCompareCullSubtitle,
         'travel' => l10n.moreToolTravelSubtitle,
+        'dua_journal' => l10n.moreToolDuaJournalSubtitle,
+        'medications' => l10n.moreToolMedicationsSubtitle,
+        'photo_stories' => l10n.moreToolPhotoStoriesSubtitle,
+        'ringtone_maker' => l10n.moreToolRingtoneMakerSubtitle,
         _ => '',
       };
 
@@ -192,7 +205,7 @@ class MoreRegistry {
         'students',
         'study',
         'subjects',
-        'schedule'
+        'schedule',
       ],
       open: (c) => AppRoutes.push(c, AppRoute.studentHub),
     ),
@@ -383,7 +396,7 @@ class MoreRegistry {
         'report',
         'feedback',
         'problem',
-        'bug report'
+        'bug report',
       ],
       open: (c) async => showReportProblemSheet(c),
     ),
@@ -407,7 +420,7 @@ class MoreRegistry {
         'recorder',
         'voice',
         'record',
-        'trim'
+        'trim',
       ],
       open: (c) => _push(c, const MusicStudioScreen(initialTabIndex: 4)),
     ),
@@ -426,10 +439,12 @@ class MoreRegistry {
         'station',
         'rediscover',
         'unplayed',
-        'shuffle queue'
+        'shuffle queue',
       ],
-      open: (c) => _push(c,
-          const MusicStudioScreen(initialTabIndex: 3, initialSmart: 'radio')),
+      open: (c) => _push(
+        c,
+        const MusicStudioScreen(initialTabIndex: 3, initialSmart: 'radio'),
+      ),
     ),
     MoreTool(
       id: 'age',
@@ -459,7 +474,7 @@ class MoreRegistry {
         'text',
         'words',
         'characters',
-        'reading'
+        'reading',
       ],
       open: (c) async => QuickUtilitiesSheet.showTextAnalyzer(c),
     ),
@@ -483,7 +498,7 @@ class MoreRegistry {
         'موعد',
         'date',
         'days',
-        'difference'
+        'difference',
       ],
       open: (c) async => QuickUtilitiesSheet.showDateDiffCalculator(c),
     ),
@@ -541,7 +556,7 @@ class MoreRegistry {
         'json',
         'تصدير',
         'export',
-        'restore'
+        'restore',
       ],
       open: (c) => AppRoutes.push(c, AppRoute.backup),
     ),
@@ -560,7 +575,7 @@ class MoreRegistry {
         'مال',
         'zakat',
         'nisab',
-        'silver'
+        'silver',
       ],
       open: (c) async => QuickUtilitiesSheet.showZakatCalculator(c),
     ),
@@ -579,7 +594,7 @@ class MoreRegistry {
         'adhkar',
         'morning',
         'evening',
-        'dua'
+        'dua',
       ],
       open: (c) => AppRoutes.push(c, AppRoute.adhkar),
     ),
@@ -595,7 +610,7 @@ class MoreRegistry {
         'tasbih',
         'tasbeeh',
         'counter',
-        'dhikr'
+        'dhikr',
       ],
       open: (c) => AppRoutes.push(c, AppRoute.tasbih),
     ),
@@ -610,7 +625,7 @@ class MoreRegistry {
         'اتجاه',
         'qibla',
         'compass',
-        'direction'
+        'direction',
       ],
       open: (c) => AppRoutes.push(c, AppRoute.qibla),
     ),
@@ -627,7 +642,7 @@ class MoreRegistry {
         'quran',
         'mushaf',
         'khatmah',
-        'wird'
+        'wird',
       ],
       open: (c) => AppRoutes.push(c, AppRoute.quran),
     ),
@@ -668,7 +683,7 @@ class MoreRegistry {
         'memorize',
         'memorization',
         'recitation',
-        'spaced'
+        'spaced',
       ],
       open: (c) => _push(c, const HifzScreen()),
     ),
@@ -687,7 +702,7 @@ class MoreRegistry {
         'calendar',
         'occasion',
         'birthday',
-        'anniversary'
+        'anniversary',
       ],
       open: (c) => _push(c, const HijriPersonalScreen()),
     ),
@@ -702,7 +717,7 @@ class MoreRegistry {
         'كولاج',
         'collage',
         'grid',
-        'combine photos'
+        'combine photos',
       ],
       // اللوحة تبدأ من تحديد المعرض؛ المدخل يفتح الصور مباشرة.
       open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 1)),
@@ -720,7 +735,7 @@ class MoreRegistry {
         'prayer journal',
         'prayer log',
         'prayer tracker',
-        'makeup prayer'
+        'makeup prayer',
       ],
       open: (c) => _push(c, const PrayerJournalScreen()),
     ),
@@ -741,10 +756,12 @@ class MoreRegistry {
         'podcast',
         'lessons',
         'resume',
-        'bookmarks'
+        'bookmarks',
       ],
-      open: (c) => _push(c,
-          const MusicStudioScreen(initialTabIndex: 3, initialSmart: 'shelf')),
+      open: (c) => _push(
+        c,
+        const MusicStudioScreen(initialTabIndex: 3, initialSmart: 'shelf'),
+      ),
     ),
     MoreTool(
       id: 'compare_cull',
@@ -759,7 +776,7 @@ class MoreRegistry {
         'compare photos',
         'cull',
         'side by side',
-        'clean gallery'
+        'clean gallery',
       ],
       // المقارنة تبدأ من تحديد المعرض؛ المدخل يفتح الصور مباشرة.
       open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 1)),
@@ -778,9 +795,86 @@ class MoreRegistry {
         'travel',
         'trip',
         'journey',
-        'travel prayer times'
+        'travel prayer times',
       ],
       open: (c) => _push(c, const TravelCompanionScreen()),
+    ),
+    // «دفتر دعائي» (R5): ركن رفيق يدخل السجل فيصل للبحث الشامل
+    // والمفضلة/الأخيرة كأركان رفيق أعلاه.
+    MoreTool(
+      id: 'dua_journal',
+      icon: Icons.menu_book_rounded,
+      color: const Color(0xFF0F766E),
+      category: MoreCategory.faith,
+      keywords: const [
+        'دعاء',
+        'دفتر دعائي',
+        'أدعية',
+        'استجيب',
+        'dua',
+        'dua journal',
+        'supplication',
+        'answered dua',
+      ],
+      open: (c) => _push(c, const DuaJournalScreen()),
+    ),
+    // «أدويتي» (Mo4): تذكير فقط بلا أي نصيحة طبية.
+    MoreTool(
+      id: 'medications',
+      icon: Icons.medication_rounded,
+      color: const Color(0xFF0D9488),
+      category: MoreCategory.tools,
+      keywords: const [
+        'دواء',
+        'أدوية',
+        'جرعة',
+        'قياس',
+        'تذكير دواء',
+        'medication',
+        'medicine',
+        'dose',
+        'pill reminder',
+        'measurement',
+      ],
+      open: (c) => _push(c, const MedicationsScreen()),
+    ),
+    // قصصي (G3): ركن معرض يدخل السجل فيصل للبحث الشامل
+    // والمفضلة/الأخيرة، ويفتح شاشته مباشرة.
+    MoreTool(
+      id: 'photo_stories',
+      icon: Icons.slideshow_rounded,
+      color: const Color(0xFFDB2777),
+      category: MoreCategory.tools,
+      keywords: const [
+        'قصصي',
+        'عرض شرائح',
+        'صور بموسيقى',
+        'ذكريات',
+        'photo stories',
+        'slideshow',
+        'photos with music',
+        'memories show',
+      ],
+      open: (c) => _push(c, const PhotoStoriesScreen()),
+    ),
+    // صانع النغمات (Mu3): ركن موسيقى يدخل السجل كذلك.
+    MoreTool(
+      id: 'ringtone_maker',
+      icon: Icons.ring_volume_rounded,
+      color: const Color(0xFFB45309),
+      category: MoreCategory.tools,
+      keywords: const [
+        'نغمة',
+        'نغمات',
+        'رنين',
+        'منبه',
+        'صوت إشعار',
+        'ringtone',
+        'ringtone maker',
+        'alarm sound',
+        'notification sound',
+      ],
+      open: (c) => _push(c, const RingtoneMakerScreen()),
     ),
   ];
 

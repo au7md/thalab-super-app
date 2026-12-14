@@ -7239,5 +7239,365 @@
   "travelDayCard": "بطاقة يوم السفر",
   "travelDeviceTimeNote": "أوقات المحطات معروضة بتوقيت جهازك الحالي لا بتوقيت المحطة المحلي؛ العدّاد للصلاة القادمة صحيح دائمًا.",
   "travelScholarsNote": "التطبيق يعرض المواقيت فقط ولا يفتي في القصر والجمع — لأحكام السفر اسأل أهل العلم.",
-  "travelNoStops": "أضف أول محطة لترى مواقيتها وقبلتها"
+  "travelNoStops": "أضف أول محطة لترى مواقيتها وقبلتها",
+  "moreToolDuaJournalTitle": "دفتر دعائي",
+  "moreToolDuaJournalSubtitle": "أدعية تكتبها بنفسك، ووسم «استُجيب»",
+  "moreToolMedicationsTitle": "أدويتي",
+  "moreToolMedicationsSubtitle": "مواعيد أدوية وقياسات وتذكير بالجرعات",
+  "rafiqHomeTileDuaJournal": "دفتر دعائي",
+  "rafiqHomeDuaJournalOpen": "دعاء بلا وسم استجابة",
+  "rafiqHomeDuaJournalStart": "اكتب أول دعاء",
+  "duaTitle": "دفتر دعائي",
+  "duaSubtitle": "أدعية تكتبها بنفسك — نصّك أنت، لا محتوى جاهز من التطبيق.",
+  "duaYours": "دعاؤك",
+  "duaAdd": "دعاء جديد",
+  "duaEdit": "تعديل الدعاء",
+  "duaEmptyTitle": "دفترك فارغ بعد",
+  "duaEmptySubtitle": "اكتب أول دعاء، واربطه بآية أو ذكر موثّق إن أحببت.",
+  "duaTextLabel": "نص دعائك",
+  "duaTextHint": "اكتبه كما في قلبك…",
+  "duaInvalid": "اكتب نص الدعاء أولًا.",
+  "duaSaved": "حُفظ الدعاء في دفترك ✓",
+  "duaDeleted": "حُذف الدعاء",
+  "duaDelete": "حذف الدعاء",
+  "duaDeleteConfirm": "حذف هذا الدعاء نهائيًا من دفترك؟",
+  "duaAnswered": "استُجيب",
+  "duaMarkAnswered": "وسم «استُجيب»",
+  "duaUnmarkAnswered": "إلغاء وسم الاستجابة",
+  "duaAnsweredOn": "استُجيب في {date}",
+  "@duaAnsweredOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "duaCreatedOn": "كتبته في {date}",
+  "@duaCreatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "duaLinkedVerse": "مرتبط بـ{surah}، الآية {verse}",
+  "@duaLinkedVerse": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
+  "duaLinkedAdhkar": "مرتبط بذكر: {reference} — {source}",
+  "@duaLinkedAdhkar": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "duaFilterAll": "الكل",
+  "duaFilterOpen": "بلا وسم",
+  "duaFilterAnswered": "استُجيب",
+  "duaFilterEmpty": "لا أدعية في هذا القسم بعد.",
+  "duaLockTitle": "قفل الدفتر ببصمة الجهاز",
+  "duaLockSubtitle": "يطلب بصمتك أو رمز جهازك قبل فتح الدفتر. بوابة فتح فقط، لا تشفير للنص المخزّن.",
+  "duaLockUnavailable": "جهازك بلا بصمة أو رمز قفل مفعّل، فلا يمكن تفعيل القفل.",
+  "duaLockedTitle": "دفترك مقفل",
+  "duaLockedSubtitle": "افتحه ببصمتك أو رمز جهازك.",
+  "duaUnlock": "فتح الدفتر",
+  "duaUnlockFailed": "لم يتم التحقق — جرّب مرة أخرى.",
+  "duaAuthReason": "افتح دفتر دعائك",
+  "duaRemindTitle": "تذكير لطيف يومي",
+  "duaRemindOff": "مطفأ",
+  "duaRemindAt": "كل يوم في {time} — نص الإشعار عام ولا يحمل أي دعاء.",
+  "@duaRemindAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "duaRemindPick": "اختر وقت التذكير",
+  "duaBackupTitle": "إدخال الدفتر في النسخة المشفّرة",
+  "duaBackupSubtitle": "مستبعد افتراضيًا. إن فعّلته، يدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.",
+  "duaPrivacyNote": "أدعيتك على هذا الجهاز فقط: لا حساب ولا رفع ولا نسخ سحابي. القفل بوابة فتح لا تشفير، فمن يمسك جهازك مفتوحًا يقرأ ما فيه.",
+  "duaVerseAction": "ادعُ بهذه الآية في دفتري",
+  "duaAdhkarAction": "اربط دعاءً بهذا الذكر",
+  "notifDuaTitle": "دفتر دعائك",
+  "notifDuaBody": "لحظة هادئة مع أدعيتك 🌿",
+  "medTitle": "أدويتي",
+  "medSubtitle": "مواعيد تكتبها بنفسك، وتأكيد بضغطة عند كل جرعة.",
+  "medDisclaimer": "التطبيق يذكّرك فقط بما كتبته: لا يقترح جرعات، ولا يعرف تفاعلات الأدوية، ولا يشخّص — لأي سؤال طبي اسأل طبيبك أو الصيدلي.",
+  "medAdd": "دواء أو قياس جديد",
+  "medEdit": "تعديل",
+  "medEmptyTitle": "لا مواعيد بعد",
+  "medEmptySubtitle": "أضف أول دواء أو قياس بمواعيده، وسيذكّرك التطبيق في وقتها.",
+  "medNameLabel": "الاسم كما تكتبه",
+  "medNameHint": "مثال: دواء الضغط",
+  "medDoseNoteLabel": "ملاحظتك (اختيارية)",
+  "medDoseNoteHint": "مثال: بعد الأكل — تُعرض كما كتبتها",
+  "medKindMedication": "دواء",
+  "medKindMeasurement": "قياس",
+  "medTimesLabel": "مواعيد اليوم",
+  "medAddTime": "أضف وقتًا",
+  "medRemoveTime": "احذف وقت {time}",
+  "@medRemoveTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medRepeatLabel": "التكرار",
+  "medRepeatDaily": "كل يوم",
+  "medRepeatWeekdays": "أيام محددة",
+  "medRepeatInterval": "كل عدة أيام",
+  "medIntervalLabel": "كل كم يوم؟ (من اليوم)",
+  "medInvalid": "اكتب الاسم وأضف وقتًا واحدًا على الأقل، وراجع التكرار.",
+  "medSaved": "حُفظ الموعد ✓",
+  "medDeleted": "حُذف الموعد وسجل تأكيداته",
+  "medDelete": "حذف الموعد",
+  "medDeleteConfirm": "حذف هذا الموعد وسجل تأكيداته نهائيًا؟",
+  "medTodayTitle": "جرعات اليوم",
+  "medNoDosesToday": "لا جرعات مجدولة اليوم.",
+  "medTaken": "أخذته ✓",
+  "medSkipped": "تخطيته",
+  "medMarkTaken": "أخذته",
+  "medMarkSkipped": "تخطيت",
+  "medUndoMark": "تراجع عن التأكيد",
+  "medDueAt": "في {time}",
+  "@medDueAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "medOverdue": "فات وقتها بلا تأكيد",
+  "medUpcoming": "قادمة",
+  "medPaused": "موقوف مؤقتًا",
+  "medPause": "إيقاف مؤقت",
+  "medResume": "استئناف",
+  "medAdherenceTitle": "آخر ٧ أيام",
+  "medAdherenceBody": "مجدولة {scheduled} — أُخذت {taken}، تُخطيت {skipped}، بلا تأكيد {unconfirmed}. أرقام لمراجعتك أنت، لا تقييم من التطبيق.",
+  "@medAdherenceBody": {
+    "placeholders": {
+      "scheduled": {
+        "type": "int"
+      },
+      "taken": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "unconfirmed": {
+        "type": "int"
+      }
+    }
+  },
+  "medBackupTitle": "إدخال الأدوية في النسخة المشفّرة",
+  "medBackupSubtitle": "بيانات صحية مستبعدة افتراضيًا. إن فعّلته، تدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.",
+  "medHideNameTitle": "إخفاء الاسم من الإشعار",
+  "medHideNameSubtitle": "إشعار عام بلا اسم دواء، لمن لا يريد ظهوره على شاشة القفل.",
+  "medPrivacyNote": "أدويتك وسجل تأكيداتك على هذا الجهاز فقط: لا حساب ولا رفع ولا نسخ سحابي. التذكيرات تخضع لمفتاح الإشعارات العام وإذن المنبهات الدقيقة في جهازك.",
+  "notifMedTitle": "موعد {name}",
+  "@notifMedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMedBody": "جرعتك كما كتبتها في «أدويتي» — أكّدها من التطبيق.",
+  "notifMedGenericTitle": "موعد جرعتك",
+  "notifMedMissedTitle": "فات موعد {name}؟",
+  "@notifMedMissedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifMedMissedBody": "مرّت ساعة على موعدها بلا تأكيد — راجع «أدويتي».",
+  "notifMedMissedGenericTitle": "فات موعد جرعة؟",
+  "notifChannelCareName": "أدويتي",
+  "notifChannelCareDesc": "تذكيرات جرعات الأدوية والقياسات وتنبيه فواتها",
+  "moreToolPhotoStoriesTitle": "قصصي",
+  "moreToolPhotoStoriesSubtitle": "عرض شرائح من صورك بموسيقى مكتبتك",
+  "moreToolRingtoneMakerTitle": "صانع النغمات",
+  "moreToolRingtoneMakerSubtitle": "قصّ مقطع واجعله نغمة رنين أو منبّه أو إشعار",
+  "storiesTitle": "قصصي",
+  "storiesEntrySub": "عرض شرائح من ألبوم أو وسم أو ذكرى بموسيقى من مكتبتك",
+  "storiesIntro": "القصة وصفة محفوظة (مصدر صور + مقطع + إيقاع) تُعرض داخل التطبيق. لا تصدير فيديو بعد — يمكنك مشاركة أي إطار كصورة.",
+  "storiesNew": "قصة جديدة",
+  "storiesEmptyTitle": "لا قصص بعد",
+  "storiesEmptySub": "اصنع أول قصة من ألبوم أو وسم أو ذكرى، واختر لها مقطعًا من مكتبتك.",
+  "storiesPermissionTitle": "نحتاج إذن الصور",
+  "storiesPermissionSub": "قصصي يعرض صورك من جهازك فقط، ولا يرفع شيئًا لأي مكان.",
+  "storiesGrantPermission": "منح الإذن",
+  "storiesSourceAlbum": "ألبوم",
+  "storiesSourceTag": "وسم",
+  "storiesSourceMemory": "ذكرى اليوم",
+  "storiesSourceFavorites": "المفضلة",
+  "storiesPickSource": "اختر مصدر الصور",
+  "storiesNoAlbums": "لا ألبومات صور على الجهاز بعد",
+  "storiesNoTags": "لا وسوم بعد — وسّم صورًا من المعرض أولًا",
+  "storiesPickTrack": "مقطع الموسيقى",
+  "storiesNoTrack": "بلا موسيقى",
+  "storiesNoTracks": "لا مقاطع في مكتبة الموسيقى بعد",
+  "storiesFromPlaylist": "من قائمة: {name}",
+  "@storiesFromPlaylist": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storiesInterval": "كل صورة {seconds} ثوانٍ",
+  "@storiesInterval": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "storiesShuffle": "ترتيب مخلوط",
+  "storiesNameLabel": "اسم القصة",
+  "storiesSave": "حفظ القصة",
+  "storiesSaved": "حُفظت القصة",
+  "storiesCapReached": "وصلت لحد القصص المحفوظة — احذف قصة قديمة أولًا",
+  "storiesDeleteTitle": "حذف القصة؟",
+  "storiesDeleteBody": "تُحذف الوصفة فقط؛ صورك وموسيقاك لا تُمسّ.",
+  "storiesDeleted": "حُذفت القصة",
+  "storiesPlay": "تشغيل القصة",
+  "storiesSourceMissing": "مصدر الصور «{name}» غير موجود على هذا الجهاز بعد",
+  "@storiesSourceMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storiesTrackMissing": "المقطع «{name}» غير موجود في مكتبة هذا الجهاز — ستُعرض القصة بلا موسيقى",
+  "@storiesTrackMissing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storiesNoPhotos": "لا صور في هذا المصدر الآن",
+  "storiesPhotosCount": "{count} صورة",
+  "@storiesPhotosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storiesTruncated": "يُعرض أول {count} صورة فقط في العرض الواحد",
+  "@storiesTruncated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storiesPause": "إيقاف مؤقت",
+  "storiesResume": "استئناف العرض",
+  "storiesNext": "الصورة التالية",
+  "storiesPrevious": "الصورة السابقة",
+  "storiesShareFrame": "مشاركة هذا الإطار كصورة",
+  "storiesShareFailed": "تعذّرت مشاركة الإطار",
+  "storiesSlideSemantic": "صورة {index} من {count}",
+  "@storiesSlideSemantic": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storiesNowPlaying": "يُعزف الآن: {name}",
+  "@storiesNowPlaying": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storiesMusicPausedOnExit": "تتوقف موسيقى القصة عند إغلاق العرض",
+  "ringtoneTitle": "صانع النغمات",
+  "ringtoneEntrySub": "قصّ مقطع واجعله نغمة رنين أو منبّه أو إشعار",
+  "ringtoneIntro": "اختر مقطعًا وحدّد الجزء (من ثانية إلى 40 ثانية)، ثم عيّنه نغمة. التعيين يحتاج إذن تعديل إعدادات النظام؛ إن لم تمنحه يُحفظ الملف في مجلد النغمات كبديل صريح.",
+  "ringtonePickTrack": "اختر مقطعًا",
+  "ringtoneSearchHint": "ابحث في مكتبتك",
+  "ringtoneNoTracks": "لا مقاطع في مكتبة الموسيقى بعد",
+  "ringtoneKindRingtone": "نغمة رنين",
+  "ringtoneKindAlarm": "منبّه",
+  "ringtoneKindNotification": "إشعار",
+  "ringtoneNameLabel": "اسم النغمة",
+  "ringtoneStart": "البداية",
+  "ringtoneEnd": "النهاية",
+  "ringtoneSelectionLength": "طول التحديد {seconds} ثانية",
+  "@ringtoneSelectionLength": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "ringtonePreview": "سماع التحديد",
+  "ringtonePreviewStop": "إيقاف السماع",
+  "ringtoneMake": "اجعله نغمة",
+  "ringtoneBusy": "جارٍ القصّ والتعيين…",
+  "ringtoneSetDone": "تم — عُيّنت «{name}» افتراضية",
+  "@ringtoneSetDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ringtoneSavedOnly": "حُفظت «{name}» في مجلد النغمات، ولم تُعيَّن افتراضية",
+  "@ringtoneSavedOnly": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ringtoneFailed": "تعذّر صنع النغمة — لم يُحفظ شيء",
+  "ringtonePermissionTitle": "إذن تعديل إعدادات النظام",
+  "ringtonePermissionBody": "لتعيين النغمة افتراضية يحتاج الثعلب إذن «تعديل إعدادات النظام» من شاشة نظام خاصة. إن لم تمنحه، تُحفظ النغمة في مجلدها وتختارها بنفسك من إعدادات الصوت.",
+  "ringtoneOpenSettings": "فتح شاشة الإذن",
+  "ringtoneSaveOnlyInstead": "حفظ في المجلد فقط",
+  "ringtoneShareFile": "مشاركة ملف النغمة",
+  "ringtoneTooShort": "التحديد أقصر من ثانية — وسّعه قليلًا",
+  "ringtoneTooLong": "التحديد أطول من 40 ثانية — أنظمة الرنين لا تقبل أطول من ذلك عادةً",
+  "ringtoneInvalidRange": "تحديد غير صالح داخل هذا المقطع",
+  "ringtoneUnknownDuration": "مدة هذا المقطع غير معروفة، فلا يمكن قصّه بصدق",
+  "ringtoneHistoryTitle": "نغمات صنعتها",
+  "ringtoneHistoryEmpty": "لا نغمات مصنوعة بعد",
+  "ringtoneHistorySet": "عُيّنت افتراضية",
+  "ringtoneHistorySaved": "حُفظت في المجلد فقط",
+  "ringtoneFromSource": "من: {name}",
+  "@ringtoneFromSource": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ringtoneMakeFromTrimmer": "اجعله نغمة"
 }

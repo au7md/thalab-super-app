@@ -17,11 +17,13 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/dua_journal.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../media/media_events.dart';
+import 'dua_journal_screen.dart';
 import 'hifz.dart';
 import 'verse_library.dart';
 
@@ -1322,33 +1324,76 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 46),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                // حفظي ودفتر دعائي (R5) في صف واحد حتى لا تطول
+                // الورقة: الدعاء يرتبط بمرجع الآية فقط، بلا نسخ نصها.
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 46),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        onPressed: () async {
+                          final added = await HifzStore.add(
+                            widget.surahNum,
+                            widget.verseNum,
+                            widget.verseNum,
+                          );
+                          if (!mounted) return;
+                          setState(() => _note =
+                              added ? l10n.hifzAdded : l10n.hifzAlreadyAdded);
+                        },
+                        icon: Icon(
+                          Icons.record_voice_over_rounded,
+                          size: 18,
+                          color: ThalabTheme.foxOrange,
+                        ),
+                        label: Text(
+                          l10n.hifzVerseAction,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
-                    onPressed: () async {
-                      final added = await HifzStore.add(
-                        widget.surahNum,
-                        widget.verseNum,
-                        widget.verseNum,
-                      );
-                      if (!mounted) return;
-                      setState(() => _note = added
-                          ? l10n.hifzAdded
-                          : l10n.hifzAlreadyAdded);
-                    },
-                    icon: Icon(
-                      Icons.record_voice_over_rounded,
-                      size: 18,
-                      color: ThalabTheme.foxOrange,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Tooltip(
+                        message: l10n.duaVerseAction,
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 46),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => DuaJournalScreen(
+                                  initialLink: DuaLink.verse(
+                                    surah: widget.surahNum,
+                                    verse: widget.verseNum,
+                                    surahName: widget.surahName,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                          icon: Icon(
+                            Icons.menu_book_rounded,
+                            size: 18,
+                            color: ThalabTheme.foxOrange,
+                          ),
+                          label: Text(
+                            l10n.duaTitle,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
                     ),
-                    label: Text(l10n.hifzVerseAction),
-                  ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 Row(

@@ -16,6 +16,7 @@ import 'music_controller.dart';
 import 'music_lyrics_eq_sheet.dart';
 import 'music_models.dart';
 import 'music_stats_view.dart';
+import 'ringtone_maker_screen.dart';
 
 RoundedRectangleBorder _sheetShape([double r = 28]) =>
     RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(r)));
@@ -126,6 +127,11 @@ Future<void> showTrackMenu(
                   isFav ? l10n.musicRemoveFromFavorites : l10n.musicAddToFavorites, () => c.toggleFavorite(track.id),
                   color: isFav ? Colors.redAccent : null),
               item(Icons.content_cut_rounded, l10n.trimmerTitle, () => openTrimmerFor(context, track)),
+              item(Icons.ring_volume_rounded, l10n.ringtoneMakeFromTrimmer,
+                  () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => RingtoneMakerScreen(
+                          initialTrackPath: track.path,
+                          initialTrackTitle: c.titleOf(track))))),
               item(Icons.edit_rounded, l10n.musicTrackRename, () => showRenameDialog(context, track)),
               item(
                   c.hasLyrics(track.id)

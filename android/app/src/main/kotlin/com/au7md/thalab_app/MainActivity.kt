@@ -435,6 +435,25 @@ class MainActivity : FlutterFragmentActivity() {
                     val paths = call.argument<List<String>>("paths") ?: emptyList()
                     deleteDeviceAudios(ids, paths, result)
                 }
+                // صانع النغمات (Mu3): إذن تعديل إعدادات النظام يُطلب
+                // عند الحاجة فقط وبشرح في الواجهة قبل فتح شاشة النظام.
+                "canWriteSettings" ->
+                    result.success(RingtoneTools.canWriteSettings(this))
+                "openWriteSettings" ->
+                    result.success(RingtoneTools.openWriteSettings(this))
+                "saveRingtone" -> {
+                    val srcPath = call.argument<String>("srcPath") ?: ""
+                    val title = call.argument<String>("title") ?: "Thalab Tone"
+                    val kind = call.argument<String>("kind") ?: "ringtone"
+                    val setDefault = call.argument<Boolean>("setDefault") ?: true
+                    // نسخ ملف + MediaStore: خيط خلفي حتى لا تتجمد الواجهة.
+                    Thread {
+                        val outcome = RingtoneTools.saveTone(
+                            this, srcPath, title, kind, setDefault
+                        )
+                        runOnUiThread { result.success(outcome) }
+                    }.start()
+                }
                 else -> result.notImplemented()
             }
         }

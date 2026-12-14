@@ -10,7 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'adhan_sounds.dart';
 import 'locale_controller.dart';
+import 'dua_journal.dart';
 import 'hijri_personal.dart';
+import 'medications.dart';
 import 'prayer_journal.dart';
 import 'prayer_calc.dart';
 
@@ -769,8 +771,7 @@ class RafiqNotificationsService {
       for (final reminder in plan) {
         await _schedule(
           id: idCounter++,
-          title:
-              _l10n.notifPrayerJournalTitle(names[reminder.prayerKey] ?? ''),
+          title: _l10n.notifPrayerJournalTitle(names[reminder.prayerKey] ?? ''),
           body: _l10n.notifPrayerJournalBody(userName),
           when: _toTz(reminder.notifyAt),
           channelId: 'rafiq_prayers_$_cv',
@@ -852,6 +853,65 @@ class RafiqNotificationsService {
           when: _toTz(reminder.notifyAt),
           channelId: 'rafiq_events_$_cv',
           channelName: _l10n.notifChannelEventsName,
+        );
+      }
+    }
+
+    // تذكير «دفتر دعائي» اللطيف (R5): اختياري يومي بنص عام لا يحمل
+    // أي دعاء، وفقط ما دام دعاء بلا وسم «استُجيب». على قناة
+    // الأذكار نفسها، ويخضع لمفتاح الإشعارات العام كغيره.
+    final duaEntries =
+        DuaJournalStore.decode(prefs.getString(DuaJournalStore.prefsKey));
+    var duaId = 1900;
+    for (final at in duaReminderPlan(
+      remindMinutes: prefs.getInt(DuaJournalStore.remindMinutesKey),
+      hasOpenEntries: duaEntries.any((e) => !e.answered),
+      now: now,
+      daysAhead: _daysAhead,
+    )) {
+      await _schedule(
+        id: duaId++,
+        title: _l10n.notifDuaTitle,
+        body: _l10n.notifDuaBody,
+        when: _toTz(at),
+        channelId: 'rafiq_azkar_$_cv',
+        channelName: _l10n.notifChannelAzkarName,
+        channelDescription: _l10n.notifChannelAzkarDesc,
+      );
+    }
+
+    // تذكيرات «أدويتي» (Mo4): جرعة في وقتها وتنبيه فوات بعد ساعة
+    // بلا تأكيد، على قناة خاصة بها حتى يتحكم المستخدم بصوتها من
+    // إعدادات النظام. الاسم يظهر إلا إن فعّل إخفاءه (شاشة القفل).
+    // التأكيد من الشاشة يعيد المزامنة فيلغي تنبيه الفوات فعليًا.
+    final meds =
+        MedicationsStore.decode(prefs.getString(MedicationsStore.prefsKey));
+    if (meds.isNotEmpty) {
+      final medLog =
+          MedicationLog.decode(prefs.getString(MedicationsStore.logPrefsKey));
+      final hideName = prefs.getBool(MedicationsStore.hideNameKey) ?? false;
+      var medId = 2000;
+      for (final reminder in medicationReminderPlan(
+        meds,
+        medLog,
+        now: now,
+        daysAhead: _daysAhead,
+      )) {
+        final name = reminder.dose.medication.name;
+        await _schedule(
+          id: medId++,
+          title: reminder.missed
+              ? (hideName
+                  ? _l10n.notifMedMissedGenericTitle
+                  : _l10n.notifMedMissedTitle(name))
+              : (hideName
+                  ? _l10n.notifMedGenericTitle
+                  : _l10n.notifMedTitle(name)),
+          body: reminder.missed ? _l10n.notifMedMissedBody : _l10n.notifMedBody,
+          when: _toTz(reminder.notifyAt),
+          channelId: 'thalab_care_$_cv',
+          channelName: _l10n.notifChannelCareName,
+          channelDescription: _l10n.notifChannelCareDesc,
         );
       }
     }

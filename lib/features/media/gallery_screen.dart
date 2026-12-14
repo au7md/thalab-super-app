@@ -37,6 +37,7 @@ import 'media_file_info.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
+import 'photo_stories_screen.dart';
 
 class GalleryScreen extends StatefulWidget {
   final int
@@ -130,9 +131,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Color get _textColor =>
       _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
-  // عدد الفئات ثابت (0-6 أساسية، 7-10 وسوم/ذكريات/مكررات/ذكية)؛
-  // أسماؤها كلها من ARB عبر _categoryLabel.
-  static const int _categoryCount = 11;
+  // عدد الفئات ثابت (0-6 أساسية، 7-10 وسوم/ذكريات/مكررات/ذكية،
+  // 11 قصصي G3 تفتح شاشتها ولا تفلتر الشبكة)؛ أسماؤها من ARB.
+  static const int _categoryCount = 12;
   static final List<Color> _categoryColors = [
     ThalabTheme.foxOrange,
     Color(0xFF1E7E6C),
@@ -145,6 +146,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     Color(0xFFDB2777),
     Color(0xFF475569),
     Color(0xFF7C3AED),
+    Color(0xFFDB2777),
   ];
   static const List<IconData> _categoryIcons = [
     Icons.apps_rounded,
@@ -158,6 +160,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     Icons.history_rounded,
     Icons.content_copy_rounded,
     Icons.auto_awesome_rounded,
+    Icons.slideshow_rounded,
   ];
 
   String _categoryLabel(AppLocalizations l10n, int idx) => switch (idx) {
@@ -171,6 +174,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         8 => l10n.galleryMemoriesCategory,
         9 => l10n.galleryDuplicatesCategory,
         10 => l10n.gallerySmartCategory,
+        11 => l10n.storiesTitle,
         _ => l10n.commonAll,
       };
 
@@ -2422,6 +2426,14 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   void _goCategory(int idx) {
+    // قصصي (G3) شاشة مستقلة لا فلتر شبكة: تفتح فوق المعرض
+    // وتبقى الفئة الحالية كما هي عند الرجوع.
+    if (idx == 11) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const PhotoStoriesScreen()),
+      );
+      return;
+    }
     setState(() {
       _selectedCategory = idx;
       _selectedAlbum = null;

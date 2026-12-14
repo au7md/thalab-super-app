@@ -129,6 +129,11 @@ const _extractedFiles = [
   // Mu4: محطة مكتبتي وُلدت موطّنة من اليوم الأول.
   'lib/features/music/library_radio.dart',
   'lib/features/music/library_radio_view.dart',
+  // G3 قصصي + Mu3 صانع النغمات: موطّنان من اليوم الأول.
+  'lib/features/media/photo_stories.dart',
+  'lib/features/media/photo_stories_screen.dart',
+  'lib/features/music/ringtone_maker.dart',
+  'lib/features/music/ringtone_maker_screen.dart',
   // U6: إشعارات رفيق ومركزها (أسماء المؤذنين من كتالوج الأذان).
   'lib/core/rafiq_notifications_service.dart',
   'lib/features/rafiq/notifications_hub_screen.dart',
@@ -162,6 +167,11 @@ const _extractedFiles = [
   'lib/core/user_gender.dart',
   'lib/core/settings_map.dart',
   'lib/features/more/more_registry.dart',
+  // R5+Mo4: دفتر دعائي وأدويتي وُلدا موطّنين من اليوم الأول.
+  'lib/core/dua_journal.dart',
+  'lib/features/rafiq/dua_journal_screen.dart',
+  'lib/core/medications.dart',
+  'lib/features/more/medications_screen.dart',
 ];
 
 /// سلاسل عربية مسموحة حرفيًا (انظر الترويسة).
