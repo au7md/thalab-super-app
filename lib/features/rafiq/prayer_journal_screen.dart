@@ -1,6 +1,8 @@
 import 'package:adhan/adhan.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
+import '../../widgets/v6_entrance.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/haptics.dart';
@@ -65,27 +67,27 @@ class _PrayerJournalScreenState extends State<PrayerJournalScreen> {
   }
 
   List<(String, Prayer, IconData)> _rows(AppLocalizations l10n) => [
-    ('fajr', Prayer.fajr, Icons.wb_twilight_rounded),
-    ('dhuhr', Prayer.dhuhr, Icons.wb_sunny_rounded),
-    ('asr', Prayer.asr, Icons.wb_sunny_outlined),
-    ('maghrib', Prayer.maghrib, Icons.nights_stay_outlined),
-    ('isha', Prayer.isha, Icons.bedtime_rounded),
-  ];
+        ('fajr', Prayer.fajr, Icons.wb_twilight_rounded),
+        ('dhuhr', Prayer.dhuhr, Icons.wb_sunny_rounded),
+        ('asr', Prayer.asr, Icons.wb_sunny_outlined),
+        ('maghrib', Prayer.maghrib, Icons.nights_stay_outlined),
+        ('isha', Prayer.isha, Icons.bedtime_rounded),
+      ];
 
   DateTime? _timeFor(Prayer prayer) => switch (prayer) {
-    Prayer.fajr => _times?.fajr,
-    Prayer.dhuhr => _times?.dhuhr,
-    Prayer.asr => _times?.asr,
-    Prayer.maghrib => _times?.maghrib,
-    Prayer.isha => _times?.isha,
-    _ => null,
-  };
+        Prayer.fajr => _times?.fajr,
+        Prayer.dhuhr => _times?.dhuhr,
+        Prayer.asr => _times?.asr,
+        Prayer.maghrib => _times?.maghrib,
+        Prayer.isha => _times?.isha,
+        _ => null,
+      };
 
   String _markLabel(AppLocalizations l10n, PrayerMark mark) => switch (mark) {
-    PrayerMark.onTime => l10n.prayerJournalMarkOnTime,
-    PrayerMark.late => l10n.prayerJournalMarkLate,
-    PrayerMark.makeup => l10n.prayerJournalMarkMakeup,
-  };
+        PrayerMark.onTime => l10n.prayerJournalMarkOnTime,
+        PrayerMark.late => l10n.prayerJournalMarkLate,
+        PrayerMark.makeup => l10n.prayerJournalMarkMakeup,
+      };
 
   Future<void> _toggle(String key, PrayerMark mark) async {
     Haptics.selectionClick();
@@ -138,169 +140,173 @@ class _PrayerJournalScreenState extends State<PrayerJournalScreen> {
     final canGoBack = today.difference(_day).inDays < _maxDaysBack;
 
     return Scaffold(
+      backgroundColor: RafiqV6.background(context),
       appBar: AppBar(title: Text(l10n.prayerJournalTitle)),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 36),
-              children: [
-                Text(
-                  l10n.prayerJournalSubtitle,
-                  style: TextStyle(color: thalabMuted(context), height: 1.5),
-                ),
-                const SizedBox(height: 16),
-                Row(
+      body: V6Entrance(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 36),
                   children: [
-                    IconButton(
-                      tooltip: l10n.prayerJournalPrevDay,
-                      onPressed: canGoBack ? () => _shiftDay(-1) : null,
-                      icon: const Icon(Icons.chevron_right_rounded),
+                    Text(
+                      l10n.prayerJournalSubtitle,
+                      style:
+                          TextStyle(color: thalabMuted(context), height: 1.5),
                     ),
-                    Expanded(
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        IconButton(
+                          tooltip: l10n.prayerJournalPrevDay,
+                          onPressed: canGoBack ? () => _shiftDay(-1) : null,
+                          icon: const Icon(Icons.chevron_right_rounded),
+                        ),
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Text(
+                                _dayLabel(l10n),
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              Text(
+                                l10n.prayerJournalDayCount(
+                                  _journal.markedCountOn(_day),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: thalabMuted(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: l10n.prayerJournalNextDay,
+                          onPressed: isToday ? null : () => _shiftDay(1),
+                          icon: const Icon(Icons.chevron_left_rounded),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    for (final row in _rows(l10n)) _prayerRow(l10n, row),
+                    const SizedBox(height: 20),
+                    _card(
+                      title: l10n.prayerJournalWeekTitle,
+                      icon: Icons.calendar_view_week_rounded,
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _dayLabel(l10n),
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
+                            l10n.prayerJournalWeekSummary(
+                              review.marked,
+                              review.possible,
+                              review.completeDays,
                             ),
                           ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final mark in PrayerMark.values)
+                                Chip(
+                                  label: Text(
+                                    '${_markLabel(l10n, mark)}: ${review.byMark[mark] ?? 0}',
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
                           Text(
-                            l10n.prayerJournalDayCount(
-                              _journal.markedCountOn(_day),
-                            ),
+                            streak > 0
+                                ? l10n.prayerJournalStreak(streak)
+                                : l10n.prayerJournalStreakNone,
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    _card(
+                      title: l10n.prayerJournalRemindTitle,
+                      icon: Icons.notifications_active_rounded,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.prayerJournalRemindSub,
                             style: TextStyle(
                               fontSize: 12.5,
                               color: thalabMuted(context),
+                              height: 1.5,
                             ),
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              for (final minutes
+                                  in PrayerJournalStore.remindChoices)
+                                ChoiceChip(
+                                  label: Text(
+                                    minutes == 0
+                                        ? l10n.prayerJournalRemindOff
+                                        : l10n.prayerJournalRemindMinutes(
+                                            minutes),
+                                  ),
+                                  selected: _remindMinutes == minutes,
+                                  onSelected: (_) async {
+                                    final prefs =
+                                        await SharedPreferences.getInstance();
+                                    await prefs.setInt(
+                                      PrayerJournalStore.remindMinutesKey,
+                                      minutes,
+                                    );
+                                    if (!mounted) return;
+                                    setState(() => _remindMinutes = minutes);
+                                    RafiqNotificationsService.instance
+                                        .resyncFromSavedLocation();
+                                  },
+                                ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: l10n.prayerJournalNextDay,
-                      onPressed: isToday ? null : () => _shiftDay(1),
-                      icon: const Icon(Icons.chevron_left_rounded),
+                    const SizedBox(height: 14),
+                    _card(
+                      title: l10n.prayerJournalBackupTitle,
+                      icon: Icons.backup_rounded,
+                      child: SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.prayerJournalBackupTitle),
+                        subtitle: Text(l10n.prayerJournalBackupSub),
+                        value: _backupIncluded,
+                        onChanged: (value) async {
+                          final prefs = await SharedPreferences.getInstance();
+                          await prefs.setBool(
+                            PrayerJournalStore.backupExcludedKey,
+                            !value,
+                          );
+                          if (!mounted) return;
+                          setState(() => _backupIncluded = value);
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.prayerJournalHonestyNote,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: thalabMuted(context),
+                        height: 1.6,
+                      ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 8),
-                for (final row in _rows(l10n)) _prayerRow(l10n, row),
-                const SizedBox(height: 20),
-                _card(
-                  title: l10n.prayerJournalWeekTitle,
-                  icon: Icons.calendar_view_week_rounded,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.prayerJournalWeekSummary(
-                          review.marked,
-                          review.possible,
-                          review.completeDays,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final mark in PrayerMark.values)
-                            Chip(
-                              label: Text(
-                                '${_markLabel(l10n, mark)}: ${review.byMark[mark] ?? 0}',
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        streak > 0
-                            ? l10n.prayerJournalStreak(streak)
-                            : l10n.prayerJournalStreakNone,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                _card(
-                  title: l10n.prayerJournalRemindTitle,
-                  icon: Icons.notifications_active_rounded,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.prayerJournalRemindSub,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: thalabMuted(context),
-                          height: 1.5,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        children: [
-                          for (final minutes
-                              in PrayerJournalStore.remindChoices)
-                            ChoiceChip(
-                              label: Text(
-                                minutes == 0
-                                    ? l10n.prayerJournalRemindOff
-                                    : l10n.prayerJournalRemindMinutes(minutes),
-                              ),
-                              selected: _remindMinutes == minutes,
-                              onSelected: (_) async {
-                                final prefs =
-                                    await SharedPreferences.getInstance();
-                                await prefs.setInt(
-                                  PrayerJournalStore.remindMinutesKey,
-                                  minutes,
-                                );
-                                if (!mounted) return;
-                                setState(() => _remindMinutes = minutes);
-                                RafiqNotificationsService.instance
-                                    .resyncFromSavedLocation();
-                              },
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-                _card(
-                  title: l10n.prayerJournalBackupTitle,
-                  icon: Icons.backup_rounded,
-                  child: SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.prayerJournalBackupTitle),
-                    subtitle: Text(l10n.prayerJournalBackupSub),
-                    value: _backupIncluded,
-                    onChanged: (value) async {
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.setBool(
-                        PrayerJournalStore.backupExcludedKey,
-                        !value,
-                      );
-                      if (!mounted) return;
-                      setState(() => _backupIncluded = value);
-                    },
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.prayerJournalHonestyNote,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: thalabMuted(context),
-                    height: 1.6,
-                  ),
-                ),
-              ],
-            ),
+                )),
     );
   }
 

@@ -1,5 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
+import '../../widgets/v6_entrance.dart';
 import 'package:quran/quran.dart' as quran;
 
 import '../../core/fox_mascot.dart';
@@ -130,7 +132,7 @@ class _HifzScreenState extends State<HifzScreen> {
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: ThalabTheme.foxOrange,
+                    backgroundColor: RafiqV6.purple,
                     foregroundColor: ThalabTheme.onAccent,
                     minimumSize: const Size(0, 50),
                   ),
@@ -210,97 +212,103 @@ class _HifzScreenState extends State<HifzScreen> {
     final due = HifzStore.dueCount(_items, _today);
     final mastered = _items.where((e) => e.isMastered).length;
     return Scaffold(
+      backgroundColor: RafiqV6.background(context),
       appBar: AppBar(title: Text(l10n.hifzTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addSheet,
         icon: const Icon(Icons.add_rounded),
         label: Text(l10n.hifzAdd),
       ),
-      body: _loading
-          ? const ThalabLoading()
-          : _items.isEmpty
-              ? FoxEmptyState(
-                  mood: FoxMood.studying,
-                  title: l10n.hifzEmptyTitle,
-                  subtitle: l10n.hifzEmptySubtitle,
-                  action: ElevatedButton.icon(
-                    onPressed: _addSheet,
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(l10n.hifzAdd),
-                  ),
-                )
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 110),
-                  children: [
-                    Text(
-                      l10n.hifzSubtitle,
-                      style: TextStyle(color: thalabMuted(context)),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+      body: V6Entrance(
+          child: _loading
+              ? const ThalabLoading()
+              : _items.isEmpty
+                  ? FoxEmptyState(
+                      mood: FoxMood.studying,
+                      title: l10n.hifzEmptyTitle,
+                      subtitle: l10n.hifzEmptySubtitle,
+                      action: ElevatedButton.icon(
+                        onPressed: _addSheet,
+                        icon: const Icon(Icons.add_rounded),
+                        label: Text(l10n.hifzAdd),
+                      ),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 110),
                       children: [
-                        Chip(
-                          avatar: const Icon(Icons.today_rounded, size: 18),
-                          label: Text(l10n.hifzDueToday(due)),
+                        Text(
+                          l10n.hifzSubtitle,
+                          style: TextStyle(color: thalabMuted(context)),
                         ),
-                        Chip(
-                          avatar: const Icon(Icons.menu_book_rounded, size: 18),
-                          label: Text(l10n.hifzTotalPassages(_items.length)),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            Chip(
+                              avatar: const Icon(Icons.today_rounded, size: 18),
+                              label: Text(l10n.hifzDueToday(due)),
+                            ),
+                            Chip(
+                              avatar:
+                                  const Icon(Icons.menu_book_rounded, size: 18),
+                              label:
+                                  Text(l10n.hifzTotalPassages(_items.length)),
+                            ),
+                            Chip(
+                              avatar:
+                                  const Icon(Icons.verified_rounded, size: 18),
+                              label: Text(l10n.hifzMastered(mastered)),
+                            ),
+                          ],
                         ),
-                        Chip(
-                          avatar: const Icon(Icons.verified_rounded, size: 18),
-                          label: Text(l10n.hifzMastered(mastered)),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    for (final item in _items)
-                      Card(
-                        child: ListTile(
-                          minTileHeight: 64,
-                          leading: Icon(
-                            item.isDueOn(_today)
-                                ? Icons.record_voice_over_rounded
-                                : Icons.schedule_rounded,
-                            color: ThalabTheme.foxOrange,
-                          ),
-                          title: Text(
-                            l10n.hifzPassageLabel(
-                              quran.getSurahNameArabic(item.surah),
-                              item.fromVerse,
-                              item.toVerse,
+                        const SizedBox(height: 16),
+                        for (final item in _items)
+                          Card(
+                            child: ListTile(
+                              minTileHeight: 64,
+                              leading: Icon(
+                                item.isDueOn(_today)
+                                    ? Icons.record_voice_over_rounded
+                                    : Icons.schedule_rounded,
+                                color: RafiqV6.purple,
+                              ),
+                              title: Text(
+                                l10n.hifzPassageLabel(
+                                  quran.getSurahNameArabic(item.surah),
+                                  item.fromVerse,
+                                  item.toVerse,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${item.isDueOn(_today) ? l10n.hifzDueNow : l10n.hifzDueInDays(item.dueDay - _today)}'
+                                ' • ${l10n.hifzBoxLabel(item.box)}',
+                              ),
+                              trailing: IconButton(
+                                tooltip: l10n.hifzDelete,
+                                icon: const Icon(Icons.delete_outline_rounded),
+                                onPressed: () => _delete(item),
+                              ),
+                              onTap: () async {
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        HifzSessionScreen(item: item),
+                                  ),
+                                );
+                                await _load();
+                              },
                             ),
                           ),
-                          subtitle: Text(
-                            '${item.isDueOn(_today) ? l10n.hifzDueNow : l10n.hifzDueInDays(item.dueDay - _today)}'
-                            ' • ${l10n.hifzBoxLabel(item.box)}',
-                          ),
-                          trailing: IconButton(
-                            tooltip: l10n.hifzDelete,
-                            icon: const Icon(Icons.delete_outline_rounded),
-                            onPressed: () => _delete(item),
-                          ),
-                          onTap: () async {
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => HifzSessionScreen(item: item),
-                              ),
-                            );
-                            await _load();
-                          },
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.hifzHonestyNote,
+                          style: TextStyle(
+                              fontSize: 12, color: thalabMuted(context)),
                         ),
-                      ),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.hifzHonestyNote,
-                      style:
-                          TextStyle(fontSize: 12, color: thalabMuted(context)),
-                    ),
-                  ],
-                ),
+                      ],
+                    )),
     );
   }
 }
@@ -343,6 +351,7 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
       l10n.hifzMaskHidden,
     ];
     return Scaffold(
+      backgroundColor: RafiqV6.background(context),
       appBar: AppBar(
         title: Text(
           l10n.hifzPassageLabel(
@@ -439,7 +448,7 @@ class _HifzSessionScreenState extends State<HifzSessionScreen> {
               Expanded(
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: ThalabTheme.foxOrange,
+                    backgroundColor: RafiqV6.purple,
                     foregroundColor: ThalabTheme.onAccent,
                     minimumSize: const Size(0, 52),
                   ),

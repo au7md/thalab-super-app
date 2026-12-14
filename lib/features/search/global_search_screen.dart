@@ -1,5 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
+import '../../widgets/v6_entrance.dart';
 import 'package:quran/quran.dart' as quran;
 
 import '../../core/arabic_text.dart';
@@ -43,12 +45,12 @@ class GlobalSearchEntryButton extends StatelessWidget {
           width: 46,
           height: 46,
           decoration: BoxDecoration(
-            color: ThalabTheme.foxOrange.withValues(alpha: 0.13),
+            color: RafiqV6.purple.withValues(alpha: 0.13),
             shape: BoxShape.circle,
           ),
           child: Icon(
             Icons.search_rounded,
-            color: ThalabTheme.foxOrange,
+            color: RafiqV6.purple,
             size: ThalabIconSize.md,
           ),
         ),
@@ -116,12 +118,14 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         q.isNotEmpty && tools.isEmpty && cats.isEmpty && surahs.isEmpty;
 
     return Scaffold(
+      backgroundColor: RafiqV6.background(context),
       appBar: AppBar(
         title: Text(l10n.globalSearchTitle,
             style: const TextStyle(fontWeight: FontWeight.w900)),
         centerTitle: true,
       ),
-      body: Column(
+      body: V6Entrance(
+          child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(ThalabSpacing.xxxl,
@@ -158,7 +162,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                             for (final s in surahs.take(12))
                               _tile(
                                 icon: Icons.auto_stories_rounded,
-                                color: ThalabTheme.foxOrange,
+                                color: RafiqV6.purple,
                                 title: l10n.globalSearchSurahTitle(isEnglish
                                     ? quran.getSurahNameEnglish(s)
                                     : quran.getSurahNameArabic(s)),
@@ -229,7 +233,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                       ),
           ),
         ],
-      ),
+      )),
     );
   }
 
