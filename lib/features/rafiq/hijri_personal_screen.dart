@@ -1,5 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
+import '../../widgets/v6_entrance.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/fox_mascot.dart';
@@ -210,15 +212,13 @@ class _HijriPersonalScreenState extends State<HijriPersonalScreen> {
                       final year = int.tryParse(yearCtl.text.trim());
                       await HijriPersonalStore.upsert(
                         PersonalHijriEvent(
-                          id:
-                              existing?.id ??
+                          id: existing?.id ??
                               'hp_${DateTime.now().millisecondsSinceEpoch}',
                           title: nameCtl.text.trim(),
                           month: month,
                           day: day,
-                          originYear: year != null && year >= 1356
-                              ? year
-                              : null,
+                          originYear:
+                              year != null && year >= 1356 ? year : null,
                           remindDaysBefore: remind,
                         ),
                       );
@@ -291,110 +291,111 @@ class _HijriPersonalScreenState extends State<HijriPersonalScreen> {
     final l10n = AppLocalizations.of(context);
     final months = _monthNames(l10n);
     final now = DateTime.now();
-    final rows =
-        <
-            (
-              PersonalHijriEvent,
-              ({
-                DateTime gregorian,
-                int hijriYear,
-                int daysUntil,
-                bool clamped,
-              })?,
-            )
-          >[
-            for (final e in _events)
-              (e, nextPersonalOccurrence(e, today: now, offsetDays: _offset)),
-          ]
-          ..sort((a, b) {
-            final da = a.$2?.daysUntil ?? 1 << 30;
-            final db = b.$2?.daysUntil ?? 1 << 30;
-            return da.compareTo(db);
-          });
+    final rows = <(
+      PersonalHijriEvent,
+      ({
+        DateTime gregorian,
+        int hijriYear,
+        int daysUntil,
+        bool clamped,
+      })?,
+    )>[
+      for (final e in _events)
+        (e, nextPersonalOccurrence(e, today: now, offsetDays: _offset)),
+    ]..sort((a, b) {
+        final da = a.$2?.daysUntil ?? 1 << 30;
+        final db = b.$2?.daysUntil ?? 1 << 30;
+        return da.compareTo(db);
+      });
     return Scaffold(
+      backgroundColor: RafiqV6.background(context),
       appBar: AppBar(title: Text(l10n.hijriPersonalTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _editSheet(),
         icon: const Icon(Icons.add_rounded),
         label: Text(l10n.hijriPersonalAdd),
       ),
-      body: _loading
-          ? const ThalabLoading()
-          : _events.isEmpty
-          ? FoxEmptyState(
-              mood: FoxMood.happy,
-              title: l10n.hijriPersonalEmptyTitle,
-              subtitle: l10n.hijriPersonalEmptySubtitle,
-              action: ElevatedButton.icon(
-                onPressed: () => _editSheet(),
-                icon: const Icon(Icons.add_rounded),
-                label: Text(l10n.hijriPersonalAdd),
-              ),
-            )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 110),
-              children: [
-                Text(
-                  l10n.hijriPersonalSubtitle,
-                  style: TextStyle(color: thalabMuted(context)),
-                ),
-                const SizedBox(height: 16),
-                for (final (event, next) in rows)
-                  Card(
-                    child: ListTile(
-                      minTileHeight: 64,
-                      leading: Icon(
-                        Icons.event_rounded,
-                        color: const Color(0xFF4B2A85),
+      body: V6Entrance(
+          child: _loading
+              ? const ThalabLoading()
+              : _events.isEmpty
+                  ? FoxEmptyState(
+                      mood: FoxMood.happy,
+                      title: l10n.hijriPersonalEmptyTitle,
+                      subtitle: l10n.hijriPersonalEmptySubtitle,
+                      action: ElevatedButton.icon(
+                        onPressed: () => _editSheet(),
+                        icon: const Icon(Icons.add_rounded),
+                        label: Text(l10n.hijriPersonalAdd),
                       ),
-                      title: Text(event.title),
-                      subtitle: Text(
-                        [
-                          if (next != null)
-                            l10n.hijriPersonalDateLabel(
-                              next.clamped ? event.day - 1 : event.day,
-                              months[event.month - 1],
-                              next.hijriYear,
-                            ),
-                          if (next != null && next.clamped)
-                            l10n.hijriPersonalClamped,
-                          if (event.originYear != null && next != null)
-                            l10n.hijriPersonalTurning(
-                              next.hijriYear - event.originYear!,
-                            ),
-                        ].join('\n'),
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Chip(
-                            label: Text(
-                              next == null
-                                  ? '—'
-                                  : next.daysUntil == 0
-                                  ? l10n.hijriPersonalToday
-                                  : next.daysUntil == 1
-                                  ? l10n.hijriPersonalTomorrow
-                                  : l10n.hijriPersonalInDays(next.daysUntil),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(18, 14, 18, 110),
+                      children: [
+                        Text(
+                          l10n.hijriPersonalSubtitle,
+                          style: TextStyle(color: thalabMuted(context)),
+                        ),
+                        const SizedBox(height: 16),
+                        for (final (event, next) in rows)
+                          Card(
+                            child: ListTile(
+                              minTileHeight: 64,
+                              leading: Icon(
+                                Icons.event_rounded,
+                                color: const Color(0xFF4B2A85),
+                              ),
+                              title: Text(event.title),
+                              subtitle: Text(
+                                [
+                                  if (next != null)
+                                    l10n.hijriPersonalDateLabel(
+                                      next.clamped ? event.day - 1 : event.day,
+                                      months[event.month - 1],
+                                      next.hijriYear,
+                                    ),
+                                  if (next != null && next.clamped)
+                                    l10n.hijriPersonalClamped,
+                                  if (event.originYear != null && next != null)
+                                    l10n.hijriPersonalTurning(
+                                      next.hijriYear - event.originYear!,
+                                    ),
+                                ].join('\n'),
+                              ),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Chip(
+                                    label: Text(
+                                      next == null
+                                          ? '—'
+                                          : next.daysUntil == 0
+                                              ? l10n.hijriPersonalToday
+                                              : next.daysUntil == 1
+                                                  ? l10n.hijriPersonalTomorrow
+                                                  : l10n.hijriPersonalInDays(
+                                                      next.daysUntil),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: l10n.hijriPersonalDelete,
+                                    icon: const Icon(
+                                        Icons.delete_outline_rounded),
+                                    onPressed: () => _delete(event),
+                                  ),
+                                ],
+                              ),
+                              onTap: () => _editSheet(existing: event),
                             ),
                           ),
-                          IconButton(
-                            tooltip: l10n.hijriPersonalDelete,
-                            icon: const Icon(Icons.delete_outline_rounded),
-                            onPressed: () => _delete(event),
-                          ),
-                        ],
-                      ),
-                      onTap: () => _editSheet(existing: event),
-                    ),
-                  ),
-                const SizedBox(height: 12),
-                Text(
-                  l10n.hijriPersonalMoonNote,
-                  style: TextStyle(fontSize: 12, color: thalabMuted(context)),
-                ),
-              ],
-            ),
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.hijriPersonalMoonNote,
+                          style: TextStyle(
+                              fontSize: 12, color: thalabMuted(context)),
+                        ),
+                      ],
+                    )),
     );
   }
 }

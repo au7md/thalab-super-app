@@ -1,5 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
+import '../../widgets/v6_entrance.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quran/quran.dart' as quran;
 
@@ -81,183 +83,188 @@ class _VerseLibraryScreenState extends State<VerseLibraryScreen> {
     final visible = _visible;
 
     return Scaffold(
+      backgroundColor: RafiqV6.background(context),
       appBar: AppBar(
         title: Text(l10n.myVersesTitle,
             style: const TextStyle(fontWeight: FontWeight.w900)),
         centerTitle: true,
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(ThalabSpacing.xxxl,
-                      ThalabSpacing.xl, ThalabSpacing.xxxl, 0),
-                  child: Row(
-                    children: [
-                      for (final (i, label) in [
-                        (0, l10n.commonAll),
-                        (1, l10n.myVersesFilterSaved),
-                        (2, l10n.myVersesFilterHighlighted),
-                        (3, l10n.myVersesFilterNotes),
-                      ])
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                              end: ThalabSpacing.md),
-                          child: ChoiceChip(
-                            label: Text(label),
-                            selected: _filter == i,
-                            selectedColor:
-                                ThalabTheme.foxOrange.withValues(alpha: 0.18),
-                            side: BorderSide(
-                              color:
-                                  _filter == i ? ThalabTheme.foxOrange : border,
-                            ),
-                            labelStyle: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: _filter == i
-                                  ? ThalabTheme.foxOrange
-                                  : textColor,
-                            ),
-                            onSelected: (_) => setState(() => _filter = i),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: visible.isEmpty
-                      ? FoxEmptyState(
-                          mood: FoxMood.sleepy,
-                          title: l10n.myVersesEmptyTitle,
-                          subtitle: l10n.myVersesEmptySubtitle,
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.all(ThalabSpacing.xxxl),
-                          itemCount: visible.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: ThalabSpacing.xl),
-                          itemBuilder: (context, i) {
-                            final mark = visible[i];
-                            final verseText = quran.getVerse(
-                                mark.surah, mark.verse,
-                                verseEndSymbol: false);
-                            return FadeSlideIn(
-                              delay:
-                                  Duration(milliseconds: 60 * (i.clamp(0, 8))),
-                              child: PressableScale(
-                                semanticLabel: l10n.myVersesSemantic(
-                                  quran.getSurahNameArabic(mark.surah),
-                                  mark.verse,
+      body: V6Entrance(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(ThalabSpacing.xxxl,
+                          ThalabSpacing.xl, ThalabSpacing.xxxl, 0),
+                      child: Row(
+                        children: [
+                          for (final (i, label) in [
+                            (0, l10n.commonAll),
+                            (1, l10n.myVersesFilterSaved),
+                            (2, l10n.myVersesFilterHighlighted),
+                            (3, l10n.myVersesFilterNotes),
+                          ])
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                  end: ThalabSpacing.md),
+                              child: ChoiceChip(
+                                label: Text(label),
+                                selected: _filter == i,
+                                selectedColor:
+                                    RafiqV6.purple.withValues(alpha: 0.18),
+                                side: BorderSide(
+                                  color: _filter == i ? RafiqV6.purple : border,
                                 ),
-                                onTap: () {
-                                  Navigator.pop(context);
-                                  widget.onOpenPage(quran.getPageNumber(
-                                      mark.surah, mark.verse));
-                                },
-                                child: Container(
-                                  padding:
-                                      const EdgeInsets.all(ThalabSpacing.xxxl),
-                                  decoration: BoxDecoration(
-                                    color: cardBg,
-                                    borderRadius: ThalabRadius.cardAll,
-                                    border: Border.all(color: border),
-                                    boxShadow: ThalabElevation.card(
-                                        ThalabTheme.foxOrange),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      Row(
+                                labelStyle: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color:
+                                      _filter == i ? RafiqV6.purple : textColor,
+                                ),
+                                onSelected: (_) => setState(() => _filter = i),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: visible.isEmpty
+                          ? FoxEmptyState(
+                              mood: FoxMood.sleepy,
+                              title: l10n.myVersesEmptyTitle,
+                              subtitle: l10n.myVersesEmptySubtitle,
+                            )
+                          : ListView.separated(
+                              padding: const EdgeInsets.all(ThalabSpacing.xxxl),
+                              itemCount: visible.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: ThalabSpacing.xl),
+                              itemBuilder: (context, i) {
+                                final mark = visible[i];
+                                final verseText = quran.getVerse(
+                                    mark.surah, mark.verse,
+                                    verseEndSymbol: false);
+                                return FadeSlideIn(
+                                  delay: Duration(
+                                      milliseconds: 60 * (i.clamp(0, 8))),
+                                  child: PressableScale(
+                                    semanticLabel: l10n.myVersesSemantic(
+                                      quran.getSurahNameArabic(mark.surah),
+                                      mark.verse,
+                                    ),
+                                    onTap: () {
+                                      Navigator.pop(context);
+                                      widget.onOpenPage(quran.getPageNumber(
+                                          mark.surah, mark.verse));
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.all(
+                                          ThalabSpacing.xxxl),
+                                      decoration: BoxDecoration(
+                                        color: cardBg,
+                                        borderRadius: ThalabRadius.cardAll,
+                                        border: Border.all(color: border),
+                                        boxShadow: ThalabElevation.card(
+                                            RafiqV6.purple),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
                                         children: [
-                                          Expanded(
-                                            child: Text(
-                                              l10n.mushafVerseRef(
-                                                quran.getSurahNameArabic(
-                                                    mark.surah),
-                                                mark.verse,
-                                              ),
-                                              style: TextStyle(
-                                                fontWeight: ThalabType.bold,
-                                                color: ThalabTheme.foxOrange,
-                                              ),
-                                            ),
-                                          ),
-                                          if (mark.bookmarked)
-                                            Icon(Icons.bookmark_rounded,
-                                                size: 18,
-                                                color: ThalabTheme.foxOrange),
-                                          if (mark.highlighted)
-                                            Icon(Icons.highlight_rounded,
-                                                size: 18,
-                                                color: ThalabTheme.foxOrange),
-                                          IconButton(
-                                            tooltip: l10n.myVersesRemoveTooltip,
-                                            icon: Icon(
-                                                Icons.delete_outline_rounded,
-                                                size: 19,
-                                                color: thalabMuted(context)),
-                                            onPressed: () => _delete(mark),
-                                          ),
-                                        ],
-                                      ),
-                                      Text(
-                                        '﴿$verseText﴾',
-                                        style: GoogleFonts.amiriQuran(
-                                          fontSize: 19,
-                                          height: 1.9,
-                                          color: textColor,
-                                          backgroundColor: mark.highlighted
-                                              ? ThalabTheme.foxOrange
-                                                  .withValues(alpha: 0.18)
-                                              : null,
-                                        ),
-                                      ),
-                                      if (mark.note.isNotEmpty) ...[
-                                        const SizedBox(
-                                            height: ThalabSpacing.md),
-                                        Container(
-                                          padding: const EdgeInsets.all(
-                                              ThalabSpacing.xl),
-                                          decoration: BoxDecoration(
-                                            color: ThalabTheme.foxOrange
-                                                .withValues(alpha: 0.08),
-                                            borderRadius: ThalabRadius.mdAll,
-                                          ),
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
+                                          Row(
                                             children: [
-                                              Icon(Icons.edit_note_rounded,
-                                                  size: 17,
-                                                  color: ThalabTheme.foxOrange),
-                                              const SizedBox(
-                                                  width: ThalabSpacing.md),
                                               Expanded(
                                                 child: Text(
-                                                  mark.note,
+                                                  l10n.mushafVerseRef(
+                                                    quran.getSurahNameArabic(
+                                                        mark.surah),
+                                                    mark.verse,
+                                                  ),
                                                   style: TextStyle(
-                                                    fontSize: ThalabType.body,
-                                                    height: 1.6,
-                                                    color: textColor,
+                                                    fontWeight: ThalabType.bold,
+                                                    color: RafiqV6.purple,
                                                   ),
                                                 ),
                                               ),
+                                              if (mark.bookmarked)
+                                                Icon(Icons.bookmark_rounded,
+                                                    size: 18,
+                                                    color: RafiqV6.purple),
+                                              if (mark.highlighted)
+                                                Icon(Icons.highlight_rounded,
+                                                    size: 18,
+                                                    color: RafiqV6.purple),
+                                              IconButton(
+                                                tooltip:
+                                                    l10n.myVersesRemoveTooltip,
+                                                icon: Icon(
+                                                    Icons
+                                                        .delete_outline_rounded,
+                                                    size: 19,
+                                                    color:
+                                                        thalabMuted(context)),
+                                                onPressed: () => _delete(mark),
+                                              ),
                                             ],
                                           ),
-                                        ),
-                                      ],
-                                    ],
+                                          Text(
+                                            '﴿$verseText﴾',
+                                            style: GoogleFonts.amiriQuran(
+                                              fontSize: 19,
+                                              height: 1.9,
+                                              color: textColor,
+                                              backgroundColor: mark.highlighted
+                                                  ? RafiqV6.purple
+                                                      .withValues(alpha: 0.18)
+                                                  : null,
+                                            ),
+                                          ),
+                                          if (mark.note.isNotEmpty) ...[
+                                            const SizedBox(
+                                                height: ThalabSpacing.md),
+                                            Container(
+                                              padding: const EdgeInsets.all(
+                                                  ThalabSpacing.xl),
+                                              decoration: BoxDecoration(
+                                                color: RafiqV6.purple
+                                                    .withValues(alpha: 0.08),
+                                                borderRadius:
+                                                    ThalabRadius.mdAll,
+                                              ),
+                                              child: Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Icon(Icons.edit_note_rounded,
+                                                      size: 17,
+                                                      color: RafiqV6.purple),
+                                                  const SizedBox(
+                                                      width: ThalabSpacing.md),
+                                                  Expanded(
+                                                    child: Text(
+                                                      mark.note,
+                                                      style: TextStyle(
+                                                        fontSize:
+                                                            ThalabType.body,
+                                                        height: 1.6,
+                                                        color: textColor,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                ),
-              ],
-            ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                )),
     );
   }
 }

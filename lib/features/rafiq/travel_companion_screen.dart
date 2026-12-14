@@ -2,6 +2,8 @@ import 'dart:async';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
+import '../../widgets/v6_entrance.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/fox_mascot.dart';
@@ -103,7 +105,7 @@ class _TravelCompanionScreenState extends State<TravelCompanionScreen> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: ThalabTheme.foxOrange,
+              backgroundColor: RafiqV6.purple,
             ),
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
             child: Text(l10n.commonSave),
@@ -204,100 +206,102 @@ class _TravelCompanionScreenState extends State<TravelCompanionScreen> {
     final l10n = AppLocalizations.of(context);
     final trip = _trip;
     return Scaffold(
+      backgroundColor: RafiqV6.background(context),
       appBar: AppBar(title: Text(l10n.travelTitle)),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: ThalabTheme.foxOrange,
+        backgroundColor: RafiqV6.purple,
         foregroundColor: ThalabTheme.onAccent,
         onPressed: _newTrip,
         icon: const Icon(Icons.add_rounded),
         label: Text(l10n.travelNewTrip),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : trip == null
-              ? FoxEmptyState(
-                  mood: FoxMood.studying,
-                  title: l10n.travelEmptyTitle,
-                  subtitle: l10n.travelEmptySub,
-                )
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 110),
-                  children: [
-                    Text(
-                      l10n.travelSubtitle,
-                      style:
-                          TextStyle(color: thalabMuted(context), height: 1.5),
-                    ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+      body: V6Entrance(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : trip == null
+                  ? FoxEmptyState(
+                      mood: FoxMood.studying,
+                      title: l10n.travelEmptyTitle,
+                      subtitle: l10n.travelEmptySub,
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.fromLTRB(18, 8, 18, 110),
                       children: [
-                        for (final t in _trips)
-                          ChoiceChip(
-                            label: Text(t.name),
-                            selected: t.id == trip.id,
-                            onSelected: (_) =>
-                                setState(() => _selectedTripId = t.id),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            trip.name,
-                            style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.w900),
-                          ),
+                        Text(
+                          l10n.travelSubtitle,
+                          style: TextStyle(
+                              color: thalabMuted(context), height: 1.5),
                         ),
-                        IconButton(
-                          tooltip: l10n.travelDeleteTrip,
-                          icon: const Icon(Icons.delete_outline_rounded,
-                              color: Colors.redAccent),
-                          onPressed: () => _deleteTrip(trip),
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final t in _trips)
+                              ChoiceChip(
+                                label: Text(t.name),
+                                selected: t.id == trip.id,
+                                onSelected: (_) =>
+                                    setState(() => _selectedTripId = t.id),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                trip.name,
+                                style: const TextStyle(
+                                    fontSize: 18, fontWeight: FontWeight.w900),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: l10n.travelDeleteTrip,
+                              icon: const Icon(Icons.delete_outline_rounded,
+                                  color: Colors.redAccent),
+                              onPressed: () => _deleteTrip(trip),
+                            ),
+                          ],
+                        ),
+                        if (trip.activeStop != null) ...[
+                          const SizedBox(height: 8),
+                          _dayCard(l10n, trip),
+                        ],
+                        const SizedBox(height: 16),
+                        if (trip.stops.isEmpty)
+                          Text(
+                            l10n.travelNoStops,
+                            style: TextStyle(color: thalabMuted(context)),
+                          ),
+                        for (var i = 0; i < trip.stops.length; i++)
+                          _stopCard(l10n, trip, i),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(0, 52)),
+                          onPressed: () => _addStop(trip),
+                          icon: const Icon(Icons.add_location_alt_rounded),
+                          label: Text(l10n.travelAddStop),
+                        ),
+                        const SizedBox(height: 18),
+                        Text(
+                          l10n.travelDeviceTimeNote,
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: thalabMuted(context),
+                              height: 1.6),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.travelScholarsNote,
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: thalabMuted(context),
+                              height: 1.6),
                         ),
                       ],
-                    ),
-                    if (trip.activeStop != null) ...[
-                      const SizedBox(height: 8),
-                      _dayCard(l10n, trip),
-                    ],
-                    const SizedBox(height: 16),
-                    if (trip.stops.isEmpty)
-                      Text(
-                        l10n.travelNoStops,
-                        style: TextStyle(color: thalabMuted(context)),
-                      ),
-                    for (var i = 0; i < trip.stops.length; i++)
-                      _stopCard(l10n, trip, i),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 52)),
-                      onPressed: () => _addStop(trip),
-                      icon: const Icon(Icons.add_location_alt_rounded),
-                      label: Text(l10n.travelAddStop),
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      l10n.travelDeviceTimeNote,
-                      style: TextStyle(
-                          fontSize: 12,
-                          color: thalabMuted(context),
-                          height: 1.6),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.travelScholarsNote,
-                      style: TextStyle(
-                          fontSize: 12,
-                          color: thalabMuted(context),
-                          height: 1.6),
-                    ),
-                  ],
-                ),
+                    )),
     );
   }
 
@@ -309,7 +313,7 @@ class _TravelCompanionScreenState extends State<TravelCompanionScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF0F4C45), Color(0xFF1E7E6C)],
+          colors: [RafiqV6.navy, RafiqV6.navyEnd],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
@@ -372,7 +376,7 @@ class _TravelCompanionScreenState extends State<TravelCompanionScreen> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isActive
-              ? ThalabTheme.foxOrange.withValues(alpha: 0.6)
+              ? RafiqV6.purple.withValues(alpha: 0.6)
               : (isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder),
         ),
       ),
@@ -385,7 +389,7 @@ class _TravelCompanionScreenState extends State<TravelCompanionScreen> {
                 isActive
                     ? Icons.location_on_rounded
                     : Icons.location_on_outlined,
-                color: ThalabTheme.foxOrange,
+                color: RafiqV6.purple,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -536,8 +540,8 @@ class _StopPickerSheetState extends State<_StopPickerSheet> {
                     ),
                     for (final place in widget.savedPlaces)
                       ListTile(
-                        leading: Icon(Icons.star_rounded,
-                            color: ThalabTheme.foxOrange),
+                        leading:
+                            Icon(Icons.star_rounded, color: RafiqV6.purple),
                         title: Text(resolveLocationLabel(l10n, place.label)),
                         onTap: () => Navigator.pop(
                           context,
@@ -557,7 +561,7 @@ class _StopPickerSheetState extends State<_StopPickerSheet> {
                   for (final city in cities)
                     ListTile(
                       leading: Icon(Icons.location_city_rounded,
-                          color: ThalabTheme.foxOrange),
+                          color: RafiqV6.purple),
                       title: Text(city.labelFor(l10n)),
                       onTap: () => Navigator.pop(
                         context,

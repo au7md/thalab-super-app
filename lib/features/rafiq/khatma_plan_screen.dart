@@ -1,5 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
+import '../../widgets/v6_entrance.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -135,6 +137,7 @@ class _KhatmaPlanScreenState extends State<KhatmaPlanScreen> {
     final border = isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
 
     return Scaffold(
+      backgroundColor: RafiqV6.background(context),
       appBar: AppBar(
         title: Text(
           l10n.khatmaTitle,
@@ -142,39 +145,42 @@ class _KhatmaPlanScreenState extends State<KhatmaPlanScreen> {
         ),
         centerTitle: true,
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-              children: [
-                FadeSlideIn(
-                  child:
-                      _progressCard(context, l10n, textColor, cardBg, border),
-                ),
-                const SizedBox(height: 14),
-                FadeSlideIn(
-                  delay: ThalabMotion.stagger,
-                  child: _todayCard(context, l10n, textColor, cardBg, border),
-                ),
-                const SizedBox(height: 14),
-                FadeSlideIn(
-                  delay: ThalabMotion.stagger * 2,
-                  child: _planCard(context, l10n, textColor, cardBg, border),
-                ),
-                const SizedBox(height: 14),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    l10n.khatmaSourceNote,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      height: 1.5,
-                      color: thalabMuted(context),
+      body: V6Entrance(
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+                  children: [
+                    FadeSlideIn(
+                      child: _progressCard(
+                          context, l10n, textColor, cardBg, border),
                     ),
-                  ),
-                ),
-              ],
-            ),
+                    const SizedBox(height: 14),
+                    FadeSlideIn(
+                      delay: ThalabMotion.stagger,
+                      child:
+                          _todayCard(context, l10n, textColor, cardBg, border),
+                    ),
+                    const SizedBox(height: 14),
+                    FadeSlideIn(
+                      delay: ThalabMotion.stagger * 2,
+                      child:
+                          _planCard(context, l10n, textColor, cardBg, border),
+                    ),
+                    const SizedBox(height: 14),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        l10n.khatmaSourceNote,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.5,
+                          color: thalabMuted(context),
+                        ),
+                      ),
+                    ),
+                  ],
+                )),
     );
   }
 
@@ -254,7 +260,7 @@ class _KhatmaPlanScreenState extends State<KhatmaPlanScreen> {
                           strokeWidth: 9,
                           backgroundColor: border,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            ThalabTheme.foxOrange,
+                            RafiqV6.purple,
                           ),
                         ),
                       ),
@@ -347,7 +353,7 @@ class _KhatmaPlanScreenState extends State<KhatmaPlanScreen> {
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w900,
-                    color: ThalabTheme.foxOrange,
+                    color: RafiqV6.purple,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -435,7 +441,7 @@ class _KhatmaPlanScreenState extends State<KhatmaPlanScreen> {
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: ThalabTheme.foxOrange,
+                    backgroundColor: RafiqV6.purple,
                     foregroundColor: ThalabTheme.onAccent,
                     minimumSize: const Size(0, 50),
                     shape: RoundedRectangleBorder(
@@ -531,11 +537,10 @@ class _KhatmaPlanScreenState extends State<KhatmaPlanScreen> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: _plan.pagesOn(day) > 0
-                                ? ThalabTheme.foxOrange
+                                ? RafiqV6.purple
                                 : Colors.transparent,
                             border: Border.all(
-                              color:
-                                  day == today ? ThalabTheme.foxOrange : border,
+                              color: day == today ? RafiqV6.purple : border,
                               width: day == today ? 2 : 1,
                             ),
                           ),
@@ -723,7 +728,7 @@ class _KhatmaPlanScreenState extends State<KhatmaPlanScreen> {
         ),
       ),
       selected: selected,
-      selectedColor: ThalabTheme.foxOrange,
+      selectedColor: RafiqV6.purple,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       side: BorderSide(color: border),
       onSelected: (_) => onSelected(),
