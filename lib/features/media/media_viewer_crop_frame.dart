@@ -1,0 +1,172 @@
+part of 'media_viewer_screen.dart';
+
+/// إطار القص التفاعلي ورسّام القناع — اتقصّت من media_viewer_screen.dart زي ما هي.
+class _InteractiveCropFrame extends StatefulWidget {
+  final Widget child;
+  final Rect normalizedRect;
+  final double? lockedAspectRatio;
+  final ValueChanged<Rect> onRectChanged;
+
+  const _InteractiveCropFrame({
+    required this.child,
+    required this.normalizedRect,
+    required this.lockedAspectRatio,
+    required this.onRectChanged,
+  });
+
+  @override
+  State<_InteractiveCropFrame> createState() => _InteractiveCropFrameState();
+}
+class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
+  static const double _minSpan = 0.14;
+
+  void _updateEdge({
+    double dLeft = 0,
+    double dTop = 0,
+    double dRight = 0,
+    double dBottom = 0,
+  }) {
+    Rect r = widget.normalizedRect;
+    double l = (r.left + dLeft).clamp(0.0, r.right - _minSpan);
+    double t = (r.top + dTop).clamp(0.0, r.bottom - _minSpan);
+    double ri = (r.right + dRight).clamp(l + _minSpan, 1.0);
+    double b = (r.bottom + dBottom).clamp(t + _minSpan, 1.0);
+
+    if (widget.lockedAspectRatio != null) {
+      final target = widget.lockedAspectRatio!;
+      double w = ri - l;
+      double h = w / target;
+      if (t + h > 1.0) {
+        h = 1.0 - t;
+        w = h * target;
+      }
+      if (l + w > 1.0) {
+        w = 1.0 - l;
+        h = w / target;
+      }
+      ri = (l + w).clamp(l + _minSpan, 1.0);
+      b = (t + h).clamp(t + _minSpan, 1.0);
+    }
+
+    widget.onRectChanged(Rect.fromLTRB(l, t, ri, b));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth;
+        final h = constraints.maxHeight;
+        final rect = Rect.fromLTRB(
+          widget.normalizedRect.left * w,
+          widget.normalizedRect.top * h,
+          widget.normalizedRect.right * w,
+          widget.normalizedRect.bottom * h,
+        );
+
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(child: widget.child),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _CropMaskPainter(cropRect: rect),
+                ),
+              ),
+            ),
+            Positioned.fromRect(
+              rect: rect,
+              child: GestureDetector(
+                onPanUpdate: (d) {
+                  final dx = d.delta.dx / w;
+                  final dy = d.delta.dy / h;
+                  final r = widget.normalizedRect;
+                  final cw = r.width;
+                  final ch = r.height;
+                  final nl = (r.left + dx).clamp(0.0, 1.0 - cw);
+                  final nt = (r.top + dy).clamp(0.0, 1.0 - ch);
+                  widget.onRectChanged(Rect.fromLTWH(nl, nt, cw, ch));
+                },
+                child: Container(color: Colors.transparent),
+              ),
+            ),
+            _buildHandle(rect.left, rect.top, (d) => _updateEdge(dLeft: d.dx / w, dTop: d.dy / h)),
+            _buildHandle(rect.right, rect.top, (d) => _updateEdge(dRight: d.dx / w, dTop: d.dy / h)),
+            _buildHandle(rect.left, rect.bottom, (d) => _updateEdge(dLeft: d.dx / w, dBottom: d.dy / h)),
+            _buildHandle(rect.right, rect.bottom, (d) => _updateEdge(dRight: d.dx / w, dBottom: d.dy / h)),
+            _buildHandle(rect.center.dx, rect.top, (d) => _updateEdge(dTop: d.dy / h)),
+            _buildHandle(rect.center.dx, rect.bottom, (d) => _updateEdge(dBottom: d.dy / h)),
+            _buildHandle(rect.left, rect.center.dy, (d) => _updateEdge(dLeft: d.dx / w)),
+            _buildHandle(rect.right, rect.center.dy, (d) => _updateEdge(dRight: d.dx / w)),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildHandle(double x, double y, ValueChanged<Offset> onDrag) {
+    return Positioned(
+      left: x - 20,
+      top: y - 20,
+      width: 40,
+      height: 40,
+      child: GestureDetector(
+        onPanUpdate: (details) => onDrag(details.delta),
+        child: Center(
+          child: Container(
+            width: 15,
+            height: 15,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: ThalabTheme.foxOrange, width: 2.5),
+              boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 4)],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+class _CropMaskPainter extends CustomPainter {
+  final Rect cropRect;
+  _CropMaskPainter({required this.cropRect});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final dimPaint = Paint()..color = Colors.black.withValues(alpha: 0.58);
+    final outer = Path()..addRect(Offset.zero & size);
+    final inner = Path()..addRect(cropRect);
+    final mask = Path.combine(PathOperation.difference, outer, inner);
+    canvas.drawPath(mask, dimPaint);
+
+    final borderPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+    canvas.drawRect(cropRect, borderPaint);
+
+    final gridPaint = Paint()
+      ..color = Colors.white38
+      ..strokeWidth = 0.8;
+    final thirdW = cropRect.width / 3;
+    final thirdH = cropRect.height / 3;
+    for (int i = 1; i <= 2; i++) {
+      canvas.drawLine(
+        Offset(cropRect.left + thirdW * i, cropRect.top),
+        Offset(cropRect.left + thirdW * i, cropRect.bottom),
+        gridPaint,
+      );
+      canvas.drawLine(
+        Offset(cropRect.left, cropRect.top + thirdH * i),
+        Offset(cropRect.right, cropRect.top + thirdH * i),
+        gridPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CropMaskPainter oldDelegate) =>
+      oldDelegate.cropRect != cropRect;
+}
