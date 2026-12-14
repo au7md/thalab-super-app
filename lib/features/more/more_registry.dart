@@ -12,7 +12,6 @@ import 'package:flutter/material.dart';
 
 import '../media/gallery_screen.dart';
 import '../media/photo_stories_screen.dart';
-import '../music/practice_transcript_screens.dart';
 import '../music/ringtone_maker_screen.dart';
 import '../music/music_studio_screen.dart';
 import '../rafiq/dua_journal_screen.dart';
@@ -21,7 +20,9 @@ import '../rafiq/hijri_personal_screen.dart';
 import '../rafiq/prayer_journal_screen.dart';
 import '../rafiq/travel_companion_screen.dart';
 import 'dashboard_screen.dart';
+import 'inbox/share_inbox_screen.dart';
 import 'medications_screen.dart';
+import 'scanner/document_scanner_screen.dart';
 import 'system/report_problem.dart';
 import 'utilities/gis_tools.dart';
 import 'utilities/qr_reader_screen.dart';
@@ -120,9 +121,9 @@ class MoreTool {
         'medications' => l10n.moreToolMedicationsTitle,
         'photo_stories' => l10n.moreToolPhotoStoriesTitle,
         'ringtone_maker' => l10n.moreToolRingtoneMakerTitle,
-        'practice_studio' => l10n.moreToolPracticeStudioTitle,
-        'transcript_desk' => l10n.moreToolTranscriptDeskTitle,
         'dashboard' => l10n.moreToolDashboardTitle,
+        'document_scanner' => l10n.moreToolScannerTitle,
+        'share_inbox' => l10n.moreToolShareInboxTitle,
         _ => id,
       };
 
@@ -169,9 +170,9 @@ class MoreTool {
         'medications' => l10n.moreToolMedicationsSubtitle,
         'photo_stories' => l10n.moreToolPhotoStoriesSubtitle,
         'ringtone_maker' => l10n.moreToolRingtoneMakerSubtitle,
-        'practice_studio' => l10n.moreToolPracticeStudioSubtitle,
-        'transcript_desk' => l10n.moreToolTranscriptDeskSubtitle,
         'dashboard' => l10n.moreToolDashboardSubtitle,
+        'document_scanner' => l10n.moreToolScannerSubtitle,
+        'share_inbox' => l10n.moreToolShareInboxSubtitle,
         _ => '',
       };
 
@@ -884,49 +885,6 @@ class MoreRegistry {
       ],
       open: (c) => _push(c, const RingtoneMakerScreen()),
     ),
-    // استوديو التدريب (Mu1): ركن موسيقى يدخل السجل فيصل للبحث
-    // الشامل والمفضلة/الأخيرة، ويفتح شاشته مباشرة.
-    MoreTool(
-      id: 'practice_studio',
-      icon: Icons.repeat_rounded,
-      color: const Color(0xFF0F766E),
-      category: MoreCategory.tools,
-      keywords: const [
-        'تدريب',
-        'استوديو التدريب',
-        'تكرار مقطع',
-        'مترونوم',
-        'إبطاء',
-        'حفظ أناشيد',
-        'practice studio',
-        'a-b loop',
-        'loop section',
-        'metronome',
-        'slow down',
-      ],
-      open: (c) => _push(c, const PracticeStudioScreen()),
-    ),
-    // مكتب التفريغ اليدوي (Mu5): تفريغ بيد المستخدم صراحة،
-    // بلا تفريغ تلقائي مدّعى.
-    MoreTool(
-      id: 'transcript_desk',
-      icon: Icons.subtitles_rounded,
-      color: const Color(0xFF0369A1),
-      category: MoreCategory.tools,
-      keywords: const [
-        'تفريغ',
-        'مكتب التفريغ',
-        'تفريغ يدوي',
-        'ختم زمني',
-        'srt',
-        'transcript',
-        'transcribe',
-        'transcription',
-        'timestamps',
-        'subtitles',
-      ],
-      open: (c) => _push(c, const TranscriptDeskScreen()),
-    ),
     // «لوحتي» (Mo5): بلاطات حالة حية قراءة فقط من الأقسام الأربعة
     // بترتيب المستخدم؛ تدخل السجل فيصلها البحث الشامل والمفضلة/
     // الأخيرة، وترتيب بلاطاتها يدخل النسخة الاحتياطية (قرار موثّق
@@ -947,6 +905,53 @@ class MoreRegistry {
         'overview',
       ],
       open: (c) => _push(c, const DashboardScreen()),
+    ),
+    // «ماسح المستندات» (Mo2): قص يدوي بأركان ومنظور وتحسين
+    // تباين وحفظ PDF، بحزم قائمة وبلا OCR/كشف حواف مُدّعى.
+    // بياناته الوصفية تدخل النسخة والملفات لا (قرار موثّق في
+    // document_scanner.dart).
+    MoreTool(
+      id: 'document_scanner',
+      icon: Icons.document_scanner_rounded,
+      color: const Color(0xFF0369A1),
+      category: MoreCategory.tools,
+      keywords: const [
+        'ماسح',
+        'مستندات',
+        'مسح',
+        'pdf',
+        'قص',
+        'أوراق',
+        'scanner',
+        'document scanner',
+        'scan',
+        'crop',
+        'papers',
+      ],
+      open: (c) => _push(c, const DocumentScannerScreen()),
+    ),
+    // «صندوق الوارد» (Mo3): مشاركة من تطبيقات أخرى إلى الثعلب
+    // وتنظيمها؛ بلا جلب محتوى روابط، وفتح آمن مصنّف كقارئ QR.
+    // عناصره النصية تدخل النسخة والصور ملفات لا (قرار موثّق في
+    // share_inbox.dart).
+    MoreTool(
+      id: 'share_inbox',
+      icon: Icons.inbox_rounded,
+      color: const Color(0xFF7C3AED),
+      category: MoreCategory.tools,
+      keywords: const [
+        'صندوق الوارد',
+        'مشاركة',
+        'لاحقا',
+        'روابط محفوظة',
+        'وارد',
+        'inbox',
+        'share',
+        'read later',
+        'saved links',
+        'later',
+      ],
+      open: (c) => _push(c, const ShareInboxScreen()),
     ),
   ];
 

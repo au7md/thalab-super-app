@@ -109,7 +109,6 @@ const _extractedFiles = [
   // U7: المعرض كاملًا (شاشة/عارض/محرر صورة/استوديو فيديو/سلة/
   // تجميع/فلترة/تنظيم/مكررات/مصغّرات).
   'lib/features/media/gallery_screen.dart',
-  'lib/features/media/gallery_screen_sections.dart',
   'lib/features/media/media_viewer_screen.dart',
   'lib/features/media/photo_editor_screen.dart',
   'lib/features/media/photo_editor_logic.dart',
@@ -135,9 +134,6 @@ const _extractedFiles = [
   'lib/features/media/photo_stories_screen.dart',
   'lib/features/music/ringtone_maker.dart',
   'lib/features/music/ringtone_maker_screen.dart',
-  // Mu1+Mu5: استوديو التدريب ومكتب التفريغ موطّنان من اليوم الأول.
-  'lib/features/music/practice_transcript.dart',
-  'lib/features/music/practice_transcript_screens.dart',
   // U6: إشعارات رفيق ومركزها (أسماء المؤذنين من كتالوج الأذان).
   'lib/core/rafiq_notifications_service.dart',
   'lib/features/rafiq/notifications_hub_screen.dart',
@@ -176,6 +172,14 @@ const _extractedFiles = [
   'lib/features/rafiq/dua_journal_screen.dart',
   'lib/core/medications.dart',
   'lib/features/more/medications_screen.dart',
+  // Mo2+Mo3: ماسح المستندات وصندوق الوارد وُلدا موطّنين.
+  'lib/core/document_scanner.dart',
+  'lib/features/more/scanner/scanner_files.dart',
+  'lib/features/more/scanner/document_scanner_screen.dart',
+  'lib/features/more/scanner/scan_editor_screen.dart',
+  'lib/features/more/inbox/share_inbox.dart',
+  'lib/features/more/inbox/share_inbox_intake.dart',
+  'lib/features/more/inbox/share_inbox_screen.dart',
 ];
 
 /// سلاسل عربية مسموحة حرفيًا (انظر الترويسة).

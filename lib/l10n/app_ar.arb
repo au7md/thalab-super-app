@@ -7600,147 +7600,22 @@
     }
   },
   "ringtoneMakeFromTrimmer": "اجعله نغمة",
-  "moreToolPracticeStudioTitle": "استوديو التدريب",
-  "moreToolPracticeStudioSubtitle": "كرّر مقطع A–B بسرعة أبطأ ومترونوم",
-  "moreToolTranscriptDeskTitle": "مكتب التفريغ اليدوي",
-  "moreToolTranscriptDeskSubtitle": "فرّغ بيدك بأختام زمنية وصدّر نصًا أو SRT",
-  "practiceTitle": "استوديو التدريب",
-  "practiceEntrySub": "تكرار A–B وإبطاء ومترونوم للتعلم والحفظ",
-  "practiceHonest": "السرعة من مشغّل التطبيق نفسه، والمترونوم نبضة مولّدة على جهازك — بلا ملفات صوت وبلا شبكة.",
-  "practicePickTrack": "اختر مقطعًا للتدريب",
-  "practiceChangeTrack": "تغيير المقطع",
-  "practiceSetA": "تعيين A هنا",
-  "practiceSetB": "تعيين B هنا",
-  "practiceLoop": "تكرار A–B",
-  "practiceSpeed": "السرعة",
-  "practiceMetronome": "المترونوم",
-  "practiceBpm": "{bpm} نبضة/دقيقة",
-  "@practiceBpm": {
-    "placeholders": {
-      "bpm": {
-        "type": "int"
-      }
-    }
-  },
-  "practiceMetronomeStart": "تشغيل المترونوم",
-  "practiceMetronomeStop": "إيقاف المترونوم",
-  "practiceSaveSegment": "حفظ مقطع التدريب",
-  "practiceSegmentName": "اسم مقطع التدريب",
-  "practiceSegmentNameHint": "مثال: المقطع الصعب، آية الحفظ…",
-  "practiceSaved": "حُفظ مقطع التدريب",
-  "practiceInvalidRange": "عيّن A قبل B داخل المقطع أولًا",
-  "practiceSegmentsTitle": "مقاطع تدريبي",
-  "practiceSegmentsEmpty": "لا مقاطع محفوظة بعد — عيّن A وB واحفظ أول مقطع",
-  "practicePlaySegment": "تشغيل مقطع التدريب {name}",
-  "@practicePlaySegment": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceDeleteSegment": "حذف مقطع التدريب {name}",
-  "@practiceDeleteSegment": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceTrackMissing": "ملف هذا المقطع غير موجود على هذا الجهاز",
-  "practiceRange": "{start} ← {end}",
-  "@practiceRange": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceChaptersTitle": "من فصول التسجيل",
-  "practiceChapterHint": "نقر فصل يجعله A والفصل التالي B",
-  "practicePosition": "الموضع {position} من {duration}",
-  "@practicePosition": {
-    "placeholders": {
-      "position": {
-        "type": "String"
-      },
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptTitle": "مكتب التفريغ اليدوي",
-  "transcriptEntrySub": "تفريغ بيدك: أختام زمنية وتصدير وبطاقات مراجعة",
-  "transcriptHonest": "تفريغ بيدك صراحة — لا تفريغ تلقائي في التطبيق. شغّل ببطء، واكتب، واختم بضغطة.",
-  "transcriptPickTrack": "اختر تسجيلًا أو درسًا لتفريغه",
-  "transcriptChangeTrack": "تغيير المقطع",
-  "transcriptAddLine": "إضافة سطر عند الموضع الحالي",
-  "transcriptLineHint": "اكتب ما تسمعه الآن…",
-  "transcriptLinesEmpty": "لا أسطر بعد — شغّل المقطع واكتب أول سطر بختمه الزمني",
-  "transcriptExportSrt": "مشاركة SRT",
-  "transcriptExportText": "مشاركة نص",
-  "transcriptCopy": "نسخ التفريغ",
-  "transcriptCopied": "نُسخ التفريغ",
-  "transcriptToFlashcards": "تحويل الأسطر لبطاقات مراجعة",
-  "transcriptFlashcardsAdded": "{count, plural, =0{لا بطاقات جديدة — موجودة أصلًا} =1{أُضيفت بطاقة مراجعة واحدة} =2{أُضيفت بطاقتا مراجعة} few{أُضيفت {count} بطاقات مراجعة} many{أُضيفت {count} بطاقة مراجعة} other{أُضيفت {count} بطاقة مراجعة}}",
-  "@transcriptFlashcardsAdded": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "transcriptEditLine": "تعديل سطر {time}",
-  "@transcriptEditLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptDeleteLine": "حذف سطر {time}",
-  "@transcriptDeleteLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptSeekLine": "القفز إلى {time} وتشغيله",
-  "@transcriptSeekLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptCardFront": "{title} عند {time} — ماذا قيل؟",
-  "@transcriptCardFront": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptSaved": "حُفظ السطر",
-  "recorderStartRecording": "بدء التسجيل",
-  "recorderStopAndSave": "إيقاف التسجيل وحفظه",
-  "recorderChapterDeleteHint": "ضغط مطوّل لحذف الفصل",
-  "musicLoadingLibrary": "جارٍ تحميل مكتبتك…",
-  "recorderLoading": "جارٍ تحميل تسجيلاتك…",
   "moreToolDashboardTitle": "لوحتي",
   "moreToolDashboardSubtitle": "بلاطات حية من أقسامك الأربعة بترتيبك",
   "dashboardTitle": "لوحتي",
   "dashboardHint": "اسحب مقبض أي بلاطة لترتيبها، ونقرها يفتح ركنها الأصلي. الأرقام من مصادرها مباشرة، والبلاطة بلا بيانات تقول ذلك.",
   "dashboardPrayerTitle": "الصلاة القادمة",
   "dashboardPrayerValue": "{name} • {time}",
-  "@dashboardPrayerValue": {"placeholders": {"name": {"type": "String"}, "time": {"type": "String"}}},
+  "@dashboardPrayerValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardPrayerNoLocation": "لا موقع محفوظ بعد — افتح المواقيت وحدّد موقعك",
   "dashboardWirdTitle": "ورد اليوم",
   "dashboardWirdEmpty": "لا صفحات مسجلة اليوم بعد",
@@ -7748,28 +7623,209 @@
   "dashboardHabitsEmpty": "لا عادات بعد — أنشئ أول عادة",
   "dashboardFocusTitle": "تركيز اليوم",
   "dashboardFocusValue": "{minutes} من {goal} دقيقة",
-  "@dashboardFocusValue": {"placeholders": {"minutes": {"type": "int"}, "goal": {"type": "int"}}},
+  "@dashboardFocusValue": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardFocusEmpty": "لا جلسات تركيز اليوم بعد",
   "dashboardMedicationTitle": "الدواء القادم",
   "dashboardMedicationValue": "{name} • {time}",
-  "@dashboardMedicationValue": {"placeholders": {"name": {"type": "String"}, "time": {"type": "String"}}},
+  "@dashboardMedicationValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardMedicationTomorrow": "{name} • غدًا {time}",
-  "@dashboardMedicationTomorrow": {"placeholders": {"name": {"type": "String"}, "time": {"type": "String"}}},
+  "@dashboardMedicationTomorrow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardMedicationEmpty": "لا أدوية مجدولة",
   "dashboardHifzTitle": "حفظي",
   "dashboardHifzEmpty": "لا مقاطع حفظ بعد",
   "dashboardSmartAlbumsTitle": "ألبوماتي الذكية",
   "dashboardSmartAlbumsValue": "{count} ألبوم بقواعدك",
-  "@dashboardSmartAlbumsValue": {"placeholders": {"count": {"type": "int"}}},
+  "@dashboardSmartAlbumsValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardSmartAlbumsEmpty": "لا ألبومات ذكية بعد",
   "dashboardListeningTitle": "استماعي",
   "dashboardListeningValue": "{hours} ساعة و{minutes} دقيقة إجمالًا",
-  "@dashboardListeningValue": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@dashboardListeningValue": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardListeningMinutes": "{minutes} دقيقة إجمالًا",
-  "@dashboardListeningMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@dashboardListeningMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardListeningEmpty": "لا استماع محسوب بعد",
   "dashboardDragHandle": "اسحب لترتيب بلاطة {title}",
-  "@dashboardDragHandle": {"placeholders": {"title": {"type": "String"}}},
+  "@dashboardDragHandle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardTileSemantics": "{title}: {value}",
-  "@dashboardTileSemantics": {"placeholders": {"title": {"type": "String"}, "value": {"type": "String"}}}
+  "@dashboardTileSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "moreToolScannerTitle": "ماسح المستندات",
+  "moreToolScannerSubtitle": "صوّر مستندًا وقصّه يدويًا واحفظه PDF",
+  "moreToolShareInboxTitle": "صندوق الوارد",
+  "moreToolShareInboxSubtitle": "شارك نصًا أو رابطًا أو صورة من أي تطبيق ونظّمها هنا",
+  "scannerTitle": "ماسح المستندات",
+  "scannerHonestNote": "قصّ يدوي بأركان تسحبها بنفسك وتحسين تباين — بلا استخراج نص (OCR) وبلا كشف حواف تلقائي. الكاميرا كاميرا نظامك، والملف يبقى على جهازك.",
+  "scannerNew": "مستند جديد",
+  "scannerCamera": "تصوير بالكاميرا",
+  "scannerPickImages": "اختيار صور",
+  "scannerSearchHint": "ابحث بالعنوان أو الوسم",
+  "scannerFavoritesOnly": "المفضلة فقط",
+  "scannerEmptyTitle": "لا مستندات بعد",
+  "scannerEmptySubtitle": "صوّر أول مستند أو اختر صوره، ثم قصّ أركانه واحفظه PDF.",
+  "scannerPagesCount": "{count} صفحة",
+  "@scannerPagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scannerFileMissing": "ملف هذا المستند غير موجود على هذا الجهاز (العناوين والوسوم تنتقل في النسخة الاحتياطية، الملفات لا).",
+  "scannerSharePdf": "مشاركة PDF",
+  "scannerSaveDownloads": "حفظ نسخة في التنزيلات",
+  "scannerSaveVault": "حفظ في الخزنة",
+  "scannerVaultLocked": "الخزنة مقفلة — افتحها أولًا ثم عد للحفظ فيها.",
+  "scannerVaultSaved": "حُفظ المستند في الخزنة مشفّرًا.",
+  "scannerDownloadsSaved": "حُفظت نسخة في مجلد التنزيلات.",
+  "scannerDownloadsSavedApp": "حُفظت نسخة في مجلد التطبيق (التنزيلات غير متاحة).",
+  "scannerDeleteConfirm": "حذف «{title}» وملفه من هذا الجهاز؟",
+  "@scannerDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "scannerEditTitleTags": "العنوان والوسوم",
+  "scannerTitleHint": "عنوان المستند",
+  "scannerTagsHint": "وسوم مفصولة بفواصل",
+  "scannerFavorite": "إضافة للمفضلة",
+  "scannerUnfavorite": "إزالة من المفضلة",
+  "scannerEditorTitle": "تجهيز الصفحات",
+  "scannerCornersHint": "اسحب الأركان الأربعة على حدود المستند. لا كشف تلقائي — أنت من يحدّد القص.",
+  "scannerCornerInvalid": "الأركان متقاطعة أو ضيقة جدًا — حرّكها حتى تحيط بالمستند.",
+  "scannerCornerLabel": "ركن {n}",
+  "@scannerCornerLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "scannerRotate": "تدوير الصفحة",
+  "scannerEnhanceOriginal": "أصلية",
+  "scannerEnhanceGrayscale": "رمادية",
+  "scannerEnhanceDocument": "مستند",
+  "scannerEnhanceColor": "ألوان",
+  "scannerAddPageCamera": "إضافة صفحة بالكاميرا",
+  "scannerAddPagePick": "إضافة صفحة من الصور",
+  "scannerRemovePage": "حذف الصفحة",
+  "scannerMoveEarlier": "تقديم الصفحة",
+  "scannerMoveLater": "تأخير الصفحة",
+  "scannerPageLabel": "صفحة {n} من {total}",
+  "@scannerPageLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "scannerSaveDocument": "حفظ المستند PDF",
+  "scannerProcessing": "جارٍ تجهيز الصفحات…",
+  "scannerPickFailed": "تعذّر اختيار الصور.",
+  "scannerCameraFailed": "تعذّر فتح الكاميرا.",
+  "scannerNoCamera": "لا تطبيق كاميرا متاح على هذا الجهاز — اختر صورًا بدلًا من ذلك.",
+  "scannerPageUnreadable": "صفحة لم تُقرأ وتُخطّيت — تحقق من باقي الصفحات.",
+  "scannerSaved": "حُفظ المستند.",
+  "scannerDefaultTitle": "مستند ممسوح",
+  "scannerDiscardConfirm": "تجاهل الصفحات غير المحفوظة؟",
+  "inboxTitle": "صندوق الوارد",
+  "inboxHonestNote": "شارك نصًا أو رابطًا أو صورة من أي تطبيق إلى الثعلب فتصل هنا. لا نجلب محتوى الروابط ولا معايناتها — يُحفظ ما شاركته حرفيًا، والرابط لا يُفتح إلا بضغطتك.",
+  "inboxSearchHint": "ابحث في العنوان أو النص أو الوسم",
+  "inboxFilterAll": "الكل",
+  "inboxFilterFavorites": "المفضلة",
+  "inboxFilterArchived": "المؤرشفة",
+  "inboxEmptyTitle": "الصندوق فارغ",
+  "inboxEmptySubtitle": "من أي تطبيق اضغط مشاركة واختر «حفظ في صندوق وارد الثعلب»، أو أضف نصًا يدويًا هنا.",
+  "inboxAddManual": "إضافة يدوية",
+  "inboxAddHint": "الصق نصًا أو رابطًا لحفظه لاحقًا",
+  "inboxOpen": "فتح",
+  "inboxOpenFailed": "تعذّر فتح هذا الرابط.",
+  "inboxSaveDua": "حفظ كدعاء",
+  "inboxDuaSaved": "حُفظ في دفتر دعائي.",
+  "inboxArchive": "أرشفة",
+  "inboxUnarchive": "إلغاء الأرشفة",
+  "inboxDeleteConfirm": "حذف هذا العنصر من الصندوق؟",
+  "inboxEditTitleTags": "العنوان والوسوم",
+  "inboxTitleHint": "عنوان العنصر",
+  "inboxTagsHint": "وسوم مفصولة بفواصل",
+  "inboxRedactedNote": "حُجب محتوى حساس عند الحفظ (كلمة سر أو مخطط خطر) فلا يُخزَّن ولا يُفتح.",
+  "inboxImageMissing": "صورة هذا العنصر غير موجودة على هذا الجهاز (العناوين تنتقل في النسخة الاحتياطية، الصور لا).",
+  "inboxReceived": "وصل {count} إلى صندوق الوارد",
+  "@inboxReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxOpenInbox": "فتح الصندوق",
+  "inboxKindLink": "رابط",
+  "inboxKindText": "نص",
+  "inboxKindImage": "صورة",
+  "inboxAlreadySaved": "موجود في الصندوق أصلًا."
 }

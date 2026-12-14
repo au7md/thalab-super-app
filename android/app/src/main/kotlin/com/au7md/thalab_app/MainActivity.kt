@@ -101,6 +101,8 @@ class MainActivity : FlutterFragmentActivity() {
         VideoEditChannel.register(flutterEngine, this)
         MediaToolsChannel.register(flutterEngine, this)
         Vault2Picker.register(flutterEngine, this)
+        ShareInboxChannel.register(flutterEngine, this)
+        ScannerCaptureChannel.register(flutterEngine, this)
         ThalabWidgetChannel.register(flutterEngine, applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/screen_secure")
             .setMethodCallHandler { call, result ->
@@ -935,6 +937,14 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         Vault2Picker.handleResult(this, requestCode, resultCode, data)
+        ScannerCaptureChannel.handleResult(requestCode, resultCode)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        // مشاركة واردة والتطبيق مفتوح (singleTop): صندوق الوارد.
+        ShareInboxChannel.handleIntent(this, intent)
     }
 
     override fun onRequestPermissionsResult(

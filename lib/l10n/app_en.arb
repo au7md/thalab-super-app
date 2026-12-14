@@ -6071,140 +6071,6 @@
     }
   },
   "ringtoneMakeFromTrimmer": "Make it a ringtone",
-  "moreToolPracticeStudioTitle": "Practice Studio",
-  "moreToolPracticeStudioSubtitle": "Loop an A–B section slower, with a metronome",
-  "moreToolTranscriptDeskTitle": "Transcript Desk",
-  "moreToolTranscriptDeskSubtitle": "Transcribe by hand with timestamps; export text or SRT",
-  "practiceTitle": "Practice Studio",
-  "practiceEntrySub": "A–B looping, slow-down and a metronome for learning",
-  "practiceHonest": "Speed comes from the app player itself, and the metronome is a pulse generated on your device — no audio files, no network.",
-  "practicePickTrack": "Choose a track to practise",
-  "practiceChangeTrack": "Change track",
-  "practiceSetA": "Set A here",
-  "practiceSetB": "Set B here",
-  "practiceLoop": "Loop A–B",
-  "practiceSpeed": "Speed",
-  "practiceMetronome": "Metronome",
-  "practiceBpm": "{bpm} BPM",
-  "@practiceBpm": {
-    "placeholders": {
-      "bpm": {
-        "type": "int"
-      }
-    }
-  },
-  "practiceMetronomeStart": "Start metronome",
-  "practiceMetronomeStop": "Stop metronome",
-  "practiceSaveSegment": "Save practice segment",
-  "practiceSegmentName": "Practice segment name",
-  "practiceSegmentNameHint": "e.g. The hard part, verse to memorise…",
-  "practiceSaved": "Practice segment saved",
-  "practiceInvalidRange": "Set A before B inside the track first",
-  "practiceSegmentsTitle": "My practice segments",
-  "practiceSegmentsEmpty": "No saved segments yet — set A and B and save your first",
-  "practicePlaySegment": "Play practice segment {name}",
-  "@practicePlaySegment": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceDeleteSegment": "Delete practice segment {name}",
-  "@practiceDeleteSegment": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceTrackMissing": "This segment's file is not on this device",
-  "practiceRange": "{start} → {end}",
-  "@practiceRange": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    }
-  },
-  "practiceChaptersTitle": "From recording chapters",
-  "practiceChapterHint": "Tap a chapter to make it A and the next chapter B",
-  "practicePosition": "Position {position} of {duration}",
-  "@practicePosition": {
-    "placeholders": {
-      "position": {
-        "type": "String"
-      },
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptTitle": "Transcript Desk",
-  "transcriptEntrySub": "By hand: timestamps, export and review cards",
-  "transcriptHonest": "Transcription by your own hand, plainly — there is no automatic transcription in the app. Play slowly, type, and stamp with one tap.",
-  "transcriptPickTrack": "Choose a recording or lesson to transcribe",
-  "transcriptChangeTrack": "Change track",
-  "transcriptAddLine": "Add a line at the current position",
-  "transcriptLineHint": "Type what you hear now…",
-  "transcriptLinesEmpty": "No lines yet — play the track and write your first stamped line",
-  "transcriptExportSrt": "Share SRT",
-  "transcriptExportText": "Share text",
-  "transcriptCopy": "Copy transcript",
-  "transcriptCopied": "Transcript copied",
-  "transcriptToFlashcards": "Turn lines into review cards",
-  "transcriptFlashcardsAdded": "{count, plural, =0{No new cards — already there} =1{Added 1 review card} other{Added {count} review cards}}",
-  "@transcriptFlashcardsAdded": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "transcriptEditLine": "Edit line at {time}",
-  "@transcriptEditLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptDeleteLine": "Delete line at {time}",
-  "@transcriptDeleteLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptSeekLine": "Jump to {time} and play",
-  "@transcriptSeekLine": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptCardFront": "{title} at {time} — what was said?",
-  "@transcriptCardFront": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "transcriptSaved": "Line saved",
-  "recorderStartRecording": "Start recording",
-  "recorderStopAndSave": "Stop recording and save",
-  "recorderChapterDeleteHint": "Long-press to delete the chapter",
-  "musicLoadingLibrary": "Loading your library…",
-  "recorderLoading": "Loading your recordings…",
   "moreToolDashboardTitle": "My Dashboard",
   "moreToolDashboardSubtitle": "Live tiles from your four sections, in your order",
   "dashboardTitle": "My Dashboard",
@@ -6233,5 +6099,123 @@
   "dashboardListeningMinutes": "{minutes} minutes in total",
   "dashboardListeningEmpty": "No counted listening yet",
   "dashboardDragHandle": "Drag to reorder the {title} tile",
-  "dashboardTileSemantics": "{title}: {value}"
+  "dashboardTileSemantics": "{title}: {value}",
+  "moreToolScannerTitle": "Document Scanner",
+  "moreToolScannerSubtitle": "Photograph a document, crop it manually, save as PDF",
+  "moreToolShareInboxTitle": "Share Inbox",
+  "moreToolShareInboxSubtitle": "Share text, a link or an image from any app and organize it here",
+  "scannerTitle": "Document Scanner",
+  "scannerHonestNote": "Manual corner cropping and contrast enhancement — no text extraction (OCR) and no automatic edge detection. The camera is your system camera, and the file stays on your device.",
+  "scannerNew": "New document",
+  "scannerCamera": "Take a photo",
+  "scannerPickImages": "Pick images",
+  "scannerSearchHint": "Search by title or tag",
+  "scannerFavoritesOnly": "Favorites only",
+  "scannerEmptyTitle": "No documents yet",
+  "scannerEmptySubtitle": "Photograph your first document or pick its images, crop the corners, and save it as PDF.",
+  "scannerPagesCount": "{count} pages",
+  "@scannerPagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scannerFileMissing": "This document's file is not on this device (titles and tags travel in backups, files do not).",
+  "scannerSharePdf": "Share PDF",
+  "scannerSaveDownloads": "Save a copy to Downloads",
+  "scannerSaveVault": "Save to vault",
+  "scannerVaultLocked": "The vault is locked — unlock it first, then come back to save into it.",
+  "scannerVaultSaved": "Document saved encrypted in the vault.",
+  "scannerDownloadsSaved": "A copy was saved to the Downloads folder.",
+  "scannerDownloadsSavedApp": "A copy was saved in the app folder (Downloads unavailable).",
+  "scannerDeleteConfirm": "Delete “{title}” and its file from this device?",
+  "@scannerDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "scannerEditTitleTags": "Title and tags",
+  "scannerTitleHint": "Document title",
+  "scannerTagsHint": "Tags separated by commas",
+  "scannerFavorite": "Add to favorites",
+  "scannerUnfavorite": "Remove from favorites",
+  "scannerEditorTitle": "Prepare pages",
+  "scannerCornersHint": "Drag the four corners onto the document edges. No automatic detection — you set the crop.",
+  "scannerCornerInvalid": "Corners cross or are too narrow — move them to surround the document.",
+  "scannerCornerLabel": "Corner {n}",
+  "@scannerCornerLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "scannerRotate": "Rotate page",
+  "scannerEnhanceOriginal": "Original",
+  "scannerEnhanceGrayscale": "Grayscale",
+  "scannerEnhanceDocument": "Document",
+  "scannerEnhanceColor": "Color",
+  "scannerAddPageCamera": "Add page with camera",
+  "scannerAddPagePick": "Add page from images",
+  "scannerRemovePage": "Remove page",
+  "scannerMoveEarlier": "Move page earlier",
+  "scannerMoveLater": "Move page later",
+  "scannerPageLabel": "Page {n} of {total}",
+  "@scannerPageLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "scannerSaveDocument": "Save document as PDF",
+  "scannerProcessing": "Preparing pages…",
+  "scannerPickFailed": "Could not pick images.",
+  "scannerCameraFailed": "Could not open the camera.",
+  "scannerNoCamera": "No camera app on this device — pick images instead.",
+  "scannerPageUnreadable": "A page could not be read and was skipped — check the rest.",
+  "scannerSaved": "Document saved.",
+  "scannerDefaultTitle": "Scanned document",
+  "scannerDiscardConfirm": "Discard the unsaved pages?",
+  "inboxTitle": "Share Inbox",
+  "inboxHonestNote": "Share text, a link or an image from any app to Thalab and it lands here. We never fetch link content or previews — what you shared is saved verbatim, and a link opens only when you tap it.",
+  "inboxSearchHint": "Search title, text or tag",
+  "inboxFilterAll": "All",
+  "inboxFilterFavorites": "Favorites",
+  "inboxFilterArchived": "Archived",
+  "inboxEmptyTitle": "Inbox is empty",
+  "inboxEmptySubtitle": "From any app tap Share and choose “Save to Thalab inbox”, or add text manually here.",
+  "inboxAddManual": "Add manually",
+  "inboxAddHint": "Paste text or a link to save for later",
+  "inboxOpen": "Open",
+  "inboxOpenFailed": "Could not open this link.",
+  "inboxSaveDua": "Save as a dua",
+  "inboxDuaSaved": "Saved to your dua notebook.",
+  "inboxArchive": "Archive",
+  "inboxUnarchive": "Unarchive",
+  "inboxDeleteConfirm": "Delete this item from the inbox?",
+  "inboxEditTitleTags": "Title and tags",
+  "inboxTitleHint": "Item title",
+  "inboxTagsHint": "Tags separated by commas",
+  "inboxRedactedNote": "Sensitive content was withheld when saving (a password or dangerous scheme), so it is neither stored nor opened.",
+  "inboxImageMissing": "This item's image is not on this device (titles travel in backups, images do not).",
+  "inboxReceived": "{count} arrived in your inbox",
+  "@inboxReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxOpenInbox": "Open inbox",
+  "inboxKindLink": "Link",
+  "inboxKindText": "Text",
+  "inboxKindImage": "Image",
+  "inboxAlreadySaved": "Already in your inbox."
 }

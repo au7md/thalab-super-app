@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ];
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// اسم التطبيق
@@ -5314,7 +5314,11 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{title}، {plays}، وقت الاستماع {time}، آخر استماعة {last}'**
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last);
+    String title,
+    String plays,
+    String time,
+    String last,
+  );
 
   /// No description provided for @musicStatsPlayTrack.
   ///
@@ -10510,8 +10514,14 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'{weekday} {day} {month}  •  {hijriDay} {hijriMonth} {hijriYear} هـ'**
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear);
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  );
 
   /// No description provided for @commonErrorTitle.
   ///
@@ -11706,7 +11716,10 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{error}\n\nاتحقق من {verified} عنصر، وفشل {failed}.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.'**
   String vaultMigrationFailureBodyWithFailures(
-      String error, int verified, int failed);
+    String error,
+    int verified,
+    int failed,
+  );
 
   /// No description provided for @vaultMigrationSuccessTitle.
   ///
@@ -16986,8 +16999,14 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}'**
-  String textSummary(int words, int chars, int charsNoSpace, int sentences,
-      int paragraphs, String readTime);
+  String textSummary(
+    int words,
+    int chars,
+    int charsNoSpace,
+    int sentences,
+    int paragraphs,
+    String readTime,
+  );
 
   /// No description provided for @textInputLabel.
   ///
@@ -17132,17 +17151,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: {name} ({rank})\n⭐ المستوى: {level} ({xp} XP)\n🔥 سلسلة الالتزام: {streak} يوم متتالي\n⏱️ إجمالي التركيز: {focusMinutes} دقيقة ({sessions} جلسة)\n📖 الختمة المباركة: {khatmah} / 604 صفحة ({khatmahPct}%)\n🏆 الأوسمة المفتوحة: {unlocked} من {total}\n'**
   String profileShareCard(
-      String name,
-      String rank,
-      int level,
-      int xp,
-      int streak,
-      int focusMinutes,
-      int sessions,
-      int khatmah,
-      int khatmahPct,
-      int unlocked,
-      int total);
+    String name,
+    String rank,
+    int level,
+    int xp,
+    int streak,
+    int focusMinutes,
+    int sessions,
+    int khatmah,
+    int khatmahPct,
+    int unlocked,
+    int total,
+  );
 
   /// No description provided for @profileShareSubject.
   ///
@@ -17311,7 +17331,11 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{icon} {title}: {desc} {state}'**
   String profileBadgeSemantics(
-      String icon, String title, String desc, String state);
+    String icon,
+    String title,
+    String desc,
+    String state,
+  );
 
   /// No description provided for @profileBadgeUnlockedState.
   ///
@@ -18908,7 +18932,11 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مجدولة {scheduled} — أُخذت {taken}، تُخطيت {skipped}، بلا تأكيد {unconfirmed}. أرقام لمراجعتك أنت، لا تقييم من التطبيق.'**
   String medAdherenceBody(
-      int scheduled, int taken, int skipped, int unconfirmed);
+    int scheduled,
+    int taken,
+    int skipped,
+    int unconfirmed,
+  );
 
   /// No description provided for @medBackupTitle.
   ///
@@ -19486,336 +19514,6 @@ abstract class AppLocalizations {
   /// **'اجعله نغمة'**
   String get ringtoneMakeFromTrimmer;
 
-  /// No description provided for @moreToolPracticeStudioTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'استوديو التدريب'**
-  String get moreToolPracticeStudioTitle;
-
-  /// No description provided for @moreToolPracticeStudioSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'كرّر مقطع A–B بسرعة أبطأ ومترونوم'**
-  String get moreToolPracticeStudioSubtitle;
-
-  /// No description provided for @moreToolTranscriptDeskTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مكتب التفريغ اليدوي'**
-  String get moreToolTranscriptDeskTitle;
-
-  /// No description provided for @moreToolTranscriptDeskSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'فرّغ بيدك بأختام زمنية وصدّر نصًا أو SRT'**
-  String get moreToolTranscriptDeskSubtitle;
-
-  /// No description provided for @practiceTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'استوديو التدريب'**
-  String get practiceTitle;
-
-  /// No description provided for @practiceEntrySub.
-  ///
-  /// In ar, this message translates to:
-  /// **'تكرار A–B وإبطاء ومترونوم للتعلم والحفظ'**
-  String get practiceEntrySub;
-
-  /// No description provided for @practiceHonest.
-  ///
-  /// In ar, this message translates to:
-  /// **'السرعة من مشغّل التطبيق نفسه، والمترونوم نبضة مولّدة على جهازك — بلا ملفات صوت وبلا شبكة.'**
-  String get practiceHonest;
-
-  /// No description provided for @practicePickTrack.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر مقطعًا للتدريب'**
-  String get practicePickTrack;
-
-  /// No description provided for @practiceChangeTrack.
-  ///
-  /// In ar, this message translates to:
-  /// **'تغيير المقطع'**
-  String get practiceChangeTrack;
-
-  /// No description provided for @practiceSetA.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعيين A هنا'**
-  String get practiceSetA;
-
-  /// No description provided for @practiceSetB.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعيين B هنا'**
-  String get practiceSetB;
-
-  /// No description provided for @practiceLoop.
-  ///
-  /// In ar, this message translates to:
-  /// **'تكرار A–B'**
-  String get practiceLoop;
-
-  /// No description provided for @practiceSpeed.
-  ///
-  /// In ar, this message translates to:
-  /// **'السرعة'**
-  String get practiceSpeed;
-
-  /// No description provided for @practiceMetronome.
-  ///
-  /// In ar, this message translates to:
-  /// **'المترونوم'**
-  String get practiceMetronome;
-
-  /// No description provided for @practiceBpm.
-  ///
-  /// In ar, this message translates to:
-  /// **'{bpm} نبضة/دقيقة'**
-  String practiceBpm(int bpm);
-
-  /// No description provided for @practiceMetronomeStart.
-  ///
-  /// In ar, this message translates to:
-  /// **'تشغيل المترونوم'**
-  String get practiceMetronomeStart;
-
-  /// No description provided for @practiceMetronomeStop.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف المترونوم'**
-  String get practiceMetronomeStop;
-
-  /// No description provided for @practiceSaveSegment.
-  ///
-  /// In ar, this message translates to:
-  /// **'حفظ مقطع التدريب'**
-  String get practiceSaveSegment;
-
-  /// No description provided for @practiceSegmentName.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسم مقطع التدريب'**
-  String get practiceSegmentName;
-
-  /// No description provided for @practiceSegmentNameHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'مثال: المقطع الصعب، آية الحفظ…'**
-  String get practiceSegmentNameHint;
-
-  /// No description provided for @practiceSaved.
-  ///
-  /// In ar, this message translates to:
-  /// **'حُفظ مقطع التدريب'**
-  String get practiceSaved;
-
-  /// No description provided for @practiceInvalidRange.
-  ///
-  /// In ar, this message translates to:
-  /// **'عيّن A قبل B داخل المقطع أولًا'**
-  String get practiceInvalidRange;
-
-  /// No description provided for @practiceSegmentsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مقاطع تدريبي'**
-  String get practiceSegmentsTitle;
-
-  /// No description provided for @practiceSegmentsEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا مقاطع محفوظة بعد — عيّن A وB واحفظ أول مقطع'**
-  String get practiceSegmentsEmpty;
-
-  /// No description provided for @practicePlaySegment.
-  ///
-  /// In ar, this message translates to:
-  /// **'تشغيل مقطع التدريب {name}'**
-  String practicePlaySegment(String name);
-
-  /// No description provided for @practiceDeleteSegment.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف مقطع التدريب {name}'**
-  String practiceDeleteSegment(String name);
-
-  /// No description provided for @practiceTrackMissing.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملف هذا المقطع غير موجود على هذا الجهاز'**
-  String get practiceTrackMissing;
-
-  /// No description provided for @practiceRange.
-  ///
-  /// In ar, this message translates to:
-  /// **'{start} ← {end}'**
-  String practiceRange(String start, String end);
-
-  /// No description provided for @practiceChaptersTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'من فصول التسجيل'**
-  String get practiceChaptersTitle;
-
-  /// No description provided for @practiceChapterHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'نقر فصل يجعله A والفصل التالي B'**
-  String get practiceChapterHint;
-
-  /// No description provided for @practicePosition.
-  ///
-  /// In ar, this message translates to:
-  /// **'الموضع {position} من {duration}'**
-  String practicePosition(String position, String duration);
-
-  /// No description provided for @transcriptTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'مكتب التفريغ اليدوي'**
-  String get transcriptTitle;
-
-  /// No description provided for @transcriptEntrySub.
-  ///
-  /// In ar, this message translates to:
-  /// **'تفريغ بيدك: أختام زمنية وتصدير وبطاقات مراجعة'**
-  String get transcriptEntrySub;
-
-  /// No description provided for @transcriptHonest.
-  ///
-  /// In ar, this message translates to:
-  /// **'تفريغ بيدك صراحة — لا تفريغ تلقائي في التطبيق. شغّل ببطء، واكتب، واختم بضغطة.'**
-  String get transcriptHonest;
-
-  /// No description provided for @transcriptPickTrack.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر تسجيلًا أو درسًا لتفريغه'**
-  String get transcriptPickTrack;
-
-  /// No description provided for @transcriptChangeTrack.
-  ///
-  /// In ar, this message translates to:
-  /// **'تغيير المقطع'**
-  String get transcriptChangeTrack;
-
-  /// No description provided for @transcriptAddLine.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة سطر عند الموضع الحالي'**
-  String get transcriptAddLine;
-
-  /// No description provided for @transcriptLineHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب ما تسمعه الآن…'**
-  String get transcriptLineHint;
-
-  /// No description provided for @transcriptLinesEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا أسطر بعد — شغّل المقطع واكتب أول سطر بختمه الزمني'**
-  String get transcriptLinesEmpty;
-
-  /// No description provided for @transcriptExportSrt.
-  ///
-  /// In ar, this message translates to:
-  /// **'مشاركة SRT'**
-  String get transcriptExportSrt;
-
-  /// No description provided for @transcriptExportText.
-  ///
-  /// In ar, this message translates to:
-  /// **'مشاركة نص'**
-  String get transcriptExportText;
-
-  /// No description provided for @transcriptCopy.
-  ///
-  /// In ar, this message translates to:
-  /// **'نسخ التفريغ'**
-  String get transcriptCopy;
-
-  /// No description provided for @transcriptCopied.
-  ///
-  /// In ar, this message translates to:
-  /// **'نُسخ التفريغ'**
-  String get transcriptCopied;
-
-  /// No description provided for @transcriptToFlashcards.
-  ///
-  /// In ar, this message translates to:
-  /// **'تحويل الأسطر لبطاقات مراجعة'**
-  String get transcriptToFlashcards;
-
-  /// No description provided for @transcriptFlashcardsAdded.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =0{لا بطاقات جديدة — موجودة أصلًا} =1{أُضيفت بطاقة مراجعة واحدة} =2{أُضيفت بطاقتا مراجعة} few{أُضيفت {count} بطاقات مراجعة} many{أُضيفت {count} بطاقة مراجعة} other{أُضيفت {count} بطاقة مراجعة}}'**
-  String transcriptFlashcardsAdded(int count);
-
-  /// No description provided for @transcriptEditLine.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل سطر {time}'**
-  String transcriptEditLine(String time);
-
-  /// No description provided for @transcriptDeleteLine.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف سطر {time}'**
-  String transcriptDeleteLine(String time);
-
-  /// No description provided for @transcriptSeekLine.
-  ///
-  /// In ar, this message translates to:
-  /// **'القفز إلى {time} وتشغيله'**
-  String transcriptSeekLine(String time);
-
-  /// No description provided for @transcriptCardFront.
-  ///
-  /// In ar, this message translates to:
-  /// **'{title} عند {time} — ماذا قيل؟'**
-  String transcriptCardFront(String title, String time);
-
-  /// No description provided for @transcriptSaved.
-  ///
-  /// In ar, this message translates to:
-  /// **'حُفظ السطر'**
-  String get transcriptSaved;
-
-  /// No description provided for @recorderStartRecording.
-  ///
-  /// In ar, this message translates to:
-  /// **'بدء التسجيل'**
-  String get recorderStartRecording;
-
-  /// No description provided for @recorderStopAndSave.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف التسجيل وحفظه'**
-  String get recorderStopAndSave;
-
-  /// No description provided for @recorderChapterDeleteHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ضغط مطوّل لحذف الفصل'**
-  String get recorderChapterDeleteHint;
-
-  /// No description provided for @musicLoadingLibrary.
-  ///
-  /// In ar, this message translates to:
-  /// **'جارٍ تحميل مكتبتك…'**
-  String get musicLoadingLibrary;
-
-  /// No description provided for @recorderLoading.
-  ///
-  /// In ar, this message translates to:
-  /// **'جارٍ تحميل تسجيلاتك…'**
-  String get recorderLoading;
-
   /// No description provided for @moreToolDashboardTitle.
   ///
   /// In ar, this message translates to:
@@ -19989,6 +19687,486 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{title}: {value}'**
   String dashboardTileSemantics(String title, String value);
+
+  /// No description provided for @moreToolScannerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماسح المستندات'**
+  String get moreToolScannerTitle;
+
+  /// No description provided for @moreToolScannerSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر مستندًا وقصّه يدويًا واحفظه PDF'**
+  String get moreToolScannerSubtitle;
+
+  /// No description provided for @moreToolShareInboxTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صندوق الوارد'**
+  String get moreToolShareInboxTitle;
+
+  /// No description provided for @moreToolShareInboxSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك نصًا أو رابطًا أو صورة من أي تطبيق ونظّمها هنا'**
+  String get moreToolShareInboxSubtitle;
+
+  /// No description provided for @scannerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماسح المستندات'**
+  String get scannerTitle;
+
+  /// No description provided for @scannerHonestNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصّ يدوي بأركان تسحبها بنفسك وتحسين تباين — بلا استخراج نص (OCR) وبلا كشف حواف تلقائي. الكاميرا كاميرا نظامك، والملف يبقى على جهازك.'**
+  String get scannerHonestNote;
+
+  /// No description provided for @scannerNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستند جديد'**
+  String get scannerNew;
+
+  /// No description provided for @scannerCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصوير بالكاميرا'**
+  String get scannerCamera;
+
+  /// No description provided for @scannerPickImages.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار صور'**
+  String get scannerPickImages;
+
+  /// No description provided for @scannerSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالعنوان أو الوسم'**
+  String get scannerSearchHint;
+
+  /// No description provided for @scannerFavoritesOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة فقط'**
+  String get scannerFavoritesOnly;
+
+  /// No description provided for @scannerEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مستندات بعد'**
+  String get scannerEmptyTitle;
+
+  /// No description provided for @scannerEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر أول مستند أو اختر صوره، ثم قصّ أركانه واحفظه PDF.'**
+  String get scannerEmptySubtitle;
+
+  /// No description provided for @scannerPagesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صفحة'**
+  String scannerPagesCount(int count);
+
+  /// No description provided for @scannerFileMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف هذا المستند غير موجود على هذا الجهاز (العناوين والوسوم تنتقل في النسخة الاحتياطية، الملفات لا).'**
+  String get scannerFileMissing;
+
+  /// No description provided for @scannerSharePdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة PDF'**
+  String get scannerSharePdf;
+
+  /// No description provided for @scannerSaveDownloads.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ نسخة في التنزيلات'**
+  String get scannerSaveDownloads;
+
+  /// No description provided for @scannerSaveVault.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ في الخزنة'**
+  String get scannerSaveVault;
+
+  /// No description provided for @scannerVaultLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخزنة مقفلة — افتحها أولًا ثم عد للحفظ فيها.'**
+  String get scannerVaultLocked;
+
+  /// No description provided for @scannerVaultSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ المستند في الخزنة مشفّرًا.'**
+  String get scannerVaultSaved;
+
+  /// No description provided for @scannerDownloadsSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت نسخة في مجلد التنزيلات.'**
+  String get scannerDownloadsSaved;
+
+  /// No description provided for @scannerDownloadsSavedApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت نسخة في مجلد التطبيق (التنزيلات غير متاحة).'**
+  String get scannerDownloadsSavedApp;
+
+  /// No description provided for @scannerDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف «{title}» وملفه من هذا الجهاز؟'**
+  String scannerDeleteConfirm(String title);
+
+  /// No description provided for @scannerEditTitleTags.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان والوسوم'**
+  String get scannerEditTitleTags;
+
+  /// No description provided for @scannerTitleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان المستند'**
+  String get scannerTitleHint;
+
+  /// No description provided for @scannerTagsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسوم مفصولة بفواصل'**
+  String get scannerTagsHint;
+
+  /// No description provided for @scannerFavorite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة للمفضلة'**
+  String get scannerFavorite;
+
+  /// No description provided for @scannerUnfavorite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة من المفضلة'**
+  String get scannerUnfavorite;
+
+  /// No description provided for @scannerEditorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجهيز الصفحات'**
+  String get scannerEditorTitle;
+
+  /// No description provided for @scannerCornersHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب الأركان الأربعة على حدود المستند. لا كشف تلقائي — أنت من يحدّد القص.'**
+  String get scannerCornersHint;
+
+  /// No description provided for @scannerCornerInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأركان متقاطعة أو ضيقة جدًا — حرّكها حتى تحيط بالمستند.'**
+  String get scannerCornerInvalid;
+
+  /// No description provided for @scannerCornerLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ركن {n}'**
+  String scannerCornerLabel(int n);
+
+  /// No description provided for @scannerRotate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدوير الصفحة'**
+  String get scannerRotate;
+
+  /// No description provided for @scannerEnhanceOriginal.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصلية'**
+  String get scannerEnhanceOriginal;
+
+  /// No description provided for @scannerEnhanceGrayscale.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمادية'**
+  String get scannerEnhanceGrayscale;
+
+  /// No description provided for @scannerEnhanceDocument.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستند'**
+  String get scannerEnhanceDocument;
+
+  /// No description provided for @scannerEnhanceColor.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألوان'**
+  String get scannerEnhanceColor;
+
+  /// No description provided for @scannerAddPageCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صفحة بالكاميرا'**
+  String get scannerAddPageCamera;
+
+  /// No description provided for @scannerAddPagePick.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة صفحة من الصور'**
+  String get scannerAddPagePick;
+
+  /// No description provided for @scannerRemovePage.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الصفحة'**
+  String get scannerRemovePage;
+
+  /// No description provided for @scannerMoveEarlier.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديم الصفحة'**
+  String get scannerMoveEarlier;
+
+  /// No description provided for @scannerMoveLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأخير الصفحة'**
+  String get scannerMoveLater;
+
+  /// No description provided for @scannerPageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {n} من {total}'**
+  String scannerPageLabel(int n, int total);
+
+  /// No description provided for @scannerSaveDocument.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ المستند PDF'**
+  String get scannerSaveDocument;
+
+  /// No description provided for @scannerProcessing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تجهيز الصفحات…'**
+  String get scannerProcessing;
+
+  /// No description provided for @scannerPickFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر اختيار الصور.'**
+  String get scannerPickFailed;
+
+  /// No description provided for @scannerCameraFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الكاميرا.'**
+  String get scannerCameraFailed;
+
+  /// No description provided for @scannerNoCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تطبيق كاميرا متاح على هذا الجهاز — اختر صورًا بدلًا من ذلك.'**
+  String get scannerNoCamera;
+
+  /// No description provided for @scannerPageUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة لم تُقرأ وتُخطّيت — تحقق من باقي الصفحات.'**
+  String get scannerPageUnreadable;
+
+  /// No description provided for @scannerSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ المستند.'**
+  String get scannerSaved;
+
+  /// No description provided for @scannerDefaultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستند ممسوح'**
+  String get scannerDefaultTitle;
+
+  /// No description provided for @scannerDiscardConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل الصفحات غير المحفوظة؟'**
+  String get scannerDiscardConfirm;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صندوق الوارد'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxHonestNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك نصًا أو رابطًا أو صورة من أي تطبيق إلى الثعلب فتصل هنا. لا نجلب محتوى الروابط ولا معايناتها — يُحفظ ما شاركته حرفيًا، والرابط لا يُفتح إلا بضغطتك.'**
+  String get inboxHonestNote;
+
+  /// No description provided for @inboxSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في العنوان أو النص أو الوسم'**
+  String get inboxSearchHint;
+
+  /// No description provided for @inboxFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get inboxFilterAll;
+
+  /// No description provided for @inboxFilterFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة'**
+  String get inboxFilterFavorites;
+
+  /// No description provided for @inboxFilterArchived.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤرشفة'**
+  String get inboxFilterArchived;
+
+  /// No description provided for @inboxEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصندوق فارغ'**
+  String get inboxEmptyTitle;
+
+  /// No description provided for @inboxEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أي تطبيق اضغط مشاركة واختر «حفظ في صندوق وارد الثعلب»، أو أضف نصًا يدويًا هنا.'**
+  String get inboxEmptySubtitle;
+
+  /// No description provided for @inboxAddManual.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة يدوية'**
+  String get inboxAddManual;
+
+  /// No description provided for @inboxAddHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق نصًا أو رابطًا لحفظه لاحقًا'**
+  String get inboxAddHint;
+
+  /// No description provided for @inboxOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح'**
+  String get inboxOpen;
+
+  /// No description provided for @inboxOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح هذا الرابط.'**
+  String get inboxOpenFailed;
+
+  /// No description provided for @inboxSaveDua.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ كدعاء'**
+  String get inboxSaveDua;
+
+  /// No description provided for @inboxDuaSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ في دفتر دعائي.'**
+  String get inboxDuaSaved;
+
+  /// No description provided for @inboxArchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة'**
+  String get inboxArchive;
+
+  /// No description provided for @inboxUnarchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الأرشفة'**
+  String get inboxUnarchive;
+
+  /// No description provided for @inboxDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا العنصر من الصندوق؟'**
+  String get inboxDeleteConfirm;
+
+  /// No description provided for @inboxEditTitleTags.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان والوسوم'**
+  String get inboxEditTitleTags;
+
+  /// No description provided for @inboxTitleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان العنصر'**
+  String get inboxTitleHint;
+
+  /// No description provided for @inboxTagsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسوم مفصولة بفواصل'**
+  String get inboxTagsHint;
+
+  /// No description provided for @inboxRedactedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُجب محتوى حساس عند الحفظ (كلمة سر أو مخطط خطر) فلا يُخزَّن ولا يُفتح.'**
+  String get inboxRedactedNote;
+
+  /// No description provided for @inboxImageMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة هذا العنصر غير موجودة على هذا الجهاز (العناوين تنتقل في النسخة الاحتياطية، الصور لا).'**
+  String get inboxImageMissing;
+
+  /// No description provided for @inboxReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل {count} إلى صندوق الوارد'**
+  String inboxReceived(int count);
+
+  /// No description provided for @inboxOpenInbox.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الصندوق'**
+  String get inboxOpenInbox;
+
+  /// No description provided for @inboxKindLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط'**
+  String get inboxKindLink;
+
+  /// No description provided for @inboxKindText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص'**
+  String get inboxKindText;
+
+  /// No description provided for @inboxKindImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة'**
+  String get inboxKindImage;
+
+  /// No description provided for @inboxAlreadySaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'موجود في الصندوق أصلًا.'**
+  String get inboxAlreadySaved;
 }
 
 class _AppLocalizationsDelegate
@@ -20018,8 +20196,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

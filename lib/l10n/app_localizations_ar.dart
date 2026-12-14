@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3038,7 +3039,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last) {
+    String title,
+    String plays,
+    String time,
+    String last,
+  ) {
     return '$title، $plays، وقت الاستماع $time، آخر استماعة $last';
   }
 
@@ -6000,8 +6005,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonGreetingEvening => 'مساء الخير';
 
   @override
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear) {
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  ) {
     return '$weekday $day $month  •  $hijriDay $hijriMonth $hijriYear هـ';
   }
 
@@ -6655,7 +6666,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String vaultMigrationFailureBodyWithFailures(
-      String error, int verified, int failed) {
+    String error,
+    int verified,
+    int failed,
+  ) {
     return '$error\n\nاتحقق من $verified عنصر، وفشل $failed.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.';
   }
 
@@ -9792,8 +9806,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String textSummary(int words, int chars, int charsNoSpace, int sentences,
-      int paragraphs, String readTime) {
+  String textSummary(
+    int words,
+    int chars,
+    int charsNoSpace,
+    int sentences,
+    int paragraphs,
+    String readTime,
+  ) {
     return 'الكلمات: $words، الأحرف: $chars (بدون مسافات $charsNoSpace)، الجمل: $sentences، الفقرات: $paragraphs، زمن القراءة تقريبًا $readTime';
   }
 
@@ -9875,17 +9895,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String profileShareCard(
-      String name,
-      String rank,
-      int level,
-      int xp,
-      int streak,
-      int focusMinutes,
-      int sessions,
-      int khatmah,
-      int khatmahPct,
-      int unlocked,
-      int total) {
+    String name,
+    String rank,
+    int level,
+    int xp,
+    int streak,
+    int focusMinutes,
+    int sessions,
+    int khatmah,
+    int khatmahPct,
+    int unlocked,
+    int total,
+  ) {
     return '🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: $name ($rank)\n⭐ المستوى: $level ($xp XP)\n🔥 سلسلة الالتزام: $streak يوم متتالي\n⏱️ إجمالي التركيز: $focusMinutes دقيقة ($sessions جلسة)\n📖 الختمة المباركة: $khatmah / 604 صفحة ($khatmahPct%)\n🏆 الأوسمة المفتوحة: $unlocked من $total\n';
   }
 
@@ -9988,7 +10009,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String profileBadgeSemantics(
-      String icon, String title, String desc, String state) {
+    String icon,
+    String title,
+    String desc,
+    String state,
+  ) {
     return '$icon $title: $desc $state';
   }
 
@@ -10905,7 +10930,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String medAdherenceBody(
-      int scheduled, int taken, int skipped, int unconfirmed) {
+    int scheduled,
+    int taken,
+    int skipped,
+    int unconfirmed,
+  ) {
     return 'مجدولة $scheduled — أُخذت $taken، تُخطيت $skipped، بلا تأكيد $unconfirmed. أرقام لمراجعتك أنت، لا تقييم من التطبيق.';
   }
 
@@ -11242,208 +11271,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ringtoneMakeFromTrimmer => 'اجعله نغمة';
 
   @override
-  String get moreToolPracticeStudioTitle => 'استوديو التدريب';
-
-  @override
-  String get moreToolPracticeStudioSubtitle =>
-      'كرّر مقطع A–B بسرعة أبطأ ومترونوم';
-
-  @override
-  String get moreToolTranscriptDeskTitle => 'مكتب التفريغ اليدوي';
-
-  @override
-  String get moreToolTranscriptDeskSubtitle =>
-      'فرّغ بيدك بأختام زمنية وصدّر نصًا أو SRT';
-
-  @override
-  String get practiceTitle => 'استوديو التدريب';
-
-  @override
-  String get practiceEntrySub => 'تكرار A–B وإبطاء ومترونوم للتعلم والحفظ';
-
-  @override
-  String get practiceHonest =>
-      'السرعة من مشغّل التطبيق نفسه، والمترونوم نبضة مولّدة على جهازك — بلا ملفات صوت وبلا شبكة.';
-
-  @override
-  String get practicePickTrack => 'اختر مقطعًا للتدريب';
-
-  @override
-  String get practiceChangeTrack => 'تغيير المقطع';
-
-  @override
-  String get practiceSetA => 'تعيين A هنا';
-
-  @override
-  String get practiceSetB => 'تعيين B هنا';
-
-  @override
-  String get practiceLoop => 'تكرار A–B';
-
-  @override
-  String get practiceSpeed => 'السرعة';
-
-  @override
-  String get practiceMetronome => 'المترونوم';
-
-  @override
-  String practiceBpm(int bpm) {
-    return '$bpm نبضة/دقيقة';
-  }
-
-  @override
-  String get practiceMetronomeStart => 'تشغيل المترونوم';
-
-  @override
-  String get practiceMetronomeStop => 'إيقاف المترونوم';
-
-  @override
-  String get practiceSaveSegment => 'حفظ مقطع التدريب';
-
-  @override
-  String get practiceSegmentName => 'اسم مقطع التدريب';
-
-  @override
-  String get practiceSegmentNameHint => 'مثال: المقطع الصعب، آية الحفظ…';
-
-  @override
-  String get practiceSaved => 'حُفظ مقطع التدريب';
-
-  @override
-  String get practiceInvalidRange => 'عيّن A قبل B داخل المقطع أولًا';
-
-  @override
-  String get practiceSegmentsTitle => 'مقاطع تدريبي';
-
-  @override
-  String get practiceSegmentsEmpty =>
-      'لا مقاطع محفوظة بعد — عيّن A وB واحفظ أول مقطع';
-
-  @override
-  String practicePlaySegment(String name) {
-    return 'تشغيل مقطع التدريب $name';
-  }
-
-  @override
-  String practiceDeleteSegment(String name) {
-    return 'حذف مقطع التدريب $name';
-  }
-
-  @override
-  String get practiceTrackMissing => 'ملف هذا المقطع غير موجود على هذا الجهاز';
-
-  @override
-  String practiceRange(String start, String end) {
-    return '$start ← $end';
-  }
-
-  @override
-  String get practiceChaptersTitle => 'من فصول التسجيل';
-
-  @override
-  String get practiceChapterHint => 'نقر فصل يجعله A والفصل التالي B';
-
-  @override
-  String practicePosition(String position, String duration) {
-    return 'الموضع $position من $duration';
-  }
-
-  @override
-  String get transcriptTitle => 'مكتب التفريغ اليدوي';
-
-  @override
-  String get transcriptEntrySub =>
-      'تفريغ بيدك: أختام زمنية وتصدير وبطاقات مراجعة';
-
-  @override
-  String get transcriptHonest =>
-      'تفريغ بيدك صراحة — لا تفريغ تلقائي في التطبيق. شغّل ببطء، واكتب، واختم بضغطة.';
-
-  @override
-  String get transcriptPickTrack => 'اختر تسجيلًا أو درسًا لتفريغه';
-
-  @override
-  String get transcriptChangeTrack => 'تغيير المقطع';
-
-  @override
-  String get transcriptAddLine => 'إضافة سطر عند الموضع الحالي';
-
-  @override
-  String get transcriptLineHint => 'اكتب ما تسمعه الآن…';
-
-  @override
-  String get transcriptLinesEmpty =>
-      'لا أسطر بعد — شغّل المقطع واكتب أول سطر بختمه الزمني';
-
-  @override
-  String get transcriptExportSrt => 'مشاركة SRT';
-
-  @override
-  String get transcriptExportText => 'مشاركة نص';
-
-  @override
-  String get transcriptCopy => 'نسخ التفريغ';
-
-  @override
-  String get transcriptCopied => 'نُسخ التفريغ';
-
-  @override
-  String get transcriptToFlashcards => 'تحويل الأسطر لبطاقات مراجعة';
-
-  @override
-  String transcriptFlashcardsAdded(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'أُضيفت $count بطاقة مراجعة',
-      many: 'أُضيفت $count بطاقة مراجعة',
-      few: 'أُضيفت $count بطاقات مراجعة',
-      two: 'أُضيفت بطاقتا مراجعة',
-      one: 'أُضيفت بطاقة مراجعة واحدة',
-      zero: 'لا بطاقات جديدة — موجودة أصلًا',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String transcriptEditLine(String time) {
-    return 'تعديل سطر $time';
-  }
-
-  @override
-  String transcriptDeleteLine(String time) {
-    return 'حذف سطر $time';
-  }
-
-  @override
-  String transcriptSeekLine(String time) {
-    return 'القفز إلى $time وتشغيله';
-  }
-
-  @override
-  String transcriptCardFront(String title, String time) {
-    return '$title عند $time — ماذا قيل؟';
-  }
-
-  @override
-  String get transcriptSaved => 'حُفظ السطر';
-
-  @override
-  String get recorderStartRecording => 'بدء التسجيل';
-
-  @override
-  String get recorderStopAndSave => 'إيقاف التسجيل وحفظه';
-
-  @override
-  String get recorderChapterDeleteHint => 'ضغط مطوّل لحذف الفصل';
-
-  @override
-  String get musicLoadingLibrary => 'جارٍ تحميل مكتبتك…';
-
-  @override
-  String get recorderLoading => 'جارٍ تحميل تسجيلاتك…';
-
-  @override
   String get moreToolDashboardTitle => 'لوحتي';
 
   @override
@@ -11550,4 +11377,268 @@ class AppLocalizationsAr extends AppLocalizations {
   String dashboardTileSemantics(String title, String value) {
     return '$title: $value';
   }
+
+  @override
+  String get moreToolScannerTitle => 'ماسح المستندات';
+
+  @override
+  String get moreToolScannerSubtitle => 'صوّر مستندًا وقصّه يدويًا واحفظه PDF';
+
+  @override
+  String get moreToolShareInboxTitle => 'صندوق الوارد';
+
+  @override
+  String get moreToolShareInboxSubtitle =>
+      'شارك نصًا أو رابطًا أو صورة من أي تطبيق ونظّمها هنا';
+
+  @override
+  String get scannerTitle => 'ماسح المستندات';
+
+  @override
+  String get scannerHonestNote =>
+      'قصّ يدوي بأركان تسحبها بنفسك وتحسين تباين — بلا استخراج نص (OCR) وبلا كشف حواف تلقائي. الكاميرا كاميرا نظامك، والملف يبقى على جهازك.';
+
+  @override
+  String get scannerNew => 'مستند جديد';
+
+  @override
+  String get scannerCamera => 'تصوير بالكاميرا';
+
+  @override
+  String get scannerPickImages => 'اختيار صور';
+
+  @override
+  String get scannerSearchHint => 'ابحث بالعنوان أو الوسم';
+
+  @override
+  String get scannerFavoritesOnly => 'المفضلة فقط';
+
+  @override
+  String get scannerEmptyTitle => 'لا مستندات بعد';
+
+  @override
+  String get scannerEmptySubtitle =>
+      'صوّر أول مستند أو اختر صوره، ثم قصّ أركانه واحفظه PDF.';
+
+  @override
+  String scannerPagesCount(int count) {
+    return '$count صفحة';
+  }
+
+  @override
+  String get scannerFileMissing =>
+      'ملف هذا المستند غير موجود على هذا الجهاز (العناوين والوسوم تنتقل في النسخة الاحتياطية، الملفات لا).';
+
+  @override
+  String get scannerSharePdf => 'مشاركة PDF';
+
+  @override
+  String get scannerSaveDownloads => 'حفظ نسخة في التنزيلات';
+
+  @override
+  String get scannerSaveVault => 'حفظ في الخزنة';
+
+  @override
+  String get scannerVaultLocked =>
+      'الخزنة مقفلة — افتحها أولًا ثم عد للحفظ فيها.';
+
+  @override
+  String get scannerVaultSaved => 'حُفظ المستند في الخزنة مشفّرًا.';
+
+  @override
+  String get scannerDownloadsSaved => 'حُفظت نسخة في مجلد التنزيلات.';
+
+  @override
+  String get scannerDownloadsSavedApp =>
+      'حُفظت نسخة في مجلد التطبيق (التنزيلات غير متاحة).';
+
+  @override
+  String scannerDeleteConfirm(String title) {
+    return 'حذف «$title» وملفه من هذا الجهاز؟';
+  }
+
+  @override
+  String get scannerEditTitleTags => 'العنوان والوسوم';
+
+  @override
+  String get scannerTitleHint => 'عنوان المستند';
+
+  @override
+  String get scannerTagsHint => 'وسوم مفصولة بفواصل';
+
+  @override
+  String get scannerFavorite => 'إضافة للمفضلة';
+
+  @override
+  String get scannerUnfavorite => 'إزالة من المفضلة';
+
+  @override
+  String get scannerEditorTitle => 'تجهيز الصفحات';
+
+  @override
+  String get scannerCornersHint =>
+      'اسحب الأركان الأربعة على حدود المستند. لا كشف تلقائي — أنت من يحدّد القص.';
+
+  @override
+  String get scannerCornerInvalid =>
+      'الأركان متقاطعة أو ضيقة جدًا — حرّكها حتى تحيط بالمستند.';
+
+  @override
+  String scannerCornerLabel(int n) {
+    return 'ركن $n';
+  }
+
+  @override
+  String get scannerRotate => 'تدوير الصفحة';
+
+  @override
+  String get scannerEnhanceOriginal => 'أصلية';
+
+  @override
+  String get scannerEnhanceGrayscale => 'رمادية';
+
+  @override
+  String get scannerEnhanceDocument => 'مستند';
+
+  @override
+  String get scannerEnhanceColor => 'ألوان';
+
+  @override
+  String get scannerAddPageCamera => 'إضافة صفحة بالكاميرا';
+
+  @override
+  String get scannerAddPagePick => 'إضافة صفحة من الصور';
+
+  @override
+  String get scannerRemovePage => 'حذف الصفحة';
+
+  @override
+  String get scannerMoveEarlier => 'تقديم الصفحة';
+
+  @override
+  String get scannerMoveLater => 'تأخير الصفحة';
+
+  @override
+  String scannerPageLabel(int n, int total) {
+    return 'صفحة $n من $total';
+  }
+
+  @override
+  String get scannerSaveDocument => 'حفظ المستند PDF';
+
+  @override
+  String get scannerProcessing => 'جارٍ تجهيز الصفحات…';
+
+  @override
+  String get scannerPickFailed => 'تعذّر اختيار الصور.';
+
+  @override
+  String get scannerCameraFailed => 'تعذّر فتح الكاميرا.';
+
+  @override
+  String get scannerNoCamera =>
+      'لا تطبيق كاميرا متاح على هذا الجهاز — اختر صورًا بدلًا من ذلك.';
+
+  @override
+  String get scannerPageUnreadable =>
+      'صفحة لم تُقرأ وتُخطّيت — تحقق من باقي الصفحات.';
+
+  @override
+  String get scannerSaved => 'حُفظ المستند.';
+
+  @override
+  String get scannerDefaultTitle => 'مستند ممسوح';
+
+  @override
+  String get scannerDiscardConfirm => 'تجاهل الصفحات غير المحفوظة؟';
+
+  @override
+  String get inboxTitle => 'صندوق الوارد';
+
+  @override
+  String get inboxHonestNote =>
+      'شارك نصًا أو رابطًا أو صورة من أي تطبيق إلى الثعلب فتصل هنا. لا نجلب محتوى الروابط ولا معايناتها — يُحفظ ما شاركته حرفيًا، والرابط لا يُفتح إلا بضغطتك.';
+
+  @override
+  String get inboxSearchHint => 'ابحث في العنوان أو النص أو الوسم';
+
+  @override
+  String get inboxFilterAll => 'الكل';
+
+  @override
+  String get inboxFilterFavorites => 'المفضلة';
+
+  @override
+  String get inboxFilterArchived => 'المؤرشفة';
+
+  @override
+  String get inboxEmptyTitle => 'الصندوق فارغ';
+
+  @override
+  String get inboxEmptySubtitle =>
+      'من أي تطبيق اضغط مشاركة واختر «حفظ في صندوق وارد الثعلب»، أو أضف نصًا يدويًا هنا.';
+
+  @override
+  String get inboxAddManual => 'إضافة يدوية';
+
+  @override
+  String get inboxAddHint => 'الصق نصًا أو رابطًا لحفظه لاحقًا';
+
+  @override
+  String get inboxOpen => 'فتح';
+
+  @override
+  String get inboxOpenFailed => 'تعذّر فتح هذا الرابط.';
+
+  @override
+  String get inboxSaveDua => 'حفظ كدعاء';
+
+  @override
+  String get inboxDuaSaved => 'حُفظ في دفتر دعائي.';
+
+  @override
+  String get inboxArchive => 'أرشفة';
+
+  @override
+  String get inboxUnarchive => 'إلغاء الأرشفة';
+
+  @override
+  String get inboxDeleteConfirm => 'حذف هذا العنصر من الصندوق؟';
+
+  @override
+  String get inboxEditTitleTags => 'العنوان والوسوم';
+
+  @override
+  String get inboxTitleHint => 'عنوان العنصر';
+
+  @override
+  String get inboxTagsHint => 'وسوم مفصولة بفواصل';
+
+  @override
+  String get inboxRedactedNote =>
+      'حُجب محتوى حساس عند الحفظ (كلمة سر أو مخطط خطر) فلا يُخزَّن ولا يُفتح.';
+
+  @override
+  String get inboxImageMissing =>
+      'صورة هذا العنصر غير موجودة على هذا الجهاز (العناوين تنتقل في النسخة الاحتياطية، الصور لا).';
+
+  @override
+  String inboxReceived(int count) {
+    return 'وصل $count إلى صندوق الوارد';
+  }
+
+  @override
+  String get inboxOpenInbox => 'فتح الصندوق';
+
+  @override
+  String get inboxKindLink => 'رابط';
+
+  @override
+  String get inboxKindText => 'نص';
+
+  @override
+  String get inboxKindImage => 'صورة';
+
+  @override
+  String get inboxAlreadySaved => 'موجود في الصندوق أصلًا.';
 }
