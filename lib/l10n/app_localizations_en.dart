@@ -12352,4 +12352,218 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inboxAlreadySaved => 'Already in your inbox.';
+
+  @override
+  String get vaultUnlockReason => 'Open Thalab vault';
+
+  @override
+  String get vaultEnterPinHint => 'Enter the PIN to open the encrypted notes';
+
+  @override
+  String get vaultWeakPin =>
+      'An all-same-digit PIN is easy to guess. Choose another.';
+
+  @override
+  String get vaultReenterPin => 'Re-enter the PIN to confirm';
+
+  @override
+  String get vaultCryptoSetupFailed =>
+      'Couldn\'t prepare vault encryption. Try again.';
+
+  @override
+  String get vaultPinSet => 'Vault PIN set ✓';
+
+  @override
+  String get vaultOpenFailed =>
+      'Couldn\'t open the encrypted content. Nothing was deleted. Try again.';
+
+  @override
+  String get vaultConfirmIdentityReason =>
+      'Confirm your identity to change the vault PIN';
+
+  @override
+  String get vaultLockedChangePin =>
+      'The vault locked. Unlock it again, then change the PIN.';
+
+  @override
+  String get vaultCurrentPinTitle => 'Current PIN';
+
+  @override
+  String get vaultWrongPin => 'Wrong PIN';
+
+  @override
+  String get vaultForgotPin => 'Forgot the PIN?';
+
+  @override
+  String get vaultForgotPinBody =>
+      'The PIN can\'t be recovered, and your notes are encrypted with it. The only option is to wipe the vault completely (all notes and capsules), then start with a new PIN. This can\'t be undone.';
+
+  @override
+  String get vaultWipeAll => 'Wipe everything';
+
+  @override
+  String get vaultLegacyWiped => 'Vault wiped. Create a new PIN.';
+
+  @override
+  String get vaultBiometricOn => 'Biometric unlock enabled ✓';
+
+  @override
+  String get vaultBiometricOff => 'Biometric unlock disabled';
+
+  @override
+  String get vaultCreatePin => 'Create a PIN (4 digits)';
+
+  @override
+  String get vaultEnterPin => 'Enter the PIN';
+
+  @override
+  String get vaultLegacyTitle => 'Thalab vault';
+
+  @override
+  String get vaultOpenBiometric => 'Unlock with biometrics';
+
+  @override
+  String get vaultDeletePin => 'Delete PIN';
+
+  @override
+  String get vaultForgotPinShort => 'Forgot the PIN?';
+
+  @override
+  String get vaultLockNow => 'Lock the vault';
+
+  @override
+  String get vaultNewVaultEntry => 'New vault (photos and files)';
+
+  @override
+  String get vaultNewCapsule => 'New capsule';
+
+  @override
+  String get vaultLegacySearchHint => 'Search your notes...';
+
+  @override
+  String get vaultEmptyTitle => 'The vault is empty';
+
+  @override
+  String get vaultEmptySubtitle =>
+      'Save your notes or important account details here.';
+
+  @override
+  String get vaultPinAction => 'Pin';
+
+  @override
+  String get vaultEditAction => 'Edit';
+
+  @override
+  String get vaultUserLabel => 'User';
+
+  @override
+  String get vaultPasswordLabel => 'Password';
+
+  @override
+  String get vaultHide => 'Hide';
+
+  @override
+  String get vaultShow => 'Show';
+
+  @override
+  String get vaultCopy => 'Copy';
+
+  @override
+  String get vaultDeleteNoteTitle => 'Delete the note?';
+
+  @override
+  String get vaultDeleteNoteBody => 'This can\'t be undone.';
+
+  @override
+  String get vaultFieldTitle => 'Title';
+
+  @override
+  String get vaultAccountDataTitle => 'Account details (user and password)';
+
+  @override
+  String get vaultUsernameLabel => 'Username';
+
+  @override
+  String get vaultNoSelfDestruct => 'No self-destruct';
+
+  @override
+  String get vaultDestroyWeek => 'Destroy after a week';
+
+  @override
+  String get vaultSaveNew => 'Save to the vault';
+
+  @override
+  String get vaultSaveEdits => 'Save changes';
+
+  @override
+  String get vaultCapsuleTitle => 'Time capsule';
+
+  @override
+  String get vaultCapsuleSubtitle =>
+      'Write a message to your future self; it opens on the date you choose.';
+
+  @override
+  String get vaultToggleMessage => 'Show / hide the message';
+
+  @override
+  String get vaultCapsuleOpenTap => 'Open. Tap to show the message';
+
+  @override
+  String get vaultDeleteCapsule => 'Delete the capsule';
+
+  @override
+  String get vaultCapsuleDeleteLocked =>
+      'A capsule can\'t be deleted before its opening date';
+
+  @override
+  String get vaultMessageToSelf => 'Your message to yourself';
+
+  @override
+  String get vaultPickUnlockDate => 'Pick the opening date';
+
+  @override
+  String get vaultTagAll => 'All';
+
+  @override
+  String get vaultTagPersonal => 'Personal';
+
+  @override
+  String vaultWrongPinRemaining(int count) {
+    return 'Wrong PIN ($count attempts left)';
+  }
+
+  @override
+  String vaultLockedRetry(int seconds) {
+    return 'Locked. Try again in ${seconds}s';
+  }
+
+  @override
+  String vaultNotesTab(int count) {
+    return '🔐 Notes ($count)';
+  }
+
+  @override
+  String vaultCapsulesTab(int count) {
+    return '⏳ Capsules ($count)';
+  }
+
+  @override
+  String vaultExpiresIn(int hours) {
+    return 'Expires in $hours h';
+  }
+
+  @override
+  String vaultCopied(String label) {
+    return 'Copied $label ✓ (cleared from the clipboard after 30s)';
+  }
+
+  @override
+  String vaultDestroyAfter(int hours) {
+    return 'Destroy after $hours h';
+  }
+
+  @override
+  String vaultOpensAt(String date) {
+    return 'Opens on $date';
+  }
 }

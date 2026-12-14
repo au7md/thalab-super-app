@@ -16,9 +16,18 @@ import '../../../core/haptics.dart';
 import '../../../core/pin_hash.dart';
 import '../../../core/screen_secure.dart';
 import '../../../core/theme.dart';
+import '../../../l10n/app_localizations.dart';
+
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../vault2/vault2_screen.dart';
+
+// وسوم الملاحظات قيم مخزّنة في البيانات نفسها، فتفضل عربية كقيمة
+// تخزين ولا تُترجم؛ العرض بس هو اللي بيتترجم عبر [_tagLabel].
+const String _kTagAll = 'الكل';
+const String _kTagPersonal = 'شخصي';
+const String _kTagAccounts = 'حسابات';
+const String _kTagStudy = 'دراسة';
 
 const _kPinHash = 'vault_pin_hash_v2';
 const _kPinSalt = 'vault_pin_salt_v2';
@@ -43,6 +52,18 @@ class SecureNotesVaultScreen extends StatefulWidget {
 
 class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     with WidgetsBindingObserver {
+
+  /// نصوص الواجهة من ARB. لا نص عربي صلب في الشاشة بعد الترحيل.
+  AppLocalizations get _l10n => AppLocalizations.of(context);
+
+  /// تسمية الوسم للعرض من قيمة التخزين.
+  String _tagLabel(String raw) => switch (raw) {
+        _kTagAll => _l10n.vaultTagAll,
+        _kTagPersonal => _l10n.vaultTagPersonal,
+        _kTagAccounts => _l10n.vaultTagAccounts,
+        _kTagStudy => _l10n.vaultTagStudy,
+        _ => raw,
+      };
   final _hub = ThalabHubService.instance;
   final _localAuth = LocalAuthentication();
 
@@ -60,7 +81,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   DateTime? _lockUntil;
   Timer? _lockTicker;
   int _tab = 0;
-  String _tag = 'الكل';
+  String _tag = _kTagAll;
   String _query = '';
   final Set<String> _revealed = {};
 
@@ -148,7 +169,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           await _localAuth.isDeviceSupported();
       if (!can) return;
       final ok = await _localAuth.authenticate(
-        localizedReason: 'افتح خزنة الثعلب',
+        localizedReason: _l10n.vaultUnlockReason,
         options: const AuthenticationOptions(
           biometricOnly: false,
           stickyAuth: true,
@@ -160,7 +181,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           Haptics.mediumImpact();
           setState(() => _unlocked = true);
         } else if (mounted) {
-          _toast('اكتب الرقم السري لفتح الملاحظات المشفّرة');
+          _toast(_l10n.vaultEnterPinHint);
         }
       }
     } catch (e) {
@@ -232,13 +253,13 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
       if (ThalabHubService.isWeakVaultPin(pin)) {
         setState(() => _firstPinForCreate = null);
         Haptics.heavyImpact();
-        _toast('رقم مكرّر بالكامل سهل التخمين، اختر رقمًا آخر');
+        _toast(_l10n.vaultWeakPin);
         return;
       }
       // إنشاء PIN: إدخال ثم تأكيد
       if (_firstPinForCreate == null) {
         setState(() => _firstPinForCreate = pin);
-        _toast('أعد إدخال الرقم للتأكيد');
+        _toast(_l10n.vaultReenterPin);
       } else if (_firstPinForCreate == pin) {
         // كتابة ذرية واحدة: مغلّف المفتاح وبصمة الرقم معًا، فلا حالة
         // ممزقة بينهما عند انقطاع الطاقة أو قتل التطبيق.
@@ -247,7 +268,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
         final opened = await _hub.setVaultPin(pin, pinSalt, pinHash);
         if (!opened) {
           Haptics.heavyImpact();
-          _toast('تعذّر تجهيز تشفير الخزنة، حاول مرة أخرى');
+          _toast(_l10n.vaultCryptoSetupFailed);
           return;
         }
         final prefs = await SharedPreferences.getInstance();
@@ -260,11 +281,11 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           _firstPinForCreate = null;
           _unlocked = true;
         });
-        _toast('تم تعيين الرقم السري للخزنة ✓');
+        _toast(_l10n.vaultPinSet);
       } else {
         setState(() => _firstPinForCreate = null);
         Haptics.heavyImpact();
-        _toast('الرقمان غير متطابقين، ابدأ من جديد');
+        _toast(_l10n.vaultPinMismatch);
       }
       return;
     }
@@ -273,7 +294,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
       final opened = await _hub.unlockVault(pin);
       if (!opened) {
         Haptics.heavyImpact();
-        _toast('تعذّر فتح المحتوى المشفّر. لم يُحذف شيء، حاول مرة أخرى.');
+        _toast(_l10n.vaultOpenFailed);
         return;
       }
       final prefs = await SharedPreferences.getInstance();
@@ -297,9 +318,9 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
       await VaultLockStore.setInt(prefs, _kLockUntil, until.millisecondsSinceEpoch);
       setState(() => _lockUntil = until);
       _startTicker();
-      _toast('محاولات كثيرة، الخزنة مقفولة مؤقتاً');
+      _toast(_l10n.vaultTooManyAttempts);
     } else {
-      _toast('الرقم السري غير صحيح (${_maxFails - _fails} محاولات متبقية)');
+      _toast(_l10n.vaultWrongPinRemaining(_maxFails - _fails));
     }
   }
 
@@ -313,7 +334,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           await _localAuth.isDeviceSupported();
       if (can) {
         proven = await _localAuth.authenticate(
-          localizedReason: 'أكّد هويتك لتغيير رقم الخزنة',
+          localizedReason: _l10n.vaultConfirmIdentityReason,
           options: const AuthenticationOptions(
             biometricOnly: false,
             stickyAuth: true,
@@ -333,7 +354,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     if (!_hub.vaultUnlocked) {
       // المفتاح لم يعد في الذاكرة (قُفلت الخزنة أثناء الإثبات): نرجع لشاشة القفل.
       setState(() => _unlocked = false);
-      _toast('انقفلت الخزنة، افتحها من جديد ثم غيّر الرقم');
+      _toast(_l10n.vaultLockedChangePin);
       return;
     }
     setState(() {
@@ -348,7 +369,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('الرقم السري الحالي'),
+        title: Text(_l10n.vaultCurrentPinTitle),
         content: TextField(
           controller: c,
           obscureText: true,
@@ -359,18 +380,18 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('إلغاء'),
+            child: Text(_l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('تأكيد'),
+            child: Text(_l10n.vaultConfirm),
           ),
         ],
       ),
     );
     if (ok != true) return false;
     final good = await _verifyStored(c.text);
-    if (!good) _toast('الرقم غير صحيح');
+    if (!good) _toast(_l10n.vaultWrongPin);
     return good;
   }
 
@@ -380,19 +401,19 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('نسيت الرقم السري؟'),
-        content: const Text(
-          'لا يمكن استرجاع الرقم، وملاحظاتك مشفّرة به. الخيار الوحيد هو مسح الخزنة بالكامل (كل الملاحظات والكبسولات) ثم البدء برقم جديد. لا يمكن التراجع.',
+        title: Text(_l10n.vaultForgotPin),
+        content: Text(
+          _l10n.vaultForgotPinBody,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('إلغاء'),
+            child: Text(_l10n.commonCancel),
           ),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('مسح كل شيء'),
+            child: Text(_l10n.vaultWipeAll),
           ),
         ],
       ),
@@ -415,7 +436,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
       _lockUntil = null;
       _firstPinForCreate = null;
     });
-    _toast('تم مسح الخزنة. أنشئ رقماً جديداً');
+    _toast(_l10n.vaultWiped);
   }
 
   Future<void> _toggleBio() async {
@@ -427,7 +448,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     } else {
       await _hub.clearVaultKeyForBiometrics();
     }
-    _toast(_bioEnabled ? 'تم تفعيل الفتح بالبصمة ✓' : 'تم إيقاف الفتح بالبصمة');
+    _toast(_bioEnabled ? _l10n.vaultBiometricOn : _l10n.vaultBiometricOff);
   }
 
   // ------------------------------------------------------------------ UI
@@ -451,16 +472,16 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
         locked ? _lockUntil!.difference(DateTime.now()).inSeconds + 1 : 0;
 
     final title = locked
-        ? 'مقفولة مؤقتاً، حاول بعد $remain ث'
+        ? _l10n.vaultLockedRetry(remain)
         : creating
             ? (_firstPinForCreate == null
-                ? 'أنشئ رقماً سرياً (4 أرقام)'
-                : 'أعد إدخال الرقم للتأكيد')
-            : 'أدخل الرقم السري';
+                ? _l10n.vaultCreatePin
+                : _l10n.vaultReenterPin)
+            : _l10n.vaultEnterPin;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(title: const Text('خزنة الثعلب')),
+      appBar: AppBar(title: Text(_l10n.vaultTitle)),
       body: SafeArea(
         child: Column(
           children: [
@@ -495,7 +516,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'جارٍ التحقق...',
+                          _l10n.vaultVerifying,
                           style: TextStyle(
                             fontSize: 12,
                             color: thalabMuted(context),
@@ -551,7 +572,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                           ? Icons.fingerprint_rounded
                           : Icons.circle_outlined,
                       (_hasPin && _bioEnabled && !locked) ? _biometric : null,
-                      (_hasPin && _bioEnabled) ? 'فتح بالبصمة' : null,
+                      (_hasPin && _bioEnabled) ? _l10n.vaultOpenBiometric : null,
                     ),
                     _pinKey(context, '0', () => _onDigit('0')),
                     _iconKey(context, Icons.backspace_outlined, () {
@@ -563,7 +584,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                           ),
                         );
                       }
-                    }, 'حذف رقم'),
+                    }, _l10n.vaultDeletePin),
                   ],
                 ),
               ),
@@ -577,12 +598,12 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                           _firstPinForCreate = null;
                           _unlocked = _hub.vaultUnlocked;
                         }),
-                child: const Text('إلغاء تغيير الرقم'),
+                child: Text(_l10n.vaultCancelPinChange),
               )
             else if (_hasPin)
               TextButton(
                 onPressed: _busy ? null : _forgotPinDialog,
-                child: const Text('نسيت الرقم؟'),
+                child: Text(_l10n.vaultForgotPinShort),
               ),
             const SizedBox(height: 8),
           ],
@@ -629,10 +650,10 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
         return Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            title: const Text('خزنة الثعلب'),
+            title: Text(_l10n.vaultTitle),
             actions: [
               IconButton(
-                tooltip: 'قفل الخزنة',
+                tooltip: _l10n.vaultLockNow,
                 icon: Icon(Icons.lock_outline_rounded, color: primary),
                 onPressed: () {
                   _hub.lockVault();
@@ -659,17 +680,17 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                     value: 'bio',
                     child: Text(
                       _bioEnabled
-                          ? 'إيقاف الفتح بالبصمة'
-                          : 'تفعيل الفتح بالبصمة',
+                          ? _l10n.vaultDisableBiometric
+                          : _l10n.vaultEnableBiometric,
                     ),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'pin',
-                    child: Text('تغيير الرقم السري'),
+                    child: Text(_l10n.vaultChangePin),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'vault2',
-                    child: Text('الخزنة الجديدة (صور وملفات)'),
+                    child: Text(_l10n.vaultNewVaultEntry),
                   ),
                 ],
               ),
@@ -681,14 +702,14 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                   foregroundColor: ThalabTheme.onAccent,
                   onPressed: _openAddNote,
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('إضافة'),
+                  label: Text(_l10n.commonAdd),
                 )
               : FloatingActionButton.extended(
                   backgroundColor: primary,
                   foregroundColor: ThalabTheme.onAccent,
                   onPressed: _openAddCapsule,
                   icon: const Icon(Icons.hourglass_top_rounded),
-                  label: const Text('كبسولة جديدة'),
+                  label: Text(_l10n.vaultNewCapsule),
                 ),
           body: Column(
             children: [
@@ -699,7 +720,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                     Expanded(
                       child: ChoiceChip(
                         label: Center(
-                          child: Text('🔐 الملاحظات (${_hub.notes.length})'),
+                          child: Text(_l10n.vaultNotesTab(_hub.notes.length)),
                         ),
                         selected: _tab == 0,
                         showCheckmark: false,
@@ -711,7 +732,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                     Expanded(
                       child: ChoiceChip(
                         label: Center(
-                          child: Text('⏳ كبسولة (${_hub.timeCapsules.length})'),
+                          child: Text(_l10n.vaultCapsulesTab(_hub.timeCapsules.length)),
                         ),
                         selected: _tab == 1,
                         showCheckmark: false,
@@ -735,12 +756,12 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   // --------------------------------------------------------------- notes
   Widget _notesView(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final tags = ['الكل', 'شخصي', 'حسابات', 'دراسة'];
+    final tags = [_l10n.vaultTagAll, _l10n.vaultTagPersonal, _l10n.vaultTagAccounts, _l10n.vaultTagStudy];
     final q = _query.trim().toLowerCase();
     final items = <MapEntry<int, Map<String, dynamic>>>[];
     for (var i = 0; i < _hub.notes.length; i++) {
       final n = _hub.notes[i];
-      final tagOk = _tag == 'الكل' || (n['tag'] ?? 'شخصي') == _tag;
+      final tagOk = _tag == _l10n.vaultTagAll || (n['tag'] ?? _l10n.vaultTagPersonal) == _tag;
       final queryOk = q.isEmpty ||
           '${n['title']}'.toLowerCase().contains(q) ||
           '${n['body']}'.toLowerCase().contains(q);
@@ -758,7 +779,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
         TextField(
           onChanged: (v) => setState(() => _query = v),
           decoration: InputDecoration(
-            hintText: 'ابحث في ملاحظاتك...',
+            hintText: _l10n.vaultSearchHint,
             prefixIcon: const Icon(Icons.search_rounded),
             filled: true,
             fillColor: Theme.of(context).cardColor,
@@ -771,7 +792,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           children: [
             for (final t in tags)
               ChoiceChip(
-                label: Text(t),
+                label: Text(_tagLabel(t)),
                 selected: _tag == t,
                 showCheckmark: false,
                 selectedColor: primary,
@@ -787,12 +808,12 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
         ),
         const SizedBox(height: 12),
         if (items.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(top: 30),
+          Padding(
+            padding: const EdgeInsets.only(top: 30),
             child: FoxEmptyState(
               mood: FoxMood.happy,
-              title: 'الخزنة فارغة حالياً',
-              subtitle: 'احفظ ملاحظاتك أو بيانات الحسابات المهمة هنا.',
+              title: _l10n.vaultEmptyTitle,
+              subtitle: _l10n.vaultEmptySubtitle,
             ),
           ),
         for (final e in items) _noteCard(context, e.key, e.value),
@@ -808,7 +829,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final exp = n['expiresAtMs'] as int?;
     final expText = exp == null
         ? null
-        : 'ينتهي خلال ${((exp - DateTime.now().millisecondsSinceEpoch) / 3600000).ceil()} س';
+        : _l10n.vaultExpiresIn(((exp - DateTime.now().millisecondsSinceEpoch) / 3600000).ceil());
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -838,7 +859,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                 ),
               ),
               Text(
-                '${n['tag'] ?? 'شخصي'}',
+                '${n['tag'] ?? _l10n.vaultTagPersonal}',
                 style: TextStyle(color: primary, fontSize: 11),
               ),
               PopupMenuButton<String>(
@@ -851,11 +872,11 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                   PopupMenuItem(
                     value: 'pin',
                     child: Text(
-                      n['pinned'] == true ? 'إلغاء التثبيت' : 'تثبيت',
+                      n['pinned'] == true ? _l10n.vaultUnpin : _l10n.vaultPinAction,
                     ),
                   ),
-                  const PopupMenuItem(value: 'edit', child: Text('تعديل')),
-                  const PopupMenuItem(value: 'del', child: Text('حذف')),
+                  PopupMenuItem(value: 'edit', child: Text(_l10n.vaultEditAction)),
+                  PopupMenuItem(value: 'del', child: Text(_l10n.commonDelete)),
                 ],
               ),
             ],
@@ -893,10 +914,10 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           ],
           if (isAccount) ...[
             const SizedBox(height: 8),
-            _secretRow(context, 'المستخدم', '${n['secretUser']}', false, id),
+            _secretRow(context, _l10n.vaultUserLabel, '${n['secretUser']}', false, id),
             _secretRow(
               context,
-              'كلمة المرور',
+              _l10n.vaultPasswordLabel,
               '${n['secretPass']}',
               true,
               id,
@@ -950,7 +971,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           ),
           if (isPass)
             IconButton(
-              tooltip: revealed ? 'إخفاء' : 'إظهار',
+              tooltip: revealed ? _l10n.vaultHide : _l10n.vaultShow,
               icon: Icon(
                 revealed
                     ? Icons.visibility_off_rounded
@@ -963,12 +984,12 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
             ),
           if (value.isNotEmpty)
             IconButton(
-              tooltip: 'نسخ',
+              tooltip: _l10n.vaultCopy,
               icon: const Icon(Icons.copy_rounded, size: 18),
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: value));
                 Haptics.lightImpact();
-                _toast('تم نسخ $label ✓ (يُمسح من الحافظة بعد 30 ث)');
+                _toast(_l10n.vaultCopied(label));
                 _clipTimer?.cancel();
                 _clipTimer = Timer(const Duration(seconds: 30), () async {
                   final cur = await Clipboard.getData(Clipboard.kTextPlain);
@@ -987,17 +1008,17 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف الملاحظة؟'),
-        content: const Text('لا يمكن التراجع عن الحذف.'),
+        title: Text(_l10n.vaultDeleteNoteTitle),
+        content: Text(_l10n.vaultDeleteNoteBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('إلغاء'),
+            child: Text(_l10n.commonCancel),
           ),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف'),
+            child: Text(_l10n.commonDelete),
           ),
         ],
       ),
@@ -1017,7 +1038,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final pass = TextEditingController(
       text: old == null ? '' : '${old['secretPass'] ?? ''}',
     );
-    String tag = old == null ? 'شخصي' : '${old['tag'] ?? 'شخصي'}';
+    String tag = old == null ? _l10n.vaultTagPersonal : '${old['tag'] ?? _l10n.vaultTagPersonal}';
     bool isAccount = old != null && old['isSecretAccount'] == true;
     int? expiry;
     final oldExp = old?['expiresAtMs'] as int?;
@@ -1049,46 +1070,46 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
               children: [
                 TextField(
                   controller: title,
-                  decoration: const InputDecoration(labelText: 'العنوان'),
+                  decoration: InputDecoration(labelText: _l10n.vaultFieldTitle),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: body,
                   maxLines: 3,
-                  decoration: const InputDecoration(labelText: 'المحتوى'),
+                  decoration: InputDecoration(labelText: _l10n.vaultContentLabel),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   children: [
-                    for (final t in ['شخصي', 'حسابات', 'دراسة'])
+                    for (final t in [_kTagPersonal, _kTagAccounts, _kTagStudy])
                       ChoiceChip(
-                        label: Text(t),
+                        label: Text(_tagLabel(t)),
                         selected: tag == t,
                         onSelected: (_) => setS(() {
                           tag = t;
-                          if (t == 'حسابات') isAccount = true;
+                          if (t == _kTagAccounts) isAccount = true;
                         }),
                       ),
                   ],
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('بيانات حساب (مستخدم وكلمة مرور)'),
+                  title: Text(_l10n.vaultAccountDataTitle),
                   value: isAccount,
                   onChanged: (v) => setS(() => isAccount = v),
                 ),
                 if (isAccount) ...[
                   TextField(
                     controller: user,
-                    decoration: const InputDecoration(
-                      labelText: 'اسم المستخدم',
+                    decoration: InputDecoration(
+                      labelText: _l10n.vaultUsernameLabel,
                     ),
                   ),
                   const SizedBox(height: 8),
                   TextField(
                     controller: pass,
-                    decoration: const InputDecoration(labelText: 'كلمة المرور'),
+                    decoration: InputDecoration(labelText: _l10n.vaultPasswordLabel),
                   ),
                 ],
                 const SizedBox(height: 8),
@@ -1099,10 +1120,10 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                       ChoiceChip(
                         label: Text(
                           h == null
-                              ? 'بدون تدمير ذاتي'
+                              ? _l10n.vaultNoSelfDestruct
                               : h == 168
-                                  ? 'تدمير بعد أسبوع'
-                                  : 'تدمير بعد $h س',
+                                  ? _l10n.vaultDestroyWeek
+                                  : _l10n.vaultDestroyAfter(h),
                         ),
                         selected: expiry == h,
                         onSelected: (_) => setS(() => expiry = h),
@@ -1147,7 +1168,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                       if (ctx.mounted) Navigator.pop(ctx);
                     },
                     child:
-                        Text(old == null ? 'حفظ في الخزنة' : 'حفظ التعديلات'),
+                        Text(old == null ? _l10n.vaultSaveNew : _l10n.vaultSaveEdits),
                   ),
                 ),
               ],
@@ -1163,13 +1184,13 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final now = DateTime.now().millisecondsSinceEpoch;
     final caps = _hub.timeCapsules;
     if (caps.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 30),
+      return Padding(
+        padding: const EdgeInsets.only(top: 30),
         child: FoxEmptyState(
           mood: FoxMood.studying,
-          title: 'كبسولة الزمن',
+          title: _l10n.vaultCapsuleTitle,
           subtitle:
-              'اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ الذي تحدده.',
+              _l10n.vaultCapsuleSubtitle,
         ),
       );
     }
@@ -1191,7 +1212,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           child: Row(
             children: [
               IconButton(
-                tooltip: open ? 'إظهار / إخفاء الرسالة' : null,
+                tooltip: open ? _l10n.vaultToggleMessage : null,
                 onPressed: open
                     ? () => setState(() {
                           final k = 'cap_${c['id']}';
@@ -1220,10 +1241,10 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                     ),
                     Text(
                       !open
-                          ? 'تُفتح في ${c['unlockDateStr']}'
+                          ? _l10n.vaultOpensAt(c['unlockDateStr']!)
                           : (_revealed.contains('cap_${c['id']}')
                               ? '${c['message']}'
-                              : 'مفتوحة. اضغط لإظهار الرسالة'),
+                              : _l10n.vaultCapsuleOpenTap),
                       style: TextStyle(
                         fontSize: 12,
                         color: thalabMuted(context),
@@ -1233,14 +1254,14 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                 ),
               ),
               IconButton(
-                tooltip: 'حذف الكبسولة',
+                tooltip: _l10n.vaultDeleteCapsule,
                 icon: const Icon(
                   Icons.delete_outline_rounded,
                   color: Colors.redAccent,
                 ),
                 onPressed: () async {
                   if (!open) {
-                    _toast('لا يمكن حذف كبسولة قبل موعد فتحها');
+                    _toast(_l10n.vaultCapsuleDeleteLocked);
                     return;
                   }
                   await _hub.removeTimeCapsule(i);
@@ -1278,20 +1299,20 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
             children: [
               TextField(
                 controller: title,
-                decoration: const InputDecoration(labelText: 'العنوان'),
+                decoration: InputDecoration(labelText: _l10n.vaultFieldTitle),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: msg,
                 maxLines: 4,
-                decoration: const InputDecoration(labelText: 'رسالتك لنفسك'),
+                decoration: InputDecoration(labelText: _l10n.vaultMessageToSelf),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 icon: const Icon(Icons.calendar_month_rounded),
                 label: Text(
                   date == null
-                      ? 'اختر تاريخ الفتح'
+                      ? _l10n.vaultPickUnlockDate
                       : '${date!.year}/${date!.month}/${date!.day}',
                 ),
                 onPressed: () async {
@@ -1322,7 +1343,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                     );
                     if (ctx.mounted) Navigator.pop(ctx);
                   },
-                  child: const Text('حفظ الكبسولة'),
+                  child: Text(_l10n.vaultSaveCapsule),
                 ),
               ),
             ],

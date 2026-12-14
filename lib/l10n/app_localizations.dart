@@ -21057,6 +21057,384 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'موجود في الصندوق أصلًا.'**
   String get inboxAlreadySaved;
+
+  /// No description provided for @vaultUnlockReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح خزنة الثعلب'**
+  String get vaultUnlockReason;
+
+  /// No description provided for @vaultEnterPinHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الرقم السري لفتح الملاحظات المشفّرة'**
+  String get vaultEnterPinHint;
+
+  /// No description provided for @vaultWeakPin.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم مكرّر بالكامل سهل التخمين، اختر رقمًا آخر'**
+  String get vaultWeakPin;
+
+  /// No description provided for @vaultReenterPin.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد إدخال الرقم للتأكيد'**
+  String get vaultReenterPin;
+
+  /// No description provided for @vaultCryptoSetupFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تجهيز تشفير الخزنة، حاول مرة أخرى'**
+  String get vaultCryptoSetupFailed;
+
+  /// No description provided for @vaultPinSet.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعيين الرقم السري للخزنة ✓'**
+  String get vaultPinSet;
+
+  /// No description provided for @vaultOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح المحتوى المشفّر. لم يُحذف شيء، حاول مرة أخرى.'**
+  String get vaultOpenFailed;
+
+  /// No description provided for @vaultConfirmIdentityReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد هويتك لتغيير رقم الخزنة'**
+  String get vaultConfirmIdentityReason;
+
+  /// No description provided for @vaultLockedChangePin.
+  ///
+  /// In ar, this message translates to:
+  /// **'انقفلت الخزنة، افتحها من جديد ثم غيّر الرقم'**
+  String get vaultLockedChangePin;
+
+  /// No description provided for @vaultCurrentPinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم السري الحالي'**
+  String get vaultCurrentPinTitle;
+
+  /// No description provided for @vaultWrongPin.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم غير صحيح'**
+  String get vaultWrongPin;
+
+  /// No description provided for @vaultForgotPin.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت الرقم السري؟'**
+  String get vaultForgotPin;
+
+  /// No description provided for @vaultForgotPinBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن استرجاع الرقم، وملاحظاتك مشفّرة به. الخيار الوحيد هو مسح الخزنة بالكامل (كل الملاحظات والكبسولات) ثم البدء برقم جديد. لا يمكن التراجع.'**
+  String get vaultForgotPinBody;
+
+  /// No description provided for @vaultWipeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح كل شيء'**
+  String get vaultWipeAll;
+
+  /// No description provided for @vaultLegacyWiped.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم مسح الخزنة. أنشئ رقماً جديداً'**
+  String get vaultLegacyWiped;
+
+  /// No description provided for @vaultBiometricOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تفعيل الفتح بالبصمة ✓'**
+  String get vaultBiometricOn;
+
+  /// No description provided for @vaultBiometricOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إيقاف الفتح بالبصمة'**
+  String get vaultBiometricOff;
+
+  /// No description provided for @vaultCreatePin.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ رقماً سرياً (4 أرقام)'**
+  String get vaultCreatePin;
+
+  /// No description provided for @vaultEnterPin.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الرقم السري'**
+  String get vaultEnterPin;
+
+  /// No description provided for @vaultLegacyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خزنة الثعلب'**
+  String get vaultLegacyTitle;
+
+  /// No description provided for @vaultOpenBiometric.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح بالبصمة'**
+  String get vaultOpenBiometric;
+
+  /// No description provided for @vaultDeletePin.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف رقم'**
+  String get vaultDeletePin;
+
+  /// No description provided for @vaultForgotPinShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت الرقم؟'**
+  String get vaultForgotPinShort;
+
+  /// No description provided for @vaultLockNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل الخزنة'**
+  String get vaultLockNow;
+
+  /// No description provided for @vaultNewVaultEntry.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخزنة الجديدة (صور وملفات)'**
+  String get vaultNewVaultEntry;
+
+  /// No description provided for @vaultNewCapsule.
+  ///
+  /// In ar, this message translates to:
+  /// **'كبسولة جديدة'**
+  String get vaultNewCapsule;
+
+  /// No description provided for @vaultLegacySearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في ملاحظاتك...'**
+  String get vaultLegacySearchHint;
+
+  /// No description provided for @vaultEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخزنة فارغة حالياً'**
+  String get vaultEmptyTitle;
+
+  /// No description provided for @vaultEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ ملاحظاتك أو بيانات الحسابات المهمة هنا.'**
+  String get vaultEmptySubtitle;
+
+  /// No description provided for @vaultPinAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت'**
+  String get vaultPinAction;
+
+  /// No description provided for @vaultEditAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get vaultEditAction;
+
+  /// No description provided for @vaultUserLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستخدم'**
+  String get vaultUserLabel;
+
+  /// No description provided for @vaultPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get vaultPasswordLabel;
+
+  /// No description provided for @vaultHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get vaultHide;
+
+  /// No description provided for @vaultShow.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار'**
+  String get vaultShow;
+
+  /// No description provided for @vaultCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get vaultCopy;
+
+  /// No description provided for @vaultDeleteNoteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الملاحظة؟'**
+  String get vaultDeleteNoteTitle;
+
+  /// No description provided for @vaultDeleteNoteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن التراجع عن الحذف.'**
+  String get vaultDeleteNoteBody;
+
+  /// No description provided for @vaultFieldTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get vaultFieldTitle;
+
+  /// No description provided for @vaultAccountDataTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات حساب (مستخدم وكلمة مرور)'**
+  String get vaultAccountDataTitle;
+
+  /// No description provided for @vaultUsernameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم'**
+  String get vaultUsernameLabel;
+
+  /// No description provided for @vaultNoSelfDestruct.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون تدمير ذاتي'**
+  String get vaultNoSelfDestruct;
+
+  /// No description provided for @vaultDestroyWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدمير بعد أسبوع'**
+  String get vaultDestroyWeek;
+
+  /// No description provided for @vaultSaveNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ في الخزنة'**
+  String get vaultSaveNew;
+
+  /// No description provided for @vaultSaveEdits.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديلات'**
+  String get vaultSaveEdits;
+
+  /// No description provided for @vaultCapsuleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كبسولة الزمن'**
+  String get vaultCapsuleTitle;
+
+  /// No description provided for @vaultCapsuleSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ الذي تحدده.'**
+  String get vaultCapsuleSubtitle;
+
+  /// No description provided for @vaultToggleMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار / إخفاء الرسالة'**
+  String get vaultToggleMessage;
+
+  /// No description provided for @vaultCapsuleOpenTap.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوحة. اضغط لإظهار الرسالة'**
+  String get vaultCapsuleOpenTap;
+
+  /// No description provided for @vaultDeleteCapsule.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الكبسولة'**
+  String get vaultDeleteCapsule;
+
+  /// No description provided for @vaultCapsuleDeleteLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن حذف كبسولة قبل موعد فتحها'**
+  String get vaultCapsuleDeleteLocked;
+
+  /// No description provided for @vaultMessageToSelf.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالتك لنفسك'**
+  String get vaultMessageToSelf;
+
+  /// No description provided for @vaultPickUnlockDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر تاريخ الفتح'**
+  String get vaultPickUnlockDate;
+
+  /// No description provided for @vaultTagAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get vaultTagAll;
+
+  /// No description provided for @vaultTagPersonal.
+  ///
+  /// In ar, this message translates to:
+  /// **'شخصي'**
+  String get vaultTagPersonal;
+
+  /// No description provided for @vaultWrongPinRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم السري غير صحيح ({count} محاولات متبقية)'**
+  String vaultWrongPinRemaining(int count);
+
+  /// No description provided for @vaultLockedRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة مؤقتاً، حاول بعد {seconds} ث'**
+  String vaultLockedRetry(int seconds);
+
+  /// No description provided for @vaultNotesTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'🔐 الملاحظات ({count})'**
+  String vaultNotesTab(int count);
+
+  /// No description provided for @vaultCapsulesTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'⏳ كبسولة ({count})'**
+  String vaultCapsulesTab(int count);
+
+  /// No description provided for @vaultExpiresIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي خلال {hours} س'**
+  String vaultExpiresIn(int hours);
+
+  /// No description provided for @vaultCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ {label} ✓ (يُمسح من الحافظة بعد 30 ث)'**
+  String vaultCopied(String label);
+
+  /// No description provided for @vaultDestroyAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدمير بعد {hours} س'**
+  String vaultDestroyAfter(int hours);
+
+  /// No description provided for @vaultOpensAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُفتح في {date}'**
+  String vaultOpensAt(String date);
 }
 
 class _AppLocalizationsDelegate

@@ -78,6 +78,8 @@ const _extractedFiles = [
   // G4: لوحاتي موطّنة من اليوم الأول.
   'lib/features/media/gallery_collage.dart',
   'lib/features/media/gallery_collage_screen.dart',
+  // الخزنة القديمة (vault_screen): اترحّلت بالكامل في مرحلة التنظيف.
+  'lib/features/more/vault/vault_screen.dart',
   // U2: الخزنة الموحّدة (شاشة + مساعدات + منتقي + نماذج/مخزن/بحث).
   'lib/features/more/vault2/vault2_screen.dart',
   'lib/features/more/vault2/vault2_helpers.dart',
@@ -233,6 +235,9 @@ const _allowlistedLiterals = {
   'الكويت',
   'الدوحة',
   'قطر',
+  // وسوم الخزنة القديمة: قيم تخزين عربية في بيانات الملاحظات نفسها،
+  // العرض بيتترجم عبر _tagLabel (مرحلة التنظيف).
+  'الكل', 'شخصي', 'حسابات', 'دراسة',
   // تطبيع بحث المصحف: فروق همزات/تاء مربوطة تُطوى للمقارنة فقط.
   'أ', 'إ', 'آ', 'ا', 'ى', 'ي', 'ة', 'ه', 'ؤ', 'و', 'ئ',
   // الأرقام المشرقية (تحويل أرقام الآيات) ونطاقها في حقل الانتقال.
