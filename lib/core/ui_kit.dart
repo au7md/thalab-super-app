@@ -19,6 +19,32 @@ Color thalabMuted(BuildContext context) =>
         ? ThalabTheme.darkTextMuted
         : ThalabTheme.mutedSlate;
 
+/// أي لون هوية/فئة كنص أو أيقونة فوق سطح التطبيق: يُغمَّق في
+/// الفاتح ويُفتَّح في الداكن بخطوات ثابتة حتى يجتاز 4.5:1 فوق
+/// سطحي الثيم (كريمي/فحمي زمردي) بهدف 5.0 لا 4.5: الهامش
+/// يغطي الأسطح الأفتح/الأغمق قليلًا (بطاقة داكنة، شارات alpha)
+/// فيبقى فوق 4.5 هناك أيضًا. نفس فكرة `primaryOnSurface` في الثيم لكن
+/// لألوان ثابتة خارج ألوان التمييز (فئات المعرض، أحكام المكررات).
+Color thalabReadableOnSurface(Color color, {required bool isDark}) {
+  final surface =
+      isDark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground;
+  var result = color;
+  for (var i = 0; i < 24; i++) {
+    final l1 = result.computeLuminance();
+    final l2 = surface.computeLuminance();
+    final ratio =
+        (l1 > l2 ? (l1 + 0.05) / (l2 + 0.05) : (l2 + 0.05) / (l1 + 0.05));
+    if (ratio >= 5.0) return result;
+    result = Color.lerp(result, isDark ? Colors.white : Colors.black, 0.08)!;
+  }
+  return result;
+}
+
+/// لون الخطر/الحذف كنص أو أيقونة: `redAccent` الخام 3.03:1 فوق
+/// الكريمي فيفشل AA للنص؛ هذا المتغير يغمّقه فاتحًا ويبقيه داكنًا.
+Color thalabDangerOnSurface({required bool isDark}) =>
+    thalabReadableOnSurface(Colors.redAccent, isDark: isDark);
+
 /// انتقال تلاشي + تكبير خفيف (للانتقال من الافتتاحية).
 Route<T> fadeScaleRoute<T>(WidgetBuilder builder) {
   return PageRouteBuilder<T>(

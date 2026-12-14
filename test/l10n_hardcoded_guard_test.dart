@@ -109,6 +109,7 @@ const _extractedFiles = [
   // U7: المعرض كاملًا (شاشة/عارض/محرر صورة/استوديو فيديو/سلة/
   // تجميع/فلترة/تنظيم/مكررات/مصغّرات).
   'lib/features/media/gallery_screen.dart',
+  'lib/features/media/gallery_screen_sections.dart',
   'lib/features/media/media_viewer_screen.dart',
   'lib/features/media/photo_editor_screen.dart',
   'lib/features/media/photo_editor_logic.dart',
