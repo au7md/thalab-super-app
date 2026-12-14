@@ -355,19 +355,37 @@ class _QuranScreenState extends State<QuranScreen>
         (_completedPagesCount / 604).clamp(0.0, 1.0).toDouble();
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor:
+          _isDark ? const Color(0xFF100C1E) : const Color(0xFFFBF6EC),
       appBar: AppBar(
-        title: Text(_isKhatmahMode ? l10n.mushafKhatmaTitle : l10n.mushafTitle),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(_isKhatmahMode ? l10n.mushafKhatmaTitle : l10n.mushafTitle,
+            style: TextStyle(
+                color:
+                    _isDark ? const Color(0xFFE3D7FA) : const Color(0xFF4B2A85),
+                fontWeight: FontWeight.w900)),
+        actions: [
+          IconButton(
+              tooltip: l10n.mushafSearchFieldLabel,
+              icon: const Icon(Icons.search_rounded, color: Color(0xFF6D4AC8)),
+              onPressed: _openSearch),
+          IconButton(
+              tooltip: l10n.mushafJumpTitle,
+              icon: const Icon(Icons.unfold_more_rounded,
+                  color: Color(0xFFC9A24B)),
+              onPressed: _openJumpDialog)
+        ],
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+            padding: const EdgeInsets.fromLTRB(20, 2, 20, 0),
             child: _buildShortcutsBar(),
           ),
           if (_isDownloadingOffline) _buildDownloadBanner(),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            padding: const EdgeInsets.fromLTRB(20, 10, 16, 0),
             child: _buildContinueBar(
               surahName: lastSurahName,
               pagesPerDay: pagesPerDay,
@@ -376,7 +394,7 @@ class _QuranScreenState extends State<QuranScreen>
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+            padding: const EdgeInsets.fromLTRB(20, 12, 16, 10),
             child: _buildTabSwitcher(),
           ),
           Expanded(
@@ -493,7 +511,7 @@ class _QuranScreenState extends State<QuranScreen>
   Widget _buildDownloadBanner() {
     final l10n = AppLocalizations.of(context);
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      margin: const EdgeInsets.fromLTRB(20, 10, 16, 0),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
         color: ThalabTheme.foxOrange.withValues(alpha: 0.10),
@@ -639,101 +657,116 @@ class _QuranScreenState extends State<QuranScreen>
   }) {
     final l10n = AppLocalizations.of(context);
     final percent = (progress * 100).round();
-    return GestureDetector(
-      onTap: () => _openPage(_lastPage, khatmahOverride: _isKhatmahMode),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-          ),
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: ThalabTheme.foxOrange.withValues(alpha: 0.2),
-              blurRadius: 12,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.play_arrow_rounded,
-                    color: ThalabTheme.foxOrange,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.mushafSurahTitle(surahName),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.amiri(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          height: 1.2,
-                        ),
-                      ),
-                      Text(
-                        _isKhatmahMode
-                            ? l10n.mushafContinueMetaKhatma(
-                                _lastPage,
-                                juz,
-                                pagesPerDay,
-                              )
-                            : l10n.mushafContinueMeta(
-                                _lastPage,
-                                juz,
-                                pagesPerDay,
-                              ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 10.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  '$percent%',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration:
+          ThalabMotion.effective(context, const Duration(milliseconds: 650)),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, child) => Opacity(
+          opacity: v,
+          child: Transform.translate(
+              offset: Offset(0, 18 * (1 - v)), child: child)),
+      child: GestureDetector(
+        onTap: () => _openPage(_lastPage, khatmahOverride: _isKhatmahMode),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: const [
+                Color(0xFF131E3A),
+                Color(0xFF1D2B52),
+                Color(0xFF3B2A6E)
               ],
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
             ),
-            const SizedBox(height: 9),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 3,
-                backgroundColor: Colors.white.withValues(alpha: 0.25),
-                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF3B2A6E).withValues(alpha: 0.35),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
               ),
-            ),
-          ],
+            ],
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.play_arrow_rounded,
+                      color: const Color(0xFFC9A24B),
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.mushafSurahTitle(surahName),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.amiri(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            height: 1.2,
+                          ),
+                        ),
+                        Text(
+                          _isKhatmahMode
+                              ? l10n.mushafContinueMetaKhatma(
+                                  _lastPage,
+                                  juz,
+                                  pagesPerDay,
+                                )
+                              : l10n.mushafContinueMeta(
+                                  _lastPage,
+                                  juz,
+                                  pagesPerDay,
+                                ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 10.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '$percent%',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 9),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 3,
+                  backgroundColor: Colors.white.withValues(alpha: 0.25),
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Color(0xFFC9A24B)),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -751,7 +784,7 @@ class _QuranScreenState extends State<QuranScreen>
       child: TabBar(
         controller: _tabController,
         indicator: BoxDecoration(
-          color: ThalabTheme.foxOrange,
+          color: const Color(0xFF4B2A85),
           borderRadius: BorderRadius.circular(12),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
@@ -774,7 +807,7 @@ class _QuranScreenState extends State<QuranScreen>
 
   Widget _listShell(Widget child) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: const EdgeInsets.fromLTRB(20, 0, 16, 16),
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
@@ -794,7 +827,8 @@ class _QuranScreenState extends State<QuranScreen>
       child: GestureDetector(
         onTap: () => setState(() => _surahFilter = index),
         child: AnimatedContainer(
-          duration: ThalabMotion.effective(context, const Duration(milliseconds: 200)),
+          duration: ThalabMotion.effective(
+              context, const Duration(milliseconds: 200)),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: selected ? ThalabTheme.foxOrange : _cardBg,
