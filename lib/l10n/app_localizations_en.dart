@@ -2475,7 +2475,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifSoundsIntro =>
-      'Four documented licensed adhan recordings are built into the app: they always work offline with no download and cannot be deleted. The Malmö Fajr adhan is for Fajr only. You can also import your own sound below.';
+      'Seven documented licensed adhan recordings are built into the app: they always work offline with no download and cannot be deleted. The Malmö and Galata (Istanbul) Fajr adhans are for Fajr only. You can also import your own sound below.';
 
   @override
   String get notifSoundBundledNote => 'Built in — always works offline';
@@ -10183,6 +10183,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhanSoundMalmoFajrNote => 'Fajr only — CC BY 3.0';
 
   @override
+  String get adhanSoundMakkahHaramName => 'Adhan of the Grand Mosque — Makkah';
+
+  @override
+  String get adhanSoundMakkahHaramNote =>
+      'Recorded by Seyfula Islam — CC BY 3.0';
+
+  @override
+  String get adhanSoundGalataName => 'Night adhan from Galata — Istanbul';
+
+  @override
+  String get adhanSoundGalataNote =>
+      'Fajr only — recorded by RTB45 — CC BY 4.0';
+
+  @override
+  String get adhanSoundTernateName => 'Sunset adhan of Ternate — Indonesia';
+
+  @override
+  String get adhanSoundTernateNote => 'Recorded by RTB45 — CC BY 4.0';
+
+  @override
   String get licensesAdhanAuthorLabel => 'Author/recorder';
 
   @override
@@ -10207,7 +10227,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhanMigrationNoticeBody =>
-      'Out of respect for recording owners\' rights, we removed the old adhan sounds whose licenses were undocumented and moved your selection to the new licensed default. There are now four licensed built-in recordings that work offline; choose one or import your own sound from the notifications center. A sound you imported yourself was not touched.';
+      'Out of respect for recording owners\' rights, we removed the old adhan sounds whose licenses were undocumented and moved your selection to the new licensed default. There are now seven licensed built-in recordings that work offline; choose one or import your own sound from the notifications center. A sound you imported yourself was not touched.';
 
   @override
   String get adhanMigrationNoticeOk => 'OK';
@@ -10217,7 +10237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licensesAdhanBody =>
-      'The four built-in adhan recordings are licensed and documented from Wikimedia Commons (obtained and license-verified on 2026-12-14): Aaqib Azeez (CC0 1.0), Beautiful adhan by Adam-synagda (CC0 1.0), adhan of the Prophet\'s Mosque recorded by ejaz215 (CC BY 3.0), and the Eid al-Fitr Fajr adhan by Besim Azemi from the Islamic Center Malmö (CC BY 3.0, Fajr only). Attribution, source link, and changes for each recording are in its own entry below; full details with hashes are in NOTICE.md in the repository.\nThe previous recordings with undocumented rights were removed out of respect for their owners\' rights, and any old selection you had was moved to the licensed default. A sound you import yourself is your sole responsibility and is not included in backups.';
+      'The seven built-in adhan recordings are licensed and documented from Wikimedia Commons and Freesound (obtained and license-verified on 2026-12-14): Aaqib Azeez (CC0 1.0), Beautiful adhan by Adam-synagda (CC0 1.0), adhan of the Prophet\'s Mosque recorded by ejaz215 (CC BY 3.0), the Eid al-Fitr Fajr adhan by Besim Azemi from the Islamic Center Malmö (CC BY 3.0, Fajr only), adhan of the Grand Mosque in Makkah recorded by Seyfula Islam (CC BY 3.0), and the night adhan from Galata, Istanbul and the sunset adhan of Ternate, Indonesia recorded by RTB45 (CC BY 4.0; Galata for Fajr only). Attribution, source link, and changes for each recording are in its own entry below; full details with hashes are in NOTICE.md in the repository.\nThe previous recordings with undocumented rights were removed out of respect for their owners\' rights, and any old selection you had was moved to the licensed default. A sound you import yourself is your sole responsibility and is not included in backups.';
 
   @override
   String get licensesAmbienceTitle => 'Ambience sounds';

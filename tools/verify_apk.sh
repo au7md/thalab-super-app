@@ -88,16 +88,16 @@ say ""
 # وأسماء الموارد في جدول الموارد نفسه (اللي الكود بيوصلها بيه وقت التشغيل).
 MP3FILES=$(unzip -Z1 "$APK" 2>/dev/null | grep -c '\.mp3$')
 say "mp3 files in apk  ${MP3FILES:-0}"
-# أربعة أصوات أذان مرخّصة مدمجة (NOTICE.md) — لا تنزيل عند الطلب.
-if [ "${MP3FILES:-0}" -eq 4 ]; then
-  pass "أربعة أصوات أذان مرخّصة مدمجة داخل الـAPK"
-elif [ "${MP3FILES:-0}" -gt 4 ]; then
-  fail "الـAPK فيه ${MP3FILES} ملفات أذان — المفروض أربعة مدمجة بس"
+# سبعة أصوات أذان مرخّصة مدمجة (NOTICE.md) — لا تنزيل عند الطلب.
+if [ "${MP3FILES:-0}" -eq 7 ]; then
+  pass "سبعة أصوات أذان مرخّصة مدمجة داخل الـAPK"
+elif [ "${MP3FILES:-0}" -gt 7 ]; then
+  fail "الـAPK فيه ${MP3FILES} ملفات أذان — المفروض سبعة مدمجة بس"
 else
-  fail "أصوات أذان مدمجة ناقصة داخل الـAPK (${MP3FILES:-0}/4)"
+  fail "أصوات أذان مدمجة ناقصة داخل الـAPK (${MP3FILES:-0}/7)"
 fi
 
-EXPECTED="aaqib_azeez beautiful_adhan prophet_mosque malmo_fajr"
+EXPECTED="aaqib_azeez beautiful_adhan prophet_mosque malmo_fajr makkah_haram galata_istanbul ternate_indonesia"
 if [ -n "${BT:-}" ] && [ -x "$BT/aapt" ]; then
   "$BT/aapt" dump resources "$APK" > /tmp/res.txt 2>&1 || true
   MISSING=""

@@ -4346,7 +4346,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifSoundsIntro.
   ///
   /// In ar, this message translates to:
-  /// **'أربعة تسجيلات أذان مرخّصة موثقة مدمجة جوه التطبيق، بتشتغل دايماً بدون إنترنت وبدون تنزيل، ومابتتحذفش. أذان فجر مالمو للفجر فقط. تقدر كمان تستورد صوتك الخاص من جهازك تحت.'**
+  /// **'سبعة تسجيلات أذان مرخّصة موثقة مدمجة جوه التطبيق، بتشتغل دايماً بدون إنترنت وبدون تنزيل، ومابتتحذفش. أذانا فجر مالمو وغلطة إسطنبول للفجر فقط. تقدر كمان تستورد صوتك الخاص من جهازك تحت.'**
   String get notifSoundsIntro;
 
   /// No description provided for @notifSoundBundledNote.
@@ -17313,6 +17313,42 @@ abstract class AppLocalizations {
   /// **'للفجر فقط — CC BY 3.0'**
   String get adhanSoundMalmoFajrNote;
 
+  /// No description provided for @adhanSoundMakkahHaramName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان الحرم المكي — مكة'**
+  String get adhanSoundMakkahHaramName;
+
+  /// No description provided for @adhanSoundMakkahHaramNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل Seyfula Islam — CC BY 3.0'**
+  String get adhanSoundMakkahHaramNote;
+
+  /// No description provided for @adhanSoundGalataName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان ليلي من غلطة — إسطنبول'**
+  String get adhanSoundGalataName;
+
+  /// No description provided for @adhanSoundGalataNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'للفجر فقط — تسجيل RTB45 — CC BY 4.0'**
+  String get adhanSoundGalataNote;
+
+  /// No description provided for @adhanSoundTernateName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان مغرب ترناتي — إندونيسيا'**
+  String get adhanSoundTernateName;
+
+  /// No description provided for @adhanSoundTernateNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل RTB45 — CC BY 4.0'**
+  String get adhanSoundTernateNote;
+
   /// No description provided for @licensesAdhanAuthorLabel.
   ///
   /// In ar, this message translates to:
@@ -17358,7 +17394,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhanMigrationNoticeBody.
   ///
   /// In ar, this message translates to:
-  /// **'احترامًا لحقوق أصحاب التسجيلات، أزلنا أصوات الأذان القديمة اللي ماكانتش رخصتها موثقة، وحوّلنا اختيارك للصوت الافتراضي المرخّص الجديد. دلوقتي فيه أربعة تسجيلات مرخّصة مدمجة بتشتغل بدون إنترنت، وتقدر تختار منها أو تستورد صوتك الخاص من مركز الإشعارات. صوتك المستورد بنفسك ماتمسّش.'**
+  /// **'احترامًا لحقوق أصحاب التسجيلات، أزلنا أصوات الأذان القديمة اللي ماكانتش رخصتها موثقة، وحوّلنا اختيارك للصوت الافتراضي المرخّص الجديد. دلوقتي فيه سبعة تسجيلات مرخّصة مدمجة بتشتغل بدون إنترنت، وتقدر تختار منها أو تستورد صوتك الخاص من مركز الإشعارات. صوتك المستورد بنفسك ماتمسّش.'**
   String get adhanMigrationNoticeBody;
 
   /// No description provided for @adhanMigrationNoticeOk.
@@ -17376,7 +17412,7 @@ abstract class AppLocalizations {
   /// No description provided for @licensesAdhanBody.
   ///
   /// In ar, this message translates to:
-  /// **'تسجيلات الأذان الأربعة المدمجة مرخّصة وموثقة من ويكيميديا كومنز (حُصل عليها وتُحقّق من رخصتها في 2026-12-14): عاقب عزيز (CC0 1.0)، وأذان جميل لآدم سيناغدا (CC0 1.0)، وأذان المسجد النبوي بتسجيل ejaz215 (CC BY 3.0)، وأذان فجر عيد الفطر لبسيم عزيمي من المركز الإسلامي بمالمو (CC BY 3.0، للفجر فقط). نسب كل تسجيل ورابط مصدره وتعديلاته في إدخاله الخاص أسفل، والتفاصيل الكاملة بالبصمات في ملف NOTICE.md بالمستودع.\nالتسجيلات السابقة غير موثقة الحقوق أُزيلت من التطبيق احترامًا لحقوق أصحابها، واختيارك القديم إن وجد اتحوّل للافتراضي المرخّص. الصوت الذي تستورده بنفسك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية.'**
+  /// **'تسجيلات الأذان السبعة المدمجة مرخّصة وموثقة من ويكيميديا كومنز وFreesound (حُصل عليها وتُحقّق من رخصتها في 2026-12-14): عاقب عزيز (CC0 1.0)، وأذان جميل لآدم سيناغدا (CC0 1.0)، وأذان المسجد النبوي بتسجيل ejaz215 (CC BY 3.0)، وأذان فجر عيد الفطر لبسيم عزيمي من المركز الإسلامي بمالمو (CC BY 3.0، للفجر فقط)، وأذان الحرم المكي بتسجيل Seyfula Islam (CC BY 3.0)، وأذان ليلي من غلطة بإسطنبول وأذان مغرب ترناتي بإندونيسيا بتسجيل RTB45 (CC BY 4.0، وغلطة للفجر فقط). نسب كل تسجيل ورابط مصدره وتعديلاته في إدخاله الخاص أسفل، والتفاصيل الكاملة بالبصمات في ملف NOTICE.md بالمستودع.\nالتسجيلات السابقة غير موثقة الحقوق أُزيلت من التطبيق احترامًا لحقوق أصحابها، واختيارك القديم إن وجد اتحوّل للافتراضي المرخّص. الصوت الذي تستورده بنفسك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية.'**
   String get licensesAdhanBody;
 
   /// No description provided for @licensesAmbienceTitle.
