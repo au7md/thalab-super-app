@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3059,7 +3060,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last) {
+    String title,
+    String plays,
+    String time,
+    String last,
+  ) {
     return '$title, $plays, listening time $time, last played $last';
   }
 
@@ -6042,8 +6047,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonGreetingEvening => 'Good evening';
 
   @override
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear) {
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  ) {
     return '$weekday, $month $day  •  $hijriDay $hijriMonth $hijriYear AH';
   }
 
@@ -6765,7 +6776,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String vaultMigrationFailureBodyWithFailures(
-      String error, int verified, int failed) {
+    String error,
+    int verified,
+    int failed,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       verified,
       locale: localeName,
@@ -9980,8 +9994,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String textSummary(int words, int chars, int charsNoSpace, int sentences,
-      int paragraphs, String readTime) {
+  String textSummary(
+    int words,
+    int chars,
+    int charsNoSpace,
+    int sentences,
+    int paragraphs,
+    String readTime,
+  ) {
     return 'Words: $words, characters: $chars (without spaces $charsNoSpace), sentences: $sentences, paragraphs: $paragraphs, reading time approx. $readTime';
   }
 
@@ -10063,17 +10083,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String profileShareCard(
-      String name,
-      String rank,
-      int level,
-      int xp,
-      int streak,
-      int focusMinutes,
-      int sessions,
-      int khatmah,
-      int khatmahPct,
-      int unlocked,
-      int total) {
+    String name,
+    String rank,
+    int level,
+    int xp,
+    int streak,
+    int focusMinutes,
+    int sessions,
+    int khatmah,
+    int khatmahPct,
+    int unlocked,
+    int total,
+  ) {
     return '🦊 My achievement card in the Thalab app\n👤 Name: $name ($rank)\n⭐ Level: $level ($xp XP)\n🔥 Commitment streak: $streak days in a row\n⏱️ Total focus: $focusMinutes minutes ($sessions sessions)\n📖 Blessed khatmah: $khatmah / 604 pages ($khatmahPct%)\n🏆 Unlocked badges: $unlocked of $total\n';
   }
 
@@ -10176,7 +10197,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String profileBadgeSemantics(
-      String icon, String title, String desc, String state) {
+    String icon,
+    String title,
+    String desc,
+    String state,
+  ) {
     return '$icon $title: $desc $state';
   }
 
@@ -10803,4 +10828,653 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get travelNoStops => 'Add the first stop to see its times and qibla';
+
+  @override
+  String get moreToolDuaJournalTitle => 'Dua Journal';
+
+  @override
+  String get moreToolDuaJournalSubtitle =>
+      'Duas you write yourself, with an “answered” mark';
+
+  @override
+  String get moreToolMedicationsTitle => 'My Medications';
+
+  @override
+  String get moreToolMedicationsSubtitle =>
+      'Medication & measurement times with dose reminders';
+
+  @override
+  String get rafiqHomeTileDuaJournal => 'Dua Journal';
+
+  @override
+  String get rafiqHomeDuaJournalOpen => 'duas awaiting an answered mark';
+
+  @override
+  String get rafiqHomeDuaJournalStart => 'Write your first dua';
+
+  @override
+  String get duaTitle => 'Dua Journal';
+
+  @override
+  String get duaSubtitle =>
+      'Duas you write yourself — your words, no ready-made content from the app.';
+
+  @override
+  String get duaYours => 'Your dua';
+
+  @override
+  String get duaAdd => 'New dua';
+
+  @override
+  String get duaEdit => 'Edit dua';
+
+  @override
+  String get duaEmptyTitle => 'Your journal is still empty';
+
+  @override
+  String get duaEmptySubtitle =>
+      'Write your first dua, and link it to a verse or a sourced dhikr if you like.';
+
+  @override
+  String get duaTextLabel => 'Your dua text';
+
+  @override
+  String get duaTextHint => 'Write it as it is in your heart…';
+
+  @override
+  String get duaInvalid => 'Write the dua text first.';
+
+  @override
+  String get duaSaved => 'Saved to your journal ✓';
+
+  @override
+  String get duaDeleted => 'Dua deleted';
+
+  @override
+  String get duaDelete => 'Delete dua';
+
+  @override
+  String get duaDeleteConfirm => 'Delete this dua from your journal for good?';
+
+  @override
+  String get duaAnswered => 'Answered';
+
+  @override
+  String get duaMarkAnswered => 'Mark as answered';
+
+  @override
+  String get duaUnmarkAnswered => 'Remove answered mark';
+
+  @override
+  String duaAnsweredOn(String date) {
+    return 'Answered on $date';
+  }
+
+  @override
+  String duaCreatedOn(String date) {
+    return 'Written on $date';
+  }
+
+  @override
+  String duaLinkedVerse(String surah, int verse) {
+    return 'Linked to $surah, verse $verse';
+  }
+
+  @override
+  String duaLinkedAdhkar(String reference, String source) {
+    return 'Linked to a dhikr: $reference — $source';
+  }
+
+  @override
+  String get duaFilterAll => 'All';
+
+  @override
+  String get duaFilterOpen => 'Not yet marked';
+
+  @override
+  String get duaFilterAnswered => 'Answered';
+
+  @override
+  String get duaFilterEmpty => 'No duas in this section yet.';
+
+  @override
+  String get duaLockTitle => 'Lock the journal with device authentication';
+
+  @override
+  String get duaLockSubtitle =>
+      'Asks for your fingerprint or device PIN before opening. An opening gate only — it does not encrypt the stored text.';
+
+  @override
+  String get duaLockUnavailable =>
+      'Your device has no fingerprint or lock PIN set up, so the lock cannot be enabled.';
+
+  @override
+  String get duaLockedTitle => 'Your journal is locked';
+
+  @override
+  String get duaLockedSubtitle =>
+      'Open it with your fingerprint or device PIN.';
+
+  @override
+  String get duaUnlock => 'Open journal';
+
+  @override
+  String get duaUnlockFailed => 'Verification did not complete — try again.';
+
+  @override
+  String get duaAuthReason => 'Open your dua journal';
+
+  @override
+  String get duaRemindTitle => 'Gentle daily reminder';
+
+  @override
+  String get duaRemindOff => 'Off';
+
+  @override
+  String duaRemindAt(String time) {
+    return 'Every day at $time — the notification text is generic and carries no dua.';
+  }
+
+  @override
+  String get duaRemindPick => 'Pick reminder time';
+
+  @override
+  String get duaBackupTitle => 'Include the journal in the encrypted backup';
+
+  @override
+  String get duaBackupSubtitle =>
+      'Excluded by default. If enabled, it only enters a password-encrypted backup you export yourself — never the plain backup.';
+
+  @override
+  String get duaPrivacyNote =>
+      'Your duas stay on this device only: no account, no upload, no cloud backup. The lock is an opening gate, not encryption — anyone holding your unlocked device can read it.';
+
+  @override
+  String get duaVerseAction => 'Pray with this verse in my journal';
+
+  @override
+  String get duaAdhkarAction => 'Link a dua to this dhikr';
+
+  @override
+  String get notifDuaTitle => 'Your dua journal';
+
+  @override
+  String get notifDuaBody => 'A quiet moment with your duas 🌿';
+
+  @override
+  String get medTitle => 'My Medications';
+
+  @override
+  String get medSubtitle =>
+      'Times you set yourself, confirmed with one tap per dose.';
+
+  @override
+  String get medDisclaimer =>
+      'The app only reminds you of what you wrote: it suggests no doses, knows no drug interactions, and diagnoses nothing — ask your doctor or pharmacist any medical question.';
+
+  @override
+  String get medAdd => 'New medication or measurement';
+
+  @override
+  String get medEdit => 'Edit';
+
+  @override
+  String get medEmptyTitle => 'No schedules yet';
+
+  @override
+  String get medEmptySubtitle =>
+      'Add your first medication or measurement with its times, and the app will remind you.';
+
+  @override
+  String get medNameLabel => 'Name, as you write it';
+
+  @override
+  String get medNameHint => 'e.g. Blood-pressure pill';
+
+  @override
+  String get medDoseNoteLabel => 'Your note (optional)';
+
+  @override
+  String get medDoseNoteHint =>
+      'e.g. After food — shown exactly as you wrote it';
+
+  @override
+  String get medKindMedication => 'Medication';
+
+  @override
+  String get medKindMeasurement => 'Measurement';
+
+  @override
+  String get medTimesLabel => 'Times of day';
+
+  @override
+  String get medAddTime => 'Add a time';
+
+  @override
+  String medRemoveTime(String time) {
+    return 'Remove time $time';
+  }
+
+  @override
+  String get medRepeatLabel => 'Repeat';
+
+  @override
+  String get medRepeatDaily => 'Every day';
+
+  @override
+  String get medRepeatWeekdays => 'Specific weekdays';
+
+  @override
+  String get medRepeatInterval => 'Every few days';
+
+  @override
+  String get medIntervalLabel => 'Every how many days? (from today)';
+
+  @override
+  String get medInvalid =>
+      'Write a name, add at least one time, and check the repeat.';
+
+  @override
+  String get medSaved => 'Schedule saved ✓';
+
+  @override
+  String get medDeleted => 'Schedule and its confirmation log deleted';
+
+  @override
+  String get medDelete => 'Delete schedule';
+
+  @override
+  String get medDeleteConfirm =>
+      'Delete this schedule and its confirmation log for good?';
+
+  @override
+  String get medTodayTitle => 'Today\'s doses';
+
+  @override
+  String get medNoDosesToday => 'No doses scheduled today.';
+
+  @override
+  String get medTaken => 'Taken ✓';
+
+  @override
+  String get medSkipped => 'Skipped';
+
+  @override
+  String get medMarkTaken => 'Taken';
+
+  @override
+  String get medMarkSkipped => 'Skip';
+
+  @override
+  String get medUndoMark => 'Undo confirmation';
+
+  @override
+  String medDueAt(String time) {
+    return 'at $time';
+  }
+
+  @override
+  String get medOverdue => 'Past its time, unconfirmed';
+
+  @override
+  String get medUpcoming => 'Upcoming';
+
+  @override
+  String get medPaused => 'Paused';
+
+  @override
+  String get medPause => 'Pause';
+
+  @override
+  String get medResume => 'Resume';
+
+  @override
+  String get medAdherenceTitle => 'Last 7 days';
+
+  @override
+  String medAdherenceBody(
+    int scheduled,
+    int taken,
+    int skipped,
+    int unconfirmed,
+  ) {
+    return 'Scheduled $scheduled — taken $taken, skipped $skipped, unconfirmed $unconfirmed. Numbers for your own review, not a judgment from the app.';
+  }
+
+  @override
+  String get medBackupTitle => 'Include medications in the encrypted backup';
+
+  @override
+  String get medBackupSubtitle =>
+      'Health data, excluded by default. If enabled, it only enters a password-encrypted backup you export yourself — never the plain backup.';
+
+  @override
+  String get medHideNameTitle => 'Hide the name in notifications';
+
+  @override
+  String get medHideNameSubtitle =>
+      'A generic notification with no medication name, so it never shows on your lock screen.';
+
+  @override
+  String get medPrivacyNote =>
+      'Your medications and confirmation log stay on this device only: no account, no upload, no cloud backup. Reminders follow the app\'s master notification switch and your device\'s exact-alarm permission.';
+
+  @override
+  String notifMedTitle(String name) {
+    return 'Time for $name';
+  }
+
+  @override
+  String get notifMedBody =>
+      'Your dose as you wrote it in My Medications — confirm it in the app.';
+
+  @override
+  String get notifMedGenericTitle => 'Time for your dose';
+
+  @override
+  String notifMedMissedTitle(String name) {
+    return 'Missed $name?';
+  }
+
+  @override
+  String get notifMedMissedBody =>
+      'An hour has passed with no confirmation — check My Medications.';
+
+  @override
+  String get notifMedMissedGenericTitle => 'Missed a dose?';
+
+  @override
+  String get notifChannelCareName => 'My Medications';
+
+  @override
+  String get notifChannelCareDesc =>
+      'Medication and measurement dose reminders and missed-dose alerts';
+
+  @override
+  String get moreToolPhotoStoriesTitle => 'Photo Stories';
+
+  @override
+  String get moreToolPhotoStoriesSubtitle =>
+      'Slideshow of your photos with your music';
+
+  @override
+  String get moreToolRingtoneMakerTitle => 'Ringtone Maker';
+
+  @override
+  String get moreToolRingtoneMakerSubtitle =>
+      'Trim a clip into a ringtone, alarm or notification sound';
+
+  @override
+  String get storiesTitle => 'Photo Stories';
+
+  @override
+  String get storiesEntrySub =>
+      'Slideshow from an album, tag or memory with music from your library';
+
+  @override
+  String get storiesIntro =>
+      'A story is a saved recipe (photo source + track + pace) played inside the app. No video export yet — you can share any frame as a photo.';
+
+  @override
+  String get storiesNew => 'New story';
+
+  @override
+  String get storiesEmptyTitle => 'No stories yet';
+
+  @override
+  String get storiesEmptySub =>
+      'Make your first story from an album, tag or memory, and pick a track from your library.';
+
+  @override
+  String get storiesPermissionTitle => 'Photo permission needed';
+
+  @override
+  String get storiesPermissionSub =>
+      'Photo Stories only shows photos from your device and uploads nothing.';
+
+  @override
+  String get storiesGrantPermission => 'Grant permission';
+
+  @override
+  String get storiesSourceAlbum => 'Album';
+
+  @override
+  String get storiesSourceTag => 'Tag';
+
+  @override
+  String get storiesSourceMemory => 'On this day';
+
+  @override
+  String get storiesSourceFavorites => 'Favorites';
+
+  @override
+  String get storiesPickSource => 'Choose photo source';
+
+  @override
+  String get storiesNoAlbums => 'No photo albums on this device yet';
+
+  @override
+  String get storiesNoTags => 'No tags yet — tag photos in the gallery first';
+
+  @override
+  String get storiesPickTrack => 'Music track';
+
+  @override
+  String get storiesNoTrack => 'No music';
+
+  @override
+  String get storiesNoTracks => 'No tracks in your music library yet';
+
+  @override
+  String storiesFromPlaylist(String name) {
+    return 'From playlist: $name';
+  }
+
+  @override
+  String storiesInterval(int seconds) {
+    return '$seconds seconds per photo';
+  }
+
+  @override
+  String get storiesShuffle => 'Shuffled order';
+
+  @override
+  String get storiesNameLabel => 'Story name';
+
+  @override
+  String get storiesSave => 'Save story';
+
+  @override
+  String get storiesSaved => 'Story saved';
+
+  @override
+  String get storiesCapReached =>
+      'Saved-story limit reached — delete an old story first';
+
+  @override
+  String get storiesDeleteTitle => 'Delete story?';
+
+  @override
+  String get storiesDeleteBody =>
+      'Only the recipe is deleted; your photos and music are untouched.';
+
+  @override
+  String get storiesDeleted => 'Story deleted';
+
+  @override
+  String get storiesPlay => 'Play story';
+
+  @override
+  String storiesSourceMissing(String name) {
+    return 'Photo source “$name” is not on this device yet';
+  }
+
+  @override
+  String storiesTrackMissing(String name) {
+    return 'Track “$name” is not in this device\'s library — the story will play without music';
+  }
+
+  @override
+  String get storiesNoPhotos => 'No photos in this source right now';
+
+  @override
+  String storiesPhotosCount(int count) {
+    return '$count photos';
+  }
+
+  @override
+  String storiesTruncated(int count) {
+    return 'Only the first $count photos play in one show';
+  }
+
+  @override
+  String get storiesPause => 'Pause';
+
+  @override
+  String get storiesResume => 'Resume show';
+
+  @override
+  String get storiesNext => 'Next photo';
+
+  @override
+  String get storiesPrevious => 'Previous photo';
+
+  @override
+  String get storiesShareFrame => 'Share this frame as a photo';
+
+  @override
+  String get storiesShareFailed => 'Could not share the frame';
+
+  @override
+  String storiesSlideSemantic(int index, int count) {
+    return 'Photo $index of $count';
+  }
+
+  @override
+  String storiesNowPlaying(String name) {
+    return 'Now playing: $name';
+  }
+
+  @override
+  String get storiesMusicPausedOnExit =>
+      'Story music stops when you close the show';
+
+  @override
+  String get ringtoneTitle => 'Ringtone Maker';
+
+  @override
+  String get ringtoneEntrySub =>
+      'Trim a clip into a ringtone, alarm or notification sound';
+
+  @override
+  String get ringtoneIntro =>
+      'Pick a track and select a part (1 to 40 seconds), then set it as a tone. Setting it needs the modify-system-settings permission; without it, the file is saved to the tones folder as an explicit fallback.';
+
+  @override
+  String get ringtonePickTrack => 'Choose a track';
+
+  @override
+  String get ringtoneSearchHint => 'Search your library';
+
+  @override
+  String get ringtoneNoTracks => 'No tracks in your music library yet';
+
+  @override
+  String get ringtoneKindRingtone => 'Ringtone';
+
+  @override
+  String get ringtoneKindAlarm => 'Alarm';
+
+  @override
+  String get ringtoneKindNotification => 'Notification';
+
+  @override
+  String get ringtoneNameLabel => 'Tone name';
+
+  @override
+  String get ringtoneStart => 'Start';
+
+  @override
+  String get ringtoneEnd => 'End';
+
+  @override
+  String ringtoneSelectionLength(String seconds) {
+    return 'Selection length $seconds seconds';
+  }
+
+  @override
+  String get ringtonePreview => 'Preview selection';
+
+  @override
+  String get ringtonePreviewStop => 'Stop preview';
+
+  @override
+  String get ringtoneMake => 'Make it a tone';
+
+  @override
+  String get ringtoneBusy => 'Trimming and setting…';
+
+  @override
+  String ringtoneSetDone(String name) {
+    return 'Done — “$name” is now the default';
+  }
+
+  @override
+  String ringtoneSavedOnly(String name) {
+    return '“$name” was saved to the tones folder but not set as default';
+  }
+
+  @override
+  String get ringtoneFailed => 'Could not make the tone — nothing was saved';
+
+  @override
+  String get ringtonePermissionTitle => 'Modify system settings permission';
+
+  @override
+  String get ringtonePermissionBody =>
+      'To set the tone as default, Thalab needs the “modify system settings” permission from a special system screen. Without it, the tone is saved to its folder and you pick it yourself in sound settings.';
+
+  @override
+  String get ringtoneOpenSettings => 'Open permission screen';
+
+  @override
+  String get ringtoneSaveOnlyInstead => 'Save to folder only';
+
+  @override
+  String get ringtoneShareFile => 'Share tone file';
+
+  @override
+  String get ringtoneTooShort =>
+      'Selection is under one second — widen it a little';
+
+  @override
+  String get ringtoneTooLong =>
+      'Selection is over 40 seconds — ringtone systems usually accept no more';
+
+  @override
+  String get ringtoneInvalidRange => 'Invalid selection inside this track';
+
+  @override
+  String get ringtoneUnknownDuration =>
+      'This track\'s duration is unknown, so it cannot be trimmed honestly';
+
+  @override
+  String get ringtoneHistoryTitle => 'Tones you made';
+
+  @override
+  String get ringtoneHistoryEmpty => 'No tones made yet';
+
+  @override
+  String get ringtoneHistorySet => 'Set as default';
+
+  @override
+  String get ringtoneHistorySaved => 'Saved to folder only';
+
+  @override
+  String ringtoneFromSource(String name) {
+    return 'From: $name';
+  }
+
+  @override
+  String get ringtoneMakeFromTrimmer => 'Make it a ringtone';
 }

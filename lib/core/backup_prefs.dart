@@ -97,6 +97,12 @@ const Set<String> _vaultContentKeys = <String>{
 /// رحلات «رفيق السفر» (travel_trips_v1) تدخل النسخة عمدًا: محطات
 /// اختارها المستخدم بإحداثيات مدوّرة ~110م كالأماكن المحفوظة —
 /// القرار كاملًا في travel_companion.dart ومختبَر.
+/// الحمولة الحساسة الاختيارية (R5 دفتر دعائي + Mo4 أدويتي): بيانات
+/// حميمة/صحية مستبعدة افتراضيًا قطعًا، ولا تدخل إلا بشرطين معًا —
+/// موافقة صريحة بمفتاح في شاشة الركن، ونسخة مشفّرة بكلمة مرور
+/// (انظر [sensitiveBackupOptInKeys] ووسيطي snapshot/restore).
+/// مفاتيح الموافقة وقفل الدفتر قرارات جهاز لا تسافر أبدًا: الجهاز
+/// الجديد يبدأ مستبعدًا ومفتوحًا حتى يقرر صاحبه من جديد.
 const Set<String> _deviceLocalKeys = <String>{
   'error_log_v1',
   'notif_last_error',
@@ -181,7 +187,38 @@ const Set<String> _audioIdListKeys = <String>{
 /// نفسها كأسماء قوائمه) بلا معرّفات مقاطع ولا مسارات جهاز،
 /// فتُعاد توليدها على جهاز
 /// جديد من مكتبته هو — لا شيء يُسرَّب ولا شيء ينكسر.
+/// وصفات «قصصي» (gallery_photo_stories_v1) تدخل النسخة عمدًا بلا
+/// تنقية: مصدر بالاسم (ألبوم/وسم) ومقطع بالعنوان/المدة وإيقاع،
+/// بلا وسائط وبلا معرّفات جهاز وبلا إحداثيات — تُحلّ على الجهاز
+/// الجديد بمطابقة مكتبته، وما فُقد يُعلن في الشاشة (قرار كامل في
+/// photo_stories.dart ومختبَر). اسم الوسم في الوصفة يخرج داخل
+/// نسخة المستخدم وحده، والوسوم نفسها مستبعدة بقرارها السابق.
+/// سجل «صانع النغمات» (audio_ringtone_history_v1) يدخل عمدًا بلا
+/// تنقية: أسماء ونوع ونطاق قصّ ونتيجة، بلا ملفات وبلا مسارات
+/// جهاز وبلا معرّفات MediaStore (قرار كامل في ringtone_maker.dart
+/// ومختبَر).
 bool _isPathLikeId(String id) => id.contains('/');
+
+/// مفاتيح الحمولة الحساسة الاختيارية ← مفتاح موافقة صاحبها الصريحة.
+/// لا تخرج في نسخة عادية أبدًا ولو وافق المستخدم: الموافقة وحدها
+/// لا تكفي، بل يلزم أن تكون النسخة مشفّرة (الوسيط في snapshot
+/// يمرّره مسار التصدير المشفّر فقط). وعند الاستيراد لا تُقبل إلا
+/// من نسخة كانت مشفّرة فعلًا وفُكّت بكلمة مرورها — نسخة عادية
+/// تحملها (معدّلة يدويًا مثلًا) تُتجاهل ولا تزرع بيانات حساسة.
+const Map<String, String> sensitiveBackupOptInKeys = <String, String>{
+  'dua_journal_v1': 'dua_journal_backup_optin',
+  'medications_v1': 'medications_backup_optin',
+  'medication_log_v1': 'medications_backup_optin',
+};
+
+/// مفاتيح قرارات الجهاز التي لا تسافر في أي نسخة (موافقات الحمولة
+/// الحساسة وقفل دفتر الدعاء): استرجاعها كان سيمنح موافقة لم
+/// يعطها صاحب الجهاز الجديد أو يقفل دفترًا فارغًا عليه.
+const Set<String> _deviceDecisionKeys = <String>{
+  'dua_journal_backup_optin',
+  'medications_backup_optin',
+  'dua_journal_lock_enabled',
+};
 
 /// تجريد المعرّفات الشبيهة بالمسارات من قيمة مفتاح موسيقى معروف.
 /// أي قيمة لا تُفكّ تُرجع كما هي (لا نكسر نسخة لا نفهمها).
@@ -225,6 +262,10 @@ bool isBackupSecretKey(String key) {
   final k = key.toLowerCase();
   if (_vaultContentKeys.contains(k)) return true;
   if (_deviceLocalKeys.contains(k)) return true;
+  if (_deviceDecisionKeys.contains(k)) return true;
+  // الحمولة الحساسة «سرّية» افتراضيًا: الاستثناء الوحيد مسار
+  // snapshot/restore المشفّر بموافقة صريحة، لا هذا الفحص العام.
+  if (sensitiveBackupOptInKeys.containsKey(k)) return true;
   for (final p in _secretPrefixes) {
     if (k.startsWith(p) || k.contains('_$p')) return true;
   }
@@ -242,12 +283,26 @@ const Set<String> _roundedCoordKeys = <String>{'saved_lat', 'saved_lng'};
 double _roundCoord3(double v) => (v * 1000).round() / 1000;
 
 /// يلتقط كل إعدادات التطبيق القابلة للنسخ.
-Map<String, dynamic> backupSnapshotPrefs(SharedPreferences prefs) {
+///
+/// [includeSensitiveOptIn] لا يمرّره إلا مسار التصدير المشفّر:
+/// عندها فقط تدخل مفاتيح الحمولة الحساسة التي وافق صاحبها صراحةً
+/// بمفتاح شاشتها. النسخة العادية لا تحملها مهما كانت الموافقة.
+Map<String, dynamic> backupSnapshotPrefs(
+  SharedPreferences prefs, {
+  bool includeSensitiveOptIn = false,
+}) {
   final out = <String, dynamic>{};
   final journalExcluded =
       prefs.getBool('prayer_journal_backup_excluded') ?? false;
   for (final key in prefs.getKeys()) {
-    if (isBackupSecretKey(key)) continue;
+    final optInKey = sensitiveBackupOptInKeys[key];
+    if (optInKey != null) {
+      if (!includeSensitiveOptIn || !(prefs.getBool(optInKey) ?? false)) {
+        continue;
+      }
+    } else if (isBackupSecretKey(key)) {
+      continue;
+    }
     if (journalExcluded && key == 'prayer_journal_v1') continue;
     var v = sanitizeAudioBackupValue(key, prefs.get(key));
     if (_roundedCoordKeys.contains(key) && v is double) {
@@ -265,16 +320,27 @@ Map<String, dynamic> backupSnapshotPrefs(SharedPreferences prefs) {
 
 /// يرجع الإعدادات من النسخة، ويرجّع عدد المفاتيح اللي اتطبّقت.
 /// بيرفض أي مفتاح سرّي حتى لو موجود في الملف.
+///
+/// [allowSensitive] لا يمرّره إلا مسار استيراد نسخة كانت مشفّرة
+/// وفُكّت بكلمة مرورها: عندها تُقبل الحمولة الحساسة (وجودها في
+/// نسخة مشفّرة يعني صاحبها وافق وقت التصدير)، ولا تُسترجع معها
+/// مفاتيح الموافقة نفسها فتبقى النسخ القادمة من هذا الجهاز
+/// مستبعدة حتى موافقة جديدة.
 Future<int> restoreBackupPrefs(
   SharedPreferences prefs,
-  Map<dynamic, dynamic> data,
-) async {
+  Map<dynamic, dynamic> data, {
+  bool allowSensitive = false,
+}) async {
   var applied = 0;
   final journalExcluded =
       prefs.getBool('prayer_journal_backup_excluded') ?? false;
   for (final entry in data.entries) {
     final key = '${entry.key}';
-    if (isBackupSecretKey(key)) continue;
+    if (sensitiveBackupOptInKeys.containsKey(key)) {
+      if (!allowSensitive) continue;
+    } else if (isBackupSecretKey(key)) {
+      continue;
+    }
     // استبعاد السجل قرار هذا الجهاز: نسخة قديمة لا تزرعه من جديد.
     if (journalExcluded && key == 'prayer_journal_v1') continue;
     final v = sanitizeAudioBackupValue(key, entry.value);

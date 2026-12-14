@@ -21,6 +21,9 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <!-- صانع النغمات (Mu3): تعيين النغمة الافتراضية؛ إذن خاص يمنحه
+         المستخدم من شاشة نظام عند الحاجة فقط، لا عند التثبيت. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
 
     <!-- البصمة / القفل -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />

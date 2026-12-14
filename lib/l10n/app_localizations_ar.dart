@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3038,7 +3039,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last) {
+    String title,
+    String plays,
+    String time,
+    String last,
+  ) {
     return '$title، $plays، وقت الاستماع $time، آخر استماعة $last';
   }
 
@@ -6000,8 +6005,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonGreetingEvening => 'مساء الخير';
 
   @override
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear) {
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  ) {
     return '$weekday $day $month  •  $hijriDay $hijriMonth $hijriYear هـ';
   }
 
@@ -6655,7 +6666,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String vaultMigrationFailureBodyWithFailures(
-      String error, int verified, int failed) {
+    String error,
+    int verified,
+    int failed,
+  ) {
     return '$error\n\nاتحقق من $verified عنصر، وفشل $failed.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.';
   }
 
@@ -9792,8 +9806,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String textSummary(int words, int chars, int charsNoSpace, int sentences,
-      int paragraphs, String readTime) {
+  String textSummary(
+    int words,
+    int chars,
+    int charsNoSpace,
+    int sentences,
+    int paragraphs,
+    String readTime,
+  ) {
     return 'الكلمات: $words، الأحرف: $chars (بدون مسافات $charsNoSpace)، الجمل: $sentences، الفقرات: $paragraphs، زمن القراءة تقريبًا $readTime';
   }
 
@@ -9875,17 +9895,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String profileShareCard(
-      String name,
-      String rank,
-      int level,
-      int xp,
-      int streak,
-      int focusMinutes,
-      int sessions,
-      int khatmah,
-      int khatmahPct,
-      int unlocked,
-      int total) {
+    String name,
+    String rank,
+    int level,
+    int xp,
+    int streak,
+    int focusMinutes,
+    int sessions,
+    int khatmah,
+    int khatmahPct,
+    int unlocked,
+    int total,
+  ) {
     return '🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: $name ($rank)\n⭐ المستوى: $level ($xp XP)\n🔥 سلسلة الالتزام: $streak يوم متتالي\n⏱️ إجمالي التركيز: $focusMinutes دقيقة ($sessions جلسة)\n📖 الختمة المباركة: $khatmah / 604 صفحة ($khatmahPct%)\n🏆 الأوسمة المفتوحة: $unlocked من $total\n';
   }
 
@@ -9988,7 +10009,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String profileBadgeSemantics(
-      String icon, String title, String desc, String state) {
+    String icon,
+    String title,
+    String desc,
+    String state,
+  ) {
     return '$icon $title: $desc $state';
   }
 
@@ -10605,4 +10630,643 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get travelNoStops => 'أضف أول محطة لترى مواقيتها وقبلتها';
+
+  @override
+  String get moreToolDuaJournalTitle => 'دفتر دعائي';
+
+  @override
+  String get moreToolDuaJournalSubtitle => 'أدعية تكتبها بنفسك، ووسم «استُجيب»';
+
+  @override
+  String get moreToolMedicationsTitle => 'أدويتي';
+
+  @override
+  String get moreToolMedicationsSubtitle =>
+      'مواعيد أدوية وقياسات وتذكير بالجرعات';
+
+  @override
+  String get rafiqHomeTileDuaJournal => 'دفتر دعائي';
+
+  @override
+  String get rafiqHomeDuaJournalOpen => 'دعاء بلا وسم استجابة';
+
+  @override
+  String get rafiqHomeDuaJournalStart => 'اكتب أول دعاء';
+
+  @override
+  String get duaTitle => 'دفتر دعائي';
+
+  @override
+  String get duaSubtitle =>
+      'أدعية تكتبها بنفسك — نصّك أنت، لا محتوى جاهز من التطبيق.';
+
+  @override
+  String get duaYours => 'دعاؤك';
+
+  @override
+  String get duaAdd => 'دعاء جديد';
+
+  @override
+  String get duaEdit => 'تعديل الدعاء';
+
+  @override
+  String get duaEmptyTitle => 'دفترك فارغ بعد';
+
+  @override
+  String get duaEmptySubtitle =>
+      'اكتب أول دعاء، واربطه بآية أو ذكر موثّق إن أحببت.';
+
+  @override
+  String get duaTextLabel => 'نص دعائك';
+
+  @override
+  String get duaTextHint => 'اكتبه كما في قلبك…';
+
+  @override
+  String get duaInvalid => 'اكتب نص الدعاء أولًا.';
+
+  @override
+  String get duaSaved => 'حُفظ الدعاء في دفترك ✓';
+
+  @override
+  String get duaDeleted => 'حُذف الدعاء';
+
+  @override
+  String get duaDelete => 'حذف الدعاء';
+
+  @override
+  String get duaDeleteConfirm => 'حذف هذا الدعاء نهائيًا من دفترك؟';
+
+  @override
+  String get duaAnswered => 'استُجيب';
+
+  @override
+  String get duaMarkAnswered => 'وسم «استُجيب»';
+
+  @override
+  String get duaUnmarkAnswered => 'إلغاء وسم الاستجابة';
+
+  @override
+  String duaAnsweredOn(String date) {
+    return 'استُجيب في $date';
+  }
+
+  @override
+  String duaCreatedOn(String date) {
+    return 'كتبته في $date';
+  }
+
+  @override
+  String duaLinkedVerse(String surah, int verse) {
+    return 'مرتبط بـ$surah، الآية $verse';
+  }
+
+  @override
+  String duaLinkedAdhkar(String reference, String source) {
+    return 'مرتبط بذكر: $reference — $source';
+  }
+
+  @override
+  String get duaFilterAll => 'الكل';
+
+  @override
+  String get duaFilterOpen => 'بلا وسم';
+
+  @override
+  String get duaFilterAnswered => 'استُجيب';
+
+  @override
+  String get duaFilterEmpty => 'لا أدعية في هذا القسم بعد.';
+
+  @override
+  String get duaLockTitle => 'قفل الدفتر ببصمة الجهاز';
+
+  @override
+  String get duaLockSubtitle =>
+      'يطلب بصمتك أو رمز جهازك قبل فتح الدفتر. بوابة فتح فقط، لا تشفير للنص المخزّن.';
+
+  @override
+  String get duaLockUnavailable =>
+      'جهازك بلا بصمة أو رمز قفل مفعّل، فلا يمكن تفعيل القفل.';
+
+  @override
+  String get duaLockedTitle => 'دفترك مقفل';
+
+  @override
+  String get duaLockedSubtitle => 'افتحه ببصمتك أو رمز جهازك.';
+
+  @override
+  String get duaUnlock => 'فتح الدفتر';
+
+  @override
+  String get duaUnlockFailed => 'لم يتم التحقق — جرّب مرة أخرى.';
+
+  @override
+  String get duaAuthReason => 'افتح دفتر دعائك';
+
+  @override
+  String get duaRemindTitle => 'تذكير لطيف يومي';
+
+  @override
+  String get duaRemindOff => 'مطفأ';
+
+  @override
+  String duaRemindAt(String time) {
+    return 'كل يوم في $time — نص الإشعار عام ولا يحمل أي دعاء.';
+  }
+
+  @override
+  String get duaRemindPick => 'اختر وقت التذكير';
+
+  @override
+  String get duaBackupTitle => 'إدخال الدفتر في النسخة المشفّرة';
+
+  @override
+  String get duaBackupSubtitle =>
+      'مستبعد افتراضيًا. إن فعّلته، يدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.';
+
+  @override
+  String get duaPrivacyNote =>
+      'أدعيتك على هذا الجهاز فقط: لا حساب ولا رفع ولا نسخ سحابي. القفل بوابة فتح لا تشفير، فمن يمسك جهازك مفتوحًا يقرأ ما فيه.';
+
+  @override
+  String get duaVerseAction => 'ادعُ بهذه الآية في دفتري';
+
+  @override
+  String get duaAdhkarAction => 'اربط دعاءً بهذا الذكر';
+
+  @override
+  String get notifDuaTitle => 'دفتر دعائك';
+
+  @override
+  String get notifDuaBody => 'لحظة هادئة مع أدعيتك 🌿';
+
+  @override
+  String get medTitle => 'أدويتي';
+
+  @override
+  String get medSubtitle => 'مواعيد تكتبها بنفسك، وتأكيد بضغطة عند كل جرعة.';
+
+  @override
+  String get medDisclaimer =>
+      'التطبيق يذكّرك فقط بما كتبته: لا يقترح جرعات، ولا يعرف تفاعلات الأدوية، ولا يشخّص — لأي سؤال طبي اسأل طبيبك أو الصيدلي.';
+
+  @override
+  String get medAdd => 'دواء أو قياس جديد';
+
+  @override
+  String get medEdit => 'تعديل';
+
+  @override
+  String get medEmptyTitle => 'لا مواعيد بعد';
+
+  @override
+  String get medEmptySubtitle =>
+      'أضف أول دواء أو قياس بمواعيده، وسيذكّرك التطبيق في وقتها.';
+
+  @override
+  String get medNameLabel => 'الاسم كما تكتبه';
+
+  @override
+  String get medNameHint => 'مثال: دواء الضغط';
+
+  @override
+  String get medDoseNoteLabel => 'ملاحظتك (اختيارية)';
+
+  @override
+  String get medDoseNoteHint => 'مثال: بعد الأكل — تُعرض كما كتبتها';
+
+  @override
+  String get medKindMedication => 'دواء';
+
+  @override
+  String get medKindMeasurement => 'قياس';
+
+  @override
+  String get medTimesLabel => 'مواعيد اليوم';
+
+  @override
+  String get medAddTime => 'أضف وقتًا';
+
+  @override
+  String medRemoveTime(String time) {
+    return 'احذف وقت $time';
+  }
+
+  @override
+  String get medRepeatLabel => 'التكرار';
+
+  @override
+  String get medRepeatDaily => 'كل يوم';
+
+  @override
+  String get medRepeatWeekdays => 'أيام محددة';
+
+  @override
+  String get medRepeatInterval => 'كل عدة أيام';
+
+  @override
+  String get medIntervalLabel => 'كل كم يوم؟ (من اليوم)';
+
+  @override
+  String get medInvalid =>
+      'اكتب الاسم وأضف وقتًا واحدًا على الأقل، وراجع التكرار.';
+
+  @override
+  String get medSaved => 'حُفظ الموعد ✓';
+
+  @override
+  String get medDeleted => 'حُذف الموعد وسجل تأكيداته';
+
+  @override
+  String get medDelete => 'حذف الموعد';
+
+  @override
+  String get medDeleteConfirm => 'حذف هذا الموعد وسجل تأكيداته نهائيًا؟';
+
+  @override
+  String get medTodayTitle => 'جرعات اليوم';
+
+  @override
+  String get medNoDosesToday => 'لا جرعات مجدولة اليوم.';
+
+  @override
+  String get medTaken => 'أخذته ✓';
+
+  @override
+  String get medSkipped => 'تخطيته';
+
+  @override
+  String get medMarkTaken => 'أخذته';
+
+  @override
+  String get medMarkSkipped => 'تخطيت';
+
+  @override
+  String get medUndoMark => 'تراجع عن التأكيد';
+
+  @override
+  String medDueAt(String time) {
+    return 'في $time';
+  }
+
+  @override
+  String get medOverdue => 'فات وقتها بلا تأكيد';
+
+  @override
+  String get medUpcoming => 'قادمة';
+
+  @override
+  String get medPaused => 'موقوف مؤقتًا';
+
+  @override
+  String get medPause => 'إيقاف مؤقت';
+
+  @override
+  String get medResume => 'استئناف';
+
+  @override
+  String get medAdherenceTitle => 'آخر ٧ أيام';
+
+  @override
+  String medAdherenceBody(
+    int scheduled,
+    int taken,
+    int skipped,
+    int unconfirmed,
+  ) {
+    return 'مجدولة $scheduled — أُخذت $taken، تُخطيت $skipped، بلا تأكيد $unconfirmed. أرقام لمراجعتك أنت، لا تقييم من التطبيق.';
+  }
+
+  @override
+  String get medBackupTitle => 'إدخال الأدوية في النسخة المشفّرة';
+
+  @override
+  String get medBackupSubtitle =>
+      'بيانات صحية مستبعدة افتراضيًا. إن فعّلته، تدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.';
+
+  @override
+  String get medHideNameTitle => 'إخفاء الاسم من الإشعار';
+
+  @override
+  String get medHideNameSubtitle =>
+      'إشعار عام بلا اسم دواء، لمن لا يريد ظهوره على شاشة القفل.';
+
+  @override
+  String get medPrivacyNote =>
+      'أدويتك وسجل تأكيداتك على هذا الجهاز فقط: لا حساب ولا رفع ولا نسخ سحابي. التذكيرات تخضع لمفتاح الإشعارات العام وإذن المنبهات الدقيقة في جهازك.';
+
+  @override
+  String notifMedTitle(String name) {
+    return 'موعد $name';
+  }
+
+  @override
+  String get notifMedBody =>
+      'جرعتك كما كتبتها في «أدويتي» — أكّدها من التطبيق.';
+
+  @override
+  String get notifMedGenericTitle => 'موعد جرعتك';
+
+  @override
+  String notifMedMissedTitle(String name) {
+    return 'فات موعد $name؟';
+  }
+
+  @override
+  String get notifMedMissedBody =>
+      'مرّت ساعة على موعدها بلا تأكيد — راجع «أدويتي».';
+
+  @override
+  String get notifMedMissedGenericTitle => 'فات موعد جرعة؟';
+
+  @override
+  String get notifChannelCareName => 'أدويتي';
+
+  @override
+  String get notifChannelCareDesc =>
+      'تذكيرات جرعات الأدوية والقياسات وتنبيه فواتها';
+
+  @override
+  String get moreToolPhotoStoriesTitle => 'قصصي';
+
+  @override
+  String get moreToolPhotoStoriesSubtitle => 'عرض شرائح من صورك بموسيقى مكتبتك';
+
+  @override
+  String get moreToolRingtoneMakerTitle => 'صانع النغمات';
+
+  @override
+  String get moreToolRingtoneMakerSubtitle =>
+      'قصّ مقطع واجعله نغمة رنين أو منبّه أو إشعار';
+
+  @override
+  String get storiesTitle => 'قصصي';
+
+  @override
+  String get storiesEntrySub =>
+      'عرض شرائح من ألبوم أو وسم أو ذكرى بموسيقى من مكتبتك';
+
+  @override
+  String get storiesIntro =>
+      'القصة وصفة محفوظة (مصدر صور + مقطع + إيقاع) تُعرض داخل التطبيق. لا تصدير فيديو بعد — يمكنك مشاركة أي إطار كصورة.';
+
+  @override
+  String get storiesNew => 'قصة جديدة';
+
+  @override
+  String get storiesEmptyTitle => 'لا قصص بعد';
+
+  @override
+  String get storiesEmptySub =>
+      'اصنع أول قصة من ألبوم أو وسم أو ذكرى، واختر لها مقطعًا من مكتبتك.';
+
+  @override
+  String get storiesPermissionTitle => 'نحتاج إذن الصور';
+
+  @override
+  String get storiesPermissionSub =>
+      'قصصي يعرض صورك من جهازك فقط، ولا يرفع شيئًا لأي مكان.';
+
+  @override
+  String get storiesGrantPermission => 'منح الإذن';
+
+  @override
+  String get storiesSourceAlbum => 'ألبوم';
+
+  @override
+  String get storiesSourceTag => 'وسم';
+
+  @override
+  String get storiesSourceMemory => 'ذكرى اليوم';
+
+  @override
+  String get storiesSourceFavorites => 'المفضلة';
+
+  @override
+  String get storiesPickSource => 'اختر مصدر الصور';
+
+  @override
+  String get storiesNoAlbums => 'لا ألبومات صور على الجهاز بعد';
+
+  @override
+  String get storiesNoTags => 'لا وسوم بعد — وسّم صورًا من المعرض أولًا';
+
+  @override
+  String get storiesPickTrack => 'مقطع الموسيقى';
+
+  @override
+  String get storiesNoTrack => 'بلا موسيقى';
+
+  @override
+  String get storiesNoTracks => 'لا مقاطع في مكتبة الموسيقى بعد';
+
+  @override
+  String storiesFromPlaylist(String name) {
+    return 'من قائمة: $name';
+  }
+
+  @override
+  String storiesInterval(int seconds) {
+    return 'كل صورة $seconds ثوانٍ';
+  }
+
+  @override
+  String get storiesShuffle => 'ترتيب مخلوط';
+
+  @override
+  String get storiesNameLabel => 'اسم القصة';
+
+  @override
+  String get storiesSave => 'حفظ القصة';
+
+  @override
+  String get storiesSaved => 'حُفظت القصة';
+
+  @override
+  String get storiesCapReached =>
+      'وصلت لحد القصص المحفوظة — احذف قصة قديمة أولًا';
+
+  @override
+  String get storiesDeleteTitle => 'حذف القصة؟';
+
+  @override
+  String get storiesDeleteBody => 'تُحذف الوصفة فقط؛ صورك وموسيقاك لا تُمسّ.';
+
+  @override
+  String get storiesDeleted => 'حُذفت القصة';
+
+  @override
+  String get storiesPlay => 'تشغيل القصة';
+
+  @override
+  String storiesSourceMissing(String name) {
+    return 'مصدر الصور «$name» غير موجود على هذا الجهاز بعد';
+  }
+
+  @override
+  String storiesTrackMissing(String name) {
+    return 'المقطع «$name» غير موجود في مكتبة هذا الجهاز — ستُعرض القصة بلا موسيقى';
+  }
+
+  @override
+  String get storiesNoPhotos => 'لا صور في هذا المصدر الآن';
+
+  @override
+  String storiesPhotosCount(int count) {
+    return '$count صورة';
+  }
+
+  @override
+  String storiesTruncated(int count) {
+    return 'يُعرض أول $count صورة فقط في العرض الواحد';
+  }
+
+  @override
+  String get storiesPause => 'إيقاف مؤقت';
+
+  @override
+  String get storiesResume => 'استئناف العرض';
+
+  @override
+  String get storiesNext => 'الصورة التالية';
+
+  @override
+  String get storiesPrevious => 'الصورة السابقة';
+
+  @override
+  String get storiesShareFrame => 'مشاركة هذا الإطار كصورة';
+
+  @override
+  String get storiesShareFailed => 'تعذّرت مشاركة الإطار';
+
+  @override
+  String storiesSlideSemantic(int index, int count) {
+    return 'صورة $index من $count';
+  }
+
+  @override
+  String storiesNowPlaying(String name) {
+    return 'يُعزف الآن: $name';
+  }
+
+  @override
+  String get storiesMusicPausedOnExit => 'تتوقف موسيقى القصة عند إغلاق العرض';
+
+  @override
+  String get ringtoneTitle => 'صانع النغمات';
+
+  @override
+  String get ringtoneEntrySub => 'قصّ مقطع واجعله نغمة رنين أو منبّه أو إشعار';
+
+  @override
+  String get ringtoneIntro =>
+      'اختر مقطعًا وحدّد الجزء (من ثانية إلى 40 ثانية)، ثم عيّنه نغمة. التعيين يحتاج إذن تعديل إعدادات النظام؛ إن لم تمنحه يُحفظ الملف في مجلد النغمات كبديل صريح.';
+
+  @override
+  String get ringtonePickTrack => 'اختر مقطعًا';
+
+  @override
+  String get ringtoneSearchHint => 'ابحث في مكتبتك';
+
+  @override
+  String get ringtoneNoTracks => 'لا مقاطع في مكتبة الموسيقى بعد';
+
+  @override
+  String get ringtoneKindRingtone => 'نغمة رنين';
+
+  @override
+  String get ringtoneKindAlarm => 'منبّه';
+
+  @override
+  String get ringtoneKindNotification => 'إشعار';
+
+  @override
+  String get ringtoneNameLabel => 'اسم النغمة';
+
+  @override
+  String get ringtoneStart => 'البداية';
+
+  @override
+  String get ringtoneEnd => 'النهاية';
+
+  @override
+  String ringtoneSelectionLength(String seconds) {
+    return 'طول التحديد $seconds ثانية';
+  }
+
+  @override
+  String get ringtonePreview => 'سماع التحديد';
+
+  @override
+  String get ringtonePreviewStop => 'إيقاف السماع';
+
+  @override
+  String get ringtoneMake => 'اجعله نغمة';
+
+  @override
+  String get ringtoneBusy => 'جارٍ القصّ والتعيين…';
+
+  @override
+  String ringtoneSetDone(String name) {
+    return 'تم — عُيّنت «$name» افتراضية';
+  }
+
+  @override
+  String ringtoneSavedOnly(String name) {
+    return 'حُفظت «$name» في مجلد النغمات، ولم تُعيَّن افتراضية';
+  }
+
+  @override
+  String get ringtoneFailed => 'تعذّر صنع النغمة — لم يُحفظ شيء';
+
+  @override
+  String get ringtonePermissionTitle => 'إذن تعديل إعدادات النظام';
+
+  @override
+  String get ringtonePermissionBody =>
+      'لتعيين النغمة افتراضية يحتاج الثعلب إذن «تعديل إعدادات النظام» من شاشة نظام خاصة. إن لم تمنحه، تُحفظ النغمة في مجلدها وتختارها بنفسك من إعدادات الصوت.';
+
+  @override
+  String get ringtoneOpenSettings => 'فتح شاشة الإذن';
+
+  @override
+  String get ringtoneSaveOnlyInstead => 'حفظ في المجلد فقط';
+
+  @override
+  String get ringtoneShareFile => 'مشاركة ملف النغمة';
+
+  @override
+  String get ringtoneTooShort => 'التحديد أقصر من ثانية — وسّعه قليلًا';
+
+  @override
+  String get ringtoneTooLong =>
+      'التحديد أطول من 40 ثانية — أنظمة الرنين لا تقبل أطول من ذلك عادةً';
+
+  @override
+  String get ringtoneInvalidRange => 'تحديد غير صالح داخل هذا المقطع';
+
+  @override
+  String get ringtoneUnknownDuration =>
+      'مدة هذا المقطع غير معروفة، فلا يمكن قصّه بصدق';
+
+  @override
+  String get ringtoneHistoryTitle => 'نغمات صنعتها';
+
+  @override
+  String get ringtoneHistoryEmpty => 'لا نغمات مصنوعة بعد';
+
+  @override
+  String get ringtoneHistorySet => 'عُيّنت افتراضية';
+
+  @override
+  String get ringtoneHistorySaved => 'حُفظت في المجلد فقط';
+
+  @override
+  String ringtoneFromSource(String name) {
+    return 'من: $name';
+  }
+
+  @override
+  String get ringtoneMakeFromTrimmer => 'اجعله نغمة';
 }

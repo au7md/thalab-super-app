@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    ...GlobalMaterialLocalizations.delegates,
-  ];
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en')
+    Locale('en'),
   ];
 
   /// اسم التطبيق
@@ -5314,7 +5314,11 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{title}، {plays}، وقت الاستماع {time}، آخر استماعة {last}'**
   String musicStatsTrackSemantics(
-      String title, String plays, String time, String last);
+    String title,
+    String plays,
+    String time,
+    String last,
+  );
 
   /// No description provided for @musicStatsPlayTrack.
   ///
@@ -10510,8 +10514,14 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'{weekday} {day} {month}  •  {hijriDay} {hijriMonth} {hijriYear} هـ'**
-  String commonDateLine(String weekday, int day, String month, int hijriDay,
-      String hijriMonth, int hijriYear);
+  String commonDateLine(
+    String weekday,
+    int day,
+    String month,
+    int hijriDay,
+    String hijriMonth,
+    int hijriYear,
+  );
 
   /// No description provided for @commonErrorTitle.
   ///
@@ -11706,7 +11716,10 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{error}\n\nاتحقق من {verified} عنصر، وفشل {failed}.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.'**
   String vaultMigrationFailureBodyWithFailures(
-      String error, int verified, int failed);
+    String error,
+    int verified,
+    int failed,
+  );
 
   /// No description provided for @vaultMigrationSuccessTitle.
   ///
@@ -16986,8 +16999,14 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}'**
-  String textSummary(int words, int chars, int charsNoSpace, int sentences,
-      int paragraphs, String readTime);
+  String textSummary(
+    int words,
+    int chars,
+    int charsNoSpace,
+    int sentences,
+    int paragraphs,
+    String readTime,
+  );
 
   /// No description provided for @textInputLabel.
   ///
@@ -17132,17 +17151,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: {name} ({rank})\n⭐ المستوى: {level} ({xp} XP)\n🔥 سلسلة الالتزام: {streak} يوم متتالي\n⏱️ إجمالي التركيز: {focusMinutes} دقيقة ({sessions} جلسة)\n📖 الختمة المباركة: {khatmah} / 604 صفحة ({khatmahPct}%)\n🏆 الأوسمة المفتوحة: {unlocked} من {total}\n'**
   String profileShareCard(
-      String name,
-      String rank,
-      int level,
-      int xp,
-      int streak,
-      int focusMinutes,
-      int sessions,
-      int khatmah,
-      int khatmahPct,
-      int unlocked,
-      int total);
+    String name,
+    String rank,
+    int level,
+    int xp,
+    int streak,
+    int focusMinutes,
+    int sessions,
+    int khatmah,
+    int khatmahPct,
+    int unlocked,
+    int total,
+  );
 
   /// No description provided for @profileShareSubject.
   ///
@@ -17311,7 +17331,11 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{icon} {title}: {desc} {state}'**
   String profileBadgeSemantics(
-      String icon, String title, String desc, String state);
+    String icon,
+    String title,
+    String desc,
+    String state,
+  );
 
   /// No description provided for @profileBadgeUnlockedState.
   ///
@@ -18356,6 +18380,1139 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أضف أول محطة لترى مواقيتها وقبلتها'**
   String get travelNoStops;
+
+  /// No description provided for @moreToolDuaJournalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفتر دعائي'**
+  String get moreToolDuaJournalTitle;
+
+  /// No description provided for @moreToolDuaJournalSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدعية تكتبها بنفسك، ووسم «استُجيب»'**
+  String get moreToolDuaJournalSubtitle;
+
+  /// No description provided for @moreToolMedicationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدويتي'**
+  String get moreToolMedicationsTitle;
+
+  /// No description provided for @moreToolMedicationsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد أدوية وقياسات وتذكير بالجرعات'**
+  String get moreToolMedicationsSubtitle;
+
+  /// No description provided for @rafiqHomeTileDuaJournal.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفتر دعائي'**
+  String get rafiqHomeTileDuaJournal;
+
+  /// No description provided for @rafiqHomeDuaJournalOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعاء بلا وسم استجابة'**
+  String get rafiqHomeDuaJournalOpen;
+
+  /// No description provided for @rafiqHomeDuaJournalStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب أول دعاء'**
+  String get rafiqHomeDuaJournalStart;
+
+  /// No description provided for @duaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفتر دعائي'**
+  String get duaTitle;
+
+  /// No description provided for @duaSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدعية تكتبها بنفسك — نصّك أنت، لا محتوى جاهز من التطبيق.'**
+  String get duaSubtitle;
+
+  /// No description provided for @duaYours.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعاؤك'**
+  String get duaYours;
+
+  /// No description provided for @duaAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعاء جديد'**
+  String get duaAdd;
+
+  /// No description provided for @duaEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الدعاء'**
+  String get duaEdit;
+
+  /// No description provided for @duaEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفترك فارغ بعد'**
+  String get duaEmptyTitle;
+
+  /// No description provided for @duaEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب أول دعاء، واربطه بآية أو ذكر موثّق إن أحببت.'**
+  String get duaEmptySubtitle;
+
+  /// No description provided for @duaTextLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص دعائك'**
+  String get duaTextLabel;
+
+  /// No description provided for @duaTextHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتبه كما في قلبك…'**
+  String get duaTextHint;
+
+  /// No description provided for @duaInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب نص الدعاء أولًا.'**
+  String get duaInvalid;
+
+  /// No description provided for @duaSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ الدعاء في دفترك ✓'**
+  String get duaSaved;
+
+  /// No description provided for @duaDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف الدعاء'**
+  String get duaDeleted;
+
+  /// No description provided for @duaDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الدعاء'**
+  String get duaDelete;
+
+  /// No description provided for @duaDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا الدعاء نهائيًا من دفترك؟'**
+  String get duaDeleteConfirm;
+
+  /// No description provided for @duaAnswered.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُجيب'**
+  String get duaAnswered;
+
+  /// No description provided for @duaMarkAnswered.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسم «استُجيب»'**
+  String get duaMarkAnswered;
+
+  /// No description provided for @duaUnmarkAnswered.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء وسم الاستجابة'**
+  String get duaUnmarkAnswered;
+
+  /// No description provided for @duaAnsweredOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُجيب في {date}'**
+  String duaAnsweredOn(String date);
+
+  /// No description provided for @duaCreatedOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتبته في {date}'**
+  String duaCreatedOn(String date);
+
+  /// No description provided for @duaLinkedVerse.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتبط بـ{surah}، الآية {verse}'**
+  String duaLinkedVerse(String surah, int verse);
+
+  /// No description provided for @duaLinkedAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتبط بذكر: {reference} — {source}'**
+  String duaLinkedAdhkar(String reference, String source);
+
+  /// No description provided for @duaFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get duaFilterAll;
+
+  /// No description provided for @duaFilterOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا وسم'**
+  String get duaFilterOpen;
+
+  /// No description provided for @duaFilterAnswered.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُجيب'**
+  String get duaFilterAnswered;
+
+  /// No description provided for @duaFilterEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أدعية في هذا القسم بعد.'**
+  String get duaFilterEmpty;
+
+  /// No description provided for @duaLockTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل الدفتر ببصمة الجهاز'**
+  String get duaLockTitle;
+
+  /// No description provided for @duaLockSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يطلب بصمتك أو رمز جهازك قبل فتح الدفتر. بوابة فتح فقط، لا تشفير للنص المخزّن.'**
+  String get duaLockSubtitle;
+
+  /// No description provided for @duaLockUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهازك بلا بصمة أو رمز قفل مفعّل، فلا يمكن تفعيل القفل.'**
+  String get duaLockUnavailable;
+
+  /// No description provided for @duaLockedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفترك مقفل'**
+  String get duaLockedTitle;
+
+  /// No description provided for @duaLockedSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتحه ببصمتك أو رمز جهازك.'**
+  String get duaLockedSubtitle;
+
+  /// No description provided for @duaUnlock.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الدفتر'**
+  String get duaUnlock;
+
+  /// No description provided for @duaUnlockFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم التحقق — جرّب مرة أخرى.'**
+  String get duaUnlockFailed;
+
+  /// No description provided for @duaAuthReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح دفتر دعائك'**
+  String get duaAuthReason;
+
+  /// No description provided for @duaRemindTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير لطيف يومي'**
+  String get duaRemindTitle;
+
+  /// No description provided for @duaRemindOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطفأ'**
+  String get duaRemindOff;
+
+  /// No description provided for @duaRemindAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل يوم في {time} — نص الإشعار عام ولا يحمل أي دعاء.'**
+  String duaRemindAt(String time);
+
+  /// No description provided for @duaRemindPick.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر وقت التذكير'**
+  String get duaRemindPick;
+
+  /// No description provided for @duaBackupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدخال الدفتر في النسخة المشفّرة'**
+  String get duaBackupTitle;
+
+  /// No description provided for @duaBackupSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستبعد افتراضيًا. إن فعّلته، يدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.'**
+  String get duaBackupSubtitle;
+
+  /// No description provided for @duaPrivacyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدعيتك على هذا الجهاز فقط: لا حساب ولا رفع ولا نسخ سحابي. القفل بوابة فتح لا تشفير، فمن يمسك جهازك مفتوحًا يقرأ ما فيه.'**
+  String get duaPrivacyNote;
+
+  /// No description provided for @duaVerseAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادعُ بهذه الآية في دفتري'**
+  String get duaVerseAction;
+
+  /// No description provided for @duaAdhkarAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'اربط دعاءً بهذا الذكر'**
+  String get duaAdhkarAction;
+
+  /// No description provided for @notifDuaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفتر دعائك'**
+  String get notifDuaTitle;
+
+  /// No description provided for @notifDuaBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لحظة هادئة مع أدعيتك 🌿'**
+  String get notifDuaBody;
+
+  /// No description provided for @medTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدويتي'**
+  String get medTitle;
+
+  /// No description provided for @medSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد تكتبها بنفسك، وتأكيد بضغطة عند كل جرعة.'**
+  String get medSubtitle;
+
+  /// No description provided for @medDisclaimer.
+  ///
+  /// In ar, this message translates to:
+  /// **'التطبيق يذكّرك فقط بما كتبته: لا يقترح جرعات، ولا يعرف تفاعلات الأدوية، ولا يشخّص — لأي سؤال طبي اسأل طبيبك أو الصيدلي.'**
+  String get medDisclaimer;
+
+  /// No description provided for @medAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'دواء أو قياس جديد'**
+  String get medAdd;
+
+  /// No description provided for @medEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get medEdit;
+
+  /// No description provided for @medEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مواعيد بعد'**
+  String get medEmptyTitle;
+
+  /// No description provided for @medEmptySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف أول دواء أو قياس بمواعيده، وسيذكّرك التطبيق في وقتها.'**
+  String get medEmptySubtitle;
+
+  /// No description provided for @medNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم كما تكتبه'**
+  String get medNameLabel;
+
+  /// No description provided for @medNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: دواء الضغط'**
+  String get medNameHint;
+
+  /// No description provided for @medDoseNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظتك (اختيارية)'**
+  String get medDoseNoteLabel;
+
+  /// No description provided for @medDoseNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: بعد الأكل — تُعرض كما كتبتها'**
+  String get medDoseNoteHint;
+
+  /// No description provided for @medKindMedication.
+  ///
+  /// In ar, this message translates to:
+  /// **'دواء'**
+  String get medKindMedication;
+
+  /// No description provided for @medKindMeasurement.
+  ///
+  /// In ar, this message translates to:
+  /// **'قياس'**
+  String get medKindMeasurement;
+
+  /// No description provided for @medTimesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد اليوم'**
+  String get medTimesLabel;
+
+  /// No description provided for @medAddTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف وقتًا'**
+  String get medAddTime;
+
+  /// No description provided for @medRemoveTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف وقت {time}'**
+  String medRemoveTime(String time);
+
+  /// No description provided for @medRepeatLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكرار'**
+  String get medRepeatLabel;
+
+  /// No description provided for @medRepeatDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل يوم'**
+  String get medRepeatDaily;
+
+  /// No description provided for @medRepeatWeekdays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام محددة'**
+  String get medRepeatWeekdays;
+
+  /// No description provided for @medRepeatInterval.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل عدة أيام'**
+  String get medRepeatInterval;
+
+  /// No description provided for @medIntervalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل كم يوم؟ (من اليوم)'**
+  String get medIntervalLabel;
+
+  /// No description provided for @medInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الاسم وأضف وقتًا واحدًا على الأقل، وراجع التكرار.'**
+  String get medInvalid;
+
+  /// No description provided for @medSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ الموعد ✓'**
+  String get medSaved;
+
+  /// No description provided for @medDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف الموعد وسجل تأكيداته'**
+  String get medDeleted;
+
+  /// No description provided for @medDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الموعد'**
+  String get medDelete;
+
+  /// No description provided for @medDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا الموعد وسجل تأكيداته نهائيًا؟'**
+  String get medDeleteConfirm;
+
+  /// No description provided for @medTodayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرعات اليوم'**
+  String get medTodayTitle;
+
+  /// No description provided for @medNoDosesToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا جرعات مجدولة اليوم.'**
+  String get medNoDosesToday;
+
+  /// No description provided for @medTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخذته ✓'**
+  String get medTaken;
+
+  /// No description provided for @medSkipped.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطيته'**
+  String get medSkipped;
+
+  /// No description provided for @medMarkTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخذته'**
+  String get medMarkTaken;
+
+  /// No description provided for @medMarkSkipped.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطيت'**
+  String get medMarkSkipped;
+
+  /// No description provided for @medUndoMark.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع عن التأكيد'**
+  String get medUndoMark;
+
+  /// No description provided for @medDueAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'في {time}'**
+  String medDueAt(String time);
+
+  /// No description provided for @medOverdue.
+  ///
+  /// In ar, this message translates to:
+  /// **'فات وقتها بلا تأكيد'**
+  String get medOverdue;
+
+  /// No description provided for @medUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'قادمة'**
+  String get medUpcoming;
+
+  /// No description provided for @medPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف مؤقتًا'**
+  String get medPaused;
+
+  /// No description provided for @medPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get medPause;
+
+  /// No description provided for @medResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استئناف'**
+  String get medResume;
+
+  /// No description provided for @medAdherenceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ٧ أيام'**
+  String get medAdherenceTitle;
+
+  /// No description provided for @medAdherenceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجدولة {scheduled} — أُخذت {taken}، تُخطيت {skipped}، بلا تأكيد {unconfirmed}. أرقام لمراجعتك أنت، لا تقييم من التطبيق.'**
+  String medAdherenceBody(
+    int scheduled,
+    int taken,
+    int skipped,
+    int unconfirmed,
+  );
+
+  /// No description provided for @medBackupTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدخال الأدوية في النسخة المشفّرة'**
+  String get medBackupTitle;
+
+  /// No description provided for @medBackupSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات صحية مستبعدة افتراضيًا. إن فعّلته، تدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.'**
+  String get medBackupSubtitle;
+
+  /// No description provided for @medHideNameTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء الاسم من الإشعار'**
+  String get medHideNameTitle;
+
+  /// No description provided for @medHideNameSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار عام بلا اسم دواء، لمن لا يريد ظهوره على شاشة القفل.'**
+  String get medHideNameSubtitle;
+
+  /// No description provided for @medPrivacyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدويتك وسجل تأكيداتك على هذا الجهاز فقط: لا حساب ولا رفع ولا نسخ سحابي. التذكيرات تخضع لمفتاح الإشعارات العام وإذن المنبهات الدقيقة في جهازك.'**
+  String get medPrivacyNote;
+
+  /// No description provided for @notifMedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد {name}'**
+  String notifMedTitle(String name);
+
+  /// No description provided for @notifMedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرعتك كما كتبتها في «أدويتي» — أكّدها من التطبيق.'**
+  String get notifMedBody;
+
+  /// No description provided for @notifMedGenericTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد جرعتك'**
+  String get notifMedGenericTitle;
+
+  /// No description provided for @notifMedMissedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فات موعد {name}؟'**
+  String notifMedMissedTitle(String name);
+
+  /// No description provided for @notifMedMissedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرّت ساعة على موعدها بلا تأكيد — راجع «أدويتي».'**
+  String get notifMedMissedBody;
+
+  /// No description provided for @notifMedMissedGenericTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فات موعد جرعة؟'**
+  String get notifMedMissedGenericTitle;
+
+  /// No description provided for @notifChannelCareName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدويتي'**
+  String get notifChannelCareName;
+
+  /// No description provided for @notifChannelCareDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكيرات جرعات الأدوية والقياسات وتنبيه فواتها'**
+  String get notifChannelCareDesc;
+
+  /// No description provided for @moreToolPhotoStoriesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصصي'**
+  String get moreToolPhotoStoriesTitle;
+
+  /// No description provided for @moreToolPhotoStoriesSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض شرائح من صورك بموسيقى مكتبتك'**
+  String get moreToolPhotoStoriesSubtitle;
+
+  /// No description provided for @moreToolRingtoneMakerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صانع النغمات'**
+  String get moreToolRingtoneMakerTitle;
+
+  /// No description provided for @moreToolRingtoneMakerSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصّ مقطع واجعله نغمة رنين أو منبّه أو إشعار'**
+  String get moreToolRingtoneMakerSubtitle;
+
+  /// No description provided for @storiesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصصي'**
+  String get storiesTitle;
+
+  /// No description provided for @storiesEntrySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض شرائح من ألبوم أو وسم أو ذكرى بموسيقى من مكتبتك'**
+  String get storiesEntrySub;
+
+  /// No description provided for @storiesIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'القصة وصفة محفوظة (مصدر صور + مقطع + إيقاع) تُعرض داخل التطبيق. لا تصدير فيديو بعد — يمكنك مشاركة أي إطار كصورة.'**
+  String get storiesIntro;
+
+  /// No description provided for @storiesNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصة جديدة'**
+  String get storiesNew;
+
+  /// No description provided for @storiesEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا قصص بعد'**
+  String get storiesEmptyTitle;
+
+  /// No description provided for @storiesEmptySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اصنع أول قصة من ألبوم أو وسم أو ذكرى، واختر لها مقطعًا من مكتبتك.'**
+  String get storiesEmptySub;
+
+  /// No description provided for @storiesPermissionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحتاج إذن الصور'**
+  String get storiesPermissionTitle;
+
+  /// No description provided for @storiesPermissionSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصصي يعرض صورك من جهازك فقط، ولا يرفع شيئًا لأي مكان.'**
+  String get storiesPermissionSub;
+
+  /// No description provided for @storiesGrantPermission.
+  ///
+  /// In ar, this message translates to:
+  /// **'منح الإذن'**
+  String get storiesGrantPermission;
+
+  /// No description provided for @storiesSourceAlbum.
+  ///
+  /// In ar, this message translates to:
+  /// **'ألبوم'**
+  String get storiesSourceAlbum;
+
+  /// No description provided for @storiesSourceTag.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسم'**
+  String get storiesSourceTag;
+
+  /// No description provided for @storiesSourceMemory.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكرى اليوم'**
+  String get storiesSourceMemory;
+
+  /// No description provided for @storiesSourceFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'المفضلة'**
+  String get storiesSourceFavorites;
+
+  /// No description provided for @storiesPickSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مصدر الصور'**
+  String get storiesPickSource;
+
+  /// No description provided for @storiesNoAlbums.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا ألبومات صور على الجهاز بعد'**
+  String get storiesNoAlbums;
+
+  /// No description provided for @storiesNoTags.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا وسوم بعد — وسّم صورًا من المعرض أولًا'**
+  String get storiesNoTags;
+
+  /// No description provided for @storiesPickTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقطع الموسيقى'**
+  String get storiesPickTrack;
+
+  /// No description provided for @storiesNoTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا موسيقى'**
+  String get storiesNoTrack;
+
+  /// No description provided for @storiesNoTracks.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مقاطع في مكتبة الموسيقى بعد'**
+  String get storiesNoTracks;
+
+  /// No description provided for @storiesFromPlaylist.
+  ///
+  /// In ar, this message translates to:
+  /// **'من قائمة: {name}'**
+  String storiesFromPlaylist(String name);
+
+  /// No description provided for @storiesInterval.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل صورة {seconds} ثوانٍ'**
+  String storiesInterval(int seconds);
+
+  /// No description provided for @storiesShuffle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب مخلوط'**
+  String get storiesShuffle;
+
+  /// No description provided for @storiesNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم القصة'**
+  String get storiesNameLabel;
+
+  /// No description provided for @storiesSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ القصة'**
+  String get storiesSave;
+
+  /// No description provided for @storiesSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت القصة'**
+  String get storiesSaved;
+
+  /// No description provided for @storiesCapReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت لحد القصص المحفوظة — احذف قصة قديمة أولًا'**
+  String get storiesCapReached;
+
+  /// No description provided for @storiesDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف القصة؟'**
+  String get storiesDeleteTitle;
+
+  /// No description provided for @storiesDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحذف الوصفة فقط؛ صورك وموسيقاك لا تُمسّ.'**
+  String get storiesDeleteBody;
+
+  /// No description provided for @storiesDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذفت القصة'**
+  String get storiesDeleted;
+
+  /// No description provided for @storiesPlay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل القصة'**
+  String get storiesPlay;
+
+  /// No description provided for @storiesSourceMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصدر الصور «{name}» غير موجود على هذا الجهاز بعد'**
+  String storiesSourceMissing(String name);
+
+  /// No description provided for @storiesTrackMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقطع «{name}» غير موجود في مكتبة هذا الجهاز — ستُعرض القصة بلا موسيقى'**
+  String storiesTrackMissing(String name);
+
+  /// No description provided for @storiesNoPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا صور في هذا المصدر الآن'**
+  String get storiesNoPhotos;
+
+  /// No description provided for @storiesPhotosCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صورة'**
+  String storiesPhotosCount(int count);
+
+  /// No description provided for @storiesTruncated.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُعرض أول {count} صورة فقط في العرض الواحد'**
+  String storiesTruncated(int count);
+
+  /// No description provided for @storiesPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get storiesPause;
+
+  /// No description provided for @storiesResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استئناف العرض'**
+  String get storiesResume;
+
+  /// No description provided for @storiesNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة التالية'**
+  String get storiesNext;
+
+  /// No description provided for @storiesPrevious.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة السابقة'**
+  String get storiesPrevious;
+
+  /// No description provided for @storiesShareFrame.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة هذا الإطار كصورة'**
+  String get storiesShareFrame;
+
+  /// No description provided for @storiesShareFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت مشاركة الإطار'**
+  String get storiesShareFailed;
+
+  /// No description provided for @storiesSlideSemantic.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة {index} من {count}'**
+  String storiesSlideSemantic(int index, int count);
+
+  /// No description provided for @storiesNowPlaying.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُعزف الآن: {name}'**
+  String storiesNowPlaying(String name);
+
+  /// No description provided for @storiesMusicPausedOnExit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتوقف موسيقى القصة عند إغلاق العرض'**
+  String get storiesMusicPausedOnExit;
+
+  /// No description provided for @ringtoneTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صانع النغمات'**
+  String get ringtoneTitle;
+
+  /// No description provided for @ringtoneEntrySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصّ مقطع واجعله نغمة رنين أو منبّه أو إشعار'**
+  String get ringtoneEntrySub;
+
+  /// No description provided for @ringtoneIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مقطعًا وحدّد الجزء (من ثانية إلى 40 ثانية)، ثم عيّنه نغمة. التعيين يحتاج إذن تعديل إعدادات النظام؛ إن لم تمنحه يُحفظ الملف في مجلد النغمات كبديل صريح.'**
+  String get ringtoneIntro;
+
+  /// No description provided for @ringtonePickTrack.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مقطعًا'**
+  String get ringtonePickTrack;
+
+  /// No description provided for @ringtoneSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في مكتبتك'**
+  String get ringtoneSearchHint;
+
+  /// No description provided for @ringtoneNoTracks.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مقاطع في مكتبة الموسيقى بعد'**
+  String get ringtoneNoTracks;
+
+  /// No description provided for @ringtoneKindRingtone.
+  ///
+  /// In ar, this message translates to:
+  /// **'نغمة رنين'**
+  String get ringtoneKindRingtone;
+
+  /// No description provided for @ringtoneKindAlarm.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبّه'**
+  String get ringtoneKindAlarm;
+
+  /// No description provided for @ringtoneKindNotification.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار'**
+  String get ringtoneKindNotification;
+
+  /// No description provided for @ringtoneNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم النغمة'**
+  String get ringtoneNameLabel;
+
+  /// No description provided for @ringtoneStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'البداية'**
+  String get ringtoneStart;
+
+  /// No description provided for @ringtoneEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهاية'**
+  String get ringtoneEnd;
+
+  /// No description provided for @ringtoneSelectionLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'طول التحديد {seconds} ثانية'**
+  String ringtoneSelectionLength(String seconds);
+
+  /// No description provided for @ringtonePreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'سماع التحديد'**
+  String get ringtonePreview;
+
+  /// No description provided for @ringtonePreviewStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف السماع'**
+  String get ringtonePreviewStop;
+
+  /// No description provided for @ringtoneMake.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعله نغمة'**
+  String get ringtoneMake;
+
+  /// No description provided for @ringtoneBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ القصّ والتعيين…'**
+  String get ringtoneBusy;
+
+  /// No description provided for @ringtoneSetDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم — عُيّنت «{name}» افتراضية'**
+  String ringtoneSetDone(String name);
+
+  /// No description provided for @ringtoneSavedOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت «{name}» في مجلد النغمات، ولم تُعيَّن افتراضية'**
+  String ringtoneSavedOnly(String name);
+
+  /// No description provided for @ringtoneFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر صنع النغمة — لم يُحفظ شيء'**
+  String get ringtoneFailed;
+
+  /// No description provided for @ringtonePermissionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن تعديل إعدادات النظام'**
+  String get ringtonePermissionTitle;
+
+  /// No description provided for @ringtonePermissionBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لتعيين النغمة افتراضية يحتاج الثعلب إذن «تعديل إعدادات النظام» من شاشة نظام خاصة. إن لم تمنحه، تُحفظ النغمة في مجلدها وتختارها بنفسك من إعدادات الصوت.'**
+  String get ringtonePermissionBody;
+
+  /// No description provided for @ringtoneOpenSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح شاشة الإذن'**
+  String get ringtoneOpenSettings;
+
+  /// No description provided for @ringtoneSaveOnlyInstead.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ في المجلد فقط'**
+  String get ringtoneSaveOnlyInstead;
+
+  /// No description provided for @ringtoneShareFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة ملف النغمة'**
+  String get ringtoneShareFile;
+
+  /// No description provided for @ringtoneTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديد أقصر من ثانية — وسّعه قليلًا'**
+  String get ringtoneTooShort;
+
+  /// No description provided for @ringtoneTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديد أطول من 40 ثانية — أنظمة الرنين لا تقبل أطول من ذلك عادةً'**
+  String get ringtoneTooLong;
+
+  /// No description provided for @ringtoneInvalidRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد غير صالح داخل هذا المقطع'**
+  String get ringtoneInvalidRange;
+
+  /// No description provided for @ringtoneUnknownDuration.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة هذا المقطع غير معروفة، فلا يمكن قصّه بصدق'**
+  String get ringtoneUnknownDuration;
+
+  /// No description provided for @ringtoneHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نغمات صنعتها'**
+  String get ringtoneHistoryTitle;
+
+  /// No description provided for @ringtoneHistoryEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نغمات مصنوعة بعد'**
+  String get ringtoneHistoryEmpty;
+
+  /// No description provided for @ringtoneHistorySet.
+  ///
+  /// In ar, this message translates to:
+  /// **'عُيّنت افتراضية'**
+  String get ringtoneHistorySet;
+
+  /// No description provided for @ringtoneHistorySaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت في المجلد فقط'**
+  String get ringtoneHistorySaved;
+
+  /// No description provided for @ringtoneFromSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'من: {name}'**
+  String ringtoneFromSource(String name);
+
+  /// No description provided for @ringtoneMakeFromTrimmer.
+  ///
+  /// In ar, this message translates to:
+  /// **'اجعله نغمة'**
+  String get ringtoneMakeFromTrimmer;
 }
 
 class _AppLocalizationsDelegate
@@ -18385,8 +19542,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

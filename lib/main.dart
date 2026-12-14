@@ -47,6 +47,8 @@ import 'core/hijri_personal.dart';
 import 'features/rafiq/hijri_personal_screen.dart';
 import 'core/prayer_journal.dart';
 import 'features/rafiq/prayer_journal_screen.dart';
+import 'core/dua_journal.dart';
+import 'features/rafiq/dua_journal_screen.dart';
 import 'features/rafiq/travel_companion.dart';
 import 'features/rafiq/travel_companion_screen.dart';
 import 'features/search/global_search_screen.dart';

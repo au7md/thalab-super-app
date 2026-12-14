@@ -357,7 +357,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   showSelectedIcon: false,
                   style: SegmentedButton.styleFrom(
                     selectedBackgroundColor: _accent,
-                    selectedForegroundColor: Colors.white,
+                    selectedForegroundColor: ThalabTheme.onAccent,
                   ),
                   segments: [
                     ButtonSegment<bool>(
@@ -427,7 +427,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   showSelectedIcon: false,
                   style: SegmentedButton.styleFrom(
                     selectedBackgroundColor: _accent,
-                    selectedForegroundColor: Colors.white,
+                    selectedForegroundColor: ThalabTheme.onAccent,
                   ),
                   segments: [
                     ButtonSegment<String>(
@@ -682,8 +682,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                           backgroundColor: isCompleted
                               ? const Color(0xFF1B8A5A)
                               : _accent,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size(0, 46),
+                          foregroundColor: isCompleted
+                              ? Colors.white
+                              : ThalabTheme.onAccent,
+                          minimumSize: const Size(0, ThalabTouch.min),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18),
                           ),
@@ -1190,7 +1192,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       ),
     );
   }
-
 }
 
 // =========================================================================
@@ -1230,6 +1231,7 @@ class _QuranSearchMatch {
 
 const String _kRecentSearchesKey = 'quran_recent_searches';
 const int _kVerseResultsCap = 60;
+
 /// سور مقترحة بأرقامها؛ الاسم العربي يأتي من بيانات المصحف نفسها.
 const List<int> _kPopularSurahs = [1, 18, 36, 55, 67, 112, 108];
 
@@ -1610,7 +1612,11 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
 
   Widget _buildFilters(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final labels = [l10n.commonAll, l10n.mushafSurahsLabel, l10n.mushafVersesLabel];
+    final labels = [
+      l10n.commonAll,
+      l10n.mushafSurahsLabel,
+      l10n.mushafVersesLabel,
+    ];
     return Wrap(
       spacing: 8,
       children: [
@@ -1655,9 +1661,8 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
         onLongPress: () async {
           await Clipboard.setData(ClipboardData(text: m.verseText));
           if (!context.mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.mushafVerseCopied)),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l10n.mushafVerseCopied)));
         },
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
