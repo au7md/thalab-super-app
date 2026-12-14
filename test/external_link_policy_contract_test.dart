@@ -85,34 +85,24 @@ void main() {
     expect(qr, isNot(contains('openExternalUrl')));
   });
 
-  test('NOTICE يوثّق حقوق الأذان وPixabay بلا رخصة مخترعة', () {
+  test('NOTICE يوثّق الأذان المرخّص وPixabay غير الموثقة بصدق', () {
     final notice = File('NOTICE.md').readAsStringSync();
-    // الحالة الصادقة مكتوبة صراحة للطرفين.
-    expect(notice,
-        contains('تسجيلات الأذان — المصدر مذكور والرخصة غير موثّقة لكل ملف'));
+    expect(notice, contains('تسجيلات الأذان المرخّصة (مدمجة، بلا تنزيل)'));
     expect(notice, contains('أصوات الأجواء (Pixabay) — الحقوق غير موثّقة'));
-    // كل تسجيل وكل رابط بث مذكور بمعرّفه/رابطه الحرفي من الكود.
     for (final id in [
-      'haram',
-      'nour_maghribi',
-      'abdul_basit',
-      'mustafa_ismail',
-      'fajr_kuwait',
-      'mishary_afasy',
-      'nasser_qatami',
-      'fajr_egypt',
-      'hamad_daghreeri',
-      'hamza_majali',
+      'aaqib_azeez',
+      'beautiful_adhan',
+      'prophet_mosque',
+      'malmo_fajr',
     ]) {
       expect(notice, contains('`$id`'), reason: id);
     }
+    expect(notice, contains('CC0 1.0'));
+    expect(notice, contains('CC BY 3.0'));
     final pomodoro =
         File('lib/features/more/focus/pomodoro_screen.dart').readAsStringSync();
     for (final url in urlsIn(pomodoro)) {
       expect(notice, contains(url), reason: url);
     }
-    // لا ادعاء رخصة غير موثقة في المستودع.
-    expect(notice, isNot(contains('CC0')));
-    expect(notice, contains('لا يُدّعى'));
   });
 }

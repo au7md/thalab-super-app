@@ -1,90 +1,172 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pointycastle/export.dart';
 
 import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
 
-/// صوت أذان: المعرّف = اسم الملف، ومعه الحجم والبصمة للتحقق بعد التنزيل.
+/// صوت أذان مدمج مرخّص: المعرّف = اسم الملف في
+/// `assets/audio/adhan/<id>.mp3` (يُنسخ عند البناء إلى `res/raw`)،
+/// ومعه الحجم والبصمة وبيانات النسب التي تُغذّي شاشة التراخيص و
+/// NOTICE.md من مصدر واحد حتى لا يفترق الكود عن التوثيق.
 class AdhanSound {
   final String id;
   final int bytes;
   final String sha256;
 
-  const AdhanSound(this.id, this.bytes, this.sha256);
+  /// أذان فجر فقط (فيه «الصلاة خير من النوم»): لا يُعرض ولا يُشغَّل
+  /// لغير الفجر.
+  final bool fajrOnly;
+
+  /// صاحب التسجيل/المؤلف كما في صفحة المصدر.
+  final String author;
+
+  /// اسم الرخصة كما تحقّق منها في صفحة المصدر بتاريخ الحصول.
+  final String license;
+  final String licenseUrl;
+
+  /// صفحة مصدر الملف في ويكيميديا كومنز.
+  final String sourceUrl;
+
+  /// هل استُخرج الصوت من ملف فيديو (مالمو) فوق التحويل المعتاد؟
+  /// نص التعديلات نفسه موطّن في ARB ويُعرض في النسب (شرط بيانها
+  /// في CC BY، وتُذكر في CC0 صدقًا أيضًا).
+  final bool extractedFromVideo;
+
+  const AdhanSound(
+    this.id,
+    this.bytes,
+    this.sha256, {
+    this.fajrOnly = false,
+    required this.author,
+    required this.license,
+    required this.licenseUrl,
+    required this.sourceUrl,
+    this.extractedFromVideo = false,
+  });
 
   /// اسم الصوت/المؤذن بلغة الواجهة (مفاتيح adhanSound*Name في ARB).
   String nameFor(AppLocalizations l10n) => switch (id) {
-        'haram' => l10n.adhanSoundHaramName,
-        'nour_maghribi' => l10n.adhanSoundNourMaghribiName,
-        'abdul_basit' => l10n.adhanSoundAbdulBasitName,
-        'mustafa_ismail' => l10n.adhanSoundMustafaIsmailName,
-        'fajr_kuwait' => l10n.adhanSoundFajrKuwaitName,
-        'mishary_afasy' => l10n.adhanSoundMisharyAfasyName,
-        'nasser_qatami' => l10n.adhanSoundNasserQatamiName,
-        'fajr_egypt' => l10n.adhanSoundFajrEgyptName,
-        'hamad_daghreeri' => l10n.adhanSoundHamadDaghreeriName,
-        'hamza_majali' => l10n.adhanSoundHamzaMajaliName,
+        'aaqib_azeez' => l10n.adhanSoundAaqibAzeezName,
+        'beautiful_adhan' => l10n.adhanSoundBeautifulName,
+        'prophet_mosque' => l10n.adhanSoundProphetMosqueName,
+        'malmo_fajr' => l10n.adhanSoundMalmoFajrName,
         _ => id,
       };
 
   /// وصف قصير بلغة الواجهة (مفاتيح adhanSound*Note في ARB).
   String noteFor(AppLocalizations l10n) => switch (id) {
-        'haram' => l10n.adhanSoundHaramNote,
-        'nour_maghribi' => l10n.adhanSoundNourMaghribiNote,
-        'abdul_basit' => l10n.adhanSoundAbdulBasitNote,
-        'mustafa_ismail' => l10n.adhanSoundMustafaIsmailNote,
-        'fajr_kuwait' => l10n.adhanSoundFajrKuwaitNote,
-        'mishary_afasy' => l10n.adhanSoundMisharyAfasyNote,
-        'nasser_qatami' => l10n.adhanSoundNasserQatamiNote,
-        'fajr_egypt' => l10n.adhanSoundFajrEgyptNote,
-        'hamad_daghreeri' => l10n.adhanSoundHamadDaghreeriNote,
-        'hamza_majali' => l10n.adhanSoundHamzaMajaliNote,
+        'aaqib_azeez' => l10n.adhanSoundAaqibAzeezNote,
+        'beautiful_adhan' => l10n.adhanSoundBeautifulNote,
+        'prophet_mosque' => l10n.adhanSoundProphetMosqueNote,
+        'malmo_fajr' => l10n.adhanSoundMalmoFajrNote,
         _ => '',
       };
+
+  /// نص النسب الكامل لشاشة التراخيص، مولّد من بيانات الكتالوج نفسها.
+  String attributionText(AppLocalizations l10n) =>
+      '${l10n.licensesAdhanAuthorLabel}: $author\n'
+      '${l10n.licensesAdhanLicenseLabel}: $license\n$licenseUrl\n'
+      '${l10n.licensesAdhanSourceLabel}: $sourceUrl\n'
+      '${l10n.licensesAdhanChangesLabel}: '
+      '${extractedFromVideo ? l10n.licensesAdhanChangesExtracted : l10n.licensesAdhanChangesConverted}';
 }
 
-/// أصوات الأذان: واحد مدمج في التطبيق (يشتغل دايماً بدون نت)،
-/// والتسعة الباقية تُنزَّل عند الطلب من مستودع المشروع العام.
+/// أصوات الأذان المدمجة: أربعة تسجيلات مرخّصة موثقة (CC0 وCC BY 3.0
+/// من ويكيميديا كومنز، حُصل عليها وتُحقّق من رخصتها في 2026-12-14 —
+/// التفاصيل والبصمات الأصلية في NOTICE.md)، كلها داخل التطبيق وتعمل
+/// بلا شبكة وبلا تنزيل، ولا يمكن حذف أيٍّ منها.
 ///
-/// التنزيل بيتحقق من البصمة (SHA-256) ومن الحجم، وبيستكمل من آخر بايت
-/// لو النت قطع. الملف المدمج مينفعش يتحذف أبداً.
+/// التسجيلات العشرة السابقة (من مواقع إسلامية مثل IslamWeb، رخصة
+/// إعادة توزيعها غير موثقة) أُزيلت من الحزمة ومن مجلد التنزيل بقرار
+/// أحمد في 2026-12-14؛ اختيار قديم محفوظ يُهاجَر للافتراضي المرخّص
+/// مع إشعار مرة واحدة ([migrateLegacySelections])، وملفاتها المنزَّلة
+/// على الجهاز تُحذف، ولا يُمسّ صوت استورده المستخدم أبدًا.
 class AdhanSounds {
-  /// الصوت المدمج — أذان الحرم المكي، أصغر ملف مناسب (≈472 كيلوبايت).
-  static const String bundledId = 'haram';
+  /// الصوت الافتراضي — عاقب عزيز (CC0)، أذان عام مكتمل الألفاظ.
+  static const String bundledId = 'aaqib_azeez';
 
-  static const String _base =
-      'https://raw.githubusercontent.com/au7md/thalab-super-app/main/adhan_remote';
+  /// مفاتيح اختيار المؤذن لكل صلاة في SharedPreferences.
+  static const List<String> prayerKeys = [
+    'fajr',
+    'dhuhr',
+    'asr',
+    'maghrib',
+    'isha',
+  ];
+
+  /// معرّفات التسجيلات العشرة المزالة (IslamWeb وغيرها، بلا رخصة
+  /// إعادة توزيع موثقة). تبقى هنا للهجرة فقط، لا للتشغيل أبدًا.
+  static const Set<String> legacyIds = {
+    'haram',
+    'nour_maghribi',
+    'abdul_basit',
+    'mustafa_ismail',
+    'fajr_kuwait',
+    'mishary_afasy',
+    'nasser_qatami',
+    'fajr_egypt',
+    'hamad_daghreeri',
+    'hamza_majali',
+  };
+
+  /// علم إشعار الهجرة: يُضبط عند هجرة اختيار قديم ويُمسح بعد عرض
+  /// الإشعار مرة واحدة في مركز الإشعارات.
+  static const String migrationNoticeKey = 'adhan_licensed_migration_notice_v1';
 
   /// للاختبارات فقط: مجلد بديل بدل مجلد دعم التطبيق.
   static Directory? testDirOverride;
 
+  static const String _cc0Url =
+      'https://creativecommons.org/publicdomain/zero/1.0/';
+  static const String _ccBy3Url =
+      'https://creativecommons.org/licenses/by/3.0/';
+
   static const List<AdhanSound> all = [
-    AdhanSound('haram', 472589,
-        '36801fa91f55edf641c86fc5db8154c79177b043ba4efc290f78ff91ea94999e'),
-    AdhanSound('nour_maghribi', 370280,
-        '26b78496858579f904c4350c18315b9c4bf95b252875c7a2c0f40f8b5a151957'),
-    AdhanSound('abdul_basit', 465224,
-        '2f97e880c0a51a5eedfb7623bdff8507b0a55dba9e84f3792a56a2a989bb816c'),
-    AdhanSound('mustafa_ismail', 739896,
-        'd769f18083cb05c2a26183d0a8495d4ecd76f60da4fc7013aa71ff313da69992'),
-    AdhanSound('fajr_kuwait', 1567897,
-        'e025f8cf040e6490edc3aef1dc13b5883339b6b9481092b4bed00b7b54087d5a'),
-    AdhanSound('mishary_afasy', 1931082,
-        '7889fb396f7d29debf1258c4d522d43fe680c786a9d9f06d4542d22cebe58fb8'),
-    AdhanSound('nasser_qatami', 2117341,
-        '77c9e53d0ad753d61fd0122d211291892e826a64c139422dc274c968c860c3cc'),
-    AdhanSound('fajr_egypt', 2405983,
-        '64e952de75f623576ec0348724d2089412dfb396a0486047378e5f70773373d1'),
-    AdhanSound('hamad_daghreeri', 3078763,
-        '5b04d2330248fc265358f9c04f1097d09f57e7a394bbd5c50d795368fb02a7f1'),
-    AdhanSound('hamza_majali', 5652008,
-        '24a3f58012c60cfe681e801dc30701d36bca35bcbe57182776d015d309a00797'),
+    AdhanSound(
+      'aaqib_azeez',
+      1017449,
+      'f50414b72d7a099031a87cc02470c591dd9cffb318f9a70d5c3276b99f8b755d',
+      author: 'Aaqib Azeez (uploaded by Atcovi)',
+      license: 'CC0 1.0 Universal Public Domain Dedication',
+      licenseUrl: _cc0Url,
+      sourceUrl:
+          'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',
+    ),
+    AdhanSound(
+      'beautiful_adhan',
+      1843071,
+      '7225ca9e238a028bc73c513955d5d76c0417be42daf50ef113768c34b222d81d',
+      author: 'Adam-synagda',
+      license: 'CC0 1.0 Universal Public Domain Dedication',
+      licenseUrl: _cc0Url,
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg',
+    ),
+    AdhanSound(
+      'prophet_mosque',
+      2230890,
+      '01c5f0c8157a9fcccdce72ac65b31c6b9a1869580a0ace9384144260563c0a1c',
+      author: 'ejaz215',
+      license: 'Creative Commons Attribution 3.0 (CC BY 3.0)',
+      licenseUrl: _ccBy3Url,
+      sourceUrl:
+          'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg',
+    ),
+    AdhanSound(
+      'malmo_fajr',
+      2971652,
+      '45b6fa7061c5e8b961ff3eeaa57dc70fa35ff540c28fa5059fbcd8772a9e2ff9',
+      fajrOnly: true,
+      author: 'Islamic Center Malmö (muezzin: Besim Azemi)',
+      license: 'Creative Commons Attribution 3.0 (CC BY 3.0)',
+      licenseUrl: _ccBy3Url,
+      sourceUrl:
+          'https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm',
+      extractedFromVideo: true,
+    ),
   ];
 
   static AdhanSound? byId(String id) {
@@ -106,8 +188,9 @@ class AdhanSounds {
         id;
   }
 
-  /// المدمج جوه الـAPK: متاح دايماً ومينفعش يتحذف.
-  static bool isBundled(String id) => id == bundledId;
+  /// كل أصوات الكتالوج مدمجة في التطبيق (res/raw): متاحة دايماً
+  /// ومينفعش تتحذف، ولا تنزيل لها من الشبكة أصلًا.
+  static bool isBundled(String id) => byId(id) != null;
 
   static Future<Directory> _dir() async {
     final override = testDirOverride;
@@ -122,159 +205,94 @@ class AdhanSounds {
     if (UserAdhanSounds.isUserId(id)) {
       return UserAdhanSounds.pathIfExists(id);
     }
-    final dir = await _dir();
-    final f = File('${dir.path}/$id.mp3');
-    return await f.exists() ? f.path : null;
+    return null;
   }
 
+  /// هل الصوت متاح للتشغيل على هذا الجهاز الآن؟ المدمج دايماً،
+  /// والمستورد فقط لو بياناته وملفه موجودان فعلًا؛ أي معرّف آخر
+  /// (قديم مزال أو مجهول) غير متاح ويرجع للافتراضي.
   static Future<bool> isDownloaded(String id) async {
     if (isBundled(id)) return true;
     if (UserAdhanSounds.isUserId(id)) {
-      // متاح فقط لو بياناته وملفه موجودان فعلًا على هذا الجهاز؛
-      // اختيار مستورد من نسخة احتياطية بلا ملف يرجع للمدمج بصدق.
       await UserAdhanSounds.load();
       return UserAdhanSounds.cachedById(id) != null &&
           await UserAdhanSounds.pathIfExists(id) != null;
     }
-    final s = byId(id);
-    if (s == null) return false;
-    final dir = await _dir();
-    final f = File('${dir.path}/$id.mp3');
-    if (!await f.exists()) return false;
-    return await f.length() == s.bytes;
+    return false;
   }
 
+  /// كل الأصوات المتاحة على الجهاز: المدمجة الأربعة + المستوردة
+  /// الموجودة ملفاتها فعلًا.
   static Future<Set<String>> downloaded() async {
-    final out = <String>{bundledId};
-    for (final s in all) {
-      if (await isDownloaded(s.id)) out.add(s.id);
-    }
+    final out = <String>{for (final s in all) s.id};
     for (final u in await UserAdhanSounds.load()) {
       if (await UserAdhanSounds.pathIfExists(u.id) != null) out.add(u.id);
     }
     return out;
   }
 
-  /// المعرّف اللي هيتشغّل فعلاً: المطلوب لو متاح، وإلا المدمج.
+  /// المعرّف اللي هيتشغّل فعلاً: المطلوب لو متاح، وإلا الافتراضي.
   static Future<String> resolvedId(String id) async {
     if (await isDownloaded(id)) return id;
     return bundledId;
   }
 
-  /// بيحمّل الصوت من المستودع، ويستكمل لو النت قطع، ويتحقق من البصمة.
-  static Future<void> download(String id,
-      {void Function(double progress)? onProgress}) async {
+  /// مثل [resolvedId] مع حارس الفجر: صوت فجر فقط لا يُشغَّل لغير
+  /// الفجر (اختيار وصل من نسخة احتياطية قديمة مثلًا) فيرجع
+  /// للافتراضي العام بدل تشغيل «الصلاة خير من النوم» ظهرًا.
+  static Future<String> resolvedForPrayer(String id, String prayerKey) async {
     final s = byId(id);
-    if (s == null) {
-      throw ArgumentError(
-          lookupAppLocalizations(LocaleController.instance.locale.value)
-              .adhanSoundUnknown(id));
-    }
-    if (isBundled(id)) return;
-
-    final dir = await _dir();
-    await dir.create(recursive: true);
-    final part = File('${dir.path}/$id.part');
-    final target = File('${dir.path}/$id.mp3');
-
-    var have = await part.exists() ? await part.length() : 0;
-    if (have > s.bytes) {
-      await part.delete();
-      have = 0;
-    }
-    var attempt = 0;
-    while (have < s.bytes) {
-      attempt++;
-      try {
-        await _fetch(part, s, have, onProgress);
-        break;
-      } catch (e) {
-        have = await part.exists() ? await part.length() : 0;
-        // ثلاث محاولات كحد أقصى، وكل محاولة بتستكمل من آخر بايت اتكتب.
-        if (attempt >= 3 || have >= s.bytes) rethrow;
-      }
-    }
-
-    final length = await part.length();
-    if (length != s.bytes) {
-      throw FileSystemException(
-          lookupAppLocalizations(LocaleController.instance.locale.value)
-              .adhanDownloadSizeMismatch(length, s.bytes));
-    }
-    final digest = await _sha256OfFile(part);
-    if (digest != s.sha256) {
-      await part.delete();
-      throw FileSystemException(
-          lookupAppLocalizations(LocaleController.instance.locale.value)
-              .adhanDownloadChecksumMismatch);
-    }
-    if (await target.exists()) await target.delete();
-    await part.rename(target.path);
-    onProgress?.call(1);
+    if (s != null && s.fajrOnly && prayerKey != 'fajr') return bundledId;
+    return resolvedId(id);
   }
 
-  static Future<void> _fetch(File part, AdhanSound s, int have,
-      void Function(double)? onProgress) async {
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 20);
+  /// هجرة اختيارات المؤذن القديمة: أي صلاة اختيارها المحفوظ من
+  /// التسجيلات العشرة المزالة يتحوّل للافتراضي المرخّص، وملفاتها
+  /// المنزَّلة على الجهاز تُحذف، ويُضبط علم إشعار مرة واحدة يشرح
+  /// السبب (حقوق). اختيار «تنبيه النظام» والأصوات المرخّصة
+  /// والمستوردة من المستخدم لا تُمسّ أبدًا. يرجع عدد الصلوات
+  /// المهاجَرة؛ آمن للتكرار (ثاني مرة صفر بلا إشعار جديد).
+  static Future<int> migrateLegacySelections() async {
+    final prefs = await SharedPreferences.getInstance();
+    var migrated = 0;
+    for (final key in prayerKeys) {
+      final selected = prefs.getString('prayer_muezzin_$key');
+      if (selected != null && legacyIds.contains(selected)) {
+        await prefs.setString('prayer_muezzin_$key', bundledId);
+        migrated++;
+      }
+    }
+    if (migrated > 0) {
+      await prefs.setBool(migrationNoticeKey, true);
+    }
+    return migrated;
+  }
+
+  /// حذف ملفات التسجيلات المزالة المنزَّلة سابقًا على هذا الجهاز
+  /// (حقوق ومساحة)، حتى لو لم يكن أيٌّ منها مختارًا الآن. ملفات
+  /// المستخدم المستوردة (user_*) لا تُمسّ. منفصلة عن هجرة
+  /// الاختيار حتى لا يعلّق IO القرص تحميل الواجهة؛ تُستدعى معها
+  /// عند الجدولة، وبعدها بلا انتظار في مركز الإشعارات.
+  static Future<void> deleteLegacyFiles() async {
     try {
-      final req = await client.getUrl(Uri.parse('$_base/${s.id}.mp3'));
-      if (have > 0) req.headers.set(HttpHeaders.rangeHeader, 'bytes=$have-');
-      final res = await req.close();
-      if (res.statusCode != 200 && res.statusCode != 206) {
-        await res.drain<void>();
-        throw HttpException('HTTP ${res.statusCode}', uri: req.uri);
-      }
-      final append = res.statusCode == 206 && have > 0;
-      var received = append ? have : 0;
-      final sink =
-          part.openWrite(mode: append ? FileMode.append : FileMode.write);
-      try {
-        await for (final chunk in res) {
-          sink.add(chunk);
-          received += chunk.length;
-          final p = s.bytes == 0 ? 0.0 : received / s.bytes;
-          onProgress?.call(p.clamp(0.0, 1.0).toDouble());
+      final dir = await _dir();
+      if (await dir.exists()) {
+        for (final id in legacyIds) {
+          for (final ext in ['mp3', 'part']) {
+            final f = File('${dir.path}/$id.$ext');
+            if (await f.exists()) await f.delete();
+          }
         }
-        await sink.flush();
-      } finally {
-        await sink.close();
       }
-    } finally {
-      client.close(force: true);
+    } catch (_) {
+      // فشل الحذف لا يكسر الهجرة ولا الجدولة؛ الملفات اليتيمة لا
+      // تُعرض ولا تُشغَّل لأن معرّفاتها خارج الكتالوج أصلًا.
     }
   }
 
-  static Future<String> _sha256OfFile(File f) async {
-    final bytes = await f.readAsBytes();
-    final digest = SHA256Digest().process(Uint8List.fromList(bytes));
-    final sb = StringBuffer();
-    for (final b in digest) {
-      sb.write(b.toRadixString(16).padLeft(2, '0'));
-    }
-    return sb.toString();
-  }
-
-  /// حذف صوت منزَّل. المدمج مينفعش يتحذف.
-  static Future<void> deleteDownload(String id) async {
-    if (isBundled(id)) return;
-    final dir = await _dir();
-    final f = File('${dir.path}/$id.mp3');
-    if (await f.exists()) await f.delete();
-    final part = File('${dir.path}/$id.part');
-    if (await part.exists()) await part.delete();
-  }
-
-  /// حجم كل أصوات الأذان على الجهاز (بايت): المنزَّلة عند الطلب
-  /// زائد المستوردة من المستخدم بحجم ملفاتها الفعلي.
-  static Future<int> downloadedBytes() async {
-    var total = 0;
-    for (final s in all) {
-      if (isBundled(s.id)) continue;
-      if (await isDownloaded(s.id)) total += s.bytes;
-    }
-    return total + await UserAdhanSounds.totalBytes();
-  }
+  /// حجم أصوات الأذان على الجهاز (بايت): المستوردة من المستخدم
+  /// فقط، فالمدمجة داخل التطبيق ولا تُحسب من مساحة الجهاز.
+  static Future<int> downloadedBytes() => UserAdhanSounds.totalBytes();
 }
 
 /// سبب رفض استيراد صوت أذان من المستخدم؛ الواجهة تترجمه من ARB.
@@ -318,20 +336,20 @@ class UserAdhanSound {
   });
 
   UserAdhanSound copyWith({String? name, int? bytes}) => UserAdhanSound(
-    id: id,
-    name: name ?? this.name,
-    ext: ext,
-    bytes: bytes ?? this.bytes,
-    addedMs: addedMs,
-  );
+        id: id,
+        name: name ?? this.name,
+        ext: ext,
+        bytes: bytes ?? this.bytes,
+        addedMs: addedMs,
+      );
 
   Map<String, Object> toJson() => {
-    'id': id,
-    'name': name,
-    'ext': ext,
-    'bytes': bytes,
-    'addedMs': addedMs,
-  };
+        'id': id,
+        'name': name,
+        'ext': ext,
+        'bytes': bytes,
+        'addedMs': addedMs,
+      };
 
   static UserAdhanSound? fromJson(Object? raw) {
     if (raw is! Map) return null;

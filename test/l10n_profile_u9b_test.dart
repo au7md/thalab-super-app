@@ -14,19 +14,22 @@ void main() {
     expect(ar.profileTitle, 'الملف الشخصي والهوية');
     expect(ar.licensesQuranTextTitle, 'نص القرآن الكريم');
     expect(ar.licensesQuranTextBody, contains('لا توثّق مصدر'));
-    expect(ar.licensesAdhanBody, contains('غير موثّقة'));
+    expect(ar.licensesAdhanBody, contains('مرخّصة وموثقة'));
+    expect(ar.licensesAdhanBody, contains('CC BY 3.0'));
     expect(ar.backupTitle, 'النسخ الاحتياطي');
     expect(ar.backupIncludes, contains('لا يشمل الخزنة'));
     expect(ar.backupRestoreBody('العادات: 3'),
         'ستُستبدل بياناتك الحالية بالنسخة:\nالعادات: 3\n\nلا يمكن التراجع.');
-    final card = ar.profileShareCard('أحمد', 'ثعلب', 5, 100, 7, 90, 3, 100, 17, 2, 10);
+    final card =
+        ar.profileShareCard('أحمد', 'ثعلب', 5, 100, 7, 90, 3, 100, 17, 2, 10);
     expect(card, contains('بطاقة إنجازي في تطبيق الثعلب'));
     expect(card, contains('سلسلة الالتزام: 7 يوم متتالي'));
   });
 
   test('الإنجليزية بلا عربية مع بقاء الإسناد الصادق', () {
     expect(en.licensesQuranTextBody, contains('does not document'));
-    expect(en.licensesAdhanBody, contains('undocumented'));
+    expect(en.licensesAdhanBody, contains('licensed and documented'));
+    expect(en.licensesAdhanBody, contains('CC0 1.0'));
     expect(en.licensesMushafImagesBody, contains('CC BY 4.0'));
     for (final text in [
       en.profileTitle,

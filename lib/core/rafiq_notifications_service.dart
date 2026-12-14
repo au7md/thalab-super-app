@@ -148,10 +148,6 @@ class MuezzinOption {
   String descriptionFor(AppLocalizations l10n) {
     if (noteOverride != null) return noteOverride!;
     if (id == 'default') return l10n.notifMuezzinDefaultNote;
-    if (id == 'haram' && !fajrVariant) {
-      return l10n.notifMuezzinHaramGeneralNote;
-    }
-    if (id == 'fajr_kuwait') return l10n.notifMuezzinFajrKuwaitNote;
     return AdhanSounds.byId(id)?.noteFor(l10n) ?? '';
   }
 }
@@ -254,22 +250,22 @@ class RafiqNotificationsService {
   /// طابور لمنع تداخل عمليات المزامنة (cancelAll + schedule) المتزامنة.
   Future<void> _queue = Future<void>.value();
 
+  /// خيارات الفجر: المدمجة المرخّصة الأربعة (منها أذان فجر مالمو
+  /// الخاص بالفجر) + تنبيه النظام. أصوات المستخدم تُضاف في الواجهة.
   static const List<MuezzinOption> fajrMuezzins = [
-    MuezzinOption('haram', fajrVariant: true),
-    MuezzinOption('fajr_egypt', fajrVariant: true),
-    MuezzinOption('fajr_kuwait', fajrVariant: true),
+    MuezzinOption('aaqib_azeez', fajrVariant: true),
+    MuezzinOption('malmo_fajr', fajrVariant: true),
+    MuezzinOption('beautiful_adhan', fajrVariant: true),
+    MuezzinOption('prophet_mosque', fajrVariant: true),
     MuezzinOption('default', fajrVariant: true),
   ];
 
+  /// خيارات باقي الصلوات: العامة فقط — أذان فجر مالمو لا يظهر هنا
+  /// لأنه فيه «الصلاة خير من النوم».
   static const List<MuezzinOption> generalMuezzins = [
-    MuezzinOption('mishary_afasy'),
-    MuezzinOption('nasser_qatami'),
-    MuezzinOption('haram'),
-    MuezzinOption('abdul_basit'),
-    MuezzinOption('mustafa_ismail'),
-    MuezzinOption('hamad_daghreeri'),
-    MuezzinOption('hamza_majali'),
-    MuezzinOption('nour_maghribi'),
+    MuezzinOption('aaqib_azeez'),
+    MuezzinOption('beautiful_adhan'),
+    MuezzinOption('prophet_mosque'),
     MuezzinOption('default'),
   ];
 
@@ -521,7 +517,7 @@ class RafiqNotificationsService {
         prefs.getString('prayer_muezzin_dhuhr') ??
         AdhanSounds.bundledId;
     await UserAdhanSounds.load(force: true);
-    final muezzin = await AdhanSounds.resolvedId(selected);
+    final muezzin = await AdhanSounds.resolvedForPrayer(selected, 'dhuhr');
     final follow = prefs.getBool('adhan_follow_ringer') ?? true;
     try {
       await _adhanChannel.invokeMethod('scheduleTest', {
@@ -649,6 +645,10 @@ class RafiqNotificationsService {
     await _plugin.cancelAll();
     await _nativeCancelAll();
 
+    // هجرة اختيارات التسجيلات القديمة المزالة للافتراضي المرخّص قبل
+    // قراءة أي اختيار، حتى لا تُجدوَل صلاة بصوت أُزيل لحقوقه.
+    await AdhanSounds.migrateLegacySelections();
+    await AdhanSounds.deleteLegacyFiles();
     final prefs = await SharedPreferences.getInstance();
     if (!(prefs.getBool('notif_master_enabled') ?? true)) return;
 
@@ -692,13 +692,13 @@ class RafiqNotificationsService {
         final afterMins = prefs.getInt('prayer_notif_${key}_after') ??
             (key == 'fajr' ? 20 : 15);
 
-        // الافتراضي هو الصوت المدمج، فأي صوت تاني محتاج تنزيل الأول.
+        // الافتراضي هو الصوت المدمج المرخّص.
         const defaultMuezzin = AdhanSounds.bundledId;
         final muezzinId =
             prefs.getString('prayer_muezzin_$key') ?? defaultMuezzin;
         // لو الصوت المختار مش متاح على الجهاز، الأذان بيتشغّل بالمدمج — والاسم
         // في نص الإشعار بيتبع اللي هيتشغّل فعلاً.
-        final playId = await AdhanSounds.resolvedId(muezzinId);
+        final playId = await AdhanSounds.resolvedForPrayer(muezzinId, key);
         final muezzinName = muezzinId == 'default'
             ? _l10n.notifMuezzinDefaultName
             : AdhanSounds.nameOf(playId);

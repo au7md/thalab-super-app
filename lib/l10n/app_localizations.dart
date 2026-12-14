@@ -680,7 +680,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMuezzinSub.
   ///
   /// In ar, this message translates to:
-  /// **'اختيار المؤذن ومستوى الصوت وتنزيل التسجيلات — في مركز الإشعارات'**
+  /// **'اختيار المؤذن ومستوى الصوت واستيراد صوتك — في مركز الإشعارات'**
   String get settingsMuezzinSub;
 
   /// No description provided for @settingsReminderTimesTitle.
@@ -4340,13 +4340,13 @@ abstract class AppLocalizations {
   /// No description provided for @notifSoundsSection.
   ///
   /// In ar, this message translates to:
-  /// **'أصوات الأذان (تنزيل عند الطلب)'**
+  /// **'أصوات الأذان (مدمجة ومرخّصة)'**
   String get notifSoundsSection;
 
   /// No description provided for @notifSoundsIntro.
   ///
   /// In ar, this message translates to:
-  /// **'أذان واحد مدمج جوه التطبيق بيشتغل دايماً بدون إنترنت. التسعة الباقيين بينزلوا لما تختارهم، والتنزيل بيتحقق من الملف وبيستكمل لو النت قطع. المدمج مايتحذفش أبداً.'**
+  /// **'أربعة تسجيلات أذان مرخّصة موثقة مدمجة جوه التطبيق، بتشتغل دايماً بدون إنترنت وبدون تنزيل، ومابتتحذفش. أذان فجر مالمو للفجر فقط. تقدر كمان تستورد صوتك الخاص من جهازك تحت.'**
   String get notifSoundsIntro;
 
   /// No description provided for @notifSoundBundledNote.
@@ -4354,24 +4354,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مدمج — يعمل دايماً بدون إنترنت'**
   String get notifSoundBundledNote;
-
-  /// No description provided for @notifSoundDownloading.
-  ///
-  /// In ar, this message translates to:
-  /// **'بينزل… {percent}%'**
-  String notifSoundDownloading(String percent);
-
-  /// No description provided for @notifSoundOnDevice.
-  ///
-  /// In ar, this message translates to:
-  /// **'متاح على الجهاز • {size} م.ب'**
-  String notifSoundOnDevice(String size);
-
-  /// No description provided for @notifSoundDownloadSize.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنزيل • {size} م.ب'**
-  String notifSoundDownloadSize(String size);
 
   /// No description provided for @notifSoundInApp.
   ///
@@ -4384,24 +4366,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذف {name} من الجهاز'**
   String notifSoundDeleteTooltip(String name);
-
-  /// No description provided for @notifSoundDownloadTooltip.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنزيل {name}'**
-  String notifSoundDownloadTooltip(String name);
-
-  /// No description provided for @notifSoundDownloaded.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم تنزيل {name}'**
-  String notifSoundDownloaded(String name);
-
-  /// No description provided for @notifSoundDownloadFailed.
-  ///
-  /// In ar, this message translates to:
-  /// **'التنزيل ماكملش — اتأكد من النت وجرّب تاني'**
-  String get notifSoundDownloadFailed;
 
   /// No description provided for @notifSoundDeleted.
   ///
@@ -4508,7 +4472,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifUserSoundDeleteBody.
   ///
   /// In ar, this message translates to:
-  /// **'سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع لأذان الحرم المدمج.'**
+  /// **'سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع للصوت الافتراضي المدمج.'**
   String get notifUserSoundDeleteBody;
 
   /// No description provided for @notifUserSoundErrUnsupported.
@@ -4655,16 +4619,10 @@ abstract class AppLocalizations {
   /// **'الصوت متاح على الجهاز'**
   String get notifSoundReady;
 
-  /// No description provided for @notifSoundDownloadingFallback.
-  ///
-  /// In ar, this message translates to:
-  /// **'بينزل… لحد ما يخلص هيشتغل أذان الحرم المدمج'**
-  String get notifSoundDownloadingFallback;
-
   /// No description provided for @notifSoundNotDownloaded.
   ///
   /// In ar, this message translates to:
-  /// **'الصوت مش محمّل — هيتنزّل لما تختاره، والمدمج بيشتغل لحد ما يخلص'**
+  /// **'الصوت مش متاح على الجهاز — هيشتغل الافتراضي المدمج لحد ما تستورده من جديد'**
   String get notifSoundNotDownloaded;
 
   /// No description provided for @notifPreviewListen.
@@ -4682,7 +4640,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifPreviewFallback.
   ///
   /// In ar, this message translates to:
-  /// **'المعاينة دلوقتي بصوت الحرم المدمج لحد ما الصوت المختار ينزل'**
+  /// **'المعاينة دلوقتي بالصوت الافتراضي المدمج لأن الصوت المختار مش متاح على الجهاز'**
   String get notifPreviewFallback;
 
   /// No description provided for @notifRemindersIndependentNote.
@@ -10709,144 +10667,6 @@ abstract class AppLocalizations {
   /// **'رسالة إلى المستقبل'**
   String get hubFutureMessageTitle;
 
-  /// No description provided for @adhanSoundHaramName.
-  ///
-  /// In ar, this message translates to:
-  /// **'أذان الحرم المكي'**
-  String get adhanSoundHaramName;
-
-  /// No description provided for @adhanSoundHaramNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'مدمج في التطبيق — يعمل بدون إنترنت'**
-  String get adhanSoundHaramNote;
-
-  /// No description provided for @adhanSoundNourMaghribiName.
-  ///
-  /// In ar, this message translates to:
-  /// **'الشيخ نور الدين المغربي'**
-  String get adhanSoundNourMaghribiName;
-
-  /// No description provided for @adhanSoundNourMaghribiNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'أداء مغربي متميز'**
-  String get adhanSoundNourMaghribiNote;
-
-  /// No description provided for @adhanSoundAbdulBasitName.
-  ///
-  /// In ar, this message translates to:
-  /// **'الشيخ عبد الباسط عبد الصمد'**
-  String get adhanSoundAbdulBasitName;
-
-  /// No description provided for @adhanSoundAbdulBasitNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأذان الكلاسيكي الأصيل'**
-  String get adhanSoundAbdulBasitNote;
-
-  /// No description provided for @adhanSoundMustafaIsmailName.
-  ///
-  /// In ar, this message translates to:
-  /// **'الشيخ مصطفى إسماعيل'**
-  String get adhanSoundMustafaIsmailName;
-
-  /// No description provided for @adhanSoundMustafaIsmailNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'مقامات مصرية عريقة'**
-  String get adhanSoundMustafaIsmailNote;
-
-  /// No description provided for @adhanSoundFajrKuwaitName.
-  ///
-  /// In ar, this message translates to:
-  /// **'أذان الفجر — الكويت'**
-  String get adhanSoundFajrKuwaitName;
-
-  /// No description provided for @adhanSoundFajrKuwaitNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'نبرة الفجر الكويتية الهادئة'**
-  String get adhanSoundFajrKuwaitNote;
-
-  /// No description provided for @adhanSoundMisharyAfasyName.
-  ///
-  /// In ar, this message translates to:
-  /// **'الشيخ مشاري العفاسي'**
-  String get adhanSoundMisharyAfasyName;
-
-  /// No description provided for @adhanSoundMisharyAfasyNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'أذان هادئ وعذب'**
-  String get adhanSoundMisharyAfasyNote;
-
-  /// No description provided for @adhanSoundNasserQatamiName.
-  ///
-  /// In ar, this message translates to:
-  /// **'الشيخ ناصر القطامي'**
-  String get adhanSoundNasserQatamiName;
-
-  /// No description provided for @adhanSoundNasserQatamiNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'نبرة خاشعة ومميزة'**
-  String get adhanSoundNasserQatamiNote;
-
-  /// No description provided for @adhanSoundFajrEgyptName.
-  ///
-  /// In ar, this message translates to:
-  /// **'أذان الفجر — مصر'**
-  String get adhanSoundFajrEgyptName;
-
-  /// No description provided for @adhanSoundFajrEgyptNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'نبرة الفجر المصرية الأصيلة'**
-  String get adhanSoundFajrEgyptNote;
-
-  /// No description provided for @adhanSoundHamadDaghreeriName.
-  ///
-  /// In ar, this message translates to:
-  /// **'الشيخ حمد الدغريري'**
-  String get adhanSoundHamadDaghreeriName;
-
-  /// No description provided for @adhanSoundHamadDaghreeriNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'أداء ندي ومؤثر'**
-  String get adhanSoundHamadDaghreeriNote;
-
-  /// No description provided for @adhanSoundHamzaMajaliName.
-  ///
-  /// In ar, this message translates to:
-  /// **'الشيخ حمزة المجالي'**
-  String get adhanSoundHamzaMajaliName;
-
-  /// No description provided for @adhanSoundHamzaMajaliNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'صوت جهوري خاشع'**
-  String get adhanSoundHamzaMajaliNote;
-
-  /// No description provided for @adhanSoundUnknown.
-  ///
-  /// In ar, this message translates to:
-  /// **'صوت غير معروف: {id}'**
-  String adhanSoundUnknown(String id);
-
-  /// No description provided for @adhanDownloadSizeMismatch.
-  ///
-  /// In ar, this message translates to:
-  /// **'حجم الملف غير مطابق بعد التنزيل ({actual} ≠ {expected})'**
-  String adhanDownloadSizeMismatch(int actual, int expected);
-
-  /// No description provided for @adhanDownloadChecksumMismatch.
-  ///
-  /// In ar, this message translates to:
-  /// **'بصمة الملف غير مطابقة — اتمسح ونزّله تاني'**
-  String get adhanDownloadChecksumMismatch;
-
   /// No description provided for @moreCategoryGis.
   ///
   /// In ar, this message translates to:
@@ -14589,18 +14409,6 @@ abstract class AppLocalizations {
   /// **'نغمة إشعار قياسية'**
   String get notifMuezzinDefaultNote;
 
-  /// No description provided for @notifMuezzinHaramGeneralNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'روحانية المسجد الحرام'**
-  String get notifMuezzinHaramGeneralNote;
-
-  /// No description provided for @notifMuezzinFajrKuwaitNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'أذان الفجر الكويتي الهادئ'**
-  String get notifMuezzinFajrKuwaitNote;
-
   /// No description provided for @notifHijriTasuaaAshura.
   ///
   /// In ar, this message translates to:
@@ -17457,6 +17265,108 @@ abstract class AppLocalizations {
   /// **'حقوق الرسم لمجمع الملك فهد، ومساهمة quran.ws مرخّصة برخصة المشاع الإبداعي CC BY 4.0 (نسب المصنّف 4.0 دولي).\nنص الرخصة: https://creativecommons.org/licenses/by/4.0/\nتفاصيل الإسناد في ملف NOTICE بمستودع thalab-legal.'**
   String get licensesMushafImagesBody;
 
+  /// No description provided for @adhanSoundAaqibAzeezName.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاقب عزيز'**
+  String get adhanSoundAaqibAzeezName;
+
+  /// No description provided for @adhanSoundAaqibAzeezNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان الافتراضي — CC0'**
+  String get adhanSoundAaqibAzeezNote;
+
+  /// No description provided for @adhanSoundBeautifulName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان جميل — آدم سيناغدا'**
+  String get adhanSoundBeautifulName;
+
+  /// No description provided for @adhanSoundBeautifulNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل مرخّص CC0'**
+  String get adhanSoundBeautifulNote;
+
+  /// No description provided for @adhanSoundProphetMosqueName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان المسجد النبوي — المدينة'**
+  String get adhanSoundProphetMosqueName;
+
+  /// No description provided for @adhanSoundProphetMosqueNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل ejaz215 — CC BY 3.0'**
+  String get adhanSoundProphetMosqueNote;
+
+  /// No description provided for @adhanSoundMalmoFajrName.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان فجر عيد الفطر — بسيم عزيمي (مالمو)'**
+  String get adhanSoundMalmoFajrName;
+
+  /// No description provided for @adhanSoundMalmoFajrNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'للفجر فقط — CC BY 3.0'**
+  String get adhanSoundMalmoFajrNote;
+
+  /// No description provided for @licensesAdhanAuthorLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤلف/المسجّل'**
+  String get licensesAdhanAuthorLabel;
+
+  /// No description provided for @licensesAdhanLicenseLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرخصة'**
+  String get licensesAdhanLicenseLabel;
+
+  /// No description provided for @licensesAdhanSourceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصدر'**
+  String get licensesAdhanSourceLabel;
+
+  /// No description provided for @licensesAdhanChangesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'التعديلات'**
+  String get licensesAdhanChangesLabel;
+
+  /// No description provided for @licensesAdhanChangesConverted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل الصيغة إلى MP3، قصّ صمت الطرفين، تطبيع مستوى الصوت'**
+  String get licensesAdhanChangesConverted;
+
+  /// No description provided for @licensesAdhanChangesExtracted.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخراج الصوت من الفيديو، تحويل الصيغة إلى MP3، قصّ صمت الطرفين، تطبيع مستوى الصوت'**
+  String get licensesAdhanChangesExtracted;
+
+  /// No description provided for @adhanMigrationNoticeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّرت أصوات الأذان'**
+  String get adhanMigrationNoticeTitle;
+
+  /// No description provided for @adhanMigrationNoticeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'احترامًا لحقوق أصحاب التسجيلات، أزلنا أصوات الأذان القديمة اللي ماكانتش رخصتها موثقة، وحوّلنا اختيارك للصوت الافتراضي المرخّص الجديد. دلوقتي فيه أربعة تسجيلات مرخّصة مدمجة بتشتغل بدون إنترنت، وتقدر تختار منها أو تستورد صوتك الخاص من مركز الإشعارات. صوتك المستورد بنفسك ماتمسّش.'**
+  String get adhanMigrationNoticeBody;
+
+  /// No description provided for @adhanMigrationNoticeOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get adhanMigrationNoticeOk;
+
   /// No description provided for @licensesAdhanTitle.
   ///
   /// In ar, this message translates to:
@@ -17466,7 +17376,7 @@ abstract class AppLocalizations {
   /// No description provided for @licensesAdhanBody.
   ///
   /// In ar, this message translates to:
-  /// **'تسجيلات الأذان بأصوات: أذان الحرم المكي (مدمج في التطبيق)، والشيخ نور الدين المغربي، والشيخ عبد الباسط عبد الصمد، والشيخ مصطفى إسماعيل، وأذان الفجر — الكويت، والشيخ مشاري العفاسي، والشيخ ناصر القطامي، وأذان الفجر — مصر، والشيخ حمد الدغريري، والشيخ حمزة المجالي. التسجيلات غير المدمجة تُنزَّل عند الطلب من مستودع المشروع.\nحقوق هذه التسجيلات غير موثّقة في مستودع المشروع: لا نص رخصة ولا إذن موثّق، وحقوق الصور المضمّنة داخل بعض ملفاتها غير موثّقة كذلك، والتفاصيل في ملف NOTICE.md بالمستودع.\nالمصدر كما صرّح به صاحب المشروع في 2026-12-13: مواقع إسلامية مثل IslamWeb — لا إذن مدّعى بإعادة النشر. الصوت الذي تستورده بنفسك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية.'**
+  /// **'تسجيلات الأذان الأربعة المدمجة مرخّصة وموثقة من ويكيميديا كومنز (حُصل عليها وتُحقّق من رخصتها في 2026-12-14): عاقب عزيز (CC0 1.0)، وأذان جميل لآدم سيناغدا (CC0 1.0)، وأذان المسجد النبوي بتسجيل ejaz215 (CC BY 3.0)، وأذان فجر عيد الفطر لبسيم عزيمي من المركز الإسلامي بمالمو (CC BY 3.0، للفجر فقط). نسب كل تسجيل ورابط مصدره وتعديلاته في إدخاله الخاص أسفل، والتفاصيل الكاملة بالبصمات في ملف NOTICE.md بالمستودع.\nالتسجيلات السابقة غير موثقة الحقوق أُزيلت من التطبيق احترامًا لحقوق أصحابها، واختيارك القديم إن وجد اتحوّل للافتراضي المرخّص. الصوت الذي تستورده بنفسك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية.'**
   String get licensesAdhanBody;
 
   /// No description provided for @licensesAmbienceTitle.

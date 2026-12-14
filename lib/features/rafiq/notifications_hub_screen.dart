@@ -76,9 +76,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   String? _previewing;
   int _volumePct = 100;
 
-  /// الأصوات المتاحة على الجهاز، والتقدم لكل صوت بينزل دلوقتي.
-  Set<String> _downloaded = {AdhanSounds.bundledId};
-  final Map<String, double> _downloading = {};
+  /// الأصوات المتاحة على الجهاز: المدمجة المرخّصة كلها دايمًا،
+  /// زائد المستوردة الموجودة ملفاتها.
+  Set<String> _downloaded = {for (final s in AdhanSounds.all) s.id};
+  bool _migrationNoticeShown = false;
 
   /// أصوات الأذان المستوردة من المستخدم وحجم كل الأصوات على الجهاز.
   List<UserAdhanSound> _userSounds = const [];
@@ -100,7 +101,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     // ثم _refreshDownloaded يتحقق من القرص ويحدّث.
     _userSounds = UserAdhanSounds.cached;
     _downloaded = {
-      AdhanSounds.bundledId,
+      for (final s in AdhanSounds.all) s.id,
       ..._userSounds.map((u) => u.id),
     };
     WidgetsBinding.instance.addObserver(this);
@@ -137,7 +138,34 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   }
 
   Future<void> _load() async {
+    // هجرة اختيار قديم من التسجيلات المزالة قبل قراءته، وإشعار مرة
+    // واحدة يشرح السبب إن حصلت هجرة فعلًا.
+    await AdhanSounds.migrateLegacySelections();
+    // حذف ملفات القديم المنزَّلة بلا انتظار: IO قرص لا يعلّق الشاشة.
+    unawaited(AdhanSounds.deleteLegacyFiles());
     final prefs = await SharedPreferences.getInstance();
+    if (!_migrationNoticeShown &&
+        (prefs.getBool(AdhanSounds.migrationNoticeKey) ?? false)) {
+      _migrationNoticeShown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        final l10n = AppLocalizations.of(context);
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l10n.adhanMigrationNoticeTitle),
+            content: Text(l10n.adhanMigrationNoticeBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(l10n.adhanMigrationNoticeOk),
+              ),
+            ],
+          ),
+        );
+        await prefs.setBool(AdhanSounds.migrationNoticeKey, false);
+      });
+    }
     if (!mounted) return;
     setState(() {
       _master = prefs.getBool('notif_master_enabled') ?? true;
@@ -491,53 +519,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     ).showSnackBar(SnackBar(content: Text(l10n.notifSoundDeleted(sound.name))));
   }
 
-  /// ينزّل صوت أذان ويتحقق من بصمته، وبعدها يعيد جدولة التنبيهات
-  /// عشان المواقيت الجاية تشتغل بالصوت الجديد.
-  Future<void> _downloadSound(String id, {VoidCallback? onTick}) async {
-    if (_downloading.containsKey(id)) return;
-    final l10n = AppLocalizations.of(context);
-    Haptics.selectionClick();
-    setState(() => _downloading[id] = 0);
-    onTick?.call();
-    try {
-      await AdhanSounds.download(id, onProgress: (prog) {
-        if (mounted) setState(() => _downloading[id] = prog);
-        onTick?.call();
-      });
-      await _refreshDownloaded();
-      await RafiqNotificationsService.instance.resyncFromSavedLocation();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(l10n.notifSoundDownloaded(AdhanSounds.nameOf(id)))));
-    } catch (e) {
-      if (!mounted) return;
-      // رسالة مفهومة بدل نص الاستثناء الخام.
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.notifSoundDownloadFailed)));
-    } finally {
-      if (mounted) setState(() => _downloading.remove(id));
-      onTick?.call();
-    }
-  }
-
-  Future<void> _deleteSound(String id) async {
-    if (AdhanSounds.isBundled(id)) return;
-    final l10n = AppLocalizations.of(context);
-    Haptics.selectionClick();
-    await AdhanSounds.deleteDownload(id);
-    await _refreshDownloaded();
-    await RafiqNotificationsService.instance.resyncFromSavedLocation();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(l10n.notifSoundDeleted(AdhanSounds.nameOf(id)))));
-  }
-
+  /// بلاطة صوت مدمج مرخّص: داخل التطبيق دايمًا، بلا تنزيل ولا حذف،
+  /// ووصفه يقول رخصته/كونه فجرًا فقط إن كان كذلك.
   Widget _soundTile(AppLocalizations l10n, AdhanSound s) {
-    final theme = Theme.of(context);
-    final bundled = AdhanSounds.isBundled(s.id);
-    final done = _downloaded.contains(s.id);
-    final prog = _downloading[s.id];
-    final mb = (s.bytes / (1024 * 1024)).toStringAsFixed(1);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -545,78 +529,33 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: ThalabTheme.foxOrange
-                  .withValues(alpha: bundled ? 0.18 : 0.08),
+              color: ThalabTheme.foxOrange.withValues(alpha: 0.18),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-                bundled ? Icons.verified_rounded : Icons.download_rounded,
-                size: 18,
-                color: bundled ? ThalabTheme.foxOrange : thalabMuted(context)),
+            child: Icon(Icons.verified_rounded,
+                size: 18, color: ThalabTheme.foxOrange),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // أسماء المؤذنين أعلام تبقى بالعربية في كل اللغات.
                 Text(s.nameFor(l10n),
                     style: const TextStyle(
                         fontSize: 13, fontWeight: FontWeight.w800)),
                 Text(
-                  bundled
-                      ? l10n.notifSoundBundledNote
-                      : prog != null
-                          ? l10n
-                              .notifSoundDownloading('${(prog * 100).round()}')
-                          : done
-                              ? l10n.notifSoundOnDevice(mb)
-                              : l10n.notifSoundDownloadSize(mb),
+                  '${s.noteFor(l10n)} • ${l10n.notifSoundBundledNote}',
                   style: TextStyle(fontSize: 11, color: thalabMuted(context)),
                 ),
-                if (prog != null) ...[
-                  const SizedBox(height: 4),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: prog,
-                      minHeight: 4,
-                      backgroundColor: theme.dividerColor,
-                      color: ThalabTheme.foxOrange,
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
-          if (bundled)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 6),
-              child: Text(l10n.notifSoundInApp,
-                  style: const TextStyle(
-                      fontSize: 10.5, fontWeight: FontWeight.w700)),
-            )
-          else if (prog != null)
-            const SizedBox(
-              width: 34,
-              height: 34,
-              child: Padding(
-                padding: EdgeInsets.all(8),
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            )
-          else if (done)
-            IconButton(
-              tooltip: l10n.notifSoundDeleteTooltip(s.nameFor(l10n)),
-              onPressed: () => _deleteSound(s.id),
-              icon: const Icon(Icons.delete_outline_rounded, size: 20),
-            )
-          else
-            IconButton(
-              tooltip: l10n.notifSoundDownloadTooltip(s.nameFor(l10n)),
-              onPressed: () => _downloadSound(s.id),
-              icon: const Icon(Icons.download_rounded, size: 20),
-            ),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 6),
+            child: Text(l10n.notifSoundInApp,
+                style: const TextStyle(
+                    fontSize: 10.5, fontWeight: FontWeight.w700)),
+          ),
         ],
       ),
     );
@@ -757,8 +696,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       setState(() => _previewing = null);
       return;
     }
-    // المعاينة لازم تسمع اللي هيشتغل فعلًا: صوت لسه ما نزلش يعني
-    // المدمج، ونقول كده صراحة بدل ما المستخدم يفتكر إنه سمع اختياره.
+    // المعاينة لازم تسمع اللي هيشتغل فعلًا: اختيار غير متاح (مستورد
+    // بلا ملف مثلًا) يعني الافتراضي، ونقول كده صراحة.
     final available = muezzinId == 'default' || _downloaded.contains(muezzinId);
     final playId = available ? muezzinId : AdhanSounds.bundledId;
     final ok =
@@ -1389,13 +1328,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                         setState(() => _muezzin[p.key] = v);
                         _save('prayer_muezzin_${p.key}', v);
                         changed();
-                        // الصوت مش على الجهاز؟ ننزّله فوراً؛ لحد ما يخلص
-                        // الأذان بيشتغل بالمدمج.
-                        if (v != 'default' &&
-                            !UserAdhanSounds.isUserId(v) &&
-                            !_downloaded.contains(v)) {
-                          _downloadSound(v, onTick: changed);
-                        }
                       },
                     ),
                     if (currentMuezzin != 'default') ...[
@@ -1405,7 +1337,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                           Icon(
                             _downloaded.contains(currentMuezzin)
                                 ? Icons.check_circle_rounded
-                                : Icons.cloud_download_rounded,
+                                : Icons.info_outline_rounded,
                             size: 16,
                             color: _downloaded.contains(currentMuezzin)
                                 ? ThalabTheme.foxOrange
@@ -1414,11 +1346,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              _downloading.containsKey(currentMuezzin)
-                                  ? l10n.notifSoundDownloadingFallback
-                                  : _downloaded.contains(currentMuezzin)
-                                      ? l10n.notifSoundReady
-                                      : l10n.notifSoundNotDownloaded,
+                              _downloaded.contains(currentMuezzin)
+                                  ? l10n.notifSoundReady
+                                  : l10n.notifSoundNotDownloaded,
                               style: TextStyle(
                                   fontSize: 11, color: thalabMuted(context)),
                             ),
@@ -1676,7 +1606,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                 ],
               ),
             ),
-            _sectionTitle('⬇️', l10n.notifSoundsSection),
+            _sectionTitle('🔊', l10n.notifSoundsSection),
             _soundsCard(l10n),
             _sectionTitle('🕌', l10n.notifPrayersSection),
             for (var i = 0; i < _prayers.length; i++)

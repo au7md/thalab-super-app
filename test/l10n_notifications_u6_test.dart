@@ -25,8 +25,8 @@ void main() {
       'حان الآن موعد أذان الفجر • الصلاة خير من النوم',
     );
     expect(
-      ar.notifAdhanBody('أحمد', 'أذان الحرم المكي'),
-      'أقم صلاتك يا أحمد (أذان الحرم المكي)',
+      ar.notifAdhanBody('أحمد', 'عاقب عزيز'),
+      'أقم صلاتك يا أحمد (عاقب عزيز)',
     );
     expect(ar.notifIqamaTitle('الظهر'), 'حان موعد إقامة صلاة الظهر');
     expect(ar.notifMorningTitle('أحمد'), 'أذكار الصباح يا أحمد');
@@ -40,7 +40,7 @@ void main() {
       en.notifBeforePrayerTitle('Fajr', 'Ahmed'),
       en.notifBeforePrayerBody(15, 'Fajr'),
       en.notifAdhanTitle('Fajr', en.notifFajrNote),
-      en.notifAdhanBody('Ahmed', 'Adhan of the Grand Mosque (Makkah)'),
+      en.notifAdhanBody('Ahmed', 'Aaqib Azeez'),
       en.notifIqamaBody('Ahmed'),
       en.notifMorningBody,
       en.notifEveningBody,
@@ -57,11 +57,12 @@ void main() {
   test('المؤذنون: أسماء ووصف باللغتين والعربي كما كان', () {
     final fajr = RafiqNotificationsService.fajrMuezzins;
     final general = RafiqNotificationsService.generalMuezzins;
-    expect(fajr.first.nameFor(ar), 'أذان الحرم المكي');
-    expect(fajr.first.descriptionFor(ar), 'مدمج في التطبيق — يعمل بدون إنترنت');
-    expect(fajr[2].descriptionFor(ar), 'أذان الفجر الكويتي الهادئ');
-    expect(general[2].descriptionFor(ar), 'روحانية المسجد الحرام');
-    expect(general.first.nameFor(ar), 'الشيخ مشاري العفاسي');
+    expect(fajr.first.nameFor(ar), 'عاقب عزيز');
+    expect(fajr.first.descriptionFor(ar), 'الأذان الافتراضي — CC0');
+    // أذان فجر مالمو للفجر فقط: في قائمة الفجر وغائب عن العامة.
+    expect(fajr[1].id, 'malmo_fajr');
+    expect(general.any((m) => m.id == 'malmo_fajr'), isFalse);
+    expect(general.first.nameFor(ar), 'عاقب عزيز');
     expect(general.last.nameFor(ar), 'تنبيه النظام الافتراضي');
     expect(general.last.descriptionFor(ar), 'نغمة إشعار قياسية');
     for (final m in [...fajr, ...general]) {

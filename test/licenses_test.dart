@@ -46,17 +46,21 @@ void main() {
     expect(textOf('صور صفحات المصحف'), contains('CC BY 4.0'));
     expect(textOf('صور صفحات المصحف'), contains('quran.ws'));
     expect(textOf('أصوات الأجواء'), contains('Pixabay'));
-    // الصدق في الحقوق: لا رخصة مخترعة للأذان أو أصوات الأجواء،
-    // والحالة غير الموثقة معلنة ومرجعها NOTICE.
-    expect(textOf('تسجيلات الأذان'), contains('غير موثّقة'));
+    // الأذان مرخّص موثق: الرخص والمصدر وتاريخ التحقق معلنة،
+    // وإدخال نسب لكل تسجيل من بيانات الكتالوج نفسها.
+    expect(textOf('تسجيلات الأذان'), contains('مرخّصة وموثقة'));
+    expect(textOf('تسجيلات الأذان'), contains('CC0 1.0'));
+    expect(textOf('تسجيلات الأذان'), contains('CC BY 3.0'));
+    expect(textOf('تسجيلات الأذان'), contains('2026-12-14'));
     expect(textOf('تسجيلات الأذان'), contains('NOTICE'));
-    // تصريح المصدر من أحمد 2026-12-13 مسجّل، بلا ادعاء إذن،
-    // والصوت المستورد من المستخدم مسؤوليته وحده.
-    expect(textOf('تسجيلات الأذان'), contains('IslamWeb'));
-    expect(textOf('تسجيلات الأذان'), contains('2026-12-13'));
-    expect(textOf('تسجيلات الأذان'), contains('لا إذن مدّعى'));
     expect(textOf('تسجيلات الأذان'), contains('مسؤوليتك وحدك'));
     expect(textOf('تسجيلات الأذان'), contains('لا يدخل النسخة الاحتياطية'));
+    expect(textOf('عاقب عزيز'), contains('Aaqib Azeez'));
+    expect(textOf('عاقب عزيز'), contains('commons.wikimedia.org'));
+    expect(textOf('أذان المسجد النبوي — المدينة'), contains('ejaz215'));
+    expect(textOf('أذان فجر عيد الفطر — بسيم عزيمي (مالمو)'),
+        contains('Islamic Center Malmö'));
+    // أصوات الأجواء ما زالت غير موثقة بصدق ومرجعها NOTICE.
     expect(textOf('أصوات الأجواء'), contains('غير موثّقة'));
     expect(textOf('أصوات الأجواء'), contains('NOTICE'));
   });

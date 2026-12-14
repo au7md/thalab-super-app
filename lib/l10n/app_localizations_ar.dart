@@ -325,7 +325,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsMuezzinSub =>
-      'اختيار المؤذن ومستوى الصوت وتنزيل التسجيلات — في مركز الإشعارات';
+      'اختيار المؤذن ومستوى الصوت واستيراد صوتك — في مركز الإشعارات';
 
   @override
   String get settingsReminderTimesTitle => 'أوقات تذكير الأذكار والورد';
@@ -2451,29 +2451,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifVolumeZero => 'الصوت صفر: الأذان هيظهر إشعارًا من غير صوت.';
 
   @override
-  String get notifSoundsSection => 'أصوات الأذان (تنزيل عند الطلب)';
+  String get notifSoundsSection => 'أصوات الأذان (مدمجة ومرخّصة)';
 
   @override
   String get notifSoundsIntro =>
-      'أذان واحد مدمج جوه التطبيق بيشتغل دايماً بدون إنترنت. التسعة الباقيين بينزلوا لما تختارهم، والتنزيل بيتحقق من الملف وبيستكمل لو النت قطع. المدمج مايتحذفش أبداً.';
+      'أربعة تسجيلات أذان مرخّصة موثقة مدمجة جوه التطبيق، بتشتغل دايماً بدون إنترنت وبدون تنزيل، ومابتتحذفش. أذان فجر مالمو للفجر فقط. تقدر كمان تستورد صوتك الخاص من جهازك تحت.';
 
   @override
   String get notifSoundBundledNote => 'مدمج — يعمل دايماً بدون إنترنت';
-
-  @override
-  String notifSoundDownloading(String percent) {
-    return 'بينزل… $percent%';
-  }
-
-  @override
-  String notifSoundOnDevice(String size) {
-    return 'متاح على الجهاز • $size م.ب';
-  }
-
-  @override
-  String notifSoundDownloadSize(String size) {
-    return 'تنزيل • $size م.ب';
-  }
 
   @override
   String get notifSoundInApp => 'داخل التطبيق';
@@ -2482,20 +2467,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String notifSoundDeleteTooltip(String name) {
     return 'حذف $name من الجهاز';
   }
-
-  @override
-  String notifSoundDownloadTooltip(String name) {
-    return 'تنزيل $name';
-  }
-
-  @override
-  String notifSoundDownloaded(String name) {
-    return 'تم تنزيل $name';
-  }
-
-  @override
-  String get notifSoundDownloadFailed =>
-      'التنزيل ماكملش — اتأكد من النت وجرّب تاني';
 
   @override
   String notifSoundDeleted(String name) {
@@ -2575,7 +2546,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifUserSoundDeleteBody =>
-      'سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع لأذان الحرم المدمج.';
+      'سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع للصوت الافتراضي المدمج.';
 
   @override
   String get notifUserSoundErrUnsupported =>
@@ -2667,12 +2638,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifSoundReady => 'الصوت متاح على الجهاز';
 
   @override
-  String get notifSoundDownloadingFallback =>
-      'بينزل… لحد ما يخلص هيشتغل أذان الحرم المدمج';
-
-  @override
   String get notifSoundNotDownloaded =>
-      'الصوت مش محمّل — هيتنزّل لما تختاره، والمدمج بيشتغل لحد ما يخلص';
+      'الصوت مش متاح على الجهاز — هيشتغل الافتراضي المدمج لحد ما تستورده من جديد';
 
   @override
   String get notifPreviewListen => 'استماع إلى هذا المؤذن';
@@ -2682,7 +2649,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifPreviewFallback =>
-      'المعاينة دلوقتي بصوت الحرم المدمج لحد ما الصوت المختار ينزل';
+      'المعاينة دلوقتي بالصوت الافتراضي المدمج لأن الصوت المختار مش متاح على الجهاز';
 
   @override
   String get notifRemindersIndependentNote =>
@@ -6110,80 +6077,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hubFutureMessageTitle => 'رسالة إلى المستقبل';
 
   @override
-  String get adhanSoundHaramName => 'أذان الحرم المكي';
-
-  @override
-  String get adhanSoundHaramNote => 'مدمج في التطبيق — يعمل بدون إنترنت';
-
-  @override
-  String get adhanSoundNourMaghribiName => 'الشيخ نور الدين المغربي';
-
-  @override
-  String get adhanSoundNourMaghribiNote => 'أداء مغربي متميز';
-
-  @override
-  String get adhanSoundAbdulBasitName => 'الشيخ عبد الباسط عبد الصمد';
-
-  @override
-  String get adhanSoundAbdulBasitNote => 'الأذان الكلاسيكي الأصيل';
-
-  @override
-  String get adhanSoundMustafaIsmailName => 'الشيخ مصطفى إسماعيل';
-
-  @override
-  String get adhanSoundMustafaIsmailNote => 'مقامات مصرية عريقة';
-
-  @override
-  String get adhanSoundFajrKuwaitName => 'أذان الفجر — الكويت';
-
-  @override
-  String get adhanSoundFajrKuwaitNote => 'نبرة الفجر الكويتية الهادئة';
-
-  @override
-  String get adhanSoundMisharyAfasyName => 'الشيخ مشاري العفاسي';
-
-  @override
-  String get adhanSoundMisharyAfasyNote => 'أذان هادئ وعذب';
-
-  @override
-  String get adhanSoundNasserQatamiName => 'الشيخ ناصر القطامي';
-
-  @override
-  String get adhanSoundNasserQatamiNote => 'نبرة خاشعة ومميزة';
-
-  @override
-  String get adhanSoundFajrEgyptName => 'أذان الفجر — مصر';
-
-  @override
-  String get adhanSoundFajrEgyptNote => 'نبرة الفجر المصرية الأصيلة';
-
-  @override
-  String get adhanSoundHamadDaghreeriName => 'الشيخ حمد الدغريري';
-
-  @override
-  String get adhanSoundHamadDaghreeriNote => 'أداء ندي ومؤثر';
-
-  @override
-  String get adhanSoundHamzaMajaliName => 'الشيخ حمزة المجالي';
-
-  @override
-  String get adhanSoundHamzaMajaliNote => 'صوت جهوري خاشع';
-
-  @override
-  String adhanSoundUnknown(String id) {
-    return 'صوت غير معروف: $id';
-  }
-
-  @override
-  String adhanDownloadSizeMismatch(int actual, int expected) {
-    return 'حجم الملف غير مطابق بعد التنزيل ($actual ≠ $expected)';
-  }
-
-  @override
-  String get adhanDownloadChecksumMismatch =>
-      'بصمة الملف غير مطابقة — اتمسح ونزّله تاني';
-
-  @override
   String get moreCategoryGis => 'المساحة و GIS';
 
   @override
@@ -8430,12 +8323,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifMuezzinDefaultNote => 'نغمة إشعار قياسية';
 
   @override
-  String get notifMuezzinHaramGeneralNote => 'روحانية المسجد الحرام';
-
-  @override
-  String get notifMuezzinFajrKuwaitNote => 'أذان الفجر الكويتي الهادئ';
-
-  @override
   String get notifHijriTasuaaAshura => 'تاسوعاء وعاشوراء';
 
   @override
@@ -10082,11 +9969,66 @@ class AppLocalizationsAr extends AppLocalizations {
       'حقوق الرسم لمجمع الملك فهد، ومساهمة quran.ws مرخّصة برخصة المشاع الإبداعي CC BY 4.0 (نسب المصنّف 4.0 دولي).\nنص الرخصة: https://creativecommons.org/licenses/by/4.0/\nتفاصيل الإسناد في ملف NOTICE بمستودع thalab-legal.';
 
   @override
+  String get adhanSoundAaqibAzeezName => 'عاقب عزيز';
+
+  @override
+  String get adhanSoundAaqibAzeezNote => 'الأذان الافتراضي — CC0';
+
+  @override
+  String get adhanSoundBeautifulName => 'أذان جميل — آدم سيناغدا';
+
+  @override
+  String get adhanSoundBeautifulNote => 'تسجيل مرخّص CC0';
+
+  @override
+  String get adhanSoundProphetMosqueName => 'أذان المسجد النبوي — المدينة';
+
+  @override
+  String get adhanSoundProphetMosqueNote => 'تسجيل ejaz215 — CC BY 3.0';
+
+  @override
+  String get adhanSoundMalmoFajrName =>
+      'أذان فجر عيد الفطر — بسيم عزيمي (مالمو)';
+
+  @override
+  String get adhanSoundMalmoFajrNote => 'للفجر فقط — CC BY 3.0';
+
+  @override
+  String get licensesAdhanAuthorLabel => 'المؤلف/المسجّل';
+
+  @override
+  String get licensesAdhanLicenseLabel => 'الرخصة';
+
+  @override
+  String get licensesAdhanSourceLabel => 'المصدر';
+
+  @override
+  String get licensesAdhanChangesLabel => 'التعديلات';
+
+  @override
+  String get licensesAdhanChangesConverted =>
+      'تحويل الصيغة إلى MP3، قصّ صمت الطرفين، تطبيع مستوى الصوت';
+
+  @override
+  String get licensesAdhanChangesExtracted =>
+      'استخراج الصوت من الفيديو، تحويل الصيغة إلى MP3، قصّ صمت الطرفين، تطبيع مستوى الصوت';
+
+  @override
+  String get adhanMigrationNoticeTitle => 'تغيّرت أصوات الأذان';
+
+  @override
+  String get adhanMigrationNoticeBody =>
+      'احترامًا لحقوق أصحاب التسجيلات، أزلنا أصوات الأذان القديمة اللي ماكانتش رخصتها موثقة، وحوّلنا اختيارك للصوت الافتراضي المرخّص الجديد. دلوقتي فيه أربعة تسجيلات مرخّصة مدمجة بتشتغل بدون إنترنت، وتقدر تختار منها أو تستورد صوتك الخاص من مركز الإشعارات. صوتك المستورد بنفسك ماتمسّش.';
+
+  @override
+  String get adhanMigrationNoticeOk => 'تمام';
+
+  @override
   String get licensesAdhanTitle => 'تسجيلات الأذان';
 
   @override
   String get licensesAdhanBody =>
-      'تسجيلات الأذان بأصوات: أذان الحرم المكي (مدمج في التطبيق)، والشيخ نور الدين المغربي، والشيخ عبد الباسط عبد الصمد، والشيخ مصطفى إسماعيل، وأذان الفجر — الكويت، والشيخ مشاري العفاسي، والشيخ ناصر القطامي، وأذان الفجر — مصر، والشيخ حمد الدغريري، والشيخ حمزة المجالي. التسجيلات غير المدمجة تُنزَّل عند الطلب من مستودع المشروع.\nحقوق هذه التسجيلات غير موثّقة في مستودع المشروع: لا نص رخصة ولا إذن موثّق، وحقوق الصور المضمّنة داخل بعض ملفاتها غير موثّقة كذلك، والتفاصيل في ملف NOTICE.md بالمستودع.\nالمصدر كما صرّح به صاحب المشروع في 2026-12-13: مواقع إسلامية مثل IslamWeb — لا إذن مدّعى بإعادة النشر. الصوت الذي تستورده بنفسك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية.';
+      'تسجيلات الأذان الأربعة المدمجة مرخّصة وموثقة من ويكيميديا كومنز (حُصل عليها وتُحقّق من رخصتها في 2026-12-14): عاقب عزيز (CC0 1.0)، وأذان جميل لآدم سيناغدا (CC0 1.0)، وأذان المسجد النبوي بتسجيل ejaz215 (CC BY 3.0)، وأذان فجر عيد الفطر لبسيم عزيمي من المركز الإسلامي بمالمو (CC BY 3.0، للفجر فقط). نسب كل تسجيل ورابط مصدره وتعديلاته في إدخاله الخاص أسفل، والتفاصيل الكاملة بالبصمات في ملف NOTICE.md بالمستودع.\nالتسجيلات السابقة غير موثقة الحقوق أُزيلت من التطبيق احترامًا لحقوق أصحابها، واختيارك القديم إن وجد اتحوّل للافتراضي المرخّص. الصوت الذي تستورده بنفسك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية.';
 
   @override
   String get licensesAmbienceTitle => 'أصوات الأجواء';

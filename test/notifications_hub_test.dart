@@ -91,9 +91,9 @@ void main() {
     });
 
     test('الصوت المتاح يمر كما هو، وغير المتاح يصل بالمدمج المحسوم', () {
-      expect(
-          nativeMuezzinArg('mishary_afasy', 'mishary_afasy'), 'mishary_afasy');
-      expect(nativeMuezzinArg('mishary_afasy', AdhanSounds.bundledId),
+      expect(nativeMuezzinArg('beautiful_adhan', 'beautiful_adhan'),
+          'beautiful_adhan');
+      expect(nativeMuezzinArg('beautiful_adhan', AdhanSounds.bundledId),
           AdhanSounds.bundledId);
     });
   });
@@ -174,8 +174,8 @@ void main() {
     // unmountScreen في test/support/screen_harness.dart.
     Future<void> unmount(WidgetTester tester) async {
       await tester.pumpWidget(const SizedBox());
-      await tester
-          .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
       for (var i = 0; i < 5; i++) {
         await tester.pump(const Duration(milliseconds: 400));
       }

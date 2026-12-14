@@ -2,7 +2,7 @@
 
 تطبيق أندرويد واحد يجمع ما يحتاجه المسلم في يومه: مواقيت الصلاة والأذان، المصحف، الأذكار، القبلة، التقويم الهجري، ومعه مكتبة صور وفيديو ومشغّل صوتيات وأدوات يومية.
 
-مبني بـ Flutter/Dart ومعظم ميزاته تعمل بدون إنترنت: الخطوط (Amiri وAmiri Quran وReadex Pro) محزومة داخل التطبيق، ومواقيت الصلاة والأذان والأذكار والقبلة تُحسب على الجهاز. التطبيق يعلن إذن الإنترنت لأغراض محددة: (1) تنزيل صفحات المصحف المصوّر (604 صفحة، حوالي 85 ميجابايت) بطلبك، أو تحميل صفحة منفردة عند قراءتها قبل التنزيل الكامل، وتُحفظ الصفحات المنزّلة على الجهاز؛ (2) بث الأصوات المحيطية في المؤقّت والإنتاجية من cdn.pixabay.com عند تشغيلها؛ (3) تنزيل أصوات أذان إضافية تختارها من مستودع المشروع؛ (4) فحص هادئ لأحدث إصدار من مستودع التحميل العام (`au7md/thalab`) مرة كل 24 ساعة كحد أقصى عند فتح قسم «المزيد»، ويمكن إيقافه من الإعدادات. وروابط التواصل (واتساب، فيسبوك، إنستجرام، تليجرام) تُفتح في المتصفح عند الضغط عليها فقط. لا يوجد حساب ولا تسجيل دخول، وكل بياناتك تبقى على جهازك (التفاصيل في [سياسة الخصوصية](https://au7md.github.io/thalab-legal/)).
+مبني بـ Flutter/Dart ومعظم ميزاته تعمل بدون إنترنت: الخطوط (Amiri وAmiri Quran وReadex Pro) محزومة داخل التطبيق، ومواقيت الصلاة والأذان والأذكار والقبلة تُحسب على الجهاز. التطبيق يعلن إذن الإنترنت لأغراض محددة: (1) تنزيل صفحات المصحف المصوّر (604 صفحة، حوالي 85 ميجابايت) بطلبك، أو تحميل صفحة منفردة عند قراءتها قبل التنزيل الكامل، وتُحفظ الصفحات المنزّلة على الجهاز؛ (2) بث الأصوات المحيطية في المؤقّت والإنتاجية من cdn.pixabay.com عند تشغيلها؛ (3) فحص هادئ لأحدث إصدار من مستودع التحميل العام (`au7md/thalab`) مرة كل 24 ساعة كحد أقصى عند فتح قسم «المزيد»، ويمكن إيقافه من الإعدادات. وروابط التواصل (واتساب، فيسبوك، إنستجرام، تليجرام) تُفتح في المتصفح عند الضغط عليها فقط. لا يوجد حساب ولا تسجيل دخول، وكل بياناتك تبقى على جهازك (التفاصيل في [سياسة الخصوصية](https://au7md.github.io/thalab-legal/)).
 
 | | |
 |---|---|
@@ -108,11 +108,11 @@ flutter run
 
 ```bash
 flutter pub get
-bash tools/copy_adhan_sounds.sh   # ينسخ صوت الأذان المدمج إلى res/raw
+bash tools/copy_adhan_sounds.sh   # ينسخ أصوات الأذان المدمجة المرخّصة الأربعة إلى res/raw
 flutter build apk --release
 ```
 
-- خطوة نسخ الأذان ضرورية: `AdhanSystem.kt` بيقرأ الصوت من `res/raw`، والملف المنسوخ مش متتبَّع في git. الأصوات الاختيارية الباقية في `adhan_remote/` وبتتنزّل من داخل التطبيق.
+- خطوة نسخ الأذان ضرورية: `AdhanSystem.kt` بيقرأ الصوت من `res/raw`، والملفات المنسوخة مش متتبَّعة في git. أصوات الأذان الأربعة مرخّصة وموثقة في [NOTICE.md](NOTICE.md) ومدمجة كلها — لا تنزيل لأي صوت أذان، وتقدر تستورد صوتك الخاص من جهازك.
 - التوقيع بيقرأ `android/key.properties` لو موجود، وإلا بيرجع لمفتاح debug.
 - `flutter analyze` لازم يفضل نضيف و`flutter test` أخضر — نفس اللي الـCI بيعمله.
 
@@ -122,4 +122,4 @@ flutter build apk --release
 
 ---
 
-**About (English):** Thalab is an Islamic Android app built with Flutter: prayer times and adhan, Quran, adhkar, qibla, Hijri calendar, plus a media gallery, audio player/recorder and everyday tools. Most features work offline: fonts are bundled and prayer times, adhan, adhkar and qibla are computed on the device. The app declares the INTERNET permission for specific purposes: downloading the 604 illustrated Quran page images at your request (or loading a single page while reading before the full download), streaming the optional ambient focus sounds from cdn.pixabay.com, downloading extra adhan sounds you choose from the project repository, and a quiet check for the latest release from the public download repository (`au7md/thalab`) at most once every 24 hours when opening the More section, which can be turned off in Settings. Social links open in the browser only when tapped. No accounts, no ads, no analytics; all user data stays on the device.
+**About (English):** Thalab is an Islamic Android app built with Flutter: prayer times and adhan, Quran, adhkar, qibla, Hijri calendar, plus a media gallery, audio player/recorder and everyday tools. Most features work offline: fonts are bundled and prayer times, adhan, adhkar and qibla are computed on the device. The app declares the INTERNET permission for specific purposes: downloading the 604 illustrated Quran page images at your request (or loading a single page while reading before the full download), streaming the optional ambient focus sounds from cdn.pixabay.com, and a quiet check for the latest release from the public download repository (`au7md/thalab`) at most once every 24 hours when opening the More section, which can be turned off in Settings. Social links open in the browser only when tapped. No accounts, no ads, no analytics; all user data stays on the device.
