@@ -1122,10 +1122,10 @@ class _LevelingBodyState extends State<_LevelingBody> {
                   ),
                 ),
                 if (i == 0)
-                  const SizedBox(width: 40)
+                  const SizedBox(width: 48)
                 else
                   SizedBox(
-                    width: 40,
+                    width: 48,
                     child: IconButton(
                       tooltip: l10n.gisRemoveRow,
                       padding: EdgeInsets.zero,

@@ -130,7 +130,11 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
                               future: widget.assets[i].thumbnailDataWithSize(
                                   const ThumbnailSize.square(400)),
                               builder: (context, snap) => snap.data == null
-                                  ? const ColoredBox(color: Color(0xFFE5E7EB))
+                                  ? ColoredBox(
+                                      color: Theme.of(context).brightness ==
+                                              Brightness.dark
+                                          ? ThalabTheme.darkBorder
+                                          : ThalabTheme.softBorder)
                                   : Image.memory(snap.data!, fit: BoxFit.cover),
                             ),
                           ),

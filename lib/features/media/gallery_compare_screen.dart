@@ -170,9 +170,14 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
       child: FutureBuilder<Uint8List?>(
         future: _load(asset, size),
         builder: (context, snap) => snap.data == null
-            ? const ColoredBox(
-                color: Color(0xFFE5E7EB),
-                child: Center(child: Icon(Icons.image_outlined)),
+            ? ColoredBox(
+                // رمادي فاتح ثابت كان يُخفي الأيقونة الفاتحة داكنًا.
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? ThalabTheme.darkBorder
+                    : ThalabTheme.softBorder,
+                child: Center(
+                    child: Icon(Icons.image_outlined,
+                        color: thalabMuted(context))),
               )
             : Image.memory(snap.data!, fit: BoxFit.contain),
       ),

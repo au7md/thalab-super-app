@@ -9,6 +9,7 @@ import '../../../core/haptics.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
+import '../../../core/motion.dart';
 import '../../../core/user_gender.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -137,7 +138,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final ctx = key.currentContext;
     if (ctx == null) return;
     Scrollable.ensureVisible(ctx,
-        duration: const Duration(milliseconds: 380),
+        duration: ThalabMotion.effective(context, const Duration(milliseconds: 380)),
         curve: Curves.easeOutCubic,
         alignment: 0.02);
   }
@@ -665,7 +666,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     _markDirty();
                                   },
                                   child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 220),
+                                    duration: ThalabMotion.effective(context, const Duration(milliseconds: 220)),
                                     width: 92,
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
@@ -827,7 +828,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
               // زر حفظ عائم يظهر بانسيابية عند تعديل أي بيان
               AnimatedPositioned(
-                duration: const Duration(milliseconds: 300),
+                duration: ThalabMotion.effective(context, const Duration(milliseconds: 300)),
                 curve: Curves.easeOutCubic,
                 left: 18,
                 right: 18,

@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/motion.dart';
+import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'more_registry.dart';
@@ -95,11 +96,12 @@ class MoreFavoriteStarButton extends StatelessWidget {
           tooltip: label,
           icon: Icon(
             isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-            color: tool.color,
+            color: thalabColorOnSurface(tool.color,
+                Theme.of(context).brightness == Brightness.dark, 3.2),
             size: 20,
           ),
-          visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          constraints: const BoxConstraints(
+            minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
           padding: EdgeInsets.zero,
           onPressed: onPressed,
         ),
@@ -132,6 +134,7 @@ class _MoreToolChip extends StatelessWidget {
           ? '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${l10n.moreFavoriteState}'
           : tool.titleFor(l10n),
       child: Container(
+        constraints: const BoxConstraints(minHeight: ThalabTouch.min),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: tool.color.withValues(alpha: 0.12),
@@ -141,7 +144,10 @@ class _MoreToolChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(tool.icon, color: tool.color, size: 16),
+            Icon(tool.icon,
+                color: thalabColorOnSurface(tool.color,
+                    Theme.of(context).brightness == Brightness.dark, 3.2),
+                size: 16),
             const SizedBox(width: 6),
             Text(
               tool.titleFor(l10n),
@@ -149,7 +155,10 @@ class _MoreToolChip extends StatelessWidget {
             ),
             if (isFavorite) ...[
               const SizedBox(width: 4),
-              Icon(Icons.star_rounded, color: tool.color, size: 13),
+              Icon(Icons.star_rounded,
+                  color: thalabColorOnSurface(tool.color,
+                      Theme.of(context).brightness == Brightness.dark, 3.2),
+                  size: 13),
             ],
           ],
         ),
@@ -299,7 +308,7 @@ class MoreRecentsSection extends StatelessWidget {
             icon: const Icon(Icons.delete_sweep_rounded, size: 16),
             label: Text(l10n.moreRecentsClear),
             style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
+              minimumSize: const Size(0, ThalabTouch.min),
               padding: const EdgeInsets.symmetric(horizontal: 8),
               textStyle: const TextStyle(
                 fontSize: 12,
@@ -375,7 +384,10 @@ class MoreToolTile extends StatelessWidget {
                         color: tool.color.withValues(alpha: 0.14),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(tool.icon, color: tool.color, size: 22),
+                      child: Icon(tool.icon,
+                          color: thalabColorOnSurface(tool.color,
+                              theme.brightness == Brightness.dark, 3.2),
+                          size: 22),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -397,8 +409,8 @@ class MoreToolTile extends StatelessWidget {
         ),
         // النجمة زر مستقل فوق البطاقة: نقرها يثبّت فقط ولا يفتح.
         PositionedDirectional(
-          top: -6,
-          end: -6,
+          top: -10,
+          end: -10,
           child: MoreFavoriteStarButton(
             tool: tool,
             isFavorite: isFavorite,
@@ -484,7 +496,10 @@ class MoreModuleCard extends StatelessWidget {
                                 color: accent.withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(13),
                               ),
-                              child: Icon(tool.icon, color: accent, size: 21),
+                              child: Icon(tool.icon,
+                                  color: thalabColorOnSurface(
+                                      accent, isDark, 3.2),
+                                  size: 21),
                             ),
                             const SizedBox(width: 6),
                             if (badge.isNotEmpty)
@@ -503,15 +518,17 @@ class MoreModuleCard extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: accent,
-                                      fontSize: 10,
+                                      // لون الأداة الخام فوق صبغته يهبط
+                                      // تحت AA نصًا صغيرًا؛ onSurface آمن.
+                                      color: theme.colorScheme.onSurface,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                 ),
                               ),
                             // مكان النجمة الأخت حتى لا يغطي الشارة.
-                            const SizedBox(width: 40),
+                            const SizedBox(width: ThalabTouch.min),
                           ],
                         ),
                         const Spacer(),
@@ -531,8 +548,8 @@ class MoreModuleCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: thalabMuted(context),
-                            fontSize: 10.5,
-                            height: 1.3,
+                            fontSize: 11.5,
+                            height: 1.35,
                           ),
                         ),
                       ],

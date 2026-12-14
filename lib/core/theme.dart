@@ -13,6 +13,35 @@ import 'design_tokens.dart';
 export 'design_tokens.dart' show ThalabGlass, ThalabTouch;
 import 'page_transitions.dart';
 
+/// يضبط [color] حتى يجتاز [minRatio] فوق كل أسطح الثيم التي قد
+/// يجلس عليها فعلًا: خلفية الصفحة، سطح البطاقة، وصبغته هو نفسه
+/// (alpha 0.14 فوق البطاقة — نمط أيقونات الأدوات). تدقيق مرحلة 5:
+/// فحص الخلفية وحدها كان يترك الزمردي الداكن عند 4.4:1 فوق
+/// البطاقة، و27 من 41 أيقونة أداة تحت 3:1 في أحد الوضعين.
+/// يُغمَّق فاتحًا ويُفتَّح داكنًا بخطوات ثابتة مع بقاء الهوية.
+Color thalabColorOnSurface(Color color, bool isDark, double minRatio) {
+  final bg = isDark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground;
+  final card = isDark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface;
+  final tint = Color.alphaBlend(color.withValues(alpha: 0.14), card);
+  double ratio(Color a, Color b) {
+    final l1 = a.computeLuminance();
+    final l2 = b.computeLuminance();
+    return l1 > l2 ? (l1 + 0.05) / (l2 + 0.05) : (l2 + 0.05) / (l1 + 0.05);
+  }
+
+  var adjusted = color;
+  for (var i = 0; i < 40; i++) {
+    if (ratio(adjusted, bg) >= minRatio &&
+        ratio(adjusted, card) >= minRatio &&
+        ratio(adjusted, tint) >= minRatio) {
+      return adjusted;
+    }
+    adjusted =
+        Color.lerp(adjusted, isDark ? Colors.white : Colors.black, 0.08)!;
+  }
+  return adjusted;
+}
+
 /// ألوان التمييز القابلة للاختيار، مع لون المقدمة الصحيح فوق كلٍّ منها.
 ///
 /// [onAccent] هو لون النص/الأيقونة فوق سطح بلون [primary]، و
@@ -101,22 +130,14 @@ enum ThalabAccentPreset {
   /// 3.58:1 (زمردي) — يصلح أيقونة كبيرة لا نص جسم. هذا المتغير
   /// يُغمَّق (فاتح) أو يُفتَّح (داكن) بخطوات ثابتة حتى يجتاز
   /// 4.5:1 فوق سطحي الثيم، مع بقاء الهوية اللونية نفسها.
-  Color primaryOnSurface(bool isDark) {
-    final surface = isDark
-        ? ThalabTheme.darkBackground
-        : ThalabTheme.creamBackground;
-    var color = primary;
-    for (var i = 0; i < 20; i++) {
-      final l1 = color.computeLuminance();
-      final l2 = surface.computeLuminance();
-      final ratio = (l1 > l2
-          ? (l1 + 0.05) / (l2 + 0.05)
-          : (l2 + 0.05) / (l1 + 0.05));
-      if (ratio >= 4.5) return color;
-      color = Color.lerp(color, isDark ? Colors.white : Colors.black, 0.08)!;
-    }
-    return color;
-  }
+  Color primaryOnSurface(bool isDark) =>
+      thalabColorOnSurface(primary, isDark, 4.5);
+
+  /// لون التمييز كأيقونة/مؤشر غير نصي فوق أسطح الثيم (≥ 3.2:1،
+  /// هامش فوق حد 3:1): الخام يهبط بالبنفسجي الداكن إلى 2.91:1
+  /// فوق البطاقة، فيفشل مؤشر تقدم/مفتاح/أيقونة قائمة.
+  Color primaryIconOnSurface(bool isDark) =>
+      thalabColorOnSurface(primary, isDark, 3.2);
 }
 
 class ThemeController {
@@ -405,7 +426,7 @@ class ThalabTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: preset.primaryOnSurface(isDark),
-          minimumSize: const Size(0, 46),
+          minimumSize: const Size(0, ThalabTouch.min),
           side: BorderSide(color: border),
           shape: buttonShape,
           textStyle: const TextStyle(
@@ -438,7 +459,8 @@ class ThalabTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(ThalabRadius.md),
-          borderSide: BorderSide(color: preset.primary, width: 1.6),
+          borderSide: BorderSide(
+              color: preset.primaryIconOnSurface(isDark), width: 1.6),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -486,8 +508,8 @@ class ThalabTheme {
         ),
       ),
       sliderTheme: base.sliderTheme.copyWith(
-        activeTrackColor: preset.primary,
-        thumbColor: preset.primary,
+        activeTrackColor: preset.primaryIconOnSurface(isDark),
+        thumbColor: preset.primaryIconOnSurface(isDark),
         inactiveTrackColor: preset.primary.withValues(alpha: 0.2),
       ),
       switchTheme: SwitchThemeData(
@@ -496,11 +518,14 @@ class ThalabTheme {
               states.contains(WidgetState.selected) ? preset.onAccent : muted,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (states) =>
-              states.contains(WidgetState.selected) ? preset.primary : border,
+          (states) => states.contains(WidgetState.selected)
+              ? preset.primaryIconOnSurface(isDark)
+              : border,
         ),
       ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: preset.primary),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: preset.primaryIconOnSurface(isDark),
+      ),
       dividerTheme: DividerThemeData(color: border, thickness: 0.8),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
@@ -509,7 +534,7 @@ class ThalabTheme {
       ),
       listTileTheme: ListTileThemeData(
         minTileHeight: 56,
-        iconColor: preset.primary,
+        iconColor: preset.primaryIconOnSurface(isDark),
         titleTextStyle: TextStyle(
           color: text,
           fontSize: ThalabType.bodyLg,

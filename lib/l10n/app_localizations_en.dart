@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3060,11 +3059,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  ) {
+      String title, String plays, String time, String last) {
     return '$title, $plays, listening time $time, last played $last';
   }
 
@@ -6047,14 +6042,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonGreetingEvening => 'Good evening';
 
   @override
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  ) {
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear) {
     return '$weekday, $month $day  •  $hijriDay $hijriMonth $hijriYear AH';
   }
 
@@ -6776,10 +6765,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String vaultMigrationFailureBodyWithFailures(
-    String error,
-    int verified,
-    int failed,
-  ) {
+      String error, int verified, int failed) {
     String _temp0 = intl.Intl.pluralLogic(
       verified,
       locale: localeName,
@@ -9994,14 +9980,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  ) {
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime) {
     return 'Words: $words, characters: $chars (without spaces $charsNoSpace), sentences: $sentences, paragraphs: $paragraphs, reading time approx. $readTime';
   }
 
@@ -10083,18 +10063,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String profileShareCard(
-    String name,
-    String rank,
-    int level,
-    int xp,
-    int streak,
-    int focusMinutes,
-    int sessions,
-    int khatmah,
-    int khatmahPct,
-    int unlocked,
-    int total,
-  ) {
+      String name,
+      String rank,
+      int level,
+      int xp,
+      int streak,
+      int focusMinutes,
+      int sessions,
+      int khatmah,
+      int khatmahPct,
+      int unlocked,
+      int total) {
     return '🦊 My achievement card in the Thalab app\n👤 Name: $name ($rank)\n⭐ Level: $level ($xp XP)\n🔥 Commitment streak: $streak days in a row\n⏱️ Total focus: $focusMinutes minutes ($sessions sessions)\n📖 Blessed khatmah: $khatmah / 604 pages ($khatmahPct%)\n🏆 Unlocked badges: $unlocked of $total\n';
   }
 
@@ -10197,11 +10176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String profileBadgeSemantics(
-    String icon,
-    String title,
-    String desc,
-    String state,
-  ) {
+      String icon, String title, String desc, String state) {
     return '$icon $title: $desc $state';
   }
 
@@ -11133,11 +11108,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String medAdherenceBody(
-    int scheduled,
-    int taken,
-    int skipped,
-    int unconfirmed,
-  ) {
+      int scheduled, int taken, int skipped, int unconfirmed) {
     return 'Scheduled $scheduled — taken $taken, skipped $skipped, unconfirmed $unconfirmed. Numbers for your own review, not a judgment from the app.';
   }
 
@@ -11477,4 +11448,316 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ringtoneMakeFromTrimmer => 'Make it a ringtone';
+
+  @override
+  String get moreToolPracticeStudioTitle => 'Practice Studio';
+
+  @override
+  String get moreToolPracticeStudioSubtitle =>
+      'Loop an A–B section slower, with a metronome';
+
+  @override
+  String get moreToolTranscriptDeskTitle => 'Transcript Desk';
+
+  @override
+  String get moreToolTranscriptDeskSubtitle =>
+      'Transcribe by hand with timestamps; export text or SRT';
+
+  @override
+  String get practiceTitle => 'Practice Studio';
+
+  @override
+  String get practiceEntrySub =>
+      'A–B looping, slow-down and a metronome for learning';
+
+  @override
+  String get practiceHonest =>
+      'Speed comes from the app player itself, and the metronome is a pulse generated on your device — no audio files, no network.';
+
+  @override
+  String get practicePickTrack => 'Choose a track to practise';
+
+  @override
+  String get practiceChangeTrack => 'Change track';
+
+  @override
+  String get practiceSetA => 'Set A here';
+
+  @override
+  String get practiceSetB => 'Set B here';
+
+  @override
+  String get practiceLoop => 'Loop A–B';
+
+  @override
+  String get practiceSpeed => 'Speed';
+
+  @override
+  String get practiceMetronome => 'Metronome';
+
+  @override
+  String practiceBpm(int bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String get practiceMetronomeStart => 'Start metronome';
+
+  @override
+  String get practiceMetronomeStop => 'Stop metronome';
+
+  @override
+  String get practiceSaveSegment => 'Save practice segment';
+
+  @override
+  String get practiceSegmentName => 'Practice segment name';
+
+  @override
+  String get practiceSegmentNameHint =>
+      'e.g. The hard part, verse to memorise…';
+
+  @override
+  String get practiceSaved => 'Practice segment saved';
+
+  @override
+  String get practiceInvalidRange => 'Set A before B inside the track first';
+
+  @override
+  String get practiceSegmentsTitle => 'My practice segments';
+
+  @override
+  String get practiceSegmentsEmpty =>
+      'No saved segments yet — set A and B and save your first';
+
+  @override
+  String practicePlaySegment(String name) {
+    return 'Play practice segment $name';
+  }
+
+  @override
+  String practiceDeleteSegment(String name) {
+    return 'Delete practice segment $name';
+  }
+
+  @override
+  String get practiceTrackMissing =>
+      'This segment\'s file is not on this device';
+
+  @override
+  String practiceRange(String start, String end) {
+    return '$start → $end';
+  }
+
+  @override
+  String get practiceChaptersTitle => 'From recording chapters';
+
+  @override
+  String get practiceChapterHint =>
+      'Tap a chapter to make it A and the next chapter B';
+
+  @override
+  String practicePosition(String position, String duration) {
+    return 'Position $position of $duration';
+  }
+
+  @override
+  String get transcriptTitle => 'Transcript Desk';
+
+  @override
+  String get transcriptEntrySub =>
+      'By hand: timestamps, export and review cards';
+
+  @override
+  String get transcriptHonest =>
+      'Transcription by your own hand, plainly — there is no automatic transcription in the app. Play slowly, type, and stamp with one tap.';
+
+  @override
+  String get transcriptPickTrack =>
+      'Choose a recording or lesson to transcribe';
+
+  @override
+  String get transcriptChangeTrack => 'Change track';
+
+  @override
+  String get transcriptAddLine => 'Add a line at the current position';
+
+  @override
+  String get transcriptLineHint => 'Type what you hear now…';
+
+  @override
+  String get transcriptLinesEmpty =>
+      'No lines yet — play the track and write your first stamped line';
+
+  @override
+  String get transcriptExportSrt => 'Share SRT';
+
+  @override
+  String get transcriptExportText => 'Share text';
+
+  @override
+  String get transcriptCopy => 'Copy transcript';
+
+  @override
+  String get transcriptCopied => 'Transcript copied';
+
+  @override
+  String get transcriptToFlashcards => 'Turn lines into review cards';
+
+  @override
+  String transcriptFlashcardsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count review cards',
+      one: 'Added 1 review card',
+      zero: 'No new cards — already there',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transcriptEditLine(String time) {
+    return 'Edit line at $time';
+  }
+
+  @override
+  String transcriptDeleteLine(String time) {
+    return 'Delete line at $time';
+  }
+
+  @override
+  String transcriptSeekLine(String time) {
+    return 'Jump to $time and play';
+  }
+
+  @override
+  String transcriptCardFront(String title, String time) {
+    return '$title at $time — what was said?';
+  }
+
+  @override
+  String get transcriptSaved => 'Line saved';
+
+  @override
+  String get recorderStartRecording => 'Start recording';
+
+  @override
+  String get recorderStopAndSave => 'Stop recording and save';
+
+  @override
+  String get recorderChapterDeleteHint => 'Long-press to delete the chapter';
+
+  @override
+  String get musicLoadingLibrary => 'Loading your library…';
+
+  @override
+  String get recorderLoading => 'Loading your recordings…';
+
+  @override
+  String get moreToolDashboardTitle => 'My Dashboard';
+
+  @override
+  String get moreToolDashboardSubtitle =>
+      'Live tiles from your four sections, in your order';
+
+  @override
+  String get dashboardTitle => 'My Dashboard';
+
+  @override
+  String get dashboardHint =>
+      'Drag a tile\'s handle to reorder it; tapping opens its original corner. Numbers come straight from their sources, and a tile with no data says so.';
+
+  @override
+  String get dashboardPrayerTitle => 'Next prayer';
+
+  @override
+  String dashboardPrayerValue(String name, String time) {
+    return '$name • $time';
+  }
+
+  @override
+  String get dashboardPrayerNoLocation =>
+      'No saved location yet — open prayer times and set yours';
+
+  @override
+  String get dashboardWirdTitle => 'Today\'s wird';
+
+  @override
+  String get dashboardWirdEmpty => 'No pages recorded today yet';
+
+  @override
+  String get dashboardHabitsTitle => 'My habits today';
+
+  @override
+  String get dashboardHabitsEmpty => 'No habits yet — create your first';
+
+  @override
+  String get dashboardFocusTitle => 'Focus today';
+
+  @override
+  String dashboardFocusValue(int minutes, int goal) {
+    return '$minutes of $goal minutes';
+  }
+
+  @override
+  String get dashboardFocusEmpty => 'No focus sessions today yet';
+
+  @override
+  String get dashboardMedicationTitle => 'Next medication';
+
+  @override
+  String dashboardMedicationValue(String name, String time) {
+    return '$name • $time';
+  }
+
+  @override
+  String dashboardMedicationTomorrow(String name, String time) {
+    return '$name • tomorrow $time';
+  }
+
+  @override
+  String get dashboardMedicationEmpty => 'No scheduled medications';
+
+  @override
+  String get dashboardHifzTitle => 'My memorization';
+
+  @override
+  String get dashboardHifzEmpty => 'No memorization passages yet';
+
+  @override
+  String get dashboardSmartAlbumsTitle => 'My smart albums';
+
+  @override
+  String dashboardSmartAlbumsValue(int count) {
+    return '$count albums by your rules';
+  }
+
+  @override
+  String get dashboardSmartAlbumsEmpty => 'No smart albums yet';
+
+  @override
+  String get dashboardListeningTitle => 'My listening';
+
+  @override
+  String dashboardListeningValue(int hours, int minutes) {
+    return '${hours}h ${minutes}m in total';
+  }
+
+  @override
+  String dashboardListeningMinutes(int minutes) {
+    return '$minutes minutes in total';
+  }
+
+  @override
+  String get dashboardListeningEmpty => 'No counted listening yet';
+
+  @override
+  String dashboardDragHandle(String title) {
+    return 'Drag to reorder the $title tile';
+  }
+
+  @override
+  String dashboardTileSemantics(String title, String value) {
+    return '$title: $value';
+  }
 }

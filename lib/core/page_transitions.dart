@@ -18,6 +18,8 @@ class ThalabPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
+    // تقليل الحركة من النظام: انتقال فوري بلا تلاشٍ/انزلاق.
+    if (ThalabMotion.reduced(context)) return child;
     final curved = CurvedAnimation(
       parent: animation,
       curve: ThalabMotion.enter,

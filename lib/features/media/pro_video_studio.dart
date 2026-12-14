@@ -697,7 +697,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           style: OutlinedButton.styleFrom(
             foregroundColor: Colors.white,
             side: const BorderSide(color: Colors.white24),
-            minimumSize: const Size(0, 44),
+            minimumSize: const Size(0, 48),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           ),
@@ -1094,7 +1094,6 @@ class _InfoLine extends StatelessWidget {
           if (onCopy != null)
             IconButton(
               tooltip: copyLabel,
-              visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.copy_rounded, size: 18),
               onPressed: onCopy,
             ),

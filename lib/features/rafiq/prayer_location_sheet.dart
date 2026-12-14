@@ -253,7 +253,7 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: ThalabTheme.foxOrange,
                 foregroundColor: ThalabTheme.onAccent,
-                minimumSize: const Size(0, 46),
+                minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16)),
               ),

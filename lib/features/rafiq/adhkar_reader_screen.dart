@@ -11,6 +11,7 @@ import '../../core/dua_journal.dart';
 import '../../core/design_tokens.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
+import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'dua_journal_screen.dart';
@@ -274,7 +275,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               child: Row(
                 children: [
                   Icon(Icons.check_circle_rounded,
-                      color: widget.accent, size: 18),
+                      color: thalabColorOnSurface(widget.accent,
+                          Theme.of(context).brightness == Brightness.dark, 3.2),
+                      size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -288,7 +291,11 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                         duration: ThalabMotion.effective(
                             context, ThalabMotion.navItem),
                         child: Icon(Icons.expand_more_rounded,
-                            color: widget.accent),
+                            color: thalabColorOnSurface(
+                                widget.accent,
+                                Theme.of(context).brightness ==
+                                    Brightness.dark,
+                                3.2)),
                   ),
                 ],
               ),
@@ -345,7 +352,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               Text(
                 '${(ratio * 100).round()}%',
                 style: TextStyle(
-                    fontWeight: FontWeight.w900, color: widget.accent),
+                    fontWeight: FontWeight.w900,
+                    color: thalabColorOnSurface(widget.accent,
+                        Theme.of(context).brightness == Brightness.dark, 4.5)),
               ),
             ],
           ),
@@ -371,38 +380,36 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
 
   Widget _doneCard(int i, DhikrItem item) {
     final l10n = AppLocalizations.of(context);
-    return AnimatedOpacity(
-      duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-      opacity: 0.8,
-      child: Container(
+    // بلا شفافية كلية/أبيض ثابت: كانت تهبط بالنص تحت AA داكنًا.
+    return Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.7),
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: widget.accent.withValues(alpha: 0.25)),
         ),
         child: Row(
           children: [
-            Icon(Icons.check_circle_rounded, color: widget.accent, size: 20),
+            Icon(Icons.check_circle_rounded,
+                color: thalabColorOnSurface(widget.accent,
+                    Theme.of(context).brightness == Brightness.dark, 3.2),
+                size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 l10n.adhkarItemDone(i + 1),
                 style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
-                    color: Color(0xFF5B4A2A)),
+                    fontWeight: FontWeight.w800, fontSize: 13),
               ),
             ),
             Text(
               item.reference.split(' — ').first,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -523,10 +530,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     final l10n = AppLocalizations.of(context);
     final paras = _paragraphs(item.text);
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurface.withValues(alpha: 0.55);
-    return Opacity(
-      opacity: 0.62,
-      child: Container(
+    final muted = thalabMuted(context);
+    return Container(
         padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
         decoration: BoxDecoration(
           color: theme.cardColor,
@@ -553,7 +558,6 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               ),
           ],
         ),
-      ),
     );
   }
 
@@ -644,8 +648,14 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
       child: Container(
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
+          // تدرّج مُغمَّق حتى يبقى الأبيض ≥4.5:1 عند الطرفين
+          // (الخام E8793A يعطي 2.9:1 وطرف alpha أضعف).
           gradient: LinearGradient(
-            colors: [widget.accent, widget.accent.withValues(alpha: 0.6)],
+            colors: [
+              thalabColorOnSurface(widget.accent, false, 4.5),
+              Color.lerp(thalabColorOnSurface(widget.accent, false, 4.5),
+                  Colors.black, 0.25)!,
+            ],
           ),
           borderRadius: BorderRadius.circular(24),
         ),

@@ -535,7 +535,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
         ),
         const SizedBox(height: 14),
         Padding(
-          padding: const EdgeInsets.only(bottom: 8, right: 4),
+          padding: const EdgeInsetsDirectional.only(bottom: 8, start: 4),
           child: Text(
             l10n.hijriUpcomingEvents,
             style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold),
@@ -754,9 +754,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       _viewHijriMonth == todayH.hMonth))
                     TextButton(
                       style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
-                        minimumSize: const Size(0, 24),
+                        minimumSize: const Size(0, 48),
                       ),
                       onPressed: () {
                         Haptics.selectionClick();
@@ -1310,8 +1309,8 @@ class _OffsetStepBtn extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Container(
-          // منطقة لمس لا تقل عن 40 بكسل رغم صغر الأيقونة بصريًا.
-          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+          // منطقة لمس 48 رغم صغر الأيقونة بصريًا (مرحلة 5: كانت 40).
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.18),

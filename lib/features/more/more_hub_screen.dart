@@ -16,6 +16,7 @@ import '../../core/theme.dart';
 import '../../core/update_checker.dart';
 import 'system/update_banner.dart';
 import '../../core/ui_kit.dart';
+import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
 import 'developer_sheet.dart';
 import '../search/global_search_screen.dart';
@@ -245,6 +246,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
             children: [
               FadeSlideIn(child: _buildHero(context)),
+              const SizedBox(height: 12),
+              FadeSlideIn(
+                delay: const Duration(milliseconds: 40),
+                child: _buildDashboardEntry(context),
+              ),
               if (_newerVersion != null) ...[
                 const SizedBox(height: 10),
                 UpdateBanner(
@@ -412,7 +418,10 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
-    final secondary = theme.colorScheme.secondary;
+    // تدرّج يحمل نصًا: الطرف الثاني gradientEnd والمقدمة onAccent
+    // (الأبيض فوق secondary الفاتح كان يهبط تحت AA في ألوان عدة).
+    final preset = ThemeController.instance.accent.value;
+    final fg = preset.onAccent;
     final avatar = getAvatarOption(_hub.userAvatarId);
     final khatmahPct = ((_hub.khatmahRead / 604) * 100).clamp(0, 100).round();
     final studyPct = (_hub.studyProgress * 100).round();
@@ -423,7 +432,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [primary, secondary],
+            colors: [primary, preset.gradientEnd],
             begin: AlignmentDirectional.topStart,
             end: AlignmentDirectional.bottomEnd,
           ),
@@ -470,8 +479,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                                 _greeting(l10n), _hub.userName),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: fg,
                           fontWeight: FontWeight.w900,
                           fontSize: 17,
                         ),
@@ -481,15 +490,12 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                         _dateLine(l10n),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 11.5,
-                        ),
+                        style: TextStyle(color: fg, fontSize: 11.5),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_left_rounded, color: Colors.white),
+                Icon(Icons.chevron_left_rounded, color: fg),
               ],
             ),
             const SizedBox(height: 14),
@@ -497,12 +503,12 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               children: [
                 _heroPill(
                   Icons.local_fire_department_rounded,
-                  l10n.moreHubStreakDays(_hub.streakDays),
+                  l10n.moreHubStreakDays(_hub.streakDays), fg,
                 ),
                 const SizedBox(width: 8),
                 _heroPill(
                   Icons.military_tech_rounded,
-                  l10n.moreHubLevel(_hub.userLevel),
+                  l10n.moreHubLevel(_hub.userLevel), fg,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -510,7 +516,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     _hub.userRankTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 11.5),
+                    style: TextStyle(color: fg, fontSize: 11.5),
                   ),
                 ),
               ],
@@ -521,39 +527,39 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               child: LinearProgressIndicator(
                 value: _hub.levelProgress,
                 minHeight: 7,
-                backgroundColor: Colors.white24,
-                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                backgroundColor: fg.withValues(alpha: 0.3),
+                valueColor: AlwaysStoppedAnimation<Color>(fg),
               ),
             ),
             const SizedBox(height: 5),
             Text(
               l10n.moreHubXpToNext(_hub.xpToNextLevel, _hub.userLevel + 1),
-              style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+              style: TextStyle(color: fg, fontSize: 10.5),
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: fg.withValues(alpha: 0.4)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   _heroMetric(
                     l10n.moreHubMetricHabits,
-                    '${_hub.completedHabitsCount}/${_hub.habits.length}',
+                    '${_hub.completedHabitsCount}/${_hub.habits.length}', fg,
                   ),
-                  _heroDivider(),
+                  _heroDivider(fg),
                   _heroMetric(
                     l10n.moreHubMetricFocus,
                     l10n.moreHubFocusMinutes(
-                        _hub.focusTodayMinutes, _hub.dailyFocusGoalMinutes),
+                        _hub.focusTodayMinutes, _hub.dailyFocusGoalMinutes), fg,
                   ),
-                  _heroDivider(),
-                  _heroMetric(l10n.moreHubMetricStudy, '$studyPct%'),
-                  _heroDivider(),
-                  _heroMetric(l10n.moreHubMetricKhatmah, '$khatmahPct%'),
+                  _heroDivider(fg),
+                  _heroMetric(l10n.moreHubMetricStudy, '$studyPct%', fg),
+                  _heroDivider(fg),
+                  _heroMetric(l10n.moreHubMetricKhatmah, '$khatmahPct%', fg),
                 ],
               ),
             ),
@@ -563,22 +569,22 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     );
   }
 
-  Widget _heroPill(IconData icon, String text) {
+  Widget _heroPill(IconData icon, String text, Color fg) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.22),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: fg.withValues(alpha: 0.4)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.white, size: 14),
+          Icon(icon, color: fg, size: 14),
           const SizedBox(width: 4),
           Text(
             text,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: fg,
               fontWeight: FontWeight.w800,
               fontSize: 11,
             ),
@@ -588,7 +594,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     );
   }
 
-  Widget _heroMetric(String label, String value) {
+  Widget _heroMetric(String label, String value, Color fg) {
     // Flexible + FittedBox: لما المستخدم يكبّر خط النظام الأرقام تصغر
     // بدل ما تطلع بره الكارت.
     return Flexible(
@@ -600,8 +606,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             child: Text(
               value,
               maxLines: 1,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: fg,
                 fontWeight: FontWeight.w900,
                 fontSize: 13,
               ),
@@ -613,7 +619,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             child: Text(
               label,
               maxLines: 1,
-              style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+              style: TextStyle(color: fg, fontSize: 10.5),
             ),
           ),
         ],
@@ -621,14 +627,81 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     );
   }
 
-  Widget _heroDivider() =>
-      Container(width: 1, height: 24, color: Colors.white24);
+  Widget _heroDivider(Color fg) =>
+      Container(width: 1, height: 24, color: fg.withValues(alpha: 0.35));
+
+  // ---------------------------------------------------------- dashboard entry
+  /// مدخل «لوحتي» (Mo5) تحت البطاقة الرئيسية: بلاطات حية بترتيب
+  /// المستخدم، تكمّل المفضلة/الأخيرة (روابط) ولا تكررهما.
+  Widget _buildDashboardEntry(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final tool = MoreRegistry.byId('dashboard');
+    if (tool == null) return const SizedBox.shrink();
+    return PressableScale(
+      onTap: () => _openTool(tool),
+      semanticLabel:
+          '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}',
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: theme.dividerColor),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: tool.color.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(tool.icon,
+                  color: thalabColorOnSurface(tool.color,
+                      Theme.of(context).brightness == Brightness.dark, 3.2),
+                  size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tool.titleFor(l10n),
+                    style: const TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    tool.subtitleFor(l10n),
+                    style: TextStyle(
+                        color: thalabMuted(context), fontSize: 11.5),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Directionality.of(context) == TextDirection.rtl
+                  ? Icons.chevron_left_rounded
+                  : Icons.chevron_right_rounded,
+              color: thalabMuted(context),
+              textDirection: TextDirection.ltr,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   // ------------------------------------------------------------- weekly card
   Widget _buildWeekCard(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
+    final primaryText = ThemeController.instance.accent.value
+        .primaryOnSurface(theme.brightness == Brightness.dark);
     final days = _hub.habitsLastDays(7);
     final total = _hub.habits.isEmpty ? 1 : _hub.habits.length;
 
@@ -674,7 +747,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         AnimatedContainer(
-                          duration: const Duration(milliseconds: 450),
+                          duration: ThalabMotion.effective(context, const Duration(milliseconds: 450)),
                           curve: Curves.easeOutCubic,
                           width: 16,
                           height:
@@ -692,12 +765,12 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                         Text(
                           LocaleFormat.weekdayLetter(l10n, days[i].key.weekday),
                           style: TextStyle(
-                            fontSize: 10.5,
+                            fontSize: 11,
                             fontWeight: i == days.length - 1
                                 ? FontWeight.w900
                                 : FontWeight.w500,
                             color: i == days.length - 1
-                                ? primary
+                                ? primaryText
                                 : thalabMuted(context),
                           ),
                         ),
@@ -765,7 +838,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
           avatar: Icon(
             icon,
             size: 16,
-            color: selected ? Colors.white : primary,
+            color: selected ? ThalabTheme.onAccent : primary,
           ),
           label: Text(label),
           selected: selected,
@@ -774,8 +847,9 @@ class _MoreHubScreenState extends State<MoreHubScreen>
           labelStyle: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: selected ? Colors.white : onSurface,
+            color: selected ? ThalabTheme.onAccent : onSurface,
           ),
+          materialTapTargetSize: MaterialTapTargetSize.padded,
           onSelected: (_) {
             Haptics.selectionClick();
             onTap();

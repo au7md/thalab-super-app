@@ -876,7 +876,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
         label: label,
         child: OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 44),
+            minimumSize: const Size(0, 48),
             backgroundColor:
                 active ? ThalabTheme.foxOrange.withValues(alpha: 0.14) : null,
             side: BorderSide(
@@ -1157,7 +1157,6 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                       ),
                       IconButton(
                         tooltip: l10n.verseCardFontReset,
-                        visualDensity: VisualDensity.compact,
                         icon: Icon(Icons.restart_alt_rounded,
                             size: 18, color: muted),
                         onPressed: _prefs.font == 24
@@ -1331,7 +1330,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 46),
+                          minimumSize: const Size(0, 48),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -1363,7 +1362,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                         message: l10n.duaVerseAction,
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 46),
+                            minimumSize: const Size(0, 48),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
                             ),
@@ -1401,7 +1400,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 46),
+                          minimumSize: const Size(0, 48),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -1421,7 +1420,7 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 46),
+                          minimumSize: const Size(0, 48),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -1563,7 +1562,7 @@ class _Segmented extends StatelessWidget {
                     duration:
                         ThalabMotion.effective(context, ThalabMotion.navItem),
                     curve: ThalabMotion.micro,
-                    constraints: const BoxConstraints(minHeight: 44),
+                    constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(vertical: 9),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(

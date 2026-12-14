@@ -58,47 +58,29 @@ extension _GalleryScreenSections on _GalleryScreenState {
 
   Widget _buildPermissionPlaceholder() {
     final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const FoxMascot(size: 120, mood: FoxMood.camera),
-            const SizedBox(height: 16),
-            Text(l10n.galleryPermissionTitle,
-                style:
-                    const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Text(
-              l10n.galleryPermissionBody,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  color: thalabMuted(context), fontSize: 13, height: 1.5),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: ThalabTheme.foxOrange,
-                foregroundColor: ThalabTheme.onAccent,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-              ),
-              onPressed: () async {
-                final ps = await PhotoManager.requestPermissionExtend();
-                if (!ps.isAuth && !ps.hasAccess) {
-                  await PhotoManager.openSetting();
-                }
-                _loadAssets();
-              },
-              icon: const Icon(Icons.lock_open_rounded),
-              label: Text(l10n.galleryPermissionGrant,
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-            ),
-          ],
+    // حالة موحدة قابلة للتمرير بدل عمود ثابت يفيض شاشة صغيرة/خطًا مكبرًا.
+    return FoxEmptyState(
+      mood: FoxMood.camera,
+      title: l10n.galleryPermissionTitle,
+      subtitle: l10n.galleryPermissionBody,
+      action: ElevatedButton.icon(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: ThalabTheme.foxOrange,
+          foregroundColor: ThalabTheme.onAccent,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
+        onPressed: () async {
+          final ps = await PhotoManager.requestPermissionExtend();
+          if (!ps.isAuth && !ps.hasAccess) {
+            await PhotoManager.openSetting();
+          }
+          _loadAssets();
+        },
+        icon: const Icon(Icons.lock_open_rounded),
+        label: Text(l10n.galleryPermissionGrant,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
       ),
     );
   }
