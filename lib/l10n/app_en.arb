@@ -6070,5 +6070,168 @@
       }
     }
   },
-  "ringtoneMakeFromTrimmer": "Make it a ringtone"
+  "ringtoneMakeFromTrimmer": "Make it a ringtone",
+  "moreToolPracticeStudioTitle": "Practice Studio",
+  "moreToolPracticeStudioSubtitle": "Loop an A–B section slower, with a metronome",
+  "moreToolTranscriptDeskTitle": "Transcript Desk",
+  "moreToolTranscriptDeskSubtitle": "Transcribe by hand with timestamps; export text or SRT",
+  "practiceTitle": "Practice Studio",
+  "practiceEntrySub": "A–B looping, slow-down and a metronome for learning",
+  "practiceHonest": "Speed comes from the app player itself, and the metronome is a pulse generated on your device — no audio files, no network.",
+  "practicePickTrack": "Choose a track to practise",
+  "practiceChangeTrack": "Change track",
+  "practiceSetA": "Set A here",
+  "practiceSetB": "Set B here",
+  "practiceLoop": "Loop A–B",
+  "practiceSpeed": "Speed",
+  "practiceMetronome": "Metronome",
+  "practiceBpm": "{bpm} BPM",
+  "@practiceBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "practiceMetronomeStart": "Start metronome",
+  "practiceMetronomeStop": "Stop metronome",
+  "practiceSaveSegment": "Save practice segment",
+  "practiceSegmentName": "Practice segment name",
+  "practiceSegmentNameHint": "e.g. The hard part, verse to memorise…",
+  "practiceSaved": "Practice segment saved",
+  "practiceInvalidRange": "Set A before B inside the track first",
+  "practiceSegmentsTitle": "My practice segments",
+  "practiceSegmentsEmpty": "No saved segments yet — set A and B and save your first",
+  "practicePlaySegment": "Play practice segment {name}",
+  "@practicePlaySegment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceDeleteSegment": "Delete practice segment {name}",
+  "@practiceDeleteSegment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceTrackMissing": "This segment's file is not on this device",
+  "practiceRange": "{start} → {end}",
+  "@practiceRange": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "practiceChaptersTitle": "From recording chapters",
+  "practiceChapterHint": "Tap a chapter to make it A and the next chapter B",
+  "practicePosition": "Position {position} of {duration}",
+  "@practicePosition": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptTitle": "Transcript Desk",
+  "transcriptEntrySub": "By hand: timestamps, export and review cards",
+  "transcriptHonest": "Transcription by your own hand, plainly — there is no automatic transcription in the app. Play slowly, type, and stamp with one tap.",
+  "transcriptPickTrack": "Choose a recording or lesson to transcribe",
+  "transcriptChangeTrack": "Change track",
+  "transcriptAddLine": "Add a line at the current position",
+  "transcriptLineHint": "Type what you hear now…",
+  "transcriptLinesEmpty": "No lines yet — play the track and write your first stamped line",
+  "transcriptExportSrt": "Share SRT",
+  "transcriptExportText": "Share text",
+  "transcriptCopy": "Copy transcript",
+  "transcriptCopied": "Transcript copied",
+  "transcriptToFlashcards": "Turn lines into review cards",
+  "transcriptFlashcardsAdded": "{count, plural, =0{No new cards — already there} =1{Added 1 review card} other{Added {count} review cards}}",
+  "@transcriptFlashcardsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transcriptEditLine": "Edit line at {time}",
+  "@transcriptEditLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptDeleteLine": "Delete line at {time}",
+  "@transcriptDeleteLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptSeekLine": "Jump to {time} and play",
+  "@transcriptSeekLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptCardFront": "{title} at {time} — what was said?",
+  "@transcriptCardFront": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptSaved": "Line saved",
+  "recorderStartRecording": "Start recording",
+  "recorderStopAndSave": "Stop recording and save",
+  "recorderChapterDeleteHint": "Long-press to delete the chapter",
+  "musicLoadingLibrary": "Loading your library…",
+  "recorderLoading": "Loading your recordings…",
+  "moreToolDashboardTitle": "My Dashboard",
+  "moreToolDashboardSubtitle": "Live tiles from your four sections, in your order",
+  "dashboardTitle": "My Dashboard",
+  "dashboardHint": "Drag a tile's handle to reorder it; tapping opens its original corner. Numbers come straight from their sources, and a tile with no data says so.",
+  "dashboardPrayerTitle": "Next prayer",
+  "dashboardPrayerValue": "{name} • {time}",
+  "dashboardPrayerNoLocation": "No saved location yet — open prayer times and set yours",
+  "dashboardWirdTitle": "Today's wird",
+  "dashboardWirdEmpty": "No pages recorded today yet",
+  "dashboardHabitsTitle": "My habits today",
+  "dashboardHabitsEmpty": "No habits yet — create your first",
+  "dashboardFocusTitle": "Focus today",
+  "dashboardFocusValue": "{minutes} of {goal} minutes",
+  "dashboardFocusEmpty": "No focus sessions today yet",
+  "dashboardMedicationTitle": "Next medication",
+  "dashboardMedicationValue": "{name} • {time}",
+  "dashboardMedicationTomorrow": "{name} • tomorrow {time}",
+  "dashboardMedicationEmpty": "No scheduled medications",
+  "dashboardHifzTitle": "My memorization",
+  "dashboardHifzEmpty": "No memorization passages yet",
+  "dashboardSmartAlbumsTitle": "My smart albums",
+  "dashboardSmartAlbumsValue": "{count} albums by your rules",
+  "dashboardSmartAlbumsEmpty": "No smart albums yet",
+  "dashboardListeningTitle": "My listening",
+  "dashboardListeningValue": "{hours}h {minutes}m in total",
+  "dashboardListeningMinutes": "{minutes} minutes in total",
+  "dashboardListeningEmpty": "No counted listening yet",
+  "dashboardDragHandle": "Drag to reorder the {title} tile",
+  "dashboardTileSemantics": "{title}: {value}"
 }

@@ -950,7 +950,6 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           ),
           if (isPass)
             IconButton(
-              visualDensity: VisualDensity.compact,
               tooltip: revealed ? 'إخفاء' : 'إظهار',
               icon: Icon(
                 revealed
@@ -964,7 +963,6 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
             ),
           if (value.isNotEmpty)
             IconButton(
-              visualDensity: VisualDensity.compact,
               tooltip: 'نسخ',
               icon: const Icon(Icons.copy_rounded, size: 18),
               onPressed: () {

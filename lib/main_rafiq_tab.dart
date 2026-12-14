@@ -460,7 +460,6 @@ class _RafiqTabState extends State<RafiqTab> {
                       ),
                       IconButton(
                         tooltip: l10n.rafiqHomeShareVerse,
-                        visualDensity: VisualDensity.compact,
                         icon: Icon(
                           Icons.share_rounded,
                           size: 19,

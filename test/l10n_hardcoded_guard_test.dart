@@ -135,6 +135,9 @@ const _extractedFiles = [
   'lib/features/media/photo_stories_screen.dart',
   'lib/features/music/ringtone_maker.dart',
   'lib/features/music/ringtone_maker_screen.dart',
+  // Mu1+Mu5: استوديو التدريب ومكتب التفريغ موطّنان من اليوم الأول.
+  'lib/features/music/practice_transcript.dart',
+  'lib/features/music/practice_transcript_screens.dart',
   // U6: إشعارات رفيق ومركزها (أسماء المؤذنين من كتالوج الأذان).
   'lib/core/rafiq_notifications_service.dart',
   'lib/features/rafiq/notifications_hub_screen.dart',

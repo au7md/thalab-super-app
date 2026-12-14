@@ -14,6 +14,7 @@ import '../../core/location_places.dart';
 import '../../core/qibla_math.dart';
 import 'prayer_times_ui.dart';
 import '../../core/ui_kit.dart';
+import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
 
 class QiblaScreen extends StatefulWidget {
@@ -134,6 +135,17 @@ class _QiblaScreenState extends State<QiblaScreen> {
       }
       if (perm == LocationPermission.denied ||
           perm == LocationPermission.deniedForever) {
+        // رفض صامت كان يترك المستخدم بلا تفسير (مرحلة 5).
+        if (mounted) {
+          final l10n = AppLocalizations.of(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(perm == LocationPermission.deniedForever
+                  ? l10n.locGpsDeniedForever
+                  : l10n.locGpsDenied),
+            ),
+          );
+        }
         return;
       }
 
@@ -448,7 +460,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   Semantics(
                     liveRegion: true,
                     child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
+                    duration: ThalabMotion.effective(context, const Duration(milliseconds: 250)),
                       padding: const EdgeInsets.symmetric(
                           horizontal: 20, vertical: 10),
                     decoration: BoxDecoration(

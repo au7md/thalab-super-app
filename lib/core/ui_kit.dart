@@ -2,6 +2,7 @@
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 import 'dart:async';
+import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -45,12 +46,94 @@ Color thalabReadableOnSurface(Color color, {required bool isDark}) {
 Color thalabDangerOnSurface({required bool isDark}) =>
     thalabReadableOnSurface(Colors.redAccent, isDark: isDark);
 
+/// لون التمييز المختار كنص/أيقونة صغيرة فوق سطح التطبيق: النسخة
+/// المضبوطة التباين (≥4.5:1) لا الخام — الخام للأيقونات الكبيرة
+/// والأسطح فقط (انظر docs/DESIGN_FOUNDATIONS.md).
+Color thalabAccentText(BuildContext context) =>
+    ThemeController.instance.accent.value
+        .primaryOnSurface(Theme.of(context).brightness == Brightness.dark);
+
+/// زجاج الطبقة الوظيفية للتحكمات العائمة فقط (مشغّل مصغّر، شريط
+/// نقل عائم) — أبدًا بطاقات محتوى. صبغة كثيفة + ضبابية خلفية +
+/// حافة لمعة، والتباين العالي من النظام يلغي الشفافية والضبابية
+/// (معتم كامل) كبديل تقليل الشفافية المتاح في Flutter.
+///
+/// [dark] سطح داكن بنص فاتح (المشغّل المصغّر) فيبقى التباين
+/// عاليًا في الوضعين؛ وبدونه يتبع ثيم الشاشة.
+class ThalabGlassBar extends StatelessWidget {
+  final Widget child;
+  final bool dark;
+  final BorderRadius borderRadius;
+  final EdgeInsetsGeometry padding;
+
+  const ThalabGlassBar({
+    super.key,
+    required this.child,
+    this.dark = false,
+    this.borderRadius = ThalabRadius.xxlAll,
+    this.padding = const EdgeInsets.symmetric(
+      horizontal: ThalabSpacing.xl,
+      vertical: ThalabSpacing.md,
+    ),
+  });
+
+  /// عتامة الصبغة؛ التباين العالي يعني معتمًا كاملًا.
+  static double glassAlpha(bool isDark, {bool highContrast = false}) =>
+      highContrast
+          ? 1.0
+          : (isDark ? ThalabGlass.tintAlphaDark : ThalabGlass.tintAlphaLight);
+
+  @override
+  Widget build(BuildContext context) {
+    final themeDark = Theme.of(context).brightness == Brightness.dark;
+    final highContrast = MediaQuery.of(context).highContrast;
+    final base = dark
+        ? ThalabTheme.darkCardSurface
+        : (themeDark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface);
+    final alpha = glassAlpha(dark || themeDark, highContrast: highContrast);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: ThalabElevation.floatingBar(
+          ThemeController.instance.accent.value.primary,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(
+            sigmaX: highContrast ? 0 : ThalabGlass.blurSigma,
+            sigmaY: highContrast ? 0 : ThalabGlass.blurSigma,
+          ),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              color: base.withValues(alpha: alpha),
+              borderRadius: borderRadius,
+              border: Border.all(
+                color: Colors.white.withValues(
+                  alpha: (dark || themeDark)
+                      ? ThalabGlass.rimAlphaDark
+                      : ThalabGlass.rimAlphaLight,
+                ),
+              ),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// انتقال تلاشي + تكبير خفيف (للانتقال من الافتتاحية).
 Route<T> fadeScaleRoute<T>(WidgetBuilder builder) {
   return PageRouteBuilder<T>(
     transitionDuration: ThalabMotion.page,
     pageBuilder: (context, _, __) => builder(context),
-    transitionsBuilder: (_, anim, __, child) {
+    transitionsBuilder: (context, anim, __, child) {
+      // تقليل الحركة: ظهور فوري بلا تلاشٍ/تكبير (كان الانتقال يتجاهله).
+      if (ThalabMotion.reduced(context)) return child;
       final curved = CurvedAnimation(parent: anim, curve: ThalabMotion.enter);
       return FadeTransition(
         opacity: curved,
@@ -250,10 +333,15 @@ class FoxEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: ThalabSpacing.hero),
-        child: Column(
+    // قابلة للتمرير عند ضيق الارتفاع/تكبير الخط: عمود ثابت كان
+    // يفيض 32px على 320×480 بخط 2× (تدقيق مرحلة 5). داخل حاوية
+    // غير محدودة الارتفاع تبقى عمودًا عاديًا بلا تمرير داخلي.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final content = Padding(
+          padding:
+              const EdgeInsets.symmetric(horizontal: ThalabSpacing.hero),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             FadeSlideIn(child: FoxMascot(size: 112, mood: mood)),
@@ -282,13 +370,21 @@ class FoxEmptyState extends StatelessWidget {
                 ),
               ),
             ),
-            if (action != null) ...[
-              const SizedBox(height: ThalabSpacing.xxxl),
-              FadeSlideIn(delay: ThalabMotion.stagger * 3, child: action!),
+              if (action != null) ...[
+                const SizedBox(height: ThalabSpacing.xxxl),
+                FadeSlideIn(delay: ThalabMotion.stagger * 3, child: action!),
+              ],
             ],
-          ],
-        ),
-      ),
+          ),
+        );
+        if (!constraints.hasBoundedHeight) return content;
+        return SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(child: content),
+          ),
+        );
+      },
     );
   }
 }
@@ -302,23 +398,35 @@ class ThalabLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CircularProgressIndicator(color: ThalabTheme.foxOrange),
-          if (label != null) ...[
-            const SizedBox(height: ThalabSpacing.xxxl),
-            Text(
-              label!,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: ThalabType.body,
-                color: thalabMuted(context),
-              ),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // معلنة لقارئ الشاشة كمنطقة حية بنصها؛ المؤشر بلون أيقونة آمن
+    // التباين (الخام يهبط بالبنفسجي الداكن تحت 3:1 فوق البطاقة).
+    return Semantics(
+      liveRegion: true,
+      label: label,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(
+              color: ThemeController.instance.accent.value
+                  .primaryIconOnSurface(isDark),
             ),
+            if (label != null) ...[
+              const SizedBox(height: ThalabSpacing.xxxl),
+              ExcludeSemantics(
+                child: Text(
+                  label!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: ThalabType.body,
+                    color: thalabMuted(context),
+                  ),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

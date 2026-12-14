@@ -6,6 +6,7 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
 import 'media_thumb_cache.dart';
 
@@ -172,7 +173,7 @@ class GalleryMediaTile extends StatelessWidget {
           children: [
             AnimatedScale(
               scale: isSelected ? 0.86 : 1.0,
-              duration: const Duration(milliseconds: 150),
+              duration: ThalabMotion.effective(context, const Duration(milliseconds: 150)),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(isSelected ? 10 : 0),
                 child: AssetThumb(asset: asset, size: thumbSize),

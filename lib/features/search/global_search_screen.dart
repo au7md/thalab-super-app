@@ -239,7 +239,10 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           const EdgeInsets.fromLTRB(0, ThalabSpacing.xxxl, 0, ThalabSpacing.md),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: ThalabTheme.foxOrange),
+          Icon(icon,
+              size: 18,
+              color: ThemeController.instance.accent.value.primaryIconOnSurface(
+                  Theme.of(context).brightness == Brightness.dark)),
           const SizedBox(width: ThalabSpacing.md),
           Text(title,
               style: const TextStyle(
@@ -280,7 +283,8 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                   color: color.withValues(alpha: 0.14),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: color, size: 20),
+                child: Icon(icon,
+                    color: thalabColorOnSurface(color, isDark, 3.2), size: 20),
               ),
               const SizedBox(width: ThalabSpacing.xl),
               Expanded(

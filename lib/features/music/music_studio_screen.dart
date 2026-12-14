@@ -9,8 +9,10 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/design_tokens.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
+import '../../core/motion.dart';
 import '../../core/tab_back_guard.dart';
 import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -22,6 +24,7 @@ import 'music_controller.dart';
 import 'music_models.dart';
 import 'music_sheets.dart';
 import 'music_stats_view.dart';
+import 'practice_transcript_screens.dart';
 import 'ringtone_maker_screen.dart';
 import 'voice_recorder_screen.dart';
 
@@ -284,9 +287,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
             backgroundColor: Colors.transparent,
             appBar: _selecting ? _buildSelectionBar() : _buildAppBar(),
             body: c.isLoading && c.tracks.isEmpty
-                ? Center(
-                    child:
-                        CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                ? ThalabLoading(label: l10n.musicLoadingLibrary)
                 : Column(
                     children: [
                       if (!_inSubView) _buildQuickCards(),
@@ -366,15 +367,18 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
             PopupMenuItem(value: 'newest', child: Text(l10n.musicSortNewest)),
             PopupMenuItem(value: 'oldest', child: Text(l10n.musicSortOldest)),
             PopupMenuItem(value: 'name', child: Text(l10n.musicSortName)),
-            PopupMenuItem(value: 'duration', child: Text(l10n.musicSortLongest)),
-            PopupMenuItem(value: 'shortest', child: Text(l10n.musicSortShortest)),
+            PopupMenuItem(
+                value: 'duration', child: Text(l10n.musicSortLongest)),
+            PopupMenuItem(
+                value: 'shortest', child: Text(l10n.musicSortShortest)),
             PopupMenuItem(
                 value: 'artist',
                 child: Text(AppLocalizations.of(ctx).musicSortByArtist)),
             PopupMenuItem(
                 value: 'album',
                 child: Text(AppLocalizations.of(ctx).musicSortByAlbum)),
-            PopupMenuItem(value: 'plays', child: Text(l10n.musicSortMostPlayed)),
+            PopupMenuItem(
+                value: 'plays', child: Text(l10n.musicSortMostPlayed)),
           ],
         ),
         IconButton(
@@ -445,9 +449,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
               final n = await c.exportToMusicFolder(sel);
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                      content:
-                          Text(l10n.musicSavedFilesCount(n))),
+                  SnackBar(content: Text(l10n.musicSavedFilesCount(n))),
                 );
               }
             } else if (v == 'delete') {
@@ -459,12 +461,15 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
           itemBuilder: (_) => [
             PopupMenuItem(value: 'queue', child: Text(l10n.musicAddToQueue)),
             PopupMenuItem(value: 'fav', child: Text(l10n.musicAddToFavorites)),
-            PopupMenuItem(value: 'unfav', child: Text(l10n.musicRemoveFromFavorites)),
+            PopupMenuItem(
+                value: 'unfav', child: Text(l10n.musicRemoveFromFavorites)),
             PopupMenuItem(value: 'share', child: Text(l10n.commonShare)),
-            PopupMenuItem(value: 'export', child: Text(l10n.musicSaveCopyToMusic)),
+            PopupMenuItem(
+                value: 'export', child: Text(l10n.musicSaveCopyToMusic)),
             PopupMenuItem(
                 value: 'delete',
-                child: Text(l10n.commonDelete, style: const TextStyle(color: Colors.redAccent))),
+                child: Text(l10n.commonDelete,
+                    style: const TextStyle(color: Colors.redAccent))),
           ],
         ),
       ],
@@ -525,7 +530,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
           suffixIcon: _query.isNotEmpty
               ? IconButton(
                   tooltip: l10n.musicClearSearch,
-                  icon: const Icon(Icons.clear_rounded, size: 18),
+                  constraints: const BoxConstraints(
+                      minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
+                  icon: const Icon(Icons.clear_rounded, size: 20),
                   onPressed: () {
                     _search.clear();
                     setState(() => _query = '');
@@ -547,8 +554,9 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
   }
 
   Widget _buildTabsRow() {
+    final preset = ThemeController.instance.accent.value;
     return SizedBox(
-      height: 40,
+      height: ThalabTouch.min,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         scrollDirection: Axis.horizontal,
@@ -558,18 +566,20 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
           final active = _tab == idx;
           return ChoiceChip(
             avatar: Icon(_tabIcons[idx],
-                size: 16, color: active ? Colors.white : ThalabTheme.foxOrange),
+                size: 18,
+                color: active ? preset.onAccent : thalabAccentText(context)),
             label: Text(
               _tabLabels(AppLocalizations.of(context))[idx],
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w800,
-                color: active ? Colors.white : null,
+                color: active ? preset.onAccent : null,
               ),
             ),
             showCheckmark: false,
             selected: active,
-            selectedColor: ThalabTheme.foxOrange,
+            selectedColor: preset.primary,
+            materialTapTargetSize: MaterialTapTargetSize.padded,
             backgroundColor: _cardBg,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
@@ -599,7 +609,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
               '${l10n.musicSummaryTracks(tracks.length)}${secs > 0 ? ' • ${fmtTotalLocalized(l10n, secs)}' : ''}',
               style: TextStyle(
                   color: thalabMuted(context),
-                  fontSize: 12,
+                  fontSize: ThalabType.captionLg,
                   fontWeight: FontWeight.w600),
             ),
           ),
@@ -767,11 +777,13 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                     children: [
                       _FolderMosaic(tracks: list),
                       const Spacer(),
-                      InkWell(
-                        borderRadius: BorderRadius.circular(20),
+                      PressableScale(
+                        semanticLabel: l10n.musicPlaylistPlay,
                         onTap: () => c.playList(list, 0),
                         child: Container(
-                          padding: const EdgeInsets.all(6),
+                          width: ThalabTouch.min,
+                          height: ThalabTouch.min,
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.25),
                               shape: BoxShape.circle),
@@ -801,7 +813,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                       '${tracksCountLocalized(l10n, list.length)}${secs > 0 ? ' • ${fmtTotalLocalized(l10n, secs)}' : ''}',
                       style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 10.5,
+                          fontSize: ThalabType.captionLg,
                           fontWeight: FontWeight.w800),
                     ),
                   ),
@@ -885,6 +897,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
         _buildShelfEntry(),
         const SizedBox(height: 10),
         _buildRingtoneEntry(),
+        const SizedBox(height: 10),
+        _buildPracticeEntry(),
+        const SizedBox(height: 10),
+        _buildTranscriptEntry(),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -905,10 +921,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                         SnackBar(content: Text(l.musicPlaylistNameTaken)));
                   }
                 },
-                icon: Icon(Icons.add_rounded, color: ThalabTheme.foxOrange),
+                icon: Icon(Icons.add_rounded, color: thalabAccentText(context)),
                 label: Text(l.musicPlaylistCreate,
                     style: TextStyle(
-                        color: ThalabTheme.foxOrange,
+                        color: thalabAccentText(context),
                         fontWeight: FontWeight.w800)),
               ),
             ),
@@ -928,10 +944,10 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
                   }
                 },
                 icon: Icon(Icons.playlist_add_rounded,
-                    color: ThalabTheme.foxOrange),
+                    color: thalabAccentText(context)),
                 label: Text(l.musicM3uImport,
                     style: TextStyle(
-                        color: ThalabTheme.foxOrange,
+                        color: thalabAccentText(context),
                         fontWeight: FontWeight.w800)),
               ),
             ),
@@ -1036,7 +1052,8 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     final summary = c.listeningSummary;
     return Semantics(
       button: true,
-      label: l10n.musicStatsEntrySemantics(l10n.musicStatsTitle, l10n.musicStatsEntrySub),
+      label: l10n.musicStatsEntrySemantics(
+          l10n.musicStatsTitle, l10n.musicStatsEntrySub),
       child: ExcludeSemantics(
         child: PressableScale(
           onTap: () => setState(() => _smart = 'stats'),
@@ -1293,6 +1310,90 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
     );
   }
 
+  /// مدخل ركن موسيقى (Mu1/Mu5) من تبويب القوائم بجانب صانع
+  /// النغمات: بطاقة محتوى معتمة، هدف لمس كامل، تسمية قارئ شاشة.
+  Widget _buildCornerEntry({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Semantics(
+      button: true,
+      label: '$title — $subtitle',
+      child: ExcludeSemantics(
+        child: PressableScale(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: ThalabTouch.min),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  color.withValues(alpha: _isDark ? 0.24 : 0.12),
+                  _cardBg,
+                ],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: color.withValues(alpha: 0.35)),
+            ),
+            child: Row(
+              children: [
+                Icon(icon, color: color, size: 26),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w900, fontSize: 14)),
+                      const SizedBox(height: 2),
+                      Text(subtitle,
+                          style: TextStyle(
+                              fontSize: ThalabType.captionLg,
+                              color: thalabMuted(context))),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_left_rounded, color: thalabMuted(context)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPracticeEntry() {
+    final l10n = AppLocalizations.of(context);
+    return _buildCornerEntry(
+      icon: Icons.repeat_rounded,
+      title: l10n.practiceTitle,
+      subtitle: l10n.practiceEntrySub,
+      color: const Color(0xFF0F766E),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const PracticeStudioScreen()),
+      ),
+    );
+  }
+
+  Widget _buildTranscriptEntry() {
+    final l10n = AppLocalizations.of(context);
+    return _buildCornerEntry(
+      icon: Icons.subtitles_rounded,
+      title: l10n.transcriptTitle,
+      subtitle: l10n.transcriptEntrySub,
+      color: const Color(0xFF0369A1),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const TranscriptDeskScreen()),
+      ),
+    );
+  }
+
   Widget _buildShelf(double bottomPad) {
     final playing = c.current;
     return LongAudioShelfView(
@@ -1324,120 +1425,121 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
       onVerticalDragEnd: (d) {
         if ((d.primaryVelocity ?? 0) < -200) showFullPlayer(context);
       },
-      child: Container(
-        margin: EdgeInsets.fromLTRB(14, 0, 14, bottom),
-        padding: const EdgeInsets.fromLTRB(12, 10, 6, 8),
-        decoration: BoxDecoration(
-          color: _isDark ? ThalabTheme.darkCardSurface : ThalabTheme.darkSlate,
-          borderRadius: BorderRadius.circular(22),
-          border: _isDark ? Border.all(color: ThalabTheme.darkBorder) : null,
-          boxShadow: [
-            BoxShadow(
-                color: Colors.black.withValues(alpha: 0.22),
-                blurRadius: 16,
-                offset: const Offset(0, 6))
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                ValueListenableBuilder<bool>(
-                  valueListenable: c.playing,
-                  builder: (context, p, _) => FoxMascot(
-                      size: 40,
-                      mood: p ? FoxMood.happy : FoxMood.listening,
-                      showBadge: false),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(c.titleOf(t),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13)),
-                      ValueListenableBuilder<Duration>(
-                        valueListenable: c.position,
-                        builder: (context, pos, _) =>
-                            ValueListenableBuilder<Duration>(
-                          valueListenable: c.duration,
-                          builder: (context, dur, _) => Text(
-                            '\u200E${fmtDurationShort(pos)} / ${fmtDurationShort(dur)}',
+      // زجاج الطبقة الوظيفية فقط: المشغّل المصغّر تحكّم عائم،
+      // صبغة داكنة كثيفة بنص فاتح، والتباين العالي يجعله معتمًا.
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(14, 0, 14, bottom),
+        child: ThalabGlassBar(
+          dark: true,
+          padding: const EdgeInsets.fromLTRB(12, 10, 6, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  ValueListenableBuilder<bool>(
+                    valueListenable: c.playing,
+                    builder: (context, p, _) => FoxMascot(
+                        size: 40,
+                        mood: p ? FoxMood.happy : FoxMood.listening,
+                        showBadge: false),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(c.titleOf(t),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                color: Colors.white70, fontSize: 10.5),
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 13)),
+                        ValueListenableBuilder<Duration>(
+                          valueListenable: c.position,
+                          builder: (context, pos, _) =>
+                              ValueListenableBuilder<Duration>(
+                            valueListenable: c.duration,
+                            builder: (context, dur, _) => Text(
+                              '\u200E${fmtDurationShort(pos)} / ${fmtDurationShort(dur)}',
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: ThalabType.captionLg),
+                            ),
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.musicPreviousTrack,
+                    constraints: const BoxConstraints(
+                        minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
+                    icon: const Icon(Icons.skip_previous_rounded,
+                        color: Colors.white, size: 24),
+                    onPressed: c.previous,
+                  ),
+                  ValueListenableBuilder<bool>(
+                    valueListenable: c.playing,
+                    builder: (context, p, _) => IconButton(
+                      tooltip: l10n.musicPlayPauseTooltip,
+                      constraints: const BoxConstraints(
+                          minWidth: ThalabTouch.min,
+                          minHeight: ThalabTouch.min),
+                      icon: Icon(
+                          p ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 30),
+                      onPressed: c.togglePlay,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.musicNextTrack,
+                    constraints: const BoxConstraints(
+                        minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
+                    icon: const Icon(Icons.skip_next_rounded,
+                        color: Colors.white, size: 24),
+                    onPressed: () => c.next(),
+                  ),
+                  IconButton(
+                    constraints: const BoxConstraints(
+                        minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
+                    tooltip: l10n.musicClosePlayer,
+                    icon: const Icon(Icons.close_rounded,
+                        color: Colors.white, size: 22),
+                    onPressed: c.stopAndClear,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 6),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: ValueListenableBuilder<Duration>(
+                    valueListenable: c.position,
+                    builder: (context, pos, _) =>
+                        ValueListenableBuilder<Duration>(
+                      valueListenable: c.duration,
+                      builder: (context, dur, _) => LinearProgressIndicator(
+                        value: dur.inMilliseconds == 0
+                            ? 0.0
+                            : (pos.inMilliseconds / dur.inMilliseconds)
+                                .clamp(0.0, 1.0)
+                                .toDouble(),
+                        minHeight: 3,
+                        backgroundColor: Colors.white.withValues(alpha: 0.18),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                            ThalabTheme.foxOrange),
                       ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.musicPreviousTrack,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.skip_previous_rounded,
-                      color: Colors.white, size: 24),
-                  onPressed: c.previous,
-                ),
-                ValueListenableBuilder<bool>(
-                  valueListenable: c.playing,
-                  builder: (context, p, _) => IconButton(
-                    tooltip: l10n.musicPlayPauseTooltip,
-                    icon: Icon(
-                        p ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                        color: Colors.white,
-                        size: 30),
-                    onPressed: c.togglePlay,
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.musicNextTrack,
-                  visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.skip_next_rounded,
-                      color: Colors.white, size: 24),
-                  onPressed: () => c.next(),
-                ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: l10n.musicClosePlayer,
-                  icon: const Icon(Icons.close_rounded,
-                      color: Colors.white54, size: 20),
-                  onPressed: c.stopAndClear,
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: ValueListenableBuilder<Duration>(
-                  valueListenable: c.position,
-                  builder: (context, pos, _) =>
-                      ValueListenableBuilder<Duration>(
-                    valueListenable: c.duration,
-                    builder: (context, dur, _) => LinearProgressIndicator(
-                      value: dur.inMilliseconds == 0
-                          ? 0.0
-                          : (pos.inMilliseconds / dur.inMilliseconds)
-                              .clamp(0.0, 1.0)
-                              .toDouble(),
-                      minHeight: 3,
-                      backgroundColor: Colors.white.withValues(alpha: 0.18),
-                      valueColor:
-                          AlwaysStoppedAnimation<Color>(ThalabTheme.foxOrange),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

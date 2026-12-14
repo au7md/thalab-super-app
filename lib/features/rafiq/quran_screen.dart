@@ -19,6 +19,7 @@ import '../../core/fox_mascot.dart';
 import '../../core/khatma_plan.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
 import 'khatma_plan_screen.dart';
 import 'verse_card.dart';
@@ -793,7 +794,7 @@ class _QuranScreenState extends State<QuranScreen>
       child: GestureDetector(
         onTap: () => setState(() => _surahFilter = index),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: ThalabMotion.effective(context, const Duration(milliseconds: 200)),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: selected ? ThalabTheme.foxOrange : _cardBg,
@@ -1177,7 +1178,7 @@ class _QuranRow extends StatelessWidget {
             if (onFav != null)
               IconButton(
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 tooltip: isFav ? l10n.mushafFavRemove : l10n.mushafFavAdd,
                 icon: Icon(
                   isFav ? Icons.star_rounded : Icons.star_border_rounded,

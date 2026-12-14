@@ -12,6 +12,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/design_tokens.dart';
+import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
@@ -20,6 +22,8 @@ import 'audio_channel_hub.dart';
 import 'audio_trimmer_screen.dart';
 import '../../l10n/app_localizations.dart';
 import 'music_controller.dart';
+import 'music_models.dart';
+import 'practice_transcript_screens.dart';
 import 'recording_chapters.dart';
 
 class _Rec {
@@ -76,7 +80,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
   StreamSubscription<String>? _recSub;
   StreamSubscription<PlayerState>? _prevStateSub;
   StreamSubscription<Duration>? _prevPosSub;
-  final ValueNotifier<Duration> _prevPos = ValueNotifier<Duration>(Duration.zero);
+  final ValueNotifier<Duration> _prevPos =
+      ValueNotifier<Duration>(Duration.zero);
 
   bool _isRecording = false;
   bool _isPaused = false;
@@ -97,7 +102,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _border => _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
+  Color get _border =>
+      _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
 
   @override
   void initState() {
@@ -115,7 +121,9 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     _prevPosSub = _preview.positionStream.listen((p) => _prevPos.value = p);
     SharedPreferences.getInstance().then((prefs) {
       final q = prefs.getInt('rec_quality_idx') ?? 1;
-      if (mounted) setState(() => _qualityIdx = q.clamp(0, _qualities.length - 1));
+      if (mounted) {
+        setState(() => _qualityIdx = q.clamp(0, _qualities.length - 1));
+      }
     });
     _loadRecordings();
   }
@@ -150,9 +158,12 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     final seenNames = <String>{};
     try {
       var granted = await _hub.invoke<bool>('hasAudioPermission') ?? true;
-      if (!granted) granted = await _hub.invoke<bool>('requestAudioPermission') ?? false;
+      if (!granted) {
+        granted = await _hub.invoke<bool>('requestAudioPermission') ?? false;
+      }
       if (granted) {
-        final raw = await AudioChannelHub.channel.invokeMethod<List<dynamic>>('getDeviceAudios');
+        final raw = await AudioChannelHub.channel
+            .invokeMethod<List<dynamic>>('getDeviceAudios');
         for (final item in raw ?? <dynamic>[]) {
           if (item is! Map) continue;
           if (item['folder']?.toString() != 'Thalab Recordings') continue;
@@ -161,7 +172,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           seenNames.add(AudioStudioUtils.bookmarkKey(path));
           list.add(_Rec(
             id: item['id']?.toString() ?? path,
-            title: item['title']?.toString() ?? AudioStudioUtils.bookmarkKey(path),
+            title:
+                item['title']?.toString() ?? AudioStudioUtils.bookmarkKey(path),
             path: path,
             durationSec: (item['durationSec'] as num?)?.toInt() ?? 0,
             dateMs: ((item['dateAdded'] as num?)?.toInt() ?? 0) * 1000,
@@ -219,7 +231,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           content: Text(l10n.recorderMicPermission),
           action: SnackBarAction(
             label: l10n.recorderSettingsAction,
-            onPressed: () => RafiqNotificationsService.instance.nativeAction('openAppSettings'),
+            onPressed: () => RafiqNotificationsService.instance
+                .nativeAction('openAppSettings'),
           ),
         ));
       return;
@@ -238,7 +251,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     final q = _qualities[_qualityIdx];
 
     try {
-      final ok = await AudioChannelHub.channel.invokeMethod<bool>('startRecord', <String, dynamic>{
+      final ok = await AudioChannelHub.channel
+              .invokeMethod<bool>('startRecord', <String, dynamic>{
             'path': path,
             'title': label,
             'bitrate': q.bitrate,
@@ -273,8 +287,12 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       if (!mounted || !_isRecording || _isPaused) return;
       var amp = 0.2;
       try {
-        amp = await AudioChannelHub.channel.invokeMethod<double>('getAmplitude') ?? 0.2;
-      } catch (e) { debugPrint('voice_recorder_screen.dart: getAmplitude failed: $e'); }
+        amp = await AudioChannelHub.channel
+                .invokeMethod<double>('getAmplitude') ??
+            0.2;
+      } catch (e) {
+        debugPrint('voice_recorder_screen.dart: getAmplitude failed: $e');
+      }
       if (mounted && _isRecording && !_isPaused) {
         setState(() {
           _waveBars.removeAt(0);
@@ -306,8 +324,12 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     final marks = List<int>.from(_bookmarksSec);
     String saved = '';
     try {
-      saved = await AudioChannelHub.channel.invokeMethod<String>('stopRecord') ?? '';
-    } catch (e) { debugPrint('voice_recorder_screen.dart: stopRecord failed: $e'); }
+      saved =
+          await AudioChannelHub.channel.invokeMethod<String>('stopRecord') ??
+              '';
+    } catch (e) {
+      debugPrint('voice_recorder_screen.dart: stopRecord failed: $e');
+    }
     _stopwatch.reset();
     if (!mounted) return;
     setState(() {
@@ -325,7 +347,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     if (saved.isNotEmpty) {
       try {
         await MusicController.instance.loadLibrary(silent: true);
-      } catch (e) { debugPrint('voice_recorder_screen.dart: loadLibrary after stop failed: $e'); }
+      } catch (e) {
+        debugPrint(
+            'voice_recorder_screen.dart: loadLibrary after stop failed: $e');
+      }
     }
   }
 
@@ -337,7 +362,9 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         title: Text(l10n.recorderCancelTitle),
         content: Text(l10n.recorderCancelBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.recorderKeepRecording)),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.recorderKeepRecording)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
@@ -437,13 +464,17 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     await Navigator.push<bool>(
       context,
       MaterialPageRoute<bool>(
-        builder: (_) => AudioTrimmerStudioScreen(filePath: r.path, initialTitle: _titleOf(r)),
+        builder: (_) => AudioTrimmerStudioScreen(
+            filePath: r.path, initialTitle: _titleOf(r)),
       ),
     );
     if (mounted) await _loadRecordings();
     try {
       await MusicController.instance.loadLibrary(silent: true);
-    } catch (e) { debugPrint('voice_recorder_screen.dart: loadLibrary after delete failed: $e'); }
+    } catch (e) {
+      debugPrint(
+          'voice_recorder_screen.dart: loadLibrary after delete failed: $e');
+    }
   }
 
   Future<void> _rename(_Rec r) async {
@@ -454,9 +485,12 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         title: Text(l10n.recorderRenameTitle),
         content: TextField(controller: ctrl, autofocus: true),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.commonCancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.commonCancel)),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
+            style:
+                FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
             child: Text(l10n.commonSave),
           ),
@@ -477,7 +511,9 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         title: Text(l10n.recorderDeleteTitle),
         content: Text(l10n.musicDeleteTrackBody(_titleOf(r))),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.commonCancel)),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () => Navigator.pop(ctx, true),
@@ -496,7 +532,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       try {
         await File(r.path).delete();
         done = true;
-      } catch (e) { debugPrint('voice_recorder_screen.dart: delete recording file failed: $e'); }
+      } catch (e) {
+        debugPrint(
+            'voice_recorder_screen.dart: delete recording file failed: $e');
+      }
     } else {
       try {
         final removed = await AudioChannelHub.channel
@@ -504,13 +543,29 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           'ids': <String>[r.id],
           'paths': <String>[r.path],
         });
-        done = removed != null && removed.map((e) => e.toString()).contains(r.id);
-      } catch (e) { debugPrint('voice_recorder_screen.dart: delete device recording failed: $e'); }
+        done =
+            removed != null && removed.map((e) => e.toString()).contains(r.id);
+      } catch (e) {
+        debugPrint(
+            'voice_recorder_screen.dart: delete device recording failed: $e');
+      }
     }
     if (done) await AudioStudioUtils.removeBookmarks(r.path);
     _toast(done ? l10n.recorderDeleted : l10n.recorderDeleteFailed);
     await _loadRecordings();
   }
+
+  ThalabAudioTrack _asTrack(_Rec r) => ThalabAudioTrack(
+        id: r.id,
+        title: _titleOf(r),
+        subtitle: l10n.musicRecordingsSubtitle,
+        folder: 'Thalab Recordings',
+        path: r.path,
+        durationSeconds: r.durationSec,
+        dateAdded: r.dateMs,
+        sourceType: 'recording',
+        sizeBytes: r.sizeBytes,
+      );
 
   List<int> _chaptersOf(_Rec r) =>
       _chapters[AudioStudioUtils.bookmarkKey(r.path)] ?? const <int>[];
@@ -598,7 +653,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: _cardBg,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
@@ -606,11 +662,17 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_titleOf(r), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+              Text(_titleOf(r),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w900, fontSize: 16)),
               const SizedBox(height: 14),
-              _infoRow(l10n.musicInfoDuration, AudioStudioUtils.clock(r.durationSec.toDouble(), hundredths: false)),
+              _infoRow(
+                  l10n.musicInfoDuration,
+                  AudioStudioUtils.clock(r.durationSec.toDouble(),
+                      hundredths: false)),
               _infoRow(l10n.musicInfoSize, size),
-              _infoRow(l10n.recorderInfoDate, '${d.year}/${two(d.month)}/${two(d.day)} • ${two(d.hour)}:${two(d.minute)}'),
+              _infoRow(l10n.recorderInfoDate,
+                  '${d.year}/${two(d.month)}/${two(d.day)} • ${two(d.hour)}:${two(d.minute)}'),
               _infoRow(l10n.musicInfoLocation, r.path),
             ],
           ),
@@ -625,8 +687,14 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 70, child: Text(k, style: TextStyle(color: thalabMuted(context), fontSize: 12))),
-          Expanded(child: Text(v, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700))),
+          SizedBox(
+              width: 70,
+              child: Text(k,
+                  style: TextStyle(color: thalabMuted(context), fontSize: 12))),
+          Expanded(
+              child: Text(v,
+                  style: const TextStyle(
+                      fontSize: 12.5, fontWeight: FontWeight.w700))),
         ],
       ),
     );
@@ -648,13 +716,17 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
             title: Text(l10n.recorderInProgressTitle),
             content: Text(l10n.recorderSaveBeforeExit),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, 'stay'), child: Text(l10n.recorderContinue)),
+              TextButton(
+                  onPressed: () => Navigator.pop(ctx, 'stay'),
+                  child: Text(l10n.recorderContinue)),
               TextButton(
                 onPressed: () => Navigator.pop(ctx, 'discard'),
-                child: Text(l10n.commonDelete, style: const TextStyle(color: Colors.redAccent)),
+                child: Text(l10n.commonDelete,
+                    style: const TextStyle(color: Colors.redAccent)),
               ),
               FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
+                style: FilledButton.styleFrom(
+                    backgroundColor: ThalabTheme.foxOrange),
                 onPressed: () => Navigator.pop(ctx, 'save'),
                 child: Text(l10n.recorderSaveAndExit),
               ),
@@ -684,10 +756,12 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
             const SizedBox(height: 18),
             Row(
               children: [
-                Icon(Icons.folder_special_rounded, size: 19, color: ThalabTheme.foxOrange),
+                Icon(Icons.folder_special_rounded,
+                    size: 19, color: ThalabTheme.foxOrange),
                 const SizedBox(width: 7),
                 Text(l10n.recorderMyRecordings(_recs.length),
-                    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w900, fontSize: 15)),
               ],
             ),
             const SizedBox(height: 3),
@@ -696,15 +770,16 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
             const SizedBox(height: 10),
             if (_loading)
               Padding(
-                padding: EdgeInsets.all(30),
-                child: Center(child: CircularProgressIndicator(color: ThalabTheme.foxOrange)),
+                padding: const EdgeInsets.all(30),
+                child: ThalabLoading(label: l10n.recorderLoading),
               )
             else if (_recs.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 36),
-                child: Center(
-                  child: Text(l10n.recorderEmpty,
-                      style: TextStyle(color: thalabMuted(context))),
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: FoxEmptyState(
+                  mood: FoxMood.listening,
+                  title: l10n.recorderEmpty,
+                  subtitle: l10n.recorderAutoSaveNote,
                 ),
               )
             else
@@ -734,16 +809,20 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
             ),
             child: Text(
               _isRecording
-                  ? (_isPaused ? l10n.recorderPausedBadge : l10n.recorderRecordingBadge)
+                  ? (_isPaused
+                      ? l10n.recorderPausedBadge
+                      : l10n.recorderRecordingBadge)
                   : l10n.recorderReadyBadge,
-              style: TextStyle(color: accent, fontWeight: FontWeight.w800, fontSize: 12.5),
+              style: TextStyle(
+                  color: accent, fontWeight: FontWeight.w800, fontSize: 12.5),
             ),
           ),
           const SizedBox(height: 12),
           Text(
             _fmtStopwatch(),
             textDirection: TextDirection.ltr,
-            style: const TextStyle(fontSize: 46, fontWeight: FontWeight.w900, letterSpacing: 1.4),
+            style: const TextStyle(
+                fontSize: 46, fontWeight: FontWeight.w900, letterSpacing: 1.4),
           ),
           const SizedBox(height: 10),
           SizedBox(
@@ -764,18 +843,21 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: List<Widget>.generate(_qualities.length, (i) {
                 final sel = i == _qualityIdx;
+                final preset = ThemeController.instance.accent.value;
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: ChoiceChip(
-                    label: Text('${_qualities[i].labelFor(AppLocalizations.of(context))} • ${_qualities[i].bitrate ~/ 1000}k',
+                    label: Text(
+                        '${_qualities[i].labelFor(AppLocalizations.of(context))} • ${_qualities[i].bitrate ~/ 1000}k',
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: ThalabType.captionLg,
                           fontWeight: FontWeight.w800,
-                          color: sel ? Colors.white : null,
+                          color: sel ? preset.onAccent : null,
                         )),
                     selected: sel,
-                    selectedColor: ThalabTheme.foxOrange,
+                    selectedColor: preset.primary,
                     showCheckmark: false,
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
                     onSelected: (_) async {
                       setState(() => _qualityIdx = i);
                       final prefs = await SharedPreferences.getInstance();
@@ -794,9 +876,11 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               children: _bookmarksSec
                   .map((s) => Chip(
                         visualDensity: VisualDensity.compact,
-                        avatar: Icon(Icons.flag_rounded, size: 14, color: ThalabTheme.foxOrange),
+                        avatar: Icon(Icons.flag_rounded,
+                            size: 14, color: ThalabTheme.foxOrange),
                         label: Text(
-                          AudioStudioUtils.clock(s.toDouble(), hundredths: false),
+                          AudioStudioUtils.clock(s.toDouble(),
+                              hundredths: false),
                           textDirection: TextDirection.ltr,
                           style: const TextStyle(fontSize: 11),
                         ),
@@ -812,17 +896,25 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                 IconButton(
                   tooltip: l10n.recorderCancelDeleteTooltip,
                   iconSize: 28,
-                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      color: Colors.redAccent),
                   onPressed: _discard,
                 ),
               if (_isRecording)
                 IconButton(
-                  tooltip: _isPaused ? l10n.recorderResumeTooltip : l10n.recorderPauseTooltip,
+                  tooltip: _isPaused
+                      ? l10n.recorderResumeTooltip
+                      : l10n.recorderPauseTooltip,
                   iconSize: 40,
-                  icon: Icon(_isPaused ? Icons.play_circle_filled_rounded : Icons.pause_circle_filled_rounded),
+                  icon: Icon(_isPaused
+                      ? Icons.play_circle_filled_rounded
+                      : Icons.pause_circle_filled_rounded),
                   onPressed: _togglePause,
                 ),
-              GestureDetector(
+              PressableScale(
+                semanticLabel: _isRecording
+                    ? l10n.recorderStopAndSave
+                    : l10n.recorderStartRecording,
                 onTap: _isRecording ? _stopAndSave : _startRecording,
                 child: Container(
                   width: 76,
@@ -831,12 +923,15 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                     color: accent,
                     shape: BoxShape.circle,
                     boxShadow: [
-                      BoxShadow(color: accent.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 6)),
+                      BoxShadow(
+                          color: accent.withValues(alpha: 0.35),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6)),
                     ],
                   ),
                   child: Icon(
                     _isRecording ? Icons.check_rounded : Icons.mic_rounded,
-                    color: Colors.white,
+                    color: ThemeController.instance.accent.value.onAccent,
                     size: 38,
                   ),
                 ),
@@ -850,7 +945,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                     HapticFeedback.selectionClick();
                     final sec = _stopwatch.elapsed.inSeconds;
                     if (_bookmarksSec.contains(sec)) {
-                      _toast(AppLocalizations.of(context).recorderChapterExists);
+                      _toast(
+                          AppLocalizations.of(context).recorderChapterExists);
                       return;
                     }
                     setState(() {
@@ -900,7 +996,9 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                 tooltip: l10n.recorderPreviewPlayPause,
                 iconSize: 38,
                 icon: Icon(
-                  playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded,
+                  playing
+                      ? Icons.pause_circle_filled_rounded
+                      : Icons.play_circle_filled_rounded,
                   color: ThalabTheme.foxOrange,
                 ),
                 onPressed: () => _togglePreview(r),
@@ -912,30 +1010,55 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                     Text(_titleOf(r),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 13.5)),
                     const SizedBox(height: 2),
-                    Text(meta, style: TextStyle(color: thalabMuted(context), fontSize: 11)),
+                    Text(meta,
+                        style: TextStyle(
+                            color: thalabMuted(context),
+                            fontSize: ThalabType.captionLg)),
                   ],
                 ),
               ),
               IconButton(
                 tooltip: l10n.trimmerTitle,
-                icon: Icon(Icons.content_cut_rounded, color: ThalabTheme.foxOrange, size: 21),
+                icon: Icon(Icons.content_cut_rounded,
+                    color: ThalabTheme.foxOrange, size: 21),
                 onPressed: () => _openTrimmer(r),
               ),
               PopupMenuButton<String>(
-                icon: Icon(Icons.more_vert_rounded, color: thalabMuted(context)),
+                icon:
+                    Icon(Icons.more_vert_rounded, color: thalabMuted(context)),
                 onSelected: (v) {
+                  if (v == 'practice') {
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) =>
+                            PracticeStudioScreen(initialTrack: _asTrack(r))));
+                  }
+                  if (v == 'transcript') {
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) =>
+                            TranscriptDeskScreen(initialTrack: _asTrack(r))));
+                  }
                   if (v == 'share') Share.shareXFiles([XFile(r.path)]);
                   if (v == 'rename') _rename(r);
                   if (v == 'info') _showInfo(r);
                   if (v == 'delete') _delete(r);
                 },
                 itemBuilder: (_) => [
+                  PopupMenuItem(
+                      value: 'practice', child: Text(l10n.practiceTitle)),
+                  PopupMenuItem(
+                      value: 'transcript', child: Text(l10n.transcriptTitle)),
                   PopupMenuItem(value: 'share', child: Text(l10n.commonShare)),
-                  PopupMenuItem(value: 'rename', child: Text(l10n.musicTrackRename)),
-                  PopupMenuItem(value: 'info', child: Text(l10n.recorderDetailsAction)),
-                  PopupMenuItem(value: 'delete', child: Text(l10n.commonDelete, style: const TextStyle(color: Colors.redAccent))),
+                  PopupMenuItem(
+                      value: 'rename', child: Text(l10n.musicTrackRename)),
+                  PopupMenuItem(
+                      value: 'info', child: Text(l10n.recorderDetailsAction)),
+                  PopupMenuItem(
+                      value: 'delete',
+                      child: Text(l10n.commonDelete,
+                          style: const TextStyle(color: Colors.redAccent))),
                 ],
               ),
             ],
@@ -945,30 +1068,40 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               valueListenable: _prevPos,
               builder: (context, pos, _) {
                 final total = _preview.duration ?? Duration.zero;
-                final maxMs = total.inMilliseconds <= 0 ? 1.0 : total.inMilliseconds.toDouble();
-                final cur = pos.inMilliseconds.toDouble().clamp(0.0, maxMs).toDouble();
+                final maxMs = total.inMilliseconds <= 0
+                    ? 1.0
+                    : total.inMilliseconds.toDouble();
+                final cur =
+                    pos.inMilliseconds.toDouble().clamp(0.0, maxMs).toDouble();
                 return Directionality(
                   textDirection: TextDirection.ltr,
                   child: Row(
                     children: [
                       const SizedBox(width: 8),
-                      Text(AudioStudioUtils.clock(cur / 1000, hundredths: false), style: const TextStyle(fontSize: 11)),
+                      Text(
+                          AudioStudioUtils.clock(cur / 1000, hundredths: false),
+                          style: const TextStyle(fontSize: 11)),
                       Expanded(
                         child: SliderTheme(
                           data: SliderTheme.of(context).copyWith(
                             trackHeight: 3,
-                            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                            thumbShape: const RoundSliderThumbShape(
+                                enabledThumbRadius: 6),
                           ),
                           child: Slider(
                             value: cur,
                             min: 0,
                             max: maxMs,
                             activeColor: ThalabTheme.foxOrange,
-                            onChanged: (v) => _preview.seek(Duration(milliseconds: v.round())),
+                            onChanged: (v) => _preview
+                                .seek(Duration(milliseconds: v.round())),
                           ),
                         ),
                       ),
-                      Text(AudioStudioUtils.clock(maxMs / 1000, hundredths: false), style: const TextStyle(fontSize: 11)),
+                      Text(
+                          AudioStudioUtils.clock(maxMs / 1000,
+                              hundredths: false),
+                          style: const TextStyle(fontSize: 11)),
                       const SizedBox(width: 8),
                     ],
                   ),
@@ -992,30 +1125,56 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                       for (var i = 0; i < chapters.length; i++)
                         Semantics(
                           button: true,
-                          label: l10n.recorderChapterAt(_chapterTime(chapters[i])),
-                          child: GestureDetector(
-                            onTap: () => _seekToChapter(r, chapters[i]),
-                            onLongPress: () =>
-                                _confirmDeleteChapter(r, chapters[i]),
-                            child: Chip(
-                              visualDensity: VisualDensity.compact,
-                              avatar: Icon(
-                                Icons.flag_rounded,
-                                size: 14,
-                                color: i == activeIdx
-                                    ? Colors.white
-                                    : ThalabTheme.foxOrange,
-                              ),
-                              backgroundColor: i == activeIdx
-                                  ? ThalabTheme.foxOrange
-                                  : null,
-                              label: Text(
-                                _chapterTime(chapters[i]),
-                                textDirection: TextDirection.ltr,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                  color: i == activeIdx ? Colors.white : null,
+                          label:
+                              l10n.recorderChapterAt(_chapterTime(chapters[i])),
+                          hint: l10n.recorderChapterDeleteHint,
+                          onTap: () => _seekToChapter(r, chapters[i]),
+                          onLongPress: () =>
+                              _confirmDeleteChapter(r, chapters[i]),
+                          child: ExcludeSemantics(
+                            child: GestureDetector(
+                              onTap: () => _seekToChapter(r, chapters[i]),
+                              onLongPress: () =>
+                                  _confirmDeleteChapter(r, chapters[i]),
+                              child: Container(
+                                constraints: const BoxConstraints(
+                                    minHeight: ThalabTouch.min,
+                                    minWidth: ThalabTouch.min),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: i == activeIdx
+                                      ? ThemeController
+                                          .instance.accent.value.primary
+                                      : _cardBg,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: _border),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.flag_rounded,
+                                      size: 16,
+                                      color: i == activeIdx
+                                          ? ThemeController
+                                              .instance.accent.value.onAccent
+                                          : thalabAccentText(context),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      _chapterTime(chapters[i]),
+                                      textDirection: TextDirection.ltr,
+                                      style: TextStyle(
+                                        fontSize: ThalabType.captionLg,
+                                        fontWeight: FontWeight.w800,
+                                        color: i == activeIdx
+                                            ? ThemeController
+                                                .instance.accent.value.onAccent
+                                            : null,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
@@ -1032,15 +1191,17 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               child: Row(
                 children: [
                   TextButton.icon(
+                    style: TextButton.styleFrom(
+                        minimumSize: const Size(0, ThalabTouch.min)),
                     onPressed: () => _addChapterHere(r),
                     icon: Icon(Icons.flag_rounded,
-                        size: 16, color: ThalabTheme.foxOrange),
+                        size: 18, color: thalabAccentText(context)),
                     label: Text(
                       AppLocalizations.of(context).recorderAddChapterHere,
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: ThalabType.body,
                           fontWeight: FontWeight.w800,
-                          color: ThalabTheme.foxOrange),
+                          color: thalabAccentText(context)),
                     ),
                   ),
                   if (_chaptersOf(r).isNotEmpty)
@@ -1048,7 +1209,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                       child: Text(
                         AppLocalizations.of(context).recorderChaptersHint,
                         style: TextStyle(
-                            color: thalabMuted(context), fontSize: 10.5),
+                            color: thalabMuted(context),
+                            fontSize: ThalabType.captionLg),
                       ),
                     ),
                 ],
@@ -1080,11 +1242,14 @@ class _LiveWavePainter extends CustomPainter {
     final w = slot * 0.55;
     final paint = Paint()..color = active ? color : idleColor;
     for (var i = 0; i < bars.length; i++) {
-      final h = active ? (size.height * bars[i]).clamp(6.0, size.height).toDouble() : 8.0;
+      final h = active
+          ? (size.height * bars[i]).clamp(6.0, size.height).toDouble()
+          : 8.0;
       final cx = (i + 0.5) * slot;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset(cx, size.height / 2), width: w, height: h),
+          Rect.fromCenter(
+              center: Offset(cx, size.height / 2), width: w, height: h),
           const Radius.circular(3),
         ),
         paint,

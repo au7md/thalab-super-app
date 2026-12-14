@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3039,11 +3038,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  ) {
+      String title, String plays, String time, String last) {
     return '$title، $plays، وقت الاستماع $time، آخر استماعة $last';
   }
 
@@ -6005,14 +6000,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonGreetingEvening => 'مساء الخير';
 
   @override
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  ) {
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear) {
     return '$weekday $day $month  •  $hijriDay $hijriMonth $hijriYear هـ';
   }
 
@@ -6666,10 +6655,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String vaultMigrationFailureBodyWithFailures(
-    String error,
-    int verified,
-    int failed,
-  ) {
+      String error, int verified, int failed) {
     return '$error\n\nاتحقق من $verified عنصر، وفشل $failed.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.';
   }
 
@@ -9806,14 +9792,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  ) {
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime) {
     return 'الكلمات: $words، الأحرف: $chars (بدون مسافات $charsNoSpace)، الجمل: $sentences، الفقرات: $paragraphs، زمن القراءة تقريبًا $readTime';
   }
 
@@ -9895,18 +9875,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String profileShareCard(
-    String name,
-    String rank,
-    int level,
-    int xp,
-    int streak,
-    int focusMinutes,
-    int sessions,
-    int khatmah,
-    int khatmahPct,
-    int unlocked,
-    int total,
-  ) {
+      String name,
+      String rank,
+      int level,
+      int xp,
+      int streak,
+      int focusMinutes,
+      int sessions,
+      int khatmah,
+      int khatmahPct,
+      int unlocked,
+      int total) {
     return '🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: $name ($rank)\n⭐ المستوى: $level ($xp XP)\n🔥 سلسلة الالتزام: $streak يوم متتالي\n⏱️ إجمالي التركيز: $focusMinutes دقيقة ($sessions جلسة)\n📖 الختمة المباركة: $khatmah / 604 صفحة ($khatmahPct%)\n🏆 الأوسمة المفتوحة: $unlocked من $total\n';
   }
 
@@ -10009,11 +9988,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String profileBadgeSemantics(
-    String icon,
-    String title,
-    String desc,
-    String state,
-  ) {
+      String icon, String title, String desc, String state) {
     return '$icon $title: $desc $state';
   }
 
@@ -10930,11 +10905,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String medAdherenceBody(
-    int scheduled,
-    int taken,
-    int skipped,
-    int unconfirmed,
-  ) {
+      int scheduled, int taken, int skipped, int unconfirmed) {
     return 'مجدولة $scheduled — أُخذت $taken، تُخطيت $skipped، بلا تأكيد $unconfirmed. أرقام لمراجعتك أنت، لا تقييم من التطبيق.';
   }
 
@@ -11269,4 +11240,314 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ringtoneMakeFromTrimmer => 'اجعله نغمة';
+
+  @override
+  String get moreToolPracticeStudioTitle => 'استوديو التدريب';
+
+  @override
+  String get moreToolPracticeStudioSubtitle =>
+      'كرّر مقطع A–B بسرعة أبطأ ومترونوم';
+
+  @override
+  String get moreToolTranscriptDeskTitle => 'مكتب التفريغ اليدوي';
+
+  @override
+  String get moreToolTranscriptDeskSubtitle =>
+      'فرّغ بيدك بأختام زمنية وصدّر نصًا أو SRT';
+
+  @override
+  String get practiceTitle => 'استوديو التدريب';
+
+  @override
+  String get practiceEntrySub => 'تكرار A–B وإبطاء ومترونوم للتعلم والحفظ';
+
+  @override
+  String get practiceHonest =>
+      'السرعة من مشغّل التطبيق نفسه، والمترونوم نبضة مولّدة على جهازك — بلا ملفات صوت وبلا شبكة.';
+
+  @override
+  String get practicePickTrack => 'اختر مقطعًا للتدريب';
+
+  @override
+  String get practiceChangeTrack => 'تغيير المقطع';
+
+  @override
+  String get practiceSetA => 'تعيين A هنا';
+
+  @override
+  String get practiceSetB => 'تعيين B هنا';
+
+  @override
+  String get practiceLoop => 'تكرار A–B';
+
+  @override
+  String get practiceSpeed => 'السرعة';
+
+  @override
+  String get practiceMetronome => 'المترونوم';
+
+  @override
+  String practiceBpm(int bpm) {
+    return '$bpm نبضة/دقيقة';
+  }
+
+  @override
+  String get practiceMetronomeStart => 'تشغيل المترونوم';
+
+  @override
+  String get practiceMetronomeStop => 'إيقاف المترونوم';
+
+  @override
+  String get practiceSaveSegment => 'حفظ مقطع التدريب';
+
+  @override
+  String get practiceSegmentName => 'اسم مقطع التدريب';
+
+  @override
+  String get practiceSegmentNameHint => 'مثال: المقطع الصعب، آية الحفظ…';
+
+  @override
+  String get practiceSaved => 'حُفظ مقطع التدريب';
+
+  @override
+  String get practiceInvalidRange => 'عيّن A قبل B داخل المقطع أولًا';
+
+  @override
+  String get practiceSegmentsTitle => 'مقاطع تدريبي';
+
+  @override
+  String get practiceSegmentsEmpty =>
+      'لا مقاطع محفوظة بعد — عيّن A وB واحفظ أول مقطع';
+
+  @override
+  String practicePlaySegment(String name) {
+    return 'تشغيل مقطع التدريب $name';
+  }
+
+  @override
+  String practiceDeleteSegment(String name) {
+    return 'حذف مقطع التدريب $name';
+  }
+
+  @override
+  String get practiceTrackMissing => 'ملف هذا المقطع غير موجود على هذا الجهاز';
+
+  @override
+  String practiceRange(String start, String end) {
+    return '$start ← $end';
+  }
+
+  @override
+  String get practiceChaptersTitle => 'من فصول التسجيل';
+
+  @override
+  String get practiceChapterHint => 'نقر فصل يجعله A والفصل التالي B';
+
+  @override
+  String practicePosition(String position, String duration) {
+    return 'الموضع $position من $duration';
+  }
+
+  @override
+  String get transcriptTitle => 'مكتب التفريغ اليدوي';
+
+  @override
+  String get transcriptEntrySub =>
+      'تفريغ بيدك: أختام زمنية وتصدير وبطاقات مراجعة';
+
+  @override
+  String get transcriptHonest =>
+      'تفريغ بيدك صراحة — لا تفريغ تلقائي في التطبيق. شغّل ببطء، واكتب، واختم بضغطة.';
+
+  @override
+  String get transcriptPickTrack => 'اختر تسجيلًا أو درسًا لتفريغه';
+
+  @override
+  String get transcriptChangeTrack => 'تغيير المقطع';
+
+  @override
+  String get transcriptAddLine => 'إضافة سطر عند الموضع الحالي';
+
+  @override
+  String get transcriptLineHint => 'اكتب ما تسمعه الآن…';
+
+  @override
+  String get transcriptLinesEmpty =>
+      'لا أسطر بعد — شغّل المقطع واكتب أول سطر بختمه الزمني';
+
+  @override
+  String get transcriptExportSrt => 'مشاركة SRT';
+
+  @override
+  String get transcriptExportText => 'مشاركة نص';
+
+  @override
+  String get transcriptCopy => 'نسخ التفريغ';
+
+  @override
+  String get transcriptCopied => 'نُسخ التفريغ';
+
+  @override
+  String get transcriptToFlashcards => 'تحويل الأسطر لبطاقات مراجعة';
+
+  @override
+  String transcriptFlashcardsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُضيفت $count بطاقة مراجعة',
+      many: 'أُضيفت $count بطاقة مراجعة',
+      few: 'أُضيفت $count بطاقات مراجعة',
+      two: 'أُضيفت بطاقتا مراجعة',
+      one: 'أُضيفت بطاقة مراجعة واحدة',
+      zero: 'لا بطاقات جديدة — موجودة أصلًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transcriptEditLine(String time) {
+    return 'تعديل سطر $time';
+  }
+
+  @override
+  String transcriptDeleteLine(String time) {
+    return 'حذف سطر $time';
+  }
+
+  @override
+  String transcriptSeekLine(String time) {
+    return 'القفز إلى $time وتشغيله';
+  }
+
+  @override
+  String transcriptCardFront(String title, String time) {
+    return '$title عند $time — ماذا قيل؟';
+  }
+
+  @override
+  String get transcriptSaved => 'حُفظ السطر';
+
+  @override
+  String get recorderStartRecording => 'بدء التسجيل';
+
+  @override
+  String get recorderStopAndSave => 'إيقاف التسجيل وحفظه';
+
+  @override
+  String get recorderChapterDeleteHint => 'ضغط مطوّل لحذف الفصل';
+
+  @override
+  String get musicLoadingLibrary => 'جارٍ تحميل مكتبتك…';
+
+  @override
+  String get recorderLoading => 'جارٍ تحميل تسجيلاتك…';
+
+  @override
+  String get moreToolDashboardTitle => 'لوحتي';
+
+  @override
+  String get moreToolDashboardSubtitle =>
+      'بلاطات حية من أقسامك الأربعة بترتيبك';
+
+  @override
+  String get dashboardTitle => 'لوحتي';
+
+  @override
+  String get dashboardHint =>
+      'اسحب مقبض أي بلاطة لترتيبها، ونقرها يفتح ركنها الأصلي. الأرقام من مصادرها مباشرة، والبلاطة بلا بيانات تقول ذلك.';
+
+  @override
+  String get dashboardPrayerTitle => 'الصلاة القادمة';
+
+  @override
+  String dashboardPrayerValue(String name, String time) {
+    return '$name • $time';
+  }
+
+  @override
+  String get dashboardPrayerNoLocation =>
+      'لا موقع محفوظ بعد — افتح المواقيت وحدّد موقعك';
+
+  @override
+  String get dashboardWirdTitle => 'ورد اليوم';
+
+  @override
+  String get dashboardWirdEmpty => 'لا صفحات مسجلة اليوم بعد';
+
+  @override
+  String get dashboardHabitsTitle => 'عاداتي اليوم';
+
+  @override
+  String get dashboardHabitsEmpty => 'لا عادات بعد — أنشئ أول عادة';
+
+  @override
+  String get dashboardFocusTitle => 'تركيز اليوم';
+
+  @override
+  String dashboardFocusValue(int minutes, int goal) {
+    return '$minutes من $goal دقيقة';
+  }
+
+  @override
+  String get dashboardFocusEmpty => 'لا جلسات تركيز اليوم بعد';
+
+  @override
+  String get dashboardMedicationTitle => 'الدواء القادم';
+
+  @override
+  String dashboardMedicationValue(String name, String time) {
+    return '$name • $time';
+  }
+
+  @override
+  String dashboardMedicationTomorrow(String name, String time) {
+    return '$name • غدًا $time';
+  }
+
+  @override
+  String get dashboardMedicationEmpty => 'لا أدوية مجدولة';
+
+  @override
+  String get dashboardHifzTitle => 'حفظي';
+
+  @override
+  String get dashboardHifzEmpty => 'لا مقاطع حفظ بعد';
+
+  @override
+  String get dashboardSmartAlbumsTitle => 'ألبوماتي الذكية';
+
+  @override
+  String dashboardSmartAlbumsValue(int count) {
+    return '$count ألبوم بقواعدك';
+  }
+
+  @override
+  String get dashboardSmartAlbumsEmpty => 'لا ألبومات ذكية بعد';
+
+  @override
+  String get dashboardListeningTitle => 'استماعي';
+
+  @override
+  String dashboardListeningValue(int hours, int minutes) {
+    return '$hours ساعة و$minutes دقيقة إجمالًا';
+  }
+
+  @override
+  String dashboardListeningMinutes(int minutes) {
+    return '$minutes دقيقة إجمالًا';
+  }
+
+  @override
+  String get dashboardListeningEmpty => 'لا استماع محسوب بعد';
+
+  @override
+  String dashboardDragHandle(String title) {
+    return 'اسحب لترتيب بلاطة $title';
+  }
+
+  @override
+  String dashboardTileSemantics(String title, String value) {
+    return '$title: $value';
+  }
 }

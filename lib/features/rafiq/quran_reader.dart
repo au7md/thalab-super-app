@@ -210,9 +210,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         donePagesBefore: doneBefore,
       );
     }
-    if (_currentPage < 604 && _pageController.hasClients) {
+    if (_currentPage < 604 && _pageController.hasClients && mounted) {
       await _pageController.nextPage(
-        duration: const Duration(milliseconds: 420),
+        duration: ThalabMotion.effective(context, const Duration(milliseconds: 420)),
         curve: Curves.easeOutCubic,
       );
     }
@@ -550,7 +550,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                         .clamp(0.0, 1.0)
                         .toDouble(),
                   ),
-                  duration: const Duration(milliseconds: 700),
+                  duration: ThalabMotion.effective(context, const Duration(milliseconds: 700)),
                   curve: Curves.easeOutCubic,
                   builder: (_, v, __) => LinearProgressIndicator(
                     value: v,
@@ -693,7 +693,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                         onPressed: _markPageAndAdvance,
                         onLongPress: _unmarkCurrentPage,
                         icon: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 250),
+                          duration: ThalabMotion.effective(context, const Duration(milliseconds: 250)),
                           child: Icon(
                             isCompleted
                                 ? Icons.check_circle_rounded
@@ -703,7 +703,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                           ),
                         ),
                         label: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 250),
+                          duration: ThalabMotion.effective(context, const Duration(milliseconds: 250)),
                           child: Text(
                             isCompleted
                                 ? l10n.mushafPageReadDone
@@ -1156,9 +1156,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     children: [
                       for (int v = startVerse; v <= endVerse; v++)
                         Padding(
-                          padding: const EdgeInsets.only(left: 6),
+                          padding: const EdgeInsetsDirectional.only(end: 6),
                           child: ActionChip(
-                            visualDensity: VisualDensity.compact,
                             backgroundColor: _accent.withValues(alpha: 0.08),
                             side: BorderSide(
                               color: _accent.withValues(alpha: 0.25),
@@ -1168,7 +1167,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: _accent,
+                                // الخام يهبط تحت AA نصًا صغيرًا
+                                // (برتقالي 3.06:1)؛ المضبوط ≥4.5:1.
+                                color: thalabColorOnSurface(_accent,
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark,
+                                    4.5),
                               ),
                             ),
                             onPressed: () {
@@ -1624,7 +1628,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
           GestureDetector(
             onTap: () => setState(() => _filter = i),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: ThalabMotion.effective(context, const Duration(milliseconds: 200)),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
               decoration: BoxDecoration(
                 color: _filter == i

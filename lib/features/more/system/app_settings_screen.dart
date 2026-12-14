@@ -40,6 +40,10 @@ class AppSettingsScreen extends StatefulWidget {
 }
 
 class _AppSettingsScreenState extends State<AppSettingsScreen> {
+  /// لون التمييز كنص فوق سطح الثيم (الخام يهبط تحت 4.5:1).
+  Color get _primaryText => ThemeController.instance.accent.value
+      .primaryOnSurface(Theme.of(context).brightness == Brightness.dark);
+
   bool _notifMaster = true;
   bool _followRinger = true;
   bool _haptic = true;
@@ -226,8 +230,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     return PressableScale(
       onTap: onTap,
       semanticLabel: label,
+      selected: selected,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
+        constraints: const BoxConstraints(minHeight: ThalabTouch.min),
         padding: const EdgeInsets.symmetric(vertical: 12),
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -245,7 +251,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
-            color: selected ? primary : Theme.of(context).colorScheme.onSurface,
+            color: selected ? _primaryText : Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),
@@ -280,13 +286,15 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           ),
           IconButton(
             tooltip: l10n.settingsOffsetLess,
-            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(
+                minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
             onPressed: () => _changeOffset(key, -1),
             icon: const Icon(Icons.remove_circle_outline_rounded, size: 20),
           ),
           IconButton(
             tooltip: l10n.settingsOffsetMore,
-            visualDensity: VisualDensity.compact,
+            constraints: const BoxConstraints(
+                minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
             onPressed: () => _changeOffset(key, 1),
             icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
           ),
@@ -417,7 +425,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     SettingsAnchor? anchor,
   }) {
     final theme = Theme.of(context);
-    final primary = theme.colorScheme.primary;
     return FadeSlideIn(
       key: anchor == null ? null : _anchorKeys[anchor],
       delay: Duration(milliseconds: 60 + index * 90),
@@ -444,7 +451,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w800,
-                        color: primary,
+                        color: _primaryText,
                       ),
                     ),
                   ],
@@ -517,7 +524,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   style: TextStyle(
                     fontSize: ThalabType.caption,
                     fontWeight: ThalabType.bold,
-                    color: primary,
+                    color: _primaryText,
                   ),
                 ),
               ),
@@ -568,6 +575,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final line = dark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
     return PressableScale(
       onTap: onTap,
+      semanticLabel: label,
+      selected: selected,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         padding: const EdgeInsets.all(10),
@@ -941,16 +950,20 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
               runSpacing: 10,
               children: ThalabAccentPreset.values.map((preset) {
                 final active = currentAccent == preset;
-                return GestureDetector(
+                return PressableScale(
                   onTap: () {
                     Haptics.selectionClick();
                     ThemeController.instance.setAccent(preset);
                   },
+                  semanticLabel: _accentLabel(l10n, preset),
+                  selected: active,
                   child: AnimatedContainer(
                     duration: ThalabMotion.effective(
                       context,
                       ThalabMotion.navItem,
                     ),
+                    constraints:
+                        const BoxConstraints(minHeight: ThalabTouch.min),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 8,
@@ -985,7 +998,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                             color: active
-                                ? preset.primary
+                                ? preset.primaryOnSurface(
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark)
                                 : Theme.of(context).colorScheme.onSurface,
                           ),
                         ),

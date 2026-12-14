@@ -18,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
+import '../../core/motion.dart';
 import 'prayer_journal_screen.dart';
 import 'prayer_location_sheet.dart';
 import 'prayer_times_ui.dart';
@@ -651,7 +652,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final l10n = AppLocalizations.of(context);
     const purple = Color(0xFF4A1D5C);
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 250),
+      duration: ThalabMotion.effective(context, const Duration(milliseconds: 250)),
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
         color: selected ? Colors.white : Colors.transparent,

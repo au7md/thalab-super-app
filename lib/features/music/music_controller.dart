@@ -19,6 +19,7 @@ import 'lyrics_logic.dart';
 import 'm3u_playlist.dart';
 import 'music_models.dart';
 import 'playlist_logic.dart';
+import 'practice_transcript.dart';
 
 /// العقل المركزي لقسم الموسيقى: مشغّل واحد للتطبيق كله (يكمل التشغيل بين الأقسام)،
 /// المكتبة، الطابور، المفضلة، القوائم، المؤقّت، الإحصاءات، واستكمال الاستماع.
@@ -90,6 +91,17 @@ class MusicController extends ChangeNotifier {
   /// بمفاتيح اسم/مدة — انظر long_audio_shelf.dart لقرار النسخة.
   List<LongShelfItem> longShelf = <LongShelfItem>[];
 
+  /// مقاطع تدريب A–B (Mu1) وتفريغات يدوية (Mu5) بمفاتيح اسم/مدة
+  /// — انظر practice_transcript.dart لقرار النسخة الاحتياطية.
+  List<PracticeSegment> practiceSegments = <PracticeSegment>[];
+  List<TranscriptDoc> transcripts = <TranscriptDoc>[];
+
+  /// حلقة A–B الجارية؛ null = لا تكرار مقطع. تُطفأ عند تغيّر
+  /// المقطع الجاري أو إيقاف المشغّل، فلا تقفز في مقطع آخر.
+  final ValueNotifier<PracticeSegment?> activePracticeLoop =
+      ValueNotifier<PracticeSegment?>(null);
+  bool _practiceSeeking = false;
+
   /// وقت الاستماع المتراكم وآخر استماعة محسوبة لكل مقطع
   /// (العدّ نفسه في [playCounts] — انظر listening_stats.dart
   /// لتعريف الاستماعة الصادق وعتبتها).
@@ -153,6 +165,7 @@ class MusicController extends ChangeNotifier {
     });
     player.positionStream.listen((p) {
       position.value = p;
+      _enforcePracticeLoop(p);
       if (_session.onPosition(p, playing: player.playing)) {
         final t = current;
         if (t != null && t.id == _session.trackId) _countPlay(t);
@@ -210,6 +223,9 @@ class MusicController extends ChangeNotifier {
     radioStations =
         decodeLibraryRadioStations(stringOrNull(libraryRadioStationsPrefsKey));
     longShelf = decodeLongShelf(stringOrNull(longShelfPrefsKey));
+    practiceSegments =
+        decodePracticeSegments(stringOrNull(practiceSegmentsPrefsKey));
+    transcripts = decodeTranscripts(stringOrNull(transcriptsPrefsKey));
     lyrics = decodeLyricsStore(stringOrNull(lyricsPrefsKey));
     eqSettings = decodeEqSettings(stringOrNull(eqPrefsKey));
     _hookEqRestore();
@@ -404,7 +420,8 @@ class MusicController extends ChangeNotifier {
           if (item is! Map) continue;
           final path = item['path']?.toString() ?? '';
           if (path.isEmpty || !seenPaths.add(path)) continue;
-          final folder = item['folder']?.toString() ?? _l10n.musicFolderAudioFiles;
+          final folder =
+              item['folder']?.toString() ?? _l10n.musicFolderAudioFiles;
           final isRec = folder == 'Thalab Recordings';
           if (isRec) deviceRecNames.add(AudioStudioUtils.bookmarkKey(path));
           // الفنان/الألبوم من وسوم الملف نفسه؛ التسجيلات بلا وسوم صادقة.
@@ -412,9 +429,11 @@ class MusicController extends ChangeNotifier {
           final album = isRec ? '' : sanitizeAudioMeta(item['album']);
           collected.add(ThalabAudioTrack(
             id: item['id']?.toString() ?? path,
-            title: cleanAudioTitle(item['title']?.toString() ?? _l10n.musicFallbackTrackTitle),
-            subtitle:
-                isRec ? _l10n.musicRecordingsSubtitle : (artist.isEmpty ? folder : artist),
+            title: cleanAudioTitle(
+                item['title']?.toString() ?? _l10n.musicFallbackTrackTitle),
+            subtitle: isRec
+                ? _l10n.musicRecordingsSubtitle
+                : (artist.isEmpty ? folder : artist),
             folder: folder,
             path: path,
             durationSeconds: (item['durationSec'] as num?)?.toInt() ?? 0,
@@ -740,6 +759,7 @@ class MusicController extends ChangeNotifier {
   }
 
   Future<void> stopAndClear() async {
+    activePracticeLoop.value = null;
     _endSession();
     cancelSleep();
     await player.stop();
@@ -1098,8 +1118,7 @@ class MusicController extends ChangeNotifier {
     String note,
   ) async {
     final playing = current;
-    if (playing == null ||
-        longShelfItemForTrack(playing)?.key != item.key) {
+    if (playing == null || longShelfItemForTrack(playing)?.key != item.key) {
       return null;
     }
     final seconds = position.value.inSeconds;
@@ -1116,6 +1135,140 @@ class MusicController extends ChangeNotifier {
     int positionSeconds,
   ) async {
     _updateLongShelfItem(item.withoutBookmark(positionSeconds));
+  }
+
+  // ===================================================================
+  // استوديو التدريب (Mu1) ومكتب التفريغ اليدوي (Mu5)
+  // ===================================================================
+  Future<void> _savePracticeSegments() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (practiceSegments.isEmpty) {
+      await prefs.remove(practiceSegmentsPrefsKey);
+    } else {
+      await prefs.setString(
+          practiceSegmentsPrefsKey, encodePracticeSegments(practiceSegments));
+    }
+  }
+
+  Future<void> _saveTranscripts() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (transcripts.isEmpty) {
+      await prefs.remove(transcriptsPrefsKey);
+    } else {
+      await prefs.setString(
+          transcriptsPrefsKey, encodeTranscripts(transcripts));
+    }
+  }
+
+  /// حفظ مقطع تدريب (الأحدث أولًا)؛ false إن النطاق غير صالح.
+  Future<bool> savePracticeSegment(PracticeSegment segment) async {
+    if (!segment.isValid) return false;
+    practiceSegments = upsertPracticeSegment(practiceSegments, segment);
+    notifyListeners();
+    await _savePracticeSegments();
+    return true;
+  }
+
+  Future<void> deletePracticeSegment(String id) async {
+    if (activePracticeLoop.value?.id == id) activePracticeLoop.value = null;
+    practiceSegments = practiceSegments.where((s) => s.id != id).toList();
+    notifyListeners();
+    await _savePracticeSegments();
+  }
+
+  /// مقاطع تدريب مقطع صوتي بعينه بمفتاح الاسم/المدة.
+  List<PracticeSegment> practiceSegmentsFor(ThalabAudioTrack track) {
+    final key = practiceTrackKeyOf(titleOf(track), track.durationSeconds);
+    return practiceSegments.where((s) => s.trackKey == key).toList();
+  }
+
+  /// تفعيل/إطفاء حلقة A–B للمقطع الجاري نفسه؛ تفعيلها على مقطع
+  /// غير الجاري لا يحدث صامتًا (يُشغَّل أولًا بـ[playPracticeSegment]).
+  void setPracticeLoop(PracticeSegment? segment) {
+    if (segment != null) {
+      final playing = current;
+      if (playing == null ||
+          practiceTrackKeyOf(titleOf(playing), playing.durationSeconds) !=
+              segment.trackKey) {
+        return;
+      }
+    }
+    activePracticeLoop.value = segment;
+    notifyListeners();
+  }
+
+  void _enforcePracticeLoop(Duration p) {
+    final loop = activePracticeLoop.value;
+    if (loop == null || _practiceSeeking || !player.playing) return;
+    final playing = current;
+    if (playing == null ||
+        practiceTrackKeyOf(titleOf(playing), playing.durationSeconds) !=
+            loop.trackKey) {
+      activePracticeLoop.value = null;
+      return;
+    }
+    if (!loop.shouldLoopBack(p.inSeconds)) return;
+    _practiceSeeking = true;
+    unawaited(player
+        .seek(Duration(seconds: loop.startSeconds))
+        .catchError((_) {})
+        .whenComplete(() => _practiceSeeking = false));
+  }
+
+  /// تشغيل مقطع تدريب محفوظ: حلّ ملفه على هذا الجهاز، سرعته،
+  /// البدء من A وتفعيل الحلقة. false إن الملف غير موجود هنا.
+  Future<bool> playPracticeSegment(PracticeSegment segment) async {
+    final track = resolvePracticeTrack(segment, tracks, titleOf);
+    if (track == null) return false;
+    await setSpeed(segment.speed);
+    await playList(
+      <ThalabAudioTrack>[track],
+      0,
+      exactOrder: true,
+      startAt: Duration(seconds: segment.startSeconds),
+    );
+    activePracticeLoop.value = segment;
+    notifyListeners();
+    return true;
+  }
+
+  /// تفريغ مقطع صوتي إن وُجد، وإلا وثيقة فارغة بمفتاحه للبدء.
+  TranscriptDoc transcriptFor(ThalabAudioTrack track) {
+    final key = practiceTrackKeyOf(titleOf(track), track.durationSeconds);
+    for (final doc in transcripts) {
+      if (doc.trackKey == key) return doc;
+    }
+    return TranscriptDoc(
+      trackKey: key,
+      trackTitle: titleOf(track),
+      durationSeconds: track.durationSeconds,
+    );
+  }
+
+  Future<void> saveTranscript(TranscriptDoc doc) async {
+    transcripts = upsertTranscript(transcripts, doc);
+    notifyListeners();
+    await _saveTranscripts();
+  }
+
+  /// تحويل أسطر التفريغ لبطاقات مراجعة ركن الطلاب؛ يرجع عدد
+  /// المضاف فعلًا (المكرر لا يُضاف ثانية).
+  Future<int> transcriptToFlashcards(
+    TranscriptDoc doc, {
+    required String Function(TranscriptLine line) frontOf,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    String? existing;
+    try {
+      existing = prefs.getString(flashcardsPrefsKey);
+    } catch (_) {
+      existing = null;
+    }
+    final merged = mergeTranscriptFlashcards(existing, doc, frontOf: frontOf);
+    if (merged.added > 0) {
+      await prefs.setString(flashcardsPrefsKey, merged.encoded);
+    }
+    return merged.added;
   }
 
   List<ThalabAudioTrack> get favoriteTracks =>

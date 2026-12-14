@@ -34,7 +34,8 @@ void main() {
           buttonStyle.foregroundColor!.resolve(<WidgetState>{}),
           preset.onAccent,
         );
-        expect(theme.progressIndicatorTheme.color, preset.primary);
+        expect(theme.progressIndicatorTheme.color,
+            preset.primaryIconOnSurface(dark));
         expect(theme.inputDecorationTheme.focusedBorder,
             isA<OutlineInputBorder>());
       });
