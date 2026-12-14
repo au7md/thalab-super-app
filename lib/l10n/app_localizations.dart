@@ -63,7 +63,7 @@ import 'app_localizations_en.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,14 +85,14 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('ar'),
-    Locale('en'),
+    Locale('en')
   ];
 
   /// اسم التطبيق
@@ -5272,11 +5272,7 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{title}، {plays}، وقت الاستماع {time}، آخر استماعة {last}'**
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  );
+      String title, String plays, String time, String last);
 
   /// No description provided for @musicStatsPlayTrack.
   ///
@@ -10472,14 +10468,8 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'{weekday} {day} {month}  •  {hijriDay} {hijriMonth} {hijriYear} هـ'**
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  );
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear);
 
   /// No description provided for @commonErrorTitle.
   ///
@@ -11297,6 +11287,138 @@ abstract class AppLocalizations {
   /// **'الرقمان غير متطابقين، ابدأ من جديد'**
   String get vaultPinMismatch;
 
+  /// No description provided for @vaultPinWeakExplain.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الرقم مكرر كله وسهل التخمين، فلا يُقبل. اختر 6 أرقام مختلفة لا تتكرر كلها.'**
+  String get vaultPinWeakExplain;
+
+  /// No description provided for @vaultPinInvalidExplain.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم السري يجب أن يكون 6 أرقام بالضبط.'**
+  String get vaultPinInvalidExplain;
+
+  /// No description provided for @vaultAlreadyExistsExplain.
+  ///
+  /// In ar, this message translates to:
+  /// **'توجد خزنة مُنشأة أصلًا على هذا الجهاز. افتحها برقمها الحالي، أو امسحها من الإعدادات إن كنت متأكدًا.'**
+  String get vaultAlreadyExistsExplain;
+
+  /// No description provided for @vaultCryptoVerifyFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحقق من تشفير الخزنة قبل الحفظ، فلم يُحفظ شيء. حاول مرة أخرى.'**
+  String get vaultCryptoVerifyFailed;
+
+  /// No description provided for @vaultIndexSaveFailedExplain.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ فهرس الخزنة على الجهاز، فلم تُنشأ الخزنة. تأكد من مساحة التخزين وحاول مرة أخرى.'**
+  String get vaultIndexSaveFailedExplain;
+
+  /// No description provided for @vaultOrphanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وجدنا محتوى خزنة بلا مفتاح'**
+  String get vaultOrphanTitle;
+
+  /// No description provided for @vaultOrphanBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد فهرس محتوى مشفّر على الجهاز لكن مفتاح فتحه غير موجود، فلا يمكن فتحه أو إنشاء خزنة جديدة فوقه دون فقدانه. لم نحذف أو نغيّر شيئًا. يمكنك الرجوع والاحتفاظ به كما هو، أو حذف هذا الفهرس اليتيم نهائيًا ثم إنشاء خزنة جديدة.'**
+  String get vaultOrphanBody;
+
+  /// No description provided for @vaultOrphanKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاحتفاظ والرجوع'**
+  String get vaultOrphanKeep;
+
+  /// No description provided for @vaultOrphanDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الفهرس اليتيم'**
+  String get vaultOrphanDelete;
+
+  /// No description provided for @vaultOrphanDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المحتوى اليتيم نهائيًا؟'**
+  String get vaultOrphanDeleteTitle;
+
+  /// No description provided for @vaultOrphanDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف فهرس المحتوى المشفّر الذي لا مفتاح له، ولا يمكن التراجع. لن يمس هذا الخزنة القديمة. بعد الحذف يمكنك إنشاء خزنة جديدة.'**
+  String get vaultOrphanDeleteBody;
+
+  /// No description provided for @vaultOrphanDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُذف الفهرس اليتيم. يمكنك الآن إنشاء خزنة جديدة.'**
+  String get vaultOrphanDeleted;
+
+  /// No description provided for @verseToolbarCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get verseToolbarCopy;
+
+  /// No description provided for @verseToolbarBookmark.
+  ///
+  /// In ar, this message translates to:
+  /// **'علامة'**
+  String get verseToolbarBookmark;
+
+  /// No description provided for @verseToolbarImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة'**
+  String get verseToolbarImage;
+
+  /// No description provided for @verseToolbarShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get verseToolbarShare;
+
+  /// No description provided for @verseToolbarMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get verseToolbarMore;
+
+  /// No description provided for @verseToolbarListen.
+  ///
+  /// In ar, this message translates to:
+  /// **'استماع'**
+  String get verseToolbarListen;
+
+  /// No description provided for @verseListenUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوة الصوتية للآية غير متاحة بعد في التطبيق، ولن ندّعي صوت قارئ غير موجود.'**
+  String get verseListenUnavailable;
+
+  /// No description provided for @verseCopiedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'نُسخت الآية'**
+  String get verseCopiedToast;
+
+  /// No description provided for @verseBookmarkAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت الآية في آياتي'**
+  String get verseBookmarkAdded;
+
+  /// No description provided for @verseBookmarkRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُزيلت علامة الآية'**
+  String get verseBookmarkRemoved;
+
   /// No description provided for @vaultSetupFailed.
   ///
   /// In ar, this message translates to:
@@ -11536,10 +11658,7 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{error}\n\nاتحقق من {verified} عنصر، وفشل {failed}.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.'**
   String vaultMigrationFailureBodyWithFailures(
-    String error,
-    int verified,
-    int failed,
-  );
+      String error, int verified, int failed);
 
   /// No description provided for @vaultMigrationSuccessTitle.
   ///
@@ -16807,14 +16926,8 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'الكلمات: {words}، الأحرف: {chars} (بدون مسافات {charsNoSpace})، الجمل: {sentences}، الفقرات: {paragraphs}، زمن القراءة تقريبًا {readTime}'**
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  );
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime);
 
   /// No description provided for @textInputLabel.
   ///
@@ -16959,18 +17072,17 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: {name} ({rank})\n⭐ المستوى: {level} ({xp} XP)\n🔥 سلسلة الالتزام: {streak} يوم متتالي\n⏱️ إجمالي التركيز: {focusMinutes} دقيقة ({sessions} جلسة)\n📖 الختمة المباركة: {khatmah} / 604 صفحة ({khatmahPct}%)\n🏆 الأوسمة المفتوحة: {unlocked} من {total}\n'**
   String profileShareCard(
-    String name,
-    String rank,
-    int level,
-    int xp,
-    int streak,
-    int focusMinutes,
-    int sessions,
-    int khatmah,
-    int khatmahPct,
-    int unlocked,
-    int total,
-  );
+      String name,
+      String rank,
+      int level,
+      int xp,
+      int streak,
+      int focusMinutes,
+      int sessions,
+      int khatmah,
+      int khatmahPct,
+      int unlocked,
+      int total);
 
   /// No description provided for @profileShareSubject.
   ///
@@ -17139,11 +17251,7 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{icon} {title}: {desc} {state}'**
   String profileBadgeSemantics(
-    String icon,
-    String title,
-    String desc,
-    String state,
-  );
+      String icon, String title, String desc, String state);
 
   /// No description provided for @profileBadgeUnlockedState.
   ///
@@ -18878,11 +18986,7 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مجدولة {scheduled} — أُخذت {taken}، تُخطيت {skipped}، بلا تأكيد {unconfirmed}. أرقام لمراجعتك أنت، لا تقييم من التطبيق.'**
   String medAdherenceBody(
-    int scheduled,
-    int taken,
-    int skipped,
-    int unconfirmed,
-  );
+      int scheduled, int taken, int skipped, int unconfirmed);
 
   /// No description provided for @medBackupTitle.
   ///
@@ -20982,9 +21086,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

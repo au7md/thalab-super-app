@@ -10,6 +10,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
     await _hub.init();
     final prefs = await SharedPreferences.getInstance();
     final has = await _store.hasPin();
+    final orphan = await _store.hasOrphanIndex();
     final bio = await _store.biometricEnabled();
     final fails = await _store.failCount();
     final until = await _store.lockUntil();
@@ -18,6 +19,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
     if (!mounted) return;
     _setState(() {
       _hasPin = has;
+      _orphanIndex = orphan;
       _bioEnabled = bio;
       _fails = fails;
       _lockUntil = until;
@@ -51,8 +53,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
     if (_authBusy) return;
     _authBusy = true;
     try {
-      final can =
-          await _localAuth.canCheckBiometrics ||
+      final can = await _localAuth.canCheckBiometrics ||
           await _localAuth.isDeviceSupported();
       if (!can) return;
       final ok = await _localAuth.authenticate(
@@ -105,6 +106,18 @@ extension _Vault2LockPart on _Vault2ScreenState {
     });
     try {
       if (!_hasPin || _changing) {
+        // رفض فوري مع شرح قبل طلب التأكيد، لا بعد إدخالين.
+        if (!Vault2Pin.isValid(pin)) {
+          Haptics.heavyImpact();
+          _toast(l10n.vaultPinInvalidExplain);
+          return;
+        }
+        if (Vault2Pin.isWeak(pin)) {
+          _setState(() => _first = null);
+          Haptics.heavyImpact();
+          _toast(l10n.vaultPinWeakExplain);
+          return;
+        }
         if (_first == null) {
           _setState(() => _first = pin);
           _toast(l10n.vaultPinReenter);
@@ -116,12 +129,26 @@ extension _Vault2LockPart on _Vault2ScreenState {
           _toast(l10n.vaultPinMismatch);
           return;
         }
-        final ok = _changing
-            ? await _store.changePin(pin)
-            : await _store.setup(pin);
-        if (!ok) {
+        final result = _changing
+            ? await _store.changePinDetailed(pin)
+            : await _store.setupDetailed(pin);
+        if (result != Vault2SetupResult.success) {
+          _setState(() => _first = null);
           Haptics.heavyImpact();
-          _toast(l10n.vaultSetupFailed);
+          _toast(switch (result) {
+            Vault2SetupResult.weakPin => l10n.vaultPinWeakExplain,
+            Vault2SetupResult.invalidPin => l10n.vaultPinInvalidExplain,
+            Vault2SetupResult.alreadyExists => l10n.vaultAlreadyExistsExplain,
+            Vault2SetupResult.orphanIndex => l10n.vaultOrphanBody,
+            Vault2SetupResult.cryptoVerifyFailed =>
+              l10n.vaultCryptoVerifyFailed,
+            Vault2SetupResult.indexSaveFailed =>
+              l10n.vaultIndexSaveFailedExplain,
+            _ => l10n.vaultSetupFailed,
+          });
+          if (result == Vault2SetupResult.orphanIndex && mounted) {
+            _setState(() => _orphanIndex = true);
+          }
           return;
         }
         if (_bioEnabled) await _store.storeKeyForBiometrics();
@@ -233,6 +260,38 @@ extension _Vault2LockPart on _Vault2ScreenState {
     _toast(v ? l10n.vaultBiometricEnabled : l10n.vaultBiometricDisabled);
   }
 
+  Future<void> _deleteOrphanFlow() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.vaultOrphanDeleteTitle),
+        content: Text(l10n.vaultOrphanDeleteBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.vaultOrphanDelete),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _store.deleteOrphanIndex();
+    if (!mounted) return;
+    _setState(() {
+      _orphanIndex = false;
+      _hasPin = false;
+      _first = null;
+      _entered = '';
+    });
+    _toast(l10n.vaultOrphanDeleted);
+  }
+
   // ------------------------------------------------------------- النقل من القديمة
   /// يعرض النقل مرة واحدة بعد الفتح، لو فيه محتوى قديم لسه ما اتنقلش.
   Future<void> _maybeOfferMigration() async {
@@ -240,8 +299,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
     if (_migrationOffered || !mounted) return;
     _migrationOffered = true;
     final prefs = await SharedPreferences.getInstance();
-    final hasOld =
-        prefs.getString(_kOldNotesJson) != null ||
+    final hasOld = prefs.getString(_kOldNotesJson) != null ||
         prefs.getString(_kOldCapsJson) != null;
     if (!hasOld) return;
     if (await _store.legacyMigrated()) return;
@@ -337,15 +395,15 @@ extension _Vault2LockPart on _Vault2ScreenState {
             r.capsulesFound,
           )
         : r.failures.isEmpty
-        ? l10n.vaultMigrationFailureBody(
-            r.error ?? l10n.vaultMigrationFailed,
-            r.verified,
-          )
-        : l10n.vaultMigrationFailureBodyWithFailures(
-            r.error ?? l10n.vaultMigrationFailed,
-            r.verified,
-            r.failed,
-          );
+            ? l10n.vaultMigrationFailureBody(
+                r.error ?? l10n.vaultMigrationFailed,
+                r.verified,
+              )
+            : l10n.vaultMigrationFailureBodyWithFailures(
+                r.error ?? l10n.vaultMigrationFailed,
+                r.verified,
+                r.failed,
+              );
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(

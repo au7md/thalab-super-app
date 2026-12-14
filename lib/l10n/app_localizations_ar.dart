@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3006,11 +3005,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String musicStatsTrackSemantics(
-    String title,
-    String plays,
-    String time,
-    String last,
-  ) {
+      String title, String plays, String time, String last) {
     return '$title، $plays، وقت الاستماع $time، آخر استماعة $last';
   }
 
@@ -5972,14 +5967,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonGreetingEvening => 'مساء الخير';
 
   @override
-  String commonDateLine(
-    String weekday,
-    int day,
-    String month,
-    int hijriDay,
-    String hijriMonth,
-    int hijriYear,
-  ) {
+  String commonDateLine(String weekday, int day, String month, int hijriDay,
+      String hijriMonth, int hijriYear) {
     return '$weekday $day $month  •  $hijriDay $hijriMonth $hijriYear هـ';
   }
 
@@ -6428,6 +6417,81 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultPinMismatch => 'الرقمان غير متطابقين، ابدأ من جديد';
 
   @override
+  String get vaultPinWeakExplain =>
+      'هذا الرقم مكرر كله وسهل التخمين، فلا يُقبل. اختر 6 أرقام مختلفة لا تتكرر كلها.';
+
+  @override
+  String get vaultPinInvalidExplain =>
+      'الرقم السري يجب أن يكون 6 أرقام بالضبط.';
+
+  @override
+  String get vaultAlreadyExistsExplain =>
+      'توجد خزنة مُنشأة أصلًا على هذا الجهاز. افتحها برقمها الحالي، أو امسحها من الإعدادات إن كنت متأكدًا.';
+
+  @override
+  String get vaultCryptoVerifyFailed =>
+      'تعذّر التحقق من تشفير الخزنة قبل الحفظ، فلم يُحفظ شيء. حاول مرة أخرى.';
+
+  @override
+  String get vaultIndexSaveFailedExplain =>
+      'تعذّر حفظ فهرس الخزنة على الجهاز، فلم تُنشأ الخزنة. تأكد من مساحة التخزين وحاول مرة أخرى.';
+
+  @override
+  String get vaultOrphanTitle => 'وجدنا محتوى خزنة بلا مفتاح';
+
+  @override
+  String get vaultOrphanBody =>
+      'يوجد فهرس محتوى مشفّر على الجهاز لكن مفتاح فتحه غير موجود، فلا يمكن فتحه أو إنشاء خزنة جديدة فوقه دون فقدانه. لم نحذف أو نغيّر شيئًا. يمكنك الرجوع والاحتفاظ به كما هو، أو حذف هذا الفهرس اليتيم نهائيًا ثم إنشاء خزنة جديدة.';
+
+  @override
+  String get vaultOrphanKeep => 'الاحتفاظ والرجوع';
+
+  @override
+  String get vaultOrphanDelete => 'حذف الفهرس اليتيم';
+
+  @override
+  String get vaultOrphanDeleteTitle => 'حذف المحتوى اليتيم نهائيًا؟';
+
+  @override
+  String get vaultOrphanDeleteBody =>
+      'سيُحذف فهرس المحتوى المشفّر الذي لا مفتاح له، ولا يمكن التراجع. لن يمس هذا الخزنة القديمة. بعد الحذف يمكنك إنشاء خزنة جديدة.';
+
+  @override
+  String get vaultOrphanDeleted =>
+      'حُذف الفهرس اليتيم. يمكنك الآن إنشاء خزنة جديدة.';
+
+  @override
+  String get verseToolbarCopy => 'نسخ';
+
+  @override
+  String get verseToolbarBookmark => 'علامة';
+
+  @override
+  String get verseToolbarImage => 'صورة';
+
+  @override
+  String get verseToolbarShare => 'مشاركة';
+
+  @override
+  String get verseToolbarMore => 'المزيد';
+
+  @override
+  String get verseToolbarListen => 'استماع';
+
+  @override
+  String get verseListenUnavailable =>
+      'التلاوة الصوتية للآية غير متاحة بعد في التطبيق، ولن ندّعي صوت قارئ غير موجود.';
+
+  @override
+  String get verseCopiedToast => 'نُسخت الآية';
+
+  @override
+  String get verseBookmarkAdded => 'حُفظت الآية في آياتي';
+
+  @override
+  String get verseBookmarkRemoved => 'أُزيلت علامة الآية';
+
+  @override
   String get vaultSetupFailed => 'تعذّر تجهيز الخزنة، حاول مرة أخرى';
 
   @override
@@ -6559,10 +6623,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String vaultMigrationFailureBodyWithFailures(
-    String error,
-    int verified,
-    int failed,
-  ) {
+      String error, int verified, int failed) {
     return '$error\n\nاتحقق من $verified عنصر، وفشل $failed.\n\nمفيش أي حاجة اتغيّرت: الخزنة القديمة زي ما هي، والخزنة دي رجعت لحالتها قبل النقل.';
   }
 
@@ -9693,14 +9754,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String textSummary(
-    int words,
-    int chars,
-    int charsNoSpace,
-    int sentences,
-    int paragraphs,
-    String readTime,
-  ) {
+  String textSummary(int words, int chars, int charsNoSpace, int sentences,
+      int paragraphs, String readTime) {
     return 'الكلمات: $words، الأحرف: $chars (بدون مسافات $charsNoSpace)، الجمل: $sentences، الفقرات: $paragraphs، زمن القراءة تقريبًا $readTime';
   }
 
@@ -9782,18 +9837,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String profileShareCard(
-    String name,
-    String rank,
-    int level,
-    int xp,
-    int streak,
-    int focusMinutes,
-    int sessions,
-    int khatmah,
-    int khatmahPct,
-    int unlocked,
-    int total,
-  ) {
+      String name,
+      String rank,
+      int level,
+      int xp,
+      int streak,
+      int focusMinutes,
+      int sessions,
+      int khatmah,
+      int khatmahPct,
+      int unlocked,
+      int total) {
     return '🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: $name ($rank)\n⭐ المستوى: $level ($xp XP)\n🔥 سلسلة الالتزام: $streak يوم متتالي\n⏱️ إجمالي التركيز: $focusMinutes دقيقة ($sessions جلسة)\n📖 الختمة المباركة: $khatmah / 604 صفحة ($khatmahPct%)\n🏆 الأوسمة المفتوحة: $unlocked من $total\n';
   }
 
@@ -9896,11 +9950,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String profileBadgeSemantics(
-    String icon,
-    String title,
-    String desc,
-    String state,
-  ) {
+      String icon, String title, String desc, String state) {
     return '$icon $title: $desc $state';
   }
 
@@ -10890,11 +10940,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String medAdherenceBody(
-    int scheduled,
-    int taken,
-    int skipped,
-    int unconfirmed,
-  ) {
+      int scheduled, int taken, int skipped, int unconfirmed) {
     return 'مجدولة $scheduled — أُخذت $taken، تُخطيت $skipped، بلا تأكيد $unconfirmed. أرقام لمراجعتك أنت، لا تقييم من التطبيق.';
   }
 

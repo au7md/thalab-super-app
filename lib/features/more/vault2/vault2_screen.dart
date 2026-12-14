@@ -65,6 +65,7 @@ class _Vault2ScreenState extends State<Vault2Screen>
 
   bool _ready = false;
   bool _hasPin = false;
+  bool _orphanIndex = false;
   bool _unlocked = false;
   bool _busy = false;
   bool _changing = false;

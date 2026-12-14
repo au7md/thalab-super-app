@@ -37,6 +37,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   Map<String, VerseMark> _verseMarks = {};
   final List<GestureRecognizer> _verseRecognizers = [];
   String _docsPath = '';
+  (int, int, String)? _selectedVerse;
 
   /// المصحف محمّل بالكامل: نُخفي زر التنزيل من الإعدادات
   bool _offlineReady = false;
@@ -309,6 +310,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   /// ورقة واحدة: معاينة البطاقة + التخصيص + النسخ + المشاركة (بدل خطوتين منفصلتين).
   void _showVerseActionsSheet(int surahNum, int verseNum, String verseText) {
     Haptics.selectionClick();
+    setState(() => _selectedVerse = (surahNum, verseNum, verseText));
+  }
+
+  void _openVerseSheet(int surahNum, int verseNum, String verseText) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -605,24 +610,39 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               ],
             )
           : null,
-      body: GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onDoubleTap: () => setState(() => _isChromeVisible = !_isChromeVisible),
-        child: PageView.builder(
-          controller: _pageController,
-          itemCount: 604,
-          onPageChanged: (index) {
-            final newPage = index + 1;
-            setState(() => _currentPage = newPage);
-            _savePageVisit(newPage);
-          },
-          itemBuilder: (context, index) {
-            final pageNum = index + 1;
-            return _isImageMushaf
-                ? _buildImageMushafPage(pageNum)
-                : _buildUthmaniTextPage(pageNum);
-          },
-        ),
+      body: Stack(
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onDoubleTap: () =>
+                setState(() => _isChromeVisible = !_isChromeVisible),
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: 604,
+              onPageChanged: (index) {
+                final newPage = index + 1;
+                setState(() {
+                  _currentPage = newPage;
+                  _selectedVerse = null;
+                });
+                _savePageVisit(newPage);
+              },
+              itemBuilder: (context, index) {
+                final pageNum = index + 1;
+                return _isImageMushaf
+                    ? _buildImageMushafPage(pageNum)
+                    : _buildUthmaniTextPage(pageNum);
+              },
+            ),
+          ),
+          if (_selectedVerse != null)
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 14,
+              child: _buildVerseToolbar(l10n),
+            ),
+        ],
       ),
       bottomNavigationBar: _isChromeVisible
           ? Container(
@@ -735,6 +755,139 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               ),
             )
           : null,
+    );
+  }
+
+  Widget _toolbarAction(
+    IconData icon,
+    String label,
+    VoidCallback onTap, {
+    bool active = false,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: SizedBox(
+        width: 52,
+        height: 56,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 21,
+              color: active ? const Color(0xFF4B2A85) : null,
+            ),
+            const SizedBox(height: 3),
+            Text(label, style: const TextStyle(fontSize: 10.5)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// شريط آية عائم بترتيب لقطة V6: نسخ/علامة/صورة/مشاركة/المزيد،
+  /// ثم مجموعة استماع لافندر بزر تشغيل وصورة قارئ رمزية. لا توجد
+  /// تلاوة موثقة في التطبيق بعد، فزر الاستماع يشرح ذلك بصراحة.
+  Widget _buildVerseToolbar(AppLocalizations l10n) {
+    final (surahNum, verseNum, verseText) = _selectedVerse!;
+    final marked = _verseMarks['$surahNum:$verseNum']?.bookmarked ?? false;
+    final plain =
+        '﴿$verseText﴾\n— ${l10n.verseCardReference(quran.getSurahNameArabic(surahNum), '$verseNum')}';
+    void toast(String m) => ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(m)));
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: ThalabMotion.effective(
+        context,
+        const Duration(milliseconds: 320),
+      ),
+      curve: Curves.easeOutBack,
+      builder: (_, v, child) => Opacity(
+        opacity: v.clamp(0.0, 1.0),
+        child: Transform.translate(
+          offset: Offset(0, 18 * (1 - v)),
+          child: child,
+        ),
+      ),
+      child: Material(
+        elevation: 10,
+        borderRadius: BorderRadius.circular(28),
+        color: _isNight ? const Color(0xFF1B1530) : Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _toolbarAction(Icons.copy_rounded, l10n.verseToolbarCopy,
+                  () async {
+                await Clipboard.setData(ClipboardData(text: plain));
+                toast(l10n.verseCopiedToast);
+              }),
+              _toolbarAction(
+                marked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                l10n.verseToolbarBookmark,
+                () async {
+                  await VerseLibraryStore.update(
+                    surahNum,
+                    verseNum,
+                    (c) => c.copyWith(bookmarked: !c.bookmarked),
+                  );
+                  await _reloadVerseMarks();
+                  toast(marked
+                      ? l10n.verseBookmarkRemoved
+                      : l10n.verseBookmarkAdded);
+                },
+                active: marked,
+              ),
+              _toolbarAction(Icons.image_outlined, l10n.verseToolbarImage,
+                  () => _openVerseSheet(surahNum, verseNum, verseText)),
+              _toolbarAction(Icons.share_rounded, l10n.verseToolbarShare,
+                  () => Share.share(plain)),
+              _toolbarAction(Icons.more_horiz_rounded, l10n.verseToolbarMore,
+                  () => _openVerseSheet(surahNum, verseNum, verseText)),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE3D7FA),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: l10n.verseToolbarListen,
+                      onPressed: () => toast(l10n.verseListenUnavailable),
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      color: Colors.white,
+                      style: IconButton.styleFrom(
+                        backgroundColor: const Color(0xFF6D4AC8),
+                        minimumSize: const Size(44, 44),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const CircleAvatar(
+                      radius: 17,
+                      backgroundColor: Color(0xFF4B2A85),
+                      child: Icon(
+                        Icons.person_rounded,
+                        color: Colors.white,
+                        size: 19,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.commonCancel,
+                onPressed: () => setState(() => _selectedVerse = null),
+                icon: const Icon(Icons.close_rounded, size: 18),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

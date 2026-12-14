@@ -7,20 +7,61 @@ part of 'vault2_screen.dart';
 extension _Vault2LockViewPart on _Vault2ScreenState {
   Widget _buildLock(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (_orphanIndex && !_hasPin) {
+      return Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(title: Text(l10n.vaultTitle)),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(Icons.lock_reset_rounded, size: 56),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.vaultOrphanTitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(l10n.vaultOrphanBody, textAlign: TextAlign.center),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  child: Text(l10n.vaultOrphanKeep),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.redAccent,
+                  ),
+                  onPressed: _deleteOrphanFlow,
+                  child: Text(l10n.vaultOrphanDelete),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final primary = Theme.of(context).colorScheme.primary;
     final creating = !_hasPin || _changing;
     final locked = _lockUntil != null;
-    final remain = locked
-        ? _lockUntil!.difference(DateTime.now()).inSeconds + 1
-        : 0;
+    final remain =
+        locked ? _lockUntil!.difference(DateTime.now()).inSeconds + 1 : 0;
 
     final title = locked
         ? l10n.vaultLockedRetryIn(remain)
         : creating
-        ? (_first == null
-              ? (_changing ? l10n.vaultNewPinLabel : l10n.vaultCreatePinTitle)
-              : l10n.vaultPinReenter)
-        : l10n.vaultEnterPinTitle;
+            ? (_first == null
+                ? (_changing ? l10n.vaultNewPinLabel : l10n.vaultCreatePinTitle)
+                : l10n.vaultPinReenter)
+            : l10n.vaultEnterPinTitle;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -150,11 +191,11 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
                 onPressed: _busy
                     ? null
                     : () => _setState(() {
-                        _changing = false;
-                        _first = null;
-                        _entered = '';
-                        _unlocked = _store.unlocked;
-                      }),
+                          _changing = false;
+                          _first = null;
+                          _entered = '';
+                          _unlocked = _store.unlocked;
+                        }),
                 child: Text(l10n.vaultCancelPinChange),
               )
             else
