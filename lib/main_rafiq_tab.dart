@@ -718,6 +718,33 @@ class _RafiqTabState extends State<RafiqTab> {
         color: const Color(0xFF0369A1),
         onTap: () => _open(const TravelCompanionScreen()),
       ),
+      _RafiqGridTile(
+        index: 11,
+        title: l10n.rafiqTileTafsir,
+        value: l10n.contentOfflineBadge,
+        subtitle: l10n.rafiqTileTafsirSub,
+        icon: Icons.menu_book_rounded,
+        color: RafiqV6.purple,
+        onTap: () => _open(const RafiqContentScreen(initialTab: 0)),
+      ),
+      _RafiqGridTile(
+        index: 12,
+        title: l10n.rafiqTileReciters,
+        value: l10n.contentStreamingBadge,
+        subtitle: l10n.rafiqTileRecitersSub,
+        icon: Icons.headphones_rounded,
+        color: RafiqV6.purpleLight,
+        onTap: () => _open(const RafiqContentScreen(initialTab: 1)),
+      ),
+      _RafiqGridTile(
+        index: 13,
+        title: l10n.rafiqTileHadith,
+        value: l10n.contentOfflineBadge,
+        subtitle: l10n.rafiqTileHadithSub,
+        icon: Icons.auto_stories_rounded,
+        color: RafiqV6.gold,
+        onTap: () => _open(const RafiqContentScreen(initialTab: 2)),
+      ),
     ];
 
     // شبكة V3: ٤ أعمدة، أيقونة 58×58، كل الأبواب الحالية محفوظة.

@@ -38,6 +38,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   final List<GestureRecognizer> _verseRecognizers = [];
   String _docsPath = '';
   (int, int, String)? _selectedVerse;
+  final AudioPlayer _versePlayer = AudioPlayer();
+  bool _versePlaying = false;
+  bool _tajweedOn = false;
+  final Map<String, List<TajweedSpan>> _tajweedCache = {};
 
   /// المصحف محمّل بالكامل: نُخفي زر التنزيل من الإعدادات
   bool _offlineReady = false;
@@ -58,6 +62,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     for (final r in _verseRecognizers) {
       r.dispose();
     }
+    _versePlayer.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -80,6 +85,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       _docsPath = dir.path;
       _isImageMushaf = prefs.getBool('quran_is_image_mode') ?? true;
       _fontSize = prefs.getDouble('quran_font_size') ?? 23.0;
+      _tajweedOn = prefs.getBool('quran_tajweed_coloring') ?? false;
       _readerTheme = prefs.getString('quran_reader_theme') ??
           ((prefs.getBool('quran_night_paper') ?? false) ? 'dark' : 'auto');
       _isKhatmahMode = widget.isKhatmahMode;
@@ -329,6 +335,43 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     );
   }
 
+  Future<void> _toggleVerseListen(int surahNum, int verseNum) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      if (_versePlaying) {
+        await _versePlayer.pause();
+        if (mounted) setState(() => _versePlaying = false);
+        return;
+      }
+      final reciter = await loadSelectedReciter();
+      await _versePlayer.setUrl(ayahAudioUrl(reciter, surahNum, verseNum));
+      if (mounted) setState(() => _versePlaying = true);
+      await _versePlayer.play();
+      if (mounted) setState(() => _versePlaying = false);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _versePlaying = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.verseListenFailed)),
+        );
+      }
+    }
+  }
+
+  void _openVerseContent(int surahNum, int verseNum, String verseText) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => VerseContentSheet(
+        surah: surahNum,
+        verse: verseNum,
+        verseText: verseText,
+      ),
+    );
+  }
+
   void _openDisplaySettings() {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -417,6 +460,19 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     final prefs = await SharedPreferences.getInstance();
                     await prefs.setDouble('quran_font_size', val);
                     setState(() => _fontSize = val);
+                    setModalState(() {});
+                  },
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.tajweedToggle),
+                  subtitle: Text(l10n.tajweedSource,
+                      style: const TextStyle(fontSize: 11.5)),
+                  value: _tajweedOn,
+                  onChanged: (v) async {
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool('quran_tajweed_coloring', v);
+                    setState(() => _tajweedOn = v);
                     setModalState(() {});
                   },
                 ),
@@ -787,8 +843,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   }
 
   /// شريط آية عائم بترتيب لقطة V6: نسخ/علامة/صورة/مشاركة/المزيد،
-  /// ثم مجموعة استماع لافندر بزر تشغيل وصورة قارئ رمزية. لا توجد
-  /// تلاوة موثقة في التطبيق بعد، فزر الاستماع يشرح ذلك بصراحة.
+  /// ثم مجموعة استماع لافندر بزر تشغيل وصورة قارئ رمزية.
+  /// الاستماع بثّ حقيقي من Islamic Network بالقارئ الافتراضي.
   Widget _buildVerseToolbar(AppLocalizations l10n) {
     final (surahNum, verseNum, verseText) = _selectedVerse!;
     final marked = _verseMarks['$surahNum:$verseNum']?.bookmarked ?? false;
@@ -846,7 +902,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               _toolbarAction(Icons.share_rounded, l10n.verseToolbarShare,
                   () => Share.share(plain)),
               _toolbarAction(Icons.more_horiz_rounded, l10n.verseToolbarMore,
-                  () => _openVerseSheet(surahNum, verseNum, verseText)),
+                  () => _openVerseContent(surahNum, verseNum, verseText)),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 decoration: BoxDecoration(
@@ -858,8 +914,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                   children: [
                     IconButton(
                       tooltip: l10n.verseToolbarListen,
-                      onPressed: () => toast(l10n.verseListenUnavailable),
-                      icon: const Icon(Icons.play_arrow_rounded),
+                      onPressed: () => _toggleVerseListen(surahNum, verseNum),
+                      icon: Icon(_versePlaying
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded),
                       color: Colors.white,
                       style: IconButton.styleFrom(
                         backgroundColor: const Color(0xFF6D4AC8),
@@ -1206,20 +1264,41 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               final recognizer = TapGestureRecognizer()
                 ..onTap = () => _showVerseActionsSheet(surahNum, v, verseText);
               _verseRecognizers.add(recognizer);
-              verseSpans.add(
-                TextSpan(
+              final verseStyle = GoogleFonts.amiriQuran(
+                fontSize: _fontSize,
+                height: 2.25,
+                color: textColor,
+                backgroundColor: mark?.highlighted == true
+                    ? _accent.withValues(alpha: 0.22)
+                    : null,
+              );
+              if (_tajweedOn) {
+                final key = '$surahNum:$v';
+                final spans = _tajweedCache[key];
+                if (spans == null) {
+                  RafiqContentData.tajweedOf(surahNum, v).then((loaded) {
+                    if (mounted) {
+                      setState(() => _tajweedCache[key] = loaded);
+                    }
+                  });
+                  verseSpans.add(TextSpan(
+                    text: '$verseText ',
+                    recognizer: recognizer,
+                    style: verseStyle,
+                  ));
+                } else {
+                  verseSpans.addAll(tajweedSpans(verseText, spans, verseStyle,
+                      recognizer: recognizer));
+                  verseSpans.add(TextSpan(
+                      text: ' ', recognizer: recognizer, style: verseStyle));
+                }
+              } else {
+                verseSpans.add(TextSpan(
                   text: '$verseText ',
                   recognizer: recognizer,
-                  style: GoogleFonts.amiriQuran(
-                    fontSize: _fontSize,
-                    height: 2.25,
-                    color: textColor,
-                    backgroundColor: mark?.highlighted == true
-                        ? _accent.withValues(alpha: 0.22)
-                        : null,
-                  ),
-                ),
-              );
+                  style: verseStyle,
+                ));
+              }
               verseSpans.add(
                 TextSpan(
                   text: ' ﴿${toArabicDigits(v)}﴾ ',

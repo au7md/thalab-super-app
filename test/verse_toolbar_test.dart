@@ -11,7 +11,8 @@ void main() {
     expect(src, contains('verseToolbarImage'));
     expect(src, contains('verseToolbarShare'));
     expect(src, contains('verseToolbarListen'));
-    expect(src, contains('verseListenUnavailable'));
+    expect(src, contains('_toggleVerseListen'));
+    expect(src, contains('ayahAudioUrl'));
     // اختيار الآية يعرض الشريط في وضعي المصوّر والنص معًا لأنه
     // overlay فوق PageView نفسه، لا داخل صفحة بعينها.
     expect(src, contains('if (_selectedVerse != null)'));

@@ -12137,4 +12137,109 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inboxAlreadySaved => 'موجود في الصندوق أصلًا.';
+
+  @override
+  String get rafiqContentTitle => 'محتوى رفيق';
+
+  @override
+  String get rafiqTileTafsir => 'التفسير';
+
+  @override
+  String get rafiqTileTafsirSub => 'الميسّر أوفلاين';
+
+  @override
+  String get rafiqTileReciters => 'القرّاء';
+
+  @override
+  String get rafiqTileRecitersSub => 'تلاوة بالبثّ';
+
+  @override
+  String get rafiqTileHadith => 'الحديث';
+
+  @override
+  String get rafiqTileHadithSub => 'نووية وقدسية';
+
+  @override
+  String get tafsirMoyassarTitle => 'التفسير الميسّر';
+
+  @override
+  String get tafsirMoyassarSource =>
+      'الناشر: مجمع الملك فهد لطباعة المصحف الشريف — المصدر: QuranEnc.com — الإصدار 1.0.0. يُعرض النص حرفيًا دون تعديل، ويعمل أوفلاين.';
+
+  @override
+  String get gharibSerajTitle => 'معاني الكلمات الغريبة';
+
+  @override
+  String get gharibSerajSource =>
+      'السراج في بيان غريب القرآن — المصدر: QuranEnc.com — الإصدار 1.0.0. يُعرض حرفيًا ويعمل أوفلاين.';
+
+  @override
+  String get recitersTitle => 'مكتبة القرّاء';
+
+  @override
+  String get recitersSource =>
+      'التلاوة تُبثّ من Islamic Network (AlQuran Cloud) وتحتاج اتصالًا؛ لا تُدمج التسجيلات في التطبيق ولا تُعاد استضافتها. الحقوق لأصحابها.';
+
+  @override
+  String get reciterDefault => 'القارئ الافتراضي للشريط العائم';
+
+  @override
+  String get reciterPlaySurah => 'تشغيل السورة آية آية';
+
+  @override
+  String get hadithTitle => 'ركن الحديث';
+
+  @override
+  String get hadithNawawiTitle => 'الأربعون النووية';
+
+  @override
+  String get hadithQudsiTitle => 'الأربعون القدسية';
+
+  @override
+  String get hadithSource =>
+      'النص العربي من مشروع hadith-api (Unlicense) والترقيم وفق مصدر البيانات. يعمل أوفلاين.';
+
+  @override
+  String get hadithOfDay => 'حديث اليوم';
+
+  @override
+  String get hadithSearchHint => 'ابحث في الحديث بلا تشكيل';
+
+  @override
+  String get tajweedTitle => 'تلوين التجويد';
+
+  @override
+  String get tajweedSource =>
+      'بيانات cpfair/quran-tajweed برخصة CC BY 4.0، على النص الرقمي فقط لا المصوّر.';
+
+  @override
+  String get tajweedToggle => 'تلوين التجويد في الوضع النصي';
+
+  @override
+  String get contentSourcesTitle => 'المصادر والحقوق';
+
+  @override
+  String get verseListenFailed =>
+      'تعذّر تشغيل التلاوة؛ تحقق من الاتصال وحاول مجددًا.';
+
+  @override
+  String get verseContentTitle => 'تفسير الآية ومعانيها';
+
+  @override
+  String get contentOfflineBadge => 'أوفلاين';
+
+  @override
+  String get contentStreamingBadge => 'بثّ';
+
+  @override
+  String get verseCardThemeV6Night => 'ليلي بنفسجي';
+
+  @override
+  String get verseCardThemeV6Gold => 'ذهبي';
+
+  @override
+  String get verseCardThemeV6Lavender => 'لافندر';
+
+  @override
+  String get verseCardThemeV6Navy => 'كحلي';
 }

@@ -97,6 +97,31 @@ List<VerseCardTheme> verseCardThemes = <VerseCardTheme>[
     Color(0xFFF2E8CF),
     Color(0xFFFFD98A),
   ),
+  // قوالب V6 المعتمدة (تُضاف في الآخر حتى لا يتغير معنى فهرس محفوظ)
+  VerseCardTheme(
+    'v6night',
+    [Color(0xFF100C1E), Color(0xFF3B2A6E)],
+    Color(0xFFFBF6EC),
+    Color(0xFFC9A24B),
+  ),
+  VerseCardTheme(
+    'v6gold',
+    [Color(0xFFFBF6EC), Color(0xFFEAD9A8)],
+    Color(0xFF4B2A85),
+    Color(0xFF6B5310),
+  ),
+  VerseCardTheme(
+    'v6lavender',
+    [Color(0xFFE3D7FA), Color(0xFFFBF6EC)],
+    Color(0xFF4B2A85),
+    Color(0xFF4B2A85),
+  ),
+  VerseCardTheme(
+    'v6navy',
+    [Color(0xFF131E3A), Color(0xFF3B2A6E)],
+    Color(0xFFFBF6EC),
+    Color(0xFFC9A24B),
+  ),
 ];
 
 String toArabicDigits(int number) {
@@ -905,6 +930,10 @@ class _VerseShareSheetState extends State<VerseShareSheet> {
         l10n.verseCardThemeNight,
         l10n.verseCardThemeRose,
         l10n.verseCardThemeSea,
+        l10n.verseCardThemeV6Night,
+        l10n.verseCardThemeV6Gold,
+        l10n.verseCardThemeV6Lavender,
+        l10n.verseCardThemeV6Navy,
       ];
 
   @override
