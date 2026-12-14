@@ -10250,7 +10250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licensesAdhanBody =>
-      'Adhan recordings by: Adhan of the Grand Mosque in Makkah (built into the app), Sheikh Nour Eddine Al-Maghribi, Sheikh Abdul Basit Abdul Samad, Sheikh Mustafa Ismail, Fajr adhan — Kuwait, Sheikh Mishary Alafasy, Sheikh Nasser Al-Qatami, Fajr adhan — Egypt, Sheikh Hamad Al-Daghreeri, and Sheikh Hamza Al-Majali. Non-built-in recordings download on demand from the project repository.\nRights for these recordings are undocumented in the project repository: no license text or documented permission, and rights for images embedded in some files are likewise undocumented; details are in NOTICE.md in the repository.';
+      'Adhan recordings by: Adhan of the Grand Mosque in Makkah (built into the app), Sheikh Nour Eddine Al-Maghribi, Sheikh Abdul Basit Abdul Samad, Sheikh Mustafa Ismail, Fajr adhan — Kuwait, Sheikh Mishary Alafasy, Sheikh Nasser Al-Qatami, Fajr adhan — Egypt, Sheikh Hamad Al-Daghreeri, and Sheikh Hamza Al-Majali. Non-built-in recordings download on demand from the project repository.\nRights for these recordings are undocumented in the project repository: no license text or documented permission, and rights for images embedded in some files are likewise undocumented; details are in NOTICE.md in the repository.\nSource as stated by the project owner on 2026-12-13: Islamic websites such as IslamWeb — no redistribution permission is claimed. A sound you import yourself is your sole responsibility and is not included in backups.';
 
   @override
   String get licensesAmbienceTitle => 'Ambience sounds';

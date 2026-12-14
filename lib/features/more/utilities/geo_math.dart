@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../../l10n/app_localizations.dart';
 
 /// رياضيات المساحة والـ GIS (Dart نقي بدون اعتماد على Flutter).
 ///
@@ -477,9 +478,13 @@ class FeddanParts {
   final int qirat;
   final double sahm;
   const FeddanParts(this.feddan, this.qirat, this.sahm);
-  @override
-  String toString() =>
-      '$feddan فدان  $qirat قيراط  ${sahm.toStringAsFixed(2)} سهم';
+
+  /// العرض بلغة الواجهة (نفس مفتاح GIS حتى لا تتكرر الترجمة).
+  String format(AppLocalizations l10n) => l10n.gisFeddanParts(
+        '$feddan',
+        '$qirat',
+        sahm.toStringAsFixed(2),
+      );
 }
 
 FeddanParts feddanBreakdown(double m2) {

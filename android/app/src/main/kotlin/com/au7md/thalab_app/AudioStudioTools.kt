@@ -154,7 +154,7 @@ object AudioStudioTools {
     ) {
         // نطاق فاسد خطأ صريح، لا تحويل للملف كله بصمت.
         if (startMs < 0L || endMs <= startMs) {
-            onDone(false, "نطاق التحديد غير صالح")
+            onDone(false, ThalabLocale.pick(context, "نطاق التحديد غير صالح", "Invalid selection range"))
             return
         }
         try {
@@ -162,7 +162,7 @@ object AudioStudioTools {
         } catch (_: Exception) {
         }
         // إلغاء تصدير سابق لازم يرد على منتظره، لا يعلّقه للأبد.
-        activeDone?.invoke(false, "أُلغي بتصدير جديد")
+        activeDone?.invoke(false, ThalabLocale.pick(context, "أُلغي بتصدير جديد", "Cancelled by a new export"))
         activeDone = null
         try {
             val itemBuilder = MediaItem.Builder().setUri(Uri.fromFile(File(input)))
@@ -191,7 +191,7 @@ object AudioStudioTools {
                     ) {
                         active = null
                         activeDone = null
-                        onDone(false, exportException.message ?: "فشل التحويل")
+                        onDone(false, exportException.message ?: ThalabLocale.pick(context, "فشل التحويل", "Conversion failed"))
                     }
                 })
                 .build()
@@ -201,7 +201,7 @@ object AudioStudioTools {
         } catch (e: Exception) {
             active = null
             activeDone = null
-            onDone(false, e.message ?: "فشل التحويل")
+            onDone(false, e.message ?: ThalabLocale.pick(context, "فشل التحويل", "Conversion failed"))
         }
     }
 }

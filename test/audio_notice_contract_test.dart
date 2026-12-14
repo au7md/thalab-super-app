@@ -85,18 +85,16 @@ void main() {
     expect(notice, contains('أصوات الأذان المستوردة من المستخدم'));
     expect(notice, contains('مسؤولية استخدامه على المستخدم'));
     expect(notice, contains('لا تدخل النسخة الاحتياطية'));
-    final licenses =
-        File('lib/features/more/licenses_screen.dart').readAsStringSync();
+    final licenses = File('lib/l10n/app_ar.arb').readAsStringSync();
     expect(licenses, contains('IslamWeb'));
     expect(licenses, contains('2026-12-13'));
-    expect(licenses, contains('غير موثّقة لكل ملف'));
+    expect(licenses, contains('غير موثّقة في مستودع المشروع'));
     expect(licenses, contains('مسؤوليتك وحدك'));
   });
 
   test('شاشة التراخيص تحيل إلى NOTICE.md باسمه الحقيقي', () {
-    final licenses =
-        File('lib/features/more/licenses_screen.dart').readAsStringSync();
-    expect('NOTICE.md'.allMatches(licenses).length, greaterThanOrEqualTo(2));
+    final licenses = File('lib/l10n/app_ar.arb').readAsStringSync();
+    expect('NOTICE.md'.allMatches(licenses).length, greaterThanOrEqualTo(1));
     expect(licenses, contains('الصور المضمّنة'));
   });
 }

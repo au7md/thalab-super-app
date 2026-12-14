@@ -19,7 +19,7 @@ class ThalabVerseWidgetReceiver : ThalabWidgetBase() {
 
         val verse = ThalabWidgetStore.verse(context)
         if (verse == null) {
-            views.setTextViewText(R.id.w_verse, "افتح التطبيق لتحميل آية اليوم")
+            views.setTextViewText(R.id.w_verse, ThalabLocale.pick(context, "افتح التطبيق لتحميل آية اليوم", "Open the app to load today's verse"))
             views.setTextViewText(R.id.w_verse_ref, "")
             views.setViewVisibility(R.id.w_verse_ref, View.GONE)
         } else {

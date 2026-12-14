@@ -59,6 +59,10 @@ abstract final class ThalabType {
   static const double title = 17;
   static const double headline = 22;
 
+  /// ارتفاع سطر الجسم العربي (النسخ يحتاج تنفسًا أكثر من اللاتيني).
+  static const double bodyLineHeight = 1.6;
+  static const double captionLineHeight = 1.45;
+
   static const FontWeight medium = FontWeight.w600;
   static const FontWeight semibold = FontWeight.w700;
   static const FontWeight bold = FontWeight.w800;
@@ -105,4 +109,30 @@ abstract final class ThalabElevation {
           offset: const Offset(0, 3),
         ),
       ];
+}
+
+/// أصغر هدف لمس مقبول (Material 48، وأعلى من حد Apple 44).
+abstract final class ThalabTouch {
+  static const double min = 48;
+}
+
+/// زجاج الطبقة الوظيفية فقط (تنقل/تحكمات عائمة) — أبدًا بطاقات محتوى.
+///
+/// الاتجاه المعتمد من أحمد 2026-12-14: هادئ روحاني زمردي/رملي،
+/// والزجاج السائل على شريط التنقل والتحكمات العائمة فقط. صبغة
+/// كثيفة (لا شفافية رقيقة) حتى يبقى نص غير النشط فوق AA حتى لو
+/// مرّ تحته محتوى أسود/أبيض خالص — يحرسه اختبار الأساسيات.
+/// عند التباين العالي من النظام يُستبدل بمعتم كامل (بديل تقليل
+/// الشفافية المتاح في Flutter)، والحركة تتبع [ThalabMotion].
+abstract final class ThalabGlass {
+  /// قوة ضبابية الخلفية (sigma).
+  static const double blurSigma = 18;
+
+  /// عتامة صبغة الزجاج فاتح/داكن.
+  static const double tintAlphaLight = 0.82;
+  static const double tintAlphaDark = 0.80;
+
+  /// عتامة حافة اللمعة العلوية (rim) فاتح/داكن.
+  static const double rimAlphaLight = 0.55;
+  static const double rimAlphaDark = 0.16;
 }

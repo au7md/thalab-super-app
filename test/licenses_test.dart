@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:thalab_app/features/more/licenses_screen.dart';
+import 'package:thalab_app/l10n/app_localizations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -63,6 +64,9 @@ void main() {
   testWidgets('الزر يفتح LicensePage باسم التطبيق', (t) async {
     await t.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('ar'),
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(

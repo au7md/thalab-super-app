@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">الثعلب</string>
+    <string name="widget_prayer_label">الصلاة القادمة</string>
+    <string name="widget_prayer_day_label">مواقيت اليوم</string>
+    <string name="widget_verse_label">آية اليوم</string>
+    <string name="widget_remaining">يتبقى</string>
+</resources>

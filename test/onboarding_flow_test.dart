@@ -105,8 +105,7 @@ void main() {
         const Duration(milliseconds: 1000),
       );
       expect(
-        OnboardingState.splashMinShow(
-            isFirstLaunch: true, reducedMotion: true),
+        OnboardingState.splashMinShow(isFirstLaunch: true, reducedMotion: true),
         lessThan(const Duration(milliseconds: 1700)),
       );
       expect(
@@ -179,8 +178,7 @@ void main() {
     await _next(t);
     await _next(t);
     expect(find.text('لغة التطبيق'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('بماذا تحب أن نناديك')),
-        findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('بماذا تحب أن نناديك')), findsWidgets);
     expect(find.textContaining('تجريبي: الترجمة الإنجليزية'), findsOneWidget);
     expect(find.text('📱 حسب النظام'), findsOneWidget);
 
@@ -190,8 +188,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 200));
     }
     expect(find.text('App language'), findsOneWidget);
-    expect(
-        find.textContaining('Experimental: English is expanding'),
+    expect(find.textContaining('Experimental: English is expanding'),
         findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('app_locale'), 'en');
@@ -294,8 +291,7 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('الافتتاحية بالإنجليزية وتقليل الحركة يقصّر الانتظار',
-      (t) async {
+  testWidgets('الافتتاحية بالإنجليزية وتقليل الحركة يقصّر الانتظار', (t) async {
     LocaleController.instance.locale.value = LocaleController.english;
     t.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
@@ -357,8 +353,7 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('مدخل إعادة الجولة موجود في الإعدادات ويفتح الترحيب',
-      (t) async {
+  testWidgets('مدخل إعادة الجولة موجود في الإعدادات ويفتح الترحيب', (t) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'first_launch_v1.7': false,
       'perm_flow_done_v2': true,

@@ -4,6 +4,9 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:pointycastle/export.dart';
 
+import '../l10n/app_localizations.dart';
+import 'locale_controller.dart';
+
 /// نسخة احتياطية مشفّرة اختياريًا بكلمة مرور يختارها المستخدم.
 ///
 /// التشفير يلفّ نفس حمولة التصدير العادية (JSON v3 بعد استبعاد الأسرار
@@ -108,7 +111,11 @@ class BackupCrypto {
     }
     if (iterations < minAcceptedIterations ||
         iterations > maxAcceptedIterations) {
-      throw ArgumentError.value(iterations, 'iterations', 'خارج الحدود');
+      throw ArgumentError.value(
+          iterations,
+          'iterations',
+          lookupAppLocalizations(LocaleController.instance.locale.value)
+              .backupCryptoOutOfRange);
     }
     final salt = _randomBytes(_saltLen);
     final nonce = _randomBytes(_nonceLen);

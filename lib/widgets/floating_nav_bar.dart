@@ -1,6 +1,8 @@
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
 // two TextTheme/localizations classes collide. Revisit when they migrate.
+import 'dart:ui' as ui;
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../core/design_tokens.dart';
@@ -54,6 +56,13 @@ class ThalabFloatingNavBar extends StatelessWidget {
       ? const [Color(0xFF1E2025), Color(0xFF16171B)]
       : const [Color(0xFFFFFFFF), Color(0xFFFFF8F0)];
 
+  /// عتامة صبغة الزجاج؛ التباين العالي من النظام يعني معتمًا كاملًا
+  /// (بديل تقليل الشفافية)، فلا يعتمد النص على ما يمر تحت الشريط.
+  static double glassAlpha(bool isDark, {bool highContrast = false}) =>
+      highContrast
+          ? 1.0
+          : (isDark ? ThalabGlass.tintAlphaDark : ThalabGlass.tintAlphaLight);
+
   /// لون أيقونة/اسم قسم غير نشط فوق [barGradient].
   static Color inactiveColor(bool isDark) =>
       isDark ? Colors.white70 : ThalabTheme.darkSlate.withValues(alpha: 0.78);
@@ -65,6 +74,8 @@ class ThalabFloatingNavBar extends StatelessWidget {
     final idx = currentIndex.clamp(0, 3);
     final preset = ThemeController.instance.accent.value;
     final labels = labelsOf(context);
+    final highContrast = MediaQuery.of(context).highContrast;
+    final alpha = glassAlpha(isDark, highContrast: highContrast);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -77,58 +88,83 @@ class ThalabFloatingNavBar extends StatelessWidget {
         // ارتفاع أدنى لا ثابت: يكبر الشريط مع تكبير النص بدل فيض الاسم.
         constraints: const BoxConstraints(minHeight: 68),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: barGradient(isDark),
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
           borderRadius: ThalabRadius.navAll,
           boxShadow: ThalabElevation.floatingBar(preset.primary),
-          border: Border.all(
-            color: isDark ? ThalabTheme.darkBorder : Colors.white,
-            width: 2,
-          ),
         ),
-        child: Stack(
-          children: [
-            // المؤشر المنزلق (يحترم RTL: القسم الأول عند اليمين)
-            Positioned.fill(
-              child: AnimatedAlign(
-                duration:
-                    ThalabMotion.effective(context, ThalabMotion.navIndicator),
-                curve: ThalabMotion.enter,
-                alignment: AlignmentDirectional(-1 + 2 * idx / 3, 0),
-                child: FractionallySizedBox(
-                  widthFactor: 0.25,
-                  heightFactor: 1,
-                  child: Padding(
-                    padding: const EdgeInsets.all(ThalabSpacing.sm),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [preset.primary, preset.gradientEnd],
-                          begin: Alignment.topRight,
-                          end: Alignment.bottomLeft,
+        // زجاج الطبقة الوظيفية: ضبابية خلفية + صبغة كثيفة + حافة لمعة،
+        // والمحتوى يمر تحته. التباين العالي يلغي الضبابية والشفافية.
+        child: ClipRRect(
+          borderRadius: ThalabRadius.navAll,
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(
+              sigmaX: highContrast ? 0 : ThalabGlass.blurSigma,
+              sigmaY: highContrast ? 0 : ThalabGlass.blurSigma,
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    for (final c in barGradient(isDark))
+                      c.withValues(alpha: alpha),
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                borderRadius: ThalabRadius.navAll,
+                border: Border.all(
+                  color: Colors.white.withValues(
+                    alpha: isDark
+                        ? ThalabGlass.rimAlphaDark
+                        : ThalabGlass.rimAlphaLight,
+                  ),
+                  width: 1,
+                ),
+              ),
+              child: Stack(
+                children: [
+                  // المؤشر المنزلق (يحترم RTL: القسم الأول عند اليمين)
+                  Positioned.fill(
+                    child: AnimatedAlign(
+                      duration: ThalabMotion.effective(
+                          context, ThalabMotion.navIndicator),
+                      curve: ThalabMotion.enter,
+                      alignment: AlignmentDirectional(-1 + 2 * idx / 3, 0),
+                      child: FractionallySizedBox(
+                        widthFactor: 0.25,
+                        heightFactor: 1,
+                        child: Padding(
+                          padding: const EdgeInsets.all(ThalabSpacing.sm),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [preset.primary, preset.gradientEnd],
+                                begin: Alignment.topRight,
+                                end: Alignment.bottomLeft,
+                              ),
+                              borderRadius: ThalabRadius.cardAll,
+                              boxShadow:
+                                  ThalabElevation.accentGlow(preset.primary),
+                            ),
+                          ),
                         ),
-                        borderRadius: ThalabRadius.cardAll,
-                        boxShadow: ThalabElevation.accentGlow(preset.primary),
                       ),
                     ),
                   ),
-                ),
-              ),
-            ),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < 4; i++)
-                    Expanded(
-                        child: _buildItem(context, i, isDark, preset, labels)),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < 4; i++)
+                          Expanded(
+                              child: _buildItem(
+                                  context, i, isDark, preset, labels)),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
