@@ -859,7 +859,7 @@ class _RafiqTabState extends State<RafiqTab> {
             child: PressableScale(
               semanticLabel:
                   '${l10n.rafiqHomeNextPrayer(_prayerName(nextPrayer))}${l10n.commonSemanticSeparator}${l10n.rafiqHomeAdhanAt(_formatTime(nextTime), pVisual.periodBadge)}${l10n.commonSemanticSeparator}${l10n.rafiqHomeRemainingToAdhan} $remHours:$remMins:$remSecs',
-              onTap: () => _open(const PrayerTimesScreen(initialTab: 0)),
+              onTap: () => _open(const PrayerTimesScreen()),
               child: Container(
                 clipBehavior: Clip.antiAlias,
                 padding: const EdgeInsets.all(18),
