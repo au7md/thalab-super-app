@@ -71,6 +71,27 @@ enum ThalabAccentPreset {
   Color get gradientEnd => onAccent == Colors.white
       ? Color.lerp(primary, Colors.black, 0.30)!
       : secondary;
+
+  /// لون التمييز كنص/رابط فوق سطح التطبيق (كريمي فاتح/فحمي داكن).
+  ///
+  /// [primary] الخام فوق الكريمي يهبط إلى 3.06:1 (برتقالي) و
+  /// 3.58:1 (زمردي) — يصلح أيقونة كبيرة لا نص جسم. هذا المتغير
+  /// يُغمَّق (فاتح) أو يُفتَّح (داكن) بخطوات ثابتة حتى يجتاز
+  /// 4.5:1 فوق سطحي الثيم، مع بقاء الهوية اللونية نفسها.
+  Color primaryOnSurface(bool isDark) {
+    final surface =
+        isDark ? ThalabTheme.darkBackground : ThalabTheme.creamBackground;
+    var color = primary;
+    for (var i = 0; i < 20; i++) {
+      final l1 = color.computeLuminance();
+      final l2 = surface.computeLuminance();
+      final ratio =
+          (l1 > l2 ? (l1 + 0.05) / (l2 + 0.05) : (l2 + 0.05) / (l1 + 0.05));
+      if (ratio >= 4.5) return color;
+      color = Color.lerp(color, isDark ? Colors.white : Colors.black, 0.08)!;
+    }
+    return color;
+  }
 }
 
 class ThemeController {
@@ -170,9 +191,11 @@ class ThalabTheme {
   static const Color softBorder = Color(0xFFF2E6D8);
 
   // ألوان الوضع الليلي
-  static const Color darkBackground = Color(0xFF121316);
-  static const Color darkCardSurface = Color(0xFF1C1E22);
-  static const Color darkBorder = Color(0xFF2C2F36);
+  /// فحمي مائل للزمردي (اتجاه هادئ روحاني)، والبطاقة أفتح منه بوضوح
+  /// — قاعدة/مرتفع متمايزان لا أسود واحد مسطح.
+  static const Color darkBackground = Color(0xFF101613);
+  static const Color darkCardSurface = Color(0xFF1A201C);
+  static const Color darkBorder = Color(0xFF2A332D);
   static const Color darkTextPrimary = Color(0xFFF3F4F6);
   static const Color darkTextMuted = Color(0xFF9CA3AF);
 
@@ -345,7 +368,7 @@ class ThalabTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: preset.primary,
+          foregroundColor: preset.primaryOnSurface(isDark),
           minimumSize: const Size(0, 46),
           side: BorderSide(color: border),
           shape: buttonShape,
@@ -357,7 +380,8 @@ class ThalabTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: preset.primary,
+          foregroundColor: preset.primaryOnSurface(isDark),
+          minimumSize: const Size(0, ThalabTouch.min),
           textStyle: const TextStyle(
             fontSize: ThalabType.body,
             fontWeight: ThalabType.bold,
@@ -442,8 +466,14 @@ class ThalabTheme {
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: preset.primary,
       ),
-      dividerTheme: DividerThemeData(color: border, thickness: 1),
+      dividerTheme: DividerThemeData(color: border, thickness: 0.8),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          minimumSize: const Size(ThalabTouch.min, ThalabTouch.min),
+        ),
+      ),
       listTileTheme: ListTileThemeData(
+        minTileHeight: 56,
         iconColor: preset.primary,
         titleTextStyle: TextStyle(
           color: text,

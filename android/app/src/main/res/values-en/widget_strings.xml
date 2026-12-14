@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_prayer_desc">Next prayer with a countdown</string>
+    <string name="widget_prayer_day_desc">Full prayer times for today</string>
+    <string name="widget_verse_desc">Verse of the day</string>
+</resources>

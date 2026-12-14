@@ -21,7 +21,7 @@ object ThalabWidgetChannel {
                     "savePrayers" -> {
                         val list = call.argument<List<Map<String, Any?>>>("slots")
                         if (list == null) {
-                            result.error("BAD_ARGS", "slots مطلوبة", null)
+                            result.error("BAD_ARGS", ThalabLocale.pick(context, "slots مطلوبة", "slots are required"), null)
                             return@setMethodCallHandler
                         }
                         val arr = JSONArray()

@@ -26,8 +26,8 @@ Future<void> maybeShowWhatsNew(BuildContext context) async {
   final lastSeen = prefs.getString(_kLastSeenVersion);
   if (!context.mounted) return;
 
-  final languageCode = Localizations.localeOf(context).languageCode;
-  final notes = releaseNotesFor(AppInfo.version, languageCode: languageCode);
+  final notes =
+      releaseNotesFor(AppInfo.version, AppLocalizations.of(context));
   final decision = whatsNewDecision(
     lastSeen: lastSeen,
     current: AppInfo.version,

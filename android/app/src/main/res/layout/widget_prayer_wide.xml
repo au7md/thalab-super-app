@@ -10,7 +10,7 @@
         <TextView android:id="@+id/w_prayer_time" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:textColor="#E6FFFFFF" android:textSize="13sp" android:maxLines="1" android:gravity="start" />
         <TextView android:id="@+id/w_countdown_label" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="6dp" android:text="يتبقى" android:textColor="#CCFFFFFF" android:textSize="12sp" android:gravity="start" />
+            android:layout_marginTop="6dp" android:text="@string/widget_remaining" android:textColor="#CCFFFFFF" android:textSize="12sp" android:gravity="start" />
         <Chronometer android:id="@+id/w_chrono" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:textColor="#FFFFFFFF" android:textSize="40sp" android:textStyle="bold" android:gravity="start"
             android:layoutDirection="ltr" android:textDirection="ltr" android:maxLines="1" />

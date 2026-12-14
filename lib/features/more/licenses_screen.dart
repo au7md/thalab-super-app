@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/app_info.dart';
+import '../../core/locale_controller.dart';
+import '../../l10n/app_localizations.dart';
 
 bool _registered = false;
 
@@ -17,12 +19,15 @@ bool _registered = false;
 void registerThalabLicenses() {
   if (_registered) return;
   _registered = true;
+  // LicenseRegistry يسجّل مرة واحدة في عمر العملية، فالنصوص بلغة
+  // الواجهة وقت أول فتح؛ تغيير اللغة بعدها لا يعيد التسجيل.
+  final l10n = lookupAppLocalizations(LocaleController.instance.locale.value);
 
   // الخطوط المحزومة: نص OFL الكامل من الملفات المرافقة للخطوط نفسها.
-  const fonts = <String, String>{
-    'خط Amiri': 'assets/google_fonts/OFL-Amiri.txt',
-    'خط Amiri Quran': 'assets/google_fonts/OFL-AmiriQuran.txt',
-    'خط Readex Pro': 'assets/google_fonts/OFL-ReadexPro.txt',
+  final fonts = <String, String>{
+    l10n.licensesFontAmiri: 'assets/google_fonts/OFL-Amiri.txt',
+    l10n.licensesFontAmiriQuran: 'assets/google_fonts/OFL-AmiriQuran.txt',
+    l10n.licensesFontReadex: 'assets/google_fonts/OFL-ReadexPro.txt',
   };
   LicenseRegistry.addLicense(() async* {
     for (final font in fonts.entries) {
@@ -38,53 +43,25 @@ void registerThalabLicenses() {
     // حزمة quran 1.3.3 (رخصتها MIT وتظهر تلقائيًا ضمن تراخيص الحزم).
     // الحزمة نفسها لا توثّق مصدر النص الأصلي، فلا ننسبه لطبعة بعينها؛
     // التفاصيل والتحقق في docs/QURAN_SOURCE.md.
-    yield const LicenseEntryWithLineBreaks(
-      ['نص القرآن الكريم'],
-      'نص الآيات وبيانات السور والصفحات والأجزاء محزومة داخل التطبيق '
-          'وتعمل بدون إنترنت، عبر حزمة quran الإصدار 1.3.3 من pub.dev '
-          '(المشروع: github.com/aqeelshamz/quran، ورخصة الحزمة MIT).\n'
-          'الحزمة لا توثّق مصدر نصّها الأصلي، لذلك لا ينسب التطبيق النص '
-          'إلى طبعة أو جهة بعينها. صور صفحات المصحف المصوّرة منفصلة عن '
-          'هذا النص ومذكور إسنادها في إدخال «صور صفحات المصحف».',
+    yield LicenseEntryWithLineBreaks(
+      [l10n.licensesQuranTextTitle],
+      l10n.licensesQuranTextBody,
     );
-    yield const LicenseEntryWithLineBreaks(
-      ['صور صفحات المصحف'],
-      'حقوق الرسم لمجمع الملك فهد، ومساهمة quran.ws مرخّصة برخصة '
-          'المشاع الإبداعي CC BY 4.0 (نسب المصنّف 4.0 دولي).\n'
-          'نص الرخصة: https://creativecommons.org/licenses/by/4.0/\n'
-          'تفاصيل الإسناد في ملف NOTICE بمستودع thalab-legal.',
+    yield LicenseEntryWithLineBreaks(
+      [l10n.licensesMushafImagesTitle],
+      l10n.licensesMushafImagesBody,
     );
-    yield const LicenseEntryWithLineBreaks(
-      ['تسجيلات الأذان'],
-      'تسجيلات الأذان بأصوات: أذان الحرم المكي (مدمج في التطبيق)، '
-          'والشيخ نور الدين المغربي، والشيخ عبد الباسط عبد الصمد، '
-          'والشيخ مصطفى إسماعيل، وأذان الفجر — الكويت، '
-          'والشيخ مشاري العفاسي، والشيخ ناصر القطامي، '
-          'وأذان الفجر — مصر، والشيخ حمد الدغريري، '
-          'والشيخ حمزة المجالي. التسجيلات غير المدمجة تُنزَّل عند '
-          'الطلب من مستودع المشروع.\n'
-          'قال مطوّر التطبيق بتاريخ 2026-12-13 إن هذه التسجيلات '
-          'حُصل عليها من مواقع إسلامية مثل إسلام ويب (IslamWeb). '
-          'رخصة إعادة توزيعها ما زالت غير موثّقة لكل ملف على حدة: '
-          'لا نص رخصة ولا إذن موثّق ولا إذن مدّعى، '
-          'وحقوق الصور المضمّنة داخل بعض ملفاتها غير موثّقة كذلك، '
-          'والتفاصيل '
-          'في ملف NOTICE.md بالمستودع.\n'
-          'أي صوت أذان تستورده بنفسك من جهازك يبقى على جهازك '
-          'وحده ولا يدخل النسخة الاحتياطية، وحقوق استخدامه '
-          'مسؤوليتك وحدك.',
+    yield LicenseEntryWithLineBreaks(
+      [l10n.licensesAdhanTitle],
+      l10n.licensesAdhanBody,
     );
-    yield const LicenseEntryWithLineBreaks(
-      ['أصوات الأجواء'],
-      'أصوات الأجواء في مؤقّت التركيز (مطر هادئ، غابة، موقد دافئ) '
-          'تُبث من شبكة Pixabay (cdn.pixabay.com).\n'
-          'حقوق هذه الأصوات غير موثّقة في مستودع المشروع: لا مؤلف '
-          'ولا نص رخصة مسجّل، وهي تُبث عند التشغيل ولا تُحزم في '
-          'التطبيق، والتفاصيل في ملف NOTICE.md بالمستودع.',
+    yield LicenseEntryWithLineBreaks(
+      [l10n.licensesAmbienceTitle],
+      l10n.licensesAmbienceBody,
     );
-    yield const LicenseEntryWithLineBreaks(
-      ['الأذكار والأدعية'],
-      'مرجع كل ذكر مذكور معه داخل التطبيق.',
+    yield LicenseEntryWithLineBreaks(
+      [l10n.licensesAdhkarTitle],
+      l10n.licensesAdhkarBody,
     );
   });
 }
@@ -94,14 +71,13 @@ void showThalabLicenses(BuildContext context) {
   registerThalabLicenses();
   showLicensePage(
     context: context,
-    applicationName: 'الثعلب',
+    applicationName: AppLocalizations.of(context).appTitle,
     applicationVersion: AppInfo.display,
     applicationIcon: Image.asset(
       'assets/images/app_logo.png',
       width: 48,
       height: 48,
     ),
-    applicationLegalese:
-        'جميع الحقوق محفوظة للمطوّر، عدا ما تخصّه تراخيص الطرف الثالث أدناه.',
+    applicationLegalese: AppLocalizations.of(context).licensesLegalese,
   );
 }

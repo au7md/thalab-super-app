@@ -49,7 +49,7 @@ object VideoEditChannel {
             when (call.method) {
                 "trim" -> handleTrim(context, call, result)
                 "cancel" -> {
-                    cancelActive("تم إلغاء التصدير")
+                    cancelActive(ThalabLocale.pick(context, "تم إلغاء التصدير", "Export cancelled"))
                     result.success(true)
                 }
                 else -> result.notImplemented()
@@ -79,16 +79,16 @@ object VideoEditChannel {
         val crop = call.argument<List<Number>>("crop")
 
         if (input == null || output == null || startMs < 0 || endMs <= startMs) {
-            result.error("bad_args", "معاملات القص غير صحيحة", null)
+            result.error("bad_args", ThalabLocale.pick(context, "معاملات القص غير صحيحة", "Invalid trim parameters"), null)
             return
         }
         if (!File(input).exists()) {
-            result.error("no_input", "ملف الفيديو غير موجود", null)
+            result.error("no_input", ThalabLocale.pick(context, "ملف الفيديو غير موجود", "Video file not found"), null)
             return
         }
 
         // لو فيه تصدير شغال، نوقفه قبل البدء في الجديد.
-        cancelActive("تم استبدال التصدير بتصدير جديد")
+        cancelActive(ThalabLocale.pick(context, "تم استبدال التصدير بتصدير جديد", "Export replaced by a new export"))
 
         val clip = ClippingConfiguration.Builder()
             .setStartPositionMs(startMs)
@@ -147,7 +147,7 @@ object VideoEditChannel {
                     activeOutput = null
                     val p = pending
                     pending = null
-                    p?.error("export_failed", exportException.message ?: "فشل التصدير", null)
+                    p?.error("export_failed", exportException.message ?: ThalabLocale.pick(context, "فشل التصدير", "Export failed"), null)
                 }
             })
             .build()
@@ -163,7 +163,7 @@ object VideoEditChannel {
             activeOutput = null
             pending = null
             runCatching { File(output).delete() }
-            result.error("export_failed", e.message ?: "فشل التصدير", null)
+            result.error("export_failed", e.message ?: ThalabLocale.pick(context, "فشل التصدير", "Export failed"), null)
             return
         }
         startProgress(transformer)

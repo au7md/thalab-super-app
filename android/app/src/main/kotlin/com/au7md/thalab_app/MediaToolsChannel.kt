@@ -24,7 +24,7 @@ object MediaToolsChannel {
             val isVideo = call.argument<Boolean>("video") ?: false
             val id = idStr?.toLongOrNull()
             if (id == null) {
-                result.error("bad_args", "معرّف الملف غير صالح", null)
+                result.error("bad_args", ThalabLocale.pick(activity, "معرّف الملف غير صالح", "Invalid file id"), null)
                 return@setMethodCallHandler
             }
             val base = if (isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI
@@ -41,7 +41,7 @@ object MediaToolsChannel {
                             clipData = ClipData.newRawUri("", uri)
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
-                        activity.startActivity(Intent.createChooser(intent, "استخدام كـ"))
+                        activity.startActivity(Intent.createChooser(intent, ThalabLocale.pick(activity, "استخدام كـ", "Use as")))
                         result.success(true)
                     }
                     "openWith" -> {
@@ -50,13 +50,13 @@ object MediaToolsChannel {
                             clipData = ClipData.newRawUri("", uri)
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
-                        activity.startActivity(Intent.createChooser(intent, "فتح بواسطة"))
+                        activity.startActivity(Intent.createChooser(intent, ThalabLocale.pick(activity, "فتح بواسطة", "Open with")))
                         result.success(true)
                     }
                     else -> result.notImplemented()
                 }
             } catch (e: Exception) {
-                result.error("launch_failed", e.message ?: "تعذّر فتح التطبيق", null)
+                result.error("launch_failed", e.message ?: ThalabLocale.pick(activity, "تعذّر فتح التطبيق", "Could not open the app"), null)
             }
         }
     }

@@ -131,7 +131,7 @@ class AudioForegroundService : Service() {
         val channel = if (isRec) "thalab_voice_rec_channel" else "thalab_media_channel"
         return NotificationCompat.Builder(this, channel)
             .setSmallIcon(if (isRec) android.R.drawable.ic_btn_speak_now else android.R.drawable.ic_media_play)
-            .setContentTitle(if (isRec) "جاري التسجيل الصوتي • الثعلب" else "الثعلب يشغّل الصوتيات")
+            .setContentTitle(if (isRec) ThalabLocale.pick(this, "جاري التسجيل الصوتي • الثعلب", "Recording audio • Thalab") else ThalabLocale.pick(this, "الثعلب يشغّل الصوتيات", "Thalab is playing audio"))
             .setOngoing(true)
             .build()
     }

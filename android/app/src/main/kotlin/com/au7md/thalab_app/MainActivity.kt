@@ -154,8 +154,8 @@ class MainActivity : FlutterFragmentActivity() {
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "updateMediaNotification" -> {
-                    val title = call.argument<String>("title") ?: "ملف صوتي"
-                    val subtitle = call.argument<String>("subtitle") ?: "الثعلب"
+                    val title = call.argument<String>("title") ?: ThalabLocale.pick(this, "ملف صوتي", "Audio file")
+                    val subtitle = call.argument<String>("subtitle") ?: ThalabLocale.pick(this, "الثعلب", "Thalab")
                     val isPlaying = call.argument<Boolean>("isPlaying") ?: false
                     val durationMs = (call.argument<Int>("durationMs") ?: 0).toLong()
                     val positionMs = (call.argument<Int>("positionMs") ?: 0).toLong()
@@ -270,7 +270,7 @@ class MainActivity : FlutterFragmentActivity() {
                             val artist = c.getString(artistCol) ?: ""
                             val album = c.getString(albumCol) ?: ""
                             val durMs = c.getLong(durCol)
-                            val folderName = fileObj.parentFile?.name ?: "ملفات صوتية"
+                            val folderName = fileObj.parentFile?.name ?: ThalabLocale.pick(this, "ملفات صوتية", "Audio files")
                             val item = HashMap<String, Any>()
                             item["id"] = c.getLong(idCol).toString()
                             item["title"] = title
@@ -303,7 +303,7 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "startRecord" -> {
                     val path = call.argument<String>("path") ?: ""
-                    val title = call.argument<String>("title") ?: "تسجيل الثعلب"
+                    val title = call.argument<String>("title") ?: ThalabLocale.pick(this, "تسجيل الثعلب", "Thalab recording")
                     try {
                         mediaRecorder?.release()
                         val recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -371,14 +371,14 @@ class MainActivity : FlutterFragmentActivity() {
                     val endMs = (call.argument<Int>("endMs") ?: 0).toLong()
                     when {
                         !File(srcPath).exists() ->
-                            result.error("EDIT_ERR", "الملف غير موجود", null)
+                            result.error("EDIT_ERR", ThalabLocale.pick(this, "الملف غير موجود", "File not found"), null)
                         // وضع مجهول أو نطاق فاسد خطأ صريح: قبل كده كان
                         // أي وضع غير keep يتحول لحذف، ونطاق فاسد في
                         // التحويل ينسخ الملف كله بصمت.
                         mode != "keep" && mode != "cut" ->
-                            result.error("EDIT_ERR", "وضع تحرير غير معروف", null)
+                            result.error("EDIT_ERR", ThalabLocale.pick(this, "وضع تحرير غير معروف", "Unknown edit mode"), null)
                         dstPath.isEmpty() || startMs < 0L || endMs <= startMs ->
-                            result.error("EDIT_ERR", "نطاق التحديد غير صالح", null)
+                            result.error("EDIT_ERR", ThalabLocale.pick(this, "نطاق التحديد غير صالح", "Invalid selection range"), null)
                         AudioStudioTools.isAacSource(srcPath) -> {
                             // نسخ مضغوط سريع لكنه قد يطول مع الملفات الكبيرة:
                             // خيط خلفي حتى لا تتجمد الواجهة.
@@ -412,7 +412,7 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                         else -> result.error(
                             "EDIT_ERR",
-                            "حذف جزء من ملف غير AAC غير مدعوم بعد — قصّ الأطراف يعمل",
+                            ThalabLocale.pick(this, "حذف جزء من ملف غير AAC غير مدعوم بعد — قصّ الأطراف يعمل", "Deleting part of a non-AAC file is not supported yet — trimming the ends works"),
                             null
                         )
                     }
@@ -613,11 +613,11 @@ class MainActivity : FlutterFragmentActivity() {
             .setContentIntent(openPending)
             .setOngoing(isPlaying)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .addAction(Notification.Action.Builder(android.R.drawable.ic_media_previous, "السابق", prevPending).build())
+            .addAction(Notification.Action.Builder(android.R.drawable.ic_media_previous, ThalabLocale.pick(this, "السابق", "Previous"), prevPending).build())
             .addAction(Notification.Action.Builder(
                 if (isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
-                if (isPlaying) "إيقاف" else "تشغيل", playPausePending).build())
-            .addAction(Notification.Action.Builder(android.R.drawable.ic_media_next, "التالي", nextPending).build())
+                if (isPlaying) ThalabLocale.pick(this, "إيقاف", "Pause") else ThalabLocale.pick(this, "تشغيل", "Play"), playPausePending).build())
+            .addAction(Notification.Action.Builder(android.R.drawable.ic_media_next, ThalabLocale.pick(this, "التالي", "Next"), nextPending).build())
             .setStyle(Notification.MediaStyle()
                 .setMediaSession(session.sessionToken)
                 .setShowActionsInCompactView(0, 1, 2))
@@ -640,7 +640,7 @@ class MainActivity : FlutterFragmentActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mediaRecorder?.pause()
                 isRecPaused = true
-                showRecordingNotification(currentRecordTitle ?: "تسجيل الثعلب", true)
+                showRecordingNotification(currentRecordTitle ?: ThalabLocale.pick(this, "تسجيل الثعلب", "Thalab recording"), true)
                 AudioForegroundService.detach(this, AudioForegroundService.MODE_REC)
             }
         } catch (_: Exception) {}
@@ -651,7 +651,7 @@ class MainActivity : FlutterFragmentActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mediaRecorder?.resume()
                 isRecPaused = false
-                showRecordingNotification(currentRecordTitle ?: "تسجيل الثعلب", false)
+                showRecordingNotification(currentRecordTitle ?: ThalabLocale.pick(this, "تسجيل الثعلب", "Thalab recording"), false)
                 AudioForegroundService.start(this, AudioForegroundService.MODE_REC)
             }
         } catch (_: Exception) {}
@@ -754,10 +754,10 @@ class MainActivity : FlutterFragmentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.createNotificationChannel(
-                NotificationChannel("thalab_voice_rec_channel", "مسجل صوت الثعلب", NotificationManager.IMPORTANCE_HIGH)
+                NotificationChannel("thalab_voice_rec_channel", ThalabLocale.pick(this, "مسجل صوت الثعلب", "Thalab voice recorder"), NotificationManager.IMPORTANCE_HIGH)
             )
             nm.createNotificationChannel(
-                NotificationChannel("thalab_media_channel", "مشغل صوتيات الثعلب", NotificationManager.IMPORTANCE_LOW)
+                NotificationChannel("thalab_media_channel", ThalabLocale.pick(this, "مشغل صوتيات الثعلب", "Thalab audio player"), NotificationManager.IMPORTANCE_LOW)
             )
         }
     }
@@ -782,14 +782,14 @@ class MainActivity : FlutterFragmentActivity() {
 
         val builder = NotificationCompat.Builder(this, "thalab_voice_rec_channel")
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(if (paused) "التسجيل متوقف مؤقتاً • الثعلب" else "جاري التسجيل الصوتي • الثعلب")
+            .setContentTitle(if (paused) ThalabLocale.pick(this, "التسجيل متوقف مؤقتاً • الثعلب", "Recording paused • Thalab") else ThalabLocale.pick(this, "جاري التسجيل الصوتي • الثعلب", "Recording audio • Thalab"))
             .setContentText(title)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setOngoing(true)
             .setContentIntent(openPending)
-            .addAction(0, if (paused) "استئناف" else "إيقاف مؤقت", pauseIntent)
-            .addAction(0, "حفظ وإنهاء", stopIntent)
-            .addAction(0, "إلغاء", cancelIntent)
+            .addAction(0, if (paused) ThalabLocale.pick(this, "استئناف", "Resume") else ThalabLocale.pick(this, "إيقاف مؤقت", "Pause"), pauseIntent)
+            .addAction(0, ThalabLocale.pick(this, "حفظ وإنهاء", "Save and finish"), stopIntent)
+            .addAction(0, ThalabLocale.pick(this, "إلغاء", "Cancel"), cancelIntent)
 
         val notification = builder.build()
         AudioForegroundService.recNotification = notification
@@ -882,7 +882,7 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
 
-        if (written == 0) throw IllegalStateException("لا عيّنات صوتية داخل النطاق المحدد")
+        if (written == 0) throw IllegalStateException(ThalabLocale.pick(this, "لا عيّنات صوتية داخل النطاق المحدد", "No audio samples in the selected range"))
         muxer.stop()
         } finally {
             try { muxer.release() } catch (_: Exception) {}
