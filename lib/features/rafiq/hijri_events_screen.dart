@@ -3,12 +3,18 @@
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import '../../core/app_routes.dart';
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
 import '../../core/haptics.dart';
+
 import 'package:hijri/hijri_calendar.dart';
+
 import '../../core/prayer_calc.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../core/fox_mascot.dart';
 import '../../core/hijri_dates.dart';
 import '../../core/locale_format.dart';
@@ -36,37 +42,37 @@ class HijriEvent {
   });
 
   String titleFor(AppLocalizations l10n) => switch (id) {
-        'newYear' => l10n.hijriEventNewYearTitle,
-        'ashura' => l10n.hijriEventAshuraTitle,
-        'midShaban' => l10n.hijriEventMidShabanTitle,
-        'ramadanStart' => l10n.hijriEventRamadanStartTitle,
-        'laylatAlQadr' => l10n.hijriEventLaylatAlQadrTitle,
-        'eidAlFitr' => l10n.hijriEventEidAlFitrTitle,
-        'arafah' => l10n.hijriEventArafahTitle,
-        _ => l10n.hijriEventEidAlAdhaTitle,
-      };
+    'newYear' => l10n.hijriEventNewYearTitle,
+    'ashura' => l10n.hijriEventAshuraTitle,
+    'midShaban' => l10n.hijriEventMidShabanTitle,
+    'ramadanStart' => l10n.hijriEventRamadanStartTitle,
+    'laylatAlQadr' => l10n.hijriEventLaylatAlQadrTitle,
+    'eidAlFitr' => l10n.hijriEventEidAlFitrTitle,
+    'arafah' => l10n.hijriEventArafahTitle,
+    _ => l10n.hijriEventEidAlAdhaTitle,
+  };
 
   String descriptionFor(AppLocalizations l10n) => switch (id) {
-        'newYear' => l10n.hijriEventNewYearDescription,
-        'ashura' => l10n.hijriEventAshuraDescription,
-        'midShaban' => l10n.hijriEventMidShabanDescription,
-        'ramadanStart' => l10n.hijriEventRamadanStartDescription,
-        'laylatAlQadr' => l10n.hijriEventLaylatAlQadrDescription,
-        'eidAlFitr' => l10n.hijriEventEidAlFitrDescription,
-        'arafah' => l10n.hijriEventArafahDescription,
-        _ => l10n.hijriEventEidAlAdhaDescription,
-      };
+    'newYear' => l10n.hijriEventNewYearDescription,
+    'ashura' => l10n.hijriEventAshuraDescription,
+    'midShaban' => l10n.hijriEventMidShabanDescription,
+    'ramadanStart' => l10n.hijriEventRamadanStartDescription,
+    'laylatAlQadr' => l10n.hijriEventLaylatAlQadrDescription,
+    'eidAlFitr' => l10n.hijriEventEidAlFitrDescription,
+    'arafah' => l10n.hijriEventArafahDescription,
+    _ => l10n.hijriEventEidAlAdhaDescription,
+  };
 
   String virtueFor(AppLocalizations l10n) => switch (id) {
-        'newYear' => l10n.hijriEventNewYearVirtue,
-        'ashura' => l10n.hijriEventAshuraVirtue,
-        'midShaban' => l10n.hijriEventMidShabanVirtue,
-        'ramadanStart' => l10n.hijriEventRamadanStartVirtue,
-        'laylatAlQadr' => l10n.hijriEventLaylatAlQadrVirtue,
-        'eidAlFitr' => l10n.hijriEventEidAlFitrVirtue,
-        'arafah' => l10n.hijriEventArafahVirtue,
-        _ => l10n.hijriEventEidAlAdhaVirtue,
-      };
+    'newYear' => l10n.hijriEventNewYearVirtue,
+    'ashura' => l10n.hijriEventAshuraVirtue,
+    'midShaban' => l10n.hijriEventMidShabanVirtue,
+    'ramadanStart' => l10n.hijriEventRamadanStartVirtue,
+    'laylatAlQadr' => l10n.hijriEventLaylatAlQadrVirtue,
+    'eidAlFitr' => l10n.hijriEventEidAlFitrVirtue,
+    'arafah' => l10n.hijriEventArafahVirtue,
+    _ => l10n.hijriEventEidAlAdhaVirtue,
+  };
 }
 
 class HijriEventsScreen extends StatefulWidget {
@@ -103,18 +109,38 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
 
   static const List<HijriEvent> _events = [
     HijriEvent(
-        id: 'newYear', month: 1, day: 1, icon: Icons.nights_stay_rounded),
+      id: 'newYear',
+      month: 1,
+      day: 1,
+      icon: Icons.nights_stay_rounded,
+    ),
     HijriEvent(id: 'ashura', month: 1, day: 10, icon: Icons.water_drop_rounded),
     HijriEvent(
-        id: 'midShaban', month: 8, day: 15, icon: Icons.nights_stay_rounded),
+      id: 'midShaban',
+      month: 8,
+      day: 15,
+      icon: Icons.nights_stay_rounded,
+    ),
     HijriEvent(
-        id: 'ramadanStart', month: 9, day: 1, icon: Icons.mosque_rounded),
+      id: 'ramadanStart',
+      month: 9,
+      day: 1,
+      icon: Icons.mosque_rounded,
+    ),
     HijriEvent(id: 'laylatAlQadr', month: 9, day: 21, icon: Icons.star_rounded),
     HijriEvent(
-        id: 'eidAlFitr', month: 10, day: 1, icon: Icons.celebration_rounded),
+      id: 'eidAlFitr',
+      month: 10,
+      day: 1,
+      icon: Icons.celebration_rounded,
+    ),
     HijriEvent(id: 'arafah', month: 12, day: 9, icon: Icons.wb_sunny_rounded),
     HijriEvent(
-        id: 'eidAlAdha', month: 12, day: 10, icon: Icons.favorite_rounded),
+      id: 'eidAlAdha',
+      month: 12,
+      day: 10,
+      icon: Icons.favorite_rounded,
+    ),
   ];
 
   @override
@@ -146,8 +172,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
     final offset = prefs.getInt('hijri_day_offset') ?? 0;
-    final adjustedH =
-        HijriCalendar.fromDate(DateTime.now().add(Duration(days: offset)));
+    final adjustedH = HijriCalendar.fromDate(
+      DateTime.now().add(Duration(days: offset)),
+    );
 
     setState(() {
       _hijriOffset = offset;
@@ -162,8 +189,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     final clamped = newOffset.clamp(-2, 2);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('hijri_day_offset', clamped);
-    final adjustedH =
-        HijriCalendar.fromDate(DateTime.now().add(Duration(days: clamped)));
+    final adjustedH = HijriCalendar.fromDate(
+      DateTime.now().add(Duration(days: clamped)),
+    );
 
     setState(() {
       _hijriOffset = clamped;
@@ -190,7 +218,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
   /// واحد يحترم فرق الهلال، حتى لا يتناقضا عندما يكون الفرق غير صفر
   /// (كان العدّاد يقارن بيوم معدّل والعرض يعرض اليوم غير المعدّل).
   ({DateTime gregorian, int hijriYear, int daysUntil}) _nextOccurrence(
-      HijriEvent event) {
+    HijriEvent event,
+  ) {
     return HijriDates.nextOccurrence(
           today: DateTime.now(),
           offsetDays: _hijriOffset,
@@ -204,23 +233,28 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
 
   String _formatGregorian(AppLocalizations l10n, DateTime dt) =>
       l10n.hijriGregorianDate(
-          dt.day, LocaleFormat.monthName(l10n, dt.month), dt.year);
+        dt.day,
+        LocaleFormat.monthName(l10n, dt.month),
+        dt.year,
+      );
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final adjustedNow = DateTime.now().add(Duration(days: _hijriOffset));
     final todayH = HijriCalendar.fromDate(adjustedNow);
-    final todayMonthName =
-        LocaleFormat.hijriMonthName(l10n, todayH.hMonth.clamp(1, 12));
+    final todayMonthName = LocaleFormat.hijriMonthName(
+      l10n,
+      todayH.hMonth.clamp(1, 12),
+    );
     final sortedEvents = [..._events]
       ..sort((a, b) => _daysUntil(a).compareTo(_daysUntil(b)));
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(l10n.hijriTitle),
-      ),
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? const Color(0xFF100C1E)
+          : const Color(0xFFFBF6EC),
+      appBar: AppBar(title: Text(l10n.hijriTitle)),
       body: Column(
         children: [
           Padding(
@@ -229,49 +263,61 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               button: true,
               label: l10n.ramadanTitle,
               child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: () => AppRoutes.push(context, AppRoute.ramadanMode),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF0F4C45), Color(0xFF1E7E6C)],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => AppRoutes.push(context, AppRoute.ramadanMode),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF131E3A), Color(0xFF3B2A6E)],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                    ),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  children: [
+                  child: Row(
+                    children: [
                       const FoxMascot(
-                          size: 42, mood: FoxMood.praying, showBadge: false),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                            Text(l10n.ramadanTitle,
+                        size: 42,
+                        mood: FoxMood.praying,
+                        showBadge: false,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.ramadanTitle,
                               style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 15)),
-                          const SizedBox(height: 2),
-                          Text(
-                            todayH.hMonth == ramadanMonth
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 15,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              todayH.hMonth == ramadanMonth
                                   ? l10n.hijriRamadanBannerIn(todayH.hDay)
                                   : l10n.hijriRamadanBannerBefore(
-                                      ramadanDaysUntil(todayH, _hijriOffset)),
+                                      ramadanDaysUntil(todayH, _hijriOffset),
+                                    ),
                               style: const TextStyle(
-                                  color: Colors.white70, fontSize: 11.5),
-                          ),
-                        ],
+                                color: Colors.white70,
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                      const Icon(Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white70, size: 16),
-                  ],
+                      const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: Colors.white70,
+                        size: 16,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
               ),
             ),
           ),
@@ -285,14 +331,16 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             child: TabBar(
               controller: _tabController,
               indicator: BoxDecoration(
-                color: ThalabTheme.foxOrange,
+                color: const Color(0xFF4B2A85),
                 borderRadius: BorderRadius.circular(14),
               ),
               indicatorSize: TabBarIndicatorSize.tab,
               labelColor: Colors.white,
               unselectedLabelColor: _textColor,
-              labelStyle:
-                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              labelStyle: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
               labelPadding: EdgeInsets.zero,
               dividerColor: Colors.transparent,
               padding: const EdgeInsets.all(4),
@@ -326,7 +374,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     final gToday = DateTime.now();
     final isWhiteDay =
         todayH.hDay == 13 || todayH.hDay == 14 || todayH.hDay == 15;
-    final isMonOrThu = gToday.weekday == DateTime.monday ||
+    final isMonOrThu =
+        gToday.weekday == DateTime.monday ||
         gToday.weekday == DateTime.thursday;
 
     final white = HijriDates.whiteDays(
@@ -336,8 +385,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     );
     final daysToWhiteDays = white.daysUntilStart;
     final l10n = AppLocalizations.of(context);
-    final whiteMonthName =
-        LocaleFormat.hijriMonthName(l10n, white.startMonth.clamp(1, 12));
+    final whiteMonthName = LocaleFormat.hijriMonthName(
+      l10n,
+      white.startMonth.clamp(1, 12),
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 28),
@@ -366,25 +417,32 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Flexible(
-                      child: Row(
-                    children: [
-                      FoxMascot(
-                        size: 34,
-                        mood: isWhiteDay ? FoxMood.happy : FoxMood.praying,
-                        showBadge: false,
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
+                    child: Row(
+                      children: [
+                        FoxMascot(
+                          size: 34,
+                          mood: isWhiteDay ? FoxMood.happy : FoxMood.praying,
+                          showBadge: false,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
                           child: Text(
-                        l10n.hijriTodayTitle,
-                        overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.white70, fontSize: 12.5),
-                      )),
-                    ],
-                  )),
+                            l10n.hijriTodayTitle,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(10),
@@ -403,7 +461,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               const SizedBox(height: 8),
               Text(
                 l10n.rafiqHomeHijriDate(
-                    todayH.hDay, todayMonthName, todayH.hYear),
+                  todayH.hDay,
+                  todayMonthName,
+                  todayH.hYear,
+                ),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 25,
@@ -412,8 +473,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               ),
               const SizedBox(height: 14),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(14),
@@ -422,18 +485,19 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Flexible(
-                        child: Text(
-                      l10n.hijriOffsetLabel,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Colors.white70, fontSize: 12),
-                    )),
+                      child: Text(
+                        l10n.hijriOffsetLabel,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Colors.white70, fontSize: 12),
+                      ),
+                    ),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _OffsetStepBtn(
                           icon: Icons.remove_rounded,
-                          label:
-                              AppLocalizations.of(context).hijriOffsetDecrease,
+                          label: AppLocalizations.of(context)
+                              .hijriOffsetDecrease,
                           onTap: () => _updateHijriOffset(_hijriOffset - 1),
                         ),
                         Padding(
@@ -445,7 +509,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                                     _hijriOffset > 0
                                         ? '+$_hijriOffset'
                                         : '$_hijriOffset',
-                                    _hijriOffset.abs()),
+                                    _hijriOffset.abs(),
+                                  ),
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
@@ -455,8 +520,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         ),
                         _OffsetStepBtn(
                           icon: Icons.add_rounded,
-                          label:
-                              AppLocalizations.of(context).hijriOffsetIncrease,
+                          label: AppLocalizations.of(context)
+                              .hijriOffsetIncrease,
                           onTap: () => _updateHijriOffset(_hijriOffset + 1),
                         ),
                       ],
@@ -474,19 +539,23 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             color: _cardBg,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-                color: ThalabTheme.foxOrange.withValues(alpha: 0.35),
-                width: 1.3),
+              color: const Color(0xFF4B2A85).withValues(alpha: 0.35),
+              width: 1.3,
+            ),
           ),
           child: Row(
             children: [
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+                  color: const Color(0xFF4B2A85).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.brightness_3_rounded,
-                    color: ThalabTheme.foxOrange, size: 22),
+                child: Icon(
+                  Icons.brightness_3_rounded,
+                  color: const Color(0xFF4B2A85),
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -496,10 +565,14 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     Text(
                       isWhiteDay
                           ? l10n.hijriWhiteDaysToday(
-                              todayH.hDay, todayMonthName)
+                              todayH.hDay,
+                              todayMonthName,
+                            )
                           : l10n.hijriWhiteDaysUpcoming(whiteMonthName),
                       style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 13.5),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13.5,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -507,16 +580,20 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           ? l10n.hijriFastMonThu
                           : l10n.hijriFastThreeDays,
                       style: TextStyle(
-                          fontSize: 11.5, color: thalabMuted(context)),
+                        fontSize: 11.5,
+                        color: thalabMuted(context),
+                      ),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
-                  color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+                  color: const Color(0xFF4B2A85).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -524,7 +601,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       ? l10n.hijriNow
                       : l10n.hijriAfterDays(daysToWhiteDays),
                   style: TextStyle(
-                    color: ThalabTheme.foxOrange,
+                    color: const Color(0xFF4B2A85),
                     fontWeight: FontWeight.bold,
                     fontSize: 11.5,
                   ),
@@ -545,10 +622,13 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
           final occurrence = _nextOccurrence(event);
           final daysLeft = occurrence.daysUntil;
           final isToday = daysLeft == 0;
-          final badgeText =
-              isToday ? l10n.ramadanToday : l10n.hijriAfterDays(daysLeft);
-          final eventMonthName =
-              LocaleFormat.hijriMonthName(l10n, event.month.clamp(1, 12));
+          final badgeText = isToday
+              ? l10n.ramadanToday
+              : l10n.hijriAfterDays(daysLeft);
+          final eventMonthName = LocaleFormat.hijriMonthName(
+            l10n,
+            event.month.clamp(1, 12),
+          );
           final gTarget = occurrence.gregorian;
 
           return Container(
@@ -556,11 +636,11 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: isToday
-                  ? ThalabTheme.foxOrange.withValues(alpha: 0.08)
+                  ? const Color(0xFF4B2A85).withValues(alpha: 0.08)
                   : _cardBg,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: isToday ? ThalabTheme.foxOrange : _borderColor,
+                color: isToday ? const Color(0xFF4B2A85) : _borderColor,
                 width: isToday ? 1.8 : 1.3,
               ),
             ),
@@ -572,11 +652,14 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     Container(
                       padding: const EdgeInsets.all(9),
                       decoration: BoxDecoration(
-                        color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+                        color: const Color(0xFF4B2A85).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(event.icon,
-                          color: ThalabTheme.foxOrange, size: 20),
+                      child: Icon(
+                        event.icon,
+                        color: const Color(0xFF4B2A85),
+                        size: 20,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -586,28 +669,37 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           Text(
                             event.titleFor(l10n),
                             style: const TextStyle(
-                                fontSize: 15.5, fontWeight: FontWeight.bold),
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           Text(
-                            l10n.hijriEventDateLine(event.day, eventMonthName,
-                                _formatGregorian(l10n, gTarget)),
+                            l10n.hijriEventDateLine(
+                              event.day,
+                              eventMonthName,
+                              _formatGregorian(l10n, gTarget),
+                            ),
                             style: TextStyle(
-                                fontSize: 11, color: thalabMuted(context)),
+                              fontSize: 11,
+                              color: thalabMuted(context),
+                            ),
                           ),
                         ],
                       ),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 5),
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: isToday
-                            ? ThalabTheme.foxOrange
+                            ? const Color(0xFF4B2A85)
                             : (_isDark
-                                ? const Color(0xFF235C58)
-                                    .withValues(alpha: 0.35)
-                                : const Color(0xFF163A38)
-                                    .withValues(alpha: 0.1)),
+                                  ? const Color(0xFF235C58)
+                                        .withValues(alpha: 0.35)
+                                  : const Color(0xFF163A38)
+                                        .withValues(alpha: 0.1)),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -616,8 +708,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           color: isToday
                               ? Colors.white
                               : (_isDark
-                                  ? const Color(0xFF7FD1C8)
-                                  : const Color(0xFF163A38)),
+                                    ? const Color(0xFF7FD1C8)
+                                    : const Color(0xFF163A38)),
                           fontWeight: FontWeight.bold,
                           fontSize: 11.5,
                         ),
@@ -633,8 +725,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 const SizedBox(height: 6),
                 Container(
                   width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: _innerBg,
                     borderRadius: BorderRadius.circular(10),
@@ -669,8 +763,11 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded,
-              size: 18, color: thalabMuted(context)),
+          Icon(
+            Icons.info_outline_rounded,
+            size: 18,
+            color: thalabMuted(context),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -689,12 +786,19 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
 
   Widget _buildInteractiveCalendarTab(HijriCalendar todayH) {
     final l10n = AppLocalizations.of(context);
-    final monthName =
-        LocaleFormat.hijriMonthName(l10n, _viewHijriMonth.clamp(1, 12));
-    final daysInMonth =
-        HijriCalendar().getDaysInMonth(_viewHijriYear, _viewHijriMonth);
-    final firstDayGregorian =
-        HijriCalendar().hijriToGregorian(_viewHijriYear, _viewHijriMonth, 1);
+    final monthName = LocaleFormat.hijriMonthName(
+      l10n,
+      _viewHijriMonth.clamp(1, 12),
+    );
+    final daysInMonth = HijriCalendar().getDaysInMonth(
+      _viewHijriYear,
+      _viewHijriMonth,
+    );
+    final firstDayGregorian = HijriCalendar().hijriToGregorian(
+      _viewHijriYear,
+      _viewHijriMonth,
+      1,
+    );
     final int startOffset = (firstDayGregorian.weekday % 7 + 1) % 7;
 
     final selectedDaySafe = (_selectedHijriDay ?? 1).clamp(1, daysInMonth);
@@ -721,9 +825,11 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             children: [
               IconButton(
                 tooltip: AppLocalizations.of(context).hijriPrevMonth,
-                icon: Icon(Icons.chevron_right_rounded,
-                    color: ThalabTheme.foxOrange,
-                    textDirection: TextDirection.ltr),
+                icon: Icon(
+                  Icons.chevron_right_rounded,
+                  color: const Color(0xFF4B2A85),
+                  textDirection: TextDirection.ltr,
+                ),
                 onPressed: () {
                   setState(() {
                     if (_viewHijriMonth == 1) {
@@ -741,14 +847,19 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   Text(
                     l10n.hijriMonthYear(monthName, _viewHijriYear),
                     style: const TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.bold),
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   Text(
                     l10n.hijriCorrespondsMonth(
-                        LocaleFormat.monthName(l10n, firstDayGregorian.month),
-                        firstDayGregorian.year),
-                    style:
-                        TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+                      LocaleFormat.monthName(l10n, firstDayGregorian.month),
+                      firstDayGregorian.year,
+                    ),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: thalabMuted(context),
+                    ),
                   ),
                   if (!(_viewHijriYear == todayH.hYear &&
                       _viewHijriMonth == todayH.hMonth))
@@ -769,7 +880,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         AppLocalizations.of(context).hijriBackToToday,
                         style: TextStyle(
                           fontSize: 12,
-                          color: ThalabTheme.foxOrange,
+                          color: const Color(0xFF4B2A85),
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -778,9 +889,11 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               ),
               IconButton(
                 tooltip: AppLocalizations.of(context).hijriNextMonth,
-                icon: Icon(Icons.chevron_left_rounded,
-                    color: ThalabTheme.foxOrange,
-                    textDirection: TextDirection.ltr),
+                icon: Icon(
+                  Icons.chevron_left_rounded,
+                  color: const Color(0xFF4B2A85),
+                  textDirection: TextDirection.ltr,
+                ),
                 onPressed: () {
                   setState(() {
                     if (_viewHijriMonth == 12) {
@@ -807,33 +920,34 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
           child: Column(
             children: [
               Row(
-                children: [
-                  for (final weekday in const [
-                    DateTime.saturday,
-                    DateTime.sunday,
-                    DateTime.monday,
-                    DateTime.tuesday,
-                    DateTime.wednesday,
-                    DateTime.thursday,
-                    DateTime.friday,
-                  ])
-                    LocaleFormat.weekdayName(l10n, weekday),
-                ]
-                    .map(
-                      (d) => Expanded(
-                        child: Center(
-                          child: Text(
-                            d,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: thalabMuted(context),
+                children:
+                    [
+                          for (final weekday in const [
+                            DateTime.saturday,
+                            DateTime.sunday,
+                            DateTime.monday,
+                            DateTime.tuesday,
+                            DateTime.wednesday,
+                            DateTime.thursday,
+                            DateTime.friday,
+                          ])
+                            LocaleFormat.weekdayName(l10n, weekday),
+                        ]
+                        .map(
+                          (d) => Expanded(
+                            child: Center(
+                              child: Text(
+                                d,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: thalabMuted(context),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    )
-                    .toList(),
+                        )
+                        .toList(),
               ),
               const SizedBox(height: 8),
               GridView.builder(
@@ -853,17 +967,24 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       .hijriToGregorian(_viewHijriYear, _viewHijriMonth, hDay)
                       .subtract(Duration(days: _hijriOffset));
 
-                  final isToday = _viewHijriYear == todayH.hYear &&
+                  final isToday =
+                      _viewHijriYear == todayH.hYear &&
                       _viewHijriMonth == todayH.hMonth &&
                       hDay == todayH.hDay;
                   final isSelected = hDay == selectedDaySafe;
                   final isWhite = hDay == 13 || hDay == 14 || hDay == 15;
-                  final hasEvent = _events
-                      .any((e) => e.month == _viewHijriMonth && e.day == hDay);
+                  final hasEvent = _events.any(
+                    (e) => e.month == _viewHijriMonth && e.day == hDay,
+                  );
 
                   // تسمية قارئ شاشة كاملة للخلية بدل رقمين مجردين.
-                  final cellLabel = l10n.hijriCellSemantic(hDay, monthName,
-                          _viewHijriYear, _formatGregorian(l10n, gDate)) +
+                  final cellLabel =
+                      l10n.hijriCellSemantic(
+                        hDay,
+                        monthName,
+                        _viewHijriYear,
+                        _formatGregorian(l10n, gDate),
+                      ) +
                       (isToday ? l10n.hijriCellTodaySuffix : '') +
                       (hasEvent ? l10n.hijriCellEventSuffix : '') +
                       (isWhite ? l10n.hijriCellWhiteSuffix : '');
@@ -873,60 +994,61 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     selected: isSelected,
                     label: cellLabel,
                     child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () {
-                      Haptics.selectionClick();
-                      setState(() => _selectedHijriDay = hDay);
-                    },
-                    child: AnimatedContainer(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () {
+                        Haptics.selectionClick();
+                        setState(() => _selectedHijriDay = hDay);
+                      },
+                      child: AnimatedContainer(
                         duration: ThalabMotion.effective(
-                            context, const Duration(milliseconds: 220)),
-                      curve: Curves.easeOut,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? ThalabTheme.foxOrange
-                            : isToday
-                                  ? const Color(0xFF163A38)
-                                      .withValues(alpha: _isDark ? 0.45 : 0.14)
-                                : isWhite
-                                      ? ThalabTheme.foxOrange
-                                          .withValues(alpha: 0.1)
-                                    : _innerBg,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isToday
-                                ? (_isDark
-                                    ? const Color(0xFF4CA89F)
-                                    : const Color(0xFF163A38))
-                              : hasEvent
-                                  ? ThalabTheme.foxOrange
-                                  : Colors.transparent,
-                          width: 1.4,
+                          context,
+                          const Duration(milliseconds: 220),
                         ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            '$hDay',
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.bold,
-                              color: isSelected ? Colors.white : _textColor,
-                            ),
+                        curve: Curves.easeOut,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? const Color(0xFF4B2A85)
+                              : isToday
+                              ? const Color(0xFF163A38)
+                                    .withValues(alpha: _isDark ? 0.45 : 0.14)
+                              : isWhite
+                              ? const Color(0xFF4B2A85).withValues(alpha: 0.1)
+                              : _innerBg,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isToday
+                                ? (_isDark
+                                      ? const Color(0xFF4CA89F)
+                                      : const Color(0xFF163A38))
+                                : hasEvent
+                                ? const Color(0xFF4B2A85)
+                                : Colors.transparent,
+                            width: 1.4,
                           ),
-                          Text(
-                            '${gDate.day}',
-                            style: TextStyle(
-                              fontSize: 9.5,
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              '$hDay',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                                color: isSelected ? Colors.white : _textColor,
+                              ),
+                            ),
+                            Text(
+                              '${gDate.day}',
+                              style: TextStyle(
+                                fontSize: 9.5,
                                 color: isSelected
                                     ? Colors.white70
                                     : thalabMuted(context),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                     ),
                   );
                 },
@@ -942,11 +1064,13 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     label: l10n.ramadanToday,
                   ),
                   _LegendDot(
-                      color: ThalabTheme.foxOrange.withValues(alpha: 0.35),
-                      label: l10n.hijriLegendWhiteDays),
+                    color: const Color(0xFF4B2A85).withValues(alpha: 0.35),
+                    label: l10n.hijriLegendWhiteDays,
+                  ),
                   _LegendDot(
-                      color: ThalabTheme.foxOrange,
-                      label: l10n.hijriLegendEvent),
+                    color: const Color(0xFF4B2A85),
+                    label: l10n.hijriLegendEvent,
+                  ),
                 ],
               ),
             ],
@@ -968,14 +1092,19 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 children: [
                   Text(
                     l10n.rafiqHomeHijriDate(
-                        selectedDaySafe, monthName, _viewHijriYear),
+                      selectedDaySafe,
+                      monthName,
+                      _viewHijriYear,
+                    ),
                     style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   Text(
                     _formatGregorian(l10n, selectedGregorian),
                     style: TextStyle(
-                      color: ThalabTheme.foxOrange,
+                      color: const Color(0xFF4B2A85),
                       fontWeight: FontWeight.bold,
                       fontSize: 12.5,
                     ),
@@ -989,7 +1118,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     margin: const EdgeInsets.only(top: 6),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: ThalabTheme.foxOrange.withValues(alpha: 0.1),
+                      color: const Color(0xFF4B2A85).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
@@ -999,12 +1128,14 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           ev.titleFor(l10n),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: ThalabTheme.foxOrange,
+                            color: const Color(0xFF4B2A85),
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(ev.descriptionFor(l10n),
-                            style: const TextStyle(fontSize: 12.5)),
+                        Text(
+                          ev.descriptionFor(l10n),
+                          style: const TextStyle(fontSize: 12.5),
+                        ),
                       ],
                     ),
                   ),
@@ -1015,9 +1146,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 Text(
                   l10n.hijriSelectedWhiteDay,
                   style: TextStyle(
-                      fontSize: 13,
-                      color: ThalabTheme.foxOrange,
-                      fontWeight: FontWeight.bold),
+                    fontSize: 13,
+                    color: const Color(0xFF4B2A85),
+                    fontWeight: FontWeight.bold,
+                  ),
                 )
               else
                 Text(
@@ -1046,27 +1178,30 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     if (_convertFromGregorian) {
       final h = HijriDates.gregorianToHijri(_converterGregorian);
       resultText = h == null ? '—' : formatHijri(h.year, h.month, h.day);
-      resultWeekday =
-          LocaleFormat.weekdayName(l10n, _converterGregorian.weekday);
+      resultWeekday = LocaleFormat.weekdayName(
+        l10n,
+        _converterGregorian.weekday,
+      );
     } else {
       final g = HijriDates.hijriToGregorian(
-          _converterHijriYear, _converterHijriMonth, _converterHijriDay);
+        _converterHijriYear,
+        _converterHijriMonth,
+        _converterHijriDay,
+      );
       resultText = g == null ? '—' : formatGregorian(g);
-      resultWeekday =
-          g == null ? '' : LocaleFormat.weekdayName(l10n, g.weekday);
+      resultWeekday = g == null
+          ? ''
+          : LocaleFormat.weekdayName(l10n, g.weekday);
     }
 
     final daysInConverterMonth =
         HijriDates.daysInMonth(_converterHijriYear, _converterHijriMonth) ?? 30;
 
     InputDecoration dropdownDecoration(String label) => InputDecoration(
-          labelText: label,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        );
+      labelText: label,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
@@ -1128,8 +1263,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       flex: 3,
                       child: DropdownButtonFormField<int>(
                         isExpanded: true,
-                        initialValue:
-                            _converterHijriDay.clamp(1, daysInConverterMonth),
+                        initialValue: _converterHijriDay.clamp(
+                          1,
+                          daysInConverterMonth,
+                        ),
                         decoration: dropdownDecoration(l10n.hijriConverterDay),
                         items: [
                           for (var d = 1; d <= daysInConverterMonth; d++)
@@ -1148,8 +1285,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       child: DropdownButtonFormField<int>(
                         isExpanded: true,
                         initialValue: _converterHijriMonth,
-                        decoration:
-                            dropdownDecoration(l10n.hijriConverterMonth),
+                        decoration: dropdownDecoration(
+                          l10n.hijriConverterMonth,
+                        ),
                         items: [
                           for (var m = 1; m <= 12; m++)
                             DropdownMenuItem(
@@ -1161,8 +1299,11 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           if (v == null) return;
                           setState(() {
                             _converterHijriMonth = v;
-                            final length = HijriDates.daysInMonth(
-                                    _converterHijriYear, v) ??
+                            final length =
+                                HijriDates.daysInMonth(
+                                  _converterHijriYear,
+                                  v,
+                                ) ??
                                 30;
                             if (_converterHijriDay > length) {
                               _converterHijriDay = length;
@@ -1179,17 +1320,22 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         initialValue: _converterHijriYear,
                         decoration: dropdownDecoration(l10n.hijriConverterYear),
                         items: [
-                          for (var y = HijriDates.minHijriYear;
-                              y <= HijriDates.maxHijriYear;
-                              y++)
+                          for (
+                            var y = HijriDates.minHijriYear;
+                            y <= HijriDates.maxHijriYear;
+                            y++
+                          )
                             DropdownMenuItem(value: y, child: Text('$y')),
                         ],
                         onChanged: (v) {
                           if (v == null) return;
                           setState(() {
                             _converterHijriYear = v;
-                            final length = HijriDates.daysInMonth(
-                                    v, _converterHijriMonth) ??
+                            final length =
+                                HijriDates.daysInMonth(
+                                  v,
+                                  _converterHijriMonth,
+                                ) ??
                                 30;
                             if (_converterHijriDay > length) {
                               _converterHijriDay = length;
@@ -1204,10 +1350,13 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               Semantics(
                 liveRegion: true,
                 label: l10n.hijriConverterResult(
-                    '$resultWeekday${l10n.commonSemanticSeparator}$resultText'),
+                  '$resultWeekday${l10n.commonSemanticSeparator}$resultText',
+                ),
                 child: AnimatedSwitcher(
-                  duration:
-                      ThalabMotion.effective(context, ThalabMotion.navItem),
+                  duration: ThalabMotion.effective(
+                    context,
+                    ThalabMotion.navItem,
+                  ),
                   child: Container(
                     key: ValueKey(resultText),
                     width: double.infinity,
@@ -1225,7 +1374,9 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         Text(
                           resultWeekday,
                           style: const TextStyle(
-                              color: Colors.white70, fontSize: 12),
+                            color: Colors.white70,
+                            fontSize: 12,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -1247,7 +1398,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 48)),
+                    minimumSize: const Size(0, 48),
+                  ),
                   onPressed: () {
                     // التاريخ الهجري المعروض أيًّا كان اتجاه التحويل.
                     final h = _convertFromGregorian
@@ -1297,8 +1449,11 @@ class _OffsetStepBtn extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
-  const _OffsetStepBtn(
-      {required this.icon, required this.label, required this.onTap});
+  const _OffsetStepBtn({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1339,8 +1494,10 @@ class _LegendDot extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 5),
-        Text(label,
-            style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+        Text(
+          label,
+          style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+        ),
       ],
     );
   }

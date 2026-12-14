@@ -65,27 +65,27 @@ class _PrayerJournalScreenState extends State<PrayerJournalScreen> {
   }
 
   List<(String, Prayer, IconData)> _rows(AppLocalizations l10n) => [
-        ('fajr', Prayer.fajr, Icons.wb_twilight_rounded),
-        ('dhuhr', Prayer.dhuhr, Icons.wb_sunny_rounded),
-        ('asr', Prayer.asr, Icons.wb_sunny_outlined),
-        ('maghrib', Prayer.maghrib, Icons.nights_stay_outlined),
-        ('isha', Prayer.isha, Icons.bedtime_rounded),
-      ];
+    ('fajr', Prayer.fajr, Icons.wb_twilight_rounded),
+    ('dhuhr', Prayer.dhuhr, Icons.wb_sunny_rounded),
+    ('asr', Prayer.asr, Icons.wb_sunny_outlined),
+    ('maghrib', Prayer.maghrib, Icons.nights_stay_outlined),
+    ('isha', Prayer.isha, Icons.bedtime_rounded),
+  ];
 
   DateTime? _timeFor(Prayer prayer) => switch (prayer) {
-        Prayer.fajr => _times?.fajr,
-        Prayer.dhuhr => _times?.dhuhr,
-        Prayer.asr => _times?.asr,
-        Prayer.maghrib => _times?.maghrib,
-        Prayer.isha => _times?.isha,
-        _ => null,
-      };
+    Prayer.fajr => _times?.fajr,
+    Prayer.dhuhr => _times?.dhuhr,
+    Prayer.asr => _times?.asr,
+    Prayer.maghrib => _times?.maghrib,
+    Prayer.isha => _times?.isha,
+    _ => null,
+  };
 
   String _markLabel(AppLocalizations l10n, PrayerMark mark) => switch (mark) {
-        PrayerMark.onTime => l10n.prayerJournalMarkOnTime,
-        PrayerMark.late => l10n.prayerJournalMarkLate,
-        PrayerMark.makeup => l10n.prayerJournalMarkMakeup,
-      };
+    PrayerMark.onTime => l10n.prayerJournalMarkOnTime,
+    PrayerMark.late => l10n.prayerJournalMarkLate,
+    PrayerMark.makeup => l10n.prayerJournalMarkMakeup,
+  };
 
   Future<void> _toggle(String key, PrayerMark mark) async {
     Haptics.selectionClick();
@@ -324,7 +324,7 @@ class _PrayerJournalScreenState extends State<PrayerJournalScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: ThalabTheme.foxOrange, size: 20),
+              Icon(icon, color: const Color(0xFF4B2A85), size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -357,7 +357,7 @@ class _PrayerJournalScreenState extends State<PrayerJournalScreen> {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: current != null
-              ? ThalabTheme.foxOrange.withValues(alpha: 0.55)
+              ? const Color(0xFF4B2A85).withValues(alpha: 0.55)
               : (isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder),
         ),
       ),
@@ -366,7 +366,7 @@ class _PrayerJournalScreenState extends State<PrayerJournalScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: ThalabTheme.foxOrange, size: 22),
+              Icon(icon, color: const Color(0xFF4B2A85), size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
