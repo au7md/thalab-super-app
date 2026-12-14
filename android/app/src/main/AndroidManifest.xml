@@ -57,7 +57,37 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- صندوق الوارد (Mo3): مشاركة نص/رابط/صورة من أي تطبيق.
+                 يُحفظ ما شاركه المستخدم حرفيًا فقط؛ لا جلب روابط. -->
+            <intent-filter android:label="@string/share_inbox_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter android:label="@string/share_inbox_label">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter android:label="@string/share_inbox_label">
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
         </activity>
+
+        <!-- ماسح المستندات (Mo2): كاميرا النظام تكتب الصورة في
+             كاش التطبيق عبر هذا المزوّد؛ بلا إذن كاميرا للتطبيق. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <!-- مستقبلات الإشعارات المجدولة وإعادة جدولتها بعد إعادة التشغيل -->
         <receiver

@@ -31,6 +31,7 @@ import 'gallery_compare.dart';
 import 'gallery_compare_screen.dart';
 import 'gallery_dupes.dart';
 import 'gallery_organize.dart';
+import 'gallery_private_album.dart';
 import 'gallery_smart_album_sheet.dart';
 import 'gallery_smart_albums.dart';
 import 'media_file_info.dart';
@@ -46,14 +47,22 @@ part 'gallery_screen_sections.dart';
 
 class GalleryScreen extends StatefulWidget {
   final int
-      initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة
-  const GalleryScreen({super.key, this.initialCategoryIndex = 0});
+      initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة, 12: ألبومي الخاص
+
+  /// حقن للاختبار: بديل مصادقة بوابة «ألبومي الخاص» الحقيقية.
+  final Future<bool> Function()? privateAuthOverride;
+  const GalleryScreen({
+    super.key,
+    this.initialCategoryIndex = 0,
+    this.privateAuthOverride,
+  });
 
   @override
   State<GalleryScreen> createState() => _GalleryScreenState();
 }
 
-class _GalleryScreenState extends State<GalleryScreen> {
+class _GalleryScreenState extends State<GalleryScreen>
+    with WidgetsBindingObserver {
   static const int _pageSize = 240;
   static const String _favKey = 'gallery_favorite_ids';
 
@@ -100,6 +109,26 @@ class _GalleryScreenState extends State<GalleryScreen> {
   SmartAlbums _smartAlbums = SmartAlbums.empty;
   String? _selectedSmartAlbumId;
 
+  // «ألبومي الخاص» (G5): إخفاء داخل التطبيق خلف بوابة بصمة/رمز
+  // جهاز، لا تشفير — القرار والصدق في gallery_private_album.dart.
+  // المخفي يخرج من كل عرض عام (شبكة/بحث/مفضلة/وسوم/ذكريات/
+  // مكررات/ألبومات ذكية/أغلفة) ولا يظهر إلا في فئته بعد الفتح،
+  // ويُقفل عند مغادرة الفئة أو خروج التطبيق للخلفية.
+  PrivateAlbumData _private = PrivateAlbumData.empty;
+  Set<String> _privateAlbumMembers = {};
+  List<AssetEntity> _privateAssets = [];
+  Map<String, String> _privateAlbumNames = {};
+  bool _privateUnlocked = false;
+  bool _privateAuthBusy = false;
+
+  bool get _inPrivateCategory => _selectedCategory == 12;
+  Set<String> get _hiddenIds => {..._private.assetIds, ..._privateAlbumMembers};
+  bool _isHidden(String id) => isPrivateHidden(
+        id,
+        assetIds: _private.assetIds,
+        albumMemberIds: _privateAlbumMembers,
+      );
+
   // البحث
   bool _searching = false;
   String _query = '';
@@ -137,8 +166,9 @@ class _GalleryScreenState extends State<GalleryScreen> {
       _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
   // عدد الفئات ثابت (0-6 أساسية، 7-10 وسوم/ذكريات/مكررات/ذكية،
-  // 11 قصصي G3 تفتح شاشتها ولا تفلتر الشبكة)؛ أسماؤها من ARB.
-  static const int _categoryCount = 12;
+  // 11 قصصي G3 تفتح شاشتها ولا تفلتر الشبكة، 12 ألبومي الخاص G5
+  // المقفل ببوابة الجهاز)؛ أسماؤها من ARB.
+  static const int _categoryCount = 13;
   // getter لا static final: لونا التمييز يتبعان اختيار المستخدم
   // الحالي بدل تجميد أول قيمة قُرئت.
   static List<Color> get _categoryColors => [
@@ -154,6 +184,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     Color(0xFF475569),
     Color(0xFF7C3AED),
     Color(0xFFDB2777),
+    Color(0xFF475569),
   ];
   static const List<IconData> _categoryIcons = [
     Icons.apps_rounded,
@@ -168,6 +199,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     Icons.content_copy_rounded,
     Icons.auto_awesome_rounded,
     Icons.slideshow_rounded,
+    Icons.lock_rounded,
   ];
 
   String _categoryLabel(AppLocalizations l10n, int idx) => switch (idx) {
@@ -182,6 +214,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         9 => l10n.galleryDuplicatesCategory,
         10 => l10n.gallerySmartCategory,
         11 => l10n.storiesTitle,
+        12 => l10n.privateAlbumTitle,
         _ => l10n.commonAll,
       };
 
@@ -193,6 +226,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
     _selectedCategory =
         widget.initialCategoryIndex.clamp(0, _categoryCount - 1);
     _scroll.addListener(_onScroll);
+    WidgetsBinding.instance.addObserver(this);
     _loadAssets();
     // أي تغيير في وسائط الجهاز (تصوير/حذف/حفظ من التطبيق) يحدّث المعرض بصمت
     PhotoManager.addChangeCallback(_onMediaChanged);
@@ -202,8 +236,26 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // خروج التطبيق للخلفية يقفل «ألبومي الخاص» فورًا: العودة
+    // تحتاج بصمة/رمزًا من جديد، فلا يبقى مفتوحًا لمن يمسك الهاتف.
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      if (_privateUnlocked && mounted) {
+        setState(() {
+          _privateUnlocked = false;
+          _isSelectionMode = false;
+          _selected.clear();
+        });
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _disposed = true;
+    WidgetsBinding.instance.removeObserver(this);
     _verifyToken++; // إلغاء أي تحقق جارٍ عند إغلاق الشاشة
     _changeDebounce?.cancel();
     PhotoManager.removeChangeCallback(_onMediaChanged);
@@ -263,6 +315,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     final savedTags = GalleryTags.decode(prefs.getString(galleryTagsPrefsKey));
     final savedSmartAlbums =
         SmartAlbums.decode(prefs.getString(gallerySmartAlbumsPrefsKey));
+    final savedPrivate = PrivateAlbumStore.decode(
+      prefs.getStringList(PrivateAlbumStore.assetIdsKey),
+      prefs.getStringList(PrivateAlbumStore.albumIdsKey),
+    );
     final savedCols =
         (prefs.getInt('gallery_grid_cols') ?? 3).clamp(2, 6).toInt();
     final savedSortIdx = prefs.getInt('gallery_sort_type') ?? 0;
@@ -280,6 +336,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         _favoriteIds = savedFavs;
         _tags = savedTags;
         _smartAlbums = savedSmartAlbums;
+        _private = savedPrivate;
         _gridColumns = savedCols;
         _sortType = GallerySort
             .values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
@@ -347,6 +404,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         _favoriteIds = savedFavs;
         _tags = savedTags;
         _smartAlbums = savedSmartAlbums;
+        _private = savedPrivate;
         _gridColumns = savedCols;
         _sortType = GallerySort
             .values[savedSortIdx.clamp(0, GallerySort.values.length - 1)];
@@ -362,14 +420,42 @@ class _GalleryScreenState extends State<GalleryScreen> {
         _isLoading = false;
       });
 
+      // عضوية الألبومات المخفية كاملة تُحسب الآن فتشمل ما أُضيف
+      // إليها بعد إخفائها؛ والألبوم المخفي نفسه لا يظهر في القائمة.
+      final privateMembers = <String>{};
+      final privateNames = <String, String>{};
+      for (final path in paths) {
+        if (!savedPrivate.albumIds.contains(path.id) || path.isAll) {
+          continue;
+        }
+        privateNames[path.id] = path.name;
+        try {
+          final count = await path.assetCountAsync;
+          if (count > 0) {
+            final members =
+                await path.getAssetListRange(start: 0, end: count);
+            privateMembers.addAll(members.map((a) => a.id));
+          }
+        } catch (e) {
+          debugPrint('private album members: $e');
+        }
+      }
+      final hiddenNow = {...savedPrivate.assetIds, ...privateMembers};
+
       // الألبومات: عدد + غلاف مرة واحدة (بدل FutureBuilder يتكرر مع كل إعادة بناء)
+      // الغلاف أول عنصر غير مخفي: غلاف مخفي كان سيسرّب صورته.
       final metas = <AlbumMeta>[];
       for (final p in paths) {
+        if (savedPrivate.albumIds.contains(p.id) && !p.isAll) continue;
         try {
           final c = await p.assetCountAsync;
           if (c == 0) continue;
-          final first = await p.getAssetListRange(start: 0, end: 1);
-          metas.add(AlbumMeta(p, c, first.isEmpty ? null : first.first));
+          final first = await p.getAssetListRange(
+            start: 0,
+            end: math.min(c, hiddenNow.isEmpty ? 1 : 30),
+          );
+          final cover = first.where((a) => !hiddenNow.contains(a.id));
+          metas.add(AlbumMeta(p, c, cover.isEmpty ? null : cover.first));
         } catch (e) {
           debugPrint('album meta: $e');
         }
@@ -381,6 +467,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
       if (!mounted) return;
       setState(() {
+        _privateAlbumMembers = privateMembers;
+        _privateAlbumNames = privateNames;
         _albums = metas;
         if (_selectedAlbum != null) {
           final still =
@@ -394,7 +482,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
       }
       if (_selectedAlbum != null) await _reloadAlbum(silent: true);
       await _loadFavAssets();
-      if (_selectedCategory >= 7) _loadEverything();
+      await _loadPrivateAssets();
+      // «ألبومي الخاص» يُحلّ بمعرّفاته فقط؛ تحميل المكتبة كلها
+      // عنده بلا حاجة ويوسّع ما في الذاكرة بلا داعٍ.
+      if (_selectedCategory >= 7 && !_inPrivateCategory) {
+        _loadEverything();
+      }
     } catch (e) {
       debugPrint('gallery load failed: $e');
       if (mounted) setState(() => _isLoading = false);
@@ -499,6 +592,187 @@ class _GalleryScreenState extends State<GalleryScreen> {
     await prefs.setStringList(_favKey, _favoriteIds.toList());
   }
 
+  // ───────────────────────── ألبومي الخاص (G5) ─────────────────────────
+
+  /// حلّ عناصر الألبوم الخاص بمعرّفاتها (فردي + عضوية ألبومات
+  /// مخفية) وتنقية معرّفات ملفات حُذفت من الجهاز من القائمة
+  /// الفردية، كتنقية المفضلة. لا تُعرض النتيجة إلا بعد الفتح.
+  Future<void> _loadPrivateAssets() async {
+    final ids = _hiddenIds.toList();
+    if (ids.isEmpty) {
+      if (mounted) setState(() => _privateAssets = []);
+      return;
+    }
+    final byId = {for (final a in _allAssets) a.id: a};
+    final out = <AssetEntity>[];
+    final missingIndividual = <String>[];
+    for (final id in ids) {
+      final a = byId[id];
+      if (a != null) {
+        out.add(a);
+        continue;
+      }
+      try {
+        final fetched = await AssetEntity.fromId(id);
+        if (fetched != null) {
+          out.add(fetched);
+        } else if (_private.assetIds.contains(id)) {
+          missingIndividual.add(id);
+        }
+      } catch (_) {
+        if (_private.assetIds.contains(id)) missingIndividual.add(id);
+      }
+    }
+    out.sort((a, b) => b.createDateTime.compareTo(a.createDateTime));
+    if (!mounted) return;
+    if (missingIndividual.isNotEmpty) {
+      _private = _private.copyWith(
+        assetIds: {..._private.assetIds}..removeAll(missingIndividual),
+      );
+      await PrivateAlbumStore.save(_private);
+    }
+    if (mounted) setState(() => _privateAssets = out);
+  }
+
+  Future<void> _unlockPrivate() async {
+    if (_privateAuthBusy) return;
+    final l10n = AppLocalizations.of(context);
+    _privateAuthBusy = true;
+    final available = widget.privateAuthOverride != null ||
+        await privateAlbumGateAvailable();
+    if (!available) {
+      _privateAuthBusy = false;
+      if (mounted) _snack(l10n.privateAlbumGateUnavailable);
+      return;
+    }
+    final ok = await authenticatePrivateAlbum(
+      reason: l10n.privateAlbumAuthReason,
+      override: widget.privateAuthOverride,
+    );
+    _privateAuthBusy = false;
+    if (!mounted) return;
+    if (ok) {
+      Haptics.selectionClick();
+      setState(() => _privateUnlocked = true);
+      await _loadPrivateAssets();
+    } else {
+      _snack(l10n.privateAlbumUnlockFailed);
+    }
+  }
+
+  void _lockPrivate() {
+    setState(() {
+      _privateUnlocked = false;
+      _isSelectionMode = false;
+      _selected.clear();
+    });
+    Haptics.selectionClick();
+  }
+
+  /// بوابة قبل أي إخفاء: بلا بصمة/رمز جهاز لا إخفاء، حتى لا
+  /// يُحبس ما أُخفي بلا وسيلة فتح.
+  Future<bool> _privateGateReady() async {
+    if (widget.privateAuthOverride != null) return true;
+    if (await privateAlbumGateAvailable()) return true;
+    if (mounted) {
+      _snack(AppLocalizations.of(context).privateAlbumGateUnavailable);
+    }
+    return false;
+  }
+
+  Future<bool> _confirmHide(String actionLabel) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.privateAlbumHideConfirmTitle),
+        content: Text(l10n.privateAlbumHideConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.commonCancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(actionLabel),
+          ),
+        ],
+      ),
+    );
+    return ok == true && mounted;
+  }
+
+  Future<void> _hideSelected() async {
+    if (_selected.isEmpty) return;
+    if (!await _privateGateReady() || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    if (!await _confirmHide(l10n.privateAlbumHideAction)) return;
+    final ids = _selected.keys.toSet();
+    _private = _private.copyWith(assetIds: {..._private.assetIds, ...ids});
+    await PrivateAlbumStore.save(_private);
+    if (!mounted) return;
+    setState(() {
+      _isSelectionMode = false;
+      _selected.clear();
+    });
+    await _loadPrivateAssets();
+    if (mounted) _snack(l10n.privateAlbumHiddenCount(ids.length));
+  }
+
+  Future<void> _unhideSelected() async {
+    if (_selected.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    final ids = _selected.keys.toSet();
+    _private = _private.copyWith(
+      assetIds: {..._private.assetIds}..removeAll(ids),
+    );
+    await PrivateAlbumStore.save(_private);
+    if (!mounted) return;
+    final stillHidden = ids.where(_privateAlbumMembers.contains).length;
+    setState(() {
+      _isSelectionMode = false;
+      _selected.clear();
+    });
+    await _loadPrivateAssets();
+    if (!mounted) return;
+    _snack(stillHidden > 0
+        ? l10n.privateAlbumStillHiddenByAlbum
+        : l10n.privateAlbumUnhiddenCount(ids.length));
+  }
+
+  Future<void> _hideAlbum(AlbumMeta meta) async {
+    if (meta.path.isAll) return;
+    if (!await _privateGateReady() || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    if (!await _confirmHide(l10n.privateAlbumHideAlbum)) return;
+    _private = _private.copyWith(
+      albumIds: {..._private.albumIds, meta.path.id},
+    );
+    await PrivateAlbumStore.save(_private);
+    if (!mounted) return;
+    setState(() {
+      _selectedAlbum = null;
+      _isSelectionMode = false;
+      _selected.clear();
+    });
+    await _loadAssets(silent: true);
+    if (mounted) {
+      _snack(l10n.privateAlbumAlbumHidden(galleryAlbumTitle(l10n, meta)));
+    }
+  }
+
+  Future<void> _unhideAlbum(String albumId) async {
+    final l10n = AppLocalizations.of(context);
+    final name = _privateAlbumNames[albumId] ?? '';
+    _private = _private.copyWith(
+      albumIds: {..._private.albumIds}..remove(albumId),
+    );
+    await PrivateAlbumStore.save(_private);
+    if (!mounted) return;
+    await _loadAssets(silent: true);
+    if (mounted) _snack(l10n.privateAlbumAlbumUnhidden(name));
+  }
+
   /// ترجمة أصل لبيانات وصفية بلا موقع/مسار (الخصوصية بالبناء).
   GalleryAssetMeta _assetMetaOf(AssetEntity a) => GalleryAssetMeta(
         id: a.id,
@@ -543,8 +817,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
             : (Platform.isIOS || Platform.isMacOS ? false : null),
       );
 
-  List<AssetEntity> _smartMembers(SmartAlbumRule rule) =>
-      smartAlbumMembers(rule, _allAssets, _smartMetaOf);
+  /// أعضاء الألبوم الذكي بلا المخفي: غلافه وعدده من هذه القائمة،
+  /// فدخول مخفي فيها كان سيسرّب صورته وعددًا يشمله.
+  List<AssetEntity> _smartMembers(SmartAlbumRule rule) => smartAlbumMembers(
+        rule,
+        _allAssets.where((a) => !_isHidden(a.id)).toList(),
+        _smartMetaOf,
+      );
 
   Future<void> _saveSmartAlbums() async {
     final prefs = await SharedPreferences.getInstance();
@@ -754,7 +1033,13 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   List<AssetEntity> get _displayedAssets {
     List<AssetEntity> base;
-    if (_inAlbumView) {
+    if (_inPrivateCategory) {
+      // «ألبومي الخاص» مقفلًا لا يعرض شيئًا أبدًا، ومفتوحًا يعرض
+      // المخفي وحده (بحثه داخل القسم بعد الفتح فقط).
+      base = _privateUnlocked
+          ? List<AssetEntity>.from(_privateAssets)
+          : <AssetEntity>[];
+    } else if (_inAlbumView) {
       base = List<AssetEntity>.from(_albumAssets);
     } else {
       switch (_selectedCategory) {
@@ -801,7 +1086,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
           // ترتيب المجموعات مقصود (الأكبر أولًا، وداخلها الأقدم أولًا)
           final byId = {for (final a in _allAssets) a.id: a};
           base = findGalleryDuplicates(
-            _allAssets.map(_assetMetaOf).toList(),
+            _allAssets
+                .where((a) => !_isHidden(a.id))
+                .map(_assetMetaOf)
+                .toList(),
           )
               .expand((g) => g.items)
               .map((m) => byId[m.id])
@@ -815,6 +1103,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
         default:
           base = List<AssetEntity>.from(_allAssets);
       }
+    }
+    // المخفي يخرج من كل عرض عام قبل البحث والترتيب والوسوم:
+    // شبكة وبحث ومفضلة ووسوم وذكريات ومكررات وألبومات ذكية
+    // وألبوم عادي — قرار واحد هنا يحكمها كلها.
+    if (!_inPrivateCategory && _hiddenIds.isNotEmpty) {
+      base = base.where((a) => !_isHidden(a.id)).toList();
     }
     // الذكريات/المكررات بلا بحث: ترتيبها المنسّق هو العرض نفسه،
     // وفرض ترتيب الشبكة كان يبعثر المجموعات والسنوات.
@@ -1218,7 +1512,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   void _startSearch() {
     setState(() => _searching = true);
-    _loadEverything();
+    // بحث «ألبومي الخاص» المفتوح داخل عناصره المحلولة فقط.
+    if (!_inPrivateCategory) _loadEverything();
   }
 
   void _stopSearch() {
@@ -1426,6 +1721,20 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 color: thalabDangerOnSurface(isDark: _isDark)),
             onPressed: _toggleFavoriteSelected,
           ),
+          if (_inPrivateCategory)
+            IconButton(
+              tooltip: l10n.privateAlbumUnhideAction,
+              icon: Icon(Icons.visibility_rounded,
+                  color: ThalabTheme.foxOrange),
+              onPressed: _unhideSelected,
+            )
+          else
+            IconButton(
+              tooltip: l10n.privateAlbumHideAction,
+              icon: Icon(Icons.visibility_off_rounded,
+                  color: ThalabTheme.foxOrange),
+              onPressed: _hideSelected,
+            ),
           IconButton(
             tooltip: AppLocalizations.of(context).galleryTagsAction,
             icon: Icon(Icons.sell_rounded, color: ThalabTheme.foxOrange),
@@ -1497,13 +1806,23 @@ class _GalleryScreenState extends State<GalleryScreen> {
           ? galleryAlbumTitle(l10n, _selectedAlbum!)
           : _inSmartAlbumView
               ? _selectedSmartAlbum!.name
-              : l10n.gallerySmartTitle),
+              : _inPrivateCategory
+                  ? l10n.privateAlbumTitle
+                  : l10n.gallerySmartTitle),
       actions: [
-        IconButton(
-          tooltip: l10n.commonSearch,
-          icon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
-          onPressed: _startSearch,
-        ),
+        if (_inAlbumView && !_selectedAlbum!.path.isAll)
+          IconButton(
+            tooltip: l10n.privateAlbumHideAlbum,
+            icon: Icon(Icons.visibility_off_rounded,
+                color: ThalabTheme.foxOrange),
+            onPressed: () => _hideAlbum(_selectedAlbum!),
+          ),
+        if (!_inPrivateCategory || _privateUnlocked)
+          IconButton(
+            tooltip: l10n.commonSearch,
+            icon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
+            onPressed: _startSearch,
+          ),
         PopupMenuButton<GallerySort>(
           tooltip: l10n.gallerySortTooltip,
           icon: Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
@@ -1707,7 +2026,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 : const AlwaysScrollableScrollPhysics(),
             slivers: [
               if (_isLimited) SliverToBoxAdapter(child: _limitedBanner()),
-              if (!_inAlbumView && !_inSmartAlbumView && !_searching)
+              if (!_inAlbumView &&
+                  !_inSmartAlbumView &&
+                  !_searching &&
+                  !_inPrivateCategory)
                 SliverToBoxAdapter(child: _statsCard()),
               SliverPersistentHeader(
                 pinned: true,
@@ -1724,9 +2046,17 @@ class _GalleryScreenState extends State<GalleryScreen> {
               if (!_inAlbumView &&
                   !_searching &&
                   _selectedCategory >= 7 &&
+                  !_inPrivateCategory &&
                   !showSmartAlbums)
                 SliverToBoxAdapter(child: _organizeHeader(list)),
-              if (showAlbums)
+              if (_inPrivateCategory && _privateUnlocked && !_searching)
+                SliverToBoxAdapter(child: _privateHeader()),
+              if (_inPrivateCategory && !_privateUnlocked)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: _privateLocked(),
+                )
+              else if (showAlbums)
                 _albumsSliver()
               else if (showSmartAlbums)
                 _smartAlbumsSliver()
@@ -1792,7 +2122,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   bool get _hasMoreToLoad {
-    if (_selectedCategory == 4) return false;
+    if (_selectedCategory == 4 || _inPrivateCategory) return false;
     // 7-9 تُحمَّل كاملة عند الدخول؛ مؤشر «المزيد» هنا كان سيكذب.
     if (_selectedCategory >= 7 && !_inAlbumView) {
       return _allAssets.length < _allTotal;
@@ -1880,13 +2210,17 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 () => setState(() => _selectedTag = null)),
             for (final entry in tags) ...[
               const SizedBox(width: ThalabSpacing.md),
+              // عدّاد الشريحة بلا المخفي: عدّ يشمله كان سيسرّب
+              // وجود عناصر مخفية موسومة بهذا الوسم.
               chip(
-                '${entry.tag} (${entry.count})',
+                '${entry.tag} (${_tags.assetIdsForTag(entry.tag).where((id) => !_isHidden(id)).length})',
                 _selectedTag != null &&
                     galleryTagKey(_selectedTag!) == galleryTagKey(entry.tag),
                 () => setState(() => _selectedTag = entry.tag),
-                semantics:
-                    l10n.galleryTagChipSemantics(entry.tag, '${entry.count}'),
+                semantics: l10n.galleryTagChipSemantics(
+                  entry.tag,
+                  '${_tags.assetIdsForTag(entry.tag).where((id) => !_isHidden(id)).length}',
+                ),
               ),
             ],
           ],
@@ -1902,7 +2236,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
           : galleryDayMonthLabel(l10n, DateTime.now(), now: DateTime.now());
     } else {
       final groups =
-          findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList());
+          findGalleryDuplicates(_allAssets
+            .where((a) => !_isHidden(a.id))
+            .map(_assetMetaOf)
+            .toList());
       title =
           l10n.galleryDuplicatesHeader('${groups.length}', '${list.length}');
       note = l10n.galleryDuplicatesNote;
@@ -1958,7 +2295,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
   /// التحقق يقرأ المرشحات فقط وبضغطة صريحة؛ لا قراءة عند فتح القسم.
   Widget _dupVerifyControls(List<AssetEntity> list) {
     final l10n = AppLocalizations.of(context);
-    final groups = findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList());
+    final groups = findGalleryDuplicates(_allAssets
+            .where((a) => !_isHidden(a.id))
+            .map(_assetMetaOf)
+            .toList());
     final reclaimable = galleryDupReclaimableBytes(
       [
         for (final g in groups) galleryDupKeepPlan(g.items, _favoriteIds),
@@ -2039,7 +2379,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     final l10n = AppLocalizations.of(context);
     final byId = {for (final a in _allAssets) a.id: a};
     final candidates =
-        findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList())
+        findGalleryDuplicates(_allAssets
+            .where((a) => !_isHidden(a.id))
+            .map(_assetMetaOf)
+            .toList())
             .expand((g) => g.items)
             .map((m) => byId[m.id])
             .whereType<AssetEntity>()
@@ -2146,7 +2489,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
         ],
       );
     }
-    final groups = findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList());
+    final groups = findGalleryDuplicates(_allAssets
+            .where((a) => !_isHidden(a.id))
+            .map(_assetMetaOf)
+            .toList());
     return SliverMainAxisGroup(
       slivers: [
         for (final group in groups) ...[
@@ -2424,21 +2770,21 @@ class _GalleryScreenState extends State<GalleryScreen> {
             _MiniStatChip(
               icon: Icons.photo_rounded,
               label: l10n.galleryCategoryPhotos,
-              count: '$_imageTotal',
+              count: '${_imageTotal - _privateAssets.where((a) => a.type == AssetType.image).length}',
               onTap: () => _goCategory(1),
             ),
             Container(width: 1, height: 22, color: _borderColor),
             _MiniStatChip(
               icon: Icons.videocam_rounded,
               label: l10n.galleryStatVideo,
-              count: '$_videoTotal',
+              count: '${_videoTotal - _privateAssets.where((a) => a.type == AssetType.video).length}',
               onTap: () => _goCategory(2),
             ),
             Container(width: 1, height: 22, color: _borderColor),
             _MiniStatChip(
               icon: Icons.favorite_rounded,
               label: l10n.galleryCategoryFavorites,
-              count: '${_favoriteIds.length}',
+              count: '${_favoriteIds.where((id) => !_isHidden(id)).length}',
               onTap: () => _goCategory(4),
             ),
           ],
@@ -2457,6 +2803,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
       return;
     }
     setState(() {
+      // مغادرة «ألبومي الخاص» تقفله: العودة تحتاج بصمة/رمزًا.
+      if (idx != 12) _privateUnlocked = false;
       _selectedCategory = idx;
       _selectedAlbum = null;
       if (idx == 10) _selectedSmartAlbumId = null;
@@ -2465,9 +2813,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
     if (idx == 4) _loadFavAssets();
+    if (idx == 12) _loadPrivateAssets();
     // الوسوم/الذكريات/المكررات تحتاج المكتبة كلها لا أول صفحة فقط،
     // وإلا بدت النتائج ناقصة بصمت (نفس قرار البحث).
-    if (idx >= 7) _loadEverything();
+    if (idx >= 7 && idx != 12) _loadEverything();
     // عدّادات/أغلفة الألبومات الذكية بجانب العادية تحتاج المكتبة كلها،
     // وإلا بدت ناقصة (الشارة «+» تبقى صادقة أثناء التحميل).
     if (idx == 3 && !_smartAlbums.isEmpty) _loadEverything();

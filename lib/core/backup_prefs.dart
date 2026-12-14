@@ -97,7 +97,8 @@ const Set<String> _vaultContentKeys = <String>{
 /// رحلات «رفيق السفر» (travel_trips_v1) تدخل النسخة عمدًا: محطات
 /// اختارها المستخدم بإحداثيات مدوّرة ~110م كالأماكن المحفوظة —
 /// القرار كاملًا في travel_companion.dart ومختبَر.
-/// الحمولة الحساسة الاختيارية (R5 دفتر دعائي + Mo4 أدويتي): بيانات
+/// الحمولة الحساسة الاختيارية (R5 دفتر دعائي + Mo4 أدويتي +
+/// Mo1 مصروفاتي): بيانات
 /// حميمة/صحية مستبعدة افتراضيًا قطعًا، ولا تدخل إلا بشرطين معًا —
 /// موافقة صريحة بمفتاح في شاشة الركن، ونسخة مشفّرة بكلمة مرور
 /// (انظر [sensitiveBackupOptInKeys] ووسيطي snapshot/restore).
@@ -107,6 +108,15 @@ const Set<String> _vaultContentKeys = <String>{
 /// عمدًا: معرّفات بلاطات بترتيب اختاره المستخدم كالمفضلة، بلا
 /// محتوى البلاطات نفسه (يُقرأ من مصادره وقرار كل مصدر حاكم) —
 /// القرار كاملًا في dashboard_tiles.dart ومختبَر في dashboard_test.
+/// بيانات «ماسح المستندات» الوصفية (scanner_documents_v1: عنوان/
+/// وسوم/مفضلة/عدد صفحات واسم ملف أساسي بلا مسار) تدخل النسخة
+/// عمدًا والملفات لا — على جهاز جديد يظهر العنوان مع إعلان غياب
+/// الملف. القرار كاملًا في document_scanner.dart ومختبَر.
+/// عناصر «صندوق الوارد» (share_inbox_v1) النصية/الرابطية تدخل
+/// النسخة عمدًا: محتوى اختار المستخدم حفظه صراحة، بلا أسرار
+/// (كلمة سر الواي فاي والمخططات الخطرة تُحجب عند الالتقاط أصلًا)
+/// وبلا مسارات (اسم صورة أساسي فقط، والصور ملفات لا تدخل).
+/// القرار كاملًا في share_inbox.dart ومختبَر.
 const Set<String> _deviceLocalKeys = <String>{
   'error_log_v1',
   'notif_last_error',
@@ -145,6 +155,12 @@ const Set<String> _deviceLocalKeys = <String>{
   // جهاز بلا الملف يرجع الأذان للمدمج حتى يُستورد من جديد
   // (AdhanSounds.resolvedId) — انظر UserAdhanSounds.
   'user_adhan_sounds_v1',
+  // «ألبومي الخاص» (G5): قائمتا الإخفاء معرّفات MediaStore خاصة
+  // بهذا الجهاز وتكشفان ما أخفاه المستخدم، فمستبعدتان قطعًا من
+  // كل نسخة — عادية أو مشفّرة — ولا تُزرعان من نسخة مستوردة.
+  // القرار كاملًا في gallery_private_album.dart ومختبَر.
+  'gallery_private_ids_v1',
+  'gallery_private_album_ids_v1',
 };
 
 /// مفاتيح الموسيقى اللي قيمها تحمل معرّفات مقاطع. قرار النسخة:
@@ -218,6 +234,8 @@ const Map<String, String> sensitiveBackupOptInKeys = <String, String>{
   'dua_journal_v1': 'dua_journal_backup_optin',
   'medications_v1': 'medications_backup_optin',
   'medication_log_v1': 'medications_backup_optin',
+  // «مصروفاتي» (Mo1): قيود مالية وعملة وميزانية في حمولة واحدة.
+  'expenses_v1': 'expenses_backup_optin',
 };
 
 /// مفاتيح قرارات الجهاز التي لا تسافر في أي نسخة (موافقات الحمولة
@@ -227,6 +245,8 @@ const Set<String> _deviceDecisionKeys = <String>{
   'dua_journal_backup_optin',
   'medications_backup_optin',
   'dua_journal_lock_enabled',
+  'expenses_backup_optin',
+  'expenses_remind_month_end',
 };
 
 /// تجريد المعرّفات الشبيهة بالمسارات من قيمة مفتاح موسيقى معروف.

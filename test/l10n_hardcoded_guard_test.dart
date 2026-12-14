@@ -176,6 +176,14 @@ const _extractedFiles = [
   'lib/features/rafiq/dua_journal_screen.dart',
   'lib/core/medications.dart',
   'lib/features/more/medications_screen.dart',
+  // Mo2+Mo3: ماسح المستندات وصندوق الوارد وُلدا موطّنين.
+  'lib/core/document_scanner.dart',
+  'lib/features/more/scanner/scanner_files.dart',
+  'lib/features/more/scanner/document_scanner_screen.dart',
+  'lib/features/more/scanner/scan_editor_screen.dart',
+  'lib/features/more/inbox/share_inbox.dart',
+  'lib/features/more/inbox/share_inbox_intake.dart',
+  'lib/features/more/inbox/share_inbox_screen.dart',
 ];
 
 /// سلاسل عربية مسموحة حرفيًا (انظر الترويسة).
