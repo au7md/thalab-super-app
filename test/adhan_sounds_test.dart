@@ -20,8 +20,8 @@ void main() {
     if (await tmp.exists()) await tmp.delete(recursive: true);
   });
 
-  test('الكتالوج أربعة مرخّصة مدمجة ببصمة وحجم ونسب كامل', () {
-    expect(AdhanSounds.all.length, 4);
+  test('الكتالوج سبعة مرخّصة مدمجة ببصمة وحجم ونسب كامل', () {
+    expect(AdhanSounds.all.length, 7);
     final ids = <String>{};
     for (final s in AdhanSounds.all) {
       expect(ids.add(s.id), isTrue, reason: 'معرّف مكرر: ${s.id}');
@@ -32,7 +32,10 @@ void main() {
       expect(s.license, contains('CC'), reason: s.id);
       expect(s.licenseUrl, startsWith('https://creativecommons.org/'),
           reason: s.id);
-      expect(s.sourceUrl, startsWith('https://commons.wikimedia.org/'),
+      expect(
+          s.sourceUrl.startsWith('https://commons.wikimedia.org/') ||
+              s.sourceUrl.startsWith('https://freesound.org/'),
+          isTrue,
           reason: s.id);
       expect(AdhanSounds.nameOf(s.id).trim(), isNotEmpty);
       // الملف المدمج على القرص بحجمه المعلن فعلًا.

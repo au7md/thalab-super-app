@@ -250,22 +250,27 @@ class RafiqNotificationsService {
   /// طابور لمنع تداخل عمليات المزامنة (cancelAll + schedule) المتزامنة.
   Future<void> _queue = Future<void>.value();
 
-  /// خيارات الفجر: المدمجة المرخّصة الأربعة (منها أذان فجر مالمو
-  /// الخاص بالفجر) + تنبيه النظام. أصوات المستخدم تُضاف في الواجهة.
+  /// خيارات الفجر: المدمجة المرخّصة السبعة (منها أذانا فجر مالمو
+  /// وغلطة الخاصان بالفجر) + تنبيه النظام. أصوات المستخدم في الواجهة.
   static const List<MuezzinOption> fajrMuezzins = [
     MuezzinOption('aaqib_azeez', fajrVariant: true),
     MuezzinOption('malmo_fajr', fajrVariant: true),
     MuezzinOption('beautiful_adhan', fajrVariant: true),
     MuezzinOption('prophet_mosque', fajrVariant: true),
+    MuezzinOption('makkah_haram', fajrVariant: true),
+    MuezzinOption('galata_istanbul', fajrVariant: true),
+    MuezzinOption('ternate_indonesia', fajrVariant: true),
     MuezzinOption('default', fajrVariant: true),
   ];
 
-  /// خيارات باقي الصلوات: العامة فقط — أذان فجر مالمو لا يظهر هنا
-  /// لأنه فيه «الصلاة خير من النوم».
+  /// خيارات باقي الصلوات: العامة فقط — أذانا فجر مالمو وغلطة لا
+  /// يظهران هنا (مالمو فيه «الصلاة خير من النوم» وغلطة ليلي).
   static const List<MuezzinOption> generalMuezzins = [
     MuezzinOption('aaqib_azeez'),
     MuezzinOption('beautiful_adhan'),
     MuezzinOption('prophet_mosque'),
+    MuezzinOption('makkah_haram'),
+    MuezzinOption('ternate_indonesia'),
     MuezzinOption('default'),
   ];
 

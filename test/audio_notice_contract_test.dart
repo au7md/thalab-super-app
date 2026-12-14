@@ -16,7 +16,7 @@ void main() {
       File('lib/features/more/focus/pomodoro_screen.dart').readAsStringSync();
 
   test('كل تسجيل مرخّص في الكتالوج موثق في NOTICE كاملًا', () {
-    expect(AdhanSounds.all, hasLength(4));
+    expect(AdhanSounds.all, hasLength(7));
     for (final s in AdhanSounds.all) {
       expect(notice, contains('`${s.id}`'), reason: s.id);
       expect(notice, contains('assets/audio/adhan/${s.id}.mp3'),
@@ -28,12 +28,13 @@ void main() {
     }
     expect(notice, contains('CC0 1.0'));
     expect(notice, contains('CC BY 3.0'));
+    expect(notice, contains('CC BY 4.0'));
     expect(notice, contains('2026-12-14'));
     expect(notice, contains('tools/copy_adhan_sounds.sh'));
     expect(notice, contains('android/app/src/main/res/raw/<id>.mp3'));
   });
 
-  test('ملفات الصوت على القرص هي الأربعة المرخّصة فقط', () {
+  test('ملفات الصوت على القرص هي السبعة المرخّصة فقط', () {
     const audioExts = {'.mp3', '.wav', '.ogg', '.m4a', '.aac', '.flac'};
     final files = Directory('assets/audio')
         .listSync(recursive: true)
@@ -41,7 +42,7 @@ void main() {
         .map((f) => f.path)
         .where((p) => audioExts.any(p.toLowerCase().endsWith))
         .toList();
-    expect(files, hasLength(4), reason: 'ملفات صوت بلا جرد؟ $files');
+    expect(files, hasLength(7), reason: 'ملفات صوت بلا جرد؟ $files');
     for (final path in files) {
       expect(notice, contains(path), reason: path);
     }
@@ -83,8 +84,9 @@ void main() {
     expect(arb, contains('CC BY 3.0'));
     expect(arb, contains('NOTICE.md'));
     expect(arb, contains('مسؤوليتك وحدك'));
-    // لا أسماء التسجيلات المزالة في نصوص الواجهة.
-    expect(arb, isNot(contains('أذان الحرم المكي')));
+    // لا أسماء التسجيلات المزالة في نصوص الواجهة. «أذان الحرم
+    // المكي» الآن اسم تسجيل مرخّص موثّق (makkah_haram) لا المزال.
+    expect(arb, contains('CC BY 4.0'));
     expect(arb, isNot(contains('مشاري العفاسي')));
   });
 }

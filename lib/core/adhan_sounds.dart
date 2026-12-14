@@ -28,7 +28,7 @@ class AdhanSound {
   final String license;
   final String licenseUrl;
 
-  /// صفحة مصدر الملف في ويكيميديا كومنز.
+  /// صفحة مصدر الملف (ويكيميديا كومنز أو Freesound).
   final String sourceUrl;
 
   /// هل استُخرج الصوت من ملف فيديو (مالمو) فوق التحويل المعتاد؟
@@ -54,6 +54,9 @@ class AdhanSound {
         'beautiful_adhan' => l10n.adhanSoundBeautifulName,
         'prophet_mosque' => l10n.adhanSoundProphetMosqueName,
         'malmo_fajr' => l10n.adhanSoundMalmoFajrName,
+        'makkah_haram' => l10n.adhanSoundMakkahHaramName,
+        'galata_istanbul' => l10n.adhanSoundGalataName,
+        'ternate_indonesia' => l10n.adhanSoundTernateName,
         _ => id,
       };
 
@@ -63,6 +66,9 @@ class AdhanSound {
         'beautiful_adhan' => l10n.adhanSoundBeautifulNote,
         'prophet_mosque' => l10n.adhanSoundProphetMosqueNote,
         'malmo_fajr' => l10n.adhanSoundMalmoFajrNote,
+        'makkah_haram' => l10n.adhanSoundMakkahHaramNote,
+        'galata_istanbul' => l10n.adhanSoundGalataNote,
+        'ternate_indonesia' => l10n.adhanSoundTernateNote,
         _ => '',
       };
 
@@ -75,8 +81,9 @@ class AdhanSound {
       '${extractedFromVideo ? l10n.licensesAdhanChangesExtracted : l10n.licensesAdhanChangesConverted}';
 }
 
-/// أصوات الأذان المدمجة: أربعة تسجيلات مرخّصة موثقة (CC0 وCC BY 3.0
-/// من ويكيميديا كومنز، حُصل عليها وتُحقّق من رخصتها في 2026-12-14 —
+/// أصوات الأذان المدمجة: سبعة تسجيلات مرخّصة موثقة (CC0 وCC BY 3.0
+/// وCC BY 4.0 من ويكيميديا كومنز وFreesound، حُصل عليها وتُحقّق من
+/// رخصتها في 2026-12-14 —
 /// التفاصيل والبصمات الأصلية في NOTICE.md)، كلها داخل التطبيق وتعمل
 /// بلا شبكة وبلا تنزيل، ولا يمكن حذف أيٍّ منها.
 ///
@@ -124,6 +131,8 @@ class AdhanSounds {
       'https://creativecommons.org/publicdomain/zero/1.0/';
   static const String _ccBy3Url =
       'https://creativecommons.org/licenses/by/3.0/';
+  static const String _ccBy4Url =
+      'https://creativecommons.org/licenses/by/4.0/';
 
   static const List<AdhanSound> all = [
     AdhanSound(
@@ -166,6 +175,38 @@ class AdhanSounds {
       sourceUrl:
           'https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm',
       extractedFromVideo: true,
+    ),
+    AdhanSound(
+      'makkah_haram',
+      2365798,
+      '8340d99084e556dd5c7f349e9f48fe7ecc7718a3c0675b036370812b3b5b6f8a',
+      author: 'Seyfula Islam',
+      license: 'Creative Commons Attribution 3.0 (CC BY 3.0)',
+      licenseUrl: _ccBy3Url,
+      sourceUrl:
+          'https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm',
+      extractedFromVideo: true,
+    ),
+    AdhanSound(
+      'galata_istanbul',
+      3078627,
+      '76b02c8767048b245587b561860ad7649320aafb0eb959e2a92c6df404951911',
+      // تسجيل ليلي رمضاني (~3 فجرًا): للفجر فقط احتياطًا حتى
+      // يُسمع كاملًا على جهاز ويُحسم وجود «الصلاة خير من النوم».
+      fajrOnly: true,
+      author: 'RTB45 (Freesound)',
+      license: 'Creative Commons Attribution 4.0 (CC BY 4.0)',
+      licenseUrl: _ccBy4Url,
+      sourceUrl: 'https://freesound.org/people/RTB45/sounds/705292/',
+    ),
+    AdhanSound(
+      'ternate_indonesia',
+      4136900,
+      '803fd2709e9479800efd0fe6c520e6831c572d0c75febdd9607bd7fb8c2f9091',
+      author: 'RTB45 (Freesound)',
+      license: 'Creative Commons Attribution 4.0 (CC BY 4.0)',
+      licenseUrl: _ccBy4Url,
+      sourceUrl: 'https://freesound.org/people/RTB45/sounds/255761/',
     ),
   ];
 
@@ -221,7 +262,7 @@ class AdhanSounds {
     return false;
   }
 
-  /// كل الأصوات المتاحة على الجهاز: المدمجة الأربعة + المستوردة
+  /// كل الأصوات المتاحة على الجهاز: المدمجة السبعة + المستوردة
   /// الموجودة ملفاتها فعلًا.
   static Future<Set<String>> downloaded() async {
     final out = <String>{for (final s in all) s.id};
