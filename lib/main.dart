@@ -263,7 +263,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
               l10n.quickPrayerTimes,
               Icons.access_time_filled_rounded,
               const Color(0xFF0369A1),
-              () => _openScreen(const PrayerTimesScreen(initialTab: 0))),
+              () => _openScreen(const PrayerTimesScreen())),
         ];
       case 1:
         return [
