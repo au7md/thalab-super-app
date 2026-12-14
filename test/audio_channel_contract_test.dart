@@ -8,7 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('كل نداءات Dart على قناة الصوت لها معالج Kotlin', () {
     final dartSources = [
-      'lib/features/music/music_controller.dart',
+      // المتحكم اتقسّم على ملفات part — نقرأهم كلهم عشان التغطية تفضل كاملة.
+      ...Directory('lib/features/music')
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.uri.pathSegments.last.startsWith('music_controller'))
+          .map((f) => f.path),
       'lib/features/music/voice_recorder_screen.dart',
       'lib/features/music/audio_trimmer_screen.dart',
     ].map((p) => File(p).readAsStringSync()).join('\n');
