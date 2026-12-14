@@ -1,9 +1,9 @@
 // عنوان قسم بهوية «نهاري مشمس»: علامة معيّن ذهبية صغيرة، العنوان،
 // خط رفيع يكمّل السطر، وآخر السطر عدّاد أو رابط اختياري.
 //
-// ignore: deprecated_member_use
 import 'dart:math' as math;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import 'sunny_tokens.dart';
