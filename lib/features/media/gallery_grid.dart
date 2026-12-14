@@ -88,7 +88,11 @@ class GalleryDayHeader extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          color: ThalabTheme.foxOrange)),
+                          // نص صغير: اللون الخام يهبط تحت 4.5:1
+                          color: thalabReadableOnSurface(
+                              ThalabTheme.foxOrange,
+                              isDark: Theme.of(context).brightness ==
+                                  Brightness.dark))),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -143,9 +147,16 @@ class GalleryMediaTile extends StatelessWidget {
     // مصغّرة أكبر لما الأعمدة قليلة
     final thumbSize = columns <= 2 ? 480 : (columns == 3 ? 340 : 240);
 
+    final l10n = AppLocalizations.of(context);
     return PressableScale(
       pressedScale: 0.94,
       haptic: false,
+      // المربّع مصوّر بلا نص: تسمية صريحة بالنوع (+المدة للفيديو)
+      // وحالة التحديد، وإلا أعلنه قارئ الشاشة زرًا بلا اسم.
+      semanticLabel: isVideo
+          ? '${l10n.galleryViewerInfoTypeVideo} ${galleryFormatDuration(asset.duration)}'
+          : l10n.galleryViewerInfoTypeImage,
+      selected: selectionMode ? isSelected : null,
       onLongPress: () => onToggle(asset),
       onTap: () {
         if (selectionMode) {
@@ -208,7 +219,7 @@ class GalleryMediaTile extends StatelessWidget {
                     border: Border.all(color: Colors.white, width: 1.6),
                   ),
                   padding: const EdgeInsets.all(2),
-                  child: Icon(Icons.check_rounded, size: 14, color: isSelected ? Colors.white : Colors.transparent),
+                  child: Icon(Icons.check_rounded, size: 14, color: isSelected ? ThalabTheme.onAccent : Colors.transparent),
                 ),
               ),
           ],

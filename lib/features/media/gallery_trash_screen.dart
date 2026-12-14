@@ -99,8 +99,10 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.galleryTrashDeleteForever,
-                style: const TextStyle(
-                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    color: thalabDangerOnSurface(
+                        isDark: Theme.of(ctx).brightness == Brightness.dark),
+                    fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -172,8 +174,10 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
             ),
             IconButton(
               tooltip: l10n.galleryTrashDeleteForever,
-              icon: const Icon(Icons.delete_forever_rounded,
-                  color: Colors.redAccent),
+              icon: Icon(Icons.delete_forever_rounded,
+                  color: thalabDangerOnSurface(
+                      isDark:
+                          Theme.of(context).brightness == Brightness.dark)),
               onPressed: _busy ? null : () => _deleteForever(_records),
             ),
           ],
@@ -215,7 +219,9 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.info_outline_rounded,
-              color: ThalabTheme.foxOrange, size: 20),
+              color: thalabReadableOnSurface(ThalabTheme.foxOrange,
+                  isDark: Theme.of(context).brightness == Brightness.dark),
+              size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(l10n.galleryTrashNote,
@@ -240,7 +246,8 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
           backgroundColor: ThalabTheme.foxOrange.withValues(alpha: 0.14),
           child: Icon(
             record.isVideo ? Icons.videocam_rounded : Icons.photo_rounded,
-            color: ThalabTheme.foxOrange,
+            color: thalabReadableOnSurface(ThalabTheme.foxOrange,
+                isDark: Theme.of(context).brightness == Brightness.dark),
           ),
         ),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -257,7 +264,7 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
               onPressed: _busy ? null : () => _restore([record]),
             ),
             PopupMenuButton<String>(
-              tooltip: l10n.galleryTrashTitle,
+              tooltip: l10n.galleryViewerMore,
               enabled: !_busy,
               onSelected: (v) {
                 if (v == 'delete') _deleteForever([record]);
@@ -267,8 +274,11 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
                 PopupMenuItem(
                   value: 'delete',
                   child: Row(children: [
-                    const Icon(Icons.delete_forever_rounded,
-                        size: 20, color: Colors.redAccent),
+                    Icon(Icons.delete_forever_rounded,
+                        size: 20,
+                        color: thalabDangerOnSurface(
+                            isDark: Theme.of(context).brightness ==
+                                Brightness.dark)),
                     const SizedBox(width: 10),
                     Text(l10n.galleryTrashDeleteForever),
                   ]),

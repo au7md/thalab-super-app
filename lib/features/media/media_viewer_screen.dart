@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/foundation.dart' show compute;
+import '../../core/design_tokens.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/locale_format.dart';
@@ -154,11 +155,12 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                       ? ThalabTheme.foxOrange
                       : const Color(0xFF2A2A2A),
                   child: Icon(Icons.shield_outlined,
-                      color: safeAvailable ? Colors.white : Colors.white38),
+                      color:
+                          safeAvailable ? ThalabTheme.onAccent : Colors.white54),
                 ),
                 title: Text(l10n.galleryViewerShareSafe,
                     style: TextStyle(
-                        color: safeAvailable ? Colors.white : Colors.white38,
+                        color: safeAvailable ? Colors.white : Colors.white54,
                         fontWeight: FontWeight.w700)),
                 subtitle: Text(
                   isVideo
@@ -659,7 +661,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               ListTile(
                 leading: CircleAvatar(
                   backgroundColor: ThalabTheme.foxOrange,
-                  child: Icon(Icons.add_rounded, color: Colors.white),
+                  child: Icon(Icons.add_rounded, color: ThalabTheme.onAccent),
                 ),
                 title: Text(l10n.galleryViewerNewAlbum,
                     style: const TextStyle(
@@ -770,20 +772,23 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   // ───────────────────────── الواجهة ─────────────────────────
   Widget _circleBtn(IconData icon, VoidCallback? onTap,
       {required String label, double size = 50, Color color = Colors.white}) {
+    // هدف لمس لا يقل عن 48 مهما طلب المستدعي، وصبغة عائمة كثيفة
+    // حتى يبقى الأبيض مقروءًا فوق صورة فاتحة (طبقة وظيفية فقط).
+    final effectiveSize = size < ThalabTouch.min ? ThalabTouch.min : size;
     return Tooltip(
       message: label,
       child: Semantics(
         button: true,
         label: label,
         child: Material(
-          color: Colors.black.withValues(alpha: 0.5),
+          color: Colors.black.withValues(alpha: 0.62),
           shape: const CircleBorder(side: BorderSide(color: Colors.white12)),
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onTap,
             child: SizedBox(
-                width: size,
-                height: size,
+                width: effectiveSize,
+                height: effectiveSize,
                 child: Icon(icon, color: color, size: 24)),
           ),
         ),
@@ -842,7 +847,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xCC000000), Color(0x00000000)],
+          colors: [Color(0xE6000000), Color(0x00000000)],
         ),
       ),
       child: Row(
@@ -870,10 +875,10 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             onSelected: (v) => _onMenu(v, a),
             child: Container(
-              width: 44,
-              height: 44,
+              width: ThalabTouch.min,
+              height: ThalabTouch.min,
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.5),
+                color: Colors.black.withValues(alpha: 0.62),
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white12),
               ),
@@ -904,7 +909,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Colors.transparent, Colors.black.withValues(alpha: isVideo ? 0.0 : 0.55)],
+          colors: [Colors.transparent, Colors.black.withValues(alpha: isVideo ? 0.0 : 0.72)],
         ),
       ),
       child: Row(
@@ -915,7 +920,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.55),
+              color: Colors.black.withValues(alpha: 0.68),
               borderRadius: BorderRadius.circular(32),
               border: Border.all(color: Colors.white12),
             ),
@@ -1728,14 +1733,20 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [ThalabTheme.foxOrangeLight, ThalabTheme.foxOrange],
+                              // gradientEnd لا secondary: يبقى onAccent
+                              // فوق AA عند طرفي التدرّج معًا.
+                              colors: [
+                                ThalabTheme.foxOrange,
+                                ThemeController.instance.accent.value
+                                    .gradientEnd
+                              ],
                             ),
                           ),
                           child: Icon(
                               val.isPlaying
                                   ? Icons.pause_rounded
                                   : Icons.play_arrow_rounded,
-                              color: Colors.white,
+                              color: ThalabTheme.onAccent,
                               size: 36,
                             ),
                           ),
@@ -1802,7 +1813,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                       ChoiceChip(
                         label: Text('${sp}x',
                             style: TextStyle(
-                                color: _playbackSpeed == sp ? Colors.white : Colors.white70,
+                                color: _playbackSpeed == sp ? ThalabTheme.onAccent : Colors.white70,
                                 fontWeight: FontWeight.bold)),
                         selected: _playbackSpeed == sp,
                         selectedColor: ThalabTheme.foxOrange,

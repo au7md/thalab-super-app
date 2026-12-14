@@ -385,8 +385,10 @@ class _SmartAlbumEditorState extends State<_SmartAlbumEditor> {
                 child: SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.galleryFilterFavorites),
-                  secondary: const Icon(Icons.favorite_rounded,
-                      color: Colors.redAccent),
+                  secondary: Icon(Icons.favorite_rounded,
+                      color: thalabDangerOnSurface(
+                          isDark:
+                              Theme.of(context).brightness == Brightness.dark)),
                   value: _favoritesOnly,
                   onChanged: (v) => setState(() {
                     _error = null;
@@ -595,8 +597,10 @@ class _SmartAlbumEditorState extends State<_SmartAlbumEditor> {
                   liveRegion: true,
                   child: Text(
                     _error!,
-                    style: const TextStyle(
-                        color: Colors.redAccent,
+                    style: TextStyle(
+                        color: thalabDangerOnSurface(
+                            isDark: Theme.of(context).brightness ==
+                                Brightness.dark),
                         fontSize: ThalabType.body,
                         fontWeight: ThalabType.bold),
                   ),
