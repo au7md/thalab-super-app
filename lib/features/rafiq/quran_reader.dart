@@ -30,7 +30,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       (_readerTheme == 'auto' &&
           Theme.of(context).brightness == Brightness.dark);
   Color get _accent =>
-      _isNight ? const Color(0xFFB79CED) : const Color(0xFF4B2A85);
+      _isNight ? const Color(0xFFFFB27A) : const Color(0xFFB83A18);
   bool _isChromeVisible = true;
   Set<String> _bookmarks = {};
   Set<String> _completedPages = {};
@@ -506,7 +506,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final isCompleted = _completedPages.contains(_currentPage.toString());
 
     final Color paperBg =
-        _isNight ? const Color(0xFF100C1E) : const Color(0xFFFBF6EC);
+        _isNight ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED);
     final Color appBarTextColor =
         _isNight ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
@@ -776,7 +776,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
             Icon(
               icon,
               size: 21,
-              color: active ? const Color(0xFF4B2A85) : null,
+              color: active ? const Color(0xFFB83A18) : null,
             ),
             const SizedBox(height: 3),
             Text(label, style: const TextStyle(fontSize: 10.5)),
@@ -787,7 +787,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   }
 
   /// شريط آية عائم بترتيب لقطة V6: نسخ/علامة/صورة/مشاركة/المزيد،
-  /// ثم مجموعة استماع لافندر بزر تشغيل وصورة قارئ رمزية. لا توجد
+  /// ثم مجموعة استماع خوخية بزر تشغيل وصورة قارئ رمزية. لا توجد
   /// تلاوة موثقة في التطبيق بعد، فزر الاستماع يشرح ذلك بصراحة.
   Widget _buildVerseToolbar(AppLocalizations l10n) {
     final (surahNum, verseNum, verseText) = _selectedVerse!;
@@ -814,7 +814,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       child: Material(
         elevation: 10,
         borderRadius: BorderRadius.circular(28),
-        color: _isNight ? const Color(0xFF1B1530) : Colors.white,
+        color: _isNight ? const Color(0xFF2A211B) : Colors.white,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Row(
@@ -850,7 +850,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE3D7FA),
+                  color: const Color(0xFFFFE3CC),
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Row(
@@ -862,14 +862,14 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                       icon: const Icon(Icons.play_arrow_rounded),
                       color: Colors.white,
                       style: IconButton.styleFrom(
-                        backgroundColor: const Color(0xFF6D4AC8),
-                        minimumSize: const Size(44, 44),
+                        backgroundColor: const Color(0xFFF36B21),
+                        minimumSize: const Size(48, 48),
                       ),
                     ),
                     const SizedBox(width: 4),
                     const CircleAvatar(
                       radius: 17,
-                      backgroundColor: Color(0xFF4B2A85),
+                      backgroundColor: Color(0xFFB83A18),
                       child: Icon(
                         Icons.person_rounded,
                         color: Colors.white,
@@ -1036,7 +1036,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 ? ThalabTheme.darkBackground
                 : ThalabTheme.creamBackground,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFC9A24B), width: 2),
+            border: Border.all(color: const Color(0xFFD59A2A), width: 2),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: _isNight ? 0.25 : 0.04),
@@ -1317,7 +1317,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                         Padding(
                           padding: const EdgeInsetsDirectional.only(end: 6),
                           child: ActionChip(
-                            backgroundColor: const Color(0xFFE3D7FA),
+                            backgroundColor: const Color(0xFFFFE3CC),
                             side: BorderSide(
                               color: _accent.withValues(alpha: 0.25),
                             ),
