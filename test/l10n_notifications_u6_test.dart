@@ -1,5 +1,5 @@
 // توطين إشعارات رفيق (U6): العربية حرفيًا كما كانت، والإنجليزية
-// بلا عربية، وأسماء المؤذنين من كتالوج الأذان الموحّد.
+// بلا عربية، وخيار الصوت الافتراضي وحده بلا تسجيلات مدمجة.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,8 +25,8 @@ void main() {
       'حان الآن موعد أذان الفجر • الصلاة خير من النوم',
     );
     expect(
-      ar.notifAdhanBody('أحمد', 'عاقب عزيز'),
-      'أقم صلاتك يا أحمد (عاقب عزيز)',
+      ar.notifAdhanBody('أحمد', 'تنبيه النظام الافتراضي'),
+      'أقم صلاتك يا أحمد (تنبيه النظام الافتراضي)',
     );
     expect(ar.notifIqamaTitle('الظهر'), 'حان موعد إقامة صلاة الظهر');
     expect(ar.notifMorningTitle('أحمد'), 'أذكار الصباح يا أحمد');
@@ -40,7 +40,7 @@ void main() {
       en.notifBeforePrayerTitle('Fajr', 'Ahmed'),
       en.notifBeforePrayerBody(15, 'Fajr'),
       en.notifAdhanTitle('Fajr', en.notifFajrNote),
-      en.notifAdhanBody('Ahmed', 'Aaqib Azeez'),
+      en.notifAdhanBody('Ahmed', 'Default system alert'),
       en.notifIqamaBody('Ahmed'),
       en.notifMorningBody,
       en.notifEveningBody,
@@ -54,18 +54,12 @@ void main() {
     }
   });
 
-  test('المؤذنون: أسماء ووصف باللغتين والعربي كما كان', () {
-    final fajr = RafiqNotificationsService.fajrMuezzins;
-    final general = RafiqNotificationsService.generalMuezzins;
-    expect(fajr.first.nameFor(ar), 'عاقب عزيز');
-    expect(fajr.first.descriptionFor(ar), 'الأذان الافتراضي — CC0');
-    // أذان فجر مالمو للفجر فقط: في قائمة الفجر وغائب عن العامة.
-    expect(fajr[1].id, 'malmo_fajr');
-    expect(general.any((m) => m.id == 'malmo_fajr'), isFalse);
-    expect(general.first.nameFor(ar), 'عاقب عزيز');
-    expect(general.last.nameFor(ar), 'تنبيه النظام الافتراضي');
-    expect(general.last.descriptionFor(ar), 'نغمة إشعار قياسية');
-    for (final m in [...fajr, ...general]) {
+  test('خيارات الصوت: الافتراضي فقط بلا تسجيلات مدمجة', () {
+    final options = RafiqNotificationsService.muezzinOptions;
+    expect(options.map((m) => m.id), ['default']);
+    expect(options.first.nameFor(ar), 'تنبيه النظام الافتراضي');
+    expect(options.first.descriptionFor(ar), 'نغمة إشعار قياسية');
+    for (final m in options) {
       expect(arabic.hasMatch(m.nameFor(en)), isFalse, reason: m.id);
       expect(arabic.hasMatch(m.descriptionFor(en)), isFalse, reason: m.id);
       expect(m.nameFor(en).trim(), isNotEmpty, reason: m.id);

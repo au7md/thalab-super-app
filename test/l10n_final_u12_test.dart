@@ -64,6 +64,7 @@ const _knownArabicFiles = <String, String>{
 /// مفاتيح إنجليزية تحتوي عربية مقصودة: دعاء/ذكر يبقى عربيًا،
 /// أسماء اللغات، وأمثلة بحث عربية داخل الشرح.
 const _englishWithIntentionalArabic = {
+  'appTitle', // اسم التطبيق «الثعلب» بالعربية في اللغتين
   'onboardingReadyDua',
   'settingsLanguageGroup',
   'settingsLanguageArabic',
@@ -169,8 +170,7 @@ void main() {
       expect(
         unknown,
         isEmpty,
-        reason:
-            'Hard-coded Arabic outside the documented U12 inventory: '
+        reason: 'Hard-coded Arabic outside the documented U12 inventory: '
             '$unknown. Extract it to ARB or document why it stays.',
       );
     });
@@ -232,7 +232,7 @@ void main() {
       final ar = lookupAppLocalizations(const Locale('ar'));
       final en = lookupAppLocalizations(const Locale('en'));
       expect(ar.appTitle, 'الثعلب');
-      expect(en.appTitle, 'Thalab');
+      expect(en.appTitle, 'الثعلب');
 
       expect(ar.musicTracksCount(0), 'فارغة');
       expect(ar.musicTracksCount(1), 'مقطع واحد');

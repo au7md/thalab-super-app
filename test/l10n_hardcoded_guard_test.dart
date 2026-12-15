@@ -503,7 +503,7 @@ void main() {
       }
       expect(MoreRegistry.byId('vault')!.titleFor(ar), 'الخزنة');
       expect(MoreRegistry.byId('vault')!.titleFor(en), 'The vault');
-      expect(MoreCategory.gis.labelFor(ar), 'المساحة و GIS');
+      expect(MoreCategory.tools.labelFor(ar), 'أدوات');
       expect(MoreCategory.faith.labelFor(en), 'Islamic');
     });
 

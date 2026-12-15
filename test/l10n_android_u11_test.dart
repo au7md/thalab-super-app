@@ -33,11 +33,17 @@ void main() {
       expect(english.keys.toSet(), arabic.keys.toSet());
       expect(arabic.values.every((v) => v.trim().isNotEmpty), isTrue);
       expect(english.values.every((v) => v.trim().isNotEmpty), isTrue);
-      expect(english.values.any(_arabic.hasMatch), isFalse);
+      // English resources carry no Arabic except the app name itself.
+      expect(
+        english.entries
+            .where((e) => e.key != 'app_name')
+            .any((e) => _arabic.hasMatch(e.value)),
+        isFalse,
+      );
 
-      // Arabic stays verbatim; English app name matches appTitle.
+      // App name is الثعلب in both locales, matching appTitle.
       expect(arabic['app_name'], 'الثعلب');
-      expect(english['app_name'], 'Thalab');
+      expect(english['app_name'], 'الثعلب');
       expect(arabic['widget_prayer_label'], 'الصلاة القادمة');
       expect(arabic['widget_prayer_day_label'], 'مواقيت اليوم');
       expect(arabic['widget_verse_label'], 'آية اليوم');

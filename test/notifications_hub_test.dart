@@ -85,16 +85,18 @@ void main() {
   });
 
   group('اختيار صوت الأذان كما يصل للنظام الأصلي', () {
-    test('الافتراضي يبقى افتراضيًا ولا يتحول للأذان المدمج', () {
-      expect(nativeMuezzinArg('default', AdhanSounds.bundledId),
+    test('الافتراضي يبقى افتراضيًا بنغمة النظام', () {
+      expect(nativeMuezzinArg('default', AdhanSounds.defaultId),
           kNativeDefaultSound);
     });
 
-    test('الصوت المتاح يمر كما هو، وغير المتاح يصل بالمدمج المحسوم', () {
-      expect(nativeMuezzinArg('beautiful_adhan', 'beautiful_adhan'),
-          'beautiful_adhan');
-      expect(nativeMuezzinArg('beautiful_adhan', AdhanSounds.bundledId),
-          AdhanSounds.bundledId);
+    test('المستورد المتاح يمر كما هو، وغير المتاح يصل بالافتراضي', () {
+      expect(nativeMuezzinArg('user_1_1', 'user_1_1'), 'user_1_1');
+      expect(nativeMuezzinArg('user_1_1', AdhanSounds.defaultId),
+          kNativeDefaultSound);
+      // اختيار قديم مزال حُسم للافتراضي قبل الإرسال.
+      expect(nativeMuezzinArg('old_removed_id', AdhanSounds.defaultId),
+          kNativeDefaultSound);
     });
   });
 
@@ -207,7 +209,7 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('صوت مستورد يظهر بجانب المدمجة مع استيراد ومعاينة وحذف', (
+    testWidgets('صوت مستورد يظهر مع استيراد ومعاينة وحذف', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();

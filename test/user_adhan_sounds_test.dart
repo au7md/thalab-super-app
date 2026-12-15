@@ -7,7 +7,7 @@ import 'package:thalab_app/core/adhan_sounds.dart';
 import 'package:thalab_app/core/backup_prefs.dart';
 
 /// صوت أذان يستورده المستخدم بنفسه: تحقق، نسخ لتخزين التطبيق،
-/// ظهور في منتقي المؤذن (resolvedId/nameOf/downloaded)، إعادة
+/// ظهور في منتقي المؤذن (resolvedId/nameOf/available)، إعادة
 /// تسمية وحذف، وقرار النسخة الاحتياطية: لا يدخلها أبدًا.
 void main() {
   late Directory tmp;
@@ -173,13 +173,13 @@ void main() {
     // الأصل لم يُمس.
     expect(await src.exists(), isTrue);
 
-    expect(await AdhanSounds.isDownloaded(sound.id), isTrue);
+    expect(await AdhanSounds.isAvailable(sound.id), isTrue);
     expect(await AdhanSounds.resolvedId(sound.id), sound.id);
-    expect(await AdhanSounds.localPath(sound.id), stored.path);
-    expect(await AdhanSounds.downloaded(), contains(sound.id));
+    expect(await UserAdhanSounds.pathIfExists(sound.id), stored.path);
+    expect(await AdhanSounds.available(), contains(sound.id));
     expect(AdhanSounds.nameOf(sound.id), 'my adhan');
     expect(await UserAdhanSounds.totalBytes(), 12345);
-    expect(await AdhanSounds.downloadedBytes(), 12345);
+    expect(await AdhanSounds.importedBytes(), 12345);
 
     // يبقى بعد إعادة القراءة من التفضيلات (إعادة تشغيل التطبيق).
     UserAdhanSounds.resetCacheForTest();
@@ -228,9 +228,9 @@ void main() {
     await UserAdhanSounds.delete(sound.id);
     expect(await UserAdhanSounds.load(force: true), isEmpty);
     expect(File('${tmp.path}/${sound.id}.mp3').existsSync(), isFalse);
-    // اختيار معلّق بعد الحذف يرجع للمدمج، لا صمت.
-    expect(await AdhanSounds.resolvedId(sound.id), AdhanSounds.bundledId);
-    expect(await AdhanSounds.isDownloaded(sound.id), isFalse);
+    // اختيار معلّق بعد الحذف يرجع للافتراضي، لا صمت.
+    expect(await AdhanSounds.resolvedId(sound.id), AdhanSounds.defaultId);
+    expect(await AdhanSounds.isAvailable(sound.id), isFalse);
   });
 
   test('بيانات بلا ملف تُنقّى ولا تظهر كصوت وهمي', () async {
@@ -247,7 +247,7 @@ void main() {
       'prayer_muezzin_fajr': 'user_1_1',
     });
     expect(await UserAdhanSounds.load(force: true), isEmpty);
-    expect(await AdhanSounds.resolvedId('user_1_1'), AdhanSounds.bundledId);
+    expect(await AdhanSounds.resolvedId('user_1_1'), AdhanSounds.defaultId);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(UserAdhanSounds.prefsKey), '[]');
   });
@@ -280,9 +280,9 @@ void main() {
         'prayer_muezzin_fajr': sound.id,
       });
       expect(fresh.getString(UserAdhanSounds.prefsKey), isNull);
-      // الاختيار وحده قد يرجع، لكن بلا ملف على الجهاز يرجع للمدمج.
+      // الاختيار وحده قد يرجع، لكن بلا ملف على الجهاز يرجع للافتراضي.
       UserAdhanSounds.resetCacheForTest();
-      expect(await AdhanSounds.resolvedId(sound.id), AdhanSounds.bundledId);
+      expect(await AdhanSounds.resolvedId(sound.id), AdhanSounds.defaultId);
     },
   );
 }

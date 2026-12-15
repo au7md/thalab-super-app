@@ -329,7 +329,7 @@ void main() {
       onboardingBuilder: (_) => const Scaffold(body: Text('Welcome')),
     )));
     await t.pump(const Duration(milliseconds: 300));
-    expect(find.text('Thalab'), findsOneWidget);
+    expect(find.text('الثعلب'), findsOneWidget);
     expect(find.text('Welcome back, Ahmed'), findsOneWidget);
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 300));

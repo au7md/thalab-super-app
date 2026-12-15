@@ -24,8 +24,7 @@ void main() {
     test('الاختيار الصريح يُحفظ ويُقرأ', () async {
       SharedPreferences.setMockInitialValues({});
       await LocaleController.instance.setLocale(LocaleController.english);
-      expect(
-          LocaleController.instance.locale.value, LocaleController.english);
+      expect(LocaleController.instance.locale.value, LocaleController.english);
       await LocaleController.instance.setLocale(LocaleController.arabic);
       expect(LocaleController.instance.locale.value, LocaleController.arabic);
     });
@@ -33,11 +32,10 @@ void main() {
 
   group('AppLocalizations', () {
     test('العربية هي القالب والإنجليزية مترجمة للمفاتيح البذرة', () async {
-      final ar = await AppLocalizations.delegate
-          .load(const Locale('ar', 'EG'));
+      final ar = await AppLocalizations.delegate.load(const Locale('ar', 'EG'));
       final en = await AppLocalizations.delegate.load(const Locale('en'));
       expect(ar.appTitle, 'الثعلب');
-      expect(en.appTitle, 'Thalab');
+      expect(en.appTitle, 'الثعلب');
       expect(ar.genderFemale, 'أنثى');
       expect(en.genderFemale, 'Female');
       expect(AppLocalizations.supportedLocales,
