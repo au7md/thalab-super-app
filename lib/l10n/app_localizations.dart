@@ -21459,6 +21459,168 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تُفتح في {date}'**
   String vaultOpensAt(String date);
+
+  /// No description provided for @contentOfflineBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوفلاين'**
+  String get contentOfflineBadge;
+
+  /// No description provided for @contentSourcesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصادر والحقوق'**
+  String get contentSourcesTitle;
+
+  /// No description provided for @contentStreamingBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'بثّ'**
+  String get contentStreamingBadge;
+
+  /// No description provided for @gharibSerajSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'السراج في بيان غريب القرآن — المصدر: QuranEnc.com — الإصدار 1.0.0. يُعرض حرفيًا ويعمل أوفلاين.'**
+  String get gharibSerajSource;
+
+  /// No description provided for @gharibSerajTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاني الكلمات الغريبة'**
+  String get gharibSerajTitle;
+
+  /// No description provided for @hadithNawawiTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعون النووية'**
+  String get hadithNawawiTitle;
+
+  /// No description provided for @hadithOfDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'حديث اليوم'**
+  String get hadithOfDay;
+
+  /// No description provided for @hadithQudsiTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعون القدسية'**
+  String get hadithQudsiTitle;
+
+  /// No description provided for @hadithSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في الحديث بلا تشكيل'**
+  String get hadithSearchHint;
+
+  /// No description provided for @hadithSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص العربي من مشروع hadith-api (Unlicense) والترقيم وفق مصدر البيانات. يعمل أوفلاين.'**
+  String get hadithSource;
+
+  /// No description provided for @rafiqContentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتوى رفيق'**
+  String get rafiqContentTitle;
+
+  /// No description provided for @rafiqTileHadith.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحديث'**
+  String get rafiqTileHadith;
+
+  /// No description provided for @rafiqTileReciters.
+  ///
+  /// In ar, this message translates to:
+  /// **'القرّاء'**
+  String get rafiqTileReciters;
+
+  /// No description provided for @rafiqTileTafsir.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفسير'**
+  String get rafiqTileTafsir;
+
+  /// No description provided for @reciterDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'القارئ الافتراضي للشريط العائم'**
+  String get reciterDefault;
+
+  /// No description provided for @reciterPlaySurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل السورة آية آية'**
+  String get reciterPlaySurah;
+
+  /// No description provided for @recitersSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوة تُبثّ من Islamic Network (AlQuran Cloud) وتحتاج اتصالًا؛ لا تُدمج التسجيلات في التطبيق ولا تُعاد استضافتها. الحقوق لأصحابها.'**
+  String get recitersSource;
+
+  /// No description provided for @tafsirMoyassarSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'الناشر: مجمع الملك فهد لطباعة المصحف الشريف — المصدر: QuranEnc.com — الإصدار 1.0.0. يُعرض النص حرفيًا دون تعديل، ويعمل أوفلاين.'**
+  String get tafsirMoyassarSource;
+
+  /// No description provided for @tafsirMoyassarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفسير الميسّر'**
+  String get tafsirMoyassarTitle;
+
+  /// No description provided for @tajweedSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات cpfair/quran-tajweed برخصة CC BY 4.0، على النص الرقمي فقط لا المصوّر.'**
+  String get tajweedSource;
+
+  /// No description provided for @tajweedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلوين التجويد'**
+  String get tajweedTitle;
+
+  /// No description provided for @tajweedToggle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلوين التجويد في الوضع النصي'**
+  String get tajweedToggle;
+
+  /// No description provided for @verseContentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفسير الآية ومعانيها'**
+  String get verseContentTitle;
+
+  /// No description provided for @verseListenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تشغيل التلاوة؛ تحقق من الاتصال وحاول مجددًا.'**
+  String get verseListenFailed;
+
+  /// No description provided for @rafiqTileTafsirSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميسّر أوفلاين'**
+  String get rafiqTileTafsirSub;
+
+  /// No description provided for @rafiqTileRecitersSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوة بالبثّ'**
+  String get rafiqTileRecitersSub;
+
+  /// No description provided for @rafiqTileHadithSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'نووية وقدسية'**
+  String get rafiqTileHadithSub;
 }
 
 class _AppLocalizationsDelegate

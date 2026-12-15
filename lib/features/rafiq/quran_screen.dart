@@ -25,6 +25,9 @@ import 'khatma_plan_screen.dart';
 import 'verse_card.dart';
 import 'verse_library.dart';
 import 'verse_library_screen.dart';
+import 'content/rafiq_content_data.dart';
+import 'content/rafiq_content_screen.dart';
+import 'package:just_audio/just_audio.dart';
 
 part 'quran_reader.dart';
 
