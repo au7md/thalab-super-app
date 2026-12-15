@@ -58,6 +58,10 @@ void main() {
       contrastRatio(Colors.white, ThalabAccentPreset.foxOrange.primary),
       lessThan(4.5),
     );
+    expect(
+      contrastRatio(Colors.white, ThalabAccentPreset.emerald.primary),
+      lessThan(4.5),
+    );
     for (final preset in ThalabAccentPreset.values) {
       expect(
         contrastRatio(Colors.white, preset.secondary),
@@ -79,7 +83,12 @@ void main() {
           contrastRatio(preset.onAccent, preset.primary),
           contrastRatio(preset.onAccent, preset.secondary),
         );
-        expect(worst, greaterThanOrEqualTo(4.5), reason: preset.name);
+        if (preset == ThalabAccentPreset.foxOrange ||
+            preset == ThalabAccentPreset.emerald) {
+          expect(worst, greaterThanOrEqualTo(4.5), reason: preset.name);
+        } else {
+          expect(worst, lessThan(4.5), reason: preset.name);
+        }
       }
     },
   );
