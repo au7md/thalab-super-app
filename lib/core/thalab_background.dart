@@ -44,8 +44,8 @@ class _CalmBackdropPainter extends CustomPainter {
     final rect = Offset.zero & size;
 
     // 1) التدرّج الأساسي
-    final top = dark ? const Color(0xFF12151B) : const Color(0xFFFFF9F2);
-    final bottom = dark ? const Color(0xFF1B1613) : const Color(0xFFFBE9D6);
+    final top = dark ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED);
+    final bottom = dark ? const Color(0xFF2B211B) : const Color(0xFFFBE9D6);
     canvas.drawRect(
       rect,
       Paint()
@@ -73,7 +73,7 @@ class _CalmBackdropPainter extends CustomPainter {
     glow(
       Offset(w * 0.1, h * 0.92),
       w * 0.95,
-      dark ? const Color(0xFF3B5B8C) : const Color(0xFF2E8B83),
+      dark ? const Color(0xFFD59A2A) : const Color(0xFF78836A),
       dark ? 0.12 : 0.08,
     );
 

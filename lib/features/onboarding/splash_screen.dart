@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design_tokens.dart';
-import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
@@ -71,10 +70,6 @@ class _SplashScreenState extends State<SplashScreen>
     // تحميل مسبق لصور الثعلب حتى لا تظهر متأخرة في الصفحة الرئيسية.
     if (!_precached) {
       _precached = true;
-      precacheImage(
-        const AssetImage('assets/images/app_logo.png'),
-        context,
-      ).catchError((_) {});
       precacheImage(
         const AssetImage('assets/images/fox_head.png'),
         context,
@@ -177,7 +172,7 @@ class _SplashScreenState extends State<SplashScreen>
                                 size: const Size(260, 260),
                                 painter: _RingsPainter(
                                   reduced ? 0 : _rings.value,
-                                  ThalabTheme.foxOrange,
+                                  ThalabTheme.foxOrange.withValues(alpha: 0.5),
                                 ),
                               ),
                             ),
@@ -198,11 +193,11 @@ class _SplashScreenState extends State<SplashScreen>
                                 ),
                               ),
                             ),
-                            child: const FoxMascot(
-                              size: 150,
-                              mood: FoxMood.idle,
-                              showBadge: false,
-                              emblem: true,
+                            child: Image.asset(
+                              'assets/images/fox_head.png',
+                              width: 150,
+                              height: 150,
+                              excludeFromSemantics: true,
                             ),
                           ),
                         ],
@@ -244,31 +239,6 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                     const SizedBox(height: 22),
-                    // رقائق الأقسام زخرفة بصرية؛ أسماء الأقسام تُشرح
-                    // في الترحيب، وقراءة الرموز هنا ضوضاء.
-                    const ExcludeSemantics(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          FadeSlideIn(
-                            delay: Duration(milliseconds: 600),
-                            child: _EmojiChip('🕌'),
-                          ),
-                          FadeSlideIn(
-                            delay: Duration(milliseconds: 700),
-                            child: _EmojiChip('📸'),
-                          ),
-                          FadeSlideIn(
-                            delay: Duration(milliseconds: 800),
-                            child: _EmojiChip('🎧'),
-                          ),
-                          FadeSlideIn(
-                            delay: Duration(milliseconds: 900),
-                            child: _EmojiChip('🧰'),
-                          ),
-                        ],
-                      ),
-                    ),
                     const SizedBox(height: ThalabSpacing.hero),
                     FadeSlideIn(
                       delay: const Duration(milliseconds: 400),
@@ -284,7 +254,7 @@ class _SplashScreenState extends State<SplashScreen>
                               // مع تقليل الحركة شريط ثابت لا نابض.
                               value: reduced ? 1 : null,
                               minHeight: 4,
-                              color: ThalabTheme.foxOrange,
+                              color: ThalabTheme.foxOrange.withValues(alpha: 0.5),
                               backgroundColor: ThalabTheme.foxOrange.withValues(
                                 alpha: 0.13,
                               ),
@@ -305,28 +275,6 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-class _EmojiChip extends StatelessWidget {
-  final String emoji;
-  const _EmojiChip(this.emoji);
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: ThalabSpacing.sm),
-      width: 46,
-      height: 46,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: ThalabRadius.mdAll,
-        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.5)),
-      ),
-      child: Text(emoji, style: const TextStyle(fontSize: 22)),
-    );
-  }
-}
-
 class _RingsPainter extends CustomPainter {
   final double progress;
   final Color color;
@@ -341,7 +289,7 @@ class _RingsPainter extends CustomPainter {
       final paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.2
-        ..color = color.withValues(alpha: (1 - phase) * 0.28);
+        ..color = color.withValues(alpha: (1 - phase) * 0.12);
       canvas.drawCircle(center, radius, paint);
     }
   }

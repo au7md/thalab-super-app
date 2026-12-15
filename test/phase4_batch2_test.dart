@@ -9,19 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/core/ui_kit.dart';
 
-/// نص كل ملفات مكتبة واحدة (الأساس + الأجزاء) — الحارس بيتأكد إن الكود
-/// موجود في المكتبة، مش في ملف بعينه، عشان التفكيك ما يكسرش الحارس.
-String _library(String path, String prefix) {
-  final dir = Directory(path);
-  final files = dir
-      .listSync()
-      .whereType<File>()
-      .where((f) => f.uri.pathSegments.last.startsWith(prefix))
-      .toList()
-    ..sort((a, b) => a.path.compareTo(b.path));
-  return files.map((f) => f.readAsStringSync()).join('\n');
-}
-
 double _ratio(Color a, Color b) {
   final l1 = a.computeLuminance();
   final l2 = b.computeLuminance();
@@ -31,7 +18,7 @@ double _ratio(Color a, Color b) {
 void main() {
   test('readableOnSurface يجتاز 4.5 فاتحًا وداكنًا لكل ألوان المعرض', () {
     const colors = [
-      Color(0xFFE86A17), // برتقالي الثعلب
+      Color(0xFFF36B21), // برتقالي الثعلب
       Color(0xFF1E7E6C),
       Color(0xFF7C3AED),
       Color(0xFF0F766E),
@@ -69,7 +56,7 @@ void main() {
 
   test('مقدمة شريحة الفئة المحددة (أبيض/أسود) تجتاز 4.5 دائمًا', () {
     const colors = [
-      Color(0xFFE86A17),
+      Color(0xFFF36B21),
       Color(0xFF1E7E6C),
       Color(0xFF7C3AED),
       Color(0xFF0F766E),
@@ -86,7 +73,8 @@ void main() {
   });
 
   test('مصدر: لمس 48 ودلالات ولا أبيض فوق التمييز في صفحات المعرض', () {
-    final screen = _library('lib/features/media', 'gallery_screen');
+    final screen =
+        File('lib/features/media/gallery_screen.dart').readAsStringSync();
     expect(screen.contains('minHeight: ThalabTouch.min'), isTrue);
     expect(screen.contains('selected: selected'), isTrue);
     expect(screen.contains("part 'gallery_screen_sections.dart';"), isTrue);
@@ -105,7 +93,8 @@ void main() {
     // الهوية المشمسة: حبر فوق البرتقالي بدل onAccent القديم.
     expect(grid.contains('GallerySunny.ink'), isTrue);
 
-    final viewer = _library('lib/features/media', 'media_viewer');
+    final viewer =
+        File('lib/features/media/media_viewer_screen.dart').readAsStringSync();
     expect(viewer.contains('effectiveSize'), isTrue);
     expect(viewer.contains('width: 44'), isFalse);
     // زر التشغيل: تدرج برتقالي←خوخي ثابت بدل gradientEnd التمييز.

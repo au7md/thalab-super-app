@@ -35,11 +35,18 @@ class ThalabFloatingNavBar extends StatelessWidget {
     this.onLongPress,
   });
 
-  static const List<IconData> _icons = [
-    Icons.pets_rounded,
-    Icons.movie_creation_rounded,
-    Icons.music_note_rounded,
-    Icons.grid_view_rounded,
+  /// مجموعة أيقونات واحدة بنمطين (من 150): ممتلئة للنشط ومخطّطة لغيره.
+  static const List<IconData> _activeIcons = [
+    Icons.auto_awesome_rounded,
+    Icons.photo_library_rounded,
+    Icons.headphones_rounded,
+    Icons.apps_rounded,
+  ];
+  static const List<IconData> _inactiveIcons = [
+    Icons.auto_awesome_outlined,
+    Icons.photo_library_outlined,
+    Icons.headphones_outlined,
+    Icons.apps_outlined,
   ];
 
   /// أسماء الأقسام بلغة الواجهة؛ ولغة التطبيق المحفوظة احتياط إن
@@ -53,8 +60,8 @@ class ThalabFloatingNavBar extends StatelessWidget {
 
   /// طرفا تدرّج خلفية الشريط نفسه (لاختبار تباين غير النشط).
   static List<Color> barGradient(bool isDark) => isDark
-      ? const [Color(0xFF1E2025), Color(0xFF16171B)]
-      : const [Color(0xFFFFFFFF), Color(0xFFFFF8F0)];
+      ? const [Color(0xFF2B2721), Color(0xFF211E1A)]
+      : const [Color(0xFFFFFFFF), Color(0xFFFFF7ED)];
 
   /// عتامة صبغة الزجاج؛ التباين العالي من النظام يعني معتمًا كاملًا
   /// (بديل تقليل الشفافية)، فلا يعتمد النص على ما يمر تحت الشريط.
@@ -65,7 +72,7 @@ class ThalabFloatingNavBar extends StatelessWidget {
 
   /// لون أيقونة/اسم قسم غير نشط فوق [barGradient].
   static Color inactiveColor(bool isDark) =>
-      isDark ? Colors.white70 : ThalabTheme.darkSlate.withValues(alpha: 0.78);
+      isDark ? const Color(0xFFFFF7ED).withValues(alpha: 0.78) : ThalabTheme.darkSlate.withValues(alpha: 0.78);
 
   @override
   Widget build(BuildContext context) {
@@ -187,26 +194,11 @@ class ThalabFloatingNavBar extends StatelessWidget {
       onLongPress!(i);
     }
 
-    Widget icon = Icon(_icons[i], color: color, size: ThalabIconSize.md);
-    if (i == 0) {
-      // رفيق: أثر الثعلب مع هلال صغير بلون المقدمة نفسه، فلا يهبط
-      // تباينه فوق التدرّج كما كان اللون الكريمي السابق (1.88:1).
-      icon = Stack(
-        clipBehavior: Clip.none,
-        children: [
-          icon,
-          PositionedDirectional(
-            top: -4,
-            end: -5,
-            child: Icon(
-              Icons.brightness_3_rounded,
-              size: 11,
-              color: active ? color : preset.primary,
-            ),
-          ),
-        ],
-      );
-    }
+    final Widget icon = Icon(
+      active ? _activeIcons[i] : _inactiveIcons[i],
+      color: color,
+      size: ThalabIconSize.md,
+    );
 
     return FocusableActionDetector(
       mouseCursor: SystemMouseCursors.click,

@@ -216,7 +216,7 @@ class _RafiqTabState extends State<RafiqTab> {
             badge: l10n.rafiqHomeTimelyAfterPrayerBadge,
             icon: Icons.verified_rounded,
             categoryKey: 'salah',
-            gradient: const [Color(0xFF0F4C45), Color(0xFF1E7E6C)],
+            gradient: const [Color(0xFF3E4636), Color(0xFF5F6B52)],
           );
         }
       }
@@ -232,7 +232,7 @@ class _RafiqTabState extends State<RafiqTab> {
         badge: l10n.rafiqHomeTimelyWakingBadge,
         icon: Icons.wb_twilight_rounded,
         categoryKey: 'istiqaz',
-        gradient: const [Color(0xFF2B5876), Color(0xFF4E4376)],
+        gradient: const [Color(0xFF8A2E14), Color(0xFFC65B3C)],
       );
     } else if (hour >= 7 && hour < 12) {
       return (
@@ -241,7 +241,7 @@ class _RafiqTabState extends State<RafiqTab> {
         badge: l10n.rafiqHomeTimelyMorningBadge,
         icon: Icons.wb_sunny_rounded,
         categoryKey: 'sabah',
-        gradient: const [Color(0xFFD97706), Color(0xFFF59E0B)],
+        gradient: const [Color(0xFFD97706), Color(0xFFD59A2A)],
       );
     } else if (hour >= 15 && hour < 20) {
       return (
@@ -259,7 +259,7 @@ class _RafiqTabState extends State<RafiqTab> {
         badge: l10n.rafiqHomeTimelySleepBadge,
         icon: Icons.bedtime_rounded,
         categoryKey: 'nawm',
-        gradient: const [Color(0xFF1E1B4B), Color(0xFF312E81)],
+        gradient: const [Color(0xFF211E1A), Color(0xFF493629)],
       );
     } else {
       return (
@@ -284,9 +284,9 @@ class _RafiqTabState extends State<RafiqTab> {
       case Prayer.none:
         return (
           gradient: const [
-            Color(0xFF131E3A),
-            Color(0xFF1D2B52),
-            Color(0xFF3B2A6E)
+            Color(0xFF211E1A),
+            Color(0xFF2B211B),
+            Color(0xFF8A2E14)
           ],
           skyIcon: Icons.wb_twilight_rounded,
           periodBadge: AppLocalizations.of(context).rafiqHomePeriodFajr,
@@ -296,9 +296,9 @@ class _RafiqTabState extends State<RafiqTab> {
       case Prayer.dhuhr:
         return (
           gradient: const [
-            Color(0xFF131E3A),
-            Color(0xFF1D2B52),
-            Color(0xFF3B2A6E)
+            Color(0xFF211E1A),
+            Color(0xFF2B211B),
+            Color(0xFF8A2E14)
           ],
           skyIcon: Icons.wb_sunny_rounded,
           periodBadge: AppLocalizations.of(context).rafiqHomePeriodMidday,
@@ -307,9 +307,9 @@ class _RafiqTabState extends State<RafiqTab> {
       case Prayer.asr:
         return (
           gradient: const [
-            Color(0xFF131E3A),
-            Color(0xFF1D2B52),
-            Color(0xFF3B2A6E)
+            Color(0xFF211E1A),
+            Color(0xFF2B211B),
+            Color(0xFF8A2E14)
           ],
           skyIcon: Icons.wb_sunny_outlined,
           periodBadge: AppLocalizations.of(context).rafiqHomePeriodAsr,
@@ -318,9 +318,9 @@ class _RafiqTabState extends State<RafiqTab> {
       case Prayer.maghrib:
         return (
           gradient: const [
-            Color(0xFF131E3A),
-            Color(0xFF1D2B52),
-            Color(0xFF3B2A6E),
+            Color(0xFF211E1A),
+            Color(0xFF2B211B),
+            Color(0xFF8A2E14),
           ],
           skyIcon: Icons.nights_stay_outlined,
           periodBadge: AppLocalizations.of(context).rafiqHomePeriodMaghrib,
@@ -329,9 +329,9 @@ class _RafiqTabState extends State<RafiqTab> {
       case Prayer.isha:
         return (
           gradient: const [
-            Color(0xFF131E3A),
-            Color(0xFF1D2B52),
-            Color(0xFF3B2A6E)
+            Color(0xFF211E1A),
+            Color(0xFF2B211B),
+            Color(0xFF8A2E14)
           ],
           skyIcon: Icons.bedtime_rounded,
           periodBadge: AppLocalizations.of(context).rafiqHomePeriodIsha,
@@ -412,7 +412,7 @@ class _RafiqTabState extends State<RafiqTab> {
               end: Alignment.bottomLeft,
             ),
             borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: const Color(0xFFC9A24B), width: 1.5),
+            border: Border.all(color: const Color(0xFFD59A2A), width: 1.5),
           ),
           child: Stack(
             children: [
@@ -559,7 +559,7 @@ class _RafiqTabState extends State<RafiqTab> {
             style: const TextStyle(
                 fontSize: 16.5,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF4B2A85)),
+                color: Color(0xFFB83A18)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -568,8 +568,8 @@ class _RafiqTabState extends State<RafiqTab> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    const Color(0xFFC9A24B).withValues(alpha: 0.55),
-                    const Color(0xFFC9A24B).withValues(alpha: 0.0),
+                    const Color(0xFFD59A2A).withValues(alpha: 0.55),
+                    const Color(0xFFD59A2A).withValues(alpha: 0.0),
                   ],
                   begin: AlignmentDirectional.centerStart,
                   end: AlignmentDirectional.centerEnd,
@@ -603,7 +603,7 @@ class _RafiqTabState extends State<RafiqTab> {
         value: '$_khatmahRead',
         subtitle: l10n.rafiqHomeOfPages(604),
         icon: Icons.menu_book_rounded,
-        color: const Color(0xFF1E7E6C),
+        color: const Color(0xFF5F6B52),
         onTap: () => _open(const QuranScreen(), isKhatmah: false),
       ),
       _RafiqGridTile(
@@ -614,7 +614,7 @@ class _RafiqTabState extends State<RafiqTab> {
             : l10n.rafiqHomeAdhkarNotStarted,
         subtitle: timely.title,
         icon: timely.icon,
-        color: const Color(0xFFF59E0B),
+        color: const Color(0xFFD59A2A),
         onTap: () => _open(const AdhkarHubScreen()),
       ),
       _RafiqGridTile(
@@ -634,7 +634,7 @@ class _RafiqTabState extends State<RafiqTab> {
         value: '${bearing.round()}°',
         subtitle: _cardinalArabic(bearing),
         icon: Icons.explore_rounded,
-        color: const Color(0xFF2563EB),
+        color: const Color(0xFFC65B3C),
         onTap: () => _open(const QiblaScreen()),
       ),
       _RafiqGridTile(
@@ -643,7 +643,7 @@ class _RafiqTabState extends State<RafiqTab> {
         value: l10n.rafiqHomeHisnValue,
         subtitle: l10n.rafiqHomeHisnSubtitle,
         icon: Icons.auto_stories_rounded,
-        color: const Color(0xFF7C3AED),
+        color: const Color(0xFF9A4A2F),
         onTap: () => _open(const AdhkarHubScreen(initialCategoryKey: 'hisn')),
       ),
       _RafiqGridTile(
@@ -652,7 +652,7 @@ class _RafiqTabState extends State<RafiqTab> {
         value: '${todayH.hDay}',
         subtitle: l10n.rafiqHomeHijriDate(todayH.hDay, monthName, todayH.hYear),
         icon: Icons.calendar_month_rounded,
-        color: const Color(0xFF0F766E),
+        color: const Color(0xFF78836A),
         onTap: () => _open(const HijriEventsScreen(initialTab: 0)),
       ),
       // «آياتي» كانت مدفونة داخل المصحف فقط؛ اختصار من الرئيسية بعدّاد
@@ -684,7 +684,7 @@ class _RafiqTabState extends State<RafiqTab> {
             ? l10n.rafiqHomeHifzStart
             : l10n.rafiqHomeHifzDue,
         icon: Icons.record_voice_over_rounded,
-        color: const Color(0xFF0F766E),
+        color: const Color(0xFF78836A),
         onTap: () => _open(const HifzScreen()),
       ),
       // «تقويمي الهجري الشخصي» (R4): أقرب مناسبة شخصية باسمها.
@@ -696,7 +696,7 @@ class _RafiqTabState extends State<RafiqTab> {
             ? l10n.rafiqHomeHijriPersonalNone
             : l10n.hijriPersonalTitle,
         icon: Icons.event_rounded,
-        color: const Color(0xFF0F766E),
+        color: const Color(0xFF78836A),
         onTap: () => _open(const HijriPersonalScreen()),
       ),
       // «سجلّ صلاتي» (R1): عدّاد ما سجّله اليوم فعلًا من الخمس.
@@ -708,7 +708,7 @@ class _RafiqTabState extends State<RafiqTab> {
             ? l10n.rafiqHomePrayerJournalStart
             : l10n.rafiqHomePrayerJournalToday,
         icon: Icons.fact_check_rounded,
-        color: const Color(0xFF0F766E),
+        color: const Color(0xFF78836A),
         onTap: () => _open(const PrayerJournalScreen()),
       ),
       // «رفيق السفر» (R3): المحطة النشطة لأول رحلة كما اختارها.
@@ -720,7 +720,7 @@ class _RafiqTabState extends State<RafiqTab> {
             ? l10n.rafiqHomeTravelNone
             : l10n.travelActiveStop,
         icon: Icons.flight_rounded,
-        color: const Color(0xFF0369A1),
+        color: const Color(0xFF8A5A12),
         onTap: () => _open(const TravelCompanionScreen()),
       ),
     ];

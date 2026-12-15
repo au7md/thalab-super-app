@@ -14,15 +14,15 @@ String foxBadgeFor(FoxMood mood) {
     case FoxMood.happy:
       return '';
     case FoxMood.sleepy:
-      return '😴';
+      return '';
     case FoxMood.praying:
-      return '🌙';
+      return '';
     case FoxMood.listening:
-      return '🎧';
+      return '';
     case FoxMood.studying:
-      return '📚';
+      return '';
     case FoxMood.camera:
-      return '📸';
+      return '';
     case FoxMood.idle:
       return '';
   }

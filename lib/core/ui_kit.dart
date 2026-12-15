@@ -344,7 +344,21 @@ class FoxEmptyState extends StatelessWidget {
           child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            FadeSlideIn(child: FoxMascot(size: 112, mood: mood)),
+            FadeSlideIn(
+              child: Container(
+                padding: const EdgeInsets.all(ThalabSpacing.xl),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFFFE3CC), Color(0xFFFFF7ED)],
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                  ),
+                  border: Border.all(color: const Color(0xFFF0E4D8)),
+                ),
+                child: FoxMascot(size: 96, mood: mood),
+              ),
+            ),
             const SizedBox(height: ThalabSpacing.huge),
             FadeSlideIn(
               delay: ThalabMotion.stagger,

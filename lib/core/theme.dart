@@ -60,10 +60,10 @@ Color thalabColorOnSurface(Color color, bool isDark, double minRatio) {
 /// [onAccent] محققًا AA فوق الطرفين معًا (يحرسه اختبار شريط التنقل).
 enum ThalabAccentPreset {
   foxOrange(
-    Color(0xFFE86A17),
-    Color(0xFFFF8C3B),
-    Color(0xFF121316),
-    Color(0xFF121316),
+    Color(0xFFF36B21),
+    Color(0xFFF18A3C),
+    Color(0xFF191714),
+    Color(0xFF191714),
   ),
   royalBlue(
     Color(0xFF2563EB),
@@ -214,7 +214,7 @@ class ThemeController {
 }
 
 class ThalabTheme {
-  static const Color creamBackground = Color(0xFFFFF8F0);
+  static const Color creamBackground = Color(0xFFFFF7ED);
   static const Color cardSurface = Color(0xFFFFFFFF);
 
   /// لون التمييز الحالي (يتبع الأكسنت الذي اختاره المستخدم في الإعدادات).
@@ -230,18 +230,18 @@ class ThalabTheme {
   /// لون النص/الأيقونة فوق سطح بلون التمييز الثانوي [foxOrangeLight].
   static Color get onAccentSecondary =>
       ThemeController.instance.accent.value.onAccentSecondary;
-  static const Color darkSlate = Color(0xFF22252A);
-  static const Color mutedSlate = Color(0xFF6B7280);
-  static const Color softBorder = Color(0xFFF2E6D8);
+  static const Color darkSlate = Color(0xFF191714);
+  static const Color mutedSlate = Color(0xFF65594D);
+  static const Color softBorder = Color(0xFFF0E4D8);
 
   // ألوان الوضع الليلي
-  /// فحمي مائل للزمردي (اتجاه هادئ روحاني)، والبطاقة أفتح منه بوضوح
+  /// ليلي دافئ من عائلة الهوية المشمسة، والبطاقة أفتح منه بوضوح
   /// — قاعدة/مرتفع متمايزان لا أسود واحد مسطح.
-  static const Color darkBackground = Color(0xFF101613);
-  static const Color darkCardSurface = Color(0xFF1A201C);
-  static const Color darkBorder = Color(0xFF2A332D);
-  static const Color darkTextPrimary = Color(0xFFF3F4F6);
-  static const Color darkTextMuted = Color(0xFF9CA3AF);
+  static const Color darkBackground = Color(0xFF211E1A);
+  static const Color darkCardSurface = Color(0xFF2B2721);
+  static const Color darkBorder = Color(0xFF3D362C);
+  static const Color darkTextPrimary = Color(0xFFFFF7ED);
+  static const Color darkTextMuted = Color(0xFFCBB9A4);
 
   static Color dynamicPrimary(BuildContext context) =>
       Theme.of(context).colorScheme.primary;
