@@ -110,19 +110,19 @@ List<AdhkarCategory> adhkarCategories(
     AdhkarCategory(
       key: 'nawm',
       icon: Icons.bedtime_rounded,
-      color: const Color(0xFF4F46E5),
+      color: const Color(0xFF78836A),
       items: AdhkarRepository.sleepAdhkar,
     ),
     AdhkarCategory(
       key: 'salah',
       icon: Icons.self_improvement_rounded,
-      color: const Color(0xFF1E7E6C),
+      color: const Color(0xFF78836A),
       items: AdhkarRepository.afterPrayerAdhkar,
     ),
     AdhkarCategory(
       key: 'asma',
       icon: Icons.auto_awesome_rounded,
-      color: const Color(0xFFBE185D),
+      color: const Color(0xFFC65B3C),
       items: names,
     ),
     AdhkarCategory(
@@ -134,14 +134,14 @@ List<AdhkarCategory> adhkarCategories(
     AdhkarCategory(
       key: 'ruqyah',
       icon: Icons.menu_book_rounded,
-      color: const Color(0xFF0F766E),
+      color: const Color(0xFF5F6B52),
       items: AdhkarRepository.ruqyahAdhkar,
     ),
     if (favoriteItems != null)
       AdhkarCategory(
         key: 'favorites',
         icon: Icons.favorite_rounded,
-        color: const Color(0xFFE11D48),
+        color: const Color(0xFFB83A18),
         items: favoriteItems,
       ),
   ];
@@ -264,7 +264,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
       backgroundColor:
-          isDark ? const Color(0xFF100C1E) : const Color(0xFFFBF6EC),
+          isDark ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, ThalabSpacing.md, 20, 40),
@@ -281,8 +281,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                           fontSize: 30,
                           fontWeight: FontWeight.w900,
                           color: isDark
-                              ? const Color(0xFFE3D7FA)
-                              : const Color(0xFF4B2A85),
+                              ? const Color(0xFFFFE3CC)
+                              : const Color(0xFFB83A18),
                         ),
                       ),
                       Container(
@@ -290,7 +290,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         height: 3,
                         margin: const EdgeInsets.symmetric(vertical: 6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFC9A24B),
+                          color: const Color(0xFFD59A2A),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -367,16 +367,16 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1B1530) : Colors.white,
+          color: isDark ? const Color(0xFF2A211B) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-              color: const Color(0xFFC9A24B).withValues(alpha: 0.55),
+              color: const Color(0xFFD59A2A).withValues(alpha: 0.55),
               width: 1.2),
         ),
         child: Row(
           children: [
             const Icon(Icons.verified_rounded,
-                color: Color(0xFFC9A24B), size: 26),
+                color: Color(0xFFD59A2A), size: 26),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -385,8 +385,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   fontWeight: FontWeight.w900,
                   fontSize: 14,
                   color: isDark
-                      ? const Color(0xFFE3D7FA)
-                      : const Color(0xFF4B2A85),
+                      ? const Color(0xFFFFE3CC)
+                      : const Color(0xFFB83A18),
                 ),
               ),
             ),
@@ -409,7 +409,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
           padding: const EdgeInsets.all(ThalabSpacing.mega),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF131E3A), Color(0xFF3B2A6E)],
+              colors: [Color(0xFFB83A18), Color(0xFFF18A3C)],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
@@ -503,7 +503,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                                       Colors.white.withValues(alpha: 0.18),
                                   valueColor:
                                       const AlwaysStoppedAnimation<Color>(
-                                          Color(0xFFC9A24B)),
+                                          Color(0xFFD59A2A)),
                                 ),
                               ),
                             ),
@@ -714,7 +714,7 @@ class _ProgressRing extends StatelessWidget {
               strokeWidth: 6,
               backgroundColor: Colors.white.withValues(alpha: 0.18),
               valueColor:
-                  const AlwaysStoppedAnimation<Color>(Color(0xFFC9A24B)),
+                  const AlwaysStoppedAnimation<Color>(Color(0xFFD59A2A)),
             ),
             Center(
               child: Text(
@@ -772,7 +772,7 @@ class _FloatingCrescentState extends State<_FloatingCrescent>
         child: child,
       ),
       child: const Icon(Icons.nightlight_round,
-          color: Color(0xFFC9A24B), size: 30),
+          color: Color(0xFFD59A2A), size: 30),
     );
   }
 }

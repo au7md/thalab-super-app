@@ -36,13 +36,13 @@ class AdhkarReaderScreen extends StatefulWidget {
 }
 
 class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
-  static const Color _purple = Color(0xFF4B2A85);
-  static const Color _purple2 = Color(0xFF6D4AC8);
-  static const Color _gold = Color(0xFFC9A24B);
-  static const Color _lavender = Color(0xFFE3D7FA);
+  static const Color _purple = Color(0xFFB83A18);
+  static const Color _purple2 = Color(0xFFF36B21);
+  static const Color _gold = Color(0xFFD59A2A);
+  static const Color _lavender = Color(0xFFFFE3CC);
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
-  Color get _ink => _isDark ? const Color(0xFFF3EDFF) : const Color(0xFF241447);
+  Color get _ink => _isDark ? const Color(0xFFFFF3E6) : const Color(0xFF2B211B);
 
   bool _loaded = false;
   Set<String> _favoriteKeys = {};
@@ -157,7 +157,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     final finished = _loaded && _doneCount >= total;
     return Scaffold(
       backgroundColor:
-          _isDark ? const Color(0xFF100C1E) : const Color(0xFFFBF6EC),
+          _isDark ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -343,7 +343,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _isDark ? const Color(0xFF1B1530) : Colors.white,
+        color: _isDark ? const Color(0xFF2A211B) : Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _purple.withValues(alpha: 0.30)),
       ),
@@ -428,7 +428,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       decoration: BoxDecoration(
-        color: _isDark ? const Color(0xFF1B1530) : Colors.white,
+        color: _isDark ? const Color(0xFF2A211B) : Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _gold.withValues(alpha: 0.65), width: 1.4),
         boxShadow: [
@@ -688,7 +688,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
           // تدرّج مُغمَّق حتى يبقى الأبيض ≥4.5:1 عند الطرفين
           // (الخام E8793A يعطي 2.9:1 وطرف alpha أضعف).
           gradient: const LinearGradient(
-            colors: [Color(0xFF131E3A), Color(0xFF3B2A6E)],
+            colors: [Color(0xFFB83A18), Color(0xFFF18A3C)],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
