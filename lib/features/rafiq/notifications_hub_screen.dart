@@ -43,11 +43,11 @@ class _PrayerSpec {
 class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     with WidgetsBindingObserver {
   static final List<_PrayerSpec> _prayers = [
-    _PrayerSpec('fajr', Icons.wb_twilight_rounded, Color(0xFF2B5876)),
-    _PrayerSpec('dhuhr', Icons.wb_sunny_rounded, Color(0xFFC9A24B)),
-    _PrayerSpec('asr', Icons.wb_sunny_outlined, const Color(0xFF4B2A85)),
-    _PrayerSpec('maghrib', Icons.nights_stay_outlined, Color(0xFF9D174D)),
-    _PrayerSpec('isha', Icons.dark_mode_rounded, Color(0xFF4F46E5)),
+    _PrayerSpec('fajr', Icons.wb_twilight_rounded, Color(0xFF76685D)),
+    _PrayerSpec('dhuhr', Icons.wb_sunny_rounded, Color(0xFFD59A2A)),
+    _PrayerSpec('asr', Icons.wb_sunny_outlined, const Color(0xFFB83A18)),
+    _PrayerSpec('maghrib', Icons.nights_stay_outlined, Color(0xFFB83A18)),
+    _PrayerSpec('isha', Icons.dark_mode_rounded, Color(0xFF78836A)),
   ];
   static const List<int> _beforeOptions = [0, 5, 10, 15, 30];
   static const List<int> _afterOptions = [0, 10, 15, 20, 25];
@@ -540,13 +540,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF4B2A85).withValues(alpha: 0.18),
+              color: const Color(0xFFB83A18).withValues(alpha: 0.18),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.verified_rounded,
               size: 18,
-              color: const Color(0xFF4B2A85),
+              color: const Color(0xFFB83A18),
             ),
           ),
           const SizedBox(width: 10),
@@ -658,13 +658,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF4B2A85).withValues(alpha: 0.12),
+              color: const Color(0xFFB83A18).withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.person_rounded,
               size: 18,
-              color: const Color(0xFF4B2A85),
+              color: const Color(0xFFB83A18),
             ),
           ),
           const SizedBox(width: 10),
@@ -794,8 +794,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    const Color(0xFF4B2A85).withValues(alpha: 0.35),
-                    const Color(0xFF4B2A85).withValues(alpha: 0),
+                    const Color(0xFFB83A18).withValues(alpha: 0.35),
+                    const Color(0xFFB83A18).withValues(alpha: 0),
                   ],
                   begin: AlignmentDirectional.centerStart,
                   end: AlignmentDirectional.centerEnd,
@@ -831,7 +831,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       label: label,
       child: Switch(
         value: value,
-        activeThumbColor: const Color(0xFF4B2A85),
+        activeThumbColor: const Color(0xFFB83A18),
         onChanged: (v) {
           Haptics.selectionClick();
           onChanged(v);
@@ -850,7 +850,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           gradient: LinearGradient(
             colors: _master
                 ? [
-                    const Color(0xFF4B2A85)
+                    const Color(0xFFB83A18)
                         .withValues(alpha: isDark ? 0.30 : 0.18),
                     theme.cardColor,
                   ]
@@ -860,7 +860,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           ),
           borderRadius: BorderRadius.circular(26),
           border: Border.all(
-            color: const Color(0xFF4B2A85).withValues(alpha: 0.3),
+            color: const Color(0xFFB83A18).withValues(alpha: 0.3),
           ),
         ),
         child: Column(
@@ -917,7 +917,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                 children: [
                   Icon(
                     Icons.vibration_rounded,
-                    color: const Color(0xFF4B2A85),
+                    color: const Color(0xFFB83A18),
                     size: 20,
                   ),
                   const SizedBox(width: 10),
@@ -963,7 +963,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final color = ok == null
         ? thalabMuted(context)
         : ok
-        ? const Color(0xFF4B2A85)
+        ? const Color(0xFFB83A18)
         : Theme.of(context).colorScheme.error;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -1010,8 +1010,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   const SizedBox(height: 4),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF4B2A85),
-                      side: BorderSide(color: const Color(0xFF4B2A85)),
+                      foregroundColor: const Color(0xFFB83A18),
+                      side: BorderSide(color: const Color(0xFFB83A18)),
                       minimumSize: const Size(0, 48),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -1062,7 +1062,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                 onPressed: _refreshDiagnostics,
                 icon: Icon(
                   Icons.refresh_rounded,
-                  color: const Color(0xFF4B2A85),
+                  color: const Color(0xFFB83A18),
                   size: 20,
                 ),
               ),
@@ -1237,7 +1237,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           gradient: on
               ? LinearGradient(
                   colors: [
-                    const Color(0xFF4B2A85).withValues(alpha: 0.06),
+                    const Color(0xFFB83A18).withValues(alpha: 0.06),
                     theme.cardColor,
                   ],
                   begin: Alignment.topRight,
@@ -1449,7 +1449,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                                 : Icons.info_outline_rounded,
                             size: 16,
                             color: _downloaded.contains(currentMuezzin)
-                                ? const Color(0xFF4B2A85)
+                                ? const Color(0xFFB83A18)
                                 : thalabMuted(context),
                           ),
                           const SizedBox(width: 6),
@@ -1582,13 +1582,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       constraints: const BoxConstraints(maxWidth: 230),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF4B2A85).withValues(alpha: 0.10),
+        color: const Color(0xFFB83A18).withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: const Color(0xFF4B2A85)),
+          Icon(icon, size: 13, color: const Color(0xFFB83A18)),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
@@ -1598,7 +1598,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF4B2A85),
+                color: const Color(0xFFB83A18),
               ),
             ),
           ),
@@ -1623,10 +1623,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           Container(
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: const Color(0xFF4B2A85).withValues(alpha: 0.10),
+              color: const Color(0xFFB83A18).withValues(alpha: 0.10),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: const Color(0xFF4B2A85), size: 20),
+            child: Icon(icon, color: const Color(0xFFB83A18), size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1653,7 +1653,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               onPressed: onTimeTap,
               icon: Icon(
                 Icons.schedule_rounded,
-                color: const Color(0xFF4B2A85),
+                color: const Color(0xFFB83A18),
                 size: 20,
               ),
             ),
@@ -1674,8 +1674,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF100C1E)
-          : const Color(0xFFFBF6EC),
+          ? const Color(0xFF211E1A)
+          : const Color(0xFFFFF7ED),
       appBar: AppBar(title: Text(l10n.notifHubTitle), centerTitle: true),
       body: Container(
         decoration: BoxDecoration(
@@ -1683,8 +1683,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: isDark
-                ? const [Color(0xFF100C1E), Color(0xFF1B1530)]
-                : const [Color(0xFFFBF6EC), Color(0xFFEFE8FB)],
+                ? const [Color(0xFF211E1A), Color(0xFF2A211B)]
+                : const [Color(0xFFFFF7ED), Color(0xFFFFF1E5)],
           ),
         ),
         child: ListView(
@@ -1702,7 +1702,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     children: [
                       Icon(
                         Icons.volume_up_rounded,
-                        color: const Color(0xFF4B2A85),
+                        color: const Color(0xFFB83A18),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -1718,7 +1718,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                         '$_volumePct%',
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
-                          color: const Color(0xFF4B2A85),
+                          color: const Color(0xFFB83A18),
                         ),
                       ),
                     ],
@@ -1730,7 +1730,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       min: 0,
                       max: 100,
                       divisions: 20,
-                      activeColor: const Color(0xFF4B2A85),
+                      activeColor: const Color(0xFFB83A18),
                       label: '$_volumePct%',
                       onChanged: (v) => setState(() => _volumePct = v.round()),
                       onChangeEnd: (v) =>
@@ -1859,7 +1859,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     width: double.infinity,
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF4B2A85),
+                        backgroundColor: const Color(0xFFB83A18),
                         minimumSize: const Size(0, 48),
                       ),
                       onPressed: () async {
@@ -1882,8 +1882,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF4B2A85),
-                        side: BorderSide(color: const Color(0xFF4B2A85)),
+                        foregroundColor: const Color(0xFFB83A18),
+                        side: BorderSide(color: const Color(0xFFB83A18)),
                         minimumSize: const Size(0, 48),
                       ),
                       onPressed: () async {

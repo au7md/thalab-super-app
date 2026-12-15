@@ -196,7 +196,7 @@ class _HijriPersonalScreenState extends State<HijriPersonalScreen> {
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4B2A85),
+                      backgroundColor: const Color(0xFFB83A18),
                       foregroundColor: ThalabTheme.onAccent,
                       minimumSize: const Size(0, 50),
                     ),
@@ -343,7 +343,7 @@ class _HijriPersonalScreenState extends State<HijriPersonalScreen> {
                               minTileHeight: 64,
                               leading: Icon(
                                 Icons.event_rounded,
-                                color: const Color(0xFF4B2A85),
+                                color: const Color(0xFFB83A18),
                               ),
                               title: Text(event.title),
                               subtitle: Text(

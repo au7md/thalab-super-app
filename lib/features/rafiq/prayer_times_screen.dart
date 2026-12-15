@@ -29,7 +29,8 @@ import 'prayer_location_sheet.dart';
 import 'prayer_times_ui.dart';
 
 class PrayerTimesScreen extends StatefulWidget {
-  const PrayerTimesScreen({super.key});
+  final int initialTab;
+  const PrayerTimesScreen({super.key, this.initialTab = 0});
 
   @override
   State<PrayerTimesScreen> createState() => _PrayerTimesScreenState();
@@ -336,8 +337,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF100C1E)
-          : const Color(0xFFFBF6EC),
+          ? const Color(0xFF211E1A)
+          : const Color(0xFFFFF7ED),
       appBar: AppBar(
         title: Text(l10n.prayerTimesTitle),
         actions: [
@@ -345,7 +346,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             tooltip: l10n.prayerJournalOpenTooltip,
             icon: Icon(
               Icons.fact_check_rounded,
-              color: const Color(0xFF4B2A85),
+              color: const Color(0xFFB83A18),
             ),
             onPressed: () => Navigator.push(
               context,
@@ -356,7 +357,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             tooltip: l10n.prayerNotificationsHubTooltip,
             icon: Icon(
               Icons.notifications_active_rounded,
-              color: const Color(0xFF4B2A85),
+              color: const Color(0xFFB83A18),
             ),
             onPressed: () => AppRoutes.push(context, AppRoute.notificationsHub),
           ),
@@ -382,7 +383,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                   style: const TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFFC9A24B),
+                    color: Color(0xFFD59A2A),
                   ),
                 ),
               ),
@@ -415,7 +416,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       padding: const EdgeInsets.fromLTRB(4, 20, 4, 12),
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xFF4B2A85), size: 18),
+          Icon(icon, color: const Color(0xFFB83A18), size: 18),
           const SizedBox(width: 8),
           Flexible(
             child: Text(
@@ -436,8 +437,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    const Color(0xFF4B2A85).withValues(alpha: 0.35),
-                    const Color(0xFF4B2A85).withValues(alpha: 0.0),
+                    const Color(0xFFB83A18).withValues(alpha: 0.35),
+                    const Color(0xFFB83A18).withValues(alpha: 0.0),
                   ],
                   begin: AlignmentDirectional.centerStart,
                   end: AlignmentDirectional.centerEnd,
@@ -481,7 +482,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     const Icon(
                       Icons.location_on_rounded,
                       size: 18,
-                      color: Color(0xFF4B2A85),
+                      color: Color(0xFFB83A18),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -515,12 +516,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
             child: Container(
               padding: const EdgeInsets.all(11),
               decoration: BoxDecoration(
-                color: const Color(0xFF4B2A85).withValues(alpha: 0.14),
+                color: const Color(0xFFB83A18).withValues(alpha: 0.14),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.my_location_rounded,
-                color: Color(0xFF4B2A85),
+                color: Color(0xFFB83A18),
                 size: 20,
               ),
             ),
@@ -558,7 +559,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       LocationSource.manual => l10n.prayerLocationSourceManual,
       LocationSource.fallback => l10n.prayerLocationFallback,
     };
-    final color = isFallback ? const Color(0xFFC9A24B) : thalabMuted(context);
+    final color = isFallback ? const Color(0xFFD59A2A) : thalabMuted(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -605,9 +606,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: const [
-              Color(0xFF131E3A),
-              Color(0xFF1D2B52),
-              Color(0xFF3B2A6E),
+              Color(0xFFB83A18),
+              Color(0xFFE75E20),
+              Color(0xFFF18A3C),
             ],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
@@ -615,7 +616,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF131E3A).withValues(alpha: 0.28),
+              color: const Color(0xFFB83A18).withValues(alpha: 0.28),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -707,7 +708,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   Widget _heroTab(String name, DateTime? time, bool selected) {
     final l10n = AppLocalizations.of(context);
-    const purple = Color(0xFF4A1D5C);
+    const purple = Color(0xFF8A2E14);
     return AnimatedContainer(
       duration: ThalabMotion.effective(
         context,
@@ -755,8 +756,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     switch (key) {
       case 'fajr':
         return (
-          bg: const [Color(0xFFE6EEFB), Color(0xFFF7F9FD)],
-          accent: const Color(0xFF2B5CA8),
+          bg: const [Color(0xFFEEF1E8), Color(0xFFFFF7ED)],
+          accent: const Color(0xFF8A5A2B),
         );
       case 'dhuhr':
         return (
@@ -766,17 +767,17 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       case 'asr':
         return (
           bg: const [Color(0xFFFDE4D0), Color(0xFFFFF7F0)],
-          accent: const Color(0xFF6D4AC8),
+          accent: const Color(0xFFF36B21),
         );
       case 'maghrib':
         return (
-          bg: const [Color(0xFFE9E2F3), Color(0xFFF8F5FC)],
-          accent: const Color(0xFF6B2D7A),
+          bg: const [Color(0xFFF3E4D3), Color(0xFFFFF7ED)],
+          accent: const Color(0xFFC65B3C),
         );
       default:
         return (
-          bg: const [Color(0xFFE7EAF7), Color(0xFFF5F6FB)],
-          accent: const Color(0xFF3730A3),
+          bg: const [Color(0xFFF3EDE2), Color(0xFFFFF7ED)],
+          accent: const Color(0xFF5F6B52),
         );
     }
   }
@@ -871,7 +872,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final end = _windowEnd(d.key, pt);
     final endText = end == null ? '' : ' ${formatPrayerTime(l10n, end)}';
     final List<Color> bgColors = isNext
-        ? const [Color(0xFF4A1D5C), Color(0xFFA8385D)]
+        ? const [Color(0xFF8A2E14), Color(0xFFC65B3C)]
         : (_isDark ? [_cardBg, _cardBg] : pal.bg);
 
     return FadeSlideIn(
@@ -1045,7 +1046,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 l10n.prayerNaflDuhaSub,
                 '${formatPrayerTime(l10n, duhaStart)} – ${formatPrayerTime(l10n, duhaEnd)}',
                 Icons.wb_sunny_rounded,
-                const Color(0xFFC9A24B),
+                const Color(0xFFD59A2A),
               ),
             ),
             const SizedBox(width: 10),
@@ -1055,7 +1056,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 l10n.prayerNaflQiyamSub,
                 l10n.prayerNaflStartsAt(formatPrayerTime(l10n, lastThirdNight)),
                 Icons.nights_stay_rounded,
-                const Color(0xFF3730A3),
+                const Color(0xFF5F6B52),
               ),
             ),
             const SizedBox(width: 10),
@@ -1065,7 +1066,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 l10n.prayerNaflWitrSub,
                 '${formatPrayerTime(l10n, pt?.isha)} – ${formatPrayerTime(l10n, pt == null ? null : tomorrowFajr(pt, DateTime.now()))}',
                 Icons.bedtime_rounded,
-                const Color(0xFF6B2D7A),
+                const Color(0xFFC65B3C),
               ),
             ),
           ],

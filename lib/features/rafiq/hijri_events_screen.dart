@@ -252,8 +252,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
 
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF100C1E)
-          : const Color(0xFFFBF6EC),
+          ? const Color(0xFF211E1A)
+          : const Color(0xFFFFF7ED),
       appBar: AppBar(title: Text(l10n.hijriTitle)),
       body: Column(
         children: [
@@ -269,7 +269,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF131E3A), Color(0xFF3B2A6E)],
+                      colors: [Color(0xFFB83A18), Color(0xFFF18A3C)],
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
                     ),
@@ -331,7 +331,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             child: TabBar(
               controller: _tabController,
               indicator: BoxDecoration(
-                color: const Color(0xFF4B2A85),
+                color: const Color(0xFFB83A18),
                 borderRadius: BorderRadius.circular(14),
               ),
               indicatorSize: TabBarIndicatorSize.tab,
@@ -397,14 +397,14 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF163A38), Color(0xFF235C58)],
+              colors: [Color(0xFF3E4636), Color(0xFF5F6B52)],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
             ),
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF163A38).withValues(alpha: 0.25),
+                color: const Color(0xFF3E4636).withValues(alpha: 0.25),
                 blurRadius: 16,
                 offset: const Offset(0, 6),
               ),
@@ -539,7 +539,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             color: _cardBg,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: const Color(0xFF4B2A85).withValues(alpha: 0.35),
+              color: const Color(0xFFB83A18).withValues(alpha: 0.35),
               width: 1.3,
             ),
           ),
@@ -548,12 +548,12 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4B2A85).withValues(alpha: 0.12),
+                  color: const Color(0xFFB83A18).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.brightness_3_rounded,
-                  color: const Color(0xFF4B2A85),
+                  color: const Color(0xFFB83A18),
                   size: 22,
                 ),
               ),
@@ -593,7 +593,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4B2A85).withValues(alpha: 0.12),
+                  color: const Color(0xFFB83A18).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -601,7 +601,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       ? l10n.hijriNow
                       : l10n.hijriAfterDays(daysToWhiteDays),
                   style: TextStyle(
-                    color: const Color(0xFF4B2A85),
+                    color: const Color(0xFFB83A18),
                     fontWeight: FontWeight.bold,
                     fontSize: 11.5,
                   ),
@@ -636,11 +636,11 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: isToday
-                  ? const Color(0xFF4B2A85).withValues(alpha: 0.08)
+                  ? const Color(0xFFB83A18).withValues(alpha: 0.08)
                   : _cardBg,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: isToday ? const Color(0xFF4B2A85) : _borderColor,
+                color: isToday ? const Color(0xFFB83A18) : _borderColor,
                 width: isToday ? 1.8 : 1.3,
               ),
             ),
@@ -652,12 +652,12 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     Container(
                       padding: const EdgeInsets.all(9),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF4B2A85).withValues(alpha: 0.12),
+                        color: const Color(0xFFB83A18).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
                         event.icon,
-                        color: const Color(0xFF4B2A85),
+                        color: const Color(0xFFB83A18),
                         size: 20,
                       ),
                     ),
@@ -694,11 +694,11 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       ),
                       decoration: BoxDecoration(
                         color: isToday
-                            ? const Color(0xFF4B2A85)
+                            ? const Color(0xFFB83A18)
                             : (_isDark
-                                  ? const Color(0xFF235C58)
+                                  ? const Color(0xFF5F6B52)
                                         .withValues(alpha: 0.35)
-                                  : const Color(0xFF163A38)
+                                  : const Color(0xFF3E4636)
                                         .withValues(alpha: 0.1)),
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -708,8 +708,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           color: isToday
                               ? Colors.white
                               : (_isDark
-                                    ? const Color(0xFF7FD1C8)
-                                    : const Color(0xFF163A38)),
+                                    ? const Color(0xFFC9D2BC)
+                                    : const Color(0xFF3E4636)),
                           fontWeight: FontWeight.bold,
                           fontSize: 11.5,
                         ),
@@ -827,7 +827,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 tooltip: AppLocalizations.of(context).hijriPrevMonth,
                 icon: Icon(
                   Icons.chevron_right_rounded,
-                  color: const Color(0xFF4B2A85),
+                  color: const Color(0xFFB83A18),
                   textDirection: TextDirection.ltr,
                 ),
                 onPressed: () {
@@ -880,7 +880,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         AppLocalizations.of(context).hijriBackToToday,
                         style: TextStyle(
                           fontSize: 12,
-                          color: const Color(0xFF4B2A85),
+                          color: const Color(0xFFB83A18),
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -891,7 +891,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 tooltip: AppLocalizations.of(context).hijriNextMonth,
                 icon: Icon(
                   Icons.chevron_left_rounded,
-                  color: const Color(0xFF4B2A85),
+                  color: const Color(0xFFB83A18),
                   textDirection: TextDirection.ltr,
                 ),
                 onPressed: () {
@@ -1007,21 +1007,21 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         curve: Curves.easeOut,
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFF4B2A85)
+                              ? const Color(0xFFB83A18)
                               : isToday
-                              ? const Color(0xFF163A38)
+                              ? const Color(0xFF3E4636)
                                     .withValues(alpha: _isDark ? 0.45 : 0.14)
                               : isWhite
-                              ? const Color(0xFF4B2A85).withValues(alpha: 0.1)
+                              ? const Color(0xFFB83A18).withValues(alpha: 0.1)
                               : _innerBg,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isToday
                                 ? (_isDark
-                                      ? const Color(0xFF4CA89F)
-                                      : const Color(0xFF163A38))
+                                      ? const Color(0xFF9AA88C)
+                                      : const Color(0xFF3E4636))
                                 : hasEvent
-                                ? const Color(0xFF4B2A85)
+                                ? const Color(0xFFB83A18)
                                 : Colors.transparent,
                             width: 1.4,
                           ),
@@ -1059,16 +1059,16 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 children: [
                   _LegendDot(
                     color: _isDark
-                        ? const Color(0xFF4CA89F)
-                        : const Color(0xFF163A38),
+                        ? const Color(0xFF9AA88C)
+                        : const Color(0xFF3E4636),
                     label: l10n.ramadanToday,
                   ),
                   _LegendDot(
-                    color: const Color(0xFF4B2A85).withValues(alpha: 0.35),
+                    color: const Color(0xFFB83A18).withValues(alpha: 0.35),
                     label: l10n.hijriLegendWhiteDays,
                   ),
                   _LegendDot(
-                    color: const Color(0xFF4B2A85),
+                    color: const Color(0xFFB83A18),
                     label: l10n.hijriLegendEvent,
                   ),
                 ],
@@ -1104,7 +1104,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   Text(
                     _formatGregorian(l10n, selectedGregorian),
                     style: TextStyle(
-                      color: const Color(0xFF4B2A85),
+                      color: const Color(0xFFB83A18),
                       fontWeight: FontWeight.bold,
                       fontSize: 12.5,
                     ),
@@ -1118,7 +1118,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     margin: const EdgeInsets.only(top: 6),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF4B2A85).withValues(alpha: 0.1),
+                      color: const Color(0xFFB83A18).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
@@ -1128,7 +1128,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           ev.titleFor(l10n),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF4B2A85),
+                            color: const Color(0xFFB83A18),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -1147,7 +1147,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   l10n.hijriSelectedWhiteDay,
                   style: TextStyle(
                     fontSize: 13,
-                    color: const Color(0xFF4B2A85),
+                    color: const Color(0xFFB83A18),
                     fontWeight: FontWeight.bold,
                   ),
                 )
@@ -1363,7 +1363,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF163A38), Color(0xFF235C58)],
+                        colors: [Color(0xFF3E4636), Color(0xFF5F6B52)],
                         begin: Alignment.topRight,
                         end: Alignment.bottomLeft,
                       ),

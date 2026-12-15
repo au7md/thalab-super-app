@@ -330,7 +330,7 @@ class _PrayerJournalScreenState extends State<PrayerJournalScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: const Color(0xFF4B2A85), size: 20),
+              Icon(icon, color: const Color(0xFFB83A18), size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -363,7 +363,7 @@ class _PrayerJournalScreenState extends State<PrayerJournalScreen> {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: current != null
-              ? const Color(0xFF4B2A85).withValues(alpha: 0.55)
+              ? const Color(0xFFB83A18).withValues(alpha: 0.55)
               : (isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder),
         ),
       ),
@@ -372,7 +372,7 @@ class _PrayerJournalScreenState extends State<PrayerJournalScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: const Color(0xFF4B2A85), size: 22),
+              Icon(icon, color: const Color(0xFFB83A18), size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
