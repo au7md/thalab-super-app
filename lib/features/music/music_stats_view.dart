@@ -4,14 +4,13 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../core/design_tokens.dart';
+import '../../core/design/thalab_design.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'listening_stats.dart';
 import 'music_models.dart';
-import 'music_sunny.dart';
 
 /// صف مقطع واحد في الإحصاءات: المقطع وعدّه ووقته وآخر استماعة له.
 class ListeningStatRow {

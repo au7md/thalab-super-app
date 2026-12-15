@@ -439,10 +439,14 @@ extension _Vault2LockPart on _Vault2ScreenState {
     );
   }
 
-  /// فتح الخزنة القديمة كما هي (نسخة احتياطية) من داخل الخزنة الموحّدة.
+  /// فتح نسخة الخزنة القديمة الاحتياطية كما هي، من داخل الخزنة
+  /// الموحّدة المفتوحة فقط. هذا هو المدخل الصريح الوحيد للقديمة:
+  /// أي فتح افتراضي آخر لها يُحوَّل للموحّدة (توحيد الخزنة، Task C).
   Future<void> _openOldVault() async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const SecureNotesVaultScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) => const SecureNotesVaultScreen(legacyBackupAccess: true),
+      ),
     );
     if (mounted) _setState(() {});
   }

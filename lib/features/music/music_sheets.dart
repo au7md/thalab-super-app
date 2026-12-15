@@ -20,7 +20,7 @@ import 'music_models.dart';
 import 'practice_transcript_screens.dart';
 import 'music_stats_view.dart';
 import 'ringtone_maker_screen.dart';
-import 'music_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 RoundedRectangleBorder _sheetShape([double r = 28]) => RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(top: Radius.circular(r)));

@@ -19,7 +19,7 @@ import '../../l10n/app_localizations.dart';
 import 'audio_channel_hub.dart';
 import 'audio_trim_logic.dart';
 import 'ringtone_maker_screen.dart';
-import 'music_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 /// لقطة من حالة التحرير للتراجع (Undo).
 class _EditSnapshot {

@@ -6,7 +6,7 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'long_audio_shelf.dart';
 import 'music_models.dart';
-import 'music_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 /// عرض «رفّ الصوتيات الطويلة» (Mu2): عناصر بموضع استئناف وشريط
 /// تقدّم وسرعة خاصة وعلامات استماع كفصول، واقتراح مقاطع طويلة

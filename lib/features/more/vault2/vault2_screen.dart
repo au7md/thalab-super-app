@@ -27,7 +27,7 @@ import '../../../core/vault2_store.dart';
 import '../../../l10n/app_localizations.dart';
 import '../vault/vault_screen.dart';
 import 'vault2_picker.dart';
-import '../more_sunny.dart';
+import '../../../core/design/thalab_design.dart';
 
 part 'vault2_lock_part.dart';
 part 'vault2_actions_part.dart';

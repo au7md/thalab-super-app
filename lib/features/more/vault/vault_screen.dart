@@ -21,7 +21,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../vault2/vault2_screen.dart';
-import '../more_sunny.dart';
+import '../../../core/design/thalab_design.dart';
 
 // وسوم الملاحظات قيم مخزّنة في البيانات نفسها، فتفضل عربية كقيمة
 // تخزين ولا تُترجم؛ العرض بس هو اللي بيتترجم عبر [_tagLabel].
@@ -42,9 +42,21 @@ const _maxFails = 5;
 /// عدّاد المحاولات الخاطئة ومدة القفل في التخزين الآمن (Keystore) بدل
 /// SharedPreferences العادية. مع ترحيل تلقائي من المكان القديم.
 
-/// خزنة الثعلب: قفل PIN مُجزّأ (مملّح) + حماية من التخمين + بصمة + ملاحظات وحسابات وكبسولات زمن.
+/// الخزنة القديمة (ملاحظات/حسابات/كبسولات برقم 4 أرقام).
+///
+/// توحيد الخزنة (Task C): مدخل واحد فقط هو الخزنة الموحّدة
+/// [Vault2Screen]. أي فتح افتراضي لهذه الشاشة (مسار قديم/رابط عميق)
+/// يُحوَّل فورًا للموحّدة، بلا قراءة أو كتابة أو حذف أو ترحيل لأي
+/// بيانات قديمة — الترحيل يبقى عرضًا صريحًا داخل الموحّدة برقم
+/// القديمة، ونسخة القديمة لا تُحذف إلا بضغطة المستخدم بعد تحقق
+/// النقل (انظر docs/NAVIGATION_MERGES.md).
+///
+/// الاستثناء الوحيد [legacyBackupAccess]: فتح صريح من داخل الخزنة
+/// الموحّدة المفتوحة أصلًا لعرض نسخة القديمة الاحتياطية كما هي،
+/// حتى لا يُقفل باب الوصول لبيانات لم تُرحَّل بعد. لا مدخل آخر يمرّره.
 class SecureNotesVaultScreen extends StatefulWidget {
-  const SecureNotesVaultScreen({super.key});
+  final bool legacyBackupAccess;
+  const SecureNotesVaultScreen({super.key, this.legacyBackupAccess = false});
 
   @override
   State<SecureNotesVaultScreen> createState() => _SecureNotesVaultScreenState();
@@ -88,6 +100,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   @override
   void initState() {
     super.initState();
+    // تحويل للموحّدة: لا تهيئة ولا لمس لبيانات القديمة إطلاقًا.
+    if (!widget.legacyBackupAccess) return;
     WidgetsBinding.instance.addObserver(this);
     ScreenSecure.enabled().then((on) {
       if (on) ScreenSecure.apply(true);
@@ -97,6 +111,10 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
 
   @override
   void dispose() {
+    if (!widget.legacyBackupAccess) {
+      super.dispose();
+      return;
+    }
     WidgetsBinding.instance.removeObserver(this);
     _lockTicker?.cancel();
     _clipTimer?.cancel();
@@ -455,6 +473,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   // ------------------------------------------------------------------ UI
   @override
   Widget build(BuildContext context) {
+    // مدخل قديم افتراضي: تحويل مباشر للخزنة الموحّدة (مدخل واحد).
+    if (!widget.legacyBackupAccess) return const Vault2Screen();
     if (!_ready) {
       return const Scaffold(
         backgroundColor: Colors.transparent,

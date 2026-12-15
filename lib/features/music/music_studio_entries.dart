@@ -17,16 +17,15 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  MusicSunny.orange
-                      .withValues(alpha: _isDark ? 0.20 : 0.10),
+                  MusicSunny.orange.withValues(alpha: _isDark ? 0.20 : 0.10),
                   _cardBg,
                 ],
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
               ),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                  color: MusicSunny.orange.withValues(alpha: 0.30)),
+              border:
+                  Border.all(color: MusicSunny.orange.withValues(alpha: 0.30)),
             ),
             child: Row(
               children: [
@@ -51,7 +50,8 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded, color: MusicSunny.muted(context)),
+                Icon(Icons.chevron_left_rounded,
+                    color: MusicSunny.muted(context)),
               ],
             ),
           ),
@@ -93,8 +93,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  MusicSunny.sageDeep
-                      .withValues(alpha: _isDark ? 0.24 : 0.12),
+                  MusicSunny.sageDeep.withValues(alpha: _isDark ? 0.24 : 0.12),
                   _cardBg,
                 ],
                 begin: Alignment.topRight,
@@ -124,7 +123,8 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded, color: MusicSunny.muted(context)),
+                Icon(Icons.chevron_left_rounded,
+                    color: MusicSunny.muted(context)),
               ],
             ),
           ),
@@ -166,16 +166,15 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  MusicSunny.ember
-                      .withValues(alpha: _isDark ? 0.24 : 0.12),
+                  MusicSunny.ember.withValues(alpha: _isDark ? 0.24 : 0.12),
                   _cardBg,
                 ],
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
               ),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                  color: MusicSunny.ember.withValues(alpha: 0.35)),
+              border:
+                  Border.all(color: MusicSunny.ember.withValues(alpha: 0.35)),
             ),
             child: Row(
               children: [
@@ -197,7 +196,8 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded, color: MusicSunny.muted(context)),
+                Icon(Icons.chevron_left_rounded,
+                    color: MusicSunny.muted(context)),
               ],
             ),
           ),
@@ -222,8 +222,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  MusicSunny.goldDeep
-                      .withValues(alpha: _isDark ? 0.24 : 0.12),
+                  MusicSunny.goldDeep.withValues(alpha: _isDark ? 0.24 : 0.12),
                   _cardBg,
                 ],
                 begin: Alignment.topRight,
@@ -253,7 +252,8 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded, color: MusicSunny.muted(context)),
+                Icon(Icons.chevron_left_rounded,
+                    color: MusicSunny.muted(context)),
               ],
             ),
           ),
@@ -310,7 +310,8 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded, color: MusicSunny.muted(context)),
+                Icon(Icons.chevron_left_rounded,
+                    color: MusicSunny.muted(context)),
               ],
             ),
           ),
@@ -329,6 +330,47 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const PracticeStudioScreen()),
       ),
+    );
+  }
+
+  /// عنوان مجموعة أركان داخل تبويب القوائم (دمج تنقّل Task C):
+  /// «مكتبة الموسيقى» (إحصاء/محطة/رف) و«استوديو الصوت»
+  /// (تدريب/تفريغ/قص/نغمات) — تجميع عرض فقط، الشاشات كما هي.
+  Widget _buildCornerSectionHeader(IconData icon, String title) {
+    return Semantics(
+      header: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(2, 6, 2, 10),
+        child: Row(
+          children: [
+            Icon(icon,
+                size: 18,
+                color: MusicSunny.readable(context, MusicSunny.orange)),
+            const SizedBox(width: 8),
+            Text(title,
+                style:
+                    const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// مدخل «قص وتحرير» داخل استوديو الصوت: القص نفسه يعمل على مقطع
+  /// بعينه (من قائمة المقطع أو تسجيلاته)، فالمدخل يفتح تبويب
+  /// التسجيلات حيث يعيش إجراء القص لكل تسجيل — بلا شاشة قص بلا مقطع.
+  Widget _buildTrimmerEntry() {
+    final l10n = AppLocalizations.of(context);
+    return _buildCornerEntry(
+      icon: Icons.content_cut_rounded,
+      title: l10n.trimmerTitle,
+      subtitle: l10n.musicRecorderSub,
+      color: MusicSunny.ember,
+      onTap: () => _refresh(() {
+        _tab = 4;
+        _smart = null;
+        _playlist = null;
+      }),
     );
   }
 

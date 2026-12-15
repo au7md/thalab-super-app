@@ -11,7 +11,7 @@ import '../../../core/motion.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
-import '../more_sunny.dart';
+import '../../../core/design/thalab_design.dart';
 
 /// حقل إدخال موحّد لكل الأدوات.
 InputDecoration toolInput(

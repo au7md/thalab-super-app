@@ -10,7 +10,7 @@ import 'package:photo_manager/photo_manager.dart';
 import 'package:qr/qr.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../../core/design_tokens.dart';
+import '../../../core/design/thalab_design.dart';
 import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
 import '../../../core/ui_kit.dart';
@@ -18,7 +18,6 @@ import '../../../l10n/app_localizations.dart';
 import '../../media/media_events.dart';
 import 'qr_payload.dart';
 import 'tool_kit.dart';
-import '../more_sunny.dart';
 
 /// ألوان رمز آمنة للمسح: كلها غامقة جدًا على الخلفية البيضاء الثابتة
 /// (تباين عالٍ)، فلا يستطيع المستخدم صنع رمز جميل لا يُقرأ.
