@@ -7,14 +7,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_data.dart';
 import '../../core/adhkar_progress.dart';
-import '../../core/dua_journal.dart';
 import '../../core/design/thalab_design.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
-import 'dua_journal_screen.dart';
 
 /// قارئ الذكر: الذكر الحالي ذهبي، والمقروء بيطلع فوق بشكل متحرك، والتالي بيحل مكانه.
 class AdhkarReaderScreen extends StatefulWidget {
@@ -189,25 +187,6 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 130),
               children: [
                 _progressHeader(total),
-                if (widget.categoryKey == 'hisn') ...[
-                  const SizedBox(height: 10),
-                  Semantics(
-                    container: true,
-                    label: AppLocalizations.of(context).adhkarHisnAttribution,
-                    child: Text(
-                      AppLocalizations.of(context).adhkarHisnAttribution,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ),
-                ],
                 const SizedBox(height: 14),
                 // الذكر الحالي دايمًا في أول الشاشة، ويتبدّل بحركة لما يتقري
                 if (finished)
@@ -505,26 +484,6 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                     size: 19, color: _ink.withValues(alpha: 0.7)),
                 onPressed: () => _copyItem(item),
               ),
-              // «دفتر دعائي» (R5): الربط للذكر الموثّق المصدر فقط،
-              // وبوصفه وإسناده — نص الذكر لا يُنسخ إلى الدفتر.
-              if (item.hasVerifiedSource)
-                IconButton(
-                  tooltip: l10n.duaAdhkarAction,
-                  icon: Icon(Icons.menu_book_rounded,
-                      size: 19, color: _ink.withValues(alpha: 0.7)),
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => DuaJournalScreen(
-                          initialLink: DuaLink.adhkar(
-                            adhkarReference: item.reference,
-                            adhkarSource: item.source,
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
             ],
           ),
         ],

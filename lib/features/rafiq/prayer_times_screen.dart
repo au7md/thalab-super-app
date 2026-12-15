@@ -24,7 +24,6 @@ import '../../core/theme.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
-import 'prayer_journal_screen.dart';
 import 'prayer_location_sheet.dart';
 import 'prayer_times_ui.dart';
 
@@ -323,9 +322,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     if (nextPrayer == Prayer.none && pt != null) {
       nextTime = tomorrowFajr(pt, DateTime.now());
     }
-    final remaining = nextTime != null
-        ? nextTime.difference(DateTime.now())
-        : Duration.zero;
+    final remaining =
+        nextTime != null ? nextTime.difference(DateTime.now()) : Duration.zero;
     final todayH = HijriCalendar.fromDate(
       DateTime.now().add(Duration(days: _hijriOffset)),
     );
@@ -342,17 +340,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       appBar: AppBar(
         title: Text(l10n.prayerTimesTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.prayerJournalOpenTooltip,
-            icon: Icon(
-              Icons.fact_check_rounded,
-              color: const Color(0xFFB83A18),
-            ),
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const PrayerJournalScreen()),
-            ),
-          ),
           IconButton(
             tooltip: l10n.prayerNotificationsHubTooltip,
             icon: Icon(
@@ -783,12 +770,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   String _windowEndLabel(AppLocalizations l10n, String key) => switch (key) {
-    'fajr' => l10n.prayerWindowUntilSunrise,
-    'dhuhr' => l10n.prayerWindowUntil(l10n.prayerAsr),
-    'asr' => l10n.prayerWindowUntil(l10n.prayerMaghrib),
-    'maghrib' => l10n.prayerWindowUntil(l10n.prayerIsha),
-    _ => l10n.prayerWindowUntil(l10n.prayerFajr),
-  };
+        'fajr' => l10n.prayerWindowUntilSunrise,
+        'dhuhr' => l10n.prayerWindowUntil(l10n.prayerAsr),
+        'asr' => l10n.prayerWindowUntil(l10n.prayerMaghrib),
+        'maghrib' => l10n.prayerWindowUntil(l10n.prayerIsha),
+        _ => l10n.prayerWindowUntil(l10n.prayerFajr),
+      };
 
   DateTime? _windowEnd(String key, PrayerTimes? pt) {
     if (pt == null) return null;
@@ -807,20 +794,20 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   }
 
   List<String> _sunnahChips(AppLocalizations l10n, String key) => switch (key) {
-    'fajr' => [l10n.prayerSunnahBefore2],
-    'dhuhr' => [l10n.prayerSunnahBefore4, l10n.prayerSunnahAfter2],
-    'asr' => [l10n.prayerSunnahNoneAsr],
-    'maghrib' => [l10n.prayerSunnahAfter2],
-    _ => [l10n.prayerSunnahAfter2],
-  };
+        'fajr' => [l10n.prayerSunnahBefore2],
+        'dhuhr' => [l10n.prayerSunnahBefore4, l10n.prayerSunnahAfter2],
+        'asr' => [l10n.prayerSunnahNoneAsr],
+        'maghrib' => [l10n.prayerSunnahAfter2],
+        _ => [l10n.prayerSunnahAfter2],
+      };
 
   String _prayerDescription(AppLocalizations l10n, String key) => switch (key) {
-    'fajr' => l10n.prayerDescFajr,
-    'dhuhr' => l10n.prayerDescDhuhr,
-    'asr' => l10n.prayerDescAsr,
-    'maghrib' => l10n.prayerDescMaghrib,
-    _ => l10n.prayerDescIsha,
-  };
+        'fajr' => l10n.prayerDescFajr,
+        'dhuhr' => l10n.prayerDescDhuhr,
+        'asr' => l10n.prayerDescAsr,
+        'maghrib' => l10n.prayerDescMaghrib,
+        _ => l10n.prayerDescIsha,
+      };
 
   Widget _pill(String text, Color accent, bool onDark, {IconData? icon}) {
     return Container(
@@ -829,8 +816,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         color: onDark
             ? Colors.white.withValues(alpha: 0.2)
             : (_isDark
-                  ? Colors.white.withValues(alpha: 0.10)
-                  : Colors.white.withValues(alpha: 0.7)),
+                ? Colors.white.withValues(alpha: 0.10)
+                : Colors.white.withValues(alpha: 0.7)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -866,9 +853,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final pal = _prayerPalette(d.key);
     final fg = isNext ? Colors.white : _textColor;
     final accent = isNext ? Colors.white : pal.accent;
-    final muted = isNext
-        ? Colors.white.withValues(alpha: 0.8)
-        : thalabMuted(context);
+    final muted =
+        isNext ? Colors.white.withValues(alpha: 0.8) : thalabMuted(context);
     final end = _windowEnd(d.key, pt);
     final endText = end == null ? '' : ' ${formatPrayerTime(l10n, end)}';
     final List<Color> bgColors = isNext

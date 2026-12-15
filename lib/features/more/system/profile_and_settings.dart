@@ -3,7 +3,6 @@
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../../core/fox_mascot.dart';
 import '../../../core/haptics.dart';
 import '../../../core/thalab_hub_service.dart';
@@ -82,7 +81,7 @@ FoxAvatarOption getAvatarOption(String id) {
 }
 
 // =========================================================================
-// 1. شاشة الملف الشخصي المتكاملة (الهوية، المستوى، الأوسمة، الحفظ الذكي)
+// 1. شاشة الملف الشخصي (الهوية والتخصيص فقط)
 // =========================================================================
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
@@ -95,12 +94,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   AppLocalizations get l10n => AppLocalizations.of(context);
   final _hub = ThalabHubService.instance;
   final TextEditingController _nameCtrl = TextEditingController();
-  final TextEditingController _bioCtrl = TextEditingController();
   final FocusNode _nameFocus = FocusNode();
   final ScrollController _scroll = ScrollController();
   final GlobalKey _sectionName = GlobalKey();
-  final GlobalKey _sectionIndicators = GlobalKey();
-  final GlobalKey _sectionBadges = GlobalKey();
   final GlobalKey _sectionCustomize = GlobalKey();
 
   UserGender _gender = UserGender.male;
@@ -115,7 +111,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       if (mounted) {
         setState(() {
           _nameCtrl.text = _hub.userName;
-          _bioCtrl.text = _hub.userBio;
           _gender = _hub.userGender;
           _avatarId = _hub.userAvatarId;
           _focusGoalMin = _hub.dailyFocusGoalMinutes;
@@ -128,7 +123,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   @override
   void dispose() {
     _nameCtrl.dispose();
-    _bioCtrl.dispose();
     _nameFocus.dispose();
     _scroll.dispose();
     super.dispose();
@@ -139,7 +133,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final ctx = key.currentContext;
     if (ctx == null) return;
     Scrollable.ensureVisible(ctx,
-        duration: ThalabMotion.effective(context, const Duration(milliseconds: 380)),
+        duration:
+            ThalabMotion.effective(context, const Duration(milliseconds: 380)),
         curve: Curves.easeOutCubic,
         alignment: 0.02);
   }
@@ -165,7 +160,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       name: _nameCtrl.text,
       gender: _gender,
       avatarId: _avatarId,
-      bio: _bioCtrl.text,
       faculty: _hub.userFaculty,
       focusGoalMin: _focusGoalMin,
     );
@@ -190,25 +184,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     }
   }
 
-  void _shareAchievementCard() {
-    Haptics.lightImpact();
-    final khatmahPct = ((_hub.khatmahRead / 604) * 100).clamp(0, 100).round();
-    final summary = l10n.profileShareCard(
-      _hub.userName,
-      _hub.userRankTitle,
-      _hub.userLevel,
-      _hub.totalXp,
-      _hub.streakDays,
-      _hub.totalFocusMinutes,
-      _hub.pomodoroCount,
-      _hub.khatmahRead,
-      khatmahPct,
-      _hub.unlockedBadgesCount,
-      _hub.badgesList.length,
-    );
-    Share.share(summary, subject: l10n.profileShareSubject);
-  }
-
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
@@ -218,10 +193,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       animation: _hub,
       builder: (context, _) {
         final avatar = getAvatarOption(_avatarId);
-        final khatmahPct = (_hub.khatmahRead / 604).clamp(0.0, 1.0);
-        final habitsPct = _hub.habitsProgress;
-        final focusTodayPct =
-            (_hub.focusTodayMinutes / _focusGoalMin).clamp(0.0, 1.0);
 
         return Scaffold(
           backgroundColor: Colors.transparent,
@@ -232,11 +203,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 tooltip: l10n.profileEditTooltip,
                 icon: Icon(Icons.edit_rounded, color: primary),
                 onPressed: _focusName,
-              ),
-              IconButton(
-                tooltip: l10n.profileShareCardTooltip,
-                icon: Icon(Icons.ios_share_rounded, color: primary),
-                onPressed: _shareAchievementCard,
               ),
             ],
           ),
@@ -282,7 +248,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     shape: BoxShape.circle,
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.15),
+                                        color: Colors.black
+                                            .withValues(alpha: 0.15),
                                         blurRadius: 6,
                                       ),
                                     ],
@@ -313,99 +280,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                           ),
                                         ),
                                       ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 9, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: Colors.black.withValues(alpha: 0.22),
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            const Text('🔥',
-                                                style: TextStyle(fontSize: 12)),
-                                            const SizedBox(width: 3),
-                                            Text(
-                                              l10n.profileStreakDays(_hub.streakDays),
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.w800,
-                                                fontSize: 11,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
                                     ],
                                   ),
-                                  const SizedBox(height: 4),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 3),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.2),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      l10n.profileLevelRank(_hub.userLevel, _hub.userRankTitle),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    _bioCtrl.text.trim().isEmpty
-                                        ? l10n.profileNoMotto
-                                        : _bioCtrl.text.trim(),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        color: Colors.white70, fontSize: 11.5),
-                                  ),
                                 ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        // شريط الخبرة XP
-                        Column(
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Flexible(child: Text(
-                                  l10n.profileXpPoints(_hub.totalXp),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.bold),
-                                )),
-                                const SizedBox(width: 8),
-                                Flexible(child: Text(
-                                  l10n.profileXpToNext(_hub.xpToNextLevel, _hub.userLevel + 1),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      color: Colors.white70, fontSize: 11),
-                                )),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: LinearProgressIndicator(
-                                value: _hub.levelProgress,
-                                minHeight: 7,
-                                backgroundColor: Colors.black.withValues(alpha: 0.2),
-                                color: Colors.white,
                               ),
                             ),
                           ],
@@ -440,7 +317,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             hintText: l10n.profileNameHint,
                             prefixIcon: const Icon(Icons.person_rounded),
                             filled: true,
-                            fillColor: Theme.of(context).scaffoldBackgroundColor,
+                            fillColor:
+                                Theme.of(context).scaffoldBackgroundColor,
                             border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16)),
                           ),
@@ -455,196 +333,27 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       children: [
-                        _shortcutChip(Icons.insights_rounded, l10n.profileShortcutIndicators,
-                            () => _goTo(_sectionIndicators)),
-                        _shortcutChip(Icons.emoji_events_rounded, l10n.profileShortcutBadges,
-                            () => _goTo(_sectionBadges)),
-                        _shortcutChip(Icons.tune_rounded, l10n.profileShortcutCustomize,
+                        _shortcutChip(
+                            Icons.tune_rounded,
+                            l10n.profileShortcutCustomize,
                             () => _goTo(_sectionCustomize)),
-                        _shortcutChip(Icons.ios_share_rounded, l10n.profileShareCardAction,
-                            _shareAchievementCard),
                       ],
                     ),
                   ),
                   const SizedBox(height: 18),
 
-                  KeyedSubtree(key: _sectionIndicators, child: Column(children: [
-                  // 3. لوحة الإنجازات التفاعلية بحلقات التقدم (Circular Rings)
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: Theme.of(context).dividerColor),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(child: Text(l10n.profileLiveIndicators,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w900, fontSize: 15))),
-                            TextButton.icon(
-                              onPressed: _shareAchievementCard,
-                              icon: Icon(Icons.share_rounded,
-                                  size: 16, color: primary),
-                              label: Text(l10n.profileShareCardAction,
-                                  style: TextStyle(
-                                      color: primary,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold)),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _circularMetric(
-                              label: l10n.profileKhatmahLabel,
-                              valueText: '${_hub.khatmahRead}/604',
-                              progress: khatmahPct,
-                              color: MoreSunny.sageDeep,
-                            ),
-                            _circularMetric(
-                              label: l10n.profileHabitsLabel,
-                              valueText:
-                                  '${_hub.completedHabitsCount}/${_hub.habits.length}',
-                              progress: habitsPct,
-                              color: primary,
-                            ),
-                            _circularMetric(
-                              label: l10n.profileFocusToday,
-                              valueText: l10n.profileFocusTodayValue(_hub.focusTodayMinutes, _focusGoalMin),
-                              progress: focusTodayPct,
-                              color: MoreSunny.clay,
-                            ),
-                          ],
-                        ),
-                        const Divider(height: 24),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(child: Text(l10n.profileFocusSessionsDone,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: thalabMuted(context)))),
-                            Text(l10n.profileSessionsCount(_hub.pomodoroCount),
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: primary)),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Flexible(child: Text(l10n.profileBadgesOpen,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: thalabMuted(context)))),
-                            Text(
-                                l10n.profileBadgesCount(_hub.unlockedBadgesCount, _hub.badgesList.length),
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: primary)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  ])),
-                  KeyedSubtree(key: _sectionBadges, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  // 4. خزانة الأوسمة والشارات (Trophy Showcase)
-                  Text(
-                      l10n.profileYourBadges(_hub.unlockedBadgesCount, _hub.badgesList.length),
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w800, fontSize: 14.5)),
-                  const SizedBox(height: 10),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 10,
-                      crossAxisSpacing: 10,
-                      mainAxisExtent: 104 * MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.6),
-                    ),
-                    itemCount: _hub.badgesList.length,
-                    itemBuilder: (ctx, i) {
-                      final b = _hub.badgesList[i];
-                      final unlocked = b['unlocked'] == true;
-                      return GestureDetector(
-                        onTap: () {
-                          Haptics.selectionClick();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                l10n.profileBadgeSemantics(b['icon'], b['title'], b['desc'], unlocked ? l10n.profileBadgeUnlockedState : l10n.profileBadgeLockedState),
-                              ),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: unlocked
-                                ? primary.withValues(alpha: 0.1)
-                                : Theme.of(context).cardColor,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(
-                              color: unlocked
-                                  ? primary.withValues(alpha: 0.5)
-                                  : Theme.of(context).dividerColor,
-                            ),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Opacity(
-                                opacity: unlocked ? 1.0 : 0.35,
-                                child: Text(b['icon'],
-                                    style: const TextStyle(fontSize: 28)),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                b['title'],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                  color: unlocked
-                                      ? Theme.of(context).colorScheme.onSurface
-                                      : thalabMuted(context),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                unlocked ? l10n.profileBadgeUnlocked : l10n.profileBadgeLocked,
-                                style: TextStyle(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.bold,
-                                  color:
-                                      unlocked ? primary : thalabMuted(context),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  ])),
                   const SizedBox(height: 20),
                   Container(
                     key: _sectionCustomize,
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(24), border: Border.all(color: Theme.of(context).dividerColor)),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    decoration: BoxDecoration(
+                        color: Theme.of(context).cardColor,
+                        borderRadius: BorderRadius.circular(24),
+                        border:
+                            Border.all(color: Theme.of(context).dividerColor)),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           // (تعديل) اختيار شخصية الأفاتار التفاعلية
                           Text(l10n.profileChooseAvatar,
                               style: TextStyle(
@@ -667,7 +376,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     _markDirty();
                                   },
                                   child: AnimatedContainer(
-                                    duration: ThalabMotion.effective(context, const Duration(milliseconds: 220)),
+                                    duration: ThalabMotion.effective(context,
+                                        const Duration(milliseconds: 220)),
                                     width: 92,
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
@@ -712,7 +422,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               },
                             ),
                           ),
-                      const SizedBox(height: 14),
+                          const SizedBox(height: 14),
                           // (تعديل) تخصيص البيانات الشخصية والأهداف
                           Container(
                             padding: const EdgeInsets.all(18),
@@ -725,26 +435,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(l10n.profileMottoAndGoal,
+                                Text(l10n.profileGoalTitle,
                                     style: TextStyle(
                                         fontWeight: FontWeight.w900,
                                         fontSize: 15)),
                                 const SizedBox(height: 14),
-                                TextField(
-                                  controller: _bioCtrl,
-                                  onChanged: (_) => _markDirty(),
-                                  decoration: InputDecoration(
-                                    labelText: l10n.profileMottoLabel,
-                                    prefixIcon:
-                                        const Icon(Icons.format_quote_rounded),
-                                    filled: true,
-                                    fillColor: Theme.of(context)
-                                        .scaffoldBackgroundColor,
-                                    border: OutlineInputBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(16)),
-                                  ),
-                                ),
                                 const SizedBox(height: 16),
                                 Text(l10n.profileGender,
                                     style:
@@ -754,7 +449,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   children: [
                                     Expanded(
                                       child: ChoiceChip(
-                                        label: Center(child: Text(l10n.profileMale)),
+                                        label: Center(
+                                            child: Text(l10n.profileMale)),
                                         selected: _gender == UserGender.male,
                                         selectedColor: primary,
                                         labelStyle: TextStyle(
@@ -766,7 +462,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                           fontWeight: FontWeight.bold,
                                         ),
                                         onSelected: (_) {
-                                          setState(() => _gender = UserGender.male);
+                                          setState(
+                                              () => _gender = UserGender.male);
                                           _markDirty();
                                         },
                                       ),
@@ -774,8 +471,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: ChoiceChip(
-                                        label:
-                                            Center(child: Text(l10n.profileFemale)),
+                                        label: Center(
+                                            child: Text(l10n.profileFemale)),
                                         selected: _gender == UserGender.female,
                                         selectedColor: primary,
                                         labelStyle: TextStyle(
@@ -787,7 +484,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                           fontWeight: FontWeight.bold,
                                         ),
                                         onSelected: (_) {
-                                          setState(() => _gender = UserGender.female);
+                                          setState(() =>
+                                              _gender = UserGender.female);
                                           _markDirty();
                                         },
                                       ),
@@ -802,7 +500,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     Text(l10n.profileFocusGoal,
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold)),
-                                    Text(l10n.profileFocusGoalMinutes(_focusGoalMin),
+                                    Text(
+                                        l10n.profileFocusGoalMinutes(
+                                            _focusGoalMin),
                                         style: TextStyle(
                                             color: primary,
                                             fontWeight: FontWeight.w900)),
@@ -822,14 +522,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               ],
                             ),
                           ),
-                    ]),
+                        ]),
                   ),
                 ],
               ),
 
               // زر حفظ عائم يظهر بانسيابية عند تعديل أي بيان
               AnimatedPositioned(
-                duration: ThalabMotion.effective(context, const Duration(milliseconds: 300)),
+                duration: ThalabMotion.effective(
+                    context, const Duration(milliseconds: 300)),
                 curve: Curves.easeOutCubic,
                 left: 18,
                 right: 18,
@@ -870,51 +571,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           onTap();
         },
       ),
-    );
-  }
-
-  Widget _circularMetric({
-    required String label,
-    required String valueText,
-    required double progress,
-    required Color color,
-  }) {
-    return Column(
-      children: [
-        SizedBox(
-          width: 72,
-          height: 72,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              SizedBox(
-                width: 66,
-                height: 66,
-                child: CircularProgressIndicator(
-                  value: progress,
-                  strokeWidth: 7,
-                  backgroundColor: color.withValues(alpha: 0.14),
-                  color: color,
-                ),
-              ),
-              Text(
-                '${(progress * 100).round()}%',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13,
-                  color: color,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(label,
-            style:
-                const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
-        Text(valueText,
-            style: TextStyle(fontSize: 11, color: thalabMuted(context))),
-      ],
     );
   }
 }

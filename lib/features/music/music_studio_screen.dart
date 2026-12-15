@@ -44,7 +44,7 @@ class MusicStudioScreen extends StatefulWidget {
   final int initialTabIndex;
 
   /// عرض فرعي داخل تبويب القوائم عند الفتح (مثل 'radio' لمحطة
-  /// مكتبتي من البحث الشامل/المزيد)؛ null = قائمة القوائم نفسها.
+  /// مكتبتي من المزيد)؛ null = قائمة القوائم نفسها.
   final String? initialSmart;
   const MusicStudioScreen(
       {super.key, this.initialTabIndex = 0, this.initialSmart});
@@ -55,7 +55,6 @@ class MusicStudioScreen extends StatefulWidget {
 
 class _MusicStudioScreenState extends State<MusicStudioScreen>
     with WidgetsBindingObserver {
-
   /// غلاف حول setState عشان أجزاء الملف (extension) تقدر تنادي إعادة البناء.
   void _refresh(VoidCallback fn) => setState(fn);
   final MusicController c = MusicController.instance;
@@ -82,8 +81,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
   AppLocalizations get l10n => AppLocalizations.of(context);
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _border =>
-      _isDark ? MusicSunny.borderDark : MusicSunny.borderLight;
+  Color get _border => _isDark ? MusicSunny.borderDark : MusicSunny.borderLight;
 
   @override
   void initState() {
@@ -230,4 +228,3 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
 // =====================================================================
 // عناصر مساعدة
 // =====================================================================
-

@@ -10,10 +10,6 @@
   "commonClose": "إغلاق",
   "commonBack": "رجوع",
   "commonSearch": "بحث",
-  "globalSearchTooltip": "بحث شامل في التطبيق",
-  "@globalSearchTooltip": {
-    "description": "تلميح وتسمية قارئ شاشة لزر مدخل البحث الشامل (رفيق والمزيد)"
-  },
   "commonSettings": "الإعدادات",
   "genderMale": "ذكر",
   "@genderMale": {
@@ -112,8 +108,6 @@
   "settingsMuezzinSub": "اختيار المؤذن ومستوى الصوت واستيراد صوتك — في مركز الإشعارات",
   "settingsReminderTimesTitle": "أوقات تذكير الأذكار والورد",
   "settingsReminderTimesSub": "أذكار الصباح والمساء والنوم والورد اليومي — في مركز الإشعارات",
-  "settingsPrayerLocationTitle": "موقع مواقيت الصلاة",
-  "settingsPrayerLocationSub": "المحافظة أو الموقع المباشر — في شاشة مواقيت الصلاة",
   "settingsHijriOffsetTitle": "فرق الهلال (التقويم الهجري)",
   "settingsHijriOffsetSub": "تقديم أو تأخير التاريخ الهجري حتى يومين — في شاشة المناسبات",
   "settingsDataPrivacyGroup": "البيانات والخصوصية",
@@ -664,33 +658,6 @@
       }
     }
   },
-  "ramadanWirdTitle": "ورد اليوم من الختمة",
-  "ramadanWirdRange": "من صفحة {start} إلى صفحة {end}  •  {pages} صفحة",
-  "@ramadanWirdRange": {
-    "placeholders": {
-      "start": {
-        "type": "int"
-      },
-      "end": {
-        "type": "int"
-      },
-      "pages": {
-        "type": "int"
-      }
-    }
-  },
-  "ramadanWirdStart": "ابدأ ورد اليوم",
-  "ramadanWirdProgressSemantics": "تقدّم الختمة: اليوم {day} من {total}",
-  "@ramadanWirdProgressSemantics": {
-    "placeholders": {
-      "day": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "ramadanTrackerTitle": "عبادات اليوم",
   "ramadanFast": "الصيام",
   "ramadanQiyam": "القيام",
@@ -765,152 +732,6 @@
     }
   },
   "ramadanCardUntilStart": "على بداية رمضان",
-  "khatmaShortcut": "الورد",
-  "khatmaTitle": "ختمة القرآن",
-  "khatmaSubtitle": "وردك اليومي وخطة إتمام المصحف",
-  "khatmaOfKhatma": "من الختمة",
-  "khatmaCompleted": "ختمة مكتملة",
-  "khatmaPagesDone": "صفحة منجزة",
-  "khatmaPagesRemaining": "صفحة متبقية",
-  "khatmaDaysLeft": "يوم متبقٍ",
-  "khatmaStreak": "سلسلة أيام",
-  "khatmaTodayTitle": "ورد اليوم",
-  "khatmaTodayProgress": "{done} من {target} صفحة اليوم",
-  "@khatmaTodayProgress": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "target": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaTodayRemaining": "تبقّى {count} صفحة من ورد اليوم",
-  "@khatmaTodayRemaining": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaTodayComplete": "أتممت ورد اليوم",
-  "khatmaWirdRange": "من صفحة {start} إلى {end}",
-  "@khatmaWirdRange": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaStartWird": "ابدأ ورد اليوم (ص {page})",
-  "@khatmaStartWird": {
-    "placeholders": {
-      "page": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaFinishedButton": "ختمت القرآن، بارك الله فيك",
-  "khatmaPlanTitle": "خطة الختمة",
-  "khatmaModeByDays": "بالمدة",
-  "khatmaModeByPages": "بصفحات يومية",
-  "khatmaDaysChip": "{days} يوم",
-  "@khatmaDaysChip": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaPagesChip": "{pages} ص/يوم",
-  "@khatmaPagesChip": {
-    "placeholders": {
-      "pages": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaPagesPerDayValue": "{pages} صفحة يوميًا",
-  "@khatmaPagesPerDayValue": {
-    "placeholders": {
-      "pages": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaTotalDaysValue": "ختمة كاملة في {days} يومًا",
-  "@khatmaTotalDaysValue": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaPaceAhead": "متقدم على الخطة بـ{pages} صفحة",
-  "@khatmaPaceAhead": {
-    "placeholders": {
-      "pages": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaPaceOnTrack": "على إيقاع الخطة",
-  "khatmaPaceBehind": "متأخر عن الخطة بـ{pages} صفحة",
-  "@khatmaPaceBehind": {
-    "placeholders": {
-      "pages": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaPaceNotStarted": "اختر هدفًا لبدء تتبّع الإيقاع وتاريخ الإتمام",
-  "khatmaExpectedFinish": "الإتمام المتوقع: {date}",
-  "@khatmaExpectedFinish": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaPlannedFinish": "حسب الخطة: {date}",
-  "@khatmaPlannedFinish": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaWeekTitle": "آخر 7 أيام",
-  "khatmaWeekDaySemantics": "{date}: {pages} صفحة",
-  "@khatmaWeekDaySemantics": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "pages": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaProgressSemantics": "أنجزت {done} من 604 صفحة، {percent}٪ من الختمة",
-  "@khatmaProgressSemantics": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "khatmaReset": "تصفير",
-  "khatmaResetTitle": "تصفير الختمة؟",
-  "khatmaResetBody": "ستُمسح علامات الإتمام لكل الصفحات وسجل الأيام، ولا يمكن التراجع عن ذلك.",
-  "khatmaSourceNote": "الورد محسوب على ترقيم المصحف المدني (604 صفحات) المعتمد في قارئ المصحف داخل التطبيق.",
   "galleryGroupByDay": "تجميع حسب اليوم",
   "galleryGroupByMonth": "تجميع حسب الشهر",
   "galleryGroupNone": "بدون تجميع",
@@ -1007,7 +828,6 @@
   "rafiqHomePhaseAfternoon": "عصرك طيّب ومبارك 🍂",
   "rafiqHomePhaseEvening": "مساؤك طمأنينة 🌇",
   "rafiqHomePhaseNight": "ليلتك سكينة 🌙",
-  "rafiqHomeNotifications": "الإشعارات والأذان",
   "rafiqHomeEnableNotificationsSnack": "فعّل الإشعارات من إعدادات الهاتف حتى يصلك الأذان في وقته",
   "rafiqHomeNextPrayer": "الصلاة القادمة: {name}",
   "@rafiqHomeNextPrayer": {
@@ -1037,7 +857,6 @@
   "rafiqHomeAm": "ص",
   "rafiqHomePm": "م",
   "rafiqHomeQuickAccess": "وصول سريع",
-  "rafiqHomeJourney": "رحلتك مع رفيق",
   "rafiqHomeTileMushaf": "المصحف",
   "rafiqHomeOfPages": "من {total} صفحة",
   "@rafiqHomeOfPages": {
@@ -1062,9 +881,6 @@
   "rafiqHomeDirSW": "جنوب غرب",
   "rafiqHomeDirW": "غرب",
   "rafiqHomeDirNW": "شمال غرب",
-  "rafiqHomeTileHisn": "مختارات من حصن المسلم",
-  "rafiqHomeHisnValue": "مختارات",
-  "rafiqHomeHisnSubtitle": "أبواب يومية مختارة",
   "rafiqHomeTileCalendar": "التقويم",
   "rafiqHomeHijriDate": "{day} {month} {year} هـ",
   "@rafiqHomeHijriDate": {
@@ -1080,48 +896,6 @@
       }
     }
   },
-  "rafiqHomeTileMyVerses": "آياتي",
-  "rafiqHomeMyVersesSubtitle": "محفوظة ومظللة وملاحظاتك",
-  "rafiqHomeMyKhatma": "ختمتي",
-  "rafiqHomeKhatmaRead": "قرأت {read} من {total} صفحة",
-  "@rafiqHomeKhatmaRead": {
-    "placeholders": {
-      "read": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "rafiqHomeKhatmaStart": "ابدأ ختمتك اليوم",
-  "rafiqHomeVerseOfDay": "آية اليوم",
-  "rafiqHomeShareVerse": "مشاركة الآية",
-  "rafiqHomeSurahChip": "سورة {name}",
-  "@rafiqHomeSurahChip": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "rafiqHomeVerseChip": "آية {verse}",
-  "@rafiqHomeVerseChip": {
-    "placeholders": {
-      "verse": {
-        "type": "int"
-      }
-    }
-  },
-  "rafiqHomePageChip": "صفحة {page}",
-  "@rafiqHomePageChip": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "rafiqHomeAdhkarNotStartedYet": "لم تبدأ بعد",
   "galleryViewerShare": "مشاركة",
   "galleryViewerShareOriginal": "مشاركة الأصل",
   "galleryViewerShareOriginalSub": "الملف كما هو، وقد يحتوي بيانات الموقع والجهاز وتاريخ الالتقاط",
@@ -1662,7 +1436,7 @@
     }
   },
   "notifLocationDefault": "القاهرة (افتراضي — لم يُحفظ موقع بعد)",
-  "notifLocationTravelNote": "بعد السفر حدّث موقعك من شاشة مواقيت الصلاة حتى تتعدّل المواقيت والأذان على مكانك الجديد.",
+  "notifLocationUpdateNote": "حدّث موقعك من بطاقة عدّاد الصلاة في رفيق حتى تتعدّل المواقيت والأذان على مكانك الجديد.",
   "notifStatusRefresh": "تحديث الحالة",
   "notifVolumeSection": "صوت الأذان",
   "notifVolumeLabel": "مستوى صوت المؤذن",
@@ -1905,86 +1679,6 @@
   "notifTestAdhanHint": "أغلق الشاشة، والأذان التجريبي بعد 5 ثوانٍ",
   "notifResyncButton": "إعادة جدولة كل التنبيهات",
   "notifResyncDone": "تمت إعادة جدولة كل التنبيهات",
-  "verseCardSubtitle": "احفظها أو ظلّلها أو صمّم بطاقتها وشاركها",
-  "verseCardColors": "الألوان",
-  "verseCardLayout": "التخطيط",
-  "verseCardLayoutCalm": "هادئ",
-  "verseCardLayoutOrnate": "مزخرف",
-  "verseCardLayoutArch": "قوس",
-  "verseCardBackground": "الخلفية",
-  "verseCardBgGradient": "تدرّج",
-  "verseCardBgSolid": "سادة",
-  "verseCardBgDots": "نقاط",
-  "verseCardBgArches": "أقواس",
-  "verseCardRatio": "الأبعاد",
-  "verseCardRatioAuto": "تلقائي",
-  "verseCardRatioSquare": "مربع",
-  "verseCardRatioStory": "قصة",
-  "verseCardFontSize": "حجم الخط",
-  "verseCardFontDecrease": "تصغير الخط",
-  "verseCardFontIncrease": "تكبير الخط",
-  "verseCardFontReset": "إعادة حجم الخط الافتراضي",
-  "verseCardAlign": "محاذاة الآية",
-  "verseCardAlignCenter": "وسط",
-  "verseCardAlignStart": "يمين",
-  "verseCardAlignJustify": "ضبط",
-  "verseCardShowRef": "اسم السورة ورقم الآية",
-  "verseCardShowApp": "الشعار واسم التطبيق",
-  "verseCardShowSource": "سطر مصدر النص",
-  "verseCardSourceLine": "نص الآية عبر حزمة quran 1.3.3 — مصدرها الأصلي غير موثّق",
-  "verseCardReference": "سورة {surah}  •  آية {verse}",
-  "@verseCardReference": {
-    "placeholders": {
-      "surah": {
-        "type": "String"
-      },
-      "verse": {
-        "type": "String"
-      }
-    }
-  },
-  "verseCardBrand": "تطبيق الثعلب",
-  "verseCardBrandShort": "الثعلب",
-  "verseCardThemePaper": "ورقي",
-  "verseCardThemeSand": "رملي",
-  "verseCardThemeSky": "سماوي",
-  "verseCardThemeBerry": "توتي",
-  "verseCardThemeEmerald": "زمردي",
-  "verseCardThemeNight": "ليلي",
-  "verseCardThemeRose": "وردي",
-  "verseCardThemeSea": "بحري",
-  "verseCardThemeEmber": "جمري",
-  "verseCardThemeIvorySage": "عاجي مريمية",
-  "verseCardThemeWarmNight": "ليلي دافئ",
-  "verseCardThemeQuietGold": "ذهبي هادئ",
-  "verseCardSaveMark": "حفظ",
-  "verseCardHighlight": "تظليل",
-  "verseCardNote": "ملاحظة",
-  "verseCardNoteTitle": "ملاحظة على الآية {verse}",
-  "@verseCardNoteTitle": {
-    "placeholders": {
-      "verse": {
-        "type": "String"
-      }
-    }
-  },
-  "verseCardNoteHint": "اكتب ملاحظتك الشخصية…",
-  "verseCardCopy": "نسخ الآية",
-  "verseCardCopied": "تم النسخ",
-  "verseCardShareText": "مشاركة نص",
-  "verseCardShareImage": "مشاركة كصورة",
-  "verseCardSaveImage": "حفظ كصورة",
-  "verseCardPreparing": "جارٍ التجهيز…",
-  "verseCardSavedToGallery": "حُفظت البطاقة في ألبوم Thalab بالمعرض",
-  "verseCardSaveFailed": "تعذّر حفظ الصورة في المعرض، جرّب المشاركة بدلاً من ذلك",
-  "verseCardCaptureFailed": "تعذّر تجهيز الصورة، جرّب مرة أخرى أو شارك كنص",
-  "verseCardShareImageFailed": "تعذّرت مشاركة الصورة، شاركها كنص بدلاً منها",
-  "verseCardMarkSaved": "حُفظت الآية في آياتي",
-  "verseCardMarkRemoved": "أُزيل الحفظ",
-  "verseCardHighlighted": "ظُلّلت الآية",
-  "verseCardHighlightRemoved": "أُزيل التظليل",
-  "verseCardNoteSaved": "حُفظت الملاحظة في آياتي",
-  "verseCardNoteDeleted": "حُذفت الملاحظة",
   "musicStatsTitle": "إحصاء الاستماع",
   "musicStatsEntrySub": "الأكثر استماعًا ووقت استماعك",
   "musicStatsTotalPlays": "مرات الاستماع",
@@ -3614,11 +3308,9 @@
   "navLongPressHint": "اضغط مطوّلًا لاختصارات هذا القسم",
   "navExitHint": "اضغط مرة أخرى للخروج 🦊",
   "quickMushaf": "المصحف",
-  "quickKhatma": "ختمتي",
   "quickAdhkar": "الأذكار",
   "quickTasbih": "السبحة",
   "quickQibla": "القبلة",
-  "quickPrayerTimes": "المواقيت",
   "quickPhotos": "الصور",
   "quickVideos": "الفيديوهات",
   "quickAlbums": "الألبومات",
@@ -3848,7 +3540,6 @@
   },
   "adhkarSourceLabel": "المصدر",
   "adhkarSourceUnverified": "لم يُوثق مصدره بعد",
-  "adhkarHisnAttribution": "مختارات من «حصن المسلم من أذكار الكتاب والسنة» لسعيد بن علي بن وهف القحطاني — ليست الكتاب كاملًا",
   "commonWeekdayMon": "الإثنين",
   "commonWeekdayTue": "الثلاثاء",
   "commonWeekdayWed": "الأربعاء",
@@ -3917,31 +3608,10 @@
   "commonErrorTitle": "حدث خطأ",
   "commonRetry": "إعادة المحاولة",
   "commonAll": "الكل",
-  "hubDefaultBio": "أسعى للإنجاز والالتزام يوماً بعد يوم",
   "hubDefaultFaculty": "طالب ومجتهد في الثعلب",
   "hubDefaultHabitAdhkar": "أذكار الصباح والمساء",
   "hubDefaultHabitQuran": "قراءة ورد القرآن اليومي",
   "hubDefaultHabitFocus": "جلسة تركيز بومودورو",
-  "hubRankLegendFemale": "أسطورة الثعلب الذهبية",
-  "hubRankLegendMale": "أسطورة الثعلب الذهبي",
-  "hubRankAchieverFemale": "ثعلبة الإنجاز المتألقة",
-  "hubRankAchieverMale": "ثعلب الإنجاز المحترف",
-  "hubRankStriverFemale": "مثابرة في طريق القمة",
-  "hubRankStriverMale": "مثابر في طريق القمة",
-  "hubRankExplorerFemale": "مستكشفة الثعلب",
-  "hubRankExplorerMale": "مستكشف الثعلب",
-  "hubBadgeFirstStepTitle": "البداية القوية",
-  "hubBadgeFirstStepDesc": "أكمل أول جلسة تركيز أو عادة يومية",
-  "hubBadgeFocusMasterTitle": "سيد التركيز",
-  "hubBadgeFocusMasterDesc": "اجمع 120 دقيقة من التركيز العميق",
-  "hubBadgeQuranCompanionTitle": "رفيق القرآن",
-  "hubBadgeQuranCompanionDesc": "اقرأ 20 صفحة من الختمة المباركة",
-  "hubBadgeVaultKeeperTitle": "حارس الأسرار",
-  "hubBadgeVaultKeeperDesc": "احفظ 3 ملاحظات في الخزنة",
-  "hubBadgeStreakTitle": "شعلة الالتزام",
-  "hubBadgeStreakDesc": "حافظ على نشاطك لمدة 3 أيام متتالية",
-  "hubBadgeScholarTitle": "طالب متفوق",
-  "hubBadgeScholarDesc": "أضف موادك الدراسية وابدأ خطتك",
   "hubTagPersonal": "شخصي",
   "hubQuickNoteTitle": "ملاحظة سريعة",
   "hubFutureMessageTitle": "رسالة إلى المستقبل",
@@ -4024,37 +3694,9 @@
       }
     }
   },
-  "moreHubStreakDays": "{count} يوم",
-  "@moreHubStreakDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubLevel": "مستوى {level}",
-  "@moreHubLevel": {
-    "placeholders": {
-      "level": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubXpToNext": "متبقي {xp} نقطة للمستوى {level}",
-  "@moreHubXpToNext": {
-    "placeholders": {
-      "xp": {
-        "type": "int"
-      },
-      "level": {
-        "type": "int"
-      }
-    }
-  },
   "moreHubMetricHabits": "العادات",
   "moreHubMetricFocus": "التركيز",
   "moreHubMetricStudy": "الدراسة",
-  "moreHubMetricKhatmah": "الختمة",
   "moreHubFocusMinutes": "{done}/{goal}د",
   "@moreHubFocusMinutes": {
     "placeholders": {
@@ -4067,14 +3709,6 @@
     }
   },
   "moreHubWeekCommitment": "التزامك آخر 7 أيام",
-  "moreHubBadgesCount": "{unlocked}/6 أوسمة",
-  "@moreHubBadgesCount": {
-    "placeholders": {
-      "unlocked": {
-        "type": "int"
-      }
-    }
-  },
   "moreHubSearchHint": "ابحث عن أداة أو قسم...",
   "moreHubClearSearch": "مسح البحث",
   "moreHubModuleSubjects": "{count} مواد • {percent}%",
@@ -4123,42 +3757,6 @@
       }
     }
   },
-  "globalSearchTitle": "بحث شامل",
-  "globalSearchHint": "ابحث عن أداة أو ذكر أو سورة…",
-  "globalSearchEmptyTitle": "ابحث في كل الثعلب",
-  "globalSearchEmptySubtitle": "أدوات المزيد، أقسام الأذكار، وسور القرآن — من مكان واحد وبلا تشكيل.",
-  "globalSearchNoResultsTitle": "لا نتائج",
-  "globalSearchNoResultsSubtitle": "جرّب كلمة أخرى أو جزءًا من الاسم.",
-  "globalSearchSurahsHeader": "سور القرآن",
-  "globalSearchSurahTitle": "سورة {name}",
-  "@globalSearchSurahTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "globalSearchSurahSubtitle": "{verses} آية • صفحة {page}",
-  "@globalSearchSurahSubtitle": {
-    "placeholders": {
-      "verses": {
-        "type": "int"
-      },
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "globalSearchAdhkarHeader": "الأذكار",
-  "globalSearchAdhkarCount": "{count} ذكرًا",
-  "@globalSearchAdhkarCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "globalSearchToolsHeader": "الأدوات والوحدات",
   "commonSemanticSeparator": "، ",
   "vaultTitle": "الخزنة",
   "vaultBiometricReason": "افتح الخزنة",
@@ -4178,15 +3776,8 @@
   "vaultOrphanDeleteBody": "سيُحذف فهرس المحتوى المشفّر الذي لا مفتاح له، ولا يمكن التراجع. لن يمس هذا الخزنة القديمة. بعد الحذف يمكنك إنشاء خزنة جديدة.",
   "vaultOrphanDeleted": "حُذف الفهرس اليتيم. يمكنك الآن إنشاء خزنة جديدة.",
   "verseToolbarCopy": "نسخ",
-  "verseToolbarBookmark": "علامة",
-  "verseToolbarImage": "صورة",
   "verseToolbarShare": "مشاركة",
-  "verseToolbarMore": "المزيد",
-  "verseToolbarListen": "استماع",
-  "verseListenUnavailable": "التلاوة الصوتية للآية غير متاحة بعد في التطبيق، ولن ندّعي صوت قارئ غير موجود.",
   "verseCopiedToast": "نُسخت الآية",
-  "verseBookmarkAdded": "حُفظت الآية في آياتي",
-  "verseBookmarkRemoved": "أُزيلت علامة الآية",
   "vaultSetupFailed": "تعذّر تجهيز الخزنة، حاول مرة أخرى",
   "vaultCreated": "تم إنشاء الخزنة ✓",
   "vaultPinChanged": "تم تغيير الرقم ✓",
@@ -4623,7 +4214,6 @@
   "mushafOfflineLater": "لاحقاً (قراءة بالإنترنت)",
   "mushafDownloadStartedBg": "بدأ تنزيل صفحات المصحف في الخلفية بنجاح",
   "mushafDownloadNow": "تنزيل الآن",
-  "mushafPageUnmarked": "أُلغي إتمام هذه الصفحة",
   "mushafJumpQuickTitle": "الانتقال السريع لصفحة",
   "mushafJumpHint": "أدخل رقم الصفحة (1 - 604)",
   "mushafJumpAction": "انتقال",
@@ -4688,8 +4278,6 @@
       }
     }
   },
-  "mushafPageReadDone": "تمت قراءة الصفحة ✓",
-  "mushafMarkPageComplete": "إتمام الصفحة في الختمة",
   "mushafPageImageError": "تعذر تحميل صورة الصفحة لعدم توفر اتصال بالإنترنت.\nيمكنك التبديل الفوري إلى النص العثماني (أميري) أو تنزيل الصفحات عند توفر الشبكة.",
   "mushafSwitchUthmaniNow": "التحويل للنص العثماني الآن",
   "mushafPageVersesTitle": "آيات صفحة {page} — اختر آية",
@@ -4789,7 +4377,6 @@
   "mushafSearchTip": "للبحث عن آية، اكتب كلمة واحدة من نصها، مثل «الصلاة» أو «النور». اضغط مطولاً على أي آية لنسخها.",
   "mushafSearchFieldLabel": "ابحث عن سورة أو كلمة...",
   "mushafTitle": "المصحف",
-  "mushafKhatmaTitle": "الختمة",
   "mushafDownloadComplete": "تم تنزيل المصحف كاملًا (604 صفحة) وسيعمل الآن بدون إنترنت.",
   "mushafDownloadPartial": "تعذّر تنزيل {count} صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.",
   "@mushafDownloadPartial": {
@@ -4822,34 +4409,16 @@
     }
   },
   "mushafShortcutBookmarks": "العلامات",
-  "mushafShortcutMyVerses": "آياتي",
   "mushafDownloadedShortcut": "المصحف محمّل",
   "mushafDownloadedFull": "المصحف كامل (604 صفحة) محفوظ على جهازك ويعمل بدون إنترنت ✓",
   "mushafOfflineShortcut": "بدون نت",
-  "mushafContinueMeta": "ص {page} • الجزء {juz} • ورد اليوم {pages} ص",
+  "mushafContinueMeta": "ص {page} • الجزء {juz}",
   "@mushafContinueMeta": {
     "placeholders": {
       "page": {
         "type": "int"
       },
       "juz": {
-        "type": "int"
-      },
-      "pages": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafContinueMetaKhatma": "الختمة • ص {page} • الجزء {juz} • ورد اليوم {pages} ص",
-  "@mushafContinueMetaKhatma": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      },
-      "juz": {
-        "type": "int"
-      },
-      "pages": {
         "type": "int"
       }
     }
@@ -4880,25 +4449,6 @@
   "mushafYouAreHere": "أنت هنا",
   "mushafFavRemove": "إزالة من المفضلة",
   "mushafFavAdd": "إضافة للمفضلة",
-  "myVersesTitle": "آياتي",
-  "myVersesFilterSaved": "محفوظة",
-  "myVersesFilterHighlighted": "مظللة",
-  "myVersesFilterNotes": "ملاحظات",
-  "myVersesEmptyTitle": "لا آيات هنا بعد",
-  "myVersesEmptySubtitle": "اضغط أي آية في المصحف العثماني، أو اضغط مطوّلًا على صفحة المصوّر، ثم احفظها أو ظلّلها أو اكتب ملاحظتك.",
-  "myVersesRemoved": "أُزيلت الآية من آياتي",
-  "myVersesRemoveTooltip": "إزالة من آياتي",
-  "myVersesSemantic": "سورة {name} آية {verse}",
-  "@myVersesSemantic": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "verse": {
-        "type": "int"
-      }
-    }
-  },
   "hijriTitle": "التقويم الهجري والمناسبات",
   "hijriRamadanBannerIn": "اليوم {day} من رمضان • الإمساكية والورد والعبادات",
   "@hijriRamadanBannerIn": {
@@ -5286,20 +4836,6 @@
   "rafiqHomeTimelyMiddayTitle": "أذكار وتسابيح الظهيرة",
   "rafiqHomeTimelyMiddaySubtitle": "ألا بذكر الله تطمئن القلوب — افتح باقة الأذكار",
   "rafiqHomeTimelyMiddayBadge": "ذكر مستمر",
-  "rafiqHomeVerseShareText": "﴿{text}﴾\n— سورة {name} • آية {verse}",
-  "@rafiqHomeVerseShareText": {
-    "placeholders": {
-      "text": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      },
-      "verse": {
-        "type": "int"
-      }
-    }
-  },
   "galleryCategoryPhotos": "الصور",
   "galleryCategoryVideos": "الفيديوهات",
   "galleryCategoryAlbums": "الألبومات",
@@ -5981,167 +5517,6 @@
   "musicPlayPauseTooltip": "تشغيل أو إيقاف مؤقت",
   "musicClosePlayer": "إغلاق المشغّل",
   "musicMoreOptions": "خيارات إضافية",
-  "moreToolHifzTitle": "حفظي",
-  "moreToolHifzSubtitle": "حفظ مقاطع من المصحف بتسميع ذاتي وتكرار متباعد",
-  "rafiqHomeTileHifz": "حفظي",
-  "rafiqHomeHifzDue": "مراجعة اليوم",
-  "rafiqHomeHifzStart": "ابدأ أول مقطع",
-  "hifzTitle": "حفظي",
-  "hifzSubtitle": "سمّع على نفسك، وقيّم بصدق، والتكرار المتباعد يذكّرك في وقته.",
-  "hifzDueToday": "مستحق اليوم: {count}",
-  "@hifzDueToday": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzTotalPassages": "المقاطع: {count}",
-  "@hifzTotalPassages": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzMastered": "أتقنتها: {count}",
-  "@hifzMastered": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzEmptyTitle": "لا مقاطع حفظ بعد",
-  "hifzEmptySubtitle": "أضف مقطعًا من سورة، أو اضغط آية في المصحف واختر «احفظ هذا المقطع».",
-  "hifzAdd": "أضف مقطعًا",
-  "hifzSurah": "السورة",
-  "hifzFromVerse": "من آية",
-  "hifzToVerse": "إلى آية",
-  "hifzRangeError": "النطاق غير صحيح؛ آيات هذه السورة {count}.",
-  "@hifzRangeError": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzAlreadyAdded": "هذا المقطع في خطتك أصلًا وتقدّمه محفوظ.",
-  "hifzAdded": "أُضيف المقطع إلى خطتك.",
-  "hifzPassageLabel": "سورة {name}، الآيات {from}–{to}",
-  "@hifzPassageLabel": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzDueNow": "مستحق الآن",
-  "hifzDueInDays": "بعد {days} يوم",
-  "@hifzDueInDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzBoxLabel": "مستوى التثبيت {box} من 5",
-  "@hifzBoxLabel": {
-    "placeholders": {
-      "box": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzDelete": "حذف المقطع",
-  "hifzDeleteConfirm": "يُحذف هذا المقطع وتقدّمه من خطتك؟",
-  "hifzDeleted": "حُذف المقطع.",
-  "hifzSessionTitle": "تسميع ذاتي",
-  "hifzMaskFull": "النص كاملًا",
-  "hifzMaskAlternate": "كلمة وكلمة",
-  "hifzMaskFirst": "أول كلمة",
-  "hifzMaskHidden": "مخفي كله",
-  "hifzReveal": "أظهر النص للمراجعة",
-  "hifzGradeAgain": "أعد غدًا",
-  "hifzGradeGood": "جيد",
-  "hifzGradeEasy": "سهل",
-  "hifzNextReview": "المراجعة القادمة بعد {days} يوم.",
-  "@hifzNextReview": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzRecordSelf": "سمّع بصوتك في المسجل",
-  "hifzHonestyNote": "النص من مصحف التطبيق نفسه. لا تصحيح نطق هنا؛ التقييم تقييمك لنفسك.",
-  "hifzVerseAction": "احفظ هذا المقطع",
-  "moreToolHijriPersonalTitle": "تقويمي الهجري",
-  "moreToolHijriPersonalSubtitle": "مناسباتك الشخصية بالتاريخ الهجري تتكرر كل سنة",
-  "rafiqHomeTileHijriPersonal": "مناسباتي الهجرية",
-  "rafiqHomeHijriPersonalNone": "أضف أول مناسبة",
-  "hijriPersonalTitle": "تقويمي الهجري الشخصي",
-  "hijriPersonalSubtitle": "مناسباتك بالتاريخ الهجري على تقويم أم القرى، تتكرر كل سنة.",
-  "hijriPersonalEmptyTitle": "لا مناسبات شخصية بعد",
-  "hijriPersonalEmptySubtitle": "أضف ميلادًا أو زواجًا أو ذكرى بتاريخها الهجري، وستظهر هنا بعدّاد لأقرب وقوع.",
-  "hijriPersonalAdd": "أضف مناسبة",
-  "hijriPersonalEdit": "تعديل المناسبة",
-  "hijriPersonalName": "اسم المناسبة",
-  "hijriPersonalNameHint": "مثال: ميلاد أمي",
-  "hijriPersonalDay": "اليوم",
-  "hijriPersonalMonth": "الشهر",
-  "hijriPersonalOriginYear": "سنة المناسبة الأصلية (اختياري)",
-  "hijriPersonalRemind": "التذكير قبلها",
-  "hijriPersonalRemindSameDay": "في يومها",
-  "hijriPersonalRemindOneDay": "قبلها بيوم",
-  "hijriPersonalRemindWeek": "قبلها بأسبوع",
-  "hijriPersonalInvalid": "أدخل اسمًا ويومًا من 1 إلى 30.",
-  "hijriPersonalSaved": "حُفظت المناسبة.",
-  "hijriPersonalDeleted": "حُذفت المناسبة.",
-  "hijriPersonalDelete": "حذف المناسبة",
-  "hijriPersonalDeleteConfirm": "تُحذف هذه المناسبة من تقويمك الشخصي؟",
-  "hijriPersonalToday": "اليوم",
-  "hijriPersonalTomorrow": "غدًا",
-  "hijriPersonalInDays": "بعد {days} يوم",
-  "@hijriPersonalInDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "hijriPersonalDateLabel": "{day} {month} {year}هـ",
-  "@hijriPersonalDateLabel": {
-    "placeholders": {
-      "day": {
-        "type": "int"
-      },
-      "month": {
-        "type": "String"
-      },
-      "year": {
-        "type": "int"
-      }
-    }
-  },
-  "hijriPersonalTurning": "يكمل {years} سنة هجرية",
-  "@hijriPersonalTurning": {
-    "placeholders": {
-      "years": {
-        "type": "int"
-      }
-    }
-  },
-  "hijriPersonalClamped": "هذا الشهر 29 يومًا هذه السنة، فتقع في آخره.",
-  "hijriPersonalMoonNote": "التواريخ على تقويم أم القرى وقد تختلف يومًا عن رؤية الهلال في بلدك؛ تعديل فرق الهلال في شاشة التقويم يسري هنا أيضًا.",
-  "hijriPersonalSaveFromConverter": "احفظ هذا التاريخ كمناسبة شخصية",
-  "hijriMonthNames": "محرم,صفر,ربيع الأول,ربيع الآخر,جمادى الأولى,جمادى الآخرة,رجب,شعبان,رمضان,شوال,ذو القعدة,ذو الحجة",
   "moreToolCollageTitle": "لوحاتي",
   "moreToolCollageSubtitle": "حدّد 2 إلى 9 صور في المعرض واجمعها في لوحة واحدة",
   "collageTitle": "لوحاتي",
@@ -6575,192 +5950,20 @@
       }
     }
   },
-  "notifHijriPersonalTimingWeek": "بعد أسبوع",
-  "notifHijriPersonalTitle": "مناسبتك: {label}",
-  "@notifHijriPersonalTitle": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "notifHijriPersonalBody": "تذكير من تقويمك الهجري الشخصي يا {name} — {timing}.",
-  "@notifHijriPersonalBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "timing": {
-        "type": "String"
-      }
-    }
-  },
   "profileAvatarClassic": "الثعلب القيادي",
   "profileAvatarScholar": "ثعلب الدراسة",
   "profileAvatarSpiritual": "رفيق الطاعة",
   "profileAvatarCreative": "المبدع الرقمي",
   "profileAvatarExplorer": "المستكشف",
   "profileSaved": "تم حفظ ملفك الشخصي وتحديث الهوية ✓",
-  "profileShareCard": "🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: {name} ({rank})\n⭐ المستوى: {level} ({xp} XP)\n🔥 سلسلة الالتزام: {streak} يوم متتالي\n⏱️ إجمالي التركيز: {focusMinutes} دقيقة ({sessions} جلسة)\n📖 الختمة المباركة: {khatmah} / 604 صفحة ({khatmahPct}%)\n🏆 الأوسمة المفتوحة: {unlocked} من {total}\n",
-  "@profileShareCard": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "rank": {
-        "type": "String"
-      },
-      "level": {
-        "type": "int"
-      },
-      "xp": {
-        "type": "int"
-      },
-      "streak": {
-        "type": "int"
-      },
-      "focusMinutes": {
-        "type": "int"
-      },
-      "sessions": {
-        "type": "int"
-      },
-      "khatmah": {
-        "type": "int"
-      },
-      "khatmahPct": {
-        "type": "int"
-      },
-      "unlocked": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "profileShareSubject": "إنجازي في تطبيق الثعلب",
   "profileTitle": "الملف الشخصي والهوية",
   "profileEditTooltip": "تعديل الملف",
-  "profileShareCardTooltip": "مشاركة بطاقة الإنجاز",
   "profileAddName": "أضف اسمك",
-  "profileStreakDays": "{days} يوم",
-  "@profileStreakDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "profileLevelRank": "المستوى {level} • {rank}",
-  "@profileLevelRank": {
-    "placeholders": {
-      "level": {
-        "type": "int"
-      },
-      "rank": {
-        "type": "String"
-      }
-    }
-  },
-  "profileNoMotto": "بدون شعار بعد",
-  "profileXpPoints": "نقاط الخبرة: {xp} XP",
-  "@profileXpPoints": {
-    "placeholders": {
-      "xp": {
-        "type": "int"
-      }
-    }
-  },
-  "profileXpToNext": "متبقي {xp} XP للمستوى {level}",
-  "@profileXpToNext": {
-    "placeholders": {
-      "xp": {
-        "type": "int"
-      },
-      "level": {
-        "type": "int"
-      }
-    }
-  },
   "profileYourName": "اسمك",
   "profilePersonalName": "الاسم الشخصي",
   "profileNameHint": "اتركه فارغًا لو لا تريد اسمًا",
-  "profileShortcutIndicators": "المؤشرات",
-  "profileShortcutBadges": "الأوسمة",
   "profileShortcutCustomize": "التخصيص",
-  "profileShareCardAction": "مشاركة البطاقة",
-  "profileLiveIndicators": "مؤشرات الإنجاز الحية",
-  "profileKhatmahLabel": "الختمة",
-  "profileHabitsLabel": "العادات",
-  "profileFocusToday": "تركيز اليوم",
-  "profileFocusTodayValue": "{done}/{goal} د",
-  "@profileFocusTodayValue": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "goal": {
-        "type": "int"
-      }
-    }
-  },
-  "profileFocusSessionsDone": "جلسات التركيز المكتملة:",
-  "profileSessionsCount": "{count} جلسة",
-  "@profileSessionsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileBadgesOpen": "الأوسمة والشارات المفتوحة:",
-  "profileBadgesCount": "{unlocked} / {total} وسام",
-  "@profileBadgesCount": {
-    "placeholders": {
-      "unlocked": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "profileYourBadges": "🏆 أوسمتك ({unlocked}/{total})",
-  "@profileYourBadges": {
-    "placeholders": {
-      "unlocked": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "profileBadgeSemantics": "{icon} {title}: {desc} {state}",
-  "@profileBadgeSemantics": {
-    "placeholders": {
-      "icon": {
-        "type": "String"
-      },
-      "title": {
-        "type": "String"
-      },
-      "desc": {
-        "type": "String"
-      },
-      "state": {
-        "type": "String"
-      }
-    }
-  },
-  "profileBadgeUnlockedState": "(مفتوح ✓)",
-  "profileBadgeLockedState": "(مقفل 🔒)",
-  "profileBadgeUnlocked": "مفتوح",
-  "profileBadgeLocked": "مقفل",
   "profileChooseAvatar": "اختر شخصية الثعلب المعبرة عنك",
-  "profileMottoAndGoal": "الشعار والهدف اليومي",
-  "profileMottoLabel": "شعارك التحفيزي",
   "profileGender": "الجنس",
   "profileMale": "ذكر",
   "profileFemale": "أنثى",
@@ -6846,102 +6049,6 @@
   "releaseNote110First": "أول إصدار رسمي: مواقيت الصلاة والأذان، المصحف، الأذكار، القبلة، التقويم الهجري.",
   "releaseNote110Gallery": "المعرض والصوتيات وأدوات يومية.",
   "releaseNote110Vault": "الخزنة الموحّدة برقم سري واحد وبصمة.",
-  "moreToolPrayerJournalTitle": "سجلّ صلاتي",
-  "moreToolPrayerJournalSubtitle": "سجّل صلواتك بهدوء وراجع أسبوعك",
-  "rafiqHomeTilePrayerJournal": "سجلّ صلاتي",
-  "rafiqHomePrayerJournalToday": "سجّلت اليوم",
-  "rafiqHomePrayerJournalStart": "ابدأ التسجيل",
-  "prayerJournalTitle": "سجلّ صلاتي",
-  "prayerJournalSubtitle": "تسجيلك لنفسك فقط — بلا أحكام ولا نقاط",
-  "prayerJournalMarkOnTime": "في وقتها",
-  "prayerJournalMarkLate": "متأخرة",
-  "prayerJournalMarkMakeup": "قضاء",
-  "prayerJournalClearMark": "امسح تسجيل {name}",
-  "@prayerJournalClearMark": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "prayerJournalMarkSemantics": "سجّل {name}: {mark}",
-  "@prayerJournalMarkSemantics": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "mark": {
-        "type": "String"
-      }
-    }
-  },
-  "prayerJournalToday": "اليوم",
-  "prayerJournalYesterday": "أمس",
-  "prayerJournalPrevDay": "اليوم السابق",
-  "prayerJournalNextDay": "اليوم التالي",
-  "prayerJournalDayCount": "سجّلت {count} من 5",
-  "@prayerJournalDayCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "prayerJournalWeekTitle": "آخر 7 أيام",
-  "prayerJournalWeekSummary": "سجّلت {marked} من {possible} صلاة، وأيام مكتملة: {days}",
-  "@prayerJournalWeekSummary": {
-    "placeholders": {
-      "marked": {
-        "type": "int"
-      },
-      "possible": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "prayerJournalStreak": "سلسلة أيام مكتملة: {days}",
-  "@prayerJournalStreak": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "prayerJournalStreakNone": "لا سلسلة بعد — يوم واحد مكتمل يبدأها",
-  "prayerJournalRemindTitle": "تذكير لطيف بعد الأذان",
-  "prayerJournalRemindSub": "يُلغى تلقائيًا لصلاة سجّلتها، ولا يصلك إن أطفأته",
-  "prayerJournalRemindOff": "مطفأ",
-  "prayerJournalRemindMinutes": "بعد {minutes} دقيقة",
-  "@prayerJournalRemindMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "prayerJournalBackupTitle": "إدخال السجل في النسخة الاحتياطية",
-  "prayerJournalBackupSub": "مفعّل افتراضيًا. إن أطفأته بقي سجلك على هذا الجهاز فقط",
-  "prayerJournalHonestyNote": "«متأخرة» و«قضاء» وصفك لنفسك فقط؛ التطبيق لا يحكم على صلاتك ولا يقيّمها، ولا يشارك سجلك مع أحد.",
-  "prayerJournalOpenTooltip": "سجلّ صلاتي",
-  "notifPrayerJournalTitle": "سجّلت {name}؟",
-  "@notifPrayerJournalTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "notifPrayerJournalBody": "{name}، ضغطة واحدة في سجلّ صلاتي تكفي — أو تجاهل هذا التذكير.",
-  "@notifPrayerJournalBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "moreToolLongShelfTitle": "رفّ الصوتيات الطويلة",
   "moreToolLongShelfSubtitle": "دروس وكتب صوتية تستكملها من حيث وقفت",
   "musicShelfTitle": "رفّ الصوتيات الطويلة",
@@ -7107,173 +6214,8 @@
       }
     }
   },
-  "moreToolTravelTitle": "رفيق السفر",
-  "moreToolTravelSubtitle": "مواقيت وقبلة محطات رحلتك قبل أن تسافر",
-  "rafiqHomeTileTravel": "رفيق السفر",
-  "rafiqHomeTravelNone": "خطط رحلة",
-  "travelTitle": "رفيق السفر",
-  "travelSubtitle": "رحلات بمحطات: مواقيت وقبلة كل محطة وعدّاد لصلاتها القادمة",
-  "travelEmptyTitle": "لا رحلات بعد",
-  "travelEmptySub": "أنشئ رحلة وأضف محطاتها من أماكنك المحفوظة أو مدن التطبيق، لترى مواقيتها قبل السفر.",
-  "travelNewTrip": "رحلة جديدة",
-  "travelTripName": "اسم الرحلة",
-  "travelTripNameHint": "مثل: عمرة الشتاء",
-  "travelDeleteTrip": "احذف الرحلة",
-  "travelDeleteTripConfirm": "ستُحذف رحلة «{name}» بمحطاتها من هذا الجهاز.",
-  "@travelDeleteTripConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "travelAddStop": "أضف محطة",
-  "travelPickStopTitle": "اختر محطة",
-  "travelSavedPlaces": "أماكنك المحفوظة",
-  "travelCities": "مدن التطبيق",
-  "travelSearchCity": "ابحث عن مدينة",
-  "travelStopAdded": "أُضيفت محطة {name}",
-  "@travelStopAdded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "travelStopExists": "هذه المحطة في الرحلة أصلًا",
-  "travelActiveStop": "المحطة النشطة",
-  "travelMakeActive": "اجعلها النشطة",
-  "travelNextPrayer": "الصلاة القادمة في {place}: {name} بعد {countdown}",
-  "@travelNextPrayer": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      },
-      "countdown": {
-        "type": "String"
-      }
-    }
-  },
-  "travelQiblaBearing": "قبلتها {degrees}° من الشمال",
-  "@travelQiblaBearing": {
-    "placeholders": {
-      "degrees": {
-        "type": "int"
-      }
-    }
-  },
-  "travelArrivalDay": "يوم الوصول: {day}",
-  "@travelArrivalDay": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "travelSetArrival": "حدّد يوم الوصول",
-  "travelClearArrival": "امسح يوم الوصول",
-  "travelMoveUp": "حرّك المحطة لأعلى",
-  "travelMoveDown": "حرّك المحطة لأسفل",
-  "travelRemoveStop": "أزل المحطة",
-  "travelDayCard": "بطاقة يوم السفر",
-  "travelDeviceTimeNote": "أوقات المحطات معروضة بتوقيت جهازك الحالي لا بتوقيت المحطة المحلي؛ العدّاد للصلاة القادمة صحيح دائمًا.",
-  "travelScholarsNote": "التطبيق يعرض المواقيت فقط ولا يفتي في القصر والجمع — لأحكام السفر اسأل أهل العلم.",
-  "travelNoStops": "أضف أول محطة لترى مواقيتها وقبلتها",
-  "moreToolDuaJournalTitle": "دفتر دعائي",
-  "moreToolDuaJournalSubtitle": "أدعية تكتبها بنفسك، ووسم «استُجيب»",
   "moreToolMedicationsTitle": "أدويتي",
   "moreToolMedicationsSubtitle": "مواعيد أدوية وقياسات وتذكير بالجرعات",
-  "rafiqHomeTileDuaJournal": "دفتر دعائي",
-  "rafiqHomeDuaJournalOpen": "دعاء بلا وسم استجابة",
-  "rafiqHomeDuaJournalStart": "اكتب أول دعاء",
-  "duaTitle": "دفتر دعائي",
-  "duaSubtitle": "أدعية تكتبها بنفسك — نصّك أنت، لا محتوى جاهز من التطبيق.",
-  "duaYours": "دعاؤك",
-  "duaAdd": "دعاء جديد",
-  "duaEdit": "تعديل الدعاء",
-  "duaEmptyTitle": "دفترك فارغ بعد",
-  "duaEmptySubtitle": "اكتب أول دعاء، واربطه بآية أو ذكر موثّق إن أحببت.",
-  "duaTextLabel": "نص دعائك",
-  "duaTextHint": "اكتبه كما في قلبك…",
-  "duaInvalid": "اكتب نص الدعاء أولًا.",
-  "duaSaved": "حُفظ الدعاء في دفترك ✓",
-  "duaDeleted": "حُذف الدعاء",
-  "duaDelete": "حذف الدعاء",
-  "duaDeleteConfirm": "حذف هذا الدعاء نهائيًا من دفترك؟",
-  "duaAnswered": "استُجيب",
-  "duaMarkAnswered": "وسم «استُجيب»",
-  "duaUnmarkAnswered": "إلغاء وسم الاستجابة",
-  "duaAnsweredOn": "استُجيب في {date}",
-  "@duaAnsweredOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "duaCreatedOn": "كتبته في {date}",
-  "@duaCreatedOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "duaLinkedVerse": "مرتبط بـ{surah}، الآية {verse}",
-  "@duaLinkedVerse": {
-    "placeholders": {
-      "surah": {
-        "type": "String"
-      },
-      "verse": {
-        "type": "int"
-      }
-    }
-  },
-  "duaLinkedAdhkar": "مرتبط بذكر: {reference} — {source}",
-  "@duaLinkedAdhkar": {
-    "placeholders": {
-      "reference": {
-        "type": "String"
-      },
-      "source": {
-        "type": "String"
-      }
-    }
-  },
-  "duaFilterAll": "الكل",
-  "duaFilterOpen": "بلا وسم",
-  "duaFilterAnswered": "استُجيب",
-  "duaFilterEmpty": "لا أدعية في هذا القسم بعد.",
-  "duaLockTitle": "قفل الدفتر ببصمة الجهاز",
-  "duaLockSubtitle": "يطلب بصمتك أو رمز جهازك قبل فتح الدفتر. بوابة فتح فقط، لا تشفير للنص المخزّن.",
-  "duaLockUnavailable": "جهازك بلا بصمة أو رمز قفل مفعّل، فلا يمكن تفعيل القفل.",
-  "duaLockedTitle": "دفترك مقفل",
-  "duaLockedSubtitle": "افتحه ببصمتك أو رمز جهازك.",
-  "duaUnlock": "فتح الدفتر",
-  "duaUnlockFailed": "لم يتم التحقق — جرّب مرة أخرى.",
-  "duaAuthReason": "افتح دفتر دعائك",
-  "duaRemindTitle": "تذكير لطيف يومي",
-  "duaRemindOff": "مطفأ",
-  "duaRemindAt": "كل يوم في {time} — نص الإشعار عام ولا يحمل أي دعاء.",
-  "@duaRemindAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "duaRemindPick": "اختر وقت التذكير",
-  "duaBackupTitle": "إدخال الدفتر في النسخة المشفّرة",
-  "duaBackupSubtitle": "مستبعد افتراضيًا. إن فعّلته، يدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.",
-  "duaPrivacyNote": "أدعيتك على هذا الجهاز فقط: لا حساب ولا رفع ولا نسخ سحابي. القفل بوابة فتح لا تشفير، فمن يمسك جهازك مفتوحًا يقرأ ما فيه.",
-  "duaVerseAction": "ادعُ بهذه الآية في دفتري",
-  "duaAdhkarAction": "اربط دعاءً بهذا الذكر",
-  "notifDuaTitle": "دفتر دعائك",
-  "notifDuaBody": "لحظة هادئة مع أدعيتك 🌿",
   "medTitle": "أدويتي",
   "medSubtitle": "مواعيد تكتبها بنفسك، وتأكيد بضغطة عند كل جرعة.",
   "medDisclaimer": "التطبيق يذكّرك فقط بما كتبته: لا يقترح جرعات، ولا يعرف تفاعلات الأدوية، ولا يشخّص — لأي سؤال طبي اسأل طبيبك أو الصيدلي.",
@@ -7680,21 +6622,6 @@
   "moreToolDashboardSubtitle": "بلاطات حية من أقسامك الأربعة بترتيبك",
   "dashboardTitle": "لوحتي",
   "dashboardHint": "اسحب مقبض أي بلاطة لترتيبها، ونقرها يفتح ركنها الأصلي. الأرقام من مصادرها مباشرة، والبلاطة بلا بيانات تقول ذلك.",
-  "dashboardPrayerTitle": "الصلاة القادمة",
-  "dashboardPrayerValue": "{name} • {time}",
-  "@dashboardPrayerValue": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "dashboardPrayerNoLocation": "لا موقع محفوظ بعد — افتح المواقيت وحدّد موقعك",
-  "dashboardWirdTitle": "ورد اليوم",
-  "dashboardWirdEmpty": "لا صفحات مسجلة اليوم بعد",
   "dashboardHabitsTitle": "عاداتي اليوم",
   "dashboardHabitsEmpty": "لا عادات بعد — أنشئ أول عادة",
   "dashboardFocusTitle": "تركيز اليوم",
@@ -7734,8 +6661,6 @@
     }
   },
   "dashboardMedicationEmpty": "لا أدوية مجدولة",
-  "dashboardHifzTitle": "حفظي",
-  "dashboardHifzEmpty": "لا مقاطع حفظ بعد",
   "dashboardSmartAlbumsTitle": "ألبوماتي الذكية",
   "dashboardSmartAlbumsValue": "{count} ألبوم بقواعدك",
   "@dashboardSmartAlbumsValue": {
@@ -8025,8 +6950,6 @@
   "inboxAddHint": "الصق نصًا أو رابطًا لحفظه لاحقًا",
   "inboxOpen": "فتح",
   "inboxOpenFailed": "تعذّر فتح هذا الرابط.",
-  "inboxSaveDua": "حفظ كدعاء",
-  "inboxDuaSaved": "حُفظ في دفتر دعائي.",
   "inboxArchive": "أرشفة",
   "inboxUnarchive": "إلغاء الأرشفة",
   "inboxDeleteConfirm": "حذف هذا العنصر من الصندوق؟",
@@ -8167,34 +7090,10 @@
       }
     }
   },
-  "contentOfflineBadge": "أوفلاين",
-  "contentSourcesTitle": "المصادر والحقوق",
-  "contentStreamingBadge": "بثّ",
-  "gharibSerajSource": "السراج في بيان غريب القرآن — المصدر: QuranEnc.com — الإصدار 1.0.0. يُعرض حرفيًا ويعمل أوفلاين.",
-  "gharibSerajTitle": "معاني الكلمات الغريبة",
-  "hadithNawawiTitle": "الأربعون النووية",
-  "hadithOfDay": "حديث اليوم",
-  "hadithQudsiTitle": "الأربعون القدسية",
-  "hadithSearchHint": "ابحث في الحديث بلا تشكيل",
-  "hadithSource": "النص العربي من مشروع hadith-api (Unlicense) والترقيم وفق مصدر البيانات. يعمل أوفلاين.",
-  "rafiqContentTitle": "محتوى رفيق",
-  "rafiqTileHadith": "الحديث",
-  "rafiqTileReciters": "القرّاء",
-  "rafiqTileTafsir": "التفسير",
-  "reciterDefault": "القارئ الافتراضي للشريط العائم",
-  "reciterPlaySurah": "تشغيل السورة آية آية",
-  "recitersSource": "التلاوة تُبثّ من Islamic Network (AlQuran Cloud) وتحتاج اتصالًا؛ لا تُدمج التسجيلات في التطبيق ولا تُعاد استضافتها. الحقوق لأصحابها.",
-  "tafsirMoyassarSource": "الناشر: مجمع الملك فهد لطباعة المصحف الشريف — المصدر: QuranEnc.com — الإصدار 1.0.0. يُعرض النص حرفيًا دون تعديل، ويعمل أوفلاين.",
-  "tafsirMoyassarTitle": "التفسير الميسّر",
-  "tajweedSource": "بيانات cpfair/quran-tajweed برخصة CC BY 4.0، على النص الرقمي فقط لا المصوّر.",
-  "tajweedTitle": "تلوين التجويد",
-  "tajweedToggle": "تلوين التجويد في الوضع النصي",
-  "verseContentTitle": "تفسير الآية ومعانيها",
-  "verseListenFailed": "تعذّر تشغيل التلاوة؛ تحقق من الاتصال وحاول مجددًا.",
-  "rafiqTileTafsirSub": "الميسّر أوفلاين",
-  "rafiqTileRecitersSub": "تلاوة بالبثّ",
-  "rafiqTileHadithSub": "نووية وقدسية",
   "moreToolCalendarTitle": "التقويم",
   "moreToolCalendarSubtitle": "المناسبات الهجرية وتقويمي الشخصي في مكان واحد",
-  "musicLibraryTitle": "مكتبة الموسيقى"
+  "musicLibraryTitle": "مكتبة الموسيقى",
+  "moreToolRamadanTitle": "رمضان",
+  "moreToolRamadanSubtitle": "الإفطار والسحور والعدّاد",
+  "profileGoalTitle": "هدفك اليومي"
 }

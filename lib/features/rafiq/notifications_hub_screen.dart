@@ -1137,7 +1137,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           _statusRow(
             icon: Icons.place_rounded,
             title: l10n.notifLocationBasis(place),
-            subtitle: l10n.notifLocationTravelNote,
+            subtitle: l10n.notifLocationUpdateNote,
             ok: _locIsDefault ? false : true,
           ),
         ],

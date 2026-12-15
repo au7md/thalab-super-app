@@ -251,7 +251,9 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
-            color: selected ? _primaryText : Theme.of(context).colorScheme.onSurface,
+            color: selected
+                ? _primaryText
+                : Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),
@@ -688,10 +690,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             l10n.settingsManualOffset,
             l10n.settingsPrayerTimesGroup,
           ),
-        'prayer_location' => (
-            l10n.settingsPrayerLocationTitle,
-            l10n.settingsPrayerLocationSub,
-          ),
         'hijri_offset' => (
             l10n.settingsHijriOffsetTitle,
             l10n.settingsHijriOffsetSub,
@@ -728,7 +726,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         'reminder_times' => Icons.schedule_rounded,
         'calculation_method' => Icons.calculate_rounded,
         'manual_offset' => Icons.more_time_rounded,
-        'prayer_location' => Icons.place_rounded,
         'hijri_offset' => Icons.nightlight_round,
         'backup' => Icons.cloud_sync_rounded,
         'vault_secure' => Icons.lock_rounded,
@@ -764,8 +761,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         AppRoutes.push(context, AppRoute.profile);
       case SettingsDestination.notificationsHub:
         AppRoutes.push(context, AppRoute.notificationsHub);
-      case SettingsDestination.prayerTimes:
-        AppRoutes.push(context, AppRoute.prayerTimes);
       case SettingsDestination.hijriEvents:
         AppRoutes.push(context, AppRoute.hijriEvents);
       case SettingsDestination.backup:
@@ -1075,13 +1070,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
         l10n.settingsPrayerTimesGroup,
         [
           ..._prayerSettingsTiles(),
-          const Divider(height: 1),
-          _navTile(
-            Icons.place_rounded,
-            l10n.settingsPrayerLocationTitle,
-            l10n.settingsPrayerLocationSub,
-            () => AppRoutes.push(context, AppRoute.prayerTimes),
-          ),
           const Divider(height: 1),
           _navTile(
             Icons.nightlight_round,
