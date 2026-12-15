@@ -769,6 +769,7 @@ class _RafiqTabState extends State<RafiqTab> {
       monthName,
       todayH.hYear,
     );
+    final ramadanDays = ramadanDaysUntil(todayH, _hijriOffset);
     final pt = _prayerTimes;
     final nextPrayer = pt?.nextPrayer() ?? Prayer.none;
     DateTime? nextTime = pt?.timeForPrayer(nextPrayer);
@@ -945,24 +946,38 @@ class _RafiqTabState extends State<RafiqTab> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                l10n.rafiqHomeNextPrayer(_prayerName(nextPrayer)),
-                                style: const TextStyle(
-                                  color: Color(0xFFFFE8D8),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
+                              Flexible(
+                                child: Text(
+                                  l10n.rafiqHomeNextPrayer(
+                                      _prayerName(nextPrayer)),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFFFFE8D8),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
-                              Container(
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
                                   color: Colors.white.withValues(alpha: 0.17),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
                                 ),
-                                child: Text(
-                                  l10n.rafiqHomeAdhanAt(_formatTime(nextTime), _prayerTheme(nextPrayer).periodBadge),
-                                  style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700),
+                                  child: Text(
+                                    l10n.rafiqHomeAdhanAt(_formatTime(nextTime),
+                                        _prayerTheme(nextPrayer).periodBadge),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700),
+                                  ),
                                 ),
                               ),
                             ],
@@ -1150,6 +1165,7 @@ class _RafiqTabState extends State<RafiqTab> {
       ),
     );
   }
+}
 
 class _RafiqHeroCard extends StatelessWidget {
   final int index;
@@ -1378,52 +1394,6 @@ class _RafiqGridTile extends StatelessWidget {
   }
 }
 
-class _MiniPrayerSlot extends StatelessWidget {
-  final String name;
-  final String time;
-  final bool isNext;
-
-  const _MiniPrayerSlot({
-    required this.name,
-    required this.time,
-    required this.isNext,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: isNext
-            ? const Color(0xFFC9A24B).withValues(alpha: 0.30)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Text(
-            name,
-            style: TextStyle(
-              color: isNext ? const Color(0xFFE8CF8F) : Colors.white70,
-              fontSize: 10.5,
-              fontWeight: isNext ? FontWeight.bold : FontWeight.normal,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            time,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 11.5,
-              fontWeight: isNext ? FontWeight.w900 : FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// نبض هادئ للعدّاد كل ثانية؛ يتوقف تمامًا مع تقليل الحركة.
 class _CountdownPulse extends StatefulWidget {
   final Widget child;
@@ -1451,61 +1421,6 @@ class _CountdownPulseState extends State<_CountdownPulse>
           .animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
       child: widget.child,
     );
-  }
-}
-
-/// سماء البطل: هلال ذهبي ونجوم وصورة مسجد داكنة أسفل (رسم أصلي).
-class _MosqueSkyDecoration extends Decoration {
-  const _MosqueSkyDecoration();
-  @override
-  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _MosqueSkyPainter();
-}
-
-class _MosqueSkyPainter extends BoxPainter {
-  @override
-  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
-    final size = configuration.size ?? Size.zero;
-    final rect = offset & size;
-    canvas.save();
-    canvas.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(28)));
-    final gold = Paint()..color = const Color(0xFFE8CF8F);
-    // هلال: دائرتان
-    final c = Offset(rect.right - 44, rect.top + 34);
-    canvas.drawCircle(c, 13, gold);
-    canvas.drawCircle(
-        c + const Offset(6, -4), 11, Paint()..color = const Color(0xFF1D2B52));
-    // نجوم
-    for (final f in const [
-      Offset(0.18, 0.14),
-      Offset(0.38, 0.08),
-      Offset(0.62, 0.16),
-      Offset(0.80, 0.30)
-    ]) {
-      canvas.drawCircle(
-          Offset(rect.left + size.width * f.dx, rect.top + size.height * f.dy),
-          1.6,
-          Paint()..color = Colors.white.withValues(alpha: 0.75));
-    }
-    // مسجد: قبة ومئذنتان أسفل
-    final dark = Paint()..color = Colors.black.withValues(alpha: 0.28);
-    final base = rect.bottom;
-    canvas.drawRect(Rect.fromLTWH(rect.left, base - 16, size.width, 16), dark);
-    final dome = Path()
-      ..moveTo(rect.center.dx - 34, base - 16)
-      ..quadraticBezierTo(
-          rect.center.dx, base - 58, rect.center.dx + 34, base - 16)
-      ..close();
-    canvas.drawPath(dome, dark);
-    for (final x in [rect.left + 26, rect.right - 32]) {
-      canvas.drawRect(Rect.fromLTWH(x, base - 62, 6, 62), dark);
-      final tip = Path()
-        ..moveTo(x - 3, base - 62)
-        ..lineTo(x + 3, base - 76)
-        ..lineTo(x + 9, base - 62)
-        ..close();
-      canvas.drawPath(tip, dark);
-    }
-    canvas.restore();
   }
 }
 
