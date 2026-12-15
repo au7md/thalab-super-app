@@ -20,7 +20,6 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   analyze-test:
@@ -45,17 +44,6 @@ jobs:
       - name: Tests
         run: flutter test --coverage
 
-      # تشخيص مؤقت لفشل الاختبارات: يُنشر على الـ PR ويُحذف بعد الإصلاح.
-      - name: Diagnose tests (temporary)
-        if: failure() && github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          flutter test --reporter expanded > /tmp/t.log 2>&1 || true
-          grep -B4 -A12 -E "EXCEPTION CAUGHT|Expected:|\[E\]|failed|FAILED" /tmp/t.log | head -c 30000 > /tmp/d.txt || true
-          { echo '### تشخيص الاختبارات الفاشلة (ملخص)'; echo '```'; cat /tmp/d.txt; echo '```'; } > /tmp/c.md
-          gh pr comment "$PR_NUMBER" --body-file /tmp/c.md || true
 
 
       - name: Upload coverage report
