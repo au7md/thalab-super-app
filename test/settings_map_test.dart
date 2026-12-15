@@ -70,8 +70,8 @@ void main() {
       expect(byId('profile').destination, SettingsDestination.profile);
       expect(byId('muezzin_sound').destination,
           SettingsDestination.notificationsHub);
-      expect(
-          byId('prayer_location').destination, SettingsDestination.prayerTimes);
+      // موقع المواقيت يُضبط من بطاقة العدّاد فقط، لا من الإعدادات.
+      expect(kSettingsMap.any((e) => e.id == 'prayer_location'), isFalse);
       expect(byId('hijri_offset').destination, SettingsDestination.hijriEvents);
       expect(byId('backup').destination, SettingsDestination.backup);
       expect(byId('licenses').destination, SettingsDestination.licenses);

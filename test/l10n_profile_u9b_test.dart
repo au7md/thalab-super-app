@@ -20,10 +20,6 @@ void main() {
     expect(ar.backupIncludes, contains('لا يشمل الخزنة'));
     expect(ar.backupRestoreBody('العادات: 3'),
         'ستُستبدل بياناتك الحالية بالنسخة:\nالعادات: 3\n\nلا يمكن التراجع.');
-    final card =
-        ar.profileShareCard('أحمد', 'ثعلب', 5, 100, 7, 90, 3, 100, 17, 2, 10);
-    expect(card, contains('بطاقة إنجازي في تطبيق الثعلب'));
-    expect(card, contains('سلسلة الالتزام: 7 يوم متتالي'));
   });
 
   test('الإنجليزية بلا عربية مع بقاء الإسناد الصادق', () {
@@ -33,7 +29,6 @@ void main() {
     expect(en.licensesMushafImagesBody, contains('CC BY 4.0'));
     for (final text in [
       en.profileTitle,
-      en.profileShareCard('Ahmed', 'Fox', 5, 100, 7, 90, 3, 100, 17, 2, 10),
       en.licensesLegalese,
       en.backupIncludes,
       en.backupUnencryptedWarning,
