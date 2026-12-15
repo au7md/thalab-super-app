@@ -9,7 +9,7 @@ import '../../core/haptics.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../core/design_tokens.dart';
+import '../../core/design/thalab_design.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/tasbih_stats.dart';

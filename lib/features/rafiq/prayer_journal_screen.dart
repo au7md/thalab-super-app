@@ -2,7 +2,7 @@ import 'package:adhan/adhan.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../widgets/v6_entrance.dart';
+import '../../core/design/thalab_design.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/haptics.dart';

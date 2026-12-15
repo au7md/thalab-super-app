@@ -1,11 +1,10 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../widgets/v6_entrance.dart';
+import '../../core/design/thalab_design.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quran/quran.dart' as quran;
 
-import '../../core/design_tokens.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/theme.dart';
