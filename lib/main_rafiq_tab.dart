@@ -452,15 +452,20 @@ class _RafiqTabState extends State<RafiqTab> {
                           ),
                         ),
                       ),
-                      IconButton(
-                        tooltip: l10n.rafiqHomeShareVerse,
-                        icon: Icon(
-                          Icons.share_rounded,
-                          size: 19,
-                          color: accent,
-                        ),
-                        onPressed: () => Share.share(
-                          l10n.rafiqHomeVerseShareText(v.text, surah, v.verse),
+                      SizedBox(
+                        width: ThalabTouch.min,
+                        height: ThalabTouch.min,
+                        child: IconButton(
+                          tooltip: l10n.rafiqHomeShareVerse,
+                          icon: Icon(
+                            Icons.share_rounded,
+                            size: 19,
+                            color: accent,
+                          ),
+                          onPressed: () => Share.share(
+                            l10n.rafiqHomeVerseShareText(
+                                v.text, surah, v.verse),
+                          ),
                         ),
                       ),
                     ],
@@ -754,8 +759,7 @@ class _RafiqTabState extends State<RafiqTab> {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = FoxBrand.forSection(FoxSection.rafiq);
-    final khatmahPctInt =
-        ((_khatmahRead / 604) * 100).clamp(0, 100).round();
+    final khatmahPctInt = ((_khatmahRead / 604) * 100).clamp(0, 100).round();
     final timely = _getTimelyDhikrVisual();
     final todayH = HijriCalendar.fromDate(
       DateTime.now().add(Duration(days: _hijriOffset)),
@@ -817,7 +821,8 @@ class _RafiqTabState extends State<RafiqTab> {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
-                            color: isDark ? FoxBrand.nightInk : FoxBrand.charcoal,
+                            color:
+                                isDark ? FoxBrand.nightInk : FoxBrand.charcoal,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -825,7 +830,9 @@ class _RafiqTabState extends State<RafiqTab> {
                           _phaseLine(),
                           style: TextStyle(
                             fontSize: 11.5,
-                            color: isDark ? const Color(0xFFE5A477) : FoxBrand.ember,
+                            color: isDark
+                                ? const Color(0xFFE5A477)
+                                : FoxBrand.ember,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -844,10 +851,13 @@ class _RafiqTabState extends State<RafiqTab> {
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF30251D) : palette.surface,
+                        color:
+                            isDark ? const Color(0xFF30251D) : palette.surface,
                         borderRadius: BorderRadius.circular(15),
                         border: Border.all(
-                          color: isDark ? const Color(0xFF493629) : const Color(0xFFF0DFCF),
+                          color: isDark
+                              ? const Color(0xFF493629)
+                              : const Color(0xFFF0DFCF),
                         ),
                       ),
                       child: Icon(
@@ -915,12 +925,17 @@ class _RafiqTabState extends State<RafiqTab> {
                     gradient: const LinearGradient(
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
-                      colors: [Color(0xFFB83A18), Color(0xFFE85F20), Color(0xFFF18A3C)],
+                      colors: [
+                        Color(0xFFB83A18),
+                        Color(0xFFE85F20),
+                        Color(0xFFF18A3C)
+                      ],
                     ),
                     borderRadius: BorderRadius.circular(25),
                     boxShadow: [
                       BoxShadow(
-                        color: FoxBrand.ember.withValues(alpha: isDark ? 0.20 : 0.24),
+                        color: FoxBrand.ember
+                            .withValues(alpha: isDark ? 0.20 : 0.24),
                         blurRadius: 20,
                         offset: const Offset(0, 8),
                       ),
@@ -936,7 +951,9 @@ class _RafiqTabState extends State<RafiqTab> {
                           height: 170,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 1.2),
+                            border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.12),
+                                width: 1.2),
                           ),
                         ),
                       ),
@@ -962,12 +979,15 @@ class _RafiqTabState extends State<RafiqTab> {
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.17),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
-                                ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.17),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.18)),
+                                  ),
                                   child: Text(
                                     l10n.rafiqHomeAdhanAt(_formatTime(nextTime),
                                         _prayerTheme(nextPrayer).periodBadge),
@@ -1012,7 +1032,8 @@ class _RafiqTabState extends State<RafiqTab> {
                                   ),
                                   Text(
                                     l10n.rafiqHomeRemainingToAdhan,
-                                    style: const TextStyle(color: Color(0xFFFFD8BF), fontSize: 10),
+                                    style: const TextStyle(
+                                        color: Color(0xFFFFD8BF), fontSize: 10),
                                   ),
                                 ],
                               ),
@@ -1023,27 +1044,36 @@ class _RafiqTabState extends State<RafiqTab> {
                             borderRadius: BorderRadius.circular(8),
                             child: TweenAnimationBuilder<double>(
                               tween: Tween(begin: 0, end: prayerProgress),
-                              duration: ThalabMotion.effective(context, ThalabMotion.entrance),
+                              duration: ThalabMotion.effective(
+                                  context, ThalabMotion.entrance),
                               curve: ThalabMotion.enter,
-                              builder: (_, value, __) => LinearProgressIndicator(
+                              builder: (_, value, __) =>
+                                  LinearProgressIndicator(
                                 value: value,
                                 minHeight: 4,
-                                backgroundColor: Colors.white.withValues(alpha: 0.28),
-                                valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFFE7D4)),
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.28),
+                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                    Color(0xFFFFE7D4)),
                               ),
                             ),
                           ),
                           const SizedBox(height: 9),
                           Row(
                             children: [
-                              Icon(Icons.touch_app_rounded, size: 13, color: Colors.white.withValues(alpha: 0.8)),
+                              Icon(Icons.touch_app_rounded,
+                                  size: 13,
+                                  color: Colors.white.withValues(alpha: 0.8)),
                               const SizedBox(width: 5),
                               Text(
                                 resolveLocationLabel(l10n, _locationName),
-                                style: TextStyle(color: Colors.white.withValues(alpha: 0.82), fontSize: 10.5),
+                                style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.82),
+                                    fontSize: 10.5),
                               ),
                               const Spacer(),
-                              const Icon(Icons.arrow_back_rounded, size: 15, color: Colors.white70),
+                              const Icon(Icons.arrow_back_rounded,
+                                  size: 15, color: Colors.white70),
                             ],
                           ),
                         ],
@@ -1064,13 +1094,20 @@ class _RafiqTabState extends State<RafiqTab> {
               child: PressableScale(
                 semanticLabel:
                     '${timely.title}${l10n.commonSemanticSeparator}${_adhkarMissed ? l10n.rafiqHomeAdhkarNotStartedYet : timely.badge}${l10n.commonSemanticSeparator}${timely.subtitle}',
-                onTap: () => _open(AdhkarHubScreen(initialCategoryKey: timely.categoryKey)),
+                onTap: () => _open(
+                    AdhkarHubScreen(initialCategoryKey: timely.categoryKey)),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF2A211A) : const Color(0xFFFFEBDD),
+                    color: isDark
+                        ? const Color(0xFF2A211A)
+                        : const Color(0xFFFFEBDD),
                     borderRadius: BorderRadius.circular(19),
-                    border: Border.all(color: isDark ? const Color(0xFF493629) : const Color(0xFFF2D8C5)),
+                    border: Border.all(
+                        color: isDark
+                            ? const Color(0xFF493629)
+                            : const Color(0xFFF2D8C5)),
                   ),
                   child: Row(
                     children: [
@@ -1081,7 +1118,8 @@ class _RafiqTabState extends State<RafiqTab> {
                           color: FoxBrand.orange.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: Icon(timely.icon, color: FoxBrand.ember, size: 22),
+                        child:
+                            Icon(timely.icon, color: FoxBrand.ember, size: 22),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -1093,14 +1131,17 @@ class _RafiqTabState extends State<RafiqTab> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: isDark ? FoxBrand.nightInk : FoxBrand.ink,
+                                color:
+                                    isDark ? FoxBrand.nightInk : FoxBrand.ink,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w900,
                               ),
                             ),
                             const SizedBox(height: 3),
                             Text(
-                              _adhkarMissed ? l10n.rafiqHomeAdhkarNotStartedYet : timely.subtitle,
+                              _adhkarMissed
+                                  ? l10n.rafiqHomeAdhkarNotStartedYet
+                                  : timely.subtitle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -1111,7 +1152,8 @@ class _RafiqTabState extends State<RafiqTab> {
                           ],
                         ),
                       ),
-                      const Icon(Icons.arrow_back_ios_new_rounded, size: 14, color: FoxBrand.ember),
+                      const Icon(Icons.arrow_back_ios_new_rounded,
+                          size: 14, color: FoxBrand.ember),
                     ],
                   ),
                 ),
@@ -1143,16 +1185,20 @@ class _RafiqTabState extends State<RafiqTab> {
                       index: 1,
                       title: AppLocalizations.of(context).ramadanTitle,
                       value: todayH.hMonth == ramadanMonth
-                          ? AppLocalizations.of(context).ramadanCardValueDay(todayH.hDay)
+                          ? AppLocalizations.of(context)
+                              .ramadanCardValueDay(todayH.hDay)
                           : (ramadanDays == 0
                               ? AppLocalizations.of(context).ramadanToday
-                              : AppLocalizations.of(context).ramadanCardDaysValue(ramadanDays)),
-                      subtitle: todayH.hMonth == ramadanMonth || ramadanDays == 0
+                              : AppLocalizations.of(context)
+                                  .ramadanCardDaysValue(ramadanDays)),
+                      subtitle: todayH.hMonth == ramadanMonth ||
+                              ramadanDays == 0
                           ? AppLocalizations.of(context).ramadanKareem
                           : AppLocalizations.of(context).ramadanCardUntilStart,
                       icon: Icons.nightlight_round,
                       color: FoxBrand.ember,
-                      onTap: () => _open(const HijriEventsScreen(initialTab: 1)),
+                      onTap: () =>
+                          _open(const HijriEventsScreen(initialTab: 1)),
                     ),
                   ),
                 ],
