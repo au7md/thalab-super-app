@@ -290,7 +290,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                   return ChoiceChip(
                     label: Text('$t'),
                     selected: active,
-                    selectedColor: const Color(0xFF4B2A85),
+                    selectedColor: const Color(0xFFB83A18),
                     backgroundColor: _innerBg,
                     labelStyle: TextStyle(
                       color: active ? ThalabTheme.onAccent : _textColor,
@@ -303,7 +303,7 @@ class _TasbihScreenState extends State<TasbihScreen>
               const SizedBox(height: ThalabSpacing.xxxl),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4B2A85),
+                  backgroundColor: const Color(0xFFB83A18),
                   foregroundColor: ThalabTheme.onAccent,
                   minimumSize: const Size(0, 48),
                   shape: RoundedRectangleBorder(
@@ -398,13 +398,13 @@ class _TasbihScreenState extends State<TasbihScreen>
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF4B2A85).withValues(alpha: 0.12),
+                    color: const Color(0xFFB83A18).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     l10n.tasbihCurrentTarget('$_tasbihTarget'),
                     style: TextStyle(
-                      color: const Color(0xFF4B2A85),
+                      color: const Color(0xFFB83A18),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -431,7 +431,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                     ),
                   ),
                   selected: isSelected,
-                  selectedColor: const Color(0xFF4B2A85),
+                  selectedColor: const Color(0xFFB83A18),
                   backgroundColor: _innerBg,
                   onSelected: (_) async {
                     await _applyNewTarget(target);
@@ -464,7 +464,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                 const SizedBox(width: 10),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF4B2A85),
+                    backgroundColor: const Color(0xFFB83A18),
                     foregroundColor: ThalabTheme.onAccent,
                     minimumSize: const Size(84, 48),
                     shape: RoundedRectangleBorder(
@@ -499,7 +499,7 @@ class _TasbihScreenState extends State<TasbihScreen>
 
     return Scaffold(
       backgroundColor:
-          _isDark ? const Color(0xFF100C1E) : const Color(0xFFFBF6EC),
+          _isDark ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED),
       appBar: AppBar(
         title: Text(l10n.tasbihTitle),
         actions: [
@@ -512,7 +512,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                   ? Icons.vibration_rounded
                   : Icons.smartphone_rounded,
               color: _vibrationEnabled
-                  ? const Color(0xFF4B2A85)
+                  ? const Color(0xFFB83A18)
                   : thalabMuted(context),
             ),
             onPressed: () async {
@@ -524,14 +524,14 @@ class _TasbihScreenState extends State<TasbihScreen>
           if (selectedCustomIndex >= 0)
             IconButton(
               tooltip: l10n.tasbihEditCustom,
-              icon: Icon(Icons.edit_outlined, color: const Color(0xFF4B2A85)),
+              icon: Icon(Icons.edit_outlined, color: const Color(0xFFB83A18)),
               onPressed: () =>
                   _openCustomPhraseSheet(editCustomIndex: selectedCustomIndex),
             ),
           IconButton(
             tooltip: l10n.tasbihAddCustom,
             icon: Icon(Icons.add_circle_outline_rounded,
-                color: const Color(0xFF4B2A85)),
+                color: const Color(0xFFB83A18)),
             onPressed: () => _openCustomPhraseSheet(),
           ),
         ],
@@ -568,13 +568,13 @@ class _TasbihScreenState extends State<TasbihScreen>
                                     ),
                                   ),
                                   selected: selected,
-                                  selectedColor: const Color(0xFF4B2A85),
+                                  selectedColor: const Color(0xFFB83A18),
                                   backgroundColor: _cardBg,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(18),
                                     side: BorderSide(
                                       color: selected
-                                          ? const Color(0xFF4B2A85)
+                                          ? const Color(0xFFB83A18)
                                           : _borderColor,
                                     ),
                                   ),
@@ -614,7 +614,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                               color: _cardBg,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                  color: const Color(0xFFC9A24B)
+                                  color: const Color(0xFFD59A2A)
                                       .withValues(alpha: 0.55),
                                   width: 1.3),
                               boxShadow: [
@@ -743,9 +743,9 @@ class _TasbihScreenState extends State<TasbihScreen>
                             children: [
                               OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: const Color(0xFF4B2A85),
+                                  foregroundColor: const Color(0xFFB83A18),
                                   side: BorderSide(
-                                      color: const Color(0xFF4B2A85)),
+                                      color: const Color(0xFFB83A18)),
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 18, vertical: 11),
                                   shape: RoundedRectangleBorder(
@@ -770,7 +770,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                                 ),
                                 onPressed: _openTargetSelectorSheet,
                                 icon: Icon(Icons.flag_rounded,
-                                    size: 19, color: const Color(0xFF4B2A85)),
+                                    size: 19, color: const Color(0xFFB83A18)),
                                 label: Text(
                                     l10n.tasbihGoalButton('$_tasbihTarget'),
                                     style: const TextStyle(
@@ -832,8 +832,8 @@ class _TasbihScreenState extends State<TasbihScreen>
             child: LinearProgressIndicator(
               value: TasbihStats.progress(_tasbihCount, _tasbihTarget),
               minHeight: 6,
-              backgroundColor: const Color(0xFF4B2A85).withValues(alpha: 0.14),
-              valueColor: AlwaysStoppedAnimation(const Color(0xFF4B2A85)),
+              backgroundColor: const Color(0xFFB83A18).withValues(alpha: 0.14),
+              valueColor: AlwaysStoppedAnimation(const Color(0xFFB83A18)),
             ),
           ),
           const SizedBox(height: ThalabSpacing.xl),
@@ -864,8 +864,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                                 horizontal: ThalabSpacing.xs),
                             decoration: BoxDecoration(
                               color: i == week.length - 1
-                                  ? const Color(0xFF4B2A85)
-                                  : const Color(0xFF4B2A85)
+                                  ? const Color(0xFFB83A18)
+                                  : const Color(0xFFB83A18)
                                       .withValues(alpha: 0.35),
                               borderRadius: ThalabRadius.pillAll,
                             ),
@@ -924,7 +924,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                       totalBeads: 33,
                       activeCount: _tasbihCount,
                       animPhase: _beadAnimController.value,
-                      primaryColor: const Color(0xFF4B2A85),
+                      primaryColor: const Color(0xFFB83A18),
                       secondaryColor: const Color(0xFFD97724),
                     ),
                   ),
@@ -941,9 +941,9 @@ class _TasbihScreenState extends State<TasbihScreen>
                         value: v,
                         strokeWidth: 4,
                         backgroundColor:
-                            const Color(0xFFD4AF37).withValues(alpha: 0.14),
+                            const Color(0xFFD59A2A).withValues(alpha: 0.14),
                         valueColor: const AlwaysStoppedAnimation<Color>(
-                            Color(0xFFD4AF37)),
+                            Color(0xFFD59A2A)),
                       ),
                     ),
                   ),
@@ -958,13 +958,13 @@ class _TasbihScreenState extends State<TasbihScreen>
                         end: Alignment.bottomRight,
                       ),
                       border: Border.all(
-                        color: const Color(0xFFD4AF37),
+                        color: const Color(0xFFD59A2A),
                         width: 2.5,
                       ),
                       boxShadow: [
                         BoxShadow(
                           color:
-                              const Color(0xFF4B2A85).withValues(alpha: 0.28),
+                              const Color(0xFFB83A18).withValues(alpha: 0.28),
                           blurRadius: 22,
                           offset: const Offset(0, 8),
                         ),
@@ -1002,7 +1002,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                           child: Text(
                             '$_tasbihCount / $_tasbihTarget',
                             style: const TextStyle(
-                              color: Color(0xFFD4AF37),
+                              color: Color(0xFFD59A2A),
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1047,7 +1047,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                   end: Alignment.bottomCenter,
                 ),
                 borderRadius: BorderRadius.circular(48),
-                border: Border.all(color: const Color(0xFF4B2A85), width: 3),
+                border: Border.all(color: const Color(0xFFB83A18), width: 3),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.22),
@@ -1116,7 +1116,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                       minHeight: 6,
                       backgroundColor: Colors.white12,
                       valueColor:
-                          AlwaysStoppedAnimation(const Color(0xFF4B2A85)),
+                          AlwaysStoppedAnimation(const Color(0xFFB83A18)),
                     ),
                   ),
                   Container(
@@ -1126,8 +1126,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
                         colors: [
-                          const Color(0xFF4B2A85),
-                          const Color(0xFF6D4AC8)
+                          const Color(0xFFB83A18),
+                          const Color(0xFFF36B21)
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -1136,7 +1136,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                       boxShadow: [
                         BoxShadow(
                           color:
-                              const Color(0xFF4B2A85).withValues(alpha: 0.45),
+                              const Color(0xFFB83A18).withValues(alpha: 0.45),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),
@@ -1179,7 +1179,7 @@ class _StatBadge extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: highlight
-                ? const Color(0xFF4B2A85).withValues(alpha: 0.12)
+                ? const Color(0xFFB83A18).withValues(alpha: 0.12)
                 : Theme.of(context).scaffoldBackgroundColor,
             borderRadius: BorderRadius.circular(12),
           ),
@@ -1197,7 +1197,7 @@ class _StatBadge extends StatelessWidget {
                   fontSize: 13.5,
                   fontWeight: FontWeight.bold,
                   color: highlight
-                      ? const Color(0xFF4B2A85)
+                      ? const Color(0xFFB83A18)
                       : (isDark
                           ? ThalabTheme.darkTextPrimary
                           : ThalabTheme.darkSlate),
@@ -1239,7 +1239,7 @@ class _StyleToggleBtn extends StatelessWidget {
             duration: ThalabMotion.effective(context, ThalabMotion.navItem),
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
             decoration: BoxDecoration(
-              color: selected ? const Color(0xFF4B2A85) : Colors.transparent,
+              color: selected ? const Color(0xFFB83A18) : Colors.transparent,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -1298,7 +1298,7 @@ class _TasbihBeadsPainter extends CustomPainter {
     final ringRadius = (size.width / 2) - 18;
 
     final stringPaint = Paint()
-      ..color = const Color(0xFFD4AF37).withValues(alpha: 0.55)
+      ..color = const Color(0xFFD59A2A).withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2;
     canvas.drawCircle(center, ringRadius, stringPaint);

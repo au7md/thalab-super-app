@@ -212,7 +212,7 @@ class _DuaJournalScreenState extends State<DuaJournalScreen> {
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4B2A85),
+                      backgroundColor: const Color(0xFFB83A18),
                       foregroundColor: ThalabTheme.onAccent,
                       minimumSize: const Size(0, 50),
                     ),
@@ -361,18 +361,18 @@ class _DuaJournalScreenState extends State<DuaJournalScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor:
-          isDark ? const Color(0xFF100C1E) : const Color(0xFFFBF6EC),
+          isDark ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(l10n.duaTitle,
             style: TextStyle(
                 color:
-                    isDark ? const Color(0xFFE3D7FA) : const Color(0xFF4B2A85),
+                    isDark ? const Color(0xFFFFE3CC) : const Color(0xFFB83A18),
                 fontWeight: FontWeight.w900)),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF4B2A85),
+        backgroundColor: const Color(0xFFB83A18),
         foregroundColor: Colors.white,
         onPressed: () => _editSheet(),
         icon: const Icon(Icons.add_rounded),
@@ -396,7 +396,7 @@ class _DuaJournalScreenState extends State<DuaJournalScreen> {
               ])
                 ChoiceChip(
                   label: Text(label),
-                  selectedColor: const Color(0xFF4B2A85),
+                  selectedColor: const Color(0xFFB83A18),
                   labelStyle: TextStyle(
                       color: _filter == filter ? Colors.white : null,
                       fontWeight: FontWeight.w800),
@@ -486,13 +486,13 @@ class _DuaJournalScreenState extends State<DuaJournalScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return FadeSlideIn(
       child: Card(
-        color: isDark ? const Color(0xFF1B1530) : Colors.white,
+        color: isDark ? const Color(0xFF2A211B) : Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: BorderSide(
             color: entry.answered
-                ? const Color(0xFFC9A24B).withValues(alpha: 0.7)
-                : const Color(0xFF4B2A85).withValues(alpha: 0.25),
+                ? const Color(0xFFD59A2A).withValues(alpha: 0.7)
+                : const Color(0xFFB83A18).withValues(alpha: 0.25),
             width: 1.2,
           ),
         ),
