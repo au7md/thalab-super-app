@@ -107,6 +107,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingNameQuestion => 'بماذا تحب أن نناديك؟ (اختياري)';
 
   @override
+  String get onboardingEnableAll => 'فعّل الكل';
+
+  @override
   String get onboardingNameHint => 'مثال: أحمد';
 
   @override

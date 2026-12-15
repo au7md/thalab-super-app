@@ -281,6 +281,9 @@ abstract class AppLocalizations {
   /// **'بماذا تحب أن نناديك؟ (اختياري)'**
   String get onboardingNameQuestion;
 
+  /// Label of the bulk permission action on the onboarding permissions step.
+  String get onboardingEnableAll;
+
   /// No description provided for @onboardingNameHint.
   ///
   /// In ar, this message translates to:

@@ -1,4 +1,5 @@
 {
+  "onboardingEnableAll": "Enable all",
   "@@locale": "en",
   "appTitle": "Thalab",
   "commonCancel": "Cancel",

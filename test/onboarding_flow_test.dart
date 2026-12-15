@@ -139,22 +139,18 @@ void main() {
     });
   });
 
-  testWidgets('الأذونات بالتتابع: كل إذن شاشته، والتخطي متاح، ولا تخطي في الجاهزية',
+  testWidgets('الأذونات في شاشة واحدة: الموقع أولًا، وزر تفعيل الكل، والتخطي متاح',
       (t) async {
     final handle = t.ensureSemantics();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await _pump(t, _onboarding());
-    expect(find.bySemanticsLabel('الخطوة 1 من 7'), findsOneWidget);
     await _next(t); // الأقسام
-    await _next(t); // الاسم
-    await _next(t); // الموقع أولًا
+    await _next(t); // الأذونات
     expect(find.bySemanticsLabel('تفعيل: الموقع (اختياري)'), findsOneWidget);
+    expect(find.text('فعّل الكل'), findsOneWidget);
     expect(find.text('تخطي'), findsOneWidget);
-    await _next(t); // الإشعارات
-    expect(find.bySemanticsLabel('تفعيل: الإشعارات'), findsOneWidget);
-    await _next(t); // البطارية
     await _next(t); // جاهز
-    expect(find.bySemanticsLabel('الخطوة 7 من 7'), findsOneWidget);
+    expect(find.bySemanticsLabel('الخطوة 4 من 4'), findsOneWidget);
     expect(find.text('تخطي'), findsNothing);
     await t.tap(find.text('ابدأ الآن 🚀'));
     for (var i = 0; i < 5; i++) {
@@ -266,13 +262,11 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    await _next(t);
-    await _next(t);
-    // الاسم مُعبَّأ مسبقًا في إعادة الجولة.
+    // الاسم مُعبَّأ مسبقًا في إعادة الجولة (في شاشة الترحيب).
     expect(find.text('سارة'), findsOneWidget);
-    for (var i = 0; i < 4; i++) {
-      await _next(t); // الموقع، الإشعارات، البطارية، ثم الجاهزية
-    }
+    await _next(t); // الأقسام
+    await _next(t); // الأذونات
+    await _next(t); // الجاهزية
     expect(find.text('عودة للإعدادات'), findsOneWidget);
     await t.tap(find.text('عودة للإعدادات'));
     for (var i = 0; i < 5; i++) {

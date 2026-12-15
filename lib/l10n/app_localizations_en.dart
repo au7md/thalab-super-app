@@ -108,6 +108,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'What would you like us to call you? (optional)';
 
   @override
+  String get onboardingEnableAll => 'Enable all';
+
+  @override
   String get onboardingNameHint => 'e.g. Ahmed';
 
   @override

@@ -24,7 +24,7 @@ import 'onboarding_state.dart';
 /// «تفعيل»، وزر «تخطي» في الشريط السفلي. لا إلزام بإذن للمتابعة.
 /// الجنس لا يُطلب هنا (يُضبط في الإعدادات > الملف الشخصي)، والقيمة
 /// المحفوظة تُعاد كما هي. في وضع [replay] تُعبَّأ القيم الحالية.
-enum _Step { welcome, features, name, location, notifications, battery, autoStart, ready }
+enum _Step { welcome, features, permissions, ready }
 
 class OnboardingScreen extends StatefulWidget {
   final WidgetBuilder homeBuilder;
@@ -112,14 +112,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   /// الخطوات الحالية. التشغيل التلقائي يظهر فقط على الأجهزة التي تحتاجه.
-  List<_Step> get _steps => [
+  List<_Step> get _steps => const [
         _Step.welcome,
         _Step.features,
-        _Step.name,
-        _Step.location,
-        _Step.notifications,
-        _Step.battery,
-        if (_needsAutoStart) _Step.autoStart,
+        _Step.permissions,
         _Step.ready,
       ];
 
@@ -269,43 +265,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   Widget _pageFor(_Step s, Color muted) => switch (s) {
         _Step.welcome => _welcomePage(muted),
         _Step.features => _featuresPage(muted),
-        _Step.name => _namePage(muted),
-        _Step.location => _permPage(
-            icon: Icons.location_on_rounded,
-            title: AppLocalizations.of(context).onboardingPermLocationTitle,
-            why: AppLocalizations.of(context).onboardingPermLocationWhy,
-            granted: _locationOk,
-            button: AppLocalizations.of(context).commonEnable,
-            onTap: _askLocation,
-            muted: muted,
-          ),
-        _Step.notifications => _permPage(
-            icon: Icons.notifications_active_rounded,
-            title: AppLocalizations.of(context).onboardingPermNotificationsTitle,
-            why: AppLocalizations.of(context).onboardingPermNotificationsWhy,
-            granted: _notifOk,
-            button: AppLocalizations.of(context).commonEnable,
-            onTap: _askNotif,
-            muted: muted,
-          ),
-        _Step.battery => _permPage(
-            icon: Icons.battery_saver_rounded,
-            title: AppLocalizations.of(context).onboardingPermBatteryTitle,
-            why: AppLocalizations.of(context).onboardingPermBatteryWhy,
-            granted: _batteryOk,
-            button: AppLocalizations.of(context).onboardingPermBatteryButton,
-            onTap: _askBattery,
-            muted: muted,
-          ),
-        _Step.autoStart => _permPage(
-            icon: Icons.rocket_launch_rounded,
-            title: AppLocalizations.of(context).onboardingPermAutoStartTitle,
-            why: AppLocalizations.of(context).onboardingPermAutoStartWhy,
-            granted: _autoStartDone,
-            button: AppLocalizations.of(context).onboardingPermAutoStartButton,
-            onTap: _askAutoStart,
-            muted: muted,
-          ),
+        _Step.permissions => _permissionsPage(muted),
         _Step.ready => _readyPage(muted),
       };
 
@@ -445,7 +405,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           FadeSlideIn(
               delay: const Duration(milliseconds: 350),
               child: _sub(l10n.onboardingWelcomeSubtitle, muted)),
-          const SizedBox(height: 26),
+          const SizedBox(height: 20),
+          _nameField(l10n),
+          const SizedBox(height: 22),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: Text(l10n.onboardingLanguageQuestion,
@@ -577,124 +539,171 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     );
   }
 
-  // ---------------- الاسم ----------------
-  Widget _namePage(Color muted) {
-    final l10n = AppLocalizations.of(context);
+  Widget _nameField(AppLocalizations l10n) {
     final theme = Theme.of(context);
-    return _centeredPage(
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: FoxMascot(
-              size: 92,
-              mood: _name.text.trim().isEmpty ? FoxMood.idle : FoxMood.happy,
-            ),
+    return Semantics(
+      label: l10n.onboardingNameQuestion,
+      child: TextField(
+        controller: _name,
+        onChanged: (_) => setState(() => _profileTouched = true),
+        textInputAction: TextInputAction.done,
+        textCapitalization: TextCapitalization.words,
+        onSubmitted: (_) => FocusScope.of(context).unfocus(),
+        decoration: InputDecoration(
+          hintText: l10n.onboardingNameHint,
+          filled: true,
+          fillColor: theme.cardColor,
+          prefixIcon: Icon(Icons.person_rounded, color: ThalabTheme.foxOrange),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide(color: theme.dividerColor.withValues(alpha: 0.6)),
           ),
-          const SizedBox(height: 14),
-          _title(l10n.onboardingAboutTitle),
-          const SizedBox(height: 22),
-          Text(l10n.onboardingNameQuestion,
-              style: const TextStyle(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          Semantics(
-            label: l10n.onboardingNameQuestion,
-            child: TextField(
-              controller: _name,
-              onChanged: (_) => setState(() => _profileTouched = true),
-              textInputAction: TextInputAction.done,
-              textCapitalization: TextCapitalization.words,
-              onSubmitted: (_) => FocusScope.of(context).unfocus(),
-              decoration: InputDecoration(
-                hintText: l10n.onboardingNameHint,
-                filled: true,
-                fillColor: theme.cardColor,
-                prefixIcon: Icon(Icons.person_rounded, color: ThalabTheme.foxOrange),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide(color: theme.dividerColor.withValues(alpha: 0.6)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide(color: theme.dividerColor.withValues(alpha: 0.6)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: ThalabRadius.lgAll,
-                  borderSide: BorderSide(color: ThalabTheme.foxOrange, width: 1.6),
-                ),
-              ),
-            ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(18),
+            borderSide: BorderSide(color: theme.dividerColor.withValues(alpha: 0.6)),
           ),
-          const SizedBox(height: 10),
-          Text(l10n.onboardingChoicesNote,
-              style: TextStyle(color: muted, fontSize: 12, height: 1.5)),
-        ],
+          focusedBorder: OutlineInputBorder(
+            borderRadius: ThalabRadius.lgAll,
+            borderSide: BorderSide(color: ThalabTheme.foxOrange, width: 1.6),
+          ),
+        ),
       ),
     );
   }
 
-  // ---------------- إذن واحد لكل شاشة ----------------
-  Widget _permPage({
-    required IconData icon,
-    required String title,
-    required String why,
-    required bool granted,
-    required String button,
-    required VoidCallback onTap,
-    required Color muted,
-  }) {
+  // ---------------- الأذونات: شاشة واحدة، الإذن التالي يظهر تلقائيًا ----------------
+  /// الترتيب: الموقع للصلاة، ثم الإشعارات، ثم البطارية، ثم التشغيل التلقائي عند الحاجة.
+  List<_PermSpec> _specs(AppLocalizations l10n) => [
+        _PermSpec(
+          icon: Icons.location_on_rounded,
+          title: l10n.onboardingPermLocationTitle,
+          why: l10n.onboardingPermLocationWhy,
+          granted: _locationOk,
+          button: l10n.commonEnable,
+          onTap: _askLocation,
+          bulk: true,
+        ),
+        _PermSpec(
+          icon: Icons.notifications_active_rounded,
+          title: l10n.onboardingPermNotificationsTitle,
+          why: l10n.onboardingPermNotificationsWhy,
+          granted: _notifOk,
+          button: l10n.commonEnable,
+          onTap: _askNotif,
+          bulk: true,
+        ),
+        _PermSpec(
+          icon: Icons.battery_saver_rounded,
+          title: l10n.onboardingPermBatteryTitle,
+          why: l10n.onboardingPermBatteryWhy,
+          granted: _batteryOk,
+          button: l10n.onboardingPermBatteryButton,
+          onTap: _askBattery,
+        ),
+        if (_needsAutoStart)
+          _PermSpec(
+            icon: Icons.rocket_launch_rounded,
+            title: l10n.onboardingPermAutoStartTitle,
+            why: l10n.onboardingPermAutoStartWhy,
+            granted: _autoStartDone,
+            button: l10n.onboardingPermAutoStartButton,
+            onTap: _askAutoStart,
+          ),
+      ];
+
+  /// تفعيل دفعة واحدة: الموقع والإشعارات فقط (حوار النظام). البطارية
+  /// والتشغيل التلقائي يفتحان شاشة إعدادات فيُفعَّلان فرادى.
+  Future<void> _enableAll(List<_PermSpec> pending) async {
+    for (final s in pending.where((s) => s.bulk)) {
+      await s.onTap();
+    }
+  }
+
+  Widget _permissionsPage(Color muted) {
     final l10n = AppLocalizations.of(context);
-    const green = Color(0xFF16A34A);
+    final specs = _specs(l10n);
+    final pending = specs.where((s) => !s.granted).toList();
+    final current = pending.isEmpty ? null : pending.first;
+    final bulkPending = pending.where((s) => s.bulk).length;
+    final index = current == null ? specs.length : specs.indexOf(current) + 1;
+
     return _centeredPage(
       Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 96,
-            height: 96,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, size: 44, color: ThalabTheme.foxOrange),
+          Text(
+            l10n.onboardingStepProgress(index, specs.length),
+            style: TextStyle(color: muted, fontSize: 12.5, fontWeight: FontWeight.w700),
           ),
-          const SizedBox(height: 22),
-          _title(title),
-          const SizedBox(height: 10),
-          _sub(why, muted),
-          const SizedBox(height: 22),
+          const SizedBox(height: 18),
           AnimatedSwitcher(
             duration: ThalabMotion.effective(context, ThalabMotion.navIndicator),
-            child: granted
-                ? Row(
-                    key: const ValueKey('ok'),
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.check_circle_rounded, color: green, size: 28),
-                      const SizedBox(width: 8),
-                      Text(l10n.onboardingPermGranted,
-                          style: const TextStyle(color: green, fontWeight: FontWeight.w800)),
-                    ],
-                  )
-                : Semantics(
-                    key: const ValueKey('btn'),
-                    label: l10n.onboardingPermActionLabel(button, title),
-                    child: FilledButton.tonal(
-                      style: FilledButton.styleFrom(minimumSize: const Size(160, 48)),
-                      onPressed: onTap,
-                      child: Text(button,
-                          style: const TextStyle(fontWeight: ThalabType.semibold)),
-                    ),
-                  ),
+            child: current == null
+                ? _permDone()
+                : _permCard(current, l10n, muted, key: ValueKey(current.title)),
           ),
+          const SizedBox(height: 22),
+          if (current != null && bulkPending > 1)
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(180, 48),
+                shape: RoundedRectangleBorder(borderRadius: ThalabRadius.lgAll),
+              ),
+              onPressed: () => _enableAll(pending),
+              child: Text(l10n.onboardingEnableAll,
+                  style: const TextStyle(fontWeight: ThalabType.bold)),
+            ),
           const SizedBox(height: 16),
           Text(l10n.onboardingPermissionsOptionalNote,
               textAlign: TextAlign.center,
               style: TextStyle(color: muted, fontSize: 12, height: 1.6)),
         ],
       ),
+    );
+  }
+
+  Widget _permCard(_PermSpec s, AppLocalizations l10n, Color muted, {Key? key}) {
+    return Column(
+      key: key,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 96,
+          height: 96,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(s.icon, size: 44, color: ThalabTheme.foxOrange),
+        ),
+        const SizedBox(height: 22),
+        _title(s.title),
+        const SizedBox(height: 10),
+        _sub(s.why, muted),
+        const SizedBox(height: 22),
+        Semantics(
+          label: l10n.onboardingPermActionLabel(s.button, s.title),
+          child: FilledButton.tonal(
+            style: FilledButton.styleFrom(minimumSize: const Size(180, 48)),
+            onPressed: s.onTap,
+            child: Text(s.button, style: const TextStyle(fontWeight: ThalabType.semibold)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _permDone() {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      key: const ValueKey('done'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 72),
+        const SizedBox(height: 16),
+        _title(l10n.onboardingPermGranted),
+      ],
     );
   }
 
@@ -705,7 +714,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     final done = [_notifOk, _batteryOk, _locationOk].where((e) => e).length;
     return Stack(
       children: [
-        if (_isLast) const Positioned.fill(child: FoxConfetti()),
         _centeredPage(
           Column(
             mainAxisSize: MainAxisSize.min,
@@ -790,4 +798,24 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       ),
     );
   }
+}
+
+/// وصف إذن واحد في شاشة الأذونات.
+class _PermSpec {
+  final IconData icon;
+  final String title;
+  final String why;
+  final bool granted;
+  final String button;
+  final Future<void> Function() onTap;
+  final bool bulk;
+  const _PermSpec({
+    required this.icon,
+    required this.title,
+    required this.why,
+    required this.granted,
+    required this.button,
+    required this.onTap,
+    this.bulk = false,
+  });
 }
