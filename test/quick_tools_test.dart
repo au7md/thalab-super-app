@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:thalab_app/features/more/utilities/quick_utilities.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 import 'package:thalab_app/features/more/utilities/geo_math.dart';
 import 'package:thalab_app/features/more/utilities/quick_tools_math.dart';
