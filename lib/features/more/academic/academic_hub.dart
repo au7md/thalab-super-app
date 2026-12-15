@@ -19,6 +19,7 @@ import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../focus/pomodoro_screen.dart';
+import '../more_sunny.dart';
 
 part 'academic_goals_tab.dart';
 part 'academic_schedule_tab.dart';
@@ -122,14 +123,14 @@ String formatStudyMinutes(AppLocalizations l10n, int totalMin) {
 //    الوقت المكتوب أولًا مرتّبة بوقتها)
 // =========================================================================
 String scheduleDayLabel(AppLocalizations l10n, String code) => switch (code) {
-  'sat' => l10n.studentsDaySat,
-  'sun' => l10n.studentsDaySun,
-  'mon' => l10n.studentsDayMon,
-  'tue' => l10n.studentsDayTue,
-  'wed' => l10n.studentsDayWed,
-  'thu' => l10n.studentsDayThu,
-  _ => l10n.studentsDayFri,
-};
+      'sat' => l10n.studentsDaySat,
+      'sun' => l10n.studentsDaySun,
+      'mon' => l10n.studentsDayMon,
+      'tue' => l10n.studentsDayTue,
+      'wed' => l10n.studentsDayWed,
+      'thu' => l10n.studentsDayThu,
+      _ => l10n.studentsDayFri,
+    };
 
 // =========================================================================
 // 3. حاسبة GPA: محفوظة، مع المعدل السابق (التراكمي الفعلي)
@@ -149,4 +150,3 @@ const List<MapEntry<String, double>> _gradeScale = [
 // =========================================================================
 // 4. بطاقات المراجعة: وجه/ظهر، قلب بالضغط، «أعرفها» محفوظة
 // =========================================================================
-

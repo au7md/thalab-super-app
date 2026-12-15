@@ -18,15 +18,16 @@ import '../../../l10n/app_localizations.dart';
 import '../../media/media_events.dart';
 import 'qr_payload.dart';
 import 'tool_kit.dart';
+import '../more_sunny.dart';
 
 /// ألوان رمز آمنة للمسح: كلها غامقة جدًا على الخلفية البيضاء الثابتة
 /// (تباين عالٍ)، فلا يستطيع المستخدم صنع رمز جميل لا يُقرأ.
 const List<Color> qrForegroundColors = [
-  Color(0xFF111827), // أسود
-  Color(0xFF1E3A8A), // كحلي
-  Color(0xFF14532D), // أخضر غامق
-  Color(0xFF451A03), // بني
-  Color(0xFF4C1D95), // بنفسجي غامق
+  MoreSunny.ink, // أسود
+  MoreSunny.clay, // كحلي
+  MoreSunny.sageDeep, // أخضر غامق
+  MoreSunny.emberDeep, // بني
+  MoreSunny.emberDeep, // بنفسجي غامق
 ];
 
 /// منطقة الهدوء حول الرمز (بالوحدات) — المواصفة تطلب 4، وبدونها

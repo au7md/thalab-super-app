@@ -11,6 +11,7 @@ import '../../../core/motion.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
+import '../more_sunny.dart';
 
 /// حقل إدخال موحّد لكل الأدوات.
 InputDecoration toolInput(
@@ -174,20 +175,18 @@ class ToolGradientCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final secondary = Theme.of(context).colorScheme.secondary;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [primary, secondary]),
+        gradient: MoreSunny.heroTextGradient,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         children: [
           Text(
             title,
-            style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+            style: const TextStyle(color: MoreSunny.ink, fontSize: 12.5),
           ),
           const SizedBox(height: 6),
           Semantics(
@@ -201,7 +200,7 @@ class ToolGradientCard extends StatelessWidget {
                 key: ValueKey(value),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: MoreSunny.ink,
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
                   height: 1.3,
@@ -215,7 +214,7 @@ class ToolGradientCard extends StatelessWidget {
               sub!,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: Colors.white70,
+                color: MoreSunny.ink,
                 fontSize: 12.5,
                 height: 1.4,
               ),
@@ -231,11 +230,11 @@ class ToolGradientCard extends StatelessWidget {
                   icon: const Icon(
                     Icons.copy_rounded,
                     size: 16,
-                    color: Colors.white,
+                    color: MoreSunny.ink,
                   ),
                   label: Text(
                     AppLocalizations.of(context).commonCopy,
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(color: MoreSunny.ink),
                   ),
                 ),
                 TextButton.icon(
@@ -243,11 +242,11 @@ class ToolGradientCard extends StatelessWidget {
                   icon: const Icon(
                     Icons.share_rounded,
                     size: 16,
-                    color: Colors.white,
+                    color: MoreSunny.ink,
                   ),
                   label: Text(
                     AppLocalizations.of(context).commonShare,
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(color: MoreSunny.ink),
                   ),
                 ),
               ],

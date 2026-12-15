@@ -14,6 +14,7 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'developer_link_policy.dart';
 import 'licenses_screen.dart';
+import 'more_sunny.dart';
 
 const MethodChannel _urlChannel = MethodChannel(
   'com.au7md.thalab_app/audio_studio',
@@ -284,7 +285,7 @@ void showDeveloperSheet(BuildContext context) {
                           l10n.developerInstagram,
                         ),
                         icon: Icons.camera_alt_rounded,
-                        color: const Color(0xFFE4405F),
+                        color: MoreSunny.ember,
                         onTap: () => _openDeveloperContact(
                           ctx,
                           DeveloperContact.instagram,

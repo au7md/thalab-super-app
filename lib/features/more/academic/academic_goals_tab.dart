@@ -8,6 +8,7 @@ class _StudyGoalsTab extends StatefulWidget {
   @override
   State<_StudyGoalsTab> createState() => _StudyGoalsTabState();
 }
+
 class _StudyGoalsTabState extends State<_StudyGoalsTab> {
   final _hub = ThalabHubService.instance;
   List<Map<String, dynamic>> _exams = [];
@@ -257,7 +258,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
             tooltip: l10n.studentsDeleteExam,
             icon: const Icon(
               Icons.delete_outline_rounded,
-              color: Colors.redAccent,
+              color: MoreSunny.ember,
               size: 20,
             ),
             onPressed: () async {
@@ -275,15 +276,15 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
     final color = days < 0
         ? thalabMuted(context)
         : days <= 3
-        ? Colors.redAccent
-        : days <= 10
-        ? Colors.orange
-        : ThalabTheme.foxOrange;
+            ? MoreSunny.ember
+            : days <= 10
+                ? MoreSunny.goldDeep
+                : ThalabTheme.foxOrange;
     final label = days == 0
         ? l10n.studentsExamToday
         : days == 1
-        ? l10n.studentsExamTomorrow
-        : l10n.studentsExamInDays('$days');
+            ? l10n.studentsExamTomorrow
+            : l10n.studentsExamInDays('$days');
     return Semantics(
       label: label,
       child: ExcludeSemantics(
@@ -300,8 +301,8 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
                 days == 0
                     ? l10n.studentsExamToday
                     : days == 1
-                    ? l10n.studentsExamTomorrow
-                    : '$days',
+                        ? l10n.studentsExamTomorrow
+                        : '$days',
                 style: TextStyle(
                   color: color,
                   fontWeight: FontWeight.w900,
@@ -402,7 +403,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
                 tooltip: l10n.studentsDeleteSubject,
                 icon: const Icon(
                   Icons.delete_outline_rounded,
-                  color: Colors.redAccent,
+                  color: MoreSunny.ember,
                   size: 20,
                 ),
                 onPressed: () => _confirmRemoveSubject(i, name),
@@ -512,7 +513,7 @@ class _StudyGoalsTabState extends State<_StudyGoalsTab> {
             child: Text(l10n.commonCancel),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.commonDelete),
           ),

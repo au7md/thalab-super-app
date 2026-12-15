@@ -12,6 +12,7 @@ import '../../../core/ui_kit.dart';
 import '../../../core/motion.dart';
 import '../../../core/user_gender.dart';
 import '../../../l10n/app_localizations.dart';
+import '../more_sunny.dart';
 
 export 'app_settings_screen.dart';
 
@@ -40,25 +41,25 @@ List<FoxAvatarOption> kFoxAvatars = [
   FoxAvatarOption(
     id: 'fox_scholar',
     emoji: '🎓',
-    color: Color(0xFF2563EB),
+    color: MoreSunny.clay,
     mood: FoxMood.studying,
   ),
   FoxAvatarOption(
     id: 'fox_spiritual',
     emoji: '🌙',
-    color: Color(0xFF059669),
+    color: MoreSunny.sageDeep,
     mood: FoxMood.praying,
   ),
   FoxAvatarOption(
     id: 'fox_creative',
     emoji: '🎧',
-    color: Color(0xFF7C3AED),
+    color: MoreSunny.ember,
     mood: FoxMood.listening,
   ),
   FoxAvatarOption(
     id: 'fox_explorer',
     emoji: '🧭',
-    color: Color(0xFFD97706),
+    color: MoreSunny.goldDeep,
     mood: FoxMood.idle,
   ),
 ];
@@ -506,7 +507,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               label: l10n.profileKhatmahLabel,
                               valueText: '${_hub.khatmahRead}/604',
                               progress: khatmahPct,
-                              color: const Color(0xFF059669),
+                              color: MoreSunny.sageDeep,
                             ),
                             _circularMetric(
                               label: l10n.profileHabitsLabel,
@@ -519,7 +520,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               label: l10n.profileFocusToday,
                               valueText: l10n.profileFocusTodayValue(_hub.focusTodayMinutes, _focusGoalMin),
                               progress: focusTodayPct,
-                              color: const Color(0xFF2563EB),
+                              color: MoreSunny.clay,
                             ),
                           ],
                         ),

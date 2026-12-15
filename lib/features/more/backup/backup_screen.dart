@@ -17,6 +17,7 @@ import '../../../core/theme.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
+import '../more_sunny.dart';
 
 /// النسخ الاحتياطي: تصدير كملف JSON ومشاركته، واستعادة بلصق محتوى الملف.
 class BackupScreen extends StatefulWidget {
@@ -86,11 +87,10 @@ class _BackupScreenState extends State<BackupScreen> {
       }
       Haptics.mediumImpact();
       setState(
-        () => _lastInfo =
-            l10n.backupLastInfo(
-              '${DateTime.now().hour.toString().padLeft(2, '0')}:${DateTime.now().minute.toString().padLeft(2, '0')}',
-              (json.length / 1024).toStringAsFixed(1),
-            ),
+        () => _lastInfo = l10n.backupLastInfo(
+          '${DateTime.now().hour.toString().padLeft(2, '0')}:${DateTime.now().minute.toString().padLeft(2, '0')}',
+          (json.length / 1024).toStringAsFixed(1),
+        ),
       );
       if (share) {
         // الملف المؤقت بيتكتب بس عند المشاركة، مش عند النسخ للحافظة.
@@ -250,7 +250,7 @@ class _BackupScreenState extends State<BackupScreen> {
             child: Text(l10n.commonCancel),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.backupRestoreAction),
           ),
@@ -418,7 +418,7 @@ class _BackupScreenState extends State<BackupScreen> {
                               const Icon(
                                 Icons.warning_amber_rounded,
                                 size: 18,
-                                color: Colors.redAccent,
+                                color: MoreSunny.ember,
                               ),
                               const SizedBox(width: 8),
                               Expanded(

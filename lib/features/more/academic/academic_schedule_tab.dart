@@ -8,6 +8,7 @@ class _StudyScheduleTab extends StatefulWidget {
   @override
   State<_StudyScheduleTab> createState() => _StudyScheduleTabState();
 }
+
 class _StudyScheduleTabState extends State<_StudyScheduleTab> {
   final _hub = ThalabHubService.instance;
   String _selectedDay = scheduleDayCodeForWeekday(DateTime.now().weekday);
@@ -146,7 +147,7 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
                               tooltip: l10n.studentsDeleteTask,
                               icon: const Icon(
                                 Icons.delete_outline_rounded,
-                                color: Colors.redAccent,
+                                color: MoreSunny.ember,
                                 size: 20,
                               ),
                               onPressed: () =>

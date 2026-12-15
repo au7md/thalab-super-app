@@ -12,6 +12,7 @@ import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'utilities/quick_utilities.dart';
+import 'more_sunny.dart';
 
 /// شاشة «مصروفاتي» (Mo1): قيود مصروف/دخل بفئات برموز ثابتة،
 /// ملخص شهري وميزانية، بحث بالملاحظة والفئة، عملة واحدة يختارها
@@ -900,7 +901,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: income
-                    ? const Color(0xFF1E7E6C)
+                    ? MoreSunny.sageDeep
                     : Theme.of(context).colorScheme.error,
               ),
             ),

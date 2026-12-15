@@ -19,6 +19,7 @@ import 'geo_math.dart';
 import 'gis_projects.dart';
 import 'quick_utilities.dart';
 import 'tool_kit.dart';
+import '../more_sunny.dart';
 
 /// أدوات المساحة و GIS (تُفتح عبر QuickUtilitiesSheet.present).
 /// كل نصوصها موطّنة (ar/en)؛ الأرقام والإحداثيات تبقى بصيغة عشرية
@@ -69,7 +70,7 @@ class _WarningText extends StatelessWidget {
         text,
         textAlign: TextAlign.center,
         style: const TextStyle(
-          color: Colors.redAccent,
+          color: MoreSunny.ember,
           fontWeight: FontWeight.bold,
           height: 1.4,
         ),
@@ -797,7 +798,7 @@ class _PolygonBodyState extends State<_PolygonBody> {
                   tooltip: l10n.gisDeleteProject(p.name),
                   icon: const Icon(
                     Icons.delete_outline_rounded,
-                    color: Colors.redAccent,
+                    color: MoreSunny.ember,
                     size: 20,
                   ),
                   onPressed: () => _deleteProject(p),
@@ -1131,7 +1132,7 @@ class _LevelingBodyState extends State<_LevelingBody> {
                       padding: EdgeInsets.zero,
                       icon: const Icon(
                         Icons.close_rounded,
-                        color: Colors.redAccent,
+                        color: MoreSunny.ember,
                         size: 18,
                       ),
                       onPressed: () {

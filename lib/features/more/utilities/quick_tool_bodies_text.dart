@@ -8,6 +8,7 @@ class _PasswordGeneratorBody extends StatefulWidget {
   @override
   State<_PasswordGeneratorBody> createState() => _PasswordGeneratorBodyState();
 }
+
 class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
   AppLocalizations get l10n => AppLocalizations.of(context);
   double _length = 16;
@@ -50,10 +51,10 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
   }
 
   Color get _strengthColor {
-    if (_bits < 40) return Colors.redAccent;
-    if (_bits < 60) return Colors.orange;
-    if (_bits < 80) return Colors.green;
-    return const Color(0xFF059669);
+    if (_bits < 40) return MoreSunny.ember;
+    if (_bits < 60) return MoreSunny.goldDeep;
+    if (_bits < 80) return MoreSunny.sageDeep;
+    return MoreSunny.sageDeep;
   }
 
   int get _activeSets =>
@@ -144,7 +145,8 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
           divisions: 32,
           activeColor: ThalabTheme.foxOrange,
           label: l10n.passwordLengthChars(_length.toInt()),
-          semanticFormatterCallback: (v) => l10n.passwordLengthSemantics(v.toInt()),
+          semanticFormatterCallback: (v) =>
+              l10n.passwordLengthSemantics(v.toInt()),
           onChanged: (v) {
             setState(() => _length = v);
             _generate();
@@ -172,12 +174,14 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
     );
   }
 }
+
 class _TextAnalyzerBody extends StatefulWidget {
   const _TextAnalyzerBody();
 
   @override
   State<_TextAnalyzerBody> createState() => _TextAnalyzerBodyState();
 }
+
 class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
   AppLocalizations get l10n => AppLocalizations.of(context);
   final _ctrl = TextEditingController();
@@ -192,7 +196,9 @@ class _TextAnalyzerBodyState extends State<_TextAnalyzerBody> {
     if (seconds < 60) return l10n.textSecondsShort(seconds);
     final m = seconds ~/ 60;
     final s = seconds % 60;
-    return s == 0 ? l10n.textMinutesShort(m) : l10n.textMinutesSecondsShort(m, s);
+    return s == 0
+        ? l10n.textMinutesShort(m)
+        : l10n.textMinutesSecondsShort(m, s);
   }
 
   @override

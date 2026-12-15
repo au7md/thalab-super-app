@@ -11,6 +11,7 @@ import '../../../core/haptics.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
+import '../more_sunny.dart';
 
 // =========================================================================
 // متتبع العادات والمهام المتكامل (مربوط بـ ThalabHubService)
@@ -46,11 +47,11 @@ class _IntegratedHabitScreenState extends State<IntegratedHabitScreen> {
   }
 
   String? _routeLabel(AppLocalizations l10n, String? route) => switch (route) {
-    'adhkar' => l10n.habitsGoAdhkar,
-    'quran' => l10n.habitsGoQuran,
-    'pomodoro' => l10n.habitsGoPomodoro,
-    _ => null,
-  };
+        'adhkar' => l10n.habitsGoAdhkar,
+        'quran' => l10n.habitsGoQuran,
+        'pomodoro' => l10n.habitsGoPomodoro,
+        _ => null,
+      };
 
   @override
   void dispose() {
@@ -284,9 +285,8 @@ class _IntegratedHabitScreenState extends State<IntegratedHabitScreen> {
                                 '${item['title'] ?? ''}',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  decoration: done
-                                      ? TextDecoration.lineThrough
-                                      : null,
+                                  decoration:
+                                      done ? TextDecoration.lineThrough : null,
                                 ),
                               ),
                               trailing: Row(
@@ -310,7 +310,7 @@ class _IntegratedHabitScreenState extends State<IntegratedHabitScreen> {
                                     tooltip: l10n.habitsDelete,
                                     icon: const Icon(
                                       Icons.delete_outline_rounded,
-                                      color: Colors.redAccent,
+                                      color: MoreSunny.ember,
                                       size: 20,
                                     ),
                                     onPressed: () => _hub.removeHabit(i),

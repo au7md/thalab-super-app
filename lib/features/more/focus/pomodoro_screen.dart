@@ -15,6 +15,7 @@ import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import 'focus_stats.dart';
+import '../more_sunny.dart';
 
 /// متحكم المؤقت: singleton بيفضل شغّال حتى لو خرجت من الشاشة.
 ///
@@ -398,7 +399,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final primary = Theme.of(context).colorScheme.primary;
-    final teal = const Color(0xFF0D9488);
+    final teal = MoreSunny.sage;
     final card = Theme.of(context).cardColor;
     final border = Theme.of(context).dividerColor;
 
@@ -557,7 +558,7 @@ class _PomodoroProScreenState extends State<PomodoroProScreen> {
                         child: Text(
                           l10n.focusSoundError,
                           style: const TextStyle(
-                            color: Colors.redAccent,
+                            color: MoreSunny.ember,
                             fontSize: 11.5,
                           ),
                         ),

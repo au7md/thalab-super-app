@@ -38,7 +38,7 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
                 const SizedBox(height: 12),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.redAccent,
+                    foregroundColor: MoreSunny.ember,
                   ),
                   onPressed: _deleteOrphanFlow,
                   child: Text(l10n.vaultOrphanDelete),
@@ -92,7 +92,7 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
             if (_fails > 0 && !locked)
               Text(
                 l10n.vaultFailedAttempts(_fails, Vault2Store.maxFails),
-                style: const TextStyle(fontSize: 11, color: Colors.orange),
+                style: const TextStyle(fontSize: 11, color: MoreSunny.goldDeep),
               ),
             const SizedBox(height: 8),
             SizedBox(
