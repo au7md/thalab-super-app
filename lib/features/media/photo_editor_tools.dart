@@ -47,7 +47,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
               curve: ThalabMotion.micro,
               padding: const EdgeInsets.symmetric(vertical: 7),
               decoration: BoxDecoration(
-                color: active ? ThalabTheme.foxOrange : Colors.white10,
+                color: active ? GallerySunny.orange : Colors.white10,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: ExcludeSemantics(
@@ -127,7 +127,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: _toolColorIdx == i
-                              ? ThalabTheme.foxOrange
+                              ? GallerySunny.orange
                               : Colors.white24,
                           width: _toolColorIdx == i ? 3 : 1,
                         ),
@@ -144,7 +144,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
             Expanded(
               child: Text(
                 hint,
-                style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                style: const TextStyle(color: GallerySunny.mutedDark, fontSize: 10.5),
               ),
             ),
             if (_tool == _DrawTool.text)
@@ -163,7 +163,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                 tooltip: l10n.editorDeleteText,
                 icon: const Icon(
                   Icons.delete_outline_rounded,
-                  color: Colors.redAccent,
+                  color: GallerySunny.ember,
                 ),
                 onPressed: () {
                   _commit(_state.removeAnnotation(sel));
@@ -217,7 +217,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                 value: value,
                 min: isText ? annotationMinFont : annotationMinWidth,
                 max: isText ? annotationMaxFont : annotationMaxWidth,
-                activeColor: ThalabTheme.foxOrange,
+                activeColor: GallerySunny.orange,
                 inactiveColor: Colors.white24,
                 semanticFormatterCallback: (_) => '$pct%',
                 onChanged: (v) {
@@ -254,7 +254,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
             '\u200E$pct%',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: ThalabTheme.foxOrange,
+              color: GallerySunny.orange,
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
@@ -266,7 +266,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
 
   Widget _tabBtn(int i, IconData icon, String label) {
     final sel = _tab == i;
-    final c = sel ? Colors.white : Colors.white60;
+    final c = sel ? GallerySunny.ink : Colors.white70;
     return Semantics(
       button: true,
       selected: sel,
@@ -288,7 +288,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
           decoration: BoxDecoration(
             gradient: sel
                 ? LinearGradient(
-                    colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+                    colors: [GallerySunny.orange, GallerySunny.peach],
                   )
                 : null,
             borderRadius: BorderRadius.circular(18),
@@ -348,7 +348,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
               tooltip: l10n.editorFlip,
               icon: Icon(
                 Icons.flip_rounded,
-                color: _state.flip ? ThalabTheme.foxOrange : Colors.white,
+                color: _state.flip ? GallerySunny.orange : Colors.white,
               ),
               onPressed: () => _commit(_state.flipped()),
             ),
@@ -369,7 +369,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                   child: Text(
                     '\u200E${_state.angleDeg.round()}°',
                     style: TextStyle(
-                      color: ThalabTheme.foxOrange,
+                      color: GallerySunny.orange,
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                     ),
@@ -395,7 +395,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
               value: _state.angleDeg,
               min: -45,
               max: 45,
-              activeColor: ThalabTheme.foxOrange,
+              activeColor: GallerySunny.orange,
               inactiveColor: Colors.white24,
               semanticFormatterCallback: (v) => '${v.round()}°',
               onChanged: (v) =>
@@ -422,8 +422,8 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                   ),
                 ),
                 selected: active,
-                selectedColor: ThalabTheme.foxOrange,
-                backgroundColor: const Color(0xFF282828),
+                selectedColor: GallerySunny.orange,
+                backgroundColor: GallerySunny.nightCard,
                 showCheckmark: false,
                 onSelected: (_) => _commit(_state.withAspect(i, _imgSize)),
               );
@@ -464,7 +464,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                   value: v,
                   min: min,
                   max: max,
-                  activeColor: ThalabTheme.foxOrange,
+                  activeColor: GallerySunny.orange,
                   inactiveColor: Colors.white24,
                   semanticFormatterCallback: (_) => '${pct > 0 ? '+' : ''}$pct',
                   onChanged: (nv) => onLive(snapNeutral(nv, neutral, snapEps)),
@@ -487,7 +487,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                   '\u200E${pct > 0 ? '+' : ''}$pct',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: pct == 0 ? Colors.white38 : ThalabTheme.foxOrange,
+                    color: pct == 0 ? Colors.white38 : GallerySunny.orange,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -587,7 +587,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: active
-                              ? ThalabTheme.foxOrange
+                              ? GallerySunny.orange
                               : Colors.transparent,
                           width: 2,
                         ),
@@ -608,7 +608,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                     Text(
                       names[i],
                       style: TextStyle(
-                        color: active ? ThalabTheme.foxOrange : Colors.white70,
+                        color: active ? GallerySunny.orange : Colors.white70,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                       ),

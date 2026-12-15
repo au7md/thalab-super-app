@@ -357,7 +357,7 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
             children: [
               Icon(Icons.history_rounded,
                   size: 18,
-                  color: thalabReadableOnSurface(const Color(0xFFDB2777),
+                  color: thalabReadableOnSurface(GallerySunny.goldDeep,
                       isDark: _isDark)),
               const SizedBox(width: ThalabSpacing.md),
               Text(label,
@@ -367,7 +367,7 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDB2777).withValues(alpha: 0.12),
+                  color: GallerySunny.goldDeep.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text('${section.items.length}',
@@ -375,14 +375,14 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
                         fontSize: 11,
                         fontWeight: ThalabType.bold,
                         color: thalabReadableOnSurface(
-                            const Color(0xFFDB2777),
+                            GallerySunny.goldDeep,
                             isDark: _isDark))),
               ),
               const SizedBox(width: ThalabSpacing.lg),
               Expanded(
                 child: Container(
                   height: 1.2,
-                  color: const Color(0xFFDB2777).withValues(alpha: 0.2),
+                  color: GallerySunny.goldDeep.withValues(alpha: 0.2),
                 ),
               ),
             ],
@@ -414,15 +414,15 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
     final (verdictText, verdictColor) = switch (verdict) {
       GalleryDupVerdict.sameSizeAndSample => (
           l10n.galleryDupVerdictSame,
-          thalabReadableOnSurface(const Color(0xFF1E7E6C), isDark: _isDark)
+          thalabReadableOnSurface(GallerySunny.sageDeep, isDark: _isDark)
         ),
       GalleryDupVerdict.differentSize => (
           l10n.galleryDupVerdictDiffSize,
-          thalabReadableOnSurface(const Color(0xFFB45309), isDark: _isDark)
+          thalabReadableOnSurface(GallerySunny.goldDeep, isDark: _isDark)
         ),
       GalleryDupVerdict.differentSample => (
           l10n.galleryDupVerdictDiffSample,
-          thalabReadableOnSurface(const Color(0xFFB45309), isDark: _isDark)
+          thalabReadableOnSurface(GallerySunny.goldDeep, isDark: _isDark)
         ),
       GalleryDupVerdict.unreadable => (
           l10n.galleryDupVerdictUnreadable,
@@ -460,7 +460,7 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
                       Icon(Icons.content_copy_rounded,
                           size: 18,
                           color: thalabReadableOnSurface(
-                              const Color(0xFF475569),
+                              GallerySunny.sageDeep,
                               isDark: _isDark)),
                       const SizedBox(width: ThalabSpacing.md),
                       Expanded(

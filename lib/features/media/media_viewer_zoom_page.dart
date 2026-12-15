@@ -98,7 +98,7 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
   Widget build(BuildContext context) {
     if (_file == null) {
       return Center(
-        child: CircularProgressIndicator(color: ThalabTheme.foxOrange),
+        child: CircularProgressIndicator(color: GallerySunny.orange),
       );
     }
     return GestureDetector(

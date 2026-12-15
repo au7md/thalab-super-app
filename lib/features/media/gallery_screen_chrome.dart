@@ -127,14 +127,14 @@ extension _GalleryScreenChrome on _GalleryScreenState {
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.amber.withValues(alpha: 0.16),
+        color: GallerySunny.gold.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.amber.withValues(alpha: 0.5)),
+        border: Border.all(color: GallerySunny.gold.withValues(alpha: 0.5)),
       ),
       child: Row(
         children: [
           Icon(Icons.info_outline_rounded,
-              color: thalabReadableOnSurface(Colors.amber, isDark: _isDark),
+              color: thalabReadableOnSurface(GallerySunny.gold, isDark: _isDark),
               size: 20),
           const SizedBox(width: 10),
           Expanded(
@@ -158,20 +158,26 @@ extension _GalleryScreenChrome on _GalleryScreenState {
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-      child: Container(
+      child: GallerySunnyEntrance(
+        child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              ThalabTheme.foxOrange.withValues(alpha: _isDark ? 0.22 : 0.12),
-              _cardBg
-            ],
+          // بطل مشمس موحّد: برتقالي ← خوخي، والنص فوقه حبر
+          // (5.91:1 و7.19:1) لا أبيض.
+          gradient: const LinearGradient(
+            colors: [GallerySunny.orange, GallerySunny.peach],
             begin: AlignmentDirectional.topEnd,
             end: AlignmentDirectional.bottomStart,
           ),
-          borderRadius: BorderRadius.circular(22),
-          border:
-              Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.28)),
+          borderRadius: BorderRadius.circular(25),
+          border: Border.all(color: GallerySunny.ember.withValues(alpha: 0.35)),
+          boxShadow: [
+            BoxShadow(
+              color: GallerySunny.orange.withValues(alpha: 0.30),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -183,14 +189,14 @@ extension _GalleryScreenChrome on _GalleryScreenState {
               count: '${_imageTotal - _privateAssets.where((a) => a.type == AssetType.image).length}',
               onTap: () => _goCategory(1),
             ),
-            Container(width: 1, height: 22, color: _borderColor),
+            Container(width: 1, height: 22, color: GallerySunny.ink.withValues(alpha: 0.35)),
             _MiniStatChip(
               icon: Icons.videocam_rounded,
               label: l10n.galleryStatVideo,
               count: '${_videoTotal - _privateAssets.where((a) => a.type == AssetType.video).length}',
               onTap: () => _goCategory(2),
             ),
-            Container(width: 1, height: 22, color: _borderColor),
+            Container(width: 1, height: 22, color: GallerySunny.ink.withValues(alpha: 0.35)),
             _MiniStatChip(
               icon: Icons.favorite_rounded,
               label: l10n.galleryCategoryFavorites,
@@ -198,6 +204,7 @@ extension _GalleryScreenChrome on _GalleryScreenState {
               onTap: () => _goCategory(4),
             ),
           ],
+        ),
         ),
       ),
     );

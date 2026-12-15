@@ -74,7 +74,7 @@ extension _PhotoEditorPreview on _ProPhotoEditorScreenState {
         14 + MediaQuery.of(context).padding.bottom,
       ),
       decoration: const BoxDecoration(
-        color: Color(0xFF1A1A1A),
+        color: GallerySunny.night,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -126,7 +126,7 @@ extension _PhotoEditorPreview on _ProPhotoEditorScreenState {
               Expanded(
                 child: Text(
                   l10n.editorSaveNote,
-                  style: const TextStyle(color: Colors.white38, fontSize: 10.5),
+                  style: const TextStyle(color: GallerySunny.mutedDark, fontSize: 10.5),
                 ),
               ),
             ],

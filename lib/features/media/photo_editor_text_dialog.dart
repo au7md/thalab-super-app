@@ -24,7 +24,7 @@ class _TextAnnotationDialogState extends State<_TextAnnotationDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: GallerySunny.night,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       title: Text(
         l10n.editorTextDialogTitle,
@@ -40,7 +40,7 @@ class _TextAnnotationDialogState extends State<_TextAnnotationDialog> {
         style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
           hintText: l10n.editorTextHint,
-          hintStyle: const TextStyle(color: Colors.white38),
+          hintStyle: const TextStyle(color: GallerySunny.mutedDark),
         ),
         onSubmitted: (v) => Navigator.pop(context, v),
       ),
@@ -54,7 +54,7 @@ class _TextAnnotationDialogState extends State<_TextAnnotationDialog> {
           child: Text(
             widget.isNew ? l10n.editorAddText : l10n.editorEditText,
             style: TextStyle(
-              color: ThalabTheme.foxOrange,
+              color: GallerySunny.orange,
               fontWeight: FontWeight.bold,
             ),
           ),
