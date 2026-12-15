@@ -244,26 +244,26 @@ class _MainShellScreenState extends State<MainShellScreen> {
           NavQuickAction(
               l10n.quickMushaf,
               Icons.menu_book_rounded,
-              const Color(0xFF1E7E6C),
+              const Color(0xFF5F6B52),
               () => _openScreen(const QuranScreen(), khatmah: false)),
           NavQuickAction(
               l10n.quickKhatma,
               Icons.auto_stories_rounded,
-              const Color(0xFF0F766E),
+              const Color(0xFF78836A),
               () => _openScreen(const QuranScreen(), khatmah: true)),
           NavQuickAction(
               l10n.quickAdhkar,
               Icons.wb_sunny_rounded,
-              const Color(0xFFF59E0B),
+              const Color(0xFFD59A2A),
               () => _openScreen(const AdhkarHubScreen())),
           NavQuickAction(l10n.quickTasbih, Icons.radio_button_checked_rounded,
               ThalabTheme.foxOrange, () => _openScreen(const TasbihScreen())),
           NavQuickAction(l10n.quickQibla, Icons.explore_rounded,
-              const Color(0xFF2563EB), () => _openScreen(const QiblaScreen())),
+              const Color(0xFFC65B3C), () => _openScreen(const QiblaScreen())),
           NavQuickAction(
               l10n.quickPrayerTimes,
               Icons.access_time_filled_rounded,
-              const Color(0xFF0369A1),
+              const Color(0xFF8A5A12),
               () => _openScreen(const PrayerTimesScreen())),
         ];
       case 1:
@@ -271,22 +271,22 @@ class _MainShellScreenState extends State<MainShellScreen> {
           NavQuickAction(
               l10n.quickPhotos,
               Icons.photo_library_rounded,
-              const Color(0xFFDB2777),
+              const Color(0xFFB83A18),
               () => _openScreen(const GalleryScreen(initialCategoryIndex: 1))),
           NavQuickAction(
               l10n.quickVideos,
               Icons.movie_rounded,
-              const Color(0xFF7C3AED),
+              const Color(0xFF9A4A2F),
               () => _openScreen(const GalleryScreen(initialCategoryIndex: 2))),
           NavQuickAction(
               l10n.quickAlbums,
               Icons.folder_special_rounded,
-              const Color(0xFF0369A1),
+              const Color(0xFF8A5A12),
               () => _openScreen(const GalleryScreen(initialCategoryIndex: 3))),
           NavQuickAction(
               l10n.quickFavorites,
               Icons.favorite_rounded,
-              const Color(0xFFE11D48),
+              const Color(0xFFB83A18),
               () => _openScreen(const GalleryScreen(initialCategoryIndex: 4))),
         ];
       case 2:
@@ -294,22 +294,22 @@ class _MainShellScreenState extends State<MainShellScreen> {
           NavQuickAction(
               l10n.quickFavorites,
               Icons.favorite_rounded,
-              const Color(0xFFE11D48),
+              const Color(0xFFB83A18),
               () => _openScreen(const MusicStudioScreen(initialTabIndex: 2))),
           NavQuickAction(
               l10n.quickPlaylists,
               Icons.queue_music_rounded,
-              const Color(0xFF7C3AED),
+              const Color(0xFF9A4A2F),
               () => _openScreen(const MusicStudioScreen(initialTabIndex: 3))),
           NavQuickAction(
               l10n.quickFolders,
               Icons.folder_rounded,
-              const Color(0xFF2563EB),
+              const Color(0xFFC65B3C),
               () => _openScreen(const MusicStudioScreen(initialTabIndex: 1))),
           NavQuickAction(
               l10n.quickRecordings,
               Icons.mic_rounded,
-              const Color(0xFF0D9488),
+              const Color(0xFF5F6B52),
               () => _openScreen(const MusicStudioScreen(initialTabIndex: 4))),
         ];
       case 3:
@@ -322,19 +322,19 @@ class _MainShellScreenState extends State<MainShellScreen> {
           NavQuickAction(
               l10n.quickFocus,
               Icons.timer_rounded,
-              const Color(0xFF0D9488),
+              const Color(0xFF5F6B52),
               () => _openScreen(const PomodoroProScreen())),
           NavQuickAction(
               l10n.quickHabits,
               Icons.checklist_rounded,
-              const Color(0xFF2563EB),
+              const Color(0xFFC65B3C),
               () => _openScreen(const IntegratedHabitScreen())),
           NavQuickAction(l10n.quickVault, Icons.enhanced_encryption_rounded,
-              const Color(0xFF6D28D9), () => _openScreen(const Vault2Screen())),
+              const Color(0xFF8A2E14), () => _openScreen(const Vault2Screen())),
           NavQuickAction(
               l10n.commonSettings,
               Icons.settings_rounded,
-              const Color(0xFF64748B),
+              const Color(0xFF65594D),
               () => _openScreen(const AppSettingsScreen())),
         ];
       default:

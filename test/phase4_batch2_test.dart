@@ -31,7 +31,7 @@ double _ratio(Color a, Color b) {
 void main() {
   test('readableOnSurface يجتاز 4.5 فاتحًا وداكنًا لكل ألوان المعرض', () {
     const colors = [
-      Color(0xFFE86A17), // برتقالي الثعلب
+      Color(0xFFF36B21), // برتقالي الثعلب
       Color(0xFF1E7E6C),
       Color(0xFF7C3AED),
       Color(0xFF0F766E),
@@ -69,7 +69,7 @@ void main() {
 
   test('مقدمة شريحة الفئة المحددة (أبيض/أسود) تجتاز 4.5 دائمًا', () {
     const colors = [
-      Color(0xFFE86A17),
+      Color(0xFFF36B21),
       Color(0xFF1E7E6C),
       Color(0xFF7C3AED),
       Color(0xFF0F766E),

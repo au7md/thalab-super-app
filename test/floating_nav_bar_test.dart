@@ -248,7 +248,7 @@ void main() {
     test('ألوان أيقونات الاختصارات فوق خلفيتها ≥ 3:1 في الوضعين', () {
       const colors = [
         Color(0xFF1E7E6C), Color(0xFF0F766E), Color(0xFFF59E0B),
-        Color(0xFFE86A17), Color(0xFF2563EB), Color(0xFF0369A1),
+        Color(0xFFF36B21), Color(0xFF2563EB), Color(0xFF0369A1),
         Color(0xFFE11D48), Color(0xFF7C3AED), Color(0xFF0D9488),
         Color(0xFF6D28D9), Color(0xFF64748B), Color(0xFFDB2777),
       ];
