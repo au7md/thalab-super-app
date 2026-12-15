@@ -1,4 +1,3 @@
-import 'dart:async';
 
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
@@ -10,25 +9,6 @@ import '../../l10n/app_localizations.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../media/gallery_screen.dart';
-import '../media/photo_stories_screen.dart';
-import '../music/practice_transcript_screens.dart';
-import '../music/ringtone_maker_screen.dart';
-import '../music/music_studio_screen.dart';
-import '../rafiq/dua_journal_screen.dart';
-import '../rafiq/hifz_screen.dart';
-import '../rafiq/hijri_personal_screen.dart';
-import '../rafiq/prayer_journal_screen.dart';
-import '../rafiq/travel_companion_screen.dart';
-import 'dashboard_screen.dart';
-import 'expenses_screen.dart';
-import 'inbox/share_inbox_screen.dart';
-import 'medications_screen.dart';
-import 'scanner/document_scanner_screen.dart';
-import 'system/report_problem.dart';
-import 'utilities/gis_tools.dart';
-import 'utilities/qr_reader_screen.dart';
-import 'utilities/qr_screen.dart';
 import 'utilities/quick_utilities.dart';
 import '../../core/theme.dart';
 
@@ -211,6 +191,20 @@ class MoreRegistry {
   static final List<MoreTool> all = [
     // ---------- الوحدات الكبيرة ----------
     MoreTool(
+      id: 'focus',
+      icon: Icons.timer_rounded,
+      color: const Color(0xFF0D9488),
+      keywords: const ['بومودورو', 'تركيز', 'مؤقت', 'pomodoro', 'timer'],
+      open: (c) => AppRoutes.push(c, AppRoute.pomodoro),
+    ),
+    MoreTool(
+      id: 'habits',
+      icon: Icons.checklist_rounded,
+      color: const Color(0xFF2563EB),
+      keywords: const ['عادات', 'مهام', 'التزام', 'habit', 'habits', 'tasks'],
+      open: (c) => AppRoutes.push(c, AppRoute.habits),
+    ),
+    MoreTool(
       id: 'student_hub',
       icon: Icons.school_rounded,
       color: ThalabTheme.foxOrange,
@@ -228,22 +222,6 @@ class MoreRegistry {
       ],
       open: (c) => AppRoutes.push(c, AppRoute.studentHub),
     ),
-    MoreTool(
-      id: 'focus',
-      icon: Icons.timer_rounded,
-      color: const Color(0xFF0D9488),
-      keywords: const ['بومودورو', 'تركيز', 'مؤقت', 'pomodoro', 'timer'],
-      open: (c) => AppRoutes.push(c, AppRoute.pomodoro),
-    ),
-    MoreTool(
-      id: 'habits',
-      icon: Icons.checklist_rounded,
-      color: const Color(0xFF2563EB),
-      keywords: const ['عادات', 'مهام', 'التزام', 'habit', 'habits', 'tasks'],
-      open: (c) => AppRoutes.push(c, AppRoute.habits),
-    ),
-    // خزنة واحدة فقط: الملاحظات والحسابات والكبسولات من القديمة + الصور
-    // والملفات والمجلدات، كلها تحت رقم سري واحد من 6 أرقام.
     MoreTool(
       id: 'vault',
       icon: Icons.enhanced_encryption_rounded,
@@ -272,199 +250,6 @@ class MoreRegistry {
       ],
       open: (c) => AppRoutes.push(c, AppRoute.vault2),
     ),
-
-    // ---------- المساحة و GIS ----------
-    MoreTool(
-      id: 'units',
-      icon: Icons.square_foot_rounded,
-      color: const Color(0xFF16A34A),
-      category: MoreCategory.gis,
-      keywords: const [
-        'فدان',
-        'قيراط',
-        'سهم',
-        'متر',
-        'تحويل',
-        'وحدات',
-        'مساحة',
-        'feddan',
-        'qirat',
-        'sahm',
-        'hectare',
-        'convert',
-        'area',
-        'units',
-      ],
-      open: (c) async => QuickUtilitiesSheet.showUnitConverter(c),
-    ),
-    MoreTool(
-      id: 'coords',
-      icon: Icons.explore_rounded,
-      color: const Color(0xFF0284C7),
-      category: MoreCategory.gis,
-      keywords: const [
-        'إحداثيات',
-        'درجات',
-        'خط طول',
-        'دائرة عرض',
-        'dms',
-        'dd',
-        'gis',
-        'coordinates',
-        'degrees',
-        'longitude',
-        'latitude',
-      ],
-      open: (c) async => QuickUtilitiesSheet.showCoordConverter(c),
-    ),
-
-    MoreTool(
-      id: 'utm',
-      icon: Icons.grid_on_rounded,
-      color: const Color(0xFF0E7490),
-      category: MoreCategory.gis,
-      keywords: const [
-        'utm',
-        'wgs84',
-        'إسقاط',
-        'easting',
-        'northing',
-        'إحداثيات',
-      ],
-      open: (c) async => GisTools.showUtm(c),
-    ),
-    MoreTool(
-      id: 'bearing',
-      icon: Icons.straighten_rounded,
-      color: const Color(0xFF9333EA),
-      category: MoreCategory.gis,
-      keywords: const [
-        'سمت',
-        'azimuth',
-        'bearing',
-        'مسافة',
-        'اتجاه',
-        'traverse',
-        'distance',
-        'direction',
-      ],
-      open: (c) async => GisTools.showBearingDistance(c),
-    ),
-    MoreTool(
-      id: 'polygon_area',
-      icon: Icons.crop_square_rounded,
-      color: const Color(0xFF65A30D),
-      category: MoreCategory.gis,
-      keywords: const [
-        'مساحة',
-        'محيط',
-        'مضلع',
-        'قطعة',
-        'حدود',
-        'polygon',
-        'area',
-        'gpx',
-        'csv',
-        'gps',
-        'مشروع',
-        'تصدير',
-        'land',
-        'parcel',
-        'boundary',
-        'export',
-      ],
-      open: (c) async => GisTools.showPolygonArea(c),
-    ),
-    MoreTool(
-      id: 'leveling',
-      icon: Icons.height_rounded,
-      color: const Color(0xFFEA580C),
-      category: MoreCategory.gis,
-      keywords: const [
-        'ميزانية',
-        'مناسيب',
-        'leveling',
-        'bs',
-        'fs',
-        'منسوب',
-        'ارتفاع',
-        'elevation',
-        'height',
-      ],
-      open: (c) async => GisTools.showLeveling(c),
-    ),
-    MoreTool(
-      id: 'scale',
-      icon: Icons.map_rounded,
-      color: const Color(0xFF0891B2),
-      category: MoreCategory.gis,
-      keywords: const ['مقياس', 'scale', 'خريطة', 'رسم', 'map', 'drawing'],
-      open: (c) async => GisTools.showScale(c),
-    ),
-
-    // ---------- أدوات عامة ----------
-    MoreTool(
-      id: 'report_problem',
-      icon: Icons.report_problem_rounded,
-      color: const Color(0xFFD97706),
-      category: MoreCategory.tools,
-      keywords: const [
-        'بلاغ',
-        'مشكلة',
-        'شكوى',
-        'report',
-        'feedback',
-        'problem',
-        'bug report',
-      ],
-      open: (c) async => showReportProblemSheet(c),
-    ),
-    MoreTool(
-      id: 'error_log',
-      icon: Icons.bug_report_rounded,
-      color: const Color(0xFFBE123C),
-      category: MoreCategory.tools,
-      keywords: const ['خطأ', 'أخطاء', 'سجل', 'مشكلة', 'bug', 'error', 'crash'],
-      open: (c) => AppRoutes.push(c, AppRoute.errorLog),
-    ),
-    MoreTool(
-      id: 'voice_studio',
-      icon: Icons.mic_rounded,
-      color: const Color(0xFF0D9488),
-      category: MoreCategory.tools,
-      keywords: const [
-        'تسجيل',
-        'صوت',
-        'مسجل',
-        'recorder',
-        'voice',
-        'record',
-        'trim',
-      ],
-      open: (c) => _push(c, const MusicStudioScreen(initialTabIndex: 4)),
-    ),
-    MoreTool(
-      id: 'library_radio',
-      icon: Icons.radio_rounded,
-      color: const Color(0xFF0D9488),
-      category: MoreCategory.tools,
-      keywords: const [
-        'محطة',
-        'راديو',
-        'مكتبتي',
-        'اكتشاف',
-        'لم أسمعه',
-        'radio',
-        'station',
-        'rediscover',
-        'unplayed',
-        'shuffle queue',
-      ],
-      open: (c) => _push(
-        c,
-        const MusicStudioScreen(initialTabIndex: 3, initialSmart: 'radio'),
-      ),
-    ),
     MoreTool(
       id: 'age',
       icon: Icons.cake_rounded,
@@ -481,47 +266,6 @@ class MoreRegistry {
       keywords: const ['باسورد', 'password', 'أمان', 'generator', 'security'],
       open: (c) async => QuickUtilitiesSheet.showPasswordGenerator(c),
     ),
-    MoreTool(
-      id: 'text',
-      icon: Icons.text_fields_rounded,
-      color: const Color(0xFFDB2777),
-      category: MoreCategory.tools,
-      keywords: const [
-        'نص',
-        'كلمات',
-        'أحرف',
-        'text',
-        'words',
-        'characters',
-        'reading',
-      ],
-      open: (c) async => QuickUtilitiesSheet.showTextAnalyzer(c),
-    ),
-    MoreTool(
-      id: 'percent',
-      icon: Icons.percent_rounded,
-      color: const Color(0xFF0891B2),
-      category: MoreCategory.tools,
-      keywords: const ['نسبة', 'مئوية', 'خصم', 'percent', '%', 'تغير'],
-      open: (c) async => QuickUtilitiesSheet.showPercentCalculator(c),
-    ),
-    MoreTool(
-      id: 'date_diff',
-      icon: Icons.date_range_rounded,
-      color: const Color(0xFF65A30D),
-      category: MoreCategory.tools,
-      keywords: const [
-        'تاريخ',
-        'فرق',
-        'أيام',
-        'موعد',
-        'date',
-        'days',
-        'difference',
-      ],
-      open: (c) async => QuickUtilitiesSheet.showDateDiffCalculator(c),
-    ),
-
     MoreTool(
       id: 'qr',
       icon: Icons.qr_code_2_rounded,
@@ -541,515 +285,38 @@ class MoreRegistry {
       open: (c) => _push(c, const QrToolScreen()),
     ),
 
-    MoreTool(
-      id: 'qr-reader',
-      icon: Icons.qr_code_scanner_rounded,
-      color: const Color(0xFF374151),
-      category: MoreCategory.tools,
-      keywords: const [
-        'qr',
-        'قارئ',
-        'مسح',
-        'ماسح',
-        'رمز',
-        'باركود',
-        'رابط',
-        'واي فاي',
-        'reader',
-        'scanner',
-        'scan',
-        'barcode',
-      ],
-      open: (c) => _push(c, const QrReaderScreen()),
-    ),
-    MoreTool(
-      id: 'backup',
-      icon: Icons.cloud_sync_rounded,
-      color: const Color(0xFF0284C7),
-      category: MoreCategory.tools,
-      keywords: const [
-        'نسخ',
-        'احتياطي',
-        'استعادة',
-        'backup',
-        'json',
-        'تصدير',
-        'export',
-        'restore',
-      ],
-      open: (c) => AppRoutes.push(c, AppRoute.backup),
-    ),
 
     // ---------- إسلاميات ----------
-    MoreTool(
-      id: 'zakat',
-      icon: Icons.volunteer_activism_rounded,
-      color: const Color(0xFF0F766E),
-      category: MoreCategory.faith,
-      keywords: const [
-        'زكاة',
-        'نصاب',
-        'ذهب',
-        'فضة',
-        'مال',
-        'zakat',
-        'nisab',
-        'silver',
-      ],
-      open: (c) async => QuickUtilitiesSheet.showZakatCalculator(c),
-    ),
-    MoreTool(
-      id: 'adhkar',
-      icon: Icons.auto_stories_rounded,
-      color: const Color(0xFFB45309),
-      category: MoreCategory.faith,
-      keywords: const [
-        'أذكار',
-        'صباح',
-        'مساء',
-        'دعاء',
-        'حصن',
-        'مفضلة',
-        'adhkar',
-        'morning',
-        'evening',
-        'dua',
-      ],
-      open: (c) => AppRoutes.push(c, AppRoute.adhkar),
-    ),
-    MoreTool(
-      id: 'tasbih',
-      icon: Icons.fingerprint_rounded,
-      color: const Color(0xFF4F46E5),
-      category: MoreCategory.faith,
-      keywords: const [
-        'تسبيح',
-        'سبحة',
-        'ذكر',
-        'tasbih',
-        'tasbeeh',
-        'counter',
-        'dhikr',
-      ],
-      open: (c) => AppRoutes.push(c, AppRoute.tasbih),
-    ),
-    MoreTool(
-      id: 'qibla',
-      icon: Icons.navigation_rounded,
-      color: const Color(0xFF0369A1),
-      category: MoreCategory.faith,
-      keywords: const [
-        'قبلة',
-        'بوصلة',
-        'اتجاه',
-        'qibla',
-        'compass',
-        'direction',
-      ],
-      open: (c) => AppRoutes.push(c, AppRoute.qibla),
-    ),
-    MoreTool(
-      id: 'quran',
-      icon: Icons.menu_book_rounded,
-      color: const Color(0xFF15803D),
-      category: MoreCategory.faith,
-      keywords: const [
-        'قرآن',
-        'مصحف',
-        'ختمة',
-        'ورد',
-        'quran',
-        'mushaf',
-        'khatmah',
-        'wird',
-      ],
-      open: (c) => AppRoutes.push(c, AppRoute.quran),
-    ),
     // ألبومات المعرض الذكية (G1): ركن معرض، لكنه يدخل السجل مثل
     // أركان رفيق أعلاه فيصل للبحث الشامل والمفضلة/الأخيرة، ويفتح
     // المعرض على فئته مباشرة.
-    MoreTool(
-      id: 'smart_albums',
-      icon: Icons.auto_awesome_rounded,
-      color: const Color(0xFF7C3AED),
-      category: MoreCategory.tools,
-      keywords: const [
-        'ألبوم',
-        'ألبومات ذكية',
-        'معرض',
-        'صور',
-        'قواعد',
-        'وسوم',
-        'smart album',
-        'smart albums',
-        'gallery',
-        'rules',
-        'tags',
-      ],
-      open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 10)),
-    ),
-    MoreTool(
-      id: 'hifz',
-      icon: Icons.record_voice_over_rounded,
-      color: const Color(0xFF0F766E),
-      category: MoreCategory.faith,
-      keywords: const [
-        'حفظ',
-        'حفظي',
-        'تسميع',
-        'مراجعة',
-        'hifz',
-        'memorize',
-        'memorization',
-        'recitation',
-        'spaced',
-      ],
-      open: (c) => _push(c, const HifzScreen()),
-    ),
-    MoreTool(
-      id: 'hijri_personal',
-      icon: Icons.event_rounded,
-      color: const Color(0xFF0F766E),
-      category: MoreCategory.faith,
-      keywords: const [
-        'تقويم',
-        'هجري',
-        'مناسبة',
-        'ميلاد',
-        'ذكرى',
-        'hijri',
-        'calendar',
-        'occasion',
-        'birthday',
-        'anniversary',
-      ],
-      open: (c) => _push(c, const HijriPersonalScreen()),
-    ),
-    MoreTool(
-      id: 'collage',
-      icon: Icons.dashboard_rounded,
-      color: const Color(0xFFBE123C),
-      category: MoreCategory.tools,
-      keywords: const [
-        'لوحات',
-        'تجميع صور',
-        'كولاج',
-        'collage',
-        'grid',
-        'combine photos',
-      ],
-      // اللوحة تبدأ من تحديد المعرض؛ المدخل يفتح الصور مباشرة.
-      open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 1)),
-    ),
-    MoreTool(
-      id: 'prayer_journal',
-      icon: Icons.fact_check_rounded,
-      color: const Color(0xFF0F766E),
-      category: MoreCategory.faith,
-      keywords: const [
-        'سجل صلاتي',
-        'صلاة',
-        'قضاء',
-        'تسجيل الصلاة',
-        'prayer journal',
-        'prayer log',
-        'prayer tracker',
-        'makeup prayer',
-      ],
-      open: (c) => _push(c, const PrayerJournalScreen()),
-    ),
-    MoreTool(
-      id: 'long_shelf',
-      icon: Icons.headphones_rounded,
-      color: const Color(0xFF7C3AED),
-      category: MoreCategory.tools,
-      keywords: const [
-        'رف الصوتيات',
-        'دروس',
-        'كتاب صوتي',
-        'بودكاست',
-        'استكمال',
-        'علامات استماع',
-        'long audio',
-        'audiobook',
-        'podcast',
-        'lessons',
-        'resume',
-        'bookmarks',
-      ],
-      open: (c) => _push(
-        c,
-        const MusicStudioScreen(initialTabIndex: 3, initialSmart: 'shelf'),
-      ),
-    ),
-    MoreTool(
-      id: 'compare_cull',
-      icon: Icons.compare_rounded,
-      color: const Color(0xFF0369A1),
-      category: MoreCategory.tools,
-      keywords: const [
-        'قارن',
-        'مقارنة صور',
-        'فرز صور',
-        'تنظيف المعرض',
-        'compare photos',
-        'cull',
-        'side by side',
-        'clean gallery',
-      ],
-      // المقارنة تبدأ من تحديد المعرض؛ المدخل يفتح الصور مباشرة.
-      open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 1)),
-    ),
-    MoreTool(
-      id: 'travel',
-      icon: Icons.flight_rounded,
-      color: const Color(0xFF0369A1),
-      category: MoreCategory.faith,
-      keywords: const [
-        'سفر',
-        'رحلة',
-        'رفيق السفر',
-        'مواقيت السفر',
-        'محطات',
-        'travel',
-        'trip',
-        'journey',
-        'travel prayer times',
-      ],
-      open: (c) => _push(c, const TravelCompanionScreen()),
-    ),
     // «دفتر دعائي» (R5): ركن رفيق يدخل السجل فيصل للبحث الشامل
     // والمفضلة/الأخيرة كأركان رفيق أعلاه.
-    MoreTool(
-      id: 'dua_journal',
-      icon: Icons.menu_book_rounded,
-      color: const Color(0xFF0F766E),
-      category: MoreCategory.faith,
-      keywords: const [
-        'دعاء',
-        'دفتر دعائي',
-        'أدعية',
-        'استجيب',
-        'dua',
-        'dua journal',
-        'supplication',
-        'answered dua',
-      ],
-      open: (c) => _push(c, const DuaJournalScreen()),
-    ),
     // «أدويتي» (Mo4): تذكير فقط بلا أي نصيحة طبية.
-    MoreTool(
-      id: 'medications',
-      icon: Icons.medication_rounded,
-      color: const Color(0xFF0D9488),
-      category: MoreCategory.tools,
-      keywords: const [
-        'دواء',
-        'أدوية',
-        'جرعة',
-        'قياس',
-        'تذكير دواء',
-        'medication',
-        'medicine',
-        'dose',
-        'pill reminder',
-        'measurement',
-      ],
-      open: (c) => _push(c, const MedicationsScreen()),
-    ),
     // قصصي (G3): ركن معرض يدخل السجل فيصل للبحث الشامل
     // والمفضلة/الأخيرة، ويفتح شاشته مباشرة.
-    MoreTool(
-      id: 'photo_stories',
-      icon: Icons.slideshow_rounded,
-      color: const Color(0xFFDB2777),
-      category: MoreCategory.tools,
-      keywords: const [
-        'قصصي',
-        'عرض شرائح',
-        'صور بموسيقى',
-        'ذكريات',
-        'photo stories',
-        'slideshow',
-        'photos with music',
-        'memories show',
-      ],
-      open: (c) => _push(c, const PhotoStoriesScreen()),
-    ),
     // صانع النغمات (Mu3): ركن موسيقى يدخل السجل كذلك.
-    MoreTool(
-      id: 'ringtone_maker',
-      icon: Icons.ring_volume_rounded,
-      color: const Color(0xFFB45309),
-      category: MoreCategory.tools,
-      keywords: const [
-        'نغمة',
-        'نغمات',
-        'رنين',
-        'منبه',
-        'صوت إشعار',
-        'ringtone',
-        'ringtone maker',
-        'alarm sound',
-        'notification sound',
-      ],
-      open: (c) => _push(c, const RingtoneMakerScreen()),
-    ),
     // استوديو التدريب (Mu1): ركن موسيقى يدخل السجل فيصل للبحث
     // الشامل والمفضلة/الأخيرة، ويفتح شاشته مباشرة.
-    MoreTool(
-      id: 'practice_studio',
-      icon: Icons.repeat_rounded,
-      color: const Color(0xFF0F766E),
-      category: MoreCategory.tools,
-      keywords: const [
-        'تدريب',
-        'استوديو التدريب',
-        'تكرار مقطع',
-        'مترونوم',
-        'إبطاء',
-        'حفظ أناشيد',
-        'practice studio',
-        'a-b loop',
-        'loop section',
-        'metronome',
-        'slow down',
-      ],
-      open: (c) => _push(c, const PracticeStudioScreen()),
-    ),
     // مكتب التفريغ اليدوي (Mu5): تفريغ بيد المستخدم صراحة،
     // بلا تفريغ تلقائي مدّعى.
-    MoreTool(
-      id: 'transcript_desk',
-      icon: Icons.subtitles_rounded,
-      color: const Color(0xFF0369A1),
-      category: MoreCategory.tools,
-      keywords: const [
-        'تفريغ',
-        'مكتب التفريغ',
-        'تفريغ يدوي',
-        'ختم زمني',
-        'srt',
-        'transcript',
-        'transcribe',
-        'transcription',
-        'timestamps',
-        'subtitles',
-      ],
-      open: (c) => _push(c, const TranscriptDeskScreen()),
-    ),
     // «لوحتي» (Mo5): بلاطات حالة حية قراءة فقط من الأقسام الأربعة
     // بترتيب المستخدم؛ تدخل السجل فيصلها البحث الشامل والمفضلة/
     // الأخيرة، وترتيب بلاطاتها يدخل النسخة الاحتياطية (قرار موثّق
     // في dashboard_tiles.dart).
-    MoreTool(
-      id: 'dashboard',
-      icon: Icons.dashboard_customize_rounded,
-      color: const Color(0xFF0F766E),
-      category: MoreCategory.tools,
-      keywords: const [
-        'لوحتي',
-        'لوحة',
-        'بلاطات',
-        'ملخص اليوم',
-        'dashboard',
-        'tiles',
-        'today summary',
-        'overview',
-      ],
-      open: (c) => _push(c, const DashboardScreen()),
-    ),
     // «مصروفاتي» (Mo1): قيود وميزانية على الجهاز، حمولة حساسة
     // اختيارية في النسخة المشفّرة فقط (قرارها في expenses.dart).
-    MoreTool(
-      id: 'expenses',
-      icon: Icons.account_balance_wallet_rounded,
-      color: const Color(0xFF1E7E6C),
-      category: MoreCategory.tools,
-      keywords: const [
-        'مصروفاتي',
-        'مصاريف',
-        'مصروف',
-        'دخل',
-        'ميزانية',
-        'فلوس',
-        'expenses',
-        'expense tracker',
-        'income',
-        'budget',
-        'money',
-      ],
-      open: (c) => _push(c, const ExpensesScreen()),
-    ),
     // «ألبومي الخاص» (G5): ركن معرض يفتح فئته المقفلة مباشرة؛
     // إخفاء داخل التطبيق خلف بصمة الجهاز، لا تشفير (قراره في
     // gallery_private_album.dart).
-    MoreTool(
-      id: 'private_album',
-      icon: Icons.lock_rounded,
-      color: const Color(0xFF475569),
-      category: MoreCategory.tools,
-      keywords: const [
-        'ألبومي الخاص',
-        'صور مخفية',
-        'إخفاء صور',
-        'ألبوم خاص',
-        'قفل الصور',
-        'private album',
-        'hidden photos',
-        'hide photos',
-        'photo vault',
-      ],
-      open: (c) =>
-          _push(c, const GalleryScreen(initialCategoryIndex: 12)),
-    ),
     // «ماسح المستندات» (Mo2): قص يدوي بأركان ومنظور وتحسين
     // تباين وحفظ PDF، بحزم قائمة وبلا OCR/كشف حواف مُدّعى.
     // بياناته الوصفية تدخل النسخة والملفات لا (قرار موثّق في
     // document_scanner.dart).
-    MoreTool(
-      id: 'document_scanner',
-      icon: Icons.document_scanner_rounded,
-      color: const Color(0xFF0369A1),
-      category: MoreCategory.tools,
-      keywords: const [
-        'ماسح',
-        'مستندات',
-        'مسح',
-        'pdf',
-        'قص',
-        'أوراق',
-        'scanner',
-        'document scanner',
-        'scan',
-        'crop',
-        'papers',
-      ],
-      open: (c) => _push(c, const DocumentScannerScreen()),
-    ),
     // «صندوق الوارد» (Mo3): مشاركة من تطبيقات أخرى إلى الثعلب
     // وتنظيمها؛ بلا جلب محتوى روابط، وفتح آمن مصنّف كقارئ QR.
     // عناصره النصية تدخل النسخة والصور ملفات لا (قرار موثّق في
     // share_inbox.dart).
-    MoreTool(
-      id: 'share_inbox',
-      icon: Icons.inbox_rounded,
-      color: const Color(0xFF7C3AED),
-      category: MoreCategory.tools,
-      keywords: const [
-        'صندوق الوارد',
-        'مشاركة',
-        'لاحقا',
-        'روابط محفوظة',
-        'وارد',
-        'inbox',
-        'share',
-        'read later',
-        'saved links',
-        'later',
-      ],
-      open: (c) => _push(c, const ShareInboxScreen()),
-    ),
   ];
 
   static MoreTool? byId(String id) {
