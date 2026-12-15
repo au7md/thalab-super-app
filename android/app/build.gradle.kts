@@ -55,7 +55,6 @@ android {
                 signingConfigs.getByName("debug")
             }
             // R8 + تقليص الموارد. القواعد في proguard-rules.pro،
-            // وأصوات الأذان محمية بـres/raw/keep.xml (tools:keep="@raw/*").
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
