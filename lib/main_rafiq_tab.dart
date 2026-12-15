@@ -384,7 +384,7 @@ class _RafiqTabState extends State<RafiqTab> {
   Widget _verseOfDayCard() {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final accent = const Color(0xFF4B2A85);
+    final accent = FoxBrand.ember;
     final v = _verseOfTheDay(DateTime.now());
     final surah = quran.getSurahNameArabic(v.surah);
     final l10n = AppLocalizations.of(context);
@@ -1308,40 +1308,70 @@ class _RafiqGridTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = FoxBrand.forSection(FoxSection.rafiq);
     return FadeSlideIn(
-      delay: Duration(milliseconds: 80 + index * 55),
+      delay: Duration(milliseconds: 80 + index * 45),
       child: PressableScale(
         semanticLabel:
             '$title${AppLocalizations.of(context).commonSemanticSeparator}$value${AppLocalizations.of(context).commonSemanticSeparator}$subtitle',
         onTap: onTap,
-        child: Column(
-          children: [
-            Container(
-              width: 58,
-              height: 58,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: isDark ? 0.28 : 0.14),
-                borderRadius: BorderRadius.circular(19),
-                border: Border.all(color: color.withValues(alpha: 0.25)),
-              ),
-              child: Icon(icon, color: color, size: 27),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(5, 10, 5, 9),
+          decoration: BoxDecoration(
+            color: isDark ? palette.surfaceNight : palette.surface,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(
+              color: isDark ? const Color(0xFF493629) : const Color(0xFFF0E2D5),
             ),
-            const SizedBox(height: 6),
-            Text(title,
+            boxShadow: isDark
+                ? const []
+                : [
+                    BoxShadow(
+                      color: FoxBrand.ember.withValues(alpha: 0.045),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: isDark ? 0.22 : 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: color, size: 22),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style:
-                    const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-            FittedBox(
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? FoxBrand.nightInk : FoxBrand.ink,
+                ),
+              ),
+              const SizedBox(height: 2),
+              FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(value,
-                    maxLines: 1,
-                    style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: color))),
-          ],
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    color: isDark ? const Color(0xFFE5A477) : FoxBrand.ember,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
