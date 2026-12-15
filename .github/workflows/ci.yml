@@ -42,19 +42,20 @@ jobs:
       - name: Analyze (must be clean)
         run: flutter analyze
 
-      # تشخيص مؤقت لفشل التحليل: يُنشر على الـ PR ويُحذف بعد الإصلاح.
-      - name: Diagnose analyze (temporary)
+      - name: Tests
+        run: flutter test --coverage
+
+      # تشخيص مؤقت لفشل الاختبارات: يُنشر على الـ PR ويُحذف بعد الإصلاح.
+      - name: Diagnose tests (temporary)
         if: failure() && github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          flutter analyze > /tmp/a.txt 2>&1 || true
-          { echo '### تشخيص التحليل'; echo '```'; grep -E "error|warning" /tmp/a.txt | head -c 58000; echo '```'; } > /tmp/c.md
+          flutter test --reporter expanded > /tmp/t.log 2>&1 || true
+          grep -E "\(failed\)|EXCEPTION CAUGHT|Expected:|Actual:|Failed assertion|Error:" /tmp/t.log | head -c 30000 > /tmp/d.txt || true
+          { echo '### تشخيص الاختبارات الفاشلة (ملخص)'; echo '```'; cat /tmp/d.txt; echo '```'; } > /tmp/c.md
           gh pr comment "$PR_NUMBER" --body-file /tmp/c.md || true
-
-      - name: Tests
-        run: flutter test --coverage
 
 
       - name: Upload coverage report
