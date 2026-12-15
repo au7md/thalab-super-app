@@ -2450,17 +2450,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifVolumeZero => 'الصوت صفر: الأذان هيظهر إشعارًا من غير صوت.';
 
   @override
-  String get notifSoundsSection => 'أصوات الأذان (مدمجة ومرخّصة)';
+  String get notifSoundsSection => 'أصوات الأذان';
 
   @override
   String get notifSoundsIntro =>
-      'سبعة تسجيلات أذان مرخّصة موثقة مدمجة جوه التطبيق، بتشتغل دايماً بدون إنترنت وبدون تنزيل، ومابتتحذفش. أذانا فجر مالمو وغلطة إسطنبول للفجر فقط. تقدر كمان تستورد صوتك الخاص من جهازك تحت.';
-
-  @override
-  String get notifSoundBundledNote => 'مدمج — يعمل دايماً بدون إنترنت';
-
-  @override
-  String get notifSoundInApp => 'داخل التطبيق';
+      'مفيش تسجيلات أذان مدمجة في التطبيق: الافتراضي هو تنبيه النظام القياسي، وتقدر تستورد صوتك الخاص من جهازك تحت وتختاره لأي صلاة.';
 
   @override
   String notifSoundDeleteTooltip(String name) {
@@ -2545,7 +2539,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifUserSoundDeleteBody =>
-      'سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع للصوت الافتراضي المدمج.';
+      'سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع لتنبيه النظام الافتراضي.';
 
   @override
   String get notifUserSoundErrUnsupported =>
@@ -2638,7 +2632,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifSoundNotDownloaded =>
-      'الصوت مش متاح على الجهاز — هيشتغل الافتراضي المدمج لحد ما تستورده من جديد';
+      'الصوت مش متاح على الجهاز — هيشتغل تنبيه النظام الافتراضي لحد ما تستورده من جديد';
 
   @override
   String get notifPreviewListen => 'استماع إلى هذا المؤذن';
@@ -2648,7 +2642,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifPreviewFallback =>
-      'المعاينة دلوقتي بالصوت الافتراضي المدمج لأن الصوت المختار مش متاح على الجهاز';
+      'المعاينة دلوقتي بتنبيه النظام الافتراضي لأن الصوت المختار مش متاح على الجهاز';
 
   @override
   String get notifRemindersIndependentNote =>
@@ -6078,10 +6072,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hubFutureMessageTitle => 'رسالة إلى المستقبل';
 
   @override
-  String get moreCategoryGis => 'المساحة و GIS';
-
-  @override
-  String get moreCategoryTools => 'أدوات عامة';
+  String get moreCategoryTools => 'أدوات';
 
   @override
   String get moreCategoryFaith => 'إسلاميات';
@@ -10031,74 +10022,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'حقوق الرسم لمجمع الملك فهد، ومساهمة quran.ws مرخّصة برخصة المشاع الإبداعي CC BY 4.0 (نسب المصنّف 4.0 دولي).\nنص الرخصة: https://creativecommons.org/licenses/by/4.0/\nتفاصيل الإسناد في ملف NOTICE بمستودع thalab-legal.';
 
   @override
-  String get adhanSoundAaqibAzeezName => 'عاقب عزيز';
-
-  @override
-  String get adhanSoundAaqibAzeezNote => 'الأذان الافتراضي — CC0';
-
-  @override
-  String get adhanSoundBeautifulName => 'أذان جميل — آدم سيناغدا';
-
-  @override
-  String get adhanSoundBeautifulNote => 'تسجيل مرخّص CC0';
-
-  @override
-  String get adhanSoundProphetMosqueName => 'أذان المسجد النبوي — المدينة';
-
-  @override
-  String get adhanSoundProphetMosqueNote => 'تسجيل ejaz215 — CC BY 3.0';
-
-  @override
-  String get adhanSoundMalmoFajrName =>
-      'أذان فجر عيد الفطر — بسيم عزيمي (مالمو)';
-
-  @override
-  String get adhanSoundMalmoFajrNote => 'للفجر فقط — CC BY 3.0';
-
-  @override
-  String get adhanSoundMakkahHaramName => 'أذان الحرم المكي — مكة';
-
-  @override
-  String get adhanSoundMakkahHaramNote => 'تسجيل Seyfula Islam — CC BY 3.0';
-
-  @override
-  String get adhanSoundGalataName => 'أذان ليلي من غلطة — إسطنبول';
-
-  @override
-  String get adhanSoundGalataNote => 'للفجر فقط — تسجيل RTB45 — CC BY 4.0';
-
-  @override
-  String get adhanSoundTernateName => 'أذان مغرب ترناتي — إندونيسيا';
-
-  @override
-  String get adhanSoundTernateNote => 'تسجيل RTB45 — CC BY 4.0';
-
-  @override
-  String get licensesAdhanAuthorLabel => 'المؤلف/المسجّل';
-
-  @override
-  String get licensesAdhanLicenseLabel => 'الرخصة';
-
-  @override
-  String get licensesAdhanSourceLabel => 'المصدر';
-
-  @override
-  String get licensesAdhanChangesLabel => 'التعديلات';
-
-  @override
-  String get licensesAdhanChangesConverted =>
-      'تحويل الصيغة إلى MP3، قصّ صمت الطرفين، تطبيع مستوى الصوت';
-
-  @override
-  String get licensesAdhanChangesExtracted =>
-      'استخراج الصوت من الفيديو، تحويل الصيغة إلى MP3، قصّ صمت الطرفين، تطبيع مستوى الصوت';
-
-  @override
   String get adhanMigrationNoticeTitle => 'تغيّرت أصوات الأذان';
 
   @override
   String get adhanMigrationNoticeBody =>
-      'احترامًا لحقوق أصحاب التسجيلات، أزلنا أصوات الأذان القديمة اللي ماكانتش رخصتها موثقة، وحوّلنا اختيارك للصوت الافتراضي المرخّص الجديد. دلوقتي فيه سبعة تسجيلات مرخّصة مدمجة بتشتغل بدون إنترنت، وتقدر تختار منها أو تستورد صوتك الخاص من مركز الإشعارات. صوتك المستورد بنفسك ماتمسّش.';
+      'أزلنا تسجيلات الأذان المدمجة من التطبيق، وحوّلنا اختيارك لتنبيه النظام الافتراضي. تقدر تستورد صوتك الخاص من مركز الإشعارات وتختاره لأي صلاة. صوتك المستورد بنفسك ماتمسّش.';
 
   @override
   String get adhanMigrationNoticeOk => 'تمام';
@@ -10108,7 +10036,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get licensesAdhanBody =>
-      'تسجيلات الأذان السبعة المدمجة مرخّصة وموثقة من ويكيميديا كومنز وFreesound (حُصل عليها وتُحقّق من رخصتها في 2026-12-14): عاقب عزيز (CC0 1.0)، وأذان جميل لآدم سيناغدا (CC0 1.0)، وأذان المسجد النبوي بتسجيل ejaz215 (CC BY 3.0)، وأذان فجر عيد الفطر لبسيم عزيمي من المركز الإسلامي بمالمو (CC BY 3.0، للفجر فقط)، وأذان الحرم المكي بتسجيل Seyfula Islam (CC BY 3.0)، وأذان ليلي من غلطة بإسطنبول وأذان مغرب ترناتي بإندونيسيا بتسجيل RTB45 (CC BY 4.0، وغلطة للفجر فقط). نسب كل تسجيل ورابط مصدره وتعديلاته في إدخاله الخاص أسفل، والتفاصيل الكاملة بالبصمات في ملف NOTICE.md بالمستودع.\nالتسجيلات السابقة غير موثقة الحقوق أُزيلت من التطبيق احترامًا لحقوق أصحابها، واختيارك القديم إن وجد اتحوّل للافتراضي المرخّص. الصوت الذي تستورده بنفسك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية.';
+      'لا توجد تسجيلات أذان مدمجة في التطبيق ولا تُنزَّل أي تسجيلات من أي خادم: الافتراضي هو تنبيه النظام القياسي. الصوت الذي تستورده بنفسك من جهازك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية. التفاصيل في ملف NOTICE.md بالمستودع.';
 
   @override
   String get licensesAmbienceTitle => 'أصوات الأجواء';
@@ -12447,4 +12375,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rafiqTileHadithSub => 'نووية وقدسية';
+
+  @override
+  String get moreToolCalendarTitle => 'التقويم';
+
+  @override
+  String get moreToolCalendarSubtitle =>
+      'المناسبات الهجرية وتقويمي الشخصي في مكان واحد';
+
+  @override
+  String get musicLibraryTitle => 'مكتبة الموسيقى';
 }
