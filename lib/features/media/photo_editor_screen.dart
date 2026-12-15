@@ -13,10 +13,10 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
-import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'media_events.dart';
 import 'photo_editor_logic.dart';
+import 'gallery_sunny.dart';
 
 part 'photo_editor_painters.dart';
 part 'photo_editor_text_dialog.dart';
@@ -157,7 +157,7 @@ void _paintAnnotations(
           c.drawRRect(
             RRect.fromRectAndRadius(box, Radius.circular(fontPx * 0.2)),
             Paint()
-              ..color = ThalabTheme.foxOrange
+              ..color = GallerySunny.orange
               ..style = PaintingStyle.stroke
               ..strokeWidth = math.max(1.5, f.width * 0.003),
           );
@@ -325,9 +325,9 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         if (await _confirmDiscard() && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF101010),
+        backgroundColor: GallerySunny.night,
         appBar: AppBar(
-          backgroundColor: const Color(0xFF101010),
+          backgroundColor: GallerySunny.night,
           iconTheme: const IconThemeData(color: Colors.white),
           title: Text(
             l10n.editorTitle,
@@ -372,7 +372,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                       _compare
                           ? Icons.visibility_rounded
                           : Icons.visibility_outlined,
-                      color: _compare ? ThalabTheme.foxOrange : Colors.white70,
+                      color: _compare ? GallerySunny.orange : Colors.white70,
                     ),
                   ),
                 ),
@@ -398,14 +398,14 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                       height: 16,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: ThalabTheme.foxOrange,
+                        color: GallerySunny.orange,
                       ),
                     )
-                  : Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
+                  : Icon(Icons.check_rounded, color: GallerySunny.orange),
               label: Text(
                 _saving ? l10n.editorSaving : l10n.editorSave,
                 style: TextStyle(
-                  color: ThalabTheme.foxOrange,
+                  color: GallerySunny.orange,
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
@@ -434,7 +434,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
             : _img == null
                 ? Center(
                     child:
-                        CircularProgressIndicator(color: ThalabTheme.foxOrange),
+                        CircularProgressIndicator(color: GallerySunny.orange),
                   )
                 : Column(
                     children: [

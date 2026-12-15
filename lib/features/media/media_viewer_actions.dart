@@ -23,7 +23,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     final safeAvailable = !isVideo && !isGif;
     final choice = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: GallerySunny.night,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
@@ -47,7 +47,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
               ),
               ListTile(
                 leading: const CircleAvatar(
-                  backgroundColor: Color(0xFF333333),
+                  backgroundColor: GallerySunny.nightSoft,
                   child: Icon(Icons.share_outlined, color: Colors.white70),
                 ),
                 title: Text(l10n.galleryViewerShareOriginal,
@@ -61,11 +61,11 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                 enabled: safeAvailable,
                 leading: CircleAvatar(
                   backgroundColor: safeAvailable
-                      ? ThalabTheme.foxOrange
-                      : const Color(0xFF2A2A2A),
+                      ? GallerySunny.orange
+                      : GallerySunny.nightCard,
                   child: Icon(Icons.shield_outlined,
                       color:
-                          safeAvailable ? ThalabTheme.onAccent : Colors.white54),
+                          safeAvailable ? GallerySunny.ink : Colors.white54),
                 ),
                 title: Text(l10n.galleryViewerShareSafe,
                     style: TextStyle(
@@ -136,7 +136,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: GallerySunny.night,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Text(l10n.galleryViewerDeleteTitle,
             style: const TextStyle(
@@ -155,7 +155,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.commonDelete,
                 style: const TextStyle(
-                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                    color: GallerySunny.ember, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -253,7 +253,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Theme.of(context).cardColor,
+      backgroundColor: GallerySunny.card(context),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
@@ -279,14 +279,14 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: ThalabTheme.foxOrange.withValues(alpha: 0.14),
+                      color: GallerySunny.orange.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(Icons.location_on_outlined,
-                            color: ThalabTheme.foxOrange, size: 20),
+                            color: GallerySunny.orange, size: 20),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(l10n.galleryViewerInfoLocationWarning,
@@ -509,7 +509,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
               : l10n.galleryViewerPdfSavedAppFolder),
           action: SnackBarAction(
             label: l10n.commonShare,
-            textColor: ThalabTheme.foxOrange,
+            textColor: GallerySunny.orange,
             onPressed: () => Share.shareXFiles([XFile(file.path)]),
           ),
         ));
@@ -545,7 +545,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     if (!mounted) return null;
     final picked = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: GallerySunny.night,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
@@ -566,8 +566,8 @@ extension _MediaViewerActions on _MediaViewerScreenState {
               ),
               ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: ThalabTheme.foxOrange,
-                  child: Icon(Icons.add_rounded, color: ThalabTheme.onAccent),
+                  backgroundColor: GallerySunny.orange,
+                  child: Icon(Icons.add_rounded, color: GallerySunny.ink),
                 ),
                 title: Text(l10n.galleryViewerNewAlbum,
                     style: const TextStyle(
@@ -577,7 +577,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
               for (final c in choices)
                 ListTile(
                   leading: const CircleAvatar(
-                    backgroundColor: Color(0xFF333333),
+                    backgroundColor: GallerySunny.nightSoft,
                     child: Icon(Icons.photo_album_rounded, color: Colors.white70),
                   ),
                   title: Text(c.name, style: const TextStyle(color: Colors.white)),
@@ -597,7 +597,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       name = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: GallerySunny.night,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Text(l10n.galleryViewerNewAlbumName,
             style: const TextStyle(color: Colors.white)),

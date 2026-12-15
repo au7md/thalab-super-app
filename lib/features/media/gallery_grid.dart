@@ -4,11 +4,11 @@
 import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
 
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
 import 'media_thumb_cache.dart';
+import 'gallery_sunny.dart';
 
 /// قطع شبكة المعرض (البند 7: تقسيم الملفات الكبيرة): مجموعات الأيام،
 /// بيانات الألبوم، الدوال النصية المساعدة، ومربّع الوسيط ورأس اليوم.
@@ -82,7 +82,7 @@ class GalleryDayHeader extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+                    color: GallerySunny.orange.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text('${group.indices.length}',
@@ -91,7 +91,7 @@ class GalleryDayHeader extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                           // نص صغير: اللون الخام يهبط تحت 4.5:1
                           color: thalabReadableOnSurface(
-                              ThalabTheme.foxOrange,
+                              GallerySunny.orange,
                               isDark: Theme.of(context).brightness ==
                                   Brightness.dark))),
                 ),
@@ -99,7 +99,7 @@ class GalleryDayHeader extends StatelessWidget {
                 Expanded(
                     child: Container(
                         height: 1.2,
-                        color: ThalabTheme.foxOrange.withValues(alpha: 0.2))),
+                        color: GallerySunny.orange.withValues(alpha: 0.2))),
                 if (selectionMode) ...[
                   const SizedBox(width: 8),
                   Icon(
@@ -108,7 +108,7 @@ class GalleryDayHeader extends StatelessWidget {
                         : Icons.radio_button_unchecked_rounded,
                     size: 22,
                     color: allSelected
-                        ? ThalabTheme.foxOrange
+                        ? GallerySunny.orange
                         : thalabMuted(context),
                   ),
                 ],
@@ -167,7 +167,7 @@ class GalleryMediaTile extends StatelessWidget {
         }
       },
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(11),
+        borderRadius: BorderRadius.circular(14),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -186,13 +186,13 @@ class GalleryMediaTile extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.68),
+                    color: GallerySunny.night.withValues(alpha: 0.82),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 13),
+                      const Icon(Icons.play_arrow_rounded, color: GallerySunny.peach, size: 13),
                       const SizedBox(width: 2),
                       Text(
                         galleryFormatDuration(asset.duration),
@@ -206,7 +206,7 @@ class GalleryMediaTile extends StatelessWidget {
               const PositionedDirectional(
                 top: 5,
                 start: 5,
-                child: Icon(Icons.favorite_rounded, color: Colors.redAccent, size: 16,
+                child: Icon(Icons.favorite_rounded, color: GallerySunny.orange, size: 16,
                     shadows: [Shadow(color: Colors.black54, blurRadius: 4)]),
               ),
             if (selectionMode)
@@ -216,11 +216,11 @@ class GalleryMediaTile extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isSelected ? ThalabTheme.foxOrange : Colors.black26,
+                    color: isSelected ? GallerySunny.orange : Colors.black26,
                     border: Border.all(color: Colors.white, width: 1.6),
                   ),
                   padding: const EdgeInsets.all(2),
-                  child: Icon(Icons.check_rounded, size: 14, color: isSelected ? ThalabTheme.onAccent : Colors.transparent),
+                  child: Icon(Icons.check_rounded, size: 14, color: isSelected ? GallerySunny.ink : Colors.transparent),
                 ),
               ),
           ],

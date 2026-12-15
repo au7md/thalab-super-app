@@ -67,8 +67,8 @@ extension _GalleryScreenSections on _GalleryScreenState {
       subtitle: l10n.galleryPermissionBody,
       action: ElevatedButton.icon(
         style: ElevatedButton.styleFrom(
-          backgroundColor: ThalabTheme.foxOrange,
-          foregroundColor: ThalabTheme.onAccent,
+          backgroundColor: GallerySunny.orange,
+          foregroundColor: GallerySunny.ink,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -127,7 +127,7 @@ extension _GalleryScreenSections on _GalleryScreenState {
                             ? Container(
                                 color: _borderColor.withValues(alpha: 0.3),
                                 child: Icon(Icons.auto_awesome_rounded,
-                                    size: 42, color: ThalabTheme.foxOrange),
+                                    size: 42, color: GallerySunny.orange),
                               )
                             : AssetThumb(asset: members.first, size: 360),
                       ),
@@ -153,7 +153,7 @@ extension _GalleryScreenSections on _GalleryScreenState {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF7C3AED)
+                                  color: GallerySunny.ember
                                       .withValues(alpha: 0.14),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
@@ -163,13 +163,13 @@ extension _GalleryScreenSections on _GalleryScreenState {
                                     Icon(Icons.auto_awesome_rounded,
                                         size: 12,
                                         color: thalabReadableOnSurface(
-                                            const Color(0xFF7C3AED),
+                                            GallerySunny.ember,
                                             isDark: _isDark)),
                                     const SizedBox(width: 3),
                                     Text(l10n.gallerySmartBadge,
                                         style: TextStyle(
                                             color: thalabReadableOnSurface(
-                                                const Color(0xFF7C3AED),
+                                                GallerySunny.ember,
                                                 isDark: _isDark),
                                             fontSize: 11,
                                             fontWeight: FontWeight.w800)),
@@ -182,7 +182,7 @@ extension _GalleryScreenSections on _GalleryScreenState {
                           Text(countLabel,
                               style: TextStyle(
                                   color: thalabReadableOnSurface(
-                                      ThalabTheme.foxOrange,
+                                      GallerySunny.orange,
                                       isDark: _isDark),
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700)),
@@ -307,10 +307,27 @@ extension _GalleryScreenSections on _GalleryScreenState {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.lock_rounded,
-              size: 64,
-              color: ThalabTheme.foxOrange,
+            GallerySunnyEntrance(
+              child: Container(
+                width: 104,
+                height: 104,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    colors: [GallerySunny.orange, GallerySunny.peach],
+                    begin: AlignmentDirectional.topEnd,
+                    end: AlignmentDirectional.bottomStart,
+                  ),
+                  border: Border.all(
+                      color: GallerySunny.gold.withValues(alpha: 0.65),
+                      width: 2),
+                ),
+                child: const Icon(
+                  Icons.lock_rounded,
+                  size: 48,
+                  color: GallerySunny.ink,
+                ),
+              ),
             ),
             const SizedBox(height: 16),
             Semantics(
@@ -337,8 +354,8 @@ extension _GalleryScreenSections on _GalleryScreenState {
             const SizedBox(height: 20),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: ThalabTheme.foxOrange,
-                foregroundColor: ThalabTheme.onAccent,
+                backgroundColor: GallerySunny.orange,
+                foregroundColor: GallerySunny.ink,
                 minimumSize: const Size(0, 52),
                 padding: const EdgeInsets.symmetric(horizontal: 24),
               ),
@@ -493,9 +510,18 @@ extension _GalleryScreenSections on _GalleryScreenState {
                               top: Radius.circular(21)),
                           child: meta.cover == null
                               ? Container(
-                                  color: _borderColor.withValues(alpha: 0.3),
-                                  child: Icon(Icons.folder_rounded,
-                                      size: 42, color: ThalabTheme.foxOrange),
+                                  decoration: const BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        GallerySunny.orange,
+                                        GallerySunny.peach
+                                      ],
+                                      begin: AlignmentDirectional.topEnd,
+                                      end: AlignmentDirectional.bottomStart,
+                                    ),
+                                  ),
+                                  child: const Icon(Icons.folder_rounded,
+                                      size: 42, color: GallerySunny.ink),
                                 )
                               : AssetThumb(asset: meta.cover!, size: 360),
                         ),
@@ -518,7 +544,7 @@ extension _GalleryScreenSections on _GalleryScreenState {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 9, vertical: 3),
                               decoration: BoxDecoration(
-                                color: ThalabTheme.foxOrange
+                                color: GallerySunny.orange
                                     .withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -527,7 +553,7 @@ extension _GalleryScreenSections on _GalleryScreenState {
                                     AppLocalizations.of(context), meta.count),
                                 style: TextStyle(
                                     color: thalabReadableOnSurface(
-                                        ThalabTheme.foxOrange,
+                                        GallerySunny.orange,
                                         isDark: _isDark),
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700),
@@ -649,15 +675,20 @@ class _MiniStatChip extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 16, color: ThalabTheme.foxOrange),
+                Icon(icon, size: 16, color: GallerySunny.emberDeep),
                 const SizedBox(width: 4),
                 Text(count,
                     style: const TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.w900)),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: GallerySunny.ink)),
               ],
             ),
             Text(label,
-                style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+                style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: GallerySunny.ink)),
             ],
           ),
         ),

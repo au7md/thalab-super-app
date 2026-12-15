@@ -20,7 +20,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             tooltip: allSel ? l10n.galleryDeselectAll : l10n.gallerySelectAll,
             icon: Icon(
                 allSel ? Icons.deselect_rounded : Icons.select_all_rounded,
-                color: ThalabTheme.foxOrange),
+                color: GallerySunny.readable(context, GallerySunny.orange)),
             onPressed: () => _selectAll(list),
           ),
           if (_onlyImagesSelected &&
@@ -29,7 +29,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             IconButton(
               tooltip: AppLocalizations.of(context).collageAction,
               icon: Icon(Icons.dashboard_rounded,
-                  color: ThalabTheme.foxOrange),
+                  color: GallerySunny.readable(context, GallerySunny.orange)),
               onPressed: () async {
                 final assets = _selected.values.toList();
                 await Navigator.push(
@@ -45,7 +45,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             IconButton(
               tooltip: l10n.galleryCompareAction,
               icon: Icon(Icons.compare_rounded,
-                  color: ThalabTheme.foxOrange),
+                  color: GallerySunny.readable(context, GallerySunny.orange)),
               onPressed: _openCompareCull,
             ),
           if (_onlyImagesSelected)
@@ -56,9 +56,9 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: ThalabTheme.foxOrange))
+                          strokeWidth: 2, color: GallerySunny.orange))
                   : Icon(Icons.picture_as_pdf_rounded,
-                      color: ThalabTheme.foxOrange),
+                      color: GallerySunny.readable(context, GallerySunny.orange)),
               onPressed: _isExportingPdf ? null : _exportSelectedImagesToPdf,
             ),
           IconButton(
@@ -76,24 +76,24 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             IconButton(
               tooltip: l10n.privateAlbumUnhideAction,
               icon: Icon(Icons.visibility_rounded,
-                  color: ThalabTheme.foxOrange),
+                  color: GallerySunny.readable(context, GallerySunny.orange)),
               onPressed: _unhideSelected,
             )
           else
             IconButton(
               tooltip: l10n.privateAlbumHideAction,
               icon: Icon(Icons.visibility_off_rounded,
-                  color: ThalabTheme.foxOrange),
+                  color: GallerySunny.readable(context, GallerySunny.orange)),
               onPressed: _hideSelected,
             ),
           IconButton(
             tooltip: AppLocalizations.of(context).galleryTagsAction,
-            icon: Icon(Icons.sell_rounded, color: ThalabTheme.foxOrange),
+            icon: Icon(Icons.sell_rounded, color: GallerySunny.readable(context, GallerySunny.orange)),
             onPressed: _showTagsSheet,
           ),
           IconButton(
             tooltip: l10n.galleryShareSelected,
-            icon: Icon(Icons.share_rounded, color: ThalabTheme.foxOrange),
+            icon: Icon(Icons.share_rounded, color: GallerySunny.readable(context, GallerySunny.orange)),
             onPressed: _shareSelected,
           ),
           IconButton(
@@ -165,18 +165,18 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
           IconButton(
             tooltip: l10n.privateAlbumHideAlbum,
             icon: Icon(Icons.visibility_off_rounded,
-                color: ThalabTheme.foxOrange),
+                color: GallerySunny.readable(context, GallerySunny.orange)),
             onPressed: () => _hideAlbum(_selectedAlbum!),
           ),
         if (!_inPrivateCategory || _privateUnlocked)
           IconButton(
             tooltip: l10n.commonSearch,
-            icon: Icon(Icons.search_rounded, color: ThalabTheme.foxOrange),
+            icon: Icon(Icons.search_rounded, color: GallerySunny.readable(context, GallerySunny.orange)),
             onPressed: _startSearch,
           ),
         PopupMenuButton<GallerySort>(
           tooltip: l10n.gallerySortTooltip,
-          icon: Icon(Icons.sort_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.sort_rounded, color: GallerySunny.readable(context, GallerySunny.orange)),
           color: _cardBg,
           initialValue: _sortType,
           onSelected: (val) async {
@@ -207,7 +207,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
           ],
         ),
         PopupMenuButton<String>(
-          icon: Icon(Icons.more_vert_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.more_vert_rounded, color: GallerySunny.readable(context, GallerySunny.orange)),
           color: _cardBg,
           onSelected: (v) {
             if (v == 'cols') {
@@ -276,7 +276,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                         ? Icons.check_rounded
                         : Icons.calendar_view_month_rounded,
                     size: 20,
-                    color: _grouping == g ? ThalabTheme.foxOrange : null,
+                    color: _grouping == g ? GallerySunny.orange : null,
                   ),
                   const SizedBox(width: 10),
                   Text(switch (g) {
@@ -300,7 +300,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                           ? Icons.check_rounded
                           : Icons.photo_album_rounded,
                       size: 20,
-                      color: _albumSort == a ? ThalabTheme.foxOrange : null,
+                      color: _albumSort == a ? GallerySunny.orange : null,
                     ),
                     const SizedBox(width: 10),
                     Text(switch (a) {
@@ -365,7 +365,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
       onPointerUp: _onPointerEnd,
       onPointerCancel: _onPointerEnd,
       child: RefreshIndicator(
-        color: ThalabTheme.foxOrange,
+        color: GallerySunny.orange,
         onRefresh: () => _loadAssets(silent: true),
         child: Scrollbar(
           controller: _scroll,
@@ -386,9 +386,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                 pinned: true,
                 delegate: _PinnedBarDelegate(
                   height: 58,
-                  background: _isDark
-                      ? ThalabTheme.darkBackground
-                      : ThalabTheme.creamBackground,
+                  background: GallerySunny.background(context),
                   child: _categoryBar(),
                 ),
               ),
@@ -460,7 +458,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                         width: 22,
                         height: 22,
                         child: CircularProgressIndicator(
-                            strokeWidth: 2, color: ThalabTheme.foxOrange),
+                            strokeWidth: 2, color: GallerySunny.orange),
                       ),
                     ),
                   ),

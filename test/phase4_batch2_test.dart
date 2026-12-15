@@ -102,12 +102,14 @@ void main() {
     final grid =
         File('lib/features/media/gallery_grid.dart').readAsStringSync();
     expect(grid.contains('semanticLabel:'), isTrue);
-    expect(grid.contains('ThalabTheme.onAccent'), isTrue);
+    // الهوية المشمسة: حبر فوق البرتقالي بدل onAccent القديم.
+    expect(grid.contains('GallerySunny.ink'), isTrue);
 
     final viewer = _library('lib/features/media', 'media_viewer');
     expect(viewer.contains('effectiveSize'), isTrue);
     expect(viewer.contains('width: 44'), isFalse);
-    expect(viewer.contains('.gradientEnd'), isTrue);
+    // زر التشغيل: تدرج برتقالي←خوخي ثابت بدل gradientEnd التمييز.
+    expect(viewer.contains('GallerySunny.peach'), isTrue);
 
     final trash =
         File('lib/features/media/gallery_trash_screen.dart').readAsStringSync();

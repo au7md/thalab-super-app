@@ -377,7 +377,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: GallerySunny.night,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Text(l10n.videoStudioDiscardTitle,
             style: const TextStyle(
@@ -392,7 +392,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.videoStudioDiscard,
                 style: const TextStyle(
-                    color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                    color: GallerySunny.ember, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -430,20 +430,20 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
         if (await _confirmDiscard() && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF101010),
+        backgroundColor: GallerySunny.night,
         appBar: AppBar(
-          backgroundColor: const Color(0xFF101010),
+          backgroundColor: GallerySunny.night,
           iconTheme: const IconThemeData(color: Colors.white),
           title: Text(l10n.videoStudioTitle,
               style: const TextStyle(color: Colors.white, fontSize: 16)),
           actions: [
             TextButton.icon(
               onPressed: (_ready && !_exporting) ? _exportVideo : null,
-              icon: Icon(Icons.check_rounded, color: ThalabTheme.foxOrange),
+              icon: Icon(Icons.check_rounded, color: GallerySunny.orange),
               label: Text(
                 l10n.commonSave,
                 style: TextStyle(
-                  color: ThalabTheme.foxOrange,
+                  color: GallerySunny.orange,
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
@@ -460,7 +460,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                 : !_ready
                     ? Center(
                         child: CircularProgressIndicator(
-                            color: ThalabTheme.foxOrange))
+                            color: GallerySunny.orange))
                     : _buildEditor(currentPosSec),
             if (_exporting) _exportOverlay(),
           ],
@@ -479,10 +479,10 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           width: 280,
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
+            color: GallerySunny.night,
             borderRadius: BorderRadius.circular(24),
             border:
-                Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.4)),
+                Border.all(color: GallerySunny.orange.withValues(alpha: 0.4)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -505,7 +505,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                   value: _progress > 0 ? _progress : null,
                   minHeight: 8,
                   backgroundColor: Colors.white12,
-                  color: ThalabTheme.foxOrange,
+                  color: GallerySunny.orange,
                 ),
               ),
               const SizedBox(height: 8),
@@ -518,7 +518,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
               TextButton(
                 onPressed: _cancelRequested ? null : _cancelExport,
                 child: Text(l10n.commonCancel,
-                    style: const TextStyle(color: Colors.redAccent)),
+                    style: const TextStyle(color: GallerySunny.ember)),
               ),
             ],
           ),
@@ -615,7 +615,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           padding: EdgeInsets.fromLTRB(
               18, 14, 18, 18 + MediaQuery.of(context).padding.bottom),
           decoration: const BoxDecoration(
-            color: Color(0xFF1A1A1A),
+            color: GallerySunny.night,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(
@@ -659,13 +659,13 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: ThalabTheme.foxOrange.withValues(alpha: 0.16),
+              color: GallerySunny.orange.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               l10n.videoStudioDuration(_fmtSec(_endSec - _startSec)),
               style: TextStyle(
-                color: ThalabTheme.foxOrange,
+                color: GallerySunny.orange,
                 fontWeight: FontWeight.bold,
                 fontSize: 12.5,
               ),
@@ -703,7 +703,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           ),
           onPressed: _exporting ? null : _exportAudio,
           icon: Icon(Icons.audiotrack_rounded,
-              color: ThalabTheme.foxOrange, size: 19),
+              color: GallerySunny.orange, size: 19),
           label: Text(l10n.videoStudioExtractAudio),
         ),
       ),
@@ -745,7 +745,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
             child: IconButton(
               tooltip: l10n.videoStudioFlipHorizontal,
               icon: Icon(Icons.flip_rounded,
-                  color: _flipVideoH ? ThalabTheme.foxOrange : Colors.white),
+                  color: _flipVideoH ? GallerySunny.orange : Colors.white),
               onPressed: () => setState(() => _flipVideoH = !_flipVideoH),
             ),
           ),
@@ -775,8 +775,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                 ),
               ),
               selected: active,
-              selectedColor: ThalabTheme.foxOrange,
-              backgroundColor: const Color(0xFF282828),
+              selectedColor: GallerySunny.orange,
+              backgroundColor: GallerySunny.nightCard,
               showCheckmark: false,
               onSelected: (_) => _applyAspect(idx),
             );
@@ -827,7 +827,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: handleW),
                 height: 46,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2A2A2A),
+                  color: GallerySunny.nightCard,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Row(
@@ -845,10 +845,10 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                 height: 50,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: ThalabTheme.foxOrange.withValues(alpha: 0.18),
+                    color: GallerySunny.orange.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(12),
                     border:
-                        Border.all(color: ThalabTheme.foxOrange, width: 2.5),
+                        Border.all(color: GallerySunny.orange, width: 2.5),
                   ),
                 ),
               ),
@@ -906,7 +906,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                     },
                     child: Container(
                       decoration: BoxDecoration(
-                        color: ThalabTheme.foxOrange,
+                        color: GallerySunny.orange,
                         borderRadius:
                             BorderRadius.horizontal(left: Radius.circular(10)),
                       ),
@@ -954,7 +954,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                     },
                     child: Container(
                       decoration: BoxDecoration(
-                        color: ThalabTheme.foxOrange,
+                        color: GallerySunny.orange,
                         borderRadius:
                             BorderRadius.horizontal(right: Radius.circular(10)),
                       ),
@@ -1008,7 +1008,7 @@ class _ToolTabBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = selected ? Colors.white : Colors.white60;
+    final c = selected ? GallerySunny.ink : Colors.white70;
     return Semantics(
       button: true,
       selected: selected,
@@ -1026,14 +1026,14 @@ class _ToolTabBtn extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: selected
                 ? LinearGradient(
-                    colors: [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
+                    colors: [GallerySunny.orange, GallerySunny.peach],
                   )
                 : null,
             borderRadius: BorderRadius.circular(18),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: ThalabTheme.foxOrange.withValues(alpha: 0.35),
+                      color: GallerySunny.orange.withValues(alpha: 0.35),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -1082,7 +1082,7 @@ class _InfoLine extends StatelessWidget {
             child: Text(
               '$label:',
               style:
-                  const TextStyle(color: ThalabTheme.mutedSlate, fontSize: 13),
+                  const TextStyle(color: GallerySunny.mutedDark, fontSize: 13),
             ),
           ),
           Expanded(

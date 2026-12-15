@@ -280,7 +280,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     }
     if (!_isReady || _controller == null) {
       return Center(
-        child: CircularProgressIndicator(color: ThalabTheme.foxOrange),
+        child: CircularProgressIndicator(color: GallerySunny.orange),
       );
     }
 
@@ -353,7 +353,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                         : _currentVolume < 0.5
                             ? Icons.volume_down_rounded
                             : Icons.volume_up_rounded,
-                    color: ThalabTheme.foxOrange,
+                    color: GallerySunny.orange,
                     size: 32,
                   ),
                   const SizedBox(height: 8),
@@ -365,7 +365,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                         value: _currentVolume,
                         minHeight: 6,
                         backgroundColor: Colors.white24,
-                        valueColor: AlwaysStoppedAnimation(ThalabTheme.foxOrange),
+                        valueColor: AlwaysStoppedAnimation(GallerySunny.orange),
                       ),
                     ),
                   ),
@@ -417,7 +417,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                             trackHeight: 2.5,
                             thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.5),
                             overlayShape: const RoundSliderOverlayShape(overlayRadius: 15),
-                            activeTrackColor: ThalabTheme.foxOrange,
+                            activeTrackColor: GallerySunny.orange,
                             inactiveTrackColor: Colors.white24,
                             thumbColor: Colors.white,
                           ),
@@ -495,9 +495,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                               // gradientEnd لا secondary: يبقى onAccent
                               // فوق AA عند طرفي التدرّج معًا.
                               colors: [
-                                ThalabTheme.foxOrange,
-                                ThemeController.instance.accent.value
-                                    .gradientEnd
+                                GallerySunny.orange,
+                                GallerySunny.peach
                               ],
                             ),
                           ),
@@ -505,7 +504,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                               val.isPlaying
                                   ? Icons.pause_rounded
                                   : Icons.play_arrow_rounded,
-                              color: ThalabTheme.onAccent,
+                              color: GallerySunny.ink,
                               size: 36,
                             ),
                           ),
@@ -539,7 +538,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     final l10n = AppLocalizations.of(context);
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1E1E1E),
+      backgroundColor: GallerySunny.night,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
       builder: (ctx) => StatefulBuilder(
@@ -572,11 +571,11 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                       ChoiceChip(
                         label: Text('${sp}x',
                             style: TextStyle(
-                                color: _playbackSpeed == sp ? ThalabTheme.onAccent : Colors.white70,
+                                color: _playbackSpeed == sp ? GallerySunny.ink : Colors.white70,
                                 fontWeight: FontWeight.bold)),
                         selected: _playbackSpeed == sp,
-                        selectedColor: ThalabTheme.foxOrange,
-                        backgroundColor: const Color(0xFF2B2B2B),
+                        selectedColor: GallerySunny.orange,
+                        backgroundColor: GallerySunny.nightCard,
                         showCheckmark: false,
                         onSelected: (_) {
                           setState(() => _playbackSpeed = sp);
@@ -588,7 +587,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  activeThumbColor: ThalabTheme.foxOrange,
+                  activeThumbColor: GallerySunny.orange,
                   title: Text(l10n.galleryViewerLoopVideo, style: const TextStyle(color: Colors.white)),
                   value: _isLooping,
                   onChanged: (v) {
@@ -599,7 +598,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  activeThumbColor: ThalabTheme.foxOrange,
+                  activeThumbColor: GallerySunny.orange,
                   title: Text(l10n.galleryViewerFillScreen, style: const TextStyle(color: Colors.white)),
                   value: _isZoomFill,
                   onChanged: (v) {

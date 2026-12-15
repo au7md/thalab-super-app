@@ -103,7 +103,7 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
           PopupMenuButton<String>(
             tooltip: l10n.galleryViewerMore,
             offset: const Offset(0, 52),
-            color: const Color(0xFF2B2B2B),
+            color: GallerySunny.nightCard,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             onSelected: (v) => _onMenu(v, a),
             child: Container(
@@ -165,7 +165,7 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
                       ? l10n.galleryViewerFavoriteRemove
                       : l10n.galleryViewerFavoriteAdd,
                   icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                      color: isFav ? Colors.redAccent : Colors.white),
+                      color: isFav ? GallerySunny.ember : Colors.white),
                   onPressed: () => _toggleFavorite(a),
                 ),
                 const SizedBox(width: 4),

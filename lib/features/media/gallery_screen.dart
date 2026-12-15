@@ -18,7 +18,6 @@ import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/haptics.dart';
 import '../../core/tab_back_guard.dart';
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'gallery_filter.dart';
@@ -38,6 +37,7 @@ import 'media_file_info.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
+import 'gallery_sunny.dart';
 import 'photo_stories_screen.dart';
 
 // تقسيم مرحلة 4 دفعة 2: حالات فارغة/إذن + ألبومات عادية وذكية +
@@ -164,11 +164,9 @@ class _GalleryScreenState extends State<GalleryScreen>
   int _verifyToken = 0;
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
-  Color get _cardBg => Theme.of(context).cardColor;
-  Color get _borderColor =>
-      _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
-  Color get _textColor =>
-      _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+  Color get _cardBg => GallerySunny.card(context);
+  Color get _borderColor => GallerySunny.border(context);
+  Color get _textColor => GallerySunny.text(context);
 
   // عدد الفئات ثابت (0-6 أساسية، 7-10 وسوم/ذكريات/مكررات/ذكية،
   // 11 قصصي G3 تفتح شاشتها ولا تفلتر الشبكة، 12 ألبومي الخاص G5
@@ -177,19 +175,19 @@ class _GalleryScreenState extends State<GalleryScreen>
   // getter لا static final: لونا التمييز يتبعان اختيار المستخدم
   // الحالي بدل تجميد أول قيمة قُرئت.
   static List<Color> get _categoryColors => [
-    ThalabTheme.foxOrange,
-    Color(0xFF1E7E6C),
-    Color(0xFF7C3AED),
-    Color(0xFF0F766E),
-    Color(0xFFBE123C),
-    Color(0xFF2563EB),
-    ThalabTheme.foxOrange,
-    Color(0xFFB45309),
-    Color(0xFFDB2777),
-    Color(0xFF475569),
-    Color(0xFF7C3AED),
-    Color(0xFFDB2777),
-    Color(0xFF475569),
+    GallerySunny.orange,
+    GallerySunny.sageDeep,
+    GallerySunny.ember,
+    GallerySunny.sageDeep,
+    GallerySunny.ember,
+    GallerySunny.sageDeep,
+    GallerySunny.orange,
+    GallerySunny.goldDeep,
+    GallerySunny.goldDeep,
+    GallerySunny.sageDeep,
+    GallerySunny.ember,
+    GallerySunny.goldDeep,
+    GallerySunny.sageDeep,
   ];
   static const List<IconData> _categoryIcons = [
     Icons.apps_rounded,
@@ -502,11 +500,11 @@ class _GalleryScreenState extends State<GalleryScreen>
         }
       },
       child: Scaffold(
-        backgroundColor: Colors.transparent,
+        backgroundColor: GallerySunny.background(context),
         appBar: _buildAppBar(list),
         body: _isLoading
             ? Center(
-                child: CircularProgressIndicator(color: ThalabTheme.foxOrange))
+                child: CircularProgressIndicator(color: GallerySunny.orange))
             : !_hasPermission
                 ? _buildPermissionPlaceholder()
                 : _buildBody(list),
@@ -668,9 +666,9 @@ class _GalleryScreenState extends State<GalleryScreen>
             labelStyle: TextStyle(
               fontSize: ThalabType.bodySm,
               fontWeight: ThalabType.bold,
-              color: selected ? ThalabTheme.onAccent : _textColor,
+              color: selected ? GallerySunny.ink : _textColor,
             ),
-            selectedColor: ThalabTheme.foxOrange,
+            selectedColor: GallerySunny.orange,
             backgroundColor: _cardBg,
             side:
                 BorderSide(color: selected ? Colors.transparent : _borderColor),

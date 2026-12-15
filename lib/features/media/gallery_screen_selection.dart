@@ -334,7 +334,7 @@ extension _GalleryScreenSelection on _GalleryScreenState {
               : l10n.galleryPdfSavedAppFolder,
           action: SnackBarAction(
             label: l10n.commonShare,
-            textColor: ThalabTheme.foxOrange,
+            textColor: GallerySunny.orange,
             onPressed: () => Share.shareXFiles([XFile(file.path)]),
           ),
         );

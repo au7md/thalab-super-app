@@ -12,7 +12,6 @@ import '../../core/arabic_text.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import '../music/music_controller.dart';
@@ -21,6 +20,7 @@ import 'gallery_organize.dart';
 import 'gallery_private_album.dart';
 import 'media_thumb_cache.dart';
 import 'photo_stories.dart';
+import 'gallery_sunny.dart';
 
 /// شاشة «قصصي» (G3): وصفات عرض شرائح محفوظة تُحلّ بالاسم على
 /// مكتبة الجهاز الحالي، وعرض داخل التطبيق بموسيقى من المكتبة.
@@ -336,9 +336,12 @@ class _PhotoStoriesScreenState extends State<PhotoStoriesScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
+      backgroundColor: GallerySunny.background(context),
       appBar: AppBar(title: Text(l10n.storiesTitle)),
       floatingActionButton: _hasPermission
           ? FloatingActionButton.extended(
+              backgroundColor: GallerySunny.orange,
+              foregroundColor: GallerySunny.ink,
               onPressed: _create,
               icon: const Icon(Icons.add_rounded),
               label: Text(l10n.storiesNew),
@@ -371,7 +374,7 @@ class _PhotoStoriesScreenState extends State<PhotoStoriesScreen> {
                           children: <Widget>[
                             Icon(
                               Icons.slideshow_rounded,
-                              color: ThalabTheme.foxOrange,
+                              color: GallerySunny.readable(context, GallerySunny.orange),
                             ),
                             const SizedBox(width: 10),
                             Expanded(child: Text(l10n.storiesIntro)),
@@ -413,7 +416,7 @@ class _PhotoStoriesScreenState extends State<PhotoStoriesScreen> {
           children: <Widget>[
             Icon(
               Icons.auto_stories_rounded,
-              color: ThalabTheme.foxOrange,
+              color: GallerySunny.readable(context, GallerySunny.orange),
               size: 28,
             ),
             const SizedBox(width: 12),
@@ -458,7 +461,7 @@ class _PhotoStoriesScreenState extends State<PhotoStoriesScreen> {
               tooltip: l10n.storiesPlay,
               icon: Icon(
                 Icons.play_circle_fill_rounded,
-                color: ThalabTheme.foxOrange,
+                color: GallerySunny.readable(context, GallerySunny.orange),
                 size: 34,
               ),
               onPressed: resolution.sourceFound ? () => _play(recipe) : null,
@@ -649,7 +652,7 @@ class _StoryCreateScreenState extends State<_StoryCreateScreen> {
           FilledButton.icon(
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
-              backgroundColor: ThalabTheme.foxOrange,
+              backgroundColor: GallerySunny.orange,
             ),
             onPressed: _sourceReady ? _save : null,
             icon: const Icon(Icons.save_rounded),
@@ -851,9 +854,9 @@ class _StoryPlayerScreenState extends State<_StoryPlayerScreen>
     final slide = widget.slides[_index];
     final duration = ThalabMotion.effective(context, ThalabMotion.entrance);
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: GallerySunny.night,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: GallerySunny.night,
         foregroundColor: Colors.white,
         title: Text(widget.recipe.name),
         actions: <Widget>[

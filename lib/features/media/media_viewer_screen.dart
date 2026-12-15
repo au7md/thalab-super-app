@@ -27,6 +27,7 @@ import '../music/music_controller.dart';
 import 'gallery_private_album.dart';
 import 'media_events.dart';
 import 'photo_editor_screen.dart';
+import 'gallery_sunny.dart';
 
 part 'pro_video_studio.dart';
 part 'media_viewer_actions.dart';
@@ -122,14 +123,14 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   @override
   Widget build(BuildContext context) {
     if (_items.isEmpty) {
-      return const Scaffold(backgroundColor: Colors.black);
+      return const Scaffold(backgroundColor: GallerySunny.night);
     }
     final currentAsset = _items[_currentIndex];
     final isFav = _favoriteIds.contains(currentAsset.id);
     final showChrome = _chromeVisible && !_isScreenLocked && !_slideshow;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: GallerySunny.night,
       body: Stack(
         children: [
           PageView.builder(
@@ -219,13 +220,13 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.72),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: ThalabTheme.foxOrange),
+                      border: Border.all(color: GallerySunny.orange),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.lock_rounded,
-                            color: ThalabTheme.foxOrange, size: 18),
+                            color: GallerySunny.orange, size: 18),
                         const SizedBox(width: 6),
                         Text(AppLocalizations.of(context).galleryViewerUnlock,
                             style: const TextStyle(

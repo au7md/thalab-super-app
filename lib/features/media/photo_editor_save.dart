@@ -19,7 +19,7 @@ extension _PhotoEditorSave on _ProPhotoEditorScreenState {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1E1E1E),
+          backgroundColor: GallerySunny.night,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
           ),
@@ -47,7 +47,7 @@ extension _PhotoEditorSave on _ProPhotoEditorScreenState {
               child: Text(
                 l10n.editorSaveCopyAnyway,
                 style: TextStyle(
-                  color: ThalabTheme.foxOrange,
+                  color: GallerySunny.orange,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -148,7 +148,7 @@ extension _PhotoEditorSave on _ProPhotoEditorScreenState {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: GallerySunny.night,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Text(
           l10n.editorDiscardTitle,
@@ -171,7 +171,7 @@ extension _PhotoEditorSave on _ProPhotoEditorScreenState {
             child: Text(
               l10n.editorDiscard,
               style: const TextStyle(
-                color: Colors.redAccent,
+                color: GallerySunny.ember,
                 fontWeight: FontWeight.bold,
               ),
             ),

@@ -6,11 +6,11 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'gallery_trash.dart';
 import 'media_events.dart';
+import 'gallery_sunny.dart';
 
 /// شاشة سلة محذوفات المعرض: ما نقله الثعلب لسلة نظام أندرويد، مع
 /// استعادة وحذف نهائي صريح ونسيان سجل. كل عملية تعلن نتيجتها بصدق
@@ -163,6 +163,7 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
+      backgroundColor: GallerySunny.background(context),
       appBar: AppBar(
         title: Text(l10n.galleryTrashTitle),
         actions: [
@@ -210,16 +211,16 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: ThalabTheme.foxOrange.withValues(alpha: 0.10),
+        color: GallerySunny.orange.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(18),
         border:
-            Border.all(color: ThalabTheme.foxOrange.withValues(alpha: 0.30)),
+            Border.all(color: GallerySunny.orange.withValues(alpha: 0.30)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.info_outline_rounded,
-              color: thalabReadableOnSurface(ThalabTheme.foxOrange,
+              color: thalabReadableOnSurface(GallerySunny.orange,
                   isDark: Theme.of(context).brightness == Brightness.dark),
               size: 20),
           const SizedBox(width: 10),
@@ -243,10 +244,10 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: ThalabTheme.foxOrange.withValues(alpha: 0.14),
+          backgroundColor: GallerySunny.orange.withValues(alpha: 0.14),
           child: Icon(
             record.isVideo ? Icons.videocam_rounded : Icons.photo_rounded,
-            color: thalabReadableOnSurface(ThalabTheme.foxOrange,
+            color: thalabReadableOnSurface(GallerySunny.orange,
                 isDark: Theme.of(context).brightness == Brightness.dark),
           ),
         ),
