@@ -20,6 +20,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   analyze-test:
@@ -40,6 +41,17 @@ jobs:
 
       - name: Analyze (must be clean)
         run: flutter analyze
+
+      # تشخيص مؤقت لفشل التحليل: يُنشر على الـ PR ويُحذف بعد الإصلاح.
+      - name: Diagnose analyze (temporary)
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          flutter analyze > /tmp/a.txt 2>&1 || true
+          { echo '### تشخيص التحليل'; echo '```'; grep -E "error|warning" /tmp/a.txt | head -c 58000; echo '```'; } > /tmp/c.md
+          gh pr comment "$PR_NUMBER" --body-file /tmp/c.md || true
 
       - name: Tests
         run: flutter test --coverage
