@@ -12578,4 +12578,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String vaultOpensAt(String date) {
     return 'Opens on $date';
   }
+
+  @override
+  String get contentOfflineBadge => 'Offline';
+
+  @override
+  String get contentSourcesTitle => 'Sources & Rights';
+
+  @override
+  String get contentStreamingBadge => 'Streaming';
+
+  @override
+  String get gharibSerajSource =>
+      'As-Siraj fi Bayan Gharib Al-Quran — Source: QuranEnc.com — Version 1.0.0. Shown verbatim, works offline.';
+
+  @override
+  String get gharibSerajTitle => 'Meanings of Unfamiliar Words';
+
+  @override
+  String get hadithNawawiTitle => 'Forty Hadith of an-Nawawi';
+
+  @override
+  String get hadithOfDay => 'Hadith of the Day';
+
+  @override
+  String get hadithQudsiTitle => 'Forty Hadith Qudsi';
+
+  @override
+  String get hadithSearchHint => 'Search hadith without diacritics';
+
+  @override
+  String get hadithSource =>
+      'Arabic text from the hadith-api project (Unlicense); numbering follows the data source. Works offline.';
+
+  @override
+  String get rafiqContentTitle => 'Rafiq Content';
+
+  @override
+  String get rafiqTileHadith => 'Hadith';
+
+  @override
+  String get rafiqTileReciters => 'Reciters';
+
+  @override
+  String get rafiqTileTafsir => 'Tafsir';
+
+  @override
+  String get reciterDefault => 'Default reciter for the floating bar';
+
+  @override
+  String get reciterPlaySurah => 'Play surah ayah by ayah';
+
+  @override
+  String get recitersSource =>
+      'Recitation streams from Islamic Network (AlQuran Cloud) and needs a connection; recordings are not bundled or re-hosted. Rights belong to their owners.';
+
+  @override
+  String get tafsirMoyassarSource =>
+      'Publisher: King Fahd Complex for Printing the Holy Quran — Source: QuranEnc.com — Version 1.0.0. Shown verbatim, works offline.';
+
+  @override
+  String get tafsirMoyassarTitle => 'At-Tafsir Al-Muyassar';
+
+  @override
+  String get tajweedSource =>
+      'Data from cpfair/quran-tajweed under CC BY 4.0, on the digital text only, not the scanned Mushaf.';
+
+  @override
+  String get tajweedTitle => 'Tajweed Coloring';
+
+  @override
+  String get tajweedToggle => 'Tajweed coloring in text mode';
+
+  @override
+  String get verseContentTitle => 'Verse Tafsir & Meanings';
+
+  @override
+  String get verseListenFailed =>
+      'Could not play the recitation; check your connection and try again.';
+
+  @override
+  String get rafiqTileTafsirSub => 'Al-Muyassar offline';
+
+  @override
+  String get rafiqTileRecitersSub => 'Streamed recitation';
+
+  @override
+  String get rafiqTileHadithSub => 'Nawawi & Qudsi';
 }

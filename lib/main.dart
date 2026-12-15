@@ -35,6 +35,7 @@ import 'features/rafiq/tasbih_screen.dart';
 import 'features/rafiq/prayer_times_screen.dart';
 import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/quran_screen.dart';
+import 'features/rafiq/content/rafiq_content_screen.dart';
 import 'features/rafiq/qibla_screen.dart';
 import 'features/rafiq/hijri_events_screen.dart';
 import 'features/rafiq/prayer_times_ui.dart';
