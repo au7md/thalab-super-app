@@ -9,7 +9,7 @@ import '../../core/haptics.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'gallery_compare.dart';
-import 'gallery_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 /// شاشة «قارن وصفِّ» (G2): مقارنة 2–4 صور بتكبير متزامن
 /// (متحكم تحويل واحد مشترك فتتحرك كلها بنفس القدر)، وجلسة فرز

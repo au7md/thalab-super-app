@@ -37,16 +37,17 @@ tz.TZDateTime nextDailyOccurrence(
   return first;
 }
 
-/// قيمة خاصة تُرسَل للنظام الأصلي عندما يختار المستخدم «تنبيه النظام
-/// الافتراضي»: نغمة إشعار قصيرة بدل الأذان الكامل. قبل كده كانت تُرسَل
-/// قيمة فارغة فكان النظام يشغّل الأذان المدمج كاملًا — عكس ما تقوله
-/// الواجهة تمامًا. لازم تطابق DEFAULT_SOUND في AdhanSystem.kt.
+/// قيمة خاصة تُرسَل للنظام الأصلي عندما يكون الصوت «تنبيه النظام
+/// الافتراضي»: نغمة إشعار قصيرة بدل تسجيل أذان كامل.
+/// لازم تطابق DEFAULT_SOUND في AdhanSystem.kt.
 const String kNativeDefaultSound = '__default__';
 
 /// قيمة حقل `muezzin` في خريطة الجدولة/المعاينة: الافتراضي يبقى
-/// افتراضيًا، وأي صوت غير متاح على الجهاز يتحوّل للمدمج قبل الإرسال.
+/// افتراضيًا، وأي صوت غير متاح على الجهاز يتحوّل للافتراضي قبل الإرسال.
 String nativeMuezzinArg(String selectedId, String resolvedId) =>
-    selectedId == 'default' ? kNativeDefaultSound : resolvedId;
+    selectedId == AdhanSounds.defaultId || resolvedId == AdhanSounds.defaultId
+        ? kNativeDefaultSound
+        : resolvedId;
 
 /// تذكير مناسبة هجرية واحد كما سيُجدوَل فعلًا.
 class HijriReminder {
@@ -125,30 +126,26 @@ List<HijriReminder> hijriReminderPlan(DateTime now, int hijriOffset,
   return plan;
 }
 
-/// خيار مؤذن: المعرّف فقط، والاسم/الوصف من كتالوج الأذان الموطّن
-/// (adhan_sounds) حتى لا تتكرر الترجمة. [fajrVariant] للوصفين
-/// المختلفين تاريخيًا بين قائمتي الفجر والعامة.
+/// خيار صوت أذان: الافتراضي، أو صوت مستورد باسمه الصريح.
 class MuezzinOption {
   final String id;
-  final bool fajrVariant;
 
   /// اسم/وصف صريحان لأصوات المستخدم المستوردة (لا كتالوج لها).
   final String? nameOverride;
   final String? noteOverride;
 
-  const MuezzinOption(this.id,
-      {this.fajrVariant = false, this.nameOverride, this.noteOverride});
+  const MuezzinOption(this.id, {this.nameOverride, this.noteOverride});
 
   String nameFor(AppLocalizations l10n) =>
       nameOverride ??
-      (id == 'default'
+      (id == AdhanSounds.defaultId
           ? l10n.notifMuezzinDefaultName
           : AdhanSounds.nameOf(id, l10n));
 
   String descriptionFor(AppLocalizations l10n) {
     if (noteOverride != null) return noteOverride!;
-    if (id == 'default') return l10n.notifMuezzinDefaultNote;
-    return AdhanSounds.byId(id)?.noteFor(l10n) ?? '';
+    if (id == AdhanSounds.defaultId) return l10n.notifMuezzinDefaultNote;
+    return '';
   }
 }
 
@@ -250,28 +247,10 @@ class RafiqNotificationsService {
   /// طابور لمنع تداخل عمليات المزامنة (cancelAll + schedule) المتزامنة.
   Future<void> _queue = Future<void>.value();
 
-  /// خيارات الفجر: المدمجة المرخّصة السبعة (منها أذانا فجر مالمو
-  /// وغلطة الخاصان بالفجر) + تنبيه النظام. أصوات المستخدم في الواجهة.
-  static const List<MuezzinOption> fajrMuezzins = [
-    MuezzinOption('aaqib_azeez', fajrVariant: true),
-    MuezzinOption('malmo_fajr', fajrVariant: true),
-    MuezzinOption('beautiful_adhan', fajrVariant: true),
-    MuezzinOption('prophet_mosque', fajrVariant: true),
-    MuezzinOption('makkah_haram', fajrVariant: true),
-    MuezzinOption('galata_istanbul', fajrVariant: true),
-    MuezzinOption('ternate_indonesia', fajrVariant: true),
-    MuezzinOption('default', fajrVariant: true),
-  ];
-
-  /// خيارات باقي الصلوات: العامة فقط — أذانا فجر مالمو وغلطة لا
-  /// يظهران هنا (مالمو فيه «الصلاة خير من النوم» وغلطة ليلي).
-  static const List<MuezzinOption> generalMuezzins = [
-    MuezzinOption('aaqib_azeez'),
-    MuezzinOption('beautiful_adhan'),
-    MuezzinOption('prophet_mosque'),
-    MuezzinOption('makkah_haram'),
-    MuezzinOption('ternate_indonesia'),
-    MuezzinOption('default'),
+  /// خيارات صوت الأذان لكل الصلوات: تنبيه النظام الافتراضي فقط؛
+  /// أصوات المستخدم المستوردة تُضاف في الواجهة.
+  static const List<MuezzinOption> muezzinOptions = [
+    MuezzinOption(AdhanSounds.defaultId),
   ];
 
   // ---------------------------------------------------------------------------
@@ -520,9 +499,9 @@ class RafiqNotificationsService {
     final userName = await _getUserName();
     final selected = muezzinId ??
         prefs.getString('prayer_muezzin_dhuhr') ??
-        AdhanSounds.bundledId;
+        AdhanSounds.defaultId;
     await UserAdhanSounds.load(force: true);
-    final muezzin = await AdhanSounds.resolvedForPrayer(selected, 'dhuhr');
+    final muezzin = await AdhanSounds.resolvedId(selected);
     final follow = prefs.getBool('adhan_follow_ringer') ?? true;
     try {
       await _adhanChannel.invokeMethod('scheduleTest', {
@@ -584,11 +563,7 @@ class RafiqNotificationsService {
 
   Future<Map<String, dynamic>> diagnostics() async {
     final userSounds = await UserAdhanSounds.load(force: true);
-    final ids = <String>{
-      ...fajrMuezzins.map((m) => m.id),
-      ...generalMuezzins.map((m) => m.id),
-      ...userSounds.map((u) => u.id),
-    }..remove('default');
+    final ids = <String>{...userSounds.map((u) => u.id)};
 
     Map<String, dynamic> native = {};
     String nativeError = '';
@@ -650,16 +625,16 @@ class RafiqNotificationsService {
     await _plugin.cancelAll();
     await _nativeCancelAll();
 
-    // هجرة اختيارات التسجيلات القديمة المزالة للافتراضي المرخّص قبل
-    // قراءة أي اختيار، حتى لا تُجدوَل صلاة بصوت أُزيل لحقوقه.
-    await AdhanSounds.migrateLegacySelections();
+    // هجرة اختيارات التسجيلات المزالة لتنبيه النظام الافتراضي قبل
+    // قراءة أي اختيار، حتى لا تُجدوَل صلاة بصوت لم يعد موجودًا.
+    await AdhanSounds.migrateRemovedSelections();
     await AdhanSounds.deleteLegacyFiles();
     final prefs = await SharedPreferences.getInstance();
     if (!(prefs.getBool('notif_master_enabled') ?? true)) return;
 
     // أصوات المستخدم المستوردة: تحميل بياناتها قبل الجدولة حتى
     // يُحسم الاختيار لملفه الحقيقي ويظهر اسمه في نص الإشعار؛
-    // اختيار بلا ملف على هذا الجهاز يرجع للمدمج (resolvedId).
+    // اختيار بلا ملف على هذا الجهاز يرجع للافتراضي (resolvedId).
     await UserAdhanSounds.load(force: true);
 
     final userName = await _getUserName();
@@ -697,14 +672,14 @@ class RafiqNotificationsService {
         final afterMins = prefs.getInt('prayer_notif_${key}_after') ??
             (key == 'fajr' ? 20 : 15);
 
-        // الافتراضي هو الصوت المدمج المرخّص.
-        const defaultMuezzin = AdhanSounds.bundledId;
+        // الافتراضي هو تنبيه النظام القياسي.
+        const defaultMuezzin = AdhanSounds.defaultId;
         final muezzinId =
             prefs.getString('prayer_muezzin_$key') ?? defaultMuezzin;
-        // لو الصوت المختار مش متاح على الجهاز، الأذان بيتشغّل بالمدمج — والاسم
-        // في نص الإشعار بيتبع اللي هيتشغّل فعلاً.
-        final playId = await AdhanSounds.resolvedForPrayer(muezzinId, key);
-        final muezzinName = muezzinId == 'default'
+        // لو الصوت المختار مش متاح على الجهاز، الأذان بيتشغّل بتنبيه
+        // النظام الافتراضي — والاسم في نص الإشعار بيتبع اللي هيتشغّل فعلاً.
+        final playId = await AdhanSounds.resolvedId(muezzinId);
+        final muezzinName = playId == AdhanSounds.defaultId
             ? _l10n.notifMuezzinDefaultName
             : AdhanSounds.nameOf(playId);
 

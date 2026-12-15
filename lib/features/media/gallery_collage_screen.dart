@@ -8,7 +8,7 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'gallery_collage.dart';
 import 'media_events.dart';
-import 'gallery_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 /// شاشة «لوحاتي»: معاينة حية للشبكة والمسافة والزوايا والخلفية،
 /// وحفظ صورة جديدة في المعرض بإعادة ترميز بلا EXIF/GPS.

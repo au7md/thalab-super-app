@@ -3,17 +3,13 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../features/media/gallery_screen.dart';
 import '../features/more/academic/academic_hub.dart';
 import '../features/more/backup/backup_screen.dart';
 import '../features/more/focus/pomodoro_screen.dart';
-import '../features/more/more_hub_screen.dart';
 import '../features/more/productivity/productivity_suite.dart';
 import '../features/more/system/error_log_screen.dart';
 import '../features/more/system/profile_and_settings.dart';
-import '../features/more/vault/vault_screen.dart';
 import '../features/more/vault2/vault2_screen.dart';
-import '../features/music/music_studio_screen.dart';
 import '../features/rafiq/adhkar_hub_screen.dart';
 import '../features/rafiq/hijri_events_screen.dart';
 import '../features/rafiq/notifications_hub_screen.dart';
@@ -23,12 +19,12 @@ import '../features/rafiq/quran_screen.dart';
 import '../features/rafiq/ramadan_mode_screen.dart';
 import '../features/rafiq/tasbih_screen.dart';
 
-/// خريطة المسارات المركزية (البند 8): كل شاشة رئيسية لها اسم واحد هنا،
-/// وأي تنقّل بيحصل من [AppRoutes.push] بدل ما كل شاشة تبني MaterialPageRoute
-/// بتاعها بنفسها. لو مسار شاشة اتغيّر، بيتغيّر في مكان واحد.
+/// خريطة المسارات المركزية: الشاشات التي تُفتح بـ[AppRoutes.push] فقط.
+/// التبويبات الرئيسية (رفيق/المعرض/الموسيقى/المزيد) وشاشة الإعدادات
+/// تُبنى مباشرة في مواضعها، فلا مسارات ميتة لها هنا؛ ولا توجد مسارات
+/// مسماة/روابط عميقة في التطبيق تستدعي اسمًا من الخارج. مسار الخزنة
+/// القديمة حُذف بعد إثبات التحويل للموحّدة (docs/NAVIGATION_MERGES.md).
 enum AppRoute {
-  moreHub,
-  appSettings,
   profile,
   notificationsHub,
   prayerTimes,
@@ -40,12 +36,10 @@ enum AppRoute {
   ramadanMode,
   backup,
   vault2,
-  vaultLegacy,
+
   pomodoro,
   habits,
   studentHub,
-  musicStudio,
-  gallery,
   errorLog,
 }
 
@@ -55,10 +49,6 @@ class AppRoutes {
   /// يبني الشاشة بتاعة المسار.
   static Widget build(AppRoute route) {
     switch (route) {
-      case AppRoute.moreHub:
-        return const MoreHubScreen();
-      case AppRoute.appSettings:
-        return const AppSettingsScreen();
       case AppRoute.profile:
         return const UserProfileScreen();
       case AppRoute.notificationsHub:
@@ -82,18 +72,12 @@ class AppRoutes {
         return const BackupScreen();
       case AppRoute.vault2:
         return const Vault2Screen();
-      case AppRoute.vaultLegacy:
-        return const SecureNotesVaultScreen();
       case AppRoute.pomodoro:
         return const PomodoroProScreen();
       case AppRoute.habits:
         return const IntegratedHabitScreen();
       case AppRoute.studentHub:
         return const StudentHubScreen();
-      case AppRoute.musicStudio:
-        return const MusicStudioScreen();
-      case AppRoute.gallery:
-        return const GalleryScreen();
       case AppRoute.errorLog:
         return const ErrorLogScreen();
     }

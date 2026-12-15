@@ -1,7 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../core/design_tokens.dart';
+import '../../core/design/thalab_design.dart';
 import '../../core/motion.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
@@ -9,7 +9,6 @@ import 'gallery_filter.dart';
 import 'gallery_grouping.dart';
 import 'gallery_organize.dart';
 import 'gallery_smart_albums.dart';
-import 'gallery_sunny.dart';
 
 /// ملخص قواعد الألبوم بلغة الواجهة، ليعرف المستخدم دائمًا لماذا
 /// ظهر عنصر هنا — القواعد صريحة لا صندوق أسود. يُستخدم على بطاقة

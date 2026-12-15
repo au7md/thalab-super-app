@@ -17,7 +17,6 @@ import 'package:flutter/foundation.dart' show compute;
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/locale_format.dart';
-import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'media_file_info.dart';
 import 'video_studio_logic.dart';
@@ -27,7 +26,7 @@ import '../music/music_controller.dart';
 import 'gallery_private_album.dart';
 import 'media_events.dart';
 import 'photo_editor_screen.dart';
-import 'gallery_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 part 'pro_video_studio.dart';
 part 'media_viewer_actions.dart';

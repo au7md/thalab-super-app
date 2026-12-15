@@ -34,22 +34,19 @@ class FoxMascot extends StatefulWidget {
   final FoxMood mood;
   final bool showBadge;
 
-  /// true = الشعار الكامل (الثعلب + شريط الاسم) للشاشات الكبيرة؛ false = رأس الثعلب فقط ليبقى واضحًا بالأحجام الصغيرة.
-  final bool emblem;
-
   const FoxMascot({
     super.key,
     this.size = 120,
     this.mood = FoxMood.idle,
     this.showBadge = true,
-    this.emblem = false,
   });
 
   @override
   State<FoxMascot> createState() => _FoxMascotState();
 }
 
-class _FoxMascotState extends State<FoxMascot> with SingleTickerProviderStateMixin {
+class _FoxMascotState extends State<FoxMascot>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c;
 
   /// تقليل الحركة من النظام: الثعلب يقف ثابتًا في وضع محايد بدل
@@ -108,94 +105,95 @@ class _FoxMascotState extends State<FoxMascot> with SingleTickerProviderStateMix
     // رمز تعبيري كان سيُقرأ بصوت عالٍ بلا فائدة.
     return ExcludeSemantics(
       child: AnimatedBuilder(
-      animation: _c,
-      builder: (context, _) {
-        final t = Curves.easeInOut.transform(_c.value);
-        final sleepy = widget.mood == FoxMood.sleepy;
-        final bob = (sleepy ? 2.0 : 6.0) * (t - 0.5);
-        final tilt = widget.mood == FoxMood.happy ? (t - 0.5) * 0.16 : 0.0;
-        final scale = 1.0 + (sleepy ? 0.02 : 0.035) * t;
-        return Transform.translate(
-          offset: Offset(0, bob),
-          child: Transform.rotate(
-            angle: tilt,
-            child: Transform.scale(
-              scale: scale,
-              child: SizedBox(
-                width: s,
-                height: s,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: s,
-                      height: s,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: ThalabTheme.foxOrange.withValues(alpha: 0.18 + 0.14 * t),
-                            blurRadius: s * 0.28,
-                            spreadRadius: s * 0.02,
-                            offset: Offset(0, s * 0.06),
-                          ),
-                        ],
-                      ),
-                      child: ClipOval(
-                        child: Opacity(
-                          opacity: sleepy ? 0.86 : 1.0,
-                          child: Image.asset(
-                            widget.emblem
-                                ? 'assets/images/app_logo.png'
-                                : 'assets/images/fox_head.png',
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              color: Theme.of(context).cardColor,
-                              child: Icon(Icons.pets_rounded,
-                                  size: s * 0.5, color: ThalabTheme.foxOrange),
+        animation: _c,
+        builder: (context, _) {
+          final t = Curves.easeInOut.transform(_c.value);
+          final sleepy = widget.mood == FoxMood.sleepy;
+          final bob = (sleepy ? 2.0 : 6.0) * (t - 0.5);
+          final tilt = widget.mood == FoxMood.happy ? (t - 0.5) * 0.16 : 0.0;
+          final scale = 1.0 + (sleepy ? 0.02 : 0.035) * t;
+          return Transform.translate(
+            offset: Offset(0, bob),
+            child: Transform.rotate(
+              angle: tilt,
+              child: Transform.scale(
+                scale: scale,
+                child: SizedBox(
+                  width: s,
+                  height: s,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        width: s,
+                        height: s,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: ThalabTheme.foxOrange
+                                  .withValues(alpha: 0.18 + 0.14 * t),
+                              blurRadius: s * 0.28,
+                              spreadRadius: s * 0.02,
+                              offset: Offset(0, s * 0.06),
+                            ),
+                          ],
+                        ),
+                        child: ClipOval(
+                          child: Opacity(
+                            opacity: sleepy ? 0.86 : 1.0,
+                            child: Image.asset(
+                              'assets/images/fox_icon.png',
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: Theme.of(context).cardColor,
+                                child: Icon(Icons.pets_rounded,
+                                    size: s * 0.5,
+                                    color: ThalabTheme.foxOrange),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    if (widget.showBadge && foxBadgeFor(widget.mood).isNotEmpty)
-                      PositionedDirectional(
-                        end: -s * 0.02,
-                        bottom: -s * 0.02,
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 350),
-                          transitionBuilder: (child, anim) =>
-                              ScaleTransition(scale: anim, child: child),
-                          child: Container(
-                            key: ValueKey(widget.mood),
-                            width: s * 0.30,
-                            height: s * 0.30,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.12),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Text(
-                              foxBadgeFor(widget.mood),
-                              style: TextStyle(fontSize: s * 0.17),
+                      if (widget.showBadge &&
+                          foxBadgeFor(widget.mood).isNotEmpty)
+                        PositionedDirectional(
+                          end: -s * 0.02,
+                          bottom: -s * 0.02,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 350),
+                            transitionBuilder: (child, anim) =>
+                                ScaleTransition(scale: anim, child: child),
+                            child: Container(
+                              key: ValueKey(widget.mood),
+                              width: s * 0.30,
+                              height: s * 0.30,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).cardColor,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.12),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Text(
+                                foxBadgeFor(widget.mood),
+                                style: TextStyle(fontSize: s * 0.17),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
       ),
     );
   }
@@ -226,7 +224,8 @@ class FoxSays extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.6),
+        style: const TextStyle(
+            fontSize: 14, fontWeight: FontWeight.w600, height: 1.6),
       ),
     );
   }
@@ -249,7 +248,8 @@ class _Particle {
   _Particle(this.x, this.delay, this.size, this.drift, this.emoji);
 }
 
-class _FoxConfettiState extends State<FoxConfetti> with SingleTickerProviderStateMixin {
+class _FoxConfettiState extends State<FoxConfetti>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c;
   late final List<_Particle> _ps;
 
@@ -268,7 +268,8 @@ class _FoxConfettiState extends State<FoxConfetti> with SingleTickerProviderStat
         emojis[r.nextInt(emojis.length)],
       ),
     );
-    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3600))
+    _c = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 3600))
       ..forward();
   }
 
@@ -295,28 +296,31 @@ class _FoxConfettiState extends State<FoxConfetti> with SingleTickerProviderStat
     return IgnorePointer(
       child: ExcludeSemantics(
         child: LayoutBuilder(
-        builder: (context, box) {
-          return AnimatedBuilder(
-            animation: _c,
-            builder: (context, _) {
-              return Stack(
-                children: _ps.map((p) {
-                  final local = ((_c.value - p.delay) / (1 - p.delay)).clamp(0.0, 1.0);
-                  final y = -30 + local * (box.maxHeight + 60);
-                  final x = p.x * box.maxWidth + p.drift * box.maxWidth * local;
-                  return Positioned(
-                    left: x,
-                    top: y,
-                    child: Opacity(
-                      opacity: (1 - local).clamp(0.0, 1.0),
-                      child: Text(p.emoji, style: TextStyle(fontSize: p.size)),
-                    ),
-                  );
-                }).toList(),
-              );
-            },
-          );
-        },
+          builder: (context, box) {
+            return AnimatedBuilder(
+              animation: _c,
+              builder: (context, _) {
+                return Stack(
+                  children: _ps.map((p) {
+                    final local =
+                        ((_c.value - p.delay) / (1 - p.delay)).clamp(0.0, 1.0);
+                    final y = -30 + local * (box.maxHeight + 60);
+                    final x =
+                        p.x * box.maxWidth + p.drift * box.maxWidth * local;
+                    return Positioned(
+                      left: x,
+                      top: y,
+                      child: Opacity(
+                        opacity: (1 - local).clamp(0.0, 1.0),
+                        child:
+                            Text(p.emoji, style: TextStyle(fontSize: p.size)),
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            );
+          },
         ),
       ),
     );
