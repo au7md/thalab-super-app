@@ -214,8 +214,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: theme.brightness == Brightness.dark
-                  ? const [ThalabTheme.darkBackground, Color(0xFF1B1410)]
-                  : const [ThalabTheme.creamBackground, Color(0xFFFFE9D3)],
+                  ? const [Color(0xFF211E1A), Color(0xFF2E211A)]
+                  : const [Color(0xFFFFF7ED), Color(0xFFFFE9D3)],
             ),
           ),
           child: SafeArea(
@@ -822,7 +822,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     final theme = Theme.of(context);
     final muted = thalabMuted(context);
     final l10n = AppLocalizations.of(context);
-    const green = Color(0xFF16A34A);
+    const green = Color(0xFF5F6B52); // مريمية غامقة: نجاح بالهوية المشمسة
     return AnimatedContainer(
       duration: ThalabMotion.effective(context, ThalabMotion.navIndicator),
       margin: const EdgeInsets.only(bottom: 10),

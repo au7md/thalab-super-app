@@ -4991,6 +4991,30 @@ abstract class AppLocalizations {
   /// **'بحري'**
   String get verseCardThemeSea;
 
+  /// No description provided for @verseCardThemeEmber.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمري'**
+  String get verseCardThemeEmber;
+
+  /// No description provided for @verseCardThemeIvorySage.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاجي مريمية'**
+  String get verseCardThemeIvorySage;
+
+  /// No description provided for @verseCardThemeWarmNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلي دافئ'**
+  String get verseCardThemeWarmNight;
+
+  /// No description provided for @verseCardThemeQuietGold.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذهبي هادئ'**
+  String get verseCardThemeQuietGold;
+
   /// No description provided for @verseCardSaveMark.
   ///
   /// In ar, this message translates to:

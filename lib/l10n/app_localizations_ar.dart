@@ -2838,6 +2838,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verseCardThemeSea => 'بحري';
 
   @override
+  String get verseCardThemeEmber => 'جمري';
+
+  @override
+  String get verseCardThemeIvorySage => 'عاجي مريمية';
+
+  @override
+  String get verseCardThemeWarmNight => 'ليلي دافئ';
+
+  @override
+  String get verseCardThemeQuietGold => 'ذهبي هادئ';
+
+  @override
   String get verseCardSaveMark => 'حفظ';
 
   @override

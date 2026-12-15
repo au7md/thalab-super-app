@@ -2861,6 +2861,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verseCardThemeSea => 'Sea';
 
   @override
+  String get verseCardThemeEmber => 'Ember';
+
+  @override
+  String get verseCardThemeIvorySage => 'Ivory Sage';
+
+  @override
+  String get verseCardThemeWarmNight => 'Warm Night';
+
+  @override
+  String get verseCardThemeQuietGold => 'Quiet Gold';
+
+  @override
   String get verseCardSaveMark => 'Save';
 
   @override
