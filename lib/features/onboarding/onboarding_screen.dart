@@ -170,6 +170,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
     if (p == LocationPermission.deniedForever) {
       _toast(l10n.onboardingLocationDeniedForever);
+      await Geolocator.openAppSettings();
     }
     await _refreshPerms();
   }
@@ -469,7 +470,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             ),
             // الرمز زخرفة؛ عنوان القسم ووصفه يحملان المعنى.
             child: ExcludeSemantics(
-                child: Text(emoji, style: const TextStyle(fontSize: 26))),
+                child: Icon(icon, size: 26, color: ThalabTheme.foxOrange)),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -772,7 +773,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           ),
           const SizedBox(height: 16),
           _permRow(
-            emoji: '🔔',
+            icon: Icons.location_on_rounded,
+            title: l10n.onboardingPermLocationTitle,
+            why: l10n.onboardingPermLocationWhy,
+            granted: _locationOk,
+            button: l10n.commonEnable,
+            onTap: _askLocation,
+          ),
+          _permRow(
+            icon: Icons.notifications_active_rounded,
             title: l10n.onboardingPermNotificationsTitle,
             why: l10n.onboardingPermNotificationsWhy,
             granted: _notifOk,
@@ -780,7 +789,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             onTap: _askNotif,
           ),
           _permRow(
-            emoji: '🔋',
+            icon: Icons.battery_saver_rounded,
             title: l10n.onboardingPermBatteryTitle,
             why: l10n.onboardingPermBatteryWhy,
             granted: _batteryOk,
@@ -789,21 +798,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           ),
           if (_needsAutoStart)
             _permRow(
-              emoji: '🚀',
+              icon: Icons.rocket_launch_rounded,
               title: l10n.onboardingPermAutoStartTitle,
               why: l10n.onboardingPermAutoStartWhy,
               granted: _autoStartDone,
               button: l10n.onboardingPermAutoStartButton,
               onTap: _askAutoStart,
             ),
-          _permRow(
-            emoji: '📍',
-            title: l10n.onboardingPermLocationTitle,
-            why: l10n.onboardingPermLocationWhy,
-            granted: _locationOk,
-            button: l10n.commonEnable,
-            onTap: _askLocation,
-          ),
           const SizedBox(height: 8),
           Text(l10n.onboardingMicNote, style: TextStyle(color: muted, fontSize: 12)),
         ],
@@ -812,7 +813,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   Widget _permRow({
-    required String emoji,
+    required IconData icon,
     required String title,
     required String why,
     required bool granted,
@@ -835,7 +836,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
       child: Row(
         children: [
           ExcludeSemantics(
-              child: Text(emoji, style: const TextStyle(fontSize: 26))),
+              child: Icon(icon, size: 26, color: ThalabTheme.foxOrange)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
