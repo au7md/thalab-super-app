@@ -1,7 +1,7 @@
 name: Build signed release APK
 
 # يبني APK إصدار موقّع بمفتاح 1.1.0 نفسه من أسرار المستودع، ويتحقق منه
-# (الإصدار، التوقيع، صوت الأذان المدمج) ويكتب تقاريره في release-notes/ ويرفعها كـartifact.
+# (الإصدار، التوقيع، غياب أي صوت أذان مدمج) ويكتب تقاريره في release-notes/ ويرفعها كـartifact.
 # لا ينشر أي إصدار عام ولا يرفع أي release — النشر خطوة منفصلة بموافقة صريحة.
 # الإصدار ورقم البناء يُقرآن من pubspec.yaml، ومش مكتوبين في الملف ده.
 
@@ -78,11 +78,6 @@ jobs:
           flutter analyze
           flutter test test/vault2_test.dart
 
-      - name: Copy adhan sounds into res/raw
-        run: |
-          bash tools/copy_adhan_sounds.sh
-          ls -l android/app/src/main/res/raw | head -4
-          md5sum android/app/src/main/res/raw/*.mp3 | md5sum
 
       - name: Build universal + split release APKs
         run: |
