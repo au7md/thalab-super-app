@@ -16,6 +16,7 @@ import 'geo_math.dart';
 import 'quick_tools_math.dart' hide ZakatResult, computeZakat;
 import 'tool_kit.dart';
 import 'zakat_math.dart';
+import '../more_sunny.dart';
 
 part 'quick_tool_bodies.dart';
 part 'quick_tool_bodies_text.dart';

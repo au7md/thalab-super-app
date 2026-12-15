@@ -8,6 +8,7 @@ class _FlashcardsTab extends StatefulWidget {
   @override
   State<_FlashcardsTab> createState() => _FlashcardsTabState();
 }
+
 class _FlashcardsTabState extends State<_FlashcardsTab> {
   static const _kCards = 'thalab_flashcards_json';
 
@@ -251,7 +252,7 @@ class _FlashcardsTabState extends State<_FlashcardsTab> {
             tooltip: l10n.studentsCardsDelete,
             icon: const Icon(
               Icons.delete_outline_rounded,
-              color: Colors.redAccent,
+              color: MoreSunny.ember,
               size: 20,
             ),
             onPressed: () async {

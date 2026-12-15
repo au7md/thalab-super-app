@@ -179,8 +179,8 @@ extension _Vault2ListsPart on _Vault2ScreenState {
             subtitle: Text(
               open
                   ? (item.text.trim().isEmpty
-                        ? l10n.vaultCapsuleOpen
-                        : item.text.trim())
+                      ? l10n.vaultCapsuleOpen
+                      : item.text.trim())
                   : l10n.vaultCapsuleOpensOn(
                       vault2DayLabel(item.openAtMs),
                       daysLeft <= 1
@@ -422,7 +422,7 @@ extension _Vault2ListsPart on _Vault2ScreenState {
               child: Text(l10n.vaultMoveItemsToNoFolder),
             ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
             onPressed: () => Navigator.pop(ctx, 'delete'),
             child: Text(l10n.vaultDeleteEverything),
           ),

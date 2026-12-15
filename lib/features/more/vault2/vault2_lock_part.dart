@@ -227,7 +227,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
             child: Text(l10n.commonCancel),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.vaultWipeConfirm),
           ),
@@ -273,7 +273,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
             child: Text(l10n.commonCancel),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.vaultOrphanDelete),
           ),
@@ -483,7 +483,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
             child: Text(l10n.vaultKeepIt),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.vaultDeleteLegacyConfirm),
           ),

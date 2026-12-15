@@ -11,6 +11,7 @@ import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/update_checker.dart';
 import '../../../l10n/app_localizations.dart';
+import '../more_sunny.dart';
 
 /// شريط حالة التحديث بكل حالاته الصادقة: بيفحص / نسخة أحدث متاحة /
 /// إنت على أحدث نسخة / الفحص فشل / الفحص التلقائي مقفول.
@@ -64,12 +65,13 @@ class UpdateBanner extends StatelessWidget {
         ),
       UpdateCheckState.available => (
           const Icon(Icons.system_update_rounded,
-              size: 20, color: Color(0xFFE86A17)),
+              size: 20, color: MoreSunny.orange),
           l10n.updateAvailableTitle(version ?? ''),
           l10n.updateAvailableSub,
         ),
       UpdateCheckState.upToDate => (
-          const Icon(Icons.check_circle_rounded, size: 20, color: Colors.green),
+          const Icon(Icons.check_circle_rounded,
+              size: 20, color: MoreSunny.sageDeep),
           l10n.updateUpToDate(AppInfo.version),
           null,
         ),

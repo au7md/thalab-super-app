@@ -2,8 +2,7 @@ part of 'quick_utilities.dart';
 
 /// تسمية فئة/وحدة محول الوحدات بلغة الواجهة (الرموز ثابتة في
 /// quick_tools_math والعرض من ARB).
-String _unitCategoryLabel(AppLocalizations l10n, String code) =>
-    switch (code) {
+String _unitCategoryLabel(AppLocalizations l10n, String code) => switch (code) {
       'area' => l10n.unitCategoryArea,
       'length' => l10n.unitCategoryLength,
       'weight' => l10n.unitCategoryWeight,
@@ -181,7 +180,8 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
                     units.contains(_fromUnit) ? _fromUnit : units.first,
                 decoration: InputDecoration(labelText: l10n.unitFromLabel),
                 items: units
-                    .map((u) => DropdownMenuItem(value: u, child: Text(_unitNameLabel(l10n, u))))
+                    .map((u) => DropdownMenuItem(
+                        value: u, child: Text(_unitNameLabel(l10n, u))))
                     .toList(),
                 onChanged: (v) {
                   if (v != null) setState(() => _fromUnit = v);
@@ -210,7 +210,8 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
                 initialValue: units.contains(_toUnit) ? _toUnit : units.last,
                 decoration: InputDecoration(labelText: l10n.unitToLabel),
                 items: units
-                    .map((u) => DropdownMenuItem(value: u, child: Text(_unitNameLabel(l10n, u))))
+                    .map((u) => DropdownMenuItem(
+                        value: u, child: Text(_unitNameLabel(l10n, u))))
                     .toList(),
                 onChanged: (v) {
                   if (v != null) setState(() => _toUnit = v);
@@ -225,7 +226,9 @@ class _UnitConverterBodyState extends State<_UnitConverterBody> {
           value: formatted,
           valueSize: 28,
           sub: sub,
-          copyText: res == null ? null : '$formatted ${_unitNameLabel(l10n, _toUnit)}',
+          copyText: res == null
+              ? null
+              : '$formatted ${_unitNameLabel(l10n, _toUnit)}',
         ),
       ],
     );
@@ -350,7 +353,11 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
           ),
           const SizedBox(height: 10),
           ToolModeSwitch(
-            labels: [l10n.coordKindGeneral, l10n.coordKindLat, l10n.coordKindLon],
+            labels: [
+              l10n.coordKindGeneral,
+              l10n.coordKindLat,
+              l10n.coordKindLon
+            ],
             selected: _kind,
             onChanged: (i) => setState(() => _kind = i),
           ),
@@ -394,7 +401,11 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
           ),
           const SizedBox(height: 10),
           ToolModeSwitch(
-            labels: [l10n.coordNoDirection, l10n.coordNorthEast, l10n.coordSouthWest],
+            labels: [
+              l10n.coordNoDirection,
+              l10n.coordNorthEast,
+              l10n.coordSouthWest
+            ],
             selected: _hemi,
             onChanged: (i) => setState(() => _hemi = i),
           ),
@@ -404,7 +415,7 @@ class _CoordinateConverterBodyState extends State<_CoordinateConverterBody> {
           Text(
             _warning!,
             style: const TextStyle(
-              color: Colors.redAccent,
+              color: MoreSunny.ember,
               fontWeight: FontWeight.bold,
             ),
           )
@@ -477,8 +488,8 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
       final birthDay = DateTime(b.year, b.month, b.day);
       final totalDays = calendarDaysBetween(birthDay, today);
       final left = calendarDaysBetween(today, nextBirthday(b, today));
-      final summary = l10n.ageSummary(
-          age.years, age.months, age.days, totalDays);
+      final summary =
+          l10n.ageSummary(age.years, age.months, age.days, totalDays);
 
       card = Column(
         children: [
@@ -495,7 +506,9 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
                 child: _miniInfo(
                   context,
                   l10n.ageNextBirthday,
-                  left == 0 ? l10n.ageBirthdayToday : l10n.ageBirthdayInDays(left),
+                  left == 0
+                      ? l10n.ageBirthdayToday
+                      : l10n.ageBirthdayInDays(left),
                 ),
               ),
               const SizedBox(width: 8),
@@ -588,4 +601,3 @@ class _AgeCalculatorBodyState extends State<_AgeCalculatorBody> {
 // -------------------------------------------------------------------------
 // 8. فرق التواريخ وإضافة أيام (جديدة)
 // -------------------------------------------------------------------------
-

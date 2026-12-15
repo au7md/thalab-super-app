@@ -31,6 +31,7 @@ import 'utilities/qr_reader_screen.dart';
 import 'utilities/qr_screen.dart';
 import 'utilities/quick_utilities.dart';
 import '../../core/theme.dart';
+import 'more_sunny.dart';
 
 /// تصنيفات قسم «المزيد»؛ الاسم بلغة الواجهة من [labelFor].
 enum MoreCategory {
@@ -231,14 +232,14 @@ class MoreRegistry {
     MoreTool(
       id: 'focus',
       icon: Icons.timer_rounded,
-      color: const Color(0xFF0D9488),
+      color: MoreSunny.sage,
       keywords: const ['بومودورو', 'تركيز', 'مؤقت', 'pomodoro', 'timer'],
       open: (c) => AppRoutes.push(c, AppRoute.pomodoro),
     ),
     MoreTool(
       id: 'habits',
       icon: Icons.checklist_rounded,
-      color: const Color(0xFF2563EB),
+      color: MoreSunny.clay,
       keywords: const ['عادات', 'مهام', 'التزام', 'habit', 'habits', 'tasks'],
       open: (c) => AppRoutes.push(c, AppRoute.habits),
     ),
@@ -247,7 +248,7 @@ class MoreRegistry {
     MoreTool(
       id: 'vault',
       icon: Icons.enhanced_encryption_rounded,
-      color: const Color(0xFF6D28D9),
+      color: MoreSunny.emberDeep,
       keywords: const [
         'خزنة',
         'ملاحظات',
@@ -277,7 +278,7 @@ class MoreRegistry {
     MoreTool(
       id: 'units',
       icon: Icons.square_foot_rounded,
-      color: const Color(0xFF16A34A),
+      color: MoreSunny.sage,
       category: MoreCategory.gis,
       keywords: const [
         'فدان',
@@ -300,7 +301,7 @@ class MoreRegistry {
     MoreTool(
       id: 'coords',
       icon: Icons.explore_rounded,
-      color: const Color(0xFF0284C7),
+      color: MoreSunny.clay,
       category: MoreCategory.gis,
       keywords: const [
         'إحداثيات',
@@ -321,7 +322,7 @@ class MoreRegistry {
     MoreTool(
       id: 'utm',
       icon: Icons.grid_on_rounded,
-      color: const Color(0xFF0E7490),
+      color: MoreSunny.clay,
       category: MoreCategory.gis,
       keywords: const [
         'utm',
@@ -336,7 +337,7 @@ class MoreRegistry {
     MoreTool(
       id: 'bearing',
       icon: Icons.straighten_rounded,
-      color: const Color(0xFF9333EA),
+      color: MoreSunny.ember,
       category: MoreCategory.gis,
       keywords: const [
         'سمت',
@@ -353,7 +354,7 @@ class MoreRegistry {
     MoreTool(
       id: 'polygon_area',
       icon: Icons.crop_square_rounded,
-      color: const Color(0xFF65A30D),
+      color: MoreSunny.sage,
       category: MoreCategory.gis,
       keywords: const [
         'مساحة',
@@ -378,7 +379,7 @@ class MoreRegistry {
     MoreTool(
       id: 'leveling',
       icon: Icons.height_rounded,
-      color: const Color(0xFFEA580C),
+      color: MoreSunny.orange,
       category: MoreCategory.gis,
       keywords: const [
         'ميزانية',
@@ -396,7 +397,7 @@ class MoreRegistry {
     MoreTool(
       id: 'scale',
       icon: Icons.map_rounded,
-      color: const Color(0xFF0891B2),
+      color: MoreSunny.goldDeep,
       category: MoreCategory.gis,
       keywords: const ['مقياس', 'scale', 'خريطة', 'رسم', 'map', 'drawing'],
       open: (c) async => GisTools.showScale(c),
@@ -406,7 +407,7 @@ class MoreRegistry {
     MoreTool(
       id: 'report_problem',
       icon: Icons.report_problem_rounded,
-      color: const Color(0xFFD97706),
+      color: MoreSunny.goldDeep,
       category: MoreCategory.tools,
       keywords: const [
         'بلاغ',
@@ -422,7 +423,7 @@ class MoreRegistry {
     MoreTool(
       id: 'error_log',
       icon: Icons.bug_report_rounded,
-      color: const Color(0xFFBE123C),
+      color: MoreSunny.emberDeep,
       category: MoreCategory.tools,
       keywords: const ['خطأ', 'أخطاء', 'سجل', 'مشكلة', 'bug', 'error', 'crash'],
       open: (c) => AppRoutes.push(c, AppRoute.errorLog),
@@ -430,7 +431,7 @@ class MoreRegistry {
     MoreTool(
       id: 'voice_studio',
       icon: Icons.mic_rounded,
-      color: const Color(0xFF0D9488),
+      color: MoreSunny.sage,
       category: MoreCategory.tools,
       keywords: const [
         'تسجيل',
@@ -446,7 +447,7 @@ class MoreRegistry {
     MoreTool(
       id: 'library_radio',
       icon: Icons.radio_rounded,
-      color: const Color(0xFF0D9488),
+      color: MoreSunny.sage,
       category: MoreCategory.tools,
       keywords: const [
         'محطة',
@@ -468,7 +469,7 @@ class MoreRegistry {
     MoreTool(
       id: 'age',
       icon: Icons.cake_rounded,
-      color: const Color(0xFFD97706),
+      color: MoreSunny.goldDeep,
       category: MoreCategory.tools,
       keywords: const ['عمر', 'ميلاد', 'تاريخ', 'age', 'birthday', 'birth'],
       open: (c) async => QuickUtilitiesSheet.showAgeCalculator(c),
@@ -476,7 +477,7 @@ class MoreRegistry {
     MoreTool(
       id: 'password',
       icon: Icons.password_rounded,
-      color: const Color(0xFF7C3AED),
+      color: MoreSunny.ember,
       category: MoreCategory.tools,
       keywords: const ['باسورد', 'password', 'أمان', 'generator', 'security'],
       open: (c) async => QuickUtilitiesSheet.showPasswordGenerator(c),
@@ -484,7 +485,7 @@ class MoreRegistry {
     MoreTool(
       id: 'text',
       icon: Icons.text_fields_rounded,
-      color: const Color(0xFFDB2777),
+      color: MoreSunny.ember,
       category: MoreCategory.tools,
       keywords: const [
         'نص',
@@ -500,7 +501,7 @@ class MoreRegistry {
     MoreTool(
       id: 'percent',
       icon: Icons.percent_rounded,
-      color: const Color(0xFF0891B2),
+      color: MoreSunny.goldDeep,
       category: MoreCategory.tools,
       keywords: const ['نسبة', 'مئوية', 'خصم', 'percent', '%', 'تغير'],
       open: (c) async => QuickUtilitiesSheet.showPercentCalculator(c),
@@ -508,7 +509,7 @@ class MoreRegistry {
     MoreTool(
       id: 'date_diff',
       icon: Icons.date_range_rounded,
-      color: const Color(0xFF65A30D),
+      color: MoreSunny.sage,
       category: MoreCategory.tools,
       keywords: const [
         'تاريخ',
@@ -525,7 +526,7 @@ class MoreRegistry {
     MoreTool(
       id: 'qr',
       icon: Icons.qr_code_2_rounded,
-      color: const Color(0xFF111827),
+      color: MoreSunny.ink,
       category: MoreCategory.tools,
       keywords: const [
         'qr',
@@ -544,7 +545,7 @@ class MoreRegistry {
     MoreTool(
       id: 'qr-reader',
       icon: Icons.qr_code_scanner_rounded,
-      color: const Color(0xFF374151),
+      color: MoreSunny.nightSoft,
       category: MoreCategory.tools,
       keywords: const [
         'qr',
@@ -565,7 +566,7 @@ class MoreRegistry {
     MoreTool(
       id: 'backup',
       icon: Icons.cloud_sync_rounded,
-      color: const Color(0xFF0284C7),
+      color: MoreSunny.clay,
       category: MoreCategory.tools,
       keywords: const [
         'نسخ',
@@ -584,7 +585,7 @@ class MoreRegistry {
     MoreTool(
       id: 'zakat',
       icon: Icons.volunteer_activism_rounded,
-      color: const Color(0xFF0F766E),
+      color: MoreSunny.sageDeep,
       category: MoreCategory.faith,
       keywords: const [
         'زكاة',
@@ -601,7 +602,7 @@ class MoreRegistry {
     MoreTool(
       id: 'adhkar',
       icon: Icons.auto_stories_rounded,
-      color: const Color(0xFFB45309),
+      color: MoreSunny.goldDeep,
       category: MoreCategory.faith,
       keywords: const [
         'أذكار',
@@ -620,7 +621,7 @@ class MoreRegistry {
     MoreTool(
       id: 'tasbih',
       icon: Icons.fingerprint_rounded,
-      color: const Color(0xFF4F46E5),
+      color: MoreSunny.emberDeep,
       category: MoreCategory.faith,
       keywords: const [
         'تسبيح',
@@ -636,7 +637,7 @@ class MoreRegistry {
     MoreTool(
       id: 'qibla',
       icon: Icons.navigation_rounded,
-      color: const Color(0xFF0369A1),
+      color: MoreSunny.goldDeep,
       category: MoreCategory.faith,
       keywords: const [
         'قبلة',
@@ -651,7 +652,7 @@ class MoreRegistry {
     MoreTool(
       id: 'quran',
       icon: Icons.menu_book_rounded,
-      color: const Color(0xFF15803D),
+      color: MoreSunny.sageDeep,
       category: MoreCategory.faith,
       keywords: const [
         'قرآن',
@@ -671,7 +672,7 @@ class MoreRegistry {
     MoreTool(
       id: 'smart_albums',
       icon: Icons.auto_awesome_rounded,
-      color: const Color(0xFF7C3AED),
+      color: MoreSunny.ember,
       category: MoreCategory.tools,
       keywords: const [
         'ألبوم',
@@ -691,7 +692,7 @@ class MoreRegistry {
     MoreTool(
       id: 'hifz',
       icon: Icons.record_voice_over_rounded,
-      color: const Color(0xFF0F766E),
+      color: MoreSunny.sageDeep,
       category: MoreCategory.faith,
       keywords: const [
         'حفظ',
@@ -709,7 +710,7 @@ class MoreRegistry {
     MoreTool(
       id: 'hijri_personal',
       icon: Icons.event_rounded,
-      color: const Color(0xFF0F766E),
+      color: MoreSunny.sageDeep,
       category: MoreCategory.faith,
       keywords: const [
         'تقويم',
@@ -728,7 +729,7 @@ class MoreRegistry {
     MoreTool(
       id: 'collage',
       icon: Icons.dashboard_rounded,
-      color: const Color(0xFFBE123C),
+      color: MoreSunny.emberDeep,
       category: MoreCategory.tools,
       keywords: const [
         'لوحات',
@@ -744,7 +745,7 @@ class MoreRegistry {
     MoreTool(
       id: 'prayer_journal',
       icon: Icons.fact_check_rounded,
-      color: const Color(0xFF0F766E),
+      color: MoreSunny.sageDeep,
       category: MoreCategory.faith,
       keywords: const [
         'سجل صلاتي',
@@ -761,7 +762,7 @@ class MoreRegistry {
     MoreTool(
       id: 'long_shelf',
       icon: Icons.headphones_rounded,
-      color: const Color(0xFF7C3AED),
+      color: MoreSunny.ember,
       category: MoreCategory.tools,
       keywords: const [
         'رف الصوتيات',
@@ -785,7 +786,7 @@ class MoreRegistry {
     MoreTool(
       id: 'compare_cull',
       icon: Icons.compare_rounded,
-      color: const Color(0xFF0369A1),
+      color: MoreSunny.goldDeep,
       category: MoreCategory.tools,
       keywords: const [
         'قارن',
@@ -803,7 +804,7 @@ class MoreRegistry {
     MoreTool(
       id: 'travel',
       icon: Icons.flight_rounded,
-      color: const Color(0xFF0369A1),
+      color: MoreSunny.goldDeep,
       category: MoreCategory.faith,
       keywords: const [
         'سفر',
@@ -823,7 +824,7 @@ class MoreRegistry {
     MoreTool(
       id: 'dua_journal',
       icon: Icons.menu_book_rounded,
-      color: const Color(0xFF0F766E),
+      color: MoreSunny.sageDeep,
       category: MoreCategory.faith,
       keywords: const [
         'دعاء',
@@ -841,7 +842,7 @@ class MoreRegistry {
     MoreTool(
       id: 'medications',
       icon: Icons.medication_rounded,
-      color: const Color(0xFF0D9488),
+      color: MoreSunny.sage,
       category: MoreCategory.tools,
       keywords: const [
         'دواء',
@@ -862,7 +863,7 @@ class MoreRegistry {
     MoreTool(
       id: 'photo_stories',
       icon: Icons.slideshow_rounded,
-      color: const Color(0xFFDB2777),
+      color: MoreSunny.ember,
       category: MoreCategory.tools,
       keywords: const [
         'قصصي',
@@ -880,7 +881,7 @@ class MoreRegistry {
     MoreTool(
       id: 'ringtone_maker',
       icon: Icons.ring_volume_rounded,
-      color: const Color(0xFFB45309),
+      color: MoreSunny.goldDeep,
       category: MoreCategory.tools,
       keywords: const [
         'نغمة',
@@ -900,7 +901,7 @@ class MoreRegistry {
     MoreTool(
       id: 'practice_studio',
       icon: Icons.repeat_rounded,
-      color: const Color(0xFF0F766E),
+      color: MoreSunny.sageDeep,
       category: MoreCategory.tools,
       keywords: const [
         'تدريب',
@@ -922,7 +923,7 @@ class MoreRegistry {
     MoreTool(
       id: 'transcript_desk',
       icon: Icons.subtitles_rounded,
-      color: const Color(0xFF0369A1),
+      color: MoreSunny.goldDeep,
       category: MoreCategory.tools,
       keywords: const [
         'تفريغ',
@@ -945,7 +946,7 @@ class MoreRegistry {
     MoreTool(
       id: 'dashboard',
       icon: Icons.dashboard_customize_rounded,
-      color: const Color(0xFF0F766E),
+      color: MoreSunny.sageDeep,
       category: MoreCategory.tools,
       keywords: const [
         'لوحتي',
@@ -964,7 +965,7 @@ class MoreRegistry {
     MoreTool(
       id: 'expenses',
       icon: Icons.account_balance_wallet_rounded,
-      color: const Color(0xFF1E7E6C),
+      color: MoreSunny.sageDeep,
       category: MoreCategory.tools,
       keywords: const [
         'مصروفاتي',
@@ -987,7 +988,7 @@ class MoreRegistry {
     MoreTool(
       id: 'private_album',
       icon: Icons.lock_rounded,
-      color: const Color(0xFF475569),
+      color: MoreSunny.mutedLight,
       category: MoreCategory.tools,
       keywords: const [
         'ألبومي الخاص',
@@ -1000,8 +1001,7 @@ class MoreRegistry {
         'hide photos',
         'photo vault',
       ],
-      open: (c) =>
-          _push(c, const GalleryScreen(initialCategoryIndex: 12)),
+      open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 12)),
     ),
     // «ماسح المستندات» (Mo2): قص يدوي بأركان ومنظور وتحسين
     // تباين وحفظ PDF، بحزم قائمة وبلا OCR/كشف حواف مُدّعى.
@@ -1010,7 +1010,7 @@ class MoreRegistry {
     MoreTool(
       id: 'document_scanner',
       icon: Icons.document_scanner_rounded,
-      color: const Color(0xFF0369A1),
+      color: MoreSunny.goldDeep,
       category: MoreCategory.tools,
       keywords: const [
         'ماسح',
@@ -1034,7 +1034,7 @@ class MoreRegistry {
     MoreTool(
       id: 'share_inbox',
       icon: Icons.inbox_rounded,
-      color: const Color(0xFF7C3AED),
+      color: MoreSunny.ember,
       category: MoreCategory.tools,
       keywords: const [
         'صندوق الوارد',

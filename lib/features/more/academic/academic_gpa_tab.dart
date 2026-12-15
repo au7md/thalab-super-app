@@ -8,6 +8,7 @@ class _GpaCalculatorTab extends StatefulWidget {
   @override
   State<_GpaCalculatorTab> createState() => _GpaCalculatorTabState();
 }
+
 class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
   static const _kCourses = 'thalab_gpa_courses_v2';
   static const _kPrev = 'thalab_gpa_prev_v1';
@@ -83,8 +84,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
       semesterGpaValue: s.gpa,
     );
     // تنبيه صادق بدل رقم مستحيل: كتب شيئًا في السابق ولا يصلح للحساب.
-    final prevInvalid =
-        (_prevCreditsCtrl.text.trim().isNotEmpty ||
+    final prevInvalid = (_prevCreditsCtrl.text.trim().isNotEmpty ||
             _prevGpaCtrl.text.trim().isNotEmpty) &&
         cum == null;
     final primary = Theme.of(context).colorScheme.primary;
@@ -178,7 +178,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
                 const SizedBox(height: 8),
                 Text(
                   l10n.studentsGpaPrevInvalid,
-                  style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                  style: const TextStyle(color: MoreSunny.ember, fontSize: 12),
                 ),
               ],
             ],
@@ -288,7 +288,7 @@ class _GpaCalculatorTabState extends State<_GpaCalculatorTab> {
             tooltip: l10n.studentsDeleteSubject,
             icon: const Icon(
               Icons.delete_outline_rounded,
-              color: Colors.redAccent,
+              color: MoreSunny.ember,
               size: 20,
             ),
             onPressed: () => _change(() => _courses.removeAt(i)),

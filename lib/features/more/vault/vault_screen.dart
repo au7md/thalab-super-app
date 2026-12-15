@@ -21,6 +21,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../vault2/vault2_screen.dart';
+import '../more_sunny.dart';
 
 // وسوم الملاحظات قيم مخزّنة في البيانات نفسها، فتفضل عربية كقيمة
 // تخزين ولا تُترجم؛ العرض بس هو اللي بيتترجم عبر [_tagLabel].
@@ -41,7 +42,6 @@ const _maxFails = 5;
 /// عدّاد المحاولات الخاطئة ومدة القفل في التخزين الآمن (Keystore) بدل
 /// SharedPreferences العادية. مع ترحيل تلقائي من المكان القديم.
 
-
 /// خزنة الثعلب: قفل PIN مُجزّأ (مملّح) + حماية من التخمين + بصمة + ملاحظات وحسابات وكبسولات زمن.
 class SecureNotesVaultScreen extends StatefulWidget {
   const SecureNotesVaultScreen({super.key});
@@ -52,7 +52,6 @@ class SecureNotesVaultScreen extends StatefulWidget {
 
 class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     with WidgetsBindingObserver {
-
   /// نصوص الواجهة من ARB. لا نص عربي صلب في الشاشة بعد الترحيل.
   AppLocalizations get _l10n => AppLocalizations.of(context);
 
@@ -73,7 +72,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   bool _busy = false; // التحقق من الرقم جارٍ (خارج خيط الواجهة)
   bool _changingPin = false; // تغيير الرقم بعد إثبات الهوية والخزنة مفتوحة
   Timer? _clipTimer;
-  bool _authBusy = false; // نافذة البصمة/قفل الهاتف مفتوحة: لا نقفل الخزنة بسببها
+  bool _authBusy =
+      false; // نافذة البصمة/قفل الهاتف مفتوحة: لا نقفل الخزنة بسببها
   bool _bioEnabled = false;
   String _entered = '';
   String? _firstPinForCreate; // في إنشاء PIN جديد: نطلب التأكيد
@@ -315,7 +315,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
       // مدة القفل تتضاعف مع كل مجموعة محاولات خاطئة (30 ث، 60 ث، ...)
       final rounds = (_fails ~/ _maxFails);
       final until = DateTime.now().add(Duration(seconds: 30 * rounds));
-      await VaultLockStore.setInt(prefs, _kLockUntil, until.millisecondsSinceEpoch);
+      await VaultLockStore.setInt(
+          prefs, _kLockUntil, until.millisecondsSinceEpoch);
       setState(() => _lockUntil = until);
       _startTicker();
       _toast(_l10n.vaultTooManyAttempts);
@@ -411,7 +412,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
             child: Text(_l10n.commonCancel),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(_l10n.vaultWipeAll),
           ),
@@ -572,7 +573,9 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                           ? Icons.fingerprint_rounded
                           : Icons.circle_outlined,
                       (_hasPin && _bioEnabled && !locked) ? _biometric : null,
-                      (_hasPin && _bioEnabled) ? _l10n.vaultOpenBiometric : null,
+                      (_hasPin && _bioEnabled)
+                          ? _l10n.vaultOpenBiometric
+                          : null,
                     ),
                     _pinKey(context, '0', () => _onDigit('0')),
                     _iconKey(context, Icons.backspace_outlined, () {
@@ -732,7 +735,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                     Expanded(
                       child: ChoiceChip(
                         label: Center(
-                          child: Text(_l10n.vaultCapsulesTab(_hub.timeCapsules.length)),
+                          child: Text(
+                              _l10n.vaultCapsulesTab(_hub.timeCapsules.length)),
                         ),
                         selected: _tab == 1,
                         showCheckmark: false,
@@ -756,12 +760,18 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
   // --------------------------------------------------------------- notes
   Widget _notesView(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final tags = [_l10n.vaultTagAll, _l10n.vaultTagPersonal, _l10n.vaultTagAccounts, _l10n.vaultTagStudy];
+    final tags = [
+      _l10n.vaultTagAll,
+      _l10n.vaultTagPersonal,
+      _l10n.vaultTagAccounts,
+      _l10n.vaultTagStudy
+    ];
     final q = _query.trim().toLowerCase();
     final items = <MapEntry<int, Map<String, dynamic>>>[];
     for (var i = 0; i < _hub.notes.length; i++) {
       final n = _hub.notes[i];
-      final tagOk = _tag == _l10n.vaultTagAll || (n['tag'] ?? _l10n.vaultTagPersonal) == _tag;
+      final tagOk = _tag == _l10n.vaultTagAll ||
+          (n['tag'] ?? _l10n.vaultTagPersonal) == _tag;
       final queryOk = q.isEmpty ||
           '${n['title']}'.toLowerCase().contains(q) ||
           '${n['body']}'.toLowerCase().contains(q);
@@ -829,7 +839,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final exp = n['expiresAtMs'] as int?;
     final expText = exp == null
         ? null
-        : _l10n.vaultExpiresIn(((exp - DateTime.now().millisecondsSinceEpoch) / 3600000).ceil());
+        : _l10n.vaultExpiresIn(
+            ((exp - DateTime.now().millisecondsSinceEpoch) / 3600000).ceil());
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -872,10 +883,13 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                   PopupMenuItem(
                     value: 'pin',
                     child: Text(
-                      n['pinned'] == true ? _l10n.vaultUnpin : _l10n.vaultPinAction,
+                      n['pinned'] == true
+                          ? _l10n.vaultUnpin
+                          : _l10n.vaultPinAction,
                     ),
                   ),
-                  PopupMenuItem(value: 'edit', child: Text(_l10n.vaultEditAction)),
+                  PopupMenuItem(
+                      value: 'edit', child: Text(_l10n.vaultEditAction)),
                   PopupMenuItem(value: 'del', child: Text(_l10n.commonDelete)),
                 ],
               ),
@@ -914,7 +928,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
           ],
           if (isAccount) ...[
             const SizedBox(height: 8),
-            _secretRow(context, _l10n.vaultUserLabel, '${n['secretUser']}', false, id),
+            _secretRow(
+                context, _l10n.vaultUserLabel, '${n['secretUser']}', false, id),
             _secretRow(
               context,
               _l10n.vaultPasswordLabel,
@@ -935,7 +950,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                 const SizedBox(width: 8),
                 Text(
                   expText,
-                  style: const TextStyle(fontSize: 11, color: Colors.orange),
+                  style:
+                      const TextStyle(fontSize: 11, color: MoreSunny.goldDeep),
                 ),
               ],
             ],
@@ -1016,7 +1032,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
             child: Text(_l10n.commonCancel),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(_l10n.commonDelete),
           ),
@@ -1038,7 +1054,9 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
     final pass = TextEditingController(
       text: old == null ? '' : '${old['secretPass'] ?? ''}',
     );
-    String tag = old == null ? _l10n.vaultTagPersonal : '${old['tag'] ?? _l10n.vaultTagPersonal}';
+    String tag = old == null
+        ? _l10n.vaultTagPersonal
+        : '${old['tag'] ?? _l10n.vaultTagPersonal}';
     bool isAccount = old != null && old['isSecretAccount'] == true;
     int? expiry;
     final oldExp = old?['expiresAtMs'] as int?;
@@ -1076,7 +1094,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                 TextField(
                   controller: body,
                   maxLines: 3,
-                  decoration: InputDecoration(labelText: _l10n.vaultContentLabel),
+                  decoration:
+                      InputDecoration(labelText: _l10n.vaultContentLabel),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -1109,7 +1128,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                   const SizedBox(height: 8),
                   TextField(
                     controller: pass,
-                    decoration: InputDecoration(labelText: _l10n.vaultPasswordLabel),
+                    decoration:
+                        InputDecoration(labelText: _l10n.vaultPasswordLabel),
                   ),
                 ],
                 const SizedBox(height: 8),
@@ -1167,8 +1187,9 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                       }
                       if (ctx.mounted) Navigator.pop(ctx);
                     },
-                    child:
-                        Text(old == null ? _l10n.vaultSaveNew : _l10n.vaultSaveEdits),
+                    child: Text(old == null
+                        ? _l10n.vaultSaveNew
+                        : _l10n.vaultSaveEdits),
                   ),
                 ),
               ],
@@ -1189,8 +1210,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
         child: FoxEmptyState(
           mood: FoxMood.studying,
           title: _l10n.vaultCapsuleTitle,
-          subtitle:
-              _l10n.vaultCapsuleSubtitle,
+          subtitle: _l10n.vaultCapsuleSubtitle,
         ),
       );
     }
@@ -1257,7 +1277,7 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
                 tooltip: _l10n.vaultDeleteCapsule,
                 icon: const Icon(
                   Icons.delete_outline_rounded,
-                  color: Colors.redAccent,
+                  color: MoreSunny.ember,
                 ),
                 onPressed: () async {
                   if (!open) {
@@ -1305,7 +1325,8 @@ class _SecureNotesVaultScreenState extends State<SecureNotesVaultScreen>
               TextField(
                 controller: msg,
                 maxLines: 4,
-                decoration: InputDecoration(labelText: _l10n.vaultMessageToSelf),
+                decoration:
+                    InputDecoration(labelText: _l10n.vaultMessageToSelf),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(

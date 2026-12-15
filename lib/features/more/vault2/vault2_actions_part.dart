@@ -343,7 +343,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
             child: Text(l10n.commonCancel),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(foregroundColor: MoreSunny.ember),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.commonDelete),
           ),
@@ -388,7 +388,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
             ListTile(
               leading: const Icon(
                 Icons.delete_outline_rounded,
-                color: Colors.redAccent,
+                color: MoreSunny.ember,
               ),
               title: Text(l10n.commonDelete),
               onTap: () => Navigator.pop(ctx, 'delete'),
