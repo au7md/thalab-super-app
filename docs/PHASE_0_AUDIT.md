@@ -12,7 +12,7 @@
 - هناك ثيم فاتح/داكن وAccent قابل للاختيار في `lib/core/theme.dart`.
 - توجد Design Tokens عامة في `lib/core/design_tokens.dart`.
 - توجد طبقة تصميم «نهاري مشمس» في `lib/core/design/sunny/` مع مكونات مستقلة واختبارات.
-- شاشة البداية تستخدم `FoxMascot`، والذي يقرأ `assets/images/app_logo.png` أو `assets/images/fox_head.png`.
+- شاشة البداية تستخدم `FoxMascot`، والذي يقرأ `assets/images/fox_icon.png`.
 - خلفية عامة موجودة في `lib/core/thalab_background.dart`.
 - شريط التنقل الحالي يدعم الأقسام الأربعة ومؤشرًا متحركًا.
 - CI يشغّل التحليل والاختبارات وبناء Android Debug APK، لكنه لا يرفع APK كـArtifact في workflow الأساسي.

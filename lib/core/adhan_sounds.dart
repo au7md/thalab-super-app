@@ -8,93 +8,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
 
-/// صوت أذان مدمج مرخّص: المعرّف = اسم الملف في
-/// `assets/audio/adhan/<id>.mp3` (يُنسخ عند البناء إلى `res/raw`)،
-/// ومعه الحجم والبصمة وبيانات النسب التي تُغذّي شاشة التراخيص و
-/// NOTICE.md من مصدر واحد حتى لا يفترق الكود عن التوثيق.
-class AdhanSound {
-  final String id;
-  final int bytes;
-  final String sha256;
-
-  /// أذان فجر فقط (فيه «الصلاة خير من النوم»): لا يُعرض ولا يُشغَّل
-  /// لغير الفجر.
-  final bool fajrOnly;
-
-  /// صاحب التسجيل/المؤلف كما في صفحة المصدر.
-  final String author;
-
-  /// اسم الرخصة كما تحقّق منها في صفحة المصدر بتاريخ الحصول.
-  final String license;
-  final String licenseUrl;
-
-  /// صفحة مصدر الملف (ويكيميديا كومنز أو Freesound).
-  final String sourceUrl;
-
-  /// هل استُخرج الصوت من ملف فيديو (مالمو) فوق التحويل المعتاد؟
-  /// نص التعديلات نفسه موطّن في ARB ويُعرض في النسب (شرط بيانها
-  /// في CC BY، وتُذكر في CC0 صدقًا أيضًا).
-  final bool extractedFromVideo;
-
-  const AdhanSound(
-    this.id,
-    this.bytes,
-    this.sha256, {
-    this.fajrOnly = false,
-    required this.author,
-    required this.license,
-    required this.licenseUrl,
-    required this.sourceUrl,
-    this.extractedFromVideo = false,
-  });
-
-  /// اسم الصوت/المؤذن بلغة الواجهة (مفاتيح adhanSound*Name في ARB).
-  String nameFor(AppLocalizations l10n) => switch (id) {
-        'aaqib_azeez' => l10n.adhanSoundAaqibAzeezName,
-        'beautiful_adhan' => l10n.adhanSoundBeautifulName,
-        'prophet_mosque' => l10n.adhanSoundProphetMosqueName,
-        'malmo_fajr' => l10n.adhanSoundMalmoFajrName,
-        'makkah_haram' => l10n.adhanSoundMakkahHaramName,
-        'galata_istanbul' => l10n.adhanSoundGalataName,
-        'ternate_indonesia' => l10n.adhanSoundTernateName,
-        _ => id,
-      };
-
-  /// وصف قصير بلغة الواجهة (مفاتيح adhanSound*Note في ARB).
-  String noteFor(AppLocalizations l10n) => switch (id) {
-        'aaqib_azeez' => l10n.adhanSoundAaqibAzeezNote,
-        'beautiful_adhan' => l10n.adhanSoundBeautifulNote,
-        'prophet_mosque' => l10n.adhanSoundProphetMosqueNote,
-        'malmo_fajr' => l10n.adhanSoundMalmoFajrNote,
-        'makkah_haram' => l10n.adhanSoundMakkahHaramNote,
-        'galata_istanbul' => l10n.adhanSoundGalataNote,
-        'ternate_indonesia' => l10n.adhanSoundTernateNote,
-        _ => '',
-      };
-
-  /// نص النسب الكامل لشاشة التراخيص، مولّد من بيانات الكتالوج نفسها.
-  String attributionText(AppLocalizations l10n) =>
-      '${l10n.licensesAdhanAuthorLabel}: $author\n'
-      '${l10n.licensesAdhanLicenseLabel}: $license\n$licenseUrl\n'
-      '${l10n.licensesAdhanSourceLabel}: $sourceUrl\n'
-      '${l10n.licensesAdhanChangesLabel}: '
-      '${extractedFromVideo ? l10n.licensesAdhanChangesExtracted : l10n.licensesAdhanChangesConverted}';
-}
-
-/// أصوات الأذان المدمجة: سبعة تسجيلات مرخّصة موثقة (CC0 وCC BY 3.0
-/// وCC BY 4.0 من ويكيميديا كومنز وFreesound، حُصل عليها وتُحقّق من
-/// رخصتها في 2026-12-14 —
-/// التفاصيل والبصمات الأصلية في NOTICE.md)، كلها داخل التطبيق وتعمل
-/// بلا شبكة وبلا تنزيل، ولا يمكن حذف أيٍّ منها.
+/// أصوات الأذان المتاحة: «تنبيه النظام الافتراضي» وصوت يستورده
+/// المستخدم بنفسه فقط — لا تسجيلات مدمجة في التطبيق.
 ///
-/// التسجيلات العشرة السابقة (من مواقع إسلامية مثل IslamWeb، رخصة
-/// إعادة توزيعها غير موثقة) أُزيلت من الحزمة ومن مجلد التنزيل بقرار
-/// أحمد في 2026-12-14؛ اختيار قديم محفوظ يُهاجَر للافتراضي المرخّص
-/// مع إشعار مرة واحدة ([migrateLegacySelections])، وملفاتها المنزَّلة
-/// على الجهاز تُحذف، ولا يُمسّ صوت استورده المستخدم أبدًا.
+/// أي اختيار محفوظ من إصدار سابق لا يطابق الافتراضي ولا صوتًا
+/// مستوردًا (`user_*`) يُهاجَر للافتراضي عند أول جدولة/فتح لمركز
+/// الإشعارات مع إشعار مرة واحدة ([migrateRemovedSelections])،
+/// وملفات التسجيلات الأقدم المنزَّلة على الجهاز تُحذف
+/// ([deleteLegacyFiles]). الصوت المستورد لا يُمسّ أبدًا: لا اختيار
+/// ولا ملف ولا بيانات وصفية.
 class AdhanSounds {
-  /// الصوت الافتراضي — عاقب عزيز (CC0)، أذان عام مكتمل الألفاظ.
-  static const String bundledId = 'aaqib_azeez';
+  /// اختيار «تنبيه النظام الافتراضي» — نغمة إشعار النظام القياسية.
+  static const String defaultId = 'default';
 
   /// مفاتيح اختيار المؤذن لكل صلاة في SharedPreferences.
   static const List<String> prayerKeys = [
@@ -105,8 +30,8 @@ class AdhanSounds {
     'isha',
   ];
 
-  /// معرّفات التسجيلات العشرة المزالة (IslamWeb وغيرها، بلا رخصة
-  /// إعادة توزيع موثقة). تبقى هنا للهجرة فقط، لا للتشغيل أبدًا.
+  /// معرّفات تسجيلات قديمة منزَّلة على الجهاز في إصدارات سابقة.
+  /// تبقى هنا لحذف ملفاتها فقط، لا للتشغيل أبدًا.
   static const Set<String> legacyIds = {
     'haram',
     'nour_maghribi',
@@ -122,116 +47,25 @@ class AdhanSounds {
 
   /// علم إشعار الهجرة: يُضبط عند هجرة اختيار قديم ويُمسح بعد عرض
   /// الإشعار مرة واحدة في مركز الإشعارات.
-  static const String migrationNoticeKey = 'adhan_licensed_migration_notice_v1';
+  static const String migrationNoticeKey = 'adhan_removed_migration_notice_v2';
 
   /// للاختبارات فقط: مجلد بديل بدل مجلد دعم التطبيق.
   static Directory? testDirOverride;
 
-  static const String _cc0Url =
-      'https://creativecommons.org/publicdomain/zero/1.0/';
-  static const String _ccBy3Url =
-      'https://creativecommons.org/licenses/by/3.0/';
-  static const String _ccBy4Url =
-      'https://creativecommons.org/licenses/by/4.0/';
-
-  static const List<AdhanSound> all = [
-    AdhanSound(
-      'aaqib_azeez',
-      1017449,
-      'f50414b72d7a099031a87cc02470c591dd9cffb318f9a70d5c3276b99f8b755d',
-      author: 'Aaqib Azeez (uploaded by Atcovi)',
-      license: 'CC0 1.0 Universal Public Domain Dedication',
-      licenseUrl: _cc0Url,
-      sourceUrl:
-          'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',
-    ),
-    AdhanSound(
-      'beautiful_adhan',
-      1843071,
-      '7225ca9e238a028bc73c513955d5d76c0417be42daf50ef113768c34b222d81d',
-      author: 'Adam-synagda',
-      license: 'CC0 1.0 Universal Public Domain Dedication',
-      licenseUrl: _cc0Url,
-      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg',
-    ),
-    AdhanSound(
-      'prophet_mosque',
-      2230890,
-      '01c5f0c8157a9fcccdce72ac65b31c6b9a1869580a0ace9384144260563c0a1c',
-      author: 'ejaz215',
-      license: 'Creative Commons Attribution 3.0 (CC BY 3.0)',
-      licenseUrl: _ccBy3Url,
-      sourceUrl:
-          'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg',
-    ),
-    AdhanSound(
-      'malmo_fajr',
-      2971652,
-      '45b6fa7061c5e8b961ff3eeaa57dc70fa35ff540c28fa5059fbcd8772a9e2ff9',
-      fajrOnly: true,
-      author: 'Islamic Center Malmö (muezzin: Besim Azemi)',
-      license: 'Creative Commons Attribution 3.0 (CC BY 3.0)',
-      licenseUrl: _ccBy3Url,
-      sourceUrl:
-          'https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm',
-      extractedFromVideo: true,
-    ),
-    AdhanSound(
-      'makkah_haram',
-      2365798,
-      '8340d99084e556dd5c7f349e9f48fe7ecc7718a3c0675b036370812b3b5b6f8a',
-      author: 'Seyfula Islam',
-      license: 'Creative Commons Attribution 3.0 (CC BY 3.0)',
-      licenseUrl: _ccBy3Url,
-      sourceUrl:
-          'https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm',
-      extractedFromVideo: true,
-    ),
-    AdhanSound(
-      'galata_istanbul',
-      3078627,
-      '76b02c8767048b245587b561860ad7649320aafb0eb959e2a92c6df404951911',
-      // تسجيل ليلي رمضاني (~3 فجرًا): للفجر فقط احتياطًا حتى
-      // يُسمع كاملًا على جهاز ويُحسم وجود «الصلاة خير من النوم».
-      fajrOnly: true,
-      author: 'RTB45 (Freesound)',
-      license: 'Creative Commons Attribution 4.0 (CC BY 4.0)',
-      licenseUrl: _ccBy4Url,
-      sourceUrl: 'https://freesound.org/people/RTB45/sounds/705292/',
-    ),
-    AdhanSound(
-      'ternate_indonesia',
-      4136900,
-      '803fd2709e9479800efd0fe6c520e6831c572d0c75febdd9607bd7fb8c2f9091',
-      author: 'RTB45 (Freesound)',
-      license: 'Creative Commons Attribution 4.0 (CC BY 4.0)',
-      licenseUrl: _ccBy4Url,
-      sourceUrl: 'https://freesound.org/people/RTB45/sounds/255761/',
-    ),
-  ];
-
-  static AdhanSound? byId(String id) {
-    for (final s in all) {
-      if (s.id == id) return s;
-    }
-    return null;
-  }
-
   /// الاسم بلغة الواجهة الحالية؛ [l10n] صريح من الشاشات، وبدونه
   /// لغة التطبيق المحفوظة (خدمة الإشعارات بلا BuildContext).
+  /// الصوت المستورد باسمه الذي اختاره المستخدم (من ذاكرة
+  /// UserAdhanSounds بعد load)؛ قبل التحميل يرجع المعرّف كما هو.
   static String nameOf(String id, [AppLocalizations? l10n]) {
-    // صوت مستورد: الاسم اللي اختاره المستخدم نفسه (من ذاكرة
-    // UserAdhanSounds بعد load)؛ قبل التحميل يرجع المعرّف كما هو.
     final user = UserAdhanSounds.cachedById(id);
     if (user != null) return user.name;
-    return byId(id)?.nameFor(l10n ??
-            lookupAppLocalizations(LocaleController.instance.locale.value)) ??
-        id;
+    if (id == defaultId) {
+      return (l10n ??
+              lookupAppLocalizations(LocaleController.instance.locale.value))
+          .notifMuezzinDefaultName;
+    }
+    return id;
   }
-
-  /// كل أصوات الكتالوج مدمجة في التطبيق (res/raw): متاحة دايماً
-  /// ومينفعش تتحذف، ولا تنزيل لها من الشبكة أصلًا.
-  static bool isBundled(String id) => byId(id) != null;
 
   static Future<Directory> _dir() async {
     final override = testDirOverride;
@@ -240,20 +74,11 @@ class AdhanSounds {
     return Directory('${base.path}/adhan');
   }
 
-  /// مسار الملف المحلي (للمدمج: null لأن النظام بيقرأه من res/raw).
-  static Future<String?> localPath(String id) async {
-    if (isBundled(id)) return null;
-    if (UserAdhanSounds.isUserId(id)) {
-      return UserAdhanSounds.pathIfExists(id);
-    }
-    return null;
-  }
-
-  /// هل الصوت متاح للتشغيل على هذا الجهاز الآن؟ المدمج دايماً،
+  /// هل الصوت متاح للتشغيل على هذا الجهاز الآن؟ الافتراضي دايمًا،
   /// والمستورد فقط لو بياناته وملفه موجودان فعلًا؛ أي معرّف آخر
-  /// (قديم مزال أو مجهول) غير متاح ويرجع للافتراضي.
-  static Future<bool> isDownloaded(String id) async {
-    if (isBundled(id)) return true;
+  /// (اختيار قديم مزال أو مجهول) غير متاح ويرجع للافتراضي.
+  static Future<bool> isAvailable(String id) async {
+    if (id == defaultId) return true;
     if (UserAdhanSounds.isUserId(id)) {
       await UserAdhanSounds.load();
       return UserAdhanSounds.cachedById(id) != null &&
@@ -262,10 +87,10 @@ class AdhanSounds {
     return false;
   }
 
-  /// كل الأصوات المتاحة على الجهاز: المدمجة السبعة + المستوردة
+  /// كل الأصوات المتاحة على الجهاز: الافتراضي + المستوردة
   /// الموجودة ملفاتها فعلًا.
-  static Future<Set<String>> downloaded() async {
-    final out = <String>{for (final s in all) s.id};
+  static Future<Set<String>> available() async {
+    final out = <String>{defaultId};
     for (final u in await UserAdhanSounds.load()) {
       if (await UserAdhanSounds.pathIfExists(u.id) != null) out.add(u.id);
     }
@@ -273,33 +98,28 @@ class AdhanSounds {
   }
 
   /// المعرّف اللي هيتشغّل فعلاً: المطلوب لو متاح، وإلا الافتراضي.
+  /// لا يرمي أبدًا على معرّف قديم أو مجهول.
   static Future<String> resolvedId(String id) async {
-    if (await isDownloaded(id)) return id;
-    return bundledId;
+    if (await isAvailable(id)) return id;
+    return defaultId;
   }
 
-  /// مثل [resolvedId] مع حارس الفجر: صوت فجر فقط لا يُشغَّل لغير
-  /// الفجر (اختيار وصل من نسخة احتياطية قديمة مثلًا) فيرجع
-  /// للافتراضي العام بدل تشغيل «الصلاة خير من النوم» ظهرًا.
-  static Future<String> resolvedForPrayer(String id, String prayerKey) async {
-    final s = byId(id);
-    if (s != null && s.fajrOnly && prayerKey != 'fajr') return bundledId;
-    return resolvedId(id);
-  }
-
-  /// هجرة اختيارات المؤذن القديمة: أي صلاة اختيارها المحفوظ من
-  /// التسجيلات العشرة المزالة يتحوّل للافتراضي المرخّص، وملفاتها
-  /// المنزَّلة على الجهاز تُحذف، ويُضبط علم إشعار مرة واحدة يشرح
-  /// السبب (حقوق). اختيار «تنبيه النظام» والأصوات المرخّصة
-  /// والمستوردة من المستخدم لا تُمسّ أبدًا. يرجع عدد الصلوات
-  /// المهاجَرة؛ آمن للتكرار (ثاني مرة صفر بلا إشعار جديد).
-  static Future<int> migrateLegacySelections() async {
+  /// هجرة اختيارات المؤذن القديمة: أي صلاة اختيارها المحفوظ ليس
+  /// الافتراضي ولا صوتًا مستوردًا يتحوّل لتنبيه النظام الافتراضي،
+  /// ويُضبط علم إشعار مرة واحدة يشرح السبب. اختيار «تنبيه النظام»
+  /// والأصوات المستوردة من المستخدم لا تُمسّ أبدًا — حتى لو غاب
+  /// ملف المستورد مؤقتًا، فالتشغيل وحده يرجع للافتراضي
+  /// ([resolvedId]) بلا مسح للاختيار. يرجع عدد الصلوات المهاجَرة؛
+  /// آمن للتكرار (ثاني مرة صفر بلا إشعار جديد).
+  static Future<int> migrateRemovedSelections() async {
     final prefs = await SharedPreferences.getInstance();
     var migrated = 0;
     for (final key in prayerKeys) {
       final selected = prefs.getString('prayer_muezzin_$key');
-      if (selected != null && legacyIds.contains(selected)) {
-        await prefs.setString('prayer_muezzin_$key', bundledId);
+      if (selected != null &&
+          selected != defaultId &&
+          !UserAdhanSounds.isUserId(selected)) {
+        await prefs.setString('prayer_muezzin_$key', defaultId);
         migrated++;
       }
     }
@@ -309,7 +129,7 @@ class AdhanSounds {
     return migrated;
   }
 
-  /// حذف ملفات التسجيلات المزالة المنزَّلة سابقًا على هذا الجهاز
+  /// حذف ملفات التسجيلات القديمة المنزَّلة سابقًا على هذا الجهاز
   /// (حقوق ومساحة)، حتى لو لم يكن أيٌّ منها مختارًا الآن. ملفات
   /// المستخدم المستوردة (user_*) لا تُمسّ. منفصلة عن هجرة
   /// الاختيار حتى لا يعلّق IO القرص تحميل الواجهة؛ تُستدعى معها
@@ -327,13 +147,12 @@ class AdhanSounds {
       }
     } catch (_) {
       // فشل الحذف لا يكسر الهجرة ولا الجدولة؛ الملفات اليتيمة لا
-      // تُعرض ولا تُشغَّل لأن معرّفاتها خارج الكتالوج أصلًا.
+      // تُعرض ولا تُشغَّل لأن معرّفاتها خارج الاختيارات أصلًا.
     }
   }
 
-  /// حجم أصوات الأذان على الجهاز (بايت): المستوردة من المستخدم
-  /// فقط، فالمدمجة داخل التطبيق ولا تُحسب من مساحة الجهاز.
-  static Future<int> downloadedBytes() => UserAdhanSounds.totalBytes();
+  /// حجم أصوات الأذان على الجهاز (بايت): المستوردة من المستخدم فقط.
+  static Future<int> importedBytes() => UserAdhanSounds.totalBytes();
 }
 
 /// سبب رفض استيراد صوت أذان من المستخدم؛ الواجهة تترجمه من ARB.
@@ -358,8 +177,8 @@ class UserAdhanException implements Exception {
 /// صوت أذان استورده المستخدم بنفسه من جهازه.
 ///
 /// الملف يُنسخ إلى مجلد أصوات الأذان نفسه (`adhan/`) بمعرّف
-/// `user_...` وامتداده الحقيقي، فيجده النظام الأصلي بجانب الأصوات
-/// المنزَّلة ويشغّله للأذان والمعاينة بنفس المسار. البيانات الوصفية
+/// `user_...` وامتداده الحقيقي، فيجده النظام الأصلي ويشغّله
+/// للأذان والمعاينة بنفس المسار. البيانات الوصفية
 /// (الاسم والحجم) في SharedPreferences تحت [UserAdhanSounds.prefsKey].
 class UserAdhanSound {
   final String id;
@@ -415,7 +234,8 @@ class UserAdhanSound {
 /// وبياناتها الوصفية **لا تدخل النسخة الاحتياطية أبدًا** — المفتاح
 /// مستبعد في backup_prefs.dart، والملفات نفسها خارج ما تصدّره
 /// النسخة أصلًا. اختيار صوت مستورد لصلاة قد يبقى في النسخة كمعرّف
-/// فقط؛ على جهاز بلا الملف يرجع الأذان للمدمج (AdhanSounds.resolvedId)
+/// فقط؛ على جهاز بلا الملف يرجع الأذان لتنبيه النظام الافتراضي
+/// (AdhanSounds.resolvedId)
 /// حتى يستورد المستخدم الصوت من جديد. وحقوق الصوت المستورد مسؤولية
 /// المستخدم وحده (انظر NOTICE.md وشاشة التراخيص).
 class UserAdhanSounds {
@@ -679,7 +499,7 @@ class UserAdhanSounds {
   }
 
   /// حذف صوت مستورد: الملف والبيانات معًا. اختيار صلاة يشير إليه
-  /// يرجع للمدمج عند الجدولة حتى يختار المستخدم غيره.
+  /// يرجع لتنبيه النظام الافتراضي عند الجدولة حتى يختار غيره.
   static Future<void> delete(String id) async {
     await load(force: true);
     final s = cachedById(id);

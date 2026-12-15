@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../core/design_tokens.dart';
+import '../../core/design/thalab_design.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
@@ -27,7 +27,6 @@ import 'music_stats_view.dart';
 import 'practice_transcript_screens.dart';
 import 'ringtone_maker_screen.dart';
 import 'voice_recorder_screen.dart';
-import 'music_sunny.dart';
 
 // نصدّر هذه الأنواع لأن ملفات أخرى (المزيد/المعرض) كانت تستوردها من هنا.
 export 'audio_trimmer_screen.dart' show AudioTrimmerStudioScreen;

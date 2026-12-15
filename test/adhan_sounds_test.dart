@@ -20,78 +20,41 @@ void main() {
     if (await tmp.exists()) await tmp.delete(recursive: true);
   });
 
-  test('الكتالوج سبعة مرخّصة مدمجة ببصمة وحجم ونسب كامل', () {
-    expect(AdhanSounds.all.length, 7);
-    final ids = <String>{};
-    for (final s in AdhanSounds.all) {
-      expect(ids.add(s.id), isTrue, reason: 'معرّف مكرر: ${s.id}');
-      expect(RegExp(r'^[0-9a-f]{64}$').hasMatch(s.sha256), isTrue,
-          reason: s.id);
-      expect(s.bytes, greaterThan(0), reason: s.id);
-      expect(s.author.trim(), isNotEmpty, reason: s.id);
-      expect(s.license, contains('CC'), reason: s.id);
-      expect(s.licenseUrl, startsWith('https://creativecommons.org/'),
-          reason: s.id);
-      expect(
-          s.sourceUrl.startsWith('https://commons.wikimedia.org/') ||
-              s.sourceUrl.startsWith('https://freesound.org/'),
-          isTrue,
-          reason: s.id);
-      expect(AdhanSounds.nameOf(s.id).trim(), isNotEmpty);
-      // الملف المدمج على القرص بحجمه المعلن فعلًا.
-      final f = File('assets/audio/adhan/${s.id}.mp3');
-      expect(f.existsSync(), isTrue, reason: s.id);
-      expect(f.lengthSync(), s.bytes, reason: s.id);
-    }
-    // لا معرّف قديم مزال في الكتالوج أبدًا.
-    for (final legacy in AdhanSounds.legacyIds) {
-      expect(AdhanSounds.byId(legacy), isNull, reason: legacy);
-    }
-  });
-
-  test('كل المدمجة متاحة دايماً وبلا مسار محلي (res/raw)', () async {
-    expect(AdhanSounds.bundledId, 'aaqib_azeez');
-    for (final s in AdhanSounds.all) {
-      expect(AdhanSounds.isBundled(s.id), isTrue, reason: s.id);
-      expect(await AdhanSounds.isDownloaded(s.id), isTrue, reason: s.id);
-      expect(await AdhanSounds.localPath(s.id), isNull, reason: s.id);
-      expect(await AdhanSounds.resolvedId(s.id), s.id, reason: s.id);
-    }
-    expect(await AdhanSounds.downloaded(),
-        containsAll(AdhanSounds.all.map((s) => s.id)));
+  test('لا تسجيلات مدمجة: الافتراضي تنبيه النظام فقط', () async {
+    expect(AdhanSounds.defaultId, 'default');
+    expect(await AdhanSounds.isAvailable(AdhanSounds.defaultId), isTrue);
+    expect(await AdhanSounds.resolvedId(AdhanSounds.defaultId),
+        AdhanSounds.defaultId);
+    expect(await AdhanSounds.available(), {AdhanSounds.defaultId});
     // مساحة الجهاز: المستورد فقط، فبلا مستورد صفر.
-    expect(await AdhanSounds.downloadedBytes(), 0);
-  });
-
-  test('أذان فجر مالمو للفجر فقط ولا يُشغَّل لغيره', () async {
-    final malmo = AdhanSounds.byId('malmo_fajr')!;
-    expect(malmo.fajrOnly, isTrue);
-    expect(await AdhanSounds.resolvedForPrayer('malmo_fajr', 'fajr'),
-        'malmo_fajr');
-    for (final key in ['dhuhr', 'asr', 'maghrib', 'isha']) {
-      expect(await AdhanSounds.resolvedForPrayer('malmo_fajr', key),
-          AdhanSounds.bundledId,
-          reason: key);
-    }
-    // العامة تعمل لكل الصلوات.
-    expect(await AdhanSounds.resolvedForPrayer('beautiful_adhan', 'isha'),
-        'beautiful_adhan');
+    expect(await AdhanSounds.importedBytes(), 0);
+    expect(AdhanSounds.nameOf(AdhanSounds.defaultId), 'تنبيه النظام الافتراضي');
+    // لا ملفات صوت محزومة في assets أصلًا.
+    expect(Directory('assets/audio').existsSync(), isFalse);
   });
 
   test('معرّف قديم أو مجهول يرجع للافتراضي بدون استثناء', () async {
-    expect(await AdhanSounds.resolvedId('haram'), AdhanSounds.bundledId);
-    expect(
-        await AdhanSounds.resolvedId('mishary_afasy'), AdhanSounds.bundledId);
-    expect(await AdhanSounds.resolvedId('nope'), AdhanSounds.bundledId);
-    expect(await AdhanSounds.isDownloaded('haram'), isFalse);
+    // معرّفات اختيارات محفوظة من إصدارات سابقة (مدمجة وأقدم منها).
+    for (final old in [
+      'old_bundled_1',
+      'old_bundled_2',
+      'haram',
+      'mishary_afasy',
+      'nope',
+      '',
+    ]) {
+      expect(await AdhanSounds.resolvedId(old), AdhanSounds.defaultId,
+          reason: old);
+      expect(await AdhanSounds.isAvailable(old), isFalse, reason: old);
+    }
     expect(AdhanSounds.nameOf('nope'), 'nope');
   });
 
   test('هجرة الاختيار القديم للافتراضي مع إشعار وحذف ملفاته فقط', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'prayer_muezzin_fajr': 'fajr_egypt',
+      'prayer_muezzin_fajr': 'old_bundled_1',
       'prayer_muezzin_dhuhr': 'mishary_afasy',
-      'prayer_muezzin_asr': 'beautiful_adhan',
+      'prayer_muezzin_asr': 'old_bundled_2',
       'prayer_muezzin_maghrib': 'default',
       'prayer_muezzin_isha': 'user_123_1',
     });
@@ -100,14 +63,14 @@ void main() {
     File('${tmp.path}/hamza_majali.part').writeAsBytesSync([1]);
     File('${tmp.path}/user_123_1.mp3').writeAsBytesSync([1, 2, 3, 4]);
 
-    final migrated = await AdhanSounds.migrateLegacySelections();
+    final migrated = await AdhanSounds.migrateRemovedSelections();
     await AdhanSounds.deleteLegacyFiles();
-    expect(migrated, 2);
+    expect(migrated, 3);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('prayer_muezzin_fajr'), AdhanSounds.bundledId);
-    expect(prefs.getString('prayer_muezzin_dhuhr'), AdhanSounds.bundledId);
-    // المرخّص والافتراضي والمستورد كما هي.
-    expect(prefs.getString('prayer_muezzin_asr'), 'beautiful_adhan');
+    expect(prefs.getString('prayer_muezzin_fajr'), AdhanSounds.defaultId);
+    expect(prefs.getString('prayer_muezzin_dhuhr'), AdhanSounds.defaultId);
+    expect(prefs.getString('prayer_muezzin_asr'), AdhanSounds.defaultId);
+    // الافتراضي والمستورد كما هي — المستورد لا يُمسّ أبدًا.
     expect(prefs.getString('prayer_muezzin_maghrib'), 'default');
     expect(prefs.getString('prayer_muezzin_isha'), 'user_123_1');
     expect(prefs.getBool(AdhanSounds.migrationNoticeKey), isTrue);
@@ -117,24 +80,20 @@ void main() {
 
     // تكرار الهجرة آمن: صفر، ولا إشعار جديد بعد مسحه.
     await prefs.setBool(AdhanSounds.migrationNoticeKey, false);
-    expect(await AdhanSounds.migrateLegacySelections(), 0);
+    expect(await AdhanSounds.migrateRemovedSelections(), 0);
     expect(prefs.getBool(AdhanSounds.migrationNoticeKey), isFalse);
+    expect(prefs.getString('prayer_muezzin_isha'), 'user_123_1');
   });
 
   test('بلا اختيار قديم لا هجرة ولا إشعار', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'prayer_muezzin_fajr': 'malmo_fajr',
+      'prayer_muezzin_fajr': 'default',
+      'prayer_muezzin_isha': 'user_9_1',
     });
-    expect(await AdhanSounds.migrateLegacySelections(), 0);
+    expect(await AdhanSounds.migrateRemovedSelections(), 0);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('prayer_muezzin_fajr'), 'malmo_fajr');
+    expect(prefs.getString('prayer_muezzin_fajr'), 'default');
+    expect(prefs.getString('prayer_muezzin_isha'), 'user_9_1');
     expect(prefs.getBool(AdhanSounds.migrationNoticeKey), isNull);
-  });
-
-  test('الأسماء المعروضة عربية ومختلفة والافتراضي عاقب عزيز', () {
-    final names = AdhanSounds.all.map((s) => AdhanSounds.nameOf(s.id)).toSet();
-    expect(names.length, AdhanSounds.all.length);
-    expect(AdhanSounds.nameOf(AdhanSounds.bundledId), contains('عاقب'));
-    expect(AdhanSounds.nameOf('malmo_fajr'), contains('فجر'));
   });
 }

@@ -13,7 +13,7 @@ import '../../l10n/app_localizations.dart';
 import '../more/vault2/vault2_picker.dart';
 import 'm3u_playlist.dart';
 import 'music_controller.dart';
-import 'music_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 /// واجهة تصدير/استيراد M3U لقوائم التشغيل. المنطق كله في
 /// m3u_playlist.dart؛ هنا الحوارات فقط، وبقاعدة ثابتة: كل نتيجة

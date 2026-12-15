@@ -15,7 +15,7 @@ import '../../../core/theme.dart';
 import '../../../core/screen_secure.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/app_info.dart';
-import '../../../core/design_tokens.dart';
+import '../../../core/design/thalab_design.dart';
 import '../../../core/fox_mascot.dart';
 import '../../../core/motion.dart';
 import '../../../core/prayer_settings.dart';

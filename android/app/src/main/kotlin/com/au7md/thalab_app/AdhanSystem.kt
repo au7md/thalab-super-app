@@ -33,16 +33,13 @@ import io.flutter.plugin.common.MethodChannel
 import org.json.JSONArray
 import org.json.JSONObject
 
-// الصوت المدمج الافتراضي — لازم يطابق AdhanSounds.bundledId في Dart.
-private const val BUNDLED_ADHAN = "aaqib_azeez"
-
 // اختيار «تنبيه النظام الافتراضي» — لازم يطابق kNativeDefaultSound في Dart.
 // نغمة إشعار قصيرة، لا الأذان الكامل.
 private const val DEFAULT_SOUND = "__default__"
 
 /**
- * امتدادات ملفات الأذان على الجهاز: المنزَّلة mp3 دائمًا، والمستوردة
- * من المستخدم بصيغتها الحقيقية (نفس قائمة UserAdhanSounds في Dart).
+ * امتدادات ملفات الأذان المستوردة من المستخدم بصيغتها الحقيقية
+ * (نفس قائمة UserAdhanSounds في Dart).
  */
 private val ADHAN_FILE_EXTENSIONS = listOf("mp3", "m4a", "aac", "ogg", "wav", "flac")
 
@@ -423,16 +420,12 @@ class AdhanService : Service() {
     }
 
     /**
-     * يحدد مصدر صوت الأذان بالترتيب:
+     * يحدد مصدر صوت الأذان:
      * 0) اختيار «تنبيه النظام الافتراضي» الصريح: نغمة إشعار قصيرة
-     * 1) ملف على الجهاز في filesDir/adhan/<id>.<ext>: منزَّل عند
-     *    الطلب (mp3) أو مستورد من المستخدم بصيغته الحقيقية
-     * 2) مورد مدمج في res/raw (الصوت الافتراضي المدمج، أو أي صوت قديم متبقٍ)
-     * 3) الصوت المدمج الافتراضي دايماً كضمان — الأذان مايغيبش أبداً
-     * بيرجع false لو مفيش أي مصدر، وساعتها بيتشغّل نغمة النظام.
-     *
-     * فشل أي مصدر (ملف تالف مثلًا) لا يقفز لنغمة النظام: يكمل للمدمج
-     * كما يَعِد التعليق — قبل كده كان return false المبكر يلغي الضمان.
+     * 1) ملف مستورد من المستخدم في filesDir/adhan/<id>.<ext>
+     * أي معرّف آخر (اختيار قديم من إصدار سابق، أو فارغ، أو ملف
+     * تالف/غائب) يرجع false فيشغّل [play] نغمة إشعار النظام —
+     * الأذان لا يغيب ولا ينهار أبدًا.
      */
     private fun setAdhanSource(mp: MediaPlayer, muezzin: String, attrs: AudioAttributes): Boolean {
         if (muezzin == DEFAULT_SOUND) {
@@ -445,7 +438,6 @@ class AdhanService : Service() {
             }
         }
         if (muezzin.isNotEmpty()) {
-            // منزَّل عند الطلب أو مستورد من المستخدم — نفس المجلد.
             val file = adhanFileOnDevice(filesDir, muezzin)
             if (file != null) {
                 try {
@@ -456,16 +448,6 @@ class AdhanService : Service() {
                     resetPlayer(mp, attrs)
                 }
             }
-            val resId = resources.getIdentifier(muezzin, "raw", packageName)
-            if (resId != 0) {
-                if (setRawSource(mp, resId)) return true
-                resetPlayer(mp, attrs)
-            }
-        }
-        val bundled = resources.getIdentifier(BUNDLED_ADHAN, "raw", packageName)
-        if (bundled != 0) {
-            Log.w(TAG, "adhan '" + muezzin + "' not available -> bundled " + BUNDLED_ADHAN)
-            return setRawSource(mp, bundled)
         }
         return false
     }
@@ -475,16 +457,6 @@ class AdhanService : Service() {
     private fun resetPlayer(mp: MediaPlayer, attrs: AudioAttributes) {
         try { mp.reset() } catch (_: Exception) {}
         try { mp.setAudioAttributes(attrs) } catch (_: Exception) {}
-    }
-
-    private fun setRawSource(mp: MediaPlayer, resId: Int): Boolean = try {
-        val afd = resources.openRawResourceFd(resId)
-        mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-        afd.close()
-        true
-    } catch (e: Exception) {
-        Log.w(TAG, "raw adhan unreadable: " + resId, e)
-        false
     }
 
     private fun requestFocus(attrs: AudioAttributes) {
@@ -668,16 +640,11 @@ object AdhanChannel {
         out["scheduledCount"] = entries.size
         out["nextAlarmMs"] = entries.minByOrNull { it.whenMs }?.whenMs ?: 0L
 
-        val raw = HashMap<String, Boolean>()
         val files = HashMap<String, Boolean>()
         muezzinIds.forEach {
-            raw[it] = ctx.resources.getIdentifier(it, "raw", ctx.packageName) != 0
             files[it] = adhanFileOnDevice(ctx.filesDir, it) != null
         }
-        out["rawFound"] = raw
         out["fileFound"] = files
-        out["bundledAdhan"] =
-            ctx.resources.getIdentifier(BUNDLED_ADHAN, "raw", ctx.packageName) != 0
 
         out["device"] = Build.MANUFACTURER + " " + Build.MODEL
         out["sdk"] = Build.VERSION.SDK_INT

@@ -20,7 +20,7 @@ import 'gallery_organize.dart';
 import 'gallery_private_album.dart';
 import 'media_thumb_cache.dart';
 import 'photo_stories.dart';
-import 'gallery_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 /// شاشة «قصصي» (G3): وصفات عرض شرائح محفوظة تُحلّ بالاسم على
 /// مكتبة الجهاز الحالي، وعرض داخل التطبيق بموسيقى من المكتبة.

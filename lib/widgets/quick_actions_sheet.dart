@@ -4,7 +4,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../core/design_tokens.dart';
+import '../core/design/thalab_design.dart';
 import '../core/fox_mascot.dart';
 import '../core/ui_kit.dart';
 

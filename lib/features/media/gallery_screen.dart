@@ -13,7 +13,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:photo_manager/photo_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
-import '../../core/design_tokens.dart';
+import '../../core/design/thalab_design.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/haptics.dart';
@@ -37,7 +37,6 @@ import 'media_file_info.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
-import 'gallery_sunny.dart';
 import 'photo_stories_screen.dart';
 
 // تقسيم مرحلة 4 دفعة 2: حالات فارغة/إذن + ألبومات عادية وذكية +

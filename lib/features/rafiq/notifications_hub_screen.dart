@@ -76,9 +76,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   String? _previewing;
   int _volumePct = 100;
 
-  /// الأصوات المتاحة على الجهاز: المدمجة المرخّصة كلها دايمًا،
-  /// زائد المستوردة الموجودة ملفاتها.
-  Set<String> _downloaded = {for (final s in AdhanSounds.all) s.id};
+  /// الأصوات المتاحة على الجهاز: الافتراضي دايمًا، زائد
+  /// المستوردة الموجودة ملفاتها.
+  Set<String> _available = {AdhanSounds.defaultId};
   bool _migrationNoticeShown = false;
 
   /// أصوات الأذان المستوردة من المستخدم وحجم كل الأصوات على الجهاز.
@@ -98,10 +98,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   void initState() {
     super.initState();
     // أصوات مستوردة معروفة من تحميل سابق تظهر فورًا بلا وميض،
-    // ثم _refreshDownloaded يتحقق من القرص ويحدّث.
+    // ثم _refreshAvailable يتحقق من القرص ويحدّث.
     _userSounds = UserAdhanSounds.cached;
-    _downloaded = {
-      for (final s in AdhanSounds.all) s.id,
+    _available = {
+      AdhanSounds.defaultId,
       ..._userSounds.map((u) => u.id),
     };
     WidgetsBinding.instance.addObserver(this);
@@ -140,7 +140,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   Future<void> _load() async {
     // هجرة اختيار قديم من التسجيلات المزالة قبل قراءته، وإشعار مرة
     // واحدة يشرح السبب إن حصلت هجرة فعلًا.
-    await AdhanSounds.migrateLegacySelections();
+    await AdhanSounds.migrateRemovedSelections();
     // حذف ملفات القديم المنزَّلة بلا انتظار: IO قرص لا يعلّق الشاشة.
     unawaited(AdhanSounds.deleteLegacyFiles());
     final prefs = await SharedPreferences.getInstance();
@@ -173,9 +173,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       for (final p in _prayers) {
         final k = p.key;
         _adhan[k] = prefs.getBool('prayer_notif_${k}_adhan') ?? true;
-        // الافتراضي الصوت المدمج: بيشتغل من غير إنترنت ومن غير تنزيل.
+        // الافتراضي تنبيه النظام القياسي.
         _muezzin[k] =
-            prefs.getString('prayer_muezzin_$k') ?? AdhanSounds.bundledId;
+            prefs.getString('prayer_muezzin_$k') ?? AdhanSounds.defaultId;
         _before[k] =
             prefs.getInt('prayer_notif_${k}_before') ?? (k == 'fajr' ? 15 : 10);
         _after[k] =
@@ -196,23 +196,20 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       _wM = prefs.getInt('notif_wird_min') ?? 0;
       _volumePct = prefs.getInt('adhan_volume_pct') ?? 100;
       _locName = prefs.getString('saved_loc_name');
-      _locIsDefault =
-          prefs.getDouble('saved_lat') == null &&
+      _locIsDefault = prefs.getDouble('saved_lat') == null &&
           prefs.getDouble('prayer_lat') == null;
     });
     _recalcTimes(prefs);
-    await _refreshDownloaded();
+    await _refreshAvailable();
   }
 
   void _recalcTimes(SharedPreferences prefs) {
     // نفس سلسلة البدائل في خدمة الجدولة، حتى لا تعرض الشاشة مواقيت
     // موقع بينما الأذان مجدول على موقع آخر.
-    final lat =
-        prefs.getDouble('saved_lat') ??
+    final lat = prefs.getDouble('saved_lat') ??
         prefs.getDouble('prayer_lat') ??
         30.0444;
-    final lng =
-        prefs.getDouble('saved_lng') ??
+    final lng = prefs.getDouble('saved_lng') ??
         prefs.getDouble('prayer_lng') ??
         31.2357;
     final params = prayerParamsFor(lat, lng);
@@ -259,13 +256,13 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   }
 
   String _prayerName(AppLocalizations l10n, String key) => switch (key) {
-    'fajr' => l10n.prayerFajr,
-    'dhuhr' => l10n.prayerDhuhr,
-    'asr' => l10n.prayerAsr,
-    'maghrib' => l10n.prayerMaghrib,
-    'isha' => l10n.prayerIsha,
-    _ => key,
-  };
+        'fajr' => l10n.prayerFajr,
+        'dhuhr' => l10n.prayerDhuhr,
+        'asr' => l10n.prayerAsr,
+        'maghrib' => l10n.prayerMaghrib,
+        'isha' => l10n.prayerIsha,
+        _ => key,
+      };
 
   String _nextAdhanLine(AppLocalizations l10n) {
     final times = _timesMap();
@@ -320,10 +317,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   int get _activePrayers => _prayers.where((p) => _adhan[p.key] == true).length;
 
   String _nameOf(String muezzinId) {
-    for (final m in [
-      ...RafiqNotificationsService.fajrMuezzins,
-      ...RafiqNotificationsService.generalMuezzins,
-    ]) {
+    for (final m in RafiqNotificationsService.muezzinOptions) {
       if (m.id == muezzinId) return m.nameFor(AppLocalizations.of(context));
     }
     return AdhanSounds.nameOf(muezzinId);
@@ -334,27 +328,24 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     return '$h12:${m.toString().padLeft(2, '0')} ${h < 12 ? l10n.notifAm : l10n.notifPm}';
   }
 
-  Future<void> _refreshDownloaded() async {
+  Future<void> _refreshAvailable() async {
     final user = await UserAdhanSounds.load(force: true);
-    final set = await AdhanSounds.downloaded();
-    final storage = await AdhanSounds.downloadedBytes();
+    final set = await AdhanSounds.available();
+    final storage = await AdhanSounds.importedBytes();
     if (mounted) {
       setState(() {
         _userSounds = user;
-        _downloaded = set;
+        _available = set;
         _soundsStorageBytes = storage;
       });
     }
   }
 
-  /// خيارات المؤذن لصلاة: المدمجة/المنزَّلة كما هي، وبجانبها أصوات
-  /// المستخدم المستوردة (للفجر وباقي الصلوات على حد سواء).
-  List<MuezzinOption> _muezzinOptions(AppLocalizations l10n, String key) {
-    final base = key == 'fajr'
-        ? RafiqNotificationsService.fajrMuezzins
-        : RafiqNotificationsService.generalMuezzins;
+  /// خيارات صوت الأذان لصلاة: الافتراضي، وبجانبه أصوات المستخدم
+  /// المستوردة (للفجر وباقي الصلوات على حد سواء).
+  List<MuezzinOption> _muezzinOptions(AppLocalizations l10n) {
     return [
-      ...base,
+      ...RafiqNotificationsService.muezzinOptions,
       for (final u in _userSounds)
         MuezzinOption(
           u.id,
@@ -386,15 +377,16 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       return switch (e.error) {
         UserAdhanError.unsupportedType => l10n.notifUserSoundErrUnsupported,
         UserAdhanError.tooLarge => l10n.notifUserSoundErrTooLarge(
-          '${UserAdhanSounds.maxBytes ~/ (1024 * 1024)}',
-        ),
+            '${UserAdhanSounds.maxBytes ~/ (1024 * 1024)}',
+          ),
         UserAdhanError.tooSmall => l10n.notifUserSoundErrTooSmall,
         UserAdhanError.tooMany => l10n.notifUserSoundErrTooMany(
-          '${UserAdhanSounds.maxCount}',
-        ),
+            '${UserAdhanSounds.maxCount}',
+          ),
         UserAdhanError.emptyName => l10n.notifUserSoundErrEmptyName,
         UserAdhanError.notFound ||
-        UserAdhanError.copyFailed => l10n.notifUserSoundErrFailed,
+        UserAdhanError.copyFailed =>
+          l10n.notifUserSoundErrFailed,
       };
     }
     return l10n.notifUserSoundErrFailed;
@@ -423,7 +415,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         mime: file.mime,
         fallbackName: l10n.notifUserSoundDefaultName,
       );
-      await _refreshDownloaded();
+      await _refreshAvailable();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.notifUserSoundImported(sound.name))),
@@ -471,7 +463,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     if (newName == null || !mounted) return;
     try {
       final renamed = await UserAdhanSounds.rename(sound.id, newName);
-      await _refreshDownloaded();
+      await _refreshAvailable();
       // الاسم الجديد لازم يوصل لنص إشعارات الأذان المجدولة.
       await RafiqNotificationsService.instance.resyncFromSavedLocation();
       if (!mounted) return;
@@ -510,77 +502,24 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       if (mounted) setState(() => _previewing = null);
     }
     await UserAdhanSounds.delete(sound.id);
-    // أي صلاة كانت تستخدمه ترجع للمدمج صراحة، لا اختيار معلّق.
+    // أي صلاة كانت تستخدمه ترجع للافتراضي صراحة، لا اختيار معلّق.
     final prefs = await SharedPreferences.getInstance();
     for (final prayer in _prayers) {
       if (_muezzin[prayer.key] == sound.id) {
-        _muezzin[prayer.key] = AdhanSounds.bundledId;
+        _muezzin[prayer.key] = AdhanSounds.defaultId;
         await prefs.setString(
           'prayer_muezzin_${prayer.key}',
-          AdhanSounds.bundledId,
+          AdhanSounds.defaultId,
         );
       }
     }
-    await _refreshDownloaded();
+    await _refreshAvailable();
     await RafiqNotificationsService.instance.resyncFromSavedLocation();
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(l10n.notifSoundDeleted(sound.name))));
-  }
-
-  /// بلاطة صوت مدمج مرخّص: داخل التطبيق دايمًا، بلا تنزيل ولا حذف،
-  /// ووصفه يقول رخصته/كونه فجرًا فقط إن كان كذلك.
-  Widget _soundTile(AppLocalizations l10n, AdhanSound s) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: const Color(0xFFB83A18).withValues(alpha: 0.18),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.verified_rounded,
-              size: 18,
-              color: const Color(0xFFB83A18),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  s.nameFor(l10n),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  '${s.noteFor(l10n)} • ${l10n.notifSoundBundledNote}',
-                  style: TextStyle(fontSize: 11, color: thalabMuted(context)),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 6),
-            child: Text(
-              l10n.notifSoundInApp,
-              style: const TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   Widget _soundsCard(AppLocalizations l10n) {
@@ -596,8 +535,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               color: thalabMuted(context),
             ),
           ),
-          const SizedBox(height: 6),
-          for (final s in AdhanSounds.all) _soundTile(l10n, s),
           const Divider(height: 24),
           Text(
             l10n.notifUserSoundsTitle,
@@ -723,8 +660,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     }
     // المعاينة لازم تسمع اللي هيشتغل فعلًا: اختيار غير متاح (مستورد
     // بلا ملف مثلًا) يعني الافتراضي، ونقول كده صراحة.
-    final available = muezzinId == 'default' || _downloaded.contains(muezzinId);
-    final playId = available ? muezzinId : AdhanSounds.bundledId;
+    final available = _available.contains(muezzinId);
+    final playId = available ? muezzinId : AdhanSounds.defaultId;
     final ok = await RafiqNotificationsService.instance.nativeAction(
       'playNow',
       {
@@ -963,8 +900,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final color = ok == null
         ? thalabMuted(context)
         : ok
-        ? const Color(0xFFB83A18)
-        : Theme.of(context).colorScheme.error;
+            ? const Color(0xFFB83A18)
+            : Theme.of(context).colorScheme.error;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -980,8 +917,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               ok == null
                   ? icon
                   : ok
-                  ? Icons.check_circle_rounded
-                  : Icons.error_outline_rounded,
+                      ? Icons.check_circle_rounded
+                      : Icons.error_outline_rounded,
               size: 18,
               color: color,
             ),
@@ -1037,8 +974,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final place = _locIsDefault
         ? l10n.notifLocationDefault
         : (_locName?.trim().isNotEmpty == true
-              ? _locName!
-              : l10n.notifLocationDefault);
+            ? _locName!
+            : l10n.notifLocationDefault);
     return _card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1110,9 +1047,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   ? l10n.notifExactOn
                   : l10n.notifExactOff,
               ok: diag['canExact'] == true,
-              actionLabel: diag['canExact'] == true
-                  ? null
-                  : l10n.notifExactButton,
+              actionLabel:
+                  diag['canExact'] == true ? null : l10n.notifExactButton,
               onAction: diag['canExact'] == true
                   ? null
                   : () async {
@@ -1137,8 +1073,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               onAction: diag['batteryIgnored'] == true
                   ? null
                   : () => RafiqNotificationsService.instance.nativeAction(
-                      'openBatterySettings',
-                    ),
+                        'openBatterySettings',
+                      ),
             ),
             if (diag['dnd'] == true)
               _statusRow(
@@ -1218,7 +1154,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final theme = Theme.of(context);
     final on = _adhan[p.key] == true && _master;
     final isNext = _nextPrayerKey() == p.key;
-    final muezzins = _muezzinOptions(l10n, p.key);
+    final muezzins = _muezzinOptions(l10n);
     final currentMuezzin = muezzins.any((m) => m.id == _muezzin[p.key])
         ? _muezzin[p.key]!
         : muezzins.first.id;
@@ -1310,8 +1246,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   _adhan[p.key] == true
                       ? l10n.notifAdhanOnHint
                       : remindersOn
-                      ? l10n.notifAdhanOffRemindersOn
-                      : l10n.notifAdhanOff,
+                          ? l10n.notifAdhanOffRemindersOn
+                          : l10n.notifAdhanOff,
                   style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
                 ),
                 const SizedBox(height: 6),
@@ -1376,7 +1312,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   /// شيت التخصيص: المؤذن + التنبيه قبل + الإقامة + معاينة، في مكان واحد بدل تمدد الكارت.
   Future<void> _openPrayerSheet(AppLocalizations l10n, _PrayerSpec p) async {
-    final muezzins = _muezzinOptions(l10n, p.key);
+    final muezzins = _muezzinOptions(l10n);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -1444,18 +1380,18 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       Row(
                         children: [
                           Icon(
-                            _downloaded.contains(currentMuezzin)
+                            _available.contains(currentMuezzin)
                                 ? Icons.check_circle_rounded
                                 : Icons.info_outline_rounded,
                             size: 16,
-                            color: _downloaded.contains(currentMuezzin)
+                            color: _available.contains(currentMuezzin)
                                 ? const Color(0xFFB83A18)
                                 : thalabMuted(context),
                           ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              _downloaded.contains(currentMuezzin)
+                              _available.contains(currentMuezzin)
                                   ? l10n.notifSoundReady
                                   : l10n.notifSoundNotDownloaded,
                               style: TextStyle(
@@ -1474,8 +1410,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                           child: DropdownButtonFormField<int>(
                             initialValue:
                                 _beforeOptions.contains(_before[p.key])
-                                ? _before[p.key]
-                                : 0,
+                                    ? _before[p.key]
+                                    : 0,
                             isExpanded: true,
                             decoration: InputDecoration(
                               labelText: l10n.notifBeforeLabel,

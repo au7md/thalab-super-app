@@ -11,7 +11,7 @@ import '../../../core/haptics.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
-import '../more_sunny.dart';
+import '../../../core/design/thalab_design.dart';
 
 // =========================================================================
 // متتبع العادات والمهام المتكامل (مربوط بـ ThalabHubService)

@@ -1,7 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:thalab_app/core/design_tokens.dart';
+import 'package:thalab_app/core/design/thalab_design.dart';
 import 'package:thalab_app/core/fox_mascot.dart';
 import 'package:thalab_app/core/ui_kit.dart';
 import 'package:thalab_app/widgets/floating_nav_bar.dart';

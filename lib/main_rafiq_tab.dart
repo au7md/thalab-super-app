@@ -646,11 +646,16 @@ class _RafiqTabState extends State<RafiqTab> {
         color: const Color(0xFF9A4A2F),
         onTap: () => _open(const AdhkarHubScreen(initialCategoryKey: 'hisn')),
       ),
+      // «التقويم» مدخل واحد: المناسبات العامة وتقويمي الشخصي داخله
+      // (Task C)؛ أقرب مناسبة شخصية تظهر في وصف البلاطة بدل بلاطة
+      // منفصلة، وبياناتها ومدخلها داخل التقويم كما هما.
       _RafiqGridTile(
         index: 5,
         title: l10n.rafiqHomeTileCalendar,
         value: '${todayH.hDay}',
-        subtitle: l10n.rafiqHomeHijriDate(todayH.hDay, monthName, todayH.hYear),
+        subtitle: _hijriPersonalNext.isEmpty
+            ? l10n.rafiqHomeHijriDate(todayH.hDay, monthName, todayH.hYear)
+            : _hijriPersonalNext,
         icon: Icons.calendar_month_rounded,
         color: const Color(0xFF78836A),
         onTap: () => _open(const HijriEventsScreen(initialTab: 0)),
@@ -687,21 +692,9 @@ class _RafiqTabState extends State<RafiqTab> {
         color: const Color(0xFF78836A),
         onTap: () => _open(const HifzScreen()),
       ),
-      // «تقويمي الهجري الشخصي» (R4): أقرب مناسبة شخصية باسمها.
-      _RafiqGridTile(
-        index: 8,
-        title: l10n.rafiqHomeTileHijriPersonal,
-        value: _hijriPersonalNext.isEmpty ? '—' : _hijriPersonalNext,
-        subtitle: _hijriPersonalNext.isEmpty
-            ? l10n.rafiqHomeHijriPersonalNone
-            : l10n.hijriPersonalTitle,
-        icon: Icons.event_rounded,
-        color: const Color(0xFF78836A),
-        onTap: () => _open(const HijriPersonalScreen()),
-      ),
       // «سجلّ صلاتي» (R1): عدّاد ما سجّله اليوم فعلًا من الخمس.
       _RafiqGridTile(
-        index: 9,
+        index: 8,
         title: l10n.rafiqHomeTilePrayerJournal,
         value: '$_prayerJournalToday/5',
         subtitle: _prayerJournalToday == 0
@@ -713,7 +706,7 @@ class _RafiqTabState extends State<RafiqTab> {
       ),
       // «رفيق السفر» (R3): المحطة النشطة لأول رحلة كما اختارها.
       _RafiqGridTile(
-        index: 10,
+        index: 9,
         title: l10n.rafiqHomeTileTravel,
         value: _travelNextStop.isEmpty ? '—' : _travelNextStop,
         subtitle: _travelNextStop.isEmpty
@@ -724,7 +717,7 @@ class _RafiqTabState extends State<RafiqTab> {
         onTap: () => _open(const TravelCompanionScreen()),
       ),
       _RafiqGridTile(
-        index: 11,
+        index: 10,
         title: l10n.rafiqTileTafsir,
         value: l10n.contentOfflineBadge,
         subtitle: l10n.rafiqTileTafsirSub,
@@ -733,7 +726,7 @@ class _RafiqTabState extends State<RafiqTab> {
         onTap: () => _open(const RafiqContentScreen(initialTab: 0)),
       ),
       _RafiqGridTile(
-        index: 12,
+        index: 11,
         title: l10n.rafiqTileReciters,
         value: l10n.contentStreamingBadge,
         subtitle: l10n.rafiqTileRecitersSub,
@@ -742,7 +735,7 @@ class _RafiqTabState extends State<RafiqTab> {
         onTap: () => _open(const RafiqContentScreen(initialTab: 1)),
       ),
       _RafiqGridTile(
-        index: 13,
+        index: 12,
         title: l10n.rafiqTileHadith,
         value: l10n.contentOfflineBadge,
         subtitle: l10n.rafiqTileHadithSub,

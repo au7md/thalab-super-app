@@ -4,7 +4,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../core/design_tokens.dart';
+import '../../core/design/thalab_design.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
@@ -12,7 +12,6 @@ import 'library_radio.dart';
 import 'listening_stats.dart';
 import 'music_models.dart';
 import 'music_stats_view.dart' show formatLastPlayed;
-import 'music_sunny.dart';
 
 /// عرض «محطة مكتبتي»: أوضاع صريحة بقواعدها مكتوبة، طابور مولّد
 /// يراه المستخدم قبل التشغيل، خلط صادق (نفس المقاطع بترتيب آخر)،

@@ -46,20 +46,14 @@ void main() {
     expect(textOf('صور صفحات المصحف'), contains('CC BY 4.0'));
     expect(textOf('صور صفحات المصحف'), contains('quran.ws'));
     expect(textOf('أصوات الأجواء'), contains('Pixabay'));
-    // الأذان مرخّص موثق: الرخص والمصدر وتاريخ التحقق معلنة،
-    // وإدخال نسب لكل تسجيل من بيانات الكتالوج نفسها.
-    expect(textOf('تسجيلات الأذان'), contains('مرخّصة وموثقة'));
-    expect(textOf('تسجيلات الأذان'), contains('CC0 1.0'));
-    expect(textOf('تسجيلات الأذان'), contains('CC BY 3.0'));
-    expect(textOf('تسجيلات الأذان'), contains('2026-12-14'));
+    // لا تسجيلات أذان مدمجة: الإدخال يقول ذلك صراحة، والمستورد
+    // مسؤولية المستخدم ولا يدخل النسخة الاحتياطية.
+    expect(textOf('تسجيلات الأذان'), contains('لا توجد تسجيلات أذان مدمجة'));
+    expect(textOf('تسجيلات الأذان'), contains('تنبيه النظام القياسي'));
     expect(textOf('تسجيلات الأذان'), contains('NOTICE'));
     expect(textOf('تسجيلات الأذان'), contains('مسؤوليتك وحدك'));
     expect(textOf('تسجيلات الأذان'), contains('لا يدخل النسخة الاحتياطية'));
-    expect(textOf('عاقب عزيز'), contains('Aaqib Azeez'));
-    expect(textOf('عاقب عزيز'), contains('commons.wikimedia.org'));
-    expect(textOf('أذان المسجد النبوي — المدينة'), contains('ejaz215'));
-    expect(textOf('أذان فجر عيد الفطر — بسيم عزيمي (مالمو)'),
-        contains('Islamic Center Malmö'));
+    expect(packages, isNot(contains('عاقب عزيز')));
     // أصوات الأجواء ما زالت غير موثقة بصدق ومرجعها NOTICE.
     expect(textOf('أصوات الأجواء'), contains('غير موثّقة'));
     expect(textOf('أصوات الأجواء'), contains('NOTICE'));

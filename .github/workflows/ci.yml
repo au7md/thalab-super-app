@@ -129,7 +129,5 @@ jobs:
           cache: true
       - name: Dependencies
         run: flutter pub get
-      - name: Copy adhan sounds into res/raw
-        run: bash tools/copy_adhan_sounds.sh
       - name: Build debug APK (Kotlin + resources compile gate)
         run: flutter build apk --debug

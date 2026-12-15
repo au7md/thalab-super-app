@@ -14,8 +14,8 @@ void main() {
     expect(ar.profileTitle, 'الملف الشخصي والهوية');
     expect(ar.licensesQuranTextTitle, 'نص القرآن الكريم');
     expect(ar.licensesQuranTextBody, contains('لا توثّق مصدر'));
-    expect(ar.licensesAdhanBody, contains('مرخّصة وموثقة'));
-    expect(ar.licensesAdhanBody, contains('CC BY 3.0'));
+    expect(ar.licensesAdhanBody, contains('لا توجد تسجيلات أذان مدمجة'));
+    expect(ar.licensesAdhanBody, contains('تنبيه النظام القياسي'));
     expect(ar.backupTitle, 'النسخ الاحتياطي');
     expect(ar.backupIncludes, contains('لا يشمل الخزنة'));
     expect(ar.backupRestoreBody('العادات: 3'),
@@ -28,8 +28,8 @@ void main() {
 
   test('الإنجليزية بلا عربية مع بقاء الإسناد الصادق', () {
     expect(en.licensesQuranTextBody, contains('does not document'));
-    expect(en.licensesAdhanBody, contains('licensed and documented'));
-    expect(en.licensesAdhanBody, contains('CC0 1.0'));
+    expect(en.licensesAdhanBody, contains('no built-in adhan recordings'));
+    expect(en.licensesAdhanBody, contains('standard system alert'));
     expect(en.licensesMushafImagesBody, contains('CC BY 4.0'));
     for (final text in [
       en.profileTitle,

@@ -371,7 +371,7 @@ class VerseCardArt extends StatelessWidget {
       children: [
         ClipOval(
           child: Image.asset(
-            'assets/images/fox_head.png',
+            'assets/images/fox_icon.png',
             width: framed ? 30 : 20,
             height: framed ? 30 : 20,
             fit: BoxFit.cover,

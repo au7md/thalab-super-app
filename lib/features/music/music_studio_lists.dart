@@ -118,8 +118,8 @@ extension _MusicStudioLists on _MusicStudioScreenState {
               child: Text(l.commonCancel)),
           FilledButton(
             style: FilledButton.styleFrom(
-                    backgroundColor: MusicSunny.ember,
-                    foregroundColor: MusicSunny.ivory),
+                backgroundColor: MusicSunny.ember,
+                foregroundColor: MusicSunny.ivory),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l.commonDelete),
           ),
@@ -168,17 +168,25 @@ extension _MusicStudioLists on _MusicStudioScreenState {
           color: MusicSunny.sageDeep,
           onTap: () => _refresh(() => _smart = 'added'),
         ),
+        // مكتبة الموسيقى: الإحصاء والمحطة والرف الطويل مجموعة واحدة.
+        _buildCornerSectionHeader(
+            Icons.library_music_rounded, l.musicLibraryTitle),
         _buildStatsEntry(),
         const SizedBox(height: 10),
         _buildRadioEntry(),
         const SizedBox(height: 10),
         _buildShelfEntry(),
-        const SizedBox(height: 10),
-        _buildRingtoneEntry(),
-        const SizedBox(height: 10),
+        const SizedBox(height: 16),
+        // استوديو الصوت: التدريب والتفريغ والقص وصانع النغمات.
+        _buildCornerSectionHeader(
+            Icons.mic_rounded, l.moreToolVoiceStudioTitle),
         _buildPracticeEntry(),
         const SizedBox(height: 10),
         _buildTranscriptEntry(),
+        const SizedBox(height: 10),
+        _buildTrimmerEntry(),
+        const SizedBox(height: 10),
+        _buildRingtoneEntry(),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -199,7 +207,8 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                         SnackBar(content: Text(l.musicPlaylistNameTaken)));
                   }
                 },
-                icon: Icon(Icons.add_rounded, color: MusicSunny.readable(context, MusicSunny.orange)),
+                icon: Icon(Icons.add_rounded,
+                    color: MusicSunny.readable(context, MusicSunny.orange)),
                 label: Text(l.musicPlaylistCreate,
                     style: TextStyle(
                         color: MusicSunny.readable(context, MusicSunny.orange),
@@ -290,7 +299,8 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                                 '${tracksCountLocalized(l, list.length)}${secs > 0 ? ' • ${fmtTotalLocalized(l, secs)}' : ''}'
                                 '${unavailable > 0 ? ' • ${l.musicPlaylistUnavailable(unavailable)}' : ''}',
                                 style: TextStyle(
-                                    fontSize: 12, color: MusicSunny.muted(context))),
+                                    fontSize: 12,
+                                    color: MusicSunny.muted(context))),
                           ],
                         ),
                       ),

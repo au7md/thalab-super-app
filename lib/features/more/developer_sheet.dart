@@ -14,7 +14,7 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'developer_link_policy.dart';
 import 'licenses_screen.dart';
-import 'more_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 const MethodChannel _urlChannel = MethodChannel(
   'com.au7md.thalab_app/audio_studio',

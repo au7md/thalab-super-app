@@ -12,7 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/design_tokens.dart';
+import '../../core/design/thalab_design.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/rafiq_notifications_service.dart';
@@ -25,7 +25,6 @@ import 'music_controller.dart';
 import 'music_models.dart';
 import 'practice_transcript_screens.dart';
 import 'recording_chapters.dart';
-import 'music_sunny.dart';
 
 class _Rec {
   final String id;

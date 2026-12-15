@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:thalab_app/core/design_tokens.dart';
+import 'package:thalab_app/core/design/thalab_design.dart';
 import 'package:thalab_app/core/theme.dart';
 
 void main() {

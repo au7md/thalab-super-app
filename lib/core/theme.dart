@@ -8,9 +8,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
-import 'design_tokens.dart';
+import 'design/thalab_design.dart';
 
-export 'design_tokens.dart' show ThalabGlass, ThalabTouch;
+export 'design/thalab_design.dart' show ThalabGlass, ThalabTouch;
 import 'page_transitions.dart';
 
 /// يضبط [color] حتى يجتاز [minRatio] فوق كل أسطح الثيم التي قد
@@ -60,10 +60,10 @@ Color thalabColorOnSurface(Color color, bool isDark, double minRatio) {
 /// [onAccent] محققًا AA فوق الطرفين معًا (يحرسه اختبار شريط التنقل).
 enum ThalabAccentPreset {
   foxOrange(
-    Color(0xFFF36B21),
-    Color(0xFFF18A3C),
-    Color(0xFF191714),
-    Color(0xFF191714),
+    ThalabPalette.orange,
+    ThalabPalette.peach,
+    ThalabPalette.ink,
+    ThalabPalette.ink,
   ),
   royalBlue(
     Color(0xFF2563EB),
@@ -92,12 +92,12 @@ enum ThalabAccentPreset {
 
   /// اسم اللون بلغة الواجهة (مفاتيح accent* في ARB).
   String labelFor(AppLocalizations l10n) => switch (this) {
-    ThalabAccentPreset.foxOrange => l10n.accentFoxOrange,
-    ThalabAccentPreset.royalBlue => l10n.accentRoyalBlue,
-    ThalabAccentPreset.emerald => l10n.accentEmerald,
-    ThalabAccentPreset.amethyst => l10n.accentAmethyst,
-    ThalabAccentPreset.crimson => l10n.accentCrimson,
-  };
+        ThalabAccentPreset.foxOrange => l10n.accentFoxOrange,
+        ThalabAccentPreset.royalBlue => l10n.accentRoyalBlue,
+        ThalabAccentPreset.emerald => l10n.accentEmerald,
+        ThalabAccentPreset.amethyst => l10n.accentAmethyst,
+        ThalabAccentPreset.crimson => l10n.accentCrimson,
+      };
   final Color primary;
   final Color secondary;
 
@@ -168,11 +168,13 @@ class ThemeController {
   Future<void> setTheme(ThemeMode newMode) async {
     mode.value = newMode;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('app_theme_mode', switch (newMode) {
-      ThemeMode.dark => 'dark',
-      ThemeMode.system => 'system',
-      ThemeMode.light => 'light',
-    });
+    await prefs.setString(
+        'app_theme_mode',
+        switch (newMode) {
+          ThemeMode.dark => 'dark',
+          ThemeMode.system => 'system',
+          ThemeMode.light => 'light',
+        });
   }
 
   Future<void> setAccent(ThalabAccentPreset preset) async {
@@ -214,8 +216,8 @@ class ThemeController {
 }
 
 class ThalabTheme {
-  static const Color creamBackground = Color(0xFFFFF7ED);
-  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color creamBackground = ThalabPalette.ivory;
+  static const Color cardSurface = ThalabPalette.cardLight;
 
   /// لون التمييز الحالي (يتبع الأكسنت الذي اختاره المستخدم في الإعدادات).
   static Color get foxOrange => ThemeController.instance.accent.value.primary;
@@ -230,18 +232,18 @@ class ThalabTheme {
   /// لون النص/الأيقونة فوق سطح بلون التمييز الثانوي [foxOrangeLight].
   static Color get onAccentSecondary =>
       ThemeController.instance.accent.value.onAccentSecondary;
-  static const Color darkSlate = Color(0xFF191714);
-  static const Color mutedSlate = Color(0xFF65594D);
-  static const Color softBorder = Color(0xFFF0E4D8);
+  static const Color darkSlate = ThalabPalette.ink;
+  static const Color mutedSlate = ThalabPalette.mutedLight;
+  static const Color softBorder = ThalabPalette.borderLight;
 
   // ألوان الوضع الليلي
   /// ليلي دافئ من عائلة الهوية المشمسة، والبطاقة أفتح منه بوضوح
   /// — قاعدة/مرتفع متمايزان لا أسود واحد مسطح.
-  static const Color darkBackground = Color(0xFF211E1A);
-  static const Color darkCardSurface = Color(0xFF2B2721);
-  static const Color darkBorder = Color(0xFF3D362C);
-  static const Color darkTextPrimary = Color(0xFFFFF7ED);
-  static const Color darkTextMuted = Color(0xFFCBB9A4);
+  static const Color darkBackground = ThalabPalette.night;
+  static const Color darkCardSurface = ThalabPalette.nightCard;
+  static const Color darkBorder = ThalabPalette.borderDark;
+  static const Color darkTextPrimary = ThalabPalette.ivory;
+  static const Color darkTextMuted = ThalabPalette.mutedDark;
 
   static Color dynamicPrimary(BuildContext context) =>
       Theme.of(context).colorScheme.primary;

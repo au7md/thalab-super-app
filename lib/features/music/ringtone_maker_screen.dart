@@ -19,7 +19,7 @@ import 'audio_trim_logic.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
 import 'ringtone_maker.dart';
-import 'music_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 /// شاشة «صانع النغمات» (Mu3): اختيار مقطع، تحديد جزء (1–40
 /// ثانية) بسماع معاينة، قصّ حقيقي بقناة القاصّ القائمة، ثم

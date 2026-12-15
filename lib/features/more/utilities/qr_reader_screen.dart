@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../../core/design_tokens.dart';
+import '../../../core/design/thalab_design.dart';
 import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
 import '../../../core/ui_kit.dart';

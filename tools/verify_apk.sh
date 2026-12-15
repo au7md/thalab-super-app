@@ -83,33 +83,14 @@ else
 fi
 
 say ""
-# ملاحظة: بناء الإصدار بيقصّر مسارات الموارد (res/raw/aaqib_azeez.mp3 -> res/-0.mp3)،
-# فالملفات مش هتظهر بالاسم الأصلي في الـzip. الفحص الصحيح: عدد ملفات mp3 في الـAPK،
-# وأسماء الموارد في جدول الموارد نفسه (اللي الكود بيوصلها بيه وقت التشغيل).
+# لا تسجيلات أذان مدمجة في التطبيق: أي mp3 داخل الـAPK يعني تسجيلًا
+# رجع للحزمة بالخطأ. الافتراضي تنبيه النظام أو صوت مستورد على الجهاز.
 MP3FILES=$(unzip -Z1 "$APK" 2>/dev/null | grep -c '\.mp3$')
 say "mp3 files in apk  ${MP3FILES:-0}"
-# سبعة أصوات أذان مرخّصة مدمجة (NOTICE.md) — لا تنزيل عند الطلب.
-if [ "${MP3FILES:-0}" -eq 7 ]; then
-  pass "سبعة أصوات أذان مرخّصة مدمجة داخل الـAPK"
-elif [ "${MP3FILES:-0}" -gt 7 ]; then
-  fail "الـAPK فيه ${MP3FILES} ملفات أذان — المفروض سبعة مدمجة بس"
+if [ "${MP3FILES:-0}" -eq 0 ]; then
+  pass "لا ملفات mp3 مدمجة داخل الـAPK"
 else
-  fail "أصوات أذان مدمجة ناقصة داخل الـAPK (${MP3FILES:-0}/7)"
-fi
-
-EXPECTED="aaqib_azeez beautiful_adhan prophet_mosque malmo_fajr makkah_haram galata_istanbul ternate_indonesia"
-if [ -n "${BT:-}" ] && [ -x "$BT/aapt" ]; then
-  "$BT/aapt" dump resources "$APK" > /tmp/res.txt 2>&1 || true
-  MISSING=""
-  for NAME in $EXPECTED; do
-    grep -q "raw/$NAME" /tmp/res.txt || MISSING="$MISSING $NAME"
-  done
-  if [ -z "$MISSING" ]; then
-    pass "كل أسماء موارد الأذان موجودة في جدول الموارد (raw/<name>)"
-  else
-    fail "أسماء موارد ناقصة:$MISSING"
-  fi
-  say "raw resource names in table: $(grep -c 'raw/' /tmp/res.txt)"
+  fail "الـAPK فيه ${MP3FILES} ملفات mp3 — المفروض صفر (لا أذان مدمج)"
 fi
 
 say ""

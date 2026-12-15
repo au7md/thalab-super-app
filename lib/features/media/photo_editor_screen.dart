@@ -16,7 +16,7 @@ import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
 import 'media_events.dart';
 import 'photo_editor_logic.dart';
-import 'gallery_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 part 'photo_editor_painters.dart';
 part 'photo_editor_text_dialog.dart';

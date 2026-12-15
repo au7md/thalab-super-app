@@ -15,7 +15,7 @@ import 'eq_logic.dart';
 import 'lyrics_logic.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
-import 'music_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 RoundedRectangleBorder _sheetShape() => const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),

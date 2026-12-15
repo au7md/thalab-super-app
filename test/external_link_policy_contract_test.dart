@@ -85,20 +85,11 @@ void main() {
     expect(qr, isNot(contains('openExternalUrl')));
   });
 
-  test('NOTICE يوثّق الأذان المرخّص وPixabay غير الموثقة بصدق', () {
+  test('NOTICE يوثّق غياب الأذان المدمج وPixabay غير الموثقة بصدق', () {
     final notice = File('NOTICE.md').readAsStringSync();
-    expect(notice, contains('تسجيلات الأذان المرخّصة (مدمجة، بلا تنزيل)'));
+    expect(notice, contains('تسجيلات الأذان: لا مدمج ولا تنزيل'));
     expect(notice, contains('أصوات الأجواء (Pixabay) — الحقوق غير موثّقة'));
-    for (final id in [
-      'aaqib_azeez',
-      'beautiful_adhan',
-      'prophet_mosque',
-      'malmo_fajr',
-    ]) {
-      expect(notice, contains('`$id`'), reason: id);
-    }
-    expect(notice, contains('CC0 1.0'));
-    expect(notice, contains('CC BY 3.0'));
+    expect(notice, contains('تنبيه النظام القياسي'));
     final pomodoro =
         File('lib/features/more/focus/pomodoro_screen.dart').readAsStringSync();
     for (final url in urlsIn(pomodoro)) {

@@ -12,7 +12,7 @@ import '../../../core/ui_kit.dart';
 import '../../../core/motion.dart';
 import '../../../core/user_gender.dart';
 import '../../../l10n/app_localizations.dart';
-import '../more_sunny.dart';
+import '../../../core/design/thalab_design.dart';
 
 export 'app_settings_screen.dart';
 

@@ -12,7 +12,7 @@ import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'utilities/quick_utilities.dart';
-import 'more_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 /// شاشة «مصروفاتي» (Mo1): قيود مصروف/دخل بفئات برموز ثابتة،
 /// ملخص شهري وميزانية، بحث بالملاحظة والفئة، عملة واحدة يختارها

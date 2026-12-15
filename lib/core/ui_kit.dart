@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'design_tokens.dart';
+import 'design/thalab_design.dart';
 import 'fox_mascot.dart';
 import 'haptics.dart';
 import 'motion.dart';

@@ -7,7 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/design_tokens.dart';
+import '../../core/design/thalab_design.dart';
 import '../../core/motion.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
@@ -48,10 +48,7 @@ class _SplashScreenState extends State<SplashScreen>
   /// تقليل الحركة يُقرأ من المنصة مباشرة لأن قرار مدة العرض يحدث قبل
   /// أول بناء، و[MediaQuery] غير متاح في initState.
   bool get _reducedMotion => WidgetsBinding
-      .instance
-      .platformDispatcher
-      .accessibilityFeatures
-      .disableAnimations;
+      .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
 
   @override
   void initState() {
@@ -71,7 +68,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (!_precached) {
       _precached = true;
       precacheImage(
-        const AssetImage('assets/images/fox_head.png'),
+        const AssetImage('assets/images/fox_icon.png'),
         context,
       ).catchError((_) {});
     }
@@ -194,7 +191,7 @@ class _SplashScreenState extends State<SplashScreen>
                               ),
                             ),
                             child: Image.asset(
-                              'assets/images/fox_head.png',
+                              'assets/images/fox_icon.png',
                               width: 150,
                               height: 150,
                               excludeFromSemantics: true,
@@ -254,7 +251,8 @@ class _SplashScreenState extends State<SplashScreen>
                               // مع تقليل الحركة شريط ثابت لا نابض.
                               value: reduced ? 1 : null,
                               minHeight: 4,
-                              color: ThalabTheme.foxOrange.withValues(alpha: 0.5),
+                              color:
+                                  ThalabTheme.foxOrange.withValues(alpha: 0.5),
                               backgroundColor: ThalabTheme.foxOrange.withValues(
                                 alpha: 0.13,
                               ),

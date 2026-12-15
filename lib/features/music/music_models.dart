@@ -4,7 +4,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
-import 'music_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 /// ينظّف أسماء الملفات: يحذف اللاحقة وأسماء مواقع التحميل ويحوّل _ إلى مسافة.
 String cleanAudioTitle(String raw) {

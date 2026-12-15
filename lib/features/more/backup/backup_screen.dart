@@ -17,7 +17,7 @@ import '../../../core/theme.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
-import '../more_sunny.dart';
+import '../../../core/design/thalab_design.dart';
 
 /// النسخ الاحتياطي: تصدير كملف JSON ومشاركته، واستعادة بلصق محتوى الملف.
 class BackupScreen extends StatefulWidget {

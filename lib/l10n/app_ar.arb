@@ -1668,10 +1668,8 @@
   "notifVolumeLabel": "مستوى صوت المؤذن",
   "notifVolumeNote": "يُطبَّق على الأذان الفعلي والمعاينة فورًا.",
   "notifVolumeZero": "الصوت صفر: الأذان هيظهر إشعارًا من غير صوت.",
-  "notifSoundsSection": "أصوات الأذان (مدمجة ومرخّصة)",
-  "notifSoundsIntro": "سبعة تسجيلات أذان مرخّصة موثقة مدمجة جوه التطبيق، بتشتغل دايماً بدون إنترنت وبدون تنزيل، ومابتتحذفش. أذانا فجر مالمو وغلطة إسطنبول للفجر فقط. تقدر كمان تستورد صوتك الخاص من جهازك تحت.",
-  "notifSoundBundledNote": "مدمج — يعمل دايماً بدون إنترنت",
-  "notifSoundInApp": "داخل التطبيق",
+  "notifSoundsSection": "أصوات الأذان",
+  "notifSoundsIntro": "مفيش تسجيلات أذان مدمجة في التطبيق: الافتراضي هو تنبيه النظام القياسي، وتقدر تستورد صوتك الخاص من جهازك تحت وتختاره لأي صلاة.",
   "notifSoundDeleteTooltip": "حذف {name} من الجهاز",
   "@notifSoundDeleteTooltip": {
     "placeholders": {
@@ -1781,7 +1779,7 @@
       }
     }
   },
-  "notifUserSoundDeleteBody": "سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع للصوت الافتراضي المدمج.",
+  "notifUserSoundDeleteBody": "سيُحذف الملف من داخل التطبيق، وأي صلاة تستخدمه ترجع لتنبيه النظام الافتراضي.",
   "notifUserSoundErrUnsupported": "الصيغة غير مدعومة — اختر ملفًا صوتيًا بصيغة MP3 أو M4A أو AAC أو OGG أو WAV أو FLAC",
   "notifUserSoundErrTooLarge": "الملف أكبر من الحد المسموح ({max} م.ب)",
   "@notifUserSoundErrTooLarge": {
@@ -1855,10 +1853,10 @@
     }
   },
   "notifSoundReady": "الصوت متاح على الجهاز",
-  "notifSoundNotDownloaded": "الصوت مش متاح على الجهاز — هيشتغل الافتراضي المدمج لحد ما تستورده من جديد",
+  "notifSoundNotDownloaded": "الصوت مش متاح على الجهاز — هيشتغل تنبيه النظام الافتراضي لحد ما تستورده من جديد",
   "notifPreviewListen": "استماع إلى هذا المؤذن",
   "notifPreviewStop": "إيقاف المعاينة",
-  "notifPreviewFallback": "المعاينة دلوقتي بالصوت الافتراضي المدمج لأن الصوت المختار مش متاح على الجهاز",
+  "notifPreviewFallback": "المعاينة دلوقتي بتنبيه النظام الافتراضي لأن الصوت المختار مش متاح على الجهاز",
   "notifRemindersIndependentNote": "تنبيهات قبل/بعد مستقلة عن مفتاح الأذان: تقدر توقف الأذان وتسيب التنبيهات، أو العكس.",
   "notifRemindersSection": "الأذكار والمناسبات",
   "notifMorning": "أذكار الصباح",
@@ -3947,8 +3945,7 @@
   "hubTagPersonal": "شخصي",
   "hubQuickNoteTitle": "ملاحظة سريعة",
   "hubFutureMessageTitle": "رسالة إلى المستقبل",
-  "moreCategoryGis": "المساحة و GIS",
-  "moreCategoryTools": "أدوات عامة",
+  "moreCategoryTools": "أدوات",
   "moreCategoryFaith": "إسلاميات",
   "moreToolStudentHubTitle": "ركن الطلاب",
   "moreToolStudentHubSubtitle": "أهداف، جدول، وحاسبة GPA",
@@ -6784,31 +6781,11 @@
   "licensesQuranTextBody": "نص الآيات وبيانات السور والصفحات والأجزاء محزومة داخل التطبيق وتعمل بدون إنترنت، عبر حزمة quran الإصدار 1.3.3 من pub.dev (المشروع: github.com/aqeelshamz/quran، ورخصة الحزمة MIT).\nالحزمة لا توثّق مصدر نصّها الأصلي، لذلك لا ينسب التطبيق النص إلى طبعة أو جهة بعينها. صور صفحات المصحف المصوّرة منفصلة عن هذا النص ومذكور إسنادها في إدخال «صور صفحات المصحف».",
   "licensesMushafImagesTitle": "صور صفحات المصحف",
   "licensesMushafImagesBody": "حقوق الرسم لمجمع الملك فهد، ومساهمة quran.ws مرخّصة برخصة المشاع الإبداعي CC BY 4.0 (نسب المصنّف 4.0 دولي).\nنص الرخصة: https://creativecommons.org/licenses/by/4.0/\nتفاصيل الإسناد في ملف NOTICE بمستودع thalab-legal.",
-  "adhanSoundAaqibAzeezName": "عاقب عزيز",
-  "adhanSoundAaqibAzeezNote": "الأذان الافتراضي — CC0",
-  "adhanSoundBeautifulName": "أذان جميل — آدم سيناغدا",
-  "adhanSoundBeautifulNote": "تسجيل مرخّص CC0",
-  "adhanSoundProphetMosqueName": "أذان المسجد النبوي — المدينة",
-  "adhanSoundProphetMosqueNote": "تسجيل ejaz215 — CC BY 3.0",
-  "adhanSoundMalmoFajrName": "أذان فجر عيد الفطر — بسيم عزيمي (مالمو)",
-  "adhanSoundMalmoFajrNote": "للفجر فقط — CC BY 3.0",
-  "adhanSoundMakkahHaramName": "أذان الحرم المكي — مكة",
-  "adhanSoundMakkahHaramNote": "تسجيل Seyfula Islam — CC BY 3.0",
-  "adhanSoundGalataName": "أذان ليلي من غلطة — إسطنبول",
-  "adhanSoundGalataNote": "للفجر فقط — تسجيل RTB45 — CC BY 4.0",
-  "adhanSoundTernateName": "أذان مغرب ترناتي — إندونيسيا",
-  "adhanSoundTernateNote": "تسجيل RTB45 — CC BY 4.0",
-  "licensesAdhanAuthorLabel": "المؤلف/المسجّل",
-  "licensesAdhanLicenseLabel": "الرخصة",
-  "licensesAdhanSourceLabel": "المصدر",
-  "licensesAdhanChangesLabel": "التعديلات",
-  "licensesAdhanChangesConverted": "تحويل الصيغة إلى MP3، قصّ صمت الطرفين، تطبيع مستوى الصوت",
-  "licensesAdhanChangesExtracted": "استخراج الصوت من الفيديو، تحويل الصيغة إلى MP3، قصّ صمت الطرفين، تطبيع مستوى الصوت",
   "adhanMigrationNoticeTitle": "تغيّرت أصوات الأذان",
-  "adhanMigrationNoticeBody": "احترامًا لحقوق أصحاب التسجيلات، أزلنا أصوات الأذان القديمة اللي ماكانتش رخصتها موثقة، وحوّلنا اختيارك للصوت الافتراضي المرخّص الجديد. دلوقتي فيه سبعة تسجيلات مرخّصة مدمجة بتشتغل بدون إنترنت، وتقدر تختار منها أو تستورد صوتك الخاص من مركز الإشعارات. صوتك المستورد بنفسك ماتمسّش.",
+  "adhanMigrationNoticeBody": "أزلنا تسجيلات الأذان المدمجة من التطبيق، وحوّلنا اختيارك لتنبيه النظام الافتراضي. تقدر تستورد صوتك الخاص من مركز الإشعارات وتختاره لأي صلاة. صوتك المستورد بنفسك ماتمسّش.",
   "adhanMigrationNoticeOk": "تمام",
   "licensesAdhanTitle": "تسجيلات الأذان",
-  "licensesAdhanBody": "تسجيلات الأذان السبعة المدمجة مرخّصة وموثقة من ويكيميديا كومنز وFreesound (حُصل عليها وتُحقّق من رخصتها في 2026-12-14): عاقب عزيز (CC0 1.0)، وأذان جميل لآدم سيناغدا (CC0 1.0)، وأذان المسجد النبوي بتسجيل ejaz215 (CC BY 3.0)، وأذان فجر عيد الفطر لبسيم عزيمي من المركز الإسلامي بمالمو (CC BY 3.0، للفجر فقط)، وأذان الحرم المكي بتسجيل Seyfula Islam (CC BY 3.0)، وأذان ليلي من غلطة بإسطنبول وأذان مغرب ترناتي بإندونيسيا بتسجيل RTB45 (CC BY 4.0، وغلطة للفجر فقط). نسب كل تسجيل ورابط مصدره وتعديلاته في إدخاله الخاص أسفل، والتفاصيل الكاملة بالبصمات في ملف NOTICE.md بالمستودع.\nالتسجيلات السابقة غير موثقة الحقوق أُزيلت من التطبيق احترامًا لحقوق أصحابها، واختيارك القديم إن وجد اتحوّل للافتراضي المرخّص. الصوت الذي تستورده بنفسك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية.",
+  "licensesAdhanBody": "لا توجد تسجيلات أذان مدمجة في التطبيق ولا تُنزَّل أي تسجيلات من أي خادم: الافتراضي هو تنبيه النظام القياسي. الصوت الذي تستورده بنفسك من جهازك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية. التفاصيل في ملف NOTICE.md بالمستودع.",
   "licensesAmbienceTitle": "أصوات الأجواء",
   "licensesAmbienceBody": "أصوات الأجواء في مؤقّت التركيز (مطر هادئ، غابة، موقد دافئ) تُبث من شبكة Pixabay (cdn.pixabay.com).\nحقوق هذه الأصوات غير موثّقة في مستودع المشروع: لا مؤلف ولا نص رخصة مسجّل، وهي تُبث عند التشغيل ولا تُحزم في التطبيق، والتفاصيل في ملف NOTICE.md بالمستودع.",
   "licensesAdhkarTitle": "الأذكار والأدعية",
@@ -7705,7 +7682,16 @@
   "dashboardHint": "اسحب مقبض أي بلاطة لترتيبها، ونقرها يفتح ركنها الأصلي. الأرقام من مصادرها مباشرة، والبلاطة بلا بيانات تقول ذلك.",
   "dashboardPrayerTitle": "الصلاة القادمة",
   "dashboardPrayerValue": "{name} • {time}",
-  "@dashboardPrayerValue": {"placeholders": {"name": {"type": "String"}, "time": {"type": "String"}}},
+  "@dashboardPrayerValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardPrayerNoLocation": "لا موقع محفوظ بعد — افتح المواقيت وحدّد موقعك",
   "dashboardWirdTitle": "ورد اليوم",
   "dashboardWirdEmpty": "لا صفحات مسجلة اليوم بعد",
@@ -7713,30 +7699,93 @@
   "dashboardHabitsEmpty": "لا عادات بعد — أنشئ أول عادة",
   "dashboardFocusTitle": "تركيز اليوم",
   "dashboardFocusValue": "{minutes} من {goal} دقيقة",
-  "@dashboardFocusValue": {"placeholders": {"minutes": {"type": "int"}, "goal": {"type": "int"}}},
+  "@dashboardFocusValue": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardFocusEmpty": "لا جلسات تركيز اليوم بعد",
   "dashboardMedicationTitle": "الدواء القادم",
   "dashboardMedicationValue": "{name} • {time}",
-  "@dashboardMedicationValue": {"placeholders": {"name": {"type": "String"}, "time": {"type": "String"}}},
+  "@dashboardMedicationValue": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardMedicationTomorrow": "{name} • غدًا {time}",
-  "@dashboardMedicationTomorrow": {"placeholders": {"name": {"type": "String"}, "time": {"type": "String"}}},
+  "@dashboardMedicationTomorrow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardMedicationEmpty": "لا أدوية مجدولة",
   "dashboardHifzTitle": "حفظي",
   "dashboardHifzEmpty": "لا مقاطع حفظ بعد",
   "dashboardSmartAlbumsTitle": "ألبوماتي الذكية",
   "dashboardSmartAlbumsValue": "{count} ألبوم بقواعدك",
-  "@dashboardSmartAlbumsValue": {"placeholders": {"count": {"type": "int"}}},
+  "@dashboardSmartAlbumsValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardSmartAlbumsEmpty": "لا ألبومات ذكية بعد",
   "dashboardListeningTitle": "استماعي",
   "dashboardListeningValue": "{hours} ساعة و{minutes} دقيقة إجمالًا",
-  "@dashboardListeningValue": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
+  "@dashboardListeningValue": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardListeningMinutes": "{minutes} دقيقة إجمالًا",
-  "@dashboardListeningMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@dashboardListeningMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardListeningEmpty": "لا استماع محسوب بعد",
   "dashboardDragHandle": "اسحب لترتيب بلاطة {title}",
-  "@dashboardDragHandle": {"placeholders": {"title": {"type": "String"}}},
+  "@dashboardDragHandle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardTileSemantics": "{title}: {value}",
-  "@dashboardTileSemantics": {"placeholders": {"title": {"type": "String"}, "value": {"type": "String"}}},
+  "@dashboardTileSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "privateAlbumTitle": "ألبومي الخاص",
   "privateAlbumLockedTitle": "ألبومك الخاص مقفل",
   "privateAlbumLockedBody": "ما أخفيته لا يظهر في شبكة المعرض ولا بحثه ولا المفضلة داخل الثعلب. افتحه ببصمة جهازك أو رمزه. تنبيه صادق: هذا إخفاء داخل الثعلب فقط وليس تشفيرًا — الملفات تبقى في تخزين الجهاز وتظهر في تطبيقات أخرى.",
@@ -7749,16 +7798,40 @@
   "privateAlbumHideConfirmTitle": "إخفاء في ألبومك الخاص؟",
   "privateAlbumHideConfirmBody": "ستختفي العناصر المحددة من شبكة المعرض وبحثه والمفضلة داخل الثعلب، وتجدها في «ألبومي الخاص» بعد بصمة جهازك أو رمزه. هذا إخفاء داخل الثعلب فقط وليس تشفيرًا: الملفات تبقى على الجهاز وتظهر في تطبيقات أخرى.",
   "privateAlbumHiddenCount": "أُخفي {count} عنصر في ألبومك الخاص",
-  "@privateAlbumHiddenCount": {"placeholders": {"count": {"type": "int"}}},
+  "@privateAlbumHiddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "privateAlbumUnhiddenCount": "أُظهر {count} عنصر من ألبومك الخاص",
-  "@privateAlbumUnhiddenCount": {"placeholders": {"count": {"type": "int"}}},
+  "@privateAlbumUnhiddenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "privateAlbumHideAlbum": "إخفاء هذا الألبوم كاملًا",
   "privateAlbumAlbumHidden": "أُخفي ألبوم «{name}» كاملًا",
-  "@privateAlbumAlbumHidden": {"placeholders": {"name": {"type": "String"}}},
+  "@privateAlbumAlbumHidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "privateAlbumHiddenAlbumsTitle": "ألبومات مخفية كاملة",
   "privateAlbumUnhideAlbum": "إظهار الألبوم",
   "privateAlbumAlbumUnhidden": "أُظهر ألبوم «{name}»",
-  "@privateAlbumAlbumUnhidden": {"placeholders": {"name": {"type": "String"}}},
+  "@privateAlbumAlbumUnhidden": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "privateAlbumStillHiddenByAlbum": "بعض العناصر ما تزال مخفية لأن ألبومها مخفي كاملًا؛ أظهر الألبوم من قسم الألبومات المخفية.",
   "privateAlbumEmptyTitle": "لا شيء مخفي بعد",
   "privateAlbumEmptyBody": "حدّد صورًا أو فيديوهات في المعرض واختر «إخفاء في ألبومي الخاص»، أو أخفِ ألبومًا كاملًا بالضغط المطوّل عليه.",
@@ -7802,11 +7875,32 @@
   "expensesBudgetSet": "تعيين الميزانية",
   "expensesBudgetNone": "بلا ميزانية شهرية بعد",
   "expensesBudgetRemaining": "تبقّى {amount} من الميزانية",
-  "@expensesBudgetRemaining": {"placeholders": {"amount": {"type": "String"}}},
+  "@expensesBudgetRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "expensesBudgetOver": "تجاوزت الميزانية بمقدار {amount}",
-  "@expensesBudgetOver": {"placeholders": {"amount": {"type": "String"}}},
+  "@expensesBudgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "expensesBudgetSemantic": "مصروف الشهر {spent} من ميزانية {budget}",
-  "@expensesBudgetSemantic": {"placeholders": {"spent": {"type": "String"}, "budget": {"type": "String"}}},
+  "@expensesBudgetSemantic": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "budget": {
+        "type": "String"
+      }
+    }
+  },
   "expensesByCategoryTitle": "المصروف حسب الفئة",
   "expensesEmptyTitle": "لا قيود هذا الشهر",
   "expensesEmptyBody": "أضف أول مصروف أو دخل بزر «قيد جديد»، وستظهر ملخصات الشهر هنا.",
@@ -7824,7 +7918,13 @@
   "expensesZakatButton": "اقتراح رصيد نقدي للزكاة",
   "expensesZakatConfirmTitle": "فتح حاسبة الزكاة بهذا الرصيد؟",
   "expensesZakatConfirmBody": "صافي كل قيودك المسجّلة {amount}. سيُكتب في خانة النقد بالحاسبة لتعدّله أو تؤكّده بنفسك؛ لا يُحفظ ولا يُرسل لأي مكان.",
-  "@expensesZakatConfirmBody": {"placeholders": {"amount": {"type": "String"}}},
+  "@expensesZakatConfirmBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "expensesZakatConfirmAction": "فتح الحاسبة",
   "expensesZakatNoBalance": "صافي قيودك ليس موجبًا، فلا رصيد يُقترح للزكاة.",
   "expensesHonestNote": "لا ربط بنكي ولا أسعار صرف: قيود تكتبها بنفسك وتبقى على جهازك.",
@@ -7844,7 +7944,13 @@
   "scannerEmptyTitle": "لا مستندات بعد",
   "scannerEmptySubtitle": "صوّر أول مستند أو اختر صوره، ثم قصّ أركانه واحفظه PDF.",
   "scannerPagesCount": "{count} صفحة",
-  "@scannerPagesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@scannerPagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "scannerFileMissing": "ملف هذا المستند غير موجود على هذا الجهاز (العناوين والوسوم تنتقل في النسخة الاحتياطية، الملفات لا).",
   "scannerSharePdf": "مشاركة PDF",
   "scannerSaveDownloads": "حفظ نسخة في التنزيلات",
@@ -7854,7 +7960,13 @@
   "scannerDownloadsSaved": "حُفظت نسخة في مجلد التنزيلات.",
   "scannerDownloadsSavedApp": "حُفظت نسخة في مجلد التطبيق (التنزيلات غير متاحة).",
   "scannerDeleteConfirm": "حذف «{title}» وملفه من هذا الجهاز؟",
-  "@scannerDeleteConfirm": {"placeholders": {"title": {"type": "String"}}},
+  "@scannerDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "scannerEditTitleTags": "العنوان والوسوم",
   "scannerTitleHint": "عنوان المستند",
   "scannerTagsHint": "وسوم مفصولة بفواصل",
@@ -7864,7 +7976,13 @@
   "scannerCornersHint": "اسحب الأركان الأربعة على حدود المستند. لا كشف تلقائي — أنت من يحدّد القص.",
   "scannerCornerInvalid": "الأركان متقاطعة أو ضيقة جدًا — حرّكها حتى تحيط بالمستند.",
   "scannerCornerLabel": "ركن {n}",
-  "@scannerCornerLabel": {"placeholders": {"n": {"type": "int"}}},
+  "@scannerCornerLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "scannerRotate": "تدوير الصفحة",
   "scannerEnhanceOriginal": "أصلية",
   "scannerEnhanceGrayscale": "رمادية",
@@ -7876,7 +7994,16 @@
   "scannerMoveEarlier": "تقديم الصفحة",
   "scannerMoveLater": "تأخير الصفحة",
   "scannerPageLabel": "صفحة {n} من {total}",
-  "@scannerPageLabel": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
+  "@scannerPageLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "scannerSaveDocument": "حفظ المستند PDF",
   "scannerProcessing": "جارٍ تجهيز الصفحات…",
   "scannerPickFailed": "تعذّر اختيار الصور.",
@@ -7909,7 +8036,13 @@
   "inboxRedactedNote": "حُجب محتوى حساس عند الحفظ (كلمة سر أو مخطط خطر) فلا يُخزَّن ولا يُفتح.",
   "inboxImageMissing": "صورة هذا العنصر غير موجودة على هذا الجهاز (العناوين تنتقل في النسخة الاحتياطية، الصور لا).",
   "inboxReceived": "وصل {count} إلى صندوق الوارد",
-  "@inboxReceived": {"placeholders": {"count": {"type": "int"}}},
+  "@inboxReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "inboxOpenInbox": "فتح الصندوق",
   "inboxKindLink": "رابط",
   "inboxKindText": "نص",
@@ -7971,21 +8104,69 @@
   "vaultTagAll": "الكل",
   "vaultTagPersonal": "شخصي",
   "vaultWrongPinRemaining": "الرقم السري غير صحيح ({count} محاولات متبقية)",
-  "@vaultWrongPinRemaining": {"placeholders": {"count": {"type": "int"}}},
+  "@vaultWrongPinRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vaultLockedRetry": "مقفولة مؤقتاً، حاول بعد {seconds} ث",
-  "@vaultLockedRetry": {"placeholders": {"seconds": {"type": "int"}}},
+  "@vaultLockedRetry": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "vaultNotesTab": "🔐 الملاحظات ({count})",
-  "@vaultNotesTab": {"placeholders": {"count": {"type": "int"}}},
+  "@vaultNotesTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vaultCapsulesTab": "⏳ كبسولة ({count})",
-  "@vaultCapsulesTab": {"placeholders": {"count": {"type": "int"}}},
+  "@vaultCapsulesTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vaultExpiresIn": "ينتهي خلال {hours} س",
-  "@vaultExpiresIn": {"placeholders": {"hours": {"type": "int"}}},
+  "@vaultExpiresIn": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "vaultCopied": "تم نسخ {label} ✓ (يُمسح من الحافظة بعد 30 ث)",
-  "@vaultCopied": {"placeholders": {"label": {"type": "String"}}},
+  "@vaultCopied": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "vaultDestroyAfter": "تدمير بعد {hours} س",
-  "@vaultDestroyAfter": {"placeholders": {"hours": {"type": "int"}}},
+  "@vaultDestroyAfter": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "vaultOpensAt": "تُفتح في {date}",
-  "@vaultOpensAt": {"placeholders": {"date": {"type": "String"}}},
+  "@vaultOpensAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "contentOfflineBadge": "أوفلاين",
   "contentSourcesTitle": "المصادر والحقوق",
   "contentStreamingBadge": "بثّ",
@@ -8012,5 +8193,8 @@
   "verseListenFailed": "تعذّر تشغيل التلاوة؛ تحقق من الاتصال وحاول مجددًا.",
   "rafiqTileTafsirSub": "الميسّر أوفلاين",
   "rafiqTileRecitersSub": "تلاوة بالبثّ",
-  "rafiqTileHadithSub": "نووية وقدسية"
+  "rafiqTileHadithSub": "نووية وقدسية",
+  "moreToolCalendarTitle": "التقويم",
+  "moreToolCalendarSubtitle": "المناسبات الهجرية وتقويمي الشخصي في مكان واحد",
+  "musicLibraryTitle": "مكتبة الموسيقى"
 }
