@@ -2843,22 +2843,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verseCardThemeSand => 'Sand';
 
   @override
-  String get verseCardThemeSky => 'Sky';
+  String get verseCardThemeSky => 'Dusk';
 
   @override
-  String get verseCardThemeBerry => 'Berry';
+  String get verseCardThemeBerry => 'Sunset';
 
   @override
-  String get verseCardThemeEmerald => 'Emerald';
+  String get verseCardThemeEmerald => 'Ember';
 
   @override
   String get verseCardThemeNight => 'Night';
 
   @override
-  String get verseCardThemeRose => 'Rose';
+  String get verseCardThemeRose => 'Flame';
 
   @override
-  String get verseCardThemeSea => 'Sea';
+  String get verseCardThemeSea => 'Warm brown';
 
   @override
   String get verseCardSaveMark => 'Save';
