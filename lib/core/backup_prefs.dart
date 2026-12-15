@@ -84,27 +84,16 @@ const Set<String> _vaultContentKeys = <String>{
 /// gallery_organize.dart: مربوطة بمعرّفات MediaStore خاصة بالجهاز،
 /// ونصّها حرّ قد يكون حساسًا، فلا تخرج في نسخة نصية — استعادة على
 /// جهاز جديد لا تُرجع الوسوم، وهذا ثمن مقصود ومعلن.
-/// خطة «حفظي» (hifz_plan_v1) تدخل النسخة عمدًا: مراجع مقاطع وتقدّم
-/// مراجعة اختاره المستخدم، بلا نص آيات وبلا أسرار وبلا مسارات —
-/// القرار كاملًا في hifz.dart ومختبَر في backup_prefs_test.
-/// مناسبات «تقويمي الهجري الشخصي» (hijri_personal_events_v1) تدخل
-/// النسخة عمدًا: مناسبات اختارها المستخدم بلا أسرار وبلا إحداثيات —
-/// القرار كاملًا في hijri_personal.dart ومختبَر في backup_prefs_test.
-/// سجلّ «صلاتي» (prayer_journal_v1) يدخل افتراضيًا كبيانات عادة
-/// شخصية، لكن مفتاح الاستبعاد الصريح في شاشته
-/// (prayer_journal_backup_excluded) يمنع خروجه في النسخة ويمنع
-/// نسخة مستوردة من الكتابة فوق سجل الجهاز الحالي — القرار كاملًا
-/// في prayer_journal.dart ومختبَر في backup_prefs_test.
-/// رحلات «رفيق السفر» (travel_trips_v1) تدخل النسخة عمدًا: محطات
-/// اختارها المستخدم بإحداثيات مدوّرة ~110م كالأماكن المحفوظة —
-/// القرار كاملًا في travel_companion.dart ومختبَر.
-/// الحمولة الحساسة الاختيارية (R5 دفتر دعائي + Mo4 أدويتي +
-/// Mo1 مصروفاتي): بيانات
+/// مفاتيح أركان رفيق المحذوفة نهائيًا (حفظي/آياتي/بطاقة آية/تفسير
+/// وقارئ/سفر/سجل صلاتي/دفتر دعائي/ختمة/مناسباتي/إنجازات واقتباس
+/// الملف الشخصي): لا تخرج في أي نسخة ولا تُزرع من نسخة قديمة،
+/// فالحذف لا يُبعث بالاستيراد. انظر [_removedFeatureKeys].
+/// الحمولة الحساسة الاختيارية (Mo4 أدويتي + Mo1 مصروفاتي): بيانات
 /// حميمة/صحية مستبعدة افتراضيًا قطعًا، ولا تدخل إلا بشرطين معًا —
 /// موافقة صريحة بمفتاح في شاشة الركن، ونسخة مشفّرة بكلمة مرور
 /// (انظر [sensitiveBackupOptInKeys] ووسيطي snapshot/restore).
-/// مفاتيح الموافقة وقفل الدفتر قرارات جهاز لا تسافر أبدًا: الجهاز
-/// الجديد يبدأ مستبعدًا ومفتوحًا حتى يقرر صاحبه من جديد.
+/// مفاتيح الموافقة قرارات جهاز لا تسافر أبدًا: الجهاز
+/// الجديد يبدأ مستبعدًا حتى يقرر صاحبه من جديد.
 /// ترتيب بلاطات «لوحتي» (dashboard_tile_order_v1) يدخل النسخة
 /// عمدًا: معرّفات بلاطات بترتيب اختاره المستخدم كالمفضلة، بلا
 /// محتوى البلاطات نفسه (يُقرأ من مصادره وقرار كل مصدر حاكم) —
@@ -232,7 +221,6 @@ bool _isPathLikeId(String id) => id.contains('/');
 /// من نسخة كانت مشفّرة فعلًا وفُكّت بكلمة مرورها — نسخة عادية
 /// تحملها (معدّلة يدويًا مثلًا) تُتجاهل ولا تزرع بيانات حساسة.
 const Map<String, String> sensitiveBackupOptInKeys = <String, String>{
-  'dua_journal_v1': 'dua_journal_backup_optin',
   'medications_v1': 'medications_backup_optin',
   'medication_log_v1': 'medications_backup_optin',
   // «مصروفاتي» (Mo1): قيود مالية وعملة وميزانية في حمولة واحدة.
@@ -240,15 +228,44 @@ const Map<String, String> sensitiveBackupOptInKeys = <String, String>{
 };
 
 /// مفاتيح قرارات الجهاز التي لا تسافر في أي نسخة (موافقات الحمولة
-/// الحساسة وقفل دفتر الدعاء): استرجاعها كان سيمنح موافقة لم
+/// الحساسة): استرجاعها كان سيمنح موافقة لم
 /// يعطها صاحب الجهاز الجديد أو يقفل دفترًا فارغًا عليه.
 const Set<String> _deviceDecisionKeys = <String>{
-  'dua_journal_backup_optin',
   'medications_backup_optin',
-  'dua_journal_lock_enabled',
   'expenses_backup_optin',
   'expenses_remind_month_end',
 };
+
+/// مفاتيح بيانات أركان محذوفة نهائيًا من رفيق (انظر أعلى الملف):
+/// تُعامل كأسرار في الاتجاهين حتى لا تخرج في نسخة جديدة ولا
+/// تُستورد من نسخة قديمة. البادئات في [_removedFeaturePrefixes].
+const Set<String> _removedFeatureKeys = <String>{
+  'hifz_plan_v1',
+  'hijri_personal_events_v1',
+  'prayer_journal_v1',
+  'prayer_journal_backup_excluded',
+  'prayer_journal_remind_minutes',
+  'travel_trips_v1',
+  'dua_journal_v1',
+  'dua_journal_backup_optin',
+  'dua_journal_lock_enabled',
+  'dua_journal_remind_minutes',
+  'quran_verse_marks_json',
+  'rafiq_reciter_edition',
+  'quran_tajweed_coloring',
+  'khatma_plan_v1',
+  'khatmah_goal_days',
+  'khatmah_pages_read',
+  'quran_completed_pages',
+  'quran_is_khatmah_entry',
+  'thalab_quran_base_pages',
+  'thalab_quran_base_last',
+  'thalab_quran_base_date',
+  'thalab_last_active_date',
+  'user_bio',
+  'thalab_streak_days',
+};
+const List<String> _removedFeaturePrefixes = <String>['verse_card_'];
 
 /// تجريد المعرّفات الشبيهة بالمسارات من قيمة مفتاح موسيقى معروف.
 /// أي قيمة لا تُفكّ تُرجع كما هي (لا نكسر نسخة لا نفهمها).
@@ -293,6 +310,10 @@ bool isBackupSecretKey(String key) {
   if (_vaultContentKeys.contains(k)) return true;
   if (_deviceLocalKeys.contains(k)) return true;
   if (_deviceDecisionKeys.contains(k)) return true;
+  if (_removedFeatureKeys.contains(k)) return true;
+  for (final p in _removedFeaturePrefixes) {
+    if (k.startsWith(p)) return true;
+  }
   // الحمولة الحساسة «سرّية» افتراضيًا: الاستثناء الوحيد مسار
   // snapshot/restore المشفّر بموافقة صريحة، لا هذا الفحص العام.
   if (sensitiveBackupOptInKeys.containsKey(k)) return true;
@@ -307,7 +328,7 @@ bool isBackupSecretKey(String key) {
 /// الدقيقة عنوان بيت تقريبًا، ولا مكان لها في ملف نصي غير مشفّر،
 /// والتدوير لا يغيّر مواقيت الصلاة عمليًا. الأماكن المحفوظة
 /// (saved_places_v1) بيانات مستخدم صريحة ومدوّرة أصلًا عند الحفظ،
-/// فتدخل النسخة كما هي مثل «آياتي».
+/// فتدخل النسخة كما هي.
 const Set<String> _roundedCoordKeys = <String>{'saved_lat', 'saved_lng'};
 
 double _roundCoord3(double v) => (v * 1000).round() / 1000;
@@ -322,8 +343,6 @@ Map<String, dynamic> backupSnapshotPrefs(
   bool includeSensitiveOptIn = false,
 }) {
   final out = <String, dynamic>{};
-  final journalExcluded =
-      prefs.getBool('prayer_journal_backup_excluded') ?? false;
   for (final key in prefs.getKeys()) {
     final optInKey = sensitiveBackupOptInKeys[key];
     if (optInKey != null) {
@@ -333,7 +352,6 @@ Map<String, dynamic> backupSnapshotPrefs(
     } else if (isBackupSecretKey(key)) {
       continue;
     }
-    if (journalExcluded && key == 'prayer_journal_v1') continue;
     var v = sanitizeAudioBackupValue(key, prefs.get(key));
     if (_roundedCoordKeys.contains(key) && v is double) {
       v = _roundCoord3(v);
@@ -362,8 +380,6 @@ Future<int> restoreBackupPrefs(
   bool allowSensitive = false,
 }) async {
   var applied = 0;
-  final journalExcluded =
-      prefs.getBool('prayer_journal_backup_excluded') ?? false;
   for (final entry in data.entries) {
     final key = '${entry.key}';
     if (sensitiveBackupOptInKeys.containsKey(key)) {
@@ -371,8 +387,6 @@ Future<int> restoreBackupPrefs(
     } else if (isBackupSecretKey(key)) {
       continue;
     }
-    // استبعاد السجل قرار هذا الجهاز: نسخة قديمة لا تزرعه من جديد.
-    if (journalExcluded && key == 'prayer_journal_v1') continue;
     final v = sanitizeAudioBackupValue(key, entry.value);
     try {
       if (v is String) {

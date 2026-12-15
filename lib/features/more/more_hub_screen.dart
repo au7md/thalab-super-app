@@ -18,7 +18,6 @@ import 'system/update_banner.dart';
 import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
-import '../search/global_search_screen.dart';
 import 'more_hub_widgets.dart';
 import 'more_registry.dart';
 import 'system/profile_and_settings.dart';
@@ -208,11 +207,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
           appBar: AppBar(
             title: Text(AppLocalizations.of(context).navMore),
             actions: [
-              IconButton(
-                tooltip: AppLocalizations.of(context).globalSearchTooltip,
-                icon: Icon(Icons.search_rounded, color: primary),
-                onPressed: () => _pushAndRefresh(const GlobalSearchScreen()),
-              ),
               IconButton(
                 tooltip: AppLocalizations.of(context).moreHubSettingsTooltip,
                 icon: Icon(Icons.settings_rounded, color: primary),
@@ -430,7 +424,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     final preset = ThemeController.instance.accent.value;
     final fg = preset.onAccent;
     final avatar = getAvatarOption(_hub.userAvatarId);
-    final khatmahPct = ((_hub.khatmahRead / 604) * 100).clamp(0, 100).round();
     final studyPct = (_hub.studyProgress * 100).round();
 
     return PressableScale(
@@ -506,45 +499,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               ],
             ),
             const SizedBox(height: 14),
-            Row(
-              children: [
-                _heroPill(
-                  Icons.local_fire_department_rounded,
-                  l10n.moreHubStreakDays(_hub.streakDays),
-                  fg,
-                ),
-                const SizedBox(width: 8),
-                _heroPill(
-                  Icons.military_tech_rounded,
-                  l10n.moreHubLevel(_hub.userLevel),
-                  fg,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    _hub.userRankTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: fg, fontSize: 11.5),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: _hub.levelProgress,
-                minHeight: 7,
-                backgroundColor: fg.withValues(alpha: 0.3),
-                valueColor: AlwaysStoppedAnimation<Color>(fg),
-              ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              l10n.moreHubXpToNext(_hub.xpToNextLevel, _hub.userLevel + 1),
-              style: TextStyle(color: fg, fontSize: 10.5),
-            ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
@@ -569,38 +523,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   ),
                   _heroDivider(fg),
                   _heroMetric(l10n.moreHubMetricStudy, '$studyPct%', fg),
-                  _heroDivider(fg),
-                  _heroMetric(l10n.moreHubMetricKhatmah, '$khatmahPct%', fg),
                 ],
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _heroPill(IconData icon, String text, Color fg) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: fg.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: fg, size: 14),
-          const SizedBox(width: 4),
-          Text(
-            text,
-            style: TextStyle(
-              color: fg,
-              fontWeight: FontWeight.w800,
-              fontSize: 11,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -737,12 +664,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                l10n.moreHubBadgesCount(_hub.unlockedBadgesCount),
-                maxLines: 1,
-                style: TextStyle(color: thalabMuted(context), fontSize: 11),
               ),
             ],
           ),

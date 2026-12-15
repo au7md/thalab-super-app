@@ -10,11 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'adhan_sounds.dart';
 import 'locale_controller.dart';
-import 'dua_journal.dart';
-import 'hijri_personal.dart';
 import 'expenses.dart';
 import 'medications.dart';
-import 'prayer_journal.dart';
 import 'prayer_calc.dart';
 
 /// نصوص الإشعارات بلغة الواجهة المحفوظة (الخدمة بلا BuildContext)؛
@@ -196,16 +193,6 @@ class RafiqNotificationsService {
       await _widgetChannel.invokeMethod('savePrayers', {'slots': slots});
     } catch (e) {
       debugPrint('widget push prayers: $e');
-    }
-  }
-
-  /// يدفع آية اليوم للودجة.
-  static Future<void> pushWidgetVerse(String text, String reference) async {
-    try {
-      await _widgetChannel
-          .invokeMethod('saveVerse', {'text': text, 'reference': reference});
-    } catch (e) {
-      debugPrint('widget push verse: $e');
     }
   }
 
@@ -724,43 +711,6 @@ class RafiqNotificationsService {
     // الأذان يُجدوَل عبر النظام الأصلي (يحترم وضع الصامت)
     await _nativeSchedule(nativeEntries);
 
-    // تذكير «سجلّ صلاتي» اللطيف (R1): اختياري بعد الأذان على قناة
-    // الصلوات نفسها، ويُلغى لأي صلاة سجّلها المستخدم في يومها.
-    // إعادة المزامنة بعد كل تسجيل تجعل الإلغاء فعليًا لا وعدًا.
-    final journalRemind =
-        prefs.getInt(PrayerJournalStore.remindMinutesKey) ?? 0;
-    if (journalRemind > 0) {
-      final journal =
-          PrayerJournal.decode(prefs.getString(PrayerJournalStore.prefsKey));
-      final names = <String, String>{
-        'fajr': _l10n.prayerFajr,
-        'dhuhr': _l10n.prayerDhuhr,
-        'asr': _l10n.prayerAsr,
-        'maghrib': _l10n.prayerMaghrib,
-        'isha': _l10n.prayerIsha,
-      };
-      final plan = prayerJournalReminderPlan(
-        journal: journal,
-        remindMinutes: journalRemind,
-        now: now,
-        daysAhead: _daysAhead,
-        prayerTimesOf: (day) {
-          final pt = PrayerTimes(coords, DateComponents.from(day), params);
-          return [pt.fajr, pt.dhuhr, pt.asr, pt.maghrib, pt.isha];
-        },
-      );
-      for (final reminder in plan) {
-        await _schedule(
-          id: idCounter++,
-          title: _l10n.notifPrayerJournalTitle(names[reminder.prayerKey] ?? ''),
-          body: _l10n.notifPrayerJournalBody(userName),
-          when: _toTz(reminder.notifyAt),
-          channelId: 'rafiq_prayers_$_cv',
-          channelName: _l10n.notifChannelPrayersName,
-        );
-      }
-    }
-
     // ---- التذكيرات اليومية (تتكرر كل يوم عبر matchDateTimeComponents) ----
     if (prefs.getBool('notif_azkar_morning') ?? true) {
       await scheduleDailyAzkar(
@@ -816,49 +766,6 @@ class RafiqNotificationsService {
           channelName: _l10n.notifChannelEventsName,
         );
       }
-      // مناسبات المستخدم الشخصية (R4): نفس القناة ومفتاح الإيقاف،
-      // بلا أي نص فضل — اسم المناسبة كما كتبه المستخدم وتوقيتها فقط.
-      final personalEvents = HijriPersonalStore.decode(
-          prefs.getString(HijriPersonalStore.prefsKey));
-      for (final reminder
-          in personalHijriReminderPlan(personalEvents, now, hijriOffset)) {
-        final timing = switch (reminder.daysBefore) {
-          0 => _l10n.notifHijriTimingToday,
-          1 => _l10n.notifHijriTimingTomorrow,
-          _ => _l10n.notifHijriPersonalTimingWeek,
-        };
-        await _schedule(
-          id: eventId++,
-          title: _l10n.notifHijriPersonalTitle(reminder.label),
-          body: _l10n.notifHijriPersonalBody(userName, timing),
-          when: _toTz(reminder.notifyAt),
-          channelId: 'rafiq_events_$_cv',
-          channelName: _l10n.notifChannelEventsName,
-        );
-      }
-    }
-
-    // تذكير «دفتر دعائي» اللطيف (R5): اختياري يومي بنص عام لا يحمل
-    // أي دعاء، وفقط ما دام دعاء بلا وسم «استُجيب». على قناة
-    // الأذكار نفسها، ويخضع لمفتاح الإشعارات العام كغيره.
-    final duaEntries =
-        DuaJournalStore.decode(prefs.getString(DuaJournalStore.prefsKey));
-    var duaId = 1900;
-    for (final at in duaReminderPlan(
-      remindMinutes: prefs.getInt(DuaJournalStore.remindMinutesKey),
-      hasOpenEntries: duaEntries.any((e) => !e.answered),
-      now: now,
-      daysAhead: _daysAhead,
-    )) {
-      await _schedule(
-        id: duaId++,
-        title: _l10n.notifDuaTitle,
-        body: _l10n.notifDuaBody,
-        when: _toTz(at),
-        channelId: 'rafiq_azkar_$_cv',
-        channelName: _l10n.notifChannelAzkarName,
-        channelDescription: _l10n.notifChannelAzkarDesc,
-      );
     }
 
     // تذكير «مصروفاتي» (Mo1) نهاية الشهر: اختياري، نص عام لا
