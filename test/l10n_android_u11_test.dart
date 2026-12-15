@@ -46,7 +46,7 @@ void main() {
       expect(english['app_name'], 'الثعلب');
       expect(arabic['widget_prayer_label'], 'الصلاة القادمة');
       expect(arabic['widget_prayer_day_label'], 'مواقيت اليوم');
-      expect(arabic['widget_verse_label'], 'آية اليوم');
+      expect(arabic.containsKey('widget_verse_label'), isFalse);
       expect(arabic['widget_remaining'], 'يتبقى');
     });
 
@@ -62,7 +62,7 @@ void main() {
         manifest,
         contains('android:label="@string/widget_prayer_day_label"'),
       );
-      expect(manifest, contains('android:label="@string/widget_verse_label"'));
+      expect(manifest, isNot(contains('ThalabVerseWidgetReceiver')));
 
       for (final layout in [
         'widget_prayer_small.xml',

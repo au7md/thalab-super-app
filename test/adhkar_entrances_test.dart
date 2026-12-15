@@ -1,5 +1,5 @@
-// توحيد مداخل الأذكار: كل مدخل قديم (مسار عام/المزيد/العادات، بلاطة
-// الحصن، البانر الوقتي) يصل لمركز الأذكار الواحد، والمفضلة المحفوظة
+// توحيد مداخل الأذكار: كل مدخل (مسار عام/المزيد/العادات) يصل
+// لمركز الأذكار الواحد، والمفضلة المحفوظة
 // بمفتاح الشاشة القديمة تظهر قسمًا في المركز.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,28 +20,28 @@ void main() {
 
   test('المفضلة تُبنى من مفتاح الشاشة القديمة وبترتيبها', () {
     final morning = AdhkarRepository.morningAdhkar.first;
-    final hisn = AdhkarRepository.hisnAlMuslimAdhkar.first;
+    final evening = AdhkarRepository.eveningAdhkar.first;
     final items = favoriteAdhkarItems({
-      hisn.text.hashCode.toString(),
+      evening.text.hashCode.toString(),
       morning.text.hashCode.toString(),
       'hash-غير-موجود',
     });
-    expect(items, containsAll([morning, hisn]));
+    expect(items, containsAll([morning, evening]));
     expect(items.first, morning); // ترتيب الشاشة القديمة لا ترتيب الحفظ
     final cats = adhkarCategories(favoriteItems: items);
     expect(cats.last.key, 'favorites');
     expect(cats.last.items, items);
-    // البحث الشامل بلا مفضلة حتى لا تتكرر النتائج.
+    // بلا مفضلة لا يظهر قسمها حتى لا تتكرر النتائج.
     expect(adhkarCategories().map((c) => c.key), isNot(contains('favorites')));
   });
 
-  testWidgets('مدخل الحصن يفتح قسمه داخل المركز والرجوع يعود للمركز', (
+  testWidgets('فتح قسم بعينه داخل المركز والرجوع يعود للمركز', (
     t,
   ) async {
     seedPreferences();
-    await renderScreen(t, const AdhkarHubScreen(initialCategoryKey: 'hisn'));
+    await renderScreen(t, const AdhkarHubScreen(initialCategoryKey: 'sabah'));
     expect(find.byType(AdhkarReaderScreen), findsOneWidget);
-    expect(find.text('مختارات من حصن المسلم'), findsWidgets);
+    expect(find.text('مختارات من حصن المسلم'), findsNothing);
     expect(t.takeException(), isNull);
     await t.tap(find.byType(BackButton).first);
     for (var i = 0; i < 5; i++) {

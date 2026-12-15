@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:thalab_app/core/theme.dart';
-import 'package:thalab_app/features/rafiq/verse_library_screen.dart';
+import 'package:thalab_app/features/rafiq/quran_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 import 'support/screen_harness.dart';
@@ -46,21 +46,14 @@ void main() {
       expect(ar.mushafUthmaniFontSize(23), 'حجم الخط العثماني: 23');
       expect(ar.mushafJuzPage(1, 5), 'الجزء 1  •  صفحة \u20665 / 604\u2069');
       expect(ar.mushafPageOf(5), 'صفحة \u20665 / 604\u2069');
-      expect(ar.mushafPageReadDone, 'تمت قراءة الصفحة ✓');
-      expect(ar.mushafMarkPageComplete, 'إتمام الصفحة في الختمة');
       expect(ar.mushafPageVersesTitle(5), 'آيات صفحة 5 — اختر آية');
       expect(ar.mushafSurahVerseCount(7), 'آياتها 7');
       expect(ar.mushafVerseChip('٥'), 'آية ٥');
     });
 
-    test('الشاشة والبحث وآياتي', () {
+    test('الشاشة والبحث', () {
       expect(ar.mushafTitle, 'المصحف');
-      expect(ar.mushafKhatmaTitle, 'الختمة');
-      expect(ar.mushafContinueMeta(5, 1, 20), 'ص 5 • الجزء 1 • ورد اليوم 20 ص');
-      expect(
-        ar.mushafContinueMetaKhatma(5, 1, 20),
-        'الختمة • ص 5 • الجزء 1 • ورد اليوم 20 ص',
-      );
+      expect(ar.mushafContinueMeta(5, 1), 'ص 5 • الجزء 1');
       expect(ar.mushafBookmarkChip(5, 'الفاتحة'), 'ص 5 (الفاتحة)');
       expect(ar.mushafSearchResultsCount(3), '3 نتيجة');
       expect(
@@ -69,8 +62,6 @@ void main() {
       );
       expect(ar.mushafSurahMeta(ar.mushafMakki, 7), 'مكية • 7 آية');
       expect(ar.mushafVerseRef('الفاتحة', 5), 'سورة الفاتحة • آية 5');
-      expect(ar.myVersesEmptyTitle, 'لا آيات هنا بعد');
-      expect(ar.myVersesSemantic('الفاتحة', 5), 'سورة الفاتحة آية 5');
     });
   });
 
@@ -87,10 +78,8 @@ void main() {
         en.mushafSearchIdleTitle,
         en.mushafSearchNoResults('x'),
         en.mushafDownloadPartial(3),
-        en.mushafContinueMeta(5, 1, 20),
+        en.mushafContinueMeta(5, 1),
         en.mushafFavEmptyHint,
-        en.myVersesEmptySubtitle,
-        en.myVersesRemoved,
       ];
       for (final s in samples) {
         expect(arabic.hasMatch(s), isFalse, reason: s);
@@ -103,29 +92,24 @@ void main() {
     });
   });
 
-  group('شاشة آياتي باللغتين', () {
-    testWidgets('إنجليزية: عنوان وفلاتر وحالة فارغة', (t) async {
-      await t.pumpWidget(
-        _app(VerseLibraryScreen(onOpenPage: (_) {}), const Locale('en')),
-      );
+  group('شاشة المصحف باللغتين', () {
+    testWidgets('إنجليزية: عنوان بلا آياتي/ختمة', (t) async {
+      await t.pumpWidget(_app(const QuranScreen(), const Locale('en')));
       await t.pump();
       await t.pump(const Duration(milliseconds: 500));
-      expect(find.text('My verses'), findsOneWidget);
-      expect(find.text('Saved'), findsOneWidget);
-      expect(find.text('Highlighted'), findsOneWidget);
-      expect(find.text('No verses here yet'), findsOneWidget);
+      expect(find.text('Mushaf'), findsWidgets);
+      expect(find.text('My verses'), findsNothing);
+      expect(find.text('Khatma'), findsNothing);
       await unmountScreen(t);
     });
 
-    testWidgets('عربية: كما كانت', (t) async {
-      await t.pumpWidget(
-        _app(VerseLibraryScreen(onOpenPage: (_) {}), const Locale('ar', 'EG')),
-      );
+    testWidgets('عربية: كما كانت بلا آياتي/ختمة', (t) async {
+      await t.pumpWidget(_app(const QuranScreen(), const Locale('ar', 'EG')));
       await t.pump();
       await t.pump(const Duration(milliseconds: 500));
-      expect(find.text('آياتي'), findsOneWidget);
-      expect(find.text('محفوظة'), findsOneWidget);
-      expect(find.text('لا آيات هنا بعد'), findsOneWidget);
+      expect(find.text('المصحف'), findsWidgets);
+      expect(find.text('آياتي'), findsNothing);
+      expect(find.text('الختمة'), findsNothing);
       await unmountScreen(t);
     });
   });

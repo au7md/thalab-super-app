@@ -23,31 +23,34 @@ void main() {
   group('DashboardTiles — قواعد نقية', () {
     test('الافتراضي كامل، والمخزّن يقدّم ترتيبه ويُكمل الناقص', () {
       expect(DashboardTiles.resolve(const []), DashboardTiles.defaultOrder);
-      final resolved = DashboardTiles.resolve(['focus', 'prayer', 'focus']);
-      expect(resolved.take(2), [DashboardTileId.focus, DashboardTileId.prayer]);
+      final resolved = DashboardTiles.resolve(['focus', 'habits', 'focus']);
+      expect(resolved.take(2), [DashboardTileId.focus, DashboardTileId.habits]);
+      // معرّفات بلاطات محذوفة (صلاة/ورد/حفظ) تُتجاهل عرضًا.
+      expect(DashboardTiles.resolve(['prayer', 'wird', 'hifz']),
+          DashboardTiles.defaultOrder);
       expect(resolved.length, DashboardTileId.values.length);
       expect(resolved.toSet().length, resolved.length);
     });
 
     test('المجهول يُتجاهل عرضًا ويُحفظ عند الكتابة بعد سحب', () {
-      final resolved = DashboardTiles.resolve(['tile_from_future', 'wird']);
-      expect(resolved.first, DashboardTileId.wird);
+      final resolved = DashboardTiles.resolve(['tile_from_future', 'focus']);
+      expect(resolved.first, DashboardTileId.focus);
       final stored = DashboardTiles.stored(resolved, [
         'tile_from_future',
-        'wird',
+        'focus',
         '',
       ]);
       expect(stored.last, 'tile_from_future');
-      expect(stored.where((e) => e == 'wird').length, 1);
+      expect(stored.where((e) => e == 'focus').length, 1);
     });
 
     test('إعادة الترتيب بمعنى onReorderItem وحدود آمنة', () {
       final order = DashboardTiles.defaultOrder;
       final moved = DashboardTiles.reorder(order, 0, 2);
-      expect(moved[2], DashboardTileId.prayer);
+      expect(moved[2], DashboardTileId.habits);
       expect(moved.length, order.length);
       expect(DashboardTiles.reorder(order, -1, 0), order);
-      expect(DashboardTiles.reorder(order, 0, 99).last, DashboardTileId.prayer);
+      expect(DashboardTiles.reorder(order, 0, 99).last, DashboardTileId.habits);
     });
   });
 
@@ -76,7 +79,7 @@ void main() {
       await ThalabHubService.instance.init(force: true);
       await renderScreen(tester, const DashboardScreen());
       expect(find.text('لوحتي'), findsWidgets);
-      expect(find.textContaining('لا موقع محفوظ بعد'), findsOneWidget);
+      expect(find.text('الصلاة القادمة'), findsNothing);
       // العادات الافتراضية موجودة أصلًا في المركز: 0 من 3 بصدق.
       expect(find.textContaining('0 من 3'), findsOneWidget);
       expect(find.textContaining('لا أدوية مجدولة'), findsOneWidget);
@@ -86,13 +89,13 @@ void main() {
 
     testWidgets('ترتيب محفوظ يُحترم عند الفتح', (tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
-        DashboardTiles.orderKey: ['listening', 'prayer'],
+        DashboardTiles.orderKey: ['listening', 'habits'],
       });
       await ThalabHubService.instance.init(force: true);
       await renderScreen(tester, const DashboardScreen());
       final listeningY = tester.getTopLeft(find.text('استماعي')).dy;
-      final prayerY = tester.getTopLeft(find.text('الصلاة القادمة')).dy;
-      expect(listeningY, lessThan(prayerY));
+      final habitsY = tester.getTopLeft(find.text('عاداتي اليوم')).dy;
+      expect(listeningY, lessThan(habitsY));
       await unmountScreen(tester);
     });
   });

@@ -55,5 +55,4 @@ flutter:
   assets:
     - assets/images/fox_icon.png
     - assets/google_fonts/
-    - assets/content/
     # لا تسجيلات أذان مدمجة: الافتراضي تنبيه النظام، أو صوت يستورده المستخدم.
