@@ -356,24 +356,24 @@ class _QuranScreenState extends State<QuranScreen>
 
     return Scaffold(
       backgroundColor:
-          _isDark ? const Color(0xFF100C1E) : const Color(0xFFFBF6EC),
+          _isDark ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: Text(_isKhatmahMode ? l10n.mushafKhatmaTitle : l10n.mushafTitle,
             style: TextStyle(
                 color:
-                    _isDark ? const Color(0xFFE3D7FA) : const Color(0xFF4B2A85),
+                    _isDark ? const Color(0xFFFFE3CC) : const Color(0xFFB83A18),
                 fontWeight: FontWeight.w900)),
         actions: [
           IconButton(
               tooltip: l10n.mushafSearchFieldLabel,
-              icon: const Icon(Icons.search_rounded, color: Color(0xFF6D4AC8)),
+              icon: const Icon(Icons.search_rounded, color: Color(0xFFF36B21)),
               onPressed: _openSearch),
           IconButton(
               tooltip: l10n.mushafJumpTitle,
               icon: const Icon(Icons.unfold_more_rounded,
-                  color: Color(0xFFC9A24B)),
+                  color: Color(0xFFD59A2A)),
               onPressed: _openJumpDialog)
         ],
       ),
@@ -550,25 +550,25 @@ class _QuranScreenState extends State<QuranScreen>
       _TopShortcut(
         l10n.commonSearch,
         Icons.search_rounded,
-        const Color(0xFF2563EB),
+        const Color(0xFFF36B21),
         _openSearch,
       ),
       _TopShortcut(
         l10n.mushafJumpAction,
         Icons.input_rounded,
-        const Color(0xFF7C3AED),
+        const Color(0xFFB83A18),
         _openJumpDialog,
       ),
       _TopShortcut(
         l10n.mushafShortcutBookmarks,
         Icons.bookmark_rounded,
-        const Color(0xFFBE123C),
+        const Color(0xFFC65B3C),
         _openBookmarksSheet,
       ),
       _TopShortcut(
         l10n.mushafShortcutMyVerses,
         Icons.auto_stories_rounded,
-        const Color(0xFF0F766E),
+        const Color(0xFF78836A),
         () => Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => VerseLibraryScreen(
@@ -588,7 +588,7 @@ class _QuranScreenState extends State<QuranScreen>
         _TopShortcut(
           l10n.mushafDownloadedShortcut,
           Icons.offline_pin_rounded,
-          const Color(0xFF0F766E),
+          const Color(0xFF78836A),
           () {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(l10n.mushafDownloadedFull)),
@@ -599,7 +599,7 @@ class _QuranScreenState extends State<QuranScreen>
         _TopShortcut(
           l10n.mushafOfflineShortcut,
           Icons.download_for_offline_rounded,
-          const Color(0xFF0F766E),
+          const Color(0xFF78836A),
           _startOfflineDownloadAll,
         ),
     ];
@@ -673,9 +673,9 @@ class _QuranScreenState extends State<QuranScreen>
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: const [
-                Color(0xFF131E3A),
-                Color(0xFF1D2B52),
-                Color(0xFF3B2A6E)
+                Color(0xFFB83A18),
+                Color(0xFFE75E20),
+                Color(0xFFF18A3C)
               ],
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
@@ -683,7 +683,7 @@ class _QuranScreenState extends State<QuranScreen>
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF3B2A6E).withValues(alpha: 0.35),
+                color: const Color(0xFFF18A3C).withValues(alpha: 0.35),
                 blurRadius: 12,
                 offset: const Offset(0, 5),
               ),
@@ -702,7 +702,7 @@ class _QuranScreenState extends State<QuranScreen>
                     ),
                     child: Icon(
                       Icons.play_arrow_rounded,
-                      color: const Color(0xFFC9A24B),
+                      color: const Color(0xFFD59A2A),
                       size: 24,
                     ),
                   ),
@@ -762,7 +762,7 @@ class _QuranScreenState extends State<QuranScreen>
                   minHeight: 3,
                   backgroundColor: Colors.white.withValues(alpha: 0.25),
                   valueColor:
-                      const AlwaysStoppedAnimation<Color>(Color(0xFFC9A24B)),
+                      const AlwaysStoppedAnimation<Color>(Color(0xFFD59A2A)),
                 ),
               ),
             ],
@@ -784,7 +784,7 @@ class _QuranScreenState extends State<QuranScreen>
       child: TabBar(
         controller: _tabController,
         indicator: BoxDecoration(
-          color: const Color(0xFF4B2A85),
+          color: const Color(0xFFB83A18),
           borderRadius: BorderRadius.circular(12),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
@@ -798,8 +798,8 @@ class _QuranScreenState extends State<QuranScreen>
         dividerColor: Colors.transparent,
         splashFactory: NoSplash.splashFactory,
         tabs: [
-          Tab(height: 36, text: l10n.mushafSurahsLabel),
-          Tab(height: 36, text: l10n.mushafJuzTab),
+          Tab(height: 48, text: l10n.mushafSurahsLabel),
+          Tab(height: 48, text: l10n.mushafJuzTab),
         ],
       ),
     );
@@ -844,7 +844,7 @@ class _QuranScreenState extends State<QuranScreen>
                 Icon(
                   icon,
                   size: 14,
-                  color: selected ? Colors.white : const Color(0xFFF59E0B),
+                  color: selected ? Colors.white : const Color(0xFFD59A2A),
                 ),
                 const SizedBox(width: 4),
               ],
@@ -952,7 +952,7 @@ class _QuranScreenState extends State<QuranScreen>
                       final startPage = pages.first;
                       final accent = isMakki
                           ? ThalabTheme.foxOrange
-                          : const Color(0xFF0F766E);
+                          : const Color(0xFF78836A);
 
                       return _QuranRow(
                         number: '$surahNum',
@@ -1216,7 +1216,7 @@ class _QuranRow extends StatelessWidget {
                 tooltip: isFav ? l10n.mushafFavRemove : l10n.mushafFavAdd,
                 icon: Icon(
                   isFav ? Icons.star_rounded : Icons.star_border_rounded,
-                  color: isFav ? const Color(0xFFF59E0B) : mutedColor,
+                  color: isFav ? const Color(0xFFD59A2A) : mutedColor,
                   size: 22,
                 ),
                 onPressed: onFav,
