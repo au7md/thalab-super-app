@@ -46,6 +46,8 @@ class VerseCardTheme {
 
 /// الثيمات مرتبة بترتيب الحفظ: الفهرس محفوظ في التفضيلات، فالجديد
 /// يُضاف في الآخر فقط حتى لا يتغيّر معنى فهرس محفوظ عند مستخدم.
+/// الثيمات كلها بروح الثعلب (برتقالي وذهبي ودافئ) ومرتّبة بنفس الفهرس
+/// القديم لأن الفهرس محفوظ عند المستخدم؛ الأسماء في ARB تتبع الترتيب.
 /// لون التمييز مختار ليقرأ سطر المرجع الصغير بتباين ≥ 4.5 على طرفي
 /// التدرّج (كان برتقالي الثعلب الخام 2.78 على «ورقي»).
 List<VerseCardTheme> verseCardThemes = <VerseCardTheme>[
@@ -63,21 +65,21 @@ List<VerseCardTheme> verseCardThemes = <VerseCardTheme>[
   ),
   VerseCardTheme(
     'sky',
-    [Color(0xFFF0F7FF), Color(0xFFCFE4F8)],
-    Color(0xFF14263B),
-    Color(0xFF1D4ED8),
+    [Color(0xFFFFF1E6), Color(0xFFFFC9A3)],
+    Color(0xFF3D1A08),
+    Color(0xFF8A2A06),
   ),
   VerseCardTheme(
     'berry',
-    [Color(0xFFF6F0FC), Color(0xFFE0D2F3)],
-    Color(0xFF2B1B3D),
-    Color(0xFF6D28D9),
+    [Color(0xFFFFE9D6), Color(0xFFFF9F5A)],
+    Color(0xFF3D1A08),
+    Color(0xFF6E2306),
   ),
   VerseCardTheme(
     'emerald',
-    [Color(0xFF0F3D30), Color(0xFF1E6B52)],
-    Color(0xFFF6FFF9),
-    Color(0xFFF7DC8F),
+    [Color(0xFFE86A17), Color(0xFFFFB347)],
+    Color(0xFF121316),
+    Color(0xFF121316),
   ),
   VerseCardTheme(
     'night',
@@ -87,15 +89,15 @@ List<VerseCardTheme> verseCardThemes = <VerseCardTheme>[
   ),
   VerseCardTheme(
     'rose',
-    [Color(0xFFFFF5F7), Color(0xFFF8D7DE)],
-    Color(0xFF3D1220),
-    Color(0xFF9D2248),
+    [Color(0xFFFF7A1A), Color(0xFFFFC46B)],
+    Color(0xFF121316),
+    Color(0xFF121316),
   ),
   VerseCardTheme(
     'sea',
-    [Color(0xFF0B3542), Color(0xFF14586B)],
-    Color(0xFFF2E8CF),
-    Color(0xFFFFD98A),
+    [Color(0xFF2B1A0E), Color(0xFF4A2A12)],
+    Color(0xFFFFE8C7),
+    Color(0xFFFFC46B),
   ),
 ];
 

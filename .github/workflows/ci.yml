@@ -44,6 +44,8 @@ jobs:
       - name: Tests
         run: flutter test --coverage
 
+
+
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v4

@@ -56,20 +56,12 @@ void main() {
     expect(find.text('السبحة'), findsOneWidget);
     expect(find.text('القبلة'), findsOneWidget);
     expect(find.text('التقويم'), findsOneWidget);
-    // اختصار «آياتي» بعدّاد العلامات الفعلي (علامتان في التخزين).
-    expect(find.text('آياتي'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'آياتي، 2،')), findsOneWidget);
+    // «آياتي» و«حفظي» و«السجل» و«رفيق السفر» تحوّلت إلى خارج الرئيسية.
+    expect(find.text('آياتي'), findsNothing);
     // تسميات وصول صريحة لأزرار الأيقونات والبطاقات.
     expect(find.bySemanticsLabel('الإشعارات والأذان'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'الصلاة القادمة:')), findsOneWidget);
     semantics.dispose();
-    await unmountScreen(t);
-  });
-
-  testWidgets('بلاطة الحصن صادقة: مختارات لا «كامل»', (t) async {
-    await _pump(t);
-    expect(find.text('مختارات من حصن المسلم'), findsOneWidget);
-    expect(find.text('كامل'), findsNothing);
     await unmountScreen(t);
   });
 
@@ -78,8 +70,8 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('Quick access'), findsOneWidget);
     expect(find.text('Mushaf'), findsOneWidget);
-    expect(find.text('My verses'), findsOneWidget);
-    expect(find.text('Selections from Hisn al-Muslim'), findsOneWidget);
+    expect(find.text('My verses'), findsNothing);
+    expect(find.text('Selections from Hisn al-Muslim'), findsNothing);
     await unmountScreen(t);
   });
 }

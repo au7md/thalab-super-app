@@ -75,7 +75,6 @@ void main() {
       expect(byId('hijri_offset').destination, SettingsDestination.hijriEvents);
       expect(byId('backup').destination, SettingsDestination.backup);
       expect(byId('licenses').destination, SettingsDestination.licenses);
-      expect(byId('error_log').destination, SettingsDestination.errorLog);
       expect(byId('report_problem').destination,
           SettingsDestination.reportProblem);
     });

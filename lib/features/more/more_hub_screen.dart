@@ -16,7 +16,6 @@ import '../../core/theme.dart';
 import '../../core/update_checker.dart';
 import 'system/update_banner.dart';
 import '../../core/ui_kit.dart';
-import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
 import 'developer_sheet.dart';
 import '../search/global_search_screen.dart';
@@ -194,10 +193,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
           gridTools = tools;
         }
 
-        final favorites = _hub.favoriteTools
-            .map(MoreRegistry.byId)
-            .whereType<MoreTool>()
-            .toList();
         // معرّفات لا يعرفها السجل الحالي تُحفظ في التخزين وتُخفى هنا.
         final recents = _hub.recentTools
             .map(MoreRegistry.byId)
@@ -247,10 +242,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
             children: [
               FadeSlideIn(child: _buildHero(context)),
               const SizedBox(height: 12),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 40),
-                child: _buildDashboardEntry(context),
-              ),
               if (_newerVersion != null) ...[
                 const SizedBox(height: 10),
                 UpdateBanner(
@@ -266,14 +257,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               // تزاحم النتائج.
               if (!searching) ...[
                 const SizedBox(height: 16),
-                FadeSlideIn(
-                  delay: const Duration(milliseconds: 60),
-                  child: MoreFavoritesSection(
-                    tools: favorites,
-                    onOpen: _openTool,
-                    onToggleFavorite: _toggleFavorite,
-                  ),
-                ),
                 if (recents.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   FadeSlideIn(
@@ -288,11 +271,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   ),
                 ],
               ],
-              const SizedBox(height: 12),
-              FadeSlideIn(
-                delay: const Duration(milliseconds: 90),
-                child: _buildWeekCard(context),
-              ),
               const SizedBox(height: 18),
               if (!searching) ...[
                 MoreSectionHeader(
@@ -629,161 +607,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
 
   Widget _heroDivider(Color fg) =>
       Container(width: 1, height: 24, color: fg.withValues(alpha: 0.35));
-
-  // ---------------------------------------------------------- dashboard entry
-  /// مدخل «لوحتي» (Mo5) تحت البطاقة الرئيسية: بلاطات حية بترتيب
-  /// المستخدم، تكمّل المفضلة/الأخيرة (روابط) ولا تكررهما.
-  Widget _buildDashboardEntry(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final tool = MoreRegistry.byId('dashboard');
-    if (tool == null) return const SizedBox.shrink();
-    return PressableScale(
-      onTap: () => _openTool(tool),
-      semanticLabel:
-          '${tool.titleFor(l10n)}${l10n.commonSemanticSeparator}${tool.subtitleFor(l10n)}',
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: theme.cardColor,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: theme.dividerColor),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: tool.color.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(tool.icon,
-                  color: thalabColorOnSurface(tool.color,
-                      Theme.of(context).brightness == Brightness.dark, 3.2),
-                  size: 22),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tool.titleFor(l10n),
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    tool.subtitleFor(l10n),
-                    style: TextStyle(
-                        color: thalabMuted(context), fontSize: 11.5),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Directionality.of(context) == TextDirection.rtl
-                  ? Icons.chevron_left_rounded
-                  : Icons.chevron_right_rounded,
-              color: thalabMuted(context),
-              textDirection: TextDirection.ltr,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ------------------------------------------------------------- weekly card
-  Widget _buildWeekCard(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final primary = theme.colorScheme.primary;
-    final primaryText = ThemeController.instance.accent.value
-        .primaryOnSurface(theme.brightness == Brightness.dark);
-    final days = _hub.habitsLastDays(7);
-    final total = _hub.habits.isEmpty ? 1 : _hub.habits.length;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: theme.dividerColor),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.insights_rounded, color: primary, size: 18),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  l10n.moreHubWeekCommitment,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                l10n.moreHubBadgesCount(_hub.unlockedBadgesCount),
-                maxLines: 1,
-                style: TextStyle(color: thalabMuted(context), fontSize: 11),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 62,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (var i = 0; i < days.length; i++)
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        AnimatedContainer(
-                          duration: ThalabMotion.effective(context, const Duration(milliseconds: 450)),
-                          curve: Curves.easeOutCubic,
-                          width: 16,
-                          height:
-                              6 + 34 * (days[i].value / total).clamp(0.0, 1.0),
-                          decoration: BoxDecoration(
-                            color: days[i].value == 0
-                                ? theme.dividerColor
-                                : (i == days.length - 1
-                                    ? primary
-                                    : primary.withValues(alpha: 0.5)),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          LocaleFormat.weekdayLetter(l10n, days[i].key.weekday),
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: i == days.length - 1
-                                ? FontWeight.w900
-                                : FontWeight.w500,
-                            color: i == days.length - 1
-                                ? primaryText
-                                : thalabMuted(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   // ----------------------------------------------------------- tools section
   Widget _buildSearchField(BuildContext context) {

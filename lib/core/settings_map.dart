@@ -319,16 +319,13 @@ const List<SettingsEntry> kSettingsMap = [
     ],
   ),
   SettingsEntry(
-    id: 'error_log',
-    section: SettingsSection.aboutHelp,
-    destination: SettingsDestination.errorLog,
-    keywords: ['الأخطاء', 'السجل', 'تشخيص', 'errors', 'log', 'diagnostics'],
-  ),
-  SettingsEntry(
     id: 'report_problem',
     section: SettingsSection.aboutHelp,
     destination: SettingsDestination.reportProblem,
-    keywords: ['بلاغ', 'مشكلة', 'دعم', 'report', 'bug', 'support', 'feedback'],
+    keywords: [
+      'بلاغ', 'مشكلة', 'دعم', 'report', 'bug', 'support', 'feedback',
+      'الأخطاء', 'السجل', 'تشخيص', 'errors', 'log', 'diagnostics',
+    ],
   ),
   SettingsEntry(
     id: 'about_developer',

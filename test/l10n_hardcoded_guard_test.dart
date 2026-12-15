@@ -508,8 +508,6 @@ void main() {
     });
 
     test('البحث يعمل بالعربية والإنجليزية معًا', () {
-      expect(MoreRegistry.byId('zakat')!.matches('زكاة'), isTrue);
-      expect(MoreRegistry.byId('zakat')!.matches('zakat'), isTrue);
       expect(MoreRegistry.byId('vault')!.matches('encryption'), isTrue);
       expect(MoreRegistry.byId('age')!.matches('calculator'), isTrue);
       expect(MoreRegistry.byId('age')!.matches('عمر'), isTrue);

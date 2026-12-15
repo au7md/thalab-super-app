@@ -35,11 +35,20 @@ class ThalabFloatingNavBar extends StatelessWidget {
     this.onLongPress,
   });
 
-  static const List<IconData> _icons = [
-    Icons.pets_rounded,
-    Icons.movie_creation_rounded,
-    Icons.music_note_rounded,
-    Icons.grid_view_rounded,
+  /// مجموعة أيقونات واحدة بنمطين: ممتلئة للقسم النشط، ومخطّطة لغير النشط.
+  /// بنفس الترتيب: رفيق، المعرض، الموسيقى، المزيد.
+  static const List<IconData> _activeIcons = [
+    Icons.auto_awesome_rounded,
+    Icons.photo_library_rounded,
+    Icons.headphones_rounded,
+    Icons.apps_rounded,
+  ];
+
+  static const List<IconData> _inactiveIcons = [
+    Icons.auto_awesome_outlined,
+    Icons.photo_library_outlined,
+    Icons.headphones_outlined,
+    Icons.apps_outlined,
   ];
 
   /// أسماء الأقسام بلغة الواجهة؛ ولغة التطبيق المحفوظة احتياط إن
@@ -187,26 +196,11 @@ class ThalabFloatingNavBar extends StatelessWidget {
       onLongPress!(i);
     }
 
-    Widget icon = Icon(_icons[i], color: color, size: ThalabIconSize.md);
-    if (i == 0) {
-      // رفيق: أثر الثعلب مع هلال صغير بلون المقدمة نفسه، فلا يهبط
-      // تباينه فوق التدرّج كما كان اللون الكريمي السابق (1.88:1).
-      icon = Stack(
-        clipBehavior: Clip.none,
-        children: [
-          icon,
-          PositionedDirectional(
-            top: -4,
-            end: -5,
-            child: Icon(
-              Icons.brightness_3_rounded,
-              size: 11,
-              color: active ? color : preset.primary,
-            ),
-          ),
-        ],
-      );
-    }
+    final Widget icon = Icon(
+      active ? _activeIcons[i] : _inactiveIcons[i],
+      color: color,
+      size: ThalabIconSize.md,
+    );
 
     return FocusableActionDetector(
       mouseCursor: SystemMouseCursors.click,

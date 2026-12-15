@@ -33,11 +33,13 @@ void main() {
       expect(english.keys.toSet(), arabic.keys.toSet());
       expect(arabic.values.every((v) => v.trim().isNotEmpty), isTrue);
       expect(english.values.every((v) => v.trim().isNotEmpty), isTrue);
-      expect(english.values.any(_arabic.hasMatch), isFalse);
+      // اسم التطبيق استثناء مقصود: «الثعلب» بالعربي في كل لغات النظام.
+      final englishNoApp = Map.of(english)..remove('app_name');
+      expect(englishNoApp.values.any(_arabic.hasMatch), isFalse);
 
       // Arabic stays verbatim; English app name matches appTitle.
       expect(arabic['app_name'], 'الثعلب');
-      expect(english['app_name'], 'Thalab');
+      expect(english['app_name'], 'الثعلب');
       expect(arabic['widget_prayer_label'], 'الصلاة القادمة');
       expect(arabic['widget_prayer_day_label'], 'مواقيت اليوم');
       expect(arabic['widget_verse_label'], 'آية اليوم');

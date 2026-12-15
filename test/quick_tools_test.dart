@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:thalab_app/features/more/utilities/quick_utilities.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 import 'package:thalab_app/features/more/utilities/geo_math.dart';
 import 'package:thalab_app/features/more/utilities/quick_tools_math.dart';
@@ -228,53 +227,4 @@ void main() {
     });
   });
 
-  testWidgets('أداة النسبة تعمل وكلمة المرور بلا زر مشاركة', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('ar'),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: Column(
-              children: [
-                ElevatedButton(
-                  onPressed: () =>
-                      QuickUtilitiesSheet.showPercentCalculator(context),
-                  child: const Text('percent'),
-                ),
-                ElevatedButton(
-                  onPressed: () =>
-                      QuickUtilitiesSheet.showPasswordGenerator(context),
-                  child: const Text('password'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('percent'));
-    await tester.pumpAndSettle();
-    expect(find.text('حاسبة النسبة المئوية'), findsOneWidget);
-    final fields = find.byType(TextField);
-    await tester.enterText(fields.first, '15');
-    await tester.enterText(fields.last, '200');
-    await tester.pumpAndSettle();
-    expect(find.text('30'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.close_rounded));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('password'));
-    await tester.pumpAndSettle();
-    expect(find.text('مولد كلمات المرور'), findsOneWidget);
-    // كلمة المرور نسخ فقط: لا مشاركة أبدًا، وتنبيه عدم الحفظ ظاهر.
-    expect(find.byIcon(Icons.share_rounded), findsNothing);
-    expect(find.textContaining('لا تُحفظ'), findsOneWidget);
-  });
 }

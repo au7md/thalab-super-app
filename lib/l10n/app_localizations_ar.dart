@@ -107,6 +107,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingNameQuestion => 'بماذا تحب أن نناديك؟ (اختياري)';
 
   @override
+  String get onboardingEnableAll => 'فعّل الكل';
+
+  @override
   String get onboardingNameHint => 'مثال: أحمد';
 
   @override
@@ -2820,22 +2823,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verseCardThemeSand => 'رملي';
 
   @override
-  String get verseCardThemeSky => 'سماوي';
+  String get verseCardThemeSky => 'شفق';
 
   @override
-  String get verseCardThemeBerry => 'توتي';
+  String get verseCardThemeBerry => 'غروب';
 
   @override
-  String get verseCardThemeEmerald => 'زمردي';
+  String get verseCardThemeEmerald => 'جمرة';
 
   @override
   String get verseCardThemeNight => 'ليلي';
 
   @override
-  String get verseCardThemeRose => 'وردي';
+  String get verseCardThemeRose => 'لهب';
 
   @override
-  String get verseCardThemeSea => 'بحري';
+  String get verseCardThemeSea => 'بني دافئ';
 
   @override
   String get verseCardSaveMark => 'حفظ';

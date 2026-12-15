@@ -17,12 +17,6 @@ class _RafiqTabState extends State<RafiqTab> {
   int _tasbihRounds = 0;
   bool _adhkarMissed = false;
   bool _adhkarDone = false;
-  int _verseMarksCount = 0;
-  int _hifzDueCount = 0;
-  int _hifzTotalCount = 0;
-  String _hijriPersonalNext = '';
-  int _prayerJournalToday = 0;
-  String _travelNextStop = '';
 
   @override
   void initState() {
@@ -138,39 +132,7 @@ class _RafiqTabState extends State<RafiqTab> {
     if (!mounted) return;
     setState(() {
       _khatmahRead = prefs.getInt('khatmah_pages_read') ?? 0;
-      _verseMarksCount = VerseLibraryStore.decode(
-        prefs.getString(VerseLibraryStore.prefsKey),
-      ).length;
-      final hifzItems = HifzStore.decode(prefs.getString(HifzStore.prefsKey));
-      _hifzTotalCount = hifzItems.length;
-      _hifzDueCount = HifzStore.dueCount(
-        hifzItems,
-        hifzDayNumber(DateTime.now()),
-      );
       _tasbihRounds = prefs.getInt('tasbih_rounds') ?? 0;
-      final personalEvents = HijriPersonalStore.decode(
-        prefs.getString(HijriPersonalStore.prefsKey),
-      );
-      var nearestDays = 1 << 30;
-      var nearestTitle = '';
-      for (final e in personalEvents) {
-        final next = nextPersonalOccurrence(
-          e,
-          today: DateTime.now(),
-          offsetDays: prefs.getInt('hijri_day_offset') ?? 0,
-        );
-        if (next != null && next.daysUntil < nearestDays) {
-          nearestDays = next.daysUntil;
-          nearestTitle = e.title;
-        }
-      }
-      _hijriPersonalNext = nearestTitle;
-      _prayerJournalToday = PrayerJournal.decode(
-        prefs.getString(PrayerJournalStore.prefsKey),
-      ).markedCountOn(DateTime.now());
-      final trips = TravelStore.decode(prefs.getString(TravelStore.prefsKey));
-      _travelNextStop =
-          trips.isEmpty ? '' : (trips.first.activeStop?.label ?? '');
       _hijriOffset = prefs.getInt('hijri_day_offset') ?? 0;
       _locationName = locLabel;
       _prayerTimes = pt;
@@ -633,15 +595,6 @@ class _RafiqTabState extends State<RafiqTab> {
         onTap: () => _open(const QiblaScreen()),
       ),
       _RafiqGridTile(
-        index: 4,
-        title: l10n.rafiqHomeTileHisn,
-        value: l10n.rafiqHomeHisnValue,
-        subtitle: l10n.rafiqHomeHisnSubtitle,
-        icon: Icons.auto_stories_rounded,
-        color: const Color(0xFF7C3AED),
-        onTap: () => _open(const AdhkarHubScreen(initialCategoryKey: 'hisn')),
-      ),
-      _RafiqGridTile(
         index: 5,
         title: l10n.rafiqHomeTileCalendar,
         value: '${todayH.hDay}',
@@ -649,74 +602,6 @@ class _RafiqTabState extends State<RafiqTab> {
         icon: Icons.calendar_month_rounded,
         color: const Color(0xFF0F766E),
         onTap: () => _open(const HijriEventsScreen(initialTab: 0)),
-      ),
-      // «آياتي» كانت مدفونة داخل المصحف فقط؛ اختصار من الرئيسية بعدّاد
-      // العلامات الفعلي (محفوظة/مظللة/ملاحظات)، وفتح الآية يذهب لصفحتها.
-      _RafiqGridTile(
-        index: 6,
-        title: l10n.rafiqHomeTileMyVerses,
-        value: '$_verseMarksCount',
-        subtitle: l10n.rafiqHomeMyVersesSubtitle,
-        icon: Icons.bookmark_rounded,
-        color: const Color(0xFFBE123C),
-        onTap: () => _open(
-          VerseLibraryScreen(
-            onOpenPage: (page) => _open(
-              QuranPageReaderScreen(
-                initialPage: page,
-                onDownloadAllRequested: () {},
-              ),
-            ),
-          ),
-        ),
-      ),
-      // «حفظي» (R2): بلاطة بعدّاد مستحق اليوم الفعلي من خطة الحفظ.
-      _RafiqGridTile(
-        index: 7,
-        title: l10n.rafiqHomeTileHifz,
-        value: '$_hifzDueCount',
-        subtitle: _hifzTotalCount == 0
-            ? l10n.rafiqHomeHifzStart
-            : l10n.rafiqHomeHifzDue,
-        icon: Icons.record_voice_over_rounded,
-        color: const Color(0xFF0F766E),
-        onTap: () => _open(const HifzScreen()),
-      ),
-      // «تقويمي الهجري الشخصي» (R4): أقرب مناسبة شخصية باسمها.
-      _RafiqGridTile(
-        index: 8,
-        title: l10n.rafiqHomeTileHijriPersonal,
-        value: _hijriPersonalNext.isEmpty ? '—' : _hijriPersonalNext,
-        subtitle: _hijriPersonalNext.isEmpty
-            ? l10n.rafiqHomeHijriPersonalNone
-            : l10n.hijriPersonalTitle,
-        icon: Icons.event_rounded,
-        color: const Color(0xFF0F766E),
-        onTap: () => _open(const HijriPersonalScreen()),
-      ),
-      // «سجلّ صلاتي» (R1): عدّاد ما سجّله اليوم فعلًا من الخمس.
-      _RafiqGridTile(
-        index: 9,
-        title: l10n.rafiqHomeTilePrayerJournal,
-        value: '$_prayerJournalToday/5',
-        subtitle: _prayerJournalToday == 0
-            ? l10n.rafiqHomePrayerJournalStart
-            : l10n.rafiqHomePrayerJournalToday,
-        icon: Icons.fact_check_rounded,
-        color: const Color(0xFF0F766E),
-        onTap: () => _open(const PrayerJournalScreen()),
-      ),
-      // «رفيق السفر» (R3): المحطة النشطة لأول رحلة كما اختارها.
-      _RafiqGridTile(
-        index: 10,
-        title: l10n.rafiqHomeTileTravel,
-        value: _travelNextStop.isEmpty ? '—' : _travelNextStop,
-        subtitle: _travelNextStop.isEmpty
-            ? l10n.rafiqHomeTravelNone
-            : l10n.travelActiveStop,
-        icon: Icons.flight_rounded,
-        color: const Color(0xFF0369A1),
-        onTap: () => _open(const TravelCompanionScreen()),
       ),
     ];
 
