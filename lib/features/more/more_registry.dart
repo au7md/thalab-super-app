@@ -17,6 +17,7 @@ import '../music/ringtone_maker_screen.dart';
 import '../music/music_studio_screen.dart';
 import '../rafiq/dua_journal_screen.dart';
 import '../rafiq/hifz_screen.dart';
+import '../rafiq/hijri_events_screen.dart';
 import '../rafiq/hijri_personal_screen.dart';
 import '../rafiq/prayer_journal_screen.dart';
 import '../rafiq/travel_companion_screen.dart';
@@ -31,11 +32,14 @@ import 'utilities/qr_reader_screen.dart';
 import 'utilities/qr_screen.dart';
 import 'utilities/quick_utilities.dart';
 import '../../core/theme.dart';
-import 'more_sunny.dart';
+import '../../core/design/thalab_design.dart';
 
 /// تصنيفات قسم «المزيد»؛ الاسم بلغة الواجهة من [labelFor].
+///
+/// دمج التنقّل (Task C): المساحة/GIS والأدوات السريعة والزكاة كلها
+/// تحت «أدوات» واحدة؛ لا تصنيف GIS منفصل بعد اليوم، والأدوات نفسها
+/// ومساراتها كما هي (انظر docs/NAVIGATION_MERGES.md).
 enum MoreCategory {
-  gis(Icons.public_rounded),
   tools(Icons.handyman_rounded),
   faith(Icons.mosque_rounded);
 
@@ -43,7 +47,6 @@ enum MoreCategory {
   const MoreCategory(this.icon);
 
   String labelFor(AppLocalizations l10n) => switch (this) {
-        MoreCategory.gis => l10n.moreCategoryGis,
         MoreCategory.tools => l10n.moreCategoryTools,
         MoreCategory.faith => l10n.moreCategoryFaith,
       };
@@ -59,6 +62,14 @@ class MoreTool {
   final IconData icon;
   final Color color;
   final MoreCategory? category; // null = وحدة كبيرة (Bento)
+
+  /// المضيف الذي دُمج هذا الركن داخله (Task C): لا يظهر في شبكة
+  /// «المزيد» ولا في شرائح التصنيفات، ومدخله اليومي داخل مضيفه
+  /// (المعرض/الأذكار/التقويم/استوديو الصوت/مكتبة الموسيقى/المشاركة/
+  /// الإعدادات/رئيسية المزيد). يبقى في السجل بمعرّفه نفسه حتى يعمل
+  /// البحث الشامل والمفضلة والأخيرة كرابط عميق لشاشته مباشرة — دمج
+  /// تنقّل فقط، بلا حذف شاشة ولا بيانات ولا تغيير مسار.
+  final String? parentId;
   final List<String> keywords;
   final FutureOr<void> Function(BuildContext context) open;
 
@@ -75,11 +86,15 @@ class MoreTool {
     required this.color,
     required this.open,
     this.category,
+    this.parentId,
     this.keywords = const [],
   })  : _titleOverride = title,
         _subtitleOverride = subtitle;
 
   bool get isModule => category == null;
+
+  /// يظهر في شبكة «المزيد» (وحدة كبيرة أو أداة غير مدمجة داخل مضيف).
+  bool get isTopLevel => parentId == null;
 
   String titleFor(AppLocalizations l10n) =>
       _titleOverride ??
@@ -114,6 +129,7 @@ class MoreTool {
         'quran' => l10n.moreToolQuranTitle,
         'smart_albums' => l10n.moreToolSmartAlbumsTitle,
         'hifz' => l10n.moreToolHifzTitle,
+        'calendar' => l10n.moreToolCalendarTitle,
         'hijri_personal' => l10n.moreToolHijriPersonalTitle,
         'collage' => l10n.moreToolCollageTitle,
         'prayer_journal' => l10n.moreToolPrayerJournalTitle,
@@ -167,6 +183,7 @@ class MoreTool {
         'quran' => l10n.moreToolQuranSubtitle,
         'smart_albums' => l10n.moreToolSmartAlbumsSubtitle,
         'hifz' => l10n.moreToolHifzSubtitle,
+        'calendar' => l10n.moreToolCalendarSubtitle,
         'hijri_personal' => l10n.moreToolHijriPersonalSubtitle,
         'collage' => l10n.moreToolCollageSubtitle,
         'prayer_journal' => l10n.moreToolPrayerJournalSubtitle,
@@ -274,12 +291,12 @@ class MoreRegistry {
       open: (c) => AppRoutes.push(c, AppRoute.vault2),
     ),
 
-    // ---------- المساحة و GIS ----------
+    // ---------- أدوات: المساحة و GIS والأدوات السريعة والزكاة ----------
     MoreTool(
       id: 'units',
       icon: Icons.square_foot_rounded,
       color: MoreSunny.sage,
-      category: MoreCategory.gis,
+      category: MoreCategory.tools,
       keywords: const [
         'فدان',
         'قيراط',
@@ -302,7 +319,7 @@ class MoreRegistry {
       id: 'coords',
       icon: Icons.explore_rounded,
       color: MoreSunny.clay,
-      category: MoreCategory.gis,
+      category: MoreCategory.tools,
       keywords: const [
         'إحداثيات',
         'درجات',
@@ -323,7 +340,7 @@ class MoreRegistry {
       id: 'utm',
       icon: Icons.grid_on_rounded,
       color: MoreSunny.clay,
-      category: MoreCategory.gis,
+      category: MoreCategory.tools,
       keywords: const [
         'utm',
         'wgs84',
@@ -338,7 +355,7 @@ class MoreRegistry {
       id: 'bearing',
       icon: Icons.straighten_rounded,
       color: MoreSunny.ember,
-      category: MoreCategory.gis,
+      category: MoreCategory.tools,
       keywords: const [
         'سمت',
         'azimuth',
@@ -355,7 +372,7 @@ class MoreRegistry {
       id: 'polygon_area',
       icon: Icons.crop_square_rounded,
       color: MoreSunny.sage,
-      category: MoreCategory.gis,
+      category: MoreCategory.tools,
       keywords: const [
         'مساحة',
         'محيط',
@@ -380,7 +397,7 @@ class MoreRegistry {
       id: 'leveling',
       icon: Icons.height_rounded,
       color: MoreSunny.orange,
-      category: MoreCategory.gis,
+      category: MoreCategory.tools,
       keywords: const [
         'ميزانية',
         'مناسيب',
@@ -398,12 +415,12 @@ class MoreRegistry {
       id: 'scale',
       icon: Icons.map_rounded,
       color: MoreSunny.goldDeep,
-      category: MoreCategory.gis,
+      category: MoreCategory.tools,
       keywords: const ['مقياس', 'scale', 'خريطة', 'رسم', 'map', 'drawing'],
       open: (c) async => GisTools.showScale(c),
     ),
 
-    // ---------- أدوات عامة ----------
+    // ---------- أدوات (تابع) ----------
     MoreTool(
       id: 'report_problem',
       icon: Icons.report_problem_rounded,
@@ -425,6 +442,7 @@ class MoreRegistry {
       icon: Icons.bug_report_rounded,
       color: MoreSunny.emberDeep,
       category: MoreCategory.tools,
+      parentId: 'settings',
       keywords: const ['خطأ', 'أخطاء', 'سجل', 'مشكلة', 'bug', 'error', 'crash'],
       open: (c) => AppRoutes.push(c, AppRoute.errorLog),
     ),
@@ -437,10 +455,16 @@ class MoreRegistry {
         'تسجيل',
         'صوت',
         'مسجل',
+        'تدريب',
+        'تفريغ',
+        'قص',
         'recorder',
         'voice',
         'record',
         'trim',
+        'practice',
+        'transcript',
+        'transcription',
       ],
       open: (c) => _push(c, const MusicStudioScreen(initialTabIndex: 4)),
     ),
@@ -449,6 +473,7 @@ class MoreRegistry {
       icon: Icons.radio_rounded,
       color: MoreSunny.sage,
       category: MoreCategory.tools,
+      parentId: 'music_library',
       keywords: const [
         'محطة',
         'راديو',
@@ -586,7 +611,7 @@ class MoreRegistry {
       id: 'zakat',
       icon: Icons.volunteer_activism_rounded,
       color: MoreSunny.sageDeep,
-      category: MoreCategory.faith,
+      category: MoreCategory.tools,
       keywords: const [
         'زكاة',
         'نصاب',
@@ -615,6 +640,8 @@ class MoreRegistry {
         'morning',
         'evening',
         'dua',
+        'دفتر دعائي',
+        'dua journal',
       ],
       open: (c) => AppRoutes.push(c, AppRoute.adhkar),
     ),
@@ -707,11 +734,32 @@ class MoreRegistry {
       ],
       open: (c) => _push(c, const HifzScreen()),
     ),
+    // «التقويم»: المناسبات الهجرية وتقويمي الشخصي مدخل واحد؛
+    // الشخصي داخل شاشة التقويم، ومدخله في السجل رابط عميق (parentId).
+    MoreTool(
+      id: 'calendar',
+      icon: Icons.calendar_month_rounded,
+      color: MoreSunny.sageDeep,
+      category: MoreCategory.faith,
+      keywords: const [
+        'تقويم',
+        'مناسبات',
+        'هجري',
+        'تقويمي',
+        'شخصي',
+        'calendar',
+        'occasions',
+        'hijri',
+        'personal calendar',
+      ],
+      open: (c) => _push(c, const HijriEventsScreen(initialTab: 0)),
+    ),
     MoreTool(
       id: 'hijri_personal',
       icon: Icons.event_rounded,
       color: MoreSunny.sageDeep,
       category: MoreCategory.faith,
+      parentId: 'calendar',
       keywords: const [
         'تقويم',
         'هجري',
@@ -731,6 +779,7 @@ class MoreRegistry {
       icon: Icons.dashboard_rounded,
       color: MoreSunny.emberDeep,
       category: MoreCategory.tools,
+      parentId: 'gallery',
       keywords: const [
         'لوحات',
         'تجميع صور',
@@ -764,6 +813,7 @@ class MoreRegistry {
       icon: Icons.headphones_rounded,
       color: MoreSunny.ember,
       category: MoreCategory.tools,
+      parentId: 'music_library',
       keywords: const [
         'رف الصوتيات',
         'دروس',
@@ -826,6 +876,7 @@ class MoreRegistry {
       icon: Icons.menu_book_rounded,
       color: MoreSunny.sageDeep,
       category: MoreCategory.faith,
+      parentId: 'adhkar',
       keywords: const [
         'دعاء',
         'دفتر دعائي',
@@ -865,6 +916,7 @@ class MoreRegistry {
       icon: Icons.slideshow_rounded,
       color: MoreSunny.ember,
       category: MoreCategory.tools,
+      parentId: 'gallery',
       keywords: const [
         'قصصي',
         'عرض شرائح',
@@ -903,6 +955,7 @@ class MoreRegistry {
       icon: Icons.repeat_rounded,
       color: MoreSunny.sageDeep,
       category: MoreCategory.tools,
+      parentId: 'voice_studio',
       keywords: const [
         'تدريب',
         'استوديو التدريب',
@@ -925,6 +978,7 @@ class MoreRegistry {
       icon: Icons.subtitles_rounded,
       color: MoreSunny.goldDeep,
       category: MoreCategory.tools,
+      parentId: 'voice_studio',
       keywords: const [
         'تفريغ',
         'مكتب التفريغ',
@@ -948,6 +1002,7 @@ class MoreRegistry {
       icon: Icons.dashboard_customize_rounded,
       color: MoreSunny.sageDeep,
       category: MoreCategory.tools,
+      parentId: 'more_home',
       keywords: const [
         'لوحتي',
         'لوحة',
@@ -1036,6 +1091,7 @@ class MoreRegistry {
       icon: Icons.inbox_rounded,
       color: MoreSunny.ember,
       category: MoreCategory.tools,
+      parentId: 'sharing',
       keywords: const [
         'صندوق الوارد',
         'مشاركة',
@@ -1062,5 +1118,13 @@ class MoreRegistry {
   }
 
   static List<MoreTool> get modules => all.where((t) => t.isModule).toList();
-  static List<MoreTool> get tools => all.where((t) => !t.isModule).toList();
+
+  /// أدوات شبكة «المزيد»: غير المدمجة داخل مضيف فقط. المدمجة
+  /// ([MoreTool.parentId]) تبقى في [all] للبحث والمفضلة والأخيرة.
+  static List<MoreTool> get tools =>
+      all.where((t) => !t.isModule && t.isTopLevel).toList();
+
+  /// الأركان المدمجة داخل مضيف بعينه، بترتيب السجل.
+  static List<MoreTool> childrenOf(String parentId) =>
+      all.where((t) => t.parentId == parentId).toList();
 }

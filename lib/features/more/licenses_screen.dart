@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/adhan_sounds.dart';
 import '../../core/app_info.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
@@ -56,15 +55,6 @@ void registerThalabLicenses() {
       [l10n.licensesAdhanTitle],
       l10n.licensesAdhanBody,
     );
-    // نسب كل تسجيل مدمج على حدة، مولّد من بيانات الكتالوج نفسها
-    // (المؤلف والرخصة ورابطاها والمصدر والتعديلات) حتى لا يفترق
-    // المعروض هنا عن الكود وNOTICE.md.
-    for (final sound in AdhanSounds.all) {
-      yield LicenseEntryWithLineBreaks(
-        [sound.nameFor(l10n)],
-        sound.attributionText(l10n),
-      );
-    }
     yield LicenseEntryWithLineBreaks(
       [l10n.licensesAmbienceTitle],
       l10n.licensesAmbienceBody,
@@ -84,7 +74,7 @@ void showThalabLicenses(BuildContext context) {
     applicationName: AppLocalizations.of(context).appTitle,
     applicationVersion: AppInfo.display,
     applicationIcon: Image.asset(
-      'assets/images/app_logo.png',
+      'assets/images/fox_icon.png',
       width: 48,
       height: 48,
     ),

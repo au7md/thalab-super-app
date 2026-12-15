@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/app_routes.dart';
 import '../../core/dashboard_tiles.dart';
-import '../../core/design_tokens.dart';
+import '../../core/design/thalab_design.dart';
 import '../../core/haptics.dart';
 import '../../core/khatma_plan.dart';
 import '../../core/medications.dart';

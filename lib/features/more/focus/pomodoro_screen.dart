@@ -15,7 +15,7 @@ import '../../../core/thalab_hub_service.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import 'focus_stats.dart';
-import '../more_sunny.dart';
+import '../../../core/design/thalab_design.dart';
 
 /// متحكم المؤقت: singleton بيفضل شغّال حتى لو خرجت من الشاشة.
 ///

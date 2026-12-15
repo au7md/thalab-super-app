@@ -18,7 +18,6 @@ import 'system/update_banner.dart';
 import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
-import 'developer_sheet.dart';
 import '../search/global_search_screen.dart';
 import 'more_hub_widgets.dart';
 import 'more_registry.dart';
@@ -383,8 +382,24 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   ),
                 ),
               const SizedBox(height: 20),
+              // صف «المشاركة»: صندوق الوارد (ما شاركه المستخدم إلى
+              // الثعلب) بجانب مشاركة التطبيق. «عن المطوّر» وسجل
+              // الأخطاء انتقلا للإعدادات (موجودان هناك أصلًا في
+              // خريطة الإعدادات) فلا مدخل مكرر لهما هنا.
               Row(
                 children: [
+                  Expanded(
+                    child: _FooterButton(
+                      icon: Icons.inbox_rounded,
+                      label:
+                          AppLocalizations.of(context).moreToolShareInboxTitle,
+                      onTap: () {
+                        final inbox = MoreRegistry.byId('share_inbox');
+                        if (inbox != null) _openTool(inbox);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: _FooterButton(
                       icon: Icons.share_rounded,
@@ -394,14 +409,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                         subject:
                             AppLocalizations.of(context).moreHubShareSubject,
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _FooterButton(
-                      icon: Icons.volunteer_activism_rounded,
-                      label: AppLocalizations.of(context).developerAbout,
-                      onTap: () => showDeveloperSheet(context),
                     ),
                   ),
                 ],
@@ -503,12 +510,14 @@ class _MoreHubScreenState extends State<MoreHubScreen>
               children: [
                 _heroPill(
                   Icons.local_fire_department_rounded,
-                  l10n.moreHubStreakDays(_hub.streakDays), fg,
+                  l10n.moreHubStreakDays(_hub.streakDays),
+                  fg,
                 ),
                 const SizedBox(width: 8),
                 _heroPill(
                   Icons.military_tech_rounded,
-                  l10n.moreHubLevel(_hub.userLevel), fg,
+                  l10n.moreHubLevel(_hub.userLevel),
+                  fg,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -548,13 +557,15 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                 children: [
                   _heroMetric(
                     l10n.moreHubMetricHabits,
-                    '${_hub.completedHabitsCount}/${_hub.habits.length}', fg,
+                    '${_hub.completedHabitsCount}/${_hub.habits.length}',
+                    fg,
                   ),
                   _heroDivider(fg),
                   _heroMetric(
                     l10n.moreHubMetricFocus,
                     l10n.moreHubFocusMinutes(
-                        _hub.focusTodayMinutes, _hub.dailyFocusGoalMinutes), fg,
+                        _hub.focusTodayMinutes, _hub.dailyFocusGoalMinutes),
+                    fg,
                   ),
                   _heroDivider(fg),
                   _heroMetric(l10n.moreHubMetricStudy, '$studyPct%', fg),
@@ -676,8 +687,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                   const SizedBox(height: 2),
                   Text(
                     tool.subtitleFor(l10n),
-                    style: TextStyle(
-                        color: thalabMuted(context), fontSize: 11.5),
+                    style:
+                        TextStyle(color: thalabMuted(context), fontSize: 11.5),
                   ),
                 ],
               ),
@@ -747,7 +758,8 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         AnimatedContainer(
-                          duration: ThalabMotion.effective(context, const Duration(milliseconds: 450)),
+                          duration: ThalabMotion.effective(
+                              context, const Duration(milliseconds: 450)),
                           curve: Curves.easeOutCubic,
                           width: 16,
                           height:

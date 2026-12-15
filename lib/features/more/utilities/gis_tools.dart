@@ -19,7 +19,7 @@ import 'geo_math.dart';
 import 'gis_projects.dart';
 import 'quick_utilities.dart';
 import 'tool_kit.dart';
-import '../more_sunny.dart';
+import '../../../core/design/thalab_design.dart';
 
 /// أدوات المساحة و GIS (تُفتح عبر QuickUtilitiesSheet.present).
 /// كل نصوصها موطّنة (ar/en)؛ الأرقام والإحداثيات تبقى بصيغة عشرية

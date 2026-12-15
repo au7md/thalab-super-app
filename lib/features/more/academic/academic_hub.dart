@@ -19,7 +19,7 @@ import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../focus/pomodoro_screen.dart';
-import '../more_sunny.dart';
+import '../../../core/design/thalab_design.dart';
 
 part 'academic_goals_tab.dart';
 part 'academic_schedule_tab.dart';
