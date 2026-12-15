@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Thalab",
+  "appTitle": "الثعلب",
   "commonCancel": "Cancel",
   "commonSave": "Save",
   "commonDelete": "Delete",
@@ -904,10 +904,8 @@
   "notifVolumeLabel": "Muezzin volume",
   "notifVolumeNote": "Applies to the real adhan and preview immediately.",
   "notifVolumeZero": "Volume is zero: the adhan will show as a notification with no sound.",
-  "notifSoundsSection": "Adhan sounds (built in, licensed)",
-  "notifSoundsIntro": "Seven documented licensed adhan recordings are built into the app: they always work offline with no download and cannot be deleted. The Malmö and Galata (Istanbul) Fajr adhans are for Fajr only. You can also import your own sound below.",
-  "notifSoundBundledNote": "Built in — always works offline",
-  "notifSoundInApp": "In the app",
+  "notifSoundsSection": "Adhan sounds",
+  "notifSoundsIntro": "There are no built-in adhan recordings in the app: the default is the standard system alert, and you can import your own sound from your device below and choose it for any prayer.",
   "notifSoundDeleteTooltip": "Delete {name} from this device",
   "notifSoundDeleted": "Deleted {name} from this device",
   "notifUserSoundsTitle": "My imported sounds",
@@ -926,7 +924,7 @@
   "notifUserSoundRenameTitle": "Sound name",
   "notifUserSoundPreviewTooltip": "Preview {name}",
   "notifUserSoundDeleteTitle": "Delete {name}?",
-  "notifUserSoundDeleteBody": "The file will be deleted from inside the app, and any prayer using it returns to the built-in default adhan.",
+  "notifUserSoundDeleteBody": "The file will be deleted from inside the app, and any prayer using it returns to the default system alert.",
   "notifUserSoundErrUnsupported": "Unsupported format — choose an MP3, M4A, AAC, OGG, WAV, or FLAC audio file",
   "notifUserSoundErrTooLarge": "The file is larger than the allowed limit ({max} MB)",
   "notifUserSoundErrTooSmall": "The file is too small or damaged — choose a real adhan recording",
@@ -951,10 +949,10 @@
   "notifNone": "None",
   "notifMinutes": "{minutes} minutes",
   "notifSoundReady": "Sound is on this device",
-  "notifSoundNotDownloaded": "Sound not available on this device — the built-in default plays until you import it again",
+  "notifSoundNotDownloaded": "Sound not available on this device — the default system alert plays until you import it again",
   "notifPreviewListen": "Listen to this muezzin",
   "notifPreviewStop": "Stop preview",
-  "notifPreviewFallback": "Previewing the built-in default adhan because the chosen sound is not available on this device",
+  "notifPreviewFallback": "Previewing the default system alert because the chosen sound is not available on this device",
   "notifRemindersIndependentNote": "Before/after reminders are independent of the adhan switch: you can silence the adhan and keep reminders, or the reverse.",
   "notifRemindersSection": "Adhkar and occasions",
   "notifMorning": "Morning adhkar",
@@ -2453,8 +2451,7 @@
   "hubTagPersonal": "Personal",
   "hubQuickNoteTitle": "Quick note",
   "hubFutureMessageTitle": "Message to the future",
-  "moreCategoryGis": "Surveying & GIS",
-  "moreCategoryTools": "General tools",
+  "moreCategoryTools": "Tools",
   "moreCategoryFaith": "Islamic",
   "moreToolStudentHubTitle": "Student corner",
   "moreToolStudentHubSubtitle": "Goals, schedule, and a GPA calculator",
@@ -5290,31 +5287,11 @@
   "licensesQuranTextBody": "Verse text and surah/page/juz data are bundled in the app and work offline, via the quran package version 1.3.3 from pub.dev (project: github.com/aqeelshamz/quran, package license MIT).\nThe package does not document the source of its original text, so the app does not attribute the text to any specific edition or authority. The photographed Mushaf page images are separate from this text and their attribution is in the “Mushaf page images” entry.",
   "licensesMushafImagesTitle": "Mushaf page images",
   "licensesMushafImagesBody": "Artwork rights belong to the King Fahd Complex, and the quran.ws contribution is licensed under Creative Commons CC BY 4.0 (Attribution 4.0 International).\nLicense text: https://creativecommons.org/licenses/by/4.0/\nAttribution details are in the NOTICE file in the thalab-legal repository.",
-  "adhanSoundAaqibAzeezName": "Aaqib Azeez",
-  "adhanSoundAaqibAzeezNote": "Default adhan — CC0",
-  "adhanSoundBeautifulName": "Beautiful adhan — Adam-synagda",
-  "adhanSoundBeautifulNote": "Licensed recording — CC0",
-  "adhanSoundProphetMosqueName": "Adhan of the Prophet's Mosque — Madinah",
-  "adhanSoundProphetMosqueNote": "Recorded by ejaz215 — CC BY 3.0",
-  "adhanSoundMalmoFajrName": "Eid al-Fitr Fajr adhan — Besim Azemi (Malmö)",
-  "adhanSoundMalmoFajrNote": "Fajr only — CC BY 3.0",
-  "adhanSoundMakkahHaramName": "Adhan of the Grand Mosque — Makkah",
-  "adhanSoundMakkahHaramNote": "Recorded by Seyfula Islam — CC BY 3.0",
-  "adhanSoundGalataName": "Night adhan from Galata — Istanbul",
-  "adhanSoundGalataNote": "Fajr only — recorded by RTB45 — CC BY 4.0",
-  "adhanSoundTernateName": "Sunset adhan of Ternate — Indonesia",
-  "adhanSoundTernateNote": "Recorded by RTB45 — CC BY 4.0",
-  "licensesAdhanAuthorLabel": "Author/recorder",
-  "licensesAdhanLicenseLabel": "License",
-  "licensesAdhanSourceLabel": "Source",
-  "licensesAdhanChangesLabel": "Changes",
-  "licensesAdhanChangesConverted": "Converted to MP3, trimmed silence at both ends, loudness-normalized",
-  "licensesAdhanChangesExtracted": "Audio extracted from the video, converted to MP3, trimmed silence at both ends, loudness-normalized",
   "adhanMigrationNoticeTitle": "Adhan sounds have changed",
-  "adhanMigrationNoticeBody": "Out of respect for recording owners' rights, we removed the old adhan sounds whose licenses were undocumented and moved your selection to the new licensed default. There are now seven licensed built-in recordings that work offline; choose one or import your own sound from the notifications center. A sound you imported yourself was not touched.",
+  "adhanMigrationNoticeBody": "We removed the built-in adhan recordings from the app and moved your selection to the default system alert. You can import your own sound from the notifications center and choose it for any prayer. A sound you imported yourself was not touched.",
   "adhanMigrationNoticeOk": "OK",
   "licensesAdhanTitle": "Adhan recordings",
-  "licensesAdhanBody": "The seven built-in adhan recordings are licensed and documented from Wikimedia Commons and Freesound (obtained and license-verified on 2026-12-14): Aaqib Azeez (CC0 1.0), Beautiful adhan by Adam-synagda (CC0 1.0), adhan of the Prophet's Mosque recorded by ejaz215 (CC BY 3.0), the Eid al-Fitr Fajr adhan by Besim Azemi from the Islamic Center Malmö (CC BY 3.0, Fajr only), adhan of the Grand Mosque in Makkah recorded by Seyfula Islam (CC BY 3.0), and the night adhan from Galata, Istanbul and the sunset adhan of Ternate, Indonesia recorded by RTB45 (CC BY 4.0; Galata for Fajr only). Attribution, source link, and changes for each recording are in its own entry below; full details with hashes are in NOTICE.md in the repository.\nThe previous recordings with undocumented rights were removed out of respect for their owners' rights, and any old selection you had was moved to the licensed default. A sound you import yourself is your sole responsibility and is not included in backups.",
+  "licensesAdhanBody": "The app contains no built-in adhan recordings and downloads none from any server: the default is the standard system alert. A sound you import yourself from your device is your sole responsibility and is not included in backups. Details are in NOTICE.md in the repository.",
   "licensesAmbienceTitle": "Ambience sounds",
   "licensesAmbienceBody": "Ambience sounds in the focus timer (gentle rain, forest, warm fireplace) are streamed from the Pixabay CDN (cdn.pixabay.com).\nRights for these sounds are undocumented in the project repository: no author or license text recorded; they are streamed at playback and not bundled in the app, and details are in NOTICE.md in the repository.",
   "licensesAdhkarTitle": "Adhkar and supplications",
@@ -6333,7 +6310,13 @@
   "scannerEmptyTitle": "No documents yet",
   "scannerEmptySubtitle": "Photograph your first document or pick its images, crop the corners, and save it as PDF.",
   "scannerPagesCount": "{count} pages",
-  "@scannerPagesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@scannerPagesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "scannerFileMissing": "This document's file is not on this device (titles and tags travel in backups, files do not).",
   "scannerSharePdf": "Share PDF",
   "scannerSaveDownloads": "Save a copy to Downloads",
@@ -6343,7 +6326,13 @@
   "scannerDownloadsSaved": "A copy was saved to the Downloads folder.",
   "scannerDownloadsSavedApp": "A copy was saved in the app folder (Downloads unavailable).",
   "scannerDeleteConfirm": "Delete “{title}” and its file from this device?",
-  "@scannerDeleteConfirm": {"placeholders": {"title": {"type": "String"}}},
+  "@scannerDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "scannerEditTitleTags": "Title and tags",
   "scannerTitleHint": "Document title",
   "scannerTagsHint": "Tags separated by commas",
@@ -6353,7 +6342,13 @@
   "scannerCornersHint": "Drag the four corners onto the document edges. No automatic detection — you set the crop.",
   "scannerCornerInvalid": "Corners cross or are too narrow — move them to surround the document.",
   "scannerCornerLabel": "Corner {n}",
-  "@scannerCornerLabel": {"placeholders": {"n": {"type": "int"}}},
+  "@scannerCornerLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "scannerRotate": "Rotate page",
   "scannerEnhanceOriginal": "Original",
   "scannerEnhanceGrayscale": "Grayscale",
@@ -6365,7 +6360,16 @@
   "scannerMoveEarlier": "Move page earlier",
   "scannerMoveLater": "Move page later",
   "scannerPageLabel": "Page {n} of {total}",
-  "@scannerPageLabel": {"placeholders": {"n": {"type": "int"}, "total": {"type": "int"}}},
+  "@scannerPageLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "scannerSaveDocument": "Save document as PDF",
   "scannerProcessing": "Preparing pages…",
   "scannerPickFailed": "Could not pick images.",
@@ -6398,7 +6402,13 @@
   "inboxRedactedNote": "Sensitive content was withheld when saving (a password or dangerous scheme), so it is neither stored nor opened.",
   "inboxImageMissing": "This item's image is not on this device (titles travel in backups, images do not).",
   "inboxReceived": "{count} arrived in your inbox",
-  "@inboxReceived": {"placeholders": {"count": {"type": "int"}}},
+  "@inboxReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "inboxOpenInbox": "Open inbox",
   "inboxKindLink": "Link",
   "inboxKindText": "Text",
@@ -6460,21 +6470,69 @@
   "vaultTagAll": "All",
   "vaultTagPersonal": "Personal",
   "vaultWrongPinRemaining": "Wrong PIN ({count} attempts left)",
-  "@vaultWrongPinRemaining": {"placeholders": {"count": {"type": "int"}}},
+  "@vaultWrongPinRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vaultLockedRetry": "Locked. Try again in {seconds}s",
-  "@vaultLockedRetry": {"placeholders": {"seconds": {"type": "int"}}},
+  "@vaultLockedRetry": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "vaultNotesTab": "🔐 Notes ({count})",
-  "@vaultNotesTab": {"placeholders": {"count": {"type": "int"}}},
+  "@vaultNotesTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vaultCapsulesTab": "⏳ Capsules ({count})",
-  "@vaultCapsulesTab": {"placeholders": {"count": {"type": "int"}}},
+  "@vaultCapsulesTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "vaultExpiresIn": "Expires in {hours} h",
-  "@vaultExpiresIn": {"placeholders": {"hours": {"type": "int"}}},
+  "@vaultExpiresIn": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "vaultCopied": "Copied {label} ✓ (cleared from the clipboard after 30s)",
-  "@vaultCopied": {"placeholders": {"label": {"type": "String"}}},
+  "@vaultCopied": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "vaultDestroyAfter": "Destroy after {hours} h",
-  "@vaultDestroyAfter": {"placeholders": {"hours": {"type": "int"}}},
+  "@vaultDestroyAfter": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "vaultOpensAt": "Opens on {date}",
-  "@vaultOpensAt": {"placeholders": {"date": {"type": "String"}}},
+  "@vaultOpensAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "contentOfflineBadge": "Offline",
   "contentSourcesTitle": "Sources & Rights",
   "contentStreamingBadge": "Streaming",
@@ -6501,5 +6559,8 @@
   "verseListenFailed": "Could not play the recitation; check your connection and try again.",
   "rafiqTileTafsirSub": "Al-Muyassar offline",
   "rafiqTileRecitersSub": "Streamed recitation",
-  "rafiqTileHadithSub": "Nawawi & Qudsi"
+  "rafiqTileHadithSub": "Nawawi & Qudsi",
+  "moreToolCalendarTitle": "Calendar",
+  "moreToolCalendarSubtitle": "Hijri occasions and your personal calendar in one place",
+  "musicLibraryTitle": "Music library"
 }
