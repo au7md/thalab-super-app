@@ -67,13 +67,13 @@ List<VerseCardTheme> verseCardThemes = <VerseCardTheme>[
     'sky',
     [Color(0xFFFFF1E6), Color(0xFFFFC9A3)],
     Color(0xFF3D1A08),
-    Color(0xFFC2410C),
+    Color(0xFF8A2A06),
   ),
   VerseCardTheme(
     'berry',
     [Color(0xFFFFE9D6), Color(0xFFFF9F5A)],
     Color(0xFF3D1A08),
-    Color(0xFF9A3412),
+    Color(0xFF6E2306),
   ),
   VerseCardTheme(
     'emerald',

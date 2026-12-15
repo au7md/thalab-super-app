@@ -139,24 +139,22 @@ void main() {
     });
   });
 
-  testWidgets('الأذونات فردية اختيارية: لا تفعيل جماعي والمتابعة دونها',
+  testWidgets('الأذونات بالتتابع: كل إذن شاشته، والتخطي متاح، ولا تخطي في الجاهزية',
       (t) async {
     final handle = t.ensureSemantics();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await _pump(t, _onboarding());
-    expect(find.bySemanticsLabel('الخطوة 1 من 5'), findsOneWidget);
-    await _next(t);
-    await _next(t);
-    await _next(t);
-    // خطوة الأذونات
-    expect(find.textContaining('كلها اختيارية هنا'), findsOneWidget);
-    expect(find.textContaining('دفعة واحدة'), findsNothing);
-    expect(find.bySemanticsLabel('تفعيل: الإشعارات'), findsOneWidget);
+    expect(find.bySemanticsLabel('الخطوة 1 من 7'), findsOneWidget);
+    await _next(t); // الأقسام
+    await _next(t); // الاسم
+    await _next(t); // الموقع أولًا
     expect(find.bySemanticsLabel('تفعيل: الموقع (اختياري)'), findsOneWidget);
-    expect(find.textContaining('المايكروفون يُطلب فقط'), findsOneWidget);
-    // المتابعة دون منح أي إذن تصل للجاهزية، ولا تخطي في الأخيرة.
-    await _next(t);
-    expect(find.bySemanticsLabel('الخطوة 5 من 5'), findsOneWidget);
+    expect(find.text('تخطي'), findsOneWidget);
+    await _next(t); // الإشعارات
+    expect(find.bySemanticsLabel('تفعيل: الإشعارات'), findsOneWidget);
+    await _next(t); // البطارية
+    await _next(t); // جاهز
+    expect(find.bySemanticsLabel('الخطوة 7 من 7'), findsOneWidget);
     expect(find.text('تخطي'), findsNothing);
     await t.tap(find.text('ابدأ الآن 🚀'));
     for (var i = 0; i < 5; i++) {
@@ -171,14 +169,11 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('اختيار اللغة والمظهر من خطوة «عنك» يُطبق ويُحفظ', (t) async {
+  testWidgets('اختيار اللغة والمظهر من الترحيب يُطبق ويُحفظ', (t) async {
     final handle = t.ensureSemantics();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await _pump(t, _onboarding());
-    await _next(t);
-    await _next(t);
     expect(find.text('لغة التطبيق'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('بماذا تحب أن نناديك')), findsWidgets);
     expect(find.textContaining('تجريبي: الترجمة الإنجليزية'), findsOneWidget);
     expect(find.text('📱 حسب النظام'), findsOneWidget);
 
@@ -224,7 +219,8 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('التخطي بعد اختيار صيغة الخطاب يحفظ الاختيار', (t) async {
+  testWidgets('الجنس لا يُطلب في الترحيب: التخطي يُبقي صيغة الخطاب المحفوظة',
+      (t) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'user_name': 'سارة',
       'user_gender': 'female',
@@ -232,16 +228,14 @@ void main() {
     await _pump(t, _onboarding());
     await _next(t);
     await _next(t);
-    await t.ensureVisible(find.text('ذكر'));
-    await t.tap(find.text('ذكر'));
-    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('ذكر'), findsNothing);
     await t.tap(find.text('تخطي'));
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
     expect(find.text('الرئيسية'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('user_gender'), 'male');
+    expect(prefs.getString('user_gender'), 'female');
     expect(prefs.getString('user_name'), 'سارة');
     await unmountScreen(t);
   });
@@ -276,8 +270,9 @@ void main() {
     await _next(t);
     // الاسم مُعبَّأ مسبقًا في إعادة الجولة.
     expect(find.text('سارة'), findsOneWidget);
-    await _next(t);
-    await _next(t);
+    for (var i = 0; i < 4; i++) {
+      await _next(t); // الموقع، الإشعارات، البطارية، ثم الجاهزية
+    }
     expect(find.text('عودة للإعدادات'), findsOneWidget);
     await t.tap(find.text('عودة للإعدادات'));
     for (var i = 0; i < 5; i++) {
