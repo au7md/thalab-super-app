@@ -783,10 +783,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     final accent = ThalabTheme.foxOrange;
     final light = ThalabTheme.creamBackground;
     final dark = ThalabTheme.darkBackground;
-    Widget bar(Color c) => Container(
-          height: 6,
-          width: 34,
-          decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3)),
+    // الشريط مرن (Expanded) لا عرض ثابت: مع تكبير النص أو نصف البطاقة
+    // الضيق لا يفيض الصف.
+    Widget bar(Color c) => Expanded(
+          child: Container(
+            height: 6,
+            decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3)),
+          ),
         );
     Widget preview(Color bg, Color line) => Container(
           padding: const EdgeInsets.all(6),
@@ -794,7 +797,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           child: Row(
             children: [
               bar(line),
-              const Spacer(),
+              const SizedBox(width: 6),
               Container(
                 width: 10,
                 height: 10,
