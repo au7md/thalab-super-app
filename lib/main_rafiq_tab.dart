@@ -384,7 +384,7 @@ class _RafiqTabState extends State<RafiqTab> {
   Widget _verseOfDayCard() {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final accent = const Color(0xFF4B2A85);
+    final accent = FoxBrand.ember;
     final v = _verseOfTheDay(DateTime.now());
     final surah = quran.getSurahNameArabic(v.surah);
     final l10n = AppLocalizations.of(context);
@@ -452,15 +452,20 @@ class _RafiqTabState extends State<RafiqTab> {
                           ),
                         ),
                       ),
-                      IconButton(
-                        tooltip: l10n.rafiqHomeShareVerse,
-                        icon: Icon(
-                          Icons.share_rounded,
-                          size: 19,
-                          color: accent,
-                        ),
-                        onPressed: () => Share.share(
-                          l10n.rafiqHomeVerseShareText(v.text, surah, v.verse),
+                      SizedBox(
+                        width: ThalabTouch.min,
+                        height: ThalabTouch.min,
+                        child: IconButton(
+                          tooltip: l10n.rafiqHomeShareVerse,
+                          icon: Icon(
+                            Icons.share_rounded,
+                            size: 19,
+                            color: accent,
+                          ),
+                          onPressed: () => Share.share(
+                            l10n.rafiqHomeVerseShareText(
+                                v.text, surah, v.verse),
+                          ),
                         ),
                       ),
                     ],
@@ -752,8 +757,9 @@ class _RafiqTabState extends State<RafiqTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final int khatmahPctInt =
-        ((_khatmahRead / 604) * 100).clamp(0, 100).round();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = FoxBrand.forSection(FoxSection.rafiq);
+    final khatmahPctInt = ((_khatmahRead / 604) * 100).clamp(0, 100).round();
     final timely = _getTimelyDhikrVisual();
     final todayH = HijriCalendar.fromDate(
       DateTime.now().add(Duration(days: _hijriOffset)),
@@ -767,9 +773,7 @@ class _RafiqTabState extends State<RafiqTab> {
       monthName,
       todayH.hYear,
     );
-    final inRamadan = todayH.hMonth == ramadanMonth;
     final ramadanDays = ramadanDaysUntil(todayH, _hijriOffset);
-
     final pt = _prayerTimes;
     final nextPrayer = pt?.nextPrayer() ?? Prayer.none;
     DateTime? nextTime = pt?.timeForPrayer(nextPrayer);
@@ -783,362 +787,192 @@ class _RafiqTabState extends State<RafiqTab> {
         (remaining.inMinutes % 60).clamp(0, 59).toString().padLeft(2, '0');
     final remSecs =
         (remaining.inSeconds % 60).clamp(0, 59).toString().padLeft(2, '0');
-    final pVisual = _prayerTheme(nextPrayer);
+    final prayerProgress = _prayerProgress(pt, nextTime);
 
     return ColoredBox(
-      color: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF100C1E)
-          : const Color(0xFFFBF6EC),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 130),
-        children: [
-          FadeSlideIn(
-            child: Row(
-              children: [
-                FoxMascot(size: 60, mood: _foxMood()),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
+      color: palette.backgroundFor(isDark ? Brightness.dark : Brightness.light),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: isDark
+                ? const [Color(0xFF17130F), Color(0xFF211912)]
+                : const [Color(0xFFFFFAF4), Color(0xFFFFF2E6)],
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 132),
+          children: [
+            // رأس رفيق: الهوية أولاً، ثم البحث والتنبيهات كأدوات ثانوية.
+            FadeSlideIn(
+              child: Row(
+                children: [
+                  FoxMascot(size: 48, mood: _foxMood(), showBadge: false),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
                           _greetingLine(),
                           maxLines: 1,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color:
+                                isDark ? FoxBrand.nightInk : FoxBrand.charcoal,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _phaseLine(),
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: const Color(0xFF4B2A85),
-                          fontWeight: FontWeight.w700,
+                        const SizedBox(height: 2),
+                        Text(
+                          _phaseLine(),
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: isDark
+                                ? const Color(0xFFE5A477)
+                                : FoxBrand.ember,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  GlobalSearchEntryButton(
+                    onPressed: () => _open(const GlobalSearchScreen()),
+                  ),
+                  const SizedBox(width: 5),
+                  PressableScale(
+                    semanticLabel: l10n.rafiqHomeNotifications,
+                    onTap: () => _open(const NotificationsHubScreen()),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color:
+                            isDark ? const Color(0xFF30251D) : palette.surface,
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFF493629)
+                              : const Color(0xFFF0DFCF),
                         ),
                       ),
-                    ],
+                      child: Icon(
+                        Icons.notifications_none_rounded,
+                        color: isDark ? FoxBrand.nightInk : FoxBrand.ember,
+                        size: 22,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 15),
+            Row(
+              children: [
+                Icon(Icons.calendar_today_rounded,
+                    size: 13, color: isDark ? Colors.white60 : FoxBrand.muted),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    hijriFullText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? Colors.white70 : FoxBrand.muted,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                // مدخل البحث الشامل من رفيق نفسه (نفس شاشة مدخل «المزيد»)؛
-                // _open تحدّث الودجات عند الرجوع، فلو وصل لصفحة مصحف من
-                // نتيجة بحث انعكس تقدّم الختمة فورًا.
-                GlobalSearchEntryButton(
-                  onPressed: () => _open(const GlobalSearchScreen()),
-                ),
-                const SizedBox(width: 8),
-                PressableScale(
-                  semanticLabel: l10n.rafiqHomeNotifications,
-                  onTap: () => _open(const NotificationsHubScreen()),
-                  child: Container(
-                    width: ThalabTouch.min,
-                    height: ThalabTouch.min,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEFE9FB),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.notifications_active_rounded,
-                      color: const Color(0xFF4B2A85),
-                      size: 23,
+                Icon(Icons.location_on_outlined,
+                    size: 13, color: isDark ? Colors.white60 : FoxBrand.muted),
+                const SizedBox(width: 3),
+                Flexible(
+                  child: Text(
+                    resolveLocationLabel(l10n, _locationName),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: isDark ? Colors.white70 : FoxBrand.muted,
                     ),
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 14),
-          FadeSlideIn(
-            delay: const Duration(milliseconds: 60),
-            child: PressableScale(
-              semanticLabel:
-                  '${l10n.rafiqHomeNextPrayer(_prayerName(nextPrayer))}${l10n.commonSemanticSeparator}${l10n.rafiqHomeAdhanAt(_formatTime(nextTime), pVisual.periodBadge)}${l10n.commonSemanticSeparator}${l10n.rafiqHomeRemainingToAdhan} $remHours:$remMins:$remSecs',
-              onTap: () => _open(const PrayerTimesScreen()),
-              child: Container(
-                clipBehavior: Clip.antiAlias,
-                padding: const EdgeInsets.all(18),
-                foregroundDecoration: const _MosqueSkyDecoration(),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: pVisual.gradient,
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                  ),
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF4B2A85).withValues(alpha: 0.30),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.location_on_rounded,
-                                color: pVisual.accentText,
-                                size: 14,
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  resolveLocationLabel(l10n, _locationName),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: pVisual.accentText,
-                                    fontSize: 11.5,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                hijriFullText,
-                                maxLines: 1,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+            const SizedBox(height: 13),
+
+            // بطاقة الصلاة القادمة: اللون البرتقالي/النحاسي هو نقطة التركيز.
+            FadeSlideIn(
+              delay: const Duration(milliseconds: 60),
+              child: PressableScale(
+                semanticLabel:
+                    '${l10n.rafiqHomeNextPrayer(_prayerName(nextPrayer))}'
+                    '${l10n.commonSemanticSeparator}'
+                    '${l10n.rafiqHomeAdhanAt(_formatTime(nextTime), _prayerTheme(nextPrayer).periodBadge)}'
+                    '${l10n.commonSemanticSeparator}'
+                    '${l10n.rafiqHomeRemainingToAdhan} $remHours:$remMins:$remSecs',
+                onTap: () => _open(const PrayerTimesScreen()),
+                child: Container(
+                  clipBehavior: Clip.antiAlias,
+                  padding: const EdgeInsets.fromLTRB(18, 17, 18, 15),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [
+                        Color(0xFFB83A18),
+                        Color(0xFFE85F20),
+                        Color(0xFFF18A3C)
                       ],
                     ),
-                    const SizedBox(height: 14),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(
-                                    pVisual.skyIcon,
-                                    color: Colors.white,
-                                    size: 18,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      l10n.rafiqHomeNextPrayer(
-                                        _prayerName(nextPrayer),
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.rafiqHomeAdhanAt(
-                                  _formatTime(nextTime),
-                                  pVisual.periodBadge,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: pVisual.accentText,
-                                  fontSize: 11.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            _CountdownPulse(
-                              child: Text(
-                                '$remHours:$remMins:$remSecs',
-                                style: const TextStyle(
-                                  color: Color(0xFFE8CF8F),
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              l10n.rafiqHomeRemainingToAdhan,
-                              style: TextStyle(
-                                color: pVisual.accentText,
-                                fontSize: 10.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(
-                          begin: 0,
-                          end: _prayerProgress(pt, nextTime),
-                        ),
-                        duration: ThalabMotion.effective(
-                          context,
-                          ThalabMotion.entrance,
-                        ),
-                        curve: ThalabMotion.enter,
-                        builder: (_, v, __) => LinearProgressIndicator(
-                          value: v,
-                          minHeight: 5,
-                          backgroundColor: Colors.white.withValues(alpha: 0.22),
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            Color(0xFFC9A24B),
-                          ),
-                        ),
+                    borderRadius: BorderRadius.circular(25),
+                    boxShadow: [
+                      BoxShadow(
+                        color: FoxBrand.ember
+                            .withValues(alpha: isDark ? 0.20 : 0.24),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 8,
-                        horizontal: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          _MiniPrayerSlot(
-                            name: l10n.prayerFajr,
-                            time: _formatTime(pt?.fajr, withPeriod: false),
-                            isNext: nextPrayer == Prayer.fajr ||
-                                nextPrayer == Prayer.none,
-                          ),
-                          _MiniPrayerSlot(
-                            name: l10n.prayerSunrise,
-                            time: _formatTime(pt?.sunrise, withPeriod: false),
-                            isNext: nextPrayer == Prayer.sunrise,
-                          ),
-                          _MiniPrayerSlot(
-                            name: l10n.prayerDhuhr,
-                            time: _formatTime(pt?.dhuhr, withPeriod: false),
-                            isNext: nextPrayer == Prayer.dhuhr,
-                          ),
-                          _MiniPrayerSlot(
-                            name: l10n.prayerAsr,
-                            time: _formatTime(pt?.asr, withPeriod: false),
-                            isNext: nextPrayer == Prayer.asr,
-                          ),
-                          _MiniPrayerSlot(
-                            name: l10n.prayerMaghrib,
-                            time: _formatTime(pt?.maghrib, withPeriod: false),
-                            isNext: nextPrayer == Prayer.maghrib,
-                          ),
-                          _MiniPrayerSlot(
-                            name: l10n.prayerIsha,
-                            time: _formatTime(pt?.isha, withPeriod: false),
-                            isNext: nextPrayer == Prayer.isha,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          _sectionTitle('', l10n.rafiqHomeQuickAccess),
-          _tilesGrid(),
-          const SizedBox(height: 14),
-          FadeSlideIn(
-            delay: const Duration(milliseconds: 240),
-            child: PressableScale(
-              semanticLabel:
-                  '${timely.title}${l10n.commonSemanticSeparator}${_adhkarMissed ? l10n.rafiqHomeAdhkarNotStartedYet : timely.badge}${l10n.commonSemanticSeparator}${timely.subtitle}',
-              onTap: () => _open(
-                  AdhkarHubScreen(initialCategoryKey: timely.categoryKey)),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: const [Color(0xFF4B2A85), Color(0xFF6D4AC8)],
-                    begin: Alignment.centerRight,
-                    end: Alignment.centerLeft,
+                    ],
                   ),
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF4B2A85).withValues(alpha: 0.28),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(11),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(16),
+                  child: Stack(
+                    children: [
+                      PositionedDirectional(
+                        start: -56,
+                        top: -70,
+                        child: Container(
+                          width: 170,
+                          height: 170,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.12),
+                                width: 1.2),
+                          ),
+                        ),
                       ),
-                      child: Icon(timely.icon, color: Colors.white, size: 26),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Flexible(
                                 child: Text(
-                                  timely.title,
+                                  l10n.rafiqHomeNextPrayer(
+                                      _prayerName(nextPrayer)),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 15.5,
-                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFFFFE8D8),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
@@ -1146,100 +980,234 @@ class _RafiqTabState extends State<RafiqTab> {
                               Flexible(
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 2,
-                                  ),
+                                      horizontal: 10, vertical: 5),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.22),
-                                    borderRadius: BorderRadius.circular(10),
+                                    color: Colors.white.withValues(alpha: 0.17),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.18)),
                                   ),
                                   child: Text(
-                                    _adhkarMissed
-                                        ? l10n.rafiqHomeAdhkarNotStartedYet
-                                        : timely.badge,
+                                    l10n.rafiqHomeAdhanAt(_formatTime(nextTime),
+                                        _prayerTheme(nextPrayer).periodBadge),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                        color: Colors.white,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w700),
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            timely.subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.9),
-                              fontSize: 11.5,
+                          const SizedBox(height: 12),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _prayerName(nextPrayer),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 29,
+                                    fontWeight: FontWeight.w900,
+                                    height: 1.2,
+                                  ),
+                                ),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '$remHours:$remMins:$remSecs',
+                                    textDirection: TextDirection.ltr,
+                                    style: const TextStyle(
+                                      color: Color(0xFFFFE9D7),
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 0.6,
+                                    ),
+                                  ),
+                                  Text(
+                                    l10n.rafiqHomeRemainingToAdhan,
+                                    style: const TextStyle(
+                                        color: Color(0xFFFFD8BF), fontSize: 10),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween(begin: 0, end: prayerProgress),
+                              duration: ThalabMotion.effective(
+                                  context, ThalabMotion.entrance),
+                              curve: ThalabMotion.enter,
+                              builder: (_, value, __) =>
+                                  LinearProgressIndicator(
+                                value: value,
+                                minHeight: 4,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.28),
+                                valueColor: const AlwaysStoppedAnimation<Color>(
+                                    Color(0xFFFFE7D4)),
+                              ),
                             ),
+                          ),
+                          const SizedBox(height: 9),
+                          Row(
+                            children: [
+                              Icon(Icons.touch_app_rounded,
+                                  size: 13,
+                                  color: Colors.white.withValues(alpha: 0.8)),
+                              const SizedBox(width: 5),
+                              Text(
+                                resolveLocationLabel(l10n, _locationName),
+                                style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.82),
+                                    fontSize: 10.5),
+                              ),
+                              const Spacer(),
+                              const Icon(Icons.arrow_back_rounded,
+                                  size: 15, color: Colors.white70),
+                            ],
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Icon(
-                      Icons.arrow_forward_ios_rounded,
-                      color: Colors.white70,
-                      size: 16,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 18),
-          _sectionTitle('', l10n.rafiqHomeJourney),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _RafiqHeroCard(
-                    index: 0,
-                    title: l10n.rafiqHomeMyKhatma,
-                    value: '$khatmahPctInt%',
-                    subtitle: _khatmahRead > 0
-                        ? l10n.rafiqHomeKhatmaRead(_khatmahRead, 604)
-                        : l10n.rafiqHomeKhatmaStart,
-                    icon: Icons.menu_book_rounded,
-                    color: const Color(0xFF1E7E6C),
-                    progress: khatmahPctInt / 100,
-                    onTap: () => _open(const QuranScreen(), isKhatmah: true),
+            const SizedBox(height: 21),
+
+            _sectionTitle('', l10n.rafiqHomeQuickAccess),
+            _tilesGrid(),
+
+            const SizedBox(height: 8),
+            FadeSlideIn(
+              delay: const Duration(milliseconds: 240),
+              child: PressableScale(
+                semanticLabel:
+                    '${timely.title}${l10n.commonSemanticSeparator}${_adhkarMissed ? l10n.rafiqHomeAdhkarNotStartedYet : timely.badge}${l10n.commonSemanticSeparator}${timely.subtitle}',
+                onTap: () => _open(
+                    AdhkarHubScreen(initialCategoryKey: timely.categoryKey)),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF2A211A)
+                        : const Color(0xFFFFEBDD),
+                    borderRadius: BorderRadius.circular(19),
+                    border: Border.all(
+                        color: isDark
+                            ? const Color(0xFF493629)
+                            : const Color(0xFFF2D8C5)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: FoxBrand.orange.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child:
+                            Icon(timely.icon, color: FoxBrand.ember, size: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              timely.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color:
+                                    isDark ? FoxBrand.nightInk : FoxBrand.ink,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              _adhkarMissed
+                                  ? l10n.rafiqHomeAdhkarNotStartedYet
+                                  : timely.subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: isDark ? Colors.white60 : FoxBrand.muted,
+                                fontSize: 10.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.arrow_back_ios_new_rounded,
+                          size: 14, color: FoxBrand.ember),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _RafiqHeroCard(
-                    index: 1,
-                    title: AppLocalizations.of(context).ramadanTitle,
-                    // داخل رمضان لا تُعرض أيام رمضان العام التالي (~330).
-                    value: inRamadan
-                        ? AppLocalizations.of(context)
-                            .ramadanCardValueDay(todayH.hDay)
-                        : (ramadanDays == 0
-                            ? AppLocalizations.of(context).ramadanToday
-                            : AppLocalizations.of(context)
-                                .ramadanCardDaysValue(ramadanDays)),
-                    subtitle: inRamadan || ramadanDays == 0
-                        ? AppLocalizations.of(context).ramadanKareem
-                        : AppLocalizations.of(context).ramadanCardUntilStart,
-                    icon: Icons.nightlight_round,
-                    color: const Color(0xFFB45309),
-                    onTap: () => _open(const HijriEventsScreen(initialTab: 1)),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          _verseOfDayCard(),
-        ],
+            const SizedBox(height: 15),
+            _sectionTitle('', l10n.rafiqHomeJourney),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _RafiqHeroCard(
+                      index: 0,
+                      title: l10n.rafiqHomeMyKhatma,
+                      value: '$khatmahPctInt%',
+                      subtitle: _khatmahRead > 0
+                          ? l10n.rafiqHomeKhatmaRead(_khatmahRead, 604)
+                          : l10n.rafiqHomeKhatmaStart,
+                      icon: Icons.menu_book_rounded,
+                      color: const Color(0xFF78865A),
+                      progress: khatmahPctInt / 100,
+                      onTap: () => _open(const QuranScreen(), isKhatmah: true),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _RafiqHeroCard(
+                      index: 1,
+                      title: AppLocalizations.of(context).ramadanTitle,
+                      value: todayH.hMonth == ramadanMonth
+                          ? AppLocalizations.of(context)
+                              .ramadanCardValueDay(todayH.hDay)
+                          : (ramadanDays == 0
+                              ? AppLocalizations.of(context).ramadanToday
+                              : AppLocalizations.of(context)
+                                  .ramadanCardDaysValue(ramadanDays)),
+                      subtitle: todayH.hMonth == ramadanMonth ||
+                              ramadanDays == 0
+                          ? AppLocalizations.of(context).ramadanKareem
+                          : AppLocalizations.of(context).ramadanCardUntilStart,
+                      icon: Icons.nightlight_round,
+                      color: FoxBrand.ember,
+                      onTap: () =>
+                          _open(const HijriEventsScreen(initialTab: 1)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 13),
+            _verseOfDayCard(),
+          ],
+        ),
       ),
     );
   }
@@ -1402,87 +1370,71 @@ class _RafiqGridTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = FoxBrand.forSection(FoxSection.rafiq);
     return FadeSlideIn(
-      delay: Duration(milliseconds: 80 + index * 55),
+      delay: Duration(milliseconds: 80 + index * 45),
       child: PressableScale(
         semanticLabel:
             '$title${AppLocalizations.of(context).commonSemanticSeparator}$value${AppLocalizations.of(context).commonSemanticSeparator}$subtitle',
         onTap: onTap,
-        child: Column(
-          children: [
-            Container(
-              width: 58,
-              height: 58,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: isDark ? 0.28 : 0.14),
-                borderRadius: BorderRadius.circular(19),
-                border: Border.all(color: color.withValues(alpha: 0.25)),
-              ),
-              child: Icon(icon, color: color, size: 27),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(5, 10, 5, 9),
+          decoration: BoxDecoration(
+            color: isDark ? palette.surfaceNight : palette.surface,
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(
+              color: isDark ? const Color(0xFF493629) : const Color(0xFFF0E2D5),
             ),
-            const SizedBox(height: 6),
-            Text(title,
+            boxShadow: isDark
+                ? const []
+                : [
+                    BoxShadow(
+                      color: FoxBrand.ember.withValues(alpha: 0.045),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: isDark ? 0.22 : 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: color, size: 22),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style:
-                    const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-            FittedBox(
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? FoxBrand.nightInk : FoxBrand.ink,
+                ),
+              ),
+              const SizedBox(height: 2),
+              FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(value,
-                    maxLines: 1,
-                    style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: color))),
-          ],
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    color: isDark ? const Color(0xFFE5A477) : FoxBrand.ember,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
-  }
-}
-
-class _MiniPrayerSlot extends StatelessWidget {
-  final String name;
-  final String time;
-  final bool isNext;
-
-  const _MiniPrayerSlot({
-    required this.name,
-    required this.time,
-    required this.isNext,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: isNext
-            ? const Color(0xFFC9A24B).withValues(alpha: 0.30)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Text(
-            name,
-            style: TextStyle(
-              color: isNext ? const Color(0xFFE8CF8F) : Colors.white70,
-              fontSize: 10.5,
-              fontWeight: isNext ? FontWeight.bold : FontWeight.normal,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            time,
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 11.5,
-              fontWeight: isNext ? FontWeight.w900 : FontWeight.bold,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -1515,61 +1467,6 @@ class _CountdownPulseState extends State<_CountdownPulse>
           .animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
       child: widget.child,
     );
-  }
-}
-
-/// سماء البطل: هلال ذهبي ونجوم وصورة مسجد داكنة أسفل (رسم أصلي).
-class _MosqueSkyDecoration extends Decoration {
-  const _MosqueSkyDecoration();
-  @override
-  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _MosqueSkyPainter();
-}
-
-class _MosqueSkyPainter extends BoxPainter {
-  @override
-  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
-    final size = configuration.size ?? Size.zero;
-    final rect = offset & size;
-    canvas.save();
-    canvas.clipRRect(RRect.fromRectAndRadius(rect, const Radius.circular(28)));
-    final gold = Paint()..color = const Color(0xFFE8CF8F);
-    // هلال: دائرتان
-    final c = Offset(rect.right - 44, rect.top + 34);
-    canvas.drawCircle(c, 13, gold);
-    canvas.drawCircle(
-        c + const Offset(6, -4), 11, Paint()..color = const Color(0xFF1D2B52));
-    // نجوم
-    for (final f in const [
-      Offset(0.18, 0.14),
-      Offset(0.38, 0.08),
-      Offset(0.62, 0.16),
-      Offset(0.80, 0.30)
-    ]) {
-      canvas.drawCircle(
-          Offset(rect.left + size.width * f.dx, rect.top + size.height * f.dy),
-          1.6,
-          Paint()..color = Colors.white.withValues(alpha: 0.75));
-    }
-    // مسجد: قبة ومئذنتان أسفل
-    final dark = Paint()..color = Colors.black.withValues(alpha: 0.28);
-    final base = rect.bottom;
-    canvas.drawRect(Rect.fromLTWH(rect.left, base - 16, size.width, 16), dark);
-    final dome = Path()
-      ..moveTo(rect.center.dx - 34, base - 16)
-      ..quadraticBezierTo(
-          rect.center.dx, base - 58, rect.center.dx + 34, base - 16)
-      ..close();
-    canvas.drawPath(dome, dark);
-    for (final x in [rect.left + 26, rect.right - 32]) {
-      canvas.drawRect(Rect.fromLTWH(x, base - 62, 6, 62), dark);
-      final tip = Path()
-        ..moveTo(x - 3, base - 62)
-        ..lineTo(x + 3, base - 76)
-        ..lineTo(x + 9, base - 62)
-        ..close();
-      canvas.drawPath(tip, dark);
-    }
-    canvas.restore();
   }
 }
 

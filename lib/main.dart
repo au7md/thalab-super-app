@@ -19,6 +19,7 @@ import 'l10n/app_localizations.dart';
 import 'core/prayer_settings.dart';
 import 'core/motion.dart';
 import 'core/theme.dart';
+import 'core/design/fox_brand.dart';
 import 'core/thalab_background.dart';
 import 'core/prayer_calc.dart';
 import 'core/tab_back_guard.dart';
