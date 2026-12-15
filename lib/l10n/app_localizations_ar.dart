@@ -12149,4 +12149,215 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get inboxAlreadySaved => 'موجود في الصندوق أصلًا.';
+
+  @override
+  String get vaultUnlockReason => 'افتح خزنة الثعلب';
+
+  @override
+  String get vaultEnterPinHint => 'اكتب الرقم السري لفتح الملاحظات المشفّرة';
+
+  @override
+  String get vaultWeakPin => 'رقم مكرّر بالكامل سهل التخمين، اختر رقمًا آخر';
+
+  @override
+  String get vaultReenterPin => 'أعد إدخال الرقم للتأكيد';
+
+  @override
+  String get vaultCryptoSetupFailed =>
+      'تعذّر تجهيز تشفير الخزنة، حاول مرة أخرى';
+
+  @override
+  String get vaultPinSet => 'تم تعيين الرقم السري للخزنة ✓';
+
+  @override
+  String get vaultOpenFailed =>
+      'تعذّر فتح المحتوى المشفّر. لم يُحذف شيء، حاول مرة أخرى.';
+
+  @override
+  String get vaultConfirmIdentityReason => 'أكّد هويتك لتغيير رقم الخزنة';
+
+  @override
+  String get vaultLockedChangePin =>
+      'انقفلت الخزنة، افتحها من جديد ثم غيّر الرقم';
+
+  @override
+  String get vaultCurrentPinTitle => 'الرقم السري الحالي';
+
+  @override
+  String get vaultWrongPin => 'الرقم غير صحيح';
+
+  @override
+  String get vaultForgotPin => 'نسيت الرقم السري؟';
+
+  @override
+  String get vaultForgotPinBody =>
+      'لا يمكن استرجاع الرقم، وملاحظاتك مشفّرة به. الخيار الوحيد هو مسح الخزنة بالكامل (كل الملاحظات والكبسولات) ثم البدء برقم جديد. لا يمكن التراجع.';
+
+  @override
+  String get vaultWipeAll => 'مسح كل شيء';
+
+  @override
+  String get vaultLegacyWiped => 'تم مسح الخزنة. أنشئ رقماً جديداً';
+
+  @override
+  String get vaultBiometricOn => 'تم تفعيل الفتح بالبصمة ✓';
+
+  @override
+  String get vaultBiometricOff => 'تم إيقاف الفتح بالبصمة';
+
+  @override
+  String get vaultCreatePin => 'أنشئ رقماً سرياً (4 أرقام)';
+
+  @override
+  String get vaultEnterPin => 'أدخل الرقم السري';
+
+  @override
+  String get vaultLegacyTitle => 'خزنة الثعلب';
+
+  @override
+  String get vaultOpenBiometric => 'فتح بالبصمة';
+
+  @override
+  String get vaultDeletePin => 'حذف رقم';
+
+  @override
+  String get vaultForgotPinShort => 'نسيت الرقم؟';
+
+  @override
+  String get vaultLockNow => 'قفل الخزنة';
+
+  @override
+  String get vaultNewVaultEntry => 'الخزنة الجديدة (صور وملفات)';
+
+  @override
+  String get vaultNewCapsule => 'كبسولة جديدة';
+
+  @override
+  String get vaultLegacySearchHint => 'ابحث في ملاحظاتك...';
+
+  @override
+  String get vaultEmptyTitle => 'الخزنة فارغة حالياً';
+
+  @override
+  String get vaultEmptySubtitle =>
+      'احفظ ملاحظاتك أو بيانات الحسابات المهمة هنا.';
+
+  @override
+  String get vaultPinAction => 'تثبيت';
+
+  @override
+  String get vaultEditAction => 'تعديل';
+
+  @override
+  String get vaultUserLabel => 'المستخدم';
+
+  @override
+  String get vaultPasswordLabel => 'كلمة المرور';
+
+  @override
+  String get vaultHide => 'إخفاء';
+
+  @override
+  String get vaultShow => 'إظهار';
+
+  @override
+  String get vaultCopy => 'نسخ';
+
+  @override
+  String get vaultDeleteNoteTitle => 'حذف الملاحظة؟';
+
+  @override
+  String get vaultDeleteNoteBody => 'لا يمكن التراجع عن الحذف.';
+
+  @override
+  String get vaultFieldTitle => 'العنوان';
+
+  @override
+  String get vaultAccountDataTitle => 'بيانات حساب (مستخدم وكلمة مرور)';
+
+  @override
+  String get vaultUsernameLabel => 'اسم المستخدم';
+
+  @override
+  String get vaultNoSelfDestruct => 'بدون تدمير ذاتي';
+
+  @override
+  String get vaultDestroyWeek => 'تدمير بعد أسبوع';
+
+  @override
+  String get vaultSaveNew => 'حفظ في الخزنة';
+
+  @override
+  String get vaultSaveEdits => 'حفظ التعديلات';
+
+  @override
+  String get vaultCapsuleTitle => 'كبسولة الزمن';
+
+  @override
+  String get vaultCapsuleSubtitle =>
+      'اكتب رسالة لنفسك في المستقبل، وتُفتح في التاريخ الذي تحدده.';
+
+  @override
+  String get vaultToggleMessage => 'إظهار / إخفاء الرسالة';
+
+  @override
+  String get vaultCapsuleOpenTap => 'مفتوحة. اضغط لإظهار الرسالة';
+
+  @override
+  String get vaultDeleteCapsule => 'حذف الكبسولة';
+
+  @override
+  String get vaultCapsuleDeleteLocked => 'لا يمكن حذف كبسولة قبل موعد فتحها';
+
+  @override
+  String get vaultMessageToSelf => 'رسالتك لنفسك';
+
+  @override
+  String get vaultPickUnlockDate => 'اختر تاريخ الفتح';
+
+  @override
+  String get vaultTagAll => 'الكل';
+
+  @override
+  String get vaultTagPersonal => 'شخصي';
+
+  @override
+  String vaultWrongPinRemaining(int count) {
+    return 'الرقم السري غير صحيح ($count محاولات متبقية)';
+  }
+
+  @override
+  String vaultLockedRetry(int seconds) {
+    return 'مقفولة مؤقتاً، حاول بعد $seconds ث';
+  }
+
+  @override
+  String vaultNotesTab(int count) {
+    return '🔐 الملاحظات ($count)';
+  }
+
+  @override
+  String vaultCapsulesTab(int count) {
+    return '⏳ كبسولة ($count)';
+  }
+
+  @override
+  String vaultExpiresIn(int hours) {
+    return 'ينتهي خلال $hours س';
+  }
+
+  @override
+  String vaultCopied(String label) {
+    return 'تم نسخ $label ✓ (يُمسح من الحافظة بعد 30 ث)';
+  }
+
+  @override
+  String vaultDestroyAfter(int hours) {
+    return 'تدمير بعد $hours س';
+  }
+
+  @override
+  String vaultOpensAt(String date) {
+    return 'تُفتح في $date';
+  }
 }
