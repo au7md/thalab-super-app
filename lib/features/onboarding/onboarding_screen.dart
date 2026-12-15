@@ -454,17 +454,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
             builder: (_, mode, __) => Row(
               children: [
                 Expanded(
-                  child: _themeTile(l10n.themeLight, mode == ThemeMode.light,
+                  child: _themeTile(ThemeMode.light, l10n.themeLight, mode == ThemeMode.light,
                       () => ThemeController.instance.setTheme(ThemeMode.light)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: _themeTile(l10n.themeDark, mode == ThemeMode.dark,
+                  child: _themeTile(ThemeMode.dark, l10n.themeDark, mode == ThemeMode.dark,
                       () => ThemeController.instance.setTheme(ThemeMode.dark)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: _themeTile(l10n.themeSystem, mode == ThemeMode.system,
+                  child: _themeTile(ThemeMode.system, l10n.themeSystem, mode == ThemeMode.system,
                       () => ThemeController.instance.setTheme(ThemeMode.system)),
                 ),
               ],
@@ -732,68 +732,120 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     );
   }
 
+  /// اختيار اللغة: بطاقة بأيقونة وعلامة صح، الاسم بلغته نفسها.
   Widget _choiceTile(String label, bool selected, VoidCallback onTap) {
     final theme = Theme.of(context);
+    final accent = ThalabTheme.foxOrange;
     return PressableScale(
       onTap: onTap,
       semanticLabel: label,
       selected: selected,
       child: AnimatedContainer(
         duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-        constraints: const BoxConstraints(minHeight: 48),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: selected
-              ? ThalabTheme.foxOrange.withValues(alpha: 0.16)
-              : theme.cardColor,
+          color: selected ? accent.withValues(alpha: 0.12) : theme.cardColor,
           borderRadius: ThalabRadius.lgAll,
           border: Border.all(
-            color: selected ? ThalabTheme.foxOrange : theme.dividerColor.withValues(alpha: 0.6),
-            width: selected ? 2 : 1,
+            color: selected ? accent : theme.dividerColor.withValues(alpha: 0.6),
+            width: selected ? 1.8 : 1,
           ),
         ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontWeight: ThalabType.bold,
-            color: selected ? ThalabTheme.foxOrange : null,
-          ),
+        child: Row(
+          children: [
+            Icon(Icons.language_rounded,
+                size: 20, color: selected ? accent : theme.hintColor),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontWeight: ThalabType.bold,
+                  color: selected ? accent : null,
+                ),
+              ),
+            ),
+            AnimatedOpacity(
+              duration: ThalabMotion.effective(context, ThalabMotion.navItem),
+              opacity: selected ? 1 : 0,
+              child: Icon(Icons.check_circle_rounded, size: 20, color: accent),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _themeTile(String label, bool selected, VoidCallback onTap) {
+  /// بطاقة مظهر بمعاينة مصغّرة: فاتح، ليلي، أو نصف/نصف للنظام.
+  Widget _themeTile(ThemeMode mode, String label, bool selected, VoidCallback onTap) {
     final theme = Theme.of(context);
+    final accent = ThalabTheme.foxOrange;
+    final light = ThalabTheme.creamBackground;
+    final dark = ThalabTheme.darkBackground;
+    Widget bar(Color c) => Container(
+          height: 6,
+          width: 34,
+          decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3)),
+        );
+    Widget preview(Color bg, Color line) => Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+          child: Row(
+            children: [
+              bar(line),
+              const Spacer(),
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+              ),
+            ],
+          ),
+        );
+    final Widget thumb = switch (mode) {
+      ThemeMode.light => preview(light, const Color(0xFFBFB6AA)),
+      ThemeMode.dark => preview(dark, const Color(0xFF3A3F4A)),
+      ThemeMode.system => ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Row(
+            children: [
+              Expanded(child: preview(light, const Color(0xFFBFB6AA))),
+              Expanded(child: preview(dark, const Color(0xFF3A3F4A))),
+            ],
+          ),
+        ),
+    };
     return PressableScale(
       onTap: onTap,
       semanticLabel: label,
       selected: selected,
       child: AnimatedContainer(
         duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-        constraints: const BoxConstraints(minHeight: 48),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: selected
-              ? ThalabTheme.foxOrange.withValues(alpha: 0.16)
-              : theme.cardColor,
+          color: theme.cardColor,
           borderRadius: ThalabRadius.lgAll,
           border: Border.all(
-            color: selected ? ThalabTheme.foxOrange : theme.dividerColor.withValues(alpha: 0.6),
+            color: selected ? accent : theme.dividerColor.withValues(alpha: 0.6),
             width: selected ? 2 : 1,
           ),
         ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: ThalabType.bold,
-            color: selected ? ThalabTheme.foxOrange : null,
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(height: 44, child: thumb),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: ThalabType.bold,
+                color: selected ? accent : null,
+              ),
+            ),
+          ],
         ),
       ),
     );
