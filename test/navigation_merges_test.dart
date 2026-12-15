@@ -9,8 +9,9 @@ import 'package:thalab_app/features/more/vault/vault_screen.dart';
 import 'package:thalab_app/features/more/vault2/vault2_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
-/// دمج الأركان في التنقّل (Task C): تجميع سجل/تنقّل فقط — لا حذف
-/// شاشة ولا بيانات، والروابط العميقة (بحث/مفضلة/أخيرة) تعمل.
+/// دمج الأركان في التنقّل (Task C) بعد تقليص رفيق لستة أبواب:
+/// الأركان المحذوفة خارج السجل نهائيًا، والمدمجة الباقية روابطها
+/// العميقة (مفضلة/أخيرة) تعمل.
 void main() {
   group('أدوات: GIS + سريعة + زكاة تحت تصنيف واحد', () {
     test('لا تصنيف GIS، وكلها في «أدوات»', () {
@@ -46,8 +47,6 @@ void main() {
       'transcript_desk': 'voice_studio',
       'library_radio': 'music_library',
       'long_shelf': 'music_library',
-      'dua_journal': 'adhkar',
-      'hijri_personal': 'calendar',
       'share_inbox': 'sharing',
       'dashboard': 'more_home',
       'error_log': 'settings',
@@ -72,8 +71,8 @@ void main() {
           containsAll(['practice_studio', 'transcript_desk']));
       expect(MoreRegistry.childrenOf('music_library').map((t) => t.id),
           containsAll(['library_radio', 'long_shelf']));
-      expect(MoreRegistry.childrenOf('adhkar').single.id, 'dua_journal');
-      expect(MoreRegistry.childrenOf('calendar').single.id, 'hijri_personal');
+      expect(MoreRegistry.childrenOf('adhkar'), isEmpty);
+      expect(MoreRegistry.childrenOf('calendar'), isEmpty);
       expect(MoreRegistry.childrenOf('sharing').single.id, 'share_inbox');
       expect(MoreRegistry.childrenOf('more_home').single.id, 'dashboard');
       expect(MoreRegistry.childrenOf('settings').single.id, 'error_log');
@@ -92,9 +91,23 @@ void main() {
     test('بحث المضيف يجد أركانه المدمجة بكلماتها', () {
       expect(MoreRegistry.byId('voice_studio')!.matches('تفريغ'), isTrue);
       expect(MoreRegistry.byId('voice_studio')!.matches('تدريب'), isTrue);
-      expect(MoreRegistry.byId('adhkar')!.matches('دفتر دعائي'), isTrue);
       expect(MoreRegistry.byId('calendar')!.matches('مناسبات'), isTrue);
-      expect(MoreRegistry.byId('dua_journal')!.matches('دفتر دعائي'), isTrue);
+      // أركان رفيق المحذوفة لا يجدها البحث ولا السجل.
+      for (final id in [
+        'hifz',
+        'dua_journal',
+        'hijri_personal',
+        'prayer_journal',
+        'travel',
+      ]) {
+        expect(MoreRegistry.byId(id), isNull, reason: id);
+      }
+      // أبواب رفيق الستة في تصنيف الإيمان بالسجل.
+      final faith = MoreRegistry.all
+          .where((t) => t.category == MoreCategory.faith)
+          .map((t) => t.id)
+          .toSet();
+      expect(faith, {'adhkar', 'tasbih', 'qibla', 'quran', 'calendar', 'ramadan'});
     });
   });
 

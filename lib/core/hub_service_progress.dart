@@ -14,7 +14,8 @@ extension ThalabHubProgress on ThalabHubService {
     final credited = minutes < 0 ? 0 : minutes;
     // جلسة انتهت أمس واكتُشفت اليوم: تُسجَّل في يومها ولا تلوّث
     // دقائق اليوم ولا عادة اليوم.
-    final isToday = ThalabHubService.dayKey(when) == ThalabHubService.dayKey(DateTime.now());
+    final isToday = ThalabHubService.dayKey(when) ==
+        ThalabHubService.dayKey(DateTime.now());
     pomodoroCount++;
     totalFocusMinutes += credited;
     if (isToday) focusTodayMinutes += credited;
@@ -26,7 +27,8 @@ extension ThalabHubProgress on ThalabHubService {
     await prefs.setInt('pomodoro_count', pomodoroCount);
     await prefs.setInt('total_focus_minutes', totalFocusMinutes);
     if (isToday) {
-      await prefs.setString('thalab_focus_today_date', ThalabHubService.dayKey(when));
+      await prefs.setString(
+          'thalab_focus_today_date', ThalabHubService.dayKey(when));
       await prefs.setInt('thalab_focus_today_min', focusTodayMinutes);
     }
     await prefs.setString(
@@ -67,7 +69,6 @@ extension ThalabHubProgress on ThalabHubService {
     required String name,
     required UserGender gender,
     required String avatarId,
-    required String bio,
     required String faculty,
     required int focusGoalMin,
   }) async {
@@ -75,14 +76,12 @@ extension ThalabHubProgress on ThalabHubService {
     userName = name.trim();
     userGender = gender;
     userAvatarId = avatarId;
-    userBio = bio.trim();
     userFaculty = faculty.trim();
     dailyFocusGoalMinutes = focusGoalMin.clamp(15, 480);
 
     await prefs.setString('user_name', userName);
     await prefs.setString('user_gender', userGender.storageValue);
     await prefs.setString('user_avatar_id', userAvatarId);
-    await prefs.setString('user_bio', userBio);
     await prefs.setString('user_faculty', userFaculty);
     await prefs.setInt('daily_focus_goal_min', dailyFocusGoalMinutes);
     _notify();
@@ -93,7 +92,6 @@ extension ThalabHubProgress on ThalabHubService {
       name: name,
       gender: gender,
       avatarId: userAvatarId,
-      bio: userBio,
       faculty: userFaculty,
       focusGoalMin: dailyFocusGoalMinutes,
     );

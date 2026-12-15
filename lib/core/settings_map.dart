@@ -12,7 +12,7 @@ import 'arabic_text.dart';
 /// العناوين المعروضة تأتي من ARB في طبقة الواجهة (حسب [SettingsEntry.id])؛
 /// هنا فقط معرّفات ثابتة وكلمات بحث بالعربية والإنجليزية معًا، حتى يجد
 /// المستخدم الإعداد بأي لغة كتبها، وبالتطبيع العربي الموحد نفسه الذي
-/// يستخدمه البحث الشامل (بلا تشكيل، همزات/تاء مربوطة متسامحة).
+/// يستخدمه بحث الإعدادات (بلا تشكيل، همزات/تاء مربوطة متسامحة).
 
 /// أقسام خريطة الإعدادات بترتيب عرضها.
 enum SettingsSection {
@@ -36,9 +36,6 @@ enum SettingsDestination {
 
   /// مركز الإشعارات (المؤذن/الصوت/أوقات التذكير).
   notificationsHub,
-
-  /// شاشة مواقيت الصلاة (اختيار الموقع/المحافظة).
-  prayerTimes,
 
   /// شاشة المناسبات الهجرية (فرق الهلال).
   hijriEvents,
@@ -227,20 +224,6 @@ const List<SettingsEntry> kSettingsMap = [
       'manual adjustment',
       'offset',
       'minutes',
-    ],
-  ),
-  SettingsEntry(
-    id: 'prayer_location',
-    section: SettingsSection.prayer,
-    destination: SettingsDestination.prayerTimes,
-    keywords: [
-      'الموقع',
-      'المدينة',
-      'المحافظة',
-      'GPS',
-      'location',
-      'city',
-      'governorate',
     ],
   ),
   SettingsEntry(

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../../core/dua_journal.dart';
 import '../../../core/fox_mascot.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
@@ -150,17 +149,6 @@ class _ShareInboxScreenState extends State<ShareInboxScreen> {
       return;
     }
     await Share.share(item.body, subject: item.title);
-  }
-
-  Future<void> _saveDua(InboxItem item) async {
-    final l10n = AppLocalizations.of(context);
-    final now = DateTime.now().millisecondsSinceEpoch;
-    await DuaJournalStore.upsert(DuaEntry(
-      id: 'dua_$now',
-      text: item.body,
-      createdAtMs: now,
-    ));
-    _snack(l10n.inboxDuaSaved);
   }
 
   Future<void> _editTitleTags(InboxItem item) async {
@@ -372,8 +360,6 @@ class _ShareInboxScreenState extends State<ShareInboxScreen> {
                     switch (action) {
                       case 'edit':
                         _editTitleTags(item);
-                      case 'dua':
-                        _saveDua(item);
                       case 'archive':
                         ShareInboxStore.upsert(
                                 item.copyWith(archived: !item.archived))
@@ -390,14 +376,6 @@ class _ShareInboxScreenState extends State<ShareInboxScreen> {
                         title: Text(l10n.inboxEditTitleTags),
                       ),
                     ),
-                    if (item.kind != InboxKind.image && item.body.isNotEmpty)
-                      PopupMenuItem(
-                        value: 'dua',
-                        child: ListTile(
-                          leading: const Icon(Icons.volunteer_activism_rounded),
-                          title: Text(l10n.inboxSaveDua),
-                        ),
-                      ),
                     PopupMenuItem(
                       value: 'archive',
                       child: ListTile(

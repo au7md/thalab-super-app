@@ -35,19 +35,22 @@ void main() {
     expect(isBackupSecretKey('prayer_method_override'), isFalse);
     expect(isBackupSecretKey('saved_lat'), isFalse);
     expect(isBackupSecretKey('quran_last_page'), isFalse);
-    // خطة «حفظي» تدخل عمدًا: مراجع وتقدّم بلا نص وبلا أسرار (hifz.dart).
-    expect(isBackupSecretKey('hifz_plan_v1'), isFalse);
-    // مناسبات التقويم الهجري الشخصي تدخل عمدًا (hijri_personal.dart).
-    expect(isBackupSecretKey('hijri_personal_events_v1'), isFalse);
-    // سجلّ صلاتي يدخل افتراضيًا، واستبعاده بمفتاحه في snapshot/restore
-    // (prayer_journal.dart) مختبَر في prayer_journal_test.
-    expect(isBackupSecretKey('prayer_journal_v1'), isFalse);
-    // رفّ الصوتيات الطويلة يدخل بمفاتيح اسم/مدة بلا مسارات
-    // (long_audio_shelf.dart).
-    expect(isBackupSecretKey('audio_long_shelf_v1'), isFalse);
-    // رحلات رفيق السفر تدخل بإحداثيات مدوّرة (travel_companion.dart).
-    expect(isBackupSecretKey('travel_trips_v1'), isFalse);
-    expect(isBackupSecretKey('user_bio'), isFalse);
+    // مفاتيح أركان رفيق المحذوفة نهائيًا: لا تخرج في نسخة ولا
+    // تُزرع من نسخة قديمة (backup_prefs.dart).
+    for (final key in [
+      'hifz_plan_v1',
+      'hijri_personal_events_v1',
+      'prayer_journal_v1',
+      'travel_trips_v1',
+      'dua_journal_v1',
+      'quran_verse_marks_json',
+      'verse_card_theme',
+      'khatmah_pages_read',
+      'quran_completed_pages',
+      'user_bio',
+    ]) {
+      expect(isBackupSecretKey(key), isTrue, reason: key);
+    }
   });
 
   test('التصدير بياخد كل الإعدادات ويسيب الأسرار', () async {

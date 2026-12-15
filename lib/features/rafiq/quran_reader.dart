@@ -2,13 +2,11 @@ part of 'quran_screen.dart';
 
 class QuranPageReaderScreen extends StatefulWidget {
   final int initialPage;
-  final bool isKhatmahMode;
   final VoidCallback onDownloadAllRequested;
 
   const QuranPageReaderScreen({
     super.key,
     required this.initialPage,
-    this.isKhatmahMode = false,
     required this.onDownloadAllRequested,
   });
 
@@ -19,7 +17,6 @@ class QuranPageReaderScreen extends StatefulWidget {
 class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   late PageController _pageController;
   late int _currentPage;
-  late bool _isKhatmahMode;
   bool _isImageMushaf = true;
   double _fontSize = 23.0;
 
@@ -33,15 +30,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       _isNight ? const Color(0xFFFFB27A) : const Color(0xFFB83A18);
   bool _isChromeVisible = true;
   Set<String> _bookmarks = {};
-  Set<String> _completedPages = {};
-  Map<String, VerseMark> _verseMarks = {};
   final List<GestureRecognizer> _verseRecognizers = [];
   String _docsPath = '';
   (int, int, String)? _selectedVerse;
-  final AudioPlayer _versePlayer = AudioPlayer();
-  bool _versePlaying = false;
-  bool _tajweedOn = false;
-  final Map<String, List<TajweedSpan>> _tajweedCache = {};
 
   /// المصحف محمّل بالكامل: نُخفي زر التنزيل من الإعدادات
   bool _offlineReady = false;
@@ -51,10 +42,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   void initState() {
     super.initState();
     _currentPage = widget.initialPage;
-    _isKhatmahMode = widget.isKhatmahMode;
     _pageController = PageController(initialPage: _currentPage - 1);
     _initReaderPrefs();
-    _reloadVerseMarks();
   }
 
   @override
@@ -63,13 +52,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       r.dispose();
     }
     _pageController.dispose();
-    _versePlayer.dispose();
     super.dispose();
-  }
-
-  Future<void> _reloadVerseMarks() async {
-    final marks = await VerseLibraryStore.load();
-    if (mounted) setState(() => _verseMarks = marks);
   }
 
   Future<void> _initReaderPrefs() async {
@@ -84,15 +67,11 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     setState(() {
       _docsPath = dir.path;
       _isImageMushaf = prefs.getBool('quran_is_image_mode') ?? true;
-      _tajweedOn = prefs.getBool('quran_tajweed_coloring') ?? false;
       _fontSize = prefs.getDouble('quran_font_size') ?? 23.0;
       _readerTheme = prefs.getString('quran_reader_theme') ??
           ((prefs.getBool('quran_night_paper') ?? false) ? 'dark' : 'auto');
-      _isKhatmahMode = widget.isKhatmahMode;
       _offlineReady = alreadyDownloaded;
       _bookmarks = (prefs.getStringList('quran_bookmarks') ?? []).toSet();
-      _completedPages =
-          (prefs.getStringList('quran_completed_pages') ?? []).toSet();
     });
 
     // بعد تحديث مصدر الصور: احذف مجلد PNG القديم (كان من Quran.com) مرة واحدة.
@@ -197,61 +176,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     await prefs.setStringList('quran_bookmarks', _bookmarks.toList());
   }
 
-  /// إتمام الصفحة في الختمة: يسجّلها، ثم ينتقل تلقائياً للصفحة التالية.
-  Future<void> _markPageAndAdvance() async {
-    Haptics.mediumImpact();
-    final prefs = await SharedPreferences.getInstance();
-    final key = _currentPage.toString();
-    if (!_completedPages.contains(key)) {
-      final doneBefore = _completedPages.length;
-      setState(() => _completedPages.add(key));
-      await prefs.setStringList(
-        'quran_completed_pages',
-        _completedPages.toList(),
-      );
-      await prefs.setInt('khatmah_pages_read', _completedPages.length);
-      // سجل ورد اليوم والسلسلة في خطة الختمة.
-      await KhatmaPlanStore.recordPageDelta(
-        prefs,
-        delta: 1,
-        donePagesBefore: doneBefore,
-      );
-    }
-    if (_currentPage < 604 && _pageController.hasClients && mounted) {
-      await _pageController.nextPage(
-        duration:
-            ThalabMotion.effective(context, const Duration(milliseconds: 420)),
-        curve: Curves.easeOutCubic,
-      );
-    }
-  }
-
-  /// إلغاء الإتمام لهذه الصفحة (ضغطة مطولة فقط حتى لا يحصل بالخطأ).
-  Future<void> _unmarkCurrentPage() async {
-    final prefs = await SharedPreferences.getInstance();
-    final key = _currentPage.toString();
-    if (!_completedPages.contains(key)) return;
-    Haptics.lightImpact();
-    setState(() => _completedPages.remove(key));
-    await prefs.setStringList(
-      'quran_completed_pages',
-      _completedPages.toList(),
-    );
-    await prefs.setInt('khatmah_pages_read', _completedPages.length);
-    await KhatmaPlanStore.recordPageDelta(
-      prefs,
-      delta: -1,
-      donePagesBefore: _completedPages.length + 1,
-    );
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).mushafPageUnmarked),
-        ),
-      );
-    }
-  }
-
   void _openJumpToPageDialog() {
     final l10n = AppLocalizations.of(context);
     final pageCtrl = TextEditingController(text: '$_currentPage');
@@ -313,63 +237,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     );
   }
 
-  /// ورقة واحدة: معاينة البطاقة + التخصيص + النسخ + المشاركة (بدل خطوتين منفصلتين).
+  /// اختيار آية يعرض شريط النسخ/المشاركة العائم.
   void _showVerseActionsSheet(int surahNum, int verseNum, String verseText) {
     Haptics.selectionClick();
     setState(() => _selectedVerse = (surahNum, verseNum, verseText));
-  }
-
-  void _openVerseSheet(int surahNum, int verseNum, String verseText) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => VerseShareSheet(
-        surahNum: surahNum,
-        surahName: quran.getSurahNameArabic(surahNum),
-        verseNum: verseNum,
-        verseText: verseText,
-        onMarksChanged: _reloadVerseMarks,
-      ),
-    );
-  }
-
-  Future<void> _toggleVerseListen(int surahNum, int verseNum) async {
-    final l10n = AppLocalizations.of(context);
-    try {
-      if (_versePlaying) {
-        await _versePlayer.pause();
-        if (mounted) setState(() => _versePlaying = false);
-        return;
-      }
-      final reciter = await loadSelectedReciter();
-      await _versePlayer.setUrl(ayahAudioUrl(reciter, surahNum, verseNum));
-      if (mounted) setState(() => _versePlaying = true);
-      await _versePlayer.play();
-      if (mounted) setState(() => _versePlaying = false);
-    } catch (_) {
-      if (mounted) {
-        setState(() => _versePlaying = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.verseListenFailed)),
-        );
-      }
-    }
-  }
-
-  void _openVerseContent(int surahNum, int verseNum, String verseText) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => VerseContentSheet(
-        surah: surahNum,
-        verse: verseNum,
-        verseText: verseText,
-      ),
-    );
   }
 
   void _openDisplaySettings() {
@@ -463,19 +334,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     setModalState(() {});
                   },
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.tajweedToggle),
-                  subtitle: Text(l10n.tajweedSource,
-                      style: const TextStyle(fontSize: 11.5)),
-                  value: _tajweedOn,
-                  onChanged: (v) async {
-                    final prefs = await SharedPreferences.getInstance();
-                    await prefs.setBool('quran_tajweed_coloring', v);
-                    setState(() => _tajweedOn = v);
-                    setModalState(() {});
-                  },
-                ),
               ],
               Text(
                 l10n.mushafPageAppearance,
@@ -559,7 +417,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final firstVerse = pageData.first['start'] as int;
     final juzNumber = quran.getJuzNumber(firstSurah, firstVerse);
     final isBookmarked = _bookmarks.contains(_currentPage.toString());
-    final isCompleted = _completedPages.contains(_currentPage.toString());
 
     final Color paperBg =
         _isNight ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED);
@@ -605,9 +462,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(
                     begin: 0,
-                    end: (_completedPages.length / 604)
-                        .clamp(0.0, 1.0)
-                        .toDouble(),
+                    end: (_currentPage / 604).clamp(0.0, 1.0).toDouble(),
                   ),
                   duration: ThalabMotion.effective(
                       context, const Duration(milliseconds: 700)),
@@ -719,9 +574,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 ],
               ),
               child: Row(
-                mainAxisAlignment: _isKhatmahMode
-                    ? MainAxisAlignment.start
-                    : MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   InkWell(
                     borderRadius: BorderRadius.circular(18),
@@ -763,50 +616,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                       ),
                     ),
                   ),
-                  if (_isKhatmahMode) ...[
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              isCompleted ? const Color(0xFF1B8A5A) : _accent,
-                          foregroundColor:
-                              isCompleted ? Colors.white : ThalabTheme.onAccent,
-                          minimumSize: const Size(0, ThalabTouch.min),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                        ),
-                        onPressed: _markPageAndAdvance,
-                        onLongPress: _unmarkCurrentPage,
-                        icon: AnimatedSwitcher(
-                          duration: ThalabMotion.effective(
-                              context, const Duration(milliseconds: 250)),
-                          child: Icon(
-                            isCompleted
-                                ? Icons.check_circle_rounded
-                                : Icons.task_alt_rounded,
-                            key: ValueKey('icon_$isCompleted'),
-                            size: 20,
-                          ),
-                        ),
-                        label: AnimatedSwitcher(
-                          duration: ThalabMotion.effective(
-                              context, const Duration(milliseconds: 250)),
-                          child: Text(
-                            isCompleted
-                                ? l10n.mushafPageReadDone
-                                : l10n.mushafMarkPageComplete,
-                            key: ValueKey('label_$isCompleted'),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13.5,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             )
@@ -824,7 +633,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       borderRadius: BorderRadius.circular(16),
       onTap: onTap,
       child: SizedBox(
-        width: 52,
+        width: ThalabTouch.min + 4,
         height: 56,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -842,13 +651,11 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     );
   }
 
-  /// شريط آية عائم بترتيب لقطة V6: نسخ/علامة/صورة/مشاركة/المزيد،
-  /// ثم مجموعة استماع خوخية بزر تشغيل وصورة قارئ رمزية. الاستماع بثّ حقيقي من Islamic Network بالقارئ الافتراضي.
+  /// شريط آية عائم: نسخ ومشاركة نصية فقط.
   Widget _buildVerseToolbar(AppLocalizations l10n) {
     final (surahNum, verseNum, verseText) = _selectedVerse!;
-    final marked = _verseMarks['$surahNum:$verseNum']?.bookmarked ?? false;
     final plain =
-        '﴿$verseText﴾\n— ${l10n.verseCardReference(quran.getSurahNameArabic(surahNum), '$verseNum')}';
+        '﴿$verseText﴾\n— ${l10n.mushafVerseRef(quran.getSurahNameArabic(surahNum), verseNum)}';
     void toast(String m) => ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(m)));
@@ -873,70 +680,20 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               _toolbarAction(Icons.copy_rounded, l10n.verseToolbarCopy,
                   () async {
                 await Clipboard.setData(ClipboardData(text: plain));
                 toast(l10n.verseCopiedToast);
               }),
-              _toolbarAction(
-                marked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-                l10n.verseToolbarBookmark,
-                () async {
-                  await VerseLibraryStore.update(
-                    surahNum,
-                    verseNum,
-                    (c) => c.copyWith(bookmarked: !c.bookmarked),
-                  );
-                  await _reloadVerseMarks();
-                  toast(marked
-                      ? l10n.verseBookmarkRemoved
-                      : l10n.verseBookmarkAdded);
-                },
-                active: marked,
-              ),
-              _toolbarAction(Icons.image_outlined, l10n.verseToolbarImage,
-                  () => _openVerseSheet(surahNum, verseNum, verseText)),
               _toolbarAction(Icons.share_rounded, l10n.verseToolbarShare,
                   () => Share.share(plain)),
-              _toolbarAction(Icons.more_horiz_rounded, l10n.verseToolbarMore,
-                  () => _openVerseContent(surahNum, verseNum, verseText)),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFE3CC),
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: l10n.verseToolbarListen,
-                      onPressed: () => _toggleVerseListen(surahNum, verseNum),
-                      icon: Icon(_versePlaying
-                          ? Icons.pause_rounded
-                          : Icons.play_arrow_rounded),
-                      color: Colors.white,
-                      style: IconButton.styleFrom(
-                        backgroundColor: const Color(0xFFF36B21),
-                        minimumSize: const Size(48, 48),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const CircleAvatar(
-                      radius: 17,
-                      backgroundColor: Color(0xFFB83A18),
-                      child: Icon(
-                        Icons.person_rounded,
-                        color: Colors.white,
-                        size: 19,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
               IconButton(
+                constraints: const BoxConstraints(
+                  minWidth: ThalabTouch.min,
+                  minHeight: ThalabTouch.min,
+                ),
                 tooltip: l10n.commonCancel,
                 onPressed: () => setState(() => _selectedVerse = null),
                 icon: const Icon(Icons.close_rounded, size: 18),
@@ -1080,8 +837,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     }
 
     return GestureDetector(
-      // ضغط مطوّل على الصفحة المصوّرة: منتقي آيات الصفحة ثم ورقة
-      // أفعال الآية نفسها (حفظ/تظليل/ملاحظة/نسخ/مشاركة).
+      // ضغط مطوّل على الصفحة المصوّرة: منتقي آيات الصفحة ثم شريط
+      // نسخ/مشاركة الآية المختارة.
       onLongPress: () => _openPageVersePicker(pageNum),
       child: InteractiveViewer(
         minScale: 1.0,
@@ -1174,13 +931,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   }
 
   Widget _pageVerseTile(int surahNum, int verseNum, BuildContext sheetCtx) {
-    final mark = _verseMarks['$surahNum:$verseNum'];
     final text = quran.getVerse(surahNum, verseNum, verseEndSymbol: false);
     return ListTile(
       dense: true,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      tileColor:
-          mark?.highlighted == true ? _accent.withValues(alpha: 0.14) : null,
       leading: CircleAvatar(
         radius: 16,
         backgroundColor: _accent.withValues(alpha: 0.12),
@@ -1198,15 +952,6 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: GoogleFonts.amiriQuran(fontSize: 17, height: 1.8),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (mark?.bookmarked == true)
-            Icon(Icons.bookmark_rounded, size: 18, color: _accent),
-          if ((mark?.note ?? '').isNotEmpty)
-            Icon(Icons.edit_note_rounded, size: 18, color: _accent),
-        ],
       ),
       onTap: () {
         Navigator.pop(sheetCtx);
@@ -1257,9 +1002,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 v,
                 verseEndSymbol: false,
               );
-              final mark = _verseMarks['$surahNum:$v'];
-              // ضغط الآية نفسها (أو رقمها) يفتح ورقة أفعالها؛ والتظليل
-              // المحفوظ يظهر خلفيةً على نصها.
+              // ضغط الآية نفسها (أو رقمها) يفتح شريط النسخ/المشاركة.
               final recognizer = TapGestureRecognizer()
                 ..onTap = () => _showVerseActionsSheet(surahNum, v, verseText);
               _verseRecognizers.add(recognizer);
@@ -1267,37 +1010,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                 fontSize: _fontSize,
                 height: 2.25,
                 color: textColor,
-                backgroundColor: mark?.highlighted == true
-                    ? _accent.withValues(alpha: 0.22)
-                    : null,
               );
-              if (_tajweedOn) {
-                final key = '$surahNum:$v';
-                final spans = _tajweedCache[key];
-                if (spans == null) {
-                  RafiqContentData.tajweedOf(surahNum, v).then((loaded) {
-                    if (mounted) {
-                      setState(() => _tajweedCache[key] = loaded);
-                    }
-                  });
-                  verseSpans.add(TextSpan(
-                    text: '$verseText ',
-                    recognizer: recognizer,
-                    style: verseStyle,
-                  ));
-                } else {
-                  verseSpans.addAll(tajweedSpans(verseText, spans, verseStyle,
-                      recognizer: recognizer));
-                  verseSpans.add(TextSpan(
-                      text: ' ', recognizer: recognizer, style: verseStyle));
-                }
-              } else {
-                verseSpans.add(TextSpan(
-                  text: '$verseText ',
-                  recognizer: recognizer,
-                  style: verseStyle,
-                ));
-              }
+              verseSpans.add(TextSpan(
+                text: '$verseText ',
+                recognizer: recognizer,
+                style: verseStyle,
+              ));
               verseSpans.add(
                 TextSpan(
                   text: ' ﴿${toArabicDigits(v)}﴾ ',
@@ -1796,7 +1514,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
         ],
         if (verses.isNotEmpty) ...[
           _sectionLabel(context, l10n.mushafVersesLabel, verses.length),
-          for (final m in verses) _buildVerseCard(context, m),
+          for (final m in verses) _buildVerseResult(context, m),
         ],
       ],
     );
@@ -1893,7 +1611,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
     );
   }
 
-  Widget _buildVerseCard(BuildContext context, _QuranSearchMatch m) {
+  Widget _buildVerseResult(BuildContext context, _QuranSearchMatch m) {
     final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),

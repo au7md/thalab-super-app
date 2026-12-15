@@ -22,12 +22,10 @@ extension ThalabHubLoad on ThalabHubService {
       await prefs.setString('user_gender', userGender.storageValue);
     }
     userAvatarId = prefs.getString('user_avatar_id') ?? 'fox_classic';
-    _userBio = prefs.getString('user_bio');
     _userFaculty = prefs.getString('user_faculty');
     dailyFocusGoalMinutes = prefs.getInt('daily_focus_goal_min') ?? 60;
     dailyHabitsGoal = prefs.getInt('daily_habits_goal') ?? 3;
 
-    khatmahRead = prefs.getInt('khatmah_pages_read') ?? 0;
     pomodoroCount = prefs.getInt('pomodoro_count') ?? 0;
     totalFocusMinutes =
         prefs.getInt('total_focus_minutes') ?? (pomodoroCount * 25);
@@ -36,23 +34,6 @@ extension ThalabHubLoad on ThalabHubService {
 
     final now = DateTime.now();
     final today = ThalabHubService.dayKey(now);
-
-    // سلسلة الالتزام اليومية (Streak)
-    final todayKey = _legacyKey(now);
-    // أمس بتقويم حائطي: طرح 24 ساعة عبر توقيت صيفي يزيح اليوم.
-    final yesterdayKey = _legacyKey(DateTime(now.year, now.month, now.day - 1));
-    lastActiveDate = prefs.getString('thalab_last_active_date') ?? '';
-    streakDays = prefs.getInt('thalab_streak_days') ?? 1;
-    if (lastActiveDate != todayKey) {
-      if (lastActiveDate == yesterdayKey) {
-        streakDays++;
-      } else if (lastActiveDate.isNotEmpty) {
-        streakDays = 1;
-      }
-      lastActiveDate = todayKey;
-      await prefs.setString('thalab_last_active_date', todayKey);
-      await prefs.setInt('thalab_streak_days', streakDays);
-    }
 
     // تركيز اليوم
     if ((prefs.getString('thalab_focus_today_date') ?? '') != today) {
@@ -120,10 +101,9 @@ extension ThalabHubLoad on ThalabHubService {
     _trimHistory();
     await _saveHistory(prefs);
 
-    // خط الأساس لقراءة القرآن اليوم
+    // خط الأساس لقراءة المصحف اليوم (آخر صفحة عند بدء اليوم)
     if ((prefs.getString('thalab_quran_base_date') ?? '') != today) {
       await prefs.setString('thalab_quran_base_date', today);
-      await prefs.setInt('thalab_quran_base_pages', khatmahRead);
       await prefs.setInt(
         'thalab_quran_base_last',
         prefs.getInt('quran_last_page') ?? 1,
@@ -188,10 +168,9 @@ extension ThalabHubLoad on ThalabHubService {
   }
 
   Future<void> _syncAutoHabits(SharedPreferences prefs, String today) async {
-    final basePages = prefs.getInt('thalab_quran_base_pages') ?? khatmahRead;
     final baseLast = prefs.getInt('thalab_quran_base_last') ?? 1;
     final lastNow = prefs.getInt('quran_last_page') ?? 1;
-    final quranToday = khatmahRead > basePages || lastNow != baseLast;
+    final quranToday = lastNow != baseLast;
 
     final adhkarToday = (prefs.getString('adhkar_progress_date') != null) &&
         ((prefs.getInt('adhkar_completed_today') ?? 0) > 0) &&

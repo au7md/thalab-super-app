@@ -62,7 +62,8 @@ void main() {
             .allMatches(service)
             .map((m) => m.group(1)!)
             .toSet();
-    expect(called, containsAll(<String>['savePrayers', 'saveVerse']));
+    expect(called, containsAll(<String>['savePrayers']));
+    expect(called, isNot(contains('saveVerse')));
     for (final method in called) {
       expect(widgetKotlin, contains('"$method" ->'),
           reason:

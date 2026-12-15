@@ -113,7 +113,6 @@ void main() {
         'أذكار النوم',
         'أذكار الصلاة',
         'الأسماء الحسنى',
-        'مختارات من حصن المسلم',
         'الرقية الشرعية',
       ]);
       expect(cats.first.subtitleFor(ar), 'اذكر الله في صباحك');
@@ -198,10 +197,6 @@ void main() {
       expect(en.rafiqHomeTimelyMorningSubtitle,
           contains('fortify your day with dhikr'));
       expect(arabic.hasMatch(en.rafiqHomeTimelyAfterPrayerTitle), isFalse);
-      expect(ar.rafiqHomeVerseShareText('نص الآية', 'الفاتحة', 5),
-          '﴿نص الآية﴾\n— سورة الفاتحة • آية 5');
-      expect(en.rafiqHomeVerseShareText('نص الآية', 'الفاتحة', 5),
-          '﴿نص الآية﴾\n— Surah الفاتحة • Verse 5');
     });
   });
 

@@ -81,25 +81,6 @@ void main() {
     });
   });
 
-  group('ورد الختمة', () {
-    for (final len in [29, 30]) {
-      test('نطاقات متصلة تنتهي عند 604 لشهر من $len يومًا', () {
-        var expectedStart = 1;
-        var totalPages = 0;
-        for (var day = 1; day <= len; day++) {
-          final r = ramadanWirdRange(day, len);
-          expect(r.start, expectedStart, reason: 'يوم $day');
-          expect(r.end, greaterThanOrEqualTo(r.start));
-          expect(r.pages, r.end - r.start + 1);
-          totalPages += r.pages;
-          expectedStart = r.end + 1;
-        }
-        expect(totalPages, ramadanPagesTotal);
-        expect(ramadanWirdRange(len, len).end, ramadanPagesTotal);
-      });
-    }
-  });
-
   group('الحدث القادم والعدّاد', () {
     final fajr = DateTime(2026, 2, 18, 5, 0);
     final maghrib = DateTime(2026, 2, 18, 18, 0);

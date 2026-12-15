@@ -13,21 +13,16 @@ extension ThalabHubBackup on ThalabHubService {
         'userName': userName,
         'userGender': userGender.storageValue,
         'userAvatarId': userAvatarId,
-        'userBio': userBio,
         'userFaculty': userFaculty,
         'dailyFocusGoalMinutes': dailyFocusGoalMinutes,
       },
       'stats': {
-        'khatmahRead': khatmahRead,
         'pomodoroCount': pomodoroCount,
         'totalFocusMinutes': totalFocusMinutes,
-        'streakDays': streakDays,
         'lifetimeHabitsDone': lifetimeHabitsDone,
         'sadaqahDuaCount': sadaqahDuaCount,
       },
       'quran': {
-        'completedPages':
-            qPrefs.getStringList('quran_completed_pages') ?? <String>[],
         'bookmarks': qPrefs.getStringList('quran_bookmarks') ?? <String>[],
         'favSurahs': qPrefs.getStringList('quran_fav_surahs') ?? <String>[],
         'lastPage': qPrefs.getInt('quran_last_page') ?? 1,
@@ -103,9 +98,6 @@ extension ThalabHubBackup on ThalabHubService {
         if (p['userAvatarId'] != null) {
           await prefs.setString('user_avatar_id', '${p['userAvatarId']}');
         }
-        if (p['userBio'] != null) {
-          await prefs.setString('user_bio', '${p['userBio']}');
-        }
         if (p['userFaculty'] != null) {
           await prefs.setString('user_faculty', '${p['userFaculty']}');
         }
@@ -125,10 +117,8 @@ extension ThalabHubBackup on ThalabHubService {
           }
         }
 
-        await putInt('khatmah_pages_read', 'khatmahRead');
         await putInt('pomodoro_count', 'pomodoroCount');
         await putInt('total_focus_minutes', 'totalFocusMinutes');
-        await putInt('thalab_streak_days', 'streakDays');
         await putInt('thalab_lifetime_habits', 'lifetimeHabitsDone');
         await putInt('sadaqah_dua_count', 'sadaqahDuaCount');
       }
@@ -141,16 +131,11 @@ extension ThalabHubBackup on ThalabHubService {
           }
         }
 
-        await putList('quran_completed_pages', 'completedPages');
         await putList('quran_bookmarks', 'bookmarks');
         await putList('quran_fav_surahs', 'favSurahs');
         final lp = q['lastPage'];
         if (lp is num) {
           await prefs.setInt('quran_last_page', lp.toInt().clamp(1, 604));
-        }
-        final done = q['completedPages'];
-        if (done is List) {
-          await prefs.setInt('khatmah_pages_read', done.length);
         }
       }
       if (decoded['habits'] is List) {

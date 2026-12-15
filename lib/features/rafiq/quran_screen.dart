@@ -16,18 +16,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../core/fox_mascot.dart';
-import '../../core/khatma_plan.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
-import 'khatma_plan_screen.dart';
-import 'verse_card.dart';
-import 'verse_library.dart';
-import 'verse_library_screen.dart';
-import 'content/rafiq_content_data.dart';
-import 'content/rafiq_content_screen.dart';
-import 'package:just_audio/just_audio.dart';
 
 part 'quran_reader.dart';
 
@@ -43,6 +35,15 @@ String _mushafPageUrl(int page) =>
 
 /// أرقام الآيات في الواجهة: مشرقية في العربية وغربية في الإنجليزية
 /// (رقم الآية داخل نص المصحف نفسه يبقى مشرقيًا دائمًا).
+/// أرقام مشرقية (٠١٢٣) لأرقام الآيات والصفحات في الواجهة العربية.
+String toArabicDigits(int number) {
+  const eastern = '٠١٢٣٤٥٦٧٨٩';
+  return number.toString().split('').map((c) {
+    final d = int.tryParse(c);
+    return d == null ? c : eastern[d];
+  }).join();
+}
+
 String _verseDigits(BuildContext context, int verse) =>
     Localizations.localeOf(context).languageCode == 'ar'
         ? toArabicDigits(verse)
@@ -60,12 +61,7 @@ class _QuranScreenState extends State<QuranScreen>
   late TabController _tabController;
   int _lastPage = 1;
 
-  /// الورد اليومي من خطة الختمة (بالمدة أو بصفحات يومية).
-  int _pagesPerDay = KhatmaPlan.pagesPerDayForDays(30);
-  int _completedPagesCount = 0;
-  bool _isKhatmahMode = false;
   Set<String> _bookmarkedPages = {};
-  Set<String> _completedPagesSet = {};
 
   bool _isDownloadingOffline = false;
   int _downloadedOfflineCount = 0;
@@ -100,21 +96,14 @@ class _QuranScreenState extends State<QuranScreen>
   Future<void> _loadProgress() async {
     final prefs = await SharedPreferences.getInstance();
     final savedBookmarks = prefs.getStringList('quran_bookmarks') ?? [];
-    final savedCompleted = prefs.getStringList('quran_completed_pages') ?? [];
-    final khatmahEntry = prefs.getBool('quran_is_khatmah_entry') ?? false;
 
     if (!mounted) return;
     setState(() {
       _lastPage = prefs.getInt('quran_last_page') ?? 1;
-      _pagesPerDay = KhatmaPlanStore.load(prefs).pagesPerDay;
-      _isKhatmahMode = khatmahEntry;
       _bookmarkedPages = savedBookmarks.toSet();
-      _completedPagesSet = savedCompleted.toSet();
-      _completedPagesCount = _completedPagesSet.length;
       _favSurahs =
           (prefs.getStringList('quran_fav_surahs') ?? <String>[]).toSet();
     });
-    await prefs.setInt('khatmah_pages_read', _completedPagesCount);
     await _checkOfflineReady();
   }
 
@@ -149,16 +138,11 @@ class _QuranScreenState extends State<QuranScreen>
     }
   }
 
-  Future<void> _openPage(int pageNumber, {bool? khatmahOverride}) async {
+  Future<void> _openPage(int pageNumber) async {
     final safePage = pageNumber.clamp(1, 604);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('quran_last_page', safePage);
-    final bool effectiveKhatmah = khatmahOverride ?? _isKhatmahMode;
-    await prefs.setBool('quran_is_khatmah_entry', effectiveKhatmah);
-    setState(() {
-      _lastPage = safePage;
-      _isKhatmahMode = effectiveKhatmah;
-    });
+    setState(() => _lastPage = safePage);
 
     if (!mounted) return;
     await Navigator.push(
@@ -166,7 +150,6 @@ class _QuranScreenState extends State<QuranScreen>
       MaterialPageRoute(
         builder: (_) => QuranPageReaderScreen(
           initialPage: safePage,
-          isKhatmahMode: effectiveKhatmah,
           onDownloadAllRequested: _startOfflineDownloadAll,
         ),
       ),
@@ -274,18 +257,7 @@ class _QuranScreenState extends State<QuranScreen>
     }
   }
 
-  /// ركن الورد/الختمة الكامل (حلّ محل ورقة الإعدادات السفلية القديمة).
-  Future<void> _openKhatmaPlan() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => KhatmaPlanScreen(
-          onOpenPage: (page) => _openPage(page, khatmahOverride: true),
-        ),
-      ),
-    );
-    _loadProgress();
-  }
-
+  /// ورقة الصفحات المعلّمة (إشارات مرجعية داخل المصحف).
   void _openBookmarksSheet() {
     final l10n = AppLocalizations.of(context);
     final sorted = _bookmarkedPages.map(int.parse).toList()..sort();
@@ -337,7 +309,7 @@ class _QuranScreenState extends State<QuranScreen>
                     ),
                     onPressed: () {
                       Navigator.pop(context);
-                      _openPage(p, khatmahOverride: false);
+                      _openPage(p);
                     },
                   );
                 }).toList(),
@@ -353,9 +325,7 @@ class _QuranScreenState extends State<QuranScreen>
     final l10n = AppLocalizations.of(context);
     final lastPageSurah = quran.getPageData(_lastPage).first['surah'] as int;
     final lastSurahName = quran.getSurahNameArabic(lastPageSurah);
-    final int pagesPerDay = _pagesPerDay;
-    final double progress =
-        (_completedPagesCount / 604).clamp(0.0, 1.0).toDouble();
+    final double progress = (_lastPage / 604).clamp(0.0, 1.0).toDouble();
 
     return Scaffold(
       backgroundColor:
@@ -363,7 +333,7 @@ class _QuranScreenState extends State<QuranScreen>
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Text(_isKhatmahMode ? l10n.mushafKhatmaTitle : l10n.mushafTitle,
+        title: Text(l10n.mushafTitle,
             style: TextStyle(
                 color:
                     _isDark ? const Color(0xFFFFE3CC) : const Color(0xFFB83A18),
@@ -391,7 +361,6 @@ class _QuranScreenState extends State<QuranScreen>
             padding: const EdgeInsets.fromLTRB(20, 10, 16, 0),
             child: _buildContinueBar(
               surahName: lastSurahName,
-              pagesPerDay: pagesPerDay,
               progress: progress,
               juz: _currentJuz(),
             ),
@@ -416,7 +385,7 @@ class _QuranScreenState extends State<QuranScreen>
       context: context,
       delegate: _QuranSmartSearchDelegate(
         l10n: AppLocalizations.of(context),
-        onSelectPage: (page) => _openPage(page, khatmahOverride: false),
+        onSelectPage: (page) => _openPage(page),
       ),
     );
   }
@@ -435,7 +404,7 @@ class _QuranScreenState extends State<QuranScreen>
           final n = int.tryParse(raw);
           if (n == null) return;
           Navigator.pop(ctx);
-          _openPage(n.clamp(1, 604), khatmahOverride: false);
+          _openPage(n.clamp(1, 604));
         }
 
         return AlertDialog(
@@ -568,24 +537,6 @@ class _QuranScreenState extends State<QuranScreen>
         const Color(0xFFC65B3C),
         _openBookmarksSheet,
       ),
-      _TopShortcut(
-        l10n.mushafShortcutMyVerses,
-        Icons.auto_stories_rounded,
-        const Color(0xFF78836A),
-        () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => VerseLibraryScreen(
-              onOpenPage: (page) => _openPage(page, khatmahOverride: false),
-            ),
-          ),
-        ),
-      ),
-      _TopShortcut(
-        l10n.khatmaShortcut,
-        Icons.flag_rounded,
-        ThalabTheme.foxOrange,
-        _openKhatmaPlan,
-      ),
       // لو المصحف محمّل بالكامل، الاختصار يتحوّل لتأكيد جاهزية العمل بدون إنترنت
       if (_offlineReady)
         _TopShortcut(
@@ -654,7 +605,6 @@ class _QuranScreenState extends State<QuranScreen>
   /// شريط المتابعة المصغّر: اسم السورة + تفاصيل في سطر + شريط تقدّم رفيع.
   Widget _buildContinueBar({
     required String surahName,
-    required int pagesPerDay,
     required double progress,
     required int juz,
   }) {
@@ -670,7 +620,7 @@ class _QuranScreenState extends State<QuranScreen>
           child: Transform.translate(
               offset: Offset(0, 18 * (1 - v)), child: child)),
       child: GestureDetector(
-        onTap: () => _openPage(_lastPage, khatmahOverride: _isKhatmahMode),
+        onTap: () => _openPage(_lastPage),
         child: Container(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
           decoration: BoxDecoration(
@@ -726,17 +676,7 @@ class _QuranScreenState extends State<QuranScreen>
                           ),
                         ),
                         Text(
-                          _isKhatmahMode
-                              ? l10n.mushafContinueMetaKhatma(
-                                  _lastPage,
-                                  juz,
-                                  pagesPerDay,
-                                )
-                              : l10n.mushafContinueMeta(
-                                  _lastPage,
-                                  juz,
-                                  pagesPerDay,
-                                ),
+                          l10n.mushafContinueMeta(_lastPage, juz),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -973,8 +913,7 @@ class _QuranScreenState extends State<QuranScreen>
                         dotColor: accent,
                         isFav: _favSurahs.contains('$surahNum'),
                         onFav: () => _toggleFavSurah(surahNum),
-                        onTap: () =>
-                            _openPage(startPage, khatmahOverride: false),
+                        onTap: () => _openPage(startPage),
                       );
                     },
                   ),
@@ -1013,7 +952,7 @@ class _QuranScreenState extends State<QuranScreen>
             current: juzNum == juzNow,
             textColor: _textColor,
             mutedColor: thalabMuted(context),
-            onTap: () => _openPage(page, khatmahOverride: false),
+            onTap: () => _openPage(page),
           );
         },
       ),

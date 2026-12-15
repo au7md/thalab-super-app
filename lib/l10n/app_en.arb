@@ -7,7 +7,6 @@
   "commonClose": "Close",
   "commonBack": "Back",
   "commonSearch": "Search",
-  "globalSearchTooltip": "Search the whole app",
   "commonSettings": "Settings",
   "genderMale": "Male",
   "genderFemale": "Female",
@@ -100,8 +99,6 @@
   "settingsMuezzinSub": "Choose the muezzin, volume, and import your own sound — in the notifications center",
   "settingsReminderTimesTitle": "Adhkar & wird reminder times",
   "settingsReminderTimesSub": "Morning, evening and sleep adhkar, and the daily wird — in the notifications center",
-  "settingsPrayerLocationTitle": "Prayer-times location",
-  "settingsPrayerLocationSub": "Governorate or live location — on the prayer times screen",
   "settingsHijriOffsetTitle": "Moon-sighting offset (Hijri calendar)",
   "settingsHijriOffsetSub": "Shift the Hijri date by up to two days — on the occasions screen",
   "settingsDataPrivacyGroup": "Data & privacy",
@@ -396,10 +393,6 @@
   "ramadanTimetableDay": "Ramadan {day} • {date}",
   "ramadanToday": "Today",
   "ramadanRowSemantics": "Ramadan {day}, {date}, imsak {imsak}, iftar {iftar}",
-  "ramadanWirdTitle": "Today's khatma wird",
-  "ramadanWirdRange": "Pages {start} to {end}  •  {pages} pages",
-  "ramadanWirdStart": "Start today's wird",
-  "ramadanWirdProgressSemantics": "Khatma progress: day {day} of {total}",
   "ramadanTrackerTitle": "Today's worship",
   "ramadanFast": "Fasting",
   "ramadanQiyam": "Night prayer",
@@ -416,42 +409,6 @@
   "ramadanCardValueDay": "Day {day}",
   "ramadanCardDaysValue": "{days} days",
   "ramadanCardUntilStart": "until Ramadan begins",
-  "khatmaShortcut": "Wird",
-  "khatmaTitle": "Quran Khatma",
-  "khatmaSubtitle": "Your daily wird and mushaf completion plan",
-  "khatmaOfKhatma": "of the khatma",
-  "khatmaCompleted": "Khatma complete",
-  "khatmaPagesDone": "pages done",
-  "khatmaPagesRemaining": "pages left",
-  "khatmaDaysLeft": "days left",
-  "khatmaStreak": "day streak",
-  "khatmaTodayTitle": "Today's wird",
-  "khatmaTodayProgress": "{done} of {target} pages today",
-  "khatmaTodayRemaining": "{count} pages left in today's wird",
-  "khatmaTodayComplete": "Today's wird is complete",
-  "khatmaWirdRange": "From page {start} to {end}",
-  "khatmaStartWird": "Start today's wird (p. {page})",
-  "khatmaFinishedButton": "You completed the Quran — may Allah bless you",
-  "khatmaPlanTitle": "Khatma plan",
-  "khatmaModeByDays": "By duration",
-  "khatmaModeByPages": "By pages per day",
-  "khatmaDaysChip": "{days} days",
-  "khatmaPagesChip": "{pages} pp./day",
-  "khatmaPagesPerDayValue": "{pages} pages a day",
-  "khatmaTotalDaysValue": "A full khatma in {days} days",
-  "khatmaPaceAhead": "{pages} pages ahead of plan",
-  "khatmaPaceOnTrack": "On pace with your plan",
-  "khatmaPaceBehind": "{pages} pages behind plan",
-  "khatmaPaceNotStarted": "Choose a goal to start tracking pace and finish date",
-  "khatmaExpectedFinish": "Expected finish: {date}",
-  "khatmaPlannedFinish": "Planned finish: {date}",
-  "khatmaWeekTitle": "Last 7 days",
-  "khatmaWeekDaySemantics": "{date}: {pages} pages",
-  "khatmaProgressSemantics": "{done} of 604 pages done, {percent}% of the khatma",
-  "khatmaReset": "Reset",
-  "khatmaResetTitle": "Reset the khatma?",
-  "khatmaResetBody": "Completion marks for every page and the daily log will be erased. This cannot be undone.",
-  "khatmaSourceNote": "The wird is calculated on the Madani mushaf pagination (604 pages) used by the in-app mushaf reader.",
   "galleryGroupByDay": "Group by day",
   "galleryGroupByMonth": "Group by month",
   "galleryGroupNone": "No grouping",
@@ -514,7 +471,6 @@
   "rafiqHomePhaseAfternoon": "A good, blessed afternoon 🍂",
   "rafiqHomePhaseEvening": "A peaceful evening 🌇",
   "rafiqHomePhaseNight": "A tranquil night 🌙",
-  "rafiqHomeNotifications": "Notifications & adhan",
   "rafiqHomeEnableNotificationsSnack": "Enable notifications in your phone settings so the adhan reaches you on time",
   "rafiqHomeNextPrayer": "Next prayer: {name}",
   "rafiqHomeAdhanAt": "Adhan at {time} • {period}",
@@ -527,7 +483,6 @@
   "rafiqHomeAm": "AM",
   "rafiqHomePm": "PM",
   "rafiqHomeQuickAccess": "Quick access",
-  "rafiqHomeJourney": "Your journey with Rafiq",
   "rafiqHomeTileMushaf": "Mushaf",
   "rafiqHomeOfPages": "of {total} pages",
   "rafiqHomeTileAdhkar": "Adhkar",
@@ -545,22 +500,8 @@
   "rafiqHomeDirSW": "Southwest",
   "rafiqHomeDirW": "West",
   "rafiqHomeDirNW": "Northwest",
-  "rafiqHomeTileHisn": "Selections from Hisn al-Muslim",
-  "rafiqHomeHisnValue": "Selections",
-  "rafiqHomeHisnSubtitle": "Selected daily chapters",
   "rafiqHomeTileCalendar": "Hijri calendar",
   "rafiqHomeHijriDate": "{day} {month} {year} AH",
-  "rafiqHomeTileMyVerses": "My verses",
-  "rafiqHomeMyVersesSubtitle": "Saved, highlighted, and your notes",
-  "rafiqHomeMyKhatma": "My khatma",
-  "rafiqHomeKhatmaRead": "You read {read} of {total} pages",
-  "rafiqHomeKhatmaStart": "Start your khatma today",
-  "rafiqHomeVerseOfDay": "Verse of the day",
-  "rafiqHomeShareVerse": "Share verse",
-  "rafiqHomeSurahChip": "Surah {name}",
-  "rafiqHomeVerseChip": "Verse {verse}",
-  "rafiqHomePageChip": "Page {page}",
-  "rafiqHomeAdhkarNotStartedYet": "Not started yet",
   "galleryViewerShare": "Share",
   "galleryViewerShareOriginal": "Share original",
   "galleryViewerShareOriginalSub": "The file as-is; it may contain location, device and capture-time data",
@@ -898,7 +839,7 @@
   "notifLastError": "Last scheduling error: {error}",
   "notifLocationBasis": "Times and scheduling use location: {place}",
   "notifLocationDefault": "Cairo (default — no location saved yet)",
-  "notifLocationTravelNote": "After travelling, update your location from the prayer times screen so times and adhan follow your new place.",
+  "notifLocationUpdateNote": "Update your location from the prayer countdown card in Rafiq so times and adhan follow your new place.",
   "notifStatusRefresh": "Refresh status",
   "notifVolumeSection": "Adhan sound",
   "notifVolumeLabel": "Muezzin volume",
@@ -973,86 +914,6 @@
   "notifTestAdhanHint": "Lock the screen; the test adhan plays in 5 seconds",
   "notifResyncButton": "Reschedule all notifications",
   "notifResyncDone": "All notifications rescheduled",
-  "verseCardSubtitle": "Save it, highlight it, or design its card and share it",
-  "verseCardColors": "Colors",
-  "verseCardLayout": "Layout",
-  "verseCardLayoutCalm": "Calm",
-  "verseCardLayoutOrnate": "Ornate",
-  "verseCardLayoutArch": "Arch",
-  "verseCardBackground": "Background",
-  "verseCardBgGradient": "Gradient",
-  "verseCardBgSolid": "Solid",
-  "verseCardBgDots": "Dots",
-  "verseCardBgArches": "Arches",
-  "verseCardRatio": "Size",
-  "verseCardRatioAuto": "Auto",
-  "verseCardRatioSquare": "Square",
-  "verseCardRatioStory": "Story",
-  "verseCardFontSize": "Font size",
-  "verseCardFontDecrease": "Decrease font size",
-  "verseCardFontIncrease": "Increase font size",
-  "verseCardFontReset": "Reset font size",
-  "verseCardAlign": "Verse alignment",
-  "verseCardAlignCenter": "Center",
-  "verseCardAlignStart": "Right",
-  "verseCardAlignJustify": "Justify",
-  "verseCardShowRef": "Surah name and verse number",
-  "verseCardShowApp": "Logo and app name",
-  "verseCardShowSource": "Text source line",
-  "verseCardSourceLine": "Verse text via the quran 1.3.3 package — its original source is undocumented",
-  "verseCardReference": "Surah {surah}  •  Verse {verse}",
-  "@verseCardReference": {
-    "placeholders": {
-      "surah": {
-        "type": "String"
-      },
-      "verse": {
-        "type": "String"
-      }
-    }
-  },
-  "verseCardBrand": "Thalab app",
-  "verseCardBrandShort": "Thalab",
-  "verseCardThemePaper": "Paper",
-  "verseCardThemeSand": "Sand",
-  "verseCardThemeSky": "Sky",
-  "verseCardThemeBerry": "Berry",
-  "verseCardThemeEmerald": "Emerald",
-  "verseCardThemeNight": "Night",
-  "verseCardThemeRose": "Rose",
-  "verseCardThemeSea": "Sea",
-  "verseCardThemeEmber": "Ember",
-  "verseCardThemeIvorySage": "Ivory Sage",
-  "verseCardThemeWarmNight": "Warm Night",
-  "verseCardThemeQuietGold": "Quiet Gold",
-  "verseCardSaveMark": "Save",
-  "verseCardHighlight": "Highlight",
-  "verseCardNote": "Note",
-  "verseCardNoteTitle": "Note on verse {verse}",
-  "@verseCardNoteTitle": {
-    "placeholders": {
-      "verse": {
-        "type": "String"
-      }
-    }
-  },
-  "verseCardNoteHint": "Write your personal note…",
-  "verseCardCopy": "Copy verse",
-  "verseCardCopied": "Copied",
-  "verseCardShareText": "Share text",
-  "verseCardShareImage": "Share as image",
-  "verseCardSaveImage": "Save as image",
-  "verseCardPreparing": "Preparing…",
-  "verseCardSavedToGallery": "Card saved to the Thalab album in your gallery",
-  "verseCardSaveFailed": "Couldn't save the image to the gallery — try sharing instead",
-  "verseCardCaptureFailed": "Couldn't prepare the image — try again or share as text",
-  "verseCardShareImageFailed": "Couldn't share the image — share it as text instead",
-  "verseCardMarkSaved": "Verse saved to My Verses",
-  "verseCardMarkRemoved": "Bookmark removed",
-  "verseCardHighlighted": "Verse highlighted",
-  "verseCardHighlightRemoved": "Highlight removed",
-  "verseCardNoteSaved": "Note saved to My Verses",
-  "verseCardNoteDeleted": "Note deleted",
   "musicStatsTitle": "Listening stats",
   "musicStatsEntrySub": "Your most played and listening time",
   "musicStatsTotalPlays": "Plays",
@@ -2206,11 +2067,9 @@
   "navLongPressHint": "Long-press for this section's shortcuts",
   "navExitHint": "Press again to exit 🦊",
   "quickMushaf": "Mushaf",
-  "quickKhatma": "My khatma",
   "quickAdhkar": "Adhkar",
   "quickTasbih": "Tasbih",
   "quickQibla": "Qibla",
-  "quickPrayerTimes": "Prayer times",
   "quickPhotos": "Photos",
   "quickVideos": "Videos",
   "quickAlbums": "Albums",
@@ -2354,7 +2213,6 @@
   },
   "adhkarSourceLabel": "Source",
   "adhkarSourceUnverified": "Source not yet verified",
-  "adhkarHisnAttribution": "Selections from “Hisn al-Muslim” by Sa‘id ibn ‘Ali ibn Wahf al-Qahtani — not the complete book",
   "commonWeekdayMon": "Monday",
   "commonWeekdayTue": "Tuesday",
   "commonWeekdayWed": "Wednesday",
@@ -2423,31 +2281,10 @@
   "commonErrorTitle": "Something went wrong",
   "commonRetry": "Retry",
   "commonAll": "All",
-  "hubDefaultBio": "Striving for achievement and consistency, day after day",
   "hubDefaultFaculty": "A hardworking student on Thalab",
   "hubDefaultHabitAdhkar": "Morning and evening adhkar",
   "hubDefaultHabitQuran": "Daily Quran wird reading",
   "hubDefaultHabitFocus": "Pomodoro focus session",
-  "hubRankLegendFemale": "Golden Thalab legend",
-  "hubRankLegendMale": "Golden Thalab legend",
-  "hubRankAchieverFemale": "Brilliant achievement fox",
-  "hubRankAchieverMale": "Pro achievement fox",
-  "hubRankStriverFemale": "Persevering toward the summit",
-  "hubRankStriverMale": "Persevering toward the summit",
-  "hubRankExplorerFemale": "Thalab explorer",
-  "hubRankExplorerMale": "Thalab explorer",
-  "hubBadgeFirstStepTitle": "A strong start",
-  "hubBadgeFirstStepDesc": "Complete your first focus session or daily habit",
-  "hubBadgeFocusMasterTitle": "Focus master",
-  "hubBadgeFocusMasterDesc": "Accumulate 120 minutes of deep focus",
-  "hubBadgeQuranCompanionTitle": "Quran companion",
-  "hubBadgeQuranCompanionDesc": "Read 20 pages of the blessed khatmah",
-  "hubBadgeVaultKeeperTitle": "Keeper of secrets",
-  "hubBadgeVaultKeeperDesc": "Save 3 notes in the vault",
-  "hubBadgeStreakTitle": "Flame of consistency",
-  "hubBadgeStreakDesc": "Stay active for 3 days in a row",
-  "hubBadgeScholarTitle": "Outstanding student",
-  "hubBadgeScholarDesc": "Add your subjects and start your plan",
   "hubTagPersonal": "Personal",
   "hubQuickNoteTitle": "Quick note",
   "hubFutureMessageTitle": "Message to the future",
@@ -2530,37 +2367,9 @@
       }
     }
   },
-  "moreHubStreakDays": "{count, plural, =1{{count} day} other{{count} days}}",
-  "@moreHubStreakDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubLevel": "Level {level}",
-  "@moreHubLevel": {
-    "placeholders": {
-      "level": {
-        "type": "int"
-      }
-    }
-  },
-  "moreHubXpToNext": "{xp} points to level {level}",
-  "@moreHubXpToNext": {
-    "placeholders": {
-      "xp": {
-        "type": "int"
-      },
-      "level": {
-        "type": "int"
-      }
-    }
-  },
   "moreHubMetricHabits": "Habits",
   "moreHubMetricFocus": "Focus",
   "moreHubMetricStudy": "Study",
-  "moreHubMetricKhatmah": "Khatmah",
   "moreHubFocusMinutes": "{done}/{goal}m",
   "@moreHubFocusMinutes": {
     "placeholders": {
@@ -2573,14 +2382,6 @@
     }
   },
   "moreHubWeekCommitment": "Your last 7 days",
-  "moreHubBadgesCount": "{unlocked}/6 badges",
-  "@moreHubBadgesCount": {
-    "placeholders": {
-      "unlocked": {
-        "type": "int"
-      }
-    }
-  },
   "moreHubSearchHint": "Search for a tool or section...",
   "moreHubClearSearch": "Clear search",
   "moreHubModuleSubjects": "{count} subjects • {percent}%",
@@ -2629,42 +2430,6 @@
       }
     }
   },
-  "globalSearchTitle": "Global search",
-  "globalSearchHint": "Search for a tool, dhikr, or surah…",
-  "globalSearchEmptyTitle": "Search all of Thalab",
-  "globalSearchEmptySubtitle": "More tools, adhkar sections, and Quran surahs — from one place, no diacritics needed.",
-  "globalSearchNoResultsTitle": "No results",
-  "globalSearchNoResultsSubtitle": "Try another word or part of the name.",
-  "globalSearchSurahsHeader": "Quran surahs",
-  "globalSearchSurahTitle": "Surah {name}",
-  "@globalSearchSurahTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "globalSearchSurahSubtitle": "{verses} verses • page {page}",
-  "@globalSearchSurahSubtitle": {
-    "placeholders": {
-      "verses": {
-        "type": "int"
-      },
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "globalSearchAdhkarHeader": "Adhkar",
-  "globalSearchAdhkarCount": "{count, plural, =1{{count} dhikr} other{{count} adhkar}}",
-  "@globalSearchAdhkarCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "globalSearchToolsHeader": "Tools & modules",
   "commonSemanticSeparator": ", ",
   "vaultTitle": "Vault",
   "vaultBiometricReason": "Unlock the vault",
@@ -2684,15 +2449,8 @@
   "vaultOrphanDeleteBody": "The encrypted index with no key will be deleted and cannot be recovered. The old vault is not touched. Afterwards you can create a new vault.",
   "vaultOrphanDeleted": "Orphan index deleted. You can now create a new vault.",
   "verseToolbarCopy": "Copy",
-  "verseToolbarBookmark": "Bookmark",
-  "verseToolbarImage": "Image",
   "verseToolbarShare": "Share",
-  "verseToolbarMore": "More",
-  "verseToolbarListen": "Listen",
-  "verseListenUnavailable": "Verse recitation audio is not available in the app yet, and we will not claim a reciter voice that does not exist.",
   "verseCopiedToast": "Verse copied",
-  "verseBookmarkAdded": "Verse saved to My Verses",
-  "verseBookmarkRemoved": "Verse bookmark removed",
   "vaultSetupFailed": "Could not set up the vault. Try again",
   "vaultCreated": "Vault created ✓",
   "vaultPinChanged": "PIN changed ✓",
@@ -3129,7 +2887,6 @@
   "mushafOfflineLater": "Later (read online)",
   "mushafDownloadStartedBg": "Mushaf pages started downloading in the background",
   "mushafDownloadNow": "Download now",
-  "mushafPageUnmarked": "This page's completion was undone",
   "mushafJumpQuickTitle": "Jump to a page",
   "mushafJumpHint": "Enter a page number (1 - 604)",
   "mushafJumpAction": "Go",
@@ -3194,8 +2951,6 @@
       }
     }
   },
-  "mushafPageReadDone": "Page read ✓",
-  "mushafMarkPageComplete": "Mark page complete in the khatma",
   "mushafPageImageError": "Couldn't load the page image because there's no internet connection.\nYou can switch to the Uthmani text (Amiri) right away, or download the pages when the network is available.",
   "mushafSwitchUthmaniNow": "Switch to Uthmani text now",
   "mushafPageVersesTitle": "Verses on page {page} — pick a verse",
@@ -3295,7 +3050,6 @@
   "mushafSearchTip": "To search for a verse, type one word from its text, such as «الصلاة» or «النور». Long-press any verse to copy it.",
   "mushafSearchFieldLabel": "Search for a surah or a word...",
   "mushafTitle": "Mushaf",
-  "mushafKhatmaTitle": "Khatma",
   "mushafDownloadComplete": "The full mushaf (604 pages) has downloaded and will now work without internet.",
   "mushafDownloadPartial": "{count} pages couldn't be downloaded. Check your internet connection and try again; what has downloaded stays saved.",
   "@mushafDownloadPartial": {
@@ -3328,34 +3082,16 @@
     }
   },
   "mushafShortcutBookmarks": "Bookmarks",
-  "mushafShortcutMyVerses": "My verses",
   "mushafDownloadedShortcut": "Mushaf downloaded",
   "mushafDownloadedFull": "The full mushaf (604 pages) is saved on your device and works without internet ✓",
   "mushafOfflineShortcut": "Offline",
-  "mushafContinueMeta": "p. {page} • Juz {juz} • Today's wird {pages} pp.",
+  "mushafContinueMeta": "p. {page} • Juz {juz}",
   "@mushafContinueMeta": {
     "placeholders": {
       "page": {
         "type": "int"
       },
       "juz": {
-        "type": "int"
-      },
-      "pages": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafContinueMetaKhatma": "Khatma • p. {page} • Juz {juz} • Today's wird {pages} pp.",
-  "@mushafContinueMetaKhatma": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      },
-      "juz": {
-        "type": "int"
-      },
-      "pages": {
         "type": "int"
       }
     }
@@ -3386,25 +3122,6 @@
   "mushafYouAreHere": "You are here",
   "mushafFavRemove": "Remove from favorites",
   "mushafFavAdd": "Add to favorites",
-  "myVersesTitle": "My verses",
-  "myVersesFilterSaved": "Saved",
-  "myVersesFilterHighlighted": "Highlighted",
-  "myVersesFilterNotes": "Notes",
-  "myVersesEmptyTitle": "No verses here yet",
-  "myVersesEmptySubtitle": "Tap any verse in the Uthmani mushaf, or long-press an imaged page, then save it, highlight it, or write your note.",
-  "myVersesRemoved": "Verse removed from My Verses",
-  "myVersesRemoveTooltip": "Remove from My Verses",
-  "myVersesSemantic": "Surah {name}, verse {verse}",
-  "@myVersesSemantic": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "verse": {
-        "type": "int"
-      }
-    }
-  },
   "hijriTitle": "Hijri calendar & occasions",
   "hijriRamadanBannerIn": "Day {day} of Ramadan • timetable, wird & worship",
   "@hijriRamadanBannerIn": {
@@ -3792,20 +3509,6 @@
   "rafiqHomeTimelyMiddayTitle": "Midday adhkar & tasbih",
   "rafiqHomeTimelyMiddaySubtitle": "ألا بذكر الله تطمئن القلوب — open the adhkar collection",
   "rafiqHomeTimelyMiddayBadge": "Continuous dhikr",
-  "rafiqHomeVerseShareText": "﴿{text}﴾\n— Surah {name} • Verse {verse}",
-  "@rafiqHomeVerseShareText": {
-    "placeholders": {
-      "text": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      },
-      "verse": {
-        "type": "int"
-      }
-    }
-  },
   "galleryCategoryPhotos": "Photos",
   "galleryCategoryVideos": "Videos",
   "galleryCategoryAlbums": "Albums",
@@ -4487,167 +4190,6 @@
   "musicPlayPauseTooltip": "Play or pause",
   "musicClosePlayer": "Close player",
   "musicMoreOptions": "More options",
-  "moreToolHifzTitle": "My Hifz",
-  "moreToolHifzSubtitle": "Memorize Quran passages with self-recitation and spaced review",
-  "rafiqHomeTileHifz": "My Hifz",
-  "rafiqHomeHifzDue": "due today",
-  "rafiqHomeHifzStart": "Start your first passage",
-  "hifzTitle": "My Hifz",
-  "hifzSubtitle": "Recite to yourself, grade honestly, and spaced review reminds you in time.",
-  "hifzDueToday": "Due today: {count}",
-  "@hifzDueToday": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzTotalPassages": "Passages: {count}",
-  "@hifzTotalPassages": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzMastered": "Mastered: {count}",
-  "@hifzMastered": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzEmptyTitle": "No memorization passages yet",
-  "hifzEmptySubtitle": "Add a passage from a surah, or tap a verse in the Mushaf and choose “Memorize this passage”.",
-  "hifzAdd": "Add a passage",
-  "hifzSurah": "Surah",
-  "hifzFromVerse": "From verse",
-  "hifzToVerse": "To verse",
-  "hifzRangeError": "Invalid range; this surah has {count} verses.",
-  "@hifzRangeError": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzAlreadyAdded": "This passage is already in your plan and its progress is kept.",
-  "hifzAdded": "Passage added to your plan.",
-  "hifzPassageLabel": "Surah {name}, verses {from}–{to}",
-  "@hifzPassageLabel": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "from": {
-        "type": "int"
-      },
-      "to": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzDueNow": "Due now",
-  "hifzDueInDays": "In {days} days",
-  "@hifzDueInDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzBoxLabel": "Retention level {box} of 5",
-  "@hifzBoxLabel": {
-    "placeholders": {
-      "box": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzDelete": "Delete passage",
-  "hifzDeleteConfirm": "Delete this passage and its progress from your plan?",
-  "hifzDeleted": "Passage deleted.",
-  "hifzSessionTitle": "Self-recitation",
-  "hifzMaskFull": "Full text",
-  "hifzMaskAlternate": "Every other word",
-  "hifzMaskFirst": "First word only",
-  "hifzMaskHidden": "Fully hidden",
-  "hifzReveal": "Reveal text to check",
-  "hifzGradeAgain": "Again tomorrow",
-  "hifzGradeGood": "Good",
-  "hifzGradeEasy": "Easy",
-  "hifzNextReview": "Next review in {days} days.",
-  "@hifzNextReview": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "hifzRecordSelf": "Record your recitation",
-  "hifzHonestyNote": "The text is from the app's own Mushaf. There is no pronunciation correction here; the grade is your own.",
-  "hifzVerseAction": "Memorize this passage",
-  "moreToolHijriPersonalTitle": "My Hijri Calendar",
-  "moreToolHijriPersonalSubtitle": "Your personal occasions on the Hijri date, every year",
-  "rafiqHomeTileHijriPersonal": "My Hijri occasions",
-  "rafiqHomeHijriPersonalNone": "Add your first occasion",
-  "hijriPersonalTitle": "My Hijri Calendar",
-  "hijriPersonalSubtitle": "Your occasions on the Hijri date using the Umm al-Qura calendar, repeating every year.",
-  "hijriPersonalEmptyTitle": "No personal occasions yet",
-  "hijriPersonalEmptySubtitle": "Add a birthday, wedding, or anniversary by its Hijri date and it will appear here with a countdown.",
-  "hijriPersonalAdd": "Add an occasion",
-  "hijriPersonalEdit": "Edit occasion",
-  "hijriPersonalName": "Occasion name",
-  "hijriPersonalNameHint": "Example: Mum's birthday",
-  "hijriPersonalDay": "Day",
-  "hijriPersonalMonth": "Month",
-  "hijriPersonalOriginYear": "Original year (optional)",
-  "hijriPersonalRemind": "Remind me",
-  "hijriPersonalRemindSameDay": "On the day",
-  "hijriPersonalRemindOneDay": "One day before",
-  "hijriPersonalRemindWeek": "One week before",
-  "hijriPersonalInvalid": "Enter a name and a day from 1 to 30.",
-  "hijriPersonalSaved": "Occasion saved.",
-  "hijriPersonalDeleted": "Occasion deleted.",
-  "hijriPersonalDelete": "Delete occasion",
-  "hijriPersonalDeleteConfirm": "Delete this occasion from your personal calendar?",
-  "hijriPersonalToday": "Today",
-  "hijriPersonalTomorrow": "Tomorrow",
-  "hijriPersonalInDays": "In {days} days",
-  "@hijriPersonalInDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "hijriPersonalDateLabel": "{day} {month} {year} AH",
-  "@hijriPersonalDateLabel": {
-    "placeholders": {
-      "day": {
-        "type": "int"
-      },
-      "month": {
-        "type": "String"
-      },
-      "year": {
-        "type": "int"
-      }
-    }
-  },
-  "hijriPersonalTurning": "Turns {years} Hijri years",
-  "@hijriPersonalTurning": {
-    "placeholders": {
-      "years": {
-        "type": "int"
-      }
-    }
-  },
-  "hijriPersonalClamped": "This month has 29 days this year, so it falls on its last day.",
-  "hijriPersonalMoonNote": "Dates follow the Umm al-Qura calendar and may differ by a day from moon sighting in your country; the crescent offset in the calendar screen applies here too.",
-  "hijriPersonalSaveFromConverter": "Save this date as a personal occasion",
-  "hijriMonthNames": "Muharram,Safar,Rabi al-Awwal,Rabi al-Thani,Jumada al-Ula,Jumada al-Akhirah,Rajab,Shaaban,Ramadan,Shawwal,Dhul-Qadah,Dhul-Hijjah",
   "moreToolCollageTitle": "My Collages",
   "moreToolCollageSubtitle": "Select 2 to 9 photos in the gallery and combine them into one collage",
   "collageTitle": "My Collages",
@@ -5081,192 +4623,20 @@
       }
     }
   },
-  "notifHijriPersonalTimingWeek": "in a week",
-  "notifHijriPersonalTitle": "Your occasion: {label}",
-  "@notifHijriPersonalTitle": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "notifHijriPersonalBody": "A reminder from your personal Hijri calendar, {name} — {timing}.",
-  "@notifHijriPersonalBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "timing": {
-        "type": "String"
-      }
-    }
-  },
   "profileAvatarClassic": "The leader fox",
   "profileAvatarScholar": "Study fox",
   "profileAvatarSpiritual": "Companion of worship",
   "profileAvatarCreative": "Digital creator",
   "profileAvatarExplorer": "The explorer",
   "profileSaved": "Your profile was saved and identity updated ✓",
-  "profileShareCard": "🦊 My achievement card in the Thalab app\n👤 Name: {name} ({rank})\n⭐ Level: {level} ({xp} XP)\n🔥 Commitment streak: {streak} days in a row\n⏱️ Total focus: {focusMinutes} minutes ({sessions} sessions)\n📖 Blessed khatmah: {khatmah} / 604 pages ({khatmahPct}%)\n🏆 Unlocked badges: {unlocked} of {total}\n",
-  "@profileShareCard": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "rank": {
-        "type": "String"
-      },
-      "level": {
-        "type": "int"
-      },
-      "xp": {
-        "type": "int"
-      },
-      "streak": {
-        "type": "int"
-      },
-      "focusMinutes": {
-        "type": "int"
-      },
-      "sessions": {
-        "type": "int"
-      },
-      "khatmah": {
-        "type": "int"
-      },
-      "khatmahPct": {
-        "type": "int"
-      },
-      "unlocked": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "profileShareSubject": "My achievement in the Thalab app",
   "profileTitle": "Profile & identity",
   "profileEditTooltip": "Edit profile",
-  "profileShareCardTooltip": "Share achievement card",
   "profileAddName": "Add your name",
-  "profileStreakDays": "{days} days",
-  "@profileStreakDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "profileLevelRank": "Level {level} • {rank}",
-  "@profileLevelRank": {
-    "placeholders": {
-      "level": {
-        "type": "int"
-      },
-      "rank": {
-        "type": "String"
-      }
-    }
-  },
-  "profileNoMotto": "No motto yet",
-  "profileXpPoints": "Experience points: {xp} XP",
-  "@profileXpPoints": {
-    "placeholders": {
-      "xp": {
-        "type": "int"
-      }
-    }
-  },
-  "profileXpToNext": "{xp} XP left to level {level}",
-  "@profileXpToNext": {
-    "placeholders": {
-      "xp": {
-        "type": "int"
-      },
-      "level": {
-        "type": "int"
-      }
-    }
-  },
   "profileYourName": "Your name",
   "profilePersonalName": "Personal name",
   "profileNameHint": "Leave empty if you do not want a name",
-  "profileShortcutIndicators": "Indicators",
-  "profileShortcutBadges": "Badges",
   "profileShortcutCustomize": "Customize",
-  "profileShareCardAction": "Share card",
-  "profileLiveIndicators": "Live achievement indicators",
-  "profileKhatmahLabel": "Khatmah",
-  "profileHabitsLabel": "Habits",
-  "profileFocusToday": "Today's focus",
-  "profileFocusTodayValue": "{done}/{goal}m",
-  "@profileFocusTodayValue": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "goal": {
-        "type": "int"
-      }
-    }
-  },
-  "profileFocusSessionsDone": "Completed focus sessions:",
-  "profileSessionsCount": "{count} sessions",
-  "@profileSessionsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileBadgesOpen": "Unlocked badges:",
-  "profileBadgesCount": "{unlocked} / {total} badges",
-  "@profileBadgesCount": {
-    "placeholders": {
-      "unlocked": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "profileYourBadges": "🏆 Your badges ({unlocked}/{total})",
-  "@profileYourBadges": {
-    "placeholders": {
-      "unlocked": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "profileBadgeSemantics": "{icon} {title}: {desc} {state}",
-  "@profileBadgeSemantics": {
-    "placeholders": {
-      "icon": {
-        "type": "String"
-      },
-      "title": {
-        "type": "String"
-      },
-      "desc": {
-        "type": "String"
-      },
-      "state": {
-        "type": "String"
-      }
-    }
-  },
-  "profileBadgeUnlockedState": "(unlocked ✓)",
-  "profileBadgeLockedState": "(locked 🔒)",
-  "profileBadgeUnlocked": "Unlocked",
-  "profileBadgeLocked": "Locked",
   "profileChooseAvatar": "Choose the fox character that expresses you",
-  "profileMottoAndGoal": "Motto & daily goal",
-  "profileMottoLabel": "Your motivational motto",
   "profileGender": "Gender",
   "profileMale": "Male",
   "profileFemale": "Female",
@@ -5352,102 +4722,6 @@
   "releaseNote110First": "First official release: prayer times and adhan, Mushaf, adhkar, qibla, Hijri calendar.",
   "releaseNote110Gallery": "Gallery, audio, and everyday tools.",
   "releaseNote110Vault": "Unified vault with one PIN and fingerprint.",
-  "moreToolPrayerJournalTitle": "My Prayer Journal",
-  "moreToolPrayerJournalSubtitle": "Log your prayers gently and review your week",
-  "rafiqHomeTilePrayerJournal": "Prayer Journal",
-  "rafiqHomePrayerJournalToday": "logged today",
-  "rafiqHomePrayerJournalStart": "Start logging",
-  "prayerJournalTitle": "My Prayer Journal",
-  "prayerJournalSubtitle": "Your own log only — no judgement, no scores",
-  "prayerJournalMarkOnTime": "On time",
-  "prayerJournalMarkLate": "Late",
-  "prayerJournalMarkMakeup": "Makeup",
-  "prayerJournalClearMark": "Clear the {name} log",
-  "@prayerJournalClearMark": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "prayerJournalMarkSemantics": "Log {name} as {mark}",
-  "@prayerJournalMarkSemantics": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "mark": {
-        "type": "String"
-      }
-    }
-  },
-  "prayerJournalToday": "Today",
-  "prayerJournalYesterday": "Yesterday",
-  "prayerJournalPrevDay": "Previous day",
-  "prayerJournalNextDay": "Next day",
-  "prayerJournalDayCount": "Logged {count} of 5",
-  "@prayerJournalDayCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "prayerJournalWeekTitle": "Last 7 days",
-  "prayerJournalWeekSummary": "Logged {marked} of {possible} prayers, with {days} complete days",
-  "@prayerJournalWeekSummary": {
-    "placeholders": {
-      "marked": {
-        "type": "int"
-      },
-      "possible": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "prayerJournalStreak": "Complete-day streak: {days}",
-  "@prayerJournalStreak": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "prayerJournalStreakNone": "No streak yet — one complete day starts it",
-  "prayerJournalRemindTitle": "Gentle reminder after the adhan",
-  "prayerJournalRemindSub": "Skipped automatically for a prayer you logged; off means never",
-  "prayerJournalRemindOff": "Off",
-  "prayerJournalRemindMinutes": "{minutes} min after",
-  "@prayerJournalRemindMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "prayerJournalBackupTitle": "Include the journal in backups",
-  "prayerJournalBackupSub": "On by default. Turn it off to keep your journal on this device only",
-  "prayerJournalHonestyNote": "“Late” and “makeup” are your own words for yourself; the app never judges or grades your prayer, and never shares your journal.",
-  "prayerJournalOpenTooltip": "My Prayer Journal",
-  "notifPrayerJournalTitle": "Did you log {name}?",
-  "@notifPrayerJournalTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "notifPrayerJournalBody": "{name}, one tap in your prayer journal is enough — or ignore this reminder.",
-  "@notifPrayerJournalBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "moreToolLongShelfTitle": "Long-Audio Shelf",
   "moreToolLongShelfSubtitle": "Lessons and audiobooks you resume where you left off",
   "musicShelfTitle": "Long-Audio Shelf",
@@ -5613,173 +4887,8 @@
       }
     }
   },
-  "moreToolTravelTitle": "Travel Companion",
-  "moreToolTravelSubtitle": "Prayer times and qibla for your trip stops, before you travel",
-  "rafiqHomeTileTravel": "Travel",
-  "rafiqHomeTravelNone": "Plan a trip",
-  "travelTitle": "Travel Companion",
-  "travelSubtitle": "Trips with stops: each stop's prayer times, qibla and next-prayer countdown",
-  "travelEmptyTitle": "No trips yet",
-  "travelEmptySub": "Create a trip and add stops from your saved places or the app's cities to see their times before you travel.",
-  "travelNewTrip": "New trip",
-  "travelTripName": "Trip name",
-  "travelTripNameHint": "e.g. Winter Umrah",
-  "travelDeleteTrip": "Delete trip",
-  "travelDeleteTripConfirm": "Trip “{name}” and its stops will be deleted from this device.",
-  "@travelDeleteTripConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "travelAddStop": "Add a stop",
-  "travelPickStopTitle": "Pick a stop",
-  "travelSavedPlaces": "Your saved places",
-  "travelCities": "App cities",
-  "travelSearchCity": "Search for a city",
-  "travelStopAdded": "Stop {name} added",
-  "@travelStopAdded": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "travelStopExists": "This stop is already in the trip",
-  "travelActiveStop": "Active stop",
-  "travelMakeActive": "Make active",
-  "travelNextPrayer": "Next prayer in {place}: {name} in {countdown}",
-  "@travelNextPrayer": {
-    "placeholders": {
-      "place": {
-        "type": "String"
-      },
-      "name": {
-        "type": "String"
-      },
-      "countdown": {
-        "type": "String"
-      }
-    }
-  },
-  "travelQiblaBearing": "Its qibla is {degrees}° from north",
-  "@travelQiblaBearing": {
-    "placeholders": {
-      "degrees": {
-        "type": "int"
-      }
-    }
-  },
-  "travelArrivalDay": "Arrival day: {day}",
-  "@travelArrivalDay": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "travelSetArrival": "Set arrival day",
-  "travelClearArrival": "Clear arrival day",
-  "travelMoveUp": "Move stop up",
-  "travelMoveDown": "Move stop down",
-  "travelRemoveStop": "Remove stop",
-  "travelDayCard": "Travel day card",
-  "travelDeviceTimeNote": "Stop times are shown in your device's current time zone, not the stop's local time; the next-prayer countdown is always correct.",
-  "travelScholarsNote": "The app only shows prayer times and gives no ruling on shortening or combining prayers — for travel rulings, ask qualified scholars.",
-  "travelNoStops": "Add the first stop to see its times and qibla",
-  "moreToolDuaJournalTitle": "Dua Journal",
-  "moreToolDuaJournalSubtitle": "Duas you write yourself, with an “answered” mark",
   "moreToolMedicationsTitle": "My Medications",
   "moreToolMedicationsSubtitle": "Medication & measurement times with dose reminders",
-  "rafiqHomeTileDuaJournal": "Dua Journal",
-  "rafiqHomeDuaJournalOpen": "duas awaiting an answered mark",
-  "rafiqHomeDuaJournalStart": "Write your first dua",
-  "duaTitle": "Dua Journal",
-  "duaSubtitle": "Duas you write yourself — your words, no ready-made content from the app.",
-  "duaYours": "Your dua",
-  "duaAdd": "New dua",
-  "duaEdit": "Edit dua",
-  "duaEmptyTitle": "Your journal is still empty",
-  "duaEmptySubtitle": "Write your first dua, and link it to a verse or a sourced dhikr if you like.",
-  "duaTextLabel": "Your dua text",
-  "duaTextHint": "Write it as it is in your heart…",
-  "duaInvalid": "Write the dua text first.",
-  "duaSaved": "Saved to your journal ✓",
-  "duaDeleted": "Dua deleted",
-  "duaDelete": "Delete dua",
-  "duaDeleteConfirm": "Delete this dua from your journal for good?",
-  "duaAnswered": "Answered",
-  "duaMarkAnswered": "Mark as answered",
-  "duaUnmarkAnswered": "Remove answered mark",
-  "duaAnsweredOn": "Answered on {date}",
-  "@duaAnsweredOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "duaCreatedOn": "Written on {date}",
-  "@duaCreatedOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "duaLinkedVerse": "Linked to {surah}, verse {verse}",
-  "@duaLinkedVerse": {
-    "placeholders": {
-      "surah": {
-        "type": "String"
-      },
-      "verse": {
-        "type": "int"
-      }
-    }
-  },
-  "duaLinkedAdhkar": "Linked to a dhikr: {reference} — {source}",
-  "@duaLinkedAdhkar": {
-    "placeholders": {
-      "reference": {
-        "type": "String"
-      },
-      "source": {
-        "type": "String"
-      }
-    }
-  },
-  "duaFilterAll": "All",
-  "duaFilterOpen": "Not yet marked",
-  "duaFilterAnswered": "Answered",
-  "duaFilterEmpty": "No duas in this section yet.",
-  "duaLockTitle": "Lock the journal with device authentication",
-  "duaLockSubtitle": "Asks for your fingerprint or device PIN before opening. An opening gate only — it does not encrypt the stored text.",
-  "duaLockUnavailable": "Your device has no fingerprint or lock PIN set up, so the lock cannot be enabled.",
-  "duaLockedTitle": "Your journal is locked",
-  "duaLockedSubtitle": "Open it with your fingerprint or device PIN.",
-  "duaUnlock": "Open journal",
-  "duaUnlockFailed": "Verification did not complete — try again.",
-  "duaAuthReason": "Open your dua journal",
-  "duaRemindTitle": "Gentle daily reminder",
-  "duaRemindOff": "Off",
-  "duaRemindAt": "Every day at {time} — the notification text is generic and carries no dua.",
-  "@duaRemindAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "duaRemindPick": "Pick reminder time",
-  "duaBackupTitle": "Include the journal in the encrypted backup",
-  "duaBackupSubtitle": "Excluded by default. If enabled, it only enters a password-encrypted backup you export yourself — never the plain backup.",
-  "duaPrivacyNote": "Your duas stay on this device only: no account, no upload, no cloud backup. The lock is an opening gate, not encryption — anyone holding your unlocked device can read it.",
-  "duaVerseAction": "Pray with this verse in my journal",
-  "duaAdhkarAction": "Link a dua to this dhikr",
-  "notifDuaTitle": "Your dua journal",
-  "notifDuaBody": "A quiet moment with your duas 🌿",
   "medTitle": "My Medications",
   "medSubtitle": "Times you set yourself, confirmed with one tap per dose.",
   "medDisclaimer": "The app only reminds you of what you wrote: it suggests no doses, knows no drug interactions, and diagnoses nothing — ask your doctor or pharmacist any medical question.",
@@ -6186,11 +5295,6 @@
   "moreToolDashboardSubtitle": "Live tiles from your four sections, in your order",
   "dashboardTitle": "My Dashboard",
   "dashboardHint": "Drag a tile's handle to reorder it; tapping opens its original corner. Numbers come straight from their sources, and a tile with no data says so.",
-  "dashboardPrayerTitle": "Next prayer",
-  "dashboardPrayerValue": "{name} • {time}",
-  "dashboardPrayerNoLocation": "No saved location yet — open prayer times and set yours",
-  "dashboardWirdTitle": "Today's wird",
-  "dashboardWirdEmpty": "No pages recorded today yet",
   "dashboardHabitsTitle": "My habits today",
   "dashboardHabitsEmpty": "No habits yet — create your first",
   "dashboardFocusTitle": "Focus today",
@@ -6200,8 +5304,6 @@
   "dashboardMedicationValue": "{name} • {time}",
   "dashboardMedicationTomorrow": "{name} • tomorrow {time}",
   "dashboardMedicationEmpty": "No scheduled medications",
-  "dashboardHifzTitle": "My memorization",
-  "dashboardHifzEmpty": "No memorization passages yet",
   "dashboardSmartAlbumsTitle": "My smart albums",
   "dashboardSmartAlbumsValue": "{count} albums by your rules",
   "dashboardSmartAlbumsEmpty": "No smart albums yet",
@@ -6391,8 +5493,6 @@
   "inboxAddHint": "Paste text or a link to save for later",
   "inboxOpen": "Open",
   "inboxOpenFailed": "Could not open this link.",
-  "inboxSaveDua": "Save as a dua",
-  "inboxDuaSaved": "Saved to your dua notebook.",
   "inboxArchive": "Archive",
   "inboxUnarchive": "Unarchive",
   "inboxDeleteConfirm": "Delete this item from the inbox?",
@@ -6533,34 +5633,10 @@
       }
     }
   },
-  "contentOfflineBadge": "Offline",
-  "contentSourcesTitle": "Sources & Rights",
-  "contentStreamingBadge": "Streaming",
-  "gharibSerajSource": "As-Siraj fi Bayan Gharib Al-Quran — Source: QuranEnc.com — Version 1.0.0. Shown verbatim, works offline.",
-  "gharibSerajTitle": "Meanings of Unfamiliar Words",
-  "hadithNawawiTitle": "Forty Hadith of an-Nawawi",
-  "hadithOfDay": "Hadith of the Day",
-  "hadithQudsiTitle": "Forty Hadith Qudsi",
-  "hadithSearchHint": "Search hadith without diacritics",
-  "hadithSource": "Arabic text from the hadith-api project (Unlicense); numbering follows the data source. Works offline.",
-  "rafiqContentTitle": "Rafiq Content",
-  "rafiqTileHadith": "Hadith",
-  "rafiqTileReciters": "Reciters",
-  "rafiqTileTafsir": "Tafsir",
-  "reciterDefault": "Default reciter for the floating bar",
-  "reciterPlaySurah": "Play surah ayah by ayah",
-  "recitersSource": "Recitation streams from Islamic Network (AlQuran Cloud) and needs a connection; recordings are not bundled or re-hosted. Rights belong to their owners.",
-  "tafsirMoyassarSource": "Publisher: King Fahd Complex for Printing the Holy Quran — Source: QuranEnc.com — Version 1.0.0. Shown verbatim, works offline.",
-  "tafsirMoyassarTitle": "At-Tafsir Al-Muyassar",
-  "tajweedSource": "Data from cpfair/quran-tajweed under CC BY 4.0, on the digital text only, not the scanned Mushaf.",
-  "tajweedTitle": "Tajweed Coloring",
-  "tajweedToggle": "Tajweed coloring in text mode",
-  "verseContentTitle": "Verse Tafsir & Meanings",
-  "verseListenFailed": "Could not play the recitation; check your connection and try again.",
-  "rafiqTileTafsirSub": "Al-Muyassar offline",
-  "rafiqTileRecitersSub": "Streamed recitation",
-  "rafiqTileHadithSub": "Nawawi & Qudsi",
   "moreToolCalendarTitle": "Calendar",
   "moreToolCalendarSubtitle": "Hijri occasions and your personal calendar in one place",
-  "musicLibraryTitle": "Music library"
+  "musicLibraryTitle": "Music library",
+  "moreToolRamadanTitle": "Ramadan",
+  "moreToolRamadanSubtitle": "Iftar, suhoor and countdown",
+  "profileGoalTitle": "Your daily goal"
 }

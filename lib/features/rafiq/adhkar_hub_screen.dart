@@ -10,7 +10,6 @@ import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/ui_kit.dart';
 import 'adhkar_reader_screen.dart';
-import 'dua_journal_screen.dart';
 
 /// قسم أذكار من الهب: المفتاح للحفظ، والأيقونة، واللون، والأذكار
 /// نفسها. العنوان والوصف من ARB عبر [titleFor]/[subtitleFor]
@@ -35,7 +34,6 @@ class AdhkarCategory {
         'nawm' => l10n.adhkarCatNawmTitle,
         'salah' => l10n.adhkarCatSalahTitle,
         'asma' => l10n.adhkarCatAsmaTitle,
-        'hisn' => l10n.rafiqHomeTileHisn,
         'ruqyah' => l10n.adhkarCatRuqyahTitle,
         _ => l10n.adhkarCatFavoritesTitle,
       };
@@ -47,14 +45,13 @@ class AdhkarCategory {
         'nawm' => l10n.adhkarCatNawmSubtitle,
         'salah' => l10n.adhkarCatSalahSubtitle,
         'asma' => l10n.adhkarCatAsmaSubtitle,
-        'hisn' => l10n.rafiqHomeHisnSubtitle,
         'ruqyah' => l10n.adhkarCatRuqyahSubtitle,
         _ => l10n.adhkarCatFavoritesSubtitle,
       };
 }
 
 /// أذكار المفضلة المحفوظة، بترتيب الشاشة القديمة نفسه (صباح، مساء،
-/// بعد الصلاة، نوم، استيقاظ، مختارات الحصن، رقية) وبمفتاحها نفسه
+/// بعد الصلاة، نوم، استيقاظ، رقية) وبمفتاحها نفسه
 /// `adhkar_favorites` (hashCode النص) — فلا تضيع مفضلة عند التوحيد.
 List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
   final combined = <DhikrItem>[
@@ -63,7 +60,6 @@ List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
     ...AdhkarRepository.afterPrayerAdhkar,
     ...AdhkarRepository.sleepAdhkar,
     ...AdhkarRepository.wakingUpAdhkar,
-    ...AdhkarRepository.hisnAlMuslimAdhkar,
     ...AdhkarRepository.ruqyahAdhkar,
   ];
   return combined
@@ -73,7 +69,7 @@ List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
 
 /// كل الأقسام. الأسماء الحسنى بتتحوّل لنفس شكل الذكر عشان تتقري بنفس الشاشة.
 /// قسم المفضلة يُضاف فقط عند تمرير [favoriteItems] (مركز الأذكار) حتى لا
-/// يظهر مكررًا في البحث الشامل بجانب أقسامه الأصلية.
+/// يظهر بجانب أقسامه الأصلية داخل مركز الأذكار.
 List<AdhkarCategory> adhkarCategories(
     {List<DhikrItem>? favoriteItems, AppLocalizations? l10n}) {
   // مرجع «الاسم N» وتصنيف الأسماء الحسنى إطار واجهة حول محتوى
@@ -127,12 +123,6 @@ List<AdhkarCategory> adhkarCategories(
       items: names,
     ),
     AdhkarCategory(
-      key: 'hisn',
-      icon: Icons.shield_rounded,
-      color: const Color(0xFFB45309),
-      items: AdhkarRepository.hisnAlMuslimAdhkar,
-    ),
-    AdhkarCategory(
       key: 'ruqyah',
       icon: Icons.menu_book_rounded,
       color: const Color(0xFF5F6B52),
@@ -149,7 +139,7 @@ List<AdhkarCategory> adhkarCategories(
 }
 
 /// مركز الأذكار الموحّد: المدخل الوحيد لكل الأذكار (رفيق، المزيد،
-/// العادات، الاختصارات، مختارات الحصن، البانر الوقتي).
+/// العادات، الاختصارات).
 /// [initialCategoryKey] يفتح قسمًا بعينه داخل المركز فورًا (الرجوع
 /// يعود للمركز) بدل شاشات قديمة منفصلة لكل مدخل.
 class AdhkarHubScreen extends StatefulWidget {
@@ -329,10 +319,6 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
               ..._searchResults(baseCats, q)
             else ...[
               _bannerCard(banner),
-              const SizedBox(height: 14),
-              // «دفتر دعائي» مدمج داخل الأذكار: مدخله هنا، ومدخله في
-              // سجل المزيد رابط عميق للبحث/المفضلة فقط (parentId).
-              _duaJournalEntry(),
               const SizedBox(height: 14),
               for (var r = 0; r < (grid.length / 2).ceil(); r++) ...[
                 if (r > 0) const SizedBox(height: 12),
@@ -518,77 +504,6 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                     ],
                   ),
                 ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _duaJournalEntry() {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    const color = Color(0xFF5F6B52);
-    return FadeSlideIn(
-      delay: const Duration(milliseconds: 60),
-      child: PressableScale(
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(builder: (_) => const DuaJournalScreen()),
-        ),
-        semanticLabel:
-            '${l10n.moreToolDuaJournalTitle}${l10n.commonSemanticSeparator}${l10n.moreToolDuaJournalSubtitle}',
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                color.withValues(alpha: isDark ? 0.30 : 0.18),
-                theme.cardColor
-              ],
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border:
-                Border.all(color: color.withValues(alpha: 0.32), width: 1.2),
-          ),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.22),
-                  shape: BoxShape.circle,
-                ),
-                child:
-                    const Icon(Icons.menu_book_rounded, color: color, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.moreToolDuaJournalTitle,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w900, fontSize: 15)),
-                    const SizedBox(height: 2),
-                    Text(l10n.moreToolDuaJournalSubtitle,
-                        style: TextStyle(
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.65),
-                            fontSize: 12)),
-                  ],
-                ),
-              ),
-              Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_left_rounded
-                    : Icons.chevron_right_rounded,
-                color: color,
-                textDirection: TextDirection.ltr,
               ),
             ],
           ),

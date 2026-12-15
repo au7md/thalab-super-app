@@ -65,8 +65,7 @@ object ThalabWidgetUpdater {
         val manager = AppWidgetManager.getInstance(context)
         val providers = listOf(
             ThalabPrayerWidgetReceiver::class.java,
-            ThalabPrayerDayWidgetReceiver::class.java,
-            ThalabVerseWidgetReceiver::class.java
+            ThalabPrayerDayWidgetReceiver::class.java
         )
         for (cls in providers) {
             val ids = manager.getAppWidgetIds(ComponentName(context, cls))

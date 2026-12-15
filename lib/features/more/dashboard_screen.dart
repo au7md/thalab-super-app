@@ -1,4 +1,3 @@
-import 'package:adhan/adhan.dart';
 // material_ui migration is blocked: google_fonts and flutter_localizations
 // still return package:flutter/material types.
 // ignore: deprecated_member_use
@@ -9,10 +8,7 @@ import '../../core/app_routes.dart';
 import '../../core/dashboard_tiles.dart';
 import '../../core/design/thalab_design.dart';
 import '../../core/haptics.dart';
-import '../../core/khatma_plan.dart';
 import '../../core/medications.dart';
-import '../../core/prayer_calc.dart';
-import '../../core/prayer_settings.dart';
 import '../../core/thalab_hub_service.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
@@ -20,10 +16,6 @@ import '../media/gallery_screen.dart';
 import '../media/gallery_smart_albums.dart';
 import '../music/listening_stats.dart';
 import '../music/music_studio_screen.dart';
-import '../rafiq/hifz.dart';
-import '../rafiq/hifz_screen.dart';
-import '../rafiq/prayer_times_screen.dart';
-import '../rafiq/quran_screen.dart';
 import 'medications_screen.dart';
 
 /// «لوحتي» (Mo5): بلاطات حالة حية قراءة فقط من مصادرها القائمة،
@@ -58,11 +50,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    await PrayerSettings.load();
     final hub = ThalabHubService.instance;
     await hub.init();
     final meds = await MedicationsStore.load();
-    final hifzItems = await HifzStore.load();
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
@@ -70,8 +60,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() {
       _order = DashboardTiles.resolve(_storedIds);
       _data = {
-        DashboardTileId.prayer: _prayerTile(l10n, prefs, now),
-        DashboardTileId.wird: _wirdTile(l10n, prefs, now),
         DashboardTileId.habits: hub.habits.isEmpty
             ? _TileData(l10n.dashboardHabitsEmpty, hasData: false)
             : _TileData(
@@ -89,13 +77,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
         DashboardTileId.medication: _medicationTile(l10n, meds, now),
-        DashboardTileId.hifz: hifzItems.isEmpty
-            ? _TileData(l10n.dashboardHifzEmpty, hasData: false)
-            : _TileData(
-                l10n.hifzDueToday(
-                  HifzStore.dueCount(hifzItems, hifzDayNumber(now)),
-                ),
-              ),
         DashboardTileId.smartAlbums: _smartAlbumsTile(l10n, prefs),
         DashboardTileId.listening: _listeningTile(l10n, prefs),
       };
@@ -104,58 +85,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   String _time(DateTime at) => MaterialLocalizations.of(
-    context,
-  ).formatTimeOfDay(TimeOfDay.fromDateTime(at));
-
-  _TileData _prayerTile(
-    AppLocalizations l10n,
-    SharedPreferences prefs,
-    DateTime now,
-  ) {
-    final lat = prefs.getDouble('saved_lat') ?? prefs.getDouble('prayer_lat');
-    final lng = prefs.getDouble('saved_lng') ?? prefs.getDouble('prayer_lng');
-    // بلا موقع محفوظ لا نخترع مدينة افتراضية: البلاطة تقول ذلك.
-    if (lat == null || lng == null) {
-      return _TileData(l10n.dashboardPrayerNoLocation, hasData: false);
-    }
-    final times = PrayerTimes(
-      Coordinates(lat, lng),
-      DateComponents.from(now),
-      prayerParamsFor(lat, lng),
-    );
-    var next = times.nextPrayer();
-    DateTime? at = times.timeForPrayer(next);
-    if (next == Prayer.none || at == null) {
-      next = Prayer.fajr;
-      at = tomorrowFajr(times, now);
-    }
-    final name = switch (next) {
-      Prayer.fajr => l10n.prayerFajr,
-      Prayer.sunrise => l10n.prayerSunrise,
-      Prayer.dhuhr => l10n.prayerDhuhr,
-      Prayer.asr => l10n.prayerAsr,
-      Prayer.maghrib => l10n.prayerMaghrib,
-      Prayer.isha => l10n.prayerIsha,
-      Prayer.none => l10n.prayerFajr,
-    };
-    return _TileData(l10n.dashboardPrayerValue(name, _time(at)));
-  }
-
-  _TileData _wirdTile(
-    AppLocalizations l10n,
-    SharedPreferences prefs,
-    DateTime now,
-  ) {
-    final plan = KhatmaPlanStore.load(prefs);
-    final done = plan.pagesOn(now);
-    if (done <= 0) {
-      return _TileData(l10n.dashboardWirdEmpty, hasData: false);
-    }
-    if (plan.todayRemaining(now) <= 0) {
-      return _TileData(l10n.khatmaTodayComplete);
-    }
-    return _TileData(l10n.khatmaTodayProgress('$done', '${plan.pagesPerDay}'));
-  }
+        context,
+      ).formatTimeOfDay(TimeOfDay.fromDateTime(at));
 
   _TileData _medicationTile(
     AppLocalizations l10n,
@@ -178,8 +109,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             l10n.dashboardMedicationTomorrow(dose.medication.name, time),
           );
         }
-        final date =
-            '${dose.at.year}-'
+        final date = '${dose.at.year}-'
             '${dose.at.month.toString().padLeft(2, '0')}-'
             '${dose.at.day.toString().padLeft(2, '0')}';
         return _TileData(
@@ -216,40 +146,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   String _titleFor(AppLocalizations l10n, DashboardTileId id) => switch (id) {
-    DashboardTileId.prayer => l10n.dashboardPrayerTitle,
-    DashboardTileId.wird => l10n.dashboardWirdTitle,
-    DashboardTileId.habits => l10n.dashboardHabitsTitle,
-    DashboardTileId.focus => l10n.dashboardFocusTitle,
-    DashboardTileId.medication => l10n.dashboardMedicationTitle,
-    DashboardTileId.hifz => l10n.dashboardHifzTitle,
-    DashboardTileId.smartAlbums => l10n.dashboardSmartAlbumsTitle,
-    DashboardTileId.listening => l10n.dashboardListeningTitle,
-  };
+        DashboardTileId.habits => l10n.dashboardHabitsTitle,
+        DashboardTileId.focus => l10n.dashboardFocusTitle,
+        DashboardTileId.medication => l10n.dashboardMedicationTitle,
+        DashboardTileId.smartAlbums => l10n.dashboardSmartAlbumsTitle,
+        DashboardTileId.listening => l10n.dashboardListeningTitle,
+      };
 
   IconData _iconFor(DashboardTileId id) => switch (id) {
-    DashboardTileId.prayer => Icons.mosque_rounded,
-    DashboardTileId.wird => Icons.menu_book_rounded,
-    DashboardTileId.habits => Icons.checklist_rounded,
-    DashboardTileId.focus => Icons.timer_rounded,
-    DashboardTileId.medication => Icons.medication_rounded,
-    DashboardTileId.hifz => Icons.record_voice_over_rounded,
-    DashboardTileId.smartAlbums => Icons.auto_awesome_rounded,
-    DashboardTileId.listening => Icons.headphones_rounded,
-  };
+        DashboardTileId.habits => Icons.checklist_rounded,
+        DashboardTileId.focus => Icons.timer_rounded,
+        DashboardTileId.medication => Icons.medication_rounded,
+        DashboardTileId.smartAlbums => Icons.auto_awesome_rounded,
+        DashboardTileId.listening => Icons.headphones_rounded,
+      };
 
   Future<void> _open(DashboardTileId id) async {
     Haptics.selectionClick();
     switch (id) {
-      case DashboardTileId.prayer:
-        await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const PrayerTimesScreen()),
-        );
-      case DashboardTileId.wird:
-        await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const QuranScreen()),
-        );
       case DashboardTileId.habits:
         await AppRoutes.push(context, AppRoute.habits);
       case DashboardTileId.focus:
@@ -258,11 +172,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         await Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const MedicationsScreen()),
-        );
-      case DashboardTileId.hifz:
-        await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const HifzScreen()),
         );
       case DashboardTileId.smartAlbums:
         await Navigator.push(

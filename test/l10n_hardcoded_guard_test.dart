@@ -73,13 +73,6 @@ const _extractedFiles = [
   'lib/features/more/more_registry.dart',
   'lib/features/more/more_hub_screen.dart',
   'lib/features/more/more_hub_widgets.dart',
-  'lib/features/search/global_search_screen.dart',
-  // R2: حفظي موطّن من اليوم الأول.
-  'lib/features/rafiq/hifz.dart',
-  'lib/features/rafiq/hifz_screen.dart',
-  // R4: تقويمي الهجري الشخصي موطّن من اليوم الأول.
-  'lib/core/hijri_personal.dart',
-  'lib/features/rafiq/hijri_personal_screen.dart',
   // G4: لوحاتي موطّنة من اليوم الأول.
   'lib/features/media/gallery_collage.dart',
   'lib/features/media/gallery_collage_screen.dart',
@@ -98,13 +91,9 @@ const _extractedFiles = [
   'lib/features/rafiq/prayer_times_ui.dart',
   'lib/features/rafiq/prayer_location_sheet.dart',
   'lib/core/location_places.dart',
-  // U4: المصحف وقارئه وبحثه وبطاقة الآية وآياتي والختمة.
+  // U4: المصحف وقارئه وبحثه.
   'lib/features/rafiq/quran_screen.dart',
   'lib/features/rafiq/quran_reader.dart',
-  'lib/features/rafiq/verse_card.dart',
-  'lib/features/rafiq/verse_library.dart',
-  'lib/features/rafiq/verse_library_screen.dart',
-  'lib/features/rafiq/khatma_plan_screen.dart',
   // U5: الهجري ورمضان والأذكار والقبلة والسبحة ورئيسية رفيق.
   'lib/features/rafiq/hijri_events_screen.dart',
   'lib/features/rafiq/ramadan_mode_screen.dart',
@@ -215,9 +204,7 @@ const _extractedFiles = [
   'lib/core/user_gender.dart',
   'lib/core/settings_map.dart',
   'lib/features/more/more_registry.dart',
-  // R5+Mo4: دفتر دعائي وأدويتي وُلدا موطّنين من اليوم الأول.
-  'lib/core/dua_journal.dart',
-  'lib/features/rafiq/dua_journal_screen.dart',
+  // Mo4: أدويتي وُلدت موطّنة من اليوم الأول.
   'lib/core/medications.dart',
   'lib/features/more/medications_screen.dart',
   // Mo2+Mo3: ماسح المستندات وصندوق الوارد وُلدا موطّنين.

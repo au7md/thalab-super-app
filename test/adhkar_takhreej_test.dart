@@ -14,7 +14,7 @@ void main() {
 
   test('كل ذكر في المستودع له حالة مصدر صريحة ومتسقة', () {
     final all = AdhkarRepository.allAdhkar;
-    expect(all.length, 96);
+    expect(all.length, 72); // بعد حذف مختارات الحصن
     for (final d in all) {
       expect(d.sourceStatus, isNot(DhikrSourceStatus.notApplicable),
           reason: d.text);
@@ -27,8 +27,8 @@ void main() {
             reason: 'غير الموثّق لا يحمل عزوًا: ${d.text}');
       }
     }
-    expect(AdhkarRepository.verifiedSourceCount, 49);
-    expect(AdhkarRepository.unverifiedSourceCount, 47);
+    expect(AdhkarRepository.verifiedSourceCount, 43);
+    expect(AdhkarRepository.unverifiedSourceCount, 29);
     expect(
       AdhkarRepository.verifiedSourceCount +
           AdhkarRepository.unverifiedSourceCount,
@@ -40,13 +40,7 @@ void main() {
     expect(AdhkarRepository.morningAdhkar[2].source, 'صحيح مسلم 2723');
     expect(AdhkarRepository.morningAdhkar[4].source, 'صحيح البخاري 6306');
     expect(AdhkarRepository.afterPrayerAdhkar[0].source, 'صحيح مسلم 591');
-    expect(AdhkarRepository.hisnAlMuslimAdhkar[3].source,
-        'صحيح البخاري 142؛ صحيح مسلم 375');
     expect(unverifiedDhikrSourceLabelAr, 'لم يُوثق مصدره بعد');
-    expect(AdhkarRepository.hisnAlMuslimAttributionAr,
-        contains('سعيد بن علي بن وهف القحطاني'));
-    expect(AdhkarRepository.hisnAlMuslimAttributionAr,
-        contains('ليست الكتاب كاملًا'));
   });
 
   test('الأسماء الحسنى بلا حالة تخريج (ليست أذكارًا مروية)', () {
@@ -89,24 +83,6 @@ void main() {
     );
     expect(find.text('المصدر: لم يُوثق مصدره بعد'), findsOneWidget);
     expect(find.bySemanticsLabel('المصدر: لم يُوثق مصدره بعد'), findsOneWidget);
-    await unmountScreen(t);
-  });
-
-  testWidgets('قسم الحصن يعرض عزو المختارات لمؤلفها', (t) async {
-    seedPreferences();
-    await renderScreen(
-      t,
-      AdhkarReaderScreen(
-        title: 'مختارات من حصن المسلم',
-        categoryKey: 'hisn',
-        items: AdhkarRepository.hisnAlMuslimAdhkar,
-        accent: const Color(0xFFB45309),
-      ),
-    );
-    expect(
-      find.text(AdhkarRepository.hisnAlMuslimAttributionAr),
-      findsOneWidget,
-    );
     await unmountScreen(t);
   });
 }

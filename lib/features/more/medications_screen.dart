@@ -328,7 +328,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
         ),
       ),
     );
-    // التصريف بعد حركة إغلاق الورقة (انظر دفتر دعائي).
+    // التصريف بعد حركة إغلاق الورقة.
     Future<void>.delayed(const Duration(milliseconds: 400), () {
       nameCtl.dispose();
       noteCtl.dispose();

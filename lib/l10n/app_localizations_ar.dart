@@ -30,9 +30,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonSearch => 'بحث';
 
   @override
-  String get globalSearchTooltip => 'بحث شامل في التطبيق';
-
-  @override
   String get commonSettings => 'الإعدادات';
 
   @override
@@ -332,13 +329,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsReminderTimesSub =>
       'أذكار الصباح والمساء والنوم والورد اليومي — في مركز الإشعارات';
-
-  @override
-  String get settingsPrayerLocationTitle => 'موقع مواقيت الصلاة';
-
-  @override
-  String get settingsPrayerLocationSub =>
-      'المحافظة أو الموقع المباشر — في شاشة مواقيت الصلاة';
 
   @override
   String get settingsHijriOffsetTitle => 'فرق الهلال (التقويم الهجري)';
@@ -1179,22 +1169,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get ramadanWirdTitle => 'ورد اليوم من الختمة';
-
-  @override
-  String ramadanWirdRange(int start, int end, int pages) {
-    return 'من صفحة $start إلى صفحة $end  •  $pages صفحة';
-  }
-
-  @override
-  String get ramadanWirdStart => 'ابدأ ورد اليوم';
-
-  @override
-  String ramadanWirdProgressSemantics(int day, int total) {
-    return 'تقدّم الختمة: اليوم $day من $total';
-  }
-
-  @override
   String get ramadanTrackerTitle => 'عبادات اليوم';
 
   @override
@@ -1257,145 +1231,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get ramadanCardUntilStart => 'على بداية رمضان';
-
-  @override
-  String get khatmaShortcut => 'الورد';
-
-  @override
-  String get khatmaTitle => 'ختمة القرآن';
-
-  @override
-  String get khatmaSubtitle => 'وردك اليومي وخطة إتمام المصحف';
-
-  @override
-  String get khatmaOfKhatma => 'من الختمة';
-
-  @override
-  String get khatmaCompleted => 'ختمة مكتملة';
-
-  @override
-  String get khatmaPagesDone => 'صفحة منجزة';
-
-  @override
-  String get khatmaPagesRemaining => 'صفحة متبقية';
-
-  @override
-  String get khatmaDaysLeft => 'يوم متبقٍ';
-
-  @override
-  String get khatmaStreak => 'سلسلة أيام';
-
-  @override
-  String get khatmaTodayTitle => 'ورد اليوم';
-
-  @override
-  String khatmaTodayProgress(String done, String target) {
-    return '$done من $target صفحة اليوم';
-  }
-
-  @override
-  String khatmaTodayRemaining(String count) {
-    return 'تبقّى $count صفحة من ورد اليوم';
-  }
-
-  @override
-  String get khatmaTodayComplete => 'أتممت ورد اليوم';
-
-  @override
-  String khatmaWirdRange(String start, String end) {
-    return 'من صفحة $start إلى $end';
-  }
-
-  @override
-  String khatmaStartWird(String page) {
-    return 'ابدأ ورد اليوم (ص $page)';
-  }
-
-  @override
-  String get khatmaFinishedButton => 'ختمت القرآن، بارك الله فيك';
-
-  @override
-  String get khatmaPlanTitle => 'خطة الختمة';
-
-  @override
-  String get khatmaModeByDays => 'بالمدة';
-
-  @override
-  String get khatmaModeByPages => 'بصفحات يومية';
-
-  @override
-  String khatmaDaysChip(String days) {
-    return '$days يوم';
-  }
-
-  @override
-  String khatmaPagesChip(String pages) {
-    return '$pages ص/يوم';
-  }
-
-  @override
-  String khatmaPagesPerDayValue(String pages) {
-    return '$pages صفحة يوميًا';
-  }
-
-  @override
-  String khatmaTotalDaysValue(String days) {
-    return 'ختمة كاملة في $days يومًا';
-  }
-
-  @override
-  String khatmaPaceAhead(String pages) {
-    return 'متقدم على الخطة بـ$pages صفحة';
-  }
-
-  @override
-  String get khatmaPaceOnTrack => 'على إيقاع الخطة';
-
-  @override
-  String khatmaPaceBehind(String pages) {
-    return 'متأخر عن الخطة بـ$pages صفحة';
-  }
-
-  @override
-  String get khatmaPaceNotStarted =>
-      'اختر هدفًا لبدء تتبّع الإيقاع وتاريخ الإتمام';
-
-  @override
-  String khatmaExpectedFinish(String date) {
-    return 'الإتمام المتوقع: $date';
-  }
-
-  @override
-  String khatmaPlannedFinish(String date) {
-    return 'حسب الخطة: $date';
-  }
-
-  @override
-  String get khatmaWeekTitle => 'آخر 7 أيام';
-
-  @override
-  String khatmaWeekDaySemantics(String date, String pages) {
-    return '$date: $pages صفحة';
-  }
-
-  @override
-  String khatmaProgressSemantics(String done, String percent) {
-    return 'أنجزت $done من 604 صفحة، $percent٪ من الختمة';
-  }
-
-  @override
-  String get khatmaReset => 'تصفير';
-
-  @override
-  String get khatmaResetTitle => 'تصفير الختمة؟';
-
-  @override
-  String get khatmaResetBody =>
-      'ستُمسح علامات الإتمام لكل الصفحات وسجل الأيام، ولا يمكن التراجع عن ذلك.';
-
-  @override
-  String get khatmaSourceNote =>
-      'الورد محسوب على ترقيم المصحف المدني (604 صفحات) المعتمد في قارئ المصحف داخل التطبيق.';
 
   @override
   String get galleryGroupByDay => 'تجميع حسب اليوم';
@@ -1518,9 +1353,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rafiqHomePhaseNight => 'ليلتك سكينة 🌙';
 
   @override
-  String get rafiqHomeNotifications => 'الإشعارات والأذان';
-
-  @override
   String get rafiqHomeEnableNotificationsSnack =>
       'فعّل الإشعارات من إعدادات الهاتف حتى يصلك الأذان في وقته';
 
@@ -1560,9 +1392,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rafiqHomeQuickAccess => 'وصول سريع';
-
-  @override
-  String get rafiqHomeJourney => 'رحلتك مع رفيق';
 
   @override
   String get rafiqHomeTileMushaf => 'المصحف';
@@ -1618,62 +1447,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rafiqHomeDirNW => 'شمال غرب';
 
   @override
-  String get rafiqHomeTileHisn => 'مختارات من حصن المسلم';
-
-  @override
-  String get rafiqHomeHisnValue => 'مختارات';
-
-  @override
-  String get rafiqHomeHisnSubtitle => 'أبواب يومية مختارة';
-
-  @override
   String get rafiqHomeTileCalendar => 'التقويم';
 
   @override
   String rafiqHomeHijriDate(int day, String month, int year) {
     return '$day $month $year هـ';
   }
-
-  @override
-  String get rafiqHomeTileMyVerses => 'آياتي';
-
-  @override
-  String get rafiqHomeMyVersesSubtitle => 'محفوظة ومظللة وملاحظاتك';
-
-  @override
-  String get rafiqHomeMyKhatma => 'ختمتي';
-
-  @override
-  String rafiqHomeKhatmaRead(int read, int total) {
-    return 'قرأت $read من $total صفحة';
-  }
-
-  @override
-  String get rafiqHomeKhatmaStart => 'ابدأ ختمتك اليوم';
-
-  @override
-  String get rafiqHomeVerseOfDay => 'آية اليوم';
-
-  @override
-  String get rafiqHomeShareVerse => 'مشاركة الآية';
-
-  @override
-  String rafiqHomeSurahChip(String name) {
-    return 'سورة $name';
-  }
-
-  @override
-  String rafiqHomeVerseChip(int verse) {
-    return 'آية $verse';
-  }
-
-  @override
-  String rafiqHomePageChip(int page) {
-    return 'صفحة $page';
-  }
-
-  @override
-  String get rafiqHomeAdhkarNotStartedYet => 'لم تبدأ بعد';
 
   @override
   String get galleryViewerShare => 'مشاركة';
@@ -2431,8 +2210,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifLocationDefault => 'القاهرة (افتراضي — لم يُحفظ موقع بعد)';
 
   @override
-  String get notifLocationTravelNote =>
-      'بعد السفر حدّث موقعك من شاشة مواقيت الصلاة حتى تتعدّل المواقيت والأذان على مكانك الجديد.';
+  String get notifLocationUpdateNote =>
+      'حدّث موقعك من بطاقة عدّاد الصلاة في رفيق حتى تتعدّل المواقيت والأذان على مكانك الجديد.';
 
   @override
   String get notifStatusRefresh => 'تحديث الحالة';
@@ -2713,203 +2492,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifResyncDone => 'تمت إعادة جدولة كل التنبيهات';
-
-  @override
-  String get verseCardSubtitle => 'احفظها أو ظلّلها أو صمّم بطاقتها وشاركها';
-
-  @override
-  String get verseCardColors => 'الألوان';
-
-  @override
-  String get verseCardLayout => 'التخطيط';
-
-  @override
-  String get verseCardLayoutCalm => 'هادئ';
-
-  @override
-  String get verseCardLayoutOrnate => 'مزخرف';
-
-  @override
-  String get verseCardLayoutArch => 'قوس';
-
-  @override
-  String get verseCardBackground => 'الخلفية';
-
-  @override
-  String get verseCardBgGradient => 'تدرّج';
-
-  @override
-  String get verseCardBgSolid => 'سادة';
-
-  @override
-  String get verseCardBgDots => 'نقاط';
-
-  @override
-  String get verseCardBgArches => 'أقواس';
-
-  @override
-  String get verseCardRatio => 'الأبعاد';
-
-  @override
-  String get verseCardRatioAuto => 'تلقائي';
-
-  @override
-  String get verseCardRatioSquare => 'مربع';
-
-  @override
-  String get verseCardRatioStory => 'قصة';
-
-  @override
-  String get verseCardFontSize => 'حجم الخط';
-
-  @override
-  String get verseCardFontDecrease => 'تصغير الخط';
-
-  @override
-  String get verseCardFontIncrease => 'تكبير الخط';
-
-  @override
-  String get verseCardFontReset => 'إعادة حجم الخط الافتراضي';
-
-  @override
-  String get verseCardAlign => 'محاذاة الآية';
-
-  @override
-  String get verseCardAlignCenter => 'وسط';
-
-  @override
-  String get verseCardAlignStart => 'يمين';
-
-  @override
-  String get verseCardAlignJustify => 'ضبط';
-
-  @override
-  String get verseCardShowRef => 'اسم السورة ورقم الآية';
-
-  @override
-  String get verseCardShowApp => 'الشعار واسم التطبيق';
-
-  @override
-  String get verseCardShowSource => 'سطر مصدر النص';
-
-  @override
-  String get verseCardSourceLine =>
-      'نص الآية عبر حزمة quran 1.3.3 — مصدرها الأصلي غير موثّق';
-
-  @override
-  String verseCardReference(String surah, String verse) {
-    return 'سورة $surah  •  آية $verse';
-  }
-
-  @override
-  String get verseCardBrand => 'تطبيق الثعلب';
-
-  @override
-  String get verseCardBrandShort => 'الثعلب';
-
-  @override
-  String get verseCardThemePaper => 'ورقي';
-
-  @override
-  String get verseCardThemeSand => 'رملي';
-
-  @override
-  String get verseCardThemeSky => 'سماوي';
-
-  @override
-  String get verseCardThemeBerry => 'توتي';
-
-  @override
-  String get verseCardThemeEmerald => 'زمردي';
-
-  @override
-  String get verseCardThemeNight => 'ليلي';
-
-  @override
-  String get verseCardThemeRose => 'وردي';
-
-  @override
-  String get verseCardThemeSea => 'بحري';
-
-  @override
-  String get verseCardThemeEmber => 'جمري';
-
-  @override
-  String get verseCardThemeIvorySage => 'عاجي مريمية';
-
-  @override
-  String get verseCardThemeWarmNight => 'ليلي دافئ';
-
-  @override
-  String get verseCardThemeQuietGold => 'ذهبي هادئ';
-
-  @override
-  String get verseCardSaveMark => 'حفظ';
-
-  @override
-  String get verseCardHighlight => 'تظليل';
-
-  @override
-  String get verseCardNote => 'ملاحظة';
-
-  @override
-  String verseCardNoteTitle(String verse) {
-    return 'ملاحظة على الآية $verse';
-  }
-
-  @override
-  String get verseCardNoteHint => 'اكتب ملاحظتك الشخصية…';
-
-  @override
-  String get verseCardCopy => 'نسخ الآية';
-
-  @override
-  String get verseCardCopied => 'تم النسخ';
-
-  @override
-  String get verseCardShareText => 'مشاركة نص';
-
-  @override
-  String get verseCardShareImage => 'مشاركة كصورة';
-
-  @override
-  String get verseCardSaveImage => 'حفظ كصورة';
-
-  @override
-  String get verseCardPreparing => 'جارٍ التجهيز…';
-
-  @override
-  String get verseCardSavedToGallery => 'حُفظت البطاقة في ألبوم Thalab بالمعرض';
-
-  @override
-  String get verseCardSaveFailed =>
-      'تعذّر حفظ الصورة في المعرض، جرّب المشاركة بدلاً من ذلك';
-
-  @override
-  String get verseCardCaptureFailed =>
-      'تعذّر تجهيز الصورة، جرّب مرة أخرى أو شارك كنص';
-
-  @override
-  String get verseCardShareImageFailed =>
-      'تعذّرت مشاركة الصورة، شاركها كنص بدلاً منها';
-
-  @override
-  String get verseCardMarkSaved => 'حُفظت الآية في آياتي';
-
-  @override
-  String get verseCardMarkRemoved => 'أُزيل الحفظ';
-
-  @override
-  String get verseCardHighlighted => 'ظُلّلت الآية';
-
-  @override
-  String get verseCardHighlightRemoved => 'أُزيل التظليل';
-
-  @override
-  String get verseCardNoteSaved => 'حُفظت الملاحظة في آياتي';
-
-  @override
-  String get verseCardNoteDeleted => 'حُذفت الملاحظة';
 
   @override
   String get musicStatsTitle => 'إحصاء الاستماع';
@@ -5500,9 +5082,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get quickMushaf => 'المصحف';
 
   @override
-  String get quickKhatma => 'ختمتي';
-
-  @override
   String get quickAdhkar => 'الأذكار';
 
   @override
@@ -5510,9 +5089,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quickQibla => 'القبلة';
-
-  @override
-  String get quickPrayerTimes => 'المواقيت';
 
   @override
   String get quickPhotos => 'الصور';
@@ -5843,10 +5419,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarSourceUnverified => 'لم يُوثق مصدره بعد';
 
   @override
-  String get adhkarHisnAttribution =>
-      'مختارات من «حصن المسلم من أذكار الكتاب والسنة» لسعيد بن علي بن وهف القحطاني — ليست الكتاب كاملًا';
-
-  @override
   String get commonWeekdayMon => 'الإثنين';
 
   @override
@@ -5988,9 +5560,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get commonAll => 'الكل';
 
   @override
-  String get hubDefaultBio => 'أسعى للإنجاز والالتزام يوماً بعد يوم';
-
-  @override
   String get hubDefaultFaculty => 'طالب ومجتهد في الثعلب';
 
   @override
@@ -6001,66 +5570,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hubDefaultHabitFocus => 'جلسة تركيز بومودورو';
-
-  @override
-  String get hubRankLegendFemale => 'أسطورة الثعلب الذهبية';
-
-  @override
-  String get hubRankLegendMale => 'أسطورة الثعلب الذهبي';
-
-  @override
-  String get hubRankAchieverFemale => 'ثعلبة الإنجاز المتألقة';
-
-  @override
-  String get hubRankAchieverMale => 'ثعلب الإنجاز المحترف';
-
-  @override
-  String get hubRankStriverFemale => 'مثابرة في طريق القمة';
-
-  @override
-  String get hubRankStriverMale => 'مثابر في طريق القمة';
-
-  @override
-  String get hubRankExplorerFemale => 'مستكشفة الثعلب';
-
-  @override
-  String get hubRankExplorerMale => 'مستكشف الثعلب';
-
-  @override
-  String get hubBadgeFirstStepTitle => 'البداية القوية';
-
-  @override
-  String get hubBadgeFirstStepDesc => 'أكمل أول جلسة تركيز أو عادة يومية';
-
-  @override
-  String get hubBadgeFocusMasterTitle => 'سيد التركيز';
-
-  @override
-  String get hubBadgeFocusMasterDesc => 'اجمع 120 دقيقة من التركيز العميق';
-
-  @override
-  String get hubBadgeQuranCompanionTitle => 'رفيق القرآن';
-
-  @override
-  String get hubBadgeQuranCompanionDesc => 'اقرأ 20 صفحة من الختمة المباركة';
-
-  @override
-  String get hubBadgeVaultKeeperTitle => 'حارس الأسرار';
-
-  @override
-  String get hubBadgeVaultKeeperDesc => 'احفظ 3 ملاحظات في الخزنة';
-
-  @override
-  String get hubBadgeStreakTitle => 'شعلة الالتزام';
-
-  @override
-  String get hubBadgeStreakDesc => 'حافظ على نشاطك لمدة 3 أيام متتالية';
-
-  @override
-  String get hubBadgeScholarTitle => 'طالب متفوق';
-
-  @override
-  String get hubBadgeScholarDesc => 'أضف موادك الدراسية وابدأ خطتك';
 
   @override
   String get hubTagPersonal => 'شخصي';
@@ -6287,21 +5796,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String moreHubStreakDays(int count) {
-    return '$count يوم';
-  }
-
-  @override
-  String moreHubLevel(int level) {
-    return 'مستوى $level';
-  }
-
-  @override
-  String moreHubXpToNext(int xp, int level) {
-    return 'متبقي $xp نقطة للمستوى $level';
-  }
-
-  @override
   String get moreHubMetricHabits => 'العادات';
 
   @override
@@ -6311,20 +5805,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreHubMetricStudy => 'الدراسة';
 
   @override
-  String get moreHubMetricKhatmah => 'الختمة';
-
-  @override
   String moreHubFocusMinutes(int done, int goal) {
     return '$done/$goalد';
   }
 
   @override
   String get moreHubWeekCommitment => 'التزامك آخر 7 أيام';
-
-  @override
-  String moreHubBadgesCount(int unlocked) {
-    return '$unlocked/6 أوسمة';
-  }
 
   @override
   String get moreHubSearchHint => 'ابحث عن أداة أو قسم...';
@@ -6356,50 +5842,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String moreHubModuleVaultLegacy(int count) {
     return '$count عنصر في النسخة القديمة';
   }
-
-  @override
-  String get globalSearchTitle => 'بحث شامل';
-
-  @override
-  String get globalSearchHint => 'ابحث عن أداة أو ذكر أو سورة…';
-
-  @override
-  String get globalSearchEmptyTitle => 'ابحث في كل الثعلب';
-
-  @override
-  String get globalSearchEmptySubtitle =>
-      'أدوات المزيد، أقسام الأذكار، وسور القرآن — من مكان واحد وبلا تشكيل.';
-
-  @override
-  String get globalSearchNoResultsTitle => 'لا نتائج';
-
-  @override
-  String get globalSearchNoResultsSubtitle =>
-      'جرّب كلمة أخرى أو جزءًا من الاسم.';
-
-  @override
-  String get globalSearchSurahsHeader => 'سور القرآن';
-
-  @override
-  String globalSearchSurahTitle(String name) {
-    return 'سورة $name';
-  }
-
-  @override
-  String globalSearchSurahSubtitle(int verses, int page) {
-    return '$verses آية • صفحة $page';
-  }
-
-  @override
-  String get globalSearchAdhkarHeader => 'الأذكار';
-
-  @override
-  String globalSearchAdhkarCount(int count) {
-    return '$count ذكرًا';
-  }
-
-  @override
-  String get globalSearchToolsHeader => 'الأدوات والوحدات';
 
   @override
   String get commonSemanticSeparator => '، ';
@@ -6467,32 +5909,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verseToolbarCopy => 'نسخ';
 
   @override
-  String get verseToolbarBookmark => 'علامة';
-
-  @override
-  String get verseToolbarImage => 'صورة';
-
-  @override
   String get verseToolbarShare => 'مشاركة';
 
   @override
-  String get verseToolbarMore => 'المزيد';
-
-  @override
-  String get verseToolbarListen => 'استماع';
-
-  @override
-  String get verseListenUnavailable =>
-      'التلاوة الصوتية للآية غير متاحة بعد في التطبيق، ولن ندّعي صوت قارئ غير موجود.';
-
-  @override
   String get verseCopiedToast => 'نُسخت الآية';
-
-  @override
-  String get verseBookmarkAdded => 'حُفظت الآية في آياتي';
-
-  @override
-  String get verseBookmarkRemoved => 'أُزيلت علامة الآية';
 
   @override
   String get vaultSetupFailed => 'تعذّر تجهيز الخزنة، حاول مرة أخرى';
@@ -7150,9 +6570,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafDownloadNow => 'تنزيل الآن';
 
   @override
-  String get mushafPageUnmarked => 'أُلغي إتمام هذه الصفحة';
-
-  @override
   String get mushafJumpQuickTitle => 'الانتقال السريع لصفحة';
 
   @override
@@ -7235,12 +6652,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String mushafPageOf(int page) {
     return 'صفحة ⁦$page / 604⁩';
   }
-
-  @override
-  String get mushafPageReadDone => 'تمت قراءة الصفحة ✓';
-
-  @override
-  String get mushafMarkPageComplete => 'إتمام الصفحة في الختمة';
 
   @override
   String get mushafPageImageError =>
@@ -7351,9 +6762,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafTitle => 'المصحف';
 
   @override
-  String get mushafKhatmaTitle => 'الختمة';
-
-  @override
   String get mushafDownloadComplete =>
       'تم تنزيل المصحف كاملًا (604 صفحة) وسيعمل الآن بدون إنترنت.';
 
@@ -7385,9 +6793,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafShortcutBookmarks => 'العلامات';
 
   @override
-  String get mushafShortcutMyVerses => 'آياتي';
-
-  @override
   String get mushafDownloadedShortcut => 'المصحف محمّل';
 
   @override
@@ -7398,13 +6803,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafOfflineShortcut => 'بدون نت';
 
   @override
-  String mushafContinueMeta(int page, int juz, int pages) {
-    return 'ص $page • الجزء $juz • ورد اليوم $pages ص';
-  }
-
-  @override
-  String mushafContinueMetaKhatma(int page, int juz, int pages) {
-    return 'الختمة • ص $page • الجزء $juz • ورد اليوم $pages ص';
+  String mushafContinueMeta(int page, int juz) {
+    return 'ص $page • الجزء $juz';
   }
 
   @override
@@ -7437,36 +6837,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafFavAdd => 'إضافة للمفضلة';
-
-  @override
-  String get myVersesTitle => 'آياتي';
-
-  @override
-  String get myVersesFilterSaved => 'محفوظة';
-
-  @override
-  String get myVersesFilterHighlighted => 'مظللة';
-
-  @override
-  String get myVersesFilterNotes => 'ملاحظات';
-
-  @override
-  String get myVersesEmptyTitle => 'لا آيات هنا بعد';
-
-  @override
-  String get myVersesEmptySubtitle =>
-      'اضغط أي آية في المصحف العثماني، أو اضغط مطوّلًا على صفحة المصوّر، ثم احفظها أو ظلّلها أو اكتب ملاحظتك.';
-
-  @override
-  String get myVersesRemoved => 'أُزيلت الآية من آياتي';
-
-  @override
-  String get myVersesRemoveTooltip => 'إزالة من آياتي';
-
-  @override
-  String myVersesSemantic(String name, int verse) {
-    return 'سورة $name آية $verse';
-  }
 
   @override
   String get hijriTitle => 'التقويم الهجري والمناسبات';
@@ -7916,11 +7286,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rafiqHomeTimelyMiddayBadge => 'ذكر مستمر';
-
-  @override
-  String rafiqHomeVerseShareText(String text, String name, int verse) {
-    return '﴿$text﴾\n— سورة $name • آية $verse';
-  }
 
   @override
   String get galleryCategoryPhotos => 'الصور';
@@ -8881,255 +8246,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get musicMoreOptions => 'خيارات إضافية';
 
   @override
-  String get moreToolHifzTitle => 'حفظي';
-
-  @override
-  String get moreToolHifzSubtitle =>
-      'حفظ مقاطع من المصحف بتسميع ذاتي وتكرار متباعد';
-
-  @override
-  String get rafiqHomeTileHifz => 'حفظي';
-
-  @override
-  String get rafiqHomeHifzDue => 'مراجعة اليوم';
-
-  @override
-  String get rafiqHomeHifzStart => 'ابدأ أول مقطع';
-
-  @override
-  String get hifzTitle => 'حفظي';
-
-  @override
-  String get hifzSubtitle =>
-      'سمّع على نفسك، وقيّم بصدق، والتكرار المتباعد يذكّرك في وقته.';
-
-  @override
-  String hifzDueToday(int count) {
-    return 'مستحق اليوم: $count';
-  }
-
-  @override
-  String hifzTotalPassages(int count) {
-    return 'المقاطع: $count';
-  }
-
-  @override
-  String hifzMastered(int count) {
-    return 'أتقنتها: $count';
-  }
-
-  @override
-  String get hifzEmptyTitle => 'لا مقاطع حفظ بعد';
-
-  @override
-  String get hifzEmptySubtitle =>
-      'أضف مقطعًا من سورة، أو اضغط آية في المصحف واختر «احفظ هذا المقطع».';
-
-  @override
-  String get hifzAdd => 'أضف مقطعًا';
-
-  @override
-  String get hifzSurah => 'السورة';
-
-  @override
-  String get hifzFromVerse => 'من آية';
-
-  @override
-  String get hifzToVerse => 'إلى آية';
-
-  @override
-  String hifzRangeError(int count) {
-    return 'النطاق غير صحيح؛ آيات هذه السورة $count.';
-  }
-
-  @override
-  String get hifzAlreadyAdded => 'هذا المقطع في خطتك أصلًا وتقدّمه محفوظ.';
-
-  @override
-  String get hifzAdded => 'أُضيف المقطع إلى خطتك.';
-
-  @override
-  String hifzPassageLabel(String name, int from, int to) {
-    return 'سورة $name، الآيات $from–$to';
-  }
-
-  @override
-  String get hifzDueNow => 'مستحق الآن';
-
-  @override
-  String hifzDueInDays(int days) {
-    return 'بعد $days يوم';
-  }
-
-  @override
-  String hifzBoxLabel(int box) {
-    return 'مستوى التثبيت $box من 5';
-  }
-
-  @override
-  String get hifzDelete => 'حذف المقطع';
-
-  @override
-  String get hifzDeleteConfirm => 'يُحذف هذا المقطع وتقدّمه من خطتك؟';
-
-  @override
-  String get hifzDeleted => 'حُذف المقطع.';
-
-  @override
-  String get hifzSessionTitle => 'تسميع ذاتي';
-
-  @override
-  String get hifzMaskFull => 'النص كاملًا';
-
-  @override
-  String get hifzMaskAlternate => 'كلمة وكلمة';
-
-  @override
-  String get hifzMaskFirst => 'أول كلمة';
-
-  @override
-  String get hifzMaskHidden => 'مخفي كله';
-
-  @override
-  String get hifzReveal => 'أظهر النص للمراجعة';
-
-  @override
-  String get hifzGradeAgain => 'أعد غدًا';
-
-  @override
-  String get hifzGradeGood => 'جيد';
-
-  @override
-  String get hifzGradeEasy => 'سهل';
-
-  @override
-  String hifzNextReview(int days) {
-    return 'المراجعة القادمة بعد $days يوم.';
-  }
-
-  @override
-  String get hifzRecordSelf => 'سمّع بصوتك في المسجل';
-
-  @override
-  String get hifzHonestyNote =>
-      'النص من مصحف التطبيق نفسه. لا تصحيح نطق هنا؛ التقييم تقييمك لنفسك.';
-
-  @override
-  String get hifzVerseAction => 'احفظ هذا المقطع';
-
-  @override
-  String get moreToolHijriPersonalTitle => 'تقويمي الهجري';
-
-  @override
-  String get moreToolHijriPersonalSubtitle =>
-      'مناسباتك الشخصية بالتاريخ الهجري تتكرر كل سنة';
-
-  @override
-  String get rafiqHomeTileHijriPersonal => 'مناسباتي الهجرية';
-
-  @override
-  String get rafiqHomeHijriPersonalNone => 'أضف أول مناسبة';
-
-  @override
-  String get hijriPersonalTitle => 'تقويمي الهجري الشخصي';
-
-  @override
-  String get hijriPersonalSubtitle =>
-      'مناسباتك بالتاريخ الهجري على تقويم أم القرى، تتكرر كل سنة.';
-
-  @override
-  String get hijriPersonalEmptyTitle => 'لا مناسبات شخصية بعد';
-
-  @override
-  String get hijriPersonalEmptySubtitle =>
-      'أضف ميلادًا أو زواجًا أو ذكرى بتاريخها الهجري، وستظهر هنا بعدّاد لأقرب وقوع.';
-
-  @override
-  String get hijriPersonalAdd => 'أضف مناسبة';
-
-  @override
-  String get hijriPersonalEdit => 'تعديل المناسبة';
-
-  @override
-  String get hijriPersonalName => 'اسم المناسبة';
-
-  @override
-  String get hijriPersonalNameHint => 'مثال: ميلاد أمي';
-
-  @override
-  String get hijriPersonalDay => 'اليوم';
-
-  @override
-  String get hijriPersonalMonth => 'الشهر';
-
-  @override
-  String get hijriPersonalOriginYear => 'سنة المناسبة الأصلية (اختياري)';
-
-  @override
-  String get hijriPersonalRemind => 'التذكير قبلها';
-
-  @override
-  String get hijriPersonalRemindSameDay => 'في يومها';
-
-  @override
-  String get hijriPersonalRemindOneDay => 'قبلها بيوم';
-
-  @override
-  String get hijriPersonalRemindWeek => 'قبلها بأسبوع';
-
-  @override
-  String get hijriPersonalInvalid => 'أدخل اسمًا ويومًا من 1 إلى 30.';
-
-  @override
-  String get hijriPersonalSaved => 'حُفظت المناسبة.';
-
-  @override
-  String get hijriPersonalDeleted => 'حُذفت المناسبة.';
-
-  @override
-  String get hijriPersonalDelete => 'حذف المناسبة';
-
-  @override
-  String get hijriPersonalDeleteConfirm =>
-      'تُحذف هذه المناسبة من تقويمك الشخصي؟';
-
-  @override
-  String get hijriPersonalToday => 'اليوم';
-
-  @override
-  String get hijriPersonalTomorrow => 'غدًا';
-
-  @override
-  String hijriPersonalInDays(int days) {
-    return 'بعد $days يوم';
-  }
-
-  @override
-  String hijriPersonalDateLabel(int day, String month, int year) {
-    return '$day $month $yearهـ';
-  }
-
-  @override
-  String hijriPersonalTurning(int years) {
-    return 'يكمل $years سنة هجرية';
-  }
-
-  @override
-  String get hijriPersonalClamped =>
-      'هذا الشهر 29 يومًا هذه السنة، فتقع في آخره.';
-
-  @override
-  String get hijriPersonalMoonNote =>
-      'التواريخ على تقويم أم القرى وقد تختلف يومًا عن رؤية الهلال في بلدك؛ تعديل فرق الهلال في شاشة التقويم يسري هنا أيضًا.';
-
-  @override
-  String get hijriPersonalSaveFromConverter => 'احفظ هذا التاريخ كمناسبة شخصية';
-
-  @override
-  String get hijriMonthNames =>
-      'محرم,صفر,ربيع الأول,ربيع الآخر,جمادى الأولى,جمادى الآخرة,رجب,شعبان,رمضان,شوال,ذو القعدة,ذو الحجة';
-
-  @override
   String get moreToolCollageTitle => 'لوحاتي';
 
   @override
@@ -9808,19 +8924,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get notifHijriPersonalTimingWeek => 'بعد أسبوع';
-
-  @override
-  String notifHijriPersonalTitle(String label) {
-    return 'مناسبتك: $label';
-  }
-
-  @override
-  String notifHijriPersonalBody(String name, String timing) {
-    return 'تذكير من تقويمك الهجري الشخصي يا $name — $timing.';
-  }
-
-  @override
   String get profileAvatarClassic => 'الثعلب القيادي';
 
   @override
@@ -9839,58 +8942,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSaved => 'تم حفظ ملفك الشخصي وتحديث الهوية ✓';
 
   @override
-  String profileShareCard(
-      String name,
-      String rank,
-      int level,
-      int xp,
-      int streak,
-      int focusMinutes,
-      int sessions,
-      int khatmah,
-      int khatmahPct,
-      int unlocked,
-      int total) {
-    return '🦊 بطاقة إنجازي في تطبيق الثعلب\n👤 الاسم: $name ($rank)\n⭐ المستوى: $level ($xp XP)\n🔥 سلسلة الالتزام: $streak يوم متتالي\n⏱️ إجمالي التركيز: $focusMinutes دقيقة ($sessions جلسة)\n📖 الختمة المباركة: $khatmah / 604 صفحة ($khatmahPct%)\n🏆 الأوسمة المفتوحة: $unlocked من $total\n';
-  }
-
-  @override
-  String get profileShareSubject => 'إنجازي في تطبيق الثعلب';
-
-  @override
   String get profileTitle => 'الملف الشخصي والهوية';
 
   @override
   String get profileEditTooltip => 'تعديل الملف';
 
   @override
-  String get profileShareCardTooltip => 'مشاركة بطاقة الإنجاز';
-
-  @override
   String get profileAddName => 'أضف اسمك';
-
-  @override
-  String profileStreakDays(int days) {
-    return '$days يوم';
-  }
-
-  @override
-  String profileLevelRank(int level, String rank) {
-    return 'المستوى $level • $rank';
-  }
-
-  @override
-  String get profileNoMotto => 'بدون شعار بعد';
-
-  @override
-  String profileXpPoints(int xp) {
-    return 'نقاط الخبرة: $xp XP';
-  }
-
-  @override
-  String profileXpToNext(int xp, int level) {
-    return 'متبقي $xp XP للمستوى $level';
-  }
 
   @override
   String get profileYourName => 'اسمك';
@@ -9902,81 +8960,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileNameHint => 'اتركه فارغًا لو لا تريد اسمًا';
 
   @override
-  String get profileShortcutIndicators => 'المؤشرات';
-
-  @override
-  String get profileShortcutBadges => 'الأوسمة';
-
-  @override
   String get profileShortcutCustomize => 'التخصيص';
 
   @override
-  String get profileShareCardAction => 'مشاركة البطاقة';
-
-  @override
-  String get profileLiveIndicators => 'مؤشرات الإنجاز الحية';
-
-  @override
-  String get profileKhatmahLabel => 'الختمة';
-
-  @override
-  String get profileHabitsLabel => 'العادات';
-
-  @override
-  String get profileFocusToday => 'تركيز اليوم';
-
-  @override
-  String profileFocusTodayValue(int done, int goal) {
-    return '$done/$goal د';
-  }
-
-  @override
-  String get profileFocusSessionsDone => 'جلسات التركيز المكتملة:';
-
-  @override
-  String profileSessionsCount(int count) {
-    return '$count جلسة';
-  }
-
-  @override
-  String get profileBadgesOpen => 'الأوسمة والشارات المفتوحة:';
-
-  @override
-  String profileBadgesCount(int unlocked, int total) {
-    return '$unlocked / $total وسام';
-  }
-
-  @override
-  String profileYourBadges(int unlocked, int total) {
-    return '🏆 أوسمتك ($unlocked/$total)';
-  }
-
-  @override
-  String profileBadgeSemantics(
-      String icon, String title, String desc, String state) {
-    return '$icon $title: $desc $state';
-  }
-
-  @override
-  String get profileBadgeUnlockedState => '(مفتوح ✓)';
-
-  @override
-  String get profileBadgeLockedState => '(مقفل 🔒)';
-
-  @override
-  String get profileBadgeUnlocked => 'مفتوح';
-
-  @override
-  String get profileBadgeLocked => 'مقفل';
-
-  @override
   String get profileChooseAvatar => 'اختر شخصية الثعلب المعبرة عنك';
-
-  @override
-  String get profileMottoAndGoal => 'الشعار والهدف اليومي';
-
-  @override
-  String get profileMottoLabel => 'شعارك التحفيزي';
 
   @override
   String get profileGender => 'الجنس';
@@ -10160,118 +9147,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get releaseNote110Vault => 'الخزنة الموحّدة برقم سري واحد وبصمة.';
-
-  @override
-  String get moreToolPrayerJournalTitle => 'سجلّ صلاتي';
-
-  @override
-  String get moreToolPrayerJournalSubtitle => 'سجّل صلواتك بهدوء وراجع أسبوعك';
-
-  @override
-  String get rafiqHomeTilePrayerJournal => 'سجلّ صلاتي';
-
-  @override
-  String get rafiqHomePrayerJournalToday => 'سجّلت اليوم';
-
-  @override
-  String get rafiqHomePrayerJournalStart => 'ابدأ التسجيل';
-
-  @override
-  String get prayerJournalTitle => 'سجلّ صلاتي';
-
-  @override
-  String get prayerJournalSubtitle => 'تسجيلك لنفسك فقط — بلا أحكام ولا نقاط';
-
-  @override
-  String get prayerJournalMarkOnTime => 'في وقتها';
-
-  @override
-  String get prayerJournalMarkLate => 'متأخرة';
-
-  @override
-  String get prayerJournalMarkMakeup => 'قضاء';
-
-  @override
-  String prayerJournalClearMark(String name) {
-    return 'امسح تسجيل $name';
-  }
-
-  @override
-  String prayerJournalMarkSemantics(String name, String mark) {
-    return 'سجّل $name: $mark';
-  }
-
-  @override
-  String get prayerJournalToday => 'اليوم';
-
-  @override
-  String get prayerJournalYesterday => 'أمس';
-
-  @override
-  String get prayerJournalPrevDay => 'اليوم السابق';
-
-  @override
-  String get prayerJournalNextDay => 'اليوم التالي';
-
-  @override
-  String prayerJournalDayCount(int count) {
-    return 'سجّلت $count من 5';
-  }
-
-  @override
-  String get prayerJournalWeekTitle => 'آخر 7 أيام';
-
-  @override
-  String prayerJournalWeekSummary(int marked, int possible, int days) {
-    return 'سجّلت $marked من $possible صلاة، وأيام مكتملة: $days';
-  }
-
-  @override
-  String prayerJournalStreak(int days) {
-    return 'سلسلة أيام مكتملة: $days';
-  }
-
-  @override
-  String get prayerJournalStreakNone => 'لا سلسلة بعد — يوم واحد مكتمل يبدأها';
-
-  @override
-  String get prayerJournalRemindTitle => 'تذكير لطيف بعد الأذان';
-
-  @override
-  String get prayerJournalRemindSub =>
-      'يُلغى تلقائيًا لصلاة سجّلتها، ولا يصلك إن أطفأته';
-
-  @override
-  String get prayerJournalRemindOff => 'مطفأ';
-
-  @override
-  String prayerJournalRemindMinutes(int minutes) {
-    return 'بعد $minutes دقيقة';
-  }
-
-  @override
-  String get prayerJournalBackupTitle => 'إدخال السجل في النسخة الاحتياطية';
-
-  @override
-  String get prayerJournalBackupSub =>
-      'مفعّل افتراضيًا. إن أطفأته بقي سجلك على هذا الجهاز فقط';
-
-  @override
-  String get prayerJournalHonestyNote =>
-      '«متأخرة» و«قضاء» وصفك لنفسك فقط؛ التطبيق لا يحكم على صلاتك ولا يقيّمها، ولا يشارك سجلك مع أحد.';
-
-  @override
-  String get prayerJournalOpenTooltip => 'سجلّ صلاتي';
-
-  @override
-  String notifPrayerJournalTitle(String name) {
-    return 'سجّلت $name؟';
-  }
-
-  @override
-  String notifPrayerJournalBody(String name) {
-    return '$name، ضغطة واحدة في سجلّ صلاتي تكفي — أو تجاهل هذا التذكير.';
-  }
 
   @override
   String get moreToolLongShelfTitle => 'رفّ الصوتيات الطويلة';
@@ -10466,290 +9341,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get moreToolTravelTitle => 'رفيق السفر';
-
-  @override
-  String get moreToolTravelSubtitle => 'مواقيت وقبلة محطات رحلتك قبل أن تسافر';
-
-  @override
-  String get rafiqHomeTileTravel => 'رفيق السفر';
-
-  @override
-  String get rafiqHomeTravelNone => 'خطط رحلة';
-
-  @override
-  String get travelTitle => 'رفيق السفر';
-
-  @override
-  String get travelSubtitle =>
-      'رحلات بمحطات: مواقيت وقبلة كل محطة وعدّاد لصلاتها القادمة';
-
-  @override
-  String get travelEmptyTitle => 'لا رحلات بعد';
-
-  @override
-  String get travelEmptySub =>
-      'أنشئ رحلة وأضف محطاتها من أماكنك المحفوظة أو مدن التطبيق، لترى مواقيتها قبل السفر.';
-
-  @override
-  String get travelNewTrip => 'رحلة جديدة';
-
-  @override
-  String get travelTripName => 'اسم الرحلة';
-
-  @override
-  String get travelTripNameHint => 'مثل: عمرة الشتاء';
-
-  @override
-  String get travelDeleteTrip => 'احذف الرحلة';
-
-  @override
-  String travelDeleteTripConfirm(String name) {
-    return 'ستُحذف رحلة «$name» بمحطاتها من هذا الجهاز.';
-  }
-
-  @override
-  String get travelAddStop => 'أضف محطة';
-
-  @override
-  String get travelPickStopTitle => 'اختر محطة';
-
-  @override
-  String get travelSavedPlaces => 'أماكنك المحفوظة';
-
-  @override
-  String get travelCities => 'مدن التطبيق';
-
-  @override
-  String get travelSearchCity => 'ابحث عن مدينة';
-
-  @override
-  String travelStopAdded(String name) {
-    return 'أُضيفت محطة $name';
-  }
-
-  @override
-  String get travelStopExists => 'هذه المحطة في الرحلة أصلًا';
-
-  @override
-  String get travelActiveStop => 'المحطة النشطة';
-
-  @override
-  String get travelMakeActive => 'اجعلها النشطة';
-
-  @override
-  String travelNextPrayer(String place, String name, String countdown) {
-    return 'الصلاة القادمة في $place: $name بعد $countdown';
-  }
-
-  @override
-  String travelQiblaBearing(int degrees) {
-    return 'قبلتها $degrees° من الشمال';
-  }
-
-  @override
-  String travelArrivalDay(String day) {
-    return 'يوم الوصول: $day';
-  }
-
-  @override
-  String get travelSetArrival => 'حدّد يوم الوصول';
-
-  @override
-  String get travelClearArrival => 'امسح يوم الوصول';
-
-  @override
-  String get travelMoveUp => 'حرّك المحطة لأعلى';
-
-  @override
-  String get travelMoveDown => 'حرّك المحطة لأسفل';
-
-  @override
-  String get travelRemoveStop => 'أزل المحطة';
-
-  @override
-  String get travelDayCard => 'بطاقة يوم السفر';
-
-  @override
-  String get travelDeviceTimeNote =>
-      'أوقات المحطات معروضة بتوقيت جهازك الحالي لا بتوقيت المحطة المحلي؛ العدّاد للصلاة القادمة صحيح دائمًا.';
-
-  @override
-  String get travelScholarsNote =>
-      'التطبيق يعرض المواقيت فقط ولا يفتي في القصر والجمع — لأحكام السفر اسأل أهل العلم.';
-
-  @override
-  String get travelNoStops => 'أضف أول محطة لترى مواقيتها وقبلتها';
-
-  @override
-  String get moreToolDuaJournalTitle => 'دفتر دعائي';
-
-  @override
-  String get moreToolDuaJournalSubtitle => 'أدعية تكتبها بنفسك، ووسم «استُجيب»';
-
-  @override
   String get moreToolMedicationsTitle => 'أدويتي';
 
   @override
   String get moreToolMedicationsSubtitle =>
       'مواعيد أدوية وقياسات وتذكير بالجرعات';
-
-  @override
-  String get rafiqHomeTileDuaJournal => 'دفتر دعائي';
-
-  @override
-  String get rafiqHomeDuaJournalOpen => 'دعاء بلا وسم استجابة';
-
-  @override
-  String get rafiqHomeDuaJournalStart => 'اكتب أول دعاء';
-
-  @override
-  String get duaTitle => 'دفتر دعائي';
-
-  @override
-  String get duaSubtitle =>
-      'أدعية تكتبها بنفسك — نصّك أنت، لا محتوى جاهز من التطبيق.';
-
-  @override
-  String get duaYours => 'دعاؤك';
-
-  @override
-  String get duaAdd => 'دعاء جديد';
-
-  @override
-  String get duaEdit => 'تعديل الدعاء';
-
-  @override
-  String get duaEmptyTitle => 'دفترك فارغ بعد';
-
-  @override
-  String get duaEmptySubtitle =>
-      'اكتب أول دعاء، واربطه بآية أو ذكر موثّق إن أحببت.';
-
-  @override
-  String get duaTextLabel => 'نص دعائك';
-
-  @override
-  String get duaTextHint => 'اكتبه كما في قلبك…';
-
-  @override
-  String get duaInvalid => 'اكتب نص الدعاء أولًا.';
-
-  @override
-  String get duaSaved => 'حُفظ الدعاء في دفترك ✓';
-
-  @override
-  String get duaDeleted => 'حُذف الدعاء';
-
-  @override
-  String get duaDelete => 'حذف الدعاء';
-
-  @override
-  String get duaDeleteConfirm => 'حذف هذا الدعاء نهائيًا من دفترك؟';
-
-  @override
-  String get duaAnswered => 'استُجيب';
-
-  @override
-  String get duaMarkAnswered => 'وسم «استُجيب»';
-
-  @override
-  String get duaUnmarkAnswered => 'إلغاء وسم الاستجابة';
-
-  @override
-  String duaAnsweredOn(String date) {
-    return 'استُجيب في $date';
-  }
-
-  @override
-  String duaCreatedOn(String date) {
-    return 'كتبته في $date';
-  }
-
-  @override
-  String duaLinkedVerse(String surah, int verse) {
-    return 'مرتبط بـ$surah، الآية $verse';
-  }
-
-  @override
-  String duaLinkedAdhkar(String reference, String source) {
-    return 'مرتبط بذكر: $reference — $source';
-  }
-
-  @override
-  String get duaFilterAll => 'الكل';
-
-  @override
-  String get duaFilterOpen => 'بلا وسم';
-
-  @override
-  String get duaFilterAnswered => 'استُجيب';
-
-  @override
-  String get duaFilterEmpty => 'لا أدعية في هذا القسم بعد.';
-
-  @override
-  String get duaLockTitle => 'قفل الدفتر ببصمة الجهاز';
-
-  @override
-  String get duaLockSubtitle =>
-      'يطلب بصمتك أو رمز جهازك قبل فتح الدفتر. بوابة فتح فقط، لا تشفير للنص المخزّن.';
-
-  @override
-  String get duaLockUnavailable =>
-      'جهازك بلا بصمة أو رمز قفل مفعّل، فلا يمكن تفعيل القفل.';
-
-  @override
-  String get duaLockedTitle => 'دفترك مقفل';
-
-  @override
-  String get duaLockedSubtitle => 'افتحه ببصمتك أو رمز جهازك.';
-
-  @override
-  String get duaUnlock => 'فتح الدفتر';
-
-  @override
-  String get duaUnlockFailed => 'لم يتم التحقق — جرّب مرة أخرى.';
-
-  @override
-  String get duaAuthReason => 'افتح دفتر دعائك';
-
-  @override
-  String get duaRemindTitle => 'تذكير لطيف يومي';
-
-  @override
-  String get duaRemindOff => 'مطفأ';
-
-  @override
-  String duaRemindAt(String time) {
-    return 'كل يوم في $time — نص الإشعار عام ولا يحمل أي دعاء.';
-  }
-
-  @override
-  String get duaRemindPick => 'اختر وقت التذكير';
-
-  @override
-  String get duaBackupTitle => 'إدخال الدفتر في النسخة المشفّرة';
-
-  @override
-  String get duaBackupSubtitle =>
-      'مستبعد افتراضيًا. إن فعّلته، يدخل فقط في نسخة مشفّرة بكلمة مرور تصدّرها بنفسك — لا في النسخة العادية أبدًا.';
-
-  @override
-  String get duaPrivacyNote =>
-      'أدعيتك على هذا الجهاز فقط: لا حساب ولا رفع ولا نسخ سحابي. القفل بوابة فتح لا تشفير، فمن يمسك جهازك مفتوحًا يقرأ ما فيه.';
-
-  @override
-  String get duaVerseAction => 'ادعُ بهذه الآية في دفتري';
-
-  @override
-  String get duaAdhkarAction => 'اربط دعاءً بهذا الذكر';
-
-  @override
-  String get notifDuaTitle => 'دفتر دعائك';
-
-  @override
-  String get notifDuaBody => 'لحظة هادئة مع أدعيتك 🌿';
 
   @override
   String get medTitle => 'أدويتي';
@@ -11433,24 +10029,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'اسحب مقبض أي بلاطة لترتيبها، ونقرها يفتح ركنها الأصلي. الأرقام من مصادرها مباشرة، والبلاطة بلا بيانات تقول ذلك.';
 
   @override
-  String get dashboardPrayerTitle => 'الصلاة القادمة';
-
-  @override
-  String dashboardPrayerValue(String name, String time) {
-    return '$name • $time';
-  }
-
-  @override
-  String get dashboardPrayerNoLocation =>
-      'لا موقع محفوظ بعد — افتح المواقيت وحدّد موقعك';
-
-  @override
-  String get dashboardWirdTitle => 'ورد اليوم';
-
-  @override
-  String get dashboardWirdEmpty => 'لا صفحات مسجلة اليوم بعد';
-
-  @override
   String get dashboardHabitsTitle => 'عاداتي اليوم';
 
   @override
@@ -11482,12 +10060,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboardMedicationEmpty => 'لا أدوية مجدولة';
-
-  @override
-  String get dashboardHifzTitle => 'حفظي';
-
-  @override
-  String get dashboardHifzEmpty => 'لا مقاطع حفظ بعد';
 
   @override
   String get dashboardSmartAlbumsTitle => 'ألبوماتي الذكية';
@@ -12027,12 +10599,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inboxOpenFailed => 'تعذّر فتح هذا الرابط.';
 
   @override
-  String get inboxSaveDua => 'حفظ كدعاء';
-
-  @override
-  String get inboxDuaSaved => 'حُفظ في دفتر دعائي.';
-
-  @override
   String get inboxArchive => 'أرشفة';
 
   @override
@@ -12290,93 +10856,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get contentOfflineBadge => 'أوفلاين';
-
-  @override
-  String get contentSourcesTitle => 'المصادر والحقوق';
-
-  @override
-  String get contentStreamingBadge => 'بثّ';
-
-  @override
-  String get gharibSerajSource =>
-      'السراج في بيان غريب القرآن — المصدر: QuranEnc.com — الإصدار 1.0.0. يُعرض حرفيًا ويعمل أوفلاين.';
-
-  @override
-  String get gharibSerajTitle => 'معاني الكلمات الغريبة';
-
-  @override
-  String get hadithNawawiTitle => 'الأربعون النووية';
-
-  @override
-  String get hadithOfDay => 'حديث اليوم';
-
-  @override
-  String get hadithQudsiTitle => 'الأربعون القدسية';
-
-  @override
-  String get hadithSearchHint => 'ابحث في الحديث بلا تشكيل';
-
-  @override
-  String get hadithSource =>
-      'النص العربي من مشروع hadith-api (Unlicense) والترقيم وفق مصدر البيانات. يعمل أوفلاين.';
-
-  @override
-  String get rafiqContentTitle => 'محتوى رفيق';
-
-  @override
-  String get rafiqTileHadith => 'الحديث';
-
-  @override
-  String get rafiqTileReciters => 'القرّاء';
-
-  @override
-  String get rafiqTileTafsir => 'التفسير';
-
-  @override
-  String get reciterDefault => 'القارئ الافتراضي للشريط العائم';
-
-  @override
-  String get reciterPlaySurah => 'تشغيل السورة آية آية';
-
-  @override
-  String get recitersSource =>
-      'التلاوة تُبثّ من Islamic Network (AlQuran Cloud) وتحتاج اتصالًا؛ لا تُدمج التسجيلات في التطبيق ولا تُعاد استضافتها. الحقوق لأصحابها.';
-
-  @override
-  String get tafsirMoyassarSource =>
-      'الناشر: مجمع الملك فهد لطباعة المصحف الشريف — المصدر: QuranEnc.com — الإصدار 1.0.0. يُعرض النص حرفيًا دون تعديل، ويعمل أوفلاين.';
-
-  @override
-  String get tafsirMoyassarTitle => 'التفسير الميسّر';
-
-  @override
-  String get tajweedSource =>
-      'بيانات cpfair/quran-tajweed برخصة CC BY 4.0، على النص الرقمي فقط لا المصوّر.';
-
-  @override
-  String get tajweedTitle => 'تلوين التجويد';
-
-  @override
-  String get tajweedToggle => 'تلوين التجويد في الوضع النصي';
-
-  @override
-  String get verseContentTitle => 'تفسير الآية ومعانيها';
-
-  @override
-  String get verseListenFailed =>
-      'تعذّر تشغيل التلاوة؛ تحقق من الاتصال وحاول مجددًا.';
-
-  @override
-  String get rafiqTileTafsirSub => 'الميسّر أوفلاين';
-
-  @override
-  String get rafiqTileRecitersSub => 'تلاوة بالبثّ';
-
-  @override
-  String get rafiqTileHadithSub => 'نووية وقدسية';
-
-  @override
   String get moreToolCalendarTitle => 'التقويم';
 
   @override
@@ -12385,4 +10864,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get musicLibraryTitle => 'مكتبة الموسيقى';
+
+  @override
+  String get moreToolRamadanTitle => 'رمضان';
+
+  @override
+  String get moreToolRamadanSubtitle => 'الإفطار والسحور والعدّاد';
+
+  @override
+  String get profileGoalTitle => 'هدفك اليومي';
 }

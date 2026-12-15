@@ -23,7 +23,6 @@ import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/ui_kit.dart';
 import '../../core/rafiq_notifications_service.dart';
-import 'hijri_personal_screen.dart';
 import 'ramadan_mode_screen.dart';
 
 /// مناسبة هجرية: المعرّف ثابت، والعنوان والوصف والفضل من ARB
@@ -314,65 +313,6 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         Icons.arrow_back_ios_new_rounded,
                         color: Colors.white70,
                         size: 16,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // «تقويمي الهجري الشخصي» مدمج داخل التقويم: المناسبات
-          // العامة في التبويبات تحت، والشخصية من هنا. مدخله في سجل
-          // المزيد رابط عميق للبحث/المفضلة فقط (parentId: calendar).
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-            child: Semantics(
-              button: true,
-              label:
-                  '${l10n.hijriPersonalTitle}${l10n.commonSemanticSeparator}${l10n.moreToolHijriPersonalSubtitle}',
-              child: InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const HijriPersonalScreen(),
-                  ),
-                ),
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: _cardBg,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: _borderColor),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.event_rounded,
-                          color: Color(0xFF5F6B52), size: 24),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l10n.hijriPersonalTitle,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w900, fontSize: 14)),
-                            const SizedBox(height: 2),
-                            Text(l10n.moreToolHijriPersonalSubtitle,
-                                style: TextStyle(
-                                    color: _textColor.withValues(alpha: 0.65),
-                                    fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                      Icon(
-                        Directionality.of(context) == TextDirection.rtl
-                            ? Icons.chevron_left_rounded
-                            : Icons.chevron_right_rounded,
-                        color: _textColor.withValues(alpha: 0.5),
-                        textDirection: TextDirection.ltr,
                       ),
                     ],
                   ),
@@ -1442,38 +1382,6 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       ],
                     ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                  ),
-                  onPressed: () {
-                    // التاريخ الهجري المعروض أيًّا كان اتجاه التحويل.
-                    final h = _convertFromGregorian
-                        ? HijriDates.gregorianToHijri(_converterGregorian)
-                        : (
-                            year: _converterHijriYear,
-                            month: _converterHijriMonth,
-                            day: _converterHijriDay,
-                          );
-                    if (h == null) return;
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => HijriPersonalScreen(
-                          initialMonth: h.month,
-                          initialDay: h.day,
-                          initialYear: h.year,
-                        ),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.event_rounded, size: 18),
-                  label: Text(l10n.hijriPersonalSaveFromConverter),
                 ),
               ),
               const SizedBox(height: 12),

@@ -26,7 +26,6 @@ part 'hub_service_backup.dart';
 /// - العادات تُصفَّر تلقائياً كل يوم مع حفظ سجل آخر الأيام.
 /// - عادات «القرآن» و«الأذكار» تكتمل تلقائياً عند قراءتها فعلاً من شاشات رفيق.
 /// - تركيز اليوم (مرتبط بهدف التركيز اليومي) + تتبّع الأدوات المفضلة والأخيرة.
-/// - نقاط الخبرة لا تُكرَّر بتبديل العادة (لا مزرعة نقاط).
 
 /// نتيجة استيراد نسخة احتياطية، بدقة تكفي لرسالة صادقة في الواجهة.
 /// في كل حالات الفشل لم يُكتب أي شيء: الفك والتحقق الكامل قبل الاستعادة.
@@ -47,7 +46,6 @@ enum BackupImportResult {
 }
 
 class ThalabHubService extends ChangeNotifier {
-
   /// غلاف حول notifyListeners عشان أجزاء الملف (extension) تقدر تبلّغ التغيير.
   void _notify() => notifyListeners();
   ThalabHubService._();
@@ -65,19 +63,13 @@ class ThalabHubService extends ChangeNotifier {
   String userName = '';
   UserGender userGender = UserGender.male;
   String userAvatarId = 'fox_classic';
-  // null = لم يُحفظ شيء بعد، فيظهر الافتراضي بلغة الواجهة؛
-  // والقيمة المحفوظة (حتى الفارغة) بيانات مستخدم لا تُترجم.
-  String? _userBio;
   String? _userFaculty;
-  String get userBio => _userBio ?? _l10n.hubDefaultBio;
-  set userBio(String value) => _userBio = value;
   String get userFaculty => _userFaculty ?? _l10n.hubDefaultFaculty;
   set userFaculty(String value) => _userFaculty = value;
   int dailyFocusGoalMinutes = 60;
   int dailyHabitsGoal = 3;
 
   // --- الإحصائيات والالتزام ---
-  int khatmahRead = 0;
   int pomodoroCount = 0;
   int totalFocusMinutes = 0;
   int focusTodayMinutes = 0;
@@ -87,9 +79,7 @@ class ThalabHubService extends ChangeNotifier {
   /// لقطة الإعدادات (بيانات إنجاز، لا أسرار). انظر focus_stats.dart.
   Map<String, FocusDay> focusHistory = {};
   int sadaqahDuaCount = 0;
-  int streakDays = 1;
   int lifetimeHabitsDone = 0;
-  String lastActiveDate = '';
 
   // --- البيانات الموحدة ---
   List<Map<String, dynamic>> habits = [];
@@ -99,7 +89,7 @@ class ThalabHubService extends ChangeNotifier {
   List<Map<String, dynamic>> notes = [];
   List<Map<String, dynamic>> timeCapsules = [];
 
-  /// عدد الملاحظات والكبسولات (رقم فقط، لا محتوى) يُحفظ لتبقى الأوسمة والعدّادات صحيحة والخزنة مقفولة.
+  /// عدد الملاحظات والكبسولات (رقم فقط، لا محتوى) يُحفظ لتبقى العدّادات صحيحة والخزنة مقفولة.
   int vaultNoteCount = 0;
   int vaultCapsuleCount = 0;
 
@@ -232,85 +222,6 @@ class ThalabHubService extends ChangeNotifier {
 
   /// شاشة الأذكار تحفظ تاريخها بصيغة غير مرتّبة؛ نقبل الصيغتين.
 
-  // --- نظام المستويات والألقاب (Gamification & XP) ---
-  int get totalXp {
-    return (totalFocusMinutes * 2) +
-        (khatmahRead * 5) +
-        (lifetimeHabitsDone * 20) +
-        (streakDays * 15) +
-        (pomodoroCount * 10);
-  }
-
-  int get userLevel => (totalXp ~/ 250) + 1;
-
-  double get levelProgress => (totalXp % 250) / 250.0;
-
-  int get xpToNextLevel => 250 - (totalXp % 250);
-
-  String get userRankTitle {
-    final lvl = userLevel;
-    final isFemale = userGender.isFemale;
-    if (lvl >= 10) {
-      return isFemale ? _l10n.hubRankLegendFemale : _l10n.hubRankLegendMale;
-    }
-    if (lvl >= 6) {
-      return isFemale ? _l10n.hubRankAchieverFemale : _l10n.hubRankAchieverMale;
-    }
-    if (lvl >= 3) {
-      return isFemale ? _l10n.hubRankStriverFemale : _l10n.hubRankStriverMale;
-    }
-    return isFemale ? _l10n.hubRankExplorerFemale : _l10n.hubRankExplorerMale;
-  }
-
-  // --- الأوسمة والشارات المفتوحة ---
-  List<Map<String, dynamic>> get badgesList => [
-        {
-          'id': 'first_step',
-          'title': _l10n.hubBadgeFirstStepTitle,
-          'desc': _l10n.hubBadgeFirstStepDesc,
-          'icon': '🚀',
-          'unlocked': pomodoroCount >= 1 || lifetimeHabitsDone >= 1,
-        },
-        {
-          'id': 'focus_master',
-          'title': _l10n.hubBadgeFocusMasterTitle,
-          'desc': _l10n.hubBadgeFocusMasterDesc,
-          'icon': '🧠',
-          'unlocked': totalFocusMinutes >= 120,
-        },
-        {
-          'id': 'quran_companion',
-          'title': _l10n.hubBadgeQuranCompanionTitle,
-          'desc': _l10n.hubBadgeQuranCompanionDesc,
-          'icon': '📖',
-          'unlocked': khatmahRead >= 20,
-        },
-        {
-          'id': 'vault_keeper',
-          'title': _l10n.hubBadgeVaultKeeperTitle,
-          'desc': _l10n.hubBadgeVaultKeeperDesc,
-          'icon': '🔐',
-          'unlocked': vaultNoteCount >= 3,
-        },
-        {
-          'id': 'streak_3',
-          'title': _l10n.hubBadgeStreakTitle,
-          'desc': _l10n.hubBadgeStreakDesc,
-          'icon': '🔥',
-          'unlocked': streakDays >= 3,
-        },
-        {
-          'id': 'scholar',
-          'title': _l10n.hubBadgeScholarTitle,
-          'desc': _l10n.hubBadgeScholarDesc,
-          'icon': '🎓',
-          'unlocked': subjects.isNotEmpty,
-        },
-      ];
-
-  int get unlockedBadgesCount =>
-      badgesList.where((b) => b['unlocked'] == true).length;
-
   /// إحصائيات سريعة للوحة القيادة
   int get completedHabitsCount => habits.where((h) => h['done'] == true).length;
   double get habitsProgress =>
@@ -401,7 +312,7 @@ class ThalabHubService extends ChangeNotifier {
 
   // --- الأدوات المفضلة والأخيرة ---
   // القواعد النقية في ToolOrganization؛ هنا التخزين والإشعار فقط.
-  // قبل أي كتابة ننتظر التحميل: الفتح من البحث الشامل في رفيق قد
+  // قبل أي كتابة ننتظر التحميل: الفتح المباشر لشاشة قد
   // يسبق أول init، والكتابة فوق قوائم فارغة في الذاكرة كانت ستمسح
   // مفضلة/أخيرة محفوظة على الجهاز.
 
@@ -410,7 +321,7 @@ class ThalabHubService extends ChangeNotifier {
   /// تصدير نسخة احتياطية كاملة بصيغة JSON.
   ///
   /// [includeSensitiveOptIn] للمسار المشفّر فقط: الحمولة الحساسة
-  /// الاختيارية (دفتر دعائي/أدويتي بموافقة صريحة) لا تخرج في
+  /// الاختيارية (أدويتي/مصروفاتي بموافقة صريحة) لا تخرج في
   /// نسخة عادية أبدًا — انظر backup_prefs.
 
   /// تصدير نفس النسخة العادية مشفّرة بكلمة مرور المستخدم.
@@ -418,7 +329,7 @@ class ThalabHubService extends ChangeNotifier {
   /// التشفير يلفّ ناتج [exportBackupJson] نفسه، فاستبعاد الخزنة
   /// والأسرار (backup_prefs.dart) يسري على النسخة المشفّرة حرفيًا،
   /// ولا يوجد مسار تصدير موازٍ قد يتسرب منه سر. الاستثناء الوحيد
-  /// المقصود: الحمولة الحساسة الاختيارية (دفتر دعائي/أدويتي) تدخل
+  /// المقصود: الحمولة الحساسة الاختيارية (أدويتي/مصروفاتي) تدخل
   /// هنا فقط إن وافق صاحبها صراحةً في شاشتها. كلمة المرور لا
   /// تُخزَّن ولا تُسجَّل؛ نسيانها يعني النسخة غير قابلة للاستعادة.
 
@@ -459,7 +370,7 @@ class ThalabHubService extends ChangeNotifier {
     }
     final quran = d['quran'];
     if (quran is Map) {
-      for (final k in const ['completedPages', 'bookmarks', 'favSurahs']) {
+      for (final k in const ['bookmarks', 'favSurahs']) {
         if (quran[k] != null && quran[k] is! List) return false;
       }
     }
@@ -468,4 +379,3 @@ class ThalabHubService extends ChangeNotifier {
     return true;
   }
 }
-

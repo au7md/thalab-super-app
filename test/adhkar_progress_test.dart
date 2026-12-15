@@ -7,14 +7,11 @@ import 'package:thalab_app/features/rafiq/adhkar_hub_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 void main() {
-  test('مركز الأذكار يشمل مختارات الحصن وكل الأقسام', () {
+  test('مركز الأذكار بأقسامه فقط بلا مختارات حصن', () {
     final cats = adhkarCategories();
     expect(cats.map((c) => c.key),
-        containsAll(['sabah', 'masaa', 'hisn', 'ruqyah', 'asma']));
-    final hisn = cats.firstWhere((c) => c.key == 'hisn');
-    expect(hisn.titleFor(lookupAppLocalizations(const Locale('ar'))),
-        contains('مختارات'));
-    expect(hisn.items.length, greaterThan(0));
+        ['sabah', 'masaa', 'istiqaz', 'nawm', 'salah', 'asma', 'ruqyah']);
+    expect(AdhkarProgress.categoryKeys, isNot(contains('hisn')));
   });
 
   test('حفظ القارئ يحتسب في المفتاح الموحّد دون إنقاص القديم', () async {

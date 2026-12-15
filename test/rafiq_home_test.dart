@@ -1,6 +1,5 @@
-// تبويب رفيق الرئيسي: تنظيم الأقسام واختصارات الأركان ووصول وتوطين.
-// البلاطات تعرض حالة حقيقية، و«آياتي» اختصار من الرئيسية بعدّاد العلامات،
-// وبلاطة الحصن لا تدّعي اكتمال الكتاب (هي مختارات).
+// تبويب رفيق الرئيسي: عدّاد الصلاة + ستة أبواب فقط (مصحف، أذكار،
+// سبحة، قبلة، تقويم، رمضان) — لا بطاقات ولا أبواب أخرى.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -40,36 +39,44 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'perm_flow_done_v2': true,
-      'khatmah_pages_read': 120,
-      'quran_verse_marks_json':
-          '[{"s":2,"v":255,"b":true,"t":1},{"s":1,"v":1,"h":true,"t":2}]',
+      'quran_last_page': 120,
     });
   });
 
-  testWidgets('الرئيسية منظمة: وصول سريع وكل الأركان باختصارات', (t) async {
+  testWidgets('الرئيسية: عدّاد الصلاة والستة فقط', (t) async {
     final semantics = t.ensureSemantics();
     await _pump(t);
     expect(t.takeException(), isNull);
     expect(find.text('وصول سريع'), findsOneWidget);
-    expect(find.text('المصحف'), findsOneWidget);
-    expect(find.text('الأذكار'), findsOneWidget);
-    expect(find.text('السبحة'), findsOneWidget);
-    expect(find.text('القبلة'), findsOneWidget);
-    expect(find.text('التقويم'), findsOneWidget);
-    // اختصار «آياتي» بعدّاد العلامات الفعلي (علامتان في التخزين).
-    expect(find.text('آياتي'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'آياتي، 2،')), findsOneWidget);
-    // تسميات وصول صريحة لأزرار الأيقونات والبطاقات.
-    expect(find.bySemanticsLabel('الإشعارات والأذان'), findsOneWidget);
+    for (final title in [
+      'المصحف',
+      'الأذكار',
+      'السبحة',
+      'القبلة',
+      'التقويم',
+      'وضع رمضان',
+    ]) {
+      expect(find.text(title), findsOneWidget, reason: title);
+    }
+    // لا أبواب/بطاقات محذوفة على الرئيسية.
+    for (final gone in [
+      'آياتي',
+      'حفظي',
+      'سجلّ صلاتي',
+      'رفيق السفر',
+      'التفسير',
+      'القرّاء',
+      'الحديث',
+      'مختارات من حصن المسلم',
+      'آية اليوم',
+      'ختمتي',
+      'رحلتك مع رفيق',
+    ]) {
+      expect(find.text(gone), findsNothing, reason: gone);
+    }
     expect(find.bySemanticsLabel(RegExp(r'الصلاة القادمة:')), findsOneWidget);
+    expect(find.bySemanticsLabel('الإشعارات والأذان'), findsNothing);
     semantics.dispose();
-    await unmountScreen(t);
-  });
-
-  testWidgets('بلاطة الحصن صادقة: مختارات لا «كامل»', (t) async {
-    await _pump(t);
-    expect(find.text('مختارات من حصن المسلم'), findsOneWidget);
-    expect(find.text('كامل'), findsNothing);
     await unmountScreen(t);
   });
 
@@ -78,8 +85,8 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('Quick access'), findsOneWidget);
     expect(find.text('Mushaf'), findsOneWidget);
-    expect(find.text('My verses'), findsOneWidget);
-    expect(find.text('Selections from Hisn al-Muslim'), findsOneWidget);
+    expect(find.text('Ramadan mode'), findsOneWidget);
+    expect(find.text('My verses'), findsNothing);
     await unmountScreen(t);
   });
 }

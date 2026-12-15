@@ -9,9 +9,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:adhan/adhan.dart';
-import 'package:quran/quran.dart' as quran;
 import 'package:google_fonts/google_fonts.dart';
-import 'package:share_plus/share_plus.dart';
 import 'core/error_log.dart';
 import 'core/locale_controller.dart';
 import 'core/locale_format.dart';
@@ -33,24 +31,12 @@ import 'features/onboarding/onboarding_screen.dart';
 import 'features/onboarding/onboarding_state.dart';
 import 'features/rafiq/tasbih_screen.dart';
 import 'features/rafiq/prayer_times_screen.dart';
-import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/quran_screen.dart';
-import 'features/rafiq/content/rafiq_content_screen.dart';
 import 'features/rafiq/qibla_screen.dart';
 import 'features/rafiq/hijri_events_screen.dart';
 import 'features/rafiq/prayer_times_ui.dart';
 import 'features/rafiq/ramadan_mode_screen.dart';
 import 'features/rafiq/adhkar_hub_screen.dart';
-import 'features/rafiq/verse_library.dart';
-import 'features/rafiq/verse_library_screen.dart';
-import 'features/rafiq/hifz.dart';
-import 'features/rafiq/hifz_screen.dart';
-import 'core/hijri_personal.dart';
-import 'core/prayer_journal.dart';
-import 'features/rafiq/prayer_journal_screen.dart';
-import 'features/rafiq/travel_companion.dart';
-import 'features/rafiq/travel_companion_screen.dart';
-import 'features/search/global_search_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/more/inbox/share_inbox_intake.dart';
 import 'features/more/inbox/share_inbox_screen.dart';
@@ -228,11 +214,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     });
   }
 
-  Future<void> _openScreen(Widget screen, {bool? khatmah}) async {
-    if (khatmah != null) {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('quran_is_khatmah_entry', khatmah);
-    }
+  Future<void> _openScreen(Widget screen) async {
     if (!mounted) return;
     await Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
   }
@@ -240,17 +222,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
   List<NavQuickAction> _quickActionsFor(AppLocalizations l10n, int tab) {
     switch (tab) {
       case 0:
+        // رفيق ستة أبواب فقط: مصحف، أذكار، سبحة، قبلة، تقويم، رمضان.
         return [
-          NavQuickAction(
-              l10n.quickMushaf,
-              Icons.menu_book_rounded,
-              const Color(0xFF5F6B52),
-              () => _openScreen(const QuranScreen(), khatmah: false)),
-          NavQuickAction(
-              l10n.quickKhatma,
-              Icons.auto_stories_rounded,
-              const Color(0xFF78836A),
-              () => _openScreen(const QuranScreen(), khatmah: true)),
+          NavQuickAction(l10n.quickMushaf, Icons.menu_book_rounded,
+              const Color(0xFF5F6B52), () => _openScreen(const QuranScreen())),
           NavQuickAction(
               l10n.quickAdhkar,
               Icons.wb_sunny_rounded,
@@ -261,10 +236,15 @@ class _MainShellScreenState extends State<MainShellScreen> {
           NavQuickAction(l10n.quickQibla, Icons.explore_rounded,
               const Color(0xFFC65B3C), () => _openScreen(const QiblaScreen())),
           NavQuickAction(
-              l10n.quickPrayerTimes,
-              Icons.access_time_filled_rounded,
-              const Color(0xFF8A5A12),
-              () => _openScreen(const PrayerTimesScreen())),
+              l10n.rafiqHomeTileCalendar,
+              Icons.calendar_month_rounded,
+              const Color(0xFF78836A),
+              () => _openScreen(const HijriEventsScreen())),
+          NavQuickAction(
+              l10n.ramadanTitle,
+              Icons.nightlight_round,
+              const Color(0xFFB83A18),
+              () => _openScreen(const RamadanModeScreen())),
         ];
       case 1:
         return [
@@ -459,36 +439,4 @@ class _MainShellScreenState extends State<MainShellScreen> {
       ),
     );
   }
-}
-
-({int surah, int verse, String text, int page}) _verseOfTheDay(DateTime now) {
-  final dayOfYear = (DateTime(now.year, now.month, now.day)
-              .difference(DateTime(now.year, 1, 1))
-              .inHours /
-          24)
-      .round();
-  var total = 0;
-  for (var s = 1; s <= 114; s++) {
-    total += quran.getVerseCount(s);
-  }
-  var target = (dayOfYear * 7 + now.year) % total;
-  for (var s = 1; s <= 114; s++) {
-    final count = quran.getVerseCount(s);
-    if (target < count) {
-      final v = target + 1;
-      return (
-        surah: s,
-        verse: v,
-        text: quran.getVerse(s, v, verseEndSymbol: false),
-        page: quran.getPageNumber(s, v),
-      );
-    }
-    target -= count;
-  }
-  return (
-    surah: 1,
-    verse: 1,
-    text: quran.getVerse(1, 1, verseEndSymbol: false),
-    page: 1
-  );
 }

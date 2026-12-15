@@ -15,12 +15,7 @@ import '../media/photo_stories_screen.dart';
 import '../music/practice_transcript_screens.dart';
 import '../music/ringtone_maker_screen.dart';
 import '../music/music_studio_screen.dart';
-import '../rafiq/dua_journal_screen.dart';
-import '../rafiq/hifz_screen.dart';
 import '../rafiq/hijri_events_screen.dart';
-import '../rafiq/hijri_personal_screen.dart';
-import '../rafiq/prayer_journal_screen.dart';
-import '../rafiq/travel_companion_screen.dart';
 import 'dashboard_screen.dart';
 import 'expenses_screen.dart';
 import 'inbox/share_inbox_screen.dart';
@@ -67,7 +62,7 @@ class MoreTool {
   /// «المزيد» ولا في شرائح التصنيفات، ومدخله اليومي داخل مضيفه
   /// (المعرض/الأذكار/التقويم/استوديو الصوت/مكتبة الموسيقى/المشاركة/
   /// الإعدادات/رئيسية المزيد). يبقى في السجل بمعرّفه نفسه حتى يعمل
-  /// البحث الشامل والمفضلة والأخيرة كرابط عميق لشاشته مباشرة — دمج
+  /// بحث المزيد والمفضلة والأخيرة كرابط عميق لشاشته مباشرة — دمج
   /// تنقّل فقط، بلا حذف شاشة ولا بيانات ولا تغيير مسار.
   final String? parentId;
   final List<String> keywords;
@@ -128,15 +123,11 @@ class MoreTool {
         'qibla' => l10n.moreToolQiblaTitle,
         'quran' => l10n.moreToolQuranTitle,
         'smart_albums' => l10n.moreToolSmartAlbumsTitle,
-        'hifz' => l10n.moreToolHifzTitle,
         'calendar' => l10n.moreToolCalendarTitle,
-        'hijri_personal' => l10n.moreToolHijriPersonalTitle,
+        'ramadan' => l10n.moreToolRamadanTitle,
         'collage' => l10n.moreToolCollageTitle,
-        'prayer_journal' => l10n.moreToolPrayerJournalTitle,
         'long_shelf' => l10n.moreToolLongShelfTitle,
         'compare_cull' => l10n.moreToolCompareCullTitle,
-        'travel' => l10n.moreToolTravelTitle,
-        'dua_journal' => l10n.moreToolDuaJournalTitle,
         'medications' => l10n.moreToolMedicationsTitle,
         'photo_stories' => l10n.moreToolPhotoStoriesTitle,
         'ringtone_maker' => l10n.moreToolRingtoneMakerTitle,
@@ -182,15 +173,11 @@ class MoreTool {
         'qibla' => l10n.moreToolQiblaSubtitle,
         'quran' => l10n.moreToolQuranSubtitle,
         'smart_albums' => l10n.moreToolSmartAlbumsSubtitle,
-        'hifz' => l10n.moreToolHifzSubtitle,
         'calendar' => l10n.moreToolCalendarSubtitle,
-        'hijri_personal' => l10n.moreToolHijriPersonalSubtitle,
+        'ramadan' => l10n.moreToolRamadanSubtitle,
         'collage' => l10n.moreToolCollageSubtitle,
-        'prayer_journal' => l10n.moreToolPrayerJournalSubtitle,
         'long_shelf' => l10n.moreToolLongShelfSubtitle,
         'compare_cull' => l10n.moreToolCompareCullSubtitle,
-        'travel' => l10n.moreToolTravelSubtitle,
-        'dua_journal' => l10n.moreToolDuaJournalSubtitle,
         'medications' => l10n.moreToolMedicationsSubtitle,
         'photo_stories' => l10n.moreToolPhotoStoriesSubtitle,
         'ringtone_maker' => l10n.moreToolRingtoneMakerSubtitle,
@@ -634,14 +621,11 @@ class MoreRegistry {
         'صباح',
         'مساء',
         'دعاء',
-        'حصن',
         'مفضلة',
         'adhkar',
         'morning',
         'evening',
         'dua',
-        'دفتر دعائي',
-        'dua journal',
       ],
       open: (c) => AppRoutes.push(c, AppRoute.adhkar),
     ),
@@ -684,12 +668,8 @@ class MoreRegistry {
       keywords: const [
         'قرآن',
         'مصحف',
-        'ختمة',
-        'ورد',
         'quran',
         'mushaf',
-        'khatmah',
-        'wird',
       ],
       open: (c) => AppRoutes.push(c, AppRoute.quran),
     ),
@@ -716,25 +696,7 @@ class MoreRegistry {
       ],
       open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 10)),
     ),
-    MoreTool(
-      id: 'hifz',
-      icon: Icons.record_voice_over_rounded,
-      color: MoreSunny.sageDeep,
-      category: MoreCategory.faith,
-      keywords: const [
-        'حفظ',
-        'حفظي',
-        'تسميع',
-        'مراجعة',
-        'hifz',
-        'memorize',
-        'memorization',
-        'recitation',
-        'spaced',
-      ],
-      open: (c) => _push(c, const HifzScreen()),
-    ),
-    // «التقويم»: المناسبات الهجرية وتقويمي الشخصي مدخل واحد؛
+    // «التقويم»: المناسبات الهجرية العامة والشهر الهجري؛
     // الشخصي داخل شاشة التقويم، ومدخله في السجل رابط عميق (parentId).
     MoreTool(
       id: 'calendar',
@@ -745,34 +707,28 @@ class MoreRegistry {
         'تقويم',
         'مناسبات',
         'هجري',
-        'تقويمي',
-        'شخصي',
         'calendar',
         'occasions',
         'hijri',
-        'personal calendar',
       ],
       open: (c) => _push(c, const HijriEventsScreen(initialTab: 0)),
     ),
     MoreTool(
-      id: 'hijri_personal',
-      icon: Icons.event_rounded,
-      color: MoreSunny.sageDeep,
+      id: 'ramadan',
+      icon: Icons.nightlight_round,
+      color: MoreSunny.emberDeep,
       category: MoreCategory.faith,
-      parentId: 'calendar',
       keywords: const [
-        'تقويم',
-        'هجري',
-        'مناسبة',
-        'ميلاد',
-        'ذكرى',
-        'hijri',
-        'calendar',
-        'occasion',
-        'birthday',
-        'anniversary',
+        'رمضان',
+        'صيام',
+        'إفطار',
+        'سحور',
+        'ramadan',
+        'fasting',
+        'iftar',
+        'suhoor',
       ],
-      open: (c) => _push(c, const HijriPersonalScreen()),
+      open: (c) => AppRoutes.push(c, AppRoute.ramadanMode),
     ),
     MoreTool(
       id: 'collage',
@@ -790,23 +746,6 @@ class MoreRegistry {
       ],
       // اللوحة تبدأ من تحديد المعرض؛ المدخل يفتح الصور مباشرة.
       open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 1)),
-    ),
-    MoreTool(
-      id: 'prayer_journal',
-      icon: Icons.fact_check_rounded,
-      color: MoreSunny.sageDeep,
-      category: MoreCategory.faith,
-      keywords: const [
-        'سجل صلاتي',
-        'صلاة',
-        'قضاء',
-        'تسجيل الصلاة',
-        'prayer journal',
-        'prayer log',
-        'prayer tracker',
-        'makeup prayer',
-      ],
-      open: (c) => _push(c, const PrayerJournalScreen()),
     ),
     MoreTool(
       id: 'long_shelf',
@@ -850,44 +789,6 @@ class MoreRegistry {
       ],
       // المقارنة تبدأ من تحديد المعرض؛ المدخل يفتح الصور مباشرة.
       open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 1)),
-    ),
-    MoreTool(
-      id: 'travel',
-      icon: Icons.flight_rounded,
-      color: MoreSunny.goldDeep,
-      category: MoreCategory.faith,
-      keywords: const [
-        'سفر',
-        'رحلة',
-        'رفيق السفر',
-        'مواقيت السفر',
-        'محطات',
-        'travel',
-        'trip',
-        'journey',
-        'travel prayer times',
-      ],
-      open: (c) => _push(c, const TravelCompanionScreen()),
-    ),
-    // «دفتر دعائي» (R5): ركن رفيق يدخل السجل فيصل للبحث الشامل
-    // والمفضلة/الأخيرة كأركان رفيق أعلاه.
-    MoreTool(
-      id: 'dua_journal',
-      icon: Icons.menu_book_rounded,
-      color: MoreSunny.sageDeep,
-      category: MoreCategory.faith,
-      parentId: 'adhkar',
-      keywords: const [
-        'دعاء',
-        'دفتر دعائي',
-        'أدعية',
-        'استجيب',
-        'dua',
-        'dua journal',
-        'supplication',
-        'answered dua',
-      ],
-      open: (c) => _push(c, const DuaJournalScreen()),
     ),
     // «أدويتي» (Mo4): تذكير فقط بلا أي نصيحة طبية.
     MoreTool(
@@ -994,7 +895,7 @@ class MoreRegistry {
       open: (c) => _push(c, const TranscriptDeskScreen()),
     ),
     // «لوحتي» (Mo5): بلاطات حالة حية قراءة فقط من الأقسام الأربعة
-    // بترتيب المستخدم؛ تدخل السجل فيصلها البحث الشامل والمفضلة/
+    // بترتيب المستخدم؛ تدخل السجل فيصلها بحث المزيد والمفضلة/
     // الأخيرة، وترتيب بلاطاتها يدخل النسخة الاحتياطية (قرار موثّق
     // في dashboard_tiles.dart).
     MoreTool(

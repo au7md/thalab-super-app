@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import '../../core/app_routes.dart';
-
 import 'package:adhan/adhan.dart';
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
 // flutter_localizations still return package:flutter/material types, so the
@@ -18,7 +16,6 @@ import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 
-const int ramadanPagesTotal = 604;
 const int ramadanMonth = 9;
 
 /// طول الشهر الافتراضي عند تعذّر قراءته من التقويم (لا يُفترض 30 دائمًا:
@@ -64,17 +61,6 @@ DateTime ramadanStartGregorian(int hijriYear, int hijriOffset) {
   return DateTime(g.year, g.month, g.day - hijriOffset);
 }
 
-/// نطاق صفحات ورد اليوم من ختمة 604 صفحات موزّعة بالتساوي على أيام
-/// الشهر الفعلية (29 أو 30)، بحيث ينتهي آخر يوم عند 604 تمامًا وتكون
-/// النطاقات متصلة بلا فجوات أو تكرار.
-({int start, int end, int pages}) ramadanWirdRange(int day, int monthLength) {
-  final len = monthLength.clamp(1, 30);
-  final d = day.clamp(1, len);
-  final start = ((d - 1) * ramadanPagesTotal / len).floor() + 1;
-  final end = (d * ramadanPagesTotal / len).floor();
-  return (start: start, end: end, pages: end - start + 1);
-}
-
 enum RamadanEventKind { imsak, iftar }
 
 /// الحدث القادم: قبل الفجر إمساك اليوم، وبين الفجر والمغرب إفطار اليوم،
@@ -111,7 +97,7 @@ typedef RamadanDayRow = ({
   DateTime iftar,
 });
 
-/// وضع رمضان: الإمساكية، والورد اليومي، ومتتبع العبادات والأهداف.
+/// وضع رمضان: الإمساكية ومتتبع العبادات والأهداف.
 ///
 /// مصدر البيانات (موثّق للمستخدم داخل الشاشة أيضًا): بداية رمضان وطوله
 /// تقدير من تقويم أم القرى الحسابي (حزمة hijri) مع إزاحة المستخدم
@@ -256,9 +242,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     setState(() => _goals[kind] = next);
   }
 
-  String _fmt(DateTime t) =>
-      MaterialLocalizations.of(context)
-          .formatTimeOfDay(TimeOfDay.fromDateTime(t));
+  String _fmt(DateTime t) => MaterialLocalizations.of(context)
+      .formatTimeOfDay(TimeOfDay.fromDateTime(t));
 
   String _fmtDate(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
@@ -269,22 +254,22 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   }
 
   BoxDecoration get _cardDecoration => BoxDecoration(
-    color: _cardBg,
-    borderRadius: BorderRadius.circular(22),
-    border: Border.all(color: _borderColor),
-  );
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: _borderColor),
+      );
 
   String _kindLabel(AppLocalizations l10n, String kind) => switch (kind) {
-    'fast' => l10n.ramadanFast,
-    'qiyam' => l10n.ramadanQiyam,
-    _ => l10n.ramadanSadaqa,
-  };
+        'fast' => l10n.ramadanFast,
+        'qiyam' => l10n.ramadanQiyam,
+        _ => l10n.ramadanSadaqa,
+      };
 
   int _kindTotal(String kind) => switch (kind) {
-    'fast' => _fastDays,
-    'qiyam' => _qiyamDays,
-    _ => _sadaqaDays,
-  };
+        'fast' => _fastDays,
+        'qiyam' => _qiyamDays,
+        _ => _sadaqaDays,
+      };
 
   String _methodLabel(AppLocalizations l10n) =>
       switch (activeMethodKey(_lat, _lng)) {
@@ -308,7 +293,6 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     final dayNo = h.hDay;
     final daysLeft = ramadanDaysUntil(h, _hijriOffset);
     final monthLength = ramadanMonthLength(ramadanTargetYear(h));
-    final wird = ramadanWirdRange(inRamadan ? dayNo : 1, monthLength);
     // مواعيد اليوم تُحسب عند كل بناء، فلا تبقى مواعيد الأمس بعد منتصف الليل.
     final params = _params;
     final pt = params == null
@@ -338,8 +322,6 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                 _timetableCard(l10n, inRamadan, dayNo, monthLength),
                 const SizedBox(height: 12),
                 if (inRamadan) ...[
-                  _wirdCard(l10n, wird, dayNo, monthLength),
-                  const SizedBox(height: 12),
                   _trackerCard(l10n, dayNo),
                   const SizedBox(height: 12),
                 ],
@@ -609,80 +591,6 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _wirdCard(
-    AppLocalizations l10n,
-    ({int start, int end, int pages}) wird,
-    int dayNo,
-    int monthLength,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.ramadanWirdTitle,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 15,
-                  ),
-                ),
-              ),
-              Text(
-                '$dayNo / $monthLength',
-                style: TextStyle(fontSize: 12, color: thalabMuted(context)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            l10n.ramadanWirdRange(wird.start, wird.end, wird.pages),
-            style: TextStyle(fontSize: 13, color: thalabMuted(context)),
-          ),
-          const SizedBox(height: 12),
-          Semantics(
-            label: l10n.ramadanWirdProgressSemantics(dayNo, monthLength),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: (dayNo / monthLength).clamp(0.0, 1.0).toDouble(),
-                minHeight: 6,
-                backgroundColor: const Color(0xFFB83A18)
-                    .withValues(alpha: 0.14),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  const Color(0xFFB83A18),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFB83A18),
-                minimumSize: const Size(0, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              onPressed: () => AppRoutes.push(context, AppRoute.quran),
-              icon: const Icon(Icons.menu_book_rounded),
-              label: Text(
-                l10n.ramadanWirdStart,
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
