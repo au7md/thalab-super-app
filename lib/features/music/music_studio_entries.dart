@@ -17,7 +17,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  ThalabTheme.foxOrange
+                  MusicSunny.orange
                       .withValues(alpha: _isDark ? 0.20 : 0.10),
                   _cardBg,
                 ],
@@ -26,12 +26,12 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                  color: ThalabTheme.foxOrange.withValues(alpha: 0.30)),
+                  color: MusicSunny.orange.withValues(alpha: 0.30)),
             ),
             child: Row(
               children: [
                 Icon(Icons.bar_chart_rounded,
-                    color: ThalabTheme.foxOrange, size: 26),
+                    color: MusicSunny.orange, size: 26),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -46,12 +46,12 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                             ? '${l10n.musicStatsPlayCount(summary.totalPlays)} • ${formatListenedDuration(l10n, summary.totalListenedSeconds)}'
                             : l10n.musicStatsEntrySub,
                         style: TextStyle(
-                            fontSize: 12, color: thalabMuted(context)),
+                            fontSize: 12, color: MusicSunny.muted(context)),
                       ),
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded, color: thalabMuted(context)),
+                Icon(Icons.chevron_left_rounded, color: MusicSunny.muted(context)),
               ],
             ),
           ),
@@ -93,7 +93,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF0D9488)
+                  MusicSunny.sageDeep
                       .withValues(alpha: _isDark ? 0.24 : 0.12),
                   _cardBg,
                 ],
@@ -102,12 +102,13 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                  color: const Color(0xFF0D9488).withValues(alpha: 0.35)),
+                  color: MusicSunny.sageDeep.withValues(alpha: 0.35)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.radio_rounded,
-                    color: Color(0xFF0D9488), size: 26),
+                Icon(Icons.radio_rounded,
+                    color: MusicSunny.readable(context, MusicSunny.sageDeep),
+                    size: 26),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -119,11 +120,11 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                       const SizedBox(height: 2),
                       Text(l10n.musicRadioEntrySub,
                           style: TextStyle(
-                              fontSize: 12, color: thalabMuted(context))),
+                              fontSize: 12, color: MusicSunny.muted(context))),
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded, color: thalabMuted(context)),
+                Icon(Icons.chevron_left_rounded, color: MusicSunny.muted(context)),
               ],
             ),
           ),
@@ -165,7 +166,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF7C3AED)
+                  MusicSunny.ember
                       .withValues(alpha: _isDark ? 0.24 : 0.12),
                   _cardBg,
                 ],
@@ -174,12 +175,13 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                  color: const Color(0xFF7C3AED).withValues(alpha: 0.35)),
+                  color: MusicSunny.ember.withValues(alpha: 0.35)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.headphones_rounded,
-                    color: Color(0xFF7C3AED), size: 26),
+                Icon(Icons.headphones_rounded,
+                    color: MusicSunny.readable(context, MusicSunny.ember),
+                    size: 26),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -191,11 +193,11 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                       const SizedBox(height: 2),
                       Text(l10n.musicShelfEntrySub,
                           style: TextStyle(
-                              fontSize: 12, color: thalabMuted(context))),
+                              fontSize: 12, color: MusicSunny.muted(context))),
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded, color: thalabMuted(context)),
+                Icon(Icons.chevron_left_rounded, color: MusicSunny.muted(context)),
               ],
             ),
           ),
@@ -220,7 +222,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFFB45309)
+                  MusicSunny.goldDeep
                       .withValues(alpha: _isDark ? 0.24 : 0.12),
                   _cardBg,
                 ],
@@ -229,12 +231,13 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                  color: const Color(0xFFB45309).withValues(alpha: 0.35)),
+                  color: MusicSunny.goldDeep.withValues(alpha: 0.35)),
             ),
             child: Row(
               children: [
-                const Icon(Icons.ring_volume_rounded,
-                    color: Color(0xFFB45309), size: 26),
+                Icon(Icons.ring_volume_rounded,
+                    color: MusicSunny.readable(context, MusicSunny.goldDeep),
+                    size: 26),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -246,11 +249,11 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                       const SizedBox(height: 2),
                       Text(l10n.ringtoneEntrySub,
                           style: TextStyle(
-                              fontSize: 12, color: thalabMuted(context))),
+                              fontSize: 12, color: MusicSunny.muted(context))),
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded, color: thalabMuted(context)),
+                Icon(Icons.chevron_left_rounded, color: MusicSunny.muted(context)),
               ],
             ),
           ),
@@ -289,7 +292,8 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             ),
             child: Row(
               children: [
-                Icon(icon, color: color, size: 26),
+                Icon(icon,
+                    color: MusicSunny.readable(context, color), size: 26),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -302,11 +306,11 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                       Text(subtitle,
                           style: TextStyle(
                               fontSize: ThalabType.captionLg,
-                              color: thalabMuted(context))),
+                              color: MusicSunny.muted(context))),
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_left_rounded, color: thalabMuted(context)),
+                Icon(Icons.chevron_left_rounded, color: MusicSunny.muted(context)),
               ],
             ),
           ),
@@ -321,7 +325,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
       icon: Icons.repeat_rounded,
       title: l10n.practiceTitle,
       subtitle: l10n.practiceEntrySub,
-      color: const Color(0xFF0F766E),
+      color: MusicSunny.sageDeep,
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const PracticeStudioScreen()),
       ),
@@ -334,7 +338,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
       icon: Icons.subtitles_rounded,
       title: l10n.transcriptTitle,
       subtitle: l10n.transcriptEntrySub,
-      color: const Color(0xFF0369A1),
+      color: MusicSunny.goldDeep,
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const TranscriptDeskScreen()),
       ),

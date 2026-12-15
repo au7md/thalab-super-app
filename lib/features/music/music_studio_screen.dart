@@ -27,6 +27,7 @@ import 'music_stats_view.dart';
 import 'practice_transcript_screens.dart';
 import 'ringtone_maker_screen.dart';
 import 'voice_recorder_screen.dart';
+import 'music_sunny.dart';
 
 // نصدّر هذه الأنواع لأن ملفات أخرى (المزيد/المعرض) كانت تستوردها من هنا.
 export 'audio_trimmer_screen.dart' show AudioTrimmerStudioScreen;
@@ -83,7 +84,7 @@ class _MusicStudioScreenState extends State<MusicStudioScreen>
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
   Color get _border =>
-      _isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
+      _isDark ? MusicSunny.borderDark : MusicSunny.borderLight;
 
   @override
   void initState() {

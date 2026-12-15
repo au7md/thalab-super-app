@@ -3,14 +3,19 @@
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import '../../core/theme.dart';
 import '../../l10n/app_localizations.dart';
+import 'music_sunny.dart';
 
 /// ينظّف أسماء الملفات: يحذف اللاحقة وأسماء مواقع التحميل ويحوّل _ إلى مسافة.
 String cleanAudioTitle(String raw) {
   var t = raw.trim();
-  t = t.replaceAll(RegExp(r'\.(mp3|m4a|aac|wav|ogg|opus|flac|mp4)$', caseSensitive: false), '');
-  t = t.replaceAll(RegExp(r'(www\.)?[a-z0-9\-]+\.(com|net|org|io|me|cc|co|app)\b', caseSensitive: false), '');
+  t = t.replaceAll(
+      RegExp(r'\.(mp3|m4a|aac|wav|ogg|opus|flac|mp4)$', caseSensitive: false),
+      '');
+  t = t.replaceAll(
+      RegExp(r'(www\.)?[a-z0-9\-]+\.(com|net|org|io|me|cc|co|app)\b',
+          caseSensitive: false),
+      '');
   t = t.replaceAll(RegExp(r'_+'), ' ');
   t = t.replaceAll(RegExp(r'\s{2,}'), ' ').trim();
   t = t.replaceAll(RegExp(r'^[\-–—:|•\s]+|[\-–—:|•\s]+$'), '');
@@ -32,12 +37,12 @@ String normalizeArabic(String input) {
 /// غلاف ثابت لكل مقطع: نفس الاسم يعطي دايماً نفس الألوان.
 List<Color> audioCoverColors(String seed) {
   final palettes = <List<Color>>[
-    [ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight],
-    [Color(0xFF0F766E), Color(0xFF2DD4BF)],
-    [Color(0xFF2563EB), Color(0xFF60A5FA)],
-    [Color(0xFF7C3AED), Color(0xFFC084FC)],
-    [Color(0xFFBE185D), Color(0xFFF472B6)],
-    [Color(0xFF15803D), Color(0xFF4ADE80)],
+    [MusicSunny.emberDeep, MusicSunny.ember],
+    [MusicSunny.sageDeep, MusicSunny.clay],
+    [MusicSunny.goldDeep, MusicSunny.emberDeep],
+    [MusicSunny.night, MusicSunny.nightSoft],
+    [MusicSunny.clay, MusicSunny.ember],
+    [MusicSunny.sageDeep, MusicSunny.goldDeep],
   ];
   final h = seed.codeUnits.fold<int>(0, (a, b) => a + b);
   return palettes[h % palettes.length];
@@ -77,7 +82,8 @@ String sanitizeAudioMeta(Object? raw) {
 
 /// هل يطابق المقطع استعلام بحث مطبّعًا أصلًا بـ[normalizeArabic]؟
 /// يبحث في العنوان المعروض والفنان والألبوم والمجلد والوصف.
-bool trackMatchesQuery(ThalabAudioTrack t, String displayTitle, String normalizedQuery) {
+bool trackMatchesQuery(
+    ThalabAudioTrack t, String displayTitle, String normalizedQuery) {
   if (normalizedQuery.isEmpty) return true;
   return normalizeArabic(displayTitle).contains(normalizedQuery) ||
       normalizeArabic(t.artist).contains(normalizedQuery) ||

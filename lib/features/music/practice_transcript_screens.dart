@@ -19,6 +19,7 @@ import 'audio_channel_hub.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
 import 'practice_transcript.dart';
+import 'music_sunny.dart';
 
 /// شاشتا Mu1 «استوديو التدريب» وMu5 «مكتب التفريغ اليدوي».
 ///
@@ -106,7 +107,7 @@ class _TrackPickerState extends State<_TrackPicker> {
               decoration: InputDecoration(
                 hintText: l10n.musicSearchHint,
                 prefixIcon: Icon(Icons.search_rounded,
-                    color: thalabAccentText(context)),
+                    color: MusicSunny.readable(context, MusicSunny.orange)),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
@@ -153,14 +154,15 @@ class _TrackPickerState extends State<_TrackPicker> {
                         borderRadius: ThalabRadius.lgAll,
                         border: Border.all(
                           color: Theme.of(context).brightness == Brightness.dark
-                              ? ThalabTheme.darkBorder
-                              : ThalabTheme.softBorder,
+                              ? MusicSunny.borderDark
+                              : MusicSunny.borderLight,
                         ),
                       ),
                       child: Row(
                         children: [
                           Icon(Icons.music_note_rounded,
-                              color: thalabAccentText(context)),
+                              color: MusicSunny.readable(
+                                  context, MusicSunny.orange)),
                           const SizedBox(width: ThalabSpacing.xl),
                           Expanded(
                             child: Column(
@@ -182,14 +184,14 @@ class _TrackPickerState extends State<_TrackPicker> {
                                   style: TextStyle(
                                     fontSize: ThalabType.captionLg,
                                     height: ThalabType.captionLineHeight,
-                                    color: thalabMuted(context),
+                                    color: MusicSunny.muted(context),
                                   ),
                                 ),
                               ],
                             ),
                           ),
                           Icon(Icons.chevron_right_rounded,
-                              color: thalabMuted(context)),
+                              color: MusicSunny.muted(context)),
                         ],
                       ),
                     ),
@@ -217,7 +219,7 @@ class _ContentCard extends StatelessWidget {
         color: Theme.of(context).cardColor,
         borderRadius: ThalabRadius.cardAll,
         border: Border.all(
-          color: dark ? ThalabTheme.darkBorder : ThalabTheme.softBorder,
+          color: dark ? MusicSunny.borderDark : MusicSunny.borderLight,
         ),
       ),
       child: child,
@@ -237,7 +239,7 @@ class _GlassTransport extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final fg = dark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
+    final fg = dark ? MusicSunny.ivory : MusicSunny.ink;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -268,7 +270,7 @@ class _GlassTransport extends StatelessWidget {
                           minHeight: ThalabTouch.min,
                         ),
                         iconSize: 32,
-                        color: thalabAccentText(context),
+                        color: MusicSunny.readable(context, MusicSunny.orange),
                         icon: Icon(
                           playing && _isCurrent(c, track)
                               ? Icons.pause_circle_filled_rounded
@@ -563,7 +565,7 @@ class _PracticeStudioScreenState extends State<PracticeStudioScreen> {
               style: TextStyle(
                 fontSize: ThalabType.body,
                 height: ThalabType.bodyLineHeight,
-                color: thalabMuted(context),
+                color: MusicSunny.muted(context),
               ),
             ),
             const SizedBox(height: ThalabSpacing.xxxl),
@@ -590,7 +592,8 @@ class _PracticeStudioScreenState extends State<PracticeStudioScreen> {
                         TextButton(
                           style: TextButton.styleFrom(
                             minimumSize: const Size(0, ThalabTouch.min),
-                            foregroundColor: thalabAccentText(context),
+                            foregroundColor:
+                                MusicSunny.readable(context, MusicSunny.orange),
                           ),
                           onPressed: () => setState(() => _track = null),
                           child: Text(l10n.practiceChangeTrack),
@@ -675,7 +678,7 @@ class _PracticeStudioScreenState extends State<PracticeStudioScreen> {
                         l10n.practiceChapterHint,
                         style: TextStyle(
                           fontSize: ThalabType.captionLg,
-                          color: thalabMuted(context),
+                          color: MusicSunny.muted(context),
                         ),
                       ),
                       const SizedBox(height: ThalabSpacing.md),
@@ -736,8 +739,10 @@ class _PracticeStudioScreenState extends State<PracticeStudioScreen> {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: _metronomeOn && _beat > 0
-                                ? thalabAccentText(context)
-                                : thalabMuted(context).withValues(alpha: 0.35),
+                                ? MusicSunny.readable(
+                                    context, MusicSunny.orange)
+                                : MusicSunny.muted(context)
+                                    .withValues(alpha: 0.35),
                           ),
                         ),
                         const SizedBox(width: ThalabSpacing.md),
@@ -833,7 +838,7 @@ class _PracticeStudioScreenState extends State<PracticeStudioScreen> {
                   l10n.practiceSegmentsEmpty,
                   style: TextStyle(
                     height: ThalabType.bodyLineHeight,
-                    color: thalabMuted(context),
+                    color: MusicSunny.muted(context),
                   ),
                 ),
               )
@@ -864,7 +869,7 @@ class _PracticeStudioScreenState extends State<PracticeStudioScreen> {
                                 style: TextStyle(
                                   fontSize: ThalabType.captionLg,
                                   height: ThalabType.captionLineHeight,
-                                  color: thalabMuted(context),
+                                  color: MusicSunny.muted(context),
                                 ),
                               ),
                               if (resolvePracticeTrack(
@@ -875,7 +880,8 @@ class _PracticeStudioScreenState extends State<PracticeStudioScreen> {
                                   style: TextStyle(
                                     fontSize: ThalabType.captionLg,
                                     fontWeight: ThalabType.bold,
-                                    color: thalabAccentText(context),
+                                    color: MusicSunny.readable(
+                                        context, MusicSunny.orange),
                                   ),
                                 ),
                             ],
@@ -888,7 +894,8 @@ class _PracticeStudioScreenState extends State<PracticeStudioScreen> {
                             minHeight: ThalabTouch.min,
                           ),
                           icon: const Icon(Icons.play_circle_fill_rounded),
-                          color: thalabAccentText(context),
+                          color:
+                              MusicSunny.readable(context, MusicSunny.orange),
                           onPressed: () async {
                             final ok = await c.playPracticeSegment(seg);
                             if (!ok && context.mounted) {
@@ -1044,7 +1051,7 @@ class _TranscriptDeskScreenState extends State<TranscriptDeskScreen> {
                 style: TextStyle(
                   fontSize: ThalabType.body,
                   height: ThalabType.bodyLineHeight,
-                  color: thalabMuted(context),
+                  color: MusicSunny.muted(context),
                 ),
               ),
               const SizedBox(height: ThalabSpacing.xxxl),
@@ -1071,7 +1078,8 @@ class _TranscriptDeskScreenState extends State<TranscriptDeskScreen> {
                           TextButton(
                             style: TextButton.styleFrom(
                               minimumSize: const Size(0, ThalabTouch.min),
-                              foregroundColor: thalabAccentText(context),
+                              foregroundColor: MusicSunny.readable(
+                                  context, MusicSunny.orange),
                             ),
                             onPressed: () => setState(() => _track = null),
                             child: Text(l10n.transcriptChangeTrack),
@@ -1115,7 +1123,7 @@ class _TranscriptDeskScreenState extends State<TranscriptDeskScreen> {
                       l10n.transcriptLinesEmpty,
                       style: TextStyle(
                         height: ThalabType.bodyLineHeight,
-                        color: thalabMuted(context),
+                        color: MusicSunny.muted(context),
                       ),
                     ),
                   )
@@ -1135,17 +1143,19 @@ class _TranscriptDeskScreenState extends State<TranscriptDeskScreen> {
                               child: Container(
                                 decoration: BoxDecoration(
                                   color: i == active
-                                      ? thalabAccentText(context)
+                                      ? MusicSunny.readable(
+                                              context, MusicSunny.orange)
                                           .withValues(alpha: 0.12)
                                       : Theme.of(context).cardColor,
                                   borderRadius: ThalabRadius.lgAll,
                                   border: Border.all(
                                     color: i == active
-                                        ? thalabAccentText(context)
+                                        ? MusicSunny.readable(
+                                            context, MusicSunny.orange)
                                         : (Theme.of(context).brightness ==
                                                 Brightness.dark
-                                            ? ThalabTheme.darkBorder
-                                            : ThalabTheme.softBorder),
+                                            ? MusicSunny.borderDark
+                                            : MusicSunny.borderLight),
                                   ),
                                 ),
                                 child: Row(
@@ -1155,8 +1165,8 @@ class _TranscriptDeskScreenState extends State<TranscriptDeskScreen> {
                                       style: TextButton.styleFrom(
                                         minimumSize: const Size(
                                             ThalabTouch.min, ThalabTouch.min),
-                                        foregroundColor:
-                                            thalabAccentText(context),
+                                        foregroundColor: MusicSunny.readable(
+                                            context, MusicSunny.orange),
                                       ),
                                       onPressed: () async {
                                         await _ensurePlaying(c, track);
