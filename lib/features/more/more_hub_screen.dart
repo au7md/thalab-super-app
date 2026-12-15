@@ -16,7 +16,6 @@ import '../../core/theme.dart';
 import '../../core/update_checker.dart';
 import 'system/update_banner.dart';
 import '../../core/ui_kit.dart';
-import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
 import 'developer_sheet.dart';
 import '../search/global_search_screen.dart';
