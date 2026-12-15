@@ -8,7 +8,7 @@ import java.util.Date
 import java.util.Locale
 
 // =============================================================================
-// مخزن بيانات الودجات: التطبيق (Dart) يدفع مواقيت الصلاة وآية اليوم عبر قناة
+// مخزن بيانات الودجات: التطبيق (Dart) يدفع مواقيت الصلاة عبر قناة
 // method channel، وتُحفظ هنا في SharedPreferences ليقرأها أي ودجة في أي وقت
 // حتى لو التطبيق مقفول. لا شبكة ولا حساب — كل شيء على الجهاز.
 // =============================================================================
@@ -20,15 +20,9 @@ data class ThalabPrayerSlot(
     val day: String
 )
 
-data class ThalabVerse(
-    val text: String,
-    val reference: String
-)
-
 object ThalabWidgetStore {
     private const val PREFS = "thalab_widgets"
     private const val KEY_SLOTS = "slots_json"
-    private const val KEY_VERSE = "verse_json"
 
     private val AR_DIGITS = charArrayOf(
         '\u0660', '\u0661', '\u0662', '\u0663', '\u0664',
@@ -41,11 +35,6 @@ object ThalabWidgetStore {
     fun saveSlots(context: Context, json: String?) {
         if (json == null) return
         prefs(context).edit().putString(KEY_SLOTS, json).apply()
-    }
-
-    fun saveVerse(context: Context, json: String?) {
-        if (json == null) return
-        prefs(context).edit().putString(KEY_VERSE, json).apply()
     }
 
     fun slots(context: Context): List<ThalabPrayerSlot> {
@@ -150,17 +139,5 @@ object ThalabWidgetStore {
         }
         val day = SimpleDateFormat("EEEE d MMMM", Locale("ar")).format(now)
         return arabic(day)
-    }
-
-    fun verse(context: Context): ThalabVerse? {
-        val raw = prefs(context).getString(KEY_VERSE, null) ?: return null
-        return try {
-            val o = JSONObject(raw)
-            val text = o.optString("text")
-            if (text.isEmpty()) null
-            else ThalabVerse(text = text, reference = o.optString("reference"))
-        } catch (e: Exception) {
-            null
-        }
     }
 }

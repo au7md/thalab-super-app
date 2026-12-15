@@ -18,7 +18,6 @@ abstract final class AdhkarProgress {
     'salah',
     'asma',
     'ruqyah',
-    'hisn',
     // المفضلة قسم في المركز الموحّد؛ قراءتها تُحتسب كأي قسم (كما كانت
     // تُحتسب من تبويب المفضلة في الشاشة القديمة).
     'favorites',
@@ -36,7 +35,6 @@ abstract final class AdhkarProgress {
     'salah': 2,
     'nawm': 3,
     'istiqaz': 4,
-    'hisn': 5,
     'ruqyah': 6,
     'favorites': 8,
   };

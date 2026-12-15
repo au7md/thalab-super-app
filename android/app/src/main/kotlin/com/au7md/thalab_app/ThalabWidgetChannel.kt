@@ -7,7 +7,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 // =============================================================================
-// قناة واحدة بين Dart والودجات. التطبيق يدفع المواقيت وآية اليوم بعد كل مزامنة
+// قناة واحدة بين Dart والودجات. التطبيق يدفع المواقيت بعد كل مزامنة
 // (أو عند فتح التطبيق)، والودجات تتحدّث فورًا.
 // =============================================================================
 
@@ -35,14 +35,6 @@ object ThalabWidgetChannel {
                         }
                         val root = JSONObject().put("slots", arr)
                         ThalabWidgetStore.saveSlots(context, root.toString())
-                        ThalabWidgetUpdater.updateAll(context)
-                        result.success(true)
-                    }
-                    "saveVerse" -> {
-                        val text = call.argument<String>("text") ?: ""
-                        val ref = call.argument<String>("reference") ?: ""
-                        val root = JSONObject().put("text", text).put("reference", ref)
-                        ThalabWidgetStore.saveVerse(context, root.toString())
                         ThalabWidgetUpdater.updateAll(context)
                         result.success(true)
                     }

@@ -13,7 +13,6 @@ import '../features/more/vault2/vault2_screen.dart';
 import '../features/rafiq/adhkar_hub_screen.dart';
 import '../features/rafiq/hijri_events_screen.dart';
 import '../features/rafiq/notifications_hub_screen.dart';
-import '../features/rafiq/prayer_times_screen.dart';
 import '../features/rafiq/qibla_screen.dart';
 import '../features/rafiq/quran_screen.dart';
 import '../features/rafiq/ramadan_mode_screen.dart';
@@ -27,7 +26,6 @@ import '../features/rafiq/tasbih_screen.dart';
 enum AppRoute {
   profile,
   notificationsHub,
-  prayerTimes,
   qibla,
   quran,
   adhkar,
@@ -53,8 +51,6 @@ class AppRoutes {
         return const UserProfileScreen();
       case AppRoute.notificationsHub:
         return const NotificationsHubScreen();
-      case AppRoute.prayerTimes:
-        return const PrayerTimesScreen();
       case AppRoute.qibla:
         return const QiblaScreen();
       case AppRoute.quran:
