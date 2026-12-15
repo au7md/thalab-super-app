@@ -9,11 +9,11 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import '../more/vault2/vault2_picker.dart';
 import 'm3u_playlist.dart';
 import 'music_controller.dart';
+import 'music_sunny.dart';
 
 /// واجهة تصدير/استيراد M3U لقوائم التشغيل. المنطق كله في
 /// m3u_playlist.dart؛ هنا الحوارات فقط، وبقاعدة ثابتة: كل نتيجة
@@ -57,7 +57,7 @@ Future<void> showM3uExportDialog(
             const SizedBox(height: 10),
             Text(
               l.musicM3uPathCaveat,
-              style: TextStyle(color: thalabMuted(ctx), fontSize: 12.5),
+              style: TextStyle(color: MusicSunny.muted(ctx), fontSize: 12.5),
             ),
           ],
         ),
@@ -216,7 +216,8 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l.musicM3uImportBody,
-                style: TextStyle(color: thalabMuted(context), fontSize: 12.5)),
+                style: TextStyle(
+                    color: MusicSunny.muted(context), fontSize: 12.5)),
             const SizedBox(height: 14),
             TextField(
               controller: _nameCtrl,
@@ -270,7 +271,7 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
               Semantics(
                 liveRegion: true,
                 child: Text(_error!,
-                    style: const TextStyle(color: Colors.redAccent)),
+                    style: const TextStyle(color: MusicSunny.ember)),
               ),
             ],
           ],
@@ -313,7 +314,7 @@ Future<String?> _showM3uResultDialog(
         Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
         SelectableText(shown,
-            style: TextStyle(color: thalabMuted(context), fontSize: 12)),
+            style: TextStyle(color: MusicSunny.muted(context), fontSize: 12)),
         if (rest > 0) Text(l.musicM3uAndMore(rest)),
       ],
     );

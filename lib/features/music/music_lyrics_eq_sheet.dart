@@ -7,8 +7,6 @@ import 'dart:io';
 import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:just_audio/just_audio.dart' show AndroidEqualizerParameters;
 
-import '../../core/theme.dart';
-import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 // إعادة استخدام منتقي ملفات النظام الموجود أصلًا (SAF بلا صلاحية تخزين)
 // بدل إضافة حزمة أو قناة جديدة لاختيار ملف كلمات واحد.
@@ -17,6 +15,7 @@ import 'eq_logic.dart';
 import 'lyrics_logic.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
+import 'music_sunny.dart';
 
 RoundedRectangleBorder _sheetShape() => const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -29,8 +28,8 @@ Widget _handle(BuildContext context) => Center(
         margin: const EdgeInsets.only(bottom: 14),
         decoration: BoxDecoration(
           color: Theme.of(context).brightness == Brightness.dark
-              ? ThalabTheme.darkBorder
-              : ThalabTheme.softBorder,
+              ? MusicSunny.borderDark
+              : MusicSunny.borderLight,
           borderRadius: BorderRadius.circular(4),
         ),
       ),
@@ -174,8 +173,9 @@ class _LyricsSheetState extends State<_LyricsSheet> {
             child: Text(l.commonCancel),
           ),
           FilledButton(
-            style:
-                FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
+            style: FilledButton.styleFrom(
+                backgroundColor: MusicSunny.orange,
+                foregroundColor: MusicSunny.ink),
             onPressed: () => Navigator.pop(ctx, ctrl.text),
             child: Text(l.commonSave),
           ),
@@ -200,7 +200,9 @@ class _LyricsSheetState extends State<_LyricsSheet> {
             child: Text(l.commonCancel),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+            style: FilledButton.styleFrom(
+                backgroundColor: MusicSunny.ember,
+                foregroundColor: MusicSunny.ivory),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l.commonDelete),
           ),
@@ -256,7 +258,7 @@ class _LyricsSheetState extends State<_LyricsSheet> {
                 _handle(context),
                 Row(
                   children: [
-                    Icon(Icons.lyrics_rounded, color: ThalabTheme.foxOrange),
+                    Icon(Icons.lyrics_rounded, color: MusicSunny.orange),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -276,7 +278,8 @@ class _LyricsSheetState extends State<_LyricsSheet> {
                   c.titleOf(widget.track),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: thalabMuted(context), fontSize: 12.5),
+                  style: TextStyle(
+                      color: MusicSunny.muted(context), fontSize: 12.5),
                 ),
                 const SizedBox(height: 14),
                 if (parsed == null) ..._emptyBody(l),
@@ -285,7 +288,8 @@ class _LyricsSheetState extends State<_LyricsSheet> {
                 const SizedBox(height: 16),
                 Text(
                   l.musicLyricsBackupNote,
-                  style: TextStyle(color: thalabMuted(context), fontSize: 11.5),
+                  style: TextStyle(
+                      color: MusicSunny.muted(context), fontSize: 11.5),
                 ),
               ],
             );
@@ -299,7 +303,7 @@ class _LyricsSheetState extends State<_LyricsSheet> {
     return <Widget>[
       const SizedBox(height: 12),
       Icon(Icons.lyrics_outlined,
-          size: 52, color: ThalabTheme.foxOrange.withValues(alpha: 0.7)),
+          size: 52, color: MusicSunny.orange.withValues(alpha: 0.7)),
       const SizedBox(height: 12),
       Text(
         l.musicLyricsEmptyTitle,
@@ -310,14 +314,14 @@ class _LyricsSheetState extends State<_LyricsSheet> {
       Text(
         l.musicLyricsEmptyBody,
         textAlign: TextAlign.center,
-        style: TextStyle(color: thalabMuted(context), height: 1.6),
+        style: TextStyle(color: MusicSunny.muted(context), height: 1.6),
       ),
       if (_sibling != null) ...[
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+            color: MusicSunny.orange.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
@@ -330,7 +334,8 @@ class _LyricsSheetState extends State<_LyricsSheet> {
               const SizedBox(height: 8),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                    backgroundColor: ThalabTheme.foxOrange),
+                    backgroundColor: MusicSunny.orange,
+                    foregroundColor: MusicSunny.ink),
                 onPressed: _busy
                     ? null
                     : () => _save(_sibling!.text, sourceName: _sibling!.name),
@@ -349,7 +354,9 @@ class _LyricsSheetState extends State<_LyricsSheet> {
   List<Widget> _attachButtons(AppLocalizations l, {bool replace = false}) {
     return <Widget>[
       FilledButton.icon(
-        style: FilledButton.styleFrom(backgroundColor: ThalabTheme.foxOrange),
+        style: FilledButton.styleFrom(
+            backgroundColor: MusicSunny.orange,
+            foregroundColor: MusicSunny.ink),
         onPressed: _busy ? null : _attachFromFile,
         icon: const Icon(Icons.folder_open_rounded),
         label: Text(replace ? l.musicLyricsReplace : l.musicLyricsFromFile),
@@ -402,14 +409,15 @@ class _LyricsSheetState extends State<_LyricsSheet> {
       ),
       if (meta.isNotEmpty) ...[
         const SizedBox(height: 8),
-        Text(meta, style: TextStyle(color: thalabMuted(context), fontSize: 12)),
+        Text(meta,
+            style: TextStyle(color: MusicSunny.muted(context), fontSize: 12)),
       ],
       const SizedBox(height: 6),
       Text(
         parsed.synced
             ? (isCurrent ? l.musicLyricsTapSeek : l.musicLyricsPlayToFollow)
             : l.musicLyricsPlain,
-        style: TextStyle(color: thalabMuted(context), fontSize: 11.5),
+        style: TextStyle(color: MusicSunny.muted(context), fontSize: 11.5),
       ),
       const SizedBox(height: 10),
       if (parsed.synced && isCurrent)
@@ -431,9 +439,9 @@ class _LyricsSheetState extends State<_LyricsSheet> {
       const SizedBox(height: 10),
       TextButton.icon(
         onPressed: _busy ? null : _remove,
-        icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent),
+        icon: const Icon(Icons.delete_outline_rounded, color: MusicSunny.ember),
         label: Text(l.musicLyricsRemove,
-            style: const TextStyle(color: Colors.redAccent)),
+            style: const TextStyle(color: MusicSunny.ember)),
       ),
     ];
   }
@@ -472,7 +480,7 @@ class _LyricsSheetState extends State<_LyricsSheet> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: isActive
-            ? ThalabTheme.foxOrange.withValues(alpha: 0.14)
+            ? MusicSunny.orange.withValues(alpha: 0.14)
             : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
       ),
@@ -484,7 +492,7 @@ class _LyricsSheetState extends State<_LyricsSheet> {
             width: 22,
             child: isActive
                 ? Icon(Icons.play_arrow_rounded,
-                    size: 18, color: ThalabTheme.foxOrange)
+                    size: 18, color: MusicSunny.orange)
                 : null,
           ),
           Expanded(
@@ -493,7 +501,7 @@ class _LyricsSheetState extends State<_LyricsSheet> {
               style: TextStyle(
                 fontSize: isActive ? 17 : 15,
                 fontWeight: isActive ? FontWeight.w900 : FontWeight.w500,
-                color: isActive ? null : thalabMuted(context),
+                color: isActive ? null : MusicSunny.muted(context),
                 height: 1.55,
               ),
             ),
@@ -502,7 +510,7 @@ class _LyricsSheetState extends State<_LyricsSheet> {
             Text(
               fmtClockSeconds(line.time!.inSeconds),
               textDirection: TextDirection.ltr,
-              style: TextStyle(color: thalabMuted(context), fontSize: 11),
+              style: TextStyle(color: MusicSunny.muted(context), fontSize: 11),
             ),
         ],
       ),
@@ -593,7 +601,7 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
               _handle(context),
               Row(
                 children: [
-                  Icon(Icons.equalizer_rounded, color: ThalabTheme.foxOrange),
+                  Icon(Icons.equalizer_rounded, color: MusicSunny.orange),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -613,7 +621,9 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
               Text(
                 l.musicEqNote,
                 style: TextStyle(
-                    color: thalabMuted(context), fontSize: 12, height: 1.6),
+                    color: MusicSunny.muted(context),
+                    fontSize: 12,
+                    height: 1.6),
               ),
               const SizedBox(height: 12),
               if (!c.eqSupported || c.eqAvailable == false)
@@ -642,7 +652,7 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
         child: Column(
           children: [
             Icon(Icons.equalizer_rounded,
-                size: 44, color: thalabMuted(context)),
+                size: 44, color: MusicSunny.muted(context)),
             const SizedBox(height: 10),
             Text(l.musicEqUnavailable, textAlign: TextAlign.center),
           ],
@@ -653,11 +663,12 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: Column(
           children: [
-            CircularProgressIndicator(color: ThalabTheme.foxOrange),
+            CircularProgressIndicator(color: MusicSunny.orange),
             const SizedBox(height: 14),
             Text(l.musicEqWaiting,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: thalabMuted(context), height: 1.6)),
+                style:
+                    TextStyle(color: MusicSunny.muted(context), height: 1.6)),
             const SizedBox(height: 12),
             OutlinedButton.icon(
               onPressed: () => setState(_loadParams),
@@ -687,7 +698,7 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
           title: Text(l.musicEqEnable,
               style: const TextStyle(fontWeight: FontWeight.w800)),
           value: enabled,
-          activeThumbColor: ThalabTheme.foxOrange,
+          activeThumbColor: MusicSunny.orange,
           onChanged: (v) => unawaited(c.setEqEnabled(v)),
         ),
         if (!enabled)
@@ -695,7 +706,7 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               l.musicEqOffHint,
-              style: TextStyle(color: thalabMuted(context), fontSize: 12),
+              style: TextStyle(color: MusicSunny.muted(context), fontSize: 12),
             ),
           ),
         Wrap(
@@ -750,7 +761,7 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
                     label: formatEqGain(currentGains[i]),
                     semanticFormatterCallback: (v) => l.musicEqBandSemantics(
                         formatEqFrequency(freqs[i]), formatEqGain(v)),
-                    activeColor: ThalabTheme.foxOrange,
+                    activeColor: MusicSunny.orange,
                     onChanged: enabled
                         ? (v) {
                             setState(() => currentGains[i] = v);
@@ -770,7 +781,8 @@ class _EqualizerSheetState extends State<_EqualizerSheet> {
                   formatEqGain(currentGains[i]),
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: thalabMuted(context), fontSize: 12),
+                  style:
+                      TextStyle(color: MusicSunny.muted(context), fontSize: 12),
                 ),
               ),
             ],

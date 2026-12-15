@@ -6,13 +6,13 @@ import 'package:flutter/material.dart';
 
 import '../../core/design_tokens.dart';
 import '../../core/fox_mascot.dart';
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'library_radio.dart';
 import 'listening_stats.dart';
 import 'music_models.dart';
 import 'music_stats_view.dart' show formatLastPlayed;
+import 'music_sunny.dart';
 
 /// عرض «محطة مكتبتي»: أوضاع صريحة بقواعدها مكتوبة، طابور مولّد
 /// يراه المستخدم قبل التشغيل، خلط صادق (نفس المقاطع بترتيب آخر)،
@@ -174,7 +174,8 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: ThalabTheme.foxOrange,
+              backgroundColor: MusicSunny.orange,
+              foregroundColor: MusicSunny.ink,
             ),
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
             child: Text(l.commonSave),
@@ -266,7 +267,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
               child: Text(
                 l.musicRadioSearchResults(shown.length),
                 style: TextStyle(
-                  color: thalabMuted(context),
+                  color: MusicSunny.muted(context),
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -291,7 +292,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            ThalabTheme.foxOrange.withValues(alpha: dark ? 0.22 : 0.11),
+            MusicSunny.orange.withValues(alpha: dark ? 0.22 : 0.11),
             Theme.of(context).cardColor,
           ],
           begin: Alignment.topRight,
@@ -299,13 +300,13 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
         ),
         borderRadius: BorderRadius.circular(ThalabRadius.xl),
         border: Border.all(
-          color: ThalabTheme.foxOrange.withValues(alpha: 0.30),
+          color: MusicSunny.orange.withValues(alpha: 0.30),
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.radio_rounded, color: ThalabTheme.foxOrange, size: 28),
+          Icon(Icons.radio_rounded, color: MusicSunny.orange, size: 28),
           const SizedBox(width: ThalabSpacing.xl),
           Expanded(
             child: Column(
@@ -323,7 +324,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
                   l.musicRadioIntro,
                   style: TextStyle(
                     fontSize: 12,
-                    color: thalabMuted(context),
+                    color: MusicSunny.muted(context),
                     height: 1.5,
                   ),
                 ),
@@ -345,19 +346,19 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
             avatar: Icon(
               _modeIcons[mode],
               size: 16,
-              color: _mode == mode ? Colors.white : ThalabTheme.foxOrange,
+              color: _mode == mode ? MusicSunny.ink : MusicSunny.orange,
             ),
             label: Text(
               _modeLabel(l, mode),
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w800,
-                color: _mode == mode ? Colors.white : null,
+                color: _mode == mode ? MusicSunny.ink : null,
               ),
             ),
             showCheckmark: false,
             selected: _mode == mode,
-            selectedColor: ThalabTheme.foxOrange,
+            selectedColor: MusicSunny.orange,
             backgroundColor: Theme.of(context).cardColor,
             // هدف لمس لا يقل عن ٤٨dp لقارئ الشاشة والإصبع معًا.
             materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -386,7 +387,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
     if (artists.isEmpty) {
       return Text(
         l.musicRadioPickArtist,
-        style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
+        style: TextStyle(fontSize: 12.5, color: MusicSunny.muted(context)),
       );
     }
     return SizedBox(
@@ -404,12 +405,12 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w800,
-                color: selected ? Colors.white : null,
+                color: selected ? MusicSunny.ink : null,
               ),
             ),
             showCheckmark: false,
             selected: selected,
-            selectedColor: ThalabTheme.foxOrange,
+            selectedColor: MusicSunny.orange,
             backgroundColor: Theme.of(context).cardColor,
             materialTapTargetSize: MaterialTapTargetSize.padded,
             onSelected: (_) => setState(() {
@@ -430,7 +431,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(ThalabRadius.lg),
         border: Border.all(
-          color: dark ? ThalabTheme.darkBorder : ThalabTheme.softBorder,
+          color: dark ? MusicSunny.borderDark : MusicSunny.borderLight,
         ),
       ),
       child: Column(
@@ -446,7 +447,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
-              color: ThalabTheme.foxOrange,
+              color: MusicSunny.orange,
             ),
           ),
           const SizedBox(height: ThalabSpacing.sm),
@@ -454,7 +455,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
             l.musicRadioShuffleHonesty,
             style: TextStyle(
               fontSize: 11.5,
-              color: thalabMuted(context),
+              color: MusicSunny.muted(context),
               height: 1.5,
             ),
           ),
@@ -475,7 +476,8 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
       children: [
         FilledButton.icon(
           style: FilledButton.styleFrom(
-            backgroundColor: ThalabTheme.foxOrange,
+            backgroundColor: MusicSunny.orange,
+            foregroundColor: MusicSunny.ink,
             minimumSize: const Size(0, 48),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(ThalabRadius.md),
@@ -495,19 +497,19 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
             avatar: Icon(
               Icons.shuffle_rounded,
               size: 16,
-              color: _shuffle ? Colors.white : ThalabTheme.foxOrange,
+              color: _shuffle ? MusicSunny.ink : MusicSunny.orange,
             ),
             label: Text(
               l.musicRadioShuffle,
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w800,
-                color: _shuffle ? Colors.white : null,
+                color: _shuffle ? MusicSunny.ink : null,
               ),
             ),
             showCheckmark: false,
             selected: _shuffle,
-            selectedColor: ThalabTheme.foxOrange,
+            selectedColor: MusicSunny.orange,
             backgroundColor: Theme.of(context).cardColor,
             materialTapTargetSize: MaterialTapTargetSize.padded,
             onSelected: (v) => setState(() {
@@ -519,17 +521,17 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 48),
-            side: BorderSide(color: ThalabTheme.foxOrange),
+            side: BorderSide(color: MusicSunny.orange),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(ThalabRadius.md),
             ),
           ),
           onPressed: _regenerate,
-          icon: Icon(Icons.refresh_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.refresh_rounded, color: MusicSunny.orange),
           label: Text(
             l.musicRadioRegenerate,
             style: TextStyle(
-              color: ThalabTheme.foxOrange,
+              color: MusicSunny.orange,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -537,7 +539,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(0, 48),
-            side: BorderSide(color: ThalabTheme.foxOrange),
+            side: BorderSide(color: MusicSunny.orange),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(ThalabRadius.md),
             ),
@@ -547,11 +549,11 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
           onPressed: (_mode == LibraryRadioMode.artist && _artist.isEmpty)
               ? null
               : _askSaveStation,
-          icon: Icon(Icons.bookmark_add_rounded, color: ThalabTheme.foxOrange),
+          icon: Icon(Icons.bookmark_add_rounded, color: MusicSunny.orange),
           label: Text(
             l.musicRadioSaveStation,
             style: TextStyle(
-              color: ThalabTheme.foxOrange,
+              color: MusicSunny.orange,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -577,7 +579,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
               color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(ThalabRadius.lg),
               border: Border.all(
-                color: dark ? ThalabTheme.darkBorder : ThalabTheme.softBorder,
+                color: dark ? MusicSunny.borderDark : MusicSunny.borderLight,
               ),
             ),
             child: Material(
@@ -586,8 +588,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
               clipBehavior: Clip.antiAlias,
               child: ListTile(
                 minTileHeight: 56,
-                leading:
-                    Icon(Icons.radio_rounded, color: ThalabTheme.foxOrange),
+                leading: Icon(Icons.radio_rounded, color: MusicSunny.orange),
                 title: Text(
                   station.name,
                   maxLines: 1,
@@ -606,13 +607,14 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
                         ? l.musicRadioOrderShuffled
                         : l.musicRadioOrderRule,
                   ),
-                  style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+                  style: TextStyle(
+                      fontSize: 11.5, color: MusicSunny.muted(context)),
                 ),
                 trailing: IconButton(
                   tooltip: l.musicRadioDeleteStation(station.name),
                   icon: const Icon(
                     Icons.delete_outline_rounded,
-                    color: Colors.redAccent,
+                    color: MusicSunny.ember,
                   ),
                   onPressed: () async {
                     final messenger = ScaffoldMessenger.of(context);
@@ -650,7 +652,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
     final isFav = widget.favorites.contains(t.id);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final colors = t.sourceType == 'recording'
-        ? <Color>[ThalabTheme.foxOrange, ThalabTheme.foxOrangeLight]
+        ? <Color>[MusicSunny.orange, MusicSunny.peach]
         : audioCoverColors(t.coverSeed);
     final dur = t.durationSeconds > 0 ? fmtClockSeconds(t.durationSeconds) : '';
     return Semantics(
@@ -666,7 +668,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
             color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(ThalabRadius.lg),
             border: Border.all(
-              color: dark ? ThalabTheme.darkBorder : ThalabTheme.softBorder,
+              color: dark ? MusicSunny.borderDark : MusicSunny.borderLight,
             ),
           ),
           child: Row(
@@ -685,11 +687,11 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
                 child: ExcludeSemantics(
                   child: Center(
                     child: t.sourceType == 'recording'
-                        ? const Icon(Icons.mic_rounded, color: Colors.white)
+                        ? const Icon(Icons.mic_rounded, color: MusicSunny.ivory)
                         : Text(
                             t.coverInitial,
                             style: const TextStyle(
-                              color: Colors.white,
+                              color: MusicSunny.ivory,
                               fontSize: 19,
                               fontWeight: FontWeight.w900,
                             ),
@@ -719,7 +721,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
-                          color: thalabMuted(context),
+                          color: MusicSunny.muted(context),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -730,7 +732,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: ThalabTheme.foxOrange,
+                          color: MusicSunny.orange,
                         ),
                       ),
                     ],
@@ -746,7 +748,7 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
                       ? Icons.favorite_rounded
                       : Icons.favorite_border_rounded,
                   size: 22,
-                  color: isFav ? Colors.redAccent : thalabMuted(context),
+                  color: isFav ? MusicSunny.ember : MusicSunny.muted(context),
                 ),
                 onPressed: () => widget.onToggleFavorite(t.id),
               ),

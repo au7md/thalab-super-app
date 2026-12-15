@@ -12,7 +12,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/haptics.dart';
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'audio_channel_hub.dart';
@@ -20,6 +19,7 @@ import 'audio_trim_logic.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
 import 'ringtone_maker.dart';
+import 'music_sunny.dart';
 
 /// شاشة «صانع النغمات» (Mu3): اختيار مقطع، تحديد جزء (1–40
 /// ثانية) بسماع معاينة، قصّ حقيقي بقناة القاصّ القائمة، ثم
@@ -273,7 +273,8 @@ class _RingtoneMakerScreenState extends State<RingtoneMakerScreen> {
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: ThalabTheme.foxOrange,
+                backgroundColor: MusicSunny.orange,
+                foregroundColor: MusicSunny.ink,
               ),
               onPressed: () => Navigator.pop(ctx, 'settings'),
               child: Text(l10n.ringtoneOpenSettings),
@@ -389,7 +390,7 @@ class _RingtoneMakerScreenState extends State<RingtoneMakerScreen> {
                 children: <Widget>[
                   Icon(
                     Icons.ring_volume_rounded,
-                    color: ThalabTheme.foxOrange,
+                    color: MusicSunny.orange,
                   ),
                   const SizedBox(width: 10),
                   Expanded(child: Text(l10n.ringtoneIntro)),
@@ -417,7 +418,7 @@ class _RingtoneMakerScreenState extends State<RingtoneMakerScreen> {
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
                 l10n.ringtoneNoTracks,
-                style: TextStyle(color: thalabMuted(context)),
+                style: TextStyle(color: MusicSunny.muted(context)),
               ),
             )
           else
@@ -470,7 +471,7 @@ class _RingtoneMakerScreenState extends State<RingtoneMakerScreen> {
                 l10n.ringtoneSelectionLength(
                   (_end - _start).toStringAsFixed(1),
                 ),
-                style: TextStyle(color: thalabMuted(context)),
+                style: TextStyle(color: MusicSunny.muted(context)),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
@@ -508,7 +509,8 @@ class _RingtoneMakerScreenState extends State<RingtoneMakerScreen> {
             FilledButton.icon(
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
-                backgroundColor: ThalabTheme.foxOrange,
+                backgroundColor: MusicSunny.orange,
+                foregroundColor: MusicSunny.ink,
               ),
               onPressed: _busy || total == null ? null : _make,
               icon: _busy
@@ -517,7 +519,7 @@ class _RingtoneMakerScreenState extends State<RingtoneMakerScreen> {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: MusicSunny.ivory,
                       ),
                     )
                   : const Icon(Icons.ring_volume_rounded),
@@ -546,7 +548,7 @@ class _RingtoneMakerScreenState extends State<RingtoneMakerScreen> {
           if (_history.isEmpty)
             Text(
               l10n.ringtoneHistoryEmpty,
-              style: TextStyle(color: thalabMuted(context)),
+              style: TextStyle(color: MusicSunny.muted(context)),
             )
           else
             for (final record in _history)
@@ -556,7 +558,7 @@ class _RingtoneMakerScreenState extends State<RingtoneMakerScreen> {
                   record.outcome == RingtoneOutcome.setAsDefault
                       ? Icons.check_circle_rounded
                       : Icons.folder_rounded,
-                  color: ThalabTheme.foxOrange,
+                  color: MusicSunny.orange,
                 ),
                 title: Text(
                   record.name,

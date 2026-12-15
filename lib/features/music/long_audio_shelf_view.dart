@@ -2,11 +2,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/fox_mascot.dart';
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'long_audio_shelf.dart';
 import 'music_models.dart';
+import 'music_sunny.dart';
 
 /// عرض «رفّ الصوتيات الطويلة» (Mu2): عناصر بموضع استئناف وشريط
 /// تقدّم وسرعة خاصة وعلامات استماع كفصول، واقتراح مقاطع طويلة
@@ -93,7 +93,8 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: ThalabTheme.foxOrange,
+              backgroundColor: MusicSunny.orange,
+              foregroundColor: MusicSunny.ink,
             ),
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
             child: Text(l10n.commonSave),
@@ -150,15 +151,14 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
           for (final track in candidates)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading:
-                  Icon(Icons.headphones_rounded, color: ThalabTheme.foxOrange),
+              leading: Icon(Icons.headphones_rounded, color: MusicSunny.orange),
               title: Text(widget.titleOf(track),
                   maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text(fmtClockSeconds(track.durationSeconds)),
               trailing: IconButton(
                 tooltip: l10n.musicShelfAdd,
                 icon: Icon(Icons.add_circle_outline_rounded,
-                    color: ThalabTheme.foxOrange),
+                    color: MusicSunny.orange),
                 onPressed: () async {
                   final ok = await widget.onAddTrack(track);
                   if (ok) {
@@ -171,8 +171,8 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
         const SizedBox(height: 18),
         Text(
           l10n.musicShelfHonestyNote,
-          style:
-              TextStyle(fontSize: 12, color: thalabMuted(context), height: 1.6),
+          style: TextStyle(
+              fontSize: 12, color: MusicSunny.muted(context), height: 1.6),
         ),
       ],
     );
@@ -188,12 +188,12 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? ThalabTheme.darkCardSurface : ThalabTheme.cardSurface,
+        color: isDark ? MusicSunny.nightCard : MusicSunny.cardLight,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: playing
-              ? ThalabTheme.foxOrange.withValues(alpha: 0.6)
-              : (isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder),
+              ? MusicSunny.orange.withValues(alpha: 0.6)
+              : (isDark ? MusicSunny.borderDark : MusicSunny.borderLight),
         ),
       ),
       child: Column(
@@ -222,7 +222,7 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                                   ' • ${l10n.musicShelfRemaining(fmtClockSeconds(item.remainingSeconds))}'
                               : fmtClockSeconds(item.durationSeconds),
                       style: TextStyle(
-                          fontSize: 12.5, color: thalabMuted(context)),
+                          fontSize: 12.5, color: MusicSunny.muted(context)),
                     ),
                   ],
                 ),
@@ -230,7 +230,7 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
               IconButton(
                 tooltip: l10n.musicShelfRemove,
                 icon: const Icon(Icons.bookmark_remove_outlined,
-                    color: Colors.redAccent),
+                    color: MusicSunny.ember),
                 onPressed: () async {
                   await widget.onRemoveItem(item.key);
                   _snack(l10n.musicShelfRemoved(item.title));
@@ -245,8 +245,8 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                   l10n.musicShelfResume(fmtClockSeconds(item.positionSeconds)),
               child: LinearProgressIndicator(
                 value: item.progress,
-                color: ThalabTheme.foxOrange,
-                backgroundColor: ThalabTheme.foxOrange.withValues(alpha: 0.15),
+                color: MusicSunny.orange,
+                backgroundColor: MusicSunny.orange.withValues(alpha: 0.15),
               ),
             ),
           ],
@@ -255,13 +255,13 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
             Row(
               children: [
                 const Icon(Icons.cloud_off_rounded,
-                    size: 16, color: Color(0xFFD97706)),
+                    size: 16, color: MusicSunny.goldDeep),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     l10n.musicShelfNotFound,
                     style: const TextStyle(
-                        fontSize: 12, color: Color(0xFFD97706), height: 1.5),
+                        fontSize: 12, color: MusicSunny.goldDeep, height: 1.5),
                   ),
                 ),
               ],
@@ -274,8 +274,8 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
             children: [
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: ThalabTheme.foxOrange,
-                  foregroundColor: ThalabTheme.onAccent,
+                  backgroundColor: MusicSunny.orange,
+                  foregroundColor: MusicSunny.ink,
                 ),
                 onPressed: resolved == null ? null : () => _play(item),
                 icon: const Icon(Icons.play_arrow_rounded),
@@ -332,8 +332,8 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
               for (final bookmark in item.bookmarks)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.bookmark_rounded,
-                      color: ThalabTheme.foxOrange),
+                  leading:
+                      Icon(Icons.bookmark_rounded, color: MusicSunny.orange),
                   title: Text(bookmark.note.isEmpty
                       ? l10n.musicShelfBookmarkAt(
                           fmtClockSeconds(bookmark.positionSeconds))
@@ -343,7 +343,7 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                     tooltip: l10n.musicShelfBookmarkDelete(
                         fmtClockSeconds(bookmark.positionSeconds)),
                     icon: const Icon(Icons.delete_outline_rounded,
-                        color: Colors.redAccent),
+                        color: MusicSunny.ember),
                     onPressed: () =>
                         widget.onDeleteBookmark(item, bookmark.positionSeconds),
                   ),
