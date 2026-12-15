@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import '../core/design_tokens.dart';
+import '../core/design/thalab_design.dart';
 import '../core/haptics.dart';
 import '../core/motion.dart';
 import '../core/locale_controller.dart';

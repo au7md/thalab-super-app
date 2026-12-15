@@ -52,7 +52,7 @@ void main() {
 
   test('التصدير بياخد كل الإعدادات ويسيب الأسرار', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
-      'prayer_muezzin_fajr': 'malmo_fajr',
+      'prayer_muezzin_fajr': 'user_123_1',
       'prayer_method_override': 'ummalqura',
       'prayer_offset_fajr': 3,
       'saved_lat': 30.0444,
@@ -71,7 +71,7 @@ void main() {
     });
     final prefs = await SharedPreferences.getInstance();
     final snap = backupSnapshotPrefs(prefs);
-    expect(snap['prayer_muezzin_fajr'], 'malmo_fajr');
+    expect(snap['prayer_muezzin_fajr'], 'user_123_1');
     expect(snap['prayer_method_override'], 'ummalqura');
     expect(snap['prayer_offset_fajr'], 3);
     // إحداثيات الموقع تُدوَّر لثلاث خانات في النسخة (خصوصية GPS)
@@ -96,7 +96,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final prefs = await SharedPreferences.getInstance();
     final applied = await restoreBackupPrefs(prefs, <String, dynamic>{
-      'prayer_muezzin_isha': 'prophet_mosque',
+      'prayer_muezzin_isha': 'default',
       'prayer_offset_isha': -2,
       'adhan_volume_pct': 80,
       'user_name': 'أحمد',
@@ -115,7 +115,7 @@ void main() {
       'gallery_asset_tags_json': '{"99":["غريب"]}',
     });
     expect(applied, 5);
-    expect(prefs.getString('prayer_muezzin_isha'), 'prophet_mosque');
+    expect(prefs.getString('prayer_muezzin_isha'), 'default');
     expect(prefs.getInt('prayer_offset_isha'), -2);
     expect(prefs.getInt('adhan_volume_pct'), 80);
     expect(prefs.getString('user_name'), 'أحمد');
@@ -134,7 +134,7 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'prayer_method_override': 'karachi',
       'prayer_offset_asr': 4,
-      'prayer_muezzin_maghrib': 'beautiful_adhan',
+      'prayer_muezzin_maghrib': 'user_123_1',
     });
     final before = await SharedPreferences.getInstance();
     final snap = backupSnapshotPrefs(before);
@@ -144,6 +144,6 @@ void main() {
     await restoreBackupPrefs(after, snap);
     expect(after.getString('prayer_method_override'), 'karachi');
     expect(after.getInt('prayer_offset_asr'), 4);
-    expect(after.getString('prayer_muezzin_maghrib'), 'beautiful_adhan');
+    expect(after.getString('prayer_muezzin_maghrib'), 'user_123_1');
   });
 }

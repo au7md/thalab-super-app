@@ -4,7 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:thalab_app/core/design_tokens.dart';
+import 'package:thalab_app/core/design/thalab_design.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/widgets/floating_nav_bar.dart';
 
