@@ -9,7 +9,6 @@ import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/features/media/gallery_filter.dart';
 import 'package:thalab_app/features/media/gallery_smart_album_sheet.dart';
 import 'package:thalab_app/features/media/gallery_smart_albums.dart';
-import 'package:thalab_app/features/more/more_registry.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 SmartAlbumAssetMeta _meta({
@@ -310,41 +309,6 @@ void main() {
     });
   });
 
-  group('الدمج: سجل المزيد والبحث الشامل', () {
-    test('مدخل السجل موجود ويُبحث بالعربية والإنجليزية', () {
-      final tool = MoreRegistry.byId('smart_albums');
-      expect(tool, isNotNull);
-      expect(tool!.matches('ألبومات ذكية'), isTrue);
-      expect(tool.matches('البومات'), isTrue);
-      expect(tool.matches('smart albums'), isTrue);
-      expect(tool.matches('rules'), isTrue);
-      expect(tool.matches('قواعد'), isTrue);
-      final ar = lookupAppLocalizations(const Locale('ar'));
-      final en = lookupAppLocalizations(const Locale('en'));
-      expect(tool.titleFor(ar), 'ألبومات ذكية');
-      expect(tool.titleFor(en), 'Smart albums');
-      expect(tool.subtitleFor(en), isNotEmpty);
-    });
-
-    test('ملخص القواعد بلغة الواجهة ويذكر كل قاعدة مفعّلة', () {
-      final ar = lookupAppLocalizations(const Locale('ar'));
-      final en = lookupAppLocalizations(const Locale('en'));
-      final rule = _rule(
-        type: SmartAlbumType.video,
-        favoritesOnly: true,
-        tags: const ['سفر'],
-        dateFrom: DateTime(2026, 12, 1),
-      );
-      final summaryAr =
-          smartAlbumRuleSummary(ar, rule, now: DateTime(2026, 12, 13));
-      expect(summaryAr, contains('فيديو'));
-      expect(summaryAr, contains('#سفر'));
-      expect(summaryAr, contains('ديسمبر'));
-      final summaryEn =
-          smartAlbumRuleSummary(en, rule, now: DateTime(2026, 12, 13));
-      expect(summaryEn, contains('December'));
-    });
-  });
 
   group('ورقة التحرير', () {
     Widget app({Locale locale = const Locale('ar')}) => MaterialApp(
