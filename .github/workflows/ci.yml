@@ -44,6 +44,19 @@ jobs:
       - name: Tests
         run: flutter test --coverage
 
+      # تشخيص مؤقت: لو فشل الاختبار ننشر أسباب الفشل كتعليق على الـ PR
+      # عشان نقراها من غير سجلات التخزين. يُحذف بعد الإصلاح.
+      - name: Diagnose failing tests (temporary)
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          flutter test --reporter expanded test/onboarding_flow_test.dart test/l10n_pilot_test.dart > /tmp/t.log 2>&1 || true
+          grep -n -A12 "EXCEPTION CAUGHT\|Expected:\|Failed assertion\|overflowed\|Null check\|Error:" /tmp/t.log | head -c 58000 > /tmp/diag.txt || true
+          { echo '### تشخيص الاختبارات الفاشلة'; echo '```'; cat /tmp/diag.txt; echo '```'; } > /tmp/comment.md
+          gh pr comment "$PR_NUMBER" --body-file /tmp/comment.md || true
+
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v4
