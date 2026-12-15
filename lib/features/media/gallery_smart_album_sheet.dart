@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 
 import '../../core/design_tokens.dart';
 import '../../core/motion.dart';
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'gallery_filter.dart';
 import 'gallery_grouping.dart';
 import 'gallery_organize.dart';
 import 'gallery_smart_albums.dart';
+import 'gallery_sunny.dart';
 
 /// ملخص قواعد الألبوم بلغة الواجهة، ليعرف المستخدم دائمًا لماذا
 /// ظهر عنصر هنا — القواعد صريحة لا صندوق أسود. يُستخدم على بطاقة
@@ -88,7 +88,7 @@ Future<SmartAlbumRule?> showSmartAlbumEditor(
   return showModalBottomSheet<SmartAlbumRule>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Theme.of(context).cardColor,
+    backgroundColor: GallerySunny.card(context),
     shape: const RoundedRectangleBorder(
       borderRadius:
           BorderRadius.vertical(top: Radius.circular(ThalabRadius.sheet)),
@@ -289,9 +289,9 @@ class _SmartAlbumEditorState extends State<_SmartAlbumEditor> {
                 labelStyle: TextStyle(
                   fontSize: ThalabType.bodySm,
                   fontWeight: ThalabType.bold,
-                  color: value == selected ? ThalabTheme.onAccent : null,
+                  color: value == selected ? GallerySunny.ink : null,
                 ),
-                selectedColor: ThalabTheme.foxOrange,
+                selectedColor: GallerySunny.orange,
                 onSelected: (_) => setState(() {
                   _error = null;
                   onPick(value);
@@ -330,7 +330,7 @@ class _SmartAlbumEditorState extends State<_SmartAlbumEditor> {
                 child: Row(
                   children: [
                     Icon(Icons.auto_awesome_rounded,
-                        color: ThalabTheme.foxOrange, size: ThalabIconSize.md),
+                        color: GallerySunny.readable(context, GallerySunny.orange), size: ThalabIconSize.md),
                     const SizedBox(width: ThalabSpacing.md),
                     Expanded(
                       child: Text(
@@ -568,7 +568,7 @@ class _SmartAlbumEditorState extends State<_SmartAlbumEditor> {
                     children: [
                       Icon(Icons.auto_awesome_rounded,
                           size: ThalabIconSize.sm,
-                          color: ThalabTheme.foxOrange),
+                          color: GallerySunny.orange),
                       const SizedBox(width: ThalabSpacing.md),
                       Expanded(
                         child: Text(

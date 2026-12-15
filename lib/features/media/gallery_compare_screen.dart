@@ -6,10 +6,10 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'gallery_compare.dart';
+import 'gallery_sunny.dart';
 
 /// شاشة «قارن وصفِّ» (G2): مقارنة 2–4 صور بتكبير متزامن
 /// (متحكم تحويل واحد مشترك فتتحرك كلها بنفس القدر)، وجلسة فرز
@@ -92,7 +92,7 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: ThalabTheme.foxOrange,
+              backgroundColor: GallerySunny.orange,
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.galleryCompareTrash),
@@ -112,6 +112,7 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
     final l10n = AppLocalizations.of(context);
     final assets = _assets;
     return Scaffold(
+      backgroundColor: GallerySunny.background(context),
       appBar: AppBar(
         title: Text(
             '${l10n.galleryCompareTitle} • ${l10n.galleryCompareProgress(_session.decidedCount, assets.length)}'),
@@ -172,9 +173,7 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
         builder: (context, snap) => snap.data == null
             ? ColoredBox(
                 // رمادي فاتح ثابت كان يُخفي الأيقونة الفاتحة داكنًا.
-                color: Theme.of(context).brightness == Brightness.dark
-                    ? ThalabTheme.darkBorder
-                    : ThalabTheme.softBorder,
+                color: GallerySunny.border(context),
                 child: Center(
                     child: Icon(Icons.image_outlined,
                         color: thalabMuted(context))),
@@ -190,7 +189,7 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: keep ? const Color(0xFF15803D) : const Color(0xFFDC2626),
+        color: keep ? GallerySunny.sageDeep : GallerySunny.ember,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
@@ -223,7 +222,7 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
                       fit: StackFit.expand,
                       children: [
                         ColoredBox(
-                          color: Colors.black,
+                          color: GallerySunny.night,
                           child: InteractiveViewer(
                             transformationController:
                                 _syncZoom ? _sharedZoom : _ownZoom[i],
@@ -253,7 +252,7 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
                               _cellButton(
                                 label: l10n.galleryCompareKeepSemantics(i + 1),
                                 icon: Icons.check_circle_rounded,
-                                color: const Color(0xFF15803D),
+                                color: GallerySunny.sageDeep,
                                 selected: _session.decisions[assets[i].id] ==
                                     CullDecision.keep,
                                 onTap: () => setState(() => _session =
@@ -268,7 +267,7 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
                               _cellButton(
                                 label: l10n.galleryCompareTrashSemantics(i + 1),
                                 icon: Icons.delete_outline_rounded,
-                                color: const Color(0xFFDC2626),
+                                color: GallerySunny.ember,
                                 selected: _session.decisions[assets[i].id] ==
                                     CullDecision.trash,
                                 onTap: () => setState(() => _session =
@@ -346,9 +345,9 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
               Expanded(
                 child: LinearProgressIndicator(
                   value: assets.isEmpty ? 0 : index / assets.length,
-                  color: ThalabTheme.foxOrange,
+                  color: GallerySunny.orange,
                   backgroundColor:
-                      ThalabTheme.foxOrange.withValues(alpha: 0.15),
+                      GallerySunny.orange.withValues(alpha: 0.15),
                 ),
               ),
               const SizedBox(width: 12),
@@ -362,7 +361,7 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(20),
               child: ColoredBox(
-                color: Colors.black,
+                color: GallerySunny.night,
                 child: InteractiveViewer(
                   key: ValueKey(asset.id),
                   minScale: 1,
@@ -386,7 +385,7 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
             children: [
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF15803D),
+                  backgroundColor: GallerySunny.sageDeep,
                   minimumSize: const Size(0, 52),
                 ),
                 onPressed: () => _decide(CullDecision.keep),
@@ -395,7 +394,7 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
               ),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFDC2626),
+                  backgroundColor: GallerySunny.ember,
                   minimumSize: const Size(0, 52),
                 ),
                 onPressed: () => _decide(CullDecision.trash),
@@ -442,8 +441,8 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
                 if (_session.trashCount > 0)
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: ThalabTheme.foxOrange,
-                      foregroundColor: ThalabTheme.onAccent,
+                      backgroundColor: GallerySunny.orange,
+                      foregroundColor: GallerySunny.ink,
                       minimumSize: const Size(0, 52),
                     ),
                     onPressed: _applying ? null : _applyTrash,

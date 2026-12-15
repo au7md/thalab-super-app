@@ -9,19 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/core/ui_kit.dart';
 
-/// نص كل ملفات مكتبة واحدة (الأساس + الأجزاء) — الحارس بيتأكد إن الكود
-/// موجود في المكتبة، مش في ملف بعينه، عشان التفكيك ما يكسرش الحارس.
-String _library(String path, String prefix) {
-  final dir = Directory(path);
-  final files = dir
-      .listSync()
-      .whereType<File>()
-      .where((f) => f.uri.pathSegments.last.startsWith(prefix))
-      .toList()
-    ..sort((a, b) => a.path.compareTo(b.path));
-  return files.map((f) => f.readAsStringSync()).join('\n');
-}
-
 double _ratio(Color a, Color b) {
   final l1 = a.computeLuminance();
   final l2 = b.computeLuminance();
@@ -86,7 +73,8 @@ void main() {
   });
 
   test('مصدر: لمس 48 ودلالات ولا أبيض فوق التمييز في صفحات المعرض', () {
-    final screen = _library('lib/features/media', 'gallery_screen');
+    final screen =
+        File('lib/features/media/gallery_screen.dart').readAsStringSync();
     expect(screen.contains('minHeight: ThalabTouch.min'), isTrue);
     expect(screen.contains('selected: selected'), isTrue);
     expect(screen.contains("part 'gallery_screen_sections.dart';"), isTrue);
@@ -102,12 +90,15 @@ void main() {
     final grid =
         File('lib/features/media/gallery_grid.dart').readAsStringSync();
     expect(grid.contains('semanticLabel:'), isTrue);
-    expect(grid.contains('ThalabTheme.onAccent'), isTrue);
+    // الهوية المشمسة: حبر فوق البرتقالي بدل onAccent القديم.
+    expect(grid.contains('GallerySunny.ink'), isTrue);
 
-    final viewer = _library('lib/features/media', 'media_viewer');
+    final viewer =
+        File('lib/features/media/media_viewer_screen.dart').readAsStringSync();
     expect(viewer.contains('effectiveSize'), isTrue);
     expect(viewer.contains('width: 44'), isFalse);
-    expect(viewer.contains('.gradientEnd'), isTrue);
+    // زر التشغيل: تدرج برتقالي←خوخي ثابت بدل gradientEnd التمييز.
+    expect(viewer.contains('GallerySunny.peach'), isTrue);
 
     final trash =
         File('lib/features/media/gallery_trash_screen.dart').readAsStringSync();

@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
 
 import '../../core/haptics.dart';
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'gallery_collage.dart';
 import 'media_events.dart';
+import 'gallery_sunny.dart';
 
 /// شاشة «لوحاتي»: معاينة حية للشبكة والمسافة والزوايا والخلفية،
 /// وحفظ صورة جديدة في المعرض بإعادة ترميز بلا EXIF/GPS.
@@ -24,16 +24,17 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
   late CollageLayout _layout;
   double _gap = 0.012;
   double _radius = 0.03;
-  int _background = 0xFFFFFF;
+  int _background = 0xFFF7ED;
   bool _saving = false;
 
+  // خلفيات اللوحة من عائلة الهوية المشمسة (نفس العدد، بلا حذف خيار).
   static const _backgrounds = <int>[
-    0xFFFFFF,
-    0x111827,
-    0xF59E0B,
-    0x0F766E,
-    0xBE123C,
-    0x2563EB,
+    0xFFF7ED,
+    0x211E1A,
+    0xF36B21,
+    0x78836A,
+    0xB83A18,
+    0xD59A2A,
   ];
 
   @override
@@ -97,6 +98,7 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
     final layouts = collageLayoutsFor(widget.assets.length);
     final cells = collageCells(_layout);
     return Scaffold(
+      backgroundColor: GallerySunny.background(context),
       appBar: AppBar(
         title: Text(
           '${l10n.collageTitle} • ${l10n.collageCount(widget.assets.length)}',
@@ -131,10 +133,7 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
                                   const ThumbnailSize.square(400)),
                               builder: (context, snap) => snap.data == null
                                   ? ColoredBox(
-                                      color: Theme.of(context).brightness ==
-                                              Brightness.dark
-                                          ? ThalabTheme.darkBorder
-                                          : ThalabTheme.softBorder)
+                                      color: GallerySunny.border(context))
                                   : Image.memory(snap.data!, fit: BoxFit.cover),
                             ),
                           ),
@@ -207,7 +206,7 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: _background == bg
-                              ? ThalabTheme.foxOrange
+                              ? GallerySunny.orange
                               : thalabMuted(context),
                           width: _background == bg ? 3 : 1,
                         ),
@@ -220,8 +219,8 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
           const SizedBox(height: 20),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: ThalabTheme.foxOrange,
-              foregroundColor: ThalabTheme.onAccent,
+              backgroundColor: GallerySunny.orange,
+              foregroundColor: GallerySunny.ink,
               minimumSize: const Size(0, 52),
             ),
             onPressed: _saving ? null : _save,
