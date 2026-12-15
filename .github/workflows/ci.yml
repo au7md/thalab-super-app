@@ -53,7 +53,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           flutter test --reporter expanded > /tmp/t.log 2>&1 || true
-          grep -B3 -A10 -E "\(failed\)" /tmp/t.log | head -c 30000 > /tmp/d.txt || true
+          grep -B4 -A12 -E "EXCEPTION CAUGHT|Expected:|\[E\]|failed|FAILED" /tmp/t.log | head -c 30000 > /tmp/d.txt || true
           { echo '### تشخيص الاختبارات الفاشلة (ملخص)'; echo '```'; cat /tmp/d.txt; echo '```'; } > /tmp/c.md
           gh pr comment "$PR_NUMBER" --body-file /tmp/c.md || true
 
