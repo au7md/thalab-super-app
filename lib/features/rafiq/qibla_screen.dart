@@ -225,7 +225,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     tileColor: _innerBg,
                     leading: Icon(
                       Icons.location_city_rounded,
-                      color: const Color(0xFF4B2A85),
+                      color: const Color(0xFFB83A18),
                     ),
                     title: Text(
                       isEn ? c.nameEn : c.name,
@@ -301,7 +301,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
               children: [
                 Icon(
                   Icons.compass_calibration_rounded,
-                  color: const Color(0xFF4B2A85),
+                  color: const Color(0xFFB83A18),
                 ),
                 const SizedBox(width: 10),
                 Text(
@@ -333,8 +333,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF100C1E)
-          : const Color(0xFFFBF6EC),
+          ? const Color(0xFF211E1A)
+          : const Color(0xFFFFF7ED),
       appBar: AppBar(
         title: Text(l10n.qiblaTitle),
         actions: [
@@ -342,7 +342,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
             tooltip: l10n.qiblaPickCityOffline,
             icon: Icon(
               Icons.edit_location_alt_rounded,
-              color: const Color(0xFF4B2A85),
+              color: const Color(0xFFB83A18),
             ),
             onPressed: _openCityPickerSheet,
           ),
@@ -354,12 +354,12 @@ class _QiblaScreenState extends State<QiblaScreen> {
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: const Color(0xFF4B2A85),
+                      color: const Color(0xFFB83A18),
                     ),
                   )
                 : Icon(
                     Icons.my_location_rounded,
-                    color: const Color(0xFF4B2A85),
+                    color: const Color(0xFFB83A18),
                   ),
             onPressed: _refreshLocation,
           ),
@@ -367,7 +367,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
             tooltip: l10n.qiblaCalibrateTitle,
             icon: Icon(
               Icons.compass_calibration_rounded,
-              color: const Color(0xFF4B2A85),
+              color: const Color(0xFFB83A18),
             ),
             onPressed: _openCalibrationSheet,
           ),
@@ -414,7 +414,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              const Color(0xFF4B2A85)
+                              const Color(0xFFB83A18)
                                   .withValues(alpha: _isDark ? 0.24 : 0.14),
                               _cardBg,
                             ],
@@ -423,7 +423,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                           ),
                           borderRadius: BorderRadius.circular(22),
                           border: Border.all(
-                            color: const Color(0xFF4B2A85)
+                            color: const Color(0xFFB83A18)
                                 .withValues(alpha: 0.28),
                           ),
                         ),
@@ -452,7 +452,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                       Icon(
                                         Icons.location_on_rounded,
                                         size: 14,
-                                        color: const Color(0xFF4B2A85),
+                                        color: const Color(0xFFB83A18),
                                       ),
                                       const SizedBox(width: 4),
                                       Flexible(
@@ -480,7 +480,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF4B2A85),
+                                color: const Color(0xFFB83A18),
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Text(
@@ -511,13 +511,13 @@ class _QiblaScreenState extends State<QiblaScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: isAligned
-                            ? const Color(0xFF1B8A5A).withValues(alpha: 0.15)
-                            : const Color(0xFF4B2A85).withValues(alpha: 0.12),
+                            ? const Color(0xFF78836A).withValues(alpha: 0.15)
+                            : const Color(0xFFB83A18).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: isAligned
-                              ? const Color(0xFF1B8A5A)
-                              : const Color(0xFF4B2A85).withValues(alpha: 0.4),
+                              ? const Color(0xFF78836A)
+                              : const Color(0xFFB83A18).withValues(alpha: 0.4),
                         ),
                       ),
                       child: Row(
@@ -531,8 +531,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                         ? Icons.turn_right_rounded
                                         : Icons.turn_left_rounded),
                               color: isAligned
-                                  ? const Color(0xFF1B8A5A)
-                                  : const Color(0xFF4B2A85),
+                                  ? const Color(0xFF78836A)
+                                  : const Color(0xFFB83A18),
                               size: 20,
                             ),
                           if (hasCompass) const SizedBox(width: 8),
@@ -556,8 +556,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                                 color: isAligned
-                                    ? const Color(0xFF1B8A5A)
-                                    : const Color(0xFF4B2A85),
+                                    ? const Color(0xFF78836A)
+                                    : const Color(0xFFB83A18),
                               ),
                             ),
                           ),
@@ -582,7 +582,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                               height: 18,
                               decoration: BoxDecoration(
                                 color: isAligned
-                                    ? const Color(0xFF1B8A5A)
+                                    ? const Color(0xFF78836A)
                                     : _textColor,
                                 borderRadius: BorderRadius.circular(4),
                               ),
@@ -597,16 +597,16 @@ class _QiblaScreenState extends State<QiblaScreen> {
                               color: _cardBg,
                               border: Border.all(
                                 color: isAligned
-                                    ? const Color(0xFF1B8A5A)
-                                    : const Color(0xFF4B2A85),
+                                    ? const Color(0xFF78836A)
+                                    : const Color(0xFFB83A18),
                                 width: isAligned ? 6 : 4.5,
                               ),
                               boxShadow: [
                                 BoxShadow(
                                   color:
                                       (isAligned
-                                              ? const Color(0xFF1B8A5A)
-                                              : const Color(0xFF4B2A85))
+                                              ? const Color(0xFF78836A)
+                                              : const Color(0xFFB83A18))
                                           .withValues(alpha: 0.16),
                                   blurRadius: 24,
                                   offset: const Offset(0, 8),
@@ -623,8 +623,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                 },
                                 headingDeg: hasCompass ? heading : 0.0,
                                 activeColor: isAligned
-                                    ? const Color(0xFF1B8A5A)
-                                    : const Color(0xFF4B2A85),
+                                    ? const Color(0xFF78836A)
+                                    : const Color(0xFFB83A18),
                                 textColor: _textColor,
                               ),
                             ),
@@ -640,17 +640,17 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                     padding: const EdgeInsets.all(11),
                                     decoration: BoxDecoration(
                                       color: isAligned
-                                          ? const Color(0xFF1B8A5A)
+                                          ? const Color(0xFF78836A)
                                           : const Color(0xFF1E1E1E),
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: const Color(0xFFD4AF37),
+                                        color: const Color(0xFFD59A2A),
                                         width: 2,
                                       ),
                                     ),
                                     child: const Icon(
                                       Icons.mosque_rounded,
-                                      color: Color(0xFFD4AF37),
+                                      color: Color(0xFFD59A2A),
                                       size: 28,
                                     ),
                                   ),
@@ -663,11 +663,11 @@ class _QiblaScreenState extends State<QiblaScreen> {
                                         end: Alignment.bottomCenter,
                                         colors: [
                                           isAligned
-                                              ? const Color(0xFF1B8A5A)
-                                              : const Color(0xFF4B2A85),
+                                              ? const Color(0xFF78836A)
+                                              : const Color(0xFFB83A18),
                                           (isAligned
-                                                  ? const Color(0xFF1B8A5A)
-                                                  : const Color(0xFF4B2A85))
+                                                  ? const Color(0xFF78836A)
+                                                  : const Color(0xFFB83A18))
                                               .withValues(alpha: 0.25),
                                         ],
                                       ),
@@ -764,7 +764,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                         color: _cardBg,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: const Color(0xFF4B2A85)
+                          color: const Color(0xFFB83A18)
                               .withValues(alpha: 0.35),
                         ),
                       ),
@@ -775,7 +775,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                             children: [
                               Icon(
                                 Icons.explore_off_rounded,
-                                color: const Color(0xFF4B2A85),
+                                color: const Color(0xFFB83A18),
                                 size: 20,
                               ),
                               const SizedBox(width: 8),
@@ -844,7 +844,7 @@ class _QiblaInfoTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, color: const Color(0xFF4B2A85), size: 22),
+            Icon(icon, color: const Color(0xFFB83A18), size: 22),
             const SizedBox(width: 10),
             Flexible(
               child: Column(

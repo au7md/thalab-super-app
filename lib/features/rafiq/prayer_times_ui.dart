@@ -263,8 +263,8 @@ PrayerVisual prayerTheme(AppLocalizations l10n, Prayer p) {
     case Prayer.none:
       return (
         gradient: const [
-          Color(0xFF1E3A5F),
-          Color(0xFF3B6E9C),
+          Color(0xFF3E4636),
+          Color(0xFF78836A),
           Color(0xFFD98236),
         ],
         skyIcon: Icons.wb_twilight_rounded,
@@ -275,9 +275,9 @@ PrayerVisual prayerTheme(AppLocalizations l10n, Prayer p) {
     case Prayer.dhuhr:
       return (
         gradient: const [
-          Color(0xFF1976D2),
-          Color(0xFF42A5F5),
-          Color(0xFF64B5F6),
+          Color(0xFFB83A18),
+          Color(0xFFF18A3C),
+          Color(0xFFE8A46B),
         ],
         skyIcon: Icons.wb_sunny_rounded,
         periodBadge: l10n.rafiqHomePeriodMidday,
@@ -297,9 +297,9 @@ PrayerVisual prayerTheme(AppLocalizations l10n, Prayer p) {
     case Prayer.maghrib:
       return (
         gradient: [
-          Color(0xFF4A1D5C),
-          Color(0xFFA8385D),
-          const Color(0xFF4B2A85),
+          Color(0xFF8A2E14),
+          Color(0xFFC65B3C),
+          const Color(0xFFB83A18),
         ],
         skyIcon: Icons.nights_stay_outlined,
         periodBadge: l10n.rafiqHomePeriodMaghrib,
@@ -308,13 +308,13 @@ PrayerVisual prayerTheme(AppLocalizations l10n, Prayer p) {
     case Prayer.isha:
       return (
         gradient: const [
-          Color(0xFF0F172A),
-          Color(0xFF1E293B),
-          Color(0xFF334155),
+          Color(0xFF211E1A),
+          Color(0xFF2B211B),
+          Color(0xFF4A3F36),
         ],
         skyIcon: Icons.bedtime_rounded,
         periodBadge: l10n.rafiqHomePeriodIsha,
-        accentText: const Color(0xFFE2E8F0),
+        accentText: const Color(0xFFEDE0D0),
       );
   }
 }
@@ -441,13 +441,13 @@ class NaflRow extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: const Color(0xFF4B2A85).withValues(alpha: 0.1),
+            color: const Color(0xFFB83A18).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             timeWindow,
             style: TextStyle(
-              color: const Color(0xFF4B2A85),
+              color: const Color(0xFFB83A18),
               fontWeight: FontWeight.bold,
               fontSize: 11.5,
             ),

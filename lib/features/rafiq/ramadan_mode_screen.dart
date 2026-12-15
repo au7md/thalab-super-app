@@ -321,12 +321,12 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF100C1E)
-          : const Color(0xFFFBF6EC),
+          ? const Color(0xFF211E1A)
+          : const Color(0xFFFFF7ED),
       appBar: AppBar(title: Text(l10n.ramadanTitle)),
       body: !_loaded
           ? Center(
-              child: CircularProgressIndicator(color: const Color(0xFF4B2A85)),
+              child: CircularProgressIndicator(color: const Color(0xFFB83A18)),
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
@@ -368,7 +368,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF131E3A), Color(0xFF3B2A6E)],
+          colors: [Color(0xFFB83A18), Color(0xFFF18A3C)],
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
@@ -433,7 +433,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                 child: _timeTile(
                   l10n.ramadanImsakFajr,
                   _fmt(pt.fajr),
-                  const Color(0xFF4B2A85),
+                  const Color(0xFFB83A18),
                 ),
               ),
               const SizedBox(width: 10),
@@ -441,7 +441,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                 child: _timeTile(
                   l10n.ramadanIftarMaghrib,
                   _fmt(pt.maghrib),
-                  const Color(0xFF3B2A6E),
+                  const Color(0xFFF18A3C),
                 ),
               ),
             ],
@@ -573,7 +573,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
           decoration: BoxDecoration(
             color: isToday
-                ? const Color(0xFF4B2A85).withValues(alpha: 0.12)
+                ? const Color(0xFFB83A18).withValues(alpha: 0.12)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
           ),
@@ -594,7 +594,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF4B2A85),
+                  color: const Color(0xFFB83A18),
                 ),
               ),
               const SizedBox(width: 14),
@@ -603,7 +603,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                 style: const TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF3B2A6E),
+                  color: Color(0xFFF18A3C),
                 ),
               ),
             ],
@@ -655,10 +655,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               child: LinearProgressIndicator(
                 value: (dayNo / monthLength).clamp(0.0, 1.0).toDouble(),
                 minHeight: 6,
-                backgroundColor: const Color(0xFF4B2A85)
+                backgroundColor: const Color(0xFFB83A18)
                     .withValues(alpha: 0.14),
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  const Color(0xFF4B2A85),
+                  const Color(0xFFB83A18),
                 ),
               ),
             ),
@@ -668,7 +668,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF4B2A85),
+                backgroundColor: const Color(0xFFB83A18),
                 minimumSize: const Size(0, 48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -732,7 +732,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    final color = const Color(0xFF4B2A85);
+    final color = const Color(0xFFB83A18);
     return Semantics(
       button: true,
       toggled: done,
@@ -883,7 +883,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                 fontSize: 12.5,
                 height: 1.6,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF4B2A85),
+                color: const Color(0xFFB83A18),
               ),
             ),
           ],
