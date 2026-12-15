@@ -8,7 +8,7 @@ import 'package:quran/quran.dart' as quran;
 import 'package:share_plus/share_plus.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../../widgets/v6_entrance.dart';
+import '../../../core/design/thalab_design.dart';
 import 'rafiq_content_data.dart';
 
 /// ألوان مجموعات قواعد التجويد (دليل + تلوين النصي).

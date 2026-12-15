@@ -42,37 +42,37 @@ class HijriEvent {
   });
 
   String titleFor(AppLocalizations l10n) => switch (id) {
-    'newYear' => l10n.hijriEventNewYearTitle,
-    'ashura' => l10n.hijriEventAshuraTitle,
-    'midShaban' => l10n.hijriEventMidShabanTitle,
-    'ramadanStart' => l10n.hijriEventRamadanStartTitle,
-    'laylatAlQadr' => l10n.hijriEventLaylatAlQadrTitle,
-    'eidAlFitr' => l10n.hijriEventEidAlFitrTitle,
-    'arafah' => l10n.hijriEventArafahTitle,
-    _ => l10n.hijriEventEidAlAdhaTitle,
-  };
+        'newYear' => l10n.hijriEventNewYearTitle,
+        'ashura' => l10n.hijriEventAshuraTitle,
+        'midShaban' => l10n.hijriEventMidShabanTitle,
+        'ramadanStart' => l10n.hijriEventRamadanStartTitle,
+        'laylatAlQadr' => l10n.hijriEventLaylatAlQadrTitle,
+        'eidAlFitr' => l10n.hijriEventEidAlFitrTitle,
+        'arafah' => l10n.hijriEventArafahTitle,
+        _ => l10n.hijriEventEidAlAdhaTitle,
+      };
 
   String descriptionFor(AppLocalizations l10n) => switch (id) {
-    'newYear' => l10n.hijriEventNewYearDescription,
-    'ashura' => l10n.hijriEventAshuraDescription,
-    'midShaban' => l10n.hijriEventMidShabanDescription,
-    'ramadanStart' => l10n.hijriEventRamadanStartDescription,
-    'laylatAlQadr' => l10n.hijriEventLaylatAlQadrDescription,
-    'eidAlFitr' => l10n.hijriEventEidAlFitrDescription,
-    'arafah' => l10n.hijriEventArafahDescription,
-    _ => l10n.hijriEventEidAlAdhaDescription,
-  };
+        'newYear' => l10n.hijriEventNewYearDescription,
+        'ashura' => l10n.hijriEventAshuraDescription,
+        'midShaban' => l10n.hijriEventMidShabanDescription,
+        'ramadanStart' => l10n.hijriEventRamadanStartDescription,
+        'laylatAlQadr' => l10n.hijriEventLaylatAlQadrDescription,
+        'eidAlFitr' => l10n.hijriEventEidAlFitrDescription,
+        'arafah' => l10n.hijriEventArafahDescription,
+        _ => l10n.hijriEventEidAlAdhaDescription,
+      };
 
   String virtueFor(AppLocalizations l10n) => switch (id) {
-    'newYear' => l10n.hijriEventNewYearVirtue,
-    'ashura' => l10n.hijriEventAshuraVirtue,
-    'midShaban' => l10n.hijriEventMidShabanVirtue,
-    'ramadanStart' => l10n.hijriEventRamadanStartVirtue,
-    'laylatAlQadr' => l10n.hijriEventLaylatAlQadrVirtue,
-    'eidAlFitr' => l10n.hijriEventEidAlFitrVirtue,
-    'arafah' => l10n.hijriEventArafahVirtue,
-    _ => l10n.hijriEventEidAlAdhaVirtue,
-  };
+        'newYear' => l10n.hijriEventNewYearVirtue,
+        'ashura' => l10n.hijriEventAshuraVirtue,
+        'midShaban' => l10n.hijriEventMidShabanVirtue,
+        'ramadanStart' => l10n.hijriEventRamadanStartVirtue,
+        'laylatAlQadr' => l10n.hijriEventLaylatAlQadrVirtue,
+        'eidAlFitr' => l10n.hijriEventEidAlFitrVirtue,
+        'arafah' => l10n.hijriEventArafahVirtue,
+        _ => l10n.hijriEventEidAlAdhaVirtue,
+      };
 }
 
 class HijriEventsScreen extends StatefulWidget {
@@ -321,6 +321,65 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               ),
             ),
           ),
+          // «تقويمي الهجري الشخصي» مدمج داخل التقويم: المناسبات
+          // العامة في التبويبات تحت، والشخصية من هنا. مدخله في سجل
+          // المزيد رابط عميق للبحث/المفضلة فقط (parentId: calendar).
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: Semantics(
+              button: true,
+              label:
+                  '${l10n.hijriPersonalTitle}${l10n.commonSemanticSeparator}${l10n.moreToolHijriPersonalSubtitle}',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const HijriPersonalScreen(),
+                  ),
+                ),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: _cardBg,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: _borderColor),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.event_rounded,
+                          color: Color(0xFF5F6B52), size: 24),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.hijriPersonalTitle,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w900, fontSize: 14)),
+                            const SizedBox(height: 2),
+                            Text(l10n.moreToolHijriPersonalSubtitle,
+                                style: TextStyle(
+                                    color: _textColor.withValues(alpha: 0.65),
+                                    fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? Icons.chevron_left_rounded
+                            : Icons.chevron_right_rounded,
+                        color: _textColor.withValues(alpha: 0.5),
+                        textDirection: TextDirection.ltr,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
           Container(
             margin: const EdgeInsets.fromLTRB(16, 4, 16, 10),
             decoration: BoxDecoration(
@@ -374,8 +433,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     final gToday = DateTime.now();
     final isWhiteDay =
         todayH.hDay == 13 || todayH.hDay == 14 || todayH.hDay == 15;
-    final isMonOrThu =
-        gToday.weekday == DateTime.monday ||
+    final isMonOrThu = gToday.weekday == DateTime.monday ||
         gToday.weekday == DateTime.thursday;
 
     final white = HijriDates.whiteDays(
@@ -496,8 +554,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       children: [
                         _OffsetStepBtn(
                           icon: Icons.remove_rounded,
-                          label: AppLocalizations.of(context)
-                              .hijriOffsetDecrease,
+                          label:
+                              AppLocalizations.of(context).hijriOffsetDecrease,
                           onTap: () => _updateHijriOffset(_hijriOffset - 1),
                         ),
                         Padding(
@@ -520,8 +578,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         ),
                         _OffsetStepBtn(
                           icon: Icons.add_rounded,
-                          label: AppLocalizations.of(context)
-                              .hijriOffsetIncrease,
+                          label:
+                              AppLocalizations.of(context).hijriOffsetIncrease,
                           onTap: () => _updateHijriOffset(_hijriOffset + 1),
                         ),
                       ],
@@ -622,9 +680,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
           final occurrence = _nextOccurrence(event);
           final daysLeft = occurrence.daysUntil;
           final isToday = daysLeft == 0;
-          final badgeText = isToday
-              ? l10n.ramadanToday
-              : l10n.hijriAfterDays(daysLeft);
+          final badgeText =
+              isToday ? l10n.ramadanToday : l10n.hijriAfterDays(daysLeft);
           final eventMonthName = LocaleFormat.hijriMonthName(
             l10n,
             event.month.clamp(1, 12),
@@ -696,10 +753,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         color: isToday
                             ? const Color(0xFFB83A18)
                             : (_isDark
-                                  ? const Color(0xFF5F6B52)
-                                        .withValues(alpha: 0.35)
-                                  : const Color(0xFF3E4636)
-                                        .withValues(alpha: 0.1)),
+                                ? const Color(0xFF5F6B52)
+                                    .withValues(alpha: 0.35)
+                                : const Color(0xFF3E4636)
+                                    .withValues(alpha: 0.1)),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -708,8 +765,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           color: isToday
                               ? Colors.white
                               : (_isDark
-                                    ? const Color(0xFFC9D2BC)
-                                    : const Color(0xFF3E4636)),
+                                  ? const Color(0xFFC9D2BC)
+                                  : const Color(0xFF3E4636)),
                           fontWeight: FontWeight.bold,
                           fontSize: 11.5,
                         ),
@@ -920,34 +977,33 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
           child: Column(
             children: [
               Row(
-                children:
-                    [
-                          for (final weekday in const [
-                            DateTime.saturday,
-                            DateTime.sunday,
-                            DateTime.monday,
-                            DateTime.tuesday,
-                            DateTime.wednesday,
-                            DateTime.thursday,
-                            DateTime.friday,
-                          ])
-                            LocaleFormat.weekdayName(l10n, weekday),
-                        ]
-                        .map(
-                          (d) => Expanded(
-                            child: Center(
-                              child: Text(
-                                d,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: thalabMuted(context),
-                                ),
-                              ),
+                children: [
+                  for (final weekday in const [
+                    DateTime.saturday,
+                    DateTime.sunday,
+                    DateTime.monday,
+                    DateTime.tuesday,
+                    DateTime.wednesday,
+                    DateTime.thursday,
+                    DateTime.friday,
+                  ])
+                    LocaleFormat.weekdayName(l10n, weekday),
+                ]
+                    .map(
+                      (d) => Expanded(
+                        child: Center(
+                          child: Text(
+                            d,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: thalabMuted(context),
                             ),
                           ),
-                        )
-                        .toList(),
+                        ),
+                      ),
+                    )
+                    .toList(),
               ),
               const SizedBox(height: 8),
               GridView.builder(
@@ -967,8 +1023,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       .hijriToGregorian(_viewHijriYear, _viewHijriMonth, hDay)
                       .subtract(Duration(days: _hijriOffset));
 
-                  final isToday =
-                      _viewHijriYear == todayH.hYear &&
+                  final isToday = _viewHijriYear == todayH.hYear &&
                       _viewHijriMonth == todayH.hMonth &&
                       hDay == todayH.hDay;
                   final isSelected = hDay == selectedDaySafe;
@@ -978,8 +1033,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   );
 
                   // تسمية قارئ شاشة كاملة للخلية بدل رقمين مجردين.
-                  final cellLabel =
-                      l10n.hijriCellSemantic(
+                  final cellLabel = l10n.hijriCellSemantic(
                         hDay,
                         monthName,
                         _viewHijriYear,
@@ -1009,20 +1063,21 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           color: isSelected
                               ? const Color(0xFFB83A18)
                               : isToday
-                              ? const Color(0xFF3E4636)
-                                    .withValues(alpha: _isDark ? 0.45 : 0.14)
-                              : isWhite
-                              ? const Color(0xFFB83A18).withValues(alpha: 0.1)
-                              : _innerBg,
+                                  ? const Color(0xFF3E4636)
+                                      .withValues(alpha: _isDark ? 0.45 : 0.14)
+                                  : isWhite
+                                      ? const Color(0xFFB83A18)
+                                          .withValues(alpha: 0.1)
+                                      : _innerBg,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isToday
                                 ? (_isDark
-                                      ? const Color(0xFF9AA88C)
-                                      : const Color(0xFF3E4636))
+                                    ? const Color(0xFF9AA88C)
+                                    : const Color(0xFF3E4636))
                                 : hasEvent
-                                ? const Color(0xFFB83A18)
-                                : Colors.transparent,
+                                    ? const Color(0xFFB83A18)
+                                    : Colors.transparent,
                             width: 1.4,
                           ),
                         ),
@@ -1189,19 +1244,19 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
         _converterHijriDay,
       );
       resultText = g == null ? '—' : formatGregorian(g);
-      resultWeekday = g == null
-          ? ''
-          : LocaleFormat.weekdayName(l10n, g.weekday);
+      resultWeekday =
+          g == null ? '' : LocaleFormat.weekdayName(l10n, g.weekday);
     }
 
     final daysInConverterMonth =
         HijriDates.daysInMonth(_converterHijriYear, _converterHijriMonth) ?? 30;
 
     InputDecoration dropdownDecoration(String label) => InputDecoration(
-      labelText: label,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-    );
+          labelText: label,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
@@ -1299,8 +1354,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                           if (v == null) return;
                           setState(() {
                             _converterHijriMonth = v;
-                            final length =
-                                HijriDates.daysInMonth(
+                            final length = HijriDates.daysInMonth(
                                   _converterHijriYear,
                                   v,
                                 ) ??
@@ -1320,19 +1374,16 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                         initialValue: _converterHijriYear,
                         decoration: dropdownDecoration(l10n.hijriConverterYear),
                         items: [
-                          for (
-                            var y = HijriDates.minHijriYear;
-                            y <= HijriDates.maxHijriYear;
-                            y++
-                          )
+                          for (var y = HijriDates.minHijriYear;
+                              y <= HijriDates.maxHijriYear;
+                              y++)
                             DropdownMenuItem(value: y, child: Text('$y')),
                         ],
                         onChanged: (v) {
                           if (v == null) return;
                           setState(() {
                             _converterHijriYear = v;
-                            final length =
-                                HijriDates.daysInMonth(
+                            final length = HijriDates.daysInMonth(
                                   v,
                                   _converterHijriMonth,
                                 ) ??

@@ -4,12 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_data.dart';
 import '../../core/adhkar_progress.dart';
-import '../../core/design_tokens.dart';
+import '../../core/design/thalab_design.dart';
 import '../../core/motion.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/ui_kit.dart';
 import 'adhkar_reader_screen.dart';
+import 'dua_journal_screen.dart';
 
 /// قسم أذكار من الهب: المفتاح للحفظ، والأيقونة، واللون، والأذكار
 /// نفسها. العنوان والوصف من ARB عبر [titleFor]/[subtitleFor]
@@ -329,6 +330,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             else ...[
               _bannerCard(banner),
               const SizedBox(height: 14),
+              // «دفتر دعائي» مدمج داخل الأذكار: مدخله هنا، ومدخله في
+              // سجل المزيد رابط عميق للبحث/المفضلة فقط (parentId).
+              _duaJournalEntry(),
+              const SizedBox(height: 14),
               for (var r = 0; r < (grid.length / 2).ceil(); r++) ...[
                 if (r > 0) const SizedBox(height: 12),
                 IntrinsicHeight(
@@ -513,6 +518,77 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                     ],
                   ),
                 ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _duaJournalEntry() {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    const color = Color(0xFF5F6B52);
+    return FadeSlideIn(
+      delay: const Duration(milliseconds: 60),
+      child: PressableScale(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => const DuaJournalScreen()),
+        ),
+        semanticLabel:
+            '${l10n.moreToolDuaJournalTitle}${l10n.commonSemanticSeparator}${l10n.moreToolDuaJournalSubtitle}',
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                color.withValues(alpha: isDark ? 0.30 : 0.18),
+                theme.cardColor
+              ],
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border:
+                Border.all(color: color.withValues(alpha: 0.32), width: 1.2),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.22),
+                  shape: BoxShape.circle,
+                ),
+                child:
+                    const Icon(Icons.menu_book_rounded, color: color, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.moreToolDuaJournalTitle,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w900, fontSize: 15)),
+                    const SizedBox(height: 2),
+                    Text(l10n.moreToolDuaJournalSubtitle,
+                        style: TextStyle(
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.65),
+                            fontSize: 12)),
+                  ],
+                ),
+              ),
+              Icon(
+                Directionality.of(context) == TextDirection.rtl
+                    ? Icons.chevron_left_rounded
+                    : Icons.chevron_right_rounded,
+                color: color,
+                textDirection: TextDirection.ltr,
               ),
             ],
           ),

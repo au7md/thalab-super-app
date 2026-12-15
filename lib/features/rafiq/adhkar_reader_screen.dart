@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/adhkar_data.dart';
 import '../../core/adhkar_progress.dart';
 import '../../core/dua_journal.dart';
-import '../../core/design_tokens.dart';
+import '../../core/design/thalab_design.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
 import '../../core/theme.dart';

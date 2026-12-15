@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../core/design_tokens.dart';
+import '../../core/design/thalab_design.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
@@ -19,7 +19,6 @@ import 'audio_channel_hub.dart';
 import 'music_controller.dart';
 import 'music_models.dart';
 import 'practice_transcript.dart';
-import 'music_sunny.dart';
 
 /// شاشتا Mu1 «استوديو التدريب» وMu5 «مكتب التفريغ اليدوي».
 ///
