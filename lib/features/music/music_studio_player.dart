@@ -40,7 +40,7 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                color: Colors.white,
+                                color: MusicSunny.ivory,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 13)),
                         ValueListenableBuilder<Duration>(
@@ -51,7 +51,7 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                             builder: (context, dur, _) => Text(
                               '\u200E${fmtDurationShort(pos)} / ${fmtDurationShort(dur)}',
                               style: const TextStyle(
-                                  color: Colors.white,
+                                  color: MusicSunny.ivory,
                                   fontSize: ThalabType.captionLg),
                             ),
                           ),
@@ -64,7 +64,7 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                     constraints: const BoxConstraints(
                         minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
                     icon: const Icon(Icons.skip_previous_rounded,
-                        color: Colors.white, size: 24),
+                        color: MusicSunny.ivory, size: 24),
                     onPressed: c.previous,
                   ),
                   ValueListenableBuilder<bool>(
@@ -76,7 +76,7 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                           minHeight: ThalabTouch.min),
                       icon: Icon(
                           p ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                          color: Colors.white,
+                          color: MusicSunny.ivory,
                           size: 30),
                       onPressed: c.togglePlay,
                     ),
@@ -86,7 +86,7 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                     constraints: const BoxConstraints(
                         minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
                     icon: const Icon(Icons.skip_next_rounded,
-                        color: Colors.white, size: 24),
+                        color: MusicSunny.ivory, size: 24),
                     onPressed: () => c.next(),
                   ),
                   IconButton(
@@ -94,7 +94,7 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                         minWidth: ThalabTouch.min, minHeight: ThalabTouch.min),
                     tooltip: l10n.musicClosePlayer,
                     icon: const Icon(Icons.close_rounded,
-                        color: Colors.white, size: 22),
+                        color: MusicSunny.ivory, size: 22),
                     onPressed: c.stopAndClear,
                   ),
                 ],
@@ -116,9 +116,9 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                                 .clamp(0.0, 1.0)
                                 .toDouble(),
                         minHeight: 3,
-                        backgroundColor: Colors.white.withValues(alpha: 0.18),
+                        backgroundColor: MusicSunny.ivory.withValues(alpha: 0.18),
                         valueColor: AlwaysStoppedAnimation<Color>(
-                            ThalabTheme.foxOrange),
+                            MusicSunny.orange),
                       ),
                     ),
                   ),
