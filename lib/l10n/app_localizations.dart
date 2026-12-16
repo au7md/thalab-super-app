@@ -22287,6 +22287,546 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صدقة ولو قليلة في العشر الأواخر.'**
   String get notifRamadanSadaqaBody;
+
+  /// No description provided for @rafiqiSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيق يومك، خطوة بخطوة'**
+  String get rafiqiSubtitle;
+
+  /// No description provided for @rafiqiPeriodMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصباح'**
+  String get rafiqiPeriodMorning;
+
+  /// No description provided for @rafiqiPeriodNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'الليل'**
+  String get rafiqiPeriodNight;
+
+  /// No description provided for @rafiqiGreetFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحك نور'**
+  String get rafiqiGreetFajr;
+
+  /// No description provided for @rafiqiGreetFajrNamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحك نور يا {name}'**
+  String rafiqiGreetFajrNamed(String name);
+
+  /// No description provided for @rafiqiGreetMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحك عطر بذكر الله'**
+  String get rafiqiGreetMorning;
+
+  /// No description provided for @rafiqiGreetMorningNamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحك عطر بذكر الله يا {name}'**
+  String rafiqiGreetMorningNamed(String name);
+
+  /// No description provided for @rafiqiGreetAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا بك'**
+  String get rafiqiGreetAsr;
+
+  /// No description provided for @rafiqiGreetAsrNamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا يا {name}'**
+  String rafiqiGreetAsrNamed(String name);
+
+  /// No description provided for @rafiqiGreetMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساءك هادي'**
+  String get rafiqiGreetMaghrib;
+
+  /// No description provided for @rafiqiGreetMaghribNamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساءك هادي يا {name}'**
+  String rafiqiGreetMaghribNamed(String name);
+
+  /// No description provided for @rafiqiGreetNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلك سكينة'**
+  String get rafiqiGreetNight;
+
+  /// No description provided for @rafiqiGreetNightNamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلك سكينة يا {name}'**
+  String rafiqiGreetNightNamed(String name);
+
+  /// No description provided for @rafiqiSubFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم جديد، نبدأه بهدوء قبل ما الدنيا تزحمك.'**
+  String get rafiqiSubFajr;
+
+  /// No description provided for @rafiqiSubMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا معاك طول اليوم، أقولك خطوتك الجاية بهدوء حسب وقتك وصلاتك.'**
+  String get rafiqiSubMorning;
+
+  /// No description provided for @rafiqiSubAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص اليوم عدى، ولسه في وقت حلو تكمل فيه بهدوء.'**
+  String get rafiqiSubAsr;
+
+  /// No description provided for @rafiqiSubMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'المغرب قرب، خلينا نقفل اليوم على مهل.'**
+  String get rafiqiSubMaghrib;
+
+  /// No description provided for @rafiqiSubNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم بيخلص، آخر خطواتك بهدوء قبل النوم.'**
+  String get rafiqiSubNight;
+
+  /// No description provided for @rafiqiNextStepLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوتك الجاية الآن'**
+  String get rafiqiNextStepLabel;
+
+  /// No description provided for @rafiqiHeroFajrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصباح ووردك قبل الشروق'**
+  String get rafiqiHeroFajrTitle;
+
+  /// No description provided for @rafiqiHeroFajrBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'عشر دقائق دلوقتي تظبط يومك كله. ابدأ بالأذكار وبعدها صفحات من وردك.'**
+  String get rafiqiHeroFajrBody;
+
+  /// No description provided for @rafiqiHeroFajrGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ أذكار الصباح'**
+  String get rafiqiHeroFajrGo;
+
+  /// No description provided for @rafiqiHeroMorningTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحات من وردك دلوقتي'**
+  String get rafiqiHeroMorningTitle;
+
+  /// No description provided for @rafiqiHeroMorningBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك اليوم {total} صفحة، خلصت {done}. كمّل بهدوء وهتفضل قريب من هدفك من غير ضغط.'**
+  String rafiqiHeroMorningBody(String done, String total);
+
+  /// No description provided for @rafiqiHeroMorningGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل القراءة'**
+  String get rafiqiHeroMorningGo;
+
+  /// No description provided for @rafiqiHeroAsrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار المساء بعد العصر'**
+  String get rafiqiHeroAsrTitle;
+
+  /// No description provided for @rafiqiHeroAsrBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقتها دلوقتي. خلصها وبعدها سبحتك، وتبقى قفلت عصرّك صح.'**
+  String get rafiqiHeroAsrBody;
+
+  /// No description provided for @rafiqiHeroAsrGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ أذكار المساء'**
+  String get rafiqiHeroAsrGo;
+
+  /// No description provided for @rafiqiHeroMaghribTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعد للمغرب وكمّل وردك'**
+  String get rafiqiHeroMaghribTitle;
+
+  /// No description provided for @rafiqiHeroMaghribBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي على الأذان وقت قصير. اقرأ من وردك وبعد الصلاة أذكارها على طول.'**
+  String get rafiqiHeroMaghribBody;
+
+  /// No description provided for @rafiqiHeroMaghribGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل وردك'**
+  String get rafiqiHeroMaghribGo;
+
+  /// No description provided for @rafiqiHeroNightTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار النوم ووترك'**
+  String get rafiqiHeroNightTitle;
+
+  /// No description provided for @rafiqiHeroNightBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرأ أذكار النوم، وصلِّ الوتر، وبكرة نكمل ختمتك من مكان ما وقفت.'**
+  String get rafiqiHeroNightBody;
+
+  /// No description provided for @rafiqiHeroNightGo.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار النوم'**
+  String get rafiqiHeroNightGo;
+
+  /// No description provided for @rafiqiLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدين'**
+  String get rafiqiLater;
+
+  /// No description provided for @rafiqiLaterToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، خليها بعد شوية'**
+  String get rafiqiLaterToast;
+
+  /// No description provided for @rafiqiPrayerWhen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان {name} {time} • {location}'**
+  String rafiqiPrayerWhen(String name, String time, String location);
+
+  /// No description provided for @rafiqiPrayerSunriseWhen.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشروق {time} • {location}'**
+  String rafiqiPrayerSunriseWhen(String time, String location);
+
+  /// No description provided for @rafiqiRemainingToAdhan.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي على الأذان'**
+  String get rafiqiRemainingToAdhan;
+
+  /// No description provided for @rafiqiPathTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسار يومك'**
+  String get rafiqiPathTitle;
+
+  /// No description provided for @rafiqiPathProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنجزت {done} من {total} اليوم'**
+  String rafiqiPathProgress(String done, String total);
+
+  /// No description provided for @rafiqiStepSabahSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الفجر'**
+  String get rafiqiStepSabahSub;
+
+  /// No description provided for @rafiqiStepWirdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد المصحف'**
+  String get rafiqiStepWirdTitle;
+
+  /// No description provided for @rafiqiStepWirdSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'{total} صفحة على مدار اليوم'**
+  String rafiqiStepWirdSub(String total);
+
+  /// No description provided for @rafiqiStepMasaaSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد العصر'**
+  String get rafiqiStepMasaaSub;
+
+  /// No description provided for @rafiqiStepTasbihTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبحة'**
+  String get rafiqiStepTasbihTitle;
+
+  /// No description provided for @rafiqiStepTasbihSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'{target} مرة'**
+  String rafiqiStepTasbihSub(String target);
+
+  /// No description provided for @rafiqiStepNightTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار النوم والوتر'**
+  String get rafiqiStepNightTitle;
+
+  /// No description provided for @rafiqiStepNightSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل النوم'**
+  String get rafiqiStepNightSub;
+
+  /// No description provided for @rafiqiNowBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن'**
+  String get rafiqiNowBadge;
+
+  /// No description provided for @rafiqiStepDoneToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحسنت، خلصت {step}'**
+  String rafiqiStepDoneToast(String step);
+
+  /// No description provided for @rafiqiDhikrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر وقتك'**
+  String get rafiqiDhikrTitle;
+
+  /// No description provided for @rafiqiDhikrFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصبحنا وأصبح الملك لله'**
+  String get rafiqiDhikrFajr;
+
+  /// No description provided for @rafiqiDhikrFajrSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أذكار الصباح — صحيح مسلم'**
+  String get rafiqiDhikrFajrSource;
+
+  /// No description provided for @rafiqiDhikrMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبحان الله وبحمده'**
+  String get rafiqiDhikrMorning;
+
+  /// No description provided for @rafiqiDhikrMorningSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'من قالها مائة مرة حُطت خطاياه — متفق عليه'**
+  String get rafiqiDhikrMorningSource;
+
+  /// No description provided for @rafiqiDhikrAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'أستغفر الله وأتوب إليه'**
+  String get rafiqiDhikrAsr;
+
+  /// No description provided for @rafiqiDhikrAsrSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'من قالها مائة مرة — رواه البخاري ومسلم'**
+  String get rafiqiDhikrAsrSource;
+
+  /// No description provided for @rafiqiDhikrMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللهم بك أمسينا وبك أصبحنا'**
+  String get rafiqiDhikrMaghrib;
+
+  /// No description provided for @rafiqiDhikrMaghribSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أذكار المساء — الترمذي'**
+  String get rafiqiDhikrMaghribSource;
+
+  /// No description provided for @rafiqiDhikrNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'باسمك اللهم أموت وأحيا'**
+  String get rafiqiDhikrNight;
+
+  /// No description provided for @rafiqiDhikrNightSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أذكار النوم — صحيح البخاري'**
+  String get rafiqiDhikrNightSource;
+
+  /// No description provided for @rafiqiDhikrTap.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للعدّ • الهدف {target}'**
+  String rafiqiDhikrTap(String target);
+
+  /// No description provided for @rafiqiDhikrLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط للعدّ • باقي {remaining}'**
+  String rafiqiDhikrLeft(String remaining);
+
+  /// No description provided for @rafiqiDhikrDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل ذكرك، تقبل الله'**
+  String get rafiqiDhikrDone;
+
+  /// No description provided for @rafiqiCardsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك وختمتك'**
+  String get rafiqiCardsTitle;
+
+  /// No description provided for @rafiqiWirdCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم'**
+  String get rafiqiWirdCardTitle;
+
+  /// No description provided for @rafiqiWirdCardValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total} صفحة • سورة {surah}'**
+  String rafiqiWirdCardValue(String done, String total, String surah);
+
+  /// No description provided for @rafiqiWirdCardPageValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {page} • سورة {surah}'**
+  String rafiqiWirdCardPageValue(String page, String surah);
+
+  /// No description provided for @rafiqiCompletePage.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل صفحة'**
+  String get rafiqiCompletePage;
+
+  /// No description provided for @rafiqiKhatmaCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمتك'**
+  String get rafiqiKhatmaCardTitle;
+
+  /// No description provided for @rafiqiKhatmaCardValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{juz} • {percent}٪'**
+  String rafiqiKhatmaCardValue(String juz, String percent);
+
+  /// No description provided for @rafiqiKhatmaNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ ختمة جديدة'**
+  String get rafiqiKhatmaNone;
+
+  /// No description provided for @rafiqiOpenKhatma.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الختمة'**
+  String get rafiqiOpenKhatma;
+
+  /// No description provided for @rafiqiTasbihCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبحتك'**
+  String get rafiqiTasbihCardTitle;
+
+  /// No description provided for @rafiqiTasbihCardValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} من {target} • {phrase}'**
+  String rafiqiTasbihCardValue(String count, String target, String phrase);
+
+  /// No description provided for @rafiqiTasbihOnce.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبّح مرة'**
+  String get rafiqiTasbihOnce;
+
+  /// No description provided for @rafiqiTasbihRoundDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتملت جولتك'**
+  String get rafiqiTasbihRoundDone;
+
+  /// No description provided for @rafiqiAdhkarCardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار وقتك'**
+  String get rafiqiAdhkarCardTitle;
+
+  /// No description provided for @rafiqiAdhkarCardValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{category} • {done} من {total}'**
+  String rafiqiAdhkarCardValue(String category, String done, String total);
+
+  /// No description provided for @rafiqiCompleteAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكملها'**
+  String get rafiqiCompleteAdhkar;
+
+  /// No description provided for @rafiqiNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيقي مش بيكرر الأركان، هو بيرتب يومك حواليها:\nيصحيك على وردك، يفكرك بذكر وقتك، ويتابع ختمتك وسبحتك.'**
+  String get rafiqiNote;
+
+  /// No description provided for @rafiqiTasbihPhrase1.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبحان الله'**
+  String get rafiqiTasbihPhrase1;
+
+  /// No description provided for @rafiqiTasbihPhrase2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحمد لله'**
+  String get rafiqiTasbihPhrase2;
+
+  /// No description provided for @rafiqiTasbihPhrase3.
+  ///
+  /// In ar, this message translates to:
+  /// **'الله أكبر'**
+  String get rafiqiTasbihPhrase3;
+
+  /// No description provided for @rafiqiTasbihPhrase4.
+  ///
+  /// In ar, this message translates to:
+  /// **'أستغفر الله العظيم وأتوب إليه'**
+  String get rafiqiTasbihPhrase4;
+
+  /// No description provided for @rafiqiTasbihPhrase5.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا إله إلا الله وحده لا شريك له'**
+  String get rafiqiTasbihPhrase5;
+
+  /// No description provided for @rafiqiTasbihPhrase6.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللهم صلِّ وسلِّم على نبينا محمد'**
+  String get rafiqiTasbihPhrase6;
+
+  /// No description provided for @rafiqiTasbihPhrase7.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبحان الله وبحمده، سبحان الله العظيم'**
+  String get rafiqiTasbihPhrase7;
+
+  /// No description provided for @rafiqiTasbihPhrase8.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حول ولا قوة إلا بالله'**
+  String get rafiqiTasbihPhrase8;
 }
 
 class _AppLocalizationsDelegate

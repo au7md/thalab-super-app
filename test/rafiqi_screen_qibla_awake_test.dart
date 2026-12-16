@@ -61,8 +61,9 @@ void main() {
     expect(card, contains('_open(const RafiqiScreen())'));
   });
 
-  testWidgets('شاشة رفيقي تعرض يومك ببيانات حقيقية محفوظة', (tester) async {
-    tester.view.physicalSize = const Size(800, 2400);
+  testWidgets('شاشة رفيقي تعرض رفيق اليوم ببيانات حقيقية محفوظة',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     SharedPreferences.setMockInitialValues({
@@ -90,21 +91,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('يومك في مكان واحد'), findsOneWidget);
-    expect(find.text('وردك • أذكارك • تنبيهاتك'), findsOneWidget);
-    expect(find.text('تقدّم يومك'), findsOneWidget);
-    expect(find.text('ورد المصحف'), findsOneWidget);
-    expect(find.textContaining('120'), findsWidgets);
-    expect(find.text('أذكار الوقت'), findsOneWidget);
-    expect(find.text('سبحة اليوم'), findsOneWidget);
-
-    // مرّر حتى بطاقة التنبيهات: موجودة داخل الشاشة لا بديلًا عنها.
-    await tester.scrollUntilVisible(
-      find.text('تنبيهاتك'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('تنبيهاتك'), findsOneWidget);
-    expect(find.text('اتجاه القبلة'), findsOneWidget);
+    expect(find.text('رفيقي'), findsOneWidget);
+    expect(find.text('رفيق يومك، خطوة بخطوة'), findsOneWidget);
+    expect(find.text('خطوتك الجاية الآن'), findsOneWidget);
+    expect(find.text('مسار يومك'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

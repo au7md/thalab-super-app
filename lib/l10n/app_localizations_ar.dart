@@ -12915,4 +12915,319 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifRamadanSadaqaBody => 'صدقة ولو قليلة في العشر الأواخر.';
+
+  @override
+  String get rafiqiSubtitle => 'رفيق يومك، خطوة بخطوة';
+
+  @override
+  String get rafiqiPeriodMorning => 'الصباح';
+
+  @override
+  String get rafiqiPeriodNight => 'الليل';
+
+  @override
+  String get rafiqiGreetFajr => 'صباحك نور';
+
+  @override
+  String rafiqiGreetFajrNamed(String name) {
+    return 'صباحك نور يا $name';
+  }
+
+  @override
+  String get rafiqiGreetMorning => 'صباحك عطر بذكر الله';
+
+  @override
+  String rafiqiGreetMorningNamed(String name) {
+    return 'صباحك عطر بذكر الله يا $name';
+  }
+
+  @override
+  String get rafiqiGreetAsr => 'أهلًا بك';
+
+  @override
+  String rafiqiGreetAsrNamed(String name) {
+    return 'أهلًا يا $name';
+  }
+
+  @override
+  String get rafiqiGreetMaghrib => 'مساءك هادي';
+
+  @override
+  String rafiqiGreetMaghribNamed(String name) {
+    return 'مساءك هادي يا $name';
+  }
+
+  @override
+  String get rafiqiGreetNight => 'ليلك سكينة';
+
+  @override
+  String rafiqiGreetNightNamed(String name) {
+    return 'ليلك سكينة يا $name';
+  }
+
+  @override
+  String get rafiqiSubFajr => 'يوم جديد، نبدأه بهدوء قبل ما الدنيا تزحمك.';
+
+  @override
+  String get rafiqiSubMorning =>
+      'أنا معاك طول اليوم، أقولك خطوتك الجاية بهدوء حسب وقتك وصلاتك.';
+
+  @override
+  String get rafiqiSubAsr => 'نص اليوم عدى، ولسه في وقت حلو تكمل فيه بهدوء.';
+
+  @override
+  String get rafiqiSubMaghrib => 'المغرب قرب، خلينا نقفل اليوم على مهل.';
+
+  @override
+  String get rafiqiSubNight => 'اليوم بيخلص، آخر خطواتك بهدوء قبل النوم.';
+
+  @override
+  String get rafiqiNextStepLabel => 'خطوتك الجاية الآن';
+
+  @override
+  String get rafiqiHeroFajrTitle => 'أذكار الصباح ووردك قبل الشروق';
+
+  @override
+  String get rafiqiHeroFajrBody =>
+      'عشر دقائق دلوقتي تظبط يومك كله. ابدأ بالأذكار وبعدها صفحات من وردك.';
+
+  @override
+  String get rafiqiHeroFajrGo => 'ابدأ أذكار الصباح';
+
+  @override
+  String get rafiqiHeroMorningTitle => 'صفحات من وردك دلوقتي';
+
+  @override
+  String rafiqiHeroMorningBody(String done, String total) {
+    return 'وردك اليوم $total صفحة، خلصت $done. كمّل بهدوء وهتفضل قريب من هدفك من غير ضغط.';
+  }
+
+  @override
+  String get rafiqiHeroMorningGo => 'أكمل القراءة';
+
+  @override
+  String get rafiqiHeroAsrTitle => 'أذكار المساء بعد العصر';
+
+  @override
+  String get rafiqiHeroAsrBody =>
+      'وقتها دلوقتي. خلصها وبعدها سبحتك، وتبقى قفلت عصرّك صح.';
+
+  @override
+  String get rafiqiHeroAsrGo => 'ابدأ أذكار المساء';
+
+  @override
+  String get rafiqiHeroMaghribTitle => 'استعد للمغرب وكمّل وردك';
+
+  @override
+  String get rafiqiHeroMaghribBody =>
+      'باقي على الأذان وقت قصير. اقرأ من وردك وبعد الصلاة أذكارها على طول.';
+
+  @override
+  String get rafiqiHeroMaghribGo => 'أكمل وردك';
+
+  @override
+  String get rafiqiHeroNightTitle => 'أذكار النوم ووترك';
+
+  @override
+  String get rafiqiHeroNightBody =>
+      'اقرأ أذكار النوم، وصلِّ الوتر، وبكرة نكمل ختمتك من مكان ما وقفت.';
+
+  @override
+  String get rafiqiHeroNightGo => 'أذكار النوم';
+
+  @override
+  String get rafiqiLater => 'بعدين';
+
+  @override
+  String get rafiqiLaterToast => 'تمام، خليها بعد شوية';
+
+  @override
+  String rafiqiPrayerWhen(String name, String time, String location) {
+    return 'أذان $name $time • $location';
+  }
+
+  @override
+  String rafiqiPrayerSunriseWhen(String time, String location) {
+    return 'الشروق $time • $location';
+  }
+
+  @override
+  String get rafiqiRemainingToAdhan => 'باقي على الأذان';
+
+  @override
+  String get rafiqiPathTitle => 'مسار يومك';
+
+  @override
+  String rafiqiPathProgress(String done, String total) {
+    return 'أنجزت $done من $total اليوم';
+  }
+
+  @override
+  String get rafiqiStepSabahSub => 'بعد الفجر';
+
+  @override
+  String get rafiqiStepWirdTitle => 'ورد المصحف';
+
+  @override
+  String rafiqiStepWirdSub(String total) {
+    return '$total صفحة على مدار اليوم';
+  }
+
+  @override
+  String get rafiqiStepMasaaSub => 'بعد العصر';
+
+  @override
+  String get rafiqiStepTasbihTitle => 'السبحة';
+
+  @override
+  String rafiqiStepTasbihSub(String target) {
+    return '$target مرة';
+  }
+
+  @override
+  String get rafiqiStepNightTitle => 'أذكار النوم والوتر';
+
+  @override
+  String get rafiqiStepNightSub => 'قبل النوم';
+
+  @override
+  String get rafiqiNowBadge => 'الآن';
+
+  @override
+  String rafiqiStepDoneToast(String step) {
+    return 'أحسنت، خلصت $step';
+  }
+
+  @override
+  String get rafiqiDhikrTitle => 'ذكر وقتك';
+
+  @override
+  String get rafiqiDhikrFajr => 'أصبحنا وأصبح الملك لله';
+
+  @override
+  String get rafiqiDhikrFajrSource => 'من أذكار الصباح — صحيح مسلم';
+
+  @override
+  String get rafiqiDhikrMorning => 'سبحان الله وبحمده';
+
+  @override
+  String get rafiqiDhikrMorningSource =>
+      'من قالها مائة مرة حُطت خطاياه — متفق عليه';
+
+  @override
+  String get rafiqiDhikrAsr => 'أستغفر الله وأتوب إليه';
+
+  @override
+  String get rafiqiDhikrAsrSource => 'من قالها مائة مرة — رواه البخاري ومسلم';
+
+  @override
+  String get rafiqiDhikrMaghrib => 'اللهم بك أمسينا وبك أصبحنا';
+
+  @override
+  String get rafiqiDhikrMaghribSource => 'من أذكار المساء — الترمذي';
+
+  @override
+  String get rafiqiDhikrNight => 'باسمك اللهم أموت وأحيا';
+
+  @override
+  String get rafiqiDhikrNightSource => 'من أذكار النوم — صحيح البخاري';
+
+  @override
+  String rafiqiDhikrTap(String target) {
+    return 'اضغط للعدّ • الهدف $target';
+  }
+
+  @override
+  String rafiqiDhikrLeft(String remaining) {
+    return 'اضغط للعدّ • باقي $remaining';
+  }
+
+  @override
+  String get rafiqiDhikrDone => 'اكتمل ذكرك، تقبل الله';
+
+  @override
+  String get rafiqiCardsTitle => 'وردك وختمتك';
+
+  @override
+  String get rafiqiWirdCardTitle => 'ورد اليوم';
+
+  @override
+  String rafiqiWirdCardValue(String done, String total, String surah) {
+    return '$done من $total صفحة • سورة $surah';
+  }
+
+  @override
+  String rafiqiWirdCardPageValue(String page, String surah) {
+    return 'صفحة $page • سورة $surah';
+  }
+
+  @override
+  String get rafiqiCompletePage => 'أكمل صفحة';
+
+  @override
+  String get rafiqiKhatmaCardTitle => 'ختمتك';
+
+  @override
+  String rafiqiKhatmaCardValue(String juz, String percent) {
+    return '$juz • $percent٪';
+  }
+
+  @override
+  String get rafiqiKhatmaNone => 'ابدأ ختمة جديدة';
+
+  @override
+  String get rafiqiOpenKhatma => 'افتح الختمة';
+
+  @override
+  String get rafiqiTasbihCardTitle => 'سبحتك';
+
+  @override
+  String rafiqiTasbihCardValue(String count, String target, String phrase) {
+    return '$count من $target • $phrase';
+  }
+
+  @override
+  String get rafiqiTasbihOnce => 'سبّح مرة';
+
+  @override
+  String get rafiqiTasbihRoundDone => 'اكتملت جولتك';
+
+  @override
+  String get rafiqiAdhkarCardTitle => 'أذكار وقتك';
+
+  @override
+  String rafiqiAdhkarCardValue(String category, String done, String total) {
+    return '$category • $done من $total';
+  }
+
+  @override
+  String get rafiqiCompleteAdhkar => 'أكملها';
+
+  @override
+  String get rafiqiNote =>
+      'رفيقي مش بيكرر الأركان، هو بيرتب يومك حواليها:\nيصحيك على وردك، يفكرك بذكر وقتك، ويتابع ختمتك وسبحتك.';
+
+  @override
+  String get rafiqiTasbihPhrase1 => 'سبحان الله';
+
+  @override
+  String get rafiqiTasbihPhrase2 => 'الحمد لله';
+
+  @override
+  String get rafiqiTasbihPhrase3 => 'الله أكبر';
+
+  @override
+  String get rafiqiTasbihPhrase4 => 'أستغفر الله العظيم وأتوب إليه';
+
+  @override
+  String get rafiqiTasbihPhrase5 => 'لا إله إلا الله وحده لا شريك له';
+
+  @override
+  String get rafiqiTasbihPhrase6 => 'اللهم صلِّ وسلِّم على نبينا محمد';
+
+  @override
+  String get rafiqiTasbihPhrase7 => 'سبحان الله وبحمده، سبحان الله العظيم';
+
+  @override
+  String get rafiqiTasbihPhrase8 => 'لا حول ولا قوة إلا بالله';
 }
