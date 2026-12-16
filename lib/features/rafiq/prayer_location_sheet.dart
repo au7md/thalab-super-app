@@ -221,8 +221,7 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
               ),
         )
         .toList();
-    final canSaveCurrent =
-        widget.currentSource == LocationSource.gps &&
+    final canSaveCurrent = widget.currentSource == LocationSource.gps &&
         widget.currentLat != null &&
         widget.currentLng != null &&
         !isPlaceSaved(_savedPlaces, widget.currentLat!, widget.currentLng!);
@@ -378,16 +377,16 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
   }
 
   Widget _sectionTitle(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Text(
-      text,
-      style: TextStyle(
-        fontSize: 13.5,
-        fontWeight: FontWeight.bold,
-        color: widget.textColor,
-      ),
-    ),
-  );
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.bold,
+            color: widget.textColor,
+          ),
+        ),
+      );
 
   Widget _currentLocationCard(AppLocalizations l10n) {
     final displayLabel = resolveLocationLabel(l10n, widget.currentLabel);
@@ -449,13 +448,13 @@ class _PrayerLocationSheetState extends State<_PrayerLocationSheet> {
   Widget _gpsErrorBanner(AppLocalizations l10n, GpsOutcome outcome) {
     final settingsAction = switch (outcome) {
       GpsOutcome.serviceDisabled => (
-        label: l10n.locOpenLocationSettings,
-        onPressed: () => Geolocator.openLocationSettings(),
-      ),
+          label: l10n.locOpenLocationSettings,
+          onPressed: () => Geolocator.openLocationSettings(),
+        ),
       GpsOutcome.permissionDeniedForever => (
-        label: l10n.locOpenAppSettings,
-        onPressed: () => Geolocator.openAppSettings(),
-      ),
+          label: l10n.locOpenAppSettings,
+          onPressed: () => Geolocator.openAppSettings(),
+        ),
       _ => null,
     };
     return Semantics(

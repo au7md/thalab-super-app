@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
+import 'muezzin_catalog.dart';
 
 /// أصوات الأذان المتاحة: «تنبيه النظام الافتراضي» وصوت يستورده
 /// المستخدم بنفسه فقط — لا تسجيلات مدمجة في التطبيق.
@@ -57,6 +58,13 @@ class AdhanSounds {
   /// الصوت المستورد باسمه الذي اختاره المستخدم (من ذاكرة
   /// UserAdhanSounds بعد load)؛ قبل التحميل يرجع المعرّف كما هو.
   static String nameOf(String id, [AppLocalizations? l10n]) {
+    final catalog = MuezzinCatalog.byId(id);
+    if (catalog != null) {
+      final loc = (l10n ??
+              lookupAppLocalizations(LocaleController.instance.locale.value))
+          .localeName;
+      return catalog.nameFor(loc.startsWith('ar'));
+    }
     final user = UserAdhanSounds.cachedById(id);
     if (user != null) return user.name;
     if (id == defaultId) {
@@ -79,6 +87,12 @@ class AdhanSounds {
   /// (اختيار قديم مزال أو مجهول) غير متاح ويرجع للافتراضي.
   static Future<bool> isAvailable(String id) async {
     if (id == defaultId) return true;
+    if (MuezzinCatalog.isCatalogId(id)) {
+      // مدخل كتالوج بلا ملف مربوط مستورد = غير متاح؛ لا تشغيل وهمي.
+      final linked = await UserAdhanSounds.linkedToCatalog(id);
+      return linked != null &&
+          await UserAdhanSounds.pathIfExists(linked.id) != null;
+    }
     if (UserAdhanSounds.isUserId(id)) {
       await UserAdhanSounds.load();
       return UserAdhanSounds.cachedById(id) != null &&
@@ -92,7 +106,10 @@ class AdhanSounds {
   static Future<Set<String>> available() async {
     final out = <String>{defaultId};
     for (final u in await UserAdhanSounds.load()) {
-      if (await UserAdhanSounds.pathIfExists(u.id) != null) out.add(u.id);
+      if (await UserAdhanSounds.pathIfExists(u.id) != null) {
+        out.add(u.id);
+        if (u.catalogId != null) out.add(u.catalogId!);
+      }
     }
     return out;
   }
@@ -100,6 +117,14 @@ class AdhanSounds {
   /// المعرّف اللي هيتشغّل فعلاً: المطلوب لو متاح، وإلا الافتراضي.
   /// لا يرمي أبدًا على معرّف قديم أو مجهول.
   static Future<String> resolvedId(String id) async {
+    if (MuezzinCatalog.isCatalogId(id)) {
+      final linked = await UserAdhanSounds.linkedToCatalog(id);
+      if (linked != null &&
+          await UserAdhanSounds.pathIfExists(linked.id) != null) {
+        return linked.id;
+      }
+      return defaultId;
+    }
     if (await isAvailable(id)) return id;
     return defaultId;
   }
@@ -118,6 +143,7 @@ class AdhanSounds {
       final selected = prefs.getString('prayer_muezzin_$key');
       if (selected != null &&
           selected != defaultId &&
+          !MuezzinCatalog.isCatalogId(selected) &&
           !UserAdhanSounds.isUserId(selected)) {
         await prefs.setString('prayer_muezzin_$key', defaultId);
         migrated++;
@@ -187,12 +213,16 @@ class UserAdhanSound {
   final int bytes;
   final int addedMs;
 
+  /// مدخل كتالوج مؤذنين مربوط بهذا الملف المستورد، إن وُجد.
+  final String? catalogId;
+
   const UserAdhanSound({
     required this.id,
     required this.name,
     required this.ext,
     required this.bytes,
     required this.addedMs,
+    this.catalogId,
   });
 
   UserAdhanSound copyWith({String? name, int? bytes}) => UserAdhanSound(
@@ -201,6 +231,7 @@ class UserAdhanSound {
         ext: ext,
         bytes: bytes ?? this.bytes,
         addedMs: addedMs,
+        catalogId: catalogId,
       );
 
   Map<String, Object> toJson() => {
@@ -209,6 +240,7 @@ class UserAdhanSound {
         'ext': ext,
         'bytes': bytes,
         'addedMs': addedMs,
+        if (catalogId != null) 'catalogId': catalogId!,
       };
 
   static UserAdhanSound? fromJson(Object? raw) {
@@ -224,6 +256,7 @@ class UserAdhanSound {
       ext: ext,
       bytes: (raw['bytes'] as num?)?.toInt() ?? 0,
       addedMs: (raw['addedMs'] as num?)?.toInt() ?? 0,
+      catalogId: MuezzinCatalog.byId('${raw['catalogId'] ?? ''}')?.id,
     );
   }
 }
@@ -294,6 +327,15 @@ class UserAdhanSounds {
   }
 
   static List<UserAdhanSound> get cached => List.unmodifiable(_cache);
+
+  /// الملف المستورد المربوط بمدخل كتالوج، إن وُجد.
+  static Future<UserAdhanSound?> linkedToCatalog(String catalogId) async {
+    await load();
+    for (final s in _cache) {
+      if (s.catalogId == catalogId) return s;
+    }
+    return null;
+  }
 
   static UserAdhanSound? cachedById(String id) {
     for (final s in _cache) {
@@ -427,6 +469,7 @@ class UserAdhanSounds {
     required String originalName,
     required String mime,
     required String fallbackName,
+    String? catalogId,
   }) async {
     final existing = await load(force: true);
     if (existing.length >= maxCount) {
@@ -466,6 +509,7 @@ class UserAdhanSounds {
       ext: ext,
       bytes: size,
       addedMs: DateTime.now().millisecondsSinceEpoch,
+      catalogId: MuezzinCatalog.byId(catalogId ?? '')?.id,
     );
     _cache = [..._cache, sound];
     try {

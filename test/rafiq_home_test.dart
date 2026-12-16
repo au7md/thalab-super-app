@@ -1,5 +1,5 @@
 // تبويب رفيق الرئيسي: عدّاد الصلاة + ستة أبواب فقط (مصحف، أذكار،
-// سبحة، قبلة، تقويم، رمضان) — لا بطاقات ولا أبواب أخرى.
+// ويدجتا أذكار/سبحة وبطاقات: مصحف، أذكار، قبلة، تقويم، رمضان، رفيقي.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -13,7 +13,8 @@ import 'package:thalab_app/main.dart';
 
 import 'support/screen_harness.dart';
 
-Future<void> _pump(WidgetTester t, {Locale locale = const Locale('ar', 'EG')}) async {
+Future<void> _pump(WidgetTester t,
+    {Locale locale = const Locale('ar', 'EG')}) async {
   t.view.physicalSize = const Size(1080, 2340);
   t.view.devicePixelRatio = 2.75;
   addTearDown(t.view.reset);
@@ -47,7 +48,7 @@ void main() {
     final semantics = t.ensureSemantics();
     await _pump(t);
     expect(t.takeException(), isNull);
-    expect(find.text('وصول سريع'), findsOneWidget);
+    expect(find.text('اختصارات حيّة'), findsOneWidget);
     for (final title in [
       'المصحف',
       'الأذكار',
@@ -55,6 +56,7 @@ void main() {
       'القبلة',
       'التقويم',
       'وضع رمضان',
+      'رفيقي',
     ]) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
@@ -83,7 +85,7 @@ void main() {
   testWidgets('نصوص الرئيسية بالإنجليزية عند اختيارها', (t) async {
     await _pump(t, locale: const Locale('en'));
     expect(t.takeException(), isNull);
-    expect(find.text('Quick access'), findsOneWidget);
+    expect(find.text('Live shortcuts'), findsOneWidget);
     expect(find.text('Mushaf'), findsOneWidget);
     expect(find.text('Ramadan mode'), findsOneWidget);
     expect(find.text('My verses'), findsNothing);

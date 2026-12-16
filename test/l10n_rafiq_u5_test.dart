@@ -209,7 +209,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await t.pump(const Duration(milliseconds: 200));
       }
-      expect(find.text('التقويم الهجري والمناسبات'), findsOneWidget);
+      expect(find.text('التقويم'), findsWidgets);
       expect(find.text('التاريخ الهجري اليوم'), findsOneWidget);
       expect(find.text('المناسبات الإسلامية القادمة'), findsOneWidget);
       expect(t.takeException(), isNull);
@@ -218,8 +218,17 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await t.pump(const Duration(milliseconds: 200));
       }
-      expect(find.text('Hijri calendar & occasions'), findsOneWidget);
+      expect(find.text('Calendar'), findsWidgets);
       expect(find.text("Today's Hijri date"), findsOneWidget);
+      // قسم المناسبات أسفل شبكة الشهر في التصميم المعتمد، فلا
+      // يُبنى قبل التمرير إليه في القائمة الكسولة.
+      for (var i = 0;
+          i < 6 && find.text('Upcoming Islamic occasions').evaluate().isEmpty;
+          i++) {
+        await t.drag(
+            find.byType(ListView).hitTestable().first, const Offset(0, -500));
+        await t.pump(const Duration(milliseconds: 200));
+      }
       expect(find.text('Upcoming Islamic occasions'), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);

@@ -4449,6 +4449,71 @@
   "mushafYouAreHere": "أنت هنا",
   "mushafFavRemove": "إزالة من المفضلة",
   "mushafFavAdd": "إضافة للمفضلة",
+
+  "mushafQuranTitle": "القرآن",
+  "mushafRecentActivities": "الأنشطة الأخيرة",
+  "mushafSurahTab": "سورة",
+  "mushafJuzStartPage": "يبدأ صفحة {page}",
+  "@mushafJuzStartPage": {"placeholders": {"page": {"type": "int"}}},
+  "mushafSavedVerses": "الآيات المحفوظة",
+  "mushafSavedPages": "الصفحات المحفوظة",
+  "mushafSavedVerseBadge": "علامة محفوظة",
+  "mushafFavoritesEmptyTitle": "لا شيء في المفضلة بعد",
+  "mushafFavoritesEmptyBody": "اضغط النجمة في القارئ لحفظ سورة، أو علامة الآية لحفظها هنا.",
+  "mushafRemoveBookmark": "إزالة العلامة",
+  "verseToolbarBookmark": "علامة",
+  "verseBookmarkSaved": "حُفظت علامة الآية",
+  "verseBookmarkRemoved": "أُزيلت علامة الآية",
+  "mushafKhatmaTitle": "الختمة",
+  "mushafKhatmaNumber": "الختمة {number}",
+  "@mushafKhatmaNumber": {"placeholders": {"number": {"type": "int"}}},
+  "mushafKhatmaSetupSubtitle": "حدد هدف قراءة القرآن والتذكير",
+  "mushafKhatmaGoal": "هدف القراءة",
+  "mushafKhatmaDayTab": "يوم",
+  "mushafKhatmaPagesTab": "صفحات",
+  "mushafKhatmaDayUnit": "{count, plural, =1{يوم} =2{يومان} few{أيام} other{يومًا}}",
+  "@mushafKhatmaDayUnit": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaPageUnit": "{count, plural, =1{صفحة} =2{صفحتان} few{صفحات} other{صفحة}}",
+  "@mushafKhatmaPageUnit": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaJuzPerDay": "{count, plural, =1{جزء في اليوم} =2{جزآن في اليوم} few{{count} أجزاء في اليوم} other{{count} جزءًا في اليوم}}",
+  "@mushafKhatmaJuzPerDay": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaPagesPerDay": "{count, plural, =1{صفحة في اليوم} =2{صفحتان في اليوم} few{{count} صفحات في اليوم} other{{count} صفحة في اليوم}}",
+  "@mushafKhatmaPagesPerDay": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaDaysToFinish": "{count, plural, =1{يوم واحد لإنهائها} =2{يومان لإنهائها} few{{count} أيام لإنهائها} other{{count} يومًا لإنهائها}}",
+  "@mushafKhatmaDaysToFinish": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaStartPage": "البدء من صفحة",
+  "mushafKhatmaStartPageHint": "رقم الصفحة",
+  "mushafKhatmaAdjust": "تعديل الختمة",
+  "mushafKhatmaContinue": "متابعة",
+  "mushafKhatmaJourney": "رحلة {count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} other{{count} يومًا}}",
+  "@mushafKhatmaJourney": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaRemainingDays": "{count, plural, =0{اكتملت} =1{يوم واحد متبقٍ} =2{يومان متبقيان} few{{count} أيام متبقية} other{{count} يومًا متبقيًا}}",
+  "@mushafKhatmaRemainingDays": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaWardsDone": "{count, plural, =0{لا ورد مكتمل بعد} =1{ورد واحد مكتمل} =2{وردان مكتملان} few{{count} أوراد مكتملة} other{{count} وردًا مكتملًا}}",
+  "@mushafKhatmaWardsDone": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaAge": "{count, plural, =0{بدأت اليوم} =1{منذ يوم} =2{منذ يومين} few{منذ {count} أيام} other{منذ {count} يومًا}}",
+  "@mushafKhatmaAge": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaStartFrom": "ابدأ من {name} · {verse}",
+  "@mushafKhatmaStartFrom": {"placeholders": {"name": {"type": "String"}, "verse": {"type": "int"}}},
+  "mushafKhatmaFinishAt": "أكمل عند {name} · {verse}",
+  "@mushafKhatmaFinishAt": {"placeholders": {"name": {"type": "String"}, "verse": {"type": "int"}}},
+  "mushafKhatmaStartReading": "ابدأ القراءة",
+  "mushafKhatmaCompleteWard": "أتمم الورد",
+  "mushafKhatmaWardCompleted": "أُتمّ ورد اليوم، بارك الله فيك",
+  "mushafKhatmaFinishedTitle": "ختمة مكتملة",
+  "mushafKhatmaFinishedBody": "أتممت قراءة القرآن كاملًا في هذه الختمة.",
+  "mushafKhatmaNew": "ختمة جديدة",
+  "mushafKhatmaEdit": "تعديل هذه الختمة",
+  "mushafKhatmaDelete": "حذف هذه الختمة",
+  "mushafKhatmaDeleteTitle": "حذف الختمة؟",
+  "mushafKhatmaDeleteBody": "ستُحذف هذه الختمة وتقدّمها فقط، وتبقى المفضلة والعلامات وآخر صفحة كما هي.",
+  "mushafKhatmaReminder": "تذكير الورد اليومي",
+  "mushafKhatmaReminderOn": "فُعّل تذكير الورد اليومي",
+  "mushafKhatmaReminderOff": "أُوقف تذكير الورد اليومي",
+  "mushafKhatmaInvalidPage": "اكتب رقم صفحة من 1 إلى 604",
+  "mushafReaderContents": "فهرس السور والأجزاء",
+  "mushafJuzOrdinal": "{juz, select, 1{الجزء الأول} 2{الجزء الثاني} 3{الجزء الثالث} 4{الجزء الرابع} 5{الجزء الخامس} 6{الجزء السادس} 7{الجزء السابع} 8{الجزء الثامن} 9{الجزء التاسع} 10{الجزء العاشر} 11{الجزء الحادي عشر} 12{الجزء الثاني عشر} 13{الجزء الثالث عشر} 14{الجزء الرابع عشر} 15{الجزء الخامس عشر} 16{الجزء السادس عشر} 17{الجزء السابع عشر} 18{الجزء الثامن عشر} 19{الجزء التاسع عشر} 20{الجزء العشرون} 21{الجزء الحادي والعشرون} 22{الجزء الثاني والعشرون} 23{الجزء الثالث والعشرون} 24{الجزء الرابع والعشرون} 25{الجزء الخامس والعشرون} 26{الجزء السادس والعشرون} 27{الجزء السابع والعشرون} 28{الجزء الثامن والعشرون} 29{الجزء التاسع والعشرون} 30{الجزء الثلاثون} other{الجزء {juz}}}",
+  "@mushafJuzOrdinal": {"placeholders": {"juz": {"type": "String"}}},
   "hijriTitle": "التقويم الهجري والمناسبات",
   "hijriRamadanBannerIn": "اليوم {day} من رمضان • الإمساكية والورد والعبادات",
   "@hijriRamadanBannerIn": {
@@ -7095,5 +7160,399 @@
   "musicLibraryTitle": "مكتبة الموسيقى",
   "moreToolRamadanTitle": "رمضان",
   "moreToolRamadanSubtitle": "الإفطار والسحور والعدّاد",
-  "profileGoalTitle": "هدفك اليومي"
+  "profileGoalTitle": "هدفك اليومي",
+  "rafiqHomeLiveShortcuts": "اختصارات حيّة",
+  "rafiqHomeStateNow": "حالتك الآن",
+  "rafiqHomeNowTime": "الآن وقتها",
+  "rafiqHomeContinueNow": "أكمل الآن",
+  "rafiqHomeQuickTasbih": "سبحة سريعة",
+  "rafiqHomeOpenTasbih": "افتح السبحة",
+  "rafiqHomeCountOf": "{done} من {total}",
+  "@rafiqHomeCountOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqHomeTileRafiqi": "رفيقي",
+  "rafiqHomeRafiqiValue": "يومك في مكان واحد",
+  "rafiqHomeRafiqiSub": "وردك • أذكارك • تنبيهاتك",
+  "rafiqHomeAdhkarAll": "كل الأقسام",
+  "rafiqHomeAdhkarSub": "صباح • مساء • نوم • صلاة",
+  "rafiqHomeQiblaReady": "اتجاه حيّ جاهز",
+  "rafiqHomeCalendarSub": "مناسبة قريبة",
+  "rafiqHomeRamadanSub": "خطة الاستعداد",
+  "rafiqHomeMushafSub": "أكمل وردك",
+  "rafiqHomeUntilAdhan": "حتى أذان {name} • {time}",
+  "@rafiqHomeUntilAdhan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerDetails": "التفاصيل",
+  "prayerDaySubtitle": "يومك من الفجر إلى العشاء",
+  "prayerChange": "تغيير",
+  "prayerRawatibTitle": "السنن الرواتب اليوم",
+  "prayerRawatibCount": "١٢ ركعة",
+  "prayerRawatibHadith": "من صلّى اثنتي عشرة ركعة في يوم وليلة بُني له بهنّ بيت في الجنة",
+  "prayerNawafilSub": "صدقة عن كل مفصل",
+  "prayerMethodMadhab": "طريقة الحساب والمذهب",
+  "prayerSourcesNote": "المصادر بأمانة: الرواتب الاثنتا عشرة في صحيح مسلم (٧٢٨)، وركعتا الفجر في صحيح مسلم (٧٢٥)، وأربع العصر قبلها سنة غير مؤكدة ومُعلَّمة كذلك. الأوقات تُحسب من موقعك وطريقة حسابك، ولو اختلف وقت مسجدك عدّله يدويًا بالدقائق من الإعدادات.",
+  "prayerSunriseSub": "نهاية وقت الفجر • يبدأ وقت الضحى بعده بربع ساعة تقريبًا",
+  "prayerCurrentWindow": "الوقت الحالي",
+  "prayerEndedWindow": "انتهى وقته",
+  "prayerNextIn": "القادمة • بعد {time}",
+  "@prayerNextIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerSettingsTitle": "إعدادات المواقيت والموقع",
+  "prayerHijriAdjust": "تقديم أو تأخير الهجري",
+  "prayerManualAdjust": "تعديل يدوي بالدقائق — لو اختلف مسجدك",
+  "prayerLocationPrivacy": "لو رفضت إذن الموقع، اختر مدينتك يدويًا وكل شيء هيشتغل عادي. موقعك لا يغادر جهازك.",
+  "prayerSaveApply": "حفظ وتطبيق",
+  "prayerRestOfDay": "باقي يومك بعد {name}",
+  "@prayerRestOfDay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerNotifSummary": "تنبيه هذه الصلاة",
+  "prayerQiblaFromHere": "اتجاه القبلة من موقعك",
+  "notifHubSubtitle": "الصلوات والأذكار وكل تنبيهاتك",
+  "notifPrayersSub": "كل صلاة على مزاجها",
+  "notifEdit": "تعديل",
+  "notifApplyToAll": "تطبيق إعداد صلاة على الكل",
+  "notifApplyThisToAll": "تطبيق هذا الإعداد على كل الصلوات",
+  "notifSoundsDesignNote": "أسماء الأصوات من اختيارك؛ لا تسجيلات أذان مدمجة حاليًا.",
+  "notifAdhkarSection": "الأذكار",
+  "notifAdhkarSub": "صباح ومساء وبعد الصلاة والنوم",
+  "notifRestSection": "باقي تنبيهات رفيق",
+  "notifRestSub": "المصحف والتقويم ورمضان ورفيقي",
+  "notifAfterPrayer": "أذكار بعد الصلاة",
+  "notifAfterPrayerSub": "بعد كل صلاة بـ {minutes} دقائق",
+  "@notifAfterPrayerSub": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "notifDailyDhikr": "ذكر يومي من رفيقي",
+  "notifDailyDhikrSub": "ذكر واحد كل صباح",
+  "notifRamadan": "رمضان",
+  "notifRamadanSub": "السحور والإفطار والتراويح في رمضان",
+  "notifTasbihGoal": "هدف السبحة",
+  "notifTasbihGoalSub": "عند إكمال {count} تسبيحة في اليوم",
+  "@notifTasbihGoalSub": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notifRafiqiDaily": "رفيقي اليومي",
+  "notifRafiqiDailySub": "رسالة صباحية هادئة",
+  "notifQuietHours": "ساعات الهدوء",
+  "notifQuietSub": "الأذان مستثنى دائمًا",
+  "notifStrength": "قوة التنبيه",
+  "notifStrengthCalm": "هادئ",
+  "notifStrengthNormal": "عادي",
+  "notifStrengthStrong": "أقوى",
+  "notifVibrate": "اهتزاز مع التنبيه",
+  "notifFajrSpecial": "تنبيه فجر خاص",
+  "notifFajrSpecialSub": "صوت أعلى وتكرار بعد ٥ دقائق",
+  "notifSavePrayer": "حفظ إعداد {name}",
+  "@notifSavePrayer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tasbihSubtitle": "ذكرك بهدوء، من غير زحمة",
+  "tasbihFeelTap": "نقر",
+  "tasbihFeelVibrate": "اهتزاز",
+  "tasbihFeelSilent": "صامت",
+  "tasbihFeelCycle": "إحساس العدّة: {mode}، اضغط للتبديل",
+  "@tasbihFeelCycle": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "tasbihPrevPhrase": "الذكر السابق",
+  "tasbihNextPhrase": "الذكر التالي",
+  "tasbihMyPhrases": "أذكاري",
+  "tasbihReorderHint": "اسحب من المقبض لتغيير الترتيب، والأسهم في الشاشة الرئيسية تقلّب بنفس الترتيب.",
+  "tasbihGoalOpen": "مفتوح",
+  "tasbihRepeatRounds": "تكرار الجولات",
+  "tasbihRepeatRoundsSub": "ابدأ جولة جديدة تلقائيًا بعد اكتمال الهدف",
+  "tasbihAutoNext": "الانتقال للذكر التالي",
+  "tasbihAutoNextSub": "بعد اكتمال الهدف انتقل للذكر التالي تلقائيًا",
+  "tasbihCompletedTitle": "اكتملت جولتك",
+  "tasbihCompletedBody": "تقبّل الله منك، أتممت {count} تسبيحة من {phrase}.",
+  "@tasbihCompletedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "tasbihNextPhraseButton": "الذكر التالي: {phrase}",
+  "@tasbihNextPhraseButton": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "tasbihNewRound": "جولة جديدة",
+  "tasbihBackHome": "رجوع للرئيسية",
+  "tasbihGoalShort": "الهدف {target}",
+  "@tasbihGoalShort": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihCurrentBadge": "الحالي",
+  "tasbihCustomBadge": "ذكرك الخاص",
+  "qiblaSubtitle": "اتجاهك لمكة بهدوء",
+  "qiblaChangeLocation": "تغيير",
+  "qiblaLocationSet": "الموقع محدد",
+  "qiblaDetails": "تفاصيل الاتجاه",
+  "qiblaDetailsSub": "الزاوية والمسافة وإعدادات الاهتزاز",
+  "qiblaAngleFromTrueNorth": "من الشمال الحقيقي",
+  "qiblaDistanceStraight": "خط مستقيم تقريبًا",
+  "qiblaVibrateOnArrive": "اهتزاز عند الوصول",
+  "qiblaVibrateOnArriveSub": "نبضة خفيفة لما تقف باتجاه القبلة",
+  "qiblaDistanceUnit": "وحدة المسافة",
+  "qiblaUnitKm": "كيلومتر",
+  "qiblaUnitMile": "ميل",
+  "qiblaDistanceMiles": "{distance} ميل",
+  "@qiblaDistanceMiles": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
+  },
+  "qiblaPrivacyNote": "موقعك بيُستخدم لحساب الزاوية والمسافة على جهازك، ومش بيتبعت لحد.",
+  "qiblaUseCurrentLocation": "استخدم الموقع الحالي",
+  "qiblaQuickCities": "مدن سريعة",
+  "qiblaPermissionTitle": "محتاجين موقعك لحساب القبلة",
+  "qiblaPermissionBody": "من غير موقع مش هنعرف زاوية القبلة ولا المسافة لمكة من مكانك. تقدر تختار مدينة بنفسك من غير ما تفعّل الموقع، والزاوية هتتحسب منها.",
+  "qiblaEnablePermission": "فعّل إذن الموقع",
+  "qiblaPickManually": "اختار مدينة يدويًا",
+  "qiblaCalibrateStep1": "امسك الهاتف بعيد عن الحديد والمغناطيس والسماعات",
+  "qiblaCalibrateStep2": "حرّكه على شكل ٨، لفّه في الهواء كام مرة بهدوء",
+  "qiblaCalibrateStep3": "ارجع للبوصلة ولف لحد علامة الكعبة ما تقف تحت السهم",
+  "qiblaCalibrateDone": "تمام، ارجع للقبلة",
+  "qiblaRetry": "جرّب تاني",
+  "qiblaRemaining": "باقي {degrees}° لحد اتجاه القبلة",
+  "@qiblaRemaining": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarTitle": "التقويم",
+  "calendarHijriMode": "هجري",
+  "calendarGregorianMode": "ميلادي",
+  "calendarTodayCard": "اليوم",
+  "calendarDaysToRajab": "باقي {days} يوم على رجب",
+  "@calendarDaysToRajab": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarJumpMonth": "الانتقال لشهر",
+  "calendarSettings": "إعدادات التقويم",
+  "calendarWeekStart": "بداية الأسبوع",
+  "calendarWeekStartSaturday": "السبت",
+  "calendarWeekStartSunday": "الأحد",
+  "calendarShowWhiteDays": "إظهار الأيام البيض",
+  "calendarShowWhiteDaysSub": "١٣ و١٤ و١٥ من كل شهر هجري",
+  "calendarShowEvents": "إظهار المناسبات",
+  "calendarShowEventsSub": "نقطة خضراء على يوم المناسبة",
+  "calendarEventNotifications": "تنبيه المناسبات",
+  "calendarEventNotificationsSub": "يُضبط من إشعارات رفيق",
+  "calendarNoPersonalNote": "لا مناسبات شخصية ولا إضافة أحداث في التقويم — المناسبات إسلامية عامة فقط.",
+  "calendarDayDetails": "تفاصيل اليوم",
+  "calendarPrayerTimesDay": "مواقيت الصلاة في هذا اليوم",
+  "calendarPrayerTimesNote": "المواقيت حسب موقعك وطريقة الحساب في إعدادات المواقيت.",
+  "calendarKahf": "سورة الكهف",
+  "calendarKahfSub": "افتحها في المصحف",
+  "calendarEveningAdhkarSub": "تفتح ذكر الوقت المناسب",
+  "calendarShareDate": "مشاركة التاريخ",
+  "calendarCopyDate": "نسخ التاريخ",
+  "calendarDateCopied": "تم نسخ التاريخ",
+  "calendarShowInCalendar": "عرضها في التقويم",
+  "calendarMoonSightingNote": "التاريخ الهجري قد يتقدم أو يتأخر يومًا حسب رؤية الهلال في بلدك، وإعداد التقديم والتأخير في إعدادات التقويم.",
+  "calendarEventsYear": "مناسبات السنة",
+  "calendarMonthEvents": "مناسبات هذا الشهر",
+  "calendarFriday": "الجمعة مظللة",
+  "hijriEventRajabStartTitle": "غرة رجب",
+  "hijriEventRajabStartDescription": "أول أيام شهر رجب، أحد الأشهر الحرم.",
+  "hijriEventRajabStartVirtue": "شهر حرام تُعظّم فيه الطاعات ويُجتنب الظلم.",
+  "hijriEventIsraTitle": "الإسراء والمعراج",
+  "hijriEventIsraDescription": "ذكرى إسراء النبي ﷺ ومعراجه في السابع والعشرين من رجب.",
+  "hijriEventIsraVirtue": "ليلة فُرضت فيها الصلوات الخمس.",
+  "ramadanSubtitle": "شهر القرآن والقيام",
+  "ramadanUntilStart": "باقي على رمضان {days} يومًا",
+  "@ramadanUntilStart": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanStartNote": "يبدأ تقريبًا حسب تقويم أم القرى، ويتأكد التاريخ برؤية الهلال وإعداد تقديم/تأخير الهجري.",
+  "ramadanNotificationsEntry": "تنبيهات رمضان من إشعارات رفيق",
+  "ramadanIftarAt": "الإفطار مع أذان المغرب",
+  "ramadanSuhurEnds": "السحور ينتهي عند الفجر",
+  "ramadanDayStations": "محطات اليوم من السحور للتراويح",
+  "ramadanStationSuhur": "السحور والإمساك",
+  "ramadanStationSuhurSub": "آخر وقت للأكل قبل الفجر",
+  "ramadanStationFajr": "الفجر وأذكار الصباح",
+  "ramadanStationFajrSub": "بداية الصيام",
+  "ramadanStationDuha": "الضحى وورد المصحف",
+  "ramadanStationDuhaSub": "وردك اليومي في المصحف",
+  "ramadanStationAsr": "العصر وأذكار المساء",
+  "ramadanStationAsrSub": "أذكار المساء قبل الإفطار",
+  "ramadanStationIftar": "الإفطار والمغرب",
+  "ramadanStationIftarSub": "دعاء عند الإفطار",
+  "ramadanStationTaraweeh": "العشاء والتراويح",
+  "ramadanStationTaraweehSub": "ثماني ركعات أو عشرون، على اختيارك",
+  "ramadanStationWitr": "الوتر وقيام الليل",
+  "ramadanStationWitrSub": "قبل النوم أو في الثلث الأخير",
+  "ramadanStationsNote": "كل محطة تفتح مكانها: الأذكار، المصحف، أو السبحة.",
+  "ramadanKhatmaTitle": "ختمة وورد",
+  "ramadanKhatmaProgress": "أنجزت {done} من {total} جزءًا",
+  "@ramadanKhatmaProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanKhatmaTapHint": "اضغط أي جزء لتسجيل إنجازه أو التراجع عنه",
+  "ramadanPlanOne": "جزء يوميًا",
+  "ramadanPlanOneSub": "ختمة واحدة في الشهر",
+  "ramadanPlanTwo": "جزآن يوميًا",
+  "ramadanPlanTwoSub": "ختمتان، واحدة فجرًا وواحدة ليلًا",
+  "ramadanOpenMushaf": "افتح المصحف",
+  "ramadanLastTenTitle": "العشر الأواخر",
+  "ramadanLastTenSub": "ليلة القدر تُتحرى في الليالي الوترية: ٢١ و٢٣ و٢٥ و٢٧ و٢٩.",
+  "ramadanNightOdd": "وترية",
+  "ramadanNightEven": "زوجية",
+  "ramadanNightFinal": "الختام",
+  "ramadanQadrDua": "اللهم إنك عفو تحب العفو فاعف عني",
+  "ramadanQadrDuaSource": "علّمه النبي ﷺ عائشة رضي الله عنها — رواه الترمذي وابن ماجه",
+  "ramadanNightProgram": "برنامج الليلة",
+  "ramadanProgramQiyam": "قيام وتهجد",
+  "ramadanProgramQiyamSub": "من بعد التراويح للثلث الأخير",
+  "ramadanProgramWird": "ورد المصحف والدعاء وسبحة الاستغفار",
+  "ramadanProgramSadaqa": "صدقة كل ليلة",
+  "ramadanProgramSadaqaSub": "تذكير هادئ قبل المغرب من إشعارات رفيق",
+  "adhkarHubSubtitle": "وردك اليومي بهدوء",
+  "adhkarNowTime": "الآن وقتها",
+  "adhkarContinueNow": "أكمل الآن",
+  "adhkarSectionsTitle": "أقسام الأذكار",
+  "adhkarSourceHonesty": "كل ذكر موثّق بمصدره: آية أو حديث برقمه. وما لم يُوثّق بعد يُعلَّم بصراحة «لم يُوثق مصدره بعد».",
+  "adhkarUndo": "تراجع",
+  "adhkarTapCardHint": "الضغط في أي مكان من البطاقة يعدّ، وعند اكتمال العدد ينتقل للذكر التالي تلقائيًا.",
+  "adhkarNightMode": "الوضع الليلي",
+  "rafiqiDayTitle": "يومك في مكان واحد",
+  "rafiqiDaySubtitle": "وردك • أذكارك • تنبيهاتك",
+  "rafiqiProgressTitle": "تقدّم يومك",
+  "rafiqiProgressDone": "أنجزت {percent}٪ من وردك وأذكارك وسبحتك",
+  "rafiqiWirdTitle": "ورد المصحف",
+  "rafiqiWirdValue": "آخر صفحة وقفت عندها: {page}",
+  "rafiqiAdhkarTitle": "أذكار الوقت",
+  "rafiqiTasbihTitle": "سبحة اليوم",
+  "rafiqiCalendarTitle": "تقويمك الهجري",
+  "rafiqiRamadanTitle": "رمضان",
+  "rafiqiNotificationsTitle": "تنبيهاتك",
+  "rafiqiNotificationsSub": "الأذان والأذكار والورد في مواعيدها",
+  "rafiqiQiblaTitle": "اتجاه القبلة",
+  "rafiqiQiblaSub": "بوصلة حيّة من موقعك المحفوظ",
+  "@rafiqiProgressDone": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@rafiqiWirdValue": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "notifAfterPrayerTitle": "أذكار بعد صلاة {prayer}",
+  "@notifAfterPrayerTitle": {"placeholders": {"prayer": {"type": "String"}}},
+  "notifAfterPrayerBody": "أتممت الصلاة يا {name} — وقت أذكار ما بعد الصلاة في رفيق.",
+  "@notifAfterPrayerBody": {"placeholders": {"name": {"type": "String"}}},
+  "notifDailyDhikrTitle": "ذكرك اليومي يا {name}",
+  "@notifDailyDhikrTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifDailyDhikrBody": "ذكر واحد بهدوء يفتح يومك — افتح رفيق وردّده.",
+  "notifRafiqiTitle": "رفيقي اليومي يا {name}",
+  "@notifRafiqiTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRafiqiBody": "صباح هادئ: صلاتك وأذكارك ووردك بانتظارك في رفيق.",
+  "notifRamadanSuhoorTitle": "وقت السحور يا {name}",
+  "@notifRamadanSuhoorTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRamadanSuhoorBody": "تسحّر قبل الفجر، وتقبّل الله صيامك.",
+  "notifRamadanIftarTitle": "حان وقت الإفطار يا {name}",
+  "@notifRamadanIftarTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRamadanIftarBody": "ذهب الظمأ وابتلّت العروق وثبت الأجر إن شاء الله.",
+  "notifRamadanTaraweehTitle": "صلاة التراويح يا {name}",
+  "@notifRamadanTaraweehTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRamadanTaraweehBody": "قيام رمضان بعد العشاء — تقبّل الله منك.",
+  "notifTasbihGoalTitle": "أكملت هدف السبحة يا {name}",
+  "@notifTasbihGoalTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifTasbihGoalBody": "وصلت إلى {count} تسبيحة اليوم — تقبّل الله ذكرك.",
+  "@notifTasbihGoalBody": {"placeholders": {"count": {"type": "String"}}},
+  "notifFajrRepeatTitle": "تنبيه فجر ثانٍ — الصلاة خير من النوم",
+  "notifCatalogTitle": "كتالوج المؤذنين",
+  "notifCatalogIntro": "أفضل ٢٥ مؤذنًا لأي صلاة و٥ أذان فجر في تخصيص الفجر، بلا تسجيلات مدمجة: لا نملك إذن نشر تسجيلاتهم. اختر المؤذن ثم اربطه بملف صوتي تستورده من جهازك، وسيُشغَّل هو. بلا ملف مربوط يعمل تنبيه النظام الافتراضي.",
+  "notifCatalogGeneral": "مؤذنون لكل الصلوات",
+  "notifCatalogFajrOnly": "أذان فجر فقط",
+  "notifCatalogNoFile": "لا تسجيل مربوط بعد — يعمل تنبيه النظام",
+  "notifCatalogLinked": "مربوط بملفك المستورد: {name}",
+  "@notifCatalogLinked": {"placeholders": {"name": {"type": "String"}}},
+  "notifCatalogImportLink": "استورد واربط",
+  "notifCatalogSelectAll": "اختر لكل الصلوات",
+  "notifCatalogSelectFajr": "اختر للفجر",
+  "notifCatalogSelected": "مختار",
+  "notifCatalogPreviewUnavailable": "لا تسجيل لهذا المؤذن على جهازك بعد، فلا معاينة. استورد ملفه واربطه أولًا.",
+  "notifCatalogChosen": "اخترت {name}. اربطه بملف مستورد ليُشغَّل صوته فعلًا.",
+  "@notifCatalogChosen": {"placeholders": {"name": {"type": "String"}}}
 }

@@ -37,6 +37,8 @@ import 'features/rafiq/hijri_events_screen.dart';
 import 'features/rafiq/prayer_times_ui.dart';
 import 'features/rafiq/ramadan_mode_screen.dart';
 import 'features/rafiq/adhkar_hub_screen.dart';
+import 'features/rafiq/notifications_hub_screen.dart';
+import 'features/rafiq/rafiqi_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/more/inbox/share_inbox_intake.dart';
 import 'features/more/inbox/share_inbox_screen.dart';

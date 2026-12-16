@@ -3122,6 +3122,71 @@
   "mushafYouAreHere": "You are here",
   "mushafFavRemove": "Remove from favorites",
   "mushafFavAdd": "Add to favorites",
+
+  "mushafQuranTitle": "Quran",
+  "mushafRecentActivities": "Recent activity",
+  "mushafSurahTab": "Surah",
+  "mushafJuzStartPage": "Starts on page {page}",
+  "@mushafJuzStartPage": {"placeholders": {"page": {"type": "int"}}},
+  "mushafSavedVerses": "Saved verses",
+  "mushafSavedPages": "Saved pages",
+  "mushafSavedVerseBadge": "Saved bookmark",
+  "mushafFavoritesEmptyTitle": "Nothing in favorites yet",
+  "mushafFavoritesEmptyBody": "Tap the star in the reader to save a surah, or bookmark a verse to keep it here.",
+  "mushafRemoveBookmark": "Remove bookmark",
+  "verseToolbarBookmark": "Bookmark",
+  "verseBookmarkSaved": "Verse bookmark saved",
+  "verseBookmarkRemoved": "Verse bookmark removed",
+  "mushafKhatmaTitle": "Khatma",
+  "mushafKhatmaNumber": "Khatmah {number}",
+  "@mushafKhatmaNumber": {"placeholders": {"number": {"type": "int"}}},
+  "mushafKhatmaSetupSubtitle": "Set your Quran reading goal and reminder",
+  "mushafKhatmaGoal": "Reading goal",
+  "mushafKhatmaDayTab": "Days",
+  "mushafKhatmaPagesTab": "Pages",
+  "mushafKhatmaDayUnit": "{count, plural, =1{day} other{days}}",
+  "@mushafKhatmaDayUnit": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaPageUnit": "{count, plural, =1{page} other{pages}}",
+  "@mushafKhatmaPageUnit": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaJuzPerDay": "{count, plural, =1{1 juz a day} other{{count} ajzaa a day}}",
+  "@mushafKhatmaJuzPerDay": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaPagesPerDay": "{count, plural, =1{1 page a day} other{{count} pages a day}}",
+  "@mushafKhatmaPagesPerDay": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaDaysToFinish": "{count, plural, =1{1 day to finish} other{{count} days to finish}}",
+  "@mushafKhatmaDaysToFinish": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaStartPage": "Start from page",
+  "mushafKhatmaStartPageHint": "Page number",
+  "mushafKhatmaAdjust": "Adjust khatma",
+  "mushafKhatmaContinue": "Continue",
+  "mushafKhatmaJourney": "{count, plural, =1{1-day journey} other{{count}-day journey}}",
+  "@mushafKhatmaJourney": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaRemainingDays": "{count, plural, =0{Complete} =1{1 day left} other{{count} days left}}",
+  "@mushafKhatmaRemainingDays": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaWardsDone": "{count, plural, =0{No ward completed yet} =1{1 ward completed} other{{count} wards completed}}",
+  "@mushafKhatmaWardsDone": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaAge": "{count, plural, =0{Started today} =1{Started 1 day ago} other{Started {count} days ago}}",
+  "@mushafKhatmaAge": {"placeholders": {"count": {"type": "int"}}},
+  "mushafKhatmaStartFrom": "Start at {name} · {verse}",
+  "@mushafKhatmaStartFrom": {"placeholders": {"name": {"type": "String"}, "verse": {"type": "int"}}},
+  "mushafKhatmaFinishAt": "Finish at {name} · {verse}",
+  "@mushafKhatmaFinishAt": {"placeholders": {"name": {"type": "String"}, "verse": {"type": "int"}}},
+  "mushafKhatmaStartReading": "Start reading",
+  "mushafKhatmaCompleteWard": "Complete ward",
+  "mushafKhatmaWardCompleted": "Today's ward is complete",
+  "mushafKhatmaFinishedTitle": "Khatma complete",
+  "mushafKhatmaFinishedBody": "You have read the whole Quran in this khatma.",
+  "mushafKhatmaNew": "New khatma",
+  "mushafKhatmaEdit": "Edit this khatma",
+  "mushafKhatmaDelete": "Delete this khatma",
+  "mushafKhatmaDeleteTitle": "Delete khatma?",
+  "mushafKhatmaDeleteBody": "Only this khatma and its progress will be deleted. Favorites, bookmarks and your last page stay as they are.",
+  "mushafKhatmaReminder": "Daily ward reminder",
+  "mushafKhatmaReminderOn": "Daily ward reminder turned on",
+  "mushafKhatmaReminderOff": "Daily ward reminder turned off",
+  "mushafKhatmaInvalidPage": "Enter a page number from 1 to 604",
+  "mushafReaderContents": "Surah and juz index",
+  "mushafJuzOrdinal": "Juz {juz}",
+  "@mushafJuzOrdinal": {"placeholders": {"juz": {"type": "String"}}},
   "hijriTitle": "Hijri calendar & occasions",
   "hijriRamadanBannerIn": "Day {day} of Ramadan • timetable, wird & worship",
   "@hijriRamadanBannerIn": {
@@ -5638,5 +5703,399 @@
   "musicLibraryTitle": "Music library",
   "moreToolRamadanTitle": "Ramadan",
   "moreToolRamadanSubtitle": "Iftar, suhoor and countdown",
-  "profileGoalTitle": "Your daily goal"
+  "profileGoalTitle": "Your daily goal",
+  "rafiqHomeLiveShortcuts": "Live shortcuts",
+  "rafiqHomeStateNow": "Your state now",
+  "rafiqHomeNowTime": "Its time is now",
+  "rafiqHomeContinueNow": "Continue now",
+  "rafiqHomeQuickTasbih": "Quick tasbih",
+  "rafiqHomeOpenTasbih": "Open tasbih",
+  "rafiqHomeCountOf": "{done} of {total}",
+  "@rafiqHomeCountOf": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqHomeTileRafiqi": "My companion",
+  "rafiqHomeRafiqiValue": "Your day in one place",
+  "rafiqHomeRafiqiSub": "Wird • adhkar • reminders",
+  "rafiqHomeAdhkarAll": "All sections",
+  "rafiqHomeAdhkarSub": "Morning • evening • sleep • prayer",
+  "rafiqHomeQiblaReady": "Live direction ready",
+  "rafiqHomeCalendarSub": "An occasion is near",
+  "rafiqHomeRamadanSub": "Preparation plan",
+  "rafiqHomeMushafSub": "Continue your wird",
+  "rafiqHomeUntilAdhan": "Until {name} adhan • {time}",
+  "@rafiqHomeUntilAdhan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerDetails": "Details",
+  "prayerDaySubtitle": "Your day from Fajr to Isha",
+  "prayerChange": "Change",
+  "prayerRawatibTitle": "Today's regular sunnahs",
+  "prayerRawatibCount": "12 rak'ahs",
+  "prayerRawatibHadith": "Whoever prays twelve rak'ahs in a day and night, a house will be built for him in Paradise",
+  "prayerNawafilSub": "Charity for every joint",
+  "prayerMethodMadhab": "Calculation method & madhab",
+  "prayerSourcesNote": "Sources, honestly: the twelve regular sunnahs are in Sahih Muslim (728), the two Fajr rak'ahs in Sahih Muslim (725), and the four before Asr are unconfirmed and marked as such. Times are calculated from your location and method; if your mosque differs, adjust by minutes in settings.",
+  "prayerSunriseSub": "End of Fajr time • Duha begins about fifteen minutes after",
+  "prayerCurrentWindow": "Current time",
+  "prayerEndedWindow": "Its time has ended",
+  "prayerNextIn": "Next • in {time}",
+  "@prayerNextIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerSettingsTitle": "Prayer times & location settings",
+  "prayerHijriAdjust": "Shift the Hijri date",
+  "prayerManualAdjust": "Manual minute adjustment — if your mosque differs",
+  "prayerLocationPrivacy": "If you deny location permission, pick your city manually and everything still works. Your location never leaves your device.",
+  "prayerSaveApply": "Save & apply",
+  "prayerRestOfDay": "The rest of your day after {name}",
+  "@prayerRestOfDay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerNotifSummary": "This prayer's reminder",
+  "prayerQiblaFromHere": "Qibla direction from your location",
+  "notifHubSubtitle": "Prayers, adhkar and all your reminders",
+  "notifPrayersSub": "Each prayer, your way",
+  "notifEdit": "Edit",
+  "notifApplyToAll": "Apply one prayer's settings to all",
+  "notifApplyThisToAll": "Apply these settings to all prayers",
+  "notifSoundsDesignNote": "Sound choices are yours; no adhan recordings are bundled currently.",
+  "notifAdhkarSection": "Adhkar",
+  "notifAdhkarSub": "Morning, evening, after prayer and sleep",
+  "notifRestSection": "More Rafiq reminders",
+  "notifRestSub": "Mushaf, calendar, Ramadan and your companion",
+  "notifAfterPrayer": "Adhkar after prayer",
+  "notifAfterPrayerSub": "{minutes} minutes after each prayer",
+  "@notifAfterPrayerSub": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "notifDailyDhikr": "A daily dhikr from your companion",
+  "notifDailyDhikrSub": "One dhikr every morning",
+  "notifRamadan": "Ramadan",
+  "notifRamadanSub": "Suhoor, iftar and taraweeh in Ramadan",
+  "notifTasbihGoal": "Tasbih goal",
+  "notifTasbihGoalSub": "When you complete {count} tasbih in a day",
+  "@notifTasbihGoalSub": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "notifRafiqiDaily": "Daily companion",
+  "notifRafiqiDailySub": "A calm morning message",
+  "notifQuietHours": "Quiet hours",
+  "notifQuietSub": "The adhan is always exempt",
+  "notifStrength": "Reminder strength",
+  "notifStrengthCalm": "Calm",
+  "notifStrengthNormal": "Normal",
+  "notifStrengthStrong": "Stronger",
+  "notifVibrate": "Vibrate with the reminder",
+  "notifFajrSpecial": "Special Fajr reminder",
+  "notifFajrSpecialSub": "Louder, repeated after 5 minutes",
+  "notifSavePrayer": "Save {name} settings",
+  "@notifSavePrayer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tasbihSubtitle": "Your dhikr, calmly and uncluttered",
+  "tasbihFeelTap": "Tap",
+  "tasbihFeelVibrate": "Vibrate",
+  "tasbihFeelSilent": "Silent",
+  "tasbihFeelCycle": "Count feel: {mode}, tap to switch",
+  "@tasbihFeelCycle": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "tasbihPrevPhrase": "Previous dhikr",
+  "tasbihNextPhrase": "Next dhikr",
+  "tasbihMyPhrases": "My adhkar",
+  "tasbihReorderHint": "Drag by the handle to reorder; the arrows on the main screen follow the same order.",
+  "tasbihGoalOpen": "Open",
+  "tasbihRepeatRounds": "Repeat rounds",
+  "tasbihRepeatRoundsSub": "Start a new round automatically when the goal completes",
+  "tasbihAutoNext": "Move to the next dhikr",
+  "tasbihAutoNextSub": "Move to the next dhikr automatically when the goal completes",
+  "tasbihCompletedTitle": "Your round is complete",
+  "tasbihCompletedBody": "May Allah accept it from you — you completed {count} counts of {phrase}.",
+  "@tasbihCompletedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "tasbihNextPhraseButton": "Next dhikr: {phrase}",
+  "@tasbihNextPhraseButton": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "tasbihNewRound": "New round",
+  "tasbihBackHome": "Back to home",
+  "tasbihGoalShort": "Goal {target}",
+  "@tasbihGoalShort": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihCurrentBadge": "Current",
+  "tasbihCustomBadge": "Your own dhikr",
+  "qiblaSubtitle": "Your direction to Makkah, calmly",
+  "qiblaChangeLocation": "Change",
+  "qiblaLocationSet": "Location set",
+  "qiblaDetails": "Direction details",
+  "qiblaDetailsSub": "Angle, distance and vibration settings",
+  "qiblaAngleFromTrueNorth": "from true north",
+  "qiblaDistanceStraight": "approximately straight-line",
+  "qiblaVibrateOnArrive": "Vibrate on arrival",
+  "qiblaVibrateOnArriveSub": "A gentle pulse when you face the qibla",
+  "qiblaDistanceUnit": "Distance unit",
+  "qiblaUnitKm": "Kilometres",
+  "qiblaUnitMile": "Miles",
+  "qiblaDistanceMiles": "{distance} mi",
+  "@qiblaDistanceMiles": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
+  },
+  "qiblaPrivacyNote": "Your location is used on your device to calculate the angle and distance, and is not sent to anyone.",
+  "qiblaUseCurrentLocation": "Use current location",
+  "qiblaQuickCities": "Quick cities",
+  "qiblaPermissionTitle": "We need your location to calculate the qibla",
+  "qiblaPermissionBody": "Without a location we cannot know the qibla angle or the distance to Makkah from where you are. You can pick a city yourself without enabling location, and the angle will be calculated from it.",
+  "qiblaEnablePermission": "Enable location permission",
+  "qiblaPickManually": "Pick a city manually",
+  "qiblaCalibrateStep1": "Hold the phone away from metal, magnets and headphones",
+  "qiblaCalibrateStep2": "Move it in a figure-8, turning it in the air a few times calmly",
+  "qiblaCalibrateStep3": "Return to the compass and turn until the Kaaba marker sits under the arrow",
+  "qiblaCalibrateDone": "Done, back to the qibla",
+  "qiblaRetry": "Try again",
+  "qiblaRemaining": "{degrees}° left to the qibla direction",
+  "@qiblaRemaining": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarTitle": "Calendar",
+  "calendarHijriMode": "Hijri",
+  "calendarGregorianMode": "Gregorian",
+  "calendarTodayCard": "Today",
+  "calendarDaysToRajab": "{days} days until Rajab",
+  "@calendarDaysToRajab": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarJumpMonth": "Jump to a month",
+  "calendarSettings": "Calendar settings",
+  "calendarWeekStart": "Week starts on",
+  "calendarWeekStartSaturday": "Saturday",
+  "calendarWeekStartSunday": "Sunday",
+  "calendarShowWhiteDays": "Show white days",
+  "calendarShowWhiteDaysSub": "13, 14 and 15 of every Hijri month",
+  "calendarShowEvents": "Show occasions",
+  "calendarShowEventsSub": "A green dot on the occasion day",
+  "calendarEventNotifications": "Occasion reminders",
+  "calendarEventNotificationsSub": "Set from Rafiq notifications",
+  "calendarNoPersonalNote": "No personal occasions and no adding events in the calendar — occasions are general Islamic ones only.",
+  "calendarDayDetails": "Day details",
+  "calendarPrayerTimesDay": "Prayer times on this day",
+  "calendarPrayerTimesNote": "Times follow your location and calculation method in prayer settings.",
+  "calendarKahf": "Surah Al-Kahf",
+  "calendarKahfSub": "Open it in the Mushaf",
+  "calendarEveningAdhkarSub": "Opens the dhikr for this time",
+  "calendarShareDate": "Share date",
+  "calendarCopyDate": "Copy date",
+  "calendarDateCopied": "Date copied",
+  "calendarShowInCalendar": "Show in calendar",
+  "calendarMoonSightingNote": "The Hijri date may shift by a day depending on crescent sighting in your country; the offset setting is in calendar settings.",
+  "calendarEventsYear": "Occasions of the year",
+  "calendarMonthEvents": "Occasions this month",
+  "calendarFriday": "Friday shaded",
+  "hijriEventRajabStartTitle": "Start of Rajab",
+  "hijriEventRajabStartDescription": "The first day of Rajab, one of the sacred months.",
+  "hijriEventRajabStartVirtue": "A sacred month in which obedience is honoured and wrongdoing avoided.",
+  "hijriEventIsraTitle": "Isra and Miraj",
+  "hijriEventIsraDescription": "The anniversary of the Prophet night journey and ascension on 27 Rajab.",
+  "hijriEventIsraVirtue": "The night on which the five prayers were prescribed.",
+  "ramadanSubtitle": "Month of the Quran and night prayer",
+  "ramadanUntilStart": "{days} days until Ramadan",
+  "@ramadanUntilStart": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanStartNote": "It begins approximately by the Umm al-Qura calendar; the date is confirmed by crescent sighting and your Hijri offset setting.",
+  "ramadanNotificationsEntry": "Ramadan reminders in Rafiq notifications",
+  "ramadanIftarAt": "Iftar at Maghrib adhan",
+  "ramadanSuhurEnds": "Suhur ends at Fajr",
+  "ramadanDayStations": "The day stations, from suhur to Taraweeh",
+  "ramadanStationSuhur": "Suhur and imsak",
+  "ramadanStationSuhurSub": "Last time to eat before Fajr",
+  "ramadanStationFajr": "Fajr and morning adhkar",
+  "ramadanStationFajrSub": "The fast begins",
+  "ramadanStationDuha": "Duha and Mushaf wird",
+  "ramadanStationDuhaSub": "Your daily wird in the Mushaf",
+  "ramadanStationAsr": "Asr and evening adhkar",
+  "ramadanStationAsrSub": "Evening adhkar before iftar",
+  "ramadanStationIftar": "Iftar and Maghrib",
+  "ramadanStationIftarSub": "Dua at iftar",
+  "ramadanStationTaraweeh": "Isha and Taraweeh",
+  "ramadanStationTaraweehSub": "Eight or twenty rakahs, as you choose",
+  "ramadanStationWitr": "Witr and night prayer",
+  "ramadanStationWitrSub": "Before sleep or in the last third of the night",
+  "ramadanStationsNote": "Each station opens its place: adhkar, Mushaf, or tasbih.",
+  "ramadanKhatmaTitle": "Khatma and wird",
+  "ramadanKhatmaProgress": "You finished {done} of {total} juz",
+  "@ramadanKhatmaProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanKhatmaTapHint": "Tap any juz to mark it done or undo it",
+  "ramadanPlanOne": "One juz a day",
+  "ramadanPlanOneSub": "One khatma in the month",
+  "ramadanPlanTwo": "Two juz a day",
+  "ramadanPlanTwoSub": "Two khatmas, one at dawn and one at night",
+  "ramadanOpenMushaf": "Open the Mushaf",
+  "ramadanLastTenTitle": "The last ten nights",
+  "ramadanLastTenSub": "Laylat al-Qadr is sought in the odd nights: 21, 23, 25, 27 and 29.",
+  "ramadanNightOdd": "Odd",
+  "ramadanNightEven": "Even",
+  "ramadanNightFinal": "Final",
+  "ramadanQadrDua": "O Allah, You are Pardoning and love pardon, so pardon me",
+  "ramadanQadrDuaSource": "The Prophet taught it to Aisha — reported by al-Tirmidhi and Ibn Majah",
+  "ramadanNightProgram": "Tonight program",
+  "ramadanProgramQiyam": "Qiyam and tahajjud",
+  "ramadanProgramQiyamSub": "From after Taraweeh to the last third",
+  "ramadanProgramWird": "Mushaf wird, dua and istighfar tasbih",
+  "ramadanProgramSadaqa": "Charity every night",
+  "ramadanProgramSadaqaSub": "A gentle reminder before Maghrib in Rafiq notifications",
+  "adhkarHubSubtitle": "Your daily wird, calmly",
+  "adhkarNowTime": "Its time is now",
+  "adhkarContinueNow": "Continue now",
+  "adhkarSectionsTitle": "Adhkar sections",
+  "adhkarSourceHonesty": "Every dhikr is documented with its source: a verse or a hadith with its number. Anything not yet documented is honestly marked source not yet verified.",
+  "adhkarUndo": "Undo",
+  "adhkarTapCardHint": "Tap anywhere on the card to count; when the count completes it moves to the next dhikr automatically.",
+  "adhkarNightMode": "Night mode",
+  "rafiqiDayTitle": "Your day in one place",
+  "rafiqiDaySubtitle": "Wird • adhkar • reminders",
+  "rafiqiProgressTitle": "Your day's progress",
+  "rafiqiProgressDone": "You have completed {percent}% of your wird, adhkar and tasbih",
+  "rafiqiWirdTitle": "Quran wird",
+  "rafiqiWirdValue": "Last page you reached: {page}",
+  "rafiqiAdhkarTitle": "Adhkar for this time",
+  "rafiqiTasbihTitle": "Today's tasbih",
+  "rafiqiCalendarTitle": "Your Hijri calendar",
+  "rafiqiRamadanTitle": "Ramadan",
+  "rafiqiNotificationsTitle": "Your reminders",
+  "rafiqiNotificationsSub": "Adhan, adhkar and wird on time",
+  "rafiqiQiblaTitle": "Qibla direction",
+  "rafiqiQiblaSub": "A live compass from your saved location",
+  "@rafiqiProgressDone": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@rafiqiWirdValue": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "notifAfterPrayerTitle": "Adhkar after {prayer}",
+  "@notifAfterPrayerTitle": {"placeholders": {"prayer": {"type": "String"}}},
+  "notifAfterPrayerBody": "You prayed, {name} — time for the post-prayer adhkar in Rafiq.",
+  "@notifAfterPrayerBody": {"placeholders": {"name": {"type": "String"}}},
+  "notifDailyDhikrTitle": "Your daily dhikr, {name}",
+  "@notifDailyDhikrTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifDailyDhikrBody": "One calm dhikr to open your day — open Rafiq and say it.",
+  "notifRafiqiTitle": "Your daily companion, {name}",
+  "@notifRafiqiTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRafiqiBody": "A calm morning: your prayer, adhkar and wird await in Rafiq.",
+  "notifRamadanSuhoorTitle": "Suhoor time, {name}",
+  "@notifRamadanSuhoorTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRamadanSuhoorBody": "Eat suhoor before Fajr; may Allah accept your fast.",
+  "notifRamadanIftarTitle": "Iftar time, {name}",
+  "@notifRamadanIftarTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRamadanIftarBody": "The thirst is gone and the reward is confirmed, God willing.",
+  "notifRamadanTaraweehTitle": "Taraweeh prayer, {name}",
+  "@notifRamadanTaraweehTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRamadanTaraweehBody": "Ramadan night prayer after Isha — may Allah accept it.",
+  "notifTasbihGoalTitle": "Tasbih goal complete, {name}",
+  "@notifTasbihGoalTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifTasbihGoalBody": "You reached {count} tasbih today — may Allah accept your dhikr.",
+  "@notifTasbihGoalBody": {"placeholders": {"count": {"type": "String"}}},
+  "notifFajrRepeatTitle": "Second Fajr alert — prayer is better than sleep",
+  "notifCatalogTitle": "Muezzin catalog",
+  "notifCatalogIntro": "The best 25 muezzins for any prayer plus 5 Fajr adhans in Fajr customization, with no bundled recordings: we hold no licence to publish their recordings. Pick a muezzin, then link an audio file you import from your device and that file will play. Without a linked file, the default system alert plays.",
+  "notifCatalogGeneral": "Muezzins for all prayers",
+  "notifCatalogFajrOnly": "Fajr adhan only",
+  "notifCatalogNoFile": "No recording linked yet — system alert plays",
+  "notifCatalogLinked": "Linked to your imported file: {name}",
+  "@notifCatalogLinked": {"placeholders": {"name": {"type": "String"}}},
+  "notifCatalogImportLink": "Import & link",
+  "notifCatalogSelectAll": "Use for all prayers",
+  "notifCatalogSelectFajr": "Use for Fajr",
+  "notifCatalogSelected": "Selected",
+  "notifCatalogPreviewUnavailable": "No recording of this muezzin is on your device yet, so there is no preview. Import and link his file first.",
+  "notifCatalogChosen": "You picked {name}. Link an imported file so his voice actually plays.",
+  "@notifCatalogChosen": {"placeholders": {"name": {"type": "String"}}}
 }

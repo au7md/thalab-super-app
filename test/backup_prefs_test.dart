@@ -35,6 +35,18 @@ void main() {
     expect(isBackupSecretKey('prayer_method_override'), isFalse);
     expect(isBackupSecretKey('saved_lat'), isFalse);
     expect(isBackupSecretKey('quran_last_page'), isFalse);
+    // الختمة وعلامات الآيات عادت جزءًا من المصحف: بياناتها تدخل النسخة.
+    for (final key in [
+      'quran_verse_marks_json',
+      'khatma_plan_v1',
+      'khatmah_goal_days',
+      'khatmah_pages_read',
+      'quran_completed_pages',
+      'quran_is_khatmah_entry',
+      'quran_recent_activities_v1',
+    ]) {
+      expect(isBackupSecretKey(key), isFalse, reason: key);
+    }
     // مفاتيح أركان رفيق المحذوفة نهائيًا: لا تخرج في نسخة ولا
     // تُزرع من نسخة قديمة (backup_prefs.dart).
     for (final key in [
@@ -43,10 +55,7 @@ void main() {
       'prayer_journal_v1',
       'travel_trips_v1',
       'dua_journal_v1',
-      'quran_verse_marks_json',
       'verse_card_theme',
-      'khatmah_pages_read',
-      'quran_completed_pages',
       'user_bio',
     ]) {
       expect(isBackupSecretKey(key), isTrue, reason: key);

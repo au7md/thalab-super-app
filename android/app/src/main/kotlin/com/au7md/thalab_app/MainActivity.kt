@@ -118,6 +118,23 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
 
+        // إبقاء الشاشة مستيقظة لشاشة القبلة فقط (FLAG_KEEP_SCREEN_ON):
+        // علم نافذة بلا إذن WAKE_LOCK، ويُطفأ من Dart عند مغادرة
+        // الشاشة/الخلفية، وهنا أيضًا عند تدمير النشاط احتياطًا.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/screen_awake")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "set") {
+                    val on = call.arguments as? Boolean ?: false
+                    runOnUiThread {
+                        if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
+
         val filter = IntentFilter().apply {
             addAction("THALAB_REC_PAUSE_RESUME")
             addAction("THALAB_REC_STOP_SAVE")
@@ -966,6 +983,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        try { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } catch (_: Exception) {}
         try { unregisterReceiver(actionReceiver) } catch (_: Exception) {}
         mediaSession?.release()
         super.onDestroy()

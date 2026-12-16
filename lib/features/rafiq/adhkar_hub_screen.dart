@@ -258,7 +258,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
           isDark ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, ThalabSpacing.md, 20, 40),
+          padding: const EdgeInsets.fromLTRB(20, ThalabSpacing.md, 20, 110),
           children: [
             Row(
               children: [
@@ -286,7 +286,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         ),
                       ),
                       Text(
-                        l10n.adhkarHubStats(baseCats.length, total),
+                        '${l10n.adhkarHubSubtitle} • ${l10n.adhkarHubStats(baseCats.length, total)}',
                         style: TextStyle(
                           fontSize: 13,
                           color: theme.colorScheme.onSurface
@@ -319,23 +319,14 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
               ..._searchResults(baseCats, q)
             else ...[
               _bannerCard(banner),
-              const SizedBox(height: 14),
-              for (var r = 0; r < (grid.length / 2).ceil(); r++) ...[
-                if (r > 0) const SizedBox(height: 12),
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(child: _tile(grid[r * 2], r * 2)),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: r * 2 + 1 < grid.length
-                            ? _tile(grid[r * 2 + 1], r * 2 + 1)
-                            : const SizedBox.shrink(),
-                      ),
-                    ],
-                  ),
-                ),
+              const SizedBox(height: 16),
+              Text(l10n.adhkarSectionsTitle,
+                  style: const TextStyle(
+                      fontSize: 15.5, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 10),
+              for (var i = 0; i < grid.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                _tile(grid[i], i),
               ],
               const SizedBox(height: 14),
               _sourceHonestyCard(baseCats, total),
@@ -371,7 +362,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                '${l10n.adhkarSourceLabel}: $verified / $total',
+                '${l10n.adhkarSourceHonesty}\n${l10n.adhkarSourceLabel}: $verified / $total',
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 14,
@@ -449,7 +440,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    c.subtitleFor(l10n),
+                    '${l10n.adhkarNowTime} • ${c.subtitleFor(l10n)} • ${l10n.adhkarContinueNow}',
                     style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.9),
                         fontSize: 13),
@@ -515,9 +506,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
   Widget _tile(AdhkarCategory c, int index) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final done = _done[c.key] ?? 0;
     final complete = done >= c.items.length && c.items.isNotEmpty;
+    final ratio =
+        c.items.isEmpty ? 0.0 : (done / c.items.length).clamp(0.0, 1.0);
     return FadeSlideIn(
       delay: Duration(milliseconds: 55 * index),
       child: PressableScale(
@@ -526,99 +518,70 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             ? l10n.adhkarEmptySemantic(c.titleFor(l10n))
             : l10n.adhkarOpenSemantic(c.titleFor(l10n), done, c.items.length),
         child: Container(
-          clipBehavior: Clip.antiAlias,
-          padding: const EdgeInsets.all(ThalabSpacing.xxl),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                c.color.withValues(alpha: isDark ? 0.30 : 0.18),
-                theme.cardColor
-              ],
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-            ),
+            color: theme.cardColor,
             borderRadius: BorderRadius.circular(20),
-            border:
-                Border.all(color: c.color.withValues(alpha: 0.32), width: 1.2),
+            border: Border.all(color: c.color.withValues(alpha: 0.30)),
           ),
-          child: Stack(
-            children: [
-              PositionedDirectional(
-                start: -12,
-                bottom: -16,
-                child: Icon(c.icon,
-                    size: 90, color: c.color.withValues(alpha: 0.12)),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(
-                          color: c.color.withValues(alpha: 0.22),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(c.icon, color: c.color, size: 20),
-                      ),
-                      const Spacer(),
+          child: Row(children: [
+            Container(
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                  color: c.color.withValues(alpha: 0.16),
+                  shape: BoxShape.circle),
+              child: Icon(c.icon, color: c.color, size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Expanded(
+                          child: Text(c.titleFor(l10n),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w900, fontSize: 15))),
                       if (complete)
                         Icon(Icons.check_circle_rounded,
-                            color: c.color, size: 20),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    c.titleFor(l10n),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w900, fontSize: 15),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    c.subtitleFor(l10n),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        color: c.color,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    l10n.ramadanOfDays(done, c.items.length),
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(5),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(
-                          begin: 0,
-                          end: c.items.isEmpty
-                              ? 0
-                              : (done / c.items.length).clamp(0.0, 1.0)),
-                      duration: ThalabMotion.effective(
-                          context, const Duration(milliseconds: 650)),
-                      curve: Curves.easeOutCubic,
-                      builder: (_, v, __) => LinearProgressIndicator(
-                        value: v,
-                        minHeight: 6,
-                        backgroundColor: c.color.withValues(alpha: 0.15),
-                        valueColor: AlwaysStoppedAnimation<Color>(c.color),
+                            color: c.color, size: 19),
+                    ]),
+                    Text(
+                        '${c.subtitleFor(l10n)} • ${l10n.ramadanOfDays(done, c.items.length)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 11.5,
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.6))),
+                    const SizedBox(height: 7),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: ratio),
+                        duration: ThalabMotion.effective(
+                            context, const Duration(milliseconds: 650)),
+                        curve: Curves.easeOutCubic,
+                        builder: (_, v, __) => LinearProgressIndicator(
+                          value: v,
+                          minHeight: 6,
+                          backgroundColor: c.color.withValues(alpha: 0.15),
+                          valueColor: AlwaysStoppedAnimation<Color>(c.color),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                  ]),
+            ),
+            const SizedBox(width: 6),
+            Text('${(ratio * 100).round()}%',
+                style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    color: c.color,
+                    fontSize: 12.5)),
+            const Icon(Icons.chevron_left_rounded, size: 19),
+          ]),
         ),
       ),
     );

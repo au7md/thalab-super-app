@@ -152,10 +152,18 @@ void main() {
       await pumpScreen(tester, const Locale('ar'));
       expect(find.text('وضع رمضان'), findsOneWidget);
       expect(find.text('الإمساكية'), findsOneWidget);
-      expect(find.text('أهدافي في رمضان'), findsOneWidget);
+      // المواصفة: ختمة وورد، بلا سجل صيام ولا أهداف/إحصاءات.
+      // scrollable صريح: شبكة أجزاء الختمة Scrollable ثانٍ في الشجرة،
+      // والافتراضي في scrollUntilVisible يشترط واحدًا فقط.
+      final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('ختمة وورد'), 200,
+          scrollable: scrollable);
+      expect(find.text('ختمة وورد'), findsOneWidget);
+      expect(find.text('أهدافي في رمضان'), findsNothing);
       // بلا موقع محفوظ يجب إعلان افتراض القاهرة لا إخفاؤه.
       await tester.scrollUntilVisible(
-          find.textContaining('افتراضيًا على القاهرة'), 200);
+          find.textContaining('افتراضيًا على القاهرة'), 200,
+          scrollable: scrollable);
       expect(find.textContaining('افتراضيًا على القاهرة'), findsOneWidget);
       expect(find.textContaining('أم القرى الحسابي'), findsOneWidget);
       await disposeScreen(tester);
@@ -164,7 +172,11 @@ void main() {
     testWidgets('إمساكية الشهر كاملة تُفتح بعدد أيام الشهر التقديري',
         (tester) async {
       await pumpScreen(tester, const Locale('ar'));
+      // بطاقة الإمساكية الكاملة أسفل محطات اليوم والختمة والعشر
+      // الأواخر في التصميم المعتمد، فلا تُبنى قبل التمرير إليها.
       final toggle = find.textContaining('عرض إمساكية الشهر كاملة');
+      await tester.scrollUntilVisible(toggle, 200,
+          scrollable: find.byType(Scrollable).first);
       expect(toggle, findsOneWidget);
       await tester.tap(toggle);
       await tester.pump();
@@ -178,9 +190,15 @@ void main() {
     testWidgets('English: localized title and source note', (tester) async {
       await pumpScreen(tester, const Locale('en'));
       expect(find.text('Ramadan mode'), findsOneWidget);
-      expect(find.text('My Ramadan goals'), findsOneWidget);
+      // المواصفة المعتمدة: ختمة وورد بدل الأهداف، بالإنجليزية أيضًا.
+      final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('Khatma and wird'), 200,
+          scrollable: scrollable);
+      expect(find.text('Khatma and wird'), findsOneWidget);
+      expect(find.text('My Ramadan goals'), findsNothing);
       await tester.scrollUntilVisible(
-          find.textContaining('Umm al-Qura calculated calendar'), 200);
+          find.textContaining('Umm al-Qura calculated calendar'), 200,
+          scrollable: scrollable);
       expect(find.textContaining('Umm al-Qura calculated calendar'),
           findsOneWidget);
       await disposeScreen(tester);

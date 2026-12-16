@@ -39,7 +39,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   static const Color _gold = Color(0xFFD59A2A);
   static const Color _lavender = Color(0xFFFFE3CC);
 
-  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  bool get _isDark => _night || Theme.of(context).brightness == Brightness.dark;
   Color get _ink => _isDark ? const Color(0xFFFFF3E6) : const Color(0xFF2B211B);
 
   bool _loaded = false;
@@ -48,6 +48,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   int _tap = 0;
   double _font = 22;
   bool _doneOpen = false;
+  bool _night = false;
 
   String get _dateKey {
     final n = DateTime.now();
@@ -139,6 +140,19 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     _save(0);
   }
 
+  /// تراجع خطوة: عدّة داخل الذكر، أو رجوع للذكر السابق مكتملًا إلا عدّة.
+  void _undo() {
+    if (_tap > 0) {
+      setState(() => _tap--);
+    } else if (_doneCount > 0) {
+      setState(() {
+        _doneCount--;
+        _tap = (widget.items[_doneCount].count - 1).clamp(0, 1 << 30);
+      });
+      _save(_doneCount);
+    }
+  }
+
   /// يقسم نص الذكر على الفقرات (الآيات والسور المفصولة بسطر جديد).
   List<String> _paragraphs(String text) {
     return text
@@ -173,6 +187,12 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             tooltip: l10n.adhkarFontIncrease,
             icon: const Icon(Icons.text_increase_rounded),
             onPressed: () => setState(() => _font = (_font + 2).clamp(16, 36)),
+          ),
+          IconButton(
+            tooltip: l10n.adhkarNightMode,
+            icon: Icon(
+                _night ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
+            onPressed: () => setState(() => _night = !_night),
           ),
           IconButton(
             tooltip: l10n.adhkarRestart,
@@ -404,89 +424,138 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   Widget _currentCard(int i, DhikrItem item, int total) {
     final l10n = AppLocalizations.of(context);
     final paras = _paragraphs(item.text);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-      decoration: BoxDecoration(
-        color: _isDark ? const Color(0xFF2A211B) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _gold.withValues(alpha: 0.65), width: 1.4),
-        boxShadow: [
-          BoxShadow(
-              color: _purple.withValues(alpha: 0.14),
-              blurRadius: 18,
-              offset: const Offset(0, 8)),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    return Semantics(
+      button: true,
+      label: l10n.adhkarCounterSemantic(i + 1, item.count - _tap, item.count),
+      onTap: _tapCurrent,
+      child: GestureDetector(
+        onTap: _tapCurrent,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+          decoration: BoxDecoration(
+            color: _isDark ? const Color(0xFF2A211B) : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border:
+                Border.all(color: _gold.withValues(alpha: 0.65), width: 1.4),
+            boxShadow: [
+              BoxShadow(
+                  color: _purple.withValues(alpha: 0.14),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8)),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  l10n.adhkarItemOf(i + 1, total),
-                  style: TextStyle(
-                      color: _ink, fontWeight: FontWeight.w900, fontSize: 13),
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.adhkarItemOf(i + 1, total),
+                      style: TextStyle(
+                          color: _ink,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13),
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color:
+                          _isDark ? _purple.withValues(alpha: 0.55) : _lavender,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      l10n.adhkarRepeatCount(item.count),
+                      style: TextStyle(
+                          color: _ink,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ],
               ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _isDark ? _purple.withValues(alpha: 0.55) : _lavender,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  l10n.adhkarRepeatCount(item.count),
+              const SizedBox(height: 14),
+              for (var p = 0; p < paras.length; p++) ...[
+                if (p > 0) _ornament(),
+                _paragraphText(paras[p], _ink, bold: p == 0),
+              ],
+              const SizedBox(height: 14),
+              _referenceLine(item.reference, _ink.withValues(alpha: 0.75)),
+              _sourceLine(item, _ink.withValues(alpha: 0.75)),
+              const SizedBox(height: ThalabSpacing.md),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  IconButton(
+                    tooltip: l10n.adhkarUndo,
+                    icon: Icon(Icons.undo_rounded,
+                        size: 20, color: _ink.withValues(alpha: 0.7)),
+                    onPressed: (_tap == 0 && _doneCount == 0) ? null : _undo,
+                  ),
+                  IconButton(
+                    tooltip:
+                        _favoriteKeys.contains(item.text.hashCode.toString())
+                            ? l10n.mushafFavRemove
+                            : l10n.mushafFavAdd,
+                    icon: Icon(
+                      _favoriteKeys.contains(item.text.hashCode.toString())
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      size: 20,
+                      color:
+                          _favoriteKeys.contains(item.text.hashCode.toString())
+                              ? Colors.redAccent
+                              : _ink.withValues(alpha: 0.7),
+                    ),
+                    onPressed: () => _toggleFavorite(item),
+                  ),
+                  IconButton(
+                    tooltip: l10n.adhkarShareTooltip,
+                    icon: Icon(Icons.share_rounded,
+                        size: 19, color: _ink.withValues(alpha: 0.7)),
+                    onPressed: () => Share.share(l10n.adhkarShareText(
+                        item.text, item.reference, _shareSourceSuffix(item))),
+                  ),
+                  IconButton(
+                    tooltip: l10n.adhkarCopyTooltip,
+                    icon: Icon(Icons.copy_rounded,
+                        size: 19, color: _ink.withValues(alpha: 0.7)),
+                    onPressed: () => _copyItem(item),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(l10n.adhkarTapCardHint,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
-                      color: _ink, fontSize: 11.5, fontWeight: FontWeight.w800),
-                ),
+                      fontSize: 11, color: _ink.withValues(alpha: 0.6))),
+              const SizedBox(height: 8),
+              // نقاط تقدم الأذكار: المنجز ذهبي والحالي برتقالي.
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  for (var d = 0; d < total; d++)
+                    Container(
+                      width: d == i ? 14 : 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: d < i
+                            ? _gold
+                            : d == i
+                                ? _purple2
+                                : _ink.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          for (var p = 0; p < paras.length; p++) ...[
-            if (p > 0) _ornament(),
-            _paragraphText(paras[p], _ink, bold: p == 0),
-          ],
-          const SizedBox(height: 14),
-          _referenceLine(item.reference, _ink.withValues(alpha: 0.75)),
-          _sourceLine(item, _ink.withValues(alpha: 0.75)),
-          const SizedBox(height: ThalabSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              IconButton(
-                tooltip: _favoriteKeys.contains(item.text.hashCode.toString())
-                    ? l10n.mushafFavRemove
-                    : l10n.mushafFavAdd,
-                icon: Icon(
-                  _favoriteKeys.contains(item.text.hashCode.toString())
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  size: 20,
-                  color: _favoriteKeys.contains(item.text.hashCode.toString())
-                      ? Colors.redAccent
-                      : _ink.withValues(alpha: 0.7),
-                ),
-                onPressed: () => _toggleFavorite(item),
-              ),
-              IconButton(
-                tooltip: l10n.adhkarShareTooltip,
-                icon: Icon(Icons.share_rounded,
-                    size: 19, color: _ink.withValues(alpha: 0.7)),
-                onPressed: () => Share.share(l10n.adhkarShareText(
-                    item.text, item.reference, _shareSourceSuffix(item))),
-              ),
-              IconButton(
-                tooltip: l10n.adhkarCopyTooltip,
-                icon: Icon(Icons.copy_rounded,
-                    size: 19, color: _ink.withValues(alpha: 0.7)),
-                onPressed: () => _copyItem(item),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

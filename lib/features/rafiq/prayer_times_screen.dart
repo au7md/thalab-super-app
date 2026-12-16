@@ -23,7 +23,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
-import '../../core/motion.dart';
+import '../../core/adhan_sounds.dart';
+import '../../core/fox_mascot.dart';
+import 'adhkar_hub_screen.dart';
+import 'qibla_screen.dart';
 import 'prayer_location_sheet.dart';
 import 'prayer_times_ui.dart';
 
@@ -53,6 +56,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   bool _isLoadingLocation = false;
   int _hijriOffset = 0;
   Timer? _countdownTimer;
+  final Map<String, String> _notifMuezzin = {};
+  final Map<String, int> _notifBefore = {};
+  final Map<String, int> _notifStrength = {};
+  final Map<String, bool> _notifVibrate = {};
+  final Map<String, bool> _notifOn = {};
 
   @override
   void initState() {
@@ -103,6 +111,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       hasSavedCoords: lat != null && lng != null,
     );
     _hijriOffset = offset;
+    for (final key in ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+      _notifMuezzin[key] =
+          prefs.getString('prayer_muezzin_$key') ?? AdhanSounds.defaultId;
+      _notifBefore[key] = prefs.getInt('prayer_notif_${key}_before') ??
+          (key == 'fajr' ? 15 : 10);
+      _notifStrength[key] = prefs.getInt('prayer_notif_${key}_strength') ?? 1;
+      _notifVibrate[key] =
+          prefs.getBool('prayer_notif_${key}_vibrate') ?? false;
+      _notifOn[key] = prefs.getBool('prayer_notif_${key}_adhan') ?? true;
+    }
 
     _calculatePrayerTimes();
     if (lat == null || lng == null) {
@@ -272,6 +290,16 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           time: pt?.fajr,
         ),
         PrayerRowData(
+          key: 'sunrise',
+          prayer: Prayer.sunrise,
+          name: l10n.prayerSunrise,
+          fard: l10n.prayerSunriseSub,
+          sunnahShort: '',
+          sunnahDetail: l10n.prayerSunriseSub,
+          icon: Icons.wb_twilight_rounded,
+          time: pt?.sunrise,
+        ),
+        PrayerRowData(
           key: 'dhuhr',
           prayer: Prayer.dhuhr,
           name: l10n.prayerDhuhr,
@@ -324,8 +352,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     }
     final remaining =
         nextTime != null ? nextTime.difference(DateTime.now()) : Duration.zero;
+    final now = DateTime.now();
     final todayH = HijriCalendar.fromDate(
-      DateTime.now().add(Duration(days: _hijriOffset)),
+      now.add(Duration(days: _hijriOffset)),
     );
     final monthName = LocaleFormat.hijriMonthName(
       l10n,
@@ -338,61 +367,256 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           ? const Color(0xFF211E1A)
           : const Color(0xFFFFF7ED),
       appBar: AppBar(
-        title: Text(l10n.prayerTimesTitle),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.prayerTimesTitle),
+            Text(
+              l10n.prayerDaySubtitle,
+              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+            ),
+          ],
+        ),
         actions: [
+          const FoxMascot(size: 38, showBadge: false),
           IconButton(
             tooltip: l10n.prayerNotificationsHubTooltip,
-            icon: Icon(
+            icon: const Icon(
               Icons.notifications_active_rounded,
-              color: const Color(0xFFB83A18),
+              color: Color(0xFFB83A18),
             ),
             onPressed: () => AppRoutes.push(context, AppRoute.notificationsHub),
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 36),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
         children: [
-          _locationRow(),
+          // اختصار تحديد الموقع + ترس الإعدادات.
+          Row(
+            children: [
+              Expanded(child: _locationRow()),
+              const SizedBox(width: 10),
+              IconButton.filledTonal(
+                tooltip: l10n.commonSettings,
+                onPressed: () => _openSettingsSheet(l10n),
+                icon: const Icon(Icons.settings_rounded),
+              ),
+            ],
+          ),
           const SizedBox(height: 8),
           _calcDisclosure(),
           const SizedBox(height: 12),
-          _buildDesignHero(pt, nextPrayer, nextTime, remaining),
-          const SizedBox(height: 10),
+          // التاريخان الهجري والميلادي.
           Row(
             children: [
               Expanded(
-                child: Text(
-                  l10n.prayerRemainingToAdhan(
-                    formatCountdown(remaining),
-                    _nextPrayerLabel(l10n, nextPrayer),
-                  ),
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFFD59A2A),
-                  ),
+                child: _dateCard(
+                  Icons.nightlight_round,
+                  l10n.rafiqHomeHijriDate(todayH.hDay, monthName, todayH.hYear),
                 ),
               ),
-              Flexible(
-                child: Text(
-                  l10n.rafiqHomeHijriDate(todayH.hDay, monthName, todayH.hYear),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _dateCard(
+                  Icons.calendar_month_rounded,
+                  '${LocaleFormat.weekdayName(l10n, now.weekday)} ${now.day} '
+                  '${LocaleFormat.monthName(l10n, now.month)} ${now.year}',
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
+          // خط زمني عمودي بست بطاقات سماء (بلا ويدجت صلاة قادمة).
           for (var i = 0; i < rows.length; i++)
-            _buildPrayerCard(rows[i], i, nextPrayer, pt),
+            _buildPrayerCard(rows[i], i, nextPrayer, pt, remaining),
+          _rawatibCard(l10n),
           _sectionHeader(
             l10n.prayerNawafilSection,
             Icons.volunteer_activism_rounded,
           ),
+          Text(
+            l10n.prayerNawafilSub,
+            style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+          ),
+          const SizedBox(height: 10),
           _buildNawafil(pt),
+          const SizedBox(height: 14),
+          _methodRow(l10n),
+          const SizedBox(height: 12),
+          Text(
+            l10n.prayerSourcesNote,
+            style: TextStyle(
+              fontSize: 11,
+              height: 1.6,
+              color: thalabMuted(context),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  Widget _dateCard(IconData icon, String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _borderColor),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: const Color(0xFFB83A18)),
+          const SizedBox(width: 7),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// السنن الرواتب: حلقة ١٢ ونقاط التوزيع، بلا سجل «صليت» (تحديث معتمد).
+  Widget _rawatibCard(AppLocalizations l10n) {
+    return Container(
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _cardBg,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _borderColor),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 74,
+            height: 74,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                CircularProgressIndicator(
+                  value: 1,
+                  strokeWidth: 8,
+                  backgroundColor:
+                      const Color(0xFFB83A18).withValues(alpha: 0.15),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    Color(0xFFB83A18),
+                  ),
+                ),
+                Text(
+                  l10n.prayerRawatibCount,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.prayerRawatibTitle,
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 5,
+                  runSpacing: 5,
+                  children: [
+                    for (var i = 0; i < 12; i++)
+                      Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFB83A18)
+                              .withValues(alpha: 0.35 + (i % 4) * 0.15),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.prayerRawatibHadith,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    height: 1.55,
+                    color: thalabMuted(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _methodRow(AppLocalizations l10n) {
+    final method = PrayerSettings.methodLabelFor(
+      l10n,
+      PrayerSettings.methodOverride.isEmpty
+          ? activeMethodKey(_coords.latitude, _coords.longitude)
+          : PrayerSettings.methodOverride,
+    );
+    final madhab = PrayerSettings.madhabLabelFor(
+      l10n,
+      PrayerSettings.asrMadhab,
+    );
+    return PressableScale(
+      semanticLabel: l10n.prayerMethodMadhab,
+      onTap: () => _openSettingsSheet(l10n),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: _cardBg,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: _borderColor),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.settings_rounded, color: Color(0xFFB83A18)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.prayerMethodMadhab,
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                  Text(
+                    '$method • $madhab',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: thalabMuted(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              l10n.notifEdit,
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                color: Color(0xFFB83A18),
+              ),
+            ),
+            const Icon(Icons.chevron_left_rounded, color: Color(0xFFB83A18)),
+          ],
+        ),
       ),
     );
   }
@@ -440,9 +664,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
 
   // ----------------------------- الواجهة الجديدة -----------------------------
 
-  String _nextPrayerLabel(AppLocalizations l10n, Prayer p) =>
-      localizedPrayerName(l10n, p);
-
   Widget _locationRow() {
     final l10n = AppLocalizations.of(context);
     final displayLabel = resolveLocationLabel(l10n, _locationLabel);
@@ -483,9 +704,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         ),
                       ),
                     ),
-                    Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: thalabMuted(context),
+                    Text(
+                      l10n.prayerChange,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                        color: Color(0xFFB83A18),
+                      ),
                     ),
                   ],
                 ),
@@ -571,206 +796,52 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
   }
 
-  Widget _buildDesignHero(
-    PrayerTimes? pt,
-    Prayer nextPrayer,
-    DateTime? nextTime,
-    Duration remaining,
-  ) {
-    final l10n = AppLocalizations.of(context);
-    final pv = prayerTheme(l10n, nextPrayer);
-    final tabs = <(String, DateTime?, Prayer)>[
-      (l10n.prayerFajr, pt?.fajr, Prayer.fajr),
-      (l10n.prayerSunrise, pt?.sunrise, Prayer.sunrise),
-      (l10n.prayerDhuhr, pt?.dhuhr, Prayer.dhuhr),
-      (l10n.prayerAsr, pt?.asr, Prayer.asr),
-      (l10n.prayerMaghrib, pt?.maghrib, Prayer.maghrib),
-      (l10n.prayerIsha, pt?.isha, Prayer.isha),
-    ];
-    return FadeSlideIn(
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: const [
-              Color(0xFFB83A18),
-              Color(0xFFE75E20),
-              Color(0xFFF18A3C),
-            ],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-          ),
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFB83A18).withValues(alpha: 0.28),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.rafiqHomeNextPrayer(
-                          _nextPrayerLabel(l10n, nextPrayer),
-                        ),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.prayerAdhanAt(formatPrayerTime(l10n, nextTime)),
-                        style: TextStyle(color: pv.accentText, fontSize: 11.5),
-                      ),
-                    ],
-                  ),
-                ),
-                Flexible(
-                  child: Semantics(
-                    label: l10n.prayerNextSemantics(
-                      _nextPrayerLabel(l10n, nextPrayer),
-                      formatPrayerTime(l10n, nextTime),
-                    ),
-                    child: ExcludeSemantics(
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(
-                          begin: 1.0,
-                          end: remaining.inSeconds.isEven ? 1.045 : 1.0,
-                        ),
-                        duration: ThalabMotion.effective(
-                          context,
-                          const Duration(milliseconds: 800),
-                        ),
-                        builder: (_, scale, child) =>
-                            Transform.scale(scale: scale, child: child),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            formatCountdown(remaining),
-                            maxLines: 1,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 24,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(22),
-              ),
-              child: Row(
-                children: [
-                  for (final t in tabs)
-                    Expanded(child: _heroTab(t.$1, t.$2, t.$3 == nextPrayer)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _heroTab(String name, DateTime? time, bool selected) {
-    final l10n = AppLocalizations.of(context);
-    const purple = Color(0xFF8A2E14);
-    return AnimatedContainer(
-      duration: ThalabMotion.effective(
-        context,
-        const Duration(milliseconds: 250),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: selected ? Colors.white : Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              name,
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
-                color: selected ? purple : Colors.white70,
-              ),
-            ),
-          ),
-          const SizedBox(height: 3),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              formatPrayerTime(l10n, time),
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                color: selected ? purple : Colors.white,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// ألوان كل صلاة (خلفية فاتحة + لون مميّز). الصلاة القادمة تاخد التدرّج البنفسجي.
-  ({List<Color> bg, Color accent}) _prayerPalette(String key) {
+  /// مشهد سماء لكل صلاة (فكرة ٢ المعتمدة): فجر بنفسجي، شروق ذهبي،
+  /// ظهر سماوي، عصر كهرماني، مغرب غروب، عشاء ليلي كحلي.
+  ({List<Color> bg, Color accent, bool dark}) _prayerPalette(String key) {
     switch (key) {
       case 'fajr':
         return (
-          bg: const [Color(0xFFEEF1E8), Color(0xFFFFF7ED)],
-          accent: const Color(0xFF8A5A2B),
+          bg: const [Color(0xFF2A2145), Color(0xFF4A2E5C)],
+          accent: const Color(0xFFE8CF8F),
+          dark: true,
+        );
+      case 'sunrise':
+        return (
+          bg: const [Color(0xFFFFE3B3), Color(0xFFFFF3D6)],
+          accent: const Color(0xFFB7791F),
+          dark: false,
         );
       case 'dhuhr':
         return (
-          bg: const [Color(0xFFFFF1D6), Color(0xFFFFFBF2)],
-          accent: const Color(0xFFB7791F),
+          bg: const [Color(0xFFD6ECFA), Color(0xFFEFF8FF)],
+          accent: const Color(0xFF1D6FA5),
+          dark: false,
         );
       case 'asr':
         return (
-          bg: const [Color(0xFFFDE4D0), Color(0xFFFFF7F0)],
-          accent: const Color(0xFFF36B21),
+          bg: const [Color(0xFFFBD9A8), Color(0xFFFFEED3)],
+          accent: const Color(0xFFB45F06),
+          dark: false,
         );
       case 'maghrib':
         return (
-          bg: const [Color(0xFFF3E4D3), Color(0xFFFFF7ED)],
-          accent: const Color(0xFFC65B3C),
+          bg: const [Color(0xFF7A2E3F), Color(0xFFC65B3C), Color(0xFFF18A3C)],
+          accent: const Color(0xFFFFE3C2),
+          dark: true,
         );
       default:
         return (
-          bg: const [Color(0xFFF3EDE2), Color(0xFFFFF7ED)],
-          accent: const Color(0xFF5F6B52),
+          bg: const [Color(0xFF101A33), Color(0xFF1E2A4A)],
+          accent: const Color(0xFFBFD3FF),
+          dark: true,
         );
     }
   }
 
   String _windowEndLabel(AppLocalizations l10n, String key) => switch (key) {
         'fajr' => l10n.prayerWindowUntilSunrise,
+        'sunrise' => l10n.prayerWindowUntil(l10n.prayerDhuhr),
         'dhuhr' => l10n.prayerWindowUntil(l10n.prayerAsr),
         'asr' => l10n.prayerWindowUntil(l10n.prayerMaghrib),
         'maghrib' => l10n.prayerWindowUntil(l10n.prayerIsha),
@@ -782,6 +853,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     switch (key) {
       case 'fajr':
         return pt.sunrise;
+      case 'sunrise':
+        return pt.dhuhr;
       case 'dhuhr':
         return pt.asr;
       case 'asr':
@@ -796,13 +869,15 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   List<String> _sunnahChips(AppLocalizations l10n, String key) => switch (key) {
         'fajr' => [l10n.prayerSunnahBefore2],
         'dhuhr' => [l10n.prayerSunnahBefore4, l10n.prayerSunnahAfter2],
-        'asr' => [l10n.prayerSunnahNoneAsr],
+        'asr' => [l10n.prayerSunnahDetailAsr],
+        'sunrise' => [l10n.prayerSunriseSub],
         'maghrib' => [l10n.prayerSunnahAfter2],
         _ => [l10n.prayerSunnahAfter2],
       };
 
   String _prayerDescription(AppLocalizations l10n, String key) => switch (key) {
         'fajr' => l10n.prayerDescFajr,
+        'sunrise' => l10n.prayerSunriseSub,
         'dhuhr' => l10n.prayerDescDhuhr,
         'asr' => l10n.prayerDescAsr,
         'maghrib' => l10n.prayerDescMaghrib,
@@ -842,164 +917,166 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
   }
 
+  String _notifSummary(AppLocalizations l10n, String key) {
+    if (key == 'sunrise') return l10n.prayerSunriseSub;
+    if (_notifOn[key] != true) return l10n.notifAdhanOff;
+    final before = _notifBefore[key] ?? 0;
+    final strength = switch (_notifStrength[key] ?? 1) {
+      0 => l10n.notifStrengthCalm,
+      2 => l10n.notifStrengthStrong,
+      _ => l10n.notifStrengthNormal,
+    };
+    return '${AdhanSounds.nameOf(_notifMuezzin[key] ?? AdhanSounds.defaultId, l10n)} • '
+        '${before > 0 ? l10n.notifChipBefore('$before') : l10n.notifChipBeforeOff} • '
+        '$strength'
+        '${_notifVibrate[key] == true ? ' • ${l10n.notifVibrate}' : ''}';
+  }
+
   Widget _buildPrayerCard(
     PrayerRowData d,
     int index,
     Prayer nextPrayer,
     PrayerTimes? pt,
+    Duration remaining,
   ) {
     final l10n = AppLocalizations.of(context);
     final isNext = d.prayer == nextPrayer;
     final pal = _prayerPalette(d.key);
-    final fg = isNext ? Colors.white : _textColor;
-    final accent = isNext ? Colors.white : pal.accent;
-    final muted =
-        isNext ? Colors.white.withValues(alpha: 0.8) : thalabMuted(context);
+    final fg = pal.dark ? Colors.white : const Color(0xFF241A12);
+    final muted = pal.dark
+        ? Colors.white.withValues(alpha: 0.82)
+        : const Color(0xFF6B5540);
     final end = _windowEnd(d.key, pt);
-    final endText = end == null ? '' : ' ${formatPrayerTime(l10n, end)}';
-    final List<Color> bgColors = isNext
-        ? const [Color(0xFF8A2E14), Color(0xFFC65B3C)]
-        : (_isDark ? [_cardBg, _cardBg] : pal.bg);
+    final now = DateTime.now();
+    final ended = end != null && !end.isAfter(now) && !isNext;
+    final current = d.time != null &&
+        !d.time!.isAfter(now) &&
+        end != null &&
+        end.isAfter(now);
+    final status = isNext
+        ? l10n.prayerNextIn(formatCountdown(remaining))
+        : current
+            ? l10n.prayerCurrentWindow
+            : ended
+                ? l10n.prayerEndedWindow
+                : '';
 
     return FadeSlideIn(
-      delay: Duration(milliseconds: 100 + index * 70),
+      delay: Duration(milliseconds: 60 + index * 60),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         clipBehavior: Clip.antiAlias,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: bgColors,
+            colors: pal.bg,
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: isNext ? const Color(0xFFE8A46B) : _borderColor,
-            width: 1.2,
+            color: isNext ? const Color(0xFFF36B21) : _borderColor,
+            width: isNext ? 2 : 1,
           ),
         ),
-        child: Stack(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PositionedDirectional(
-              start: -12,
-              bottom: -18,
-              child: Icon(
-                d.icon,
-                size: 110,
-                color: accent.withValues(alpha: 0.12),
-              ),
-            ),
-            Column(
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: isNext
-                            ? Colors.white.withValues(alpha: 0.18)
-                            : pal.accent.withValues(alpha: 0.14),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(d.icon, color: accent, size: 22),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            d.name,
-                            style: TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w900,
-                              color: fg,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            d.fard,
-                            style: TextStyle(fontSize: 11.5, color: muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              formatPrayerTime(l10n, d.time),
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                color: isNext ? Colors.white : pal.accent,
-                              ),
-                            ),
-                          ),
-                          // خانة ثابتة تحت الوقت: الأرقام تفضل على خط واحد في كل الكروت
-                          if (isNext) ...[
-                            const SizedBox(height: 4),
-                            SizedBox(
-                              height: 20,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 9,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.22),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  l10n.prayerNextBadge,
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ] else
-                            const SizedBox(height: 24),
-                        ],
-                      ),
-                    ),
-                  ],
+                // شمس/قمر صغير بعيد عن منطقة الوقت ولا يغطيه (تحديث معتمد).
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color:
+                        Colors.white.withValues(alpha: pal.dark ? 0.16 : 0.55),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(d.icon, color: pal.accent, size: 20),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        d.name,
+                        style: TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w900,
+                          color: fg,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        status.isEmpty ? d.fard : '${d.fard} • $status',
+                        style: TextStyle(fontSize: 11.5, color: muted),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // الوقت فوق كل شيء دائمًا، في منطقته الخاصة.
                 Text(
-                  _prayerDescription(l10n, d.key),
-                  style: TextStyle(fontSize: 12.5, height: 1.6, color: muted),
+                  formatPrayerTime(l10n, d.time),
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    color: fg,
+                  ),
                 ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _pill(
-                      l10n.prayerWindowPill(
-                        formatPrayerTime(l10n, d.time),
-                        _windowEndLabel(l10n, d.key),
-                        endText,
-                      ),
-                      accent,
-                      isNext,
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              _prayerDescription(l10n, d.key),
+              style: TextStyle(fontSize: 12.5, height: 1.6, color: muted),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _pill(
+                  l10n.prayerWindowPill(
+                    formatPrayerTime(l10n, d.time),
+                    _windowEndLabel(l10n, d.key),
+                    end == null ? '' : ' ${formatPrayerTime(l10n, end)}',
+                  ),
+                  pal.accent,
+                  pal.dark,
+                ),
+                for (final c in _sunnahChips(l10n, d.key))
+                  _pill(c, pal.accent, pal.dark,
+                      icon: Icons.add_circle_outline_rounded),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(
+                  Icons.notifications_none_rounded,
+                  size: 15,
+                  color: pal.accent,
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Text(
+                    _notifSummary(l10n, d.key),
+                    style: TextStyle(fontSize: 11.5, color: muted),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => _openPrayerDetail(l10n, d, pt),
+                  child: Text(
+                    '${l10n.prayerDetails} ›',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: pal.dark ? Colors.white : pal.accent,
                     ),
-                    for (final c in _sunnahChips(l10n, d.key))
-                      _pill(
-                        c,
-                        accent,
-                        isNext,
-                        icon: Icons.add_circle_outline_rounded,
-                      ),
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -1009,6 +1086,371 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     );
   }
 
+  /// تفاصيل صلاة: بطاقة سماء كبيرة، سنتها، تنبيهها، القبلة، وباقي اليوم.
+  /// بلا زر «صليتها» وبلا سجل صلاة (تحديث 2026-12-16).
+  Future<void> _openPrayerDetail(
+    AppLocalizations l10n,
+    PrayerRowData d,
+    PrayerTimes? pt,
+  ) async {
+    final pal = _prayerPalette(d.key);
+    final bearing = Qibla(_coords).direction;
+    final rows = _prayerRows(l10n, pt);
+    final idx = rows.indexWhere((r) => r.key == d.key);
+    final rest =
+        idx < 0 ? const <PrayerRowData>[] : rows.skip(idx + 1).toList();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: pal.bg),
+                  borderRadius: BorderRadius.circular(26),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(d.icon, color: pal.accent, size: 22),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${d.name} — ${d.fard}',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w900,
+                              color: pal.dark
+                                  ? Colors.white
+                                  : const Color(0xFF241A12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      formatPrayerTime(l10n, d.time),
+                      style: TextStyle(
+                        fontSize: 40,
+                        fontWeight: FontWeight.w900,
+                        color:
+                            pal.dark ? Colors.white : const Color(0xFF241A12),
+                      ),
+                    ),
+                    Text(
+                      '${_windowEndLabel(l10n, d.key)} '
+                      '${formatPrayerTime(l10n, _windowEnd(d.key, pt))}',
+                      style: TextStyle(
+                        color:
+                            pal.dark ? Colors.white70 : const Color(0xFF6B5540),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              ListTile(
+                leading: const Icon(Icons.mosque_rounded),
+                title: Text(d.sunnahDetail),
+              ),
+              ListTile(
+                leading: const Icon(Icons.auto_awesome_rounded),
+                title: Text(l10n.notifAdhkarSection),
+                trailing: const Icon(Icons.chevron_left_rounded),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => AdhkarHubScreen(
+                        initialCategoryKey:
+                            d.key == 'maghrib' ? 'masaa' : 'salah',
+                      ),
+                    ),
+                  );
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.notifications_none_rounded),
+                title: Text(l10n.prayerNotifSummary),
+                subtitle: Text(_notifSummary(l10n, d.key)),
+                trailing: Text(l10n.notifEdit),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  AppRoutes.push(context, AppRoute.notificationsHub);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.explore_rounded),
+                title: Text(l10n.prayerQiblaFromHere),
+                subtitle: Text('${bearing.round()}°'),
+                trailing: const Icon(Icons.chevron_left_rounded),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const QiblaScreen(),
+                    ),
+                  );
+                },
+              ),
+              if (rest.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.prayerRestOfDay(d.name),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                for (final r in rest)
+                  ListTile(
+                    leading: Icon(r.icon),
+                    title: Text(r.name),
+                    subtitle: Text(r.fard),
+                    trailing: Text(formatPrayerTime(l10n, r.time)),
+                  ),
+              ],
+              const SizedBox(height: 8),
+              Text(
+                l10n.prayerSourcesNote,
+                style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// بطاقة إعدادات الترس: موقع/GPS/مدن، مذهب، طريقة حساب، تعديل دقائق، هجري.
+  Future<void> _openSettingsSheet(AppLocalizations l10n) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          Future<void> refresh() async {
+            _calculatePrayerTimes();
+            await _syncNotificationsNow();
+            setSheet(() {});
+            if (mounted) setState(() {});
+          }
+
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.prayerSettingsTitle,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  ListTile(
+                    leading: const Icon(Icons.location_on_rounded),
+                    title: Text(resolveLocationLabel(l10n, _locationLabel)),
+                    trailing: TextButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _openLocationSelectorSheet();
+                      },
+                      child: Text(l10n.prayerChange),
+                    ),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.my_location_rounded),
+                    title: Text(l10n.prayerUseGpsSemantics),
+                    onTap: () async {
+                      await _updateLocationOnline();
+                      setSheet(() {});
+                    },
+                  ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final city in offlineCityPresets.take(5))
+                        ChoiceChip(
+                          label: Text(city.labelFor(l10n)),
+                          selected: _locationLabel == city.labelAr,
+                          onSelected: (_) async {
+                            await _applyLocation(
+                              lat: city.lat,
+                              lng: city.lng,
+                              label: city.labelAr,
+                              mode: savedLocModeOffline,
+                            );
+                            setSheet(() {});
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.prayerMethodMadhab,
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final madhab in PrayerSettings.asrMadhabs)
+                        ChoiceChip(
+                          label: Text(
+                            PrayerSettings.madhabLabelFor(l10n, madhab),
+                          ),
+                          selected: PrayerSettings.asrMadhab == madhab,
+                          onSelected: (_) async {
+                            await PrayerSettings.setAsrMadhab(madhab);
+                            await refresh();
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final method in PrayerSettings.methods)
+                        ChoiceChip(
+                          label: Text(
+                            PrayerSettings.methodLabelFor(l10n, method),
+                          ),
+                          selected: PrayerSettings.methodOverride == method,
+                          onSelected: (_) async {
+                            await PrayerSettings.setMethod(method);
+                            await refresh();
+                          },
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.prayerManualAdjust,
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                  for (final key in PrayerSettings.offsetKeys)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(PrayerSettings.labelFor(l10n, key)),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.remove_rounded),
+                          onPressed: () async {
+                            await PrayerSettings.setOffset(
+                              key,
+                              PrayerSettings.offsetFor(key) - 1,
+                            );
+                            await refresh();
+                          },
+                        ),
+                        SizedBox(
+                          width: 52,
+                          child: Text(
+                            '${PrayerSettings.offsetFor(key)}',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontWeight: FontWeight.w900),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.add_rounded),
+                          onPressed: () async {
+                            await PrayerSettings.setOffset(
+                              key,
+                              PrayerSettings.offsetFor(key) + 1,
+                            );
+                            await refresh();
+                          },
+                        ),
+                      ],
+                    ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(child: Text(l10n.prayerHijriAdjust)),
+                      IconButton(
+                        icon: const Icon(Icons.remove_rounded),
+                        onPressed: () async {
+                          final prefs = await SharedPreferences.getInstance();
+                          _hijriOffset = (_hijriOffset - 1).clamp(-2, 2);
+                          await prefs.setInt('hijri_day_offset', _hijriOffset);
+                          setSheet(() {});
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                      SizedBox(
+                        width: 52,
+                        child: Text(
+                          '$_hijriOffset',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontWeight: FontWeight.w900),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.add_rounded),
+                        onPressed: () async {
+                          final prefs = await SharedPreferences.getInstance();
+                          _hijriOffset = (_hijriOffset + 1).clamp(-2, 2);
+                          await prefs.setInt('hijri_day_offset', _hijriOffset);
+                          setSheet(() {});
+                          if (mounted) setState(() {});
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.prayerLocationPrivacy,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.55,
+                      color: thalabMuted(context),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFB83A18),
+                      minimumSize: const Size(0, 48),
+                    ),
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(l10n.prayerSaveApply),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(l10n.commonCancel),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
+  /// نوافل ملوّنة لا بيضاء: ضحى ذهبية ووتر كحلي جنب بعض، وقيام ليل بنفسجي عريض.
   Widget _buildNawafil(PrayerTimes? pt) {
     final l10n = AppLocalizations.of(context);
     final duhaStart = pt?.sunrise.add(const Duration(minutes: 20));
@@ -1022,41 +1464,49 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       );
     }
     return FadeSlideIn(
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: _naflCard(
-                l10n.prayerNaflDuha,
-                l10n.prayerNaflDuhaSub,
-                '${formatPrayerTime(l10n, duhaStart)} – ${formatPrayerTime(l10n, duhaEnd)}',
-                Icons.wb_sunny_rounded,
-                const Color(0xFFD59A2A),
-              ),
+      child: Column(
+        children: [
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _naflCard(
+                    l10n.prayerNaflDuha,
+                    l10n.prayerNaflDuhaSub,
+                    '${formatPrayerTime(l10n, duhaStart)} – '
+                    '${formatPrayerTime(l10n, duhaEnd)}',
+                    Icons.wb_sunny_rounded,
+                    const [Color(0xFFFFE3B3), Color(0xFFFFF3D6)],
+                    const Color(0xFF9A6A12),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _naflCard(
+                    l10n.prayerNaflWitr,
+                    l10n.prayerNaflWitrSub,
+                    '${formatPrayerTime(l10n, pt?.isha)} – '
+                    '${formatPrayerTime(l10n, pt == null ? null : tomorrowFajr(pt, DateTime.now()))}',
+                    Icons.bedtime_rounded,
+                    const [Color(0xFF101A33), Color(0xFF1E2A4A)],
+                    const Color(0xFFBFD3FF),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _naflCard(
-                l10n.prayerNaflQiyam,
-                l10n.prayerNaflQiyamSub,
-                l10n.prayerNaflStartsAt(formatPrayerTime(l10n, lastThirdNight)),
-                Icons.nights_stay_rounded,
-                const Color(0xFF5F6B52),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _naflCard(
-                l10n.prayerNaflWitr,
-                l10n.prayerNaflWitrSub,
-                '${formatPrayerTime(l10n, pt?.isha)} – ${formatPrayerTime(l10n, pt == null ? null : tomorrowFajr(pt, DateTime.now()))}',
-                Icons.bedtime_rounded,
-                const Color(0xFFC65B3C),
-              ),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 10),
+          _naflCard(
+            l10n.prayerNaflQiyam,
+            l10n.prayerNaflQiyamSub,
+            l10n.prayerNaflStartsAt(formatPrayerTime(l10n, lastThirdNight)),
+            Icons.nights_stay_rounded,
+            const [Color(0xFF3B2A5C), Color(0xFF5B3A8A)],
+            const Color(0xFFE3D6FF),
+            wide: true,
+          ),
+        ],
       ),
     );
   }
@@ -1066,65 +1516,53 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     String subtitle,
     String window,
     IconData icon,
-    Color color,
-  ) {
+    List<Color> gradient,
+    Color accent, {
+    bool wide = false,
+  }) {
+    final dark = gradient.first.computeLuminance() < 0.25;
+    final fg = dark ? Colors.white : const Color(0xFF241A12);
     return Container(
-      clipBehavior: Clip.antiAlias,
-      padding: const EdgeInsets.all(12),
+      width: wide ? double.infinity : null,
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            color.withValues(alpha: _isDark ? 0.28 : 0.16),
-            _cardBg,
-          ],
+          colors: gradient,
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.32)),
       ),
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PositionedDirectional(
-            start: -12,
-            bottom: -16,
-            child: Icon(icon, size: 80, color: color.withValues(alpha: 0.13)),
+          Icon(icon, color: accent, size: 22),
+          const SizedBox(height: 10),
+          Text(
+            title,
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: 14,
+              color: fg,
+            ),
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: color, size: 22),
-              const SizedBox(height: 10),
-              Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 13.5,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                window,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 11.5,
-                  color: color,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 10.5,
-                  height: 1.4,
-                  color: thalabMuted(context),
-                ),
-              ),
-            ],
+          const SizedBox(height: 4),
+          Text(
+            window,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 11.5,
+              color: accent,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 10.5,
+              height: 1.45,
+              color: dark ? Colors.white70 : const Color(0xFF6B5540),
+            ),
           ),
         ],
       ),

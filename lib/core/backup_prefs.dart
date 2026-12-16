@@ -84,10 +84,12 @@ const Set<String> _vaultContentKeys = <String>{
 /// gallery_organize.dart: مربوطة بمعرّفات MediaStore خاصة بالجهاز،
 /// ونصّها حرّ قد يكون حساسًا، فلا تخرج في نسخة نصية — استعادة على
 /// جهاز جديد لا تُرجع الوسوم، وهذا ثمن مقصود ومعلن.
-/// مفاتيح أركان رفيق المحذوفة نهائيًا (حفظي/آياتي/بطاقة آية/تفسير
-/// وقارئ/سفر/سجل صلاتي/دفتر دعائي/ختمة/مناسباتي/إنجازات واقتباس
+/// مفاتيح أركان رفيق المحذوفة نهائيًا (حفظي/بطاقة آية/تفسير
+/// وقارئ/سفر/سجل صلاتي/دفتر دعائي/مناسباتي/إنجازات واقتباس
 /// الملف الشخصي): لا تخرج في أي نسخة ولا تُزرع من نسخة قديمة،
 /// فالحذف لا يُبعث بالاستيراد. انظر [_removedFeatureKeys].
+/// الختمة وعلامات الآيات عادت جزءًا من المصحف نفسه، فمفاتيحها
+/// بيانات مستخدم تدخل النسخة وتُسترجع كباقي تقدّم القراءة.
 /// الحمولة الحساسة الاختيارية (Mo4 أدويتي + Mo1 مصروفاتي): بيانات
 /// حميمة/صحية مستبعدة افتراضيًا قطعًا، ولا تدخل إلا بشرطين معًا —
 /// موافقة صريحة بمفتاح في شاشة الركن، ونسخة مشفّرة بكلمة مرور
@@ -250,14 +252,8 @@ const Set<String> _removedFeatureKeys = <String>{
   'dua_journal_backup_optin',
   'dua_journal_lock_enabled',
   'dua_journal_remind_minutes',
-  'quran_verse_marks_json',
   'rafiq_reciter_edition',
   'quran_tajweed_coloring',
-  'khatma_plan_v1',
-  'khatmah_goal_days',
-  'khatmah_pages_read',
-  'quran_completed_pages',
-  'quran_is_khatmah_entry',
   'thalab_quran_base_pages',
   'thalab_quran_base_last',
   'thalab_quran_base_date',

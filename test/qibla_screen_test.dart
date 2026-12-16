@@ -42,8 +42,8 @@ Future<void> _pump(WidgetTester t, Locale locale) async {
   }
   // Let the one-off system-fonts platform message land and flush its
   // transient callback before the test body ends.
-  await t.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 150)));
+  await t
+      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
   await t.pump();
   await t.pump(const Duration(milliseconds: 300));
 }
@@ -110,5 +110,4 @@ void main() {
     expect(find.text('No compass available'), findsOneWidget);
     expect(find.text('Distance to Kaaba'), findsOneWidget);
   });
-
 }
