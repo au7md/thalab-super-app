@@ -40,8 +40,7 @@ void main() {
 
     test('طرفا نطاق الجدول', () {
       expect(HijriDates.hijriToGregorian(1356, 1, 1), DateTime(1937, 3, 14));
-      expect(
-          HijriDates.hijriToGregorian(1500, 12, 30), DateTime(2077, 11, 16));
+      expect(HijriDates.hijriToGregorian(1500, 12, 30), DateTime(2077, 11, 16));
       expect(HijriDates.gregorianToHijri(HijriDates.minGregorian),
           (year: 1356, month: 1, day: 1));
       expect(HijriDates.gregorianToHijri(HijriDates.maxGregorian),
@@ -157,8 +156,8 @@ void main() {
   group('الأيام البيض', () {
     test('داخلها الآن', () {
       for (final day in [13, 14, 15]) {
-        final w = HijriDates.whiteDays(
-            hijriYear: 1446, hijriMonth: 9, hijriDay: day);
+        final w =
+            HijriDates.whiteDays(hijriYear: 1446, hijriMonth: 9, hijriDay: day);
         expect(w.isNow, isTrue);
         expect(w.daysUntilStart, 0);
         expect(w.startMonth, 9);
@@ -183,8 +182,8 @@ void main() {
     });
 
     test('بعدها في ذي الحجة تلفّ لمحرم', () {
-      final w = HijriDates.whiteDays(
-          hijriYear: 1446, hijriMonth: 12, hijriDay: 29);
+      final w =
+          HijriDates.whiteDays(hijriYear: 1446, hijriMonth: 12, hijriDay: 29);
       expect(w.startMonth, 1);
     });
   });
@@ -217,17 +216,19 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
 
       expect(find.text('المحوّل'), findsOneWidget);
-      expect(find.text('ميلادي ← هجري'), findsOneWidget);
-      expect(find.text('هجري ← ميلادي'), findsOneWidget);
-      expect(find.textContaining('جدول تقويم أم القرى'), findsWidgets);
-      expect(find.textContaining('دون تطبيق تعديل فرق الهلال'),
-          findsOneWidget);
-
-      // التبديل لاتجاه هجري ← ميلادي يعرض قوائم اليوم والشهر والسنة.
-      await tester.tap(find.text('هجري ← ميلادي'));
+      expect(find.text('من ميلادي إلى هجري'), findsOneWidget);
+      expect(find.text('من هجري إلى ميلادي'), findsOneWidget);
+      expect(find.textContaining('بتقويم أم القرى'), findsOneWidget);
+      // حقول رقمية بتسمية فوقها، وحقل السنة أوسع حتى يظهر الرقم كاملًا.
+      expect(find.byType(TextField), findsNWidgets(3));
+      expect(find.text('السنة الهجرية'), findsOneWidget);
+      final fields = find.byType(TextField);
+      expect(tester.getSize(fields.at(2)).width,
+          greaterThan(tester.getSize(fields.at(0)).width));
+      await tester.tap(find.text('من ميلادي إلى هجري'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.byType(DropdownButtonFormField<int>), findsNWidgets(3));
+      expect(find.text('السنة الميلادية'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await unmountScreen(tester);
     });
@@ -241,9 +242,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
 
       expect(find.text('Converter'), findsOneWidget);
-      expect(find.text('Gregorian → Hijri'), findsOneWidget);
-      expect(find.text('Hijri → Gregorian'), findsOneWidget);
-      expect(find.textContaining('Umm al-Qura calendar table'), findsWidgets);
+      expect(find.text('Gregorian to Hijri'), findsOneWidget);
+      expect(find.text('Hijri to Gregorian'), findsOneWidget);
+      expect(find.textContaining('Umm al-Qura calendar'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await unmountScreen(tester);
     });

@@ -12296,4 +12296,79 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rafiqHomeEndSub =>
       'That\'s the end — scroll back up whenever you like ↑';
+
+  @override
+  String calendarGregorianMonthYear(String month, int year) {
+    return '$month $year';
+  }
+
+  @override
+  String calendarMoonPhase(String phase) {
+    return 'Moon phase: $phase';
+  }
+
+  @override
+  String get calendarMoonCrescent => 'Crescent';
+
+  @override
+  String get calendarMoonWaxingCrescent => 'Waxing crescent';
+
+  @override
+  String get calendarMoonFirstQuarter => 'First quarter';
+
+  @override
+  String get calendarMoonWaxingGibbous => 'Waxing gibbous';
+
+  @override
+  String get calendarMoonFull => 'Full moon';
+
+  @override
+  String get calendarMoonWaningGibbous => 'Waning gibbous';
+
+  @override
+  String get calendarMoonLastQuarter => 'Last quarter';
+
+  @override
+  String get calendarMoonWaningCrescent => 'Waning crescent';
+
+  @override
+  String get calendarMoonNew => 'New moon';
+
+  @override
+  String calendarDaysToNextMonth(String month, int days) {
+    return '$days days until $month';
+  }
+
+  @override
+  String get calendarLastDayOfMonth => 'Last day of the month';
+
+  @override
+  String get calendarConverterFromHijri => 'Hijri to Gregorian';
+
+  @override
+  String get calendarConverterFromGregorian => 'Gregorian to Hijri';
+
+  @override
+  String get calendarConverterMonth => 'Month';
+
+  @override
+  String get calendarConverterGregorianYear => 'Gregorian year';
+
+  @override
+  String get calendarConverterConvert => 'Convert date';
+
+  @override
+  String get calendarConverterResultLabel => 'Result';
+
+  @override
+  String calendarConverterCorresponds(String date) {
+    return 'Corresponds to $date';
+  }
+
+  @override
+  String get calendarConverterInvalid => 'Enter a valid day, month and year';
+
+  @override
+  String get calendarConverterNote =>
+      'Conversion uses the Umm al-Qura calendar and may differ by a day depending on crescent sighting in your country — adjust it from the occasions tab.';
 }

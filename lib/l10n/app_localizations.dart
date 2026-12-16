@@ -20913,6 +20913,138 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ده آخر الصفحة — ارجع لفوق وقت ما تحب ↑'**
   String get rafiqHomeEndSub;
+
+  /// No description provided for @calendarGregorianMonthYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'{month} {year} م'**
+  String calendarGregorianMonthYear(String month, int year);
+
+  /// No description provided for @calendarMoonPhase.
+  ///
+  /// In ar, this message translates to:
+  /// **'طور القمر: {phase}'**
+  String calendarMoonPhase(String phase);
+
+  /// No description provided for @calendarMoonCrescent.
+  ///
+  /// In ar, this message translates to:
+  /// **'هلال'**
+  String get calendarMoonCrescent;
+
+  /// No description provided for @calendarMoonWaxingCrescent.
+  ///
+  /// In ar, this message translates to:
+  /// **'هلال متزايد'**
+  String get calendarMoonWaxingCrescent;
+
+  /// No description provided for @calendarMoonFirstQuarter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تربيع أول'**
+  String get calendarMoonFirstQuarter;
+
+  /// No description provided for @calendarMoonWaxingGibbous.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحدب متزايد'**
+  String get calendarMoonWaxingGibbous;
+
+  /// No description provided for @calendarMoonFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدر'**
+  String get calendarMoonFull;
+
+  /// No description provided for @calendarMoonWaningGibbous.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحدب متناقص'**
+  String get calendarMoonWaningGibbous;
+
+  /// No description provided for @calendarMoonLastQuarter.
+  ///
+  /// In ar, this message translates to:
+  /// **'تربيع أخير'**
+  String get calendarMoonLastQuarter;
+
+  /// No description provided for @calendarMoonWaningCrescent.
+  ///
+  /// In ar, this message translates to:
+  /// **'هلال متناقص'**
+  String get calendarMoonWaningCrescent;
+
+  /// No description provided for @calendarMoonNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاق'**
+  String get calendarMoonNew;
+
+  /// No description provided for @calendarDaysToNextMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي على {month} {days} يومًا'**
+  String calendarDaysToNextMonth(String month, int days);
+
+  /// No description provided for @calendarLastDayOfMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر يوم في الشهر'**
+  String get calendarLastDayOfMonth;
+
+  /// No description provided for @calendarConverterFromHijri.
+  ///
+  /// In ar, this message translates to:
+  /// **'من هجري إلى ميلادي'**
+  String get calendarConverterFromHijri;
+
+  /// No description provided for @calendarConverterFromGregorian.
+  ///
+  /// In ar, this message translates to:
+  /// **'من ميلادي إلى هجري'**
+  String get calendarConverterFromGregorian;
+
+  /// No description provided for @calendarConverterMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر'**
+  String get calendarConverterMonth;
+
+  /// No description provided for @calendarConverterGregorianYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'السنة الميلادية'**
+  String get calendarConverterGregorianYear;
+
+  /// No description provided for @calendarConverterConvert.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوّل التاريخ'**
+  String get calendarConverterConvert;
+
+  /// No description provided for @calendarConverterResultLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'النتيجة'**
+  String get calendarConverterResultLabel;
+
+  /// No description provided for @calendarConverterCorresponds.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوافق {date}'**
+  String calendarConverterCorresponds(String date);
+
+  /// No description provided for @calendarConverterInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل يومًا وشهرًا وسنة صحيحة'**
+  String get calendarConverterInvalid;
+
+  /// No description provided for @calendarConverterNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحويل بتقويم أم القرى، وقد يختلف يومًا بحسب رؤية الهلال في بلدك — اضبطه من تبويب المناسبات.'**
+  String get calendarConverterNote;
 }
 
 class _AppLocalizationsDelegate
