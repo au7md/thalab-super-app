@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_data.dart';
 import '../../core/adhkar_progress.dart';
-import '../../core/design/thalab_design.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
 import '../../core/ui_kit.dart';
@@ -210,17 +209,6 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
         _ => l10n.adhkarSceneSabah,
       };
 
-  String _sceneSubtitle(AppLocalizations l10n) => switch (widget.categoryKey) {
-        'masaa' => l10n.adhkarCatMasaaSubtitle,
-        'salah' => l10n.adhkarCatSalahSubtitle,
-        'nawm' => l10n.adhkarCatNawmSubtitle,
-        'istiqaz' => l10n.adhkarCatIstiqazSubtitle,
-        'ruqyah' => l10n.adhkarCatRuqyahSubtitle,
-        'asma' => l10n.adhkarCatAsmaSubtitle,
-        'favorites' => l10n.adhkarCatFavoritesSubtitle,
-        _ => l10n.adhkarCatSabahSubtitle,
-      };
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -234,27 +222,40 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
         child: !_loaded
             ? const Center(child: CircularProgressIndicator())
             : Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
                       children: [
-                        Container(
+                        SizedBox(
                           width: 48,
                           height: 48,
-                          decoration: BoxDecoration(
-                            color: _isDark
-                                ? const Color(0xFF2A211B)
-                                : Colors.white,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                                color: const Color(0xFFEFE0CB)
-                                    .withValues(alpha: _isDark ? 0.25 : 1)),
+                          child: Center(
+                            child: Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: _isDark
+                                    ? const Color(0xFF2A211B)
+                                    : Colors.white,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: const Color(0xFFEFE0CB)
+                                        .withValues(alpha: _isDark ? 0.25 : 1)),
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: const Color(0xFF784614)
+                                          .withValues(alpha: 0.09),
+                                      blurRadius: 14,
+                                      offset: const Offset(0, 5)),
+                                ],
+                              ),
+                              child: const BackButton(color: Color(0xFFB84A12)),
+                            ),
                           ),
-                          child: const BackButton(color: Color(0xFF8A5A34)),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 9),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,25 +264,25 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
                               Text(
                                 widget.title,
                                 style: TextStyle(
-                                  fontSize: 19,
+                                  fontSize: 20,
                                   height: 1.2,
                                   fontWeight: FontWeight.w900,
                                   color: _isDark ? _peach : _ember,
                                 ),
                               ),
                               Text(
-                                '${l10n.adhkarItemOf(_viewIndex + 1, total)} • ${l10n.adhkarProgressDone(_doneCount, total)}',
+                                l10n.adhkarReaderSubtitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 11.5,
                                   color: _ink.withValues(alpha: 0.62),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 9),
                         _circleButton(
                           tooltip:
                               isFav ? l10n.mushafFavRemove : l10n.mushafFavAdd,
@@ -300,35 +301,63 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
                     ),
                     const SizedBox(height: 12),
                     _sceneStrip(l10n),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 13),
                     _progressCard(total),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 13),
                     Expanded(
                       child: _finished
                           ? _finishedCard()
-                          : AnimatedSwitcher(
-                              duration: ThalabMotion.effective(
-                                  context, ThalabMotion.entrance),
-                              switchInCurve: Curves.easeOutCubic,
-                              switchOutCurve: Curves.easeIn,
-                              transitionBuilder: (child, anim) =>
-                                  FadeTransition(
-                                opacity: anim,
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(0, 0.06),
-                                    end: Offset.zero,
-                                  ).animate(anim),
-                                  child: child,
+                          : Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _sideArrow(
+                                  tooltip: l10n.adhkarPrevDhikr,
+                                  icon: Directionality.of(context) ==
+                                          TextDirection.rtl
+                                      ? Icons.chevron_right_rounded
+                                      : Icons.chevron_left_rounded,
+                                  enabled: _viewIndex > 0,
+                                  onTap: () => _viewStep(-1),
                                 ),
-                              ),
-                              child: KeyedSubtree(
-                                key: ValueKey('dhikr_$_viewIndex'),
-                                child: _dhikrCard(_viewIndex, item, total),
-                              ),
+                                const SizedBox(width: 7),
+                                Expanded(
+                                  child: AnimatedSwitcher(
+                                    duration: ThalabMotion.effective(
+                                        context, ThalabMotion.entrance),
+                                    switchInCurve: Curves.easeOutCubic,
+                                    switchOutCurve: Curves.easeIn,
+                                    transitionBuilder: (child, anim) =>
+                                        FadeTransition(
+                                      opacity: anim,
+                                      child: SlideTransition(
+                                        position: Tween<Offset>(
+                                          begin: const Offset(0, 0.06),
+                                          end: Offset.zero,
+                                        ).animate(anim),
+                                        child: child,
+                                      ),
+                                    ),
+                                    child: KeyedSubtree(
+                                      key: ValueKey('dhikr_$_viewIndex'),
+                                      child:
+                                          _dhikrCard(_viewIndex, item, total),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 7),
+                                _sideArrow(
+                                  tooltip: l10n.adhkarNextDhikr,
+                                  icon: Directionality.of(context) ==
+                                          TextDirection.rtl
+                                      ? Icons.chevron_left_rounded
+                                      : Icons.chevron_right_rounded,
+                                  enabled: _viewIndex < total - 1,
+                                  onTap: () => _viewStep(1),
+                                ),
+                              ],
                             ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     _actionRow(total),
                   ],
                 ),
@@ -357,8 +386,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
             height: 48,
             child: Center(
               child: Container(
-                width: 42,
-                height: 42,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: _isDark ? const Color(0xFF2A211B) : Colors.white,
                   shape: BoxShape.circle,
@@ -401,37 +430,23 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
           AdhkarScene(categoryKey: widget.categoryKey),
           PositionedDirectional(
             start: 14,
-            bottom: 10,
-            end: 14,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _sceneGreeting(l10n),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    shadows: [
-                      Shadow(color: Color(0x59000000), blurRadius: 6),
-                    ],
-                  ),
+            bottom: 11,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFAF0).withValues(alpha: 0.92),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                _sceneGreeting(l10n),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF7A4410),
                 ),
-                Text(
-                  _sceneSubtitle(l10n),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Colors.white,
-                    shadows: [
-                      Shadow(color: Color(0x59000000), blurRadius: 6),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ],
@@ -443,54 +458,46 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
   Widget _progressCard(int total) {
     final l10n = AppLocalizations.of(context);
     final ratio = total == 0 ? 0.0 : (_doneCount / total).clamp(0.0, 1.0);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(13, 9, 13, 11),
-      decoration: BoxDecoration(
-        color: _isDark ? const Color(0xFF2A211B) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color:
-                const Color(0xFFF0E2CD).withValues(alpha: _isDark ? 0.22 : 1)),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${l10n.adhkarWirdProgress} • ${l10n.adhkarProgressDone(_doneCount, total)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 12, color: _ink.withValues(alpha: 0.66)),
-                ),
-              ),
-              Text(
-                '${(ratio * 100).round()}%',
-                style: const TextStyle(
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.adhkarItemOf(_viewIndex + 1, total),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFFC2501A)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 7),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: ratio),
-              duration: ThalabMotion.effective(context, ThalabMotion.entrance),
-              curve: Curves.easeOutCubic,
-              builder: (_, v, __) => LinearProgressIndicator(
-                value: v,
-                minHeight: 6,
-                backgroundColor: const Color(0xFFF1E4CF),
-                valueColor: const AlwaysStoppedAnimation<Color>(_ember2),
+                    fontWeight: FontWeight.w800,
+                    color: _ink.withValues(alpha: 0.78)),
               ),
             ),
+            Text(
+              '${(ratio * 100).round()}%',
+              style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFFB84A12)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(7),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: ratio),
+            duration: ThalabMotion.effective(context, ThalabMotion.entrance),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, __) => LinearProgressIndicator(
+              value: v,
+              minHeight: 7,
+              backgroundColor: const Color(0xFFF1E4CF),
+              valueColor: const AlwaysStoppedAnimation<Color>(_ember2),
+            ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -507,10 +514,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
       child: GestureDetector(
         onTap: _tapCurrent,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
+          padding: const EdgeInsets.fromLTRB(15, 16, 15, 13),
           decoration: BoxDecoration(
             color: _isDark ? const Color(0xFF2A211B) : Colors.white,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(23),
             border: Border.all(
                 color: const Color(0xFFF0E2CD)
                     .withValues(alpha: _isDark ? 0.22 : 1)),
@@ -524,36 +531,6 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.adhkarItemOf(i + 1, total),
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w900,
-                          color: _ink.withValues(alpha: 0.66)),
-                    ),
-                  ),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: _isDark
-                          ? _ember.withValues(alpha: 0.55)
-                          : const Color(0xFFFDEEDD),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      l10n.adhkarRepeatCount(item.count),
-                      style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w900,
-                          color: _isDark ? _peach : const Color(0xFFB84A12)),
-                    ),
-                  ),
-                ],
-              ),
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, constraints) => SingleChildScrollView(
@@ -591,11 +568,11 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
                 ),
               ),
               Container(
-                padding: const EdgeInsets.only(top: 10),
+                padding: const EdgeInsets.only(top: 11),
                 decoration: BoxDecoration(
                   border: Border(
                     top: BorderSide(
-                        color: const Color(0xFFECDCC2)
+                        color: const Color(0xFFEAD9BD)
                             .withValues(alpha: _isDark ? 0.3 : 1)),
                   ),
                 ),
@@ -705,10 +682,10 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
       label: label,
       child: ExcludeSemantics(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
           decoration: BoxDecoration(
             color: verified
-                ? const Color(0xFFF7ECD4).withValues(alpha: _isDark ? 0.25 : 1)
+                ? const Color(0xFFEEF4E2).withValues(alpha: _isDark ? 0.25 : 1)
                 : _peach.withValues(alpha: _isDark ? 0.20 : 0.65),
             borderRadius: BorderRadius.circular(999),
           ),
@@ -721,7 +698,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
                       : Icons.help_outline_rounded,
                   size: 15,
                   color: verified
-                      ? const Color(0xFF8A6420)
+                      ? const Color(0xFF5F7A45)
                       : const Color(0xFFB84A12)),
               const SizedBox(width: 6),
               Flexible(
@@ -734,7 +711,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
                     color: _isDark
                         ? _peach
                         : (verified
-                            ? const Color(0xFF8A6420)
+                            ? const Color(0xFF5F7A45)
                             : const Color(0xFFB84A12)),
                   ),
                 ),
@@ -756,7 +733,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
         textDirection: TextDirection.rtl,
         style: GoogleFonts.amiri(
           fontSize: isBasmala ? _font * 0.9 : _font,
-          height: 2.0,
+          height: 2.05,
           fontWeight: bold || isBasmala ? FontWeight.w700 : FontWeight.w400,
           color: isBasmala ? _gold : _ink,
         ),
@@ -788,42 +765,87 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
     final l10n = AppLocalizations.of(context);
     return FadeSlideIn(
       child: Container(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(30),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [_ember, Color(0xFFF18A3C)],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-          ),
-          borderRadius: BorderRadius.circular(24),
+          color: _isDark ? const Color(0xFF2A211B) : Colors.white,
+          borderRadius: BorderRadius.circular(23),
+          border: Border.all(
+              color: const Color(0xFFF0E2CD)
+                  .withValues(alpha: _isDark ? 0.22 : 1)),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.star_rounded, color: _gold, size: 20),
-                SizedBox(width: 8),
-                Icon(Icons.verified_rounded, color: Colors.white, size: 44),
-                SizedBox(width: 8),
-                Icon(Icons.star_rounded, color: _gold, size: 20),
-              ],
+            Container(
+              width: 104,
+              height: 104,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  center: Alignment(-0.3, -0.4),
+                  colors: [Color(0xFFF7C873), Color(0xFFE86A17)],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                      color: Color(0x59E86A17),
+                      blurRadius: 34,
+                      offset: Offset(0, 16)),
+                ],
+              ),
+              child: const Icon(Icons.check_rounded,
+                  color: Colors.white, size: 50),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 20),
             Text(
-              l10n.adhkarFinishedTitle,
+              l10n.adhkarFinishedWirdTitle,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
+                  color: Color(0xFFB84A12),
+                  fontSize: 24,
                   fontWeight: FontWeight.w900),
             ),
+            const SizedBox(height: 9),
+            Text(
+              l10n.adhkarFinishedBody(widget.title),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 14,
+                  height: 1.9,
+                  color: _ink.withValues(alpha: 0.78)),
+            ),
+            const SizedBox(height: 22),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _reset,
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFE86A17),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999)),
+                ),
+                child: Text(l10n.adhkarRestartWird,
+                    style: const TextStyle(
+                        fontSize: 15.5, fontWeight: FontWeight.w900)),
+              ),
+            ),
             const SizedBox(height: 10),
-            TextButton(
-              onPressed: _reset,
-              child: Text(l10n.adhkarRestart,
-                  style: const TextStyle(color: Colors.white)),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () => Navigator.of(context).maybePop(),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFFB84A12),
+                  side: const BorderSide(color: Color(0xFFEAD9BD)),
+                  backgroundColor: _isDark ? null : Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999)),
+                ),
+                child: Text(l10n.adhkarBackToHub,
+                    style: const TextStyle(
+                        fontSize: 14.5, fontWeight: FontWeight.w900)),
+              ),
             ),
           ],
         ),
@@ -831,192 +853,166 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
     );
   }
 
-  /// زر «اضغط للتسبيح» الثابت تحت بحلقة عدّ نابضة وأسهم تنقّل جانبية.
+  /// منطقة العدّ بالمحاكاة: حلقة ٨٦ بجانبها العنوان والتلميح ولمحة التالي.
   Widget _actionRow(int total) {
     final l10n = AppLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return SizedBox(
-      height: 82,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(child: _counterBar(total)),
-          const SizedBox(width: 10),
-          Column(
-            children: [
-              Expanded(
-                child: _sideArrow(
-                  tooltip: l10n.adhkarPrevDhikr,
-                  icon: rtl
-                      ? Icons.chevron_right_rounded
-                      : Icons.chevron_left_rounded,
-                  enabled: _viewIndex > 0,
-                  onTap: () => _viewStep(-1),
+    final item = widget.items[_doneCount.clamp(0, total - 1)];
+    final remaining = _finished ? 0 : item.count - _tap;
+    final nextText = _doneCount < total - 1
+        ? widget.items[_doneCount + 1].text.replaceAll(RegExp(r'(\\n|\n)'), ' ')
+        : null;
+    return Row(
+      children: [
+        Semantics(
+          button: true,
+          label: _finished
+              ? l10n.adhkarFinishedTitle
+              : l10n.adhkarCounterSemantic(
+                  _doneCount + 1, remaining, item.count),
+          onTap: _finished ? null : _tapCurrent,
+          child: ExcludeSemantics(
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: _finished ? null : _tapCurrent,
+              child: AnimatedBuilder(
+                animation: _pulse,
+                builder: (_, child) => Transform.scale(
+                  scale: 1 + 0.04 * Curves.easeInOut.transform(_pulse.value),
+                  child: child,
+                ),
+                child: SizedBox(
+                  width: 86,
+                  height: 86,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          color:
+                              _isDark ? const Color(0xFF2A211B) : Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(
+                            begin: 0,
+                            end: item.count == 0
+                                ? 0
+                                : (_tap / item.count).clamp(0.0, 1.0)),
+                        duration: ThalabMotion.effective(
+                            context, const Duration(milliseconds: 300)),
+                        curve: Curves.easeOutCubic,
+                        builder: (_, v, __) => CircularProgressIndicator(
+                          value: v,
+                          strokeWidth: 7,
+                          backgroundColor: const Color(0xFFF1E4CF),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                              Color(0xFFD96A16)),
+                        ),
+                      ),
+                      Center(
+                        child: Text(
+                          '$remaining',
+                          style: const TextStyle(
+                              color: Color(0xFFB84A12),
+                              fontSize: 27,
+                              fontWeight: FontWeight.w900),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: _sideArrow(
-                  tooltip: l10n.adhkarNextDhikr,
-                  icon: rtl
-                      ? Icons.chevron_left_rounded
-                      : Icons.chevron_right_rounded,
-                  enabled: _viewIndex < total - 1,
-                  onTap: () => _viewStep(1),
-                ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 13),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                _finished
+                    ? l10n.adhkarFinishedTitle
+                    : _viewingCurrent
+                        ? l10n.adhkarTapToCount
+                        : l10n.adhkarBackToCurrent,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                item.count == 1
+                    ? l10n.adhkarCountOnce
+                    : l10n.adhkarRemainingLine(remaining, item.count),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 12,
+                    height: 1.6,
+                    color: _ink.withValues(alpha: 0.62)),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                nextText == null
+                    ? l10n.adhkarLastInWird
+                    : l10n.adhkarNextPeek(nextText.length > 34
+                        ? '${nextText.substring(0, 34)}…'
+                        : nextText),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 11.5, color: _ink.withValues(alpha: 0.58)),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
+  /// سهم جانبي بجانب بطاقة الذكر: ٣٤×٥٢ كما بالمحاكاة.
   Widget _sideArrow({
     required String tooltip,
     required IconData icon,
     required bool enabled,
     required VoidCallback onTap,
   }) {
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      label: tooltip,
-      onTap: enabled ? onTap : null,
-      child: Tooltip(
-        message: tooltip,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: enabled ? onTap : null,
-          child: Container(
-            width: 52,
-            decoration: BoxDecoration(
-              color: _isDark ? const Color(0xFF2A211B) : Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                  color: const Color(0xFFF0E2CD)
-                      .withValues(alpha: _isDark ? 0.22 : 1)),
-            ),
-            child: Icon(icon,
-                size: 22,
-                color: const Color(0xFF8A5A34)
-                    .withValues(alpha: enabled ? 1 : 0.35)),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _counterBar(int total) {
-    final l10n = AppLocalizations.of(context);
-    final item = widget.items[_doneCount.clamp(0, total - 1)];
-    final remaining = _finished ? 0 : item.count - _tap;
-    return Semantics(
-      button: true,
-      label: _finished
-          ? l10n.adhkarFinishedTitle
-          : l10n.adhkarCounterSemantic(_doneCount + 1, remaining, item.count),
-      onTap: _finished ? null : _tapCurrent,
-      child: ExcludeSemantics(
-        child: Material(
-          color: Colors.transparent,
+    return Align(
+      alignment: Alignment.center,
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        label: tooltip,
+        onTap: enabled ? onTap : null,
+        child: Tooltip(
+          message: tooltip,
           child: InkWell(
-            borderRadius: ThalabRadius.xxlAll,
-            onTap: _finished ? null : _tapCurrent,
+            borderRadius: BorderRadius.circular(14),
+            onTap: enabled ? onTap : null,
             child: Container(
-              height: 82,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              width: 34,
+              height: 52,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                    colors: [Color(0xFFE86A17), _ember],
-                    begin: Alignment.centerRight,
-                    end: Alignment.centerLeft),
-                borderRadius: BorderRadius.circular(20),
+                color: _isDark ? const Color(0xFF2A211B) : Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                    color: const Color(0xFFEFE0CB)
+                        .withValues(alpha: _isDark ? 0.22 : 1)),
                 boxShadow: [
                   BoxShadow(
-                      color: _ember.withValues(alpha: 0.28),
-                      blurRadius: 22,
-                      offset: const Offset(0, 10)),
+                      color: const Color(0xFF784614).withValues(alpha: 0.08),
+                      blurRadius: 13,
+                      offset: const Offset(0, 5)),
                 ],
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _finished
-                              ? l10n.adhkarFinishedTitle
-                              : _viewingCurrent
-                                  ? l10n.adhkarTapToCount
-                                  : l10n.adhkarBackToCurrent,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900),
-                        ),
-                        Text(
-                          l10n.adhkarRemainingLine(remaining, item.count),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.92),
-                              fontSize: 11.5),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  AnimatedBuilder(
-                    animation: _pulse,
-                    builder: (_, child) => Transform.scale(
-                      scale:
-                          1 + 0.06 * Curves.easeInOut.transform(_pulse.value),
-                      child: child,
-                    ),
-                    child: SizedBox(
-                      width: 54,
-                      height: 54,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          TweenAnimationBuilder<double>(
-                            tween: Tween(
-                                begin: 0,
-                                end: item.count == 0
-                                    ? 0
-                                    : (_tap / item.count).clamp(0.0, 1.0)),
-                            duration: ThalabMotion.effective(
-                                context, const Duration(milliseconds: 300)),
-                            curve: Curves.easeOutCubic,
-                            builder: (_, v, __) => CircularProgressIndicator(
-                              value: v,
-                              strokeWidth: 4,
-                              backgroundColor:
-                                  Colors.white.withValues(alpha: 0.45),
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                  Colors.white),
-                            ),
-                          ),
-                          Center(
-                            child: Text(
-                              '$remaining',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w900),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              child: Icon(icon,
+                  size: 17,
+                  color: const Color(0xFFA08B72)
+                      .withValues(alpha: enabled ? 1 : 0.35)),
             ),
           ),
         ),

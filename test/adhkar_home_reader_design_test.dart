@@ -26,8 +26,7 @@ Future<void> _render360(WidgetTester t, Widget screen,
 void main() {
   setUpAll(loadFonts);
 
-  testWidgets('واجهة الأذكار أ: ٦ بلاطات بمشاهد وقلب مفضلة بلا فيض',
-      (t) async {
+  testWidgets('واجهة الأذكار أ: ٦ بلاطات بمشاهد وقلب مفضلة بلا فيض', (t) async {
     seedPreferences();
     await _render360(t, const AdhkarHubScreen());
     expect(t.takeException(), isNull);
@@ -36,9 +35,9 @@ void main() {
     expect(find.text('أذكار الصباح'), findsWidgets);
     expect(find.text('الرقية الشرعية'), findsOneWidget);
     expect(find.text('الأسماء الحسنى'), findsOneWidget);
-    // قلب المفضلة مكان سهم الرجوع، ولا مرشحات.
+    // قلب المفضلة وبجانبه زر رجوع صغير (محاكاة معتمدة)، ولا مرشحات.
     expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
-    expect(find.byType(BackButton), findsNothing);
+    expect(find.byTooltip('رجوع'), findsOneWidget);
     expect(find.text('لم أكملها'), findsNothing);
     expect(find.textContaining('الآن وقتها'), findsOneWidget);
     await unmountScreen(t);
@@ -74,6 +73,9 @@ void main() {
     expect(find.byTooltip('مشاركة الذكر'), findsNothing);
     expect(find.byTooltip('إعادة من البداية'), findsNothing);
     expect(find.text('اضغط للتسبيح'), findsOneWidget);
+    expect(find.textContaining('التالي:'), findsOneWidget);
+    expect(find.byTooltip('الذكر السابق'), findsOneWidget);
+    expect(find.byTooltip('الذكر التالي'), findsOneWidget);
     expect(find.text('أذكار الصباح'), findsOneWidget);
 
     // تكبير الخط يُحفظ ويبقى بعد إعادة الفتح.
