@@ -123,7 +123,7 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    expect(find.text('السبحة الإلكترونية'), findsOneWidget);
+    expect(find.text('السبحة'), findsOneWidget);
     // المواصفة المعتمدة: بلا خط تقدّم وبلا إحصاءات على الشاشة.
     expect(find.textContaining('مجموع الأسبوع'), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsNothing);
