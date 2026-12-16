@@ -8442,5 +8442,267 @@
   "notifRamadanSightingTitle": "ليلة رؤية هلال رمضان 🌙",
   "notifRamadanSightingBody": "تابع إعلان بداية الشهر، وكل عام وأنت بخير.",
   "notifRamadanSadaqaTitle": "صدقة الليلة 🌙",
-  "notifRamadanSadaqaBody": "صدقة ولو قليلة في العشر الأواخر."
+  "notifRamadanSadaqaBody": "صدقة ولو قليلة في العشر الأواخر.",
+  "rafiqiSubtitle": "رفيق يومك، خطوة بخطوة",
+  "rafiqiPeriodMorning": "الصباح",
+  "rafiqiPeriodNight": "الليل",
+  "rafiqiGreetFajr": "صباحك نور",
+  "rafiqiGreetFajrNamed": "صباحك نور يا {name}",
+  "@rafiqiGreetFajrNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiGreetMorning": "صباحك عطر بذكر الله",
+  "rafiqiGreetMorningNamed": "صباحك عطر بذكر الله يا {name}",
+  "@rafiqiGreetMorningNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiGreetAsr": "أهلًا بك",
+  "rafiqiGreetAsrNamed": "أهلًا يا {name}",
+  "@rafiqiGreetAsrNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiGreetMaghrib": "مساءك هادي",
+  "rafiqiGreetMaghribNamed": "مساءك هادي يا {name}",
+  "@rafiqiGreetMaghribNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiGreetNight": "ليلك سكينة",
+  "rafiqiGreetNightNamed": "ليلك سكينة يا {name}",
+  "@rafiqiGreetNightNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiSubFajr": "يوم جديد، نبدأه بهدوء قبل ما الدنيا تزحمك.",
+  "rafiqiSubMorning": "أنا معاك طول اليوم، أقولك خطوتك الجاية بهدوء حسب وقتك وصلاتك.",
+  "rafiqiSubAsr": "نص اليوم عدى، ولسه في وقت حلو تكمل فيه بهدوء.",
+  "rafiqiSubMaghrib": "المغرب قرب، خلينا نقفل اليوم على مهل.",
+  "rafiqiSubNight": "اليوم بيخلص، آخر خطواتك بهدوء قبل النوم.",
+  "rafiqiNextStepLabel": "خطوتك الجاية الآن",
+  "rafiqiHeroFajrTitle": "أذكار الصباح ووردك قبل الشروق",
+  "rafiqiHeroFajrBody": "عشر دقائق دلوقتي تظبط يومك كله. ابدأ بالأذكار وبعدها صفحات من وردك.",
+  "rafiqiHeroFajrGo": "ابدأ أذكار الصباح",
+  "rafiqiHeroMorningTitle": "صفحات من وردك دلوقتي",
+  "rafiqiHeroMorningBody": "وردك اليوم {total} صفحة، خلصت {done}. كمّل بهدوء وهتفضل قريب من هدفك من غير ضغط.",
+  "@rafiqiHeroMorningBody": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiHeroMorningGo": "أكمل القراءة",
+  "rafiqiHeroAsrTitle": "أذكار المساء بعد العصر",
+  "rafiqiHeroAsrBody": "وقتها دلوقتي. خلصها وبعدها سبحتك، وتبقى قفلت عصرّك صح.",
+  "rafiqiHeroAsrGo": "ابدأ أذكار المساء",
+  "rafiqiHeroMaghribTitle": "استعد للمغرب وكمّل وردك",
+  "rafiqiHeroMaghribBody": "باقي على الأذان وقت قصير. اقرأ من وردك وبعد الصلاة أذكارها على طول.",
+  "rafiqiHeroMaghribGo": "أكمل وردك",
+  "rafiqiHeroNightTitle": "أذكار النوم ووترك",
+  "rafiqiHeroNightBody": "اقرأ أذكار النوم، وصلِّ الوتر، وبكرة نكمل ختمتك من مكان ما وقفت.",
+  "rafiqiHeroNightGo": "أذكار النوم",
+  "rafiqiLater": "بعدين",
+  "rafiqiLaterToast": "تمام، خليها بعد شوية",
+  "rafiqiPrayerWhen": "أذان {name} {time} • {location}",
+  "@rafiqiPrayerWhen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiPrayerSunriseWhen": "الشروق {time} • {location}",
+  "@rafiqiPrayerSunriseWhen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiRemainingToAdhan": "باقي على الأذان",
+  "rafiqiPathTitle": "مسار يومك",
+  "rafiqiPathProgress": "أنجزت {done} من {total} اليوم",
+  "@rafiqiPathProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiStepSabahSub": "بعد الفجر",
+  "rafiqiStepWirdTitle": "ورد المصحف",
+  "rafiqiStepWirdSub": "{total} صفحة على مدار اليوم",
+  "@rafiqiStepWirdSub": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiStepMasaaSub": "بعد العصر",
+  "rafiqiStepTasbihTitle": "السبحة",
+  "rafiqiStepTasbihSub": "{target} مرة",
+  "@rafiqiStepTasbihSub": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiStepNightTitle": "أذكار النوم والوتر",
+  "rafiqiStepNightSub": "قبل النوم",
+  "rafiqiNowBadge": "الآن",
+  "rafiqiStepDoneToast": "أحسنت، خلصت {step}",
+  "@rafiqiStepDoneToast": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiDhikrTitle": "ذكر وقتك",
+  "rafiqiDhikrFajr": "أصبحنا وأصبح الملك لله",
+  "rafiqiDhikrFajrSource": "من أذكار الصباح — صحيح مسلم",
+  "rafiqiDhikrMorning": "سبحان الله وبحمده",
+  "rafiqiDhikrMorningSource": "من قالها مائة مرة حُطت خطاياه — متفق عليه",
+  "rafiqiDhikrAsr": "أستغفر الله وأتوب إليه",
+  "rafiqiDhikrAsrSource": "من قالها مائة مرة — رواه البخاري ومسلم",
+  "rafiqiDhikrMaghrib": "اللهم بك أمسينا وبك أصبحنا",
+  "rafiqiDhikrMaghribSource": "من أذكار المساء — الترمذي",
+  "rafiqiDhikrNight": "باسمك اللهم أموت وأحيا",
+  "rafiqiDhikrNightSource": "من أذكار النوم — صحيح البخاري",
+  "rafiqiDhikrTap": "اضغط للعدّ • الهدف {target}",
+  "@rafiqiDhikrTap": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiDhikrLeft": "اضغط للعدّ • باقي {remaining}",
+  "@rafiqiDhikrLeft": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiDhikrDone": "اكتمل ذكرك، تقبل الله",
+  "rafiqiCardsTitle": "وردك وختمتك",
+  "rafiqiWirdCardTitle": "ورد اليوم",
+  "rafiqiWirdCardValue": "{done} من {total} صفحة • سورة {surah}",
+  "@rafiqiWirdCardValue": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiWirdCardPageValue": "صفحة {page} • سورة {surah}",
+  "@rafiqiWirdCardPageValue": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiCompletePage": "أكمل صفحة",
+  "rafiqiKhatmaCardTitle": "ختمتك",
+  "rafiqiKhatmaCardValue": "{juz} • {percent}٪",
+  "@rafiqiKhatmaCardValue": {
+    "placeholders": {
+      "juz": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiKhatmaNone": "ابدأ ختمة جديدة",
+  "rafiqiOpenKhatma": "افتح الختمة",
+  "rafiqiTasbihCardTitle": "سبحتك",
+  "rafiqiTasbihCardValue": "{count} من {target} • {phrase}",
+  "@rafiqiTasbihCardValue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiTasbihOnce": "سبّح مرة",
+  "rafiqiTasbihRoundDone": "اكتملت جولتك",
+  "rafiqiAdhkarCardTitle": "أذكار وقتك",
+  "rafiqiAdhkarCardValue": "{category} • {done} من {total}",
+  "@rafiqiAdhkarCardValue": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiCompleteAdhkar": "أكملها",
+  "rafiqiNote": "رفيقي مش بيكرر الأركان، هو بيرتب يومك حواليها:\nيصحيك على وردك، يفكرك بذكر وقتك، ويتابع ختمتك وسبحتك.",
+  "rafiqiTasbihPhrase1": "سبحان الله",
+  "rafiqiTasbihPhrase2": "الحمد لله",
+  "rafiqiTasbihPhrase3": "الله أكبر",
+  "rafiqiTasbihPhrase4": "أستغفر الله العظيم وأتوب إليه",
+  "rafiqiTasbihPhrase5": "لا إله إلا الله وحده لا شريك له",
+  "rafiqiTasbihPhrase6": "اللهم صلِّ وسلِّم على نبينا محمد",
+  "rafiqiTasbihPhrase7": "سبحان الله وبحمده، سبحان الله العظيم",
+  "rafiqiTasbihPhrase8": "لا حول ولا قوة إلا بالله"
 }

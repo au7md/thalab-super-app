@@ -6899,5 +6899,267 @@
   "notifRamadanSightingTitle": "Ramadan crescent-sighting night 🌙",
   "notifRamadanSightingBody": "Follow the announcement of the month's start. Ramadan Mubarak.",
   "notifRamadanSadaqaTitle": "Tonight's charity 🌙",
-  "notifRamadanSadaqaBody": "Charity, however small, in the last ten nights."
+  "notifRamadanSadaqaBody": "Charity, however small, in the last ten nights.",
+  "rafiqiSubtitle": "Your daily companion, step by step",
+  "rafiqiPeriodMorning": "Morning",
+  "rafiqiPeriodNight": "Night",
+  "rafiqiGreetFajr": "A bright morning to you",
+  "rafiqiGreetFajrNamed": "A bright morning, {name}",
+  "@rafiqiGreetFajrNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiGreetMorning": "May your morning be fragrant with remembrance",
+  "rafiqiGreetMorningNamed": "May your morning be fragrant with remembrance, {name}",
+  "@rafiqiGreetMorningNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiGreetAsr": "Welcome",
+  "rafiqiGreetAsrNamed": "Welcome, {name}",
+  "@rafiqiGreetAsrNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiGreetMaghrib": "A calm evening to you",
+  "rafiqiGreetMaghribNamed": "A calm evening, {name}",
+  "@rafiqiGreetMaghribNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiGreetNight": "A peaceful night to you",
+  "rafiqiGreetNightNamed": "A peaceful night, {name}",
+  "@rafiqiGreetNightNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiSubFajr": "A new day — let us begin calmly before life gets busy.",
+  "rafiqiSubMorning": "I am with you all day, gently showing your next step by your time and prayer.",
+  "rafiqiSubAsr": "Half the day has passed, and there is still lovely time to continue calmly.",
+  "rafiqiSubMaghrib": "Maghrib is near — let us close the day gently.",
+  "rafiqiSubNight": "The day is ending — your last steps, calmly, before sleep.",
+  "rafiqiNextStepLabel": "Your next step now",
+  "rafiqiHeroFajrTitle": "Morning adhkar and your wird before sunrise",
+  "rafiqiHeroFajrBody": "Ten minutes now can set your whole day right. Start with adhkar, then pages from your wird.",
+  "rafiqiHeroFajrGo": "Start morning adhkar",
+  "rafiqiHeroMorningTitle": "Pages from your wird now",
+  "rafiqiHeroMorningBody": "Your wird today is {total} pages and you finished {done}. Continue calmly and stay close to your goal without pressure.",
+  "@rafiqiHeroMorningBody": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiHeroMorningGo": "Continue reading",
+  "rafiqiHeroAsrTitle": "Evening adhkar after Asr",
+  "rafiqiHeroAsrBody": "Their time is now. Finish them, then your tasbih, and close your afternoon well.",
+  "rafiqiHeroAsrGo": "Start evening adhkar",
+  "rafiqiHeroMaghribTitle": "Prepare for Maghrib and continue your wird",
+  "rafiqiHeroMaghribBody": "Little time remains until the adhan. Read from your wird, then the after-prayer adhkar right away.",
+  "rafiqiHeroMaghribGo": "Continue your wird",
+  "rafiqiHeroNightTitle": "Sleep adhkar and your Witr",
+  "rafiqiHeroNightBody": "Read the sleep adhkar, pray Witr, and tomorrow we continue your khatma from where you stopped.",
+  "rafiqiHeroNightGo": "Sleep adhkar",
+  "rafiqiLater": "Later",
+  "rafiqiLaterToast": "Okay, leave it for a little while",
+  "rafiqiPrayerWhen": "{name} adhan {time} • {location}",
+  "@rafiqiPrayerWhen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiPrayerSunriseWhen": "Sunrise {time} • {location}",
+  "@rafiqiPrayerSunriseWhen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiRemainingToAdhan": "Until the adhan",
+  "rafiqiPathTitle": "Your day path",
+  "rafiqiPathProgress": "You completed {done} of {total} today",
+  "@rafiqiPathProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiStepSabahSub": "After Fajr",
+  "rafiqiStepWirdTitle": "Quran wird",
+  "rafiqiStepWirdSub": "{total} pages across the day",
+  "@rafiqiStepWirdSub": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiStepMasaaSub": "After Asr",
+  "rafiqiStepTasbihTitle": "Tasbih",
+  "rafiqiStepTasbihSub": "{target} times",
+  "@rafiqiStepTasbihSub": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiStepNightTitle": "Sleep adhkar and Witr",
+  "rafiqiStepNightSub": "Before sleep",
+  "rafiqiNowBadge": "Now",
+  "rafiqiStepDoneToast": "Well done, you finished {step}",
+  "@rafiqiStepDoneToast": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiDhikrTitle": "Dhikr for your time",
+  "rafiqiDhikrFajr": "Asbahna wa asbahal-mulku lillah",
+  "rafiqiDhikrFajrSource": "From the morning adhkar — Sahih Muslim",
+  "rafiqiDhikrMorning": "SubhanAllahi wa bihamdih",
+  "rafiqiDhikrMorningSource": "Whoever says it one hundred times, his sins are forgiven — agreed upon",
+  "rafiqiDhikrAsr": "Astaghfirullah wa atubu ilayh",
+  "rafiqiDhikrAsrSource": "Whoever says it one hundred times — narrated by al-Bukhari and Muslim",
+  "rafiqiDhikrMaghrib": "Allahumma bika amsayna wa bika asbahna",
+  "rafiqiDhikrMaghribSource": "From the evening adhkar — al-Tirmidhi",
+  "rafiqiDhikrNight": "Bismika Allahumma amutu wa ahya",
+  "rafiqiDhikrNightSource": "From the sleep adhkar — Sahih al-Bukhari",
+  "rafiqiDhikrTap": "Tap to count • goal {target}",
+  "@rafiqiDhikrTap": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiDhikrLeft": "Tap to count • {remaining} left",
+  "@rafiqiDhikrLeft": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiDhikrDone": "Your dhikr is complete — may Allah accept it",
+  "rafiqiCardsTitle": "Your wird and khatma",
+  "rafiqiWirdCardTitle": "Today’s wird",
+  "rafiqiWirdCardValue": "{done} of {total} pages • Surah {surah}",
+  "@rafiqiWirdCardValue": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiWirdCardPageValue": "Page {page} • Surah {surah}",
+  "@rafiqiWirdCardPageValue": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiCompletePage": "Complete a page",
+  "rafiqiKhatmaCardTitle": "Your khatma",
+  "rafiqiKhatmaCardValue": "{juz} • {percent}%",
+  "@rafiqiKhatmaCardValue": {
+    "placeholders": {
+      "juz": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiKhatmaNone": "Start a new khatma",
+  "rafiqiOpenKhatma": "Open khatma",
+  "rafiqiTasbihCardTitle": "Your tasbih",
+  "rafiqiTasbihCardValue": "{count} of {target} • {phrase}",
+  "@rafiqiTasbihCardValue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiTasbihOnce": "Count once",
+  "rafiqiTasbihRoundDone": "Your round is complete",
+  "rafiqiAdhkarCardTitle": "Adhkar for your time",
+  "rafiqiAdhkarCardValue": "{category} • {done} of {total}",
+  "@rafiqiAdhkarCardValue": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqiCompleteAdhkar": "Complete them",
+  "rafiqiNote": "Rafiqi does not repeat the corners; it arranges your day around them:\nit wakes you to your wird, reminds you of your dhikr, and follows your khatma and tasbih.",
+  "rafiqiTasbihPhrase1": "SubhanAllah",
+  "rafiqiTasbihPhrase2": "Alhamdulillah",
+  "rafiqiTasbihPhrase3": "Allahu Akbar",
+  "rafiqiTasbihPhrase4": "Astaghfirullah al-Azim wa atubu ilayh",
+  "rafiqiTasbihPhrase5": "La ilaha illa Allah, wahdahu la sharika lah",
+  "rafiqiTasbihPhrase6": "Allahumma salli wa sallim ala nabiyyina Muhammad",
+  "rafiqiTasbihPhrase7": "SubhanAllahi wa bihamdih, SubhanAllahil-Azim",
+  "rafiqiTasbihPhrase8": "La hawla wa la quwwata illa billah"
 }
