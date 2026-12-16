@@ -264,6 +264,12 @@ void main() {
       // وفي بطاقة الصلاة يظهر اختيار الظهر باسم الصوت لا معرّفه.
       // بطاقات الصلوات أعلى قسم الأصوات في التصميم المعتمد،
       // فالتمرير راجع لأعلى (delta سالبة) حتى بطاقة الظهر نفسها.
+      // التبويبات أعلى الشاشة وقد تمررت خارج العرض: نرجع لأعلى أولًا.
+      for (var i = 0; i < 4 && find.text('الصلوات').evaluate().isEmpty; i++) {
+        await tester.drag(
+            find.byType(ListView).first, const Offset(0, 1200));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
       await tester.tap(find.text('الصلوات'));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.scrollUntilVisible(find.textContaining('الظهر'), 200);

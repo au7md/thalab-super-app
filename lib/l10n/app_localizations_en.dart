@@ -11396,16 +11396,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifQuietSub => 'The adhan is always exempt';
 
-
-
-
-
-
   @override
   String get notifFajrSpecial => 'Special Fajr reminder';
 
   @override
-  String get notifFajrSpecialSub => 'Repeat alert after 5 minutes with vibration';
+  String get notifFajrSpecialSub =>
+      'Repeat alert after 5 minutes with vibration';
 
   @override
   String notifSavePrayer(String name) {
@@ -12024,8 +12020,6 @@ class AppLocalizationsEn extends AppLocalizations {
     return 'You picked $name. Link an imported file so his voice actually plays.';
   }
 
-
-
   @override
   String get notifBundledNote => 'Bundled — works offline';
 
@@ -12619,6 +12613,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafTodayLabel => 'Today';
+
   @override
   String get notifTabPrayers => 'Prayers';
 
@@ -12638,7 +12633,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifPermCheckOffline => 'Check permissions • Works offline';
 
   @override
-  String get notifApplyMaghrib => 'Apply Maghrib settings to all prayers (except Fajr)';
+  String get notifApplyMaghrib =>
+      'Apply Maghrib settings to all prayers (except Fajr)';
 
   @override
   String get notifChooseMuezzin => 'Choose the muezzin';
@@ -12662,10 +12658,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifSearchMuezzin => 'Search by muezzin name…';
 
   @override
-  String get notifPrayersHint => 'Tap Edit to choose the muezzin and before/after alerts';
+  String get notifPrayersHint =>
+      'Tap Edit to choose the muezzin and before/after alerts';
 
   @override
-  String get notifAdhkarHint => 'Each dhikr has its own time beside its switch — tap the time to change it.';
+  String get notifAdhkarHint =>
+      'Each dhikr has its own time beside its switch — tap the time to change it.';
 
   @override
   String get notifQuietSection => 'Quiet & status';
@@ -12684,5 +12682,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifTapTimeChange => 'Tap the time to change it';
-
 }

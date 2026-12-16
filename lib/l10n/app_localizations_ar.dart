@@ -11254,11 +11254,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get notifQuietSub => 'الأذان مستثنى دائمًا';
 
-
-
-
-
-
   @override
   String get notifFajrSpecial => 'تنبيه فجر خاص';
 
@@ -11871,8 +11866,6 @@ class AppLocalizationsAr extends AppLocalizations {
     return 'اخترت $name. اربطه بملف مستورد ليُشغَّل صوته فعلًا.';
   }
 
-
-
   @override
   String get notifBundledNote => 'مدمج — يعمل أوفلاين';
 
@@ -12460,6 +12453,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafTodayLabel => 'اليوم';
+
   @override
   String get notifTabPrayers => 'الصلوات';
 
@@ -12479,7 +12473,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifPermCheckOffline => 'راجع حالة الأذونات • يعمل دون إنترنت';
 
   @override
-  String get notifApplyMaghrib => 'تطبيق إعداد المغرب على كل الصلوات (عدا الفجر)';
+  String get notifApplyMaghrib =>
+      'تطبيق إعداد المغرب على كل الصلوات (عدا الفجر)';
 
   @override
   String get notifChooseMuezzin => 'اختر المؤذن';
@@ -12503,10 +12498,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifSearchMuezzin => 'ابحث باسم المؤذن…';
 
   @override
-  String get notifPrayersHint => 'اضغط «تعديل» لاختيار المؤذن والتنبيه قبل الأذان وبعده';
+  String get notifPrayersHint =>
+      'اضغط «تعديل» لاختيار المؤذن والتنبيه قبل الأذان وبعده';
 
   @override
-  String get notifAdhkarHint => 'كل ذكر له وقته الخاص جنب مفتاح التفعيل — اضغط الوقت واختر الساعة اللي تناسبك.';
+  String get notifAdhkarHint =>
+      'كل ذكر له وقته الخاص جنب مفتاح التفعيل — اضغط الوقت واختر الساعة اللي تناسبك.';
 
   @override
   String get notifQuietSection => 'الهدوء والحالة';
@@ -12525,5 +12522,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifTapTimeChange => 'اضغط الوقت لتغييره';
-
 }

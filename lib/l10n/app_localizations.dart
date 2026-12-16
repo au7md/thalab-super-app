@@ -3992,7 +3992,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifSoundsIntro.
   ///
   /// In ar, this message translates to:
-  /// **'صوتان مدمجان مرخّصان يعملان أوفلاين فورًا، وتقدر تستورد صوتك الخاص وتربطه بمؤذن من الكتالوج.'**
+  /// **'18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين: 13 لأي صلاة و5 أذان فجر للفجر فقط، وتقدر تستورد صوتك الخاص.'**
   String get notifSoundsIntro;
 
   /// No description provided for @notifSoundDeleteTooltip.
@@ -4178,25 +4178,25 @@ abstract class AppLocalizations {
   /// No description provided for @notifChipBefore.
   ///
   /// In ar, this message translates to:
-  /// **'تنبيه قبل {minutes} د'**
+  /// **'قبل {minutes} دقائق'**
   String notifChipBefore(String minutes);
 
   /// No description provided for @notifChipBeforeOff.
   ///
   /// In ar, this message translates to:
-  /// **'بدون تنبيه قبل'**
+  /// **'عند الأذان'**
   String get notifChipBeforeOff;
 
   /// No description provided for @notifChipAfter.
   ///
   /// In ar, this message translates to:
-  /// **'إقامة بعد {minutes} د'**
+  /// **'بعد {minutes} دقيقة'**
   String notifChipAfter(String minutes);
 
   /// No description provided for @notifChipAfterOff.
   ///
   /// In ar, this message translates to:
-  /// **'بدون إقامة'**
+  /// **'بدون تنبيه بعد'**
   String get notifChipAfterOff;
 
   /// No description provided for @notifCustomizeButton.
@@ -4232,7 +4232,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifAfterLabel.
   ///
   /// In ar, this message translates to:
-  /// **'الإقامة بعد الأذان'**
+  /// **'تنبيه بعد الأذان'**
   String get notifAfterLabel;
 
   /// No description provided for @notifNone.
@@ -4280,7 +4280,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifRemindersIndependentNote.
   ///
   /// In ar, this message translates to:
-  /// **'تنبيهات قبل/بعد مستقلة عن مفتاح الأذان: تقدر توقف الأذان وتسيب التنبيهات، أو العكس.'**
+  /// **'تنبيهات قبل/بعد مرتبطة بمفتاح الصلاة: إيقاف الصلاة يوقف أذانها وتنبيهاتها.'**
   String get notifRemindersIndependentNote;
 
   /// No description provided for @notifRemindersSection.
@@ -15756,7 +15756,7 @@ abstract class AppLocalizations {
   /// No description provided for @licensesAdhanBody.
   ///
   /// In ar, this message translates to:
-  /// **'تسجيلان مدمجان مرخّصان يعملان أوفلاين: «أذان جميل» Adam-synagda و«عاقب عزيز» Atcovi، كلاهما CC0 من ويكيميديا كومنز، وبجانبهما تنبيه النظام القياسي. لا تسجيلات مؤذنين مشهورين مدمجة. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.'**
+  /// **'18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين (13 لأي صلاة و5 أذان فجر للفجر فقط)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.'**
   String get licensesAdhanBody;
 
   /// No description provided for @licensesAmbienceTitle.
@@ -19261,7 +19261,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifHubSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'الصلوات والأذكار وكل تنبيهاتك'**
+  /// **'يومك بهدوء — كل تنبيه في مكانه'**
   String get notifHubSubtitle;
 
   /// No description provided for @notifPrayersSub.
@@ -19291,7 +19291,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifSoundsDesignNote.
   ///
   /// In ar, this message translates to:
-  /// **'الأصوات المدمجة مرخّصة وتعمل أوفلاين؛ المشهورون بالاستيراد فقط.'**
+  /// **'المؤذنون المدمجون يعملون أوفلاين، ومؤذنو الفجر للفجر فقط.'**
   String get notifSoundsDesignNote;
 
   /// No description provided for @notifAdhkarSection.
@@ -19390,11 +19390,6 @@ abstract class AppLocalizations {
   /// **'الأذان مستثنى دائمًا'**
   String get notifQuietSub;
 
-
-
-
-
-
   /// No description provided for @notifFajrSpecial.
   ///
   /// In ar, this message translates to:
@@ -19404,7 +19399,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifFajrSpecialSub.
   ///
   /// In ar, this message translates to:
-  /// **'صوت أعلى وتكرار بعد ٥ دقائق'**
+  /// **'تكرار التنبيه بعد ٥ دقائق مع اهتزاز'**
   String get notifFajrSpecialSub;
 
   /// No description provided for @notifSavePrayer.
@@ -20412,7 +20407,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifCatalogIntro.
   ///
   /// In ar, this message translates to:
-  /// **'أفضل ٢٥ مؤذنًا لأي صلاة و٥ أذان فجر للفجر فقط، بلا تسجيلات مدمجة لهم لعدم إذن النشر: اربط المؤذن بملف تستورده فيُشغَّل هو أوفلاين.'**
+  /// **'المؤذنون المدمجون بأسمائهم العربية في منتقي كل صلاة، ومؤذنو الفجر في تخصيص الفجر فقط.'**
   String get notifCatalogIntro;
 
   /// No description provided for @notifCatalogGeneral.
@@ -20475,18 +20470,16 @@ abstract class AppLocalizations {
   /// **'اخترت {name}. اربطه بملف مستورد ليُشغَّل صوته فعلًا.'**
   String notifCatalogChosen(String name);
 
-
-
   /// No description provided for @notifBundledNote.
   ///
   /// In ar, this message translates to:
-  /// **'تسجيل مرخّص يعمل أوفلاين داخل التطبيق'**
+  /// **'مدمج — يعمل أوفلاين'**
   String get notifBundledNote;
 
   /// No description provided for @notifBundledTitle.
   ///
   /// In ar, this message translates to:
-  /// **'أصوات مدمجة تعمل أوفلاين'**
+  /// **'مؤذنون مدمجون يعملون أوفلاين'**
   String get notifBundledTitle;
 
   /// No description provided for @notifSoundsSub.
@@ -21472,39 +21465,7 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اليوم'**
   String get mushafTodayLabel;
-}
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
-  const _AppLocalizationsDelegate();
-
-  @override
-  Future<AppLocalizations> load(Locale locale) {
-    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
-  }
-
-  @override
-  bool isSupported(Locale locale) =>
-      <String>['ar', 'en'].contains(locale.languageCode);
-
-  @override
-  bool shouldReload(_AppLocalizationsDelegate old) => false;
-}
-
-AppLocalizations lookupAppLocalizations(Locale locale) {
-  // Lookup logic when only language code is specified.
-  switch (locale.languageCode) {
-    case 'ar':
-      return AppLocalizationsAr();
-    case 'en':
-      return AppLocalizationsEn();
-  }
-
-  throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
   /// No description provided for @notifTabPrayers.
   ///
   /// In ar, this message translates to:
@@ -21636,5 +21597,37 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   /// In ar, this message translates to:
   /// **'اضغط الوقت لتغييره'**
   String get notifTapTimeChange;
+}
 
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }
