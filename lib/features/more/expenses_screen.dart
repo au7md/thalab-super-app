@@ -91,20 +91,20 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       };
 
   IconData _categoryIcon(ExpenseCategory c) => switch (c) {
-    ExpenseCategory.food => Icons.restaurant_rounded,
-    ExpenseCategory.transport => Icons.directions_car_rounded,
-    ExpenseCategory.home => Icons.home_rounded,
-    ExpenseCategory.bills => Icons.receipt_long_rounded,
-    ExpenseCategory.health => Icons.health_and_safety_rounded,
-    ExpenseCategory.education => Icons.school_rounded,
-    ExpenseCategory.family => Icons.family_restroom_rounded,
-    ExpenseCategory.charity => Icons.volunteer_activism_rounded,
-    ExpenseCategory.shopping => Icons.shopping_bag_rounded,
-    ExpenseCategory.salary => Icons.payments_rounded,
-    ExpenseCategory.business => Icons.work_rounded,
-    ExpenseCategory.gift => Icons.card_giftcard_rounded,
-    ExpenseCategory.other => Icons.category_rounded,
-  };
+        ExpenseCategory.food => Icons.restaurant_rounded,
+        ExpenseCategory.transport => Icons.directions_car_rounded,
+        ExpenseCategory.home => Icons.home_rounded,
+        ExpenseCategory.bills => Icons.receipt_long_rounded,
+        ExpenseCategory.health => Icons.health_and_safety_rounded,
+        ExpenseCategory.education => Icons.school_rounded,
+        ExpenseCategory.family => Icons.family_restroom_rounded,
+        ExpenseCategory.charity => Icons.volunteer_activism_rounded,
+        ExpenseCategory.shopping => Icons.shopping_bag_rounded,
+        ExpenseCategory.salary => Icons.payments_rounded,
+        ExpenseCategory.business => Icons.work_rounded,
+        ExpenseCategory.gift => Icons.card_giftcard_rounded,
+        ExpenseCategory.other => Icons.category_rounded,
+      };
 
   void _shiftMonth(int delta) {
     final d = DateTime(_year, _month + delta);
@@ -269,8 +269,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         return;
                       }
                       final entry = ExpenseEntry(
-                        id:
-                            existing?.id ??
+                        id: existing?.id ??
                             'exp_${DateTime.now().microsecondsSinceEpoch}',
                         kind: kind,
                         amountMinor: minor,
@@ -783,7 +782,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     if (!mounted) return;
                     setState(() => _remindMonthEnd = v);
                     RafiqNotificationsService.instance
-                        .resyncFromSavedLocation();
+                        .requestResyncFromSavedLocation();
                   },
                 ),
                 SwitchListTile(
@@ -803,28 +802,29 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   }
 
   Widget _totalCell(String label, String value, IconData icon) => Expanded(
-    child: Semantics(
-      label: '$label: $value',
-      child: ExcludeSemantics(
-        child: Column(
-          children: [
-            Icon(icon, size: 20, color: ThalabTheme.foxOrange),
-            const SizedBox(height: 6),
-            Text(
-              value,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        child: Semantics(
+          label: '$label: $value',
+          child: ExcludeSemantics(
+            child: Column(
+              children: [
+                Icon(icon, size: 20, color: ThalabTheme.foxOrange),
+                const SizedBox(height: 6),
+                Text(
+                  value,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+                ),
+              ],
             ),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: thalabMuted(context)),
-            ),
-          ],
+          ),
         ),
-      ),
-    ),
-  );
+      );
 
   Widget _categoryBar(
     AppLocalizations l10n,

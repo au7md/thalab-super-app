@@ -296,7 +296,12 @@ class _FadeSlideInState extends State<FadeSlideIn> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer(widget.delay, () {
+    // سقف مركزي للتتابع: تأخيرات القوائم الطويلة (55ms×فهرس
+    // ونحوها) لا تتجاوز staggerCap مهما كان موضع العنصر.
+    final delay = widget.delay > ThalabMotion.staggerCap
+        ? ThalabMotion.staggerCap
+        : widget.delay;
+    _timer = Timer(delay, () {
       if (mounted) setState(() => _show = true);
     });
   }

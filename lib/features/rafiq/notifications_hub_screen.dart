@@ -104,7 +104,14 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   Timer? _ticker;
 
   /// تشخيص النظام (أذونات/بطارية/مجدول) — null لحد أول قراءة.
+  /// يُقرأ عند فتح تبويب «الهدوء» فقط (أو تحديث يدوي)، لا عند
+  /// فتح المركز: قراءته ثقيلة (أصوات مستخدم قسرية + تشخيص
+  /// أصلي + عدّ معلّقة) وكانت تنافس أول إطار للشاشة.
   Map<String, dynamic>? _diag;
+  bool _diagStale = true;
+
+  /// شارة إذن الهيرو وحدها: فحص خفيف واحد بدل التشخيص الكامل.
+  bool _permOk = false;
   String? _locName;
   bool _locIsDefault = false;
 
@@ -122,9 +129,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     };
     WidgetsBinding.instance.addObserver(this);
     _load();
-    _refreshDiagnostics();
+    _refreshPermBadge();
+    if (_tab == 2) _refreshDiagnostics();
     _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      setState(() {});
     });
   }
 
@@ -144,13 +154,31 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     // فورًا في بطاقة الحالة، وإلا تفضل تعرض «مقفول» بعد ما اتفتح.
     if (state == AppLifecycleState.resumed) {
       _load();
-      _refreshDiagnostics();
+      _refreshPermBadge();
+      // التشخيص الكامل عند الرجوع فقط إن كان تبويبه ظاهرًا؛
+      // غير ذلك يُعلَّم قديمًا ويُقرأ عند فتح «الهدوء».
+      if (_tab == 2) {
+        _refreshDiagnostics();
+      } else {
+        _diagStale = true;
+      }
     }
   }
 
   Future<void> _refreshDiagnostics() async {
     final diag = await RafiqNotificationsService.instance.diagnostics();
-    if (mounted) setState(() => _diag = diag);
+    if (mounted) {
+      setState(() {
+        _diag = diag;
+        _diagStale = false;
+        _permOk = diag['notificationsEnabled'] == true;
+      });
+    }
+  }
+
+  Future<void> _refreshPermBadge() async {
+    final ok = await RafiqNotificationsService.instance.notificationsEnabled();
+    if (mounted && ok != _permOk) setState(() => _permOk = ok);
   }
 
   Future<void> _load() async {
@@ -235,7 +263,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           prefs.getDouble('prayer_lat') == null;
     });
     _recalcTimes(prefs);
-    await _refreshAvailable();
+    // التحقق من قرص الأصوات المستوردة في الخلفية: المعروف من
+    // الذاكرة معروض أصلًا، فلا يعلّق فتح الشاشة على IO.
+    unawaited(_refreshAvailable());
   }
 
   void _recalcTimes(SharedPreferences prefs) {
@@ -331,7 +361,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     );
   }
 
-  /// يحفظ قيمة ثم يعيد جدولة كل التنبيهات فوراً، إلا لو [resync] مقفولة
+  /// يحفظ قيمة ثم يطلب إعادة جدولة كل التنبيهات في الخلفية
+  /// مجمّعة (الحفظ يرجع فورًا)، إلا لو [resync] مقفولة
   /// (مستوى الصوت يقرأه النظام الأصلي لحظة التشغيل، فإعادة جدولة
   /// 30 يومًا عند كل تحريك للمنزلق هدر بلا أثر).
   Future<void> _save(String key, Object value, {bool resync = true}) async {
@@ -344,8 +375,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       await prefs.setString(key, value);
     }
     if (resync) {
-      await RafiqNotificationsService.instance.resyncFromSavedLocation();
-      await _refreshDiagnostics();
+      // الحفظ يرجع فورًا: إعادة الجدولة الكاملة في الخلفية
+      // مجمّعة، والتشخيص يُعلَّم قديمًا ليُقرأ عند فتح الهدوء.
+      RafiqNotificationsService.instance.requestResyncFromSavedLocation();
+      _diagStale = true;
     }
   }
 
@@ -508,8 +541,10 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     try {
       final renamed = await UserAdhanSounds.rename(sound.id, newName);
       await _refreshAvailable();
-      // الاسم الجديد لازم يوصل لنص إشعارات الأذان المجدولة.
-      await RafiqNotificationsService.instance.resyncFromSavedLocation();
+      // الاسم الجديد لازم يوصل لنص إشعارات الأذان المجدولة —
+      // في الخلفية، بلا تعليق رسالة النجاح على مئات الجدولات.
+      RafiqNotificationsService.instance.requestResyncFromSavedLocation();
+      _diagStale = true;
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.notifUserSoundRenamed(renamed.name))),
@@ -558,7 +593,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       }
     }
     await _refreshAvailable();
-    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
+    _diagStale = true;
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(
@@ -618,8 +654,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(hKey, picked.hour);
     await prefs.setInt(mKey, picked.minute);
-    await RafiqNotificationsService.instance.resyncFromSavedLocation();
-    await _refreshDiagnostics();
+    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
+    _diagStale = true;
     return true;
   }
 
@@ -661,8 +697,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   }
 
   Widget _hero(AppLocalizations l10n) {
-    final diag = _diag;
-    final permOk = diag != null && diag['notificationsEnabled'] == true;
+    final permOk = _permOk;
     final nextKey = _nextPrayerKey();
     final times = _timesMap();
     final nextTime = nextKey == null ? null : times?[nextKey];
@@ -766,6 +801,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   onTap: () {
                     Haptics.selectionClick();
                     setState(() => _tab = i);
+                    if (i == 2 && (_diag == null || _diagStale)) {
+                      _refreshDiagnostics();
+                    }
                   },
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
@@ -1696,8 +1734,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           resync: false);
       await _save('prayer_notif_${p.key}_after', _after[p.key]!, resync: false);
     }
-    await RafiqNotificationsService.instance.resyncFromSavedLocation();
-    await _refreshDiagnostics();
+    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
+    _diagStale = true;
     if (mounted) setState(() {});
   }
 

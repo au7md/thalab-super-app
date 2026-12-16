@@ -174,9 +174,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     }
   }
 
-  Future<void> _syncNotificationsNow() async {
+  /// طلب إعادة جدولة في الخلفية بعد تغيير فعلي (موقع/طريقة/
+  /// تعديل دقائق): الشاشة والورقة تردّان فورًا، والمزامنة
+  /// الكاملة مجمّعة فلا تتراكم مع كل نقرة +/-.
+  void _syncNotificationsNow() {
     final params = prayerParamsFor(_coords.latitude, _coords.longitude);
-    await RafiqNotificationsService.instance.syncAllScheduledNotifications(
+    RafiqNotificationsService.instance.requestSyncInBackground(
       lat: _coords.latitude,
       lng: _coords.longitude,
       params: params,
@@ -202,7 +205,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       _locationSource = parseSavedLocMode(mode, hasSavedCoords: true);
     });
     _calculatePrayerTimes();
-    await _syncNotificationsNow();
+    _syncNotificationsNow();
   }
 
   /// محاولة GPS ترجع نتيجتها الدقيقة: الورقة تعرض الخطأ داخلها،
@@ -1261,9 +1264,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
         builder: (ctx, setSheet) {
           Future<void> refresh() async {
             _calculatePrayerTimes();
-            await _syncNotificationsNow();
+            // العرض يتحدّث فورًا؛ الجدولة في الخلفية مجمّعة.
             setSheet(() {});
             if (mounted) setState(() {});
+            _syncNotificationsNow();
           }
 
           return SafeArea(
@@ -1417,10 +1421,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           final prefs = await SharedPreferences.getInstance();
                           _hijriOffset = (_hijriOffset - 1).clamp(-2, 2);
                           await prefs.setInt('hijri_day_offset', _hijriOffset);
-                          await RafiqNotificationsService.instance
-                              .resyncFromSavedLocation();
                           setSheet(() {});
                           if (mounted) setState(() {});
+                          RafiqNotificationsService.instance
+                              .requestResyncFromSavedLocation();
                         },
                       ),
                       SizedBox(
@@ -1438,10 +1442,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           final prefs = await SharedPreferences.getInstance();
                           _hijriOffset = (_hijriOffset + 1).clamp(-2, 2);
                           await prefs.setInt('hijri_day_offset', _hijriOffset);
-                          await RafiqNotificationsService.instance
-                              .resyncFromSavedLocation();
                           setSheet(() {});
                           if (mounted) setState(() {});
+                          RafiqNotificationsService.instance
+                              .requestResyncFromSavedLocation();
                         },
                       ),
                     ],

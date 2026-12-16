@@ -5694,7 +5694,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verseToolbarCopy => 'Copy';
 
   @override
-  String get verseToolbarShare => 'Share';
+  String get verseToolbarShare => 'Edit to share';
 
   @override
   String get verseCopiedToast => 'Verse copied';
@@ -6955,6 +6955,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhkarCatFavoritesSubtitle => 'Your saved adhkar';
+
+  @override
+  String get adhkarCatSafarTitle => 'Travel adhkar';
+
+  @override
+  String get adhkarCatSafarSubtitle => 'When riding, setting out and arriving';
+
+  @override
+  String get adhkarCatManzilTitle => 'Home adhkar';
+
+  @override
+  String get adhkarCatManzilSubtitle => 'When entering, leaving and settling';
+
+  @override
+  String get adhkarCatTaamTitle => 'Food adhkar';
+
+  @override
+  String get adhkarCatTaamSubtitle => 'Before and after eating and drinking';
+
+  @override
+  String get adhkarCatHammTitle => 'Distress and sorrow';
+
+  @override
+  String get adhkarCatHammSubtitle =>
+      'For hardship, tightness and a heavy heart';
+
+  @override
+  String get adhkarCatIstighfarTitle => 'Seeking forgiveness';
+
+  @override
+  String get adhkarCatIstighfarSubtitle =>
+      'Sayyid al-istighfar and repentance duas';
+
+  @override
+  String get adhkarCatQuraniTitle => 'Quranic duas';
+
+  @override
+  String get adhkarCatQuraniSubtitle =>
+      'From the duas of the prophets in the Quran';
+
+  @override
+  String get adhkarDiverseTitle => 'Diverse adhkar';
+
+  @override
+  String get adhkarDiverseNewBadge => 'New';
+
+  @override
+  String get adhkarDiverseSubtitle =>
+      'Doors in the spirit of Hisn al-Muslim, in the app style, every dhikr with its documented source';
+
+  @override
+  String adhkarDiverseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count adhkar',
+      one: '$count dhikr',
+    );
+    return '$_temp0';
+  }
 
   @override
   String adhkarOpenSemantic(String title, int done, int total) {
@@ -10726,6 +10786,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'May your morning be fragrant with remembrance 🌿';
 
   @override
+  String get rafiqHomeGreetingFajr => 'May your dawn be light and blessing 🌅';
+
+  @override
+  String get rafiqHomeGreetingNoon =>
+      'May your noon be tranquility and contentment ☀️';
+
+  @override
+  String get rafiqHomeGreetingAsr =>
+      'May your afternoon be serenity and acceptance 🌤️';
+
+  @override
+  String get rafiqHomeGreetingEvening =>
+      'May your evening be serenity and peace 🌆';
+
+  @override
+  String get rafiqHomeGreetingNight => 'May your night be calm and restful 🌙';
+
+  @override
   String get rafiqHomeArkanak => 'Your corners';
 
   @override
@@ -11557,6 +11635,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhkarSceneFavorites => 'Your saved adhkar, close to your heart';
 
   @override
+  String get adhkarSceneSafar => 'In Allah’s care, at home and on the road';
+
+  @override
+  String get adhkarSceneManzil => 'May your home be alive with remembrance';
+
+  @override
+  String get adhkarSceneTaam => 'May Allah bless what He provided you';
+
+  @override
+  String get adhkarSceneHamm =>
+      'May Allah relieve your distress and open your chest';
+
+  @override
+  String get adhkarSceneIstighfar =>
+      'The door of repentance is open, so seek forgiveness';
+
+  @override
+  String get adhkarSceneQurani =>
+      'Call upon Allah with His words, as His prophets did';
+
+  @override
   String get adhkarReaderSubtitle =>
       'Your wird, calmly • finishing a dhikr moves you to the next';
 
@@ -11783,6 +11882,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafCompletePage => 'Complete page ✓';
 
   @override
+  String get mushafCompleteWard => 'Complete wird ✓';
+
+  @override
+  String get mushafGoToPageTitle => 'Go to page';
+
+  @override
+  String get mushafGoToPageHint => 'Enter a page number from 1 to 604';
+
+  @override
+  String get mushafGoToPageLabel => 'Page number';
+
+  @override
+  String get mushafGoToPageAction => 'Go';
+
+  @override
+  String get mushafGoToPageError => 'Enter a number from 1 to 604';
+
+  @override
   String mushafPageCompleted(int page) {
     return 'Page $page completed ✓';
   }
@@ -11793,6 +11910,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafShareCardEdit => 'Edit share card';
+
+  @override
+  String get mushafShareCardBrand => 'Thalab — Rafiq';
 
   @override
   String get mushafCardTemplate => 'Card template';

@@ -11,6 +11,13 @@ void main() {
     expect(src, contains('verseToolbarCopy'));
     expect(src, contains('verseToolbarShare'));
     expect(src, contains('verseToolbarBookmark'));
+    // زر المشاركة اسمه «تحرير للمشاركة» بسطر واحد لا ينكسر،
+    // وتذييل بطاقة المشاركة ثابت الاتجاه (العلامة يسارًا والمرجع يمينًا).
+    final arb = File('lib/l10n/app_ar.arb').readAsStringSync();
+    expect(arb, contains('"verseToolbarShare": "تحرير للمشاركة"'));
+    expect(arb, contains('"mushafShareCardBrand": "الثعلب ـ رفيق"'));
+    expect(src, contains('softWrap: false'));
+    expect(src, contains('TextDirection.ltr'));
     // لا مصحف نصي للقراءة ولا إحداثيات/تظليل فوق الصورة.
     for (final gone in [
       '_buildUthmaniTextPage',

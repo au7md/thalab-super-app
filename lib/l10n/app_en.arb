@@ -2387,7 +2387,7 @@
   "vaultOrphanDeleteBody": "The encrypted index with no key will be deleted and cannot be recovered. The old vault is not touched. Afterwards you can create a new vault.",
   "vaultOrphanDeleted": "Orphan index deleted. You can now create a new vault.",
   "verseToolbarCopy": "Copy",
-  "verseToolbarShare": "Share",
+  "verseToolbarShare": "Edit to share",
   "verseCopiedToast": "Verse copied",
   "vaultSetupFailed": "Could not set up the vault. Try again",
   "vaultCreated": "Vault created ✓",
@@ -3225,6 +3225,29 @@
   "adhkarCatRuqyahSubtitle": "Seek healing in His Book",
   "adhkarCatFavoritesTitle": "Favorites",
   "adhkarCatFavoritesSubtitle": "Your saved adhkar",
+  "adhkarCatSafarTitle": "Travel adhkar",
+  "adhkarCatSafarSubtitle": "When riding, setting out and arriving",
+  "adhkarCatManzilTitle": "Home adhkar",
+  "adhkarCatManzilSubtitle": "When entering, leaving and settling",
+  "adhkarCatTaamTitle": "Food adhkar",
+  "adhkarCatTaamSubtitle": "Before and after eating and drinking",
+  "adhkarCatHammTitle": "Distress and sorrow",
+  "adhkarCatHammSubtitle": "For hardship, tightness and a heavy heart",
+  "adhkarCatIstighfarTitle": "Seeking forgiveness",
+  "adhkarCatIstighfarSubtitle": "Sayyid al-istighfar and repentance duas",
+  "adhkarCatQuraniTitle": "Quranic duas",
+  "adhkarCatQuraniSubtitle": "From the duas of the prophets in the Quran",
+  "adhkarDiverseTitle": "Diverse adhkar",
+  "adhkarDiverseNewBadge": "New",
+  "adhkarDiverseSubtitle": "Doors in the spirit of Hisn al-Muslim, in the app style, every dhikr with its documented source",
+  "adhkarDiverseCount": "{count, plural, =1{{count} dhikr} other{{count} adhkar}}",
+  "@adhkarDiverseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adhkarOpenSemantic": "Open {title}, {done} of {total} done",
   "@adhkarOpenSemantic": {
     "placeholders": {
@@ -5517,6 +5540,11 @@
   "moreToolRamadanSubtitle": "Iftar, suhoor and countdown",
   "profileGoalTitle": "Your daily goal",
   "rafiqHomeGreetingSub": "May your morning be fragrant with remembrance 🌿",
+  "rafiqHomeGreetingFajr": "May your dawn be light and blessing 🌅",
+  "rafiqHomeGreetingNoon": "May your noon be tranquility and contentment ☀️",
+  "rafiqHomeGreetingAsr": "May your afternoon be serenity and acceptance 🌤️",
+  "rafiqHomeGreetingEvening": "May your evening be serenity and peace 🌆",
+  "rafiqHomeGreetingNight": "May your night be calm and restful 🌙",
   "rafiqHomeArkanak": "Your corners",
   "rafiqHomePageLabel": "Page {page}",
   "@rafiqHomePageLabel": {
@@ -6020,6 +6048,12 @@
   "adhkarSceneRuqyah": "Protect yourself with the words of Allah",
   "adhkarSceneAsma": "Know Him by His beautiful names",
   "adhkarSceneFavorites": "Your saved adhkar, close to your heart",
+  "adhkarSceneSafar": "In Allah’s care, at home and on the road",
+  "adhkarSceneManzil": "May your home be alive with remembrance",
+  "adhkarSceneTaam": "May Allah bless what He provided you",
+  "adhkarSceneHamm": "May Allah relieve your distress and open your chest",
+  "adhkarSceneIstighfar": "The door of repentance is open, so seek forgiveness",
+  "adhkarSceneQurani": "Call upon Allah with His words, as His prophets did",
   "adhkarReaderSubtitle": "Your wird, calmly • finishing a dhikr moves you to the next",
   "adhkarCountOnce": "Once, and the dhikr is complete",
   "adhkarNextPeek": "Next: {text}",
@@ -6206,6 +6240,12 @@
     }
   },
   "mushafCompletePage": "Complete page ✓",
+  "mushafCompleteWard": "Complete wird ✓",
+  "mushafGoToPageTitle": "Go to page",
+  "mushafGoToPageHint": "Enter a page number from 1 to 604",
+  "mushafGoToPageLabel": "Page number",
+  "mushafGoToPageAction": "Go",
+  "mushafGoToPageError": "Enter a number from 1 to 604",
   "mushafPageCompleted": "Page {page} completed ✓",
   "@mushafPageCompleted": {
     "placeholders": {
@@ -6216,6 +6256,7 @@
   },
   "mushafWardCompletedToast": "Today's wird is complete, may Allah bless you ✓",
   "mushafShareCardEdit": "Edit share card",
+  "mushafShareCardBrand": "Thalab — Rafiq",
   "mushafCardTemplate": "Card template",
   "mushafCardSize": "Card size",
   "mushafCardFontSize": "Verse font size",

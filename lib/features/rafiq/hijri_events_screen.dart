@@ -247,7 +247,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
         prefs.getDouble('prayer_lng') ??
         31.2357;
     final params = prayerParamsFor(lat, lng);
-    await RafiqNotificationsService.instance.syncAllScheduledNotifications(
+    RafiqNotificationsService.instance.requestSyncInBackground(
       lat: lat,
       lng: lng,
       params: params,

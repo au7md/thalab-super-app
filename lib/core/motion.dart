@@ -15,14 +15,19 @@ abstract final class ThalabMotion {
   /// ارتداد الضغط على العناصر القابلة للنقر.
   static const Duration press = Duration(milliseconds: 110);
 
-  /// ظهور العناصر داخل الشاشة (تلاشي + انزلاق).
-  static const Duration entrance = Duration(milliseconds: 520);
+  /// ظهور العناصر داخل الشاشة (تلاشي + انزلاق): مميز لكن
+  /// سريع، فلا تُقرأ الشاشة «تتجمّع» بعد وصولها كتهنيجة.
+  static const Duration entrance = Duration(milliseconds: 280);
 
   /// انتقال الصفحات الكامل.
   static const Duration page = Duration(milliseconds: 550);
 
   /// خطوة تتابع الظهور بين عنصر والذي يليه.
-  static const Duration stagger = Duration(milliseconds: 150);
+  static const Duration stagger = Duration(milliseconds: 60);
+
+  /// سقف تأخير التتابع الكلي مهما طالت القائمة: آخر عنصر
+  /// يبدأ ظهوره خلاله، فيستقر الكل خلال ~460ms من الفتح.
+  static const Duration staggerCap = Duration(milliseconds: 180);
 
   /// انزلاق مؤشر شريط التنقل بين الأقسام.
   static const Duration navIndicator = Duration(milliseconds: 340);

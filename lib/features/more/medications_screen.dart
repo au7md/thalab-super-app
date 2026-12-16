@@ -51,7 +51,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
   }
 
   void _resync() =>
-      RafiqNotificationsService.instance.resyncFromSavedLocation();
+      RafiqNotificationsService.instance.requestResyncFromSavedLocation();
 
   String _timeLabel(int minutes) => TimeOfDay(
         hour: minutes ~/ 60,

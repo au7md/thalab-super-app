@@ -262,7 +262,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
       );
       await prefs.setString('saved_loc_mode', savedLocModeGps);
       await prefs.setDouble('qibla_gps_accuracy_m', pos.accuracy);
-      await RafiqNotificationsService.instance.resyncFromSavedLocation();
+      RafiqNotificationsService.instance.requestResyncFromSavedLocation();
 
       if (mounted) {
         setState(() {
@@ -410,8 +410,8 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                               savedLocModeOffline,
                             );
                             await prefs.remove('qibla_gps_accuracy_m');
-                            await RafiqNotificationsService.instance
-                                .resyncFromSavedLocation();
+                            RafiqNotificationsService.instance
+                                .requestResyncFromSavedLocation();
                             if (mounted) {
                               setState(() {
                                 _permissionDenied = false;

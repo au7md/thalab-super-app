@@ -107,7 +107,7 @@ void main() {
     await _pump(tester, 20);
     expect(find.text('آيات الصفحة'), findsOneWidget);
     expect(find.text('نسخ'), findsOneWidget);
-    expect(find.text('مشاركة'), findsOneWidget);
+    expect(find.text('تحرير للمشاركة'), findsOneWidget);
     expect(find.text('علامة'), findsOneWidget);
     expect(find.byType(FoxMascot), findsNothing);
 
@@ -205,14 +205,20 @@ void main() {
     // ضغط رقم ٥ يفتح الآية نصية في كارتها.
     await tester.tap(find.text('٥').last);
     await _pump(tester, 8);
-    expect(find.text('الآية ٥'), findsOneWidget);
+    // بطاقة مضغوطة: سطر مرجع واحد (سورة • آية ٥) وثلاثة أزرار.
+    expect(find.textContaining('• آية ٥'), findsOneWidget);
     expect(find.text('نسخ'), findsOneWidget);
-    expect(find.text('مشاركة'), findsOneWidget);
+    expect(find.text('تحرير للمشاركة'), findsOneWidget);
     expect(find.text('علامة'), findsOneWidget);
 
-    await tester.tap(find.text('مشاركة'));
+    await tester.tap(find.text('تحرير للمشاركة'));
     await _pump(tester, 8);
     expect(find.text('تحرير كارت المشاركة'), findsOneWidget);
+    // تذييل البطاقة ثابت بصريًا: «الثعلب ـ رفيق» يسارًا والمرجع يمينًا.
+    final brand = tester.getCenter(find.text('الثعلب ـ رفيق'));
+    final ref = tester.getCenter(find.textContaining('• آية ٥'));
+    expect(brand.dx, lessThan(ref.dx));
+    expect((brand.dy - ref.dy).abs(), lessThan(4));
     expect(find.text('قالب الكارت'), findsOneWidget);
     expect(find.text('ذهبي'), findsOneWidget);
     expect(find.text('نعناعي'), findsOneWidget);

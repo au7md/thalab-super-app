@@ -29,18 +29,18 @@ String foxBadgeFor(FoxMood mood) {
 }
 
 /// الثعلب الحي: شعار التطبيق بحركة تنفّس وتمايل وشارة حسب الحالة.
+/// داخل التطبيق دائمًا بخلفية شفافة مندمجًا مع خلفية الشاشة؛
+/// الخلفية السوداء لأيقونة التطبيق الخارجية فقط.
 class FoxMascot extends StatefulWidget {
   final double size;
   final FoxMood mood;
   final bool showBadge;
-  final bool whiteBackground;
 
   const FoxMascot({
     super.key,
     this.size = 120,
     this.mood = FoxMood.idle,
     this.showBadge = true,
-    this.whiteBackground = false,
   });
 
   @override
@@ -54,6 +54,9 @@ class _FoxMascotState extends State<FoxMascot>
   /// تقليل الحركة من النظام: الثعلب يقف ثابتًا في وضع محايد بدل
   /// التنفس والتمايل المستمرين.
   bool _reducedMotion = false;
+
+  /// الشاشة مغطاة بركن مدفوع: التنفّس يقف حتى تعود للواجهة.
+  bool _covered = false;
 
   Duration _durationFor(FoxMood m) {
     switch (m) {
@@ -77,9 +80,12 @@ class _FoxMascotState extends State<FoxMascot>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reducedMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    _covered = !(ModalRoute.isCurrentOf(context) ?? true);
     if (_reducedMotion) {
       _c.stop();
       _c.value = 0.5;
+    } else if (_covered) {
+      _c.stop();
     } else if (!_c.isAnimating) {
       _c.repeat(reverse: true);
     }
@@ -90,7 +96,7 @@ class _FoxMascotState extends State<FoxMascot>
     super.didUpdateWidget(old);
     if (old.mood != widget.mood) {
       _c.duration = _durationFor(widget.mood);
-      if (!_reducedMotion) _c.repeat(reverse: true);
+      if (!_reducedMotion && !_covered) _c.repeat(reverse: true);
     }
   }
 
@@ -126,43 +132,6 @@ class _FoxMascotState extends State<FoxMascot>
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      // رئيسية رفيق: الثعلب على خلفية بيضاء متناسقة
-                      // مع خلفية الشاشة في الوضع الفاتح، لا شفافًا
-                      // ولا بخلفية سوداء. غيرها يبقى كما كان.
-                      if (widget.whiteBackground)
-                        Positioned.fill(
-                          child: Container(
-                            key: const ValueKey('fox-white-background'),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: Theme.of(context).brightness ==
-                                        Brightness.dark
-                                    ? const [
-                                        Color(0xFF2B211B),
-                                        Color(0xFF33261C),
-                                      ]
-                                    : const [
-                                        Color(0xFFFFFFFF),
-                                        Color(0xFFFFF8EC),
-                                      ],
-                              ),
-                              borderRadius: BorderRadius.circular(s * 0.32),
-                              boxShadow: Theme.of(context).brightness ==
-                                      Brightness.dark
-                                  ? const []
-                                  : [
-                                      BoxShadow(
-                                        color: const Color(0xFF50320A)
-                                            .withValues(alpha: 0.10),
-                                        blurRadius: 12,
-                                        offset: const Offset(0, 5),
-                                      ),
-                                    ],
-                            ),
-                          ),
-                        ),
                       Opacity(
                         opacity: sleepy ? 0.86 : 1.0,
                         child: Image.asset(

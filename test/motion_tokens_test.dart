@@ -7,10 +7,13 @@ void main() {
   test('توكنات الحركة مرتبة: ضغط < ظهور <= صفحة', () {
     expect(ThalabMotion.press, lessThan(ThalabMotion.entrance));
     expect(ThalabMotion.entrance, lessThanOrEqualTo(ThalabMotion.page));
-    expect(ThalabMotion.stagger * 3, const Duration(milliseconds: 450));
+    expect(ThalabMotion.stagger * 3, const Duration(milliseconds: 180));
+    expect(ThalabMotion.entrance, const Duration(milliseconds: 280));
+    expect(ThalabMotion.staggerCap, const Duration(milliseconds: 180));
   });
 
-  testWidgets('تقليل الحركة: FadeSlideIn يظهر فورًا بلا انتظار', (tester) async {
+  testWidgets('تقليل الحركة: FadeSlideIn يظهر فورًا بلا انتظار',
+      (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: MediaQuery(
@@ -22,8 +25,8 @@ void main() {
         ),
       ),
     );
-    final opacity = tester.widget<AnimatedOpacity>(
-        find.byType(AnimatedOpacity));
+    final opacity =
+        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity));
     expect(opacity.opacity, 1);
     expect(opacity.duration, Duration.zero);
   });
@@ -32,8 +35,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: FadeSlideIn(child: Text('مرحبًا'))),
     );
-    var opacity =
-        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity));
+    var opacity = tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity));
     expect(opacity.opacity, 0);
     await tester.pump(const Duration(milliseconds: 600));
     opacity = tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity));

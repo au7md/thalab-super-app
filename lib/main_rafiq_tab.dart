@@ -23,10 +23,18 @@ class _RafiqTabState extends State<RafiqTab> {
   bool _scrolled = false;
   bool _showMini = false;
 
+  /// نبضة الثانية للعدّاد وحده: تحديثها يعيد بناء نص العدّاد
+  /// (والشريط المصغّر وشريط المواقيت) فقط، لا الرئيسية كلها
+  /// بشبكة أبوابها وظلالها كما كان setState كل ثانية يفعل.
+  final ValueNotifier<int> _tick = ValueNotifier<int>(0);
+  int _lastMinute = -1;
+
   @override
   void initState() {
     super.initState();
-    _refreshWidgets();
+    // بدء التطبيق وحده يطلب مزامنة كاملة (تدوير نافذة
+    // الجدولة) في الخلفية؛ الرجوع من الأركان عرض فقط.
+    _refreshWidgets(syncNotifications: true);
     SharedPreferences.getInstance().then((p) {
       if (!mounted) return;
       final now = DateTime.now();
@@ -51,13 +59,20 @@ class _RafiqTabState extends State<RafiqTab> {
     MainShellScreen.tabIndex.addListener(_onShellTab);
   }
 
-  /// عدّاد الصلاة القادمة: يتحدّث كل ثانية فقط عندما يكون تبويب رفيق ظاهراً وغير مغطّى بشاشة أخرى.
+  /// عدّاد الصلاة القادمة: نبضة ثانية للعدّاد المعزول فقط عندما
+  /// يكون تبويب رفيق ظاهراً وغير مغطّى، وإعادة بناء كاملة مرة
+  /// كل دقيقة لتلحق التواريخ والتحية وذكر الوقت بتغيّرها.
   void _startTimer() {
     _liveTimer?.cancel();
     _liveTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
-      setState(() {});
+      final now = DateTime.now();
+      _tick.value = now.millisecondsSinceEpoch ~/ 1000;
+      if (now.minute != _lastMinute) {
+        _lastMinute = now.minute;
+        setState(() {});
+      }
     });
   }
 
@@ -89,6 +104,7 @@ class _RafiqTabState extends State<RafiqTab> {
     _homeScroll.removeListener(_onHomeScroll);
     _homeScroll.dispose();
     _liveTimer?.cancel();
+    _tick.dispose();
     super.dispose();
   }
 
@@ -115,7 +131,12 @@ class _RafiqTabState extends State<RafiqTab> {
     }
   }
 
-  Future<void> _refreshWidgets() async {
+  /// تحديث عرض الرئيسية والودجات. المزامنة الكاملة للإشعارات
+  /// لا تعمل هنا إلا عند بدء التطبيق ([syncNotifications])؛
+  /// الخروج من أي ركن كان يطلق إلغاءً وإعادة جدولة مئات
+  /// التنبيهات فينافس حركة الرجوع — والتغييرات الفعلية داخل
+  /// الأركان تطلب مزامنتها الخلفية المجمّعة بنفسها.
+  Future<void> _refreshWidgets({bool syncNotifications = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final lat = prefs.getDouble('saved_lat') ??
         prefs.getDouble('prayer_lat') ??
@@ -133,11 +154,16 @@ class _RafiqTabState extends State<RafiqTab> {
       params,
     );
 
-    RafiqNotificationsService.instance.syncAllScheduledNotifications(
-      lat: lat,
-      lng: lng,
-      params: params,
-    );
+    if (syncNotifications) {
+      RafiqNotificationsService.instance.requestSyncInBackground(
+        lat: lat,
+        lng: lng,
+        params: params,
+      );
+    } else {
+      unawaited(RafiqNotificationsService.instance
+          .pushWidgetPrayers(lat, lng, params));
+    }
 
     final timelyKey = _timelyCategoryKey(pt);
     final timelyCat =
@@ -312,6 +338,41 @@ class _RafiqTabState extends State<RafiqTab> {
     return _userName.isEmpty
         ? l10n.rafiqHomeGreeting
         : l10n.rafiqHomeGreetingNamed(_userName);
+  }
+
+  /// السطر الثاني من التحية ديناميكي حسب وقت اليوم، بنفس فترات
+  /// ذكر الوقت (_getTimelyDhikrVisual): فجر/صباح/ظهر/عصر/مساء/ليل.
+  /// «صباحك عطر بذكر الله» للصباح فقط، لا تظهر مساءً أو ليلًا.
+  String _greetingSubLine() {
+    final l10n = AppLocalizations.of(context);
+    final hour = DateTime.now().hour;
+    if (hour >= 4 && hour < 7) return l10n.rafiqHomeGreetingFajr;
+    if (hour >= 7 && hour < 12) return l10n.rafiqHomeGreetingSub;
+    if (hour >= 12 && hour < 15) return l10n.rafiqHomeGreetingNoon;
+    if (hour >= 15 && hour < 18) return l10n.rafiqHomeGreetingAsr;
+    if (hour >= 18 && hour < 20) return l10n.rafiqHomeGreetingEvening;
+    return l10n.rafiqHomeGreetingNight;
+  }
+
+  /// الصلاة القادمة ووقتها ونص العدّاد الآن — يُحسب داخل
+  /// بانِي العدّاد المعزول كل ثانية دون لمس باقي الشاشة.
+  (Prayer, DateTime?, String) _nextPrayerInfo(PrayerTimes? pt) {
+    final now = DateTime.now();
+    var next = pt?.nextPrayer() ?? Prayer.none;
+    DateTime? nextTime = pt?.timeForPrayer(next);
+    if (next == Prayer.none && pt != null) {
+      // بعد العشاء: العدّاد لفجر الغد، والاسم يقرأ فجرًا عبر
+      // _prayerName(none) كما كان، بلا تمييز في شريط المواقيت.
+      nextTime = tomorrowFajr(pt, now);
+    }
+    final remaining =
+        nextTime != null ? nextTime.difference(now) : Duration.zero;
+    final h = remaining.inHours.clamp(0, 23).toString();
+    final m =
+        (remaining.inMinutes % 60).clamp(0, 59).toString().padLeft(2, '0');
+    final sec =
+        (remaining.inSeconds % 60).clamp(0, 59).toString().padLeft(2, '0');
+    return (next, nextTime, '$h:$m:$sec');
   }
 
   FoxMood _foxMood() {
@@ -1063,18 +1124,7 @@ class _RafiqTabState extends State<RafiqTab> {
         '${LocaleFormat.weekdayName(l10n, now.weekday)} ${now.day} '
         '${LocaleFormat.monthName(l10n, now.month)} ${now.year}';
     final pt = _prayerTimes;
-    final nextPrayer = pt?.nextPrayer() ?? Prayer.none;
-    DateTime? nextTime = pt?.timeForPrayer(nextPrayer);
-    if (nextPrayer == Prayer.none && pt != null) {
-      nextTime = tomorrowFajr(pt, now);
-    }
-    final remaining =
-        nextTime != null ? nextTime.difference(now) : Duration.zero;
-    final remHours = remaining.inHours.clamp(0, 23).toString();
-    final remMins =
-        (remaining.inMinutes % 60).clamp(0, 59).toString().padLeft(2, '0');
-    final remSecs =
-        (remaining.inSeconds % 60).clamp(0, 59).toString().padLeft(2, '0');
+    final (nextPrayer, nextTime, countdownText) = _nextPrayerInfo(pt);
 
     return ColoredBox(
       color: palette.backgroundFor(isDark ? Brightness.dark : Brightness.light),
@@ -1094,7 +1144,7 @@ class _RafiqTabState extends State<RafiqTab> {
               controller: _homeScroll,
               padding: const EdgeInsets.fromLTRB(14, 8, 14, 102),
               children: [
-                // رأس v15: الثعلب يمينًا بخلفية بيضاء متناسقة في الفاتح،
+                // رأس v15: الثعلب يمينًا بخلفية شفافة مندمجًا مع الخلفية،
                 // التحية كاملة في النص، والإشعارات يسارًا.
                 FadeSlideIn(
                   child: SizedBox(
@@ -1105,11 +1155,13 @@ class _RafiqTabState extends State<RafiqTab> {
                           width: ThalabTouch.min,
                           height: 52,
                           child: Center(
-                            child: FoxMascot(
-                              size: 40,
-                              whiteBackground: true,
-                              mood: _foxMood(),
-                              showBadge: false,
+                            // تنفّس الثعلب معزول الرسم عن باقي الرأس.
+                            child: RepaintBoundary(
+                              child: FoxMascot(
+                                size: 40,
+                                mood: _foxMood(),
+                                showBadge: false,
+                              ),
                             ),
                           ),
                         ),
@@ -1135,7 +1187,7 @@ class _RafiqTabState extends State<RafiqTab> {
                               FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
-                                  l10n.rafiqHomeGreetingSub,
+                                  _greetingSubLine(),
                                   maxLines: 1,
                                   style: TextStyle(
                                     fontSize: 12,
@@ -1218,8 +1270,7 @@ class _RafiqTabState extends State<RafiqTab> {
                     semanticLabel:
                         '${l10n.rafiqHomeNextPrayer(_prayerName(nextPrayer))}'
                         '${l10n.commonSemanticSeparator}'
-                        '${l10n.rafiqHomeRemainingToAdhan} '
-                        '$remHours:$remMins:$remSecs',
+                        '${l10n.rafiqHomeRemainingToAdhan} $countdownText',
                     onTap: () => _open(const PrayerTimesScreen()),
                     child: Container(
                       clipBehavior: Clip.antiAlias,
@@ -1321,46 +1372,58 @@ class _RafiqTabState extends State<RafiqTab> {
                                 ),
                               ),
                               const SizedBox(height: 11),
-                              Text(
-                                l10n.rafiqHomeNextPrayer(
-                                    _prayerName(nextPrayer)),
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 22,
-                                  height: 1.35,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  '$remHours:$remMins:$remSecs',
-                                  textDirection: TextDirection.ltr,
-                                  maxLines: 1,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 46,
-                                    height: 1.1,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 1,
-                                    fontFeatures: [
-                                      FontFeature.tabularFigures()
+                              // العدّاد وحده يُبنى كل ثانية؛ اسم
+                              // الصلاة ووقتها معه لينقلبا عند الحدّ.
+                              ValueListenableBuilder<int>(
+                                valueListenable: _tick,
+                                builder: (_, __, ___) {
+                                  final (np, nt, cd) = _nextPrayerInfo(pt);
+                                  return Column(
+                                    children: [
+                                      Text(
+                                        l10n.rafiqHomeNextPrayer(
+                                            _prayerName(np)),
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 22,
+                                          height: 1.35,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          cd,
+                                          textDirection: TextDirection.ltr,
+                                          maxLines: 1,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 46,
+                                            height: 1.1,
+                                            fontWeight: FontWeight.w900,
+                                            letterSpacing: 1,
+                                            fontFeatures: [
+                                              FontFeature.tabularFigures()
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        l10n.rafiqHomeUntilAdhan(
+                                          _prayerName(np),
+                                          _formatTime(nt),
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: Color(0xFFF2DFC8),
+                                          fontSize: 14.5,
+                                          height: 1.4,
+                                        ),
+                                      ),
                                     ],
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                l10n.rafiqHomeUntilAdhan(
-                                  _prayerName(nextPrayer),
-                                  _formatTime(nextTime),
-                                ),
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Color(0xFFF2DFC8),
-                                  fontSize: 14.5,
-                                  height: 1.4,
-                                ),
+                                  );
+                                },
                               ),
                               const SizedBox(height: 11),
                               Container(
@@ -1395,7 +1458,12 @@ class _RafiqTabState extends State<RafiqTab> {
                   ),
                 ),
                 const SizedBox(height: 11),
-                _timesRail(pt, nextPrayer),
+                ValueListenableBuilder<int>(
+                  valueListenable: _tick,
+                  builder: (_, __, ___) => RepaintBoundary(
+                    child: _timesRail(pt, _nextPrayerInfo(pt).$1),
+                  ),
+                ),
                 const SizedBox(height: 20),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -1427,7 +1495,7 @@ class _RafiqTabState extends State<RafiqTab> {
                   ],
                 ),
                 const SizedBox(height: 11),
-                _doorsGrid(),
+                RepaintBoundary(child: _doorsGrid()),
               ],
             ),
             Positioned(
@@ -1461,25 +1529,33 @@ class _RafiqTabState extends State<RafiqTab> {
                             ),
                           ],
                         ),
-                        child: Text.rich(
-                          TextSpan(
-                            text:
-                                '${_prayerName(nextPrayer)} ${l10n.rafiqHomeAfter} ',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            children: [
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: _tick,
+                          builder: (_, __, ___) {
+                            final (np, _, cd) = _nextPrayerInfo(pt);
+                            return Text.rich(
                               TextSpan(
-                                text: '$remHours:$remMins:$remSecs',
+                                text:
+                                    '${_prayerName(np)} ${l10n.rafiqHomeAfter} ',
                                 style: const TextStyle(
-                                  color: Color(0xFFFFB27A),
-                                  fontFeatures: [FontFeature.tabularFigures()],
+                                  color: Colors.white,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
                                 ),
+                                children: [
+                                  TextSpan(
+                                    text: cd,
+                                    style: const TextStyle(
+                                      color: Color(0xFFFFB27A),
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures()
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
                       ),
                     ),
@@ -1568,6 +1644,7 @@ class _AlivePulseState extends State<_AlivePulse>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c;
   bool _animationsDisabled = false;
+  bool _covered = false;
 
   @override
   void initState() {
@@ -1585,14 +1662,18 @@ class _AlivePulseState extends State<_AlivePulse>
     // تقليل الحركة: المتحكم يقف فعلًا لا يعرض ثابتًا وهو يدور
     // في الخلفية مستهلكًا نبضات بلا مشاهد.
     final disabled = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    if (disabled != _animationsDisabled) {
+    // مغطاة بشاشة ركن مدفوعة: النبض يقف تمامًا فلا ينافس
+    // انتقال الفتح/الرجوع، ويستأنف عند عودة الرئيسية للواجهة.
+    final covered = !(ModalRoute.isCurrentOf(context) ?? true);
+    if (disabled != _animationsDisabled || covered != _covered) {
       _animationsDisabled = disabled;
-      if (disabled) {
+      _covered = covered;
+      if (disabled || covered) {
         _c.stop();
       } else {
         _c.repeat(reverse: true);
       }
-    } else if (!disabled && !_c.isAnimating) {
+    } else if (!disabled && !covered && !_c.isAnimating) {
       _c.repeat(reverse: true);
     }
   }

@@ -9940,7 +9940,7 @@ abstract class AppLocalizations {
   /// No description provided for @verseToolbarShare.
   ///
   /// In ar, this message translates to:
-  /// **'مشاركة'**
+  /// **'تحرير للمشاركة'**
   String get verseToolbarShare;
 
   /// No description provided for @verseCopiedToast.
@@ -11869,6 +11869,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أذكارك المحفوظة'**
   String get adhkarCatFavoritesSubtitle;
+
+  /// No description provided for @adhkarCatSafarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار السفر'**
+  String get adhkarCatSafarTitle;
+
+  /// No description provided for @adhkarCatSafarSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الركوب والانطلاق والوصول'**
+  String get adhkarCatSafarSubtitle;
+
+  /// No description provided for @adhkarCatManzilTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار المنزل'**
+  String get adhkarCatManzilTitle;
+
+  /// No description provided for @adhkarCatManzilSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند الدخول والخروج والنزول'**
+  String get adhkarCatManzilSubtitle;
+
+  /// No description provided for @adhkarCatTaamTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الطعام'**
+  String get adhkarCatTaamTitle;
+
+  /// No description provided for @adhkarCatTaamSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل الأكل وبعده وعند الشرب'**
+  String get adhkarCatTaamSubtitle;
+
+  /// No description provided for @adhkarCatHammTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الهم والحزن'**
+  String get adhkarCatHammTitle;
+
+  /// No description provided for @adhkarCatHammSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'للكرب والضيق وثقل القلب'**
+  String get adhkarCatHammSubtitle;
+
+  /// No description provided for @adhkarCatIstighfarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستغفار والتوبة'**
+  String get adhkarCatIstighfarTitle;
+
+  /// No description provided for @adhkarCatIstighfarSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيد الاستغفار وأدعية التوبة'**
+  String get adhkarCatIstighfarSubtitle;
+
+  /// No description provided for @adhkarCatQuraniTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدعية قرآنية'**
+  String get adhkarCatQuraniTitle;
+
+  /// No description provided for @adhkarCatQuraniSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من دعاء الأنبياء في القرآن'**
+  String get adhkarCatQuraniSubtitle;
+
+  /// No description provided for @adhkarDiverseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار متنوعة'**
+  String get adhkarDiverseTitle;
+
+  /// No description provided for @adhkarDiverseNewBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد'**
+  String get adhkarDiverseNewBadge;
+
+  /// No description provided for @adhkarDiverseSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبواب من روح «حصن المسلم» بأسلوب التطبيق، وكل ذكر موثّق بمصدره'**
+  String get adhkarDiverseSubtitle;
+
+  /// No description provided for @adhkarDiverseCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{{count} ذكر} other{{count} أذكار}}'**
+  String adhkarDiverseCount(int count);
 
   /// No description provided for @adhkarOpenSemantic.
   ///
@@ -18304,6 +18400,36 @@ abstract class AppLocalizations {
   /// **'صباحك عطر بذكر الله 🌿'**
   String get rafiqHomeGreetingSub;
 
+  /// No description provided for @rafiqHomeGreetingFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'فجرك نور وبركة 🌅'**
+  String get rafiqHomeGreetingFajr;
+
+  /// No description provided for @rafiqHomeGreetingNoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'ظهرك طمأنينة ورضا ☀️'**
+  String get rafiqHomeGreetingNoon;
+
+  /// No description provided for @rafiqHomeGreetingAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'عصرك سكينة وقبول 🌤️'**
+  String get rafiqHomeGreetingAsr;
+
+  /// No description provided for @rafiqHomeGreetingEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساؤك سكينة وطمأنينة 🌆'**
+  String get rafiqHomeGreetingEvening;
+
+  /// No description provided for @rafiqHomeGreetingNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلك هدوء وراحة بال 🌙'**
+  String get rafiqHomeGreetingNight;
+
   /// No description provided for @rafiqHomeArkanak.
   ///
   /// In ar, this message translates to:
@@ -19744,6 +19870,42 @@ abstract class AppLocalizations {
   /// **'أذكارك المحفوظة قريبة من قلبك'**
   String get adhkarSceneFavorites;
 
+  /// No description provided for @adhkarSceneSafar.
+  ///
+  /// In ar, this message translates to:
+  /// **'في حفظ الله في حلك وترحالك'**
+  String get adhkarSceneSafar;
+
+  /// No description provided for @adhkarSceneManzil.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتك عامر بذكر الله'**
+  String get adhkarSceneManzil;
+
+  /// No description provided for @adhkarSceneTaam.
+  ///
+  /// In ar, this message translates to:
+  /// **'بارك الله لك فيما رزقك'**
+  String get adhkarSceneTaam;
+
+  /// No description provided for @adhkarSceneHamm.
+  ///
+  /// In ar, this message translates to:
+  /// **'فرّج الله همك وشرح صدرك'**
+  String get adhkarSceneHamm;
+
+  /// No description provided for @adhkarSceneIstighfar.
+  ///
+  /// In ar, this message translates to:
+  /// **'باب التوبة مفتوح فاستغفر'**
+  String get adhkarSceneIstighfar;
+
+  /// No description provided for @adhkarSceneQurani.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادعُ بكلام الله كما دعا أنبياؤه'**
+  String get adhkarSceneQurani;
+
   /// No description provided for @adhkarReaderSubtitle.
   ///
   /// In ar, this message translates to:
@@ -20122,6 +20284,42 @@ abstract class AppLocalizations {
   /// **'إتمام الصفحة ✓'**
   String get mushafCompletePage;
 
+  /// No description provided for @mushafCompleteWard.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام الورد ✓'**
+  String get mushafCompleteWard;
+
+  /// No description provided for @mushafGoToPageTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الانتقال لصفحة'**
+  String get mushafGoToPageTitle;
+
+  /// No description provided for @mushafGoToPageHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقم الصفحة من ١ إلى ٦٠٤'**
+  String get mushafGoToPageHint;
+
+  /// No description provided for @mushafGoToPageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الصفحة'**
+  String get mushafGoToPageLabel;
+
+  /// No description provided for @mushafGoToPageAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتقال'**
+  String get mushafGoToPageAction;
+
+  /// No description provided for @mushafGoToPageError.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رقمًا من ١ إلى ٦٠٤'**
+  String get mushafGoToPageError;
+
   /// No description provided for @mushafPageCompleted.
   ///
   /// In ar, this message translates to:
@@ -20139,6 +20337,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تحرير كارت المشاركة'**
   String get mushafShareCardEdit;
+
+  /// No description provided for @mushafShareCardBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب ـ رفيق'**
+  String get mushafShareCardBrand;
 
   /// No description provided for @mushafCardTemplate.
   ///

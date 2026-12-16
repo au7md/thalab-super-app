@@ -236,6 +236,45 @@ class _KhatmaPlan {
     return ward.isEmpty ? startPage : ward.first;
   }
 
+  /// صفحات ورد اليوم الحالي كقطعة ثابتة من تسلسل القراءة:
+  /// القطعة التي فيها أول صفحة غير منجزة، بطول [pagesPerDay]
+  /// من بداية التسلسل (آخر قطعة قد تقصر عند نهاية المصحف).
+  /// ثابتة لا تتدحرج مع كل صفحة تُنجز، فآخر صفحة فيها هي
+  /// آخر صفحة في ورد اليوم فعلًا (ورد ٢١: الصفحات ١–٢١ ثم
+  /// ٢٢–٤٢ وهكذا، مع الالتفاف بعد ٦٠٤ بحسب صفحة البداية).
+  List<int> get currentWardChunkPages {
+    if (pagesPerDay <= 0 || finished) return const [];
+    final sequence = sequencePages;
+    final firstPending =
+        sequence.indexWhere((page) => !completedPages.contains(page));
+    if (firstPending < 0) return const [];
+    final chunkStart = (firstPending ~/ pagesPerDay) * pagesPerDay;
+    final chunkEnd = (chunkStart + pagesPerDay).clamp(0, sequence.length);
+    return sequence.sublist(chunkStart, chunkEnd);
+  }
+
+  /// هل [page] هي آخر صفحة في ورد اليوم؟ آخر صفحة في القطعة
+  /// الحالية، أو الصفحة الوحيدة الباقية منها لو أُنجزت بغير
+  /// ترتيب. الصفحة المنجزة أصلًا أو خارج القطعة ليست أخيرة.
+  bool isLastWardPage(int page) {
+    final chunk = currentWardChunkPages;
+    if (!chunk.contains(page) || completedPages.contains(page)) {
+      return false;
+    }
+    if (page == chunk.last) return true;
+    return chunk.where((item) => !completedPages.contains(item)).length == 1;
+  }
+
+  /// هل إتمام [page] الآن يُكمل ورد اليوم كله؟ فقط لو هي من
+  /// القطعة الحالية وباقي صفحاتها منجزة؛ القفز لآخر صفحة
+  /// وحدها لا يدّعي إتمام ورد لم تُقرأ صفحاته.
+  bool completesWardWith(int page) {
+    final chunk = currentWardChunkPages;
+    return chunk.contains(page) &&
+        !completedPages.contains(page) &&
+        chunk.every((item) => item == page || completedPages.contains(item));
+  }
+
   _KhatmaPlan copyWith({
     String? mode,
     int? goalDays,
