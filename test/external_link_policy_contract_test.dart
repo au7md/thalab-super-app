@@ -85,9 +85,9 @@ void main() {
     expect(qr, isNot(contains('openExternalUrl')));
   });
 
-  test('NOTICE يوثّق غياب الأذان المدمج وPixabay غير الموثقة بصدق', () {
+  test('NOTICE يوثّق الأذان المدمج وPixabay غير الموثقة بصدق', () {
     final notice = File('NOTICE.md').readAsStringSync();
-    expect(notice, contains('تسجيلات الأذان: لا مدمج ولا تنزيل'));
+    expect(notice, contains('18 تسجيلات أذان مدمجة'));
     expect(notice, contains('أصوات الأجواء (Pixabay) — الحقوق غير موثّقة'));
     expect(notice, contains('تنبيه النظام القياسي'));
     final pomodoro =

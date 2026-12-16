@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/core/adhan_sounds.dart';
 
-/// عقد جرد الأصوات في NOTICE.md: لا تسجيلات أذان مدمجة ولا
-/// تنزيل — الافتراضي تنبيه النظام أو صوت مستورد — وأصوات
+/// عقد جرد الأصوات في NOTICE.md: 18 مؤذنًا مدمجًا رفعهم المالك
+/// واعتمدهم، بلا ترخيص موثّق في المستودع — وأصوات
 /// الأجواء غير الموثقة مذكورة بصدق لكل أصل.
 void main() {
   const unverified = 'المصدر غير موثّق في المستودع — يحتاج تأكيد أحمد '
@@ -14,8 +14,10 @@ void main() {
   final pomodoro =
       File('lib/features/more/focus/pomodoro_screen.dart').readAsStringSync();
 
-  test('لا أذان مدمج ولا تنزيل، والهجرة موثقة', () {
-    expect(notice, contains('لا توجد أي تسجيلات أذان مدمجة'));
+  test('18 مؤذنًا مدمجًا باعتماد المالك، والهجرة موثقة', () {
+    expect(notice, contains('18 تسجيلات أذان مدمجة'));
+    expect(notice, contains('13 لأي صلاة و5 أذان فجر'));
+    expect(notice, contains('لا ترخيص موثّق في المستودع'));
     expect(notice, contains('تنبيه النظام القياسي'));
     expect(notice, contains('يُهاجَر'));
     expect(notice, contains('لا يُمسّ'));
@@ -62,9 +64,6 @@ void main() {
     final arb = File('lib/l10n/app_ar.arb').readAsStringSync();
     expect(arb, contains('NOTICE.md'));
     expect(arb, contains('مسؤوليتك وحدك'));
-    expect(arb, contains('لا توجد تسجيلات أذان مدمجة'));
-    // لا أسماء تسجيلات مزالة في نصوص الواجهة.
-    expect(arb, isNot(contains('مشاري العفاسي')));
-    expect(arb, isNot(contains('عاقب عزيز')));
+    expect(arb, contains('18 مؤذنًا مدمجًا'));
   });
 }
