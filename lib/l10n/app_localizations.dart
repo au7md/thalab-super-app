@@ -20397,6 +20397,252 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الوضع الليلي'**
   String get adhkarNightMode;
+
+  /// No description provided for @rafiqiDayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يومك في مكان واحد'**
+  String get rafiqiDayTitle;
+
+  /// No description provided for @rafiqiDaySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك • أذكارك • تنبيهاتك'**
+  String get rafiqiDaySubtitle;
+
+  /// No description provided for @rafiqiProgressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدّم يومك'**
+  String get rafiqiProgressTitle;
+
+  /// No description provided for @rafiqiProgressDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنجزت {percent}٪ من وردك وأذكارك وسبحتك'**
+  String rafiqiProgressDone(int percent);
+
+  /// No description provided for @rafiqiWirdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد المصحف'**
+  String get rafiqiWirdTitle;
+
+  /// No description provided for @rafiqiWirdValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر صفحة وقفت عندها: {page}'**
+  String rafiqiWirdValue(int page);
+
+  /// No description provided for @rafiqiAdhkarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الوقت'**
+  String get rafiqiAdhkarTitle;
+
+  /// No description provided for @rafiqiTasbihTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبحة اليوم'**
+  String get rafiqiTasbihTitle;
+
+  /// No description provided for @rafiqiCalendarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقويمك الهجري'**
+  String get rafiqiCalendarTitle;
+
+  /// No description provided for @rafiqiRamadanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get rafiqiRamadanTitle;
+
+  /// No description provided for @rafiqiNotificationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهاتك'**
+  String get rafiqiNotificationsTitle;
+
+  /// No description provided for @rafiqiNotificationsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان والأذكار والورد في مواعيدها'**
+  String get rafiqiNotificationsSub;
+
+  /// No description provided for @rafiqiQiblaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتجاه القبلة'**
+  String get rafiqiQiblaTitle;
+
+  /// No description provided for @rafiqiQiblaSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'بوصلة حيّة من موقعك المحفوظ'**
+  String get rafiqiQiblaSub;
+
+  /// No description provided for @notifAfterPrayerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار بعد صلاة {prayer}'**
+  String notifAfterPrayerTitle(String prayer);
+
+  /// No description provided for @notifAfterPrayerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت الصلاة يا {name} — وقت أذكار ما بعد الصلاة في رفيق.'**
+  String notifAfterPrayerBody(String name);
+
+  /// No description provided for @notifDailyDhikrTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكرك اليومي يا {name}'**
+  String notifDailyDhikrTitle(String name);
+
+  /// No description provided for @notifDailyDhikrBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر واحد بهدوء يفتح يومك — افتح رفيق وردّده.'**
+  String get notifDailyDhikrBody;
+
+  /// No description provided for @notifRafiqiTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيقي اليومي يا {name}'**
+  String notifRafiqiTitle(String name);
+
+  /// No description provided for @notifRafiqiBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح هادئ: صلاتك وأذكارك ووردك بانتظارك في رفيق.'**
+  String get notifRafiqiBody;
+
+  /// No description provided for @notifRamadanSuhoorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت السحور يا {name}'**
+  String notifRamadanSuhoorTitle(String name);
+
+  /// No description provided for @notifRamadanSuhoorBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسحّر قبل الفجر، وتقبّل الله صيامك.'**
+  String get notifRamadanSuhoorBody;
+
+  /// No description provided for @notifRamadanIftarTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حان وقت الإفطار يا {name}'**
+  String notifRamadanIftarTitle(String name);
+
+  /// No description provided for @notifRamadanIftarBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذهب الظمأ وابتلّت العروق وثبت الأجر إن شاء الله.'**
+  String get notifRamadanIftarBody;
+
+  /// No description provided for @notifRamadanTaraweehTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلاة التراويح يا {name}'**
+  String notifRamadanTaraweehTitle(String name);
+
+  /// No description provided for @notifRamadanTaraweehBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيام رمضان بعد العشاء — تقبّل الله منك.'**
+  String get notifRamadanTaraweehBody;
+
+  /// No description provided for @notifTasbihGoalTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكملت هدف السبحة يا {name}'**
+  String notifTasbihGoalTitle(String name);
+
+  /// No description provided for @notifTasbihGoalBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت إلى {count} تسبيحة اليوم — تقبّل الله ذكرك.'**
+  String notifTasbihGoalBody(String count);
+
+  /// No description provided for @notifFajrRepeatTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه فجر ثانٍ — الصلاة خير من النوم'**
+  String get notifFajrRepeatTitle;
+
+  /// No description provided for @notifCatalogTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتالوج المؤذنين'**
+  String get notifCatalogTitle;
+
+  /// No description provided for @notifCatalogIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'أفضل ٢٥ مؤذنًا لأي صلاة و٥ أذان فجر في تخصيص الفجر، بلا تسجيلات مدمجة: لا نملك إذن نشر تسجيلاتهم. اختر المؤذن ثم اربطه بملف صوتي تستورده من جهازك، وسيُشغَّل هو. بلا ملف مربوط يعمل تنبيه النظام الافتراضي.'**
+  String get notifCatalogIntro;
+
+  /// No description provided for @notifCatalogGeneral.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤذنون لكل الصلوات'**
+  String get notifCatalogGeneral;
+
+  /// No description provided for @notifCatalogFajrOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذان فجر فقط'**
+  String get notifCatalogFajrOnly;
+
+  /// No description provided for @notifCatalogNoFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تسجيل مربوط بعد — يعمل تنبيه النظام'**
+  String get notifCatalogNoFile;
+
+  /// No description provided for @notifCatalogLinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'مربوط بملفك المستورد: {name}'**
+  String notifCatalogLinked(String name);
+
+  /// No description provided for @notifCatalogImportLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'استورد واربط'**
+  String get notifCatalogImportLink;
+
+  /// No description provided for @notifCatalogSelectAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر لكل الصلوات'**
+  String get notifCatalogSelectAll;
+
+  /// No description provided for @notifCatalogSelectFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر للفجر'**
+  String get notifCatalogSelectFajr;
+
+  /// No description provided for @notifCatalogSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'مختار'**
+  String get notifCatalogSelected;
+
+  /// No description provided for @notifCatalogPreviewUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تسجيل لهذا المؤذن على جهازك بعد، فلا معاينة. استورد ملفه واربطه أولًا.'**
+  String get notifCatalogPreviewUnavailable;
+
+  /// No description provided for @notifCatalogChosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخترت {name}. اربطه بملف مستورد ليُشغَّل صوته فعلًا.'**
+  String notifCatalogChosen(String name);
 }
 
 class _AppLocalizationsDelegate

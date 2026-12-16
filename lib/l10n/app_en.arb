@@ -6031,5 +6031,71 @@
   "adhkarSourceHonesty": "Every dhikr is documented with its source: a verse or a hadith with its number. Anything not yet documented is honestly marked source not yet verified.",
   "adhkarUndo": "Undo",
   "adhkarTapCardHint": "Tap anywhere on the card to count; when the count completes it moves to the next dhikr automatically.",
-  "adhkarNightMode": "Night mode"
+  "adhkarNightMode": "Night mode",
+  "rafiqiDayTitle": "Your day in one place",
+  "rafiqiDaySubtitle": "Wird • adhkar • reminders",
+  "rafiqiProgressTitle": "Your day's progress",
+  "rafiqiProgressDone": "You have completed {percent}% of your wird, adhkar and tasbih",
+  "rafiqiWirdTitle": "Quran wird",
+  "rafiqiWirdValue": "Last page you reached: {page}",
+  "rafiqiAdhkarTitle": "Adhkar for this time",
+  "rafiqiTasbihTitle": "Today's tasbih",
+  "rafiqiCalendarTitle": "Your Hijri calendar",
+  "rafiqiRamadanTitle": "Ramadan",
+  "rafiqiNotificationsTitle": "Your reminders",
+  "rafiqiNotificationsSub": "Adhan, adhkar and wird on time",
+  "rafiqiQiblaTitle": "Qibla direction",
+  "rafiqiQiblaSub": "A live compass from your saved location",
+  "@rafiqiProgressDone": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@rafiqiWirdValue": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "notifAfterPrayerTitle": "Adhkar after {prayer}",
+  "@notifAfterPrayerTitle": {"placeholders": {"prayer": {"type": "String"}}},
+  "notifAfterPrayerBody": "You prayed, {name} — time for the post-prayer adhkar in Rafiq.",
+  "@notifAfterPrayerBody": {"placeholders": {"name": {"type": "String"}}},
+  "notifDailyDhikrTitle": "Your daily dhikr, {name}",
+  "@notifDailyDhikrTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifDailyDhikrBody": "One calm dhikr to open your day — open Rafiq and say it.",
+  "notifRafiqiTitle": "Your daily companion, {name}",
+  "@notifRafiqiTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRafiqiBody": "A calm morning: your prayer, adhkar and wird await in Rafiq.",
+  "notifRamadanSuhoorTitle": "Suhoor time, {name}",
+  "@notifRamadanSuhoorTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRamadanSuhoorBody": "Eat suhoor before Fajr; may Allah accept your fast.",
+  "notifRamadanIftarTitle": "Iftar time, {name}",
+  "@notifRamadanIftarTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRamadanIftarBody": "The thirst is gone and the reward is confirmed, God willing.",
+  "notifRamadanTaraweehTitle": "Taraweeh prayer, {name}",
+  "@notifRamadanTaraweehTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRamadanTaraweehBody": "Ramadan night prayer after Isha — may Allah accept it.",
+  "notifTasbihGoalTitle": "Tasbih goal complete, {name}",
+  "@notifTasbihGoalTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifTasbihGoalBody": "You reached {count} tasbih today — may Allah accept your dhikr.",
+  "@notifTasbihGoalBody": {"placeholders": {"count": {"type": "String"}}},
+  "notifFajrRepeatTitle": "Second Fajr alert — prayer is better than sleep",
+  "notifCatalogTitle": "Muezzin catalog",
+  "notifCatalogIntro": "The best 25 muezzins for any prayer plus 5 Fajr adhans in Fajr customization, with no bundled recordings: we hold no licence to publish their recordings. Pick a muezzin, then link an audio file you import from your device and that file will play. Without a linked file, the default system alert plays.",
+  "notifCatalogGeneral": "Muezzins for all prayers",
+  "notifCatalogFajrOnly": "Fajr adhan only",
+  "notifCatalogNoFile": "No recording linked yet — system alert plays",
+  "notifCatalogLinked": "Linked to your imported file: {name}",
+  "@notifCatalogLinked": {"placeholders": {"name": {"type": "String"}}},
+  "notifCatalogImportLink": "Import & link",
+  "notifCatalogSelectAll": "Use for all prayers",
+  "notifCatalogSelectFajr": "Use for Fajr",
+  "notifCatalogSelected": "Selected",
+  "notifCatalogPreviewUnavailable": "No recording of this muezzin is on your device yet, so there is no preview. Import and link his file first.",
+  "notifCatalogChosen": "You picked {name}. Link an imported file so his voice actually plays.",
+  "@notifCatalogChosen": {"placeholders": {"name": {"type": "String"}}}
 }

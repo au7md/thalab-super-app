@@ -384,7 +384,7 @@ class _RafiqTabState extends State<RafiqTab> {
         bg: const Color(0xFFE9F0DF),
         fg: const Color(0xFF4D6B3A),
         progress: (mushafProgress + adhkarProgress) / 2,
-        onTap: () => _open(const NotificationsHubScreen()),
+        onTap: () => _open(const RafiqiScreen()),
       ),
     ];
 

@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/design/thalab_design.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
+import '../../core/rafiq_notifications_service.dart';
 import '../../core/tasbih_stats.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
@@ -199,6 +200,11 @@ class _TasbihScreenState extends State<TasbihScreen>
       }
     }
     await _persist();
+    // هدف السبحة اليومي (100): إشعار مرة واحدة عند بلوغه إن فعّله.
+    if (_today == 100) {
+      unawaited(
+          RafiqNotificationsService.instance.showTasbihGoalReached(_today));
+    }
     if (showCompletion && mounted) _completionSheet(completedPhrase);
   }
 

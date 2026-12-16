@@ -55,4 +55,7 @@ flutter:
   assets:
     - assets/images/fox_icon.png
     - assets/google_fonts/
+    # إحداثيات آيات الصفحات المصوّرة: فارغة حاليًا بصراحة حتى
+    # تتوفر بيانات موثقة؛ ضغط الصفحة يفتح قائمة آياتها بديلًا.
+    - assets/mushaf/verse_coordinates.json
     # لا تسجيلات أذان مدمجة: الافتراضي تنبيه النظام، أو صوت يستورده المستخدم.

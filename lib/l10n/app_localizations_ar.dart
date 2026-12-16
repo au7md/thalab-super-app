@@ -11834,4 +11834,159 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhkarNightMode => 'الوضع الليلي';
+
+  @override
+  String get rafiqiDayTitle => 'يومك في مكان واحد';
+
+  @override
+  String get rafiqiDaySubtitle => 'وردك • أذكارك • تنبيهاتك';
+
+  @override
+  String get rafiqiProgressTitle => 'تقدّم يومك';
+
+  @override
+  String rafiqiProgressDone(int percent) {
+    return 'أنجزت $percent٪ من وردك وأذكارك وسبحتك';
+  }
+
+  @override
+  String get rafiqiWirdTitle => 'ورد المصحف';
+
+  @override
+  String rafiqiWirdValue(int page) {
+    return 'آخر صفحة وقفت عندها: $page';
+  }
+
+  @override
+  String get rafiqiAdhkarTitle => 'أذكار الوقت';
+
+  @override
+  String get rafiqiTasbihTitle => 'سبحة اليوم';
+
+  @override
+  String get rafiqiCalendarTitle => 'تقويمك الهجري';
+
+  @override
+  String get rafiqiRamadanTitle => 'رمضان';
+
+  @override
+  String get rafiqiNotificationsTitle => 'تنبيهاتك';
+
+  @override
+  String get rafiqiNotificationsSub => 'الأذان والأذكار والورد في مواعيدها';
+
+  @override
+  String get rafiqiQiblaTitle => 'اتجاه القبلة';
+
+  @override
+  String get rafiqiQiblaSub => 'بوصلة حيّة من موقعك المحفوظ';
+
+  @override
+  String notifAfterPrayerTitle(String prayer) {
+    return 'أذكار بعد صلاة $prayer';
+  }
+
+  @override
+  String notifAfterPrayerBody(String name) {
+    return 'أتممت الصلاة يا $name — وقت أذكار ما بعد الصلاة في رفيق.';
+  }
+
+  @override
+  String notifDailyDhikrTitle(String name) {
+    return 'ذكرك اليومي يا $name';
+  }
+
+  @override
+  String get notifDailyDhikrBody =>
+      'ذكر واحد بهدوء يفتح يومك — افتح رفيق وردّده.';
+
+  @override
+  String notifRafiqiTitle(String name) {
+    return 'رفيقي اليومي يا $name';
+  }
+
+  @override
+  String get notifRafiqiBody =>
+      'صباح هادئ: صلاتك وأذكارك ووردك بانتظارك في رفيق.';
+
+  @override
+  String notifRamadanSuhoorTitle(String name) {
+    return 'وقت السحور يا $name';
+  }
+
+  @override
+  String get notifRamadanSuhoorBody => 'تسحّر قبل الفجر، وتقبّل الله صيامك.';
+
+  @override
+  String notifRamadanIftarTitle(String name) {
+    return 'حان وقت الإفطار يا $name';
+  }
+
+  @override
+  String get notifRamadanIftarBody =>
+      'ذهب الظمأ وابتلّت العروق وثبت الأجر إن شاء الله.';
+
+  @override
+  String notifRamadanTaraweehTitle(String name) {
+    return 'صلاة التراويح يا $name';
+  }
+
+  @override
+  String get notifRamadanTaraweehBody =>
+      'قيام رمضان بعد العشاء — تقبّل الله منك.';
+
+  @override
+  String notifTasbihGoalTitle(String name) {
+    return 'أكملت هدف السبحة يا $name';
+  }
+
+  @override
+  String notifTasbihGoalBody(String count) {
+    return 'وصلت إلى $count تسبيحة اليوم — تقبّل الله ذكرك.';
+  }
+
+  @override
+  String get notifFajrRepeatTitle => 'تنبيه فجر ثانٍ — الصلاة خير من النوم';
+
+  @override
+  String get notifCatalogTitle => 'كتالوج المؤذنين';
+
+  @override
+  String get notifCatalogIntro =>
+      'أفضل ٢٥ مؤذنًا لأي صلاة و٥ أذان فجر في تخصيص الفجر، بلا تسجيلات مدمجة: لا نملك إذن نشر تسجيلاتهم. اختر المؤذن ثم اربطه بملف صوتي تستورده من جهازك، وسيُشغَّل هو. بلا ملف مربوط يعمل تنبيه النظام الافتراضي.';
+
+  @override
+  String get notifCatalogGeneral => 'مؤذنون لكل الصلوات';
+
+  @override
+  String get notifCatalogFajrOnly => 'أذان فجر فقط';
+
+  @override
+  String get notifCatalogNoFile => 'لا تسجيل مربوط بعد — يعمل تنبيه النظام';
+
+  @override
+  String notifCatalogLinked(String name) {
+    return 'مربوط بملفك المستورد: $name';
+  }
+
+  @override
+  String get notifCatalogImportLink => 'استورد واربط';
+
+  @override
+  String get notifCatalogSelectAll => 'اختر لكل الصلوات';
+
+  @override
+  String get notifCatalogSelectFajr => 'اختر للفجر';
+
+  @override
+  String get notifCatalogSelected => 'مختار';
+
+  @override
+  String get notifCatalogPreviewUnavailable =>
+      'لا تسجيل لهذا المؤذن على جهازك بعد، فلا معاينة. استورد ملفه واربطه أولًا.';
+
+  @override
+  String notifCatalogChosen(String name) {
+    return 'اخترت $name. اربطه بملف مستورد ليُشغَّل صوته فعلًا.';
+  }
 }

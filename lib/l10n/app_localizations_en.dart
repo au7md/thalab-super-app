@@ -11978,4 +11978,162 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhkarNightMode => 'Night mode';
+
+  @override
+  String get rafiqiDayTitle => 'Your day in one place';
+
+  @override
+  String get rafiqiDaySubtitle => 'Wird • adhkar • reminders';
+
+  @override
+  String get rafiqiProgressTitle => 'Your day\'s progress';
+
+  @override
+  String rafiqiProgressDone(int percent) {
+    return 'You have completed $percent% of your wird, adhkar and tasbih';
+  }
+
+  @override
+  String get rafiqiWirdTitle => 'Quran wird';
+
+  @override
+  String rafiqiWirdValue(int page) {
+    return 'Last page you reached: $page';
+  }
+
+  @override
+  String get rafiqiAdhkarTitle => 'Adhkar for this time';
+
+  @override
+  String get rafiqiTasbihTitle => 'Today\'s tasbih';
+
+  @override
+  String get rafiqiCalendarTitle => 'Your Hijri calendar';
+
+  @override
+  String get rafiqiRamadanTitle => 'Ramadan';
+
+  @override
+  String get rafiqiNotificationsTitle => 'Your reminders';
+
+  @override
+  String get rafiqiNotificationsSub => 'Adhan, adhkar and wird on time';
+
+  @override
+  String get rafiqiQiblaTitle => 'Qibla direction';
+
+  @override
+  String get rafiqiQiblaSub => 'A live compass from your saved location';
+
+  @override
+  String notifAfterPrayerTitle(String prayer) {
+    return 'Adhkar after $prayer';
+  }
+
+  @override
+  String notifAfterPrayerBody(String name) {
+    return 'You prayed, $name — time for the post-prayer adhkar in Rafiq.';
+  }
+
+  @override
+  String notifDailyDhikrTitle(String name) {
+    return 'Your daily dhikr, $name';
+  }
+
+  @override
+  String get notifDailyDhikrBody =>
+      'One calm dhikr to open your day — open Rafiq and say it.';
+
+  @override
+  String notifRafiqiTitle(String name) {
+    return 'Your daily companion, $name';
+  }
+
+  @override
+  String get notifRafiqiBody =>
+      'A calm morning: your prayer, adhkar and wird await in Rafiq.';
+
+  @override
+  String notifRamadanSuhoorTitle(String name) {
+    return 'Suhoor time, $name';
+  }
+
+  @override
+  String get notifRamadanSuhoorBody =>
+      'Eat suhoor before Fajr; may Allah accept your fast.';
+
+  @override
+  String notifRamadanIftarTitle(String name) {
+    return 'Iftar time, $name';
+  }
+
+  @override
+  String get notifRamadanIftarBody =>
+      'The thirst is gone and the reward is confirmed, God willing.';
+
+  @override
+  String notifRamadanTaraweehTitle(String name) {
+    return 'Taraweeh prayer, $name';
+  }
+
+  @override
+  String get notifRamadanTaraweehBody =>
+      'Ramadan night prayer after Isha — may Allah accept it.';
+
+  @override
+  String notifTasbihGoalTitle(String name) {
+    return 'Tasbih goal complete, $name';
+  }
+
+  @override
+  String notifTasbihGoalBody(String count) {
+    return 'You reached $count tasbih today — may Allah accept your dhikr.';
+  }
+
+  @override
+  String get notifFajrRepeatTitle =>
+      'Second Fajr alert — prayer is better than sleep';
+
+  @override
+  String get notifCatalogTitle => 'Muezzin catalog';
+
+  @override
+  String get notifCatalogIntro =>
+      'The best 25 muezzins for any prayer plus 5 Fajr adhans in Fajr customization, with no bundled recordings: we hold no licence to publish their recordings. Pick a muezzin, then link an audio file you import from your device and that file will play. Without a linked file, the default system alert plays.';
+
+  @override
+  String get notifCatalogGeneral => 'Muezzins for all prayers';
+
+  @override
+  String get notifCatalogFajrOnly => 'Fajr adhan only';
+
+  @override
+  String get notifCatalogNoFile =>
+      'No recording linked yet — system alert plays';
+
+  @override
+  String notifCatalogLinked(String name) {
+    return 'Linked to your imported file: $name';
+  }
+
+  @override
+  String get notifCatalogImportLink => 'Import & link';
+
+  @override
+  String get notifCatalogSelectAll => 'Use for all prayers';
+
+  @override
+  String get notifCatalogSelectFajr => 'Use for Fajr';
+
+  @override
+  String get notifCatalogSelected => 'Selected';
+
+  @override
+  String get notifCatalogPreviewUnavailable =>
+      'No recording of this muezzin is on your device yet, so there is no preview. Import and link his file first.';
+
+  @override
+  String notifCatalogChosen(String name) {
+    return 'You picked $name. Link an imported file so his voice actually plays.';
+  }
 }

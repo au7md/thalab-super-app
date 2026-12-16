@@ -7488,5 +7488,71 @@
   "adhkarSourceHonesty": "كل ذكر موثّق بمصدره: آية أو حديث برقمه. وما لم يُوثّق بعد يُعلَّم بصراحة «لم يُوثق مصدره بعد».",
   "adhkarUndo": "تراجع",
   "adhkarTapCardHint": "الضغط في أي مكان من البطاقة يعدّ، وعند اكتمال العدد ينتقل للذكر التالي تلقائيًا.",
-  "adhkarNightMode": "الوضع الليلي"
+  "adhkarNightMode": "الوضع الليلي",
+  "rafiqiDayTitle": "يومك في مكان واحد",
+  "rafiqiDaySubtitle": "وردك • أذكارك • تنبيهاتك",
+  "rafiqiProgressTitle": "تقدّم يومك",
+  "rafiqiProgressDone": "أنجزت {percent}٪ من وردك وأذكارك وسبحتك",
+  "rafiqiWirdTitle": "ورد المصحف",
+  "rafiqiWirdValue": "آخر صفحة وقفت عندها: {page}",
+  "rafiqiAdhkarTitle": "أذكار الوقت",
+  "rafiqiTasbihTitle": "سبحة اليوم",
+  "rafiqiCalendarTitle": "تقويمك الهجري",
+  "rafiqiRamadanTitle": "رمضان",
+  "rafiqiNotificationsTitle": "تنبيهاتك",
+  "rafiqiNotificationsSub": "الأذان والأذكار والورد في مواعيدها",
+  "rafiqiQiblaTitle": "اتجاه القبلة",
+  "rafiqiQiblaSub": "بوصلة حيّة من موقعك المحفوظ",
+  "@rafiqiProgressDone": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "@rafiqiWirdValue": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "notifAfterPrayerTitle": "أذكار بعد صلاة {prayer}",
+  "@notifAfterPrayerTitle": {"placeholders": {"prayer": {"type": "String"}}},
+  "notifAfterPrayerBody": "أتممت الصلاة يا {name} — وقت أذكار ما بعد الصلاة في رفيق.",
+  "@notifAfterPrayerBody": {"placeholders": {"name": {"type": "String"}}},
+  "notifDailyDhikrTitle": "ذكرك اليومي يا {name}",
+  "@notifDailyDhikrTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifDailyDhikrBody": "ذكر واحد بهدوء يفتح يومك — افتح رفيق وردّده.",
+  "notifRafiqiTitle": "رفيقي اليومي يا {name}",
+  "@notifRafiqiTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRafiqiBody": "صباح هادئ: صلاتك وأذكارك ووردك بانتظارك في رفيق.",
+  "notifRamadanSuhoorTitle": "وقت السحور يا {name}",
+  "@notifRamadanSuhoorTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRamadanSuhoorBody": "تسحّر قبل الفجر، وتقبّل الله صيامك.",
+  "notifRamadanIftarTitle": "حان وقت الإفطار يا {name}",
+  "@notifRamadanIftarTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRamadanIftarBody": "ذهب الظمأ وابتلّت العروق وثبت الأجر إن شاء الله.",
+  "notifRamadanTaraweehTitle": "صلاة التراويح يا {name}",
+  "@notifRamadanTaraweehTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifRamadanTaraweehBody": "قيام رمضان بعد العشاء — تقبّل الله منك.",
+  "notifTasbihGoalTitle": "أكملت هدف السبحة يا {name}",
+  "@notifTasbihGoalTitle": {"placeholders": {"name": {"type": "String"}}},
+  "notifTasbihGoalBody": "وصلت إلى {count} تسبيحة اليوم — تقبّل الله ذكرك.",
+  "@notifTasbihGoalBody": {"placeholders": {"count": {"type": "String"}}},
+  "notifFajrRepeatTitle": "تنبيه فجر ثانٍ — الصلاة خير من النوم",
+  "notifCatalogTitle": "كتالوج المؤذنين",
+  "notifCatalogIntro": "أفضل ٢٥ مؤذنًا لأي صلاة و٥ أذان فجر في تخصيص الفجر، بلا تسجيلات مدمجة: لا نملك إذن نشر تسجيلاتهم. اختر المؤذن ثم اربطه بملف صوتي تستورده من جهازك، وسيُشغَّل هو. بلا ملف مربوط يعمل تنبيه النظام الافتراضي.",
+  "notifCatalogGeneral": "مؤذنون لكل الصلوات",
+  "notifCatalogFajrOnly": "أذان فجر فقط",
+  "notifCatalogNoFile": "لا تسجيل مربوط بعد — يعمل تنبيه النظام",
+  "notifCatalogLinked": "مربوط بملفك المستورد: {name}",
+  "@notifCatalogLinked": {"placeholders": {"name": {"type": "String"}}},
+  "notifCatalogImportLink": "استورد واربط",
+  "notifCatalogSelectAll": "اختر لكل الصلوات",
+  "notifCatalogSelectFajr": "اختر للفجر",
+  "notifCatalogSelected": "مختار",
+  "notifCatalogPreviewUnavailable": "لا تسجيل لهذا المؤذن على جهازك بعد، فلا معاينة. استورد ملفه واربطه أولًا.",
+  "notifCatalogChosen": "اخترت {name}. اربطه بملف مستورد ليُشغَّل صوته فعلًا.",
+  "@notifCatalogChosen": {"placeholders": {"name": {"type": "String"}}}
 }
