@@ -193,6 +193,10 @@ extension ThalabHubBackup on ThalabHubService {
         }
       }
       await init(force: true);
+      // المستعاد يغيّر الموقع/الطريقة/المؤذن/الهدوء: أعد تحميل إعدادات
+      // الصلاة في الذاكرة وأعد جدولة التنبيهات فورًا بلا انتظار إعادة تشغيل.
+      await PrayerSettings.load();
+      await RafiqNotificationsService.instance.resyncFromSavedLocation();
       return BackupImportResult.success;
     } catch (_) {
       return BackupImportResult.invalidFile;

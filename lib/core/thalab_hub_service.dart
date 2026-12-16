@@ -9,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
+import 'prayer_settings.dart';
+import 'rafiq_notifications_service.dart';
 import 'tool_organization.dart';
 import 'study_habits_logic.dart';
 import 'user_gender.dart';

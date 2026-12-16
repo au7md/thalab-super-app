@@ -230,10 +230,11 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
   /// بانر متغيّر حسب الوقت: صباح بعد الفجر، ظهر، مساء، ثم النوم.
   AdhkarCategory _bannerCategory(AppLocalizations l10n) {
     final h = DateTime.now().hour;
-    final key = (h >= 4 && h < 12)
-        ? 'sabah'
-        : (h >= 12 && h < 15)
-            ? 'salah'
+    // نفس منطق رئيسية رفيق حتى لا يختلف «ذكر وقتك» بين الشاشتين.
+    final key = (h >= 4 && h < 7)
+        ? 'istiqaz'
+        : (h >= 7 && h < 15)
+            ? 'sabah'
             : (h >= 15 && h < 20)
                 ? 'masaa'
                 : 'nawm';
@@ -402,7 +403,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         child: Icon(
                           Directionality.of(context) == TextDirection.rtl
                               ? Icons.chevron_right_rounded
-                              : Icons.chevron_left_rounded,
+                              : thalabForwardChevron(context),
                           size: 19,
                           color: const Color(0xFFB84A12),
                         ),
@@ -769,7 +770,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 ],
               ),
             ),
-            Icon(Icons.chevron_left_rounded,
+            Icon(thalabForwardChevron(context),
                 size: 20,
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
           ],

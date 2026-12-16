@@ -115,8 +115,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           prefs.getString('prayer_muezzin_$key') ?? AdhanSounds.defaultId;
       _notifBefore[key] = prefs.getInt('prayer_notif_${key}_before') ??
           (key == 'fajr' ? 15 : 10);
-      _notifAfter[key] =
-          prefs.getInt('prayer_notif_${key}_after') ?? (key == 'fajr' ? 20 : 15);
+      _notifAfter[key] = prefs.getInt('prayer_notif_${key}_after') ??
+          (key == 'fajr' ? 20 : 15);
       _notifOn[key] = prefs.getBool('prayer_notif_${key}_adhan') ?? true;
     }
 
@@ -612,7 +612,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 color: Color(0xFFB83A18),
               ),
             ),
-            const Icon(Icons.chevron_left_rounded, color: Color(0xFFB83A18)),
+            Icon(thalabForwardChevron(context), color: Color(0xFFB83A18)),
           ],
         ),
       ),
@@ -1159,7 +1159,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               ListTile(
                 leading: const Icon(Icons.auto_awesome_rounded),
                 title: Text(l10n.notifAdhkarSection),
-                trailing: const Icon(Icons.chevron_left_rounded),
+                trailing: Icon(thalabForwardChevron(context)),
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.push(
@@ -1187,7 +1187,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 leading: const Icon(Icons.explore_rounded),
                 title: Text(l10n.prayerQiblaFromHere),
                 subtitle: Text('${bearing.round()}°'),
-                trailing: const Icon(Icons.chevron_left_rounded),
+                trailing: Icon(thalabForwardChevron(context)),
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.push(
@@ -1388,6 +1388,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           final prefs = await SharedPreferences.getInstance();
                           _hijriOffset = (_hijriOffset - 1).clamp(-2, 2);
                           await prefs.setInt('hijri_day_offset', _hijriOffset);
+                          await RafiqNotificationsService.instance
+                              .resyncFromSavedLocation();
                           setSheet(() {});
                           if (mounted) setState(() {});
                         },
@@ -1406,6 +1408,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           final prefs = await SharedPreferences.getInstance();
                           _hijriOffset = (_hijriOffset + 1).clamp(-2, 2);
                           await prefs.setInt('hijri_day_offset', _hijriOffset);
+                          await RafiqNotificationsService.instance
+                              .resyncFromSavedLocation();
                           setSheet(() {});
                           if (mounted) setState(() {});
                         },

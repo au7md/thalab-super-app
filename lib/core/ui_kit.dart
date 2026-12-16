@@ -14,6 +14,18 @@ import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
 import 'theme.dart';
 
+/// سهم «للأمام» حسب اتجاه الواجهة: يسار في العربية، يمين في الإنجليزية.
+IconData thalabForwardChevron(BuildContext context) =>
+    Directionality.of(context) == TextDirection.rtl
+        ? Icons.chevron_left_rounded
+        : Icons.chevron_right_rounded;
+
+/// سهم «للخلف/السابق» حسب اتجاه الواجهة.
+IconData thalabBackChevron(BuildContext context) =>
+    Directionality.of(context) == TextDirection.rtl
+        ? Icons.chevron_right_rounded
+        : Icons.chevron_left_rounded;
+
 /// لون النص الفرعي المتوافق مع الوضعين.
 Color thalabMuted(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
@@ -339,51 +351,50 @@ class FoxEmptyState extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final content = Padding(
-          padding:
-              const EdgeInsets.symmetric(horizontal: ThalabSpacing.hero),
+          padding: const EdgeInsets.symmetric(horizontal: ThalabSpacing.hero),
           child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FadeSlideIn(
-              child: Container(
-                padding: const EdgeInsets.all(ThalabSpacing.xl),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFFE3CC), Color(0xFFFFF7ED)],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FadeSlideIn(
+                child: Container(
+                  padding: const EdgeInsets.all(ThalabSpacing.xl),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFFFE3CC), Color(0xFFFFF7ED)],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                    ),
+                    border: Border.all(color: const Color(0xFFF0E4D8)),
                   ),
-                  border: Border.all(color: const Color(0xFFF0E4D8)),
-                ),
-                child: FoxMascot(size: 96, mood: mood),
-              ),
-            ),
-            const SizedBox(height: ThalabSpacing.huge),
-            FadeSlideIn(
-              delay: ThalabMotion.stagger,
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: ThalabType.title,
-                  fontWeight: ThalabType.bold,
+                  child: FoxMascot(size: 96, mood: mood),
                 ),
               ),
-            ),
-            const SizedBox(height: ThalabSpacing.sm),
-            FadeSlideIn(
-              delay: ThalabMotion.stagger * 2,
-              child: Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: ThalabType.body,
-                  height: 1.6,
-                  color: thalabMuted(context),
+              const SizedBox(height: ThalabSpacing.huge),
+              FadeSlideIn(
+                delay: ThalabMotion.stagger,
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: ThalabType.title,
+                    fontWeight: ThalabType.bold,
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(height: ThalabSpacing.sm),
+              FadeSlideIn(
+                delay: ThalabMotion.stagger * 2,
+                child: Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: ThalabType.body,
+                    height: 1.6,
+                    color: thalabMuted(context),
+                  ),
+                ),
+              ),
               if (action != null) ...[
                 const SizedBox(height: ThalabSpacing.xxxl),
                 FadeSlideIn(delay: ThalabMotion.stagger * 3, child: action!),

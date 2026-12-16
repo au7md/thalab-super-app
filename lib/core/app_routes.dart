@@ -15,7 +15,6 @@ import '../features/rafiq/hijri_events_screen.dart';
 import '../features/rafiq/notifications_hub_screen.dart';
 import '../features/rafiq/qibla_screen.dart';
 import '../features/rafiq/quran_screen.dart';
-import '../features/rafiq/rafiqi_screen.dart';
 import '../features/rafiq/ramadan_mode_screen.dart';
 import '../features/rafiq/tasbih_screen.dart';
 
@@ -27,7 +26,6 @@ import '../features/rafiq/tasbih_screen.dart';
 enum AppRoute {
   profile,
   notificationsHub,
-  rafiqi,
   qibla,
   quran,
   adhkar,
@@ -53,8 +51,6 @@ class AppRoutes {
         return const UserProfileScreen();
       case AppRoute.notificationsHub:
         return const NotificationsHubScreen();
-      case AppRoute.rafiqi:
-        return const RafiqiScreen();
       case AppRoute.qibla:
         return const QiblaScreen();
       case AppRoute.quran:
@@ -90,4 +86,12 @@ class AppRoutes {
   /// التنقّل القياسي: بديل `Navigator.push(context, MaterialPageRoute(...))`.
   static Future<T?> push<T>(BuildContext context, AppRoute r) =>
       Navigator.push<T>(context, route<T>(r));
+
+  /// مركز الإشعارات على تبويب محدد (0 صلوات، 1 أذكار، 2 هدوء).
+  static Future<void> pushNotifications(BuildContext context, {int tab = 0}) =>
+      Navigator.push<void>(
+        context,
+        MaterialPageRoute<void>(
+            builder: (_) => NotificationsHubScreen(initialTab: tab)),
+      );
 }

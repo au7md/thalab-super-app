@@ -16,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme.dart';
 import '../../core/location_places.dart';
 import '../../core/qibla_math.dart';
+import '../../core/rafiq_notifications_service.dart';
 import 'prayer_times_ui.dart';
 import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
@@ -227,6 +228,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
       );
       await prefs.setString('saved_loc_mode', savedLocModeGps);
       await prefs.setDouble('qibla_gps_accuracy_m', pos.accuracy);
+      await RafiqNotificationsService.instance.resyncFromSavedLocation();
 
       if (mounted) {
         setState(() {
@@ -374,6 +376,8 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                               savedLocModeOffline,
                             );
                             await prefs.remove('qibla_gps_accuracy_m');
+                            await RafiqNotificationsService.instance
+                                .resyncFromSavedLocation();
                             if (mounted) {
                               setState(() {
                                 _permissionDenied = false;
@@ -1366,7 +1370,7 @@ class _QiblaActionRow extends StatelessWidget {
               _AccuracyBadge(text: badge!),
               const SizedBox(width: 4),
             ],
-            const Icon(Icons.chevron_left_rounded),
+            Icon(thalabForwardChevron(context)),
           ],
         ),
         onTap: onTap,

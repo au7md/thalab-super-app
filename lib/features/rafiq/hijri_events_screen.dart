@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../../core/haptics.dart';
 
 import 'package:hijri/hijri_calendar.dart';
+import 'package:quran/quran.dart' as quran;
 
 import '../../core/prayer_calc.dart';
 
@@ -487,10 +488,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       color: Color(0xFFB83A18)),
                   title: Text(l10n.calendarEventNotifications),
                   subtitle: Text(l10n.calendarEventNotificationsSub),
-                  trailing: const Icon(Icons.chevron_left_rounded),
+                  trailing: Icon(thalabForwardChevron(context)),
                   onTap: () {
                     Navigator.pop(ctx);
-                    AppRoutes.push(context, AppRoute.notificationsHub);
+                    AppRoutes.pushNotifications(context, tab: 2);
                   },
                 ),
                 const SizedBox(height: 8),
@@ -522,13 +523,13 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               IconButton(
-                  icon: const Icon(Icons.chevron_right_rounded),
+                  icon: Icon(thalabBackChevron(context)),
                   onPressed: () => setSheet(() => year--)),
               Text(l10n.hijriMonthYear('', year).trim(),
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w900)),
               IconButton(
-                  icon: const Icon(Icons.chevron_left_rounded),
+                  icon: Icon(thalabForwardChevron(context)),
                   onPressed: () => setSheet(() => year++)),
             ]),
             GridView.count(
@@ -702,13 +703,14 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                       color: Color(0xFFB83A18)),
                   title: Text(l10n.calendarKahf),
                   subtitle: Text(l10n.calendarKahfSub),
-                  trailing: const Icon(Icons.chevron_left_rounded),
+                  trailing: Icon(thalabForwardChevron(context)),
                   onTap: () {
                     Navigator.pop(ctx);
                     Navigator.push(
                         context,
                         MaterialPageRoute<void>(
-                            builder: (_) => const QuranScreen()));
+                            builder: (_) => QuranScreen(
+                                initialPage: quran.getSurahPages(18).first)));
                   },
                 ),
               ListTile(
@@ -717,7 +719,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     color: Color(0xFFB83A18)),
                 title: Text(l10n.adhkarCatMasaaTitle),
                 subtitle: Text(l10n.calendarEveningAdhkarSub),
-                trailing: const Icon(Icons.chevron_left_rounded),
+                trailing: Icon(thalabForwardChevron(context)),
                 onTap: () {
                   Navigator.pop(ctx);
                   Navigator.push(
@@ -795,10 +797,10 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                     color: Color(0xFFB83A18)),
                 title: Text(l10n.calendarEventNotifications),
                 subtitle: Text(l10n.calendarEventNotificationsSub),
-                trailing: const Icon(Icons.chevron_left_rounded),
+                trailing: Icon(thalabForwardChevron(context)),
                 onTap: () {
                   Navigator.pop(ctx);
-                  AppRoutes.push(context, AppRoute.notificationsHub);
+                  AppRoutes.pushNotifications(context, tab: 2);
                 },
               ),
               ListTile(
@@ -806,7 +808,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 leading: const Icon(Icons.calendar_month_rounded,
                     color: Color(0xFFB83A18)),
                 title: Text(l10n.calendarShowInCalendar),
-                trailing: const Icon(Icons.chevron_left_rounded),
+                trailing: Icon(thalabForwardChevron(context)),
                 onTap: () {
                   setState(() {
                     _viewHijriYear = occ.hijriYear;
@@ -1277,11 +1279,14 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
       _viewHijriYear,
       _viewHijriMonth,
     );
-    final firstDayGregorian = HijriCalendar().hijriToGregorian(
-      _viewHijriYear,
-      _viewHijriMonth,
-      1,
-    );
+    // أول يوم معروض بعد إزاحة الرؤية، حتى تصطف الأعمدة مع أيام الأسبوع.
+    final firstDayGregorian = HijriCalendar()
+        .hijriToGregorian(
+          _viewHijriYear,
+          _viewHijriMonth,
+          1,
+        )
+        .subtract(Duration(days: _hijriOffset));
     final int startOffset = (firstDayGregorian.weekday - _weekStart + 7) % 7;
     final selectedDaySafe = (_selectedHijriDay ?? 1).clamp(1, daysInMonth);
     final selectedGregorian = HijriCalendar()
@@ -1411,7 +1416,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            arrowButton(Icons.chevron_right_rounded, l10n.hijriPrevMonth, () {
+            arrowButton(thalabBackChevron(context), l10n.hijriPrevMonth, () {
               setState(() {
                 if (_viewHijriMonth == 1) {
                   _viewHijriMonth = 12;
@@ -1449,7 +1454,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                 ]),
               ),
             ),
-            arrowButton(Icons.chevron_left_rounded, l10n.hijriNextMonth, () {
+            arrowButton(thalabForwardChevron(context), l10n.hijriNextMonth, () {
               setState(() {
                 if (_viewHijriMonth == 12) {
                   _viewHijriMonth = 1;

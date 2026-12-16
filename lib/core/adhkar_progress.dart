@@ -60,7 +60,10 @@ abstract final class AdhkarProgress {
     final sameDay = prefs.getString('adhkar_progress_date') == today;
     final previous =
         sameDay ? (prefs.getInt('adhkar_completed_today') ?? 0) : 0;
-    final unified = total > previous ? total : previous;
+    // إعادة تعيين صريحة لقسم (doneCount=0) تُنقص الموحّد لمجموع
+    // الأقسام الفعلي؛ غيرها لا يُنقص ما سجّلته الشاشة القديمة.
+    final unified =
+        doneCount == 0 ? total : (total > previous ? total : previous);
     await prefs.setString('adhkar_progress_date', today);
     await prefs.setInt('adhkar_completed_today', unified);
     return unified;

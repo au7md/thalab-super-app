@@ -53,7 +53,13 @@ String _verseDigits(BuildContext context, int verse) =>
         : '$verse';
 
 class QuranScreen extends StatefulWidget {
-  const QuranScreen({super.key});
+  const QuranScreen({super.key, this.initialPage, this.openKhatma = false});
+
+  /// صفحة تُفتح مباشرة في القارئ (ورد رفيقي/الكهف/محطة الضحى مثلًا).
+  final int? initialPage;
+
+  /// فتح شاشة الختمة مباشرة فوق رئيسية المصحف.
+  final bool openKhatma;
 
   @override
   State<QuranScreen> createState() => _QuranScreenState();
@@ -74,6 +80,7 @@ class _QuranScreenState extends State<QuranScreen>
 
   /// المصحف محمّل بالكامل على الجهاز فعلاً (تم التحقق من الملفات لا من العلم فقط)
   bool _offlineReady = false;
+  bool _didAutoOpen = false;
 
   @override
   void initState() {
@@ -127,6 +134,14 @@ class _QuranScreenState extends State<QuranScreen>
       if (_recentIndex >= _recent.length) _recentIndex = 0;
     });
     await _checkOfflineReady();
+    if (!_didAutoOpen && mounted) {
+      _didAutoOpen = true;
+      if (widget.openKhatma) {
+        await _openKhatma();
+      } else if (widget.initialPage != null) {
+        await _openPage(widget.initialPage!);
+      }
+    }
   }
 
   /// يتحقق من وجود صفحات المصحف الـ604 على الجهاز، ويصحّح العلم لو ناقص.
@@ -574,7 +589,7 @@ class _QuranScreenState extends State<QuranScreen>
                 ),
               ),
               Icon(
-                Icons.chevron_left_rounded,
+                thalabForwardChevron(context),
                 size: 20,
                 color: _mushafMuted(context),
               ),

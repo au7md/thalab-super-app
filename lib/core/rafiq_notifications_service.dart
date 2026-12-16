@@ -9,6 +9,7 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'adhan_sounds.dart';
+import 'muezzin_catalog.dart';
 import 'locale_controller.dart';
 import 'expenses.dart';
 import 'medications.dart';
@@ -328,11 +329,6 @@ class RafiqNotificationsService {
     return prefs.getString('notif_last_error') ?? '';
   }
 
-  Future<void> clearLastError() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('notif_last_error');
-  }
-
   /// عدد الأيام التي تُجدوَل مسبقاً لمواقيت الصلاة.
   static const int _daysAhead = 14;
 
@@ -347,6 +343,37 @@ class RafiqNotificationsService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+
+  /// وجهة ضغطة الإشعار: تُسجّلها الواجهة الرئيسية، وما يصل قبل
+  /// جاهزيتها (إقلاع بارد) يُحفظ في [pendingPayload] لتستهلكه.
+  static void Function(String payload)? onNotificationTap;
+  static String? pendingPayload;
+
+  static void _handleTap(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+    final handler = onNotificationTap;
+    if (handler != null) {
+      handler(payload);
+    } else {
+      pendingPayload = payload;
+    }
+  }
+
+  /// وجهة كل إشعار من نطاق معرّفه الثابت في الجدولة.
+  static String payloadForId(int id) => switch (id) {
+        501 => 'adhkar:sabah',
+        502 => 'adhkar:masaa',
+        503 => 'adhkar:nawm',
+        504 => 'mushaf',
+        505 => 'rafiqi',
+        506 => 'rafiqi',
+        507 => 'tasbih',
+        >= 700 && < 800 => 'calendar',
+        >= 800 && < 900 => 'ramadan',
+        >= 900 && < 1000 => 'adhkar:salah',
+        >= 100 && < 500 => 'prayer',
+        _ => 'rafiqi',
+      };
 
   /// طابور لمنع تداخل عمليات المزامنة (cancelAll + schedule) المتزامنة.
   Future<void> _queue = Future<void>.value();
@@ -376,7 +403,15 @@ class RafiqNotificationsService {
           requestSoundPermission: true,
         ),
       );
-      await _plugin.initialize(initSettings);
+      await _plugin.initialize(
+        initSettings,
+        onDidReceiveNotificationResponse: (response) =>
+            _handleTap(response.payload),
+      );
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        _handleTap(launch!.notificationResponse?.payload);
+      }
 
       // إذن الإشعارات فقط (أندرويد 13+). إذن الأذان الدقيق يُطلب من الواجهة
       // عند الحاجة، وليس عند كل تشغيل للتطبيق.
@@ -569,6 +604,7 @@ class RafiqNotificationsService {
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: repeat,
+        payload: payloadForId(id),
       );
     } catch (e) {
       await _logError('schedule id=$id', e);
@@ -580,29 +616,6 @@ class RafiqNotificationsService {
   // ---------------------------------------------------------------------------
   // الاختبارات
   // ---------------------------------------------------------------------------
-
-  Future<void> sendTestNotification() async {
-    await init();
-    final userName = await _getUserName();
-    await _ensureChannel(
-      id: 'rafiq_prayers_$_cv',
-      name: _l10n.notifChannelRafiqName,
-      description: _l10n.notifChannelRafiqDesc,
-    );
-    await _plugin.show(
-      999,
-      _l10n.notifTestTitle,
-      _l10n.notifTestBody(userName),
-      NotificationDetails(
-        android: AndroidNotificationDetails(
-          'rafiq_prayers_$_cv',
-          _l10n.notifChannelRafiqName,
-          importance: Importance.max,
-          priority: Priority.high,
-        ),
-      ),
-    );
-  }
 
   Future<void> sendTestScheduledAdhan(
       {int delaySeconds = 5, String? muezzinId}) async {
@@ -626,20 +639,6 @@ class RafiqNotificationsService {
     } catch (e) {
       await _logError('scheduleTest', e);
     }
-  }
-
-  /// اختبار جدولة المكتبة (flutter_local_notifications) بشكل منفصل لعزل المشكلة.
-  Future<void> sendTestPluginScheduled({int delaySeconds = 10}) async {
-    await init();
-    final userName = await _getUserName();
-    await _schedule(
-      id: 997,
-      title: _l10n.notifTestPluginTitle,
-      body: _l10n.notifTestPluginBody(userName),
-      when: _toTz(DateTime.now().add(Duration(seconds: delaySeconds))),
-      channelId: 'rafiq_prayers_$_cv',
-      channelName: _l10n.notifChannelRafiqName,
-    );
   }
 
   // ---------------------------------------------------------------------------
@@ -757,12 +756,13 @@ class RafiqNotificationsService {
     // إعدادات رفيق الجديدة (كانت تُحفظ ولا تُستهلك):
     final fajrSpecial = prefs.getBool('notif_fajr_special') ?? false;
     final afterPrayer = prefs.getBool('notif_after_prayer') ?? true;
-    final afterPrayerMins = prefs.getInt('notif_after_prayer_mins') ?? 5;
+    final afterPrayerMins =
+        (prefs.getInt('notif_after_prayer_mins') ?? 5).clamp(0, 120);
     final ramadanNotif = prefs.getBool('notif_ramadan') ?? true;
-    final hijriOffsetAll = prefs.getInt('hijri_day_offset') ?? 0;
+    final hijriOffsetAll = (prefs.getInt('hijri_day_offset') ?? 0).clamp(-2, 2);
     final quietEnabled = prefs.getBool('notif_quiet_hours') ?? false;
-    final quietH = prefs.getInt('notif_quiet_hour') ?? 23;
-    final quietM = prefs.getInt('notif_quiet_min') ?? 0;
+    final quietH = (prefs.getInt('notif_quiet_hour') ?? 23).clamp(0, 23);
+    final quietM = (prefs.getInt('notif_quiet_min') ?? 0).clamp(0, 59);
     final todayPt = PrayerTimes(coords, DateComponents.from(today), params);
     final fajrMinutes = todayPt.fajr.hour * 60 + todayPt.fajr.minute;
     bool inQuiet(DateTime t) => isInQuietHours(
@@ -800,15 +800,23 @@ class RafiqNotificationsService {
         final adhanEnabled = prefs.getBool('prayer_notif_${key}_adhan') ?? true;
         // نفس القيم الافتراضية المعروضة في شاشة الإشعارات (الفجر 15/20، والباقي 10/15)
         // حتى لا يظهر في الواجهة تنبيه لا يُجدول فعلياً.
-        final beforeMins = prefs.getInt('prayer_notif_${key}_before') ??
-            (key == 'fajr' ? 15 : 10);
-        final afterMins = prefs.getInt('prayer_notif_${key}_after') ??
-            (key == 'fajr' ? 20 : 15);
+        // قيم مستعادة/مستوردة قد تكون خارج النطاق: تُحصر قبل الجدولة.
+        final beforeMins = (prefs.getInt('prayer_notif_${key}_before') ??
+                (key == 'fajr' ? 15 : 10))
+            .clamp(0, 120);
+        final afterMins = (prefs.getInt('prayer_notif_${key}_after') ??
+                (key == 'fajr' ? 20 : 15))
+            .clamp(0, 120);
 
         // الافتراضي هو تنبيه النظام القياسي.
         const defaultMuezzin = AdhanSounds.defaultId;
-        final muezzinId =
+        var muezzinId =
             prefs.getString('prayer_muezzin_$key') ?? defaultMuezzin;
+        // مؤذن فجر فقط لا يُجدوَل لغير الفجر مهما كان مصدر الاختيار
+        // (استعادة نسخة قديمة مثلًا).
+        if (!MuezzinCatalog.allowedFor(muezzinId, key)) {
+          muezzinId = defaultMuezzin;
+        }
         // لو الصوت المختار مش متاح على الجهاز، الأذان بيتشغّل بتنبيه
         // النظام الافتراضي — والاسم في نص الإشعار بيتبع اللي هيتشغّل فعلاً.
         final playId = await AdhanSounds.resolvedId(muezzinId);
@@ -893,7 +901,10 @@ class RafiqNotificationsService {
 
         // أذكار بعد الصلاة: بعد كل صلاة بالدقائق المضبوطة.
         final adhkarAt = adhanAt.add(Duration(minutes: afterPrayerMins));
-        if (afterPrayer && dayOffset < _daysAhead && !inQuiet(adhkarAt)) {
+        if (adhanEnabled &&
+            afterPrayer &&
+            dayOffset < _daysAhead &&
+            !inQuiet(adhkarAt)) {
           await _schedule(
             id: afterPrayerId++,
             title: _l10n.notifAfterPrayerTitle(name),
@@ -1180,7 +1191,8 @@ class RafiqNotificationsService {
     final now = DateTime.now();
     final todayKey = '${now.year}-${now.month}-${now.day}';
     if (!shouldNotifyTasbihGoal(
-      enabled: prefs.getBool('notif_tasbih_goal') ?? true,
+      enabled: (prefs.getBool('notif_master_enabled') ?? true) &&
+          (prefs.getBool('notif_tasbih_goal') ?? true),
       todayCount: todayCount,
       notifiedDayKey: prefs.getString('notif_tasbih_goal_day'),
       todayKey: todayKey,
@@ -1206,15 +1218,12 @@ class RafiqNotificationsService {
           priority: Priority.high,
         ),
       ),
+      payload: 'tasbih',
     );
   }
 
   Future<int> pendingCount() async {
     final list = await _plugin.pendingNotificationRequests();
     return list.length;
-  }
-
-  Future<void> cancelAll() async {
-    await _plugin.cancelAll();
   }
 }

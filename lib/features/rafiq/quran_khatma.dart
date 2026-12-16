@@ -418,10 +418,14 @@ class _KhatmaSetupScreen extends StatefulWidget {
   final _KhatmaPlan? existingPlan;
   final _OpenMushafPage onOpenPage;
 
+  /// من شاشة التفاصيل: ارجع لها بدل دفع تفاصيل ثانية فوقها.
+  final bool popOnCreate;
+
   const _KhatmaSetupScreen({
     required this.initialStartPage,
     required this.onOpenPage,
     this.existingPlan,
+    this.popOnCreate = false,
   });
 
   @override
@@ -434,7 +438,7 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
   int _startJuz = 1;
   int _days = 30;
   bool _reminder = true;
-  TimeOfDay _reminderTime = const TimeOfDay(hour: 5, minute: 30);
+  TimeOfDay _reminderTime = const TimeOfDay(hour: 20, minute: 0);
   bool _hasCurrentPlan = false;
 
   static const _dayOptions = [7, 15, 30, 60];
@@ -474,9 +478,10 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
     setState(() {
       _hasCurrentPlan = plans.any((plan) => !plan.finished);
       _reminder = prefs.getBool('notif_quran_wird') ?? true;
+      // نفس افتراضي مركز الإشعارات والخدمة: ٨:٠٠ مساءً.
       _reminderTime = TimeOfDay(
-        hour: (prefs.getInt('notif_wird_hour') ?? 5).clamp(0, 23),
-        minute: (prefs.getInt('notif_wird_min') ?? 30).clamp(0, 59),
+        hour: (prefs.getInt('notif_wird_hour') ?? 20).clamp(0, 23),
+        minute: (prefs.getInt('notif_wird_min') ?? 0).clamp(0, 59),
       );
     });
   }
@@ -537,6 +542,10 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
     await _MushafStore.saveKhatmas(prefs, [...plans, saved],
         activeId: saved.id);
     if (!mounted) return;
+    if (widget.popOnCreate) {
+      Navigator.pop(context, saved.id);
+      return;
+    }
     await Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -574,6 +583,34 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
     final plans = await _MushafStore.loadKhatmas(prefs);
     await _MushafStore.saveKhatmas(
         prefs, plans.where((plan) => plan.id != existing.id).toList());
+    // لا أنشطة/مهام معلّقة لخطة محذوفة: النشاط يرجع قراءة عادية.
+    final recents = await _MushafStore.loadRecent(prefs);
+    await prefs.setString(
+      _kRecentActivitiesKey,
+      jsonEncode([
+        for (final r in recents)
+          (r.planId == existing.id
+                  ? _RecentActivity(
+                      page: r.page,
+                      surah: r.surah,
+                      verse: r.verse,
+                      kind: _MushafActivityKind.reading,
+                      updatedAtMs: r.updatedAtMs,
+                    )
+                  : r)
+              .toJson(),
+      ]),
+    );
+    try {
+      final raw = prefs.getString('khatma_tasks_v1');
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          decoded.removeWhere((key, _) => '$key'.startsWith('${existing.id}:'));
+          await prefs.setString('khatma_tasks_v1', jsonEncode(decoded));
+        }
+      }
+    } catch (_) {}
     if (mounted) Navigator.pop(context, true);
   }
 
@@ -791,7 +828,7 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
                         color: ThalabPalette.orange),
                     title:
                         Text(_uiDigits(context, _reminderTime.format(context))),
-                    trailing: const Icon(Icons.chevron_left_rounded),
+                    trailing: Icon(thalabForwardChevron(context)),
                     onTap: () async {
                       final picked = await showTimePicker(
                           context: context, initialTime: _reminderTime);
@@ -942,6 +979,7 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
         builder: (_) => _KhatmaSetupScreen(
           initialStartPage: prefs.getInt('quran_last_page') ?? 1,
           onOpenPage: widget.onOpenPage,
+          popOnCreate: true,
         ),
       ),
     );

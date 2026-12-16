@@ -41,6 +41,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   (int, int, String)? _selectedVerse;
   Future<void> _recentWriteQueue = Future<void>.value();
   bool _offlineReady = false;
+  bool _completingPage = false;
   int _imgRetry = 0;
   final TransformationController _pageTransform = TransformationController();
 
@@ -204,15 +205,25 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   /// إتمام الصفحة في وضع الختمة: تُعلَّم منجزة في الخطة فعلًا،
   /// وإذا اكتمل بها ورد اليوم يُسجَّل تاريخه، ثم تنتقل للتالية.
   Future<void> _completePage() async {
+    if (_completingPage) return;
+    _completingPage = true;
+    try {
+      await _completePageInner();
+    } finally {
+      _completingPage = false;
+    }
+  }
+
+  Future<void> _completePageInner() async {
     final l10n = AppLocalizations.of(context);
     final page = _currentPage;
     var wardDone = false;
     if (widget.isKhatmahMode) {
       final prefs = await SharedPreferences.getInstance();
       final plans = await _MushafStore.loadKhatmas(prefs);
-      final index = plans.indexWhere((plan) => plan.id == widget.khatmaPlanId);
+      // الخطة المحددة فقط: خطة محذوفة لا تُحتسب صفحتها لخطة أخرى.
       final planIndex =
-          index >= 0 ? index : plans.indexWhere((plan) => !plan.finished);
+          plans.indexWhere((plan) => plan.id == widget.khatmaPlanId);
       if (planIndex >= 0) {
         final plan = plans[planIndex];
         final ward = plan.nextWardPages;

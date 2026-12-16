@@ -185,6 +185,30 @@ class _MainShellScreenState extends State<MainShellScreen> {
       );
     };
     ShareInboxIntake.start();
+    // ضغطة إشعار رفيق تفتح وجهتها (صلاة/أذكار/مصحف/رمضان...).
+    RafiqNotificationsService.onNotificationTap = _openNotificationPayload;
+    final pending = RafiqNotificationsService.pendingPayload;
+    if (pending != null) {
+      RafiqNotificationsService.pendingPayload = null;
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _openNotificationPayload(pending));
+    }
+  }
+
+  void _openNotificationPayload(String payload) {
+    if (!mounted) return;
+    _select(0);
+    final screen = switch (payload) {
+      'prayer' => const PrayerTimesScreen(),
+      'mushaf' => const QuranScreen(),
+      'ramadan' => const RamadanModeScreen(),
+      'calendar' => const HijriEventsScreen(),
+      'tasbih' => const TasbihScreen(),
+      _ when payload.startsWith('adhkar:') =>
+        AdhkarHubScreen(initialCategoryKey: payload.substring(7)),
+      _ => const RafiqiScreen(),
+    };
+    _openScreen(screen);
   }
 
   void _select(int index) {
