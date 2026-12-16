@@ -15,6 +15,7 @@ import '../features/rafiq/hijri_events_screen.dart';
 import '../features/rafiq/notifications_hub_screen.dart';
 import '../features/rafiq/qibla_screen.dart';
 import '../features/rafiq/quran_screen.dart';
+import '../features/rafiq/rafiqi_screen.dart';
 import '../features/rafiq/ramadan_mode_screen.dart';
 import '../features/rafiq/tasbih_screen.dart';
 
@@ -26,6 +27,7 @@ import '../features/rafiq/tasbih_screen.dart';
 enum AppRoute {
   profile,
   notificationsHub,
+  rafiqi,
   qibla,
   quran,
   adhkar,
@@ -51,6 +53,8 @@ class AppRoutes {
         return const UserProfileScreen();
       case AppRoute.notificationsHub:
         return const NotificationsHubScreen();
+      case AppRoute.rafiqi:
+        return const RafiqiScreen();
       case AppRoute.qibla:
         return const QiblaScreen();
       case AppRoute.quran:

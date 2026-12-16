@@ -23,6 +23,9 @@ import java.io.File
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -73,7 +76,10 @@ data class AdhanEntry(
     val title: String,
     val body: String,
     val muezzin: String,
-    val followRinger: Boolean
+    val followRinger: Boolean,
+    // قوة التنبيه 0 هادئ/1 عادي/2 أقوى + اهتزاز (إعدادات رفيق).
+    val strength: Int = 1,
+    val vibrate: Boolean = false
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -82,6 +88,8 @@ data class AdhanEntry(
         put("body", body)
         put("muezzin", muezzin)
         put("followRinger", followRinger)
+        put("strength", strength)
+        put("vibrate", vibrate)
     }
 
     companion object {
@@ -91,7 +99,9 @@ data class AdhanEntry(
             o.optString("title"),
             o.optString("body"),
             o.optString("muezzin"),
-            o.optBoolean("followRinger", true)
+            o.optBoolean("followRinger", true),
+            o.optInt("strength", 1),
+            o.optBoolean("vibrate", false)
         )
     }
 }
@@ -128,6 +138,8 @@ object AdhanScheduler {
             putExtra("body", e.body)
             putExtra("muezzin", e.muezzin)
             putExtra("followRinger", e.followRinger)
+            putExtra("strength", e.strength)
+            putExtra("vibrate", e.vibrate)
         }
         val flags = if (create) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -254,6 +266,8 @@ class AdhanService : Service() {
     private var curTitle = ""
     private var curBody = ""
     private var useRinger = true
+    private var strength = 1
+    private var vibrate = false
 
     // انتظار تحويل الموبايل من صامت لعادي أثناء الأذان
     private var pendingMuezzin: String = ""
@@ -273,6 +287,8 @@ class AdhanService : Service() {
         curBody = intent?.getStringExtra("body") ?: ""
         val muezzin = intent?.getStringExtra("muezzin") ?: ""
         useRinger = intent?.getBooleanExtra("followRinger", true) ?: true
+        strength = (intent?.getIntExtra("strength", 1) ?: 1).coerceIn(0, 2)
+        vibrate = intent?.getBooleanExtra("vibrate", false) ?: false
 
         ensureChannels(this)
         cleanup() // لو كان أذان سابق يعمل
@@ -359,12 +375,35 @@ class AdhanService : Service() {
 
     /// مستوى صوت الأذان الذي يحدده المستخدم (0..100)، يحفظه واجهة الإعدادات.
     private fun adhanVolume(): Float {
-        return try {
+        val base = try {
             val p = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
             val pct = p.getLong("flutter.adhan_volume_pct", 100L).coerceIn(0L, 100L)
             pct / 100f
         } catch (e: Exception) {
             1f
+        }
+        // هادئ: نصف مستوى المستخدم؛ أقوى: كامل بغض النظر عن المنزلق.
+        return when (strength) {
+            0 -> base * 0.5f
+            2 -> 1f
+            else -> base
+        }
+    }
+
+    private fun vibrateNow() {
+        if (!vibrate && strength < 2) return
+        try {
+            val pattern = longArrayOf(0, 400, 200, 400, 200, 600)
+            val effect = VibrationEffect.createWaveform(pattern, -1)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val vm = getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
+                vm.defaultVibrator.vibrate(effect)
+            } else {
+                @Suppress("DEPRECATION")
+                (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator).vibrate(effect)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "vibrate failed", e)
         }
     }
 
@@ -388,7 +427,7 @@ class AdhanService : Service() {
             // قناة المنبّه بدل الإشعارات: صوت الإشعارات قد يبقى صفراً بعد الخروج من الصامت،
             // أما المنبّه فله مستوى صوت مستقل. البوابة على وضع الرنين تتم قبل هذه الدالة.
             val attrs = AudioAttributes.Builder()
-                .setUsage(if (useRinger) AudioAttributes.USAGE_NOTIFICATION else AudioAttributes.USAGE_ALARM)
+                .setUsage(if (useRinger && strength < 2) AudioAttributes.USAGE_NOTIFICATION else AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build()
             requestFocus(attrs)
@@ -409,6 +448,7 @@ class AdhanService : Service() {
                 val v = adhanVolume()
                 it.setVolume(v, v)
                 it.start()
+                vibrateNow()
             }
             if (useRinger) registerRingerListener()
             mp.prepareAsync()
@@ -559,7 +599,9 @@ object AdhanChannel {
                                 title = m["title"] as? String ?: "",
                                 body = m["body"] as? String ?: "",
                                 muezzin = m["muezzin"] as? String ?: "",
-                                followRinger = m["followRinger"] as? Boolean ?: true
+                                followRinger = m["followRinger"] as? Boolean ?: true,
+                                strength = (m["strength"] as? Number)?.toInt() ?: 1,
+                                vibrate = m["vibrate"] as? Boolean ?: false
                             )
                         }
                         result.success(AdhanScheduler.schedule(ctx, entries))
@@ -576,7 +618,9 @@ object AdhanChannel {
                             title = call.argument<String>("title") ?: ThalabLocale.pick(ctx, "تجربة الأذان", "Adhan test"),
                             body = call.argument<String>("body") ?: "",
                             muezzin = call.argument<String>("muezzin") ?: "",
-                            followRinger = call.argument<Boolean>("followRinger") ?: true
+                            followRinger = call.argument<Boolean>("followRinger") ?: true,
+                            strength = call.argument<Number>("strength")?.toInt() ?: 1,
+                            vibrate = call.argument<Boolean>("vibrate") ?: false
                         )
                         AdhanScheduler.arm(ctx, e)
                         result.success(true)
@@ -588,6 +632,8 @@ object AdhanChannel {
                             putExtra("body", call.argument<String>("body") ?: "")
                             putExtra("muezzin", call.argument<String>("muezzin") ?: "")
                             putExtra("followRinger", call.argument<Boolean>("followRinger") ?: true)
+                            putExtra("strength", call.argument<Number>("strength")?.toInt() ?: 1)
+                            putExtra("vibrate", call.argument<Boolean>("vibrate") ?: false)
                         }
                         ContextCompat.startForegroundService(ctx, svc)
                         result.success(true)
