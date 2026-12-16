@@ -12,7 +12,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'adhkar_hub_screen.dart';
 import 'quran_screen.dart';
-import 'tasbih_screen.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
@@ -188,6 +187,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   bool _alertIftar = true;
   bool _alertTaraweeh = true;
   bool _wirdReminder = true;
+  int _wirdHour = 20;
+  int _wirdMin = 0;
   bool _sadaqaReminder = true;
 
   int _selectedNight = 21;
@@ -275,6 +276,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       _alertIftar = prefs.getBool('ramadan_alert_iftar') ?? true;
       _alertTaraweeh = prefs.getBool('ramadan_alert_taraweeh') ?? true;
       _wirdReminder = prefs.getBool('notif_quran_wird') ?? true;
+      _wirdHour = (prefs.getInt('notif_wird_hour') ?? 20).clamp(0, 23);
+      _wirdMin = (prefs.getInt('notif_wird_min') ?? 0).clamp(0, 59);
       _sadaqaReminder = prefs.getBool('ramadan_sadaqa_reminder') ?? true;
       _programDone = programDone;
       if (h.hMonth == ramadanMonth && h.hDay >= 21) {
@@ -553,7 +556,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             color: Colors.white.withValues(alpha: 0.06),
             border: Border.all(color: Colors.white.withValues(alpha: 0.17)),
           ),
-          child: const Icon(Icons.chevron_right_rounded,
+          child: Icon(thalabBackChevron(context),
               color: Color(0xFFFFE9B8), size: 22),
         ),
       ),
@@ -854,7 +857,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             color: _cardBg,
             border: Border.all(color: _borderColor),
           ),
-          child: const Icon(Icons.chevron_right_rounded,
+          child: Icon(thalabBackChevron(context),
               color: Color(0xFF8A5A1D), size: 22),
         ),
       ),
@@ -1070,7 +1073,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_left_rounded, size: 20),
+              Icon(thalabForwardChevron(context), size: 20),
             ],
           ),
         ),
@@ -1184,7 +1187,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         l10n.ramadanStationSuhur,
         l10n.ramadanStationSuhurSub,
         _fmt(pt.fajr),
-        () => _openAdhkar('nawm')
+        () => _openAdhkar('istiqaz')
       ),
       (
         Icons.wb_sunny_rounded,
@@ -1219,8 +1222,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         l10n.ramadanStationTaraweeh,
         l10n.ramadanStationTaraweehSub,
         _fmt(pt.isha),
-        () => Navigator.push(context,
-            MaterialPageRoute<void>(builder: (_) => const TasbihScreen()))
+        _openMushaf
       ),
       (
         Icons.star_rounded,
@@ -1387,8 +1389,15 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       MaterialPageRoute<void>(
           builder: (_) => AdhkarHubScreen(initialCategoryKey: key)));
 
-  void _openMushaf() => Navigator.push(
-      context, MaterialPageRoute<void>(builder: (_) => const QuranScreen()));
+  Future<void> _openMushaf() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    final page = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
+    await Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+            builder: (_) => QuranScreen(initialPage: page)));
+  }
 
   // تبويب الختمة
   List<Widget> _khatmaTab(AppLocalizations l10n) {
@@ -1537,17 +1546,15 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             const SizedBox(height: 8),
             _alertRow(
               l10n.ramadanWirdReminder,
-              l10n.ramadanWirdReminderSub(_fmt(DateTime(2026, 1, 1, 6))),
+              l10n.ramadanWirdReminderSub(
+                  _fmt(DateTime(2026, 1, 1, _wirdHour, _wirdMin))),
               _wirdReminder,
               (v) async {
                 setState(() => _wirdReminder = v);
                 final prefs = await SharedPreferences.getInstance();
                 await prefs.setBool('notif_quran_wird', v);
-                if (v) {
-                  // تذكير الورد بعد الفجر كما في المحاكاة: ٦:٠٠ ص.
-                  await prefs.setInt('notif_wird_hour', 6);
-                  await prefs.setInt('notif_wird_min', 0);
-                }
+                // لا نكتب فوق وقت ورد اختاره المستخدم في مركز
+                // الإشعارات؛ التفعيل هنا يبدّل المفتاح فقط.
                 await RafiqNotificationsService.instance
                     .resyncFromSavedLocation();
               },

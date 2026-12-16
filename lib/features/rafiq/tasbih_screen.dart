@@ -39,6 +39,7 @@ class _TasbihScreenState extends State<TasbihScreen>
   int _sessionRound = 1;
   int _feel = 1; // 0 نقر، 1 اهتزاز، 2 صامت
   bool _loaded = false;
+  String _loadedDayKey = '';
   late final AnimationController _beadAnim;
   List<TasbihPhrase> _phrases = [..._defaults];
   final Set<String> _customTexts = {};
@@ -118,14 +119,22 @@ class _TasbihScreenState extends State<TasbihScreen>
       _count = (!_openTarget && (saved < 0 || saved >= _target)) ? 0 : saved;
       _rounds = prefs.getInt('tasbih_rounds') ?? 0;
       _lifetime = prefs.getInt('tasbih_lifetime') ?? 0;
-      _today = prefs.getInt(TasbihStats.dayKey(DateTime.now())) ?? 0;
+      _loadedDayKey = TasbihStats.dayKey(DateTime.now());
+      _today = prefs.getInt(_loadedDayKey) ?? 0;
       _loaded = true;
     });
   }
 
   Future<void> _persist() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(TasbihStats.dayKey(DateTime.now()), _today);
+    // بعد منتصف الليل لا يُكتب مجموع الأمس تحت مفتاح اليوم.
+    final todayKey = TasbihStats.dayKey(DateTime.now());
+    if (_loadedDayKey != todayKey) {
+      _loadedDayKey = todayKey;
+      _today = prefs.getInt(todayKey) ?? 0;
+      if (mounted) setState(() {});
+    }
+    await prefs.setInt(todayKey, _today);
     await prefs.setInt('tasbih_current', _count);
     await prefs.setInt('tasbih_rounds', _rounds);
     await prefs.setInt('tasbih_lifetime', _lifetime);
@@ -346,7 +355,7 @@ class _TasbihScreenState extends State<TasbihScreen>
               child: IconButton(
                 tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 padding: EdgeInsets.zero,
-                icon: const Icon(Icons.chevron_right_rounded, size: 20),
+                icon: Icon(thalabBackChevron(context), size: 20),
                 color: ThalabPalette.goldDeep,
                 onPressed: () => Navigator.maybePop(context),
               ),
@@ -425,7 +434,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                 top: 0,
                 bottom: 0,
                 child: Center(
-                    child: _arrow(Icons.chevron_right_rounded,
+                    child: _arrow(
+                        thalabBackChevron(context),
                         l10n.tasbihPrevPhrase,
                         () => _select((_selected - 1 + _phrases.length) %
                             _phrases.length))),
@@ -435,7 +445,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                 top: 0,
                 bottom: 0,
                 child: Center(
-                    child: _arrow(Icons.chevron_left_rounded,
+                    child: _arrow(
+                        thalabForwardChevron(context),
                         l10n.tasbihNextPhrase,
                         () => _select((_selected + 1) % _phrases.length))),
               ),
@@ -521,8 +532,10 @@ class _TasbihScreenState extends State<TasbihScreen>
               _shortcut(Icons.add_rounded, l10n.tasbihAddCustom,
                   l10n.tasbihAddSub, () => _customSheet()),
               const SizedBox(width: 8),
-              _shortcut(Icons.format_list_bulleted_rounded,
-                  l10n.tasbihMyPhrases, l10n.tasbihPhrasesCount(_phrases.length),
+              _shortcut(
+                  Icons.format_list_bulleted_rounded,
+                  l10n.tasbihMyPhrases,
+                  l10n.tasbihPhrasesCount(_phrases.length),
                   _phrasesSheet),
             ]),
           ),
@@ -574,7 +587,8 @@ class _TasbihScreenState extends State<TasbihScreen>
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: _border),
             ),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            child:
+                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Container(
                 width: 34,
                 height: 34,
@@ -638,7 +652,8 @@ class _TasbihScreenState extends State<TasbihScreen>
                         width: 2),
                     boxShadow: [
                       BoxShadow(
-                          color: const Color(0xFF3C230A).withValues(alpha: 0.25),
+                          color:
+                              const Color(0xFF3C230A).withValues(alpha: 0.25),
                           blurRadius: 36,
                           offset: const Offset(0, 18)),
                     ],
@@ -852,8 +867,7 @@ class _TasbihScreenState extends State<TasbihScreen>
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(l10n.tasbihMineDesc,
-                  style:
-                      TextStyle(color: thalabMuted(context), fontSize: 13)),
+                  style: TextStyle(color: thalabMuted(context), fontSize: 13)),
             ),
             const SizedBox(height: 8),
             Flexible(
@@ -1096,9 +1110,7 @@ class _BeadsPainter extends CustomPainter {
       final current = k == done && count < target;
       final r = current ? 11.9 : 9.5;
       if (current) {
-        canvas.drawCircle(
-            c,
-            r + 3,
+        canvas.drawCircle(c, r + 3,
             Paint()..color = const Color(0xFFFFF3D6).withValues(alpha: 0.9));
         canvas.drawCircle(
             c,

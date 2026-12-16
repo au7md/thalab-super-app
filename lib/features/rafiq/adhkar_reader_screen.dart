@@ -46,6 +46,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
   Color get _ink => _isDark ? const Color(0xFFFFF3E6) : const Color(0xFF33261A);
 
   bool _loaded = false;
+  String _loadedDateKey = '';
   Set<String> _favoriteKeys = {};
   int _doneCount = 0;
   int _tap = 0;
@@ -100,6 +101,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
         (p.getStringList(AdhkarProgress.favoritesPrefsKey) ?? const []).toSet();
     if (!mounted) return;
     setState(() {
+      _loadedDateKey = _dateKey;
       _doneCount = v.clamp(0, widget.items.length);
       _viewIndex = _doneCount.clamp(0, widget.items.length - 1);
       _favoriteKeys = favs;
@@ -149,6 +151,13 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
   }
 
   void _tapCurrent() {
+    // عبور منتصف الليل والشاشة مفتوحة: أعد التحميل ليوم جديد
+    // بدل كتابة عدّ الأمس تحت مفتاح اليوم.
+    if (_loaded && _loadedDateKey != _dateKey) {
+      _loaded = false;
+      _load();
+      return;
+    }
     if (_finished) return;
     if (!_viewingCurrent) {
       setState(() => _viewIndex = _doneCount);
@@ -174,6 +183,11 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
   }
 
   void _reset() {
+    if (_loaded && _loadedDateKey != _dateKey) {
+      _loaded = false;
+      _load();
+      return;
+    }
     setState(() {
       _doneCount = 0;
       _tap = 0;

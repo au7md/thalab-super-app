@@ -760,7 +760,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       case SettingsDestination.profile:
         AppRoutes.push(context, AppRoute.profile);
       case SettingsDestination.notificationsHub:
-        AppRoutes.push(context, AppRoute.notificationsHub);
+        AppRoutes.pushNotifications(context, tab: 1);
       case SettingsDestination.hijriEvents:
         AppRoutes.push(context, AppRoute.hijriEvents);
       case SettingsDestination.backup:

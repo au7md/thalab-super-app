@@ -37,6 +37,7 @@ enum _RafiqiPeriod { fajr, morning, asr, maghrib, night }
 
 class _RafiqiScreenState extends State<RafiqiScreen> {
   Timer? _liveTimer;
+  String _loadedDateKey = '';
   PrayerTimes? _prayerTimes;
   _RafiqiPeriod? _selectedPeriod;
   String _userName = '';
@@ -81,6 +82,12 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
     _liveTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      // يوم جديد: أعد تحميل كل شيء (صلاة/خطوات/عدّادات) بدل
+      // عرض قيم الأمس وكتابتها تحت مفاتيح اليوم.
+      if (_loadedDateKey.isNotEmpty && _loadedDateKey != _dateKey) {
+        _refresh();
+        return;
+      }
       setState(() {});
     });
   }
@@ -260,11 +267,30 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
       tasbihToday >= tasbihTarget,
       categoryComplete('nawm'),
     ];
-    final savedSteps = prefs.getStringList('rafiqi_steps_$_dateKey');
-    final manual = savedSteps != null && savedSteps.length == 5;
-    final steps = manual
-        ? savedSteps.map((value) => value == '1').toList()
-        : inferredSteps;
+    // التعليم اليدوي تجاوز لكل خطوة لوحدها، فلا يجمّد تقدم اليوم:
+    // خطوة لم تُلمس يدويًا تتبع التقدم الحقيقي دائمًا.
+    final overrides = <int, bool>{};
+    for (final entry
+        in prefs.getStringList('rafiqi_step_overrides_$_dateKey') ??
+            const <String>[]) {
+      final parts = entry.split('=');
+      final index = parts.length == 2 ? int.tryParse(parts[0]) : null;
+      if (index != null && index >= 0 && index < 5) {
+        overrides[index] = parts[1] == '1';
+      }
+    }
+    if (overrides.isEmpty) {
+      // ترحيل القائمة القديمة: المُعلَّم يدويًا يبقى، وغيره يتحرر.
+      final savedSteps = prefs.getStringList('rafiqi_steps_$_dateKey');
+      if (savedSteps != null && savedSteps.length == 5) {
+        for (var i = 0; i < 5; i++) {
+          if (savedSteps[i] == '1') overrides[i] = true;
+        }
+      }
+    }
+    final steps = [
+      for (var i = 0; i < 5; i++) overrides[i] ?? inferredSteps[i],
+    ];
 
     if (!mounted) return;
     setState(() {
@@ -291,6 +317,7 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
       _tasbihRounds = prefs.getInt('tasbih_rounds') ?? 0;
       _tasbihOpenTarget = tasbihOpen;
       _tasbihPhrase = phrases.isEmpty ? '' : phrases[selectedPhrase];
+      _loadedDateKey = _dateKey;
       _steps = steps;
       for (final period in _RafiqiPeriod.values) {
         _dhikrCounts[period] =
@@ -326,10 +353,13 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
       _steps = next;
     });
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-      'rafiqi_steps_$_dateKey',
-      next.map((done) => done ? '1' : '0').toList(),
-    );
+    final key = 'rafiqi_step_overrides_$_dateKey';
+    final entries = [
+      for (final entry in prefs.getStringList(key) ?? const <String>[])
+        if (!entry.startsWith('$index=')) entry,
+      '$index=${next[index] ? 1 : 0}',
+    ];
+    await prefs.setStringList(key, entries);
     if (next[index] && mounted) {
       _toast(AppLocalizations.of(context).rafiqiStepDoneToast(title));
     }
@@ -869,7 +899,8 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
                                     border: border,
                                     ink: pageInk,
                                     muted: muted,
-                                    onTap: () => _open(const QuranScreen()),
+                                    onTap: () => _open(QuranScreen(
+                                        initialPage: _lastMushafPage)),
                                   ),
                                 ),
                                 const SizedBox(width: 11),
@@ -891,7 +922,8 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
                                     border: border,
                                     ink: pageInk,
                                     muted: muted,
-                                    onTap: () => _open(const QuranScreen()),
+                                    onTap: () => _open(
+                                        const QuranScreen(openKhatma: true)),
                                   ),
                                 ),
                               ],
@@ -1010,7 +1042,7 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
           goLabel: l10n.rafiqiHeroMorningGo,
           dhikr: l10n.rafiqiDhikrMorning,
           dhikrSource: l10n.rafiqiDhikrMorningSource,
-          destination: const QuranScreen(),
+          destination: QuranScreen(initialPage: _lastMushafPage),
         ),
       _RafiqiPeriod.asr => _PeriodCopy(
           greeting:
@@ -1033,7 +1065,7 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
           goLabel: l10n.rafiqiHeroMaghribGo,
           dhikr: l10n.rafiqiDhikrMaghrib,
           dhikrSource: l10n.rafiqiDhikrMaghribSource,
-          destination: const QuranScreen(),
+          destination: QuranScreen(initialPage: _lastMushafPage),
         ),
       _RafiqiPeriod.night => _PeriodCopy(
           greeting: named
