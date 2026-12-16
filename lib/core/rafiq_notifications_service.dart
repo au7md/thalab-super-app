@@ -205,6 +205,7 @@ class MuezzinOption {
   String descriptionFor(AppLocalizations l10n) {
     if (noteOverride != null) return noteOverride!;
     if (id == AdhanSounds.defaultId) return l10n.notifMuezzinDefaultNote;
+    if (AdhanSounds.isBundledId(id)) return l10n.notifBundledNote;
     return '';
   }
 }
@@ -297,8 +298,9 @@ class RafiqNotificationsService {
   /// طابور لمنع تداخل عمليات المزامنة (cancelAll + schedule) المتزامنة.
   Future<void> _queue = Future<void>.value();
 
-  /// خيارات صوت الأذان لكل الصلوات: تنبيه النظام الافتراضي فقط؛
-  /// أصوات المستخدم المستوردة تُضاف في الواجهة.
+  /// خيارات صوت الأذان: تنبيه النظام افتراضيًا؛ المؤذنون المدمجون
+  /// والمستوردون يُعرضون في منتقي الواجهة بحسب الصلاة (الفجر
+  /// وحده يرى تسجيلات الفجر).
   static const List<MuezzinOption> muezzinOptions = [
     MuezzinOption(AdhanSounds.defaultId),
   ];
@@ -762,13 +764,15 @@ class RafiqNotificationsService {
         final muezzinName = playId == AdhanSounds.defaultId
             ? _l10n.notifMuezzinDefaultName
             : AdhanSounds.nameOf(muezzinId);
-        final strength = prefs.getInt('prayer_notif_${key}_strength') ?? 1;
-        final vibrate = prefs.getBool('prayer_notif_${key}_vibrate') ?? false;
+        // لا «قوة تنبيه» في التصميم المعتمد v3: أهمية ثابتة عالية
+        // لتنبيهات قبل/بعد، واهتزاز فقط مع تنبيه الفجر الخاص.
+        const strength = 1;
+        const vibrate = false;
         final reminderChannel =
             prayerReminderChannelId('rafiq_prayers_$_cv', strength, vibrate);
 
         final beforeAt = adhanAt.subtract(Duration(minutes: beforeMins));
-        if (beforeMins > 0 && dayOffset < _daysAhead && !inQuiet(beforeAt)) {
+        if (adhanEnabled && beforeMins > 0 && dayOffset < _daysAhead && !inQuiet(beforeAt)) {
           await _schedule(
             id: idCounter++,
             title: _l10n.notifBeforePrayerTitle(name, userName),
@@ -784,8 +788,8 @@ class RafiqNotificationsService {
         if (adhanEnabled) {
           final fajrNote = key == 'fajr' ? _l10n.notifFajrNote : '';
           if (adhanAt.isAfter(tz.TZDateTime.now(tz.local))) {
-            final effStrength = (key == 'fajr' && fajrSpecial) ? 2 : strength;
-            final effVibrate = vibrate || (key == 'fajr' && fajrSpecial);
+            const effStrength = strength;
+            final effVibrate = key == 'fajr' && fajrSpecial;
             nativeEntries.add({
               'id': nativeId++,
               'whenMs': adhanAt.millisecondsSinceEpoch,
@@ -796,7 +800,7 @@ class RafiqNotificationsService {
               'strength': effStrength,
               'vibrate': effVibrate,
             });
-            // تنبيه فجر خاص: تكرار بعد ٥ دقائق بقوة قصوى.
+            // تنبيه فجر خاص: تكرار بعد ٥ دقائق مع اهتزاز.
             if (key == 'fajr' && fajrSpecial) {
               nativeEntries.add({
                 'id': nativeId++,
@@ -807,7 +811,7 @@ class RafiqNotificationsService {
                 'body': _l10n.notifAdhanBody(userName, muezzinName),
                 'muezzin': nativeMuezzinArg(muezzinId, playId),
                 'followRinger': followRinger,
-                'strength': 2,
+                'strength': strength,
                 'vibrate': true,
               });
             }
@@ -815,7 +819,7 @@ class RafiqNotificationsService {
         }
 
         final afterAt = adhanAt.add(Duration(minutes: afterMins));
-        if (afterMins > 0 && dayOffset < _daysAhead && !inQuiet(afterAt)) {
+        if (adhanEnabled && afterMins > 0 && dayOffset < _daysAhead && !inQuiet(afterAt)) {
           await _schedule(
             id: idCounter++,
             title: _l10n.notifIqamaTitle(name),
@@ -890,23 +894,23 @@ class RafiqNotificationsService {
         inQuiet(DateTime(today.year, today.month, today.day, h, m));
     if ((prefs.getBool('notif_azkar_morning') ?? true) &&
         !dailyQuiet(prefs.getInt('notif_morning_hour') ?? 6,
-            prefs.getInt('notif_morning_min') ?? 30)) {
+            prefs.getInt('notif_morning_min') ?? 0)) {
       await scheduleDailyAzkar(
         id: 501,
         title: _l10n.notifMorningTitle(userName),
         body: _l10n.notifMorningBody,
         hour: prefs.getInt('notif_morning_hour') ?? 6,
-        minute: prefs.getInt('notif_morning_min') ?? 30,
+        minute: prefs.getInt('notif_morning_min') ?? 0,
       );
     }
     if ((prefs.getBool('notif_azkar_evening') ?? true) &&
-        !dailyQuiet(prefs.getInt('notif_evening_hour') ?? 17,
+        !dailyQuiet(prefs.getInt('notif_evening_hour') ?? 16,
             prefs.getInt('notif_evening_min') ?? 30)) {
       await scheduleDailyAzkar(
         id: 502,
         title: _l10n.notifEveningTitle(userName),
         body: _l10n.notifEveningBody,
-        hour: prefs.getInt('notif_evening_hour') ?? 17,
+        hour: prefs.getInt('notif_evening_hour') ?? 16,
         minute: prefs.getInt('notif_evening_min') ?? 30,
       );
     }
@@ -934,13 +938,13 @@ class RafiqNotificationsService {
     }
 
     if ((prefs.getBool('notif_daily_dhikr') ?? true) &&
-        !dailyQuiet(prefs.getInt('notif_daily_dhikr_hour') ?? 7,
+        !dailyQuiet(prefs.getInt('notif_daily_dhikr_hour') ?? 9,
             prefs.getInt('notif_daily_dhikr_min') ?? 0)) {
       await scheduleDailyAzkar(
         id: 505,
         title: _l10n.notifDailyDhikrTitle(userName),
         body: _l10n.notifDailyDhikrBody,
-        hour: prefs.getInt('notif_daily_dhikr_hour') ?? 7,
+        hour: prefs.getInt('notif_daily_dhikr_hour') ?? 9,
         minute: prefs.getInt('notif_daily_dhikr_min') ?? 0,
       );
     }

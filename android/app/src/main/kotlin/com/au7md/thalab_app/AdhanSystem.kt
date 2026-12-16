@@ -41,6 +41,33 @@ import org.json.JSONObject
 private const val DEFAULT_SOUND = "__default__"
 
 /**
+ * 18 تسجيل مؤذن مدمجًا في res/raw يعمل أوفلاين (رفعها أحمد بنفسه
+ * 2026-12-16): 13 لأي صلاة و5 أذان فجر للفجر فقط. المفتاح معرّف
+ * الكتالوج في Dart والقيمة اسم مورد raw بلا امتداد؛ لازم تطابق
+ * MuezzinCatalog.bundled وملفات res/raw فعليًا.
+ */
+private val BUNDLED_ADHAN = mapOf(
+    "catalog_abdul_basit" to "abdul_basit_abdul_samad",
+    "catalog_mustafa_ismail" to "mustafa_ismail",
+    "catalog_minshawi" to "muhammad_siddiq_alminshawi",
+    "catalog_ali_mulla" to "ali_bin_ahmed_almulla",
+    "catalog_essam_bukhari" to "essam_bukhari",
+    "catalog_afasy" to "mishary_alafasy",
+    "catalog_hamza_majali" to "hamza_almajali",
+    "catalog_ahmed_haddad" to "ahmed_alhaddad",
+    "catalog_ibrahim_jabr" to "ibrahim_jabr",
+    "catalog_naji_qazzaz" to "naji_qazzaz",
+    "catalog_nasser_qatami" to "nasser_alqatami",
+    "catalog_nour_eldin_maghribi" to "nour_eldin_hamza_almaghribi",
+    "catalog_yasser_dosari" to "yasser_aldosari",
+    "catalog_fajr_refaat" to "mohamed_refaat",
+    "catalog_fajr_daghreeri" to "hamad_aldaghreeri",
+    "catalog_fajr_afasy" to "fajr_mishary_alafasy",
+    "catalog_fajr_mansour_zahrani" to "alfajr_mansour_alzahrani",
+    "catalog_fajr_islam_sobhi" to "fajr_islam_sobhi"
+)
+
+/**
  * امتدادات ملفات الأذان المستوردة من المستخدم بصيغتها الحقيقية
  * (نفس قائمة UserAdhanSounds في Dart).
  */
@@ -477,6 +504,22 @@ class AdhanService : Service() {
                 false
             }
         }
+        val rawName = BUNDLED_ADHAN[muezzin]
+        if (rawName != null) {
+            val resId = resources.getIdentifier(rawName, "raw", packageName)
+            if (resId != 0) {
+                return try {
+                    val afd = resources.openRawResourceFd(resId)
+                    mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                    afd.close()
+                    true
+                } catch (e: Exception) {
+                    Log.w(TAG, "bundled adhan unreadable: " + muezzin, e)
+                    resetPlayer(mp, attrs)
+                    false
+                }
+            }
+        }
         if (muezzin.isNotEmpty()) {
             val file = adhanFileOnDevice(filesDir, muezzin)
             if (file != null) {
@@ -688,7 +731,7 @@ object AdhanChannel {
 
         val files = HashMap<String, Boolean>()
         muezzinIds.forEach {
-            files[it] = adhanFileOnDevice(ctx.filesDir, it) != null
+            files[it] = BUNDLED_ADHAN.containsKey(it) || adhanFileOnDevice(ctx.filesDir, it) != null
         }
         out["fileFound"] = files
 
