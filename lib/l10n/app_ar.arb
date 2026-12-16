@@ -7584,5 +7584,20 @@
   "adhkarSceneIstiqaz": "يومك يبدأ بذكر الله",
   "adhkarSceneRuqyah": "حصّن نفسك بكلام الله",
   "adhkarSceneAsma": "تعرّف على أسمائه الحسنى",
-  "adhkarSceneFavorites": "أذكارك المحفوظة قريبة من قلبك"
+  "adhkarSceneFavorites": "أذكارك المحفوظة قريبة من قلبك",
+  "rafiqHomeScrollDown": "مرّر لتحت ↓",
+  "rafiqHomeAfter": "بعد",
+  "rafiqHomeContinueReading": "أكمل القراءة",
+  "rafiqHomeFromPage": "من صفحة {page}",
+  "@rafiqHomeFromPage": {"placeholders": {"page": {"type": "String"}}},
+  "rafiqHomeRoundOf": "جولة {target}",
+  "@rafiqHomeRoundOf": {"placeholders": {"target": {"type": "String"}}},
+  "rafiqHomeHijriShort": "هـ",
+  "rafiqHomeRamadanRemainingLong": "باقي {days} يومًا على الشهر الكريم",
+  "@rafiqHomeRamadanRemainingLong": {"placeholders": {"days": {"type": "int"}}},
+  "rafiqHomeTodayWird": "وردك اليوم",
+  "rafiqHomeTodayWirdSub": "ملخص هادي ليومك",
+  "rafiqHomeTasbihCountLabel": "تسبيحات",
+  "rafiqHomeEndTitle": "تقبل الله منك يا أحمد",
+  "rafiqHomeEndSub": "ده آخر الصفحة — ارجع لفوق وقت ما تحب ↑"
 }
