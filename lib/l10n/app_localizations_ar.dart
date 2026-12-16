@@ -526,7 +526,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا نتائج مطابقة — جرّب كلمة أخرى أو امسح الفلاتر';
 
   @override
-  String get tasbihTitle => 'السبحة الإلكترونية';
+  String get tasbihTitle => 'السبحة';
 
   @override
   String get tasbihVibrationOff => 'إيقاف الاهتزاز';
@@ -535,13 +535,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbihVibrationOn => 'تفعيل الاهتزاز';
 
   @override
-  String get tasbihAddCustom => 'إضافة ذكر مخصص';
+  String get tasbihAddCustom => 'ذكر جديد';
 
   @override
   String get tasbihEditCustom => 'تحرير الذكر المخصص';
 
   @override
-  String get tasbihCustomSheetTitle => 'إضافة ذِكر أو ورد خاص للسبحة';
+  String get tasbihCustomSheetTitle => 'إضافة ذكر';
 
   @override
   String get tasbihCustomEditTitle => 'تحرير الذكر المخصص';
@@ -554,7 +554,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbihGoalForRound => 'الهدف المطلوب للحلقة:';
 
   @override
-  String get tasbihSaveAndStart => 'حفظ وبدء التسبيح';
+  String get tasbihSaveAndStart => 'حفظ الذكر';
 
   @override
   String get tasbihSaveChanges => 'حفظ التعديل';
@@ -563,7 +563,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbihDeleteCustom => 'حذف الذكر المخصص';
 
   @override
-  String get tasbihTargetSheetTitle => 'تحديد عدد حبات الحلقة (الهدف)';
+  String get tasbihTargetSheetTitle => 'هدف الجولة';
 
   @override
   String tasbihCurrentTarget(String target) {
@@ -605,7 +605,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbihStyleRing => 'خاتم التسبيح الرقمي';
 
   @override
-  String get tasbihReset => 'تصفير العداد';
+  String get tasbihReset => 'إعادة';
 
   @override
   String tasbihGoalButton(String target) {
@@ -613,7 +613,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get tasbihTapToCount => 'المس للتسبيح';
+  String get tasbihTapToCount => 'المس الدائرة للتسبيح';
 
   @override
   String tasbihProgressLine(String percent, String remaining) {
@@ -11266,7 +11266,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get tasbihSubtitle => 'ذكرك بهدوء، من غير زحمة';
+  String get tasbihSubtitle => 'سبّح بهدوء، عدّة بعد عدّة';
 
   @override
   String get tasbihFeelTap => 'نقر';
@@ -11341,6 +11341,84 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tasbihCustomBadge => 'ذكرك الخاص';
+
+  @override
+  String get tasbihNowLabel => 'ذكرك الآن';
+
+  @override
+  String get tasbihMeaning0 => 'تنزيه الله عن كل نقص';
+
+  @override
+  String get tasbihMeaning1 => 'شكر الله على نعمه';
+
+  @override
+  String get tasbihMeaning2 => 'الله أعظم من كل شيء';
+
+  @override
+  String get tasbihMeaning3 => 'طلب مغفرة الله ورحمته';
+
+  @override
+  String get tasbihMeaning4 => 'كلمة التوحيد';
+
+  @override
+  String get tasbihMeaning5 => 'الصلاة على النبي ﷺ';
+
+  @override
+  String get tasbihMeaning6 => 'تنزيه الله وحمده';
+
+  @override
+  String get tasbihMeaning7 => 'الاستعانة بالله وحده';
+
+  @override
+  String tasbihOfTarget(int target) => 'من $target';
+
+  @override
+  String get tasbihRoundFirst => 'الجولة الأولى';
+
+  @override
+  String tasbihRoundLabel(int round) => 'الجولة $round';
+
+  @override
+  String get tasbihResetSub => 'من الصفر';
+
+  @override
+  String get tasbihGoalName => 'الهدف';
+
+  @override
+  String tasbihTimesCount(int count) => '$count مرة';
+
+  @override
+  String get tasbihAddSub => 'أضف ذكرك';
+
+  @override
+  String tasbihPhrasesCount(int count) => '$count أذكار';
+
+  @override
+  String tasbihFeelNote(String mode) => 'وضع العدّ: $mode — اضغط الزر فوق للتبديل';
+
+  @override
+  String tasbihShortcutSemantics(String label, String sub) => '$label، $sub';
+
+  @override
+  String get tasbihGoalSheetDesc => 'اختر عدد كل جولة، وتتكرر الجولات بهدوء.';
+
+  @override
+  String get tasbihSaveGoal => 'حفظ الهدف';
+
+  @override
+  String get tasbihAddDesc => 'اكتب ذكرك وهدفًا مقترحًا له.';
+
+  @override
+  String get tasbihPhraseTextLabel => 'نص الذكر';
+
+  @override
+  String get tasbihSuggestedGoal => 'الهدف المقترح';
+
+  @override
+  String get tasbihMineDesc => 'اضغط أي ذكر لبدئه. الأذكار الخاصة قابلة للحذف.';
+
+  @override
+  String get tasbihStayHere => 'البقاء هنا';
 
   @override
   String get qiblaSubtitle => 'اتجاهك لمكة بهدوء';
