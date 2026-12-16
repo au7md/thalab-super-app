@@ -20,17 +20,30 @@ void main() {
     if (await tmp.exists()) await tmp.delete(recursive: true);
   });
 
-  test('لا تسجيلات مدمجة: الافتراضي تنبيه النظام فقط', () async {
+  test('18 مؤذنًا مدمجًا أوفلاين + تنبيه النظام', () async {
+    expect(AdhanSounds.bundledIds.length, 18);
     expect(AdhanSounds.defaultId, 'default');
     expect(await AdhanSounds.isAvailable(AdhanSounds.defaultId), isTrue);
     expect(await AdhanSounds.resolvedId(AdhanSounds.defaultId),
         AdhanSounds.defaultId);
-    expect(await AdhanSounds.available(), {AdhanSounds.defaultId});
+    expect(await AdhanSounds.available(),
+        {AdhanSounds.defaultId, ...AdhanSounds.bundledIds});
+    for (final id in AdhanSounds.bundledIds) {
+      expect(await AdhanSounds.isAvailable(id), isTrue);
+      expect(await AdhanSounds.resolvedId(id), id);
+    }
     // مساحة الجهاز: المستورد فقط، فبلا مستورد صفر.
     expect(await AdhanSounds.importedBytes(), 0);
     expect(AdhanSounds.nameOf(AdhanSounds.defaultId), 'تنبيه النظام الافتراضي');
-    // لا ملفات صوت محزومة في assets أصلًا.
+    // المدمجون في res/raw فقط، ولا assets صوتية.
     expect(Directory('assets/audio').existsSync(), isFalse);
+    final rawDir = Directory('android/app/src/main/res/raw');
+    final mp3s = rawDir
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.mp3'))
+        .length;
+    expect(mp3s, 18);
   });
 
   test('معرّف قديم أو مجهول يرجع للافتراضي بدون استثناء', () async {

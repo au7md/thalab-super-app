@@ -2252,7 +2252,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifSoundsIntro =>
-      'There are no built-in adhan recordings in the app: the default is the standard system alert, and you can import your own sound from your device below and choose it for any prayer.';
+      '18 bundled muezzins by name, offline: 13 for any prayer and 5 Fajr-only, plus your own imported sound.';
 
   @override
   String notifSoundDeleteTooltip(String name) {
@@ -2382,19 +2382,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifChipBefore(String minutes) {
-    return 'Reminder ${minutes}m before';
+    return '$minutes min before';
   }
 
   @override
-  String get notifChipBeforeOff => 'No before reminder';
+  String get notifChipBeforeOff => 'At adhan time';
 
   @override
   String notifChipAfter(String minutes) {
-    return 'Iqama ${minutes}m after';
+    return '$minutes min after';
   }
 
   @override
-  String get notifChipAfterOff => 'No iqama reminder';
+  String get notifChipAfterOff => 'No after alert';
 
   @override
   String get notifCustomizeButton => 'Customize muezzin and reminders';
@@ -2416,7 +2416,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifBeforeLabel => 'Reminder before adhan';
 
   @override
-  String get notifAfterLabel => 'Iqama after adhan';
+  String get notifAfterLabel => 'Alert after adhan';
 
   @override
   String get notifNone => 'None';
@@ -2445,7 +2445,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifRemindersIndependentNote =>
-      'Before/after reminders are independent of the adhan switch: you can silence the adhan and keep reminders, or the reverse.';
+      'Before/after alerts follow the prayer switch: turning a prayer off stops its adhan and alerts.';
 
   @override
   String get notifRemindersSection => 'Adhkar and occasions';
@@ -9288,7 +9288,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licensesAdhanBody =>
-      'The app contains no built-in adhan recordings and downloads none from any server: the default is the standard system alert. A sound you import yourself from your device is your sole responsibility and is not included in backups. Details are in NOTICE.md in the repository.';
+      '18 bundled muezzins by name work offline (13 for any prayer, 5 Fajr-only), uploaded and officially adopted by the app owner, alongside the standard system alert. A sound you import yourself is your sole responsibility and is not in backups. Details in NOTICE.md.';
 
   @override
   String get licensesAmbienceTitle => 'Ambience sounds';
@@ -11326,7 +11326,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerQiblaFromHere => 'Qibla direction from your location';
 
   @override
-  String get notifHubSubtitle => 'Prayers, adhkar and all your reminders';
+  String get notifHubSubtitle => 'Your day, calmly — every alert in its place';
 
   @override
   String get notifPrayersSub => 'Each prayer, your way';
@@ -11342,7 +11342,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifSoundsDesignNote =>
-      'Sound choices are yours; no adhan recordings are bundled currently.';
+      'Bundled muezzins work offline; Fajr muezzins are Fajr-only.';
 
   @override
   String get notifAdhkarSection => 'Adhkar';
@@ -11397,25 +11397,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifQuietSub => 'The adhan is always exempt';
 
   @override
-  String get notifStrength => 'Reminder strength';
-
-  @override
-  String get notifStrengthCalm => 'Calm';
-
-  @override
-  String get notifStrengthNormal => 'Normal';
-
-  @override
-  String get notifStrengthStrong => 'Stronger';
-
-  @override
-  String get notifVibrate => 'Vibrate with the reminder';
-
-  @override
   String get notifFajrSpecial => 'Special Fajr reminder';
 
   @override
-  String get notifFajrSpecialSub => 'Louder, repeated after 5 minutes';
+  String get notifFajrSpecialSub =>
+      'Repeat alert after 5 minutes with vibration';
 
   @override
   String notifSavePrayer(String name) {
@@ -11996,7 +11982,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifCatalogIntro =>
-      'The best 25 muezzins for any prayer plus 5 Fajr adhans in Fajr customization, with no bundled recordings: we hold no licence to publish their recordings. Pick a muezzin, then link an audio file you import from your device and that file will play. Without a linked file, the default system alert plays.';
+      'Bundled muezzins by their Arabic names in each prayer picker; Fajr muezzins only in Fajr customization.';
 
   @override
   String get notifCatalogGeneral => 'Muezzins for all prayers';
@@ -12033,6 +12019,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String notifCatalogChosen(String name) {
     return 'You picked $name. Link an imported file so his voice actually plays.';
   }
+
+  @override
+  String get notifBundledNote => 'Bundled — works offline';
+
+  @override
+  String get notifBundledTitle => 'Bundled muezzins, offline';
+
+  @override
+  String get notifSoundsSub => 'Bundled, imported, and muezzin catalog';
+
+  @override
+  String get notifStatusSub => 'Permissions, test, and resync';
 
   @override
   String get adhkarChooseSection => 'Pick a section';
@@ -12615,4 +12613,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafTodayLabel => 'Today';
+
+  @override
+  String get notifTabPrayers => 'Prayers';
+
+  @override
+  String get notifTabAdhkar => 'Adhkar';
+
+  @override
+  String get notifTabQuiet => 'Quiet';
+
+  @override
+  String get notifHeroNext => 'Next adhan';
+
+  @override
+  String get notifPermOkOffline => 'Permissions OK • Works offline';
+
+  @override
+  String get notifPermCheckOffline => 'Check permissions • Works offline';
+
+  @override
+  String get notifApplyMaghrib =>
+      'Apply Maghrib settings to all prayers (except Fajr)';
+
+  @override
+  String get notifChooseMuezzin => 'Choose the muezzin';
+
+  @override
+  String get notifChooseMuezzinSub => 'Real names • Bundled, works offline';
+
+  @override
+  String get notifBundledSheikhs => 'Bundled muezzins';
+
+  @override
+  String get notifFajrSheikhs => 'Fajr muezzins only';
+
+  @override
+  String get notifOwnSound => 'My own sound';
+
+  @override
+  String get notifOwnSoundSub => 'A file you import from your phone';
+
+  @override
+  String get notifSearchMuezzin => 'Search by muezzin name…';
+
+  @override
+  String get notifPrayersHint =>
+      'Tap Edit to choose the muezzin and before/after alerts';
+
+  @override
+  String get notifAdhkarHint =>
+      'Each dhikr has its own time beside its switch — tap the time to change it.';
+
+  @override
+  String get notifQuietSection => 'Quiet & status';
+
+  @override
+  String get notifOtherSection => 'Other notifications';
+
+  @override
+  String get notifAfterPrayerMinsTitle => 'After-prayer adhkar timing';
+
+  @override
+  String get notifRamadanTiming => 'Suhoor • Iftar • Taraweeh';
+
+  @override
+  String get notifSummaryMuezzinBeforeAfter => 'Muezzin • Before • After';
+
+  @override
+  String get notifTapTimeChange => 'Tap the time to change it';
 }

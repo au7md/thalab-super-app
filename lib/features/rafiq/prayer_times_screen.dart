@@ -58,8 +58,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
   Timer? _countdownTimer;
   final Map<String, String> _notifMuezzin = {};
   final Map<String, int> _notifBefore = {};
-  final Map<String, int> _notifStrength = {};
-  final Map<String, bool> _notifVibrate = {};
+  final Map<String, int> _notifAfter = {};
   final Map<String, bool> _notifOn = {};
 
   @override
@@ -116,9 +115,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
           prefs.getString('prayer_muezzin_$key') ?? AdhanSounds.defaultId;
       _notifBefore[key] = prefs.getInt('prayer_notif_${key}_before') ??
           (key == 'fajr' ? 15 : 10);
-      _notifStrength[key] = prefs.getInt('prayer_notif_${key}_strength') ?? 1;
-      _notifVibrate[key] =
-          prefs.getBool('prayer_notif_${key}_vibrate') ?? false;
+      _notifAfter[key] =
+          prefs.getInt('prayer_notif_${key}_after') ?? (key == 'fajr' ? 20 : 15);
       _notifOn[key] = prefs.getBool('prayer_notif_${key}_adhan') ?? true;
     }
 
@@ -921,15 +919,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     if (key == 'sunrise') return l10n.prayerSunriseSub;
     if (_notifOn[key] != true) return l10n.notifAdhanOff;
     final before = _notifBefore[key] ?? 0;
-    final strength = switch (_notifStrength[key] ?? 1) {
-      0 => l10n.notifStrengthCalm,
-      2 => l10n.notifStrengthStrong,
-      _ => l10n.notifStrengthNormal,
-    };
+    final after = _notifAfter[key] ?? 0;
+    // ملخص v3: المؤذن • تنبيه قبل • تنبيه بعد (لا قوة تنبيه).
     return '${AdhanSounds.nameOf(_notifMuezzin[key] ?? AdhanSounds.defaultId, l10n)} • '
         '${before > 0 ? l10n.notifChipBefore('$before') : l10n.notifChipBeforeOff} • '
-        '$strength'
-        '${_notifVibrate[key] == true ? ' • ${l10n.notifVibrate}' : ''}';
+        '${after > 0 ? l10n.notifChipAfter('$after') : l10n.notifChipAfterOff}';
   }
 
   Widget _buildPrayerCard(

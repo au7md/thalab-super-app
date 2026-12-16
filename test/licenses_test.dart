@@ -46,14 +46,13 @@ void main() {
     expect(textOf('صور صفحات المصحف'), contains('CC BY 4.0'));
     expect(textOf('صور صفحات المصحف'), contains('quran.ws'));
     expect(textOf('أصوات الأجواء'), contains('Pixabay'));
-    // لا تسجيلات أذان مدمجة: الإدخال يقول ذلك صراحة، والمستورد
+    // 18 مؤذنًا مدمجًا باعتماد المالك، والمستورد
     // مسؤولية المستخدم ولا يدخل النسخة الاحتياطية.
-    expect(textOf('تسجيلات الأذان'), contains('لا توجد تسجيلات أذان مدمجة'));
+    expect(textOf('تسجيلات الأذان'), contains('18 مؤذنًا مدمجًا'));
     expect(textOf('تسجيلات الأذان'), contains('تنبيه النظام القياسي'));
     expect(textOf('تسجيلات الأذان'), contains('NOTICE'));
     expect(textOf('تسجيلات الأذان'), contains('مسؤوليتك وحدك'));
     expect(textOf('تسجيلات الأذان'), contains('لا يدخل النسخة الاحتياطية'));
-    expect(packages, isNot(contains('عاقب عزيز')));
     // أصوات الأجواء ما زالت غير موثقة بصدق ومرجعها NOTICE.
     expect(textOf('أصوات الأجواء'), contains('غير موثّقة'));
     expect(textOf('أصوات الأجواء'), contains('NOTICE'));

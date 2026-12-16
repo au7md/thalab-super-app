@@ -2233,7 +2233,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifSoundsIntro =>
-      'مفيش تسجيلات أذان مدمجة في التطبيق: الافتراضي هو تنبيه النظام القياسي، وتقدر تستورد صوتك الخاص من جهازك تحت وتختاره لأي صلاة.';
+      '18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين: 13 لأي صلاة و5 أذان فجر للفجر فقط، وتقدر تستورد صوتك الخاص.';
 
   @override
   String notifSoundDeleteTooltip(String name) {
@@ -2362,19 +2362,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notifChipBefore(String minutes) {
-    return 'تنبيه قبل $minutes د';
+    return 'قبل $minutes دقائق';
   }
 
   @override
-  String get notifChipBeforeOff => 'بدون تنبيه قبل';
+  String get notifChipBeforeOff => 'عند الأذان';
 
   @override
   String notifChipAfter(String minutes) {
-    return 'إقامة بعد $minutes د';
+    return 'بعد $minutes دقيقة';
   }
 
   @override
-  String get notifChipAfterOff => 'بدون إقامة';
+  String get notifChipAfterOff => 'بدون تنبيه بعد';
 
   @override
   String get notifCustomizeButton => 'تخصيص المؤذن والتنبيهات';
@@ -2396,7 +2396,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifBeforeLabel => 'تنبيه قبل الأذان';
 
   @override
-  String get notifAfterLabel => 'الإقامة بعد الأذان';
+  String get notifAfterLabel => 'تنبيه بعد الأذان';
 
   @override
   String get notifNone => 'بدون';
@@ -2425,7 +2425,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifRemindersIndependentNote =>
-      'تنبيهات قبل/بعد مستقلة عن مفتاح الأذان: تقدر توقف الأذان وتسيب التنبيهات، أو العكس.';
+      'تنبيهات قبل/بعد مرتبطة بمفتاح الصلاة: إيقاف الصلاة يوقف أذانها وتنبيهاتها.';
 
   @override
   String get notifRemindersSection => 'الأذكار والمناسبات';
@@ -9170,7 +9170,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get licensesAdhanBody =>
-      'لا توجد تسجيلات أذان مدمجة في التطبيق ولا تُنزَّل أي تسجيلات من أي خادم: الافتراضي هو تنبيه النظام القياسي. الصوت الذي تستورده بنفسك من جهازك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية. التفاصيل في ملف NOTICE.md بالمستودع.';
+      '18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين (13 لأي صلاة و5 أذان فجر للفجر فقط)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.';
 
   @override
   String get licensesAmbienceTitle => 'أصوات الأجواء';
@@ -11184,7 +11184,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerQiblaFromHere => 'اتجاه القبلة من موقعك';
 
   @override
-  String get notifHubSubtitle => 'الصلوات والأذكار وكل تنبيهاتك';
+  String get notifHubSubtitle => 'يومك بهدوء — كل تنبيه في مكانه';
 
   @override
   String get notifPrayersSub => 'كل صلاة على مزاجها';
@@ -11200,7 +11200,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifSoundsDesignNote =>
-      'أسماء الأصوات من اختيارك؛ لا تسجيلات أذان مدمجة حاليًا.';
+      'المؤذنون المدمجون يعملون أوفلاين، ومؤذنو الفجر للفجر فقط.';
 
   @override
   String get notifAdhkarSection => 'الأذكار';
@@ -11255,25 +11255,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifQuietSub => 'الأذان مستثنى دائمًا';
 
   @override
-  String get notifStrength => 'قوة التنبيه';
-
-  @override
-  String get notifStrengthCalm => 'هادئ';
-
-  @override
-  String get notifStrengthNormal => 'عادي';
-
-  @override
-  String get notifStrengthStrong => 'أقوى';
-
-  @override
-  String get notifVibrate => 'اهتزاز مع التنبيه';
-
-  @override
   String get notifFajrSpecial => 'تنبيه فجر خاص';
 
   @override
-  String get notifFajrSpecialSub => 'صوت أعلى وتكرار بعد ٥ دقائق';
+  String get notifFajrSpecialSub => 'تكرار التنبيه بعد ٥ دقائق مع اهتزاز';
 
   @override
   String notifSavePrayer(String name) {
@@ -11844,7 +11829,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifCatalogIntro =>
-      'أفضل ٢٥ مؤذنًا لأي صلاة و٥ أذان فجر في تخصيص الفجر، بلا تسجيلات مدمجة: لا نملك إذن نشر تسجيلاتهم. اختر المؤذن ثم اربطه بملف صوتي تستورده من جهازك، وسيُشغَّل هو. بلا ملف مربوط يعمل تنبيه النظام الافتراضي.';
+      'المؤذنون المدمجون بأسمائهم العربية في منتقي كل صلاة، ومؤذنو الفجر في تخصيص الفجر فقط.';
 
   @override
   String get notifCatalogGeneral => 'مؤذنون لكل الصلوات';
@@ -11880,6 +11865,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String notifCatalogChosen(String name) {
     return 'اخترت $name. اربطه بملف مستورد ليُشغَّل صوته فعلًا.';
   }
+
+  @override
+  String get notifBundledNote => 'مدمج — يعمل أوفلاين';
+
+  @override
+  String get notifBundledTitle => 'مؤذنون مدمجون يعملون أوفلاين';
+
+  @override
+  String get notifSoundsSub => 'مدمجة ومستوردة وكتالوج المؤذنين';
+
+  @override
+  String get notifStatusSub => 'أذونات واختبار وإعادة جدولة';
 
   @override
   String get adhkarChooseSection => 'اختر قسمك';
@@ -12456,4 +12453,73 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafTodayLabel => 'اليوم';
+
+  @override
+  String get notifTabPrayers => 'الصلوات';
+
+  @override
+  String get notifTabAdhkar => 'الأذكار';
+
+  @override
+  String get notifTabQuiet => 'الهدوء';
+
+  @override
+  String get notifHeroNext => 'الأذان القادم';
+
+  @override
+  String get notifPermOkOffline => 'الأذونات سليمة • يعمل دون إنترنت';
+
+  @override
+  String get notifPermCheckOffline => 'راجع حالة الأذونات • يعمل دون إنترنت';
+
+  @override
+  String get notifApplyMaghrib =>
+      'تطبيق إعداد المغرب على كل الصلوات (عدا الفجر)';
+
+  @override
+  String get notifChooseMuezzin => 'اختر المؤذن';
+
+  @override
+  String get notifChooseMuezzinSub => 'بالاسم الحقيقي • مدمج يعمل أوفلاين';
+
+  @override
+  String get notifBundledSheikhs => 'مؤذنون مدمجون';
+
+  @override
+  String get notifFajrSheikhs => 'مؤذنو الفجر فقط';
+
+  @override
+  String get notifOwnSound => 'صوتي الخاص';
+
+  @override
+  String get notifOwnSoundSub => 'ملف تستورده من هاتفك';
+
+  @override
+  String get notifSearchMuezzin => 'ابحث باسم المؤذن…';
+
+  @override
+  String get notifPrayersHint =>
+      'اضغط «تعديل» لاختيار المؤذن والتنبيه قبل الأذان وبعده';
+
+  @override
+  String get notifAdhkarHint =>
+      'كل ذكر له وقته الخاص جنب مفتاح التفعيل — اضغط الوقت واختر الساعة اللي تناسبك.';
+
+  @override
+  String get notifQuietSection => 'الهدوء والحالة';
+
+  @override
+  String get notifOtherSection => 'تنبيهات أخرى';
+
+  @override
+  String get notifAfterPrayerMinsTitle => 'وقت أذكار بعد الصلاة';
+
+  @override
+  String get notifRamadanTiming => 'سحور • إفطار • تراويح';
+
+  @override
+  String get notifSummaryMuezzinBeforeAfter => 'المؤذن • قبل • بعد';
+
+  @override
+  String get notifTapTimeChange => 'اضغط الوقت لتغييره';
 }

@@ -1,8 +1,10 @@
 // توطين إشعارات رفيق (U6): العربية حرفيًا كما كانت، والإنجليزية
-// بلا عربية، وخيار الصوت الافتراضي وحده بلا تسجيلات مدمجة.
+// بلا عربية، وخيارات الصوت المدمجة المرخّصة والافتراضي.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thalab_app/core/adhan_sounds.dart';
+import 'package:thalab_app/core/muezzin_catalog.dart';
 import 'package:thalab_app/core/rafiq_notifications_service.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
@@ -54,11 +56,14 @@ void main() {
     }
   });
 
-  test('خيارات الصوت: الافتراضي فقط بلا تسجيلات مدمجة', () {
+  test('خيارات الصوت: 18 مؤذنًا مدمجًا والافتراضي', () {
     final options = RafiqNotificationsService.muezzinOptions;
     expect(options.map((m) => m.id), ['default']);
-    expect(options.first.nameFor(ar), 'تنبيه النظام الافتراضي');
-    expect(options.first.descriptionFor(ar), 'نغمة إشعار قياسية');
+    expect(AdhanSounds.bundledIds.length, 18);
+    expect(MuezzinCatalog.bundled.where((e) => !e.fajrOnly).length, 13);
+    expect(MuezzinCatalog.bundled.where((e) => e.fajrOnly).length, 5);
+    expect(options.last.nameFor(ar), 'تنبيه النظام الافتراضي');
+    expect(options.last.descriptionFor(ar), 'نغمة إشعار قياسية');
     for (final m in options) {
       expect(arabic.hasMatch(m.nameFor(en)), isFalse, reason: m.id);
       expect(arabic.hasMatch(m.descriptionFor(en)), isFalse, reason: m.id);

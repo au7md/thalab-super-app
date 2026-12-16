@@ -83,14 +83,13 @@ else
 fi
 
 say ""
-# لا تسجيلات أذان مدمجة في التطبيق: أي mp3 داخل الـAPK يعني تسجيلًا
-# رجع للحزمة بالخطأ. الافتراضي تنبيه النظام أو صوت مستورد على الجهاز.
+# 18 تسجيل مؤذن مدمجًا mp3 في res/raw (13 لأي صلاة + 5 فجر فقط).
 MP3FILES=$(unzip -Z1 "$APK" 2>/dev/null | grep -c '\.mp3$')
 say "mp3 files in apk  ${MP3FILES:-0}"
-if [ "${MP3FILES:-0}" -eq 0 ]; then
-  pass "لا ملفات mp3 مدمجة داخل الـAPK"
+if [ "${MP3FILES:-0}" -eq 18 ]; then
+  pass "18 ملف mp3 مدمجًا كما هو معتمد"
 else
-  fail "الـAPK فيه ${MP3FILES} ملفات mp3 — المفروض صفر (لا أذان مدمج)"
+  fail "الـAPK فيه ${MP3FILES} ملفات mp3 — المفروض 18"
 fi
 
 say ""

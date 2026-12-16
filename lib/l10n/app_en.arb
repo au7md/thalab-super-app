@@ -846,7 +846,7 @@
   "notifVolumeNote": "Applies to the real adhan and preview immediately.",
   "notifVolumeZero": "Volume is zero: the adhan will show as a notification with no sound.",
   "notifSoundsSection": "Adhan sounds",
-  "notifSoundsIntro": "There are no built-in adhan recordings in the app: the default is the standard system alert, and you can import your own sound from your device below and choose it for any prayer.",
+  "notifSoundsIntro": "18 bundled muezzins by name, offline: 13 for any prayer and 5 Fajr-only, plus your own imported sound.",
   "notifSoundDeleteTooltip": "Delete {name} from this device",
   "notifSoundDeleted": "Deleted {name} from this device",
   "notifUserSoundsTitle": "My imported sounds",
@@ -877,16 +877,16 @@
   "notifAdhanOnHint": "Adhan on • tap to customize",
   "notifAdhanOffRemindersOn": "Adhan off — before/after reminders are still on",
   "notifAdhanOff": "Adhan off",
-  "notifChipBefore": "Reminder {minutes}m before",
-  "notifChipBeforeOff": "No before reminder",
-  "notifChipAfter": "Iqama {minutes}m after",
-  "notifChipAfterOff": "No iqama reminder",
+  "notifChipBefore": "{minutes} min before",
+  "notifChipBeforeOff": "At adhan time",
+  "notifChipAfter": "{minutes} min after",
+  "notifChipAfterOff": "No after alert",
   "notifCustomizeButton": "Customize muezzin and reminders",
   "notifPrayerAdhanSemantics": "{prayer} adhan",
   "notifSheetTitle": "Customize {prayer} adhan",
   "notifMuezzinLabel": "Muezzin voice",
   "notifBeforeLabel": "Reminder before adhan",
-  "notifAfterLabel": "Iqama after adhan",
+  "notifAfterLabel": "Alert after adhan",
   "notifNone": "None",
   "notifMinutes": "{minutes} minutes",
   "notifSoundReady": "Sound is on this device",
@@ -894,7 +894,7 @@
   "notifPreviewListen": "Listen to this muezzin",
   "notifPreviewStop": "Stop preview",
   "notifPreviewFallback": "Previewing the default system alert because the chosen sound is not available on this device",
-  "notifRemindersIndependentNote": "Before/after reminders are independent of the adhan switch: you can silence the adhan and keep reminders, or the reverse.",
+  "notifRemindersIndependentNote": "Before/after alerts follow the prayer switch: turning a prayer off stops its adhan and alerts.",
   "notifRemindersSection": "Adhkar and occasions",
   "notifMorning": "Morning adhkar",
   "notifEvening": "Evening adhkar",
@@ -3090,12 +3090,17 @@
   "mushafYouAreHere": "You are here",
   "mushafFavRemove": "Remove from favorites",
   "mushafFavAdd": "Add to favorites",
-
   "mushafQuranTitle": "Quran",
   "mushafRecentActivities": "Recent activity",
   "mushafSurahTab": "Surah",
   "mushafJuzStartPage": "Starts on page {page}",
-  "@mushafJuzStartPage": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafJuzStartPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafSavedVerses": "Saved verses",
   "mushafSavedPages": "Saved pages",
   "mushafSavedVerseBadge": "Saved bookmark",
@@ -3107,19 +3112,61 @@
   "verseBookmarkRemoved": "Verse bookmark removed",
   "mushafKhatmaTitle": "Khatma",
   "mushafKhatmaNumber": "Khatmah {number}",
-  "@mushafKhatmaNumber": {"placeholders": {"number": {"type": "int"}}},
+  "@mushafKhatmaNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDayUnit": "{count, plural, =1{day} other{days}}",
-  "@mushafKhatmaDayUnit": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaDayUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaPageUnit": "{count, plural, =1{page} other{pages}}",
-  "@mushafKhatmaPageUnit": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaPageUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaJuzPerDay": "{count, plural, =1{1 juz a day} other{{count} ajzaa a day}}",
-  "@mushafKhatmaJuzPerDay": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaJuzPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaPagesPerDay": "{count, plural, =1{1 page a day} other{{count} pages a day}}",
-  "@mushafKhatmaPagesPerDay": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaPagesPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDaysToFinish": "{count, plural, =1{1 day to finish} other{{count} days to finish}}",
-  "@mushafKhatmaDaysToFinish": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaDaysToFinish": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaRemainingDays": "{count, plural, =0{Complete} =1{1 day left} other{{count} days left}}",
-  "@mushafKhatmaRemainingDays": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaRemainingDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaStartReading": "Start reading",
   "mushafKhatmaCompleteWard": "Complete ward",
   "mushafKhatmaFinishedTitle": "Khatma complete",
@@ -3133,7 +3180,13 @@
   "mushafKhatmaReminderOn": "Daily ward reminder turned on",
   "mushafKhatmaReminderOff": "Daily ward reminder turned off",
   "mushafJuzOrdinal": "Juz {juz}",
-  "@mushafJuzOrdinal": {"placeholders": {"juz": {"type": "String"}}},
+  "@mushafJuzOrdinal": {
+    "placeholders": {
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
   "hijriTitle": "Hijri calendar & occasions",
   "hijriRamadanBannerIn": "Day {day} of Ramadan • timetable, wird & worship",
   "@hijriRamadanBannerIn": {
@@ -4673,7 +4726,7 @@
   "adhanMigrationNoticeBody": "We removed the built-in adhan recordings from the app and moved your selection to the default system alert. You can import your own sound from the notifications center and choose it for any prayer. A sound you imported yourself was not touched.",
   "adhanMigrationNoticeOk": "OK",
   "licensesAdhanTitle": "Adhan recordings",
-  "licensesAdhanBody": "The app contains no built-in adhan recordings and downloads none from any server: the default is the standard system alert. A sound you import yourself from your device is your sole responsibility and is not included in backups. Details are in NOTICE.md in the repository.",
+  "licensesAdhanBody": "18 bundled muezzins by name work offline (13 for any prayer, 5 Fajr-only), uploaded and officially adopted by the app owner, alongside the standard system alert. A sound you import yourself is your sole responsibility and is not in backups. Details in NOTICE.md.",
   "licensesAmbienceTitle": "Ambience sounds",
   "licensesAmbienceBody": "Ambience sounds in the focus timer (gentle rain, forest, warm fireplace) are streamed from the Pixabay CDN (cdn.pixabay.com).\nRights for these sounds are undocumented in the project repository: no author or license text recorded; they are streamed at playback and not bundled in the app, and details are in NOTICE.md in the repository.",
   "licensesAdhkarTitle": "Adhkar and supplications",
@@ -5659,13 +5712,31 @@
   "rafiqHomeContinueShort": "Continue",
   "rafiqHomeOpenShort": "Open",
   "rafiqHomePageLabel": "Page {page}",
-  "@rafiqHomePageLabel": {"placeholders": {"page": {"type": "String"}}},
+  "@rafiqHomePageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
   "rafiqHomeYourDay": "Your day",
   "rafiqHomeTimelyMiddayShort": "Midday adhkar",
   "rafiqHomeMushafSurahSub": "{surah} • Continue your wird",
-  "@rafiqHomeMushafSurahSub": {"placeholders": {"surah": {"type": "String"}}},
+  "@rafiqHomeMushafSurahSub": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
   "rafiqHomeRamadanRemaining": "{days} days left",
-  "@rafiqHomeRamadanRemaining": {"placeholders": {"days": {"type": "int"}}},
+  "@rafiqHomeRamadanRemaining": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "rafiqHomeNowTime": "Its time is now",
   "rafiqHomeContinueNow": "Continue now",
   "rafiqHomeQuickTasbih": "Quick tasbih",
@@ -5736,12 +5807,12 @@
   },
   "prayerNotifSummary": "This prayer's reminder",
   "prayerQiblaFromHere": "Qibla direction from your location",
-  "notifHubSubtitle": "Prayers, adhkar and all your reminders",
+  "notifHubSubtitle": "Your day, calmly — every alert in its place",
   "notifPrayersSub": "Each prayer, your way",
   "notifEdit": "Edit",
   "notifApplyToAll": "Apply one prayer's settings to all",
   "notifApplyThisToAll": "Apply these settings to all prayers",
-  "notifSoundsDesignNote": "Sound choices are yours; no adhan recordings are bundled currently.",
+  "notifSoundsDesignNote": "Bundled muezzins work offline; Fajr muezzins are Fajr-only.",
   "notifAdhkarSection": "Adhkar",
   "notifAdhkarSub": "Morning, evening, after prayer and sleep",
   "notifRestSection": "More Rafiq reminders",
@@ -5772,13 +5843,8 @@
   "notifRafiqiDailySub": "A calm morning message",
   "notifQuietHours": "Quiet hours",
   "notifQuietSub": "The adhan is always exempt",
-  "notifStrength": "Reminder strength",
-  "notifStrengthCalm": "Calm",
-  "notifStrengthNormal": "Normal",
-  "notifStrengthStrong": "Stronger",
-  "notifVibrate": "Vibrate with the reminder",
   "notifFajrSpecial": "Special Fajr reminder",
-  "notifFajrSpecialSub": "Louder, repeated after 5 minutes",
+  "notifFajrSpecialSub": "Repeat alert after 5 minutes with vibration",
   "notifSavePrayer": "Save {name} settings",
   "@notifSavePrayer": {
     "placeholders": {
@@ -6021,49 +6087,137 @@
     }
   },
   "notifAfterPrayerTitle": "Adhkar after {prayer}",
-  "@notifAfterPrayerTitle": {"placeholders": {"prayer": {"type": "String"}}},
+  "@notifAfterPrayerTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
   "notifAfterPrayerBody": "You prayed, {name} — time for the post-prayer adhkar in Rafiq.",
-  "@notifAfterPrayerBody": {"placeholders": {"name": {"type": "String"}}},
+  "@notifAfterPrayerBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifDailyDhikrTitle": "Your daily dhikr, {name}",
-  "@notifDailyDhikrTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifDailyDhikrTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifDailyDhikrBody": "One calm dhikr to open your day — open Rafiq and say it.",
   "notifRafiqiTitle": "Your daily companion, {name}",
-  "@notifRafiqiTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifRafiqiTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifRafiqiBody": "A calm morning: your prayer, adhkar and wird await in Rafiq.",
   "notifRamadanSuhoorTitle": "Suhoor time, {name}",
-  "@notifRamadanSuhoorTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifRamadanSuhoorTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifRamadanSuhoorBody": "Eat suhoor before Fajr; may Allah accept your fast.",
   "notifRamadanIftarTitle": "Iftar time, {name}",
-  "@notifRamadanIftarTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifRamadanIftarTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifRamadanIftarBody": "The thirst is gone and the reward is confirmed, God willing.",
   "notifRamadanTaraweehTitle": "Taraweeh prayer, {name}",
-  "@notifRamadanTaraweehTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifRamadanTaraweehTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifRamadanTaraweehBody": "Ramadan night prayer after Isha — may Allah accept it.",
   "notifTasbihGoalTitle": "Tasbih goal complete, {name}",
-  "@notifTasbihGoalTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifTasbihGoalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifTasbihGoalBody": "You reached {count} tasbih today — may Allah accept your dhikr.",
-  "@notifTasbihGoalBody": {"placeholders": {"count": {"type": "String"}}},
+  "@notifTasbihGoalBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "notifFajrRepeatTitle": "Second Fajr alert — prayer is better than sleep",
   "notifCatalogTitle": "Muezzin catalog",
-  "notifCatalogIntro": "The best 25 muezzins for any prayer plus 5 Fajr adhans in Fajr customization, with no bundled recordings: we hold no licence to publish their recordings. Pick a muezzin, then link an audio file you import from your device and that file will play. Without a linked file, the default system alert plays.",
+  "notifCatalogIntro": "Bundled muezzins by their Arabic names in each prayer picker; Fajr muezzins only in Fajr customization.",
   "notifCatalogGeneral": "Muezzins for all prayers",
   "notifCatalogFajrOnly": "Fajr adhan only",
   "notifCatalogNoFile": "No recording linked yet — system alert plays",
   "notifCatalogLinked": "Linked to your imported file: {name}",
-  "@notifCatalogLinked": {"placeholders": {"name": {"type": "String"}}},
+  "@notifCatalogLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifCatalogImportLink": "Import & link",
   "notifCatalogSelectAll": "Use for all prayers",
   "notifCatalogSelectFajr": "Use for Fajr",
   "notifCatalogSelected": "Selected",
   "notifCatalogPreviewUnavailable": "No recording of this muezzin is on your device yet, so there is no preview. Import and link his file first.",
   "notifCatalogChosen": "You picked {name}. Link an imported file so his voice actually plays.",
-  "@notifCatalogChosen": {"placeholders": {"name": {"type": "String"}}},
+  "@notifCatalogChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifBundledNote": "Bundled — works offline",
+  "notifBundledTitle": "Bundled muezzins, offline",
+  "notifSoundsSub": "Bundled, imported, and muezzin catalog",
+  "notifStatusSub": "Permissions, test, and resync",
   "adhkarChooseSection": "Pick a section",
   "adhkarHubFooter": "Your daily wird, completed calmly • documented sources {verified} of {total}",
-  "@adhkarHubFooter": {"placeholders": {"verified": {"type": "int"}, "total": {"type": "int"}}},
+  "@adhkarHubFooter": {
+    "placeholders": {
+      "verified": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "adhkarWirdProgress": "Wird progress",
   "adhkarRemainingLine": "{remaining} of {count} left",
-  "@adhkarRemainingLine": {"placeholders": {"remaining": {"type": "int"}, "count": {"type": "int"}}},
+  "@adhkarRemainingLine": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adhkarBackToCurrent": "Back to current dhikr",
   "adhkarPrevDhikr": "Previous dhikr",
   "adhkarNextDhikr": "Next dhikr",
@@ -6078,32 +6232,77 @@
   "adhkarReaderSubtitle": "Your wird, calmly • finishing a dhikr moves you to the next",
   "adhkarCountOnce": "Once, and the dhikr is complete",
   "adhkarNextPeek": "Next: {text}",
-  "@adhkarNextPeek": {"placeholders": {"text": {"type": "String"}}},
+  "@adhkarNextPeek": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "adhkarLastInWird": "This is the last dhikr in the wird",
   "adhkarFinishedWirdTitle": "Your wird is complete 🌿",
   "adhkarFinishedBody": "You completed {title}. May Allah accept it from you.",
-  "@adhkarFinishedBody": {"placeholders": {"title": {"type": "String"}}},
+  "@adhkarFinishedBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "adhkarRestartWird": "Restart the wird",
   "adhkarBackToHub": "Back to adhkar",
   "rafiqHomeScrollDown": "Scroll down ↓",
   "rafiqHomeAfter": "in",
   "rafiqHomeContinueReading": "Continue reading",
   "rafiqHomeFromPage": "From page {page}",
-  "@rafiqHomeFromPage": {"placeholders": {"page": {"type": "String"}}},
+  "@rafiqHomeFromPage": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
   "rafiqHomeRoundOf": "Round of {target}",
-  "@rafiqHomeRoundOf": {"placeholders": {"target": {"type": "String"}}},
+  "@rafiqHomeRoundOf": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "rafiqHomeHijriShort": "AH",
   "rafiqHomeRamadanRemainingLong": "{days} days left until the blessed month",
-  "@rafiqHomeRamadanRemainingLong": {"placeholders": {"days": {"type": "int"}}},
+  "@rafiqHomeRamadanRemainingLong": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "rafiqHomeTodayWird": "Your wird today",
   "rafiqHomeTodayWirdSub": "A calm summary of your day",
   "rafiqHomeTasbihCountLabel": "Tasbih count",
   "rafiqHomeEndTitle": "May Allah accept it from you, Ahmed",
   "rafiqHomeEndSub": "That's the end — scroll back up whenever you like ↑",
   "calendarGregorianMonthYear": "{month} {year}",
-  "@calendarGregorianMonthYear": {"placeholders": {"month": {"type": "String"}, "year": {"type": "int"}}},
+  "@calendarGregorianMonthYear": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
   "calendarMoonPhase": "Moon phase: {phase}",
-  "@calendarMoonPhase": {"placeholders": {"phase": {"type": "String"}}},
+  "@calendarMoonPhase": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
   "calendarMoonCrescent": "Crescent",
   "calendarMoonWaxingCrescent": "Waxing crescent",
   "calendarMoonFirstQuarter": "First quarter",
@@ -6114,7 +6313,16 @@
   "calendarMoonWaningCrescent": "Waning crescent",
   "calendarMoonNew": "New moon",
   "calendarDaysToNextMonth": "{days} days until {month}",
-  "@calendarDaysToNextMonth": {"placeholders": {"month": {"type": "String"}, "days": {"type": "int"}}},
+  "@calendarDaysToNextMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "calendarLastDayOfMonth": "Last day of the month",
   "calendarConverterFromHijri": "Hijri to Gregorian",
   "calendarConverterFromGregorian": "Gregorian to Hijri",
@@ -6123,22 +6331,58 @@
   "calendarConverterConvert": "Convert date",
   "calendarConverterResultLabel": "Result",
   "calendarConverterCorresponds": "Corresponds to {date}",
-  "@calendarConverterCorresponds": {"placeholders": {"date": {"type": "String"}}},
+  "@calendarConverterCorresponds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "calendarConverterInvalid": "Enter a valid day, month and year",
   "calendarConverterNote": "Conversion uses the Umm al-Qura calendar and may differ by a day depending on crescent sighting in your country — adjust it from the occasions tab.",
   "mushafContinueReading": "Continue reading — Surah {name}",
-  "@mushafContinueReading": {"placeholders": {"name": {"type": "String"}}},
+  "@mushafContinueReading": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "mushafContinueWard": "Page {page} • Today's wird {done} of {total} pages",
-  "@mushafContinueWard": {"placeholders": {"page": {"type": "int"}, "done": {"type": "int"}, "total": {"type": "int"}}},
+  "@mushafContinueWard": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "mushafContinuePageOnly": "Page {page} • Tap to continue where you left off",
-  "@mushafContinuePageOnly": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafContinuePageOnly": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafBookmarksTab": "Bookmarks",
   "mushafBookmarksFavoritesTitle": "My bookmarks & favorites",
   "mushafSearchTitle": "Search the Mushaf",
   "mushafSearchScannedNote": "Search by surah and page number only — reading is from the scanned Mushaf, and a verse's text appears in its card when you tap its number.",
   "mushafSearchFieldScanned": "Search by surah name or page number...",
   "mushafSearchPageResult": "Page {page}",
-  "@mushafSearchPageResult": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafSearchPageResult": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafSearchNoResultsScannedHint": "Try a surah name or a page number from 1 to 604.",
   "mushafSettingsTitle": "Mushaf settings",
   "mushafApprovedTitle": "The Mushaf used",
@@ -6149,12 +6393,36 @@
   "mushafPageVersesStrip": "Verses on this page",
   "mushafTapVerseNumber": "Tap a verse number to view it",
   "mushafVerseNumberTitle": "Verse {verse}",
-  "@mushafVerseNumberTitle": {"placeholders": {"verse": {"type": "int"}}},
+  "@mushafVerseNumberTitle": {
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
   "mushafVerseMeta": "Surah {name} • Page {page} • {juz}",
-  "@mushafVerseMeta": {"placeholders": {"name": {"type": "String"}, "page": {"type": "int"}, "juz": {"type": "String"}}},
+  "@mushafVerseMeta": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      },
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
   "mushafCompletePage": "Complete page ✓",
   "mushafPageCompleted": "Page {page} completed ✓",
-  "@mushafPageCompleted": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafPageCompleted": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafWardCompletedToast": "Today's wird is complete, may Allah bless you ✓",
   "mushafShareCardEdit": "Edit share card",
   "mushafCardTemplate": "Card template",
@@ -6189,50 +6457,191 @@
   "mushafKhatmaAddNew": "+ New khatma",
   "mushafKhatmaOfTotal": "of the khatma",
   "mushafKhatmaWardRange": "Today's wird: pages {start} – {end}",
-  "@mushafKhatmaWardRange": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}},
+  "@mushafKhatmaWardRange": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaWardSummary": "You completed {done} of {total} pages today • You are in {juz} • {days} days left in your plan",
-  "@mushafKhatmaWardSummary": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "juz": {"type": "String"}, "days": {"type": "int"}}},
+  "@mushafKhatmaWardSummary": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "juz": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaContinueWard": "Continue today's wird from page {page}",
-  "@mushafKhatmaContinueWard": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafKhatmaContinueWard": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaTasks": "Today's tasks",
   "mushafKhatmaTasksCount": "{done} of {total}",
-  "@mushafKhatmaTasksCount": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@mushafKhatmaTasksCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "mushafTaskFirstPages": "Read the first {count} pages of the wird",
-  "@mushafTaskFirstPages": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafTaskFirstPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafTaskFirstPagesSub": "Pages {start} – {end}",
-  "@mushafTaskFirstPagesSub": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}},
+  "@mushafTaskFirstPagesSub": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
   "mushafTaskDoneSub": "Done",
   "mushafTaskRemaining": "Complete the remaining {count} pages",
-  "@mushafTaskRemaining": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafTaskRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafTaskRemainingSub": "Pages {start} – {end} • Tap “Complete page” in khatma mode",
-  "@mushafTaskRemainingSub": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}},
+  "@mushafTaskRemainingSub": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
   "mushafTaskBookmark": "Bookmark where you stop",
   "mushafTaskBookmarkSub": "So you can continue tomorrow from the same place",
   "mushafTaskFinishJuz": "Finish {juz}",
-  "@mushafTaskFinishJuz": {"placeholders": {"juz": {"type": "String"}}},
+  "@mushafTaskFinishJuz": {
+    "placeholders": {
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
   "mushafTaskFinishJuzSub": "Ends at page {page} • Within today's wird",
-  "@mushafTaskFinishJuzSub": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafTaskFinishJuzSub": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaPlanDetails": "Plan details",
   "mushafKhatmaDonePages": "{count} pages",
-  "@mushafKhatmaDonePages": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaDonePages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDoneOf": "completed of {total} ({percent}%)",
-  "@mushafKhatmaDoneOf": {"placeholders": {"total": {"type": "int"}, "percent": {"type": "int"}}},
+  "@mushafKhatmaDoneOf": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaRemainingPages": "{count} pages",
-  "@mushafKhatmaRemainingPages": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaRemainingPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaRemainingOf": "left to finish",
   "mushafKhatmaDailyWard": "{count} pages",
-  "@mushafKhatmaDailyWard": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaDailyWard": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDailyWardSub": "your daily wird in a {days}-day plan",
-  "@mushafKhatmaDailyWardSub": {"placeholders": {"days": {"type": "int"}}},
+  "@mushafKhatmaDailyWardSub": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDaysLeft": "{count} days",
-  "@mushafKhatmaDaysLeft": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDaysLeftSub": "left • started {age} days ago",
-  "@mushafKhatmaDaysLeftSub": {"placeholders": {"age": {"type": "int"}}},
+  "@mushafKhatmaDaysLeftSub": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaWardsRatio": "{done} of {total}",
-  "@mushafKhatmaWardsRatio": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@mushafKhatmaWardsRatio": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaWardsRatioSub": "days with a completed wird",
   "mushafKhatmaStreak": "{count} days",
-  "@mushafKhatmaStreak": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaStreakSub": "longest completion streak",
   "mushafKhatmaLastSeven": "Last 7 days",
   "mushafKhatmaCompensateNote": "Any missed wird is made up automatically by spreading it over the following days without losing your progress.",
@@ -6249,15 +6658,58 @@
   "mushafKhatmaStartFirstSub": "Surah Al-Fatiha • Page 1",
   "mushafKhatmaStartCurrent": "From my current place",
   "mushafKhatmaStartCurrentSub": "Surah {name} • Page {page}",
-  "@mushafKhatmaStartCurrentSub": {"placeholders": {"name": {"type": "String"}, "page": {"type": "int"}}},
+  "@mushafKhatmaStartCurrentSub": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaStartJuz": "From a juz I choose",
   "mushafKhatmaStartJuzSub": "Choose the juz when you start reading",
   "mushafKhatmaDailyComputed": "Your daily wird: {count} pages",
-  "@mushafKhatmaDailyComputed": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaDailyComputed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDailyComputedSub": "604 pages over {days} days • You can change the duration later without losing progress.",
-  "@mushafKhatmaDailyComputedSub": {"placeholders": {"days": {"type": "int"}}},
+  "@mushafKhatmaDailyComputedSub": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaReminderDaily": "Remind me every day",
   "mushafKhatmaCreateStart": "Create the khatma and start the wird",
   "mushafKhatmaSaveChanges": "Save changes",
-  "mushafTodayLabel": "Today"
+  "mushafTodayLabel": "Today",
+  "notifTabPrayers": "Prayers",
+  "notifTabAdhkar": "Adhkar",
+  "notifTabQuiet": "Quiet",
+  "notifHeroNext": "Next adhan",
+  "notifPermOkOffline": "Permissions OK • Works offline",
+  "notifPermCheckOffline": "Check permissions • Works offline",
+  "notifApplyMaghrib": "Apply Maghrib settings to all prayers (except Fajr)",
+  "notifChooseMuezzin": "Choose the muezzin",
+  "notifChooseMuezzinSub": "Real names • Bundled, works offline",
+  "notifBundledSheikhs": "Bundled muezzins",
+  "notifFajrSheikhs": "Fajr muezzins only",
+  "notifOwnSound": "My own sound",
+  "notifOwnSoundSub": "A file you import from your phone",
+  "notifSearchMuezzin": "Search by muezzin name…",
+  "notifPrayersHint": "Tap Edit to choose the muezzin and before/after alerts",
+  "notifAdhkarHint": "Each dhikr has its own time beside its switch — tap the time to change it.",
+  "notifQuietSection": "Quiet & status",
+  "notifOtherSection": "Other notifications",
+  "notifAfterPrayerMinsTitle": "After-prayer adhkar timing",
+  "notifRamadanTiming": "Suhoor • Iftar • Taraweeh",
+  "notifSummaryMuezzinBeforeAfter": "Muezzin • Before • After",
+  "notifTapTimeChange": "Tap the time to change it"
 }

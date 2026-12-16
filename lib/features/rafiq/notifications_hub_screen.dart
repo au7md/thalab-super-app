@@ -8,7 +8,6 @@ import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/adhan_sounds.dart';
 import '../../core/motion.dart';
@@ -22,11 +21,10 @@ import '../more/vault2/vault2_picker.dart';
 /// مركز الإشعارات الموحد: كل تنبيهات رفيق في مكان واحد.
 /// يقرأ ويكتب نفس مفاتيح SharedPreferences اللي بتقراها الجدولة، فمفيش نسخ متكررة.
 ///
-/// أعلى الشاشة بطاقة حالة صريحة (إذن الإشعارات، دقة التذكيرات،
-/// استثناء البطارية، عدم الإزعاج، عدد المجدول، الموقع المستخدم):
-/// قبل كده كانت المفاتيح تظهر مفعّلة حتى لو النظام مانع الإشعارات
-/// أصلًا، فالأذان يغيب من غير ما المستخدم يعرف السبب. دي كمان شاشة
-/// «تشخيص الأذان» اللي وعدت بها شاشة الترحيب.
+/// بالمحاكاة المعتمدة v3: هيرو ليلي صغير بالأذان القادم، وثلاثة
+/// تبويبات فقط (الصلوات/الأذكار/الهدوء) بلا تبويب أصوات وبلا
+/// «قوة تنبيه». تخصيص الصلاة: المؤذن + تنبيه قبل + تنبيه بعد،
+/// وكل اختيار في كارت منبثق. حالة الأذونات والتشخيص في الهدوء.
 class NotificationsHubScreen extends StatefulWidget {
   const NotificationsHubScreen({super.key});
 
@@ -51,15 +49,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     _PrayerSpec('isha', Icons.dark_mode_rounded, Color(0xFF78836A)),
   ];
   static const List<int> _beforeOptions = [0, 5, 10, 15, 30];
-  static const List<int> _afterOptions = [0, 10, 15, 20, 25];
+  static const List<int> _afterOptions = [0, 5, 10, 15, 20, 25, 30];
+  static const List<int> _afterPrayerOptions = [5, 10, 15, 30];
 
   bool _followRinger = true;
   final Map<String, bool> _adhan = {};
   final Map<String, String> _muezzin = {};
   final Map<String, int> _before = {};
   final Map<String, int> _after = {};
-  final Map<String, int> _strength = {};
-  final Map<String, bool> _vibrate = {};
+  int _tab = 0;
   bool _fajrSpecial = false;
   bool _afterPrayer = true;
   int _afterPrayerMins = 5;
@@ -91,7 +89,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   /// الأصوات المتاحة على الجهاز: الافتراضي دايمًا، زائد
   /// المستوردة الموجودة ملفاتها.
-  Set<String> _available = {AdhanSounds.defaultId};
+  Set<String> _available = {AdhanSounds.defaultId, ...AdhanSounds.bundledIds};
   bool _migrationNoticeShown = false;
 
   /// أصوات الأذان المستوردة من المستخدم وحجم كل الأصوات على الجهاز.
@@ -115,6 +113,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     _userSounds = UserAdhanSounds.cached;
     _available = {
       AdhanSounds.defaultId,
+      ...AdhanSounds.bundledIds,
       ..._userSounds.map((u) => u.id),
     };
     WidgetsBinding.instance.addObserver(this);
@@ -181,11 +180,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     }
     if (!mounted) return;
     setState(() {
-      // لا مفتاح يفعّل الكل (التصميم المعتمد): المفتاح القديم يُفتح
-      // مرة واحدة حتى تحكم مفاتيح كل صلاة وحدها في الجدولة.
-      if (!(prefs.getBool('notif_master_enabled') ?? true)) {
-        prefs.setBool('notif_master_enabled', true);
-      }
+      // لا مفتاح يفعّل الكل في هذه الشاشة (التصميم المعتمد)؛
+      // مفتاح الإعدادات العام إن أُوقف يبقى موقوفًا ولا يُفتح هنا.
       _followRinger = prefs.getBool('adhan_follow_ringer') ?? true;
       for (final p in _prayers) {
         final k = p.key;
@@ -197,8 +193,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
             prefs.getInt('prayer_notif_${k}_before') ?? (k == 'fajr' ? 15 : 10);
         _after[k] =
             prefs.getInt('prayer_notif_${k}_after') ?? (k == 'fajr' ? 20 : 15);
-        _strength[k] = prefs.getInt('prayer_notif_${k}_strength') ?? 1;
-        _vibrate[k] = prefs.getBool('prayer_notif_${k}_vibrate') ?? false;
       }
       _azkarMorning = prefs.getBool('notif_azkar_morning') ?? true;
       _azkarEvening = prefs.getBool('notif_azkar_evening') ?? true;
@@ -206,8 +200,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       _wird = prefs.getBool('notif_quran_wird') ?? true;
       _hijriEvents = prefs.getBool('notif_hijri_events') ?? true;
       _mH = prefs.getInt('notif_morning_hour') ?? 6;
-      _mM = prefs.getInt('notif_morning_min') ?? 30;
-      _eH = prefs.getInt('notif_evening_hour') ?? 17;
+      _mM = prefs.getInt('notif_morning_min') ?? 0;
+      _eH = prefs.getInt('notif_evening_hour') ?? 16;
       _eM = prefs.getInt('notif_evening_min') ?? 30;
       _sH = prefs.getInt('notif_sleep_hour') ?? 22;
       _sM = prefs.getInt('notif_sleep_min') ?? 30;
@@ -217,7 +211,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       _afterPrayer = prefs.getBool('notif_after_prayer') ?? true;
       _afterPrayerMins = prefs.getInt('notif_after_prayer_mins') ?? 5;
       _dailyDhikr = prefs.getBool('notif_daily_dhikr') ?? true;
-      _dhikrH = prefs.getInt('notif_daily_dhikr_hour') ?? 7;
+      _dhikrH = prefs.getInt('notif_daily_dhikr_hour') ?? 9;
       _dhikrM = prefs.getInt('notif_daily_dhikr_min') ?? 0;
       _ramadanNotif = prefs.getBool('notif_ramadan') ?? true;
       _tasbihGoalNotif = prefs.getBool('notif_tasbih_goal') ?? true;
@@ -374,22 +368,28 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     }
   }
 
-  /// خيارات صوت الأذان لصلاة: الافتراضي، كتالوج المؤذنين (25 لأي
-  /// صلاة + 5 فجر تظهر في تخصيص الفجر فقط)، وأصوات المستخدم.
-  /// مدخل كتالوج بلا ملف مربوط اختياره محفوظ لكن تشغيله يرجع
-  /// لتنبيه النظام — يُقال ذلك في ملاحظته، بلا معاينة وهمية.
+  /// خيارات المؤذن لصلاة بالمحاكاة v3: المدمجون بأسمائهم العربية
+  /// (13 لأي صلاة، والفجر وحده يرى مؤذني الفجر الخمسة زيادة)،
+  /// ثم تنبيه النظام وصوت المستخدم المستورد. مدخل كتالوج غير
+  /// مدمج لا يظهر إلا لو مربوط بملف مستورد فعلًا.
   List<MuezzinOption> _muezzinOptions(AppLocalizations l10n, String prayerKey) {
     final arabic = l10n.localeName.startsWith('ar');
     return [
-      ...RafiqNotificationsService.muezzinOptions,
-      for (final e in MuezzinCatalog.forPrayer(prayerKey))
+      for (final e in MuezzinCatalog.bundledForPrayer(prayerKey))
         MuezzinOption(
           e.id,
           nameOverride: e.nameFor(arabic),
-          noteOverride: _linkedSound(e.id) != null
-              ? l10n.notifCatalogLinked(_linkedSound(e.id)!.name)
-              : '${e.countryFor(arabic)} • ${l10n.notifCatalogNoFile}',
+          noteOverride:
+              '${e.countryFor(arabic)} • ${l10n.notifBundledNote}',
         ),
+      ...RafiqNotificationsService.muezzinOptions,
+      for (final e in MuezzinCatalog.forPrayer(prayerKey))
+        if (!e.isBundled && _linkedSound(e.id) != null)
+          MuezzinOption(
+            e.id,
+            nameOverride: e.nameFor(arabic),
+            noteOverride: l10n.notifCatalogLinked(_linkedSound(e.id)!.name),
+          ),
       for (final u in _userSounds)
         MuezzinOption(
           u.id,
@@ -406,31 +406,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       if (u.catalogId == catalogId) return u;
     }
     return null;
-  }
-
-  /// اختيار مؤذن كتالوج: عام لكل الصلوات، وفجر فقط للفجر وحده.
-  Future<void> _selectCatalog(MuezzinCatalogEntry e) async {
-    final l10n = AppLocalizations.of(context);
-    Haptics.selectionClick();
-    final prefs = await SharedPreferences.getInstance();
-    for (final prayer in _prayers) {
-      if (e.fajrOnly && prayer.key != 'fajr') continue;
-      _muezzin[prayer.key] = e.id;
-      await prefs.setString('prayer_muezzin_${prayer.key}', e.id);
-    }
-    await RafiqNotificationsService.instance.resyncFromSavedLocation();
-    await _refreshDiagnostics();
-    if (!mounted) return;
-    setState(() {});
-    if (_linkedSound(e.id) == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.notifCatalogChosen(
-            e.nameFor(l10n.localeName.startsWith('ar')),
-          )),
-        ),
-      );
-    }
   }
 
   String _formatSize(AppLocalizations l10n, int bytes) {
@@ -495,7 +470,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       await _refreshAvailable();
       // ربط بكتالوج = اختياره فورًا (فجر فقط للفجر) وإعادة جدولة.
       final entry = catalogId == null ? null : MuezzinCatalog.byId(catalogId);
-      if (entry != null) await _selectCatalog(entry);
+      if (entry != null) {
+        final prefs = await SharedPreferences.getInstance();
+        for (final prayer in _prayers) {
+          if (entry.fajrOnly && prayer.key != 'fajr') continue;
+          _muezzin[prayer.key] = entry.id;
+          await prefs.setString('prayer_muezzin_${prayer.key}', entry.id);
+        }
+        await RafiqNotificationsService.instance.resyncFromSavedLocation();
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.notifUserSoundImported(sound.name))),
@@ -602,267 +585,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     ).showSnackBar(SnackBar(content: Text(l10n.notifSoundDeleted(sound.name))));
   }
 
-  Widget _soundsCard(AppLocalizations l10n) {
-    return _card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.notifSoundsIntro,
-            style: TextStyle(
-              fontSize: 11.5,
-              height: 1.6,
-              color: thalabMuted(context),
-            ),
-          ),
-          const Divider(height: 24),
-          Text(
-            l10n.notifUserSoundsTitle,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.notifUserSoundsIntro,
-            style: TextStyle(
-              fontSize: 11.5,
-              height: 1.6,
-              color: thalabMuted(context),
-            ),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(0, 48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              onPressed: _importingUserSound ? null : () => _importUserSound(),
-              icon: _importingUserSound
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.audio_file_rounded),
-              label: Text(
-                l10n.notifUserSoundImport,
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ),
-          ),
-          for (final u in _userSounds) _userSoundTile(l10n, u),
-          const SizedBox(height: 8),
-          Text(
-            l10n.notifSoundsStorageTotal(
-              _formatSize(l10n, _soundsStorageBytes),
-            ),
-            style: TextStyle(fontSize: 11, color: thalabMuted(context)),
-          ),
-          const Divider(height: 28),
-          Text(
-            l10n.notifCatalogTitle,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.notifCatalogIntro,
-            style: TextStyle(
-              fontSize: 11.5,
-              height: 1.6,
-              color: thalabMuted(context),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.notifCatalogGeneral,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-          ),
-          for (final e in MuezzinCatalog.general) _catalogTile(l10n, e),
-          const SizedBox(height: 8),
-          Text(
-            l10n.notifCatalogFajrOnly,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
-          ),
-          for (final e in MuezzinCatalog.fajrOnlyEntries) _catalogTile(l10n, e),
-        ],
-      ),
-    );
-  }
-
-  Widget _catalogTile(AppLocalizations l10n, MuezzinCatalogEntry e) {
-    final arabic = l10n.localeName.startsWith('ar');
-    final linked = _linkedSound(e.id);
-    final selected = e.fajrOnly
-        ? _muezzin['fajr'] == e.id
-        : _prayers.every((p) => _muezzin[p.key] == e.id);
-    final previewing = _previewing == e.id;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: const Color(0xFFB83A18).withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              e.fajrOnly
-                  ? Icons.wb_twilight_rounded
-                  : Icons.record_voice_over_rounded,
-              size: 18,
-              color: const Color(0xFFB83A18),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  e.nameFor(arabic),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  linked != null
-                      ? '${e.countryFor(arabic)} • '
-                          '${l10n.notifCatalogLinked(linked.name)}'
-                      : '${e.countryFor(arabic)} • '
-                          '${l10n.notifCatalogNoFile}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11, color: thalabMuted(context)),
-                ),
-                Wrap(
-                  spacing: 6,
-                  children: [
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(48, 40),
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                      ),
-                      onPressed: selected ? null : () => _selectCatalog(e),
-                      child: Text(
-                        selected
-                            ? l10n.notifCatalogSelected
-                            : e.fajrOnly
-                                ? l10n.notifCatalogSelectFajr
-                                : l10n.notifCatalogSelectAll,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    TextButton.icon(
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(48, 40),
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                      ),
-                      onPressed: _importingUserSound
-                          ? null
-                          : () => _importUserSound(catalogId: e.id),
-                      icon: const Icon(Icons.audio_file_rounded, size: 16),
-                      label: Text(
-                        l10n.notifCatalogImportLink,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    // معاينة فقط عند وجود ملف مربوط فعلًا.
-                    if (linked != null)
-                      IconButton(
-                        tooltip: previewing
-                            ? l10n.notifPreviewStop
-                            : l10n.notifPreviewListen,
-                        onPressed: () =>
-                            _previewMuezzin(e.fajrOnly ? 'fajr' : '', e.id),
-                        icon: Icon(
-                          previewing
-                              ? Icons.stop_circle_rounded
-                              : Icons.play_circle_outline_rounded,
-                          size: 22,
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _userSoundTile(AppLocalizations l10n, UserAdhanSound u) {
-    final previewing = _previewing == u.id;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: const Color(0xFFB83A18).withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.person_rounded,
-              size: 18,
-              color: const Color(0xFFB83A18),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  u.name,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  l10n.notifUserSoundNote(_formatSize(l10n, u.bytes)),
-                  style: TextStyle(fontSize: 11, color: thalabMuted(context)),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: previewing
-                ? l10n.notifPreviewStop
-                : l10n.notifUserSoundPreviewTooltip(u.name),
-            onPressed: () => _previewMuezzin('', u.id),
-            icon: Icon(
-              previewing
-                  ? Icons.stop_circle_rounded
-                  : Icons.play_circle_outline_rounded,
-              size: 22,
-            ),
-          ),
-          IconButton(
-            tooltip: l10n.notifUserSoundRenameTooltip(u.name),
-            onPressed: () => _renameUserSound(u),
-            icon: const Icon(Icons.edit_outlined, size: 20),
-          ),
-          IconButton(
-            tooltip: l10n.notifSoundDeleteTooltip(u.name),
-            onPressed: () => _deleteUserSound(u),
-            icon: const Icon(Icons.delete_outline_rounded, size: 20),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _previewMuezzin(String key, String muezzinId) async {
     final l10n = AppLocalizations.of(context);
     Haptics.selectionClick();
@@ -887,8 +609,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         'body': _nameOf(muezzinId),
         'muezzin': nativeMuezzinArg(muezzinId, playId),
         'followRinger': false,
-        'strength': key.isEmpty ? 1 : (_strength[key] ?? 1),
-        'vibrate': key.isEmpty ? false : (_vibrate[key] ?? false),
+        'strength': 1,
+        'vibrate': false,
       },
     );
     if (!mounted) return;
@@ -920,46 +642,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   }
 
   // ---------------------------------------------------------------- UI
-
-  Widget _sectionTitle(String emoji, String title) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-      child: Row(
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          ExcludeSemantics(
-            child: Text(emoji, style: const TextStyle(fontSize: 15)),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              height: 1.4,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    const Color(0xFFB83A18).withValues(alpha: 0.35),
-                    const Color(0xFFB83A18).withValues(alpha: 0),
-                  ],
-                  begin: AlignmentDirectional.centerStart,
-                  end: AlignmentDirectional.centerEnd,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _card({required Widget child, EdgeInsetsGeometry? padding}) {
     final theme = Theme.of(context);
@@ -997,103 +679,73 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   }
 
   Widget _hero(AppLocalizations l10n) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final diag = _diag;
+    final permOk = diag != null && diag['notificationsEnabled'] == true;
+    final nextKey = _nextPrayerKey();
+    final times = _timesMap();
+    final nextTime = nextKey == null ? null : times?[nextKey];
     return FadeSlideIn(
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              const Color(0xFFB83A18).withValues(alpha: isDark ? 0.30 : 0.18),
-              theme.cardColor,
-            ],
+          gradient: const LinearGradient(
+            colors: [Color(0xFF131E3A), Color(0xFF3B2A6E)],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: const Color(0xFFB83A18).withValues(alpha: 0.3),
-          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              children: [
-                FoxMascot(
-                  size: 44,
-                  mood: FoxMood.happy,
-                  showBadge: false,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.notifHubTitle,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        l10n.notifHubSubtitle,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: thalabMuted(context),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _nextAdhanLine(l10n),
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: thalabMuted(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: theme.scaffoldBackgroundColor.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
+            const Icon(Icons.nightlight_round,
+                color: Color(0xFFF2C66D), size: 30),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.vibration_rounded,
-                    color: const Color(0xFFB83A18),
-                    size: 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      _followRinger
-                          ? l10n.notifFollowRingerOn
-                          : l10n.notifFollowRingerOff,
-                      style: TextStyle(
+                  Text(
+                    l10n.notifHeroNext,
+                    style: const TextStyle(
+                        color: Colors.white70,
                         fontSize: 11.5,
-                        height: 1.5,
-                        color: thalabMuted(context),
-                      ),
-                    ),
+                        fontWeight: FontWeight.w700),
                   ),
-                  _labelledSwitch(
-                    label: l10n.settingsFollowRinger,
-                    value: _followRinger,
-                    onChanged: (v) {
-                      setState(() => _followRinger = v);
-                      _save('adhan_follow_ringer', v);
-                    },
+                  const SizedBox(height: 2),
+                  Text(
+                    nextKey == null
+                        ? _nextAdhanLine(l10n)
+                        : '${_prayerName(l10n, nextKey)}'
+                            '${nextTime == null ? '' : ' • ${_timeLabel(l10n, nextTime.hour, nextTime.minute)}'}',
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    _nextAdhanLine(l10n),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      permOk
+                          ? l10n.notifPermOkOffline
+                          : l10n.notifPermCheckOffline,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w800),
+                    ),
                   ),
                 ],
               ),
@@ -1103,6 +755,77 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       ),
     );
   }
+
+  Widget _tabs(AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    final labels = [l10n.notifTabPrayers, l10n.notifTabAdhkar, l10n.notifTabQuiet];
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: theme.dividerColor),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < labels.length; i++)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: _tab == i,
+                label: labels[i],
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () {
+                    Haptics.selectionClick();
+                    setState(() => _tab = i);
+                  },
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: _tab == i
+                          ? const Color(0xFFF36B21)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Text(
+                      labels[i],
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13.5,
+                        color: _tab == i ? Colors.white : thalabMuted(context),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title, String subtitle) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 6, 2, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(title,
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w900)),
+            ),
+          ),
+          Text(subtitle,
+              style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+        ],
+      ),
+    );
+  }
+
 
   // ---------------------------------------------------------- بطاقة الحالة
 
@@ -1376,10 +1099,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         ? _muezzin[p.key]!
         : muezzins.first.id;
     final before = _before[p.key] ?? 0;
+    final after = _after[p.key] ?? 0;
+    final time = _timesMap()?[p.key];
 
-    // صف مضغوط واحد كما في التصميم المعتمد: أيقونة، اسم، سطر ملخص
-    // واحد (الصوت • قبلها بكام • القوة)، تعديل، مفتاح. لا شرائح
-    // مكررة ولا سطر تلميح ولا تمدد يضخّم البطاقة.
+    // بطاقة مضغوطة بالمحاكاة v3: أيقونة ملوّنة، اسم ووقت، سطر
+    // ملخص واحد (المؤذن • قبل • بعد)، تعديل، مفتاح.
     return FadeSlideIn(
       delay: ThalabMotion.reduced(context)
           ? Duration.zero
@@ -1418,7 +1142,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     children: [
                       Flexible(
                         child: Text(
-                          _prayerName(l10n, p.key),
+                          time == null
+                              ? _prayerName(l10n, p.key)
+                              : '${_prayerName(l10n, p.key)} • ${_timeLabel(l10n, time.hour, time.minute)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -1454,8 +1180,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   Text(
                     '${_nameOf(_muezzin[p.key] ?? currentMuezzin)} • '
                     '${before > 0 ? l10n.notifChipBefore('$before') : l10n.notifChipBeforeOff} • '
-                    '${_strengthLabel(l10n, _strength[p.key] ?? 1)}'
-                    '${_vibrate[p.key] == true ? ' • ${l10n.notifVibrate}' : ''}',
+                    '${after > 0 ? l10n.notifChipAfter('$after') : l10n.notifChipAfterOff}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -1496,24 +1221,175 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     );
   }
 
-  /// شيت التخصيص: المؤذن + التنبيه قبل + الإقامة + معاينة، في مكان واحد بدل تمدد الكارت.
+  /// كارت منبثق في منتصف الشاشة لاختيار واحد، بعنوان وإغلاق
+  /// وعلامة على المختار — القوائم باينة دائمًا كما طلب أحمد.
+  Future<T?> _popupChoice<T>({
+    required String title,
+    required String subtitle,
+    required List<(T, String, String)> options,
+    required T selected,
+    bool searchable = false,
+    String? searchHint,
+    Widget Function(T value)? trailingFor,
+    List<(String, List<(T, String, String)>)>? groups,
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    var query = '';
+    return showDialog<T>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlg) {
+          bool matches((T, String, String) o) =>
+              query.isEmpty || o.$2.contains(query) || o.$3.contains(query);
+          Widget optionTile((T, String, String) o) {
+            final isSel = o.$1 == selected;
+            return ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              leading: Icon(
+                isSel
+                    ? Icons.check_circle_rounded
+                    : Icons.circle_outlined,
+                color: isSel
+                    ? const Color(0xFFB83A18)
+                    : thalabMuted(context),
+              ),
+              title: Text(o.$2,
+                  style: TextStyle(
+                      fontWeight: isSel ? FontWeight.w900 : FontWeight.w700)),
+              subtitle: o.$3.isEmpty ? null : Text(o.$3),
+              trailing: trailingFor?.call(o.$1),
+              onTap: () => Navigator.pop(ctx, o.$1),
+            );
+          }
+
+          return AlertDialog(
+            titlePadding: const EdgeInsets.fromLTRB(20, 16, 8, 0),
+            contentPadding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            title: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w900)),
+                      Text(subtitle,
+                          style: TextStyle(
+                              fontSize: 11.5, color: thalabMuted(context))),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.commonCancel,
+                  onPressed: () => Navigator.pop(ctx),
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            content: SizedBox(
+              width: double.maxFinite,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (searchable) ...[
+                    TextField(
+                      decoration: InputDecoration(
+                        hintText: searchHint,
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onChanged: (v) => setDlg(() => query = v.trim()),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                  Flexible(
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: [
+                        if (groups != null)
+                          for (final g in groups) ...[
+                            if (g.$2.any(matches))
+                              Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(8, 10, 8, 2),
+                                child: Text(g.$1,
+                                    style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w900)),
+                              ),
+                            for (final o in g.$2)
+                              if (matches(o)) optionTile(o),
+                          ]
+                        else
+                          for (final o in options)
+                            if (matches(o)) optionTile(o),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.commonCancel),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _choiceRow({
+    required String label,
+    required String value,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFFB83A18),
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+          const Icon(Icons.chevron_left_rounded),
+        ],
+      ),
+      onTap: onTap,
+    );
+  }
+
+  /// تخصيص صلاة بالمحاكاة v3: ٣ حاجات بس — اختيار المؤذن، تنبيه
+  /// قبل الأذان، تنبيه بعد الأذان — وكل اختيار في كارت منبثق.
+  /// الحفظ يطبّق، والإلغاء يرمي التعديلات. الفجر وحده فيه تكرار
+  /// التنبيه بعد ٥ دقائق.
   Future<void> _openPrayerSheet(AppLocalizations l10n, _PrayerSpec p) async {
-    final muezzins = _muezzinOptions(l10n, p.key);
+    var draftMuezzin = _muezzin[p.key] ?? AdhanSounds.defaultId;
+    var draftBefore = _before[p.key] ?? 0;
+    var draftAfter = _after[p.key] ?? 0;
+    var draftFajrSpecial = _fajrSpecial;
+    final time = _timesMap()?[p.key];
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (sheetCtx) => StatefulBuilder(
         builder: (sheetCtx, setSheet) {
-          final currentMuezzin = muezzins.any((m) => m.id == _muezzin[p.key])
-              ? _muezzin[p.key]!
-              : muezzins.first.id;
-          final isPreviewing = _previewing == currentMuezzin;
-          void changed() {
-            setState(() {});
-            setSheet(() {});
-          }
-
+          final arabic = l10n.localeName.startsWith('ar');
           return SafeArea(
             child: Padding(
               padding: EdgeInsets.fromLTRB(
@@ -1529,248 +1405,200 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   children: [
                     Text(
                       l10n.notifSheetTitle(_prayerName(l10n, p.key)),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        color: p.color,
-                      ),
+                      style: const TextStyle(
+                          fontSize: 17, fontWeight: FontWeight.w900),
                     ),
-                    const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
-                      initialValue: currentMuezzin,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: l10n.notifMuezzinLabel,
-                      ),
-                      items: muezzins
-                          .map(
-                            (m) => DropdownMenuItem(
-                              value: m.id,
-                              child: Text(
-                                m.nameFor(l10n),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (v) {
-                        if (v == null) return;
-                        setState(() => _muezzin[p.key] = v);
-                        _save('prayer_muezzin_${p.key}', v);
-                        changed();
-                      },
-                    ),
-                    if (currentMuezzin != 'default') ...[
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Icon(
-                            _available.contains(currentMuezzin)
-                                ? Icons.check_circle_rounded
-                                : Icons.info_outline_rounded,
-                            size: 16,
-                            color: _available.contains(currentMuezzin)
-                                ? const Color(0xFFB83A18)
-                                : thalabMuted(context),
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              _available.contains(currentMuezzin)
-                                  ? l10n.notifSoundReady
-                                  : l10n.notifSoundNotDownloaded,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: thalabMuted(context),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: DropdownButtonFormField<int>(
-                            initialValue:
-                                _beforeOptions.contains(_before[p.key])
-                                    ? _before[p.key]
-                                    : 0,
-                            isExpanded: true,
-                            decoration: InputDecoration(
-                              labelText: l10n.notifBeforeLabel,
-                            ),
-                            items: _beforeOptions
-                                .map(
-                                  (v) => DropdownMenuItem(
-                                    value: v,
-                                    child: Text(
-                                      v == 0
-                                          ? l10n.notifNone
-                                          : l10n.notifMinutes('$v'),
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (v) {
-                              if (v == null) return;
-                              setState(() => _before[p.key] = v);
-                              _save('prayer_notif_${p.key}_before', v);
-                              changed();
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: DropdownButtonFormField<int>(
-                            initialValue: _afterOptions.contains(_after[p.key])
-                                ? _after[p.key]
-                                : 0,
-                            isExpanded: true,
-                            decoration: InputDecoration(
-                              labelText: l10n.notifAfterLabel,
-                            ),
-                            items: _afterOptions
-                                .map(
-                                  (v) => DropdownMenuItem(
-                                    value: v,
-                                    child: Text(
-                                      v == 0
-                                          ? l10n.notifNone
-                                          : l10n.notifMinutes('$v'),
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (v) {
-                              if (v == null) return;
-                              setState(() => _after[p.key] = v);
-                              _save('prayer_notif_${p.key}_after', v);
-                              changed();
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 4),
                     Text(
-                      l10n.notifRemindersIndependentNote,
+                      '${time == null ? '' : '${_timeLabel(l10n, time.hour, time.minute)} • '}'
+                      '${l10n.notifPrayersHint}',
                       style: TextStyle(
-                        fontSize: 11,
-                        height: 1.5,
-                        color: thalabMuted(context),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      l10n.notifStrength,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                          fontSize: 11.5, color: thalabMuted(context)),
                     ),
                     const SizedBox(height: 8),
-                    SegmentedButton<int>(
-                      segments: [
-                        ButtonSegment(
-                          value: 0,
-                          label: Text(l10n.notifStrengthCalm),
-                        ),
-                        ButtonSegment(
-                          value: 1,
-                          label: Text(l10n.notifStrengthNormal),
-                        ),
-                        ButtonSegment(
-                          value: 2,
-                          label: Text(l10n.notifStrengthStrong),
-                        ),
-                      ],
-                      selected: {_strength[p.key] ?? 1},
-                      onSelectionChanged: (s) {
-                        setState(() => _strength[p.key] = s.first);
-                        _save('prayer_notif_${p.key}_strength', s.first);
-                        changed();
+                    _choiceRow(
+                      label: l10n.notifMuezzinLabel,
+                      value: _nameOf(draftMuezzin),
+                      onTap: () async {
+                        final bundled =
+                            MuezzinCatalog.bundledForPrayer(p.key);
+                        final general =
+                            bundled.where((e) => !e.fajrOnly).toList();
+                        final fajr = bundled.where((e) => e.fajrOnly).toList();
+                        final chosen = await _popupChoice<String>(
+                          title: l10n.notifChooseMuezzin,
+                          subtitle: l10n.notifChooseMuezzinSub,
+                          options: const [],
+                          selected: draftMuezzin,
+                          searchable: true,
+                          searchHint: l10n.notifSearchMuezzin,
+                          trailingFor: (id) => IconButton(
+                            tooltip: _previewing == id
+                                ? l10n.notifPreviewStop
+                                : l10n.notifPreviewListen,
+                            onPressed: () async {
+                              await _previewMuezzin(p.key, id);
+                              setSheet(() {});
+                            },
+                            icon: Icon(
+                              _previewing == id
+                                  ? Icons.stop_circle_rounded
+                                  : Icons.play_circle_outline_rounded,
+                            ),
+                          ),
+                          groups: [
+                            (
+                              l10n.notifBundledSheikhs,
+                              [
+                                for (final e in general)
+                                  (
+                                    e.id,
+                                    e.nameFor(arabic),
+                                    '${e.countryFor(arabic)} • ${l10n.notifBundledNote}',
+                                  ),
+                              ],
+                            ),
+                            if (fajr.isNotEmpty)
+                              (
+                                l10n.notifFajrSheikhs,
+                                [
+                                  for (final e in fajr)
+                                    (
+                                      e.id,
+                                      e.nameFor(arabic),
+                                      '${e.countryFor(arabic)} • ${l10n.notifBundledNote}',
+                                    ),
+                                ],
+                              ),
+                            (
+                              l10n.notifOwnSound,
+                              [
+                                (
+                                  AdhanSounds.defaultId,
+                                  l10n.notifMuezzinDefaultName,
+                                  l10n.notifMuezzinDefaultNote,
+                                ),
+                                for (final u in _userSounds)
+                                  (
+                                    u.id,
+                                    u.name,
+                                    l10n.notifUserSoundOptionNote(
+                                        _formatSize(l10n, u.bytes)),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        );
+                        if (chosen != null) {
+                          setSheet(() => draftMuezzin = chosen);
+                        }
                       },
                     ),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.notifVibrate),
-                      value: _vibrate[p.key] ?? false,
-                      onChanged: (v) {
-                        setState(() => _vibrate[p.key] = v);
-                        _save('prayer_notif_${p.key}_vibrate', v);
-                        changed();
+                    const Divider(height: 1),
+                    _choiceRow(
+                      label: l10n.notifBeforeLabel,
+                      value: draftBefore > 0
+                          ? l10n.notifChipBefore('$draftBefore')
+                          : l10n.notifChipBeforeOff,
+                      onTap: () async {
+                        final chosen = await _popupChoice<int>(
+                          title: l10n.notifBeforeLabel,
+                          subtitle: _prayerName(l10n, p.key),
+                          options: [
+                            for (final v in _beforeOptions)
+                              (
+                                v,
+                                v == 0
+                                    ? l10n.notifChipBeforeOff
+                                    : l10n.notifChipBefore('$v'),
+                                '',
+                              ),
+                          ],
+                          selected: draftBefore,
+                        );
+                        if (chosen != null) {
+                          setSheet(() => draftBefore = chosen);
+                        }
                       },
                     ),
-                    if (p.key == 'fajr')
+                    const Divider(height: 1),
+                    _choiceRow(
+                      label: l10n.notifAfterLabel,
+                      value: draftAfter > 0
+                          ? l10n.notifChipAfter('$draftAfter')
+                          : l10n.notifChipAfterOff,
+                      onTap: () async {
+                        final chosen = await _popupChoice<int>(
+                          title: l10n.notifAfterLabel,
+                          subtitle: _prayerName(l10n, p.key),
+                          options: [
+                            for (final v in _afterOptions)
+                              (
+                                v,
+                                v == 0
+                                    ? l10n.notifChipAfterOff
+                                    : l10n.notifChipAfter('$v'),
+                                '',
+                              ),
+                          ],
+                          selected: draftAfter,
+                        );
+                        if (chosen != null) {
+                          setSheet(() => draftAfter = chosen);
+                        }
+                      },
+                    ),
+                    if (p.key == 'fajr') ...[
+                      const Divider(height: 1),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(l10n.notifFajrSpecial),
                         subtitle: Text(l10n.notifFajrSpecialSub),
-                        value: _fajrSpecial,
-                        onChanged: (v) {
-                          setState(() => _fajrSpecial = v);
-                          _save('notif_fajr_special', v);
-                          changed();
-                        },
+                        value: draftFajrSpecial,
+                        onChanged: (v) =>
+                            setSheet(() => draftFajrSpecial = v),
                       ),
-                    const SizedBox(height: 8),
+                    ],
+                    const SizedBox(height: 14),
                     FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: p.color,
-                        minimumSize: const Size(0, 48),
+                        backgroundColor: const Color(0xFFF36B21),
+                        minimumSize: const Size(0, 52),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      onPressed: () => Navigator.pop(sheetCtx),
+                      onPressed: () async {
+                        setState(() {
+                          _muezzin[p.key] = draftMuezzin;
+                          _before[p.key] = draftBefore;
+                          _after[p.key] = draftAfter;
+                          _fajrSpecial = draftFajrSpecial;
+                        });
+                        await _save('prayer_muezzin_${p.key}', draftMuezzin,
+                            resync: false);
+                        await _save('prayer_notif_${p.key}_before', draftBefore,
+                            resync: false);
+                        await _save('prayer_notif_${p.key}_after', draftAfter,
+                            resync: false);
+                        await _save('notif_fajr_special', draftFajrSpecial);
+                        if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                      },
                       child: Text(
                         l10n.notifSavePrayer(_prayerName(l10n, p.key)),
-                        style: const TextStyle(fontWeight: FontWeight.w800),
+                        style: const TextStyle(fontWeight: FontWeight.w900),
                       ),
                     ),
                     const SizedBox(height: 8),
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: p.color,
-                        side: BorderSide(color: p.color),
-                        minimumSize: const Size(0, 48),
+                        minimumSize: const Size(0, 52),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      onPressed: () async {
-                        await _applyPrayerToAll(p);
-                        if (sheetCtx.mounted) Navigator.pop(sheetCtx);
-                      },
-                      child: Text(
-                        l10n.notifApplyThisToAll,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: p.color,
-                        minimumSize: const Size(0, 48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      onPressed: () async {
-                        await _previewMuezzin(p.key, currentMuezzin);
-                        setSheet(() {});
-                      },
-                      icon: Icon(
-                        isPreviewing
-                            ? Icons.stop_circle_rounded
-                            : Icons.play_circle_fill_rounded,
-                      ),
-                      label: Text(
-                        isPreviewing
-                            ? l10n.notifPreviewStop
-                            : l10n.notifPreviewListen,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
+                      onPressed: () => Navigator.pop(sheetCtx),
+                      child: Text(l10n.commonCancel),
                     ),
                   ],
                 ),
@@ -1790,6 +1618,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     required IconData icon,
     required bool value,
     required ValueChanged<bool> onChanged,
+    String? timeLabel,
     VoidCallback? onTimeTap,
   }) {
     return _card(
@@ -1827,14 +1656,38 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               ],
             ),
           ),
-          if (onTimeTap != null)
-            IconButton(
-              tooltip: l10n.notifChangeTimeTooltip(title),
-              onPressed: onTimeTap,
-              icon: Icon(
-                Icons.schedule_rounded,
-                color: const Color(0xFFB83A18),
-                size: 20,
+          if (timeLabel != null)
+            Semantics(
+              button: true,
+              label: l10n.notifChangeTimeTooltip(title),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: onTimeTap,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFB83A18).withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.schedule_rounded,
+                          size: 15, color: Color(0xFFB83A18)),
+                      const SizedBox(width: 4),
+                      Text(
+                        timeLabel,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFFB83A18),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           _labelledSwitch(
@@ -1847,14 +1700,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     );
   }
 
-  String _strengthLabel(AppLocalizations l10n, int strength) =>
-      switch (strength) {
-        0 => l10n.notifStrengthCalm,
-        2 => l10n.notifStrengthStrong,
-        _ => l10n.notifStrengthNormal,
-      };
-
-  /// تطبيق إعداد صلاة واحدة (الصوت/قبل/بعد/القوة/الاهتزاز) على الكل.
+  /// تطبيق إعداد صلاة واحدة (المؤذن/قبل/بعد) على الكل عدا الفجر
+  /// في تسجيلات الفجر فقط.
   Future<void> _applyPrayerToAll(_PrayerSpec source) async {
     for (final p in _prayers) {
       if (p.key == source.key) continue;
@@ -1865,488 +1712,18 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       }
       _before[p.key] = _before[source.key] ?? 0;
       _after[p.key] = _after[source.key] ?? 0;
-      _strength[p.key] = _strength[source.key] ?? 1;
-      _vibrate[p.key] = _vibrate[source.key] ?? false;
       await _save('prayer_muezzin_${p.key}', _muezzin[p.key]!, resync: false);
       await _save('prayer_notif_${p.key}_before', _before[p.key]!,
           resync: false);
       await _save('prayer_notif_${p.key}_after', _after[p.key]!, resync: false);
-      await _save('prayer_notif_${p.key}_strength', _strength[p.key]!,
-          resync: false);
-      await _save('prayer_notif_${p.key}_vibrate', _vibrate[p.key]!,
-          resync: false);
     }
     await RafiqNotificationsService.instance.resyncFromSavedLocation();
     await _refreshDiagnostics();
     if (mounted) setState(() {});
   }
 
-  Future<void> _pickApplySource(AppLocalizations l10n) async {
-    final source = await showModalBottomSheet<_PrayerSpec>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                l10n.notifApplyToAll,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ),
-            for (final prayer in _prayers)
-              ListTile(
-                leading: Icon(prayer.icon, color: prayer.color),
-                title: Text(_prayerName(l10n, prayer.key)),
-                subtitle: Text(
-                  '${_nameOf(_muezzin[prayer.key] ?? AdhanSounds.defaultId)} • '
-                  '${_strengthLabel(l10n, _strength[prayer.key] ?? 1)}',
-                ),
-                onTap: () => Navigator.pop(ctx, prayer),
-              ),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
-    );
-    if (source != null) await _applyPrayerToAll(source);
-  }
-
-  /// قسم أكورديون مفتوح افتراضيًا كما في التصميم المعتمد.
-  Widget _accordion({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required List<Widget> children,
-  }) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: theme.cardColor.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: theme.dividerColor),
-      ),
-      child: Theme(
-        data: theme.copyWith(dividerColor: Colors.transparent),
-        child: ExpansionTile(
-          initiallyExpanded: true,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
-          childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-          shape: const RoundedRectangleBorder(side: BorderSide.none),
-          collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
-          leading: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: const Color(0xFFB83A18).withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: const Color(0xFFB83A18), size: 18),
-          ),
-          title: Text(
-            title,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
-          ),
-          subtitle: Text(
-            subtitle,
-            style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
-          ),
-          children: children,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _openQuietSheet(AppLocalizations l10n) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.notifQuietHours,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${_timeLabel(l10n, _quietH, _quietM)} – ${l10n.prayerFajr} • '
-                  '${l10n.notifQuietSub}',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: thalabMuted(context)),
-                ),
-                const SizedBox(height: 14),
-                ListTile(
-                  leading: const Icon(Icons.nightlight_round),
-                  title: Text(_timeLabel(l10n, _quietH, _quietM)),
-                  trailing: TextButton(
-                    onPressed: () async {
-                      await _pickTime(
-                        'notif_quiet_hour',
-                        'notif_quiet_min',
-                        _quietH,
-                        _quietM,
-                        (h, m) {
-                          _quietH = h;
-                          _quietM = m;
-                        },
-                      );
-                      setSheet(() {});
-                      if (mounted) setState(() {});
-                    },
-                    child: Text(l10n.prayerChange),
-                  ),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.wb_twilight_rounded),
-                  title: Text(l10n.prayerFajr),
-                  subtitle: Text(l10n.notifQuietSub),
-                ),
-                SwitchListTile(
-                  title: Text(l10n.notifQuietHours),
-                  value: _quietHours,
-                  onChanged: (v) {
-                    setState(() => _quietHours = v);
-                    setSheet(() {});
-                    _save('notif_quiet_hours', v);
-                  },
-                ),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFB83A18),
-                    minimumSize: const Size(0, 48),
-                  ),
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text(l10n.commonSave),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return Scaffold(
-      backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF211E1A)
-          : const Color(0xFFFFF7ED),
-      appBar: AppBar(title: Text(l10n.notifHubTitle), centerTitle: true),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: isDark
-                ? const [Color(0xFF211E1A), Color(0xFF2A211B)]
-                : const [Color(0xFFFFF7ED), Color(0xFFFFF1E5)],
-          ),
-        ),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-          children: [
-            _hero(l10n),
-            const SizedBox(height: 10),
-            _statusCard(l10n),
-            _accordion(
-              icon: Icons.wb_sunny_rounded,
-              title: l10n.notifPrayersSection,
-              subtitle: l10n.notifPrayersSub,
-              children: [
-                for (var i = 0; i < _prayers.length; i++)
-                  _prayerCard(l10n, i, _prayers[i]),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFB83A18),
-                      side: const BorderSide(color: Color(0xFFB83A18)),
-                      minimumSize: const Size(0, 48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: () => _pickApplySource(l10n),
-                    child: Text(
-                      l10n.notifApplyToAll,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.notifSoundsDesignNote,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: thalabMuted(context),
-                  ),
-                ),
-              ],
-            ),
-            _accordion(
-              icon: Icons.auto_awesome_rounded,
-              title: l10n.notifAdhkarSection,
-              subtitle: l10n.notifAdhkarSub,
-              children: [
-                _reminderTile(
-                  l10n: l10n,
-                  title: l10n.notifMorning,
-                  subtitle: l10n.notifDailyAt(_timeLabel(l10n, _mH, _mM)),
-                  icon: Icons.wb_sunny_outlined,
-                  value: _azkarMorning,
-                  onChanged: (v) {
-                    setState(() => _azkarMorning = v);
-                    _save('notif_azkar_morning', v);
-                  },
-                  onTimeTap: () => _pickTime(
-                    'notif_morning_hour',
-                    'notif_morning_min',
-                    _mH,
-                    _mM,
-                    (h, m) {
-                      _mH = h;
-                      _mM = m;
-                    },
-                  ),
-                ),
-                _reminderTile(
-                  l10n: l10n,
-                  title: l10n.notifEvening,
-                  subtitle: l10n.notifDailyAt(_timeLabel(l10n, _eH, _eM)),
-                  icon: Icons.nights_stay_outlined,
-                  value: _azkarEvening,
-                  onChanged: (v) {
-                    setState(() => _azkarEvening = v);
-                    _save('notif_azkar_evening', v);
-                  },
-                  onTimeTap: () => _pickTime(
-                    'notif_evening_hour',
-                    'notif_evening_min',
-                    _eH,
-                    _eM,
-                    (h, m) {
-                      _eH = h;
-                      _eM = m;
-                    },
-                  ),
-                ),
-                _reminderTile(
-                  l10n: l10n,
-                  title: l10n.notifAfterPrayer,
-                  subtitle: l10n.notifAfterPrayerSub('$_afterPrayerMins'),
-                  icon: Icons.self_improvement_rounded,
-                  value: _afterPrayer,
-                  onChanged: (v) {
-                    setState(() => _afterPrayer = v);
-                    _save('notif_after_prayer', v);
-                  },
-                ),
-                _reminderTile(
-                  l10n: l10n,
-                  title: l10n.notifSleep,
-                  subtitle: l10n.notifDailyAt(_timeLabel(l10n, _sH, _sM)),
-                  icon: Icons.dark_mode_outlined,
-                  value: _azkarSleep,
-                  onChanged: (v) {
-                    setState(() => _azkarSleep = v);
-                    _save('notif_azkar_sleep', v);
-                  },
-                  onTimeTap: () => _pickTime(
-                    'notif_sleep_hour',
-                    'notif_sleep_min',
-                    _sH,
-                    _sM,
-                    (h, m) {
-                      _sH = h;
-                      _sM = m;
-                    },
-                  ),
-                ),
-                _reminderTile(
-                  l10n: l10n,
-                  title: l10n.notifDailyDhikr,
-                  subtitle:
-                      '${l10n.notifDailyDhikrSub} • ${_timeLabel(l10n, _dhikrH, _dhikrM)}',
-                  icon: Icons.favorite_rounded,
-                  value: _dailyDhikr,
-                  onChanged: (v) {
-                    setState(() => _dailyDhikr = v);
-                    _save('notif_daily_dhikr', v);
-                  },
-                  onTimeTap: () => _pickTime(
-                    'notif_daily_dhikr_hour',
-                    'notif_daily_dhikr_min',
-                    _dhikrH,
-                    _dhikrM,
-                    (h, m) {
-                      _dhikrH = h;
-                      _dhikrM = m;
-                    },
-                  ),
-                ),
-              ],
-            ),
-            _accordion(
-              icon: Icons.favorite_rounded,
-              title: l10n.notifRestSection,
-              subtitle: l10n.notifRestSub,
-              children: [
-                _reminderTile(
-                  l10n: l10n,
-                  title: l10n.notifWird,
-                  subtitle: l10n.notifWirdDaily(_timeLabel(l10n, _wH, _wM)),
-                  icon: Icons.menu_book_rounded,
-                  value: _wird,
-                  onChanged: (v) {
-                    setState(() => _wird = v);
-                    _save('notif_quran_wird', v);
-                  },
-                  onTimeTap: () => _pickTime(
-                    'notif_wird_hour',
-                    'notif_wird_min',
-                    _wH,
-                    _wM,
-                    (h, m) {
-                      _wH = h;
-                      _wM = m;
-                    },
-                  ),
-                ),
-                _reminderTile(
-                  l10n: l10n,
-                  title: l10n.notifHijriTitle,
-                  subtitle: l10n.notifHijriSub,
-                  icon: Icons.event_available_rounded,
-                  value: _hijriEvents,
-                  onChanged: (v) {
-                    setState(() => _hijriEvents = v);
-                    _save('notif_hijri_events', v);
-                  },
-                ),
-                _reminderTile(
-                  l10n: l10n,
-                  title: l10n.notifRamadan,
-                  subtitle: l10n.notifRamadanSub,
-                  icon: Icons.nightlight_round,
-                  value: _ramadanNotif,
-                  onChanged: (v) {
-                    setState(() => _ramadanNotif = v);
-                    _save('notif_ramadan', v);
-                  },
-                ),
-                _reminderTile(
-                  l10n: l10n,
-                  title: l10n.notifTasbihGoal,
-                  subtitle: l10n.notifTasbihGoalSub('100'),
-                  icon: Icons.radio_button_checked_rounded,
-                  value: _tasbihGoalNotif,
-                  onChanged: (v) {
-                    setState(() => _tasbihGoalNotif = v);
-                    _save('notif_tasbih_goal', v);
-                  },
-                ),
-                _reminderTile(
-                  l10n: l10n,
-                  title: l10n.notifRafiqiDaily,
-                  subtitle:
-                      '${l10n.notifRafiqiDailySub} • ${_timeLabel(l10n, _rafiqiH, _rafiqiM)}',
-                  icon: Icons.eco_rounded,
-                  value: _rafiqiDaily,
-                  onChanged: (v) {
-                    setState(() => _rafiqiDaily = v);
-                    _save('notif_rafiqi_daily', v);
-                  },
-                  onTimeTap: () => _pickTime(
-                    'notif_rafiqi_hour',
-                    'notif_rafiqi_min',
-                    _rafiqiH,
-                    _rafiqiM,
-                    (h, m) {
-                      _rafiqiH = h;
-                      _rafiqiM = m;
-                    },
-                  ),
-                ),
-                _card(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(
-                          color:
-                              const Color(0xFFB83A18).withValues(alpha: 0.10),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.nightlight_round,
-                          color: Color(0xFFB83A18),
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.notifQuietHours,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14,
-                              ),
-                            ),
-                            Text(
-                              '${_timeLabel(l10n, _quietH, _quietM)} – '
-                              '${l10n.prayerFajr} • ${l10n.notifQuietSub}',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: thalabMuted(context),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => _openQuietSheet(l10n),
-                        child: Text(l10n.notifEdit),
-                      ),
-                      _labelledSwitch(
-                        label: l10n.notifQuietHours,
-                        value: _quietHours,
-                        onChanged: (v) {
-                          setState(() => _quietHours = v);
-                          _save('notif_quiet_hours', v);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            _sectionTitle('🔊', l10n.notifVolumeSection),
-            _card(
+  Widget _volumeCard(AppLocalizations l10n) {
+    return _card(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -2401,11 +1778,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   ),
                 ],
               ),
-            ),
-            _sectionTitle('🔊', l10n.notifSoundsSection),
-            _soundsCard(l10n),
-            _sectionTitle('🛠️', l10n.notifTestSection),
-            _card(
+            );
+  }
+
+  Widget _testCard(AppLocalizations l10n) {
+    return _card(
               child: Column(
                 children: [
                   SizedBox(
@@ -2418,7 +1795,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       onPressed: () async {
                         await RafiqNotificationsService.instance
                             .sendTestScheduledAdhan(delaySeconds: 5);
-                        if (!context.mounted) return;
+                        if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(l10n.notifTestAdhanHint)),
                         );
@@ -2443,7 +1820,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                         await RafiqNotificationsService.instance
                             .resyncFromSavedLocation();
                         await _refreshDiagnostics();
-                        if (!context.mounted) return;
+                        if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(l10n.notifResyncDone)),
                         );
@@ -2457,7 +1834,501 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   ),
                 ],
               ),
+            );
+  }
+
+  Widget _prayersTab(AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionTitle(l10n.notifPrayersSection,
+            l10n.notifSummaryMuezzinBeforeAfter),
+        for (var i = 0; i < _prayers.length; i++)
+          _prayerCard(l10n, i, _prayers[i]),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFFB83A18),
+              side: const BorderSide(color: Color(0xFFB83A18)),
+              minimumSize: const Size(0, 52),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
+            onPressed: () => _applyPrayerToAll(
+                _prayers.firstWhere((p) => p.key == 'maghrib')),
+            child: Text(
+              l10n.notifApplyMaghrib,
+              style: const TextStyle(fontWeight: FontWeight.w900),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.notifPrayersHint,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.notifSoundsDesignNote,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+        ),
+      ],
+    );
+  }
+
+  Widget _adhkarTab(AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionTitle(l10n.notifAdhkarSection, l10n.notifTapTimeChange),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifMorning,
+          subtitle: l10n.notifDailyAt(_timeLabel(l10n, _mH, _mM)),
+          icon: Icons.wb_sunny_outlined,
+          value: _azkarMorning,
+          timeLabel: _timeLabel(l10n, _mH, _mM),
+          onChanged: (v) {
+            setState(() => _azkarMorning = v);
+            _save('notif_azkar_morning', v);
+          },
+          onTimeTap: () async {
+            await _pickTime('notif_morning_hour', 'notif_morning_min', _mH,
+                _mM, (h, m) {
+              _mH = h;
+              _mM = m;
+            });
+            if (!_azkarMorning) {
+              setState(() => _azkarMorning = true);
+              await _save('notif_azkar_morning', true);
+            }
+          },
+        ),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifEvening,
+          subtitle: l10n.notifDailyAt(_timeLabel(l10n, _eH, _eM)),
+          icon: Icons.nights_stay_outlined,
+          value: _azkarEvening,
+          timeLabel: _timeLabel(l10n, _eH, _eM),
+          onChanged: (v) {
+            setState(() => _azkarEvening = v);
+            _save('notif_azkar_evening', v);
+          },
+          onTimeTap: () async {
+            await _pickTime('notif_evening_hour', 'notif_evening_min', _eH,
+                _eM, (h, m) {
+              _eH = h;
+              _eM = m;
+            });
+            if (!_azkarEvening) {
+              setState(() => _azkarEvening = true);
+              await _save('notif_azkar_evening', true);
+            }
+          },
+        ),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifAfterPrayer,
+          subtitle: l10n.notifAfterPrayerSub('$_afterPrayerMins'),
+          icon: Icons.self_improvement_rounded,
+          value: _afterPrayer,
+          timeLabel: l10n.notifChipAfter('$_afterPrayerMins'),
+          onChanged: (v) {
+            setState(() => _afterPrayer = v);
+            _save('notif_after_prayer', v);
+          },
+          onTimeTap: () async {
+            final chosen = await _popupChoice<int>(
+              title: l10n.notifAfterPrayerMinsTitle,
+              subtitle: l10n.notifAfterPrayer,
+              options: [
+                for (final v in _afterPrayerOptions)
+                  (v, l10n.notifChipAfter('$v'), ''),
+              ],
+              selected: _afterPrayerMins,
+            );
+            if (chosen != null) {
+              setState(() {
+                _afterPrayerMins = chosen;
+                _afterPrayer = true;
+              });
+              await _save('notif_after_prayer_mins', chosen, resync: false);
+              await _save('notif_after_prayer', true);
+            }
+          },
+        ),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifSleep,
+          subtitle: l10n.notifDailyAt(_timeLabel(l10n, _sH, _sM)),
+          icon: Icons.dark_mode_outlined,
+          value: _azkarSleep,
+          timeLabel: _timeLabel(l10n, _sH, _sM),
+          onChanged: (v) {
+            setState(() => _azkarSleep = v);
+            _save('notif_azkar_sleep', v);
+          },
+          onTimeTap: () async {
+            await _pickTime(
+                'notif_sleep_hour', 'notif_sleep_min', _sH, _sM, (h, m) {
+              _sH = h;
+              _sM = m;
+            });
+            if (!_azkarSleep) {
+              setState(() => _azkarSleep = true);
+              await _save('notif_azkar_sleep', true);
+            }
+          },
+        ),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifDailyDhikr,
+          subtitle: l10n.notifDailyDhikrSub,
+          icon: Icons.favorite_rounded,
+          value: _dailyDhikr,
+          timeLabel: _timeLabel(l10n, _dhikrH, _dhikrM),
+          onChanged: (v) {
+            setState(() => _dailyDhikr = v);
+            _save('notif_daily_dhikr', v);
+          },
+          onTimeTap: () async {
+            await _pickTime('notif_daily_dhikr_hour', 'notif_daily_dhikr_min',
+                _dhikrH, _dhikrM, (h, m) {
+              _dhikrH = h;
+              _dhikrM = m;
+            });
+            if (!_dailyDhikr) {
+              setState(() => _dailyDhikr = true);
+              await _save('notif_daily_dhikr', true);
+            }
+          },
+        ),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifWird,
+          subtitle: l10n.notifWirdDaily(_timeLabel(l10n, _wH, _wM)),
+          icon: Icons.menu_book_rounded,
+          value: _wird,
+          timeLabel: _timeLabel(l10n, _wH, _wM),
+          onChanged: (v) {
+            setState(() => _wird = v);
+            _save('notif_quran_wird', v);
+          },
+          onTimeTap: () async {
+            await _pickTime(
+                'notif_wird_hour', 'notif_wird_min', _wH, _wM, (h, m) {
+              _wH = h;
+              _wM = m;
+            });
+            if (!_wird) {
+              setState(() => _wird = true);
+              await _save('notif_quran_wird', true);
+            }
+          },
+        ),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifRamadan,
+          subtitle: l10n.notifRamadanSub,
+          icon: Icons.nightlight_round,
+          value: _ramadanNotif,
+          timeLabel: l10n.notifRamadanTiming,
+          onChanged: (v) {
+            setState(() => _ramadanNotif = v);
+            _save('notif_ramadan', v);
+          },
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.notifAdhkarHint,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 11, height: 1.6, color: thalabMuted(context)),
+        ),
+      ],
+    );
+  }
+
+  Widget _quietTab(AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _sectionTitle(l10n.notifQuietSection, l10n.notifQuietSub),
+        _card(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFB83A18).withValues(alpha: 0.10),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.nightlight_round,
+                    color: Color(0xFFB83A18), size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.notifQuietHours,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 14)),
+                    Text(
+                      '${_timeLabel(l10n, _quietH, _quietM)} – '
+                      '${l10n.prayerFajr} • ${l10n.notifQuietSub}',
+                      style: TextStyle(
+                          fontSize: 11.5, color: thalabMuted(context)),
+                    ),
+                  ],
+                ),
+              ),
+              Semantics(
+                button: true,
+                label: l10n.notifChangeTimeTooltip(l10n.notifQuietHours),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () => _pickTime(
+                      'notif_quiet_hour', 'notif_quiet_min', _quietH, _quietM,
+                      (h, m) {
+                    _quietH = h;
+                    _quietM = m;
+                  }),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFB83A18).withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      _timeLabel(l10n, _quietH, _quietM),
+                      style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFFB83A18)),
+                    ),
+                  ),
+                ),
+              ),
+              _labelledSwitch(
+                label: l10n.notifQuietHours,
+                value: _quietHours,
+                onChanged: (v) {
+                  setState(() => _quietHours = v);
+                  _save('notif_quiet_hours', v);
+                },
+              ),
+            ],
+          ),
+        ),
+        _card(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            children: [
+              const Icon(Icons.vibration_rounded,
+                  color: Color(0xFFB83A18), size: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.settingsFollowRinger,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 14)),
+                    Text(
+                      _followRinger
+                          ? l10n.notifFollowRingerOn
+                          : l10n.notifFollowRingerOff,
+                      style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.5,
+                          color: thalabMuted(context)),
+                    ),
+                  ],
+                ),
+              ),
+              _labelledSwitch(
+                label: l10n.settingsFollowRinger,
+                value: _followRinger,
+                onChanged: (v) {
+                  setState(() => _followRinger = v);
+                  _save('adhan_follow_ringer', v);
+                },
+              ),
+            ],
+          ),
+        ),
+        _volumeCard(l10n),
+        _card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.notifOwnSound,
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 4),
+              Text(l10n.notifUserSoundsIntro,
+                  style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.6,
+                      color: thalabMuted(context))),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed:
+                    _importingUserSound ? null : () => _importUserSound(),
+                icon: _importingUserSound
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.audio_file_rounded),
+                label: Text(l10n.notifUserSoundImport,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
+              ),
+              for (final u in _userSounds)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.person_rounded,
+                      color: Color(0xFFB83A18)),
+                  title: Text(u.name,
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                  subtitle: Text(
+                      l10n.notifUserSoundNote(_formatSize(l10n, u.bytes))),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: _previewing == u.id
+                            ? l10n.notifPreviewStop
+                            : l10n.notifUserSoundPreviewTooltip(u.name),
+                        onPressed: () => _previewMuezzin('', u.id),
+                        icon: Icon(_previewing == u.id
+                            ? Icons.stop_circle_rounded
+                            : Icons.play_circle_outline_rounded),
+                      ),
+                      IconButton(
+                        tooltip: l10n.notifUserSoundRenameTooltip(u.name),
+                        onPressed: () => _renameUserSound(u),
+                        icon: const Icon(Icons.edit_outlined, size: 20),
+                      ),
+                      IconButton(
+                        tooltip: l10n.notifSoundDeleteTooltip(u.name),
+                        onPressed: () => _deleteUserSound(u),
+                        icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                      ),
+                    ],
+                  ),
+                ),
+              Text(
+                l10n.notifSoundsStorageTotal(
+                    _formatSize(l10n, _soundsStorageBytes)),
+                style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+              ),
+            ],
+          ),
+        ),
+        _sectionTitle(l10n.notifOtherSection, ''),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifHijriTitle,
+          subtitle: l10n.notifHijriSub,
+          icon: Icons.event_available_rounded,
+          value: _hijriEvents,
+          onChanged: (v) {
+            setState(() => _hijriEvents = v);
+            _save('notif_hijri_events', v);
+          },
+        ),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifTasbihGoal,
+          subtitle: l10n.notifTasbihGoalSub('100'),
+          icon: Icons.radio_button_checked_rounded,
+          value: _tasbihGoalNotif,
+          onChanged: (v) {
+            setState(() => _tasbihGoalNotif = v);
+            _save('notif_tasbih_goal', v);
+          },
+        ),
+        _reminderTile(
+          l10n: l10n,
+          title: l10n.notifRafiqiDaily,
+          subtitle: l10n.notifRafiqiDailySub,
+          icon: Icons.eco_rounded,
+          value: _rafiqiDaily,
+          timeLabel: _timeLabel(l10n, _rafiqiH, _rafiqiM),
+          onChanged: (v) {
+            setState(() => _rafiqiDaily = v);
+            _save('notif_rafiqi_daily', v);
+          },
+          onTimeTap: () => _pickTime(
+              'notif_rafiqi_hour', 'notif_rafiqi_min', _rafiqiH, _rafiqiM,
+              (h, m) {
+            _rafiqiH = h;
+            _rafiqiM = m;
+          }),
+        ),
+        const SizedBox(height: 6),
+        _statusCard(l10n),
+        _testCard(l10n),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Scaffold(
+      backgroundColor:
+          isDark ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED),
+      appBar: AppBar(
+        title: Column(
+          children: [
+            Text(l10n.notifHubTitle,
+                style: const TextStyle(fontWeight: FontWeight.w900)),
+            Text(l10n.notifHubSubtitle,
+                style: TextStyle(fontSize: 11, color: thalabMuted(context))),
+          ],
+        ),
+        centerTitle: true,
+      ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: isDark
+                ? const [Color(0xFF211E1A), Color(0xFF2A211B)]
+                : const [Color(0xFFFFF7ED), Color(0xFFFFF1E5)],
+          ),
+        ),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
+            _hero(l10n),
+            const SizedBox(height: 12),
+            _tabs(l10n),
+            const SizedBox(height: 12),
+            if (_tab == 0)
+              _prayersTab(l10n)
+            else if (_tab == 1)
+              _adhkarTab(l10n)
+            else
+              _quietTab(l10n),
           ],
         ),
       ),

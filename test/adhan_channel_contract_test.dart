@@ -121,11 +121,17 @@ void main() {
     // منبهات دقيقة — ده صحيح فقط لأن الجدولة setAlarmClock.
     expect(adhanKotlin, contains('setAlarmClock'));
     // ملف مستورد تالف يعيد ضبط المشغّل ثم يرجع false فيشغّل play
-    // نغمة إشعار النظام — لا مصدر مدمج أصلًا.
+    // نغمة إشعار النظام عند فشل أي مصدر.
     expect(adhanKotlin, contains('resetPlayer(mp, attrs)'));
     expect(adhanKotlin, contains('RingtoneManager.TYPE_NOTIFICATION'));
-    expect(adhanKotlin, isNot(contains('BUNDLED_ADHAN')));
-    expect(adhanKotlin, isNot(contains('"raw"')));
+    expect(adhanKotlin, contains('BUNDLED_ADHAN'));
+    // 18 مؤذنًا مدمجًا: خريطة Kotlin تطابق كتالوج Dart.
+    expect(adhanKotlin,
+        contains('"catalog_abdul_basit" to "abdul_basit_abdul_samad"'));
+    expect(adhanKotlin,
+        contains('"catalog_fajr_islam_sobhi" to "fajr_islam_sobhi"'));
+    expect(
+        '"catalog_'.allMatches(adhanKotlin).length, greaterThanOrEqualTo(18));
   });
   test('النظام الأصلي يجد الصوت المستورد بصيغته ويرفض فواصل المسار', () {
     final dart = File('lib/core/adhan_sounds.dart').readAsStringSync();

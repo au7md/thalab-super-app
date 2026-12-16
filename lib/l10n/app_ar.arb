@@ -1443,7 +1443,7 @@
   "notifVolumeNote": "يُطبَّق على الأذان الفعلي والمعاينة فورًا.",
   "notifVolumeZero": "الصوت صفر: الأذان هيظهر إشعارًا من غير صوت.",
   "notifSoundsSection": "أصوات الأذان",
-  "notifSoundsIntro": "مفيش تسجيلات أذان مدمجة في التطبيق: الافتراضي هو تنبيه النظام القياسي، وتقدر تستورد صوتك الخاص من جهازك تحت وتختاره لأي صلاة.",
+  "notifSoundsIntro": "18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين: 13 لأي صلاة و5 أذان فجر للفجر فقط، وتقدر تستورد صوتك الخاص.",
   "notifSoundDeleteTooltip": "حذف {name} من الجهاز",
   "@notifSoundDeleteTooltip": {
     "placeholders": {
@@ -1579,7 +1579,7 @@
   "notifAdhanOnHint": "الأذان مفعّل • اضغط للتخصيص",
   "notifAdhanOffRemindersOn": "الأذان متوقف — تنبيهات قبل/بعد لسه شغالة",
   "notifAdhanOff": "الأذان متوقف",
-  "notifChipBefore": "تنبيه قبل {minutes} د",
+  "notifChipBefore": "قبل {minutes} دقائق",
   "@notifChipBefore": {
     "placeholders": {
       "minutes": {
@@ -1587,8 +1587,8 @@
       }
     }
   },
-  "notifChipBeforeOff": "بدون تنبيه قبل",
-  "notifChipAfter": "إقامة بعد {minutes} د",
+  "notifChipBeforeOff": "عند الأذان",
+  "notifChipAfter": "بعد {minutes} دقيقة",
   "@notifChipAfter": {
     "placeholders": {
       "minutes": {
@@ -1596,7 +1596,7 @@
       }
     }
   },
-  "notifChipAfterOff": "بدون إقامة",
+  "notifChipAfterOff": "بدون تنبيه بعد",
   "notifCustomizeButton": "تخصيص المؤذن والتنبيهات",
   "notifPrayerAdhanSemantics": "أذان {prayer}",
   "@notifPrayerAdhanSemantics": {
@@ -1616,7 +1616,7 @@
   },
   "notifMuezzinLabel": "صوت المؤذن",
   "notifBeforeLabel": "تنبيه قبل الأذان",
-  "notifAfterLabel": "الإقامة بعد الأذان",
+  "notifAfterLabel": "تنبيه بعد الأذان",
   "notifNone": "بدون",
   "notifMinutes": "{minutes} دقيقة",
   "@notifMinutes": {
@@ -1631,7 +1631,7 @@
   "notifPreviewListen": "استماع إلى هذا المؤذن",
   "notifPreviewStop": "إيقاف المعاينة",
   "notifPreviewFallback": "المعاينة دلوقتي بتنبيه النظام الافتراضي لأن الصوت المختار مش متاح على الجهاز",
-  "notifRemindersIndependentNote": "تنبيهات قبل/بعد مستقلة عن مفتاح الأذان: تقدر توقف الأذان وتسيب التنبيهات، أو العكس.",
+  "notifRemindersIndependentNote": "تنبيهات قبل/بعد مرتبطة بمفتاح الصلاة: إيقاف الصلاة يوقف أذانها وتنبيهاتها.",
   "notifRemindersSection": "الأذكار والمناسبات",
   "notifMorning": "أذكار الصباح",
   "notifEvening": "أذكار المساء",
@@ -4417,12 +4417,17 @@
   "mushafYouAreHere": "أنت هنا",
   "mushafFavRemove": "إزالة من المفضلة",
   "mushafFavAdd": "إضافة للمفضلة",
-
   "mushafQuranTitle": "القرآن",
   "mushafRecentActivities": "الأنشطة الأخيرة",
   "mushafSurahTab": "سورة",
   "mushafJuzStartPage": "يبدأ صفحة {page}",
-  "@mushafJuzStartPage": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafJuzStartPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafSavedVerses": "الآيات المحفوظة",
   "mushafSavedPages": "الصفحات المحفوظة",
   "mushafSavedVerseBadge": "علامة محفوظة",
@@ -4434,19 +4439,61 @@
   "verseBookmarkRemoved": "أُزيلت علامة الآية",
   "mushafKhatmaTitle": "الختمة",
   "mushafKhatmaNumber": "الختمة {number}",
-  "@mushafKhatmaNumber": {"placeholders": {"number": {"type": "int"}}},
+  "@mushafKhatmaNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDayUnit": "{count, plural, =1{يوم} =2{يومان} few{أيام} other{يومًا}}",
-  "@mushafKhatmaDayUnit": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaDayUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaPageUnit": "{count, plural, =1{صفحة} =2{صفحتان} few{صفحات} other{صفحة}}",
-  "@mushafKhatmaPageUnit": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaPageUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaJuzPerDay": "{count, plural, =1{جزء في اليوم} =2{جزآن في اليوم} few{{count} أجزاء في اليوم} other{{count} جزءًا في اليوم}}",
-  "@mushafKhatmaJuzPerDay": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaJuzPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaPagesPerDay": "{count, plural, =1{صفحة في اليوم} =2{صفحتان في اليوم} few{{count} صفحات في اليوم} other{{count} صفحة في اليوم}}",
-  "@mushafKhatmaPagesPerDay": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaPagesPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDaysToFinish": "{count, plural, =1{يوم واحد لإنهائها} =2{يومان لإنهائها} few{{count} أيام لإنهائها} other{{count} يومًا لإنهائها}}",
-  "@mushafKhatmaDaysToFinish": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaDaysToFinish": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaRemainingDays": "{count, plural, =0{اكتملت} =1{يوم واحد متبقٍ} =2{يومان متبقيان} few{{count} أيام متبقية} other{{count} يومًا متبقيًا}}",
-  "@mushafKhatmaRemainingDays": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaRemainingDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaStartReading": "ابدأ القراءة",
   "mushafKhatmaCompleteWard": "أتمم الورد",
   "mushafKhatmaFinishedTitle": "ختمة مكتملة",
@@ -4460,7 +4507,13 @@
   "mushafKhatmaReminderOn": "فُعّل تذكير الورد اليومي",
   "mushafKhatmaReminderOff": "أُوقف تذكير الورد اليومي",
   "mushafJuzOrdinal": "{juz, select, 1{الجزء الأول} 2{الجزء الثاني} 3{الجزء الثالث} 4{الجزء الرابع} 5{الجزء الخامس} 6{الجزء السادس} 7{الجزء السابع} 8{الجزء الثامن} 9{الجزء التاسع} 10{الجزء العاشر} 11{الجزء الحادي عشر} 12{الجزء الثاني عشر} 13{الجزء الثالث عشر} 14{الجزء الرابع عشر} 15{الجزء الخامس عشر} 16{الجزء السادس عشر} 17{الجزء السابع عشر} 18{الجزء الثامن عشر} 19{الجزء التاسع عشر} 20{الجزء العشرون} 21{الجزء الحادي والعشرون} 22{الجزء الثاني والعشرون} 23{الجزء الثالث والعشرون} 24{الجزء الرابع والعشرون} 25{الجزء الخامس والعشرون} 26{الجزء السادس والعشرون} 27{الجزء السابع والعشرون} 28{الجزء الثامن والعشرون} 29{الجزء التاسع والعشرون} 30{الجزء الثلاثون} other{الجزء {juz}}}",
-  "@mushafJuzOrdinal": {"placeholders": {"juz": {"type": "String"}}},
+  "@mushafJuzOrdinal": {
+    "placeholders": {
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
   "hijriTitle": "التقويم الهجري والمناسبات",
   "hijriRamadanBannerIn": "اليوم {day} من رمضان • الإمساكية والورد والعبادات",
   "@hijriRamadanBannerIn": {
@@ -6000,7 +6053,7 @@
   "adhanMigrationNoticeBody": "أزلنا تسجيلات الأذان المدمجة من التطبيق، وحوّلنا اختيارك لتنبيه النظام الافتراضي. تقدر تستورد صوتك الخاص من مركز الإشعارات وتختاره لأي صلاة. صوتك المستورد بنفسك ماتمسّش.",
   "adhanMigrationNoticeOk": "تمام",
   "licensesAdhanTitle": "تسجيلات الأذان",
-  "licensesAdhanBody": "لا توجد تسجيلات أذان مدمجة في التطبيق ولا تُنزَّل أي تسجيلات من أي خادم: الافتراضي هو تنبيه النظام القياسي. الصوت الذي تستورده بنفسك من جهازك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية. التفاصيل في ملف NOTICE.md بالمستودع.",
+  "licensesAdhanBody": "18 مؤذنًا مدمجًا بأسمائهم يعملون أوفلاين (13 لأي صلاة و5 أذان فجر للفجر فقط)، رفعها مالك التطبيق بنفسه واعتمدها رسميًا، وبجانبهم تنبيه النظام القياسي. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.",
   "licensesAmbienceTitle": "أصوات الأجواء",
   "licensesAmbienceBody": "أصوات الأجواء في مؤقّت التركيز (مطر هادئ، غابة، موقد دافئ) تُبث من شبكة Pixabay (cdn.pixabay.com).\nحقوق هذه الأصوات غير موثّقة في مستودع المشروع: لا مؤلف ولا نص رخصة مسجّل، وهي تُبث عند التشغيل ولا تُحزم في التطبيق، والتفاصيل في ملف NOTICE.md بالمستودع.",
   "licensesAdhkarTitle": "الأذكار والأدعية",
@@ -7116,13 +7169,31 @@
   "rafiqHomeContinueShort": "أكمل",
   "rafiqHomeOpenShort": "افتح",
   "rafiqHomePageLabel": "صفحة {page}",
-  "@rafiqHomePageLabel": {"placeholders": {"page": {"type": "String"}}},
+  "@rafiqHomePageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
   "rafiqHomeYourDay": "يومك",
   "rafiqHomeTimelyMiddayShort": "أذكار الظهيرة",
   "rafiqHomeMushafSurahSub": "{surah} • أكمل وردك",
-  "@rafiqHomeMushafSurahSub": {"placeholders": {"surah": {"type": "String"}}},
+  "@rafiqHomeMushafSurahSub": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
   "rafiqHomeRamadanRemaining": "باقي {days} يومًا",
-  "@rafiqHomeRamadanRemaining": {"placeholders": {"days": {"type": "int"}}},
+  "@rafiqHomeRamadanRemaining": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "rafiqHomeNowTime": "الآن وقتها",
   "rafiqHomeContinueNow": "أكمل الآن",
   "rafiqHomeQuickTasbih": "سبحة سريعة",
@@ -7193,12 +7264,12 @@
   },
   "prayerNotifSummary": "تنبيه هذه الصلاة",
   "prayerQiblaFromHere": "اتجاه القبلة من موقعك",
-  "notifHubSubtitle": "الصلوات والأذكار وكل تنبيهاتك",
+  "notifHubSubtitle": "يومك بهدوء — كل تنبيه في مكانه",
   "notifPrayersSub": "كل صلاة على مزاجها",
   "notifEdit": "تعديل",
   "notifApplyToAll": "تطبيق إعداد صلاة على الكل",
   "notifApplyThisToAll": "تطبيق هذا الإعداد على كل الصلوات",
-  "notifSoundsDesignNote": "أسماء الأصوات من اختيارك؛ لا تسجيلات أذان مدمجة حاليًا.",
+  "notifSoundsDesignNote": "المؤذنون المدمجون يعملون أوفلاين، ومؤذنو الفجر للفجر فقط.",
   "notifAdhkarSection": "الأذكار",
   "notifAdhkarSub": "صباح ومساء وبعد الصلاة والنوم",
   "notifRestSection": "باقي تنبيهات رفيق",
@@ -7229,13 +7300,8 @@
   "notifRafiqiDailySub": "رسالة صباحية هادئة",
   "notifQuietHours": "ساعات الهدوء",
   "notifQuietSub": "الأذان مستثنى دائمًا",
-  "notifStrength": "قوة التنبيه",
-  "notifStrengthCalm": "هادئ",
-  "notifStrengthNormal": "عادي",
-  "notifStrengthStrong": "أقوى",
-  "notifVibrate": "اهتزاز مع التنبيه",
   "notifFajrSpecial": "تنبيه فجر خاص",
-  "notifFajrSpecialSub": "صوت أعلى وتكرار بعد ٥ دقائق",
+  "notifFajrSpecialSub": "تكرار التنبيه بعد ٥ دقائق مع اهتزاز",
   "notifSavePrayer": "حفظ إعداد {name}",
   "@notifSavePrayer": {
     "placeholders": {
@@ -7478,49 +7544,137 @@
     }
   },
   "notifAfterPrayerTitle": "أذكار بعد صلاة {prayer}",
-  "@notifAfterPrayerTitle": {"placeholders": {"prayer": {"type": "String"}}},
+  "@notifAfterPrayerTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
   "notifAfterPrayerBody": "أتممت الصلاة يا {name} — وقت أذكار ما بعد الصلاة في رفيق.",
-  "@notifAfterPrayerBody": {"placeholders": {"name": {"type": "String"}}},
+  "@notifAfterPrayerBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifDailyDhikrTitle": "ذكرك اليومي يا {name}",
-  "@notifDailyDhikrTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifDailyDhikrTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifDailyDhikrBody": "ذكر واحد بهدوء يفتح يومك — افتح رفيق وردّده.",
   "notifRafiqiTitle": "رفيقي اليومي يا {name}",
-  "@notifRafiqiTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifRafiqiTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifRafiqiBody": "صباح هادئ: صلاتك وأذكارك ووردك بانتظارك في رفيق.",
   "notifRamadanSuhoorTitle": "وقت السحور يا {name}",
-  "@notifRamadanSuhoorTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifRamadanSuhoorTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifRamadanSuhoorBody": "تسحّر قبل الفجر، وتقبّل الله صيامك.",
   "notifRamadanIftarTitle": "حان وقت الإفطار يا {name}",
-  "@notifRamadanIftarTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifRamadanIftarTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifRamadanIftarBody": "ذهب الظمأ وابتلّت العروق وثبت الأجر إن شاء الله.",
   "notifRamadanTaraweehTitle": "صلاة التراويح يا {name}",
-  "@notifRamadanTaraweehTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifRamadanTaraweehTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifRamadanTaraweehBody": "قيام رمضان بعد العشاء — تقبّل الله منك.",
   "notifTasbihGoalTitle": "أكملت هدف السبحة يا {name}",
-  "@notifTasbihGoalTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@notifTasbihGoalTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifTasbihGoalBody": "وصلت إلى {count} تسبيحة اليوم — تقبّل الله ذكرك.",
-  "@notifTasbihGoalBody": {"placeholders": {"count": {"type": "String"}}},
+  "@notifTasbihGoalBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "notifFajrRepeatTitle": "تنبيه فجر ثانٍ — الصلاة خير من النوم",
   "notifCatalogTitle": "كتالوج المؤذنين",
-  "notifCatalogIntro": "أفضل ٢٥ مؤذنًا لأي صلاة و٥ أذان فجر في تخصيص الفجر، بلا تسجيلات مدمجة: لا نملك إذن نشر تسجيلاتهم. اختر المؤذن ثم اربطه بملف صوتي تستورده من جهازك، وسيُشغَّل هو. بلا ملف مربوط يعمل تنبيه النظام الافتراضي.",
+  "notifCatalogIntro": "المؤذنون المدمجون بأسمائهم العربية في منتقي كل صلاة، ومؤذنو الفجر في تخصيص الفجر فقط.",
   "notifCatalogGeneral": "مؤذنون لكل الصلوات",
   "notifCatalogFajrOnly": "أذان فجر فقط",
   "notifCatalogNoFile": "لا تسجيل مربوط بعد — يعمل تنبيه النظام",
   "notifCatalogLinked": "مربوط بملفك المستورد: {name}",
-  "@notifCatalogLinked": {"placeholders": {"name": {"type": "String"}}},
+  "@notifCatalogLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifCatalogImportLink": "استورد واربط",
   "notifCatalogSelectAll": "اختر لكل الصلوات",
   "notifCatalogSelectFajr": "اختر للفجر",
   "notifCatalogSelected": "مختار",
   "notifCatalogPreviewUnavailable": "لا تسجيل لهذا المؤذن على جهازك بعد، فلا معاينة. استورد ملفه واربطه أولًا.",
   "notifCatalogChosen": "اخترت {name}. اربطه بملف مستورد ليُشغَّل صوته فعلًا.",
-  "@notifCatalogChosen": {"placeholders": {"name": {"type": "String"}}},
+  "@notifCatalogChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifBundledNote": "مدمج — يعمل أوفلاين",
+  "notifBundledTitle": "مؤذنون مدمجون يعملون أوفلاين",
+  "notifSoundsSub": "مدمجة ومستوردة وكتالوج المؤذنين",
+  "notifStatusSub": "أذونات واختبار وإعادة جدولة",
   "adhkarChooseSection": "اختر قسمك",
   "adhkarHubFooter": "ورد اليوم يكتمل بهدوء • المصادر الموثقة {verified} من {total}",
-  "@adhkarHubFooter": {"placeholders": {"verified": {"type": "int"}, "total": {"type": "int"}}},
+  "@adhkarHubFooter": {
+    "placeholders": {
+      "verified": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "adhkarWirdProgress": "تقدم الورد",
   "adhkarRemainingLine": "المتبقي {remaining} من {count}",
-  "@adhkarRemainingLine": {"placeholders": {"remaining": {"type": "int"}, "count": {"type": "int"}}},
+  "@adhkarRemainingLine": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adhkarBackToCurrent": "العودة إلى الذكر الحالي",
   "adhkarPrevDhikr": "الذكر السابق",
   "adhkarNextDhikr": "الذكر التالي",
@@ -7535,32 +7689,77 @@
   "adhkarReaderSubtitle": "وردك بهدوء • إتمام الذكر ينقلك للتالي على طول",
   "adhkarCountOnce": "مرة واحدة ويكتمل الذكر",
   "adhkarNextPeek": "التالي: {text}",
-  "@adhkarNextPeek": {"placeholders": {"text": {"type": "String"}}},
+  "@adhkarNextPeek": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "adhkarLastInWird": "هذا آخر ذكر في الورد",
   "adhkarFinishedWirdTitle": "اكتمل وردك 🌿",
   "adhkarFinishedBody": "أتممت {title}. تقبّل الله منك وجعل يومك عطرًا بذكره.",
-  "@adhkarFinishedBody": {"placeholders": {"title": {"type": "String"}}},
+  "@adhkarFinishedBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "adhkarRestartWird": "إعادة الورد من البداية",
   "adhkarBackToHub": "رجوع لواجهة الأذكار",
   "rafiqHomeScrollDown": "مرّر لتحت ↓",
   "rafiqHomeAfter": "بعد",
   "rafiqHomeContinueReading": "أكمل القراءة",
   "rafiqHomeFromPage": "من صفحة {page}",
-  "@rafiqHomeFromPage": {"placeholders": {"page": {"type": "String"}}},
+  "@rafiqHomeFromPage": {
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
   "rafiqHomeRoundOf": "جولة {target}",
-  "@rafiqHomeRoundOf": {"placeholders": {"target": {"type": "String"}}},
+  "@rafiqHomeRoundOf": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
   "rafiqHomeHijriShort": "هـ",
   "rafiqHomeRamadanRemainingLong": "باقي {days} يومًا على الشهر الكريم",
-  "@rafiqHomeRamadanRemainingLong": {"placeholders": {"days": {"type": "int"}}},
+  "@rafiqHomeRamadanRemainingLong": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "rafiqHomeTodayWird": "وردك اليوم",
   "rafiqHomeTodayWirdSub": "ملخص هادي ليومك",
   "rafiqHomeTasbihCountLabel": "تسبيحات",
   "rafiqHomeEndTitle": "تقبل الله منك يا أحمد",
   "rafiqHomeEndSub": "ده آخر الصفحة — ارجع لفوق وقت ما تحب ↑",
   "calendarGregorianMonthYear": "{month} {year} م",
-  "@calendarGregorianMonthYear": {"placeholders": {"month": {"type": "String"}, "year": {"type": "int"}}},
+  "@calendarGregorianMonthYear": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
   "calendarMoonPhase": "طور القمر: {phase}",
-  "@calendarMoonPhase": {"placeholders": {"phase": {"type": "String"}}},
+  "@calendarMoonPhase": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
   "calendarMoonCrescent": "هلال",
   "calendarMoonWaxingCrescent": "هلال متزايد",
   "calendarMoonFirstQuarter": "تربيع أول",
@@ -7571,7 +7770,16 @@
   "calendarMoonWaningCrescent": "هلال متناقص",
   "calendarMoonNew": "محاق",
   "calendarDaysToNextMonth": "باقي على {month} {days} يومًا",
-  "@calendarDaysToNextMonth": {"placeholders": {"month": {"type": "String"}, "days": {"type": "int"}}},
+  "@calendarDaysToNextMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "calendarLastDayOfMonth": "آخر يوم في الشهر",
   "calendarConverterFromHijri": "من هجري إلى ميلادي",
   "calendarConverterFromGregorian": "من ميلادي إلى هجري",
@@ -7580,22 +7788,58 @@
   "calendarConverterConvert": "حوّل التاريخ",
   "calendarConverterResultLabel": "النتيجة",
   "calendarConverterCorresponds": "يوافق {date}",
-  "@calendarConverterCorresponds": {"placeholders": {"date": {"type": "String"}}},
+  "@calendarConverterCorresponds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "calendarConverterInvalid": "أدخل يومًا وشهرًا وسنة صحيحة",
   "calendarConverterNote": "التحويل بتقويم أم القرى، وقد يختلف يومًا بحسب رؤية الهلال في بلدك — اضبطه من تبويب المناسبات.",
   "mushafContinueReading": "أكمل القراءة — سورة {name}",
-  "@mushafContinueReading": {"placeholders": {"name": {"type": "String"}}},
+  "@mushafContinueReading": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "mushafContinueWard": "صفحة {page} • وردك اليوم {done} من {total} صفحة",
-  "@mushafContinueWard": {"placeholders": {"page": {"type": "int"}, "done": {"type": "int"}, "total": {"type": "int"}}},
+  "@mushafContinueWard": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "mushafContinuePageOnly": "صفحة {page} • اضغط للمتابعة من موضعك",
-  "@mushafContinuePageOnly": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafContinuePageOnly": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafBookmarksTab": "العلامات",
   "mushafBookmarksFavoritesTitle": "علاماتي والمفضلة",
   "mushafSearchTitle": "بحث في المصحف",
   "mushafSearchScannedNote": "البحث بالسورة ورقم الصفحة فقط — القراءة من المصحف المصوّر، ونص الآية يظهر في كارتها عند الضغط على رقمها.",
   "mushafSearchFieldScanned": "ابحث باسم سورة أو رقم صفحة...",
   "mushafSearchPageResult": "صفحة {page}",
-  "@mushafSearchPageResult": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafSearchPageResult": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafSearchNoResultsScannedHint": "جرّب اسم سورة أو رقم صفحة من ١ إلى ٦٠٤.",
   "mushafSettingsTitle": "إعدادات المصحف",
   "mushafApprovedTitle": "المصحف المعتمد",
@@ -7606,12 +7850,36 @@
   "mushafPageVersesStrip": "آيات الصفحة",
   "mushafTapVerseNumber": "اضغط رقم الآية لعرضها",
   "mushafVerseNumberTitle": "الآية {verse}",
-  "@mushafVerseNumberTitle": {"placeholders": {"verse": {"type": "int"}}},
+  "@mushafVerseNumberTitle": {
+    "placeholders": {
+      "verse": {
+        "type": "int"
+      }
+    }
+  },
   "mushafVerseMeta": "سورة {name} • صفحة {page} • {juz}",
-  "@mushafVerseMeta": {"placeholders": {"name": {"type": "String"}, "page": {"type": "int"}, "juz": {"type": "String"}}},
+  "@mushafVerseMeta": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      },
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
   "mushafCompletePage": "إتمام الصفحة ✓",
   "mushafPageCompleted": "أتممت الصفحة {page} ✓",
-  "@mushafPageCompleted": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafPageCompleted": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafWardCompletedToast": "اكتمل ورد اليوم، بارك الله فيك ✓",
   "mushafShareCardEdit": "تحرير كارت المشاركة",
   "mushafCardTemplate": "قالب الكارت",
@@ -7646,50 +7914,191 @@
   "mushafKhatmaAddNew": "＋ ختمة جديدة",
   "mushafKhatmaOfTotal": "من الختمة",
   "mushafKhatmaWardRange": "ورد اليوم: الصفحات {start} – {end}",
-  "@mushafKhatmaWardRange": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}},
+  "@mushafKhatmaWardRange": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaWardSummary": "أتممت {done} من {total} صفحة اليوم • أنت في {juz} • باقي {days} يومًا على خطتك",
-  "@mushafKhatmaWardSummary": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}, "juz": {"type": "String"}, "days": {"type": "int"}}},
+  "@mushafKhatmaWardSummary": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "juz": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaContinueWard": "أكمل ورد اليوم من صفحة {page}",
-  "@mushafKhatmaContinueWard": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafKhatmaContinueWard": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaTasks": "مهام اليوم",
   "mushafKhatmaTasksCount": "{done} من {total}",
-  "@mushafKhatmaTasksCount": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@mushafKhatmaTasksCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "mushafTaskFirstPages": "قراءة أول {count} صفحات من الورد",
-  "@mushafTaskFirstPages": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafTaskFirstPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafTaskFirstPagesSub": "الصفحات {start} – {end}",
-  "@mushafTaskFirstPagesSub": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}},
+  "@mushafTaskFirstPagesSub": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
   "mushafTaskDoneSub": "تمت",
   "mushafTaskRemaining": "إكمال {count} صفحة متبقية",
-  "@mushafTaskRemaining": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafTaskRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafTaskRemainingSub": "الصفحات {start} – {end} • اضغط «إتمام الصفحة» في وضع الختمة",
-  "@mushafTaskRemainingSub": {"placeholders": {"start": {"type": "int"}, "end": {"type": "int"}}},
+  "@mushafTaskRemainingSub": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
   "mushafTaskBookmark": "وضع علامة عند موضع الوقوف",
   "mushafTaskBookmarkSub": "حتى تكمل غدًا من نفس الموضع",
   "mushafTaskFinishJuz": "إنهاء {juz}",
-  "@mushafTaskFinishJuz": {"placeholders": {"juz": {"type": "String"}}},
+  "@mushafTaskFinishJuz": {
+    "placeholders": {
+      "juz": {
+        "type": "String"
+      }
+    }
+  },
   "mushafTaskFinishJuzSub": "ينتهي عند صفحة {page} • ضمن ورد اليوم",
-  "@mushafTaskFinishJuzSub": {"placeholders": {"page": {"type": "int"}}},
+  "@mushafTaskFinishJuzSub": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaPlanDetails": "تفاصيل الخطة",
   "mushafKhatmaDonePages": "{count} صفحة",
-  "@mushafKhatmaDonePages": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaDonePages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDoneOf": "منجزة من {total} ({percent}٪)",
-  "@mushafKhatmaDoneOf": {"placeholders": {"total": {"type": "int"}, "percent": {"type": "int"}}},
+  "@mushafKhatmaDoneOf": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaRemainingPages": "{count} صفحة",
-  "@mushafKhatmaRemainingPages": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaRemainingPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaRemainingOf": "متبقية على الإتمام",
   "mushafKhatmaDailyWard": "{count} صفحة",
-  "@mushafKhatmaDailyWard": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaDailyWard": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDailyWardSub": "وردك اليومي في خطة {days} يومًا",
-  "@mushafKhatmaDailyWardSub": {"placeholders": {"days": {"type": "int"}}},
+  "@mushafKhatmaDailyWardSub": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDaysLeft": "{count} يومًا",
-  "@mushafKhatmaDaysLeft": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDaysLeftSub": "باقية • بدأت قبل {age} يومًا",
-  "@mushafKhatmaDaysLeftSub": {"placeholders": {"age": {"type": "int"}}},
+  "@mushafKhatmaDaysLeftSub": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaWardsRatio": "{done} من {total}",
-  "@mushafKhatmaWardsRatio": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@mushafKhatmaWardsRatio": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaWardsRatioSub": "أيام مكتملة الورد",
   "mushafKhatmaStreak": "{count} أيام",
-  "@mushafKhatmaStreak": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaStreak": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaStreakSub": "أطول سلسلة إتمام متتالية",
   "mushafKhatmaLastSeven": "آخر ٧ أيام",
   "mushafKhatmaCompensateNote": "أي ورد ناقص يتعوّض تلقائيًا بتوزيعه على الأيام التالية من غير ما يضيع تقدمك.",
@@ -7706,15 +8115,58 @@
   "mushafKhatmaStartFirstSub": "سورة الفاتحة • صفحة ١",
   "mushafKhatmaStartCurrent": "من موضعي الحالي",
   "mushafKhatmaStartCurrentSub": "سورة {name} • صفحة {page}",
-  "@mushafKhatmaStartCurrentSub": {"placeholders": {"name": {"type": "String"}, "page": {"type": "int"}}},
+  "@mushafKhatmaStartCurrentSub": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaStartJuz": "من جزء أختاره",
   "mushafKhatmaStartJuzSub": "اختر الجزء عند بدء القراءة",
   "mushafKhatmaDailyComputed": "وردك اليومي: {count} صفحة",
-  "@mushafKhatmaDailyComputed": {"placeholders": {"count": {"type": "int"}}},
+  "@mushafKhatmaDailyComputed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaDailyComputedSub": "٦٠٤ صفحات على {days} يومًا • تقدر تغيّر المدة بعدين من غير ما يضيع تقدمك.",
-  "@mushafKhatmaDailyComputedSub": {"placeholders": {"days": {"type": "int"}}},
+  "@mushafKhatmaDailyComputedSub": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "mushafKhatmaReminderDaily": "ذكّرني كل يوم",
   "mushafKhatmaCreateStart": "إنشاء الختمة وبدء الورد",
   "mushafKhatmaSaveChanges": "حفظ التغييرات",
-  "mushafTodayLabel": "اليوم"
+  "mushafTodayLabel": "اليوم",
+  "notifTabPrayers": "الصلوات",
+  "notifTabAdhkar": "الأذكار",
+  "notifTabQuiet": "الهدوء",
+  "notifHeroNext": "الأذان القادم",
+  "notifPermOkOffline": "الأذونات سليمة • يعمل دون إنترنت",
+  "notifPermCheckOffline": "راجع حالة الأذونات • يعمل دون إنترنت",
+  "notifApplyMaghrib": "تطبيق إعداد المغرب على كل الصلوات (عدا الفجر)",
+  "notifChooseMuezzin": "اختر المؤذن",
+  "notifChooseMuezzinSub": "بالاسم الحقيقي • مدمج يعمل أوفلاين",
+  "notifBundledSheikhs": "مؤذنون مدمجون",
+  "notifFajrSheikhs": "مؤذنو الفجر فقط",
+  "notifOwnSound": "صوتي الخاص",
+  "notifOwnSoundSub": "ملف تستورده من هاتفك",
+  "notifSearchMuezzin": "ابحث باسم المؤذن…",
+  "notifPrayersHint": "اضغط «تعديل» لاختيار المؤذن والتنبيه قبل الأذان وبعده",
+  "notifAdhkarHint": "كل ذكر له وقته الخاص جنب مفتاح التفعيل — اضغط الوقت واختر الساعة اللي تناسبك.",
+  "notifQuietSection": "الهدوء والحالة",
+  "notifOtherSection": "تنبيهات أخرى",
+  "notifAfterPrayerMinsTitle": "وقت أذكار بعد الصلاة",
+  "notifRamadanTiming": "سحور • إفطار • تراويح",
+  "notifSummaryMuezzinBeforeAfter": "المؤذن • قبل • بعد",
+  "notifTapTimeChange": "اضغط الوقت لتغييره"
 }

@@ -9,8 +9,9 @@ import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
 import 'muezzin_catalog.dart';
 
-/// أصوات الأذان المتاحة: «تنبيه النظام الافتراضي» وصوت يستورده
-/// المستخدم بنفسه فقط — لا تسجيلات مدمجة في التطبيق.
+/// أصوات الأذان المتاحة أوفلاين: تنبيه النظام، و18 تسجيل مؤذن
+/// مدمجًا في res/raw رفعها أحمد بنفسه (13 لأي صلاة و5 للفجر
+/// فقط، انظر MuezzinCatalog.bundled)، وأصوات يستوردها المستخدم.
 ///
 /// أي اختيار محفوظ من إصدار سابق لا يطابق الافتراضي ولا صوتًا
 /// مستوردًا (`user_*`) يُهاجَر للافتراضي عند أول جدولة/فتح لمركز
@@ -21,6 +22,14 @@ import 'muezzin_catalog.dart';
 class AdhanSounds {
   /// اختيار «تنبيه النظام الافتراضي» — نغمة إشعار النظام القياسية.
   static const String defaultId = 'default';
+
+  /// معرّفات التسجيلات المدمجة (معرّفات كتالوج المؤذنين نفسها،
+  /// فاختيار محفوظ قديم لمؤذن صار مدمجًا يشتغل فورًا).
+  static List<String> get bundledIds =>
+      MuezzinCatalog.bundled.map((e) => e.id).toList();
+
+  static bool isBundledId(String id) =>
+      MuezzinCatalog.byId(id)?.isBundled ?? false;
 
   /// مفاتيح اختيار المؤذن لكل صلاة في SharedPreferences.
   static const List<String> prayerKeys = [
@@ -86,8 +95,10 @@ class AdhanSounds {
   /// والمستورد فقط لو بياناته وملفه موجودان فعلًا؛ أي معرّف آخر
   /// (اختيار قديم مزال أو مجهول) غير متاح ويرجع للافتراضي.
   static Future<bool> isAvailable(String id) async {
-    if (id == defaultId) return true;
+    if (id == defaultId || isBundledId(id)) return true;
     if (MuezzinCatalog.isCatalogId(id)) {
+      // تسجيل مدمج في res/raw متاح دائمًا أوفلاين.
+      if (isBundledId(id)) return true;
       // مدخل كتالوج بلا ملف مربوط مستورد = غير متاح؛ لا تشغيل وهمي.
       final linked = await UserAdhanSounds.linkedToCatalog(id);
       return linked != null &&
@@ -104,7 +115,7 @@ class AdhanSounds {
   /// كل الأصوات المتاحة على الجهاز: الافتراضي + المستوردة
   /// الموجودة ملفاتها فعلًا.
   static Future<Set<String>> available() async {
-    final out = <String>{defaultId};
+    final out = <String>{defaultId, ...bundledIds};
     for (final u in await UserAdhanSounds.load()) {
       if (await UserAdhanSounds.pathIfExists(u.id) != null) {
         out.add(u.id);
@@ -118,6 +129,7 @@ class AdhanSounds {
   /// لا يرمي أبدًا على معرّف قديم أو مجهول.
   static Future<String> resolvedId(String id) async {
     if (MuezzinCatalog.isCatalogId(id)) {
+      if (isBundledId(id)) return id;
       final linked = await UserAdhanSounds.linkedToCatalog(id);
       if (linked != null &&
           await UserAdhanSounds.pathIfExists(linked.id) != null) {
