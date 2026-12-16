@@ -4,12 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_data.dart';
 import '../../core/adhkar_progress.dart';
-import '../../core/design/thalab_design.dart';
 import '../../core/motion.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/ui_kit.dart';
 import 'adhkar_reader_screen.dart';
+import 'adhkar_scene.dart';
 
 /// قسم أذكار من الهب: المفتاح للحفظ، والأيقونة، واللون، والأذكار
 /// نفسها. العنوان والوصف من ARB عبر [titleFor]/[subtitleFor]
@@ -240,145 +240,238 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     return adhkarCategories(l10n: l10n).firstWhere((c) => c.key == key);
   }
 
+  /// ترتيب بلاطات الدرجة أ المعتمدة: ٢×٣، والأسماء الحسنى شريط سفلي
+  /// حتى لا تضيع من الواجهة، والمفضلة قلب أعلى الشاشة.
+  static const _gridKeys = [
+    'sabah',
+    'masaa',
+    'salah',
+    'nawm',
+    'istiqaz',
+    'ruqyah'
+  ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final cats = adhkarCategories(favoriteItems: _favoriteItems, l10n: l10n);
     final baseCats = adhkarCategories(l10n: l10n);
-    final banner = _bannerCategory(l10n);
-    final grid = cats;
-    // المفضلة تكرار لأذكار من أقسام أخرى فلا تُحسب في المجموع.
-    final total = baseCats.fold<int>(0, (s, c) => s + c.items.length);
-    final q = _query.trim();
-
-    final isDark = theme.brightness == Brightness.dark;
-    return Scaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, ThalabSpacing.md, 20, 110),
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.rafiqHomeTileAdhkar,
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w900,
-                          color: isDark
-                              ? const Color(0xFFFFE3CC)
-                              : const Color(0xFFB83A18),
-                        ),
-                      ),
-                      Container(
-                        width: 44,
-                        height: 3,
-                        margin: const EdgeInsets.symmetric(vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD59A2A),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                      Text(
-                        '${l10n.adhkarHubSubtitle} • ${l10n.adhkarHubStats(baseCats.length, total)}',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const BackButton(),
-              ],
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              onChanged: (v) => setState(() => _query = v),
-              decoration: InputDecoration(
-                hintText: l10n.adhkarSearchHint,
-                prefixIcon: const Icon(Icons.search_rounded),
-                filled: true,
-                fillColor: theme.cardColor,
-                contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(22),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (q.isNotEmpty)
-              ..._searchResults(baseCats, q)
-            else ...[
-              _bannerCard(banner),
-              const SizedBox(height: 16),
-              Text(l10n.adhkarSectionsTitle,
-                  style: const TextStyle(
-                      fontSize: 15.5, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 10),
-              for (var i = 0; i < grid.length; i++) ...[
-                if (i > 0) const SizedBox(height: 10),
-                _tile(grid[i], i),
-              ],
-              const SizedBox(height: 14),
-              _sourceHonestyCard(baseCats, total),
-            ],
-          ],
-        ),
-      ),
+    final byKey = {for (final c in baseCats) c.key: c};
+    final grid = [for (final k in _gridKeys) byKey[k]!];
+    final asma = byKey['asma']!;
+    final favorites = AdhkarCategory(
+      key: 'favorites',
+      icon: Icons.favorite_rounded,
+      color: const Color(0xFFB83A18),
+      items: _favoriteItems,
     );
-  }
-
-  /// كارت صدق المصدر: كم ذكرًا موثّقًا برقمه من المجموع، بلا نسبة مخترعة.
-  Widget _sourceHonestyCard(List<AdhkarCategory> cats, int total) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final banner = _bannerCategory(l10n);
+    final total = grid.fold<int>(0, (s, c) => s + c.items.length);
     final verified =
-        cats.expand((c) => c.items).where((d) => d.hasVerifiedSource).length;
-    return FadeSlideIn(
-      delay: const Duration(milliseconds: 330),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF2A211B) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-              color: const Color(0xFFD59A2A).withValues(alpha: 0.55),
-              width: 1.2),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.verified_rounded,
-                color: Color(0xFFD59A2A), size: 26),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                '${l10n.adhkarSourceHonesty}\n${l10n.adhkarSourceLabel}: $verified / $total',
+        grid.expand((c) => c.items).where((d) => d.hasVerifiedSource).length;
+    final q = _query.trim();
+    final isDark = theme.brightness == Brightness.dark;
+
+    final header = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.rafiqHomeTileAdhkar,
+                maxLines: 1,
                 style: TextStyle(
+                  fontSize: 27,
+                  height: 1.15,
                   fontWeight: FontWeight.w900,
-                  fontSize: 14,
                   color: isDark
                       ? const Color(0xFFFFE3CC)
-                      : const Color(0xFFB83A18),
+                      : const Color(0xFFB84A12),
+                ),
+              ),
+              Container(
+                width: 44,
+                height: 4,
+                margin: const EdgeInsets.symmetric(vertical: 5),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE8A33D),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              Text(
+                '${l10n.adhkarHubSubtitle} • ${l10n.adhkarHubStats(baseCats.length, total)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.62),
+                ),
+              ),
+            ],
+          ),
+        ),
+        // اختصار المفضلة مكان سهم الرجوع (الرجوع بزر النظام/الإيماءة).
+        Semantics(
+          button: true,
+          label: l10n.adhkarCatFavoritesTitle,
+          onTap: () => _open(favorites),
+          child: ExcludeSemantics(
+            child: PressableScale(
+              onTap: () => _open(favorites),
+              child: Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: theme.cardColor,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                      color: const Color(0xFFEFE0CB)
+                          .withValues(alpha: isDark ? 0.25 : 1)),
+                  boxShadow: [
+                    BoxShadow(
+                        color: const Color(0xFF784614).withValues(alpha: 0.08),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4)),
+                  ],
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.favorite_rounded,
+                        size: 20, color: Color(0xFFC2501A)),
+                    Text(
+                      l10n.adhkarCatFavoritesTitle,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.62),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-          ],
+          ),
+        ),
+      ],
+    );
+
+    final search = SizedBox(
+      height: 48,
+      child: TextField(
+        onChanged: (v) => setState(() => _query = v),
+        decoration: InputDecoration(
+          hintText: l10n.adhkarSearchHint,
+          hintStyle: const TextStyle(fontSize: 13),
+          prefixIcon: const Icon(Icons.search_rounded, size: 20),
+          filled: true,
+          fillColor: theme.cardColor,
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(
+                color: const Color(0xFFEFE0CB)
+                    .withValues(alpha: isDark ? 0.25 : 1)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide(
+                color: const Color(0xFFEFE0CB)
+                    .withValues(alpha: isDark ? 0.25 : 1)),
+          ),
+        ),
+      ),
+    );
+
+    return Scaffold(
+      backgroundColor:
+          isDark ? const Color(0xFF211E1A) : const Color(0xFFFDF8EF),
+      body: SafeArea(
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // ارتفاع ثابت أدنى: على ٣٦٠×٨٠٠ تملأ الشاشة بلا فراغ سفلي
+            // (مع حجز مكان شريط التنقل العائم)، والأقصر يتمرّر.
+            final height =
+                constraints.maxHeight < 780 ? 780.0 : constraints.maxHeight;
+            return SingleChildScrollView(
+              child: SizedBox(
+                height: height,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 96),
+                  child: q.isNotEmpty
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            header,
+                            const SizedBox(height: 12),
+                            search,
+                            const SizedBox(height: 12),
+                            Expanded(
+                              child: ListView(
+                                children: _searchResults(baseCats, q),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            header,
+                            const SizedBox(height: 12),
+                            search,
+                            const SizedBox(height: 10),
+                            _nowStrip(banner),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(l10n.adhkarSectionsTitle,
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w900)),
+                                ),
+                                Text(l10n.adhkarChooseSection,
+                                    style: TextStyle(
+                                        fontSize: 11,
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.55))),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Expanded(child: _grid(grid)),
+                            const SizedBox(height: 12),
+                            _asmaStrip(asma),
+                            const SizedBox(height: 8),
+                            Text(
+                              l10n.adhkarHubFooter(verified, total),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.58),
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _bannerCard(AdhkarCategory c) {
+  /// شريط «الآن وقتها» الصغير: قسم الوقت الحالي وزر إكمال.
+  Widget _nowStrip(AdhkarCategory c) {
     final l10n = AppLocalizations.of(context);
     final done = _done[c.key] ?? 0;
     return FadeSlideIn(
@@ -387,114 +480,56 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
         semanticLabel:
             l10n.adhkarOpenSemantic(c.titleFor(l10n), done, c.items.length),
         child: Container(
-          clipBehavior: Clip.antiAlias,
-          padding: const EdgeInsets.all(ThalabSpacing.mega),
+          height: 60,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFFB83A18), Color(0xFFF18A3C)],
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
+              colors: [Color(0xFFF6DFAE), Color(0xFFF3C98B)],
+              begin: Alignment.centerRight,
+              end: Alignment.centerLeft,
             ),
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(18),
           ),
-          child: Stack(
+          child: Row(
             children: [
-              PositionedDirectional(
-                start: -14,
-                bottom: -18,
-                child: Icon(c.icon,
-                    size: 130, color: Colors.white.withValues(alpha: 0.14)),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      c.titleFor(l10n),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF7A4410)),
+                    ),
+                    Text(
+                      '${l10n.adhkarNowTime} • ${l10n.ramadanOfDays(done, c.items.length)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 11.5, color: Color(0xFF7A4E16)),
+                    ),
+                  ],
+                ),
               ),
-              const PositionedDirectional(
-                end: 2,
-                top: 0,
-                child: _FloatingCrescent(),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(c.icon, color: Colors.white, size: 22),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          c.titleFor(l10n),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${l10n.adhkarNowTime} • ${c.subtitleFor(l10n)} • ${l10n.adhkarContinueNow}',
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        fontSize: 13),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      _ProgressRing(
-                        ratio: c.items.isEmpty
-                            ? 0
-                            : (done / c.items.length).clamp(0.0, 1.0),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.adhkarNowProgress(done, c.items.length),
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w800),
-                            ),
-                            const SizedBox(height: 8),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: TweenAnimationBuilder<double>(
-                                tween: Tween(
-                                    begin: 0,
-                                    end: c.items.isEmpty
-                                        ? 0
-                                        : (done / c.items.length)
-                                            .clamp(0.0, 1.0)),
-                                duration: ThalabMotion.effective(
-                                    context, const Duration(milliseconds: 650)),
-                                curve: Curves.easeOutCubic,
-                                builder: (_, v, __) => LinearProgressIndicator(
-                                  value: v,
-                                  minHeight: 7,
-                                  backgroundColor:
-                                      Colors.white.withValues(alpha: 0.18),
-                                  valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
-                                          Color(0xFFD59A2A)),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2E2118),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  l10n.adhkarContinueNow,
+                  style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFFFFD9A0)),
+                ),
               ),
             ],
           ),
@@ -503,11 +538,32 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     );
   }
 
+  Widget _grid(List<AdhkarCategory> grid) {
+    return Column(
+      children: [
+        for (var r = 0; r < 3; r++) ...[
+          if (r > 0) const SizedBox(height: 12),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _tile(grid[r * 2], r * 2)),
+                const SizedBox(width: 12),
+                Expanded(child: _tile(grid[r * 2 + 1], r * 2 + 1)),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// بلاطة بمشهد مصغّر مرسوم + عنوان وعدد ونسبة وشريط تقدم.
   Widget _tile(AdhkarCategory c, int index) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final done = _done[c.key] ?? 0;
-    final complete = done >= c.items.length && c.items.isNotEmpty;
     final ratio =
         c.items.isEmpty ? 0.0 : (done / c.items.length).clamp(0.0, 1.0);
     return FadeSlideIn(
@@ -518,44 +574,72 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             ? l10n.adhkarEmptySemantic(c.titleFor(l10n))
             : l10n.adhkarOpenSemantic(c.titleFor(l10n), done, c.items.length),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: theme.cardColor,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: c.color.withValues(alpha: 0.30)),
+            border: Border.all(
+                color: const Color(0xFFF0E2CD)
+                    .withValues(alpha: isDark ? 0.22 : 1)),
+            boxShadow: [
+              BoxShadow(
+                  color: const Color(0xFF784614).withValues(alpha: 0.06),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6)),
+            ],
           ),
-          child: Row(children: [
-            Container(
-              padding: const EdgeInsets.all(11),
-              decoration: BoxDecoration(
-                  color: c.color.withValues(alpha: 0.16),
-                  shape: BoxShape.circle),
-              child: Icon(c.icon, color: c.color, size: 22),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AdhkarScene(categoryKey: c.key),
+                    PositionedDirectional(
+                      end: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color:
+                              const Color(0xFFFFFCF6).withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '${(ratio * 100).round()}%',
+                          style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFFA34D16)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(11, 8, 11, 10),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [
-                      Expanded(
-                          child: Text(c.titleFor(l10n),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w900, fontSize: 15))),
-                      if (complete)
-                        Icon(Icons.check_circle_rounded,
-                            color: c.color, size: 19),
-                    ]),
                     Text(
-                        '${c.subtitleFor(l10n)} • ${l10n.ramadanOfDays(done, c.items.length)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 11.5,
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.6))),
+                      c.titleFor(l10n),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 14.5, fontWeight: FontWeight.w900),
+                    ),
+                    Text(
+                      '${l10n.ramadanOfDays(done, c.items.length)} • ${c.subtitleFor(l10n)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 10.5,
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.58)),
+                    ),
                     const SizedBox(height: 7),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(5),
@@ -566,22 +650,77 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         curve: Curves.easeOutCubic,
                         builder: (_, v, __) => LinearProgressIndicator(
                           value: v,
-                          minHeight: 6,
-                          backgroundColor: c.color.withValues(alpha: 0.15),
-                          valueColor: AlwaysStoppedAnimation<Color>(c.color),
+                          minHeight: 5,
+                          backgroundColor: const Color(0xFFF1E4CF),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                              Color(0xFFD96A16)),
                         ),
                       ),
                     ),
-                  ]),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// شريط الأسماء الحسنى السفلي: القسم السابع خارج شبكة ٢×٣.
+  Widget _asmaStrip(AdhkarCategory c) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final done = _done[c.key] ?? 0;
+    return PressableScale(
+      onTap: () => _open(c),
+      semanticLabel:
+          l10n.adhkarOpenSemantic(c.titleFor(l10n), done, c.items.length),
+      child: Container(
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: c.color.withValues(alpha: 0.30)),
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: const SizedBox(
+                width: 56,
+                height: 36,
+                child: AdhkarScene(categoryKey: 'asma'),
+              ),
             ),
-            const SizedBox(width: 6),
-            Text('${(ratio * 100).round()}%',
-                style: TextStyle(
-                    fontWeight: FontWeight.w900,
-                    color: c.color,
-                    fontSize: 12.5)),
-            const Icon(Icons.chevron_left_rounded, size: 19),
-          ]),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(c.titleFor(l10n),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 13.5, fontWeight: FontWeight.w900)),
+                  Text(
+                    '${c.subtitleFor(l10n)} • ${l10n.ramadanOfDays(done, c.items.length)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 10.5,
+                        color: theme.colorScheme.onSurface
+                            .withValues(alpha: 0.58)),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_left_rounded,
+                size: 20,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+          ],
         ),
       ),
     );
@@ -642,91 +781,5 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
       ));
     }
     return out;
-  }
-}
-
-/// حلقة تقدّم ورد اليوم في بطل المركز، تمتلئ بحركة وتقف مع تقليل الحركة.
-class _ProgressRing extends StatelessWidget {
-  final double ratio;
-  const _ProgressRing({required this.ratio});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 58,
-      height: 58,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: ratio),
-        duration:
-            ThalabMotion.effective(context, const Duration(milliseconds: 650)),
-        curve: Curves.easeOutCubic,
-        builder: (_, v, __) => Stack(
-          fit: StackFit.expand,
-          children: [
-            CircularProgressIndicator(
-              value: v,
-              strokeWidth: 6,
-              backgroundColor: Colors.white.withValues(alpha: 0.18),
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(Color(0xFFD59A2A)),
-            ),
-            Center(
-              child: Text(
-                '${(v * 100).round()}%',
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// هلال ذهبي يطفو بهدوء في بطل المركز؛ ثابت مع تقليل حركة النظام.
-class _FloatingCrescent extends StatefulWidget {
-  const _FloatingCrescent();
-
-  @override
-  State<_FloatingCrescent> createState() => _FloatingCrescentState();
-}
-
-class _FloatingCrescentState extends State<_FloatingCrescent>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2400),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (ThalabMotion.reduced(context)) {
-      _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, child) => Transform.translate(
-        offset: Offset(0, -5 * Curves.easeInOut.transform(_c.value)),
-        child: child,
-      ),
-      child: const Icon(Icons.nightlight_round,
-          color: Color(0xFFD59A2A), size: 30),
-    );
   }
 }

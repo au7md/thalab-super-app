@@ -6110,5 +6110,22 @@
   "notifCatalogSelected": "Selected",
   "notifCatalogPreviewUnavailable": "No recording of this muezzin is on your device yet, so there is no preview. Import and link his file first.",
   "notifCatalogChosen": "You picked {name}. Link an imported file so his voice actually plays.",
-  "@notifCatalogChosen": {"placeholders": {"name": {"type": "String"}}}
+  "@notifCatalogChosen": {"placeholders": {"name": {"type": "String"}}},
+  "adhkarChooseSection": "Pick a section",
+  "adhkarHubFooter": "Your daily wird, completed calmly • documented sources {verified} of {total}",
+  "@adhkarHubFooter": {"placeholders": {"verified": {"type": "int"}, "total": {"type": "int"}}},
+  "adhkarWirdProgress": "Wird progress",
+  "adhkarRemainingLine": "{remaining} of {count} left",
+  "@adhkarRemainingLine": {"placeholders": {"remaining": {"type": "int"}, "count": {"type": "int"}}},
+  "adhkarBackToCurrent": "Back to current dhikr",
+  "adhkarPrevDhikr": "Previous dhikr",
+  "adhkarNextDhikr": "Next dhikr",
+  "adhkarSceneSabah": "May your morning be fragrant with remembrance 🌿",
+  "adhkarSceneMasaa": "May your evening be serene with remembrance 🌙",
+  "adhkarSceneSalah": "May Allah accept your prayer and remembrance",
+  "adhkarSceneNawm": "Sleep upon the remembrance of Allah",
+  "adhkarSceneIstiqaz": "Your day begins with remembrance",
+  "adhkarSceneRuqyah": "Protect yourself with the words of Allah",
+  "adhkarSceneAsma": "Know Him by His beautiful names",
+  "adhkarSceneFavorites": "Your saved adhkar, close to your heart"
 }
