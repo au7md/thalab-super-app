@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:thalab_app/core/fox_mascot.dart';
 import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
@@ -106,6 +107,12 @@ void main() {
     }
     expect(t.takeException(), isNull);
     expect(find.text('أركانك'), findsOneWidget);
+    // الثعلب الشفاف يمين والإشعارات مكانه القديم يسارًا.
+    final fox = t.getCenter(find.byType(FoxMascot));
+    final bell = t.getCenter(find.byIcon(Icons.notifications_none_rounded));
+    expect(fox.dx, greaterThan(bell.dx));
+    // رفيقي ظاهر بالكامل فوق شريط التنقل على 360×800.
+    expect(t.getBottomLeft(find.text('رفيقي')).dy, lessThan(700));
     await unmountScreen(t);
   });
 
