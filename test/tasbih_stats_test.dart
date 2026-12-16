@@ -40,8 +40,8 @@ void main() {
 
   group('إحصاء الأيام', () {
     test('مفتاح اليوم بنفس صيغة الحفظ القديمة', () {
-      expect(TasbihStats.dayKey(DateTime(2026, 12, 5)),
-          'tasbih_daily_2026_12_5');
+      expect(
+          TasbihStats.dayKey(DateTime(2026, 12, 5)), 'tasbih_daily_2026_12_5');
     });
 
     test('آخر سبعة أيام عبر حد الشهر، الأقدم أولًا واليوم أخيرًا', () {
@@ -124,9 +124,17 @@ void main() {
       await t.pump(const Duration(milliseconds: 200));
     }
     expect(find.text('السبحة الإلكترونية'), findsOneWidget);
-    expect(find.text('مجموع الأسبوع: 5'), findsOneWidget);
+    // المواصفة المعتمدة: بلا خط تقدّم وبلا إحصاءات على الشاشة.
+    expect(find.textContaining('مجموع الأسبوع'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
 
     await t.tap(find.bySemanticsLabel(RegExp('العدّاد 32 من 33')));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+
+    // اكتمال الجولة يعرض خيارات: الذكر التالي/جولة جديدة/الرئيسية.
+    expect(find.text('اكتملت جولتك'), findsOneWidget);
+    await t.tap(find.textContaining('الذكر التالي:'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 300));
 

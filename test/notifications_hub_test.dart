@@ -202,7 +202,8 @@ void main() {
       // لا موقع محفوظ: القاهرة الافتراضية معلنة لا صامتة.
       expect(find.textContaining('القاهرة (افتراضي'), findsOneWidget);
       // مفاتيح لها تسميات قارئ شاشة.
-      expect(find.bySemanticsLabel('تفعيل كل التنبيهات'), findsOneWidget);
+      // التصميم المعتمد: بلا مفتاح يفعّل الكل.
+      expect(find.bySemanticsLabel('تفعيل كل التنبيهات'), findsNothing);
       expect(find.bySemanticsLabel('الأذان يحترم وضع الصامت'), findsOneWidget);
 
       semantics.dispose();
@@ -252,7 +253,9 @@ void main() {
       expect(find.byTooltip('حذف أذان مسجدنا من الجهاز'), findsOneWidget);
 
       // وفي بطاقة الصلاة يظهر اختيار الظهر باسم الصوت لا معرّفه.
-      await tester.scrollUntilVisible(find.text('الصلوات الخمس'), 300);
+      // بطاقات الصلوات أعلى قسم الأصوات في التصميم المعتمد،
+      // فالتمرير راجع لأعلى (delta سالبة) حتى بطاقة الظهر نفسها.
+      await tester.scrollUntilVisible(find.text('الظهر'), -300);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('أذان مسجدنا'), findsWidgets);
 

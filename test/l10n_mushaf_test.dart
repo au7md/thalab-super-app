@@ -14,17 +14,17 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 import 'support/screen_harness.dart';
 
 Widget _app(Widget home, Locale locale) => MaterialApp(
-  theme: ThalabTheme.lightTheme,
-  locale: locale,
-  supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
-  localizationsDelegates: const [
-    AppLocalizations.delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-  ],
-  home: home,
-);
+      theme: ThalabTheme.lightTheme,
+      locale: locale,
+      supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: home,
+    );
 
 void main() {
   setUpAll(loadFonts);
@@ -93,23 +93,23 @@ void main() {
   });
 
   group('شاشة المصحف باللغتين', () {
-    testWidgets('إنجليزية: عنوان بلا آياتي/ختمة', (t) async {
+    testWidgets('إنجليزية: قرآن وختمة بلا آياتي', (t) async {
       await t.pumpWidget(_app(const QuranScreen(), const Locale('en')));
       await t.pump();
       await t.pump(const Duration(milliseconds: 500));
-      expect(find.text('Mushaf'), findsWidgets);
+      expect(find.text('Quran'), findsWidgets);
       expect(find.text('My verses'), findsNothing);
-      expect(find.text('Khatma'), findsNothing);
+      expect(find.byTooltip('Khatma'), findsOneWidget);
       await unmountScreen(t);
     });
 
-    testWidgets('عربية: كما كانت بلا آياتي/ختمة', (t) async {
+    testWidgets('عربية: قرآن وختمة بلا آياتي', (t) async {
       await t.pumpWidget(_app(const QuranScreen(), const Locale('ar', 'EG')));
       await t.pump();
       await t.pump(const Duration(milliseconds: 500));
-      expect(find.text('المصحف'), findsWidgets);
+      expect(find.text('القرآن'), findsWidgets);
       expect(find.text('آياتي'), findsNothing);
-      expect(find.text('الختمة'), findsNothing);
+      expect(find.byTooltip('الختمة'), findsOneWidget);
       await unmountScreen(t);
     });
   });
