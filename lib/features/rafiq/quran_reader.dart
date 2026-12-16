@@ -49,6 +49,20 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   bool _offlineReady = false;
   int _imgRetry = 0;
 
+  /// إحداثيات الآيات فوق الصور المصوّرة. فارغة حاليًا (لا بيانات
+  /// موثقة في المشروع) فيفتح ضغط الصفحة قائمة آياتها؛ ملء ملف
+  /// البيانات يفعّل الضغط المباشر على الآية دون تغيير كود.
+  MushafVerseCoordinates _verseCoordinates = MushafVerseCoordinates.empty;
+
+  /// نسبة أبعاد صورة كل صفحة (عرض÷ارتفاع) بعد تحميلها، لحساب
+  /// مستطيل الصورة الفعلي داخل حاويتها عند تحويل الضغطة لنسب.
+  final Map<int, double> _imageAspectByPage = {};
+  final Set<int> _aspectResolving = {};
+
+  /// تحويل التكبير/الإزاحة الحالي، لعكس ضغطة الشاشة إلى إحداثيات
+  /// الصفحة قبل مطابقتها بمستطيلات الآيات.
+  final TransformationController _pageTransform = TransformationController();
+
   @override
   void initState() {
     super.initState();
@@ -74,6 +88,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       r.dispose();
     }
     _pageController.dispose();
+    _pageTransform.dispose();
     super.dispose();
   }
 
@@ -105,6 +120,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     });
     final verseMarks = await _MushafStore.loadVerseMarks(prefs);
     if (mounted) setState(() => _verseMarks = verseMarks);
+    final coordinates = await MushafVerseCoordinates.loadBundled();
+    if (mounted) setState(() => _verseCoordinates = coordinates);
 
     // بعد تحديث مصدر الصور: احذف مجلد PNG القديم (كان من Quran.com) مرة واحدة.
     if (dir != null && !(prefs.getBool('mushaf_legacy_png_cleared') ?? false)) {
@@ -755,6 +772,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
               itemCount: 604,
               onPageChanged: (index) {
                 final newPage = index + 1;
+                // كل صفحة تبدأ بلا تكبير حتى لا تنتقل إزاحة صفحة
+                // لأخرى وتفسد مطابقة الضغطة لمستطيلات الآيات.
+                _pageTransform.value = Matrix4.identity();
                 setState(() {
                   _currentPage = newPage;
                   _selectedVerse = null;
@@ -1073,36 +1093,162 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       );
     }
 
-    return GestureDetector(
-      // ضغط الصفحة المصوّرة يفتح آياتها؛ لا توجد إحداثيات آيات في
-      // بيانات الصور، فاختيار الآية من القائمة ثم يظهر الشريط نفسه.
-      onTap: () => _openPageVersePicker(pageNum),
-      onLongPress: () => _openPageVersePicker(pageNum),
-      child: InteractiveViewer(
-        minScale: 1.0,
-        maxScale: 3.0,
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          decoration: BoxDecoration(
-            color: _isNight
-                ? ThalabTheme.darkBackground
-                : ThalabTheme.creamBackground,
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: _isNight ? 0.25 : 0.04),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
+    final ImageProvider pageImageProvider;
+    if (hasLocalFile) {
+      pageImageProvider = FileImage(localFile);
+    } else {
+      pageImageProvider = NetworkImage(imageUrl);
+    }
+    _resolveImageAspect(pageNum, pageImageProvider);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final pageSize = Size(constraints.maxWidth, constraints.maxHeight);
+        return GestureDetector(
+          // ضغط الآية نفسها يفتح شريطها (نسخ/مشاركة/علامة فقط)
+          // متى وُجدت إحداثيات موثقة للصفحة وأصابت الضغطة مستطيل
+          // آية؛ غير ذلك — وهو الوضع الحالي لعدم وجود بيانات —
+          // تفتح قائمة آيات الصفحة ليختار المستخدم بنفسه، بلا
+          // تخمين قد ينسب الضغطة لآية خاطئة. الضغط المطوّل يفتح
+          // القائمة دائمًا مخرجًا صريحًا حتى مع وجود الإحداثيات.
+          onTapUp: (details) =>
+              _onScannedPageTap(pageNum, details.localPosition, pageSize),
+          onLongPress: () => _openPageVersePicker(pageNum),
+          child: InteractiveViewer(
+            transformationController: _pageTransform,
+            minScale: 1.0,
+            maxScale: 3.0,
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: _isNight
+                    ? ThalabTheme.darkBackground
+                    : ThalabTheme.creamBackground,
+                borderRadius: BorderRadius.circular(8),
+                boxShadow: [
+                  BoxShadow(
+                    color:
+                        Colors.black.withValues(alpha: _isNight ? 0.25 : 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
-            ],
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Center(child: imageWidget),
+                    ..._selectedVerseHighlights(pageNum),
+                  ],
+                ),
+              ),
+            ),
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Center(child: imageWidget),
+        );
+      },
+    );
+  }
+
+  /// نسبة أبعاد صورة الصفحة من مصدرها نفسه، مرة واحدة لكل صفحة.
+  void _resolveImageAspect(int pageNum, ImageProvider provider) {
+    if (_imageAspectByPage.containsKey(pageNum) ||
+        !_aspectResolving.add(pageNum)) {
+      return;
+    }
+    final stream = provider.resolve(ImageConfiguration.empty);
+    late final ImageStreamListener listener;
+    void finish() {
+      stream.removeListener(listener);
+      _aspectResolving.remove(pageNum);
+    }
+
+    listener = ImageStreamListener(
+      (info, _) {
+        finish();
+        if (info.image.height == 0) return;
+        final aspect = info.image.width / info.image.height;
+        if (!mounted || _imageAspectByPage[pageNum] == aspect) return;
+        // قد يصل الإشعار أثناء البناء من ذاكرة الصور؛ أجّل التحديث.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() => _imageAspectByPage[pageNum] = aspect);
+        });
+      },
+      onError: (_, __) => finish(),
+    );
+    stream.addListener(listener);
+  }
+
+  /// مطابقة ضغطة على الصفحة المصوّرة بمستطيلات الآيات إن وُجدت.
+  /// [local] بإحداثيات الصفحة على الشاشة و[pageSize] حجمها الكلي
+  /// شاملًا هامش الحاوية (14 أفقيًا و6 رأسيًا).
+  void _onScannedPageTap(int pageNum, Offset local, Size pageSize) {
+    final aspect = _imageAspectByPage[pageNum];
+    if (_verseCoordinates.hasPage(pageNum) && aspect != null) {
+      final inner = Size(pageSize.width - 28, pageSize.height - 12);
+      final content =
+          mushafImageContentRect(inner, aspect).shift(const Offset(14, 6));
+      // عكس التكبير/الإزاحة الحاليين قبل المطابقة، فتصيب الضغطة
+      // الآية نفسها مكبّرة كانت الصفحة أم لا.
+      final point = mushafNormalizeTap(_pageTransform.toScene(local), content);
+      final hit =
+          point == null ? null : _verseCoordinates.verseAt(pageNum, point);
+      if (hit != null) {
+        _showVerseActionsSheet(
+          hit.surah,
+          hit.verse,
+          quran.getVerse(hit.surah, hit.verse, verseEndSymbol: false),
+        );
+        return;
+      }
+    }
+    // لا بيانات لهذه الصفحة، أو ضغطة خارج الصورة/بين المستطيلات:
+    // قائمة آيات الصفحة هي البديل الصريح، لا أقرب آية تخمينًا.
+    _openPageVersePicker(pageNum);
+  }
+
+  /// إبراز مستطيلات الآية المختارة فوق الصورة متى وُجدت بياناتها،
+  /// داخل التكبير نفسه فيتحرك مع الصورة. بلا بيانات: لا شيء.
+  List<Widget> _selectedVerseHighlights(int pageNum) {
+    final selected = _selectedVerse;
+    final aspect = _imageAspectByPage[pageNum];
+    if (selected == null || aspect == null) return const [];
+    final rects = _verseCoordinates.rectsFor(pageNum, selected.$1, selected.$2);
+    if (rects.isEmpty) return const [];
+    return [
+      Positioned.fill(
+        child: IgnorePointer(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final content = mushafImageContentRect(
+                Size(constraints.maxWidth, constraints.maxHeight),
+                aspect,
+              );
+              return Stack(
+                children: [
+                  for (final rect in rects)
+                    Positioned.fromRect(
+                      rect: Rect.fromLTRB(
+                        content.left + rect.normalized.left * content.width,
+                        content.top + rect.normalized.top * content.height,
+                        content.left + rect.normalized.right * content.width,
+                        content.top + rect.normalized.bottom * content.height,
+                      ),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: ThalabPalette.orange.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ),
-    );
+    ];
   }
 
   void _openPageVersePicker(int pageNum) {

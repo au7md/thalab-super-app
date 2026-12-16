@@ -12,6 +12,7 @@ import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
 import '../../core/adhan_sounds.dart';
 import '../../core/motion.dart';
+import '../../core/muezzin_catalog.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
@@ -373,11 +374,22 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     }
   }
 
-  /// خيارات صوت الأذان لصلاة: الافتراضي، وبجانبه أصوات المستخدم
-  /// المستوردة (للفجر وباقي الصلوات على حد سواء).
-  List<MuezzinOption> _muezzinOptions(AppLocalizations l10n) {
+  /// خيارات صوت الأذان لصلاة: الافتراضي، كتالوج المؤذنين (25 لأي
+  /// صلاة + 5 فجر تظهر في تخصيص الفجر فقط)، وأصوات المستخدم.
+  /// مدخل كتالوج بلا ملف مربوط اختياره محفوظ لكن تشغيله يرجع
+  /// لتنبيه النظام — يُقال ذلك في ملاحظته، بلا معاينة وهمية.
+  List<MuezzinOption> _muezzinOptions(AppLocalizations l10n, String prayerKey) {
+    final arabic = l10n.localeName.startsWith('ar');
     return [
       ...RafiqNotificationsService.muezzinOptions,
+      for (final e in MuezzinCatalog.forPrayer(prayerKey))
+        MuezzinOption(
+          e.id,
+          nameOverride: e.nameFor(arabic),
+          noteOverride: _linkedSound(e.id) != null
+              ? l10n.notifCatalogLinked(_linkedSound(e.id)!.name)
+              : '${e.countryFor(arabic)} • ${l10n.notifCatalogNoFile}',
+        ),
       for (final u in _userSounds)
         MuezzinOption(
           u.id,
@@ -387,6 +399,38 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           ),
         ),
     ];
+  }
+
+  UserAdhanSound? _linkedSound(String catalogId) {
+    for (final u in _userSounds) {
+      if (u.catalogId == catalogId) return u;
+    }
+    return null;
+  }
+
+  /// اختيار مؤذن كتالوج: عام لكل الصلوات، وفجر فقط للفجر وحده.
+  Future<void> _selectCatalog(MuezzinCatalogEntry e) async {
+    final l10n = AppLocalizations.of(context);
+    Haptics.selectionClick();
+    final prefs = await SharedPreferences.getInstance();
+    for (final prayer in _prayers) {
+      if (e.fajrOnly && prayer.key != 'fajr') continue;
+      _muezzin[prayer.key] = e.id;
+      await prefs.setString('prayer_muezzin_${prayer.key}', e.id);
+    }
+    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+    await _refreshDiagnostics();
+    if (!mounted) return;
+    setState(() {});
+    if (_linkedSound(e.id) == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.notifCatalogChosen(
+            e.nameFor(l10n.localeName.startsWith('ar')),
+          )),
+        ),
+      );
+    }
   }
 
   String _formatSize(AppLocalizations l10n, int bytes) {
@@ -426,7 +470,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   /// استيراد صوت أذان خاص عبر نافذة ملفات النظام (SAF بلا صلاحية
   /// تخزين)، ثم نسخة داخل تخزين التطبيق — الأصل على الجهاز لا يُمس.
-  Future<void> _importUserSound() async {
+  Future<void> _importUserSound({String? catalogId}) async {
     if (_importingUserSound) return;
     final l10n = AppLocalizations.of(context);
     Haptics.selectionClick();
@@ -446,8 +490,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         originalName: file.name,
         mime: file.mime,
         fallbackName: l10n.notifUserSoundDefaultName,
+        catalogId: catalogId,
       );
       await _refreshAvailable();
+      // ربط بكتالوج = اختياره فورًا (فجر فقط للفجر) وإعادة جدولة.
+      final entry = catalogId == null ? null : MuezzinCatalog.byId(catalogId);
+      if (entry != null) await _selectCatalog(entry);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.notifUserSoundImported(sound.name))),
@@ -591,7 +639,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              onPressed: _importingUserSound ? null : _importUserSound,
+              onPressed: _importingUserSound ? null : () => _importUserSound(),
               icon: _importingUserSound
                   ? const SizedBox(
                       width: 18,
@@ -612,6 +660,135 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               _formatSize(l10n, _soundsStorageBytes),
             ),
             style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+          ),
+          const Divider(height: 28),
+          Text(
+            l10n.notifCatalogTitle,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.notifCatalogIntro,
+            style: TextStyle(
+              fontSize: 11.5,
+              height: 1.6,
+              color: thalabMuted(context),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.notifCatalogGeneral,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+          ),
+          for (final e in MuezzinCatalog.general) _catalogTile(l10n, e),
+          const SizedBox(height: 8),
+          Text(
+            l10n.notifCatalogFajrOnly,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+          ),
+          for (final e in MuezzinCatalog.fajrOnlyEntries) _catalogTile(l10n, e),
+        ],
+      ),
+    );
+  }
+
+  Widget _catalogTile(AppLocalizations l10n, MuezzinCatalogEntry e) {
+    final arabic = l10n.localeName.startsWith('ar');
+    final linked = _linkedSound(e.id);
+    final selected = e.fajrOnly
+        ? _muezzin['fajr'] == e.id
+        : _prayers.every((p) => _muezzin[p.key] == e.id);
+    final previewing = _previewing == e.id;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFB83A18).withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              e.fajrOnly
+                  ? Icons.wb_twilight_rounded
+                  : Icons.record_voice_over_rounded,
+              size: 18,
+              color: const Color(0xFFB83A18),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  e.nameFor(arabic),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  linked != null
+                      ? '${e.countryFor(arabic)} • '
+                          '${l10n.notifCatalogLinked(linked.name)}'
+                      : '${e.countryFor(arabic)} • '
+                          '${l10n.notifCatalogNoFile}',
+                  style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+                ),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                      ),
+                      onPressed: selected ? null : () => _selectCatalog(e),
+                      child: Text(
+                        selected
+                            ? l10n.notifCatalogSelected
+                            : e.fajrOnly
+                                ? l10n.notifCatalogSelectFajr
+                                : l10n.notifCatalogSelectAll,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                      ),
+                      onPressed: _importingUserSound
+                          ? null
+                          : () => _importUserSound(catalogId: e.id),
+                      icon: const Icon(Icons.audio_file_rounded, size: 16),
+                      label: Text(
+                        l10n.notifCatalogImportLink,
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    // معاينة فقط عند وجود ملف مربوط فعلًا.
+                    if (linked != null)
+                      IconButton(
+                        tooltip: previewing
+                            ? l10n.notifPreviewStop
+                            : l10n.notifPreviewListen,
+                        onPressed: () =>
+                            _previewMuezzin(e.fajrOnly ? 'fajr' : '', e.id),
+                        icon: Icon(
+                          previewing
+                              ? Icons.stop_circle_rounded
+                              : Icons.play_circle_outline_rounded,
+                          size: 22,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -690,25 +867,28 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       setState(() => _previewing = null);
       return;
     }
-    // المعاينة لازم تسمع اللي هيشتغل فعلًا: اختيار غير متاح (مستورد
-    // بلا ملف مثلًا) يعني الافتراضي، ونقول كده صراحة.
-    final available = _available.contains(muezzinId);
-    final playId = available ? muezzinId : AdhanSounds.defaultId;
+    // لا معاينة وهمية: اختيار بلا تسجيل على الجهاز (كتالوج غير
+    // مربوط مثلًا) لا يُشغِّل صوتًا آخر على أنه صوته؛ نقول السبب.
+    if (!_available.contains(muezzinId)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.notifCatalogPreviewUnavailable)),
+      );
+      return;
+    }
+    final playId = await AdhanSounds.resolvedId(muezzinId);
     final ok = await RafiqNotificationsService.instance.nativeAction(
       'playNow',
       {
         'title': l10n.notifPreviewListen,
-        'body': _nameOf(playId),
+        'body': _nameOf(muezzinId),
         'muezzin': nativeMuezzinArg(muezzinId, playId),
         'followRinger': false,
+        'strength': key.isEmpty ? 1 : (_strength[key] ?? 1),
+        'vibrate': key.isEmpty ? false : (_vibrate[key] ?? false),
       },
     );
     if (!mounted) return;
     setState(() => _previewing = ok ? muezzinId : null);
-    if (ok && !available) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.notifPreviewFallback)));
-    }
   }
 
   Future<void> _pickTime(
@@ -1187,7 +1367,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final theme = Theme.of(context);
     final on = _adhan[p.key] == true;
     final isNext = _nextPrayerKey() == p.key;
-    final muezzins = _muezzinOptions(l10n);
+    final muezzins = _muezzinOptions(l10n, p.key);
     final currentMuezzin = muezzins.any((m) => m.id == _muezzin[p.key])
         ? _muezzin[p.key]!
         : muezzins.first.id;
@@ -1382,7 +1562,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   /// شيت التخصيص: المؤذن + التنبيه قبل + الإقامة + معاينة، في مكان واحد بدل تمدد الكارت.
   Future<void> _openPrayerSheet(AppLocalizations l10n, _PrayerSpec p) async {
-    final muezzins = _muezzinOptions(l10n);
+    final muezzins = _muezzinOptions(l10n, p.key);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -1571,11 +1751,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       selected: {_strength[p.key] ?? 1},
                       onSelectionChanged: (s) {
                         setState(() => _strength[p.key] = s.first);
-                        _save(
-                          'prayer_notif_${p.key}_strength',
-                          s.first,
-                          resync: false,
-                        );
+                        _save('prayer_notif_${p.key}_strength', s.first);
                         changed();
                       },
                     ),
@@ -1585,11 +1761,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       value: _vibrate[p.key] ?? false,
                       onChanged: (v) {
                         setState(() => _vibrate[p.key] = v);
-                        _save(
-                          'prayer_notif_${p.key}_vibrate',
-                          v,
-                          resync: false,
-                        );
+                        _save('prayer_notif_${p.key}_vibrate', v);
                         changed();
                       },
                     ),
@@ -1601,7 +1773,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                         value: _fajrSpecial,
                         onChanged: (v) {
                           setState(() => _fajrSpecial = v);
-                          _save('notif_fajr_special', v, resync: false);
+                          _save('notif_fajr_special', v);
                           changed();
                         },
                       ),
@@ -1776,7 +1948,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   Future<void> _applyPrayerToAll(_PrayerSpec source) async {
     for (final p in _prayers) {
       if (p.key == source.key) continue;
-      _muezzin[p.key] = _muezzin[source.key] ?? AdhanSounds.defaultId;
+      // تسجيل فجر فقط لا يُنسخ لباقي الصلوات؛ يبقى اختيارها كما هو.
+      if (MuezzinCatalog.allowedFor(
+          _muezzin[source.key] ?? AdhanSounds.defaultId, p.key)) {
+        _muezzin[p.key] = _muezzin[source.key] ?? AdhanSounds.defaultId;
+      }
       _before[p.key] = _before[source.key] ?? 0;
       _after[p.key] = _after[source.key] ?? 0;
       _strength[p.key] = _strength[source.key] ?? 1;

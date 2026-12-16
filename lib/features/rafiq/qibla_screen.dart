@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/haptics.dart';
+import '../../core/screen_awake.dart';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_compass/flutter_compass.dart';
@@ -27,7 +28,7 @@ class QiblaScreen extends StatefulWidget {
   State<QiblaScreen> createState() => _QiblaScreenState();
 }
 
-class _QiblaScreenState extends State<QiblaScreen> {
+class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   double _lat = 30.0444;
   double _lng = 31.2357;
   String _locationLabel = offlineCityPresets.first.labelAr;
@@ -98,7 +99,34 @@ class _QiblaScreenState extends State<QiblaScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // الشاشة تبقى مستيقظة ما دامت القبلة ظاهرة فقط: المستخدم يحرّك
+    // الهاتف وينتظر المحاذاة بلا لمس، فلا تنطفئ الشاشة في وجهه.
+    ScreenAwake.apply(true);
     _loadCoordinates();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // للخلفية/غير نشط: أطفئ العلم حتى لا يبقى عالقًا خارج القبلة؛
+    // وعند العودة للواجهة والشاشة ما زالت هي الحالية: أعد تشغيله.
+    if (state == AppLifecycleState.resumed) {
+      if (ModalRoute.of(context)?.isCurrent ?? true) {
+        ScreenAwake.apply(true);
+      }
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      ScreenAwake.apply(false);
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    ScreenAwake.apply(false);
+    super.dispose();
   }
 
   Future<void> _loadCoordinates() async {
@@ -424,7 +452,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                           value: _useMiles
                               ? l10n.qiblaDistanceMiles(
                                   (distanceKm * 0.621371).round())
-                              : l10n.qiblaDistanceKm(distanceKm.toStringAsFixed(0)))),
+                              : l10n.qiblaDistanceKm(
+                                  distanceKm.toStringAsFixed(0)))),
                 ]),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
@@ -913,7 +942,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
                           value: _useMiles
                               ? l10n.qiblaDistanceMiles(
                                   (distanceKm * 0.621371).round())
-                              : l10n.qiblaDistanceKm(distanceKm.toStringAsFixed(0)),
+                              : l10n.qiblaDistanceKm(
+                                  distanceKm.toStringAsFixed(0)),
                         ),
                       ),
                     ],

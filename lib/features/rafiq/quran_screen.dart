@@ -21,6 +21,7 @@ import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
 import '../../l10n/app_localizations.dart';
+import 'mushaf_verse_coordinates.dart';
 
 part 'quran_mushaf_data.dart';
 part 'quran_khatma.dart';
