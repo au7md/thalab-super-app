@@ -12145,4 +12145,79 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rafiqHomeEndSub => 'ده آخر الصفحة — ارجع لفوق وقت ما تحب ↑';
+
+  @override
+  String calendarGregorianMonthYear(String month, int year) {
+    return '$month $year م';
+  }
+
+  @override
+  String calendarMoonPhase(String phase) {
+    return 'طور القمر: $phase';
+  }
+
+  @override
+  String get calendarMoonCrescent => 'هلال';
+
+  @override
+  String get calendarMoonWaxingCrescent => 'هلال متزايد';
+
+  @override
+  String get calendarMoonFirstQuarter => 'تربيع أول';
+
+  @override
+  String get calendarMoonWaxingGibbous => 'أحدب متزايد';
+
+  @override
+  String get calendarMoonFull => 'بدر';
+
+  @override
+  String get calendarMoonWaningGibbous => 'أحدب متناقص';
+
+  @override
+  String get calendarMoonLastQuarter => 'تربيع أخير';
+
+  @override
+  String get calendarMoonWaningCrescent => 'هلال متناقص';
+
+  @override
+  String get calendarMoonNew => 'محاق';
+
+  @override
+  String calendarDaysToNextMonth(String month, int days) {
+    return 'باقي على $month $days يومًا';
+  }
+
+  @override
+  String get calendarLastDayOfMonth => 'آخر يوم في الشهر';
+
+  @override
+  String get calendarConverterFromHijri => 'من هجري إلى ميلادي';
+
+  @override
+  String get calendarConverterFromGregorian => 'من ميلادي إلى هجري';
+
+  @override
+  String get calendarConverterMonth => 'الشهر';
+
+  @override
+  String get calendarConverterGregorianYear => 'السنة الميلادية';
+
+  @override
+  String get calendarConverterConvert => 'حوّل التاريخ';
+
+  @override
+  String get calendarConverterResultLabel => 'النتيجة';
+
+  @override
+  String calendarConverterCorresponds(String date) {
+    return 'يوافق $date';
+  }
+
+  @override
+  String get calendarConverterInvalid => 'أدخل يومًا وشهرًا وسنة صحيحة';
+
+  @override
+  String get calendarConverterNote =>
+      'التحويل بتقويم أم القرى، وقد يختلف يومًا بحسب رؤية الهلال في بلدك — اضبطه من تبويب المناسبات.';
 }
