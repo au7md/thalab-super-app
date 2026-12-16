@@ -80,7 +80,8 @@ Importance importanceForStrength(int strength) => switch (strength) {
     };
 
 /// خطة تنبيهات رمضان ليوم واحد: سحور قبل الفجر بنصف ساعة، إفطار
-/// عند المغرب، تراويح بعد العشاء بساعة. فارغة خارج رمضان.
+/// عند المغرب، تراويح بعد العشاء بساعة. فارغة خارج رمضان، وكل نوع
+/// بمفتاحه الخاص من شاشة رمضان (محاكاة أحمد المعتمدة).
 @visibleForTesting
 List<(String, DateTime)> ramadanReminderPlan({
   required int hijriMonth,
@@ -88,14 +89,66 @@ List<(String, DateTime)> ramadanReminderPlan({
   required DateTime maghrib,
   required DateTime isha,
   required DateTime now,
+  bool suhoor = true,
+  bool iftar = true,
+  bool taraweeh = true,
 }) {
   if (hijriMonth != 9) return const [];
   final all = <(String, DateTime)>[
-    ('suhoor', fajr.subtract(const Duration(minutes: 30))),
-    ('iftar', maghrib),
-    ('taraweeh', isha.add(const Duration(hours: 1))),
+    if (suhoor) ('suhoor', fajr.subtract(const Duration(minutes: 30))),
+    if (iftar) ('iftar', maghrib),
+    if (taraweeh) ('taraweeh', isha.add(const Duration(hours: 1))),
   ];
   return all.where((e) => e.$2.isAfter(now)).toList();
+}
+
+/// خطة تنبيهي بوابة رمضان قبل الشهر: قبلها بأسبوع (٨ صباحًا قبل
+/// ١ رمضان بسبعة أيام) وليلة الرؤية (٨ مساءً قبل أول يوم، أي مساء
+/// ٢٩ شعبان حسابيًا). تُحسب بإزاحة رؤية الهلال نفسها التي تفتح
+/// الوضع الكامل، فلا يسبق التنبيه الشاشة ولا يتأخر عنها.
+/// فارغة داخل رمضان، والماضي لا يُجدوَل.
+@visibleForTesting
+List<(String, DateTime)> ramadanGateReminderPlan({
+  required DateTime now,
+  required int hijriOffset,
+  bool weekBefore = true,
+  bool sightingNight = true,
+}) {
+  final todayH = HijriCalendar.fromDate(
+      DateTime(now.year, now.month, now.day + hijriOffset));
+  if (todayH.hMonth == 9) return const [];
+  final targetYear = todayH.hMonth > 9 ? todayH.hYear + 1 : todayH.hYear;
+  final g = HijriCalendar().hijriToGregorian(targetYear, 9, 1);
+  final start = DateTime(g.year, g.month, g.day - hijriOffset);
+  final all = <(String, DateTime)>[
+    if (weekBefore)
+      ('week', DateTime(start.year, start.month, start.day - 7, 8)),
+    if (sightingNight)
+      ('sighting', DateTime(start.year, start.month, start.day - 1, 20)),
+  ];
+  return all.where((e) => e.$2.isAfter(now)).toList();
+}
+
+/// خطة تذكير صدقة العشر الأواخر: ٩ مساءً كل ليلة من ٢١ رمضان
+/// لآخر الشهر، داخل نافذة الجدولة فقط.
+@visibleForTesting
+List<DateTime> ramadanSadaqaReminderPlan({
+  required DateTime now,
+  required int hijriOffset,
+  bool enabled = true,
+  int daysAhead = 14,
+}) {
+  if (!enabled) return const [];
+  final out = <DateTime>[];
+  for (var i = 0; i < daysAhead; i++) {
+    final date = DateTime(now.year, now.month, now.day + i);
+    final h = HijriCalendar.fromDate(
+        DateTime(date.year, date.month, date.day + hijriOffset));
+    if (h.hMonth != 9 || h.hDay < 21) continue;
+    final at = DateTime(date.year, date.month, date.day, 21);
+    if (at.isAfter(now)) out.add(at);
+  }
+  return out;
 }
 
 /// هدف السبحة اليومي (100): إشعار مرة واحدة يوم بلوغه فقط.
@@ -772,7 +825,10 @@ class RafiqNotificationsService {
             prayerReminderChannelId('rafiq_prayers_$_cv', strength, vibrate);
 
         final beforeAt = adhanAt.subtract(Duration(minutes: beforeMins));
-        if (adhanEnabled && beforeMins > 0 && dayOffset < _daysAhead && !inQuiet(beforeAt)) {
+        if (adhanEnabled &&
+            beforeMins > 0 &&
+            dayOffset < _daysAhead &&
+            !inQuiet(beforeAt)) {
           await _schedule(
             id: idCounter++,
             title: _l10n.notifBeforePrayerTitle(name, userName),
@@ -819,7 +875,10 @@ class RafiqNotificationsService {
         }
 
         final afterAt = adhanAt.add(Duration(minutes: afterMins));
-        if (adhanEnabled && afterMins > 0 && dayOffset < _daysAhead && !inQuiet(afterAt)) {
+        if (adhanEnabled &&
+            afterMins > 0 &&
+            dayOffset < _daysAhead &&
+            !inQuiet(afterAt)) {
           await _schedule(
             id: idCounter++,
             title: _l10n.notifIqamaTitle(name),
@@ -856,6 +915,9 @@ class RafiqNotificationsService {
           maghrib: pt.maghrib,
           isha: pt.isha,
           now: now,
+          suhoor: prefs.getBool('ramadan_alert_suhoor') ?? true,
+          iftar: prefs.getBool('ramadan_alert_iftar') ?? true,
+          taraweeh: prefs.getBool('ramadan_alert_taraweeh') ?? true,
         )) {
           // السحور مستثنى من الهدوء كالأذان (تنبيه صيام لا يحتمل الحذف).
           if (r.$1 != 'suhoor' && inQuiet(r.$2)) continue;
@@ -974,6 +1036,49 @@ class RafiqNotificationsService {
           title: _l10n.notifHijriOccasionTitle(reminder.label),
           body: _l10n.notifHijriBody(userName, timing),
           when: _toTz(reminder.notifyAt),
+          channelId: 'rafiq_events_$_cv',
+          channelName: _l10n.notifChannelEventsName,
+        );
+      }
+    }
+
+    // بوابة رمضان: تنبيه قبلها بأسبوع وليلة الرؤية (مفاتيح شاشة
+    // الانتظار نفسها)، وصدقة العشر الأواخر ٩ مساءً.
+    if (ramadanNotif) {
+      var gateId = 850;
+      for (final r in ramadanGateReminderPlan(
+        now: now,
+        hijriOffset: hijriOffsetAll,
+        weekBefore: prefs.getBool('ramadan_alert_week') ?? true,
+        sightingNight: prefs.getBool('ramadan_alert_sighting') ?? true,
+      )) {
+        if (inQuiet(r.$2)) continue;
+        await _schedule(
+          id: gateId++,
+          title: r.$1 == 'week'
+              ? _l10n.notifRamadanWeekTitle
+              : _l10n.notifRamadanSightingTitle,
+          body: r.$1 == 'week'
+              ? _l10n.notifRamadanWeekBody
+              : _l10n.notifRamadanSightingBody,
+          when: _toTz(r.$2),
+          channelId: 'rafiq_events_$_cv',
+          channelName: _l10n.notifChannelEventsName,
+        );
+      }
+      var sadaqaId = 860;
+      for (final at in ramadanSadaqaReminderPlan(
+        now: now,
+        hijriOffset: hijriOffsetAll,
+        enabled: prefs.getBool('ramadan_sadaqa_reminder') ?? true,
+        daysAhead: _daysAhead,
+      )) {
+        if (inQuiet(at)) continue;
+        await _schedule(
+          id: sadaqaId++,
+          title: _l10n.notifRamadanSadaqaTitle,
+          body: _l10n.notifRamadanSadaqaBody,
+          when: _toTz(at),
           channelId: 'rafiq_events_$_cv',
           channelName: _l10n.notifChannelEventsName,
         );

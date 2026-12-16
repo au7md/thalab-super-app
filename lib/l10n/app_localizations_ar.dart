@@ -11719,7 +11719,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hijriEventIsraVirtue => 'ليلة فُرضت فيها الصلوات الخمس.';
 
   @override
-  String get ramadanSubtitle => 'شهر القرآن والقيام';
+  String get ramadanSubtitle => 'شهر القرآن والقيام، بهدوء';
 
   @override
   String ramadanUntilStart(int days) {
@@ -12692,4 +12692,227 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifTapTimeChange => 'اضغط الوقت لتغييره';
+
+  @override
+  String get ramadanGateTitle => 'رمضان';
+
+  @override
+  String get ramadanWelcome => 'أهلًا بالشهر الكريم';
+
+  @override
+  String get ramadanWaitingTitle => 'باقي على رمضان';
+
+  @override
+  String get ramadanWaitingDua =>
+      'اللهم بلّغنا رمضان وأعنّا فيه على الصيام والقيام';
+
+  @override
+  String get ramadanCountDay => 'يوم';
+
+  @override
+  String get ramadanCountHour => 'ساعة';
+
+  @override
+  String get ramadanCountMinute => 'دقيقة';
+
+  @override
+  String get ramadanCountSecond => 'ثانية';
+
+  @override
+  String ramadanStartDate(int year, String date) {
+    return '١ رمضان $yearهـ • $date';
+  }
+
+  @override
+  String get ramadanAlertWeek => 'تنبيه قبلها بأسبوع';
+
+  @override
+  String get ramadanAlertWeekSub => 'استعد بهدوء';
+
+  @override
+  String get ramadanAlertSighting => 'تنبيه ليلة الرؤية';
+
+  @override
+  String get ramadanAlertSightingSub => 'أول ما يثبت الهلال';
+
+  @override
+  String get ramadanGateNote => 'يُحسب موعد الشهر حسب إعداد رؤية الهلال عندك';
+
+  @override
+  String get ramadanTabCrescent => 'الهلال';
+
+  @override
+  String get ramadanTabDay => 'يوم الصائم';
+
+  @override
+  String get ramadanTabKhatma => 'الختمة';
+
+  @override
+  String get ramadanTabLastTen => 'العشر الأواخر';
+
+  @override
+  String ramadanDayOfMonth(int day) {
+    return 'اليوم $day من رمضان';
+  }
+
+  @override
+  String get ramadanHeroSub => 'شهر القرآن والقيام، بهدوء';
+
+  @override
+  String get ramadanEntryDaySub => 'محطات يومك من السحور إلى الوتر';
+
+  @override
+  String get ramadanEntryKhatma => 'ختمة رمضان';
+
+  @override
+  String get ramadanEntryTenSub => 'تحرَّ ليلة القدر في الوترية منها';
+
+  @override
+  String get ramadanAlertsTitle => 'تنبيهات رمضان';
+
+  @override
+  String get ramadanAlertWeekFull => 'قبل رمضان بأسبوع';
+
+  @override
+  String get ramadanAlertSightingFull => 'ليلة رؤية الهلال';
+
+  @override
+  String get ramadanAlertSightingFullSub => 'إعلان بداية الشهر';
+
+  @override
+  String get ramadanAlertSuhoor => 'السحور';
+
+  @override
+  String get ramadanAlertSuhoorSub => 'قبل الفجر بنصف ساعة';
+
+  @override
+  String get ramadanAlertIftar => 'الإفطار';
+
+  @override
+  String get ramadanAlertIftarSub => 'عند أذان المغرب';
+
+  @override
+  String get ramadanAlertTaraweeh => 'التراويح';
+
+  @override
+  String get ramadanAlertTaraweehSub => 'بعد العشاء';
+
+  @override
+  String get ramadanTimesNote =>
+      'تُحسب الأوقات فعليًا حسب موقعك وطريقة الحساب وإعداد رؤية الهلال.';
+
+  @override
+  String ramadanDayHeroSub(int day, String time) {
+    return 'اليوم $day رمضان • المغرب $time';
+  }
+
+  @override
+  String get ramadanNowBadge => 'الآن';
+
+  @override
+  String get ramadanDayNote =>
+      'اضغط أي محطة لفتح مكانها: أذكار، مصحف، أو سبحة. بلا سجل صيام ولا إحصاءات.';
+
+  @override
+  String ramadanKhatmaRemaining(int count) {
+    return 'باقي $count جزءًا';
+  }
+
+  @override
+  String ramadanKhatmaPercent(int percent) {
+    return '$percent٪ من الختمة';
+  }
+
+  @override
+  String get ramadanJuzGridTitle => 'أجزاؤك الثلاثون';
+
+  @override
+  String get ramadanPlanTitle => 'خطة الورد';
+
+  @override
+  String ramadanPlanLine(String plan, int days) {
+    return '$plan — تختم في $days يومًا';
+  }
+
+  @override
+  String get ramadanWirdReminder => 'تذكير الورد بعد الفجر';
+
+  @override
+  String ramadanWirdReminderSub(String time) {
+    return '$time كل يوم';
+  }
+
+  @override
+  String get ramadanCompleteWird => 'أكمل ورد اليوم';
+
+  @override
+  String get ramadanLastTenHeroSub => 'تبدأ ليلة ٢١ رمضان';
+
+  @override
+  String ramadanLastTenStartsIn(int days) {
+    return 'تبدأ ليلة ٢١ رمضان • بعد $days أيام';
+  }
+
+  @override
+  String ramadanLastTenNow(int night) {
+    return 'أنت في العشر الأواخر • الليلة $night رمضان';
+  }
+
+  @override
+  String get ramadanNightsTitle => 'ليالي العشر';
+
+  @override
+  String ramadanNightLabel(int night) {
+    return 'ليلة $night';
+  }
+
+  @override
+  String get ramadanNightFirst => 'ليلة ٢١ — أولى ليالي العشر';
+
+  @override
+  String get ramadanNightOddDesc =>
+      'ليلة وترية — تُتحرى فيها ليلة القدر، بلا جزم بليلة بعينها.';
+
+  @override
+  String get ramadanNightEvenDesc =>
+      'ليلة زوجية من العشر الأواخر — اجتهد فيها بالقيام والدعاء.';
+
+  @override
+  String get ramadanQadrDuaTitle => 'دعاء ليلة القدر';
+
+  @override
+  String get ramadanCopyDua => 'نسخ الدعاء';
+
+  @override
+  String get ramadanDuaCopied => 'اتنسخ الدعاء';
+
+  @override
+  String get ramadanProgramDua => 'دعاء واستغفار';
+
+  @override
+  String get ramadanSadaqaReminder => 'تذكير صدقة كل ليلة';
+
+  @override
+  String ramadanSadaqaReminderSub(String time) {
+    return '$time في العشر الأواخر';
+  }
+
+  @override
+  String get notifRamadanWeekTitle => 'باقي أسبوع على رمضان 🌙';
+
+  @override
+  String get notifRamadanWeekBody => 'استعد بهدوء لشهر القرآن والقيام.';
+
+  @override
+  String get notifRamadanSightingTitle => 'ليلة رؤية هلال رمضان 🌙';
+
+  @override
+  String get notifRamadanSightingBody =>
+      'تابع إعلان بداية الشهر، وكل عام وأنت بخير.';
+
+  @override
+  String get notifRamadanSadaqaTitle => 'صدقة الليلة 🌙';
+
+  @override
+  String get notifRamadanSadaqaBody => 'صدقة ولو قليلة في العشر الأواخر.';
 }

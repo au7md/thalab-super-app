@@ -6,14 +6,15 @@ import 'package:adhan/adhan.dart';
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/app_routes.dart';
 import 'adhkar_hub_screen.dart';
 import 'quran_screen.dart';
 import 'tasbih_screen.dart';
 import '../../core/prayer_calc.dart';
+import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
@@ -99,15 +100,65 @@ typedef RamadanDayRow = ({
   DateTime iftar,
 });
 
-/// وضع رمضان: الإمساكية ومتتبع العبادات والأهداف.
+/// بوابة الانتظار: قبل رمضان (وأيضًا بعده حتى رمضان التالي) لا يظهر
+/// إلا العدّ التنازلي؛ ومن أول يوم رمضان بالضبط يفتح الوضع الكامل.
+bool ramadanIsWaiting(HijriCalendar today) => today.hMonth != ramadanMonth;
+
+/// لحظة فتح الوضع الكامل: منتصف ليل أول رمضان بتوقيت المستخدم
+/// (بعد إزاحة رؤية الهلال)، وهي هدف العدّ التنازلي في شاشة الانتظار.
+DateTime ramadanGateTarget(HijriCalendar today, int hijriOffset) =>
+    ramadanStartGregorian(ramadanTargetYear(today), hijriOffset);
+
+/// أجزاء العدّ التنازلي الحي (يوم/ساعة/دقيقة/ثانية)؛ السالب صفر.
+({int days, int hours, int minutes, int seconds}) ramadanCountdownParts(
+    Duration d) {
+  final s = d.isNegative ? 0 : d.inSeconds;
+  return (
+    days: s ~/ 86400,
+    hours: (s % 86400) ~/ 3600,
+    minutes: (s % 3600) ~/ 60,
+    seconds: s % 60,
+  );
+}
+
+/// محطة يوم الصائم الحالية (0 سحور … 6 وتر) من مواقيت اليوم نفسه.
+int ramadanCurrentStation({
+  required DateTime now,
+  required DateTime fajr,
+  required DateTime sunrise,
+  required DateTime asr,
+  required DateTime maghrib,
+  required DateTime isha,
+}) {
+  if (now.isBefore(fajr)) return 0;
+  if (now.isBefore(sunrise)) return 1;
+  if (now.isBefore(asr)) return 2;
+  if (now.isBefore(maghrib)) return 3;
+  if (now.isBefore(isha)) return 4;
+  if (now.isBefore(isha.add(const Duration(hours: 1)))) return 5;
+  return 6;
+}
+
+/// وضع رمضان بمحاكاة أحمد المعتمدة:
 ///
-/// مصدر البيانات (موثّق للمستخدم داخل الشاشة أيضًا): بداية رمضان وطوله
-/// تقدير من تقويم أم القرى الحسابي (حزمة hijri) مع إزاحة المستخدم
-/// الهجرية، وقد يختلفان عن الرؤية المحلية. الإمساك = الفجر والإفطار =
-/// المغرب من حساب المواقيت نفسه ([prayerParamsFor]) للموقع المحفوظ،
-/// بلا دقائق احتياطية مضافة؛ وتعديلات المستخدم اليدوية تسري عليهما.
+/// - قبل الشهر: شاشة انتظار واحدة فقط (قوس محراب ليلي وهلال ذهبي
+///   وعدّ تنازلي حي وتنبيها قبلها بأسبوع وليلة الرؤية) — لا تبويبات
+///   ولا تكامل ظاهر.
+/// - من أول يوم رمضان بالضبط (حسب إزاحة رؤية الهلال) تختفي شاشة
+///   الانتظار تلقائيًا ويفتح الوضع الكامل بأربعة تبويبات كبسولة:
+///   الهلال / يوم الصائم / الختمة / العشر الأواخر.
+/// - بلا رمز لمعة نهائيًا، وبلا سجل صيام ولا إحصاءات.
+///
+/// مصدر البيانات: بداية رمضان وطوله تقدير من تقويم أم القرى الحسابي
+/// (حزمة hijri) مع إزاحة المستخدم الهجرية، وقد يختلفان عن الرؤية
+/// المحلية. الإمساك = الفجر والإفطار = المغرب من حساب المواقيت نفسه
+/// ([prayerParamsFor]) للموقع المحفوظ، بلا دقائق احتياطية مضافة.
 class RamadanModeScreen extends StatefulWidget {
-  const RamadanModeScreen({super.key});
+  const RamadanModeScreen({super.key, this.nowOverride});
+
+  /// حقن وقت للاختبار فقط (إثبات بوابة أول يوم رمضان)؛
+  /// في التطبيق دائمًا null فيُستخدم وقت الجهاز.
+  final DateTime? nowOverride;
 
   @override
   State<RamadanModeScreen> createState() => _RamadanModeScreenState();
@@ -124,18 +175,33 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   bool _loaded = false;
   bool _showTimetable = false;
   String _loadedDayKey = '';
+  int _tab = 0;
 
   // ختمة رمضان: أجزاء منجزة وخطة جزء/جزأين يوميًا (بلا سجل صيام).
   Set<int> _juzDone = {};
   int _planPerDay = 1;
 
+  // تنبيهات المحاكاة (تُجدوَل فعليًا في خدمة إشعارات رفيق).
+  bool _alertWeek = true;
+  bool _alertSighting = true;
+  bool _alertSuhoor = true;
+  bool _alertIftar = true;
+  bool _alertTaraweeh = true;
+  bool _wirdReminder = true;
+  bool _sadaqaReminder = true;
+
+  int _selectedNight = 21;
+
+  DateTime _now() => widget.nowOverride ?? DateTime.now();
+  Set<String> _programDone = {};
+
   @override
   void initState() {
     super.initState();
     _load();
-    // إعادة بناء دورية للعدّاد؛ وعند عبور منتصف الليل تُعاد القراءة
-    // كاملة حتى لا تبقى مواعيد الأمس أو يوم هجري قديم على الشاشة.
-    _ticker = Timer.periodic(const Duration(seconds: 30), (_) {
+    // عدّ تنازلي حي كل ثانية؛ وعند عبور منتصف الليل تُعاد القراءة
+    // كاملة — وهنا بالضبط تختفي بوابة الانتظار مع دخول ١ رمضان.
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       if (_dayKey(_hijriNow(_hijriOffset)) != _loadedDayKey) {
         _load();
@@ -152,7 +218,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   }
 
   HijriCalendar _hijriNow(int offset) =>
-      HijriCalendar.fromDate(DateTime.now().add(Duration(days: offset)));
+      HijriCalendar.fromDate(_now().add(Duration(days: offset)));
 
   String _dayKey(HijriCalendar h) => 'ramadan_${h.hYear}_${h.hMonth}_${h.hDay}';
 
@@ -181,7 +247,6 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         }(),
     ];
 
-    final todayKey = _dayKey(h);
     final juzDone = (prefs.getStringList('ramadan_juz_done_$targetYear') ??
             const <String>[])
         .map(int.tryParse)
@@ -189,6 +254,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         .where((j) => j >= 1 && j <= 30)
         .toSet();
     final plan = (prefs.getInt('ramadan_khatma_plan') ?? 1).clamp(1, 2);
+    final programDone =
+        (prefs.getStringList('ramadan_program_${h.hYear}_${h.hDay}') ??
+                const <String>[])
+            .toSet();
     if (!mounted) return;
     setState(() {
       _hijriOffset = offset;
@@ -197,9 +266,20 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       _usingDefaultLocation = savedLat == null || savedLng == null;
       _params = params;
       _timetable = timetable;
-      _loadedDayKey = todayKey;
+      _loadedDayKey = _dayKey(h);
       _juzDone = juzDone;
       _planPerDay = plan;
+      _alertWeek = prefs.getBool('ramadan_alert_week') ?? true;
+      _alertSighting = prefs.getBool('ramadan_alert_sighting') ?? true;
+      _alertSuhoor = prefs.getBool('ramadan_alert_suhoor') ?? true;
+      _alertIftar = prefs.getBool('ramadan_alert_iftar') ?? true;
+      _alertTaraweeh = prefs.getBool('ramadan_alert_taraweeh') ?? true;
+      _wirdReminder = prefs.getBool('notif_quran_wird') ?? true;
+      _sadaqaReminder = prefs.getBool('ramadan_sadaqa_reminder') ?? true;
+      _programDone = programDone;
+      if (h.hMonth == ramadanMonth && h.hDay >= 21) {
+        _selectedNight = h.hDay;
+      }
       _loaded = true;
     });
   }
@@ -209,16 +289,26 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
 
   String _fmtDate(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
-  Color get _cardBg => Theme.of(context).cardColor;
-  Color get _borderColor {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return isDark ? ThalabTheme.darkBorder : ThalabTheme.softBorder;
-  }
+  String _fmtFullDate(DateTime d) =>
+      MaterialLocalizations.of(context).formatFullDate(d);
+
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  Color get _cardBg =>
+      _isDark ? const Color(0xFF2B2721) : const Color(0xFFFFFDF7);
+  Color get _borderColor =>
+      _isDark ? ThalabTheme.darkBorder : const Color(0xFFF0DCB8);
 
   BoxDecoration get _cardDecoration => BoxDecoration(
         color: _cardBg,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: _borderColor),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF965F19).withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       );
 
   String _methodLabel(AppLocalizations l10n) =>
@@ -235,84 +325,357 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         _ => activeMethodLabel(l10n, _lat, _lng),
       };
 
+  Future<void> _saveAlert(
+      String key, bool value, void Function(bool) apply) async {
+    setState(() => apply(value));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(key, value);
+    // الجدولة الفعلية في خدمة الإشعارات، لا مجرد حفظ المفتاح.
+    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (!_loaded) {
+      return Scaffold(
+        backgroundColor: const Color(0xFF141A33),
+        body: const Center(
+          child: CircularProgressIndicator(color: Color(0xFFF5C86B)),
+        ),
+      );
+    }
     final h = _hijriNow(_hijriOffset);
-    final inRamadan = h.hMonth == ramadanMonth;
-    final dayNo = h.hDay;
-    final daysLeft = ramadanDaysUntil(h, _hijriOffset);
-    final monthLength = ramadanMonthLength(ramadanTargetYear(h));
-    // مواعيد اليوم تُحسب عند كل بناء، فلا تبقى مواعيد الأمس بعد منتصف الليل.
-    final params = _params;
-    final pt = params == null
-        ? null
-        : PrayerTimes(
-            Coordinates(_lat, _lng),
-            DateComponents.from(DateTime.now()),
-            params,
-          );
+    // البوابة: قبل رمضان شاشة الانتظار وحدها؛ أول يوم يفتح الكامل.
+    if (ramadanIsWaiting(h)) return _waitingGate(l10n, h);
+    return _fullMode(l10n, h);
+  }
 
+  // ---------------------------------------------------------------------
+  // شاشة الانتظار (قبل رمضان فقط) — كما في المحاكاة الحقيقية بالضبط
+  // ---------------------------------------------------------------------
+  Widget _waitingGate(AppLocalizations l10n, HijriCalendar h) {
+    final target = ramadanGateTarget(h, _hijriOffset);
+    final parts = ramadanCountdownParts(target.difference(_now()));
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Scaffold(
-      backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF211E1A)
-          : const Color(0xFFFFF7ED),
-      appBar: AppBar(title: Text(l10n.ramadanTitle)),
-      body: !_loaded
-          ? Center(
-              child: CircularProgressIndicator(color: const Color(0xFFB83A18)),
-            )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
-              children: [
-                _header(l10n, inRamadan, dayNo, daysLeft),
-                const SizedBox(height: 12),
-                if (pt != null) _imsakiaCard(l10n, pt),
-                const SizedBox(height: 12),
-                if (pt != null) _stationsCard(l10n, pt),
-                const SizedBox(height: 12),
-                _khatmaCard(l10n),
-                const SizedBox(height: 12),
-                _lastTenCard(l10n, inRamadan, dayNo, monthLength),
-                const SizedBox(height: 12),
-                _timetableCard(l10n, inRamadan, dayNo, monthLength),
-                const SizedBox(height: 12),
-                if (!inRamadan) ...[
-                  _beforeRamadanNote(l10n),
-                  const SizedBox(height: 12),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(0, -0.68),
+            radius: 1.25,
+            colors: [
+              Color(0xFF5A3468),
+              Color(0xFF2B2450),
+              Color(0xFF141A33),
+              Color(0xFF0D1226),
+            ],
+            stops: [0, 0.38, 0.72, 1],
+          ),
+        ),
+        child: SafeArea(
+          child: Stack(
+            children: [
+              for (final (top, start) in const [
+                (86.0, 44.0),
+                (138.0, 52.0),
+                (228.0, 28.0),
+                (268.0, 34.0),
+                (60.0, 110.0),
+                (320.0, 60.0),
+              ])
+                PositionedDirectional(
+                  top: top,
+                  start: start,
+                  child: Container(
+                    width: 3,
+                    height: 3,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFE9B8).withValues(alpha: 0.75),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 2),
+                    child: Row(
+                      children: [
+                        _gateBackButton(),
+                        Expanded(
+                          child: Text(
+                            l10n.ramadanGateTitle,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Color(0xFFFDF3DF),
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 40),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 26),
+                      children: [
+                        const SizedBox(height: 14),
+                        Center(child: _arch(l10n, reduceMotion)),
+                        const SizedBox(height: 22),
+                        Text(
+                          l10n.ramadanWaitingTitle,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Color(0xFFFDF3DF),
+                            fontSize: 30,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.ramadanWaitingDua,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Color(0xFFE8D9BD),
+                            fontSize: 13.5,
+                            height: 1.8,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _countCell(parts.days, l10n.ramadanCountDay),
+                              const SizedBox(width: 8),
+                              _countCell(parts.hours, l10n.ramadanCountHour,
+                                  pad: true),
+                              const SizedBox(width: 8),
+                              _countCell(parts.minutes, l10n.ramadanCountMinute,
+                                  pad: true),
+                              const SizedBox(width: 8),
+                              _countCell(parts.seconds, l10n.ramadanCountSecond,
+                                  pad: true),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.07),
+                              borderRadius: BorderRadius.circular(99),
+                              border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.14)),
+                            ),
+                            child: Text(
+                              l10n.ramadanStartDate(
+                                ramadanTargetYear(h),
+                                _fmtFullDate(target),
+                              ),
+                              style: const TextStyle(
+                                color: Color(0xFFFFE9B8),
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.05),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.11)),
+                          ),
+                          child: Column(
+                            children: [
+                              _gateAlertRow(
+                                l10n.ramadanAlertWeek,
+                                l10n.ramadanAlertWeekSub,
+                                _alertWeek,
+                                (v) => _saveAlert('ramadan_alert_week', v,
+                                    (x) => _alertWeek = x),
+                                divider: true,
+                              ),
+                              _gateAlertRow(
+                                l10n.ramadanAlertSighting,
+                                l10n.ramadanAlertSightingSub,
+                                _alertSighting,
+                                (v) => _saveAlert('ramadan_alert_sighting', v,
+                                    (x) => _alertSighting = x),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.ramadanGateNote,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Color(0xFFB9A888),
+                            fontSize: 11.5,
+                            height: 1.7,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
-                _sourceCard(l10n, monthLength),
-              ],
-            ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
-  Widget _header(
-    AppLocalizations l10n,
-    bool inRamadan,
-    int dayNo,
-    int daysLeft,
-  ) {
-    final title = inRamadan
-        ? l10n.ramadanDayOf(dayNo)
-        : (daysLeft <= 0
-            ? l10n.ramadanKareem
-            : l10n.ramadanUntilStart(daysLeft));
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF241A3D), Color(0xFF4B2A6E)],
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
+  Widget _gateBackButton() {
+    return Semantics(
+      button: true,
+      label: MaterialLocalizations.of(context).backButtonTooltip,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => Navigator.maybePop(context),
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white.withValues(alpha: 0.06),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.17)),
+          ),
+          child: const Icon(Icons.chevron_right_rounded,
+              color: Color(0xFFFFE9B8), size: 22),
         ),
-        borderRadius: BorderRadius.circular(24),
       ),
+    );
+  }
+
+  /// قوس المحراب الليلي بالهلال الذهبي (238×272 في المحاكاة).
+  Widget _arch(AppLocalizations l10n, bool reduceMotion) {
+    final moon = Icon(
+      Icons.nightlight_round,
+      size: 92,
+      color: const Color(0xFFF5C86B),
+      shadows: [
+        Shadow(
+          color: const Color(0xFFF5C86B).withValues(alpha: 0.6),
+          blurRadius: 34,
+        ),
+      ],
+    );
+    return Container(
+      width: 238,
+      height: 272,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.06),
+            Colors.white.withValues(alpha: 0.02),
+          ],
+        ),
+        border: Border.all(
+            color: const Color(0xFFC9A24B).withValues(alpha: 0.53), width: 1.5),
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(130),
+          topRight: Radius.circular(130),
+          bottomLeft: Radius.circular(24),
+          bottomRight: Radius.circular(24),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.4),
+            blurRadius: 50,
+            offset: const Offset(0, 24),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (reduceMotion)
+            moon
+          else
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(seconds: 5),
+              curve: Curves.easeInOut,
+              builder: (_, t, child) => Transform.translate(
+                offset: Offset(0, -6 * (t < 0.5 ? t * 2 : (1 - t) * 2)),
+                child: child,
+              ),
+              child: moon,
+            ),
+          const SizedBox(height: 12),
+          Text(
+            l10n.ramadanWelcome,
+            style: const TextStyle(
+              color: Color(0xFFFFE9B8),
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _countCell(int value, String label, {bool pad = false}) {
+    return Container(
+      width: 68,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.19)),
+      ),
+      child: Column(
+        children: [
+          Text(
+            pad ? value.toString().padLeft(2, '0') : '$value',
+            style: const TextStyle(
+              color: Color(0xFFFDF3DF),
+              fontSize: 25,
+              fontWeight: FontWeight.w900,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Color(0xFFE8D9BD), fontSize: 10.5),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _gateAlertRow(
+      String title, String sub, bool value, ValueChanged<bool> onChanged,
+      {bool divider = false}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: divider
+          ? BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: Colors.white.withValues(alpha: 0.11)),
+              ),
+            )
+          : null,
       child: Row(
         children: [
-          const Icon(Icons.nightlight_round,
-              color: Color(0xFFF7C948), size: 42),
-          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -320,151 +683,1184 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                 Text(
                   title,
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    color: Color(0xFFFDF3DF),
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Text(
-                  '${l10n.ramadanSubtitle} • '
-                  '${inRamadan ? l10n.ramadanHeaderIn : l10n.ramadanStartNote}',
-                  style: const TextStyle(
-                      color: Colors.white70, fontSize: 12, height: 1.55),
-                ),
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFFF7C948),
-                      padding: EdgeInsets.zero),
-                  onPressed: () =>
-                      AppRoutes.push(context, AppRoute.notificationsHub),
-                  icon: const Icon(Icons.notifications_rounded, size: 17),
-                  label: Text(l10n.ramadanNotificationsEntry),
+                  sub,
+                  style:
+                      const TextStyle(color: Color(0xFFCDBD9D), fontSize: 11.5),
                 ),
               ],
             ),
+          ),
+          Switch(
+            value: value,
+            activeThumbColor: Colors.white,
+            activeTrackColor: const Color(0xFF2E9E62),
+            inactiveThumbColor: Colors.white,
+            inactiveTrackColor: const Color(0xFF4A4266),
+            onChanged: onChanged,
           ),
         ],
       ),
     );
   }
 
-  Widget _imsakiaCard(AppLocalizations l10n, PrayerTimes pt) {
-    final now = DateTime.now();
+  // ---------------------------------------------------------------------
+  // الوضع الكامل (من أول يوم رمضان) — أربعة تبويبات كبسولة
+  // ---------------------------------------------------------------------
+  Widget _fullMode(AppLocalizations l10n, HijriCalendar h) {
+    final dayNo = h.hDay;
+    final monthLength = ramadanMonthLength(h.hYear);
+    final params = _params;
+    final pt = params == null
+        ? null
+        : PrayerTimes(
+            Coordinates(_lat, _lng),
+            DateComponents.from(_now()),
+            params,
+          );
+    final tabs = [
+      l10n.ramadanTabCrescent,
+      l10n.ramadanTabDay,
+      l10n.ramadanTabKhatma,
+      l10n.ramadanTabLastTen,
+    ];
+    return Scaffold(
+      backgroundColor:
+          _isDark ? const Color(0xFF211E1A) : const Color(0xFFFFF8EC),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Row(
+                children: [
+                  _roundBackButton(),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text(
+                          l10n.ramadanGateTitle,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        Text(
+                          l10n.ramadanHeroSub,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: thalabMuted(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 40),
+                ],
+              ),
+            ),
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color:
+                    _isDark ? const Color(0xFF2B2721) : const Color(0xFFF3E4C8),
+                borderRadius: BorderRadius.circular(99),
+                border: Border.all(color: _borderColor),
+              ),
+              child: Row(
+                children: [
+                  for (var i = 0; i < tabs.length; i++)
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: _tab == i,
+                        label: tabs[i],
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(99),
+                          onTap: () => setState(() => _tab = i),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            padding: const EdgeInsets.symmetric(vertical: 9),
+                            decoration: BoxDecoration(
+                              color: _tab == i ? _cardBg : Colors.transparent,
+                              borderRadius: BorderRadius.circular(99),
+                              boxShadow: _tab == i
+                                  ? [
+                                      BoxShadow(
+                                        color: const Color(0xFF965F19)
+                                            .withValues(alpha: 0.15),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: Text(
+                              tabs[i],
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                color: _tab == i
+                                    ? const Color(0xFFC96A12)
+                                    : thalabMuted(context),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+                children: switch (_tab) {
+                  0 => _crescentTab(l10n, dayNo, monthLength, pt),
+                  1 => _dayTab(l10n, dayNo, pt),
+                  2 => _khatmaTab(l10n),
+                  _ => _lastTenTab(l10n, dayNo, monthLength),
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _roundBackButton() {
+    return Semantics(
+      button: true,
+      label: MaterialLocalizations.of(context).backButtonTooltip,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: () => Navigator.maybePop(context),
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: _cardBg,
+            border: Border.all(color: _borderColor),
+          ),
+          child: const Icon(Icons.chevron_right_rounded,
+              color: Color(0xFF8A5A1D), size: 22),
+        ),
+      ),
+    );
+  }
+
+  Widget _hero({
+    required IconData icon,
+    required String title,
+    required String sub,
+    Widget? child,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1D2440), Color(0xFF3B2A5E), Color(0xFF5A3468)],
+          stops: [0, 0.6, 1],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF231946).withValues(alpha: 0.28),
+            blurRadius: 32,
+            offset: const Offset(0, 16),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 44, color: const Color(0xFFF5C86B), shadows: [
+            Shadow(
+              color: const Color(0xFFF5C86B).withValues(alpha: 0.55),
+              blurRadius: 22,
+            ),
+          ]),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xFFFDF3DF),
+              fontSize: 21,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            sub,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFFE8D9BD), fontSize: 12.5),
+          ),
+          if (child != null) ...[const SizedBox(height: 14), child],
+        ],
+      ),
+    );
+  }
+
+  Widget _heroCountCells(List<(int, String, bool)> cells) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < cells.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            _countCell(cells[i].$1, cells[i].$2, pad: cells[i].$3),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // تبويب الهلال
+  List<Widget> _crescentTab(
+      AppLocalizations l10n, int dayNo, int monthLength, PrayerTimes? pt) {
+    final now = _now();
+    final next = pt == null
+        ? null
+        : ramadanNextEvent(
+            now: now,
+            fajr: pt.fajr,
+            maghrib: pt.maghrib,
+            tomorrowFajrTime: tomorrowFajr(pt, now),
+          );
+    final parts =
+        ramadanCountdownParts(next?.target.difference(now) ?? Duration.zero);
+    return [
+      _hero(
+        icon: Icons.nightlight_round,
+        title: next?.kind == RamadanEventKind.imsak
+            ? l10n.ramadanUntilImsak
+            : l10n.ramadanUntilIftar,
+        sub: l10n.ramadanDayHeroSub(dayNo, pt == null ? '' : _fmt(pt.maghrib)),
+        child: _heroCountCells([
+          (parts.hours + parts.days * 24, l10n.ramadanCountHour, true),
+          (parts.minutes, l10n.ramadanCountMinute, true),
+          (parts.seconds, l10n.ramadanCountSecond, true),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      if (pt != null)
+        Row(
+          children: [
+            Expanded(
+              child: _miniTime(
+                Icons.wb_twilight_rounded,
+                l10n.ramadanIftarMaghrib,
+                _fmt(pt.maghrib),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _miniTime(
+                Icons.nightlight_round,
+                l10n.ramadanSuhurEnds,
+                _fmt(pt.fajr),
+              ),
+            ),
+          ],
+        ),
+      const SizedBox(height: 10),
+      _entry(
+        Icons.schedule_rounded,
+        const Color(0xFFFDEEDA),
+        l10n.ramadanTabDay,
+        l10n.ramadanEntryDaySub,
+        () => setState(() => _tab = 1),
+      ),
+      _entry(
+        Icons.menu_book_rounded,
+        const Color(0xFFE3F2E7),
+        l10n.ramadanEntryKhatma,
+        l10n.ramadanKhatmaProgress(_juzDone.length, 30),
+        () => setState(() => _tab = 2),
+      ),
+      _entry(
+        Icons.nightlight_round,
+        const Color(0xFFE9E4F6),
+        l10n.ramadanTabLastTen,
+        l10n.ramadanEntryTenSub,
+        () => setState(() => _tab = 3),
+      ),
+      const SizedBox(height: 12),
+      _alertsCard(l10n),
+      const SizedBox(height: 12),
+      _timetableCard(l10n, dayNo, monthLength),
+      const SizedBox(height: 12),
+      _sourceCard(l10n, monthLength),
+      const SizedBox(height: 10),
+      Text(
+        l10n.ramadanTimesNote,
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+      ),
+    ];
+  }
+
+  Widget _miniTime(IconData icon, String label, String value) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration:
+          _cardDecoration.copyWith(borderRadius: BorderRadius.circular(20)),
+      child: Column(
+        children: [
+          Icon(icon, color: const Color(0xFFC96A12), size: 24),
+          const SizedBox(height: 6),
+          Text(label,
+              style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+          const SizedBox(height: 2),
+          Text(value,
+              style:
+                  const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+        ],
+      ),
+    );
+  }
+
+  Widget _entry(IconData icon, Color iconBg, String title, String sub,
+      VoidCallback onTap) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration:
+              _cardDecoration.copyWith(borderRadius: BorderRadius.circular(20)),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                    color: _isDark ? iconBg.withValues(alpha: 0.25) : iconBg,
+                    borderRadius: BorderRadius.circular(14)),
+                child: Icon(icon, color: const Color(0xFFC96A12)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w900)),
+                    Text(sub,
+                        style: TextStyle(
+                            fontSize: 11.5, color: thalabMuted(context))),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_left_rounded, size: 20),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _alertRow(
+      String title, String sub, bool value, ValueChanged<bool> onChanged,
+      {bool divider = true}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: divider
+          ? BoxDecoration(
+              border: Border(bottom: BorderSide(color: _borderColor)))
+          : null,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: const TextStyle(
+                        fontSize: 14.5, fontWeight: FontWeight.w800)),
+                Text(sub,
+                    style:
+                        TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+              ],
+            ),
+          ),
+          Switch(
+            value: value,
+            activeThumbColor: Colors.white,
+            activeTrackColor: const Color(0xFF2E9E62),
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _alertsCard(AppLocalizations l10n) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: _cardDecoration,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.ramadanAlertsTitle,
+              style:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+          _alertRow(
+              l10n.ramadanAlertWeekFull,
+              l10n.ramadanAlertWeekSub,
+              _alertWeek,
+              (v) =>
+                  _saveAlert('ramadan_alert_week', v, (x) => _alertWeek = x)),
+          _alertRow(
+              l10n.ramadanAlertSightingFull,
+              l10n.ramadanAlertSightingFullSub,
+              _alertSighting,
+              (v) => _saveAlert(
+                  'ramadan_alert_sighting', v, (x) => _alertSighting = x)),
+          _alertRow(
+              l10n.ramadanAlertSuhoor,
+              l10n.ramadanAlertSuhoorSub,
+              _alertSuhoor,
+              (v) => _saveAlert(
+                  'ramadan_alert_suhoor', v, (x) => _alertSuhoor = x)),
+          _alertRow(
+              l10n.ramadanAlertIftar,
+              l10n.ramadanAlertIftarSub,
+              _alertIftar,
+              (v) =>
+                  _saveAlert('ramadan_alert_iftar', v, (x) => _alertIftar = x)),
+          _alertRow(
+              l10n.ramadanAlertTaraweeh,
+              l10n.ramadanAlertTaraweehSub,
+              _alertTaraweeh,
+              (v) => _saveAlert(
+                  'ramadan_alert_taraweeh', v, (x) => _alertTaraweeh = x),
+              divider: false),
+        ],
+      ),
+    );
+  }
+
+  // تبويب يوم الصائم
+  List<Widget> _dayTab(AppLocalizations l10n, int dayNo, PrayerTimes? pt) {
+    if (pt == null) return const [];
+    final now = _now();
     final next = ramadanNextEvent(
       now: now,
       fajr: pt.fajr,
       maghrib: pt.maghrib,
       tomorrowFajrTime: tomorrowFajr(pt, now),
     );
-    final label = next.kind == RamadanEventKind.imsak
-        ? l10n.ramadanUntilImsak
-        : l10n.ramadanUntilIftar;
-    final remaining = next.target.difference(now);
-    final totalMinutes = remaining.isNegative ? 0 : remaining.inMinutes;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.ramadanImsakia,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _timeTile(
-                  l10n.ramadanImsakFajr,
-                  _fmt(pt.fajr),
-                  const Color(0xFFB83A18),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _timeTile(
-                  l10n.ramadanIftarMaghrib,
-                  _fmt(pt.maghrib),
-                  const Color(0xFFF18A3C),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: Semantics(
-              label: l10n.ramadanCountdownSemantics(
-                label,
-                totalMinutes ~/ 60,
-                totalMinutes % 60,
-              ),
-              child: ExcludeSemantics(
-                child: Column(
+    final parts = ramadanCountdownParts(next.target.difference(now));
+    final current = ramadanCurrentStation(
+      now: now,
+      fajr: pt.fajr,
+      sunrise: pt.sunrise,
+      asr: pt.asr,
+      maghrib: pt.maghrib,
+      isha: pt.isha,
+    );
+    final stations = <(IconData, String, String, String, VoidCallback)>[
+      (
+        Icons.nightlight_round,
+        l10n.ramadanStationSuhur,
+        l10n.ramadanStationSuhurSub,
+        _fmt(pt.fajr),
+        () => _openAdhkar('nawm')
+      ),
+      (
+        Icons.wb_sunny_rounded,
+        l10n.ramadanStationFajr,
+        l10n.ramadanStationFajrSub,
+        _fmt(pt.fajr),
+        () => _openAdhkar('sabah')
+      ),
+      (
+        Icons.menu_book_rounded,
+        l10n.ramadanStationDuha,
+        l10n.ramadanStationDuhaSub,
+        _fmt(pt.sunrise),
+        _openMushaf
+      ),
+      (
+        Icons.wb_twilight_rounded,
+        l10n.ramadanStationAsr,
+        l10n.ramadanStationAsrSub,
+        _fmt(pt.asr),
+        () => _openAdhkar('masaa')
+      ),
+      (
+        Icons.restaurant_rounded,
+        l10n.ramadanStationIftar,
+        l10n.ramadanStationIftarSub,
+        _fmt(pt.maghrib),
+        () => _openAdhkar('masaa')
+      ),
+      (
+        Icons.mosque_rounded,
+        l10n.ramadanStationTaraweeh,
+        l10n.ramadanStationTaraweehSub,
+        _fmt(pt.isha),
+        () => Navigator.push(context,
+            MaterialPageRoute<void>(builder: (_) => const TasbihScreen()))
+      ),
+      (
+        Icons.star_rounded,
+        l10n.ramadanStationWitr,
+        l10n.ramadanStationWitrSub,
+        _fmt(pt.isha),
+        () => _openAdhkar('nawm')
+      ),
+    ];
+    return [
+      _hero(
+        icon: Icons.wb_twilight_rounded,
+        title: next.kind == RamadanEventKind.imsak
+            ? l10n.ramadanUntilImsak
+            : l10n.ramadanUntilIftar,
+        sub: l10n.ramadanDayHeroSub(dayNo, _fmt(pt.maghrib)),
+        child: _heroCountCells([
+          (parts.hours + parts.days * 24, l10n.ramadanCountHour, true),
+          (parts.minutes, l10n.ramadanCountMinute, true),
+          (parts.seconds, l10n.ramadanCountSecond, true),
+        ]),
+      ),
+      const SizedBox(height: 16),
+      Padding(
+        padding: const EdgeInsetsDirectional.only(start: 34),
+        child: Column(
+          children: [
+            for (var i = 0; i < stations.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: thalabMuted(context),
+                    PositionedDirectional(
+                      start: -34,
+                      top: 0,
+                      bottom: i == stations.length - 1 ? 24 : -10,
+                      child: Container(
+                        width: 3,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Color(0xFFF5C86B),
+                              Color(0xFFE86A17),
+                              Color(0xFF3B2A5E),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(9),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      formatRamadanCountdown(remaining),
-                      style: const TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.2,
+                    PositionedDirectional(
+                      start: -39,
+                      top: 22,
+                      child: Container(
+                        width: 13,
+                        height: 13,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color:
+                              i == current ? const Color(0xFFE86A17) : _cardBg,
+                          border: Border.all(
+                              color: const Color(0xFFE8A33D), width: 3),
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(18),
+                      onTap: stations[i].$5,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 12),
+                        decoration: _cardDecoration.copyWith(
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: i == current
+                                ? const Color(0xFFE86A17)
+                                : _borderColor,
+                          ),
+                          boxShadow: i == current
+                              ? [
+                                  BoxShadow(
+                                    color: const Color(0xFFE86A17)
+                                        .withValues(alpha: 0.16),
+                                    blurRadius: 20,
+                                    offset: const Offset(0, 8),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(stations[i].$1,
+                                color: const Color(0xFFC96A12), size: 22),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(stations[i].$2,
+                                            style: const TextStyle(
+                                                fontSize: 14.5,
+                                                fontWeight: FontWeight.w900)),
+                                      ),
+                                      if (i == current) ...[
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 9, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFFDEEDA),
+                                            borderRadius:
+                                                BorderRadius.circular(99),
+                                          ),
+                                          child: Text(l10n.ramadanNowBadge,
+                                              style: const TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: Color(0xFFC96A12))),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                  Text(stations[i].$3,
+                                      style: TextStyle(
+                                          fontSize: 11.5,
+                                          color: thalabMuted(context))),
+                                ],
+                              ),
+                            ),
+                            Text(stations[i].$4,
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFFC96A12),
+                                    fontFeatures: [
+                                      FontFeature.tabularFigures()
+                                    ])),
+                          ],
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
-    );
+      Text(
+        l10n.ramadanDayNote,
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+      ),
+    ];
   }
 
-  Widget _timeTile(String label, String value, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+  void _openAdhkar(String key) => Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+          builder: (_) => AdhkarHubScreen(initialCategoryKey: key)));
+
+  void _openMushaf() => Navigator.push(
+      context, MaterialPageRoute<void>(builder: (_) => const QuranScreen()));
+
+  // تبويب الختمة
+  List<Widget> _khatmaTab(AppLocalizations l10n) {
+    final done = _juzDone.length;
+    final remaining = 30 - done;
+    final percent = (done * 100 / 30).round();
+    final daysToFinish = remaining == 0 ? 0 : (remaining / _planPerDay).ceil();
+    final currentJuz = () {
+      for (var j = 1; j <= 30; j++) {
+        if (!_juzDone.contains(j)) return j;
+      }
+      return 30;
+    }();
+    return [
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: _cardDecoration,
+        child: Column(
+          children: [
+            const Icon(Icons.menu_book_rounded,
+                color: Color(0xFFC96A12), size: 30),
+            const SizedBox(height: 8),
+            Text(l10n.ramadanEntryKhatma,
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text(
+              '${l10n.ramadanKhatmaProgress(done, 30)} • '
+              '${l10n.ramadanKhatmaRemaining(remaining)}',
+              style: TextStyle(color: thalabMuted(context)),
+            ),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(99),
+              child: LinearProgressIndicator(
+                value: done / 30,
+                minHeight: 9,
+                backgroundColor: const Color(0xFFF3E4C8),
+                valueColor: const AlwaysStoppedAnimation(Color(0xFFE86A17)),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(l10n.ramadanKhatmaPercent(percent),
+                style: const TextStyle(fontWeight: FontWeight.w800)),
+          ],
+        ),
       ),
-      child: Column(
-        children: [
-          Text(
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: _cardDecoration,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.ramadanJuzGridTitle,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text(l10n.ramadanKhatmaTapHint,
+                style: TextStyle(fontSize: 12.5, color: thalabMuted(context))),
+            const SizedBox(height: 12),
+            GridView.count(
+              crossAxisCount: 6,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 7,
+              crossAxisSpacing: 7,
+              children: [
+                for (var j = 1; j <= 30; j++)
+                  Semantics(
+                    button: true,
+                    selected: _juzDone.contains(j),
+                    label: l10n.mushafJuzTitle(j),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => _toggleJuz(j),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: _juzDone.contains(j)
+                              ? const LinearGradient(
+                                  colors: [
+                                    Color(0xFF2E9E62),
+                                    Color(0xFF1F7A49)
+                                  ],
+                                  begin: Alignment.topRight,
+                                  end: Alignment.bottomLeft,
+                                )
+                              : null,
+                          color: _juzDone.contains(j) ? null : _cardBg,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: j == currentJuz && !_juzDone.contains(j)
+                                ? const Color(0xFFE86A17)
+                                : _borderColor,
+                            width: j == currentJuz && !_juzDone.contains(j)
+                                ? 2
+                                : 1,
+                          ),
+                        ),
+                        child: _juzDone.contains(j)
+                            ? const Icon(Icons.check_rounded,
+                                color: Colors.white, size: 18)
+                            : Text('$j',
+                                style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: j == currentJuz
+                                        ? const Color(0xFFC96A12)
+                                        : thalabMuted(context))),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: _cardDecoration,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.ramadanPlanTitle,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text(
+              l10n.ramadanPlanLine(
+                _planPerDay == 1 ? l10n.ramadanPlanOne : l10n.ramadanPlanTwo,
+                daysToFinish,
+              ),
+              style: TextStyle(fontSize: 12.5, color: thalabMuted(context)),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: _planChip(l10n.ramadanPlanOne, 1)),
+                const SizedBox(width: 8),
+                Expanded(child: _planChip(l10n.ramadanPlanTwo, 2)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            _alertRow(
+              l10n.ramadanWirdReminder,
+              l10n.ramadanWirdReminderSub(_fmt(DateTime(2026, 1, 1, 6))),
+              _wirdReminder,
+              (v) async {
+                setState(() => _wirdReminder = v);
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setBool('notif_quran_wird', v);
+                if (v) {
+                  // تذكير الورد بعد الفجر كما في المحاكاة: ٦:٠٠ ص.
+                  await prefs.setInt('notif_wird_hour', 6);
+                  await prefs.setInt('notif_wird_min', 0);
+                }
+                await RafiqNotificationsService.instance
+                    .resyncFromSavedLocation();
+              },
+              divider: false,
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 14),
+      SizedBox(
+        width: double.infinity,
+        child: FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFFE86A17),
+            foregroundColor: Colors.white,
+            minimumSize: const Size(0, 52),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          ),
+          onPressed: _openMushaf,
+          child: Text(l10n.ramadanCompleteWird,
+              style:
+                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+        ),
+      ),
+    ];
+  }
+
+  Widget _planChip(String label, int perDay) {
+    final selected = _planPerDay == perDay;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(99),
+        onTap: () => _setPlan(perDay),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xFFE86A17) : _cardBg,
+            borderRadius: BorderRadius.circular(99),
+            border:
+                Border.all(color: selected ? Colors.transparent : _borderColor),
+          ),
+          child: Text(
             label,
-            style: TextStyle(fontSize: 11, color: thalabMuted(context)),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w900,
-              color: color,
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: selected ? Colors.white : thalabMuted(context),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 
-  /// إمساكية الشهر كاملة من حساب المواقيت نفسه؛ الفتح والإغلاق بلا
-  /// حركة أصلًا، فيحترم تقليل الحركة بطبيعته.
-  Widget _timetableCard(
-    AppLocalizations l10n,
-    bool inRamadan,
-    int dayNo,
-    int monthLength,
-  ) {
+  Future<void> _toggleJuz(int juz) async {
+    final year = _hijriNow(_hijriOffset).hYear;
+    setState(() {
+      if (!_juzDone.remove(juz)) _juzDone.add(juz);
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+        'ramadan_juz_done_$year', _juzDone.map((j) => '$j').toList()..sort());
+  }
+
+  Future<void> _setPlan(int perDay) async {
+    setState(() => _planPerDay = perDay);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('ramadan_khatma_plan', perDay);
+  }
+
+  // تبويب العشر الأواخر
+  List<Widget> _lastTenTab(AppLocalizations l10n, int dayNo, int monthLength) {
+    final inTen = dayNo >= 21;
+    final nightDesc = _selectedNight == 21
+        ? l10n.ramadanNightFirst
+        : _selectedNight.isOdd
+            ? l10n.ramadanNightOddDesc
+            : l10n.ramadanNightEvenDesc;
+    return [
+      _hero(
+        icon: Icons.nightlight_round,
+        title: l10n.ramadanTabLastTen,
+        sub: inTen
+            ? l10n.ramadanLastTenNow(dayNo)
+            : l10n.ramadanLastTenStartsIn(21 - dayNo),
+      ),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: _cardDecoration,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.ramadanNightsTitle,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 4),
+            Text(l10n.ramadanLastTenSub,
+                style: TextStyle(fontSize: 12.5, color: thalabMuted(context))),
+            const SizedBox(height: 12),
+            GridView.count(
+              crossAxisCount: 5,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: 0.82,
+              children: [
+                for (var night = 21; night <= monthLength; night++)
+                  Semantics(
+                    button: true,
+                    selected: _selectedNight == night,
+                    label: l10n.ramadanNightLabel(night),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => setState(() => _selectedNight = night),
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          gradient: night.isOdd
+                              ? const LinearGradient(
+                                  colors: [
+                                    Color(0xFF2A2F52),
+                                    Color(0xFF4A3568)
+                                  ],
+                                  begin: Alignment.topRight,
+                                  end: Alignment.bottomLeft,
+                                )
+                              : null,
+                          color: night.isOdd ? null : _cardBg,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: _selectedNight == night
+                                ? const Color(0xFFE86A17)
+                                : _borderColor,
+                            width: _selectedNight == night ? 2.5 : 1,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text('$night',
+                                style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w900,
+                                    color: night.isOdd
+                                        ? const Color(0xFFFFE9B8)
+                                        : thalabMuted(context))),
+                            Text(
+                              night == monthLength
+                                  ? l10n.ramadanNightFinal
+                                  : night.isOdd
+                                      ? l10n.ramadanNightOdd
+                                      : l10n.ramadanNightEven,
+                              style: TextStyle(
+                                  fontSize: 10.5,
+                                  color: night.isOdd
+                                      ? const Color(0xFFE8D9BD)
+                                      : thalabMuted(context)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(nightDesc,
+                style: TextStyle(fontSize: 12.5, color: thalabMuted(context))),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: _cardDecoration,
+        child: Column(
+          children: [
+            Text(l10n.ramadanQadrDuaTitle,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 10),
+            Text(
+              '«${l10n.ramadanQadrDua}»',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontSize: 19, fontWeight: FontWeight.w900, height: 1.8),
+            ),
+            const SizedBox(height: 6),
+            Text(l10n.ramadanQadrDuaSource,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 48),
+                  foregroundColor: const Color(0xFF8A5A1D),
+                  side: BorderSide(color: _borderColor),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)),
+                ),
+                onPressed: () async {
+                  await Clipboard.setData(
+                      ClipboardData(text: l10n.ramadanQadrDua));
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.ramadanDuaCopied)));
+                },
+                child: Text(l10n.ramadanCopyDua,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: _cardDecoration,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.ramadanNightProgram,
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            for (final (key, title) in <(String, String)>[
+              ('qiyam', l10n.ramadanProgramQiyam),
+              ('wird', l10n.ramadanProgramWird),
+              ('dua', l10n.ramadanProgramDua),
+              ('sadaqa', l10n.ramadanProgramSadaqa),
+            ])
+              _programCheck(key, title),
+            const SizedBox(height: 6),
+            _alertRow(
+              l10n.ramadanSadaqaReminder,
+              l10n.ramadanSadaqaReminderSub(_fmt(DateTime(2026, 1, 1, 21))),
+              _sadaqaReminder,
+              (v) => _saveAlert(
+                  'ramadan_sadaqa_reminder', v, (x) => _sadaqaReminder = x),
+              divider: false,
+            ),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  Widget _programCheck(String key, String title) {
+    final done = _programDone.contains(key);
+    return Semantics(
+      button: true,
+      selected: done,
+      label: title,
+      child: InkWell(
+        onTap: () async {
+          setState(() {
+            if (!_programDone.remove(key)) _programDone.add(key);
+          });
+          final h = _hijriNow(_hijriOffset);
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setStringList('ramadan_program_${h.hYear}_${h.hDay}',
+              _programDone.toList()..sort());
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: _borderColor)),
+          ),
+          child: Row(
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: done ? const Color(0xFF2E9E62) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                      color:
+                          done ? Colors.transparent : const Color(0xFFD8BE8E),
+                      width: 2),
+                ),
+                child: done
+                    ? const Icon(Icons.check_rounded,
+                        color: Colors.white, size: 17)
+                    : null,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(title,
+                    style: const TextStyle(
+                        fontSize: 14.5, fontWeight: FontWeight.w700)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// إمساكية الشهر كاملة من حساب المواقيت نفسه.
+  Widget _timetableCard(AppLocalizations l10n, int dayNo, int monthLength) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _cardDecoration,
@@ -497,7 +1893,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
           if (_showTimetable) ...[
             const SizedBox(height: 8),
             for (final row in _timetable)
-              _timetableRow(l10n, row, inRamadan && row.day == dayNo),
+              _timetableRow(l10n, row, row.day == dayNo),
           ],
         ],
       ),
@@ -537,10 +1933,10 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               ),
               Text(
                 imsak,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFFB83A18),
+                  color: Color(0xFFB83A18),
                 ),
               ),
               const SizedBox(width: 14),
@@ -554,363 +1950,6 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _toggleJuz(int juz) async {
-    final h = _hijriNow(_hijriOffset);
-    final year = ramadanTargetYear(h);
-    setState(() {
-      if (!_juzDone.remove(juz)) _juzDone.add(juz);
-    });
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(
-        'ramadan_juz_done_$year', _juzDone.map((j) => '$j').toList()..sort());
-  }
-
-  Future<void> _setPlan(int perDay) async {
-    setState(() => _planPerDay = perDay);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('ramadan_khatma_plan', perDay);
-  }
-
-  void _openAdhkar(String key) => Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-          builder: (_) => AdhkarHubScreen(initialCategoryKey: key)));
-
-  /// محطات يوم الصائم: كل محطة تفتح مكانها (أذكار/مصحف/سبحة).
-  Widget _stationsCard(AppLocalizations l10n, PrayerTimes pt) {
-    final stations = <(IconData, String, String, String, VoidCallback)>[
-      (
-        Icons.nightlight_round,
-        l10n.ramadanStationSuhur,
-        l10n.ramadanStationSuhurSub,
-        _fmt(pt.fajr),
-        () => _openAdhkar('nawm')
-      ),
-      (
-        Icons.wb_sunny_rounded,
-        l10n.ramadanStationFajr,
-        l10n.ramadanStationFajrSub,
-        _fmt(pt.fajr),
-        () => _openAdhkar('sabah')
-      ),
-      (
-        Icons.menu_book_rounded,
-        l10n.ramadanStationDuha,
-        l10n.ramadanStationDuhaSub,
-        _fmt(pt.sunrise),
-        () => Navigator.push(context,
-            MaterialPageRoute<void>(builder: (_) => const QuranScreen()))
-      ),
-      (
-        Icons.wb_twilight_rounded,
-        l10n.ramadanStationAsr,
-        l10n.ramadanStationAsrSub,
-        _fmt(pt.asr),
-        () => _openAdhkar('masaa')
-      ),
-      (
-        Icons.restaurant_rounded,
-        l10n.ramadanStationIftar,
-        l10n.ramadanStationIftarSub,
-        _fmt(pt.maghrib),
-        () => _openAdhkar('masaa')
-      ),
-      (
-        Icons.mosque_rounded,
-        l10n.ramadanStationTaraweeh,
-        l10n.ramadanStationTaraweehSub,
-        _fmt(pt.isha),
-        () => Navigator.push(context,
-            MaterialPageRoute<void>(builder: (_) => const TasbihScreen()))
-      ),
-      (
-        Icons.star_rounded,
-        l10n.ramadanStationWitr,
-        l10n.ramadanStationWitrSub,
-        _fmt(pt.isha),
-        () => _openAdhkar('nawm')
-      ),
-    ];
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(l10n.ramadanDayStations,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
-        const SizedBox(height: 10),
-        for (var i = 0; i < stations.length; i++)
-          InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: stations[i].$5,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 7),
-              child: Row(children: [
-                Column(children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                        color: const Color(0xFFB83A18).withValues(alpha: 0.12),
-                        shape: BoxShape.circle),
-                    child: Icon(stations[i].$1,
-                        size: 18, color: const Color(0xFFB83A18)),
-                  ),
-                  if (i < stations.length - 1)
-                    Container(
-                        width: 2,
-                        height: 14,
-                        color: const Color(0xFFD59A2A).withValues(alpha: 0.5)),
-                ]),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(stations[i].$2,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w900)),
-                        Text(stations[i].$3,
-                            style: TextStyle(
-                                fontSize: 11.5, color: thalabMuted(context))),
-                      ]),
-                ),
-                Text(stations[i].$4,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w900, color: Color(0xFFB83A18))),
-                const Icon(Icons.chevron_left_rounded, size: 18),
-              ]),
-            ),
-          ),
-        Text(l10n.ramadanStationsNote,
-            style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
-      ]),
-    );
-  }
-
-  /// ختمة وورد: شبكة الأجزاء الثلاثين وخطة جزء/جزأين يوميًا.
-  Widget _khatmaCard(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-              child: Text(l10n.ramadanKhatmaTitle,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w900, fontSize: 15))),
-          Text(l10n.ramadanKhatmaProgress(_juzDone.length, 30),
-              style: const TextStyle(
-                  fontWeight: FontWeight.w900, color: Color(0xFFB83A18))),
-        ]),
-        const SizedBox(height: 4),
-        Text(l10n.ramadanKhatmaTapHint,
-            style: TextStyle(fontSize: 11.5, color: thalabMuted(context))),
-        const SizedBox(height: 12),
-        GridView.count(
-          crossAxisCount: 6,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 7,
-          crossAxisSpacing: 7,
-          children: [
-            for (var j = 1; j <= 30; j++)
-              Semantics(
-                button: true,
-                selected: _juzDone.contains(j),
-                label: l10n.mushafJuzTitle(j),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () => _toggleJuz(j),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: _juzDone.contains(j)
-                          ? const Color(0xFF78836A)
-                          : const Color(0xFFD59A2A).withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: _juzDone.contains(j)
-                              ? const Color(0xFF78836A)
-                              : const Color(0xFFD59A2A)
-                                  .withValues(alpha: 0.45)),
-                    ),
-                    child: _juzDone.contains(j)
-                        ? const Icon(Icons.check_rounded,
-                            color: Colors.white, size: 18)
-                        : Text('$j',
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w900)),
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(children: [
-          Expanded(
-            child: ChoiceChip(
-              label: Text('${l10n.ramadanPlanOne} • ${l10n.ramadanPlanOneSub}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis),
-              selected: _planPerDay == 1,
-              selectedColor: const Color(0xFFB83A18),
-              labelStyle: TextStyle(
-                  color: _planPerDay == 1 ? Colors.white : null,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.bold),
-              onSelected: (_) => _setPlan(1),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: ChoiceChip(
-              label: Text('${l10n.ramadanPlanTwo} • ${l10n.ramadanPlanTwoSub}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis),
-              selected: _planPerDay == 2,
-              selectedColor: const Color(0xFFB83A18),
-              labelStyle: TextStyle(
-                  color: _planPerDay == 2 ? Colors.white : null,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.bold),
-              onSelected: (_) => _setPlan(2),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 10),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.menu_book_rounded),
-            label: Text(l10n.ramadanOpenMushaf),
-            onPressed: () => Navigator.push(context,
-                MaterialPageRoute<void>(builder: (_) => const QuranScreen())),
-          ),
-        ),
-      ]),
-    );
-  }
-
-  /// العشر الأواخر: ليالٍ وترية مميزة ودعاء ليلة القدر بمصدره.
-  Widget _lastTenCard(
-      AppLocalizations l10n, bool inRamadan, int dayNo, int monthLength) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-            colors: [Color(0xFF241A3D), Color(0xFF2B3A67)],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.nightlight_round, color: Color(0xFFF7C948)),
-          const SizedBox(width: 8),
-          Text(l10n.ramadanLastTenTitle,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 16)),
-        ]),
-        const SizedBox(height: 6),
-        Text(l10n.ramadanLastTenSub,
-            style: const TextStyle(color: Colors.white70, height: 1.55)),
-        const SizedBox(height: 12),
-        Wrap(spacing: 7, runSpacing: 7, children: [
-          for (var night = 21; night <= monthLength; night++)
-            Container(
-              width: 62,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                color: night.isOdd
-                    ? const Color(0xFFF7C948).withValues(alpha: 0.22)
-                    : Colors.white.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                    color: inRamadan && night == dayNo
-                        ? const Color(0xFFF7C948)
-                        : Colors.white24,
-                    width: inRamadan && night == dayNo ? 2 : 1),
-              ),
-              child: Column(children: [
-                Text('$night',
-                    style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w900)),
-                Text(
-                    night == monthLength
-                        ? l10n.ramadanNightFinal
-                        : night.isOdd
-                            ? l10n.ramadanNightOdd
-                            : l10n.ramadanNightEven,
-                    style:
-                        const TextStyle(color: Colors.white70, fontSize: 10.5)),
-              ]),
-            ),
-        ]),
-        const SizedBox(height: 14),
-        Text('«${l10n.ramadanQadrDua}»',
-            style: const TextStyle(
-                color: Colors.white,
-                fontSize: 17,
-                fontWeight: FontWeight.w900,
-                height: 1.7)),
-        Text(l10n.ramadanQadrDuaSource,
-            style: const TextStyle(color: Colors.white60, fontSize: 11.5)),
-        const SizedBox(height: 14),
-        Text(l10n.ramadanNightProgram,
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.w900)),
-        for (final (icon, title, sub, action)
-            in <(IconData, String, String, VoidCallback)>[
-          (
-            Icons.star_rounded,
-            l10n.ramadanProgramQiyam,
-            l10n.ramadanProgramQiyamSub,
-            () => _openAdhkar('nawm')
-          ),
-          (
-            Icons.menu_book_rounded,
-            l10n.ramadanProgramWird,
-            '',
-            () => Navigator.push(context,
-                MaterialPageRoute<void>(builder: (_) => const QuranScreen()))
-          ),
-          (
-            Icons.volunteer_activism_rounded,
-            l10n.ramadanProgramSadaqa,
-            l10n.ramadanProgramSadaqaSub,
-            () => AppRoutes.push(context, AppRoute.notificationsHub)
-          ),
-        ])
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(icon, color: const Color(0xFFF7C948)),
-            title: Text(title, style: const TextStyle(color: Colors.white)),
-            subtitle: sub.isEmpty
-                ? null
-                : Text(sub, style: const TextStyle(color: Colors.white60)),
-            trailing:
-                const Icon(Icons.chevron_left_rounded, color: Colors.white60),
-            onTap: action,
-          ),
-      ]),
-    );
-  }
-
-  Widget _beforeRamadanNote(AppLocalizations l10n) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: _cardDecoration,
-      child: Text(
-        l10n.ramadanBeforeNote,
-        style: TextStyle(
-          fontSize: 12.5,
-          height: 1.6,
-          color: thalabMuted(context),
         ),
       ),
     );
@@ -942,11 +1981,11 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
             const SizedBox(height: 8),
             Text(
               l10n.ramadanSourceDefaultLocation,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 12.5,
                 height: 1.6,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFFB83A18),
+                color: Color(0xFFB83A18),
               ),
             ),
           ],

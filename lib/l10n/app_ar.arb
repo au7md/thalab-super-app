@@ -7570,7 +7570,7 @@
   "hijriEventIsraTitle": "الإسراء والمعراج",
   "hijriEventIsraDescription": "ذكرى إسراء النبي ﷺ ومعراجه في السابع والعشرين من رجب.",
   "hijriEventIsraVirtue": "ليلة فُرضت فيها الصلوات الخمس.",
-  "ramadanSubtitle": "شهر القرآن والقيام",
+  "ramadanSubtitle": "شهر القرآن والقيام، بهدوء",
   "ramadanUntilStart": "باقي على رمضان {days} يومًا",
   "@ramadanUntilStart": {
     "placeholders": {
@@ -8291,5 +8291,156 @@
   "notifAfterPrayerMinsTitle": "وقت أذكار بعد الصلاة",
   "notifRamadanTiming": "سحور • إفطار • تراويح",
   "notifSummaryMuezzinBeforeAfter": "المؤذن • قبل • بعد",
-  "notifTapTimeChange": "اضغط الوقت لتغييره"
+  "notifTapTimeChange": "اضغط الوقت لتغييره",
+  "ramadanGateTitle": "رمضان",
+  "ramadanWelcome": "أهلًا بالشهر الكريم",
+  "ramadanWaitingTitle": "باقي على رمضان",
+  "ramadanWaitingDua": "اللهم بلّغنا رمضان وأعنّا فيه على الصيام والقيام",
+  "ramadanCountDay": "يوم",
+  "ramadanCountHour": "ساعة",
+  "ramadanCountMinute": "دقيقة",
+  "ramadanCountSecond": "ثانية",
+  "ramadanStartDate": "١ رمضان {year}هـ • {date}",
+  "@ramadanStartDate": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ramadanAlertWeek": "تنبيه قبلها بأسبوع",
+  "ramadanAlertWeekSub": "استعد بهدوء",
+  "ramadanAlertSighting": "تنبيه ليلة الرؤية",
+  "ramadanAlertSightingSub": "أول ما يثبت الهلال",
+  "ramadanGateNote": "يُحسب موعد الشهر حسب إعداد رؤية الهلال عندك",
+  "ramadanTabCrescent": "الهلال",
+  "ramadanTabDay": "يوم الصائم",
+  "ramadanTabKhatma": "الختمة",
+  "ramadanTabLastTen": "العشر الأواخر",
+  "ramadanDayOfMonth": "اليوم {day} من رمضان",
+  "@ramadanDayOfMonth": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanHeroSub": "شهر القرآن والقيام، بهدوء",
+  "ramadanEntryDaySub": "محطات يومك من السحور إلى الوتر",
+  "ramadanEntryKhatma": "ختمة رمضان",
+  "ramadanEntryTenSub": "تحرَّ ليلة القدر في الوترية منها",
+  "ramadanAlertsTitle": "تنبيهات رمضان",
+  "ramadanAlertWeekFull": "قبل رمضان بأسبوع",
+  "ramadanAlertSightingFull": "ليلة رؤية الهلال",
+  "ramadanAlertSightingFullSub": "إعلان بداية الشهر",
+  "ramadanAlertSuhoor": "السحور",
+  "ramadanAlertSuhoorSub": "قبل الفجر بنصف ساعة",
+  "ramadanAlertIftar": "الإفطار",
+  "ramadanAlertIftarSub": "عند أذان المغرب",
+  "ramadanAlertTaraweeh": "التراويح",
+  "ramadanAlertTaraweehSub": "بعد العشاء",
+  "ramadanTimesNote": "تُحسب الأوقات فعليًا حسب موقعك وطريقة الحساب وإعداد رؤية الهلال.",
+  "ramadanDayHeroSub": "اليوم {day} رمضان • المغرب {time}",
+  "@ramadanDayHeroSub": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ramadanNowBadge": "الآن",
+  "ramadanDayNote": "اضغط أي محطة لفتح مكانها: أذكار، مصحف، أو سبحة. بلا سجل صيام ولا إحصاءات.",
+  "ramadanKhatmaRemaining": "باقي {count} جزءًا",
+  "@ramadanKhatmaRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanKhatmaPercent": "{percent}٪ من الختمة",
+  "@ramadanKhatmaPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanJuzGridTitle": "أجزاؤك الثلاثون",
+  "ramadanPlanTitle": "خطة الورد",
+  "ramadanPlanLine": "{plan} — تختم في {days} يومًا",
+  "@ramadanPlanLine": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanWirdReminder": "تذكير الورد بعد الفجر",
+  "ramadanWirdReminderSub": "{time} كل يوم",
+  "@ramadanWirdReminderSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ramadanCompleteWird": "أكمل ورد اليوم",
+  "ramadanLastTenHeroSub": "تبدأ ليلة ٢١ رمضان",
+  "ramadanLastTenStartsIn": "تبدأ ليلة ٢١ رمضان • بعد {days} أيام",
+  "@ramadanLastTenStartsIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanLastTenNow": "أنت في العشر الأواخر • الليلة {night} رمضان",
+  "@ramadanLastTenNow": {
+    "placeholders": {
+      "night": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanNightsTitle": "ليالي العشر",
+  "ramadanNightLabel": "ليلة {night}",
+  "@ramadanNightLabel": {
+    "placeholders": {
+      "night": {
+        "type": "int"
+      }
+    }
+  },
+  "ramadanNightFirst": "ليلة ٢١ — أولى ليالي العشر",
+  "ramadanNightOddDesc": "ليلة وترية — تُتحرى فيها ليلة القدر، بلا جزم بليلة بعينها.",
+  "ramadanNightEvenDesc": "ليلة زوجية من العشر الأواخر — اجتهد فيها بالقيام والدعاء.",
+  "ramadanQadrDuaTitle": "دعاء ليلة القدر",
+  "ramadanCopyDua": "نسخ الدعاء",
+  "ramadanDuaCopied": "اتنسخ الدعاء",
+  "ramadanProgramDua": "دعاء واستغفار",
+  "ramadanSadaqaReminder": "تذكير صدقة كل ليلة",
+  "ramadanSadaqaReminderSub": "{time} في العشر الأواخر",
+  "@ramadanSadaqaReminderSub": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "notifRamadanWeekTitle": "باقي أسبوع على رمضان 🌙",
+  "notifRamadanWeekBody": "استعد بهدوء لشهر القرآن والقيام.",
+  "notifRamadanSightingTitle": "ليلة رؤية هلال رمضان 🌙",
+  "notifRamadanSightingBody": "تابع إعلان بداية الشهر، وكل عام وأنت بخير.",
+  "notifRamadanSadaqaTitle": "صدقة الليلة 🌙",
+  "notifRamadanSadaqaBody": "صدقة ولو قليلة في العشر الأواخر."
 }
