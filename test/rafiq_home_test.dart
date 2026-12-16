@@ -1,5 +1,5 @@
 // تبويب رفيق الرئيسي: عدّاد الصلاة + ستة أبواب فقط (مصحف، أذكار،
-// ويدجتا أذكار/سبحة وبطاقات: مصحف، أذكار، قبلة، تقويم، رمضان، رفيقي.
+// بنتو v15: مصحف طويل وجنبه أذكار/سبحة، قبلة/تقويم، رمضان، رفيقي، ملخص.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -62,7 +62,7 @@ void main() {
       'رمضان',
       'رفيقي',
     ]) {
-      expect(find.text(title), findsOneWidget, reason: title);
+      expect(find.text(title), findsWidgets, reason: title);
     }
     // لا أبواب/بطاقات محذوفة على الرئيسية.
     for (final gone in [
@@ -86,7 +86,7 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('v11 ب على مقاس موبايل حقيقي بلا تجاوز', (t) async {
+  testWidgets('v15 على مقاس موبايل حقيقي بلا تجاوز وقابل للتمرير', (t) async {
     t.view.physicalSize = const Size(360, 800);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -107,12 +107,21 @@ void main() {
     }
     expect(t.takeException(), isNull);
     expect(find.text('أركانك'), findsOneWidget);
-    // الثعلب الشفاف يمين والإشعارات مكانه القديم يسارًا.
+    expect(find.text('السلام عليكم ورحمة الله وبركاته'), findsOneWidget);
+    expect(find.text('مرّر لتحت ↓'), findsOneWidget);
+    // الثعلب يمين بخلفية بيضاء متناسقة، والإشعارات يسارًا.
     final fox = t.getCenter(find.byType(FoxMascot));
     final bell = t.getCenter(find.byIcon(Icons.notifications_none_rounded));
     expect(fox.dx, greaterThan(bell.dx));
-    // رفيقي ظاهر بالكامل فوق شريط التنقل على 360×800.
-    expect(t.getBottomLeft(find.text('رفيقي')).dy, lessThan(700));
+    expect(find.byKey(const ValueKey('fox-white-background')), findsOneWidget);
+    // المحتوى أطول من الشاشة عمدًا: رفيقي والملخص تحت،
+    // ويظهران بالتمرير بلا قصّ من الجنب.
+    expect(t.getTopLeft(find.text('وردك اليوم')).dy, greaterThan(800));
+    await t.drag(find.byType(ListView), const Offset(0, -900));
+    await t.pump(const Duration(milliseconds: 600));
+    expect(t.takeException(), isNull);
+    expect(find.text('رفيقي'), findsOneWidget);
+    expect(find.text('وردك اليوم'), findsOneWidget);
     await unmountScreen(t);
   });
 
@@ -121,7 +130,7 @@ void main() {
     expect(t.takeException(), isNull);
     expect(find.text('Your corners'), findsOneWidget);
     expect(find.text('Live shortcuts'), findsNothing);
-    expect(find.text('Mushaf'), findsOneWidget);
+    expect(find.text('Mushaf'), findsWidgets);
     expect(find.text('Ramadan'), findsOneWidget);
     expect(find.text('My verses'), findsNothing);
     await unmountScreen(t);

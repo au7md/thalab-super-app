@@ -12230,4 +12230,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhkarSceneFavorites => 'Your saved adhkar, close to your heart';
+  @override
+  String get rafiqHomeScrollDown => 'Scroll down ↓';
+
+  @override
+  String get rafiqHomeAfter => 'in';
+
+  @override
+  String get rafiqHomeContinueReading => 'Continue reading';
+
+  @override
+  String rafiqHomeFromPage(String page) {
+    return 'From page $page';
+  }
+
+  @override
+  String rafiqHomeRoundOf(String target) {
+    return 'Round of $target';
+  }
+
+  @override
+  String get rafiqHomeHijriShort => 'AH';
+
+  @override
+  String rafiqHomeRamadanRemainingLong(int days) {
+    return '$days days left until the blessed month';
+  }
+
+  @override
+  String get rafiqHomeTodayWird => 'Your wird today';
+
+  @override
+  String get rafiqHomeTodayWirdSub => 'A calm summary of your day';
+
+  @override
+  String get rafiqHomeTasbihCountLabel => 'Tasbih count';
+
+  @override
+  String get rafiqHomeEndTitle => 'May Allah accept it from you, Ahmed';
+
+  @override
+  String get rafiqHomeEndSub =>
+
 }

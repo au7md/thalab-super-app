@@ -6127,5 +6127,20 @@
   "adhkarSceneIstiqaz": "Your day begins with remembrance",
   "adhkarSceneRuqyah": "Protect yourself with the words of Allah",
   "adhkarSceneAsma": "Know Him by His beautiful names",
-  "adhkarSceneFavorites": "Your saved adhkar, close to your heart"
+  "adhkarSceneFavorites": "Your saved adhkar, close to your heart",
+  "rafiqHomeScrollDown": "Scroll down ↓",
+  "rafiqHomeAfter": "in",
+  "rafiqHomeContinueReading": "Continue reading",
+  "rafiqHomeFromPage": "From page {page}",
+  "@rafiqHomeFromPage": {"placeholders": {"page": {"type": "String"}}},
+  "rafiqHomeRoundOf": "Round of {target}",
+  "@rafiqHomeRoundOf": {"placeholders": {"target": {"type": "String"}}},
+  "rafiqHomeHijriShort": "AH",
+  "rafiqHomeRamadanRemainingLong": "{days} days left until the blessed month",
+  "@rafiqHomeRamadanRemainingLong": {"placeholders": {"days": {"type": "int"}}},
+  "rafiqHomeTodayWird": "Your wird today",
+  "rafiqHomeTodayWirdSub": "A calm summary of your day",
+  "rafiqHomeTasbihCountLabel": "Tasbih count",
+  "rafiqHomeEndTitle": "May Allah accept it from you, Ahmed",
+  "rafiqHomeEndSub": "That's the end — scroll back up whenever you like ↑"
 }

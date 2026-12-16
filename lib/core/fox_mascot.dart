@@ -33,12 +33,14 @@ class FoxMascot extends StatefulWidget {
   final double size;
   final FoxMood mood;
   final bool showBadge;
+  final bool whiteBackground;
 
   const FoxMascot({
     super.key,
     this.size = 120,
     this.mood = FoxMood.idle,
     this.showBadge = true,
+    this.whiteBackground = false,
   });
 
   @override
@@ -124,8 +126,43 @@ class _FoxMascotState extends State<FoxMascot>
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      // الثعلب شفاف داخل التطبيق: بلا دائرة وبلا
-                      // خلفية سوداء، الصورة نفسها فقط بتنفسها.
+                      // رئيسية رفيق: الثعلب على خلفية بيضاء متناسقة
+                      // مع خلفية الشاشة في الوضع الفاتح، لا شفافًا
+                      // ولا بخلفية سوداء. غيرها يبقى كما كان.
+                      if (widget.whiteBackground)
+                        Positioned.fill(
+                          child: Container(
+                            key: const ValueKey('fox-white-background'),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? const [
+                                        Color(0xFF2B211B),
+                                        Color(0xFF33261C),
+                                      ]
+                                    : const [
+                                        Color(0xFFFFFFFF),
+                                        Color(0xFFFFF8EC),
+                                      ],
+                              ),
+                              borderRadius: BorderRadius.circular(s * 0.32),
+                              boxShadow: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? const []
+                                  : [
+                                      BoxShadow(
+                                        color: const Color(0xFF50320A)
+                                            .withValues(alpha: 0.10),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 5),
+                                      ),
+                                    ],
+                            ),
+                          ),
+                        ),
                       Opacity(
                         opacity: sleepy ? 0.86 : 1.0,
                         child: Image.asset(

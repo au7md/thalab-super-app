@@ -20799,6 +20799,78 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أذكارك المحفوظة قريبة من قلبك'**
   String get adhkarSceneFavorites;
+
+  /// No description provided for @rafiqHomeScrollDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرّر لتحت ↓'**
+  String get rafiqHomeScrollDown;
+
+  /// No description provided for @rafiqHomeAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد'**
+  String get rafiqHomeAfter;
+
+  /// No description provided for @rafiqHomeContinueReading.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل القراءة'**
+  String get rafiqHomeContinueReading;
+
+  /// No description provided for @rafiqHomeFromPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'من صفحة {page}'**
+  String rafiqHomeFromPage(String page);
+
+  /// No description provided for @rafiqHomeRoundOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'جولة {target}'**
+  String rafiqHomeRoundOf(String target);
+
+  /// No description provided for @rafiqHomeHijriShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'هـ'**
+  String get rafiqHomeHijriShort;
+
+  /// No description provided for @rafiqHomeRamadanRemainingLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {days} يومًا على الشهر الكريم'**
+  String rafiqHomeRamadanRemainingLong(int days);
+
+  /// No description provided for @rafiqHomeTodayWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك اليوم'**
+  String get rafiqHomeTodayWird;
+
+  /// No description provided for @rafiqHomeTodayWirdSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص هادي ليومك'**
+  String get rafiqHomeTodayWirdSub;
+
+  /// No description provided for @rafiqHomeTasbihCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسبيحات'**
+  String get rafiqHomeTasbihCountLabel;
+
+  /// No description provided for @rafiqHomeEndTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبل الله منك يا أحمد'**
+  String get rafiqHomeEndTitle;
+
+  /// No description provided for @rafiqHomeEndSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده آخر الصفحة — ارجع لفوق وقت ما تحب ↑'**
+  String get rafiqHomeEndSub;
 }
 
 class _AppLocalizationsDelegate
