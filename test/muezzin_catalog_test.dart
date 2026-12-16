@@ -8,12 +8,12 @@ import 'package:thalab_app/core/rafiq_notifications_service.dart';
 
 void main() {
   group('كتالوج المؤذنين', () {
-    test('25 لأي صلاة + 5 فجر فقط، معرّفات فريدة، بلا بث مفعّل', () {
-      expect(MuezzinCatalog.general.length, 25);
-      expect(MuezzinCatalog.fajrOnlyEntries.length, 5);
-      expect(MuezzinCatalog.all.length, 30);
+    test('مؤذنون لأي صلاة + فجر فقط، و18 مدمجًا، بلا بث مفعّل', () {
+      expect(MuezzinCatalog.bundled.length, 18);
+      expect(MuezzinCatalog.bundled.where((e) => !e.fajrOnly).length, 13);
+      expect(MuezzinCatalog.bundled.where((e) => e.fajrOnly).length, 5);
       final ids = MuezzinCatalog.all.map((e) => e.id).toSet();
-      expect(ids.length, 30);
+      expect(ids.length, MuezzinCatalog.all.length);
       for (final e in MuezzinCatalog.all) {
         expect(e.nameAr, isNotEmpty);
         expect(e.nameEn, isNotEmpty);
@@ -25,11 +25,12 @@ void main() {
     });
 
     test('تسجيلات الفجر في تخصيص الفجر فقط', () {
-      expect(MuezzinCatalog.forPrayer('fajr').length, 30);
+      expect(MuezzinCatalog.bundledForPrayer('fajr').length, 18);
       for (final k in ['dhuhr', 'asr', 'maghrib', 'isha']) {
-        final list = MuezzinCatalog.forPrayer(k);
-        expect(list.length, 25);
+        final list = MuezzinCatalog.bundledForPrayer(k);
+        expect(list.length, 13);
         expect(list.any((e) => e.fajrOnly), isFalse);
+        expect(MuezzinCatalog.forPrayer(k).any((e) => e.fajrOnly), isFalse);
       }
       final fajr = MuezzinCatalog.fajrOnlyEntries.first;
       expect(MuezzinCatalog.allowedFor(fajr.id, 'fajr'), isTrue);
@@ -52,11 +53,15 @@ void main() {
       if (await tmp.exists()) await tmp.delete(recursive: true);
     });
 
-    test('كتالوج بلا ملف مربوط: غير متاح ويرجع لتنبيه النظام', () async {
+    test('مدمج متاح أوفلاين، وغير مدمج بلا ربط يرجع لتنبيه النظام', () async {
       const id = 'catalog_afasy';
-      expect(await AdhanSounds.isAvailable(id), isFalse);
-      expect(await AdhanSounds.resolvedId(id), AdhanSounds.defaultId);
-      expect(await AdhanSounds.available(), {AdhanSounds.defaultId});
+      expect(await AdhanSounds.isAvailable(id), isTrue);
+      expect(await AdhanSounds.resolvedId(id), id);
+      expect(await AdhanSounds.isAvailable('catalog_husary'), isFalse);
+      expect(await AdhanSounds.resolvedId('catalog_husary'),
+          AdhanSounds.defaultId);
+      expect(await AdhanSounds.available(),
+          {AdhanSounds.defaultId, ...AdhanSounds.bundledIds});
       expect(AdhanSounds.nameOf(id), contains('العفاسي'));
       // اختيار الكتالوج لا تمسحه هجرة التسجيلات المزالة.
       final prefs = await SharedPreferences.getInstance();
@@ -75,18 +80,18 @@ void main() {
         originalName: 'afasy.mp3',
         mime: 'audio/mpeg',
         fallbackName: 'صوت',
-        catalogId: 'catalog_afasy',
+        catalogId: 'catalog_husary',
       );
-      expect(sound.catalogId, 'catalog_afasy');
-      expect(await AdhanSounds.isAvailable('catalog_afasy'), isTrue);
-      expect(await AdhanSounds.resolvedId('catalog_afasy'), sound.id);
+      expect(sound.catalogId, 'catalog_husary');
+      expect(await AdhanSounds.isAvailable('catalog_husary'), isTrue);
+      expect(await AdhanSounds.resolvedId('catalog_husary'), sound.id);
       expect(await AdhanSounds.available(),
-          containsAll([AdhanSounds.defaultId, sound.id, 'catalog_afasy']));
-      expect(nativeMuezzinArg('catalog_afasy', sound.id), sound.id);
+          containsAll([AdhanSounds.defaultId, sound.id, 'catalog_husary']));
+      expect(nativeMuezzinArg('catalog_husary', sound.id), sound.id);
       // حذف الملف المربوط يعيد الكتالوج لتنبيه النظام بلا اختيار معلّق.
       await UserAdhanSounds.delete(sound.id);
       expect(
-          await AdhanSounds.resolvedId('catalog_afasy'), AdhanSounds.defaultId);
+          await AdhanSounds.resolvedId('catalog_husary'), AdhanSounds.defaultId);
     });
   });
 

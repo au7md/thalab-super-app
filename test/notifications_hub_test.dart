@@ -188,7 +188,14 @@ void main() {
       final semantics = tester.ensureSemantics();
       await pumpHub(tester, const Locale('ar', 'EG'));
 
-      expect(find.text('حالة الأذان والأذونات'), findsOneWidget);
+      // الحالة في تبويب الهدوء بالمحاكاة v3.
+      expect(find.text('الصلوات'), findsOneWidget);
+      expect(find.text('الأذكار'), findsOneWidget);
+      expect(find.text('قوة التنبيه'), findsNothing);
+      await tester.tap(find.text('الهدوء'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.scrollUntilVisible(find.text('حالة الأذان والأذونات'), 300);
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('إذن الإشعارات'), findsOneWidget);
       expect(find.textContaining('مقفول — الأذان والتذكيرات مش هيوصلوا'),
           findsOneWidget);
@@ -238,7 +245,9 @@ void main() {
           () => Future<void>.delayed(const Duration(milliseconds: 150)));
       await tester.pump(const Duration(milliseconds: 300));
 
-      await tester.scrollUntilVisible(find.text('أصواتي المستوردة'), 300);
+      await tester.tap(find.text('الهدوء'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.scrollUntilVisible(find.text('صوتي الخاص'), 300);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('استيراد صوت أذان من جهازي'), findsOneWidget);
       expect(find.textContaining('لا تدخل النسخة الاحتياطية'), findsOneWidget);
@@ -255,7 +264,9 @@ void main() {
       // وفي بطاقة الصلاة يظهر اختيار الظهر باسم الصوت لا معرّفه.
       // بطاقات الصلوات أعلى قسم الأصوات في التصميم المعتمد،
       // فالتمرير راجع لأعلى (delta سالبة) حتى بطاقة الظهر نفسها.
-      await tester.scrollUntilVisible(find.text('الظهر'), -300);
+      await tester.tap(find.text('الصلوات'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.scrollUntilVisible(find.textContaining('الظهر'), 200);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.textContaining('أذان مسجدنا'), findsWidgets);
 
@@ -286,12 +297,12 @@ void main() {
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 200));
       }
-      await tester.scrollUntilVisible(find.text('الظهر'), 200);
+      await tester.scrollUntilVisible(find.textContaining('الظهر'), 200);
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
       // اسم الصلاة وسطر ملخصه في بطاقة لا تتجاوز 84 بكسل ارتفاعًا.
       final card = find.ancestor(
-        of: find.text('الظهر'),
+        of: find.textContaining('الظهر'),
         matching: find.byType(Container),
       );
       expect(tester.getSize(card.first).height, lessThanOrEqualTo(84));
@@ -301,7 +312,11 @@ void main() {
     testWidgets('الشاشة بالإنجليزية من ARB', (tester) async {
       await pumpHub(tester, const Locale('en'));
       expect(find.text('Notifications center'), findsWidgets);
-      expect(find.text('Adhan status and permissions'), findsOneWidget);
+      await tester.tap(find.text('Quiet'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.scrollUntilVisible(
+          find.text('Adhan status and permissions'), 300);
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('Notification permission'), findsOneWidget);
       await unmount(tester);
     });
