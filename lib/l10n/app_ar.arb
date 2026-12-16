@@ -7416,6 +7416,17 @@
       }
     }
   },
+  "tasbihShortcutSemantics": "{label}، {sub}",
+  "@tasbihShortcutSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "sub": {
+        "type": "String"
+      }
+    }
+  },
   "tasbihGoalSheetDesc": "اختر عدد كل جولة، وتتكرر الجولات بهدوء.",
   "tasbihSaveGoal": "حفظ الهدف",
   "tasbihAddDesc": "اكتب ذكرك وهدفًا مقترحًا له.",

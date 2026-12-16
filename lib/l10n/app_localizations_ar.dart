@@ -11397,6 +11397,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String tasbihFeelNote(String mode) => 'وضع العدّ: $mode — اضغط الزر فوق للتبديل';
 
   @override
+  String tasbihShortcutSemantics(String label, String sub) => '$label، $sub';
+
+  @override
   String get tasbihGoalSheetDesc => 'اختر عدد كل جولة، وتتكرر الجولات بهدوء.';
 
   @override

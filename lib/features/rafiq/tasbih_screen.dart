@@ -562,7 +562,7 @@ class _TasbihScreenState extends State<TasbihScreen>
     return Expanded(
       child: Semantics(
         button: true,
-        label: '$label، $sub',
+        label: AppLocalizations.of(context).tasbihShortcutSemantics(label, sub),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(16),

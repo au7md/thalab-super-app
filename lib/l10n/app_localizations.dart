@@ -19648,6 +19648,12 @@ abstract class AppLocalizations {
   /// **'وضع العدّ: {mode} — اضغط الزر فوق للتبديل'**
   String tasbihFeelNote(String mode);
 
+  /// No description provided for @tasbihShortcutSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{label}، {sub}'**
+  String tasbihShortcutSemantics(String label, String sub);
+
   /// No description provided for @tasbihGoalSheetDesc.
   ///
   /// In ar, this message translates to:

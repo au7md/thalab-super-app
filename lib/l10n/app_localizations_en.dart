@@ -11498,7 +11498,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasbihMeaning2 => 'Allah is greater than everything';
 
   @override
-  String get tasbihMeaning3 => 'Seeking Allah's forgiveness and mercy';
+  String get tasbihMeaning3 => 'Seeking Allah\'s forgiveness and mercy';
 
   @override
   String get tasbihMeaning4 => 'The word of tawhid';
@@ -11540,7 +11540,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String tasbihFeelNote(String mode) => 'Counting mode: $mode — tap the button above to switch';
 
   @override
-  String get tasbihGoalSheetDesc => 'Choose each round's count; rounds repeat calmly.';
+  String tasbihShortcutSemantics(String label, String sub) => '$label, $sub';
+
+  @override
+  String get tasbihGoalSheetDesc => 'Choose each round\'s count; rounds repeat calmly.';
 
   @override
   String get tasbihSaveGoal => 'Save goal';

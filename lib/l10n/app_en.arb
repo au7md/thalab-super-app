@@ -5959,6 +5959,17 @@
       }
     }
   },
+  "tasbihShortcutSemantics": "{label}, {sub}",
+  "@tasbihShortcutSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "sub": {
+        "type": "String"
+      }
+    }
+  },
   "tasbihGoalSheetDesc": "Choose each round's count; rounds repeat calmly.",
   "tasbihSaveGoal": "Save goal",
   "tasbihAddDesc": "Write your dhikr and a suggested goal for it.",
