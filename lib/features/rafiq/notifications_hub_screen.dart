@@ -1795,7 +1795,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       onPressed: () async {
                         await RafiqNotificationsService.instance
                             .sendTestScheduledAdhan(delaySeconds: 5);
-                        if (!context.mounted) return;
+                        if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(l10n.notifTestAdhanHint)),
                         );
@@ -1820,7 +1820,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                         await RafiqNotificationsService.instance
                             .resyncFromSavedLocation();
                         await _refreshDiagnostics();
-                        if (!context.mounted) return;
+                        if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(l10n.notifResyncDone)),
                         );
