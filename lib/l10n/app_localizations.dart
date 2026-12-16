@@ -3992,7 +3992,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifSoundsIntro.
   ///
   /// In ar, this message translates to:
-  /// **'مفيش تسجيلات أذان مدمجة في التطبيق: الافتراضي هو تنبيه النظام القياسي، وتقدر تستورد صوتك الخاص من جهازك تحت وتختاره لأي صلاة.'**
+  /// **'صوتان مدمجان مرخّصان يعملان أوفلاين فورًا، وتقدر تستورد صوتك الخاص وتربطه بمؤذن من الكتالوج.'**
   String get notifSoundsIntro;
 
   /// No description provided for @notifSoundDeleteTooltip.
@@ -15756,7 +15756,7 @@ abstract class AppLocalizations {
   /// No description provided for @licensesAdhanBody.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد تسجيلات أذان مدمجة في التطبيق ولا تُنزَّل أي تسجيلات من أي خادم: الافتراضي هو تنبيه النظام القياسي. الصوت الذي تستورده بنفسك من جهازك مسؤوليتك وحدك، ولا يدخل النسخة الاحتياطية. التفاصيل في ملف NOTICE.md بالمستودع.'**
+  /// **'تسجيلان مدمجان مرخّصان يعملان أوفلاين: «أذان جميل» Adam-synagda و«عاقب عزيز» Atcovi، كلاهما CC0 من ويكيميديا كومنز، وبجانبهما تنبيه النظام القياسي. لا تسجيلات مؤذنين مشهورين مدمجة. الصوت الذي تستورده بنفسك مسؤوليتك وحدك ولا يدخل النسخة الاحتياطية. التفاصيل في NOTICE.md.'**
   String get licensesAdhanBody;
 
   /// No description provided for @licensesAmbienceTitle.
@@ -19291,7 +19291,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifSoundsDesignNote.
   ///
   /// In ar, this message translates to:
-  /// **'أسماء الأصوات من اختيارك؛ لا تسجيلات أذان مدمجة حاليًا.'**
+  /// **'الأصوات المدمجة مرخّصة وتعمل أوفلاين؛ المشهورون بالاستيراد فقط.'**
   String get notifSoundsDesignNote;
 
   /// No description provided for @notifAdhkarSection.
@@ -19390,35 +19390,10 @@ abstract class AppLocalizations {
   /// **'الأذان مستثنى دائمًا'**
   String get notifQuietSub;
 
-  /// No description provided for @notifStrength.
-  ///
-  /// In ar, this message translates to:
-  /// **'قوة التنبيه'**
-  String get notifStrength;
 
-  /// No description provided for @notifStrengthCalm.
-  ///
-  /// In ar, this message translates to:
-  /// **'هادئ'**
-  String get notifStrengthCalm;
 
-  /// No description provided for @notifStrengthNormal.
-  ///
-  /// In ar, this message translates to:
-  /// **'عادي'**
-  String get notifStrengthNormal;
 
-  /// No description provided for @notifStrengthStrong.
-  ///
-  /// In ar, this message translates to:
-  /// **'أقوى'**
-  String get notifStrengthStrong;
 
-  /// No description provided for @notifVibrate.
-  ///
-  /// In ar, this message translates to:
-  /// **'اهتزاز مع التنبيه'**
-  String get notifVibrate;
 
   /// No description provided for @notifFajrSpecial.
   ///
@@ -20437,7 +20412,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifCatalogIntro.
   ///
   /// In ar, this message translates to:
-  /// **'أفضل ٢٥ مؤذنًا لأي صلاة و٥ أذان فجر في تخصيص الفجر، بلا تسجيلات مدمجة: لا نملك إذن نشر تسجيلاتهم. اختر المؤذن ثم اربطه بملف صوتي تستورده من جهازك، وسيُشغَّل هو. بلا ملف مربوط يعمل تنبيه النظام الافتراضي.'**
+  /// **'أفضل ٢٥ مؤذنًا لأي صلاة و٥ أذان فجر للفجر فقط، بلا تسجيلات مدمجة لهم لعدم إذن النشر: اربط المؤذن بملف تستورده فيُشغَّل هو أوفلاين.'**
   String get notifCatalogIntro;
 
   /// No description provided for @notifCatalogGeneral.
@@ -20499,6 +20474,32 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اخترت {name}. اربطه بملف مستورد ليُشغَّل صوته فعلًا.'**
   String notifCatalogChosen(String name);
+
+
+
+  /// No description provided for @notifBundledNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل مرخّص يعمل أوفلاين داخل التطبيق'**
+  String get notifBundledNote;
+
+  /// No description provided for @notifBundledTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصوات مدمجة تعمل أوفلاين'**
+  String get notifBundledTitle;
+
+  /// No description provided for @notifSoundsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدمجة ومستوردة وكتالوج المؤذنين'**
+  String get notifSoundsSub;
+
+  /// No description provided for @notifStatusSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذونات واختبار وإعادة جدولة'**
+  String get notifStatusSub;
 
   /// No description provided for @adhkarChooseSection.
   ///
@@ -21504,4 +21505,136 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       'an issue with the localizations generation tool. Please file an issue '
       'on GitHub with a reproducible sample app and the gen-l10n configuration '
       'that was used.');
+  /// No description provided for @notifTabPrayers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلوات'**
+  String get notifTabPrayers;
+
+  /// No description provided for @notifTabAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار'**
+  String get notifTabAdhkar;
+
+  /// No description provided for @notifTabQuiet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدوء'**
+  String get notifTabQuiet;
+
+  /// No description provided for @notifHeroNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذان القادم'**
+  String get notifHeroNext;
+
+  /// No description provided for @notifPermOkOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذونات سليمة • يعمل دون إنترنت'**
+  String get notifPermOkOffline;
+
+  /// No description provided for @notifPermCheckOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع حالة الأذونات • يعمل دون إنترنت'**
+  String get notifPermCheckOffline;
+
+  /// No description provided for @notifApplyMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق إعداد المغرب على كل الصلوات (عدا الفجر)'**
+  String get notifApplyMaghrib;
+
+  /// No description provided for @notifChooseMuezzin.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر المؤذن'**
+  String get notifChooseMuezzin;
+
+  /// No description provided for @notifChooseMuezzinSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالاسم الحقيقي • مدمج يعمل أوفلاين'**
+  String get notifChooseMuezzinSub;
+
+  /// No description provided for @notifBundledSheikhs.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤذنون مدمجون'**
+  String get notifBundledSheikhs;
+
+  /// No description provided for @notifFajrSheikhs.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤذنو الفجر فقط'**
+  String get notifFajrSheikhs;
+
+  /// No description provided for @notifOwnSound.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوتي الخاص'**
+  String get notifOwnSound;
+
+  /// No description provided for @notifOwnSoundSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف تستورده من هاتفك'**
+  String get notifOwnSoundSub;
+
+  /// No description provided for @notifSearchMuezzin.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم المؤذن…'**
+  String get notifSearchMuezzin;
+
+  /// No description provided for @notifPrayersHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «تعديل» لاختيار المؤذن والتنبيه قبل الأذان وبعده'**
+  String get notifPrayersHint;
+
+  /// No description provided for @notifAdhkarHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ذكر له وقته الخاص جنب مفتاح التفعيل — اضغط الوقت واختر الساعة اللي تناسبك.'**
+  String get notifAdhkarHint;
+
+  /// No description provided for @notifQuietSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدوء والحالة'**
+  String get notifQuietSection;
+
+  /// No description provided for @notifOtherSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات أخرى'**
+  String get notifOtherSection;
+
+  /// No description provided for @notifAfterPrayerMinsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وقت أذكار بعد الصلاة'**
+  String get notifAfterPrayerMinsTitle;
+
+  /// No description provided for @notifRamadanTiming.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحور • إفطار • تراويح'**
+  String get notifRamadanTiming;
+
+  /// No description provided for @notifSummaryMuezzinBeforeAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤذن • قبل • بعد'**
+  String get notifSummaryMuezzinBeforeAfter;
+
+  /// No description provided for @notifTapTimeChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط الوقت لتغييره'**
+  String get notifTapTimeChange;
+
 }
