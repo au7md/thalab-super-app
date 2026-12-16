@@ -57,8 +57,6 @@ void seedPreferences() {
     'mushaf_offline_downloaded': true,
     'mushaf_asked_offline_download': true,
     'mushaf_legacy_png_cleared': true,
-    'quran_is_image_mode': false,
-    'quran_font_size': 23.0,
   });
 }
 
@@ -107,7 +105,8 @@ Future<void> renderScreen(
 /// لما خطوط النظام تتغير)، عشان الاختبار مايفشلش بـ"animation is still running".
 Future<void> unmountScreen(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());
-  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+  await tester
+      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
   for (var i = 0; i < 5; i++) {
     await tester.pump(const Duration(milliseconds: 400));
   }

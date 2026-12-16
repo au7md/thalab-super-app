@@ -38,15 +38,11 @@ void main() {
     test('القارئ والإعدادات والتنزيل', () {
       expect(ar.mushafOfflineTitle, 'تنزيل المصحف المصور أوفلاين');
       expect(ar.mushafOfflineLater, 'لاحقاً (قراءة بالإنترنت)');
-      expect(ar.mushafDisplaySettings, 'إعدادات عرض المصحف');
-      expect(
-        ar.mushafModeImageDesc,
-        'المصور: صفحات المصحف كما هي في المصحف المطبوع.',
-      );
-      expect(ar.mushafUthmaniFontSize(23), 'حجم الخط العثماني: 23');
+      expect(ar.mushafSettingsTitle, 'إعدادات المصحف');
+      expect(ar.mushafScannedOnlyTitle, 'المصحف المصوّر فقط');
+      expect(ar.mushafPageVersesStrip, 'آيات الصفحة');
       expect(ar.mushafJuzPage(1, 5), 'الجزء 1  •  صفحة \u20665 / 604\u2069');
       expect(ar.mushafPageOf(5), 'صفحة \u20665 / 604\u2069');
-      expect(ar.mushafPageVersesTitle(5), 'آيات صفحة 5 — اختر آية');
       expect(ar.mushafSurahVerseCount(7), 'آياتها 7');
       expect(ar.mushafVerseChip('٥'), 'آية ٥');
     });
@@ -70,12 +66,10 @@ void main() {
       final samples = <String>[
         en.mushafOfflineTitle,
         en.mushafOfflineBody,
-        en.mushafDisplaySettings,
-        en.mushafModeImageDesc,
-        en.mushafModeUthmaniDesc,
         en.mushafJuzPage(1, 5),
         en.mushafPageImageError,
-        en.mushafSearchIdleTitle,
+        en.mushafSearchScannedNote,
+        en.mushafScannedOnlyBody,
         en.mushafSearchNoResults('x'),
         en.mushafDownloadPartial(3),
         en.mushafContinueMeta(5, 1),
