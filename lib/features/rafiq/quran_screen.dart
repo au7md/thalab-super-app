@@ -447,7 +447,7 @@ class _QuranScreenState extends State<QuranScreen>
             ),
           ),
           SizedBox(
-            height: 64,
+            height: _recentCardHeight(context),
             child: PageView.builder(
               controller: _recentController,
               itemCount: _recent.length,
@@ -473,6 +473,11 @@ class _QuranScreenState extends State<QuranScreen>
       ),
     );
   }
+
+  /// ارتفاع ويدجت المتابعة: ٦٤ عند الخط العادي كما في المحاكاة،
+  /// ويكبر مع مقياس خط النظام حتى لا يفيض النص عند 1.3×/1.5×.
+  double _recentCardHeight(BuildContext context) =>
+      64 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
 
   Widget _buildRecentCard(_RecentActivity activity) {
     final l10n = AppLocalizations.of(context);
@@ -509,7 +514,7 @@ class _QuranScreenState extends State<QuranScreen>
           planId: activity.planId,
         ),
         child: Container(
-          height: 64,
+          height: _recentCardHeight(context),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
