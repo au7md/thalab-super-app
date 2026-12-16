@@ -700,7 +700,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         : _prayers.every((p) => _muezzin[p.key] == e.id);
     final previewing = _previewing == e.id;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -725,6 +725,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
               children: [
                 Text(
                   e.nameFor(arabic),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -736,6 +738,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                           '${l10n.notifCatalogLinked(linked.name)}'
                       : '${e.countryFor(arabic)} • '
                           '${l10n.notifCatalogNoFile}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 11, color: thalabMuted(context)),
                 ),
                 Wrap(
@@ -919,7 +923,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   Widget _sectionTitle(String emoji, String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 18, 4, 10),
+      padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
       child: Row(
         children: [
           Semantics(
@@ -927,7 +931,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
             child: Text(
               title,
               style: const TextStyle(
-                fontSize: 15.5,
+                fontSize: 14.5,
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -960,11 +964,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   Widget _card({required Widget child, EdgeInsetsGeometry? padding}) {
     final theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: padding ?? const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: padding ?? const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: theme.cardColor,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: theme.dividerColor),
       ),
       child: child,
@@ -997,7 +1001,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     final isDark = theme.brightness == Brightness.dark;
     return FadeSlideIn(
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
@@ -1007,7 +1011,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: const Color(0xFFB83A18).withValues(alpha: 0.3),
           ),
@@ -1018,11 +1022,11 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
             Row(
               children: [
                 FoxMascot(
-                  size: 58,
+                  size: 44,
                   mood: FoxMood.happy,
                   showBadge: false,
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1030,7 +1034,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                       Text(
                         l10n.notifHubTitle,
                         style: const TextStyle(
-                          fontSize: 18,
+                          fontSize: 16,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
@@ -1056,9 +1060,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 color: theme.scaffoldBackgroundColor.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(16),
@@ -1372,189 +1376,121 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         ? _muezzin[p.key]!
         : muezzins.first.id;
     final before = _before[p.key] ?? 0;
-    final after = _after[p.key] ?? 0;
-    final remindersOn = before > 0 || after > 0;
 
+    // صف مضغوط واحد كما في التصميم المعتمد: أيقونة، اسم، سطر ملخص
+    // واحد (الصوت • قبلها بكام • القوة)، تعديل، مفتاح. لا شرائح
+    // مكررة ولا سطر تلميح ولا تمدد يضخّم البطاقة.
     return FadeSlideIn(
       delay: ThalabMotion.reduced(context)
           ? Duration.zero
-          : Duration(milliseconds: 60 + index * 70),
-      child: AnimatedContainer(
-        duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-        margin: const EdgeInsets.only(bottom: 10),
+          : Duration(milliseconds: 40 + index * 40),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          gradient: on
-              ? LinearGradient(
-                  colors: [
-                    const Color(0xFFB83A18).withValues(alpha: 0.06),
-                    theme.cardColor,
-                  ],
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                )
-              : null,
-          color: on ? null : theme.cardColor,
-          borderRadius: BorderRadius.circular(22),
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: isNext && on
                 ? p.color
-                : (on ? p.color.withValues(alpha: 0.4) : theme.dividerColor),
-            width: isNext && on ? 1.6 : 1,
+                : (on ? p.color.withValues(alpha: 0.35) : theme.dividerColor),
+            width: isNext && on ? 1.4 : 1,
           ),
         ),
-        child: Theme(
-          data: theme.copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            tilePadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 4,
-            ),
-            childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-            shape: const RoundedRectangleBorder(side: BorderSide.none),
-            collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
-            leading: Container(
-              padding: const EdgeInsets.all(9),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
               decoration: BoxDecoration(
-                color: p.color.withValues(alpha: on ? 0.22 : 0.10),
+                color: p.color.withValues(alpha: on ? 0.20 : 0.10),
                 shape: BoxShape.circle,
               ),
-              child: Icon(p.icon, color: p.color, size: 20),
+              child: Icon(p.icon, color: p.color, size: 19),
             ),
-            title: Row(
-              children: [
-                // Flexible: زر «تعديل» والمفتاح في trailing يضيّقان
-                // العنوان، فالاسم ينكمش بنقاط بدل تجاوز الصف.
-                Flexible(
-                  child: Text(
-                    _prayerName(l10n, p.key),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          _prayerName(l10n, p.key),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 14.5,
+                          ),
+                        ),
+                      ),
+                      if (isNext && on) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: p.color,
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Text(
+                            l10n.notifNextBadge,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${_nameOf(_muezzin[p.key] ?? currentMuezzin)} • '
+                    '${before > 0 ? l10n.notifChipBefore('$before') : l10n.notifChipBeforeOff} • '
+                    '${_strengthLabel(l10n, _strength[p.key] ?? 1)}'
+                    '${_vibrate[p.key] == true ? ' • ${l10n.notifVibrate}' : ''}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 15,
-                    ),
-                  ),
-                ),
-                if (isNext && on) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: p.color,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      l10n.notifNextBadge,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: thalabMuted(context),
                     ),
                   ),
                 ],
-              ],
+              ),
             ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  // سطر الملخص الظاهر دائمًا: الصوت • قبلها بكام • القوة.
-                  '${_nameOf(_muezzin[p.key] ?? currentMuezzin)} • '
-                  '${before > 0 ? l10n.notifChipBefore('$before') : l10n.notifChipBeforeOff} • '
-                  '${_strengthLabel(l10n, _strength[p.key] ?? 1)}'
-                  '${_vibrate[p.key] == true ? ' • ${l10n.notifVibrate}' : ''}',
-                  style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
-                ),
-                Text(
-                  _adhan[p.key] == true
-                      ? l10n.notifAdhanOnHint
-                      : remindersOn
-                          ? l10n.notifAdhanOffRemindersOn
-                          : l10n.notifAdhanOff,
-                  style: TextStyle(fontSize: 11, color: thalabMuted(context)),
-                ),
-                const SizedBox(height: 6),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    _miniChip(
-                      Icons.record_voice_over_rounded,
-                      _nameOf(_muezzin[p.key] ?? currentMuezzin),
-                    ),
-                    _miniChip(
-                      Icons.notifications_none_rounded,
-                      before > 0
-                          ? l10n.notifChipBefore('$before')
-                          : l10n.notifChipBeforeOff,
-                    ),
-                    _miniChip(
-                      Icons.timer_outlined,
-                      after > 0
-                          ? l10n.notifChipAfter('$after')
-                          : l10n.notifChipAfterOff,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextButton(
-                  // مضغوط أفقيًا ليترك للعنوان والملخص مساحتهما،
-                  // مع بقاء ارتفاع اللمس 48.
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    minimumSize: const Size(48, 48),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  onPressed: () => _openPrayerSheet(l10n, p),
-                  child: Text(
-                    l10n.notifEdit,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: p.color,
-                    ),
-                  ),
-                ),
-                _labelledSwitch(
-                  label:
-                      l10n.notifPrayerAdhanSemantics(_prayerName(l10n, p.key)),
-                  value: _adhan[p.key] == true,
-                  onChanged: (v) {
-                    setState(() => _adhan[p.key] = v);
-                    _save('prayer_notif_${p.key}_adhan', v);
-                  },
-                ),
-              ],
-            ),
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: p.color,
-                    side: BorderSide(color: p.color),
-                    minimumSize: const Size(0, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  onPressed: () => _openPrayerSheet(l10n, p),
-                  icon: const Icon(Icons.tune_rounded),
-                  label: Text(
-                    l10n.notifCustomizeButton,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
+            TextButton(
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                minimumSize: const Size(44, 48),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              onPressed: () => _openPrayerSheet(l10n, p),
+              child: Text(
+                l10n.notifEdit,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  color: p.color,
                 ),
               ),
-            ],
-          ),
+            ),
+            _labelledSwitch(
+              label: l10n.notifPrayerAdhanSemantics(_prayerName(l10n, p.key)),
+              value: on,
+              onChanged: (v) {
+                setState(() => _adhan[p.key] = v);
+                _save('prayer_notif_${p.key}_adhan', v);
+              },
+            ),
+          ],
         ),
       ),
     );
@@ -1847,36 +1783,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     if (mounted) setState(() {});
   }
 
-  Widget _miniChip(IconData icon, String text) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 230),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFB83A18).withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: const Color(0xFFB83A18)),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFFB83A18),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _reminderTile({
     required AppLocalizations l10n,
     required String title,
@@ -1887,32 +1793,36 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
     VoidCallback? onTimeTap,
   }) {
     return _card(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(9),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: const Color(0xFFB83A18).withValues(alpha: 0.10),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: const Color(0xFFB83A18), size: 20),
+            child: Icon(icon, color: const Color(0xFFB83A18), size: 18),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
-                    fontSize: 14,
+                    fontSize: 13.5,
                   ),
                 ),
                 Text(
                   subtitle,
-                  style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11, color: thalabMuted(context)),
                 ),
               ],
             ),
@@ -2016,31 +1926,31 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   }) {
     final theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: theme.cardColor.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: theme.dividerColor),
       ),
       child: Theme(
         data: theme.copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           initiallyExpanded: true,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 0),
+          childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
           shape: const RoundedRectangleBorder(side: BorderSide.none),
           collapsedShape: const RoundedRectangleBorder(side: BorderSide.none),
           leading: Container(
-            padding: const EdgeInsets.all(9),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: const Color(0xFFB83A18).withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: const Color(0xFFB83A18), size: 20),
+            child: Icon(icon, color: const Color(0xFFB83A18), size: 18),
           ),
           title: Text(
             title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
           ),
           subtitle: Text(
             subtitle,
@@ -2153,7 +2063,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           ),
         ),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
           children: [
             _hero(l10n),
             const SizedBox(height: 10),
