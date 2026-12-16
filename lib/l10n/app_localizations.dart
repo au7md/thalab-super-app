@@ -20704,12 +20704,6 @@ abstract class AppLocalizations {
   /// **'اخترت {name}. اربطه بملف مستورد ليُشغَّل صوته فعلًا.'**
   String notifCatalogChosen(String name);
 
-
-
-
-
-
-
   /// No description provided for @adhkarChooseSection.
   ///
   /// In ar, this message translates to:
@@ -20799,6 +20793,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أذكارك المحفوظة قريبة من قلبك'**
   String get adhkarSceneFavorites;
+
+  /// No description provided for @adhkarReaderSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك بهدوء • إتمام الذكر ينقلك للتالي على طول'**
+  String get adhkarReaderSubtitle;
+
+  /// No description provided for @adhkarCountOnce.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرة واحدة ويكتمل الذكر'**
+  String get adhkarCountOnce;
+
+  /// No description provided for @adhkarNextPeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي: {text}'**
+  String adhkarNextPeek(String text);
+
+  /// No description provided for @adhkarLastInWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا آخر ذكر في الورد'**
+  String get adhkarLastInWird;
+
+  /// No description provided for @adhkarFinishedWirdTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل وردك 🌿'**
+  String get adhkarFinishedWirdTitle;
+
+  /// No description provided for @adhkarFinishedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت {title}. تقبّل الله منك وجعل يومك عطرًا بذكره.'**
+  String adhkarFinishedBody(String title);
+
+  /// No description provided for @adhkarRestartWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الورد من البداية'**
+  String get adhkarRestartWird;
+
+  /// No description provided for @adhkarBackToHub.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع لواجهة الأذكار'**
+  String get adhkarBackToHub;
 
   /// No description provided for @rafiqHomeScrollDown.
   ///

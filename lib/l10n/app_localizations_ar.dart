@@ -12026,12 +12026,6 @@ class AppLocalizationsAr extends AppLocalizations {
     return 'اخترت $name. اربطه بملف مستورد ليُشغَّل صوته فعلًا.';
   }
 
-
-
-
-
-
-
   @override
   String get adhkarChooseSection => 'اختر قسمك';
 
@@ -12080,6 +12074,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhkarSceneFavorites => 'أذكارك المحفوظة قريبة من قلبك';
+
+  @override
+  String get adhkarReaderSubtitle =>
+      'وردك بهدوء • إتمام الذكر ينقلك للتالي على طول';
+
+  @override
+  String get adhkarCountOnce => 'مرة واحدة ويكتمل الذكر';
+
+  @override
+  String adhkarNextPeek(String text) {
+    return 'التالي: $text';
+  }
+
+  @override
+  String get adhkarLastInWird => 'هذا آخر ذكر في الورد';
+
+  @override
+  String get adhkarFinishedWirdTitle => 'اكتمل وردك 🌿';
+
+  @override
+  String adhkarFinishedBody(String title) {
+    return 'أتممت $title. تقبّل الله منك وجعل يومك عطرًا بذكره.';
+  }
+
+  @override
+  String get adhkarRestartWird => 'إعادة الورد من البداية';
+
+  @override
+  String get adhkarBackToHub => 'رجوع لواجهة الأذكار';
+
   @override
   String get rafiqHomeScrollDown => 'مرّر لتحت ↓';
 
@@ -12121,5 +12145,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rafiqHomeEndSub => 'ده آخر الصفحة — ارجع لفوق وقت ما تحب ↑';
-
 }

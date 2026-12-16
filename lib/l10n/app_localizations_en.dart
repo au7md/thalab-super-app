@@ -12174,12 +12174,6 @@ class AppLocalizationsEn extends AppLocalizations {
     return 'You picked $name. Link an imported file so his voice actually plays.';
   }
 
-
-
-
-
-
-
   @override
   String get adhkarChooseSection => 'Pick a section';
 
@@ -12230,6 +12224,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhkarSceneFavorites => 'Your saved adhkar, close to your heart';
+
+  @override
+  String get adhkarReaderSubtitle =>
+      'Your wird, calmly • finishing a dhikr moves you to the next';
+
+  @override
+  String get adhkarCountOnce => 'Once, and the dhikr is complete';
+
+  @override
+  String adhkarNextPeek(String text) {
+    return 'Next: $text';
+  }
+
+  @override
+  String get adhkarLastInWird => 'This is the last dhikr in the wird';
+
+  @override
+  String get adhkarFinishedWirdTitle => 'Your wird is complete 🌿';
+
+  @override
+  String adhkarFinishedBody(String title) {
+    return 'You completed $title. May Allah accept it from you.';
+  }
+
+  @override
+  String get adhkarRestartWird => 'Restart the wird';
+
+  @override
+  String get adhkarBackToHub => 'Back to adhkar';
+
   @override
   String get rafiqHomeScrollDown => 'Scroll down ↓';
 
@@ -12271,5 +12295,5 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rafiqHomeEndSub =>
-
+      'That\'s the end — scroll back up whenever you like ↑';
 }

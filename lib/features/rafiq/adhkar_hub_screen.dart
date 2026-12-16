@@ -292,7 +292,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 ),
               ),
               Container(
-                width: 44,
+                width: 42,
                 height: 4,
                 margin: const EdgeInsets.symmetric(vertical: 5),
                 decoration: BoxDecoration(
@@ -312,50 +312,107 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
             ],
           ),
         ),
-        // اختصار المفضلة مكان سهم الرجوع (الرجوع بزر النظام/الإيماءة).
-        Semantics(
-          button: true,
-          label: l10n.adhkarCatFavoritesTitle,
-          onTap: () => _open(favorites),
-          child: ExcludeSemantics(
-            child: PressableScale(
+        // المفضلة وبجانبها زر رجوع صغير (طلب أحمد 2026-12-16):
+        // مقاسات المحاكاة بالضبط، ومنطقة لمس ٤٨ حول كل منهما.
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              button: true,
+              label: l10n.adhkarCatFavoritesTitle,
               onTap: () => _open(favorites),
-              child: Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: theme.cardColor,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                      color: const Color(0xFFEFE0CB)
-                          .withValues(alpha: isDark ? 0.25 : 1)),
-                  boxShadow: [
-                    BoxShadow(
-                        color: const Color(0xFF784614).withValues(alpha: 0.08),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4)),
-                  ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.favorite_rounded,
-                        size: 20, color: Color(0xFFC2501A)),
-                    Text(
-                      l10n.adhkarCatFavoritesTitle,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        color:
-                            theme.colorScheme.onSurface.withValues(alpha: 0.62),
+              child: ExcludeSemantics(
+                child: PressableScale(
+                  onTap: () => _open(favorites),
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Center(
+                      child: Container(
+                        width: 47,
+                        height: 47,
+                        decoration: BoxDecoration(
+                          color: theme.cardColor,
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                              color: const Color(0xFFEFE0CB)
+                                  .withValues(alpha: isDark ? 0.25 : 1)),
+                          boxShadow: [
+                            BoxShadow(
+                                color: const Color(0xFF784614)
+                                    .withValues(alpha: 0.09),
+                                blurRadius: 14,
+                                offset: const Offset(0, 5)),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.favorite_rounded,
+                                size: 20, color: Color(0xFFD94F16)),
+                            Text(
+                              l10n.adhkarCatFavoritesTitle,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 8.5,
+                                fontWeight: FontWeight.w800,
+                                color: theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.62),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
+            const SizedBox(width: 7),
+            Semantics(
+              button: true,
+              label: l10n.commonBack,
+              onTap: () => Navigator.of(context).maybePop(),
+              child: Tooltip(
+                message: l10n.commonBack,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Center(
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: theme.cardColor,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                              color: const Color(0xFFEFE0CB)
+                                  .withValues(alpha: isDark ? 0.25 : 1)),
+                          boxShadow: [
+                            BoxShadow(
+                                color: const Color(0xFF784614)
+                                    .withValues(alpha: 0.09),
+                                blurRadius: 14,
+                                offset: const Offset(0, 5)),
+                          ],
+                        ),
+                        child: Icon(
+                          Directionality.of(context) == TextDirection.rtl
+                              ? Icons.chevron_right_rounded
+                              : Icons.chevron_left_rounded,
+                          size: 19,
+                          color: const Color(0xFFB84A12),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -390,81 +447,77 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     return Scaffold(
       backgroundColor:
           isDark ? const Color(0xFF211E1A) : const Color(0xFFFDF8EF),
-      body: SafeArea(
-        bottom: false,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // ارتفاع ثابت أدنى: على ٣٦٠×٨٠٠ تملأ الشاشة بلا فراغ سفلي
-            // (مع حجز مكان شريط التنقل العائم)، والأقصر يتمرّر.
-            final height =
-                constraints.maxHeight < 780 ? 780.0 : constraints.maxHeight;
-            return SingleChildScrollView(
-              child: SizedBox(
-                height: height,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 96),
-                  child: q.isNotEmpty
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            header,
-                            const SizedBox(height: 12),
-                            search,
-                            const SizedBox(height: 12),
-                            Expanded(
-                              child: ListView(
-                                children: _searchResults(baseCats, q),
-                              ),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            header,
-                            const SizedBox(height: 12),
-                            search,
-                            const SizedBox(height: 10),
-                            _nowStrip(banner),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(l10n.adhkarSectionsTitle,
-                                      maxLines: 1,
-                                      style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w900)),
-                                ),
-                                Text(l10n.adhkarChooseSection,
-                                    style: TextStyle(
-                                        fontSize: 11,
-                                        color: theme.colorScheme.onSurface
-                                            .withValues(alpha: 0.55))),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            Expanded(child: _grid(grid)),
-                            const SizedBox(height: 12),
-                            _asmaStrip(asma),
-                            const SizedBox(height: 8),
-                            Text(
-                              l10n.adhkarHubFooter(verified, total),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.58),
-                              ),
-                            ),
-                          ],
-                        ),
+      body: Container(
+        decoration: isDark
+            ? null
+            : const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFFFFAF0), Color(0xFFFDF3E2)],
                 ),
               ),
-            );
-          },
+        child: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 98),
+              child: q.isNotEmpty
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        header,
+                        const SizedBox(height: 13),
+                        search,
+                        const SizedBox(height: 12),
+                        ..._searchResults(baseCats, q),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        header,
+                        const SizedBox(height: 13),
+                        search,
+                        const SizedBox(height: 11),
+                        _nowStrip(banner),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(l10n.adhkarSectionsTitle,
+                                  maxLines: 1,
+                                  style: const TextStyle(
+                                      fontSize: 16.5,
+                                      fontWeight: FontWeight.w900)),
+                            ),
+                            Text(l10n.adhkarChooseSection,
+                                style: TextStyle(
+                                    fontSize: 11,
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(alpha: 0.55))),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        _grid(grid),
+                        const SizedBox(height: 11),
+                        _asmaStrip(asma),
+                        const SizedBox(height: 13),
+                        Text(
+                          l10n.adhkarHubFooter(verified, total),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: TextStyle(
+                            fontSize: 11,
+                            height: 1.8,
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.58),
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
         ),
       ),
     );
@@ -480,11 +533,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
         semanticLabel:
             l10n.adhkarOpenSemantic(c.titleFor(l10n), done, c.items.length),
         child: Container(
-          height: 60,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFFF6DFAE), Color(0xFFF3C98B)],
+              colors: [Color(0xFFF7E2B2), Color(0xFFF3C98B)],
               begin: Alignment.centerRight,
               end: Alignment.centerLeft,
             ),
@@ -502,7 +554,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 14,
+                          fontSize: 15,
                           fontWeight: FontWeight.w900,
                           color: Color(0xFF7A4410)),
                     ),
@@ -511,14 +563,14 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 11.5, color: Color(0xFF7A4E16)),
+                          fontSize: 11.5, color: Color(0xFF96682E)),
                     ),
                   ],
                 ),
               ),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                 decoration: BoxDecoration(
                   color: const Color(0xFF2E2118),
                   borderRadius: BorderRadius.circular(999),
@@ -526,7 +578,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 child: Text(
                   l10n.adhkarContinueNow,
                   style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w800,
                       color: Color(0xFFFFD9A0)),
                 ),
@@ -542,13 +594,13 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     return Column(
       children: [
         for (var r = 0; r < 3; r++) ...[
-          if (r > 0) const SizedBox(height: 12),
-          Expanded(
+          if (r > 0) const SizedBox(height: 10),
+          IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: _tile(grid[r * 2], r * 2)),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(child: _tile(grid[r * 2 + 1], r * 2 + 1)),
               ],
             ),
@@ -577,7 +629,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: theme.cardColor,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(19),
             border: Border.all(
                 color: const Color(0xFFF0E2CD)
                     .withValues(alpha: isDark ? 0.22 : 1)),
@@ -591,14 +643,15 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
+              SizedBox(
+                height: 76,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     AdhkarScene(categoryKey: c.key),
                     PositionedDirectional(
-                      end: 8,
-                      top: 8,
+                      end: 7,
+                      top: 7,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 2),
@@ -620,7 +673,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(11, 8, 11, 10),
+                padding: const EdgeInsets.fromLTRB(11, 9, 11, 11),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -636,7 +689,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: 10.8,
                           color: theme.colorScheme.onSurface
                               .withValues(alpha: 0.58)),
                     ),
@@ -677,24 +730,23 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
       semanticLabel:
           l10n.adhkarOpenSemantic(c.titleFor(l10n), done, c.items.length),
       child: Container(
-        height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
         decoration: BoxDecoration(
           color: theme.cardColor,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(19),
           border: Border.all(color: c.color.withValues(alpha: 0.30)),
         ),
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(13),
               child: const SizedBox(
-                width: 56,
-                height: 36,
+                width: 58,
+                height: 46,
                 child: AdhkarScene(categoryKey: 'asma'),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -704,13 +756,13 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 13.5, fontWeight: FontWeight.w900)),
+                          fontSize: 15.5, fontWeight: FontWeight.w900)),
                   Text(
                     '${c.subtitleFor(l10n)} • ${l10n.ramadanOfDays(done, c.items.length)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 10.5,
+                        fontSize: 11,
                         color: theme.colorScheme.onSurface
                             .withValues(alpha: 0.58)),
                   ),
