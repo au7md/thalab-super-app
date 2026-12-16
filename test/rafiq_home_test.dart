@@ -48,14 +48,17 @@ void main() {
     final semantics = t.ensureSemantics();
     await _pump(t);
     expect(t.takeException(), isNull);
-    expect(find.text('اختصارات حيّة'), findsOneWidget);
+    expect(find.text('أركانك'), findsOneWidget);
+    expect(find.text('صباحك عطر بذكر الله 🌿'), findsOneWidget);
+    expect(find.text('اختصارات حيّة'), findsNothing);
+    expect(find.text('حالتك الآن'), findsNothing);
     for (final title in [
       'المصحف',
       'الأذكار',
       'السبحة',
       'القبلة',
       'التقويم',
-      'وضع رمضان',
+      'رمضان',
       'رفيقي',
     ]) {
       expect(find.text(title), findsOneWidget, reason: title);
@@ -82,12 +85,37 @@ void main() {
     await unmountScreen(t);
   });
 
+  testWidgets('v11 ب على مقاس موبايل حقيقي بلا تجاوز', (t) async {
+    t.view.physicalSize = const Size(360, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(
+      theme: ThalabTheme.lightTheme,
+      locale: const Locale('ar', 'EG'),
+      supportedLocales: LocaleController.supported,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: const Scaffold(body: RafiqTab()),
+    ));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    expect(t.takeException(), isNull);
+    expect(find.text('أركانك'), findsOneWidget);
+    await unmountScreen(t);
+  });
+
   testWidgets('نصوص الرئيسية بالإنجليزية عند اختيارها', (t) async {
     await _pump(t, locale: const Locale('en'));
     expect(t.takeException(), isNull);
-    expect(find.text('Live shortcuts'), findsOneWidget);
+    expect(find.text('Your corners'), findsOneWidget);
+    expect(find.text('Live shortcuts'), findsNothing);
     expect(find.text('Mushaf'), findsOneWidget);
-    expect(find.text('Ramadan mode'), findsOneWidget);
+    expect(find.text('Ramadan'), findsOneWidget);
     expect(find.text('My verses'), findsNothing);
     await unmountScreen(t);
   });

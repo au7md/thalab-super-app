@@ -11173,6 +11173,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rafiqHomeStateNow => 'حالتك الآن';
 
   @override
+  String get rafiqHomeGreetingSub => 'صباحك عطر بذكر الله 🌿';
+
+  @override
+  String get rafiqHomeArkanak => 'أركانك';
+
+  @override
+  String get rafiqHomeArkanakSub => 'كل ركن بطابعه الهادئ';
+
+  @override
+  String get rafiqHomeContinueShort => 'أكمل';
+
+  @override
+  String get rafiqHomeOpenShort => 'افتح';
+
+  @override
+  String rafiqHomePageLabel(String page) {
+    return 'صفحة $page';
+  }
+
+  @override
+  String get rafiqHomeYourDay => 'يومك';
+
+  @override
+  String get rafiqHomeTimelyMiddayShort => 'أذكار الظهيرة';
+
+  @override
+  String rafiqHomeMushafSurahSub(String surah) {
+    return '$surah • أكمل وردك';
+  }
+
+  @override
+  String rafiqHomeRamadanRemaining(int days) {
+    return 'باقي $days يومًا';
+  }
+
+  @override
   String get rafiqHomeNowTime => 'الآن وقتها';
 
   @override
