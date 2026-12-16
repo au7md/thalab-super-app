@@ -326,10 +326,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
                               children: [
                                 _sideArrow(
                                   tooltip: l10n.adhkarPrevDhikr,
-                                  icon: Directionality.of(context) ==
-                                          TextDirection.rtl
-                                      ? Icons.chevron_right_rounded
-                                      : Icons.chevron_left_rounded,
+                                  icon: thalabBackChevron(context),
                                   enabled: _viewIndex > 0,
                                   onTap: () => _viewStep(-1),
                                 ),
@@ -361,10 +358,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
                                 const SizedBox(width: 7),
                                 _sideArrow(
                                   tooltip: l10n.adhkarNextDhikr,
-                                  icon: Directionality.of(context) ==
-                                          TextDirection.rtl
-                                      ? Icons.chevron_left_rounded
-                                      : Icons.chevron_right_rounded,
+                                  icon: thalabForwardChevron(context),
                                   enabled: _viewIndex < total - 1,
                                   onTap: () => _viewStep(1),
                                 ),

@@ -1,11 +1,13 @@
-/// كتالوج المؤذنين: أسماء عربية مرتبة، و18 تسجيلًا رفعها أحمد
-/// بنفسه إلى المستودع (2026-12-16) في res/raw وتعمل أوفلاين:
-/// 13 مؤذنًا لأي صلاة و5 أذان فجر للفجر فقط لا تظهر في باقي
-/// الصلوات ولا تُنسخ إليها. باقي أسماء الكتالوج بلا تسجيل مدمج:
-/// تُشغَّل فقط إذا ربطها المستخدم بملف استورده بنفسه
-/// (UserAdhanSound.catalogId)، وإلا يرجع الأذان لتنبيه النظام
-/// الافتراضي بصراحة في الواجهة. [streamUrl] مكان محجوز لبث
-/// مستقبلي لا يُفعَّل إلا بعد إذن كتابي موثّق لكل تسجيل.
+/// كتالوج المؤذنين: 18 تسجيلًا فقط، رفعها أحمد بنفسه إلى
+/// المستودع (2026-12-16) في res/raw وتعمل أوفلاين: 13 مؤذنًا
+/// لأي صلاة و5 أذان فجر للفجر فقط لا تظهر في باقي الصلوات ولا
+/// تُنسخ إليها. مداخل بلا تسجيل مدمج حُذفت نهائيًا (2026-12-16):
+/// كانت أسماء لا تُشغَّل إلا بربط ملف مستورد، والاستيراد الحر
+/// باسم المستخدم يغطي الحاجة بلا كتالوج ميت. اختيار محفوظ
+/// لمدخل محذوف يُهاجَر عند الجدولة (AdhanSounds.
+/// migrateRemovedSelections): لملفه المستورد إن وُجد مربوطًا،
+/// وإلا لتنبيه النظام الافتراضي بصراحة. [streamUrl] مكان
+/// محجوز لبث مستقبلي لا يُفعَّل إلا بعد إذن كتابي موثّق.
 enum MuezzinSourceKind {
   /// تنبيه النظام الافتراضي (ليس من الكتالوج).
   system,
@@ -64,8 +66,7 @@ class MuezzinCatalog {
 
   static bool isCatalogId(String id) => id.startsWith(idPrefix);
 
-  /// المداخل كلها: مؤذنون لأي صلاة + تسجيلات فجر فقط.
-  /// المدمج منها فعليًا 18 تسجيلًا (13 عامًا + 5 فجر).
+  /// المداخل كلها مدمجة فعليًا: 13 لأي صلاة + 5 فجر فقط.
   static const List<MuezzinCatalogEntry> all = [
     // مصر
     MuezzinCatalogEntry(
@@ -83,42 +84,12 @@ class MuezzinCatalog {
         countryEn: 'Egypt',
         rawName: 'mustafa_ismail'),
     MuezzinCatalogEntry(
-        id: 'catalog_husary',
-        nameAr: 'محمود خليل الحصري',
-        nameEn: 'Mahmoud Khalil Al-Husary',
-        countryAr: 'مصر',
-        countryEn: 'Egypt'),
-    MuezzinCatalogEntry(
         id: 'catalog_minshawi',
         nameAr: 'محمد صديق المنشاوي',
         nameEn: 'Muhammad Siddiq Al-Minshawi',
         countryAr: 'مصر',
         countryEn: 'Egypt',
         rawName: 'muhammad_siddiq_alminshawi'),
-    MuezzinCatalogEntry(
-        id: 'catalog_tablawi',
-        nameAr: 'محمد محمود الطبلاوي',
-        nameEn: 'Muhammad Mahmoud Al-Tablawi',
-        countryAr: 'مصر',
-        countryEn: 'Egypt'),
-    MuezzinCatalogEntry(
-        id: 'catalog_banna',
-        nameAr: 'محمود علي البنا',
-        nameEn: 'Mahmoud Ali Al-Banna',
-        countryAr: 'مصر',
-        countryEn: 'Egypt'),
-    MuezzinCatalogEntry(
-        id: 'catalog_naqshbandi',
-        nameAr: 'سيد النقشبندي',
-        nameEn: 'Sayyid Al-Naqshbandi',
-        countryAr: 'مصر',
-        countryEn: 'Egypt'),
-    MuezzinCatalogEntry(
-        id: 'catalog_mohamed_omran',
-        nameAr: 'محمد عمران',
-        nameEn: 'Mohamed Omran',
-        countryAr: 'مصر',
-        countryEn: 'Egypt'),
     // السعودية — الحرمان
     MuezzinCatalogEntry(
         id: 'catalog_ali_mulla',
@@ -134,30 +105,6 @@ class MuezzinCatalog {
         countryAr: 'السعودية — المسجد النبوي',
         countryEn: 'Saudi Arabia — Madinah',
         rawName: 'essam_bukhari'),
-    MuezzinCatalogEntry(
-        id: 'catalog_ahmad_nahas',
-        nameAr: 'أحمد نحاس',
-        nameEn: 'Ahmad Nahas',
-        countryAr: 'السعودية — الحرم المكي',
-        countryEn: 'Saudi Arabia — Makkah'),
-    MuezzinCatalogEntry(
-        id: 'catalog_farouk_hadrawi',
-        nameAr: 'فاروق حضراوي',
-        nameEn: 'Farouk Hadrawi',
-        countryAr: 'السعودية — الحرم المكي',
-        countryEn: 'Saudi Arabia — Makkah'),
-    MuezzinCatalogEntry(
-        id: 'catalog_naif_faydah',
-        nameAr: 'نايف فيده',
-        nameEn: 'Naif Faydah',
-        countryAr: 'السعودية — المسجد النبوي',
-        countryEn: 'Saudi Arabia — Madinah'),
-    MuezzinCatalogEntry(
-        id: 'catalog_mansour_zahrani',
-        nameAr: 'منصور الزهراني',
-        nameEn: 'Mansour Al-Zahrani',
-        countryAr: 'السعودية',
-        countryEn: 'Saudi Arabia'),
     // الخليج والشام والمغرب
     MuezzinCatalogEntry(
         id: 'catalog_afasy',
@@ -167,67 +114,12 @@ class MuezzinCatalog {
         countryEn: 'Kuwait',
         rawName: 'mishary_alafasy'),
     MuezzinCatalogEntry(
-        id: 'catalog_bukhatir',
-        nameAr: 'أحمد بوخاطر',
-        nameEn: 'Ahmed Bukhatir',
-        countryAr: 'الإمارات',
-        countryEn: 'UAE'),
-    MuezzinCatalogEntry(
-        id: 'catalog_sabah_fakhry',
-        nameAr: 'صباح فخري',
-        nameEn: 'Sabah Fakhry',
-        countryAr: 'سوريا',
-        countryEn: 'Syria'),
-    MuezzinCatalogEntry(
-        id: 'catalog_tawfiq_munajjed',
-        nameAr: 'توفيق المنجد',
-        nameEn: 'Tawfiq Al-Munajjed',
-        countryAr: 'سوريا',
-        countryEn: 'Syria'),
-    MuezzinCatalogEntry(
-        id: 'catalog_omar_qazabri',
-        nameAr: 'عمر القزابري',
-        nameEn: 'Omar Al-Qazabri',
-        countryAr: 'المغرب',
-        countryEn: 'Morocco'),
-    MuezzinCatalogEntry(
         id: 'catalog_hamza_majali',
         nameAr: 'حمزة المجالي',
         nameEn: 'Hamza Al-Majali',
         countryAr: 'الأردن',
         countryEn: 'Jordan',
         rawName: 'hamza_almajali'),
-    MuezzinCatalogEntry(
-        id: 'catalog_mohamed_jibreel',
-        nameAr: 'محمد جبريل',
-        nameEn: 'Mohamed Jibreel',
-        countryAr: 'مصر',
-        countryEn: 'Egypt'),
-    MuezzinCatalogEntry(
-        id: 'catalog_ahmed_naina',
-        nameAr: 'أحمد نعينع',
-        nameEn: 'Ahmed Naina',
-        countryAr: 'مصر',
-        countryEn: 'Egypt'),
-    MuezzinCatalogEntry(
-        id: 'catalog_ibrahim_akhdar',
-        nameAr: 'إبراهيم الأخضر',
-        nameEn: 'Ibrahim Al-Akhdar',
-        countryAr: 'السعودية — المسجد النبوي',
-        countryEn: 'Saudi Arabia — Madinah'),
-    MuezzinCatalogEntry(
-        id: 'catalog_ahmad_nafees',
-        nameAr: 'أحمد النفيس',
-        nameEn: 'Ahmad Al-Nafees',
-        countryAr: 'الكويت',
-        countryEn: 'Kuwait'),
-    MuezzinCatalogEntry(
-        id: 'catalog_abdullah_basfar',
-        nameAr: 'عبد الله بصفر',
-        nameEn: 'Abdullah Basfar',
-        countryAr: 'السعودية',
-        countryEn: 'Saudi Arabia'),
-    // مؤذنون مدمجون أضافهم أحمد (2026-12-16)
     MuezzinCatalogEntry(
         id: 'catalog_ahmed_haddad',
         nameAr: 'أحمد الحداد',
@@ -279,20 +171,6 @@ class MuezzinCatalog {
         countryEn: 'Egypt',
         fajrOnly: true,
         rawName: 'mohamed_refaat'),
-    MuezzinCatalogEntry(
-        id: 'catalog_fajr_tobar',
-        nameAr: 'نصر الدين طوبار — أذان الفجر',
-        nameEn: 'Nasr El-Din Tobar — Fajr adhan',
-        countryAr: 'مصر',
-        countryEn: 'Egypt',
-        fajrOnly: true),
-    MuezzinCatalogEntry(
-        id: 'catalog_fajr_faisal_numan',
-        nameAr: 'فيصل نعمان — أذان فجر المسجد النبوي',
-        nameEn: 'Faisal Numan — Madinah Fajr adhan',
-        countryAr: 'السعودية — المسجد النبوي',
-        countryEn: 'Saudi Arabia — Madinah',
-        fajrOnly: true),
     MuezzinCatalogEntry(
         id: 'catalog_fajr_daghreeri',
         nameAr: 'حمد الدغريري — أذان الفجر',

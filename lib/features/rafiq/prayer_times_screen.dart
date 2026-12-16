@@ -31,8 +31,7 @@ import 'prayer_location_sheet.dart';
 import 'prayer_times_ui.dart';
 
 class PrayerTimesScreen extends StatefulWidget {
-  final int initialTab;
-  const PrayerTimesScreen({super.key, this.initialTab = 0});
+  const PrayerTimesScreen({super.key});
 
   @override
   State<PrayerTimesScreen> createState() => _PrayerTimesScreenState();
@@ -67,6 +66,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     _initAllData();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
+      // مغطاة بشاشة أخرى: لا إعادة بناء كل ثانية بلا مشاهد؛
+      // عند الرجوع أول نبضة تعيد الحساب إن عبر منتصف الليل.
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
       final now = DateTime.now();
       final day = _calcDay;
       if (day != null &&
@@ -109,21 +111,38 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
       prefs.getString('saved_loc_mode'),
       hasSavedCoords: lat != null && lng != null,
     );
-    _hijriOffset = offset;
-    for (final key in ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
-      _notifMuezzin[key] =
-          prefs.getString('prayer_muezzin_$key') ?? AdhanSounds.defaultId;
-      _notifBefore[key] = prefs.getInt('prayer_notif_${key}_before') ??
-          (key == 'fajr' ? 15 : 10);
-      _notifAfter[key] = prefs.getInt('prayer_notif_${key}_after') ??
-          (key == 'fajr' ? 20 : 15);
-      _notifOn[key] = prefs.getBool('prayer_notif_${key}_adhan') ?? true;
-    }
+    _hijriOffset = offset.clamp(-2, 2);
+    _loadNotifSummary(prefs);
 
     _calculatePrayerTimes();
     if (lat == null || lng == null) {
       _updateLocationOnline(explicit: false);
     }
+  }
+
+  /// ملخص إشعارات كل صلاة كما يعرضه حوار التفاصيل؛ يُقرأ عند
+  /// الفتح ويُجدَّد عند الرجوع من مركز الإشعارات حتى لا يعرض
+  /// مؤذنًا/تنبيهًا غيّره المستخدم للتو.
+  void _loadNotifSummary(SharedPreferences prefs) {
+    for (final key in ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+      _notifMuezzin[key] =
+          prefs.getString('prayer_muezzin_$key') ?? AdhanSounds.defaultId;
+      _notifBefore[key] = (prefs.getInt('prayer_notif_${key}_before') ??
+              (key == 'fajr' ? 15 : 10))
+          .clamp(0, 120);
+      _notifAfter[key] = (prefs.getInt('prayer_notif_${key}_after') ??
+              (key == 'fajr' ? 20 : 15))
+          .clamp(0, 120);
+      _notifOn[key] = prefs.getBool('prayer_notif_${key}_adhan') ?? true;
+    }
+  }
+
+  Future<void> _openNotificationsHub() async {
+    await AppRoutes.push(context, AppRoute.notificationsHub);
+    if (!mounted) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _loadNotifSummary(prefs));
   }
 
   OfflineCityPreset _nearestOfflineCity(double lat, double lng) {
@@ -146,9 +165,13 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     final now = DateTime.now();
     _calcDay = DateTime(now.year, now.month, now.day);
     final date = DateComponents.from(now);
-    setState(() {
-      _prayerTimes = PrayerTimes(_coords, date, params);
-    });
+    final pt = PrayerTimes(_coords, date, params);
+    // قد تُستدعى بعد انتظار (تحميل/موقع) والشاشة أُغلقت.
+    if (mounted) {
+      setState(() => _prayerTimes = pt);
+    } else {
+      _prayerTimes = pt;
+    }
   }
 
   Future<void> _syncNotificationsNow() async {
@@ -172,6 +195,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
     await prefs.setString('saved_loc_name', label);
     await prefs.setString('saved_loc_mode', mode);
 
+    if (!mounted) return;
     setState(() {
       _coords = Coordinates(lat, lng);
       _locationLabel = label;
@@ -383,7 +407,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
               Icons.notifications_active_rounded,
               color: Color(0xFFB83A18),
             ),
-            onPressed: () => AppRoutes.push(context, AppRoute.notificationsHub),
+            onPressed: _openNotificationsHub,
           ),
         ],
       ),
@@ -1180,7 +1204,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                 trailing: Text(l10n.notifEdit),
                 onTap: () {
                   Navigator.pop(ctx);
-                  AppRoutes.push(context, AppRoute.notificationsHub);
+                  _openNotificationsHub();
                 },
               ),
               ListTile(
@@ -1349,6 +1373,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           child: Text(PrayerSettings.labelFor(l10n, key)),
                         ),
                         IconButton(
+                          tooltip: l10n.prayerOffsetDecrease(
+                              PrayerSettings.labelFor(l10n, key)),
                           icon: const Icon(Icons.remove_rounded),
                           onPressed: () async {
                             await PrayerSettings.setOffset(
@@ -1367,6 +1393,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                           ),
                         ),
                         IconButton(
+                          tooltip: l10n.prayerOffsetIncrease(
+                              PrayerSettings.labelFor(l10n, key)),
                           icon: const Icon(Icons.add_rounded),
                           onPressed: () async {
                             await PrayerSettings.setOffset(
@@ -1383,6 +1411,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                     children: [
                       Expanded(child: Text(l10n.prayerHijriAdjust)),
                       IconButton(
+                        tooltip: l10n.hijriOffsetDecrease,
                         icon: const Icon(Icons.remove_rounded),
                         onPressed: () async {
                           final prefs = await SharedPreferences.getInstance();
@@ -1403,6 +1432,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen> {
                         ),
                       ),
                       IconButton(
+                        tooltip: l10n.hijriOffsetIncrease,
                         icon: const Icon(Icons.add_rounded),
                         onPressed: () async {
                           final prefs = await SharedPreferences.getInstance();

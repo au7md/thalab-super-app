@@ -53,7 +53,12 @@ class AdhkarCategory {
 /// أذكار المفضلة المحفوظة، بترتيب الشاشة القديمة نفسه (صباح، مساء،
 /// بعد الصلاة، نوم، استيقاظ، رقية) وبمفتاحها نفسه
 /// `adhkar_favorites` (hashCode النص) — فلا تضيع مفضلة عند التوحيد.
+/// الأقسام تتداخل (ذكر واحد في الصباح والمساء وبعد الصلاة) فتُزال
+/// التكرارات بالنص، وأسماء الله الحسنى تدخل بصيغة قارئها نفسها
+/// حتى تظهر مفضلة الاسم التي حُفظت من قسمه.
 List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
+  final strings =
+      lookupAppLocalizations(LocaleController.instance.locale.value);
   final combined = <DhikrItem>[
     ...AdhkarRepository.morningAdhkar,
     ...AdhkarRepository.eveningAdhkar,
@@ -61,10 +66,21 @@ List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
     ...AdhkarRepository.sleepAdhkar,
     ...AdhkarRepository.wakingUpAdhkar,
     ...AdhkarRepository.ruqyahAdhkar,
+    for (final a in AdhkarRepository.namesOfAllah)
+      DhikrItem(
+        text: '${a.name}\n${a.meaning}',
+        reference: strings.adhkarNameReference(a.number),
+        count: 1,
+        category: strings.adhkarCatAsmaTitle,
+        sourceStatus: DhikrSourceStatus.notApplicable,
+      ),
   ];
-  return combined
-      .where((d) => favoriteKeys.contains(d.text.hashCode.toString()))
-      .toList();
+  final seen = <String>{};
+  return [
+    for (final d in combined)
+      if (favoriteKeys.contains(d.text.hashCode.toString()) && seen.add(d.text))
+        d,
+  ];
 }
 
 /// كل الأقسام. الأسماء الحسنى بتتحوّل لنفس شكل الذكر عشان تتقري بنفس الشاشة.
@@ -401,9 +417,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                           ],
                         ),
                         child: Icon(
-                          Directionality.of(context) == TextDirection.rtl
-                              ? Icons.chevron_right_rounded
-                              : thalabForwardChevron(context),
+                          thalabBackChevron(context),
                           size: 19,
                           color: const Color(0xFFB84A12),
                         ),

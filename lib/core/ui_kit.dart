@@ -14,17 +14,14 @@ import '../l10n/app_localizations.dart';
 import 'locale_controller.dart';
 import 'theme.dart';
 
-/// سهم «للأمام» حسب اتجاه الواجهة: يسار في العربية، يمين في الإنجليزية.
+/// سهم «للأمام»: أيقونات chevron تحمل matchTextDirection فتنعكس
+/// تلقائيًا في RTL (يمين في الإنجليزية، يسار في العربية). تبديل
+/// الأيقونة يدويًا حسب الاتجاه كان يقلبها مرتين فتظهر عكس معناها.
 IconData thalabForwardChevron(BuildContext context) =>
-    Directionality.of(context) == TextDirection.rtl
-        ? Icons.chevron_left_rounded
-        : Icons.chevron_right_rounded;
+    Icons.chevron_right_rounded;
 
-/// سهم «للخلف/السابق» حسب اتجاه الواجهة.
-IconData thalabBackChevron(BuildContext context) =>
-    Directionality.of(context) == TextDirection.rtl
-        ? Icons.chevron_right_rounded
-        : Icons.chevron_left_rounded;
+/// سهم «للخلف/السابق» (ينعكس تلقائيًا في RTL كسابقه).
+IconData thalabBackChevron(BuildContext context) => Icons.chevron_left_rounded;
 
 /// لون النص الفرعي المتوافق مع الوضعين.
 Color thalabMuted(BuildContext context) =>

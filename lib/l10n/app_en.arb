@@ -269,8 +269,6 @@
   "qiblaCurrentLocation": "Your current location ({coords})",
   "qiblaAngleFromNorth": "Qibla angle: {angle}° from north ({direction})",
   "qiblaAligned": "You are now facing the Kaaba exactly ✓",
-  "qiblaTurnRight": "Turn the phone right by {degrees}°",
-  "qiblaTurnLeft": "Turn the phone left by {degrees}°",
   "qiblaAngleLabel": "Qibla angle",
   "qiblaDistanceLabel": "Distance to Kaaba",
   "qiblaDistanceKm": "{km} km",
@@ -336,6 +334,22 @@
   "hijriSourceNote": "Date source: the official Umm al-Qura calendar table (via the hijri package), not local crescent sighting; your country's announcement may differ by a day, and you can adjust the crescent offset above. Supported range: 1356–1500 AH.",
   "hijriOffsetDecrease": "Decrease the crescent offset by one day",
   "hijriOffsetIncrease": "Increase the crescent offset by one day",
+  "prayerOffsetDecrease": "Decrease {name} adjustment by a minute",
+  "@prayerOffsetDecrease": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerOffsetIncrease": "Increase {name} adjustment by a minute",
+  "@prayerOffsetIncrease": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "hijriPrevMonth": "Previous month",
   "hijriNextMonth": "Next month",
   "@hijriConverterResult": {
@@ -357,7 +371,6 @@
   "ramadanTimetableDay": "Ramadan {day} • {date}",
   "ramadanToday": "Today",
   "ramadanRowSemantics": "Ramadan {day}, {date}, imsak {imsak}, iftar {iftar}",
-  "ramadanSadaqa": "Charity",
   "ramadanOfDays": "{done} of {total}",
   "ramadanSourceTitle": "Where these times come from",
   "ramadanSourceBody": "Ramadan's start and length ({days} days) are estimated from the Umm al-Qura calculated calendar with your Hijri adjustment ({offset} days), and may differ from your local moon sighting. Imsak is Fajr time and iftar is Maghrib time, calculated with the “{method}” method for your saved location; your manual prayer-minute adjustments apply if set.",
@@ -2958,7 +2971,6 @@
   },
   "mushafJuzTab": "Juz",
   "mushafFilterFavorites": "Favorites",
-  "mushafFavEmpty": "No favorite surahs yet",
   "mushafFavEmptyHint": "Tap the star beside any surah to add it here",
   "mushafJuzTitle": "Juz {juz}",
   "@mushafJuzTitle": {
@@ -3003,7 +3015,6 @@
   "mushafKhatmaCompleteWard": "Complete ward",
   "mushafKhatmaFinishedTitle": "Khatma complete",
   "mushafKhatmaFinishedBody": "You have read the whole Quran in this khatma.",
-  "mushafKhatmaNew": "New khatma",
   "mushafKhatmaEdit": "Edit this khatma",
   "mushafKhatmaDelete": "Delete this khatma",
   "mushafKhatmaDeleteTitle": "Delete khatma?",
@@ -3270,7 +3281,6 @@
   "adhkarCopied": "Dhikr copied",
   "adhkarFontDecrease": "Decrease font size",
   "adhkarFontIncrease": "Increase font size",
-  "adhkarRestart": "Start over",
   "adhkarShowDone": "Show read adhkar, {count} read",
   "@adhkarShowDone": {
     "placeholders": {
@@ -5525,14 +5535,6 @@
       }
     }
   },
-  "rafiqHomeRamadanRemaining": "{days} days left",
-  "@rafiqHomeRamadanRemaining": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "rafiqHomeNowTime": "Its time is now",
   "rafiqHomeQuickTasbih": "Quick tasbih",
   "rafiqHomeTileRafiqi": "My companion",
@@ -5982,14 +5984,6 @@
     }
   },
   "notifFajrRepeatTitle": "Second Fajr alert — prayer is better than sleep",
-  "notifCatalogLinked": "Linked to your imported file: {name}",
-  "@notifCatalogLinked": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "notifCatalogPreviewUnavailable": "No recording of this muezzin is on your device yet, so there is no preview. Import and link his file first.",
   "notifBundledNote": "Bundled — works offline",
   "adhkarChooseSection": "Pick a section",

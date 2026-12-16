@@ -73,12 +73,14 @@ class PrayerSettings {
     methodOverride = prefs.getString('prayer_method') ?? '';
     asrMadhab =
         prefs.getString('prayer_asr_madhab') == 'hanafi' ? 'hanafi' : 'shafi';
-    fajrOffset = prefs.getInt('prayer_offset_fajr') ?? 0;
-    sunriseOffset = prefs.getInt('prayer_offset_sunrise') ?? 0;
-    dhuhrOffset = prefs.getInt('prayer_offset_dhuhr') ?? 0;
-    asrOffset = prefs.getInt('prayer_offset_asr') ?? 0;
-    maghribOffset = prefs.getInt('prayer_offset_maghrib') ?? 0;
-    ishaOffset = prefs.getInt('prayer_offset_isha') ?? 0;
+    // نفس نطاق setOffset: قيمة مستعادة خارج ±٣٠ تُحصر عند
+    // التحميل لا تُطبَّق كما هي على كل حساب مواقيت.
+    fajrOffset = (prefs.getInt('prayer_offset_fajr') ?? 0).clamp(-30, 30);
+    sunriseOffset = (prefs.getInt('prayer_offset_sunrise') ?? 0).clamp(-30, 30);
+    dhuhrOffset = (prefs.getInt('prayer_offset_dhuhr') ?? 0).clamp(-30, 30);
+    asrOffset = (prefs.getInt('prayer_offset_asr') ?? 0).clamp(-30, 30);
+    maghribOffset = (prefs.getInt('prayer_offset_maghrib') ?? 0).clamp(-30, 30);
+    ishaOffset = (prefs.getInt('prayer_offset_isha') ?? 0).clamp(-30, 30);
   }
 
   static Future<void> setMethod(String method) async {

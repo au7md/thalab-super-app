@@ -926,13 +926,18 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final hasLocalFile = localFile != null && localFile.existsSync();
 
     Widget imageWidget;
+    // صورة ممسوحة لا نص فيها لقارئ الشاشة: تسمية الصفحة على
+    // الأقل، وآياتها تُقرأ من شريط أرقام الآيات أسفلها.
+    final pageLabel = l10n.mushafPageOf(pageNum);
     if (hasLocalFile) {
-      imageWidget = Image.file(localFile, fit: BoxFit.contain);
+      imageWidget =
+          Image.file(localFile, fit: BoxFit.contain, semanticLabel: pageLabel);
     } else {
       imageWidget = Image.network(
         imageUrl,
         key: ValueKey('mushaf-$pageNum-$_imgRetry'),
         fit: BoxFit.contain,
+        semanticLabel: pageLabel,
         loadingBuilder: (context, child, progress) {
           if (progress == null) return child;
           return Center(child: CircularProgressIndicator(color: _accent));

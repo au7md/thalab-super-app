@@ -16,6 +16,7 @@ class _RafiqTabState extends State<RafiqTab> {
   String _userName = '';
   int _tasbihCurrent = 0;
   int _tasbihTarget = 33;
+  bool _tasbihOpenTarget = false;
   int _adhkarDoneCount = 0;
   int _adhkarTotal = 0;
   final ScrollController _homeScroll = ScrollController();
@@ -145,17 +146,25 @@ class _RafiqTabState extends State<RafiqTab> {
     final dateKey = '${now.year}-${now.month}-${now.day}';
     if (!mounted) return;
     setState(() {
-      _lastMushafPage = prefs.getInt('quran_last_page') ?? 1;
+      // الاسم يتجدد مع كل رجوع للرئيسية (تغييره من الملف الشخصي
+      // كان لا يظهر إلا بإعادة تشغيل التطبيق).
+      _userName = (prefs.getString('user_name') ?? '').trim();
+      _lastMushafPage = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
       _tasbihTarget =
           (prefs.getInt('tasbih_custom_target') ?? 33).clamp(1, 100000);
+      _tasbihOpenTarget = prefs.getBool('tasbih_open_target') ?? false;
       final savedCurrent = prefs.getInt('tasbih_current') ?? 0;
-      _tasbihCurrent = (savedCurrent < 0 || savedCurrent >= _tasbihTarget)
+      // الهدف المفتوح عدّه يتجاوز الهدف عمدًا فلا يُصفَّر هنا؛
+      // السالب وحده يُطهَّر في الحالتين.
+      _tasbihCurrent = savedCurrent < 0
           ? 0
-          : savedCurrent;
+          : (!_tasbihOpenTarget && savedCurrent >= _tasbihTarget)
+              ? 0
+              : savedCurrent;
       _adhkarTotal = timelyCat?.items.length ?? 0;
       _adhkarDoneCount = (prefs.getInt('adhkar_v2_${timelyKey}_$dateKey') ?? 0)
           .clamp(0, _adhkarTotal);
-      _hijriOffset = prefs.getInt('hijri_day_offset') ?? 0;
+      _hijriOffset = (prefs.getInt('hijri_day_offset') ?? 0).clamp(-2, 2);
       _locationName = locLabel;
       _prayerTimes = pt;
     });
@@ -614,7 +623,7 @@ class _RafiqTabState extends State<RafiqTab> {
           ),
           const SizedBox(height: 4),
           sub(
-            '${l10n.rafiqHomeQuickTasbih}\n${l10n.rafiqHomeRoundOf('$_tasbihTarget')}',
+            '${l10n.rafiqHomeQuickTasbih}\n${l10n.rafiqHomeRoundOf(_tasbihOpenTarget ? '∞' : '$_tasbihTarget')}',
             size: 12.5,
           ),
         ],
@@ -1558,6 +1567,8 @@ class _AlivePulse extends StatefulWidget {
 class _AlivePulseState extends State<_AlivePulse>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c;
+  bool _animationsDisabled = false;
+
   @override
   void initState() {
     super.initState();
@@ -1565,7 +1576,25 @@ class _AlivePulseState extends State<_AlivePulse>
       vsync: this,
       duration: const Duration(milliseconds: 2600),
       value: widget.phase % 1,
-    )..repeat(reverse: true);
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // تقليل الحركة: المتحكم يقف فعلًا لا يعرض ثابتًا وهو يدور
+    // في الخلفية مستهلكًا نبضات بلا مشاهد.
+    final disabled = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (disabled != _animationsDisabled) {
+      _animationsDisabled = disabled;
+      if (disabled) {
+        _c.stop();
+      } else {
+        _c.repeat(reverse: true);
+      }
+    } else if (!disabled && !_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
   }
 
   @override
@@ -1576,7 +1605,7 @@ class _AlivePulseState extends State<_AlivePulse>
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+    if (_animationsDisabled) {
       return widget.child;
     }
     return AnimatedBuilder(

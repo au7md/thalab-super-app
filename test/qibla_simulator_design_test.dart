@@ -68,7 +68,7 @@ void main() {
     // الأعلى رجوع وعنوان فقط: لا actions ولا أيقونة معايرة فوق.
     final appBar = src.substring(
       src.indexOf('appBar: AppBar('),
-      src.indexOf('body: StreamBuilder'),
+      src.indexOf('body: Builder('),
     );
     expect(appBar, isNot(contains('actions:')));
     expect(appBar, isNot(contains('compass_calibration')));

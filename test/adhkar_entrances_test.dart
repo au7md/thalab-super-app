@@ -20,7 +20,10 @@ void main() {
 
   test('المفضلة تُبنى من مفتاح الشاشة القديمة وبترتيبها', () {
     final morning = AdhkarRepository.morningAdhkar.first;
-    final evening = AdhkarRepository.eveningAdhkar.first;
+    // ذكر مسائي مختلف النص عن الصباحي: المشترك بين الأقسام يظهر
+    // مرة واحدة في المفضلة (إزالة تكرار المراجعة النهائية).
+    final evening = AdhkarRepository.eveningAdhkar.firstWhere(
+        (e) => !AdhkarRepository.morningAdhkar.any((m) => m.text == e.text));
     final items = favoriteAdhkarItems({
       evening.text.hashCode.toString(),
       morning.text.hashCode.toString(),

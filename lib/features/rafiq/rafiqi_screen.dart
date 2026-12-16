@@ -251,11 +251,13 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
         TasbihPhrase.sanitizeTarget(prefs.getInt('tasbih_custom_target'));
     final tasbihOpen = prefs.getBool('tasbih_open_target') ?? false;
     final savedCurrent = prefs.getInt('tasbih_current') ?? 0;
-    final tasbihCurrent =
-        (!tasbihOpen && (savedCurrent < 0 || savedCurrent >= tasbihTarget))
+    final tasbihCurrent = savedCurrent < 0
+        ? 0
+        : (!tasbihOpen && savedCurrent >= tasbihTarget)
             ? 0
             : savedCurrent;
-    final tasbihToday = prefs.getInt(TasbihStats.dayKey(DateTime.now())) ?? 0;
+    final tasbihToday = (prefs.getInt(TasbihStats.dayKey(DateTime.now())) ?? 0)
+        .clamp(0, 1 << 62);
 
     bool categoryComplete(String key) =>
         (adhkarTotal[key] ?? 0) > 0 &&
@@ -313,8 +315,9 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
       _tasbihCurrent = tasbihCurrent;
       _tasbihTarget = tasbihTarget;
       _tasbihToday = tasbihToday;
-      _tasbihLifetime = prefs.getInt('tasbih_lifetime') ?? 0;
-      _tasbihRounds = prefs.getInt('tasbih_rounds') ?? 0;
+      _tasbihLifetime =
+          (prefs.getInt('tasbih_lifetime') ?? 0).clamp(0, 1 << 62);
+      _tasbihRounds = (prefs.getInt('tasbih_rounds') ?? 0).clamp(0, 1 << 62);
       _tasbihOpenTarget = tasbihOpen;
       _tasbihPhrase = phrases.isEmpty ? '' : phrases[selectedPhrase];
       _loadedDateKey = _dateKey;
@@ -402,7 +405,7 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
     await prefs.setInt('tasbih_current', _tasbihCurrent);
     await prefs.setInt('tasbih_rounds', _tasbihRounds);
     await prefs.setInt('tasbih_lifetime', _tasbihLifetime);
-    if (_tasbihToday == 100) {
+    if (_tasbihToday >= 100) {
       unawaited(
         RafiqNotificationsService.instance.showTasbihGoalReached(_tasbihToday),
       );
@@ -555,9 +558,7 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
                               width: 40,
                               height: 40,
                               child: Icon(
-                                Directionality.of(context) == TextDirection.rtl
-                                    ? Icons.chevron_right_rounded
-                                    : Icons.chevron_left_rounded,
+                                thalabBackChevron(context),
                                 color: isDark
                                     ? ThalabPalette.peach
                                     : const Color(0xFF9A6A1F),

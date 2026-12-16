@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
@@ -55,7 +56,11 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
 
   /// Smoothed compass heading; raw magnetometer readings jitter several
   /// degrees, which made the dial shake and the aligned state flicker.
+  /// يُحدَّث من اشتراك الحساس لا من build: تنعيم داخل build كان
+  /// يتقدم مع كل إعادة بناء لأي سبب فينحرف عن قراءات الحساس.
   double? _smoothedHeading;
+  double? _compassAccuracy;
+  StreamSubscription<CompassEvent>? _compassSub;
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
@@ -118,7 +123,35 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
     // الشاشة تبقى مستيقظة ما دامت القبلة ظاهرة فقط: المستخدم يحرّك
     // الهاتف وينتظر المحاذاة بلا لمس، فلا تنطفئ الشاشة في وجهه.
     ScreenAwake.apply(true);
+    _compassSub = FlutterCompass.events?.listen(_onCompassEvent);
     _loadCoordinates();
+  }
+
+  void _onCompassEvent(CompassEvent event) {
+    final raw = event.heading;
+    if (!mounted || raw == null) return;
+    final previous = _smoothedHeading;
+    final smoothed = previous == null
+        ? QiblaMath.normalize360(raw)
+        : QiblaMath.smoothHeading(previous, raw, 0.25);
+    final accuracyChanged =
+        (event.accuracy ?? 0) > 25 != ((_compassAccuracy ?? 0) > 25);
+    _smoothedHeading = smoothed;
+    _compassAccuracy = event.accuracy;
+    // اهتزاز الوصول عند عبور المحاذاة فقط، من الحدث لا من build.
+    final aligned =
+        QiblaMath.isAligned(QiblaMath.qiblaBearing(_lat, _lng), smoothed);
+    if (aligned && !_wasAligned && _vibrateOnArrive) {
+      Haptics.mediumImpact();
+    }
+    _wasAligned = aligned;
+    // إعادة بناء فقط عند تغير مرئي: حركة أقل من عُشر درجة لا
+    // تغيّر القرص ولا النص، والحساس يرسل أسرع من العين.
+    if (previous == null ||
+        accuracyChanged ||
+        QiblaMath.signedDiff(smoothed, previous).abs() >= 0.1) {
+      setState(() {});
+    }
   }
 
   @override
@@ -139,6 +172,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _compassSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     ScreenAwake.apply(false);
     super.dispose();
@@ -785,31 +819,17 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
           ],
         ),
       ),
-      body: StreamBuilder<CompassEvent>(
-        stream: FlutterCompass.events,
-        builder: (context, snapshot) {
-          final hasCompass = snapshot.hasData && snapshot.data?.heading != null;
-          final rawHeading = snapshot.data?.heading;
-          if (rawHeading != null) {
-            _smoothedHeading = _smoothedHeading == null
-                ? QiblaMath.normalize360(rawHeading)
-                : QiblaMath.smoothHeading(_smoothedHeading!, rawHeading, 0.25);
-          }
+      body: Builder(
+        builder: (context) {
+          final hasCompass = _smoothedHeading != null;
           final heading = _smoothedHeading ?? 0.0;
-          final accuracy = snapshot.data?.accuracy;
+          final accuracy = _compassAccuracy;
           final lowAccuracy = accuracy != null && accuracy > 25;
 
           final angleDiff = (qiblaDirection - heading) * (math.pi / 180);
           final normalizedDiff = QiblaMath.signedDiff(qiblaDirection, heading);
           final isAligned =
               hasCompass && QiblaMath.isAligned(qiblaDirection, heading);
-
-          if (isAligned && !_wasAligned) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted && _vibrateOnArrive) Haptics.mediumImpact();
-            });
-          }
-          _wasAligned = isAligned;
 
           return Center(
             child: SingleChildScrollView(
@@ -949,7 +969,9 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                   ],
                   const SizedBox(height: 14),
                   Semantics(
-                    liveRegion: true,
+                    // إعلان حي عند المحاذاة فقط؛ نص «تبقّى كذا
+                    // درجة» المتغير كل لحظة كان يغرق قارئ الشاشة.
+                    liveRegion: isAligned,
                     child: AnimatedContainer(
                       duration: ThalabMotion.effective(
                         context,

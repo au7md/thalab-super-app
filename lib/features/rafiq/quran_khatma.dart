@@ -62,6 +62,9 @@ Widget _mushafTabs(
               child: AnimatedContainer(
                 duration: ThalabMotion.effective(
                     context, const Duration(milliseconds: 220)),
+                // ارتفاع لمس ٤٨ مع حشوة الحاوية (٤+٤٠+٤).
+                constraints: const BoxConstraints(minHeight: 40),
+                alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
                   color:

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'adhkar_data.dart';
@@ -112,5 +114,93 @@ abstract final class AdhkarProgress {
         await prefs.setInt(key, prefix);
       }
     }
+  }
+}
+
+/// تنظيف المفاتيح المؤرخة القديمة حتى لا تتراكم بلا حد في
+/// التفضيلات (وتدخل كل نسخة احتياطية): تقدّم أذكار يومي، عدد
+/// سبحة يومي، خطوات/ذكر رفيقي، ومهام ختمة مؤرخة داخل JSON.
+/// يُحذف فقط ما تجاوز [keepDays] يومًا بصيغة تاريخ صالحة تمامًا؛
+/// أي مفتاح لا يطابق الصيغ المعروفة حرفيًا لا يُمسّ، والتواريخ
+/// المستقبلية تبقى (ساعة جهاز تغيّرت لا تعني بيانات فاسدة).
+abstract final class DatedPrefsPrune {
+  static const int keepDays = 60;
+
+  static final RegExp _adhkarKey =
+      RegExp(r'^adhkar_v2_[a-z]+_(\d{4})-(\d{1,2})-(\d{1,2})$');
+  static final RegExp _tasbihKey =
+      RegExp(r'^tasbih_daily_(\d{4})_(\d{1,2})_(\d{1,2})$');
+  static final RegExp _rafiqiKey = RegExp(
+      r'^rafiqi_(?:steps|step_overrides|dhikr_[a-z]+)_(\d{4})-(\d{1,2})-(\d{1,2})$');
+  static final RegExp _khatmaTaskKey =
+      RegExp(r'^[^:]+:(\d{4})-(\d{2})-(\d{2})$');
+
+  static DateTime? _validDate(String y, String m, String d) {
+    final year = int.parse(y);
+    final month = int.parse(m);
+    final day = int.parse(d);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    final date = DateTime(year, month, day);
+    // DateTime يطبّع الفائض (32 يناير = 1 فبراير)؛ لا نقبل إلا
+    // تاريخًا حقيقيًا كما كُتب.
+    if (date.year != year || date.month != month || date.day != day) {
+      return null;
+    }
+    return date;
+  }
+
+  static bool _isStale(DateTime? date, DateTime cutoff) =>
+      date != null && date.isBefore(cutoff);
+
+  /// هل مفتاح التفضيلات هذا مؤرخ قديم يستحق الحذف؟
+  static bool isStaleDatedKey(String key, DateTime today) {
+    final cutoff = DateTime(today.year, today.month, today.day - keepDays);
+    for (final pattern in [_adhkarKey, _tasbihKey, _rafiqiKey]) {
+      final match = pattern.firstMatch(key);
+      if (match != null) {
+        return _isStale(
+            _validDate(match.group(1)!, match.group(2)!, match.group(3)!),
+            cutoff);
+      }
+    }
+    return false;
+  }
+
+  /// يحذف القديم ويعيد عدد ما حُذف (مفاتيح + مهام ختمة).
+  static Future<int> prune(SharedPreferences prefs, {DateTime? now}) async {
+    final today = now ?? DateTime.now();
+    var removed = 0;
+    for (final key in prefs.getKeys().toList()) {
+      if (isStaleDatedKey(key, today)) {
+        await prefs.remove(key);
+        removed++;
+      }
+    }
+    // مهام الختمة داخل JSON واحد: مفاتيحها «خطة:تاريخ».
+    try {
+      final raw = prefs.getString('khatma_tasks_v1');
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map) {
+          final cutoff =
+              DateTime(today.year, today.month, today.day - keepDays);
+          final before = decoded.length;
+          decoded.removeWhere((key, _) {
+            final match = _khatmaTaskKey.firstMatch('$key');
+            if (match == null) return false;
+            return _isStale(
+                _validDate(match.group(1)!, match.group(2)!, match.group(3)!),
+                cutoff);
+          });
+          if (decoded.length != before) {
+            removed += before - decoded.length;
+            await prefs.setString('khatma_tasks_v1', jsonEncode(decoded));
+          }
+        }
+      }
+    } catch (_) {
+      // JSON فاسد لا يوقف التنظيف ولا المزامنة.
+    }
+    return removed;
   }
 }

@@ -43,6 +43,15 @@ class MainActivity : FlutterFragmentActivity() {
     private var currentRecordTitle: String? = null
     private var isRecPaused: Boolean = false
     private var studioChannel: MethodChannel? = null
+
+    // حمولة فتح من إشعار الأذان الأصلي/ودجت المواقيت («prayer»):
+    // الباردة تُسلَّم مرة واحدة عند طلب Dart، والحية تُدفع فورًا.
+    private var openPayloadChannel: MethodChannel? = null
+    private var pendingOpenPayload: String? = null
+
+    // يصبح true عندما يطلب Dart الحمولة الابتدائية (بعد تسجيل
+    // معالجه مباشرة): قبلها تُحفظ الحمولة ولا تُدفع لقناة بلا مستمع.
+    private var openPayloadDartReady = false
     private var mediaSession: MediaSession? = null
 
     // نتائج الأذونات المعلّقة: الـ Dart ينتظر ردّ المستخدم على نافذة الإذن
@@ -104,6 +113,23 @@ class MainActivity : FlutterFragmentActivity() {
         ShareInboxChannel.register(flutterEngine, this)
         ScannerCaptureChannel.register(flutterEngine, this)
         ThalabWidgetChannel.register(flutterEngine, applicationContext)
+        val openPayload = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.au7md.thalab_app/open_payload"
+        )
+        openPayloadChannel = openPayload
+        openPayload.setMethodCallHandler { call, result ->
+            if (call.method == "getInitialPayload") {
+                openPayloadDartReady = true
+                val payload = pendingOpenPayload
+                pendingOpenPayload = null
+                result.success(payload)
+            } else {
+                result.notImplemented()
+            }
+        }
+        // نية البدء البارد إن حملت حمولة فتح (أذان/ودجت).
+        captureOpenPayload(intent)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/screen_secure")
             .setMethodCallHandler { call, result ->
                 if (call.method == "set") {
@@ -962,6 +988,25 @@ class MainActivity : FlutterFragmentActivity() {
         setIntent(intent)
         // مشاركة واردة والتطبيق مفتوح (singleTop): صندوق الوارد.
         ShareInboxChannel.handleIntent(this, intent)
+        // ضغطة أذان/ودجت والتطبيق مفتوح: الحمولة تصل Dart فورًا.
+        captureOpenPayload(intent)
+    }
+
+    /**
+     * يلتقط حمولة الفتح من النية ويزيلها حتى لا تُعاد معالجة نفس
+     * النية عند إعادة إنشاء النشاط. القيم المسموحة قائمة مغلقة:
+     * أي حمولة غريبة من تطبيق آخر تُتجاهل.
+     */
+    private fun captureOpenPayload(intent: Intent?) {
+        val payload = intent?.getStringExtra("thalab_payload") ?: return
+        intent.removeExtra("thalab_payload")
+        if (payload != "prayer") return
+        val channel = openPayloadChannel
+        if (channel != null && openPayloadDartReady) {
+            channel.invokeMethod("onPayload", payload)
+        } else {
+            pendingOpenPayload = payload
+        }
     }
 
     override fun onRequestPermissionsResult(

@@ -65,7 +65,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   bool _afterPrayer = true;
   int _afterPrayerMins = 5;
   bool _dailyDhikr = true;
-  int _dhikrH = 7, _dhikrM = 0;
+  int _dhikrH = 9, _dhikrM = 0;
   bool _ramadanNotif = true;
   bool _tasbihGoalNotif = true;
   bool _rafiqiDaily = true;
@@ -79,8 +79,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
   bool _wird = true;
   bool _hijriEvents = true;
   int _mH = 6,
-      _mM = 30,
-      _eH = 17,
+      _mM = 0,
+      _eH = 16,
       _eM = 30,
       _sH = 22,
       _sM = 30,
@@ -193,39 +193,43 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         // الافتراضي تنبيه النظام القياسي.
         _muezzin[k] =
             prefs.getString('prayer_muezzin_$k') ?? AdhanSounds.defaultId;
-        _before[k] =
-            prefs.getInt('prayer_notif_${k}_before') ?? (k == 'fajr' ? 15 : 10);
+        _before[k] = (prefs.getInt('prayer_notif_${k}_before') ??
+                (k == 'fajr' ? 15 : 10))
+            .clamp(0, 120);
         _after[k] =
-            prefs.getInt('prayer_notif_${k}_after') ?? (k == 'fajr' ? 20 : 15);
+            (prefs.getInt('prayer_notif_${k}_after') ?? (k == 'fajr' ? 20 : 15))
+                .clamp(0, 120);
       }
       _azkarMorning = prefs.getBool('notif_azkar_morning') ?? true;
       _azkarEvening = prefs.getBool('notif_azkar_evening') ?? true;
       _azkarSleep = prefs.getBool('notif_azkar_sleep') ?? true;
       _wird = prefs.getBool('notif_quran_wird') ?? true;
       _hijriEvents = prefs.getBool('notif_hijri_events') ?? true;
-      _mH = prefs.getInt('notif_morning_hour') ?? 6;
-      _mM = prefs.getInt('notif_morning_min') ?? 0;
-      _eH = prefs.getInt('notif_evening_hour') ?? 16;
-      _eM = prefs.getInt('notif_evening_min') ?? 30;
-      _sH = prefs.getInt('notif_sleep_hour') ?? 22;
-      _sM = prefs.getInt('notif_sleep_min') ?? 30;
-      _wH = prefs.getInt('notif_wird_hour') ?? 20;
-      _wM = prefs.getInt('notif_wird_min') ?? 0;
+      _mH = (prefs.getInt('notif_morning_hour') ?? 6).clamp(0, 23);
+      _mM = (prefs.getInt('notif_morning_min') ?? 0).clamp(0, 59);
+      _eH = (prefs.getInt('notif_evening_hour') ?? 16).clamp(0, 23);
+      _eM = (prefs.getInt('notif_evening_min') ?? 30).clamp(0, 59);
+      _sH = (prefs.getInt('notif_sleep_hour') ?? 22).clamp(0, 23);
+      _sM = (prefs.getInt('notif_sleep_min') ?? 30).clamp(0, 59);
+      _wH = (prefs.getInt('notif_wird_hour') ?? 20).clamp(0, 23);
+      _wM = (prefs.getInt('notif_wird_min') ?? 0).clamp(0, 59);
       _fajrSpecial = prefs.getBool('notif_fajr_special') ?? false;
       _afterPrayer = prefs.getBool('notif_after_prayer') ?? true;
-      _afterPrayerMins = prefs.getInt('notif_after_prayer_mins') ?? 5;
+      _afterPrayerMins =
+          (prefs.getInt('notif_after_prayer_mins') ?? 5).clamp(0, 120);
       _dailyDhikr = prefs.getBool('notif_daily_dhikr') ?? true;
-      _dhikrH = prefs.getInt('notif_daily_dhikr_hour') ?? 9;
-      _dhikrM = prefs.getInt('notif_daily_dhikr_min') ?? 0;
+      _dhikrH = (prefs.getInt('notif_daily_dhikr_hour') ?? 9).clamp(0, 23);
+      _dhikrM = (prefs.getInt('notif_daily_dhikr_min') ?? 0).clamp(0, 59);
       _ramadanNotif = prefs.getBool('notif_ramadan') ?? true;
       _tasbihGoalNotif = prefs.getBool('notif_tasbih_goal') ?? true;
       _rafiqiDaily = prefs.getBool('notif_rafiqi_daily') ?? true;
-      _rafiqiH = prefs.getInt('notif_rafiqi_hour') ?? 7;
-      _rafiqiM = prefs.getInt('notif_rafiqi_min') ?? 30;
+      _rafiqiH = (prefs.getInt('notif_rafiqi_hour') ?? 7).clamp(0, 23);
+      _rafiqiM = (prefs.getInt('notif_rafiqi_min') ?? 30).clamp(0, 59);
       _quietHours = prefs.getBool('notif_quiet_hours') ?? false;
-      _quietH = prefs.getInt('notif_quiet_hour') ?? 23;
-      _quietM = prefs.getInt('notif_quiet_min') ?? 0;
-      _volumePct = prefs.getInt('adhan_volume_pct') ?? 100;
+      _quietH = (prefs.getInt('notif_quiet_hour') ?? 23).clamp(0, 23);
+      _quietM = (prefs.getInt('notif_quiet_min') ?? 0).clamp(0, 59);
+      // منزلق الصوت ٠..١٠٠: قيمة مستعادة خارجه كانت تكسره.
+      _volumePct = (prefs.getInt('adhan_volume_pct') ?? 100).clamp(0, 100);
       _locName = prefs.getString('saved_loc_name');
       _locIsDefault = prefs.getDouble('saved_lat') == null &&
           prefs.getDouble('prayer_lat') == null;
@@ -386,13 +390,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           noteOverride: '${e.countryFor(arabic)} • ${l10n.notifBundledNote}',
         ),
       ...RafiqNotificationsService.muezzinOptions,
-      for (final e in MuezzinCatalog.forPrayer(prayerKey))
-        if (!e.isBundled && _linkedSound(e.id) != null)
-          MuezzinOption(
-            e.id,
-            nameOverride: e.nameFor(arabic),
-            noteOverride: l10n.notifCatalogLinked(_linkedSound(e.id)!.name),
-          ),
       for (final u in _userSounds)
         MuezzinOption(
           u.id,
@@ -402,13 +399,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
           ),
         ),
     ];
-  }
-
-  UserAdhanSound? _linkedSound(String catalogId) {
-    for (final u in _userSounds) {
-      if (u.catalogId == catalogId) return u;
-    }
-    return null;
   }
 
   String _formatSize(AppLocalizations l10n, int bytes) {
@@ -448,7 +438,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   /// استيراد صوت أذان خاص عبر نافذة ملفات النظام (SAF بلا صلاحية
   /// تخزين)، ثم نسخة داخل تخزين التطبيق — الأصل على الجهاز لا يُمس.
-  Future<void> _importUserSound({String? catalogId}) async {
+  Future<void> _importUserSound() async {
     if (_importingUserSound) return;
     final l10n = AppLocalizations.of(context);
     Haptics.selectionClick();
@@ -468,20 +458,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         originalName: file.name,
         mime: file.mime,
         fallbackName: l10n.notifUserSoundDefaultName,
-        catalogId: catalogId,
       );
       await _refreshAvailable();
-      // ربط بكتالوج = اختياره فورًا (فجر فقط للفجر) وإعادة جدولة.
-      final entry = catalogId == null ? null : MuezzinCatalog.byId(catalogId);
-      if (entry != null) {
-        final prefs = await SharedPreferences.getInstance();
-        for (final prayer in _prayers) {
-          if (entry.fajrOnly && prayer.key != 'fajr') continue;
-          _muezzin[prayer.key] = entry.id;
-          await prefs.setString('prayer_muezzin_${prayer.key}', entry.id);
-        }
-        await RafiqNotificationsService.instance.resyncFromSavedLocation();
-      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.notifUserSoundImported(sound.name))),
@@ -1480,15 +1458,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                                   l10n.notifMuezzinDefaultName,
                                   l10n.notifMuezzinDefaultNote,
                                 ),
-                                for (final e in MuezzinCatalog.forPrayer(p.key))
-                                  if (!e.isBundled &&
-                                      _linkedSound(e.id) != null)
-                                    (
-                                      e.id,
-                                      e.nameFor(arabic),
-                                      l10n.notifCatalogLinked(
-                                          _linkedSound(e.id)!.name),
-                                    ),
                                 for (final u in _userSounds)
                                   (
                                     u.id,

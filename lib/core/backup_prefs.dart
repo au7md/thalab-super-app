@@ -153,6 +153,14 @@ const Set<String> _deviceLocalKeys = <String>{
   // القرار كاملًا في gallery_private_album.dart ومختبَر.
   'gallery_private_ids_v1',
   'gallery_private_album_ids_v1',
+  // أعلام مصحف خاصة بهذا الجهاز: تنزيل الصفحات/سؤال التنزيل/
+  // تنظيف PNG القديم/دخول ختمة جارٍ. استرجاعها على جهاز جديد
+  // كان يدّعي صفحات منزّلة غير موجودة أو يكتم سؤال التنزيل.
+  // (تفضيلات القارئ نفسها — إبقاء الشاشة/رقم الصفحة — تسافر.)
+  'mushaf_offline_downloaded',
+  'mushaf_asked_offline_download',
+  'mushaf_legacy_png_cleared',
+  'quran_is_khatmah_entry',
 };
 
 /// مفاتيح الموسيقى اللي قيمها تحمل معرّفات مقاطع. قرار النسخة:
@@ -325,7 +333,14 @@ bool isBackupSecretKey(String key) {
 /// والتدوير لا يغيّر مواقيت الصلاة عمليًا. الأماكن المحفوظة
 /// (saved_places_v1) بيانات مستخدم صريحة ومدوّرة أصلًا عند الحفظ،
 /// فتدخل النسخة كما هي.
-const Set<String> _roundedCoordKeys = <String>{'saved_lat', 'saved_lng'};
+const Set<String> _roundedCoordKeys = <String>{
+  'saved_lat',
+  'saved_lng',
+  // مفاتيح الموقع القديمة ما زالت تُقرأ بديلًا، فتدويرها واجب
+  // كالجديدة وإلا سرّبت نسخة قديمة إحداثيات دقيقة.
+  'prayer_lat',
+  'prayer_lng',
+};
 
 double _roundCoord3(double v) => (v * 1000).round() / 1000;
 
@@ -362,6 +377,48 @@ Map<String, dynamic> backupSnapshotPrefs(
   return out;
 }
 
+/// حصر قيمة عددية مستعادة في نطاقها المعروف، أو null لتركها.
+/// نسخة معدّلة يدويًا/قديمة قد تحمل حجم صوت ١٥٠٪ أو فرق هلال
+/// ٩ أيام أو ساعة ٢٥: تُحصر هنا مرة واحدة بدل أن تنفجر في
+/// منزلق/جدولة/شبكة تقويم لاحقًا.
+int? _clampRestoredInt(String key, int value) {
+  int clamp(int lo, int hi) => value.clamp(lo, hi);
+  if (key == 'adhan_volume_pct') return clamp(0, 100);
+  if (key == 'hijri_day_offset') return clamp(-2, 2);
+  if (key == 'calendar_week_start') {
+    // سبت (6) أو أحد (7) فقط؛ غيرهما يرجع للسبت الافتراضي.
+    return value == DateTime.sunday ? DateTime.sunday : DateTime.saturday;
+  }
+  if (key.startsWith('prayer_offset_')) return clamp(-30, 30);
+  if (key.startsWith('prayer_notif_') &&
+      (key.endsWith('_before') || key.endsWith('_after'))) {
+    return clamp(0, 120);
+  }
+  if (key == 'notif_after_prayer_mins') return clamp(0, 120);
+  if (key.startsWith('notif_') && key.endsWith('_hour')) {
+    return clamp(0, 23);
+  }
+  if (key.startsWith('notif_') && key.endsWith('_min')) return clamp(0, 59);
+  return null;
+}
+
+/// أزواج إحداثيات الموقع: لا يُقبل نصف زوج ولا قيمة خارج
+/// نطاق الأرض؛ نصف موقع مستعاد كان يخلط خط عرض جديدًا بخط
+/// طول قديم فيحسب مواقيت لمدينة لا وجود لها.
+const Map<String, String> _coordPairs = <String, String>{
+  'saved_lat': 'saved_lng',
+  'saved_lng': 'saved_lat',
+  'prayer_lat': 'prayer_lng',
+  'prayer_lng': 'prayer_lat',
+};
+
+bool _isValidCoord(String key, Object? value) {
+  if (value is! num) return false;
+  final v = value.toDouble();
+  if (!v.isFinite) return false;
+  return key.endsWith('_lat') ? v >= -90 && v <= 90 : v >= -180 && v <= 180;
+}
+
 /// يرجع الإعدادات من النسخة، ويرجّع عدد المفاتيح اللي اتطبّقت.
 /// بيرفض أي مفتاح سرّي حتى لو موجود في الملف.
 ///
@@ -376,14 +433,31 @@ Future<int> restoreBackupPrefs(
   bool allowSensitive = false,
 }) async {
   var applied = 0;
+  // تحقق أزواج الموقع قبل أي تطبيق: زوج ناقص/فاسد يُترك كله
+  // فيبقى موقع الجهاز الحالي كما هو.
+  final invalidCoordKeys = <String>{
+    for (final e in _coordPairs.entries)
+      if (data.containsKey(e.key) &&
+          (!_isValidCoord(e.key, data[e.key]) ||
+              !_isValidCoord(e.value, data[e.value])))
+        e.key,
+  };
   for (final entry in data.entries) {
     final key = '${entry.key}';
+    if (invalidCoordKeys.contains(key)) continue;
     if (sensitiveBackupOptInKeys.containsKey(key)) {
       if (!allowSensitive) continue;
     } else if (isBackupSecretKey(key)) {
       continue;
     }
-    final v = sanitizeAudioBackupValue(key, entry.value);
+    var v = sanitizeAudioBackupValue(key, entry.value);
+    if (v is int) {
+      v = _clampRestoredInt(key, v) ?? v;
+    } else if (v is double && _clampRestoredInt(key, v.round()) != null) {
+      // عدد صحيح مكتوب عشريًا في ملف معدّل: يُحصر ويُحفظ صحيحًا
+      // كما تقرأه الشاشات (getInt) بدل تجاهله بصمت.
+      v = _clampRestoredInt(key, v.round())!;
+    }
     try {
       if (v is String) {
         await prefs.setString(key, v);

@@ -340,22 +340,6 @@
     }
   },
   "qiblaAligned": "أنت الآن باتجاه الكعبة المشرفة تماماً ✓",
-  "qiblaTurnRight": "أدِر الهاتف لليمين بمقدار {degrees}°",
-  "@qiblaTurnRight": {
-    "placeholders": {
-      "degrees": {
-        "type": "String"
-      }
-    }
-  },
-  "qiblaTurnLeft": "أدِر الهاتف لليسار بمقدار {degrees}°",
-  "@qiblaTurnLeft": {
-    "placeholders": {
-      "degrees": {
-        "type": "String"
-      }
-    }
-  },
   "qiblaAngleLabel": "زاوية القبلة",
   "qiblaDistanceLabel": "المسافة للكعبة",
   "qiblaDistanceKm": "{km} كم",
@@ -473,6 +457,22 @@
   "hijriSourceNote": "مصدر التواريخ: جدول تقويم أم القرى الرسمي (عبر حزمة hijri)، وليس رصدًا محليًا للهلال؛ قد يختلف الإعلان في بلدك يومًا، ويمكنك ضبط «فرق الهلال» أعلاه. النطاق المدعوم: 1356–1500هـ.",
   "hijriOffsetDecrease": "إنقاص فرق الهلال يومًا",
   "hijriOffsetIncrease": "زيادة فرق الهلال يومًا",
+  "prayerOffsetDecrease": "إنقاص تعديل {name} دقيقة",
+  "@prayerOffsetDecrease": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerOffsetIncrease": "زيادة تعديل {name} دقيقة",
+  "@prayerOffsetIncrease": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "hijriPrevMonth": "الشهر السابق",
   "hijriNextMonth": "الشهر التالي",
   "@hijriConverterResult": {
@@ -527,7 +527,6 @@
       }
     }
   },
-  "ramadanSadaqa": "الصدقة",
   "ramadanOfDays": "{done} من {total}",
   "@ramadanOfDays": {
     "placeholders": {
@@ -4138,7 +4137,6 @@
   },
   "mushafJuzTab": "الأجزاء",
   "mushafFilterFavorites": "المفضلة",
-  "mushafFavEmpty": "لا توجد سور مفضلة بعد",
   "mushafFavEmptyHint": "اضغط النجمة بجانب أي سورة لإضافتها هنا",
   "mushafJuzTitle": "الجزء {juz}",
   "@mushafJuzTitle": {
@@ -4183,7 +4181,6 @@
   "mushafKhatmaCompleteWard": "أتمم الورد",
   "mushafKhatmaFinishedTitle": "ختمة مكتملة",
   "mushafKhatmaFinishedBody": "أتممت قراءة القرآن كاملًا في هذه الختمة.",
-  "mushafKhatmaNew": "ختمة جديدة",
   "mushafKhatmaEdit": "تعديل هذه الختمة",
   "mushafKhatmaDelete": "حذف هذه الختمة",
   "mushafKhatmaDeleteTitle": "حذف الختمة؟",
@@ -4450,7 +4447,6 @@
   "adhkarCopied": "تم نسخ الذكر بنجاح",
   "adhkarFontDecrease": "تصغير الخط",
   "adhkarFontIncrease": "تكبير الخط",
-  "adhkarRestart": "إعادة من البداية",
   "adhkarShowDone": "عرض الأذكار المقروءة، تم قراءة {count}",
   "@adhkarShowDone": {
     "placeholders": {
@@ -6835,14 +6831,6 @@
       }
     }
   },
-  "rafiqHomeRamadanRemaining": "باقي {days} يومًا",
-  "@rafiqHomeRamadanRemaining": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "rafiqHomeNowTime": "الآن وقتها",
   "rafiqHomeQuickTasbih": "سبحة سريعة",
   "rafiqHomeTileRafiqi": "رفيقي",
@@ -7292,14 +7280,6 @@
     }
   },
   "notifFajrRepeatTitle": "تنبيه فجر ثانٍ — الصلاة خير من النوم",
-  "notifCatalogLinked": "مربوط بملفك المستورد: {name}",
-  "@notifCatalogLinked": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "notifCatalogPreviewUnavailable": "لا تسجيل لهذا المؤذن على جهازك بعد، فلا معاينة. استورد ملفه واربطه أولًا.",
   "notifBundledNote": "مدمج — يعمل أوفلاين",
   "adhkarChooseSection": "اختر قسمك",
