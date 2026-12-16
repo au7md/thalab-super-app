@@ -6839,6 +6839,298 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafFavAdd => 'إضافة للمفضلة';
 
   @override
+  String get mushafQuranTitle => 'القرآن';
+
+  @override
+  String get mushafRecentActivities => 'الأنشطة الأخيرة';
+
+  @override
+  String get mushafSurahTab => 'سورة';
+
+  @override
+  String mushafJuzStartPage(int page) {
+    return 'يبدأ صفحة $page';
+  }
+
+  @override
+  String get mushafSavedVerses => 'الآيات المحفوظة';
+
+  @override
+  String get mushafSavedPages => 'الصفحات المحفوظة';
+
+  @override
+  String get mushafSavedVerseBadge => 'علامة محفوظة';
+
+  @override
+  String get mushafFavoritesEmptyTitle => 'لا شيء في المفضلة بعد';
+
+  @override
+  String get mushafFavoritesEmptyBody =>
+      'اضغط النجمة في القارئ لحفظ سورة، أو علامة الآية لحفظها هنا.';
+
+  @override
+  String get mushafRemoveBookmark => 'إزالة العلامة';
+
+  @override
+  String get verseToolbarBookmark => 'علامة';
+
+  @override
+  String get verseBookmarkSaved => 'حُفظت علامة الآية';
+
+  @override
+  String get verseBookmarkRemoved => 'أُزيلت علامة الآية';
+
+  @override
+  String get mushafKhatmaTitle => 'الختمة';
+
+  @override
+  String mushafKhatmaNumber(int number) {
+    return 'الختمة $number';
+  }
+
+  @override
+  String get mushafKhatmaSetupSubtitle => 'حدد هدف قراءة القرآن والتذكير';
+
+  @override
+  String get mushafKhatmaGoal => 'هدف القراءة';
+
+  @override
+  String get mushafKhatmaDayTab => 'يوم';
+
+  @override
+  String get mushafKhatmaPagesTab => 'صفحات';
+
+  @override
+  String mushafKhatmaDayUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يومًا',
+      few: 'أيام',
+      two: 'يومان',
+      one: 'يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mushafKhatmaPageUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'صفحة',
+      few: 'صفحات',
+      two: 'صفحتان',
+      one: 'صفحة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mushafKhatmaJuzPerDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جزءًا في اليوم',
+      few: '$count أجزاء في اليوم',
+      two: 'جزآن في اليوم',
+      one: 'جزء في اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mushafKhatmaPagesPerDay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صفحة في اليوم',
+      few: '$count صفحات في اليوم',
+      two: 'صفحتان في اليوم',
+      one: 'صفحة في اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mushafKhatmaDaysToFinish(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا لإنهائها',
+      few: '$count أيام لإنهائها',
+      two: 'يومان لإنهائها',
+      one: 'يوم واحد لإنهائها',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mushafKhatmaStartPage => 'البدء من صفحة';
+
+  @override
+  String get mushafKhatmaStartPageHint => 'رقم الصفحة';
+
+  @override
+  String get mushafKhatmaAdjust => 'تعديل الختمة';
+
+  @override
+  String get mushafKhatmaContinue => 'متابعة';
+
+  @override
+  String mushafKhatmaJourney(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
+    );
+    return 'رحلة $_temp0';
+  }
+
+  @override
+  String mushafKhatmaRemainingDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يومًا متبقيًا',
+      few: '$count أيام متبقية',
+      two: 'يومان متبقيان',
+      one: 'يوم واحد متبقٍ',
+      zero: 'اكتملت',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mushafKhatmaWardsDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وردًا مكتملًا',
+      few: '$count أوراد مكتملة',
+      two: 'وردان مكتملان',
+      one: 'ورد واحد مكتمل',
+      zero: 'لا ورد مكتمل بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mushafKhatmaAge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count يومًا',
+      few: 'منذ $count أيام',
+      two: 'منذ يومين',
+      one: 'منذ يوم',
+      zero: 'بدأت اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mushafKhatmaStartFrom(String name, int verse) {
+    return 'ابدأ من $name · $verse';
+  }
+
+  @override
+  String mushafKhatmaFinishAt(String name, int verse) {
+    return 'أكمل عند $name · $verse';
+  }
+
+  @override
+  String get mushafKhatmaStartReading => 'ابدأ القراءة';
+
+  @override
+  String get mushafKhatmaCompleteWard => 'أتمم الورد';
+
+  @override
+  String get mushafKhatmaWardCompleted => 'أُتمّ ورد اليوم، بارك الله فيك';
+
+  @override
+  String get mushafKhatmaFinishedTitle => 'ختمة مكتملة';
+
+  @override
+  String get mushafKhatmaFinishedBody =>
+      'أتممت قراءة القرآن كاملًا في هذه الختمة.';
+
+  @override
+  String get mushafKhatmaNew => 'ختمة جديدة';
+
+  @override
+  String get mushafKhatmaEdit => 'تعديل هذه الختمة';
+
+  @override
+  String get mushafKhatmaDelete => 'حذف هذه الختمة';
+
+  @override
+  String get mushafKhatmaDeleteTitle => 'حذف الختمة؟';
+
+  @override
+  String get mushafKhatmaDeleteBody =>
+      'ستُحذف هذه الختمة وتقدّمها فقط، وتبقى المفضلة والعلامات وآخر صفحة كما هي.';
+
+  @override
+  String get mushafKhatmaReminder => 'تذكير الورد اليومي';
+
+  @override
+  String get mushafKhatmaReminderOn => 'فُعّل تذكير الورد اليومي';
+
+  @override
+  String get mushafKhatmaReminderOff => 'أُوقف تذكير الورد اليومي';
+
+  @override
+  String get mushafKhatmaInvalidPage => 'اكتب رقم صفحة من 1 إلى 604';
+
+  @override
+  String get mushafReaderContents => 'فهرس السور والأجزاء';
+
+  @override
+  String mushafJuzOrdinal(String juz) {
+    String _temp0 = intl.Intl.selectLogic(
+      juz,
+      {
+        '1': 'الجزء الأول',
+        '2': 'الجزء الثاني',
+        '3': 'الجزء الثالث',
+        '4': 'الجزء الرابع',
+        '5': 'الجزء الخامس',
+        '6': 'الجزء السادس',
+        '7': 'الجزء السابع',
+        '8': 'الجزء الثامن',
+        '9': 'الجزء التاسع',
+        '10': 'الجزء العاشر',
+        '11': 'الجزء الحادي عشر',
+        '12': 'الجزء الثاني عشر',
+        '13': 'الجزء الثالث عشر',
+        '14': 'الجزء الرابع عشر',
+        '15': 'الجزء الخامس عشر',
+        '16': 'الجزء السادس عشر',
+        '17': 'الجزء السابع عشر',
+        '18': 'الجزء الثامن عشر',
+        '19': 'الجزء التاسع عشر',
+        '20': 'الجزء العشرون',
+        '21': 'الجزء الحادي والعشرون',
+        '22': 'الجزء الثاني والعشرون',
+        '23': 'الجزء الثالث والعشرون',
+        '24': 'الجزء الرابع والعشرون',
+        '25': 'الجزء الخامس والعشرون',
+        '26': 'الجزء السادس والعشرون',
+        '27': 'الجزء السابع والعشرون',
+        '28': 'الجزء الثامن والعشرون',
+        '29': 'الجزء التاسع والعشرون',
+        '30': 'الجزء الثلاثون',
+        'other': 'الجزء $juz',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get hijriTitle => 'التقويم الهجري والمناسبات';
 
   @override
@@ -10873,4 +11165,673 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileGoalTitle => 'هدفك اليومي';
+
+  @override
+  String get rafiqHomeLiveShortcuts => 'اختصارات حيّة';
+
+  @override
+  String get rafiqHomeStateNow => 'حالتك الآن';
+
+  @override
+  String get rafiqHomeNowTime => 'الآن وقتها';
+
+  @override
+  String get rafiqHomeContinueNow => 'أكمل الآن';
+
+  @override
+  String get rafiqHomeQuickTasbih => 'سبحة سريعة';
+
+  @override
+  String get rafiqHomeOpenTasbih => 'افتح السبحة';
+
+  @override
+  String rafiqHomeCountOf(String done, String total) {
+    return '$done من $total';
+  }
+
+  @override
+  String get rafiqHomeTileRafiqi => 'رفيقي';
+
+  @override
+  String get rafiqHomeRafiqiValue => 'يومك في مكان واحد';
+
+  @override
+  String get rafiqHomeRafiqiSub => 'وردك • أذكارك • تنبيهاتك';
+
+  @override
+  String get rafiqHomeAdhkarAll => 'كل الأقسام';
+
+  @override
+  String get rafiqHomeAdhkarSub => 'صباح • مساء • نوم • صلاة';
+
+  @override
+  String get rafiqHomeQiblaReady => 'اتجاه حيّ جاهز';
+
+  @override
+  String get rafiqHomeCalendarSub => 'مناسبة قريبة';
+
+  @override
+  String get rafiqHomeRamadanSub => 'خطة الاستعداد';
+
+  @override
+  String get rafiqHomeMushafSub => 'أكمل وردك';
+
+  @override
+  String rafiqHomeUntilAdhan(String name, String time) {
+    return 'حتى أذان $name • $time';
+  }
+
+  @override
+  String get prayerDetails => 'التفاصيل';
+
+  @override
+  String get prayerDaySubtitle => 'يومك من الفجر إلى العشاء';
+
+  @override
+  String get prayerChange => 'تغيير';
+
+  @override
+  String get prayerRawatibTitle => 'السنن الرواتب اليوم';
+
+  @override
+  String get prayerRawatibCount => '١٢ ركعة';
+
+  @override
+  String get prayerRawatibHadith =>
+      'من صلّى اثنتي عشرة ركعة في يوم وليلة بُني له بهنّ بيت في الجنة';
+
+  @override
+  String get prayerNawafilSub => 'صدقة عن كل مفصل';
+
+  @override
+  String get prayerMethodMadhab => 'طريقة الحساب والمذهب';
+
+  @override
+  String get prayerSourcesNote =>
+      'المصادر بأمانة: الرواتب الاثنتا عشرة في صحيح مسلم (٧٢٨)، وركعتا الفجر في صحيح مسلم (٧٢٥)، وأربع العصر قبلها سنة غير مؤكدة ومُعلَّمة كذلك. الأوقات تُحسب من موقعك وطريقة حسابك، ولو اختلف وقت مسجدك عدّله يدويًا بالدقائق من الإعدادات.';
+
+  @override
+  String get prayerSunriseSub =>
+      'نهاية وقت الفجر • يبدأ وقت الضحى بعده بربع ساعة تقريبًا';
+
+  @override
+  String get prayerCurrentWindow => 'الوقت الحالي';
+
+  @override
+  String get prayerEndedWindow => 'انتهى وقته';
+
+  @override
+  String prayerNextIn(String time) {
+    return 'القادمة • بعد $time';
+  }
+
+  @override
+  String get prayerSettingsTitle => 'إعدادات المواقيت والموقع';
+
+  @override
+  String get prayerHijriAdjust => 'تقديم أو تأخير الهجري';
+
+  @override
+  String get prayerManualAdjust => 'تعديل يدوي بالدقائق — لو اختلف مسجدك';
+
+  @override
+  String get prayerLocationPrivacy =>
+      'لو رفضت إذن الموقع، اختر مدينتك يدويًا وكل شيء هيشتغل عادي. موقعك لا يغادر جهازك.';
+
+  @override
+  String get prayerSaveApply => 'حفظ وتطبيق';
+
+  @override
+  String prayerRestOfDay(String name) {
+    return 'باقي يومك بعد $name';
+  }
+
+  @override
+  String get prayerNotifSummary => 'تنبيه هذه الصلاة';
+
+  @override
+  String get prayerQiblaFromHere => 'اتجاه القبلة من موقعك';
+
+  @override
+  String get notifHubSubtitle => 'الصلوات والأذكار وكل تنبيهاتك';
+
+  @override
+  String get notifPrayersSub => 'كل صلاة على مزاجها';
+
+  @override
+  String get notifEdit => 'تعديل';
+
+  @override
+  String get notifApplyToAll => 'تطبيق إعداد صلاة على الكل';
+
+  @override
+  String get notifApplyThisToAll => 'تطبيق هذا الإعداد على كل الصلوات';
+
+  @override
+  String get notifSoundsDesignNote =>
+      'أسماء الأصوات من اختيارك؛ لا تسجيلات أذان مدمجة حاليًا.';
+
+  @override
+  String get notifAdhkarSection => 'الأذكار';
+
+  @override
+  String get notifAdhkarSub => 'صباح ومساء وبعد الصلاة والنوم';
+
+  @override
+  String get notifRestSection => 'باقي تنبيهات رفيق';
+
+  @override
+  String get notifRestSub => 'المصحف والتقويم ورمضان ورفيقي';
+
+  @override
+  String get notifAfterPrayer => 'أذكار بعد الصلاة';
+
+  @override
+  String notifAfterPrayerSub(String minutes) {
+    return 'بعد كل صلاة بـ $minutes دقائق';
+  }
+
+  @override
+  String get notifDailyDhikr => 'ذكر يومي من رفيقي';
+
+  @override
+  String get notifDailyDhikrSub => 'ذكر واحد كل صباح';
+
+  @override
+  String get notifRamadan => 'رمضان';
+
+  @override
+  String get notifRamadanSub => 'السحور والإفطار والتراويح في رمضان';
+
+  @override
+  String get notifTasbihGoal => 'هدف السبحة';
+
+  @override
+  String notifTasbihGoalSub(String count) {
+    return 'عند إكمال $count تسبيحة في اليوم';
+  }
+
+  @override
+  String get notifRafiqiDaily => 'رفيقي اليومي';
+
+  @override
+  String get notifRafiqiDailySub => 'رسالة صباحية هادئة';
+
+  @override
+  String get notifQuietHours => 'ساعات الهدوء';
+
+  @override
+  String get notifQuietSub => 'الأذان مستثنى دائمًا';
+
+  @override
+  String get notifStrength => 'قوة التنبيه';
+
+  @override
+  String get notifStrengthCalm => 'هادئ';
+
+  @override
+  String get notifStrengthNormal => 'عادي';
+
+  @override
+  String get notifStrengthStrong => 'أقوى';
+
+  @override
+  String get notifVibrate => 'اهتزاز مع التنبيه';
+
+  @override
+  String get notifFajrSpecial => 'تنبيه فجر خاص';
+
+  @override
+  String get notifFajrSpecialSub => 'صوت أعلى وتكرار بعد ٥ دقائق';
+
+  @override
+  String notifSavePrayer(String name) {
+    return 'حفظ إعداد $name';
+  }
+
+  @override
+  String get tasbihSubtitle => 'ذكرك بهدوء، من غير زحمة';
+
+  @override
+  String get tasbihFeelTap => 'نقر';
+
+  @override
+  String get tasbihFeelVibrate => 'اهتزاز';
+
+  @override
+  String get tasbihFeelSilent => 'صامت';
+
+  @override
+  String tasbihFeelCycle(String mode) {
+    return 'إحساس العدّة: $mode، اضغط للتبديل';
+  }
+
+  @override
+  String get tasbihPrevPhrase => 'الذكر السابق';
+
+  @override
+  String get tasbihNextPhrase => 'الذكر التالي';
+
+  @override
+  String get tasbihMyPhrases => 'أذكاري';
+
+  @override
+  String get tasbihReorderHint =>
+      'اسحب من المقبض لتغيير الترتيب، والأسهم في الشاشة الرئيسية تقلّب بنفس الترتيب.';
+
+  @override
+  String get tasbihGoalOpen => 'مفتوح';
+
+  @override
+  String get tasbihRepeatRounds => 'تكرار الجولات';
+
+  @override
+  String get tasbihRepeatRoundsSub =>
+      'ابدأ جولة جديدة تلقائيًا بعد اكتمال الهدف';
+
+  @override
+  String get tasbihAutoNext => 'الانتقال للذكر التالي';
+
+  @override
+  String get tasbihAutoNextSub =>
+      'بعد اكتمال الهدف انتقل للذكر التالي تلقائيًا';
+
+  @override
+  String get tasbihCompletedTitle => 'اكتملت جولتك';
+
+  @override
+  String tasbihCompletedBody(int count, String phrase) {
+    return 'تقبّل الله منك، أتممت $count تسبيحة من $phrase.';
+  }
+
+  @override
+  String tasbihNextPhraseButton(String phrase) {
+    return 'الذكر التالي: $phrase';
+  }
+
+  @override
+  String get tasbihNewRound => 'جولة جديدة';
+
+  @override
+  String get tasbihBackHome => 'رجوع للرئيسية';
+
+  @override
+  String tasbihGoalShort(int target) {
+    return 'الهدف $target';
+  }
+
+  @override
+  String get tasbihCurrentBadge => 'الحالي';
+
+  @override
+  String get tasbihCustomBadge => 'ذكرك الخاص';
+
+  @override
+  String get qiblaSubtitle => 'اتجاهك لمكة بهدوء';
+
+  @override
+  String get qiblaChangeLocation => 'تغيير';
+
+  @override
+  String get qiblaLocationSet => 'الموقع محدد';
+
+  @override
+  String get qiblaDetails => 'تفاصيل الاتجاه';
+
+  @override
+  String get qiblaDetailsSub => 'الزاوية والمسافة وإعدادات الاهتزاز';
+
+  @override
+  String get qiblaAngleFromTrueNorth => 'من الشمال الحقيقي';
+
+  @override
+  String get qiblaDistanceStraight => 'خط مستقيم تقريبًا';
+
+  @override
+  String get qiblaVibrateOnArrive => 'اهتزاز عند الوصول';
+
+  @override
+  String get qiblaVibrateOnArriveSub => 'نبضة خفيفة لما تقف باتجاه القبلة';
+
+  @override
+  String get qiblaDistanceUnit => 'وحدة المسافة';
+
+  @override
+  String get qiblaUnitKm => 'كيلومتر';
+
+  @override
+  String get qiblaUnitMile => 'ميل';
+
+  @override
+  String qiblaDistanceMiles(int distance) {
+    return '$distance ميل';
+  }
+
+  @override
+  String get qiblaPrivacyNote =>
+      'موقعك بيُستخدم لحساب الزاوية والمسافة على جهازك، ومش بيتبعت لحد.';
+
+  @override
+  String get qiblaUseCurrentLocation => 'استخدم الموقع الحالي';
+
+  @override
+  String get qiblaQuickCities => 'مدن سريعة';
+
+  @override
+  String get qiblaPermissionTitle => 'محتاجين موقعك لحساب القبلة';
+
+  @override
+  String get qiblaPermissionBody =>
+      'من غير موقع مش هنعرف زاوية القبلة ولا المسافة لمكة من مكانك. تقدر تختار مدينة بنفسك من غير ما تفعّل الموقع، والزاوية هتتحسب منها.';
+
+  @override
+  String get qiblaEnablePermission => 'فعّل إذن الموقع';
+
+  @override
+  String get qiblaPickManually => 'اختار مدينة يدويًا';
+
+  @override
+  String get qiblaCalibrateStep1 =>
+      'امسك الهاتف بعيد عن الحديد والمغناطيس والسماعات';
+
+  @override
+  String get qiblaCalibrateStep2 =>
+      'حرّكه على شكل ٨، لفّه في الهواء كام مرة بهدوء';
+
+  @override
+  String get qiblaCalibrateStep3 =>
+      'ارجع للبوصلة ولف لحد علامة الكعبة ما تقف تحت السهم';
+
+  @override
+  String get qiblaCalibrateDone => 'تمام، ارجع للقبلة';
+
+  @override
+  String get qiblaRetry => 'جرّب تاني';
+
+  @override
+  String qiblaRemaining(int degrees) {
+    return 'باقي $degrees° لحد اتجاه القبلة';
+  }
+
+  @override
+  String get calendarTitle => 'التقويم';
+
+  @override
+  String get calendarHijriMode => 'هجري';
+
+  @override
+  String get calendarGregorianMode => 'ميلادي';
+
+  @override
+  String get calendarTodayCard => 'اليوم';
+
+  @override
+  String calendarDaysToRajab(int days) {
+    return 'باقي $days يوم على رجب';
+  }
+
+  @override
+  String get calendarJumpMonth => 'الانتقال لشهر';
+
+  @override
+  String get calendarSettings => 'إعدادات التقويم';
+
+  @override
+  String get calendarWeekStart => 'بداية الأسبوع';
+
+  @override
+  String get calendarWeekStartSaturday => 'السبت';
+
+  @override
+  String get calendarWeekStartSunday => 'الأحد';
+
+  @override
+  String get calendarShowWhiteDays => 'إظهار الأيام البيض';
+
+  @override
+  String get calendarShowWhiteDaysSub => '١٣ و١٤ و١٥ من كل شهر هجري';
+
+  @override
+  String get calendarShowEvents => 'إظهار المناسبات';
+
+  @override
+  String get calendarShowEventsSub => 'نقطة خضراء على يوم المناسبة';
+
+  @override
+  String get calendarEventNotifications => 'تنبيه المناسبات';
+
+  @override
+  String get calendarEventNotificationsSub => 'يُضبط من إشعارات رفيق';
+
+  @override
+  String get calendarNoPersonalNote =>
+      'لا مناسبات شخصية ولا إضافة أحداث في التقويم — المناسبات إسلامية عامة فقط.';
+
+  @override
+  String get calendarDayDetails => 'تفاصيل اليوم';
+
+  @override
+  String get calendarPrayerTimesDay => 'مواقيت الصلاة في هذا اليوم';
+
+  @override
+  String get calendarPrayerTimesNote =>
+      'المواقيت حسب موقعك وطريقة الحساب في إعدادات المواقيت.';
+
+  @override
+  String get calendarKahf => 'سورة الكهف';
+
+  @override
+  String get calendarKahfSub => 'افتحها في المصحف';
+
+  @override
+  String get calendarEveningAdhkarSub => 'تفتح ذكر الوقت المناسب';
+
+  @override
+  String get calendarShareDate => 'مشاركة التاريخ';
+
+  @override
+  String get calendarCopyDate => 'نسخ التاريخ';
+
+  @override
+  String get calendarDateCopied => 'تم نسخ التاريخ';
+
+  @override
+  String get calendarShowInCalendar => 'عرضها في التقويم';
+
+  @override
+  String get calendarMoonSightingNote =>
+      'التاريخ الهجري قد يتقدم أو يتأخر يومًا حسب رؤية الهلال في بلدك، وإعداد التقديم والتأخير في إعدادات التقويم.';
+
+  @override
+  String get calendarEventsYear => 'مناسبات السنة';
+
+  @override
+  String get calendarMonthEvents => 'مناسبات هذا الشهر';
+
+  @override
+  String get calendarFriday => 'الجمعة مظللة';
+
+  @override
+  String get hijriEventRajabStartTitle => 'غرة رجب';
+
+  @override
+  String get hijriEventRajabStartDescription =>
+      'أول أيام شهر رجب، أحد الأشهر الحرم.';
+
+  @override
+  String get hijriEventRajabStartVirtue =>
+      'شهر حرام تُعظّم فيه الطاعات ويُجتنب الظلم.';
+
+  @override
+  String get hijriEventIsraTitle => 'الإسراء والمعراج';
+
+  @override
+  String get hijriEventIsraDescription =>
+      'ذكرى إسراء النبي ﷺ ومعراجه في السابع والعشرين من رجب.';
+
+  @override
+  String get hijriEventIsraVirtue => 'ليلة فُرضت فيها الصلوات الخمس.';
+
+  @override
+  String get ramadanSubtitle => 'شهر القرآن والقيام';
+
+  @override
+  String ramadanUntilStart(int days) {
+    return 'باقي على رمضان $days يومًا';
+  }
+
+  @override
+  String get ramadanStartNote =>
+      'يبدأ تقريبًا حسب تقويم أم القرى، ويتأكد التاريخ برؤية الهلال وإعداد تقديم/تأخير الهجري.';
+
+  @override
+  String get ramadanNotificationsEntry => 'تنبيهات رمضان من إشعارات رفيق';
+
+  @override
+  String get ramadanIftarAt => 'الإفطار مع أذان المغرب';
+
+  @override
+  String get ramadanSuhurEnds => 'السحور ينتهي عند الفجر';
+
+  @override
+  String get ramadanDayStations => 'محطات اليوم من السحور للتراويح';
+
+  @override
+  String get ramadanStationSuhur => 'السحور والإمساك';
+
+  @override
+  String get ramadanStationSuhurSub => 'آخر وقت للأكل قبل الفجر';
+
+  @override
+  String get ramadanStationFajr => 'الفجر وأذكار الصباح';
+
+  @override
+  String get ramadanStationFajrSub => 'بداية الصيام';
+
+  @override
+  String get ramadanStationDuha => 'الضحى وورد المصحف';
+
+  @override
+  String get ramadanStationDuhaSub => 'وردك اليومي في المصحف';
+
+  @override
+  String get ramadanStationAsr => 'العصر وأذكار المساء';
+
+  @override
+  String get ramadanStationAsrSub => 'أذكار المساء قبل الإفطار';
+
+  @override
+  String get ramadanStationIftar => 'الإفطار والمغرب';
+
+  @override
+  String get ramadanStationIftarSub => 'دعاء عند الإفطار';
+
+  @override
+  String get ramadanStationTaraweeh => 'العشاء والتراويح';
+
+  @override
+  String get ramadanStationTaraweehSub => 'ثماني ركعات أو عشرون، على اختيارك';
+
+  @override
+  String get ramadanStationWitr => 'الوتر وقيام الليل';
+
+  @override
+  String get ramadanStationWitrSub => 'قبل النوم أو في الثلث الأخير';
+
+  @override
+  String get ramadanStationsNote =>
+      'كل محطة تفتح مكانها: الأذكار، المصحف، أو السبحة.';
+
+  @override
+  String get ramadanKhatmaTitle => 'ختمة وورد';
+
+  @override
+  String ramadanKhatmaProgress(int done, int total) {
+    return 'أنجزت $done من $total جزءًا';
+  }
+
+  @override
+  String get ramadanKhatmaTapHint => 'اضغط أي جزء لتسجيل إنجازه أو التراجع عنه';
+
+  @override
+  String get ramadanPlanOne => 'جزء يوميًا';
+
+  @override
+  String get ramadanPlanOneSub => 'ختمة واحدة في الشهر';
+
+  @override
+  String get ramadanPlanTwo => 'جزآن يوميًا';
+
+  @override
+  String get ramadanPlanTwoSub => 'ختمتان، واحدة فجرًا وواحدة ليلًا';
+
+  @override
+  String get ramadanOpenMushaf => 'افتح المصحف';
+
+  @override
+  String get ramadanLastTenTitle => 'العشر الأواخر';
+
+  @override
+  String get ramadanLastTenSub =>
+      'ليلة القدر تُتحرى في الليالي الوترية: ٢١ و٢٣ و٢٥ و٢٧ و٢٩.';
+
+  @override
+  String get ramadanNightOdd => 'وترية';
+
+  @override
+  String get ramadanNightEven => 'زوجية';
+
+  @override
+  String get ramadanNightFinal => 'الختام';
+
+  @override
+  String get ramadanQadrDua => 'اللهم إنك عفو تحب العفو فاعف عني';
+
+  @override
+  String get ramadanQadrDuaSource =>
+      'علّمه النبي ﷺ عائشة رضي الله عنها — رواه الترمذي وابن ماجه';
+
+  @override
+  String get ramadanNightProgram => 'برنامج الليلة';
+
+  @override
+  String get ramadanProgramQiyam => 'قيام وتهجد';
+
+  @override
+  String get ramadanProgramQiyamSub => 'من بعد التراويح للثلث الأخير';
+
+  @override
+  String get ramadanProgramWird => 'ورد المصحف والدعاء وسبحة الاستغفار';
+
+  @override
+  String get ramadanProgramSadaqa => 'صدقة كل ليلة';
+
+  @override
+  String get ramadanProgramSadaqaSub => 'تذكير هادئ قبل المغرب من إشعارات رفيق';
+
+  @override
+  String get adhkarHubSubtitle => 'وردك اليومي بهدوء';
+
+  @override
+  String get adhkarNowTime => 'الآن وقتها';
+
+  @override
+  String get adhkarContinueNow => 'أكمل الآن';
+
+  @override
+  String get adhkarSectionsTitle => 'أقسام الأذكار';
+
+  @override
+  String get adhkarSourceHonesty =>
+      'كل ذكر موثّق بمصدره: آية أو حديث برقمه. وما لم يُوثّق بعد يُعلَّم بصراحة «لم يُوثق مصدره بعد».';
+
+  @override
+  String get adhkarUndo => 'تراجع';
+
+  @override
+  String get adhkarTapCardHint =>
+      'الضغط في أي مكان من البطاقة يعدّ، وعند اكتمال العدد ينتقل للذكر التالي تلقائيًا.';
+
+  @override
+  String get adhkarNightMode => 'الوضع الليلي';
 }
