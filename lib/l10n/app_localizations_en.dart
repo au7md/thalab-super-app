@@ -947,8 +947,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get qiblaHint =>
-      'Hold the phone flat, away from metal, and turn until the Kaaba marker meets the top indicator and the phone vibrates';
+  String get qiblaHint => 'Hold the phone level, away from iron and magnets.';
 
   @override
   String get qiblaNoCompassTitle => 'No compass available';
@@ -11513,13 +11512,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasbihMeaning7 => 'Seeking help from Allah alone';
 
   @override
-  String tasbihOfTarget(int target) => 'of $target';
+  String tasbihOfTarget(int target) {
+    return 'of $target';
+  }
 
   @override
   String get tasbihRoundFirst => 'First round';
 
   @override
-  String tasbihRoundLabel(int round) => 'Round $round';
+  String tasbihRoundLabel(int round) {
+    return 'Round $round';
+  }
 
   @override
   String get tasbihResetSub => 'From zero';
@@ -11528,22 +11531,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasbihGoalName => 'Goal';
 
   @override
-  String tasbihTimesCount(int count) => '$count times';
+  String tasbihTimesCount(int count) {
+    return '$count times';
+  }
 
   @override
   String get tasbihAddSub => 'Add yours';
 
   @override
-  String tasbihPhrasesCount(int count) => '$count adhkar';
+  String tasbihPhrasesCount(int count) {
+    return '$count adhkar';
+  }
 
   @override
-  String tasbihFeelNote(String mode) => 'Counting mode: $mode — tap the button above to switch';
+  String tasbihFeelNote(String mode) {
+    return 'Counting mode: $mode — tap the button above to switch';
+  }
 
   @override
-  String tasbihShortcutSemantics(String label, String sub) => '$label, $sub';
+  String tasbihShortcutSemantics(String label, String sub) {
+    return '$label, $sub';
+  }
 
   @override
-  String get tasbihGoalSheetDesc => 'Choose each round\'s count; rounds repeat calmly.';
+  String get tasbihGoalSheetDesc =>
+      'Choose each round\'s count; rounds repeat calmly.';
 
   @override
   String get tasbihSaveGoal => 'Save goal';
@@ -11558,13 +11570,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasbihSuggestedGoal => 'Suggested goal';
 
   @override
-  String get tasbihMineDesc => 'Tap any dhikr to start it. Your own adhkar can be deleted.';
+  String get tasbihMineDesc =>
+      'Tap any dhikr to start it. Your own adhkar can be deleted.';
 
   @override
   String get tasbihStayHere => 'Stay here';
 
   @override
-  String get qiblaSubtitle => 'Your direction to Makkah, calmly';
+  String get qiblaSubtitle =>
+      'The Kaaba\'s direction from where you are, calmly';
 
   @override
   String get qiblaChangeLocation => 'Change';
@@ -11576,7 +11590,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qiblaDetails => 'Direction details';
 
   @override
-  String get qiblaDetailsSub => 'Angle, distance and vibration settings';
+  String get qiblaDetailsSub => 'Vibration, screen, distance unit';
 
   @override
   String get qiblaAngleFromTrueNorth => 'from true north';
@@ -11642,7 +11656,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Return to the compass and turn until the Kaaba marker sits under the arrow';
 
   @override
-  String get qiblaCalibrateDone => 'Done, back to the qibla';
+  String get qiblaCalibrateDone => 'I\'ve calibrated';
 
   @override
   String get qiblaRetry => 'Try again';
@@ -11651,6 +11665,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String qiblaRemaining(int degrees) {
     return '$degrees° left to the qibla direction';
   }
+
+  @override
+  String qiblaTurnRightRemaining(int degrees) {
+    return 'Turn right a little — $degrees° to go';
+  }
+
+  @override
+  String qiblaTurnLeftRemaining(int degrees) {
+    return 'Turn left a little — $degrees° to go';
+  }
+
+  @override
+  String get qiblaLocationAccuracyGood => 'Location accuracy is good';
+
+  @override
+  String get qiblaLocationAccuracyMedium => 'Location accuracy is fair';
+
+  @override
+  String get qiblaSearchCity => 'Search for a city';
+
+  @override
+  String get qiblaDontEnableLocation => 'I don\'t want to enable location';
+
+  @override
+  String get qiblaCalibrateRowSub => 'If the direction drifts or won\'t settle';
+
+  @override
+  String get qiblaAccuracyGood => 'Good accuracy';
+
+  @override
+  String get qiblaAccuracyMedium => 'Fair accuracy';
+
+  @override
+  String get qiblaAccuracyLow => 'Low accuracy';
+
+  @override
+  String get qiblaAccuracyUnknown => 'Accuracy unknown';
+
+  @override
+  String qiblaCalibrateNowAccuracy(String level) {
+    return 'Compass accuracy now: $level. If the arrow still shakes, try another spot away from metal.';
+  }
+
+  @override
+  String get qiblaNoCompassQuestion => 'No compass on this phone?';
+
+  @override
+  String get qiblaDetailsSettingsTitle => 'Direction details and settings';
+
+  @override
+  String get qiblaKeepAwake => 'Keep the screen on';
+
+  @override
+  String get qiblaKeepAwakeSub => 'Only while the qibla screen is open';
+
+  @override
+  String get qiblaLastCalibration => 'Last calibration';
+
+  @override
+  String get qiblaNeverCalibrated => 'Not calibrated yet';
+
+  @override
+  String get qiblaCalibratedJustNow => 'Just now';
+
+  @override
+  String qiblaCalibratedOn(String date) {
+    return 'On $date';
+  }
+
+  @override
+  String get qiblaCalibrateAction => 'Calibrate';
+
+  @override
+  String get qiblaKaabaMark => 'Kaaba';
+
+  @override
+  String get qiblaChangeLocationTitle => 'Change location';
+
+  @override
+  String get qiblaLocationPrivacyBody =>
+      'The angle and distance are calculated from your location on this device, and your location is not sent to anyone.';
 
   @override
   String get calendarTitle => 'Calendar';

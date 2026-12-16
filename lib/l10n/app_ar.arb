@@ -454,7 +454,7 @@
       }
     }
   },
-  "qiblaHint": "ضع الهاتف أفقياً بعيداً عن المعادن وأدِره حتى ينطبق رمز الكعبة مع المؤشر العلوي ويهتز الهاتف",
+  "qiblaHint": "امسك الهاتف مستويًا بعيدًا عن الحديد والمغناطيس.",
   "qiblaNoCompassTitle": "لا توجد بوصلة متاحة",
   "qiblaNoCompassBody": "جهازك لا يرسل قراءة بوصلة، فلا يمكن تتبّع دوران الهاتف. اتجاه القبلة من موقعك هو {angle}° من الشمال، أي نحو {direction}. حدّد الشمال ببوصلة خارجية أو بمعلم معروف، ثم أدِر بمقدار الزاوية باتجاه عقارب الساعة.",
   "@qiblaNoCompassBody": {
@@ -7434,11 +7434,11 @@
   "tasbihSuggestedGoal": "الهدف المقترح",
   "tasbihMineDesc": "اضغط أي ذكر لبدئه. الأذكار الخاصة قابلة للحذف.",
   "tasbihStayHere": "البقاء هنا",
-  "qiblaSubtitle": "اتجاهك لمكة بهدوء",
+  "qiblaSubtitle": "اتجاه الكعبة من مكانك، بهدوء",
   "qiblaChangeLocation": "تغيير",
   "qiblaLocationSet": "الموقع محدد",
   "qiblaDetails": "تفاصيل الاتجاه",
-  "qiblaDetailsSub": "الزاوية والمسافة وإعدادات الاهتزاز",
+  "qiblaDetailsSub": "الاهتزاز، الشاشة، وحدة المسافة",
   "qiblaAngleFromTrueNorth": "من الشمال الحقيقي",
   "qiblaDistanceStraight": "خط مستقيم تقريبًا",
   "qiblaVibrateOnArrive": "اهتزاز عند الوصول",
@@ -7464,7 +7464,7 @@
   "qiblaCalibrateStep1": "امسك الهاتف بعيد عن الحديد والمغناطيس والسماعات",
   "qiblaCalibrateStep2": "حرّكه على شكل ٨، لفّه في الهواء كام مرة بهدوء",
   "qiblaCalibrateStep3": "ارجع للبوصلة ولف لحد علامة الكعبة ما تقف تحت السهم",
-  "qiblaCalibrateDone": "تمام، ارجع للقبلة",
+  "qiblaCalibrateDone": "عملت المعايرة",
   "qiblaRetry": "جرّب تاني",
   "qiblaRemaining": "باقي {degrees}° لحد اتجاه القبلة",
   "@qiblaRemaining": {
@@ -7474,6 +7474,58 @@
       }
     }
   },
+  "qiblaTurnRightRemaining": "لف يمين شوية — باقي {degrees}°",
+  "@qiblaTurnRightRemaining": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "qiblaTurnLeftRemaining": "لف شمال شوية — باقي {degrees}°",
+  "@qiblaTurnLeftRemaining": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "qiblaLocationAccuracyGood": "دقة الموقع جيدة",
+  "qiblaLocationAccuracyMedium": "دقة الموقع متوسطة",
+  "qiblaSearchCity": "ابحث عن مدينة",
+  "qiblaDontEnableLocation": "مش عايز أفعّل الموقع",
+  "qiblaCalibrateRowSub": "لو الاتجاه بيتحرك أو مش ثابت",
+  "qiblaAccuracyGood": "دقة جيدة",
+  "qiblaAccuracyMedium": "دقة متوسطة",
+  "qiblaAccuracyLow": "دقة منخفضة",
+  "qiblaAccuracyUnknown": "الدقة غير معروفة",
+  "qiblaCalibrateNowAccuracy": "دقة البوصلة دلوقتي: {level}. لو السهم لسه بيهتز، جرّب مكان تاني بعيد عن أي معدن.",
+  "@qiblaCalibrateNowAccuracy": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaNoCompassQuestion": "الهاتف مفيهوش بوصلة؟",
+  "qiblaDetailsSettingsTitle": "تفاصيل الاتجاه وإعداداته",
+  "qiblaKeepAwake": "الشاشة تفضل منورة",
+  "qiblaKeepAwakeSub": "أثناء شاشة القبلة بس",
+  "qiblaLastCalibration": "آخر معايرة",
+  "qiblaNeverCalibrated": "لسه ما عملتش معايرة",
+  "qiblaCalibratedJustNow": "منذ قليل",
+  "qiblaCalibratedOn": "يوم {date}",
+  "@qiblaCalibratedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaCalibrateAction": "معايرة",
+  "qiblaKaabaMark": "الكعبة",
+  "qiblaChangeLocationTitle": "تغيير الموقع",
+  "qiblaLocationPrivacyBody": "الزاوية والمسافة يتحسبوا من موقعك على الجهاز نفسه، والموقع مش بيتبعت لحد.",
   "calendarTitle": "التقويم",
   "calendarHijriMode": "هجري",
   "calendarGregorianMode": "ميلادي",
