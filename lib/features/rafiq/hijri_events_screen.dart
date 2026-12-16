@@ -195,7 +195,8 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
 
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    final offset = prefs.getInt('hijri_day_offset') ?? 0;
+    if (!mounted) return;
+    final offset = (prefs.getInt('hijri_day_offset') ?? 0).clamp(-2, 2);
     final adjustedH = HijriCalendar.fromDate(
       DateTime.now().add(Duration(days: offset)),
     );
@@ -203,7 +204,12 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     setState(() {
       _showWhite = prefs.getBool('calendar_show_white') ?? true;
       _showEvents = prefs.getBool('calendar_show_events') ?? true;
-      _weekStart = prefs.getInt('calendar_week_start') ?? DateTime.saturday;
+      // بداية الأسبوع سبت/أحد فقط؛ قيمة مستعادة غريبة ترجع للسبت
+      // بدل كسر منتقي الشرائح/محاذاة الشبكة.
+      _weekStart = switch (prefs.getInt('calendar_week_start')) {
+        DateTime.sunday => DateTime.sunday,
+        _ => DateTime.saturday,
+      };
       _hijriOffset = offset;
       _viewHijriYear = adjustedH.hYear;
       _viewHijriMonth = adjustedH.hMonth;
@@ -220,6 +226,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
       DateTime.now().add(Duration(days: clamped)),
     );
 
+    if (!mounted) return;
     setState(() {
       _hijriOffset = clamped;
       _viewHijriYear = adjustedH.hYear;
@@ -231,8 +238,14 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
 
   Future<void> _resyncAllNotifications() async {
     final prefs = await SharedPreferences.getInstance();
-    final lat = prefs.getDouble('saved_lat') ?? 30.0444;
-    final lng = prefs.getDouble('saved_lng') ?? 31.2357;
+    // نفس سلسلة البدائل في باقي الشاشات (saved ثم prayer القديم
+    // ثم القاهرة) حتى لا تُعاد الجدولة على موقع غير المعروض.
+    final lat = prefs.getDouble('saved_lat') ??
+        prefs.getDouble('prayer_lat') ??
+        30.0444;
+    final lng = prefs.getDouble('saved_lng') ??
+        prefs.getDouble('prayer_lng') ??
+        31.2357;
     final params = prayerParamsFor(lat, lng);
     await RafiqNotificationsService.instance.syncAllScheduledNotifications(
       lat: lat,
@@ -297,7 +310,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14)),
             ),
-            icon: const Icon(Icons.arrow_forward_rounded, size: 20),
+            icon: const Icon(Icons.arrow_back_rounded, size: 20),
             onPressed: () => Navigator.maybePop(context),
           ),
         ),
@@ -610,6 +623,19 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
     final events = _events
         .where((e) => e.month == _viewHijriMonth && e.day == hDay)
         .toList();
+    // مواقيت اليوم تُحسب مرة واحدة قبل الورقة؛ إنشاء الـFuture
+    // داخل build كان يعيد قراءة التفضيلات والحساب مع كل إعادة بناء.
+    final prayerFuture = () async {
+      final prefs = await SharedPreferences.getInstance();
+      final lat = prefs.getDouble('saved_lat') ??
+          prefs.getDouble('prayer_lat') ??
+          30.0444;
+      final lng = prefs.getDouble('saved_lng') ??
+          prefs.getDouble('prayer_lng') ??
+          31.2357;
+      return PrayerTimes(Coordinates(lat, lng), DateComponents.from(gregorian),
+          prayerParamsFor(lat, lng));
+    }();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -647,15 +673,7 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
                   style: const TextStyle(fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
               FutureBuilder<PrayerTimes>(
-                future: () async {
-                  final prefs = await SharedPreferences.getInstance();
-                  final lat = prefs.getDouble('saved_lat') ?? 30.0444;
-                  final lng = prefs.getDouble('saved_lng') ?? 31.2357;
-                  return PrayerTimes(
-                      Coordinates(lat, lng),
-                      DateComponents.from(gregorian),
-                      prayerParamsFor(lat, lng));
-                }(),
+                future: prayerFuture,
                 builder: (context, snap) {
                   if (!snap.hasData) {
                     return const Center(child: CircularProgressIndicator());

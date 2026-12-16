@@ -43,6 +43,8 @@ import 'features/rafiq/rafiqi_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/more/inbox/share_inbox_intake.dart';
 import 'features/more/inbox/share_inbox_screen.dart';
+import 'features/more/expenses_screen.dart';
+import 'features/more/medications_screen.dart';
 import 'features/more/academic/academic_hub.dart';
 import 'features/more/productivity/productivity_suite.dart';
 import 'features/more/focus/pomodoro_screen.dart';
@@ -149,6 +151,12 @@ class MainShellScreen extends StatefulWidget {
 }
 
 class _MainShellScreenState extends State<MainShellScreen> {
+  /// قناة حمولة الفتح الأصلية: ضغطة إشعار الأذان الأصلي أو ودجت
+  /// المواقيت تصل من MainActivity بحمولة «prayer» فتفتح المواقيت
+  /// بدل مجرد فتح التطبيق على آخر شاشة.
+  static const MethodChannel _openPayloadChannel =
+      MethodChannel('com.au7md.thalab_app/open_payload');
+
   int _selectedIndex = 0;
   final Set<int> _visited = {0};
   DateTime? _lastBack;
@@ -193,21 +201,57 @@ class _MainShellScreenState extends State<MainShellScreen> {
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _openNotificationPayload(pending));
     }
+    // ضغطة أذان أصلي/ودجت: حمولة من MainActivity (باردة أو حية).
+    _openPayloadChannel.setMethodCallHandler((call) async {
+      if (call.method == 'onPayload' && call.arguments is String) {
+        _openNotificationPayload(call.arguments as String);
+      }
+      return null;
+    });
+    _openPayloadChannel
+        .invokeMethod<String>('getInitialPayload')
+        .then((payload) {
+      if (payload != null && payload.isNotEmpty && mounted) {
+        _openNotificationPayload(payload);
+      }
+    }).catchError((_) {});
+  }
+
+  @override
+  void dispose() {
+    // لا معالج معلّق يشير لحالة ميتة: ضغطة إشعار بعد التخلص كانت
+    // تستدعي _openNotificationPayload على State منتهية.
+    if (RafiqNotificationsService.onNotificationTap ==
+        _openNotificationPayload) {
+      RafiqNotificationsService.onNotificationTap = null;
+    }
+    ShareInboxIntake.onReceived = null;
+    _openPayloadChannel.setMethodCallHandler(null);
+    super.dispose();
   }
 
   void _openNotificationPayload(String payload) {
     if (!mounted) return;
-    _select(0);
+    // الأدوية والمصاريف من «المزيد»؛ باقي وجهات رفيق من تبويبه.
+    _select(payload == 'medications' || payload == 'expenses' ? 3 : 0);
     final screen = switch (payload) {
       'prayer' => const PrayerTimesScreen(),
       'mushaf' => const QuranScreen(),
+      // الورد اليومي يفتح الختمة نفسها لا رئيسية المصحف.
+      'khatma' => const QuranScreen(openKhatma: true),
       'ramadan' => const RamadanModeScreen(),
-      'calendar' => const HijriEventsScreen(),
+      // إشعار مناسبة هجرية يفتح تبويب المناسبات (0) لا التقويم.
+      'calendar' => const HijriEventsScreen(initialTab: 0),
       'tasbih' => const TasbihScreen(),
+      'medications' => const MedicationsScreen(),
+      'expenses' => const ExpensesScreen(),
       _ when payload.startsWith('adhkar:') =>
         AdhkarHubScreen(initialCategoryKey: payload.substring(7)),
       _ => const RafiqiScreen(),
     };
+    // وجهة الإشعار تُفتح فوق الجذر دائمًا: تكديسها فوق شاشات
+    // مفتوحة كان يجعل الرجوع يهبط في شاشة قديمة لا علاقة لها.
+    Navigator.of(context).popUntil((route) => route.isFirst);
     _openScreen(screen);
   }
 

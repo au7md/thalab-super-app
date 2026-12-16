@@ -133,6 +133,13 @@ data class AdhanEntry(
     }
 }
 
+/**
+ * نية فتح المواقيت من إشعار الأذان: حمولة «prayer» يلتقطها
+ * MainActivity ويمررها لـDart فتُفتح شاشة المواقيت نفسها.
+ */
+private fun prayerOpenIntent(ctx: Context): Intent =
+    Intent(ctx, MainActivity::class.java).putExtra("thalab_payload", "prayer")
+
 object AdhanScheduler {
     private const val PREFS = "thalab_adhan"
     private const val KEY_ENTRIES = "entries"
@@ -180,7 +187,7 @@ object AdhanScheduler {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = pending(ctx, e, true) ?: return
         val showPi = PendingIntent.getActivity(
-            ctx, 7, Intent(ctx, MainActivity::class.java),
+            ctx, 7, prayerOpenIntent(ctx),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         // setAlarmClock: دقيق، يتجاوز Doze، ولا يحتاج إذن المنبهات الدقيقة.
@@ -211,8 +218,21 @@ object AdhanScheduler {
                 it.cancel()
             }
         }
+        // منبّه تجربة الأذان (9999) يُسلَّح بلا حفظ في القائمة،
+        // فكان ينجو من الإلغاء الكلي ويطلق بعد إيقاف كل شيء.
+        pending(
+            ctx,
+            AdhanEntry(TEST_ID, 0L, "", "", "", true),
+            false
+        )?.let {
+            am.cancel(it)
+            it.cancel()
+        }
         save(ctx, emptyList())
     }
+
+    /** معرّف منبّه تجربة الأذان؛ خارج نطاق معرّفات الجدولة الحقيقية. */
+    const val TEST_ID = 9999
 }
 
 class AdhanReceiver : BroadcastReceiver() {
@@ -268,7 +288,7 @@ class AdhanService : Service() {
         fun postFallback(ctx: Context, title: String, body: String) {
             ensureChannels(ctx)
             val open = PendingIntent.getActivity(
-                ctx, 8, Intent(ctx, MainActivity::class.java),
+                ctx, 8, prayerOpenIntent(ctx),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             val n = NotificationCompat.Builder(ctx, FALLBACK_CHANNEL_ID)
@@ -569,7 +589,7 @@ class AdhanService : Service() {
 
     private fun buildNotification(withStop: Boolean): Notification {
         val open = PendingIntent.getActivity(
-            this, 8, Intent(this, MainActivity::class.java),
+            this, 8, prayerOpenIntent(this),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val b = NotificationCompat.Builder(this, CHANNEL_ID)
@@ -656,7 +676,7 @@ object AdhanChannel {
                     "scheduleTest" -> {
                         val delay = (call.argument<Number>("delaySeconds") ?: 10).toLong()
                         val e = AdhanEntry(
-                            id = 9999,
+                            id = AdhanScheduler.TEST_ID,
                             whenMs = System.currentTimeMillis() + delay * 1000L,
                             title = call.argument<String>("title") ?: ThalabLocale.pick(ctx, "تجربة الأذان", "Adhan test"),
                             body = call.argument<String>("body") ?: "",
@@ -725,7 +745,11 @@ object AdhanChannel {
             nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
         } else false
 
-        val entries = AdhanScheduler.load(ctx)
+        // المنبّهات التي أطلقت وانتهت تبقى في القائمة المحفوظة
+        // حتى إعادة الجدولة؛ التشخيص يعرض القادمة فقط وإلا بدا
+        // العدد منتفخًا وأقرب منبّه في الماضي.
+        val nowMs = System.currentTimeMillis()
+        val entries = AdhanScheduler.load(ctx).filter { it.whenMs > nowMs }
         out["scheduledCount"] = entries.size
         out["nextAlarmMs"] = entries.minByOrNull { it.whenMs }?.whenMs ?: 0L
 

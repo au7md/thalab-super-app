@@ -840,16 +840,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qiblaAligned => 'You are now facing the Kaaba exactly ✓';
 
   @override
-  String qiblaTurnRight(String degrees) {
-    return 'Turn the phone right by $degrees°';
-  }
-
-  @override
-  String qiblaTurnLeft(String degrees) {
-    return 'Turn the phone left by $degrees°';
-  }
-
-  @override
   String get qiblaAngleLabel => 'Qibla angle';
 
   @override
@@ -1010,6 +1000,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hijriOffsetIncrease => 'Increase the crescent offset by one day';
 
   @override
+  String prayerOffsetDecrease(String name) {
+    return 'Decrease $name adjustment by a minute';
+  }
+
+  @override
+  String prayerOffsetIncrease(String name) {
+    return 'Increase $name adjustment by a minute';
+  }
+
+  @override
   String get hijriPrevMonth => 'Previous month';
 
   @override
@@ -1047,9 +1047,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String ramadanRowSemantics(int day, String date, String imsak, String iftar) {
     return 'Ramadan $day, $date, imsak $imsak, iftar $iftar';
   }
-
-  @override
-  String get ramadanSadaqa => 'Charity';
 
   @override
   String ramadanOfDays(int done, int total) {
@@ -6579,9 +6576,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafFilterFavorites => 'Favorites';
 
   @override
-  String get mushafFavEmpty => 'No favorite surahs yet';
-
-  @override
   String get mushafFavEmptyHint =>
       'Tap the star beside any surah to add it here';
 
@@ -6664,9 +6658,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mushafKhatmaFinishedBody =>
       'You have read the whole Quran in this khatma.';
-
-  @override
-  String get mushafKhatmaNew => 'New khatma';
 
   @override
   String get mushafKhatmaEdit => 'Edit this khatma';
@@ -7001,9 +6992,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhkarFontIncrease => 'Increase font size';
-
-  @override
-  String get adhkarRestart => 'Start over';
 
   @override
   String adhkarShowDone(int count) {
@@ -10754,11 +10742,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String rafiqHomeRamadanRemaining(int days) {
-    return '$days days left';
-  }
-
-  @override
   String get rafiqHomeNowTime => 'Its time is now';
 
   @override
@@ -11517,11 +11500,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifFajrRepeatTitle =>
       'Second Fajr alert — prayer is better than sleep';
-
-  @override
-  String notifCatalogLinked(String name) {
-    return 'Linked to your imported file: $name';
-  }
 
   @override
   String get notifCatalogPreviewUnavailable =>

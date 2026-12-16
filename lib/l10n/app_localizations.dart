@@ -1625,18 +1625,6 @@ abstract class AppLocalizations {
   /// **'أنت الآن باتجاه الكعبة المشرفة تماماً ✓'**
   String get qiblaAligned;
 
-  /// No description provided for @qiblaTurnRight.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدِر الهاتف لليمين بمقدار {degrees}°'**
-  String qiblaTurnRight(String degrees);
-
-  /// No description provided for @qiblaTurnLeft.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدِر الهاتف لليسار بمقدار {degrees}°'**
-  String qiblaTurnLeft(String degrees);
-
   /// No description provided for @qiblaAngleLabel.
   ///
   /// In ar, this message translates to:
@@ -1901,6 +1889,18 @@ abstract class AppLocalizations {
   /// **'زيادة فرق الهلال يومًا'**
   String get hijriOffsetIncrease;
 
+  /// No description provided for @prayerOffsetDecrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص تعديل {name} دقيقة'**
+  String prayerOffsetDecrease(String name);
+
+  /// No description provided for @prayerOffsetIncrease.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة تعديل {name} دقيقة'**
+  String prayerOffsetIncrease(String name);
+
   /// No description provided for @hijriPrevMonth.
   ///
   /// In ar, this message translates to:
@@ -1966,12 +1966,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{day} رمضان، {date}، الإمساك {imsak}، الإفطار {iftar}'**
   String ramadanRowSemantics(int day, String date, String imsak, String iftar);
-
-  /// No description provided for @ramadanSadaqa.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصدقة'**
-  String get ramadanSadaqa;
 
   /// No description provided for @ramadanOfDays.
   ///
@@ -11282,12 +11276,6 @@ abstract class AppLocalizations {
   /// **'المفضلة'**
   String get mushafFilterFavorites;
 
-  /// No description provided for @mushafFavEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد سور مفضلة بعد'**
-  String get mushafFavEmpty;
-
   /// No description provided for @mushafFavEmptyHint.
   ///
   /// In ar, this message translates to:
@@ -11425,12 +11413,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أتممت قراءة القرآن كاملًا في هذه الختمة.'**
   String get mushafKhatmaFinishedBody;
-
-  /// No description provided for @mushafKhatmaNew.
-  ///
-  /// In ar, this message translates to:
-  /// **'ختمة جديدة'**
-  String get mushafKhatmaNew;
 
   /// No description provided for @mushafKhatmaEdit.
   ///
@@ -11941,12 +11923,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تكبير الخط'**
   String get adhkarFontIncrease;
-
-  /// No description provided for @adhkarRestart.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعادة من البداية'**
-  String get adhkarRestart;
 
   /// No description provided for @adhkarShowDone.
   ///
@@ -18352,12 +18328,6 @@ abstract class AppLocalizations {
   /// **'{surah} • أكمل وردك'**
   String rafiqHomeMushafSurahSub(String surah);
 
-  /// No description provided for @rafiqHomeRamadanRemaining.
-  ///
-  /// In ar, this message translates to:
-  /// **'باقي {days} يومًا'**
-  String rafiqHomeRamadanRemaining(int days);
-
   /// No description provided for @rafiqHomeNowTime.
   ///
   /// In ar, this message translates to:
@@ -19677,12 +19647,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تنبيه فجر ثانٍ — الصلاة خير من النوم'**
   String get notifFajrRepeatTitle;
-
-  /// No description provided for @notifCatalogLinked.
-  ///
-  /// In ar, this message translates to:
-  /// **'مربوط بملفك المستورد: {name}'**
-  String notifCatalogLinked(String name);
 
   /// No description provided for @notifCatalogPreviewUnavailable.
   ///

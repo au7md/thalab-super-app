@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import 'adhan_sounds.dart';
 import 'muezzin_catalog.dart';
 import 'locale_controller.dart';
+import 'adhkar_progress.dart';
 import 'expenses.dart';
 import 'medications.dart';
 import 'prayer_calc.dart';
@@ -314,14 +315,28 @@ class RafiqNotificationsService {
     }
   }
 
+  /// هل سُجّل خطأ أثناء المزامنة الجارية؟ نجاح مزامنة كاملة بلا
+  /// خطأ يمسح «آخر خطأ» القديم حتى لا يعرض التشخيص عطلًا زال.
+  bool _syncHadError = false;
+
   /// يسجّل آخر خطأ في الجدولة (كان يُبتلع بصمت في نسخة release).
   Future<void> _logError(String where, Object e) async {
+    _syncHadError = true;
     debugPrint('Notifications [$where]: $e');
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('notif_last_error',
           '[${DateTime.now().toIso8601String()}] $where: $e');
     } catch (_) {}
+  }
+
+  /// مزامنة كاملة بلا خطأ جديد: «آخر خطأ» القديم زال سببه فلا
+  /// يبقى معروضًا في التشخيص كأنه عطل قائم.
+  Future<void> _clearStaleError(SharedPreferences prefs) async {
+    if (_syncHadError) return;
+    if (prefs.containsKey('notif_last_error')) {
+      await prefs.remove('notif_last_error');
+    }
   }
 
   Future<String> lastError() async {
@@ -364,7 +379,8 @@ class RafiqNotificationsService {
         501 => 'adhkar:sabah',
         502 => 'adhkar:masaa',
         503 => 'adhkar:nawm',
-        504 => 'mushaf',
+        // الورد اليومي وجهته الختمة نفسها.
+        504 => 'khatma',
         505 => 'rafiqi',
         506 => 'rafiqi',
         507 => 'tasbih',
@@ -372,6 +388,10 @@ class RafiqNotificationsService {
         >= 800 && < 900 => 'ramadan',
         >= 900 && < 1000 => 'adhkar:salah',
         >= 100 && < 500 => 'prayer',
+        // أدويتي (2000+) ومصروفاتي (2600+): وجهتاهما شاشتاهما في
+        // «المزيد»، لا رفيقي الافتراضية.
+        >= 2000 && < 2600 => 'medications',
+        >= 2600 && < 2700 => 'expenses',
         _ => 'rafiqi',
       };
 
@@ -722,6 +742,7 @@ class RafiqNotificationsService {
 
   Future<void> _doSync(
       double lat, double lng, CalculationParameters params) async {
+    _syncHadError = false;
     await init();
     if (!_initialized) return;
     // المنطقة الزمنية تُقرأ من جديد عند كل مزامنة: init() يضبطها مرة
@@ -741,7 +762,12 @@ class RafiqNotificationsService {
     await AdhanSounds.migrateRemovedSelections();
     await AdhanSounds.deleteLegacyFiles();
     final prefs = await SharedPreferences.getInstance();
-    if (!(prefs.getBool('notif_master_enabled') ?? true)) return;
+    // مفاتيح مؤرخة أقدم من ٦٠ يومًا لا تتراكم بلا حد.
+    await DatedPrefsPrune.prune(prefs);
+    if (!(prefs.getBool('notif_master_enabled') ?? true)) {
+      await _clearStaleError(prefs);
+      return;
+    }
 
     // أصوات المستخدم المستوردة: تحميل بياناتها قبل الجدولة حتى
     // يُحسم الاختيار لملفه الحقيقي ويظهر اسمه في نص الإشعار؛
@@ -1149,6 +1175,7 @@ class RafiqNotificationsService {
         );
       }
     }
+    await _clearStaleError(prefs);
   }
 
   // ---------------------------------------------------------------------------
@@ -1164,7 +1191,10 @@ class RafiqNotificationsService {
   }) async {
     if (!_initialized) return;
     final now = tz.TZDateTime.now(tz.local);
-    final first = nextDailyOccurrence(tz.local, now, hour, minute);
+    // وقت يومي مستعاد خارج النطاق (ساعة ٢٥ مثلًا) يُحصر بدل
+    // أن يتحول لموعد في يوم آخر بصمت.
+    final first = nextDailyOccurrence(
+        tz.local, now, hour.clamp(0, 23), minute.clamp(0, 59));
 
     await _schedule(
       id: id,

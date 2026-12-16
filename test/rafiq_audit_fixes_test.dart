@@ -7,7 +7,7 @@ void main() {
   test('وجهة ضغطة الإشعار من نطاق معرّفه', () {
     expect(RafiqNotificationsService.payloadForId(120), 'prayer');
     expect(RafiqNotificationsService.payloadForId(501), 'adhkar:sabah');
-    expect(RafiqNotificationsService.payloadForId(504), 'mushaf');
+    expect(RafiqNotificationsService.payloadForId(504), 'khatma');
     expect(RafiqNotificationsService.payloadForId(507), 'tasbih');
     expect(RafiqNotificationsService.payloadForId(705), 'calendar');
     expect(RafiqNotificationsService.payloadForId(810), 'ramadan');

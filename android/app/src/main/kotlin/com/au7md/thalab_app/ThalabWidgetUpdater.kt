@@ -53,6 +53,9 @@ object ThalabWidgetUpdater {
     fun openApp(context: Context): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            // ضغطة ودجت المواقيت تفتح المواقيت نفسها عبر حمولة
+            // يلتقطها MainActivity ويمررها لـDart.
+            putExtra("thalab_payload", "prayer")
         }
         return PendingIntent.getActivity(
             context, 4100, intent,

@@ -42,7 +42,6 @@ void main() {
       'khatmah_goal_days',
       'khatmah_pages_read',
       'quran_completed_pages',
-      'quran_is_khatmah_entry',
       'quran_recent_activities_v1',
     ]) {
       expect(isBackupSecretKey(key), isFalse, reason: key);

@@ -105,8 +105,9 @@ class _TasbihScreenState extends State<TasbihScreen>
         ..clear()
         ..addAll(custom.map((e) => e.text));
       // ترحيل مفتاح الاهتزاز القديم لإحساس العدّة الثلاثي.
-      _feel = prefs.getInt('tasbih_feel_mode') ??
-          ((prefs.getBool('tasbih_vibration') ?? true) ? 1 : 2);
+      _feel = (prefs.getInt('tasbih_feel_mode') ??
+              ((prefs.getBool('tasbih_vibration') ?? true) ? 1 : 2))
+          .clamp(0, 2);
       _openTarget = prefs.getBool('tasbih_open_target') ?? false;
       _repeatRounds = prefs.getBool('tasbih_repeat_rounds') ?? false;
       _autoNext = prefs.getBool('tasbih_auto_next') ?? false;
@@ -116,11 +117,16 @@ class _TasbihScreenState extends State<TasbihScreen>
           prefs.getInt('tasbih_custom_target'),
           fallback: phrases[_selected].target);
       final saved = prefs.getInt('tasbih_current') ?? 0;
-      _count = (!_openTarget && (saved < 0 || saved >= _target)) ? 0 : saved;
-      _rounds = prefs.getInt('tasbih_rounds') ?? 0;
-      _lifetime = prefs.getInt('tasbih_lifetime') ?? 0;
+      // السالب يُطهَّر في الحالتين؛ الهدف المفتوح وحده يتجاوز الهدف.
+      _count = saved < 0
+          ? 0
+          : (!_openTarget && saved >= _target)
+              ? 0
+              : saved;
+      _rounds = (prefs.getInt('tasbih_rounds') ?? 0).clamp(0, 1 << 62);
+      _lifetime = (prefs.getInt('tasbih_lifetime') ?? 0).clamp(0, 1 << 62);
       _loadedDayKey = TasbihStats.dayKey(DateTime.now());
-      _today = prefs.getInt(_loadedDayKey) ?? 0;
+      _today = (prefs.getInt(_loadedDayKey) ?? 0).clamp(0, 1 << 62);
       _loaded = true;
     });
   }
@@ -205,7 +211,8 @@ class _TasbihScreenState extends State<TasbihScreen>
     }
     await _persist();
     // هدف السبحة اليومي (100): إشعار مرة واحدة عند بلوغه إن فعّله.
-    if (_today == 100) {
+    // «>=» لا «==»: عدّ مستعاد فوق الهدف بلا إشعار اليوم لا يفوته.
+    if (_today >= 100) {
       unawaited(
           RafiqNotificationsService.instance.showTasbihGoalReached(_today));
     }
@@ -555,15 +562,22 @@ class _TasbihScreenState extends State<TasbihScreen>
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-        child: Container(
-          width: 34,
+        // هدف لمس ٤٨ عرضًا حول السهم المرئي ٣٤ كما هو.
+        child: SizedBox(
+          width: 48,
           height: 52,
-          decoration: BoxDecoration(
-            color: _card,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _border),
+          child: Center(
+            child: Container(
+              width: 34,
+              height: 52,
+              decoration: BoxDecoration(
+                color: _card,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: _border),
+              ),
+              child: Icon(icon, size: 20, color: const Color(0xFFC96A12)),
+            ),
           ),
-          child: Icon(icon, size: 20, color: const Color(0xFFC96A12)),
         ),
       ),
     );
@@ -708,6 +722,7 @@ class _TasbihScreenState extends State<TasbihScreen>
     var stagedOpen = _openTarget;
     var stagedRepeat = _repeatRounds;
     var stagedAuto = _autoNext;
+    // المتحكم يُتخلَّص منه عند إغلاق الورقة لا يتراكم مع كل فتح.
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -834,7 +849,7 @@ class _TasbihScreenState extends State<TasbihScreen>
               ]),
         ),
       ),
-    );
+    ).whenComplete(custom.dispose);
   }
 
   void _phrasesSheet() {
@@ -916,12 +931,23 @@ class _TasbihScreenState extends State<TasbihScreen>
                               size: 19),
                           onPressed: () async {
                             setState(() {
+                              // حذف ذكر قبل المحدد كان يزيح المؤشر
+                              // لذكر آخر بعدّ وهدف لا يخصانه؛ وحذف
+                              // المحدد نفسه يبدأ عدًّا جديدًا لخليفته.
+                              final selectedText = _phrases[_selected].text;
+                              final wasSelected = selectedText == p.text;
                               _phrases.removeWhere((e) => e.text == p.text);
                               _customTexts.remove(p.text);
-                              if (_selected >= _phrases.length) {
-                                _selected = 0;
-                                _target = _phrases.first.target;
+                              if (wasSelected) {
+                                _selected =
+                                    _selected.clamp(0, _phrases.length - 1);
+                                _target = _phrases[_selected].target;
+                                _openTarget = false;
                                 _count = 0;
+                                _sessionRound = 1;
+                              } else {
+                                _selected = _phrases
+                                    .indexWhere((e) => e.text == selectedText);
                               }
                             });
                             setSheet(() {});
@@ -1041,20 +1067,50 @@ class _TasbihScreenState extends State<TasbihScreen>
                     setState(() {
                       final phrase =
                           TasbihPhrase(text: txt, target: selectedTarget);
+                      final existing =
+                          _phrases.indexWhere((e) => e.text == txt);
                       if (editing != null) {
                         final i =
                             _phrases.indexWhere((e) => e.text == editing.text);
+                        final wasSelected = i == _selected;
                         _customTexts.remove(editing.text);
-                        _phrases[i] = phrase;
-                        _selected = i;
+                        if (existing >= 0 && existing != i) {
+                          // نص مكرر: لا مدخلان بمفتاح واحد يكسر
+                          // القائمة؛ يبقى الموجود ويُحذف المعدَّل.
+                          _phrases.removeAt(i);
+                          _selected = _phrases.indexWhere((e) => e.text == txt);
+                          _target = _phrases[_selected].target;
+                          _openTarget = false;
+                          _count = 0;
+                          _sessionRound = 1;
+                        } else {
+                          _phrases[i] = phrase;
+                          _customTexts.add(txt);
+                          if (wasSelected) {
+                            // عدّ المحدد يبقى؛ الهدف الجديد وحده
+                            // يسري ويُحصر العدّ عنده إن تجاوزه.
+                            _target = selectedTarget;
+                            if (!_openTarget && _count > _target) {
+                              _count = _target;
+                            }
+                          }
+                        }
+                      } else if (existing >= 0) {
+                        // موجود أصلًا: يُختار بدل تكراره.
+                        _selected = existing;
+                        _target = _phrases[existing].target;
+                        _openTarget = false;
+                        _count = 0;
+                        _sessionRound = 1;
                       } else {
                         _phrases.add(phrase);
+                        _customTexts.add(txt);
                         _selected = _phrases.length - 1;
+                        _target = selectedTarget;
+                        _openTarget = false;
+                        _count = 0;
+                        _sessionRound = 1;
                       }
-                      _customTexts.add(txt);
-                      _target = selectedTarget;
-                      _openTarget = false;
-                      _count = 0;
                     });
                     await _persist();
                     if (ctx.mounted) Navigator.pop(ctx);
@@ -1067,11 +1123,20 @@ class _TasbihScreenState extends State<TasbihScreen>
                   TextButton.icon(
                     onPressed: () async {
                       setState(() {
+                        final selectedText = _phrases[_selected].text;
+                        final wasSelected = selectedText == editing.text;
                         _phrases.removeWhere((e) => e.text == editing.text);
                         _customTexts.remove(editing.text);
-                        _selected = 0;
-                        _target = _phrases.first.target;
-                        _count = 0;
+                        if (wasSelected) {
+                          _selected = _selected.clamp(0, _phrases.length - 1);
+                          _target = _phrases[_selected].target;
+                          _openTarget = false;
+                          _count = 0;
+                          _sessionRound = 1;
+                        } else {
+                          _selected = _phrases
+                              .indexWhere((e) => e.text == selectedText);
+                        }
                       });
                       await _persist();
                       if (ctx.mounted) Navigator.pop(ctx);
@@ -1085,7 +1150,7 @@ class _TasbihScreenState extends State<TasbihScreen>
               ]),
         ),
       ),
-    );
+    ).whenComplete(controller.dispose);
   }
 }
 

@@ -760,7 +760,10 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       case SettingsDestination.profile:
         AppRoutes.push(context, AppRoute.profile);
       case SettingsDestination.notificationsHub:
-        AppRoutes.pushNotifications(context, tab: 1);
+        // مركز الإشعارات والمؤذن في تبويب الصلوات (0)؛ أوقات
+        // التذكير وحدها في تبويب الأذكار (1).
+        AppRoutes.pushNotifications(context,
+            tab: e.id == 'reminder_times' ? 1 : 0);
       case SettingsDestination.hijriEvents:
         AppRoutes.push(context, AppRoute.hijriEvents);
       case SettingsDestination.backup:
@@ -1058,7 +1061,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
             l10n.settingsReminderTimesTitle,
             l10n.settingsReminderTimesSub,
             () {
-              AppRoutes.push(context, AppRoute.notificationsHub);
+              AppRoutes.pushNotifications(context, tab: 1);
             },
           ),
         ],

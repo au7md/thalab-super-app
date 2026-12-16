@@ -194,7 +194,13 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
   int _selectedNight = 21;
 
   DateTime _now() => widget.nowOverride ?? DateTime.now();
-  Set<String> _programDone = {};
+
+  /// برنامج كل ليلة من العشر الأواخر على حدة (مفتاح الحفظ
+  /// ramadan_program_<سنة>_<ليلة> كما كان لليوم الحالي).
+  Map<int, Set<String>> _programByNight = {};
+  int _programYear = 0;
+
+  Set<String> get _programDone => _programByNight[_selectedNight] ?? const {};
 
   @override
   void initState() {
@@ -204,6 +210,9 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     // كاملة — وهنا بالضبط تختفي بوابة الانتظار مع دخول ١ رمضان.
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
+      // مغطاة بشاشة أخرى: لا عدّ تنازلي يُبنى بلا مشاهد؛ أول
+      // نبضة بعد الرجوع تعيد القراءة إن عبر منتصف الليل.
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
       if (_dayKey(_hijriNow(_hijriOffset)) != _loadedDayKey) {
         _load();
       } else {
@@ -255,10 +264,12 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
         .where((j) => j >= 1 && j <= 30)
         .toSet();
     final plan = (prefs.getInt('ramadan_khatma_plan') ?? 1).clamp(1, 2);
-    final programDone =
-        (prefs.getStringList('ramadan_program_${h.hYear}_${h.hDay}') ??
+    final programByNight = <int, Set<String>>{
+      for (var night = 21; night <= 30; night++)
+        night: (prefs.getStringList('ramadan_program_${targetYear}_$night') ??
                 const <String>[])
-            .toSet();
+            .toSet(),
+    };
     if (!mounted) return;
     setState(() {
       _hijriOffset = offset;
@@ -279,7 +290,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       _wirdHour = (prefs.getInt('notif_wird_hour') ?? 20).clamp(0, 23);
       _wirdMin = (prefs.getInt('notif_wird_min') ?? 0).clamp(0, 59);
       _sadaqaReminder = prefs.getBool('ramadan_sadaqa_reminder') ?? true;
-      _programDone = programDone;
+      _programByNight = programByNight;
+      _programYear = targetYear;
       if (h.hMonth == ramadanMonth && h.hDay >= 21) {
         _selectedNight = h.hDay;
       }
@@ -1821,13 +1833,15 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
       label: title,
       child: InkWell(
         onTap: () async {
+          // التعليم لليلة المختارة نفسها لا ليوم اليوم مهما كانت.
+          final night = _selectedNight;
           setState(() {
-            if (!_programDone.remove(key)) _programDone.add(key);
+            final done = _programByNight.putIfAbsent(night, () => {});
+            if (!done.remove(key)) done.add(key);
           });
-          final h = _hijriNow(_hijriOffset);
           final prefs = await SharedPreferences.getInstance();
-          await prefs.setStringList('ramadan_program_${h.hYear}_${h.hDay}',
-              _programDone.toList()..sort());
+          await prefs.setStringList('ramadan_program_${_programYear}_$night',
+              (_programByNight[night] ?? const <String>{}).toList()..sort());
         },
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),

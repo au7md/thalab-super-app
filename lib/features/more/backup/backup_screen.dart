@@ -208,12 +208,19 @@ class _BackupScreenState extends State<BackupScreen> {
       _toast(l10n.backupPasteFirst);
       return;
     }
+    // الظرف الأصلي وكلمة مروره يُمرَّران للاستيراد كما هما:
+    // تمرير النص المفكوك وحده كان يجعل الاستيراد يظن النسخة
+    // عادية فيسقط الحمولة الحساسة (أدوية/مصاريف) بصمت.
+    final originalRaw = raw;
+    String? restorePassword;
     if (BackupCrypto.isEncryptedBackupJson(raw)) {
       final password = await _askRestorePassword();
       if (password == null || !mounted) return;
+      restorePassword = password;
       setState(() => _busy = true);
       try {
         // الفك كاملاً قبل أي خطوة استعادة؛ خطأ هنا = لا شيء تغيّر.
+        // (للعرض والملخص فقط؛ الاستيراد يعيد الفك من الأصل.)
         raw = await BackupCrypto.decryptBackupJsonAsync(raw, password);
       } on BackupCryptoException catch (e) {
         if (mounted) setState(() => _busy = false);
@@ -259,7 +266,8 @@ class _BackupScreenState extends State<BackupScreen> {
     );
     if (ok != true) return;
     setState(() => _busy = true);
-    final done = await _hub.importBackupJson(raw);
+    final done =
+        await _hub.importBackupJson(originalRaw, password: restorePassword);
     if (!mounted) return;
     setState(() => _busy = false);
     if (done) {

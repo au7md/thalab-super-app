@@ -142,7 +142,8 @@ class AdhanSounds {
   }
 
   /// هجرة اختيارات المؤذن القديمة: أي صلاة اختيارها المحفوظ ليس
-  /// الافتراضي ولا صوتًا مستوردًا يتحوّل لتنبيه النظام الافتراضي،
+  /// الافتراضي ولا مدمجًا حاليًا ولا صوتًا مستوردًا يتحوّل لملفه
+  /// المستورد المربوط إن وُجد، وإلا لتنبيه النظام الافتراضي،
   /// ويُضبط علم إشعار مرة واحدة يشرح السبب. اختيار «تنبيه النظام»
   /// والأصوات المستوردة من المستخدم لا تُمسّ أبدًا — حتى لو غاب
   /// ملف المستورد مؤقتًا، فالتشغيل وحده يرجع للافتراضي
@@ -153,13 +154,23 @@ class AdhanSounds {
     var migrated = 0;
     for (final key in prayerKeys) {
       final selected = prefs.getString('prayer_muezzin_$key');
-      if (selected != null &&
-          selected != defaultId &&
-          !MuezzinCatalog.isCatalogId(selected) &&
-          !UserAdhanSounds.isUserId(selected)) {
-        await prefs.setString('prayer_muezzin_$key', defaultId);
-        migrated++;
+      if (selected == null || selected == defaultId) continue;
+      if (UserAdhanSounds.isUserId(selected)) continue;
+      if (MuezzinCatalog.byId(selected) != null) continue;
+      // اختيار لمدخل كتالوج محذوف (غير مدمج) أو تسجيل قديم مزال:
+      // إن كان مربوطًا بملف استورده المستخدم وموجود فعلًا، ينتقل
+      // الاختيار لملفه نفسه فيبقى صوته؛ وإلا تنبيه النظام
+      // الافتراضي مع إشعار مرة واحدة. الملف المستورد لا يُحذف.
+      String replacement = defaultId;
+      if (MuezzinCatalog.isCatalogId(selected)) {
+        final linked = await UserAdhanSounds.linkedToCatalog(selected);
+        if (linked != null &&
+            await UserAdhanSounds.pathIfExists(linked.id) != null) {
+          replacement = linked.id;
+        }
       }
+      await prefs.setString('prayer_muezzin_$key', replacement);
+      migrated++;
     }
     if (migrated > 0) {
       await prefs.setBool(migrationNoticeKey, true);
@@ -268,7 +279,12 @@ class UserAdhanSound {
       ext: ext,
       bytes: (raw['bytes'] as num?)?.toInt() ?? 0,
       addedMs: (raw['addedMs'] as num?)?.toInt() ?? 0,
-      catalogId: MuezzinCatalog.byId('${raw['catalogId'] ?? ''}')?.id,
+      // يُحفظ كما هو حتى لو كان مدخلًا محذوفًا من الكتالوج:
+      // الهجرة تحتاجه لتصل الاختيار المعلّق بملفه المستورد.
+      catalogId: () {
+        final c = '${raw['catalogId'] ?? ''}'.trim();
+        return c.isEmpty ? null : c;
+      }(),
     );
   }
 }
@@ -521,7 +537,8 @@ class UserAdhanSounds {
       ext: ext,
       bytes: size,
       addedMs: DateTime.now().millisecondsSinceEpoch,
-      catalogId: MuezzinCatalog.byId(catalogId ?? '')?.id,
+      // يُحفظ كما هو لتوافق الهجرة مع مداخل محذوفة من الكتالوج.
+      catalogId: (catalogId ?? '').trim().isEmpty ? null : catalogId!.trim(),
     );
     _cache = [..._cache, sound];
     try {

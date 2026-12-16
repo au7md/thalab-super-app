@@ -9,6 +9,9 @@ import 'package:thalab_app/core/rafiq_notifications_service.dart';
 void main() {
   group('كتالوج المؤذنين', () {
     test('مؤذنون لأي صلاة + فجر فقط، و18 مدمجًا، بلا بث مفعّل', () {
+      // الكتالوج هو المدمج فقط؛ لا مداخل ميتة بلا تسجيل.
+      expect(MuezzinCatalog.all.length, 18);
+      expect(MuezzinCatalog.all.every((e) => e.isBundled), isTrue);
       expect(MuezzinCatalog.bundled.length, 18);
       expect(MuezzinCatalog.bundled.where((e) => !e.fajrOnly).length, 13);
       expect(MuezzinCatalog.bundled.where((e) => e.fajrOnly).length, 5);
@@ -90,8 +93,32 @@ void main() {
       expect(nativeMuezzinArg('catalog_husary', sound.id), sound.id);
       // حذف الملف المربوط يعيد الكتالوج لتنبيه النظام بلا اختيار معلّق.
       await UserAdhanSounds.delete(sound.id);
-      expect(
-          await AdhanSounds.resolvedId('catalog_husary'), AdhanSounds.defaultId);
+      expect(await AdhanSounds.resolvedId('catalog_husary'),
+          AdhanSounds.defaultId);
+    });
+
+    test('اختيار مدخل محذوف يُهاجَر لملفه المربوط أو للافتراضي', () async {
+      final src = File('${tmp.path}/husary.mp3');
+      await src.writeAsBytes(List.filled(2048, 3));
+      final sound = await UserAdhanSounds.importFile(
+        sourcePath: src.path,
+        originalName: 'husary.mp3',
+        mime: 'audio/mpeg',
+        fallbackName: 'صوت',
+        catalogId: 'catalog_husary',
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('prayer_muezzin_dhuhr', 'catalog_husary');
+      await prefs.setString('prayer_muezzin_isha', 'catalog_tablawi');
+      await prefs.setString('prayer_muezzin_fajr', 'catalog_fajr_refaat');
+      expect(await AdhanSounds.migrateRemovedSelections(), 2);
+      // المربوط بملف موجود ينتقل لملفه؛ غير المربوط للافتراضي؛
+      // والمدمج الحالي لا يُمسّ. الملف المستورد نفسه باقٍ.
+      expect(prefs.getString('prayer_muezzin_dhuhr'), sound.id);
+      expect(prefs.getString('prayer_muezzin_isha'), AdhanSounds.defaultId);
+      expect(prefs.getString('prayer_muezzin_fajr'), 'catalog_fajr_refaat');
+      expect(await UserAdhanSounds.pathIfExists(sound.id), isNotNull);
+      expect(await AdhanSounds.migrateRemovedSelections(), 0);
     });
   });
 
