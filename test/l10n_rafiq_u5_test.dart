@@ -220,6 +220,15 @@ void main() {
       }
       expect(find.text('Calendar'), findsWidgets);
       expect(find.text("Today's Hijri date"), findsOneWidget);
+      // قسم المناسبات أسفل شبكة الشهر في التصميم المعتمد، فلا
+      // يُبنى قبل التمرير إليه في القائمة الكسولة.
+      for (var i = 0;
+          i < 6 && find.text('Upcoming Islamic occasions').evaluate().isEmpty;
+          i++) {
+        await t.drag(
+            find.byType(ListView).hitTestable().first, const Offset(0, -500));
+        await t.pump(const Duration(milliseconds: 200));
+      }
       expect(find.text('Upcoming Islamic occasions'), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);

@@ -632,7 +632,7 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
             controller: _startController,
             keyboardType: TextInputType.number,
             inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩]')),
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9\u0660-\u0669]')),
             ],
             style: TextStyle(
               color: _mushafInk(context),
@@ -1231,7 +1231,7 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
                     ),
                   ),
                   Text(
-                    '${_uiDigits(context, percent)}٪',
+                    l10n.percentValue(_uiDigits(context, percent)),
                     style: TextStyle(
                       color: _mushafIsDark(context)
                           ? ThalabPalette.peach

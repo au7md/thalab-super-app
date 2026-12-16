@@ -1283,25 +1283,35 @@ class _HijriEventsScreenState extends State<HijriEventsScreen>
         ),
         const SizedBox(height: 10),
         Row(children: [
-          SegmentedButton<bool>(
-            segments: [
-              ButtonSegment(value: false, label: Text(l10n.calendarHijriMode)),
-              ButtonSegment(
-                  value: true, label: Text(l10n.calendarGregorianMode)),
-            ],
-            selected: {_gregorianMode},
-            onSelectionChanged: (sel) =>
-                setState(() => _gregorianMode = sel.first),
+          Flexible(
+            child: SegmentedButton<bool>(
+              segments: [
+                ButtonSegment(
+                    value: false,
+                    label: Text(l10n.calendarHijriMode,
+                        maxLines: 1, overflow: TextOverflow.ellipsis)),
+                ButtonSegment(
+                    value: true,
+                    label: Text(l10n.calendarGregorianMode,
+                        maxLines: 1, overflow: TextOverflow.ellipsis)),
+              ],
+              selected: {_gregorianMode},
+              onSelectionChanged: (sel) =>
+                  setState(() => _gregorianMode = sel.first),
+            ),
           ),
-          const Spacer(),
-          TextButton.icon(
-            onPressed: () => setState(() {
-              _viewHijriYear = todayH.hYear;
-              _viewHijriMonth = todayH.hMonth;
-              _selectedHijriDay = todayH.hDay;
-            }),
-            icon: const Icon(Icons.today_rounded, size: 18),
-            label: Text(l10n.hijriBackToToday),
+          const SizedBox(width: 8),
+          Flexible(
+            child: TextButton.icon(
+              onPressed: () => setState(() {
+                _viewHijriYear = todayH.hYear;
+                _viewHijriMonth = todayH.hMonth;
+                _selectedHijriDay = todayH.hDay;
+              }),
+              icon: const Icon(Icons.today_rounded, size: 18),
+              label: Text(l10n.hijriBackToToday,
+                  maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
           ),
         ]),
         const SizedBox(height: 6),

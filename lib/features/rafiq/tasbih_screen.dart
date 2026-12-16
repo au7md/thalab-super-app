@@ -38,8 +38,6 @@ class _TasbihScreenState extends State<TasbihScreen>
   int _selected = 0;
   int _feel = 1; // 0 نقر، 1 اهتزاز، 2 صامت
   bool _loaded = false;
-  bool _celebrating = false;
-  Timer? _celebrateTimer;
   late final AnimationController _beadAnim;
   List<TasbihPhrase> _phrases = [..._defaults];
   final Set<String> _customTexts = {};
@@ -79,7 +77,6 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   @override
   void dispose() {
-    _celebrateTimer?.cancel();
     _beadAnim.dispose();
     super.dispose();
   }
@@ -176,7 +173,6 @@ class _TasbihScreenState extends State<TasbihScreen>
       } else if (step.roundCompleted) {
         _rounds++;
         _count = 0;
-        _celebrating = true;
         if (_autoNext) {
           _selected = (_selected + 1) % _phrases.length;
           _target = _phrases[_selected].target;
@@ -189,10 +185,6 @@ class _TasbihScreenState extends State<TasbihScreen>
     });
     if (step.roundCompleted) {
       _feelPulse(strong: true);
-      _celebrateTimer?.cancel();
-      _celebrateTimer = Timer(const Duration(milliseconds: 3200), () {
-        if (mounted) setState(() => _celebrating = false);
-      });
       if (_autoNext && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(AppLocalizations.of(context)
@@ -410,15 +402,6 @@ class _TasbihScreenState extends State<TasbihScreen>
             _smallAction(
                 Icons.add_rounded, l10n.tasbihAddCustom, () => _customSheet()),
           ]),
-          if (_celebrating)
-            Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: Text(l10n.tasbihCompletedTitle,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: ThalabPalette.goldDeep,
-                      fontWeight: FontWeight.w900)),
-            ),
         ],
       ),
     );

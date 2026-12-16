@@ -474,7 +474,7 @@ class _RafiqiScreenState extends State<RafiqiScreen> {
                           ),
                         ),
                         Text(
-                          '${(_dayProgress * 100).round()}٪',
+                          l10n.percentValue('${(_dayProgress * 100).round()}'),
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w900,

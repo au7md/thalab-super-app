@@ -41,7 +41,7 @@ const _knownArabicFiles = <String, String>{
       'Eastern Arabic digits and digit input range',
   'lib/features/rafiq/quran_mushaf_data.dart':
       'Eastern Arabic digits and digit input range',
-  'lib/features/rafiq/quran_khatma.dart': 'Arabic percent sign',
+  'lib/core/muezzin_catalog.dart': 'bilingual muezzin and country names',
   'lib/core/expenses.dart': 'Eastern digit amount input',
   'lib/features/more/expenses_screen.dart': 'Eastern digit amount input',
   // أسماء ملفات/مطابقة خطأ نظام ثابتة عمدًا (U8ب).

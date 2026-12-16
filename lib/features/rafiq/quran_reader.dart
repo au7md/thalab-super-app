@@ -853,7 +853,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                     onLongPress: _toggleBookmark,
                     child: SizedBox(
                       width: 56,
-                      height: 48,
+                      height: ThalabTouch.min,
                       child: Center(
                         child: Text(
                           _uiDigits(context, _currentPage),

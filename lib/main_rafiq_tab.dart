@@ -424,7 +424,7 @@ class _RafiqTabState extends State<RafiqTab> {
       required VoidCallback onTap,
     }) {
       return PressableScale(
-        semanticLabel: '$title، $state',
+        semanticLabel: '$title${l10n.commonSemanticSeparator}$state',
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.fromLTRB(13, 15, 13, 13),
@@ -752,8 +752,8 @@ class _RafiqTabState extends State<RafiqTab> {
                     semanticLabel: l10n.notifHubTitle,
                     onTap: () => _open(const NotificationsHubScreen()),
                     child: Container(
-                      width: 48,
-                      height: 48,
+                      width: ThalabTouch.min,
+                      height: ThalabTouch.min,
                       decoration: BoxDecoration(
                         color: isDark ? const Color(0xFF2B211B) : Colors.white,
                         borderRadius: BorderRadius.circular(16),
@@ -761,9 +761,10 @@ class _RafiqTabState extends State<RafiqTab> {
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.notifications_none_rounded,
-                            color: Color(0xFFC2410C),
+                            color: ThemeController.instance.accent.value
+                                .primaryOnSurface(isDark),
                             size: 24,
                           ),
                           PositionedDirectional(
@@ -1175,7 +1176,7 @@ class _RafiqDoor extends StatelessWidget {
                   Align(
                     alignment: AlignmentDirectional.centerEnd,
                     child: Text(
-                      '$pct٪',
+                      AppLocalizations.of(context).percentValue('$pct'),
                       style: TextStyle(
                         fontSize: 11,
                         height: 1.4,
