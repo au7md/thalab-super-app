@@ -353,6 +353,7 @@ class _RafiqTabState extends State<RafiqTab> {
       icon: Icons.explore_rounded,
       iconColor: const Color(0xFF2E7D74),
       progress: (bearing % 360) / 360,
+      bearing: bearing,
       onTap: () => _open(const QiblaScreen()),
     );
     final calendar = _RafiqDoor(
@@ -401,7 +402,7 @@ class _RafiqTabState extends State<RafiqTab> {
     return Column(
       children: [
         mushaf,
-        const SizedBox(height: 9),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(child: adhkar),
@@ -409,7 +410,7 @@ class _RafiqTabState extends State<RafiqTab> {
             Expanded(child: qibla),
           ],
         ),
-        const SizedBox(height: 9),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(child: calendar),
@@ -444,8 +445,8 @@ class _RafiqTabState extends State<RafiqTab> {
         semanticLabel: '$title${l10n.commonSemanticSeparator}$state',
         onTap: onTap,
         child: Container(
-          height: 56,
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+          height: 54,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(16),
@@ -453,8 +454,8 @@ class _RafiqTabState extends State<RafiqTab> {
           child: Row(
             children: [
               Container(
-                width: 30,
-                height: 30,
+                width: 26,
+                height: 26,
                 decoration:
                     BoxDecoration(color: iconBg, shape: BoxShape.circle),
                 child: const Icon(
@@ -463,7 +464,7 @@ class _RafiqTabState extends State<RafiqTab> {
                   size: 16,
                 ),
               ),
-              const SizedBox(width: 7),
+              const SizedBox(width: 6),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -485,7 +486,7 @@ class _RafiqTabState extends State<RafiqTab> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 11.5,
                         height: 1.35,
                         fontWeight: FontWeight.w800,
                         color: isDark ? FoxBrand.nightInk : FoxBrand.charcoal,
@@ -494,6 +495,7 @@ class _RafiqTabState extends State<RafiqTab> {
                   ],
                 ),
               ),
+              const SizedBox(width: 4),
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -510,7 +512,7 @@ class _RafiqTabState extends State<RafiqTab> {
                   const SizedBox(height: 2),
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                     decoration: BoxDecoration(
                       color: buttonBg,
                       borderRadius: BorderRadius.circular(999),
@@ -715,7 +717,7 @@ class _RafiqTabState extends State<RafiqTab> {
           ),
         ),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 132),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 112),
           children: [
             // الرأس كما في v11 ب: جرس، تحية في النص وتحتها جملة
             // «صباحك عطر بذكر الله» بدل تكرار الموقع، ثم الثعلب.
@@ -724,6 +726,53 @@ class _RafiqTabState extends State<RafiqTab> {
                 height: 42,
                 child: Row(
                   children: [
+                    SizedBox(
+                      width: ThalabTouch.min,
+                      height: 42,
+                      child: Center(
+                        child: FoxMascot(
+                          size: 42,
+                          mood: _foxMood(),
+                          showBadge: false,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _greetingLine(),
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 15,
+                                height: 1.35,
+                                fontWeight: FontWeight.w900,
+                                color: isDark
+                                    ? FoxBrand.nightInk
+                                    : FoxBrand.charcoal,
+                              ),
+                            ),
+                          ),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              l10n.rafiqHomeGreetingSub,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                height: 1.35,
+                                color: isDark
+                                    ? Colors.white60
+                                    : const Color(0xFF8A6A4A),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     PressableScale(
                       semanticLabel: l10n.notifHubTitle,
                       onTap: () => _open(const NotificationsHubScreen()),
@@ -777,55 +826,11 @@ class _RafiqTabState extends State<RafiqTab> {
                         ),
                       ),
                     ),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              _greetingLine(),
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: 15,
-                                height: 1.35,
-                                fontWeight: FontWeight.w900,
-                                color: isDark
-                                    ? FoxBrand.nightInk
-                                    : FoxBrand.charcoal,
-                              ),
-                            ),
-                          ),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              l10n.rafiqHomeGreetingSub,
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                height: 1.35,
-                                color: isDark
-                                    ? Colors.white60
-                                    : const Color(0xFF8A6A4A),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(13),
-                      child: FoxMascot(
-                        size: 40,
-                        mood: _foxMood(),
-                        showBadge: false,
-                      ),
-                    ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 7),
 
             // ويدجت الصلاة الليلية المضغوطة: عدّاد حي والتاريخان،
             // بلا جرس وبلا خط مواقيت داخلي وبلا تنبيه قبلي.
@@ -840,7 +845,7 @@ class _RafiqTabState extends State<RafiqTab> {
                 onTap: () => _open(const PrayerTimesScreen()),
                 child: Container(
                   clipBehavior: Clip.antiAlias,
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 11),
+                  padding: const EdgeInsets.fromLTRB(14, 9, 14, 9),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
                       begin: Alignment.topRight,
@@ -866,27 +871,34 @@ class _RafiqTabState extends State<RafiqTab> {
                       const PositionedDirectional(
                         start: 15,
                         top: 2,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.star_rounded,
-                                size: 10, color: Color(0xFFFFD98A)),
-                            SizedBox(width: 5),
-                            Icon(Icons.circle,
-                                size: 3, color: Color(0xFFFFD98A)),
-                            SizedBox(width: 5),
-                            Icon(Icons.star_rounded,
-                                size: 10, color: Color(0xFFFFD98A)),
-                          ],
+                        child: _AlivePulse(
+                          phase: 0.2,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.star_rounded,
+                                  size: 10, color: Color(0xFFFFD98A)),
+                              SizedBox(width: 5),
+                              Icon(Icons.circle,
+                                  size: 3, color: Color(0xFFFFD98A)),
+                              SizedBox(width: 5),
+                              Icon(Icons.star_rounded,
+                                  size: 10, color: Color(0xFFFFD98A)),
+                            ],
+                          ),
                         ),
                       ),
                       const PositionedDirectional(
                         end: 15,
                         top: -6,
-                        child: Icon(
-                          Icons.nightlight_round,
-                          size: 22,
-                          color: Color(0xFFFFD98A),
+                        child: _AlivePulse(
+                          phase: 0.65,
+                          float: 2.5,
+                          child: Icon(
+                            Icons.nightlight_round,
+                            size: 22,
+                            color: Color(0xFFFFD98A),
+                          ),
                         ),
                       ),
                       Column(
@@ -946,7 +958,7 @@ class _RafiqTabState extends State<RafiqTab> {
                               maxLines: 1,
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 34,
+                                fontSize: 31,
                                 height: 1.12,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 1,
@@ -1001,11 +1013,11 @@ class _RafiqTabState extends State<RafiqTab> {
                 ),
               ),
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: 7),
             _timesRail(pt, nextPrayer),
-            const SizedBox(height: 9),
+            const SizedBox(height: 7),
             _liveWidgets(),
-            const SizedBox(height: 13),
+            const SizedBox(height: 9),
             // خط هامش خفيف بمعيّنة ذهبية صغيرة كما في v11.
             Row(
               children: [
@@ -1049,7 +1061,7 @@ class _RafiqTabState extends State<RafiqTab> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 5),
             Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
@@ -1073,7 +1085,7 @@ class _RafiqTabState extends State<RafiqTab> {
                 ),
               ],
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: 7),
             _doorsGrid(),
           ],
         ),
@@ -1100,6 +1112,7 @@ class _RafiqDoor extends StatelessWidget {
   final int ringDone;
   final int ringTotal;
   final int hijriDay;
+  final double bearing;
   final VoidCallback onTap;
   const _RafiqDoor({
     required this.index,
@@ -1116,6 +1129,7 @@ class _RafiqDoor extends StatelessWidget {
     this.ringDone = 0,
     this.ringTotal = 0,
     this.hijriDay = 1,
+    this.bearing = 0,
   });
 
   Widget _scene(BuildContext context, bool isDark) {
@@ -1269,8 +1283,27 @@ class _RafiqDoor extends StatelessWidget {
             ),
           ),
         );
-      case _DoorKind.mushaf:
       case _DoorKind.qibla:
+        return Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            gradient: const RadialGradient(
+              colors: [Color(0xFFFFFDF8), Color(0xFFE3EFE9)],
+            ),
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFFBFD8CF)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF2E7D74).withValues(alpha: 0.16),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: CustomPaint(painter: _QiblaCompassPainter(bearing)),
+        );
+      case _DoorKind.mushaf:
       case _DoorKind.ramadan:
         return Container(
           width: kind == _DoorKind.mushaf ? 46 : 42,
@@ -1283,19 +1316,6 @@ class _RafiqDoor extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               Icon(icon, color: iconColor, size: 24),
-              if (kind == _DoorKind.qibla)
-                Transform.rotate(
-                  angle: 0.66,
-                  child: Container(
-                    width: 2,
-                    height: 15,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF36B21),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
               if (kind == _DoorKind.ramadan) ...[
                 const PositionedDirectional(
                   end: 6,
@@ -1326,11 +1346,26 @@ class _RafiqDoor extends StatelessWidget {
         semanticLabel: '$title${l10n.commonSemanticSeparator}$subtitle',
         onTap: onTap,
         child: Container(
-          height: wide ? 64 : 72,
+          height: wide ? 58 : 64,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF2B211B) : const Color(0xFFFFFDF8),
+            gradient: LinearGradient(
+              begin: AlignmentDirectional.centerStart,
+              end: AlignmentDirectional.centerEnd,
+              colors: isDark
+                  ? const [Color(0xFF2B211B), Color(0xFF33261C)]
+                  : [const Color(0xFFFFFDF8), accent.withValues(alpha: 0.07)],
+            ),
             borderRadius: BorderRadius.circular(18),
+            boxShadow: isDark
+                ? const []
+                : [
+                    BoxShadow(
+                      color: accent.withValues(alpha: 0.10),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(alpha: 0.1)
@@ -1369,11 +1404,15 @@ class _RafiqDoor extends StatelessWidget {
                 ),
               Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+                    const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
                 child: Row(
                   children: [
                     if (kind != _DoorKind.rafiqi) ...[
-                      _scene(context, isDark),
+                      _AlivePulse(
+                        phase: index * 0.17,
+                        float: 1.6,
+                        child: _scene(context, isDark),
+                      ),
                       const SizedBox(width: 9),
                     ],
                     Expanded(
@@ -1408,7 +1447,7 @@ class _RafiqDoor extends StatelessWidget {
                             ),
                           ),
                           if (kind == _DoorKind.mushaf) ...[
-                            const SizedBox(height: 5),
+                            const SizedBox(height: 3),
                             SizedBox(
                               width: 150,
                               child: ClipRRect(
@@ -1465,6 +1504,142 @@ class _RibbonClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_RibbonClipper oldClipper) => false;
+}
+
+/// نبض حي هادئ: طفو ولمعان خفيفان يجعلان الشاشة تتنفس بدل
+/// الجمود، ويقف تمامًا مع تقليل الحركة من النظام.
+class _AlivePulse extends StatefulWidget {
+  final Widget child;
+  final double phase;
+  final double float;
+  const _AlivePulse({
+    required this.child,
+    this.phase = 0,
+    this.float = 1.2,
+  });
+  @override
+  State<_AlivePulse> createState() => _AlivePulseState();
+}
+
+class _AlivePulseState extends State<_AlivePulse>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2600),
+      value: widget.phase % 1,
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+      return widget.child;
+    }
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_c.value);
+        return Transform.translate(
+          offset: Offset(0, (t - 0.5) * 2 * widget.float),
+          child: Transform.scale(
+            scale: 1 + (t - 0.5) * 0.045,
+            child: Opacity(opacity: 0.92 + t * 0.08, child: child),
+          ),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+/// بوصلة قبلة مرسومة: حلقة بدرجات وجهات وإبرة برتقالية على
+/// اتجاه القبلة الحقيقي ومربع كعبة صغير عند طرفها.
+class _QiblaCompassPainter extends CustomPainter {
+  final double bearing;
+  const _QiblaCompassPainter(this.bearing);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.shortestSide / 2 - 3;
+    final tick = Paint()
+      ..color = const Color(0xFF2E7D74).withValues(alpha: 0.45)
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 12; i++) {
+      final a = i * 3.141592653589793 / 6;
+      final inner = i % 3 == 0 ? radius - 5 : radius - 3;
+      canvas.drawLine(
+        center + Offset(inner * _cos(a), inner * _sin(a)),
+        center + Offset(radius * _cos(a), radius * _sin(a)),
+        tick,
+      );
+    }
+    // شمال: نقطة حمراء صغيرة أعلى الحلقة.
+    canvas.drawCircle(
+      center + const Offset(0, -1) * (radius - 1),
+      2.2,
+      Paint()..color = const Color(0xFFC0392B),
+    );
+    final rad = (bearing - 90) * 3.141592653589793 / 180;
+    final dir = Offset(_cos(rad), _sin(rad));
+    final needle = Path()
+      ..moveTo(
+          center.dx + dir.dx * (radius - 6), center.dy + dir.dy * (radius - 6))
+      ..lineTo(center.dx - dir.dy * 4, center.dy + dir.dx * 4)
+      ..lineTo(center.dx - dir.dx * 7, center.dy - dir.dy * 7)
+      ..lineTo(center.dx + dir.dy * 4, center.dy - dir.dx * 4)
+      ..close();
+    canvas.drawPath(needle, Paint()..color = const Color(0xFFF36B21));
+    canvas.drawCircle(center, 3, Paint()..color = const Color(0xFF211A14));
+    canvas.drawCircle(center, 1.4, Paint()..color = Colors.white);
+    // الكعبة: مربع داكن بشريط ذهبي عند طرف الإبرة.
+    final kaaba = center + dir * (radius - 7);
+    canvas.save();
+    canvas.translate(kaaba.dx, kaaba.dy);
+    canvas.rotate(rad + 3.141592653589793 / 2);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-4, -3.5, 8, 7),
+        const Radius.circular(1),
+      ),
+      Paint()..color = const Color(0xFF211A14),
+    );
+    canvas.drawRect(
+      const Rect.fromLTWH(-4, -2.2, 8, 1.6),
+      Paint()..color = const Color(0xFFC9A24B),
+    );
+    canvas.restore();
+  }
+
+  double _cos(double a) => _trig(a, true);
+  double _sin(double a) => _trig(a, false);
+  double _trig(double a, bool cos) {
+    // تجنب استيراد dart:math في ملف part: متسلسلة تايلور بعد
+    // اختزال الزاوية تكفي لدقة رسم أيقونة صغيرة.
+    var x = a % (2 * 3.141592653589793);
+    if (x > 3.141592653589793) x -= 2 * 3.141592653589793;
+    if (!cos) x = 3.141592653589793 / 2 - x;
+    var term = 1.0;
+    var sum = 1.0;
+    for (var i = 1; i <= 8; i++) {
+      term *= -x * x / ((2 * i - 1) * (2 * i));
+      sum += term;
+    }
+    return sum;
+  }
+
+  @override
+  bool shouldRepaint(_QiblaCompassPainter old) => old.bearing != bearing;
 }
 
 class MediaTab extends StatelessWidget {

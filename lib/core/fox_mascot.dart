@@ -124,34 +124,19 @@ class _FoxMascotState extends State<FoxMascot>
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      Container(
-                        width: s,
-                        height: s,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: ThalabTheme.foxOrange
-                                  .withValues(alpha: 0.18 + 0.14 * t),
-                              blurRadius: s * 0.28,
-                              spreadRadius: s * 0.02,
-                              offset: Offset(0, s * 0.06),
-                            ),
-                          ],
-                        ),
-                        child: ClipOval(
-                          child: Opacity(
-                            opacity: sleepy ? 0.86 : 1.0,
-                            child: Image.asset(
-                              'assets/images/fox_icon.png',
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: Theme.of(context).cardColor,
-                                child: Icon(Icons.pets_rounded,
-                                    size: s * 0.5,
-                                    color: ThalabTheme.foxOrange),
-                              ),
-                            ),
+                      // الثعلب شفاف داخل التطبيق: بلا دائرة وبلا
+                      // خلفية سوداء، الصورة نفسها فقط بتنفسها.
+                      Opacity(
+                        opacity: sleepy ? 0.86 : 1.0,
+                        child: Image.asset(
+                          'assets/images/fox_icon.png',
+                          width: s,
+                          height: s,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => Icon(
+                            Icons.pets_rounded,
+                            size: s * 0.5,
+                            color: ThalabTheme.foxOrange,
                           ),
                         ),
                       ),
