@@ -11552,60 +11552,6 @@ abstract class AppLocalizations {
   /// **'تنزيل الآن'**
   String get mushafDownloadNow;
 
-  /// No description provided for @mushafJumpQuickTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الانتقال السريع لصفحة'**
-  String get mushafJumpQuickTitle;
-
-  /// No description provided for @mushafJumpHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'أدخل رقم الصفحة (1 - 604)'**
-  String get mushafJumpHint;
-
-  /// No description provided for @mushafJumpAction.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتقال'**
-  String get mushafJumpAction;
-
-  /// No description provided for @mushafDisplaySettings.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعدادات عرض المصحف'**
-  String get mushafDisplaySettings;
-
-  /// No description provided for @mushafModeImage.
-  ///
-  /// In ar, this message translates to:
-  /// **'المصور'**
-  String get mushafModeImage;
-
-  /// No description provided for @mushafModeUthmani.
-  ///
-  /// In ar, this message translates to:
-  /// **'العثماني'**
-  String get mushafModeUthmani;
-
-  /// No description provided for @mushafModeImageDesc.
-  ///
-  /// In ar, this message translates to:
-  /// **'المصور: صفحات المصحف كما هي في المصحف المطبوع.'**
-  String get mushafModeImageDesc;
-
-  /// No description provided for @mushafModeUthmaniDesc.
-  ///
-  /// In ar, this message translates to:
-  /// **'العثماني: نص قابل للتحديد والنسخ، ويمكن تكبير حجمه.'**
-  String get mushafModeUthmaniDesc;
-
-  /// No description provided for @mushafUthmaniFontSize.
-  ///
-  /// In ar, this message translates to:
-  /// **'حجم الخط العثماني: {size}'**
-  String mushafUthmaniFontSize(int size);
-
   /// No description provided for @mushafPageAppearance.
   ///
   /// In ar, this message translates to:
@@ -11678,12 +11624,6 @@ abstract class AppLocalizations {
   /// **'أقرأ الآن سورة {name} - صفحة {page} من تطبيق الثعلب.'**
   String mushafSharePageText(String name, int page);
 
-  /// No description provided for @mushafDisplaySettingsTooltip.
-  ///
-  /// In ar, this message translates to:
-  /// **'إعدادات العرض (مصور / نصي)'**
-  String get mushafDisplaySettingsTooltip;
-
   /// No description provided for @mushafPageOf.
   ///
   /// In ar, this message translates to:
@@ -11693,20 +11633,8 @@ abstract class AppLocalizations {
   /// No description provided for @mushafPageImageError.
   ///
   /// In ar, this message translates to:
-  /// **'تعذر تحميل صورة الصفحة لعدم توفر اتصال بالإنترنت.\nيمكنك التبديل الفوري إلى النص العثماني (أميري) أو تنزيل الصفحات عند توفر الشبكة.'**
+  /// **'تعذر تحميل صورة الصفحة لعدم توفر اتصال بالإنترنت.\nأعد المحاولة، أو نزّل صفحات المصحف المصوّر عند توفر الشبكة للقراءة بدون إنترنت.'**
   String get mushafPageImageError;
-
-  /// No description provided for @mushafSwitchUthmaniNow.
-  ///
-  /// In ar, this message translates to:
-  /// **'التحويل للنص العثماني الآن'**
-  String get mushafSwitchUthmaniNow;
-
-  /// No description provided for @mushafPageVersesTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'آيات صفحة {page} — اختر آية'**
-  String mushafPageVersesTitle(int page);
 
   /// No description provided for @mushafMakki.
   ///
@@ -11762,35 +11690,11 @@ abstract class AppLocalizations {
   /// **'{count} نتيجة • تم عرض أول {cap} آية، ضيّق البحث لنتائج أدق'**
   String mushafSearchResultsCapped(int count, int cap);
 
-  /// No description provided for @mushafSurahsLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'السور'**
-  String get mushafSurahsLabel;
-
-  /// No description provided for @mushafVersesLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'الآيات'**
-  String get mushafVersesLabel;
-
-  /// No description provided for @mushafSearchSearching.
-  ///
-  /// In ar, this message translates to:
-  /// **'جاري البحث في المصحف...'**
-  String get mushafSearchSearching;
-
   /// No description provided for @mushafVerseCopied.
   ///
   /// In ar, this message translates to:
   /// **'تم نسخ الآية'**
   String get mushafVerseCopied;
-
-  /// No description provided for @mushafSearchVerseHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط للفتح • اضغط مطولاً للنسخ'**
-  String get mushafSearchVerseHint;
 
   /// No description provided for @mushafSearchNoResults.
   ///
@@ -11809,12 +11713,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابحث في القرآن الكريم'**
   String get mushafSearchIdleTitle;
-
-  /// No description provided for @mushafSearchIdleSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب اسم سورة، أو كلمة من آية، وستظهر النتائج فوراً.'**
-  String get mushafSearchIdleSubtitle;
 
   /// No description provided for @mushafSearchRecent.
   ///
@@ -11839,12 +11737,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'للبحث عن آية، اكتب كلمة واحدة من نصها، مثل «الصلاة» أو «النور». اضغط مطولاً على أي آية لنسخها.'**
   String get mushafSearchTip;
-
-  /// No description provided for @mushafSearchFieldLabel.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث عن سورة أو كلمة...'**
-  String get mushafSearchFieldLabel;
 
   /// No description provided for @mushafTitle.
   ///
@@ -12068,30 +11960,6 @@ abstract class AppLocalizations {
   /// **'الختمة {number}'**
   String mushafKhatmaNumber(int number);
 
-  /// No description provided for @mushafKhatmaSetupSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'حدد هدف قراءة القرآن والتذكير'**
-  String get mushafKhatmaSetupSubtitle;
-
-  /// No description provided for @mushafKhatmaGoal.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدف القراءة'**
-  String get mushafKhatmaGoal;
-
-  /// No description provided for @mushafKhatmaDayTab.
-  ///
-  /// In ar, this message translates to:
-  /// **'يوم'**
-  String get mushafKhatmaDayTab;
-
-  /// No description provided for @mushafKhatmaPagesTab.
-  ///
-  /// In ar, this message translates to:
-  /// **'صفحات'**
-  String get mushafKhatmaPagesTab;
-
   /// No description provided for @mushafKhatmaDayUnit.
   ///
   /// In ar, this message translates to:
@@ -12122,65 +11990,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{يوم واحد لإنهائها} =2{يومان لإنهائها} few{{count} أيام لإنهائها} other{{count} يومًا لإنهائها}}'**
   String mushafKhatmaDaysToFinish(int count);
 
-  /// No description provided for @mushafKhatmaStartPage.
-  ///
-  /// In ar, this message translates to:
-  /// **'البدء من صفحة'**
-  String get mushafKhatmaStartPage;
-
-  /// No description provided for @mushafKhatmaStartPageHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'رقم الصفحة'**
-  String get mushafKhatmaStartPageHint;
-
-  /// No description provided for @mushafKhatmaAdjust.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعديل الختمة'**
-  String get mushafKhatmaAdjust;
-
-  /// No description provided for @mushafKhatmaContinue.
-  ///
-  /// In ar, this message translates to:
-  /// **'متابعة'**
-  String get mushafKhatmaContinue;
-
-  /// No description provided for @mushafKhatmaJourney.
-  ///
-  /// In ar, this message translates to:
-  /// **'رحلة {count, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} other{{count} يومًا}}'**
-  String mushafKhatmaJourney(int count);
-
   /// No description provided for @mushafKhatmaRemainingDays.
   ///
   /// In ar, this message translates to:
   /// **'{count, plural, =0{اكتملت} =1{يوم واحد متبقٍ} =2{يومان متبقيان} few{{count} أيام متبقية} other{{count} يومًا متبقيًا}}'**
   String mushafKhatmaRemainingDays(int count);
-
-  /// No description provided for @mushafKhatmaWardsDone.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =0{لا ورد مكتمل بعد} =1{ورد واحد مكتمل} =2{وردان مكتملان} few{{count} أوراد مكتملة} other{{count} وردًا مكتملًا}}'**
-  String mushafKhatmaWardsDone(int count);
-
-  /// No description provided for @mushafKhatmaAge.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count, plural, =0{بدأت اليوم} =1{منذ يوم} =2{منذ يومين} few{منذ {count} أيام} other{منذ {count} يومًا}}'**
-  String mushafKhatmaAge(int count);
-
-  /// No description provided for @mushafKhatmaStartFrom.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابدأ من {name} · {verse}'**
-  String mushafKhatmaStartFrom(String name, int verse);
-
-  /// No description provided for @mushafKhatmaFinishAt.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكمل عند {name} · {verse}'**
-  String mushafKhatmaFinishAt(String name, int verse);
 
   /// No description provided for @mushafKhatmaStartReading.
   ///
@@ -12193,12 +12007,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أتمم الورد'**
   String get mushafKhatmaCompleteWard;
-
-  /// No description provided for @mushafKhatmaWardCompleted.
-  ///
-  /// In ar, this message translates to:
-  /// **'أُتمّ ورد اليوم، بارك الله فيك'**
-  String get mushafKhatmaWardCompleted;
 
   /// No description provided for @mushafKhatmaFinishedTitle.
   ///
@@ -12259,18 +12067,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أُوقف تذكير الورد اليومي'**
   String get mushafKhatmaReminderOff;
-
-  /// No description provided for @mushafKhatmaInvalidPage.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب رقم صفحة من 1 إلى 604'**
-  String get mushafKhatmaInvalidPage;
-
-  /// No description provided for @mushafReaderContents.
-  ///
-  /// In ar, this message translates to:
-  /// **'فهرس السور والأجزاء'**
-  String get mushafReaderContents;
 
   /// No description provided for @mushafJuzOrdinal.
   ///
@@ -21045,6 +20841,636 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'التحويل بتقويم أم القرى، وقد يختلف يومًا بحسب رؤية الهلال في بلدك — اضبطه من تبويب المناسبات.'**
   String get calendarConverterNote;
+
+  /// No description provided for @mushafContinueReading.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل القراءة — سورة {name}'**
+  String mushafContinueReading(String name);
+
+  /// No description provided for @mushafContinueWard.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {page} • وردك اليوم {done} من {total} صفحة'**
+  String mushafContinueWard(int page, int done, int total);
+
+  /// No description provided for @mushafContinuePageOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {page} • اضغط للمتابعة من موضعك'**
+  String mushafContinuePageOnly(int page);
+
+  /// No description provided for @mushafBookmarksTab.
+  ///
+  /// In ar, this message translates to:
+  /// **'العلامات'**
+  String get mushafBookmarksTab;
+
+  /// No description provided for @mushafBookmarksFavoritesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'علاماتي والمفضلة'**
+  String get mushafBookmarksFavoritesTitle;
+
+  /// No description provided for @mushafSearchTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث في المصحف'**
+  String get mushafSearchTitle;
+
+  /// No description provided for @mushafSearchScannedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحث بالسورة ورقم الصفحة فقط — القراءة من المصحف المصوّر، ونص الآية يظهر في كارتها عند الضغط على رقمها.'**
+  String get mushafSearchScannedNote;
+
+  /// No description provided for @mushafSearchFieldScanned.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم سورة أو رقم صفحة...'**
+  String get mushafSearchFieldScanned;
+
+  /// No description provided for @mushafSearchPageResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {page}'**
+  String mushafSearchPageResult(int page);
+
+  /// No description provided for @mushafSearchNoResultsScannedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب اسم سورة أو رقم صفحة من ١ إلى ٦٠٤.'**
+  String get mushafSearchNoResultsScannedHint;
+
+  /// No description provided for @mushafSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المصحف'**
+  String get mushafSettingsTitle;
+
+  /// No description provided for @mushafApprovedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف المعتمد'**
+  String get mushafApprovedTitle;
+
+  /// No description provided for @mushafScannedOnlyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصحف المصوّر فقط'**
+  String get mushafScannedOnlyTitle;
+
+  /// No description provided for @mushafScannedOnlyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'القراءة من صفحات المصحف المصوّرة فقط — لا يوجد مصحف نصي للقراءة ولا بحث داخل الآيات. نص الآية يظهر في كارتها للنسخ والمشاركة عند الضغط على رقمها في شريط الآيات.'**
+  String get mushafScannedOnlyBody;
+
+  /// No description provided for @mushafKeepAwake.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبقاء الشاشة مضيئة أثناء القراءة'**
+  String get mushafKeepAwake;
+
+  /// No description provided for @mushafShowPageNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار رقم الصفحة'**
+  String get mushafShowPageNumber;
+
+  /// No description provided for @mushafPageVersesStrip.
+  ///
+  /// In ar, this message translates to:
+  /// **'آيات الصفحة'**
+  String get mushafPageVersesStrip;
+
+  /// No description provided for @mushafTapVerseNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط رقم الآية لعرضها'**
+  String get mushafTapVerseNumber;
+
+  /// No description provided for @mushafVerseNumberTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية {verse}'**
+  String mushafVerseNumberTitle(int verse);
+
+  /// No description provided for @mushafVerseMeta.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name} • صفحة {page} • {juz}'**
+  String mushafVerseMeta(String name, int page, String juz);
+
+  /// No description provided for @mushafCompletePage.
+  ///
+  /// In ar, this message translates to:
+  /// **'إتمام الصفحة ✓'**
+  String get mushafCompletePage;
+
+  /// No description provided for @mushafPageCompleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت الصفحة {page} ✓'**
+  String mushafPageCompleted(int page);
+
+  /// No description provided for @mushafWardCompletedToast.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل ورد اليوم، بارك الله فيك ✓'**
+  String get mushafWardCompletedToast;
+
+  /// No description provided for @mushafShareCardEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحرير كارت المشاركة'**
+  String get mushafShareCardEdit;
+
+  /// No description provided for @mushafCardTemplate.
+  ///
+  /// In ar, this message translates to:
+  /// **'قالب الكارت'**
+  String get mushafCardTemplate;
+
+  /// No description provided for @mushafCardSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقاس الكارت'**
+  String get mushafCardSize;
+
+  /// No description provided for @mushafCardFontSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم خط الآية'**
+  String get mushafCardFontSize;
+
+  /// No description provided for @mushafCardLineHeight.
+  ///
+  /// In ar, this message translates to:
+  /// **'تباعد الأسطر'**
+  String get mushafCardLineHeight;
+
+  /// No description provided for @mushafCardPadding.
+  ///
+  /// In ar, this message translates to:
+  /// **'حشوة الكارت'**
+  String get mushafCardPadding;
+
+  /// No description provided for @mushafCardAlign.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاذاة الآية'**
+  String get mushafCardAlign;
+
+  /// No description provided for @mushafAlignCenter.
+  ///
+  /// In ar, this message translates to:
+  /// **'في النص'**
+  String get mushafAlignCenter;
+
+  /// No description provided for @mushafAlignStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمين'**
+  String get mushafAlignStart;
+
+  /// No description provided for @mushafAlignJustify.
+  ///
+  /// In ar, this message translates to:
+  /// **'مضبوطة'**
+  String get mushafAlignJustify;
+
+  /// No description provided for @mushafCardGoldFrame.
+  ///
+  /// In ar, this message translates to:
+  /// **'إطار ذهبي حول الكارت'**
+  String get mushafCardGoldFrame;
+
+  /// No description provided for @mushafCardOrnament.
+  ///
+  /// In ar, this message translates to:
+  /// **'زخرفة أعلى الكارت'**
+  String get mushafCardOrnament;
+
+  /// No description provided for @mushafCardMedallion.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميدالية رقم الآية'**
+  String get mushafCardMedallion;
+
+  /// No description provided for @mushafCardShowRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار مرجع الآية'**
+  String get mushafCardShowRef;
+
+  /// No description provided for @mushafCardShowApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار اسم التطبيق «الثعلب»'**
+  String get mushafCardShowApp;
+
+  /// No description provided for @mushafCardShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الكارت'**
+  String get mushafCardShare;
+
+  /// No description provided for @mushafCardSaveImage.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ كصورة'**
+  String get mushafCardSaveImage;
+
+  /// No description provided for @mushafCardReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة ضبط التحرير'**
+  String get mushafCardReset;
+
+  /// No description provided for @mushafCardSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ الكارت كصورة ✓'**
+  String get mushafCardSaved;
+
+  /// No description provided for @mushafCardSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الكارت، جرّب المشاركة بدلًا من الحفظ.'**
+  String get mushafCardSaveFailed;
+
+  /// No description provided for @mushafTplGold.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذهبي'**
+  String get mushafTplGold;
+
+  /// No description provided for @mushafTplGreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخضر'**
+  String get mushafTplGreen;
+
+  /// No description provided for @mushafTplNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلي'**
+  String get mushafTplNight;
+
+  /// No description provided for @mushafTplWhite.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبيض'**
+  String get mushafTplWhite;
+
+  /// No description provided for @mushafTplRose.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردي'**
+  String get mushafTplRose;
+
+  /// No description provided for @mushafTplMint.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعناعي'**
+  String get mushafTplMint;
+
+  /// No description provided for @mushafSizeSquare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مربع ١:١'**
+  String get mushafSizeSquare;
+
+  /// No description provided for @mushafSizePost.
+  ///
+  /// In ar, this message translates to:
+  /// **'منشور ٤:٥'**
+  String get mushafSizePost;
+
+  /// No description provided for @mushafSizeStory.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستوري ٩:١٦'**
+  String get mushafSizeStory;
+
+  /// No description provided for @mushafSizeWide.
+  ///
+  /// In ar, this message translates to:
+  /// **'عريض ١٦:٩'**
+  String get mushafSizeWide;
+
+  /// No description provided for @mushafKhatmaAddNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'＋ ختمة جديدة'**
+  String get mushafKhatmaAddNew;
+
+  /// No description provided for @mushafKhatmaOfTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الختمة'**
+  String get mushafKhatmaOfTotal;
+
+  /// No description provided for @mushafKhatmaWardRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم: الصفحات {start} – {end}'**
+  String mushafKhatmaWardRange(int start, int end);
+
+  /// No description provided for @mushafKhatmaWardSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتممت {done} من {total} صفحة اليوم • أنت في {juz} • باقي {days} يومًا على خطتك'**
+  String mushafKhatmaWardSummary(int done, int total, String juz, int days);
+
+  /// No description provided for @mushafKhatmaContinueWard.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل ورد اليوم من صفحة {page}'**
+  String mushafKhatmaContinueWard(int page);
+
+  /// No description provided for @mushafKhatmaTasks.
+  ///
+  /// In ar, this message translates to:
+  /// **'مهام اليوم'**
+  String get mushafKhatmaTasks;
+
+  /// No description provided for @mushafKhatmaTasksCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total}'**
+  String mushafKhatmaTasksCount(int done, int total);
+
+  /// No description provided for @mushafTaskFirstPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة أول {count} صفحات من الورد'**
+  String mushafTaskFirstPages(int count);
+
+  /// No description provided for @mushafTaskFirstPagesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحات {start} – {end}'**
+  String mushafTaskFirstPagesSub(int start, int end);
+
+  /// No description provided for @mushafTaskDoneSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت'**
+  String get mushafTaskDoneSub;
+
+  /// No description provided for @mushafTaskRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'إكمال {count} صفحة متبقية'**
+  String mushafTaskRemaining(int count);
+
+  /// No description provided for @mushafTaskRemainingSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحات {start} – {end} • اضغط «إتمام الصفحة» في وضع الختمة'**
+  String mushafTaskRemainingSub(int start, int end);
+
+  /// No description provided for @mushafTaskBookmark.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع علامة عند موضع الوقوف'**
+  String get mushafTaskBookmark;
+
+  /// No description provided for @mushafTaskBookmarkSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى تكمل غدًا من نفس الموضع'**
+  String get mushafTaskBookmarkSub;
+
+  /// No description provided for @mushafTaskFinishJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء {juz}'**
+  String mushafTaskFinishJuz(String juz);
+
+  /// No description provided for @mushafTaskFinishJuzSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي عند صفحة {page} • ضمن ورد اليوم'**
+  String mushafTaskFinishJuzSub(int page);
+
+  /// No description provided for @mushafKhatmaPlanDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الخطة'**
+  String get mushafKhatmaPlanDetails;
+
+  /// No description provided for @mushafKhatmaDonePages.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صفحة'**
+  String mushafKhatmaDonePages(int count);
+
+  /// No description provided for @mushafKhatmaDoneOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'منجزة من {total} ({percent}٪)'**
+  String mushafKhatmaDoneOf(int total, int percent);
+
+  /// No description provided for @mushafKhatmaRemainingPages.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صفحة'**
+  String mushafKhatmaRemainingPages(int count);
+
+  /// No description provided for @mushafKhatmaRemainingOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقية على الإتمام'**
+  String get mushafKhatmaRemainingOf;
+
+  /// No description provided for @mushafKhatmaDailyWard.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صفحة'**
+  String mushafKhatmaDailyWard(int count);
+
+  /// No description provided for @mushafKhatmaDailyWardSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك اليومي في خطة {days} يومًا'**
+  String mushafKhatmaDailyWardSub(int days);
+
+  /// No description provided for @mushafKhatmaDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} يومًا'**
+  String mushafKhatmaDaysLeft(int count);
+
+  /// No description provided for @mushafKhatmaDaysLeftSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقية • بدأت قبل {age} يومًا'**
+  String mushafKhatmaDaysLeftSub(int age);
+
+  /// No description provided for @mushafKhatmaWardsRatio.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total}'**
+  String mushafKhatmaWardsRatio(int done, int total);
+
+  /// No description provided for @mushafKhatmaWardsRatioSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام مكتملة الورد'**
+  String get mushafKhatmaWardsRatioSub;
+
+  /// No description provided for @mushafKhatmaStreak.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} أيام'**
+  String mushafKhatmaStreak(int count);
+
+  /// No description provided for @mushafKhatmaStreakSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أطول سلسلة إتمام متتالية'**
+  String get mushafKhatmaStreakSub;
+
+  /// No description provided for @mushafKhatmaLastSeven.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ٧ أيام'**
+  String get mushafKhatmaLastSeven;
+
+  /// No description provided for @mushafKhatmaCompensateNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي ورد ناقص يتعوّض تلقائيًا بتوزيعه على الأيام التالية من غير ما يضيع تقدمك.'**
+  String get mushafKhatmaCompensateNote;
+
+  /// No description provided for @mushafKhatmaDuration.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة الختمة'**
+  String get mushafKhatmaDuration;
+
+  /// No description provided for @mushafKhatmaDurationNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير المدة يعيد توزيع الورد ولا يمس تقدمك.'**
+  String get mushafKhatmaDurationNote;
+
+  /// No description provided for @mushafKhatmaJuzGrid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأجزاء الثلاثون'**
+  String get mushafKhatmaJuzGrid;
+
+  /// No description provided for @mushafKhatmaJuzLegend.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخضر تمّ • البرتقالي الحالي • الأبيض قادم — اضغط أي جزء للقراءة منه.'**
+  String get mushafKhatmaJuzLegend;
+
+  /// No description provided for @mushafKhatmaNewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة جديدة'**
+  String get mushafKhatmaNewTitle;
+
+  /// No description provided for @mushafKhatmaNewNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمتك الحالية هتفضل زي ما هي بتقدمها ومهامها، والجديدة هتتضاف جنبها وتقدر تبدّل بينهم.'**
+  String get mushafKhatmaNewNote;
+
+  /// No description provided for @mushafKhatmaName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الختمة'**
+  String get mushafKhatmaName;
+
+  /// No description provided for @mushafKhatmaNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: ختمة رمضان'**
+  String get mushafKhatmaNameHint;
+
+  /// No description provided for @mushafKhatmaStartWhere.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتبدأ منين؟'**
+  String get mushafKhatmaStartWhere;
+
+  /// No description provided for @mushafKhatmaStartFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أول المصحف'**
+  String get mushafKhatmaStartFirst;
+
+  /// No description provided for @mushafKhatmaStartFirstSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة الفاتحة • صفحة ١'**
+  String get mushafKhatmaStartFirstSub;
+
+  /// No description provided for @mushafKhatmaStartCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'من موضعي الحالي'**
+  String get mushafKhatmaStartCurrent;
+
+  /// No description provided for @mushafKhatmaStartCurrentSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name} • صفحة {page}'**
+  String mushafKhatmaStartCurrentSub(String name, int page);
+
+  /// No description provided for @mushafKhatmaStartJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'من جزء أختاره'**
+  String get mushafKhatmaStartJuz;
+
+  /// No description provided for @mushafKhatmaStartJuzSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الجزء عند بدء القراءة'**
+  String get mushafKhatmaStartJuzSub;
+
+  /// No description provided for @mushafKhatmaDailyComputed.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردك اليومي: {count} صفحة'**
+  String mushafKhatmaDailyComputed(int count);
+
+  /// No description provided for @mushafKhatmaDailyComputedSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'٦٠٤ صفحات على {days} يومًا • تقدر تغيّر المدة بعدين من غير ما يضيع تقدمك.'**
+  String mushafKhatmaDailyComputedSub(int days);
+
+  /// No description provided for @mushafKhatmaReminderDaily.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّرني كل يوم'**
+  String get mushafKhatmaReminderDaily;
+
+  /// No description provided for @mushafKhatmaCreateStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الختمة وبدء الورد'**
+  String get mushafKhatmaCreateStart;
+
+  /// No description provided for @mushafKhatmaSaveChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التغييرات'**
+  String get mushafKhatmaSaveChanges;
+
+  /// No description provided for @mushafTodayLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get mushafTodayLabel;
 }
 
 class _AppLocalizationsDelegate

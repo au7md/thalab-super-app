@@ -182,6 +182,13 @@ class _KhatmaPlan {
   final int completedWards;
   final String lastCompletedDate;
 
+  /// اسم اختياري يكتبه المستخدم عند إنشاء الختمة (فارغ للخطط القديمة).
+  final String name;
+
+  /// تواريخ إتمام الورد (yyyy-MM-dd) لعرض آخر ٧ أيام والسلسلة بصدق؛
+  /// الخطط القديمة تبدأ فارغة ولا تُخترع لها تواريخ.
+  final List<String> wardDates;
+
   const _KhatmaPlan({
     required this.id,
     required this.number,
@@ -193,6 +200,8 @@ class _KhatmaPlan {
     required this.createdAtMs,
     required this.completedWards,
     required this.lastCompletedDate,
+    this.name = '',
+    this.wardDates = const [],
   });
 
   bool get finished => completedPages.length >= 604;
@@ -235,6 +244,8 @@ class _KhatmaPlan {
     Set<int>? completedPages,
     int? completedWards,
     String? lastCompletedDate,
+    String? name,
+    List<String>? wardDates,
   }) {
     return _KhatmaPlan(
       id: id,
@@ -247,6 +258,8 @@ class _KhatmaPlan {
       createdAtMs: createdAtMs,
       completedWards: completedWards ?? this.completedWards,
       lastCompletedDate: lastCompletedDate ?? this.lastCompletedDate,
+      name: name ?? this.name,
+      wardDates: wardDates ?? this.wardDates,
     );
   }
 
@@ -261,6 +274,8 @@ class _KhatmaPlan {
         'createdAtMs': createdAtMs,
         'completedWards': completedWards,
         'lastCompletedDate': lastCompletedDate,
+        if (name.isNotEmpty) 'name': name,
+        if (wardDates.isNotEmpty) 'wardDates': wardDates,
       };
 
   static _KhatmaPlan? fromJson(Object? raw) {
@@ -297,6 +312,10 @@ class _KhatmaPlan {
       lastCompletedDate: raw['lastCompletedDate'] is String
           ? raw['lastCompletedDate'] as String
           : '',
+      name: raw['name'] is String ? raw['name'] as String : '',
+      wardDates: raw['wardDates'] is List
+          ? (raw['wardDates'] as List).whereType<String>().toList()
+          : const [],
     );
   }
 }
@@ -520,55 +539,57 @@ class _MushafCircleButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback onPressed;
   final bool showDot;
-  final bool filled;
 
   const _MushafCircleButton({
     required this.icon,
     required this.tooltip,
     required this.onPressed,
     this.showDot = false,
-    this.filled = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 10),
-      child: Tooltip(
-        message: tooltip,
-        child: Material(
-          color: _mushafCard(context),
-          shape: const CircleBorder(),
-          elevation: 1.5,
-          shadowColor: ThalabPalette.ember.withValues(alpha: 0.16),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onPressed,
-            child: SizedBox(
-              width: 44,
-              height: 44,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: 21,
-                    color: filled ? ThalabPalette.orange : _mushafInk(context),
-                  ),
-                  if (showDot)
-                    PositionedDirectional(
-                      top: 7,
-                      start: 7,
-                      child: Container(
-                        width: 9,
-                        height: 9,
-                        decoration: const BoxDecoration(
-                          color: ThalabPalette.orange,
-                          shape: BoxShape.circle,
+    return SizedBox(
+      width: ThalabTouch.min,
+      height: ThalabTouch.min,
+      child: Center(
+        child: Tooltip(
+          message: tooltip,
+          child: Material(
+            color: _mushafCard(context),
+            shape: const CircleBorder(),
+            elevation: 1.5,
+            shadowColor: ThalabPalette.ember.withValues(alpha: 0.16),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPressed,
+              child: SizedBox(
+                // زر مرئي ٣٨ كما في المحاكاة، ومساحة لمس ٤٨ حوله.
+                width: 38,
+                height: 38,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      icon,
+                      size: 19,
+                      color: _mushafInk(context),
+                    ),
+                    if (showDot)
+                      PositionedDirectional(
+                        top: 7,
+                        start: 7,
+                        child: Container(
+                          width: 9,
+                          height: 9,
+                          decoration: const BoxDecoration(
+                            color: ThalabPalette.orange,
+                            shape: BoxShape.circle,
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -588,8 +609,8 @@ class _HexBadge extends StatelessWidget {
     return ClipPath(
       clipper: const _HexClipper(),
       child: Container(
-        width: 52,
-        height: 52,
+        width: 42,
+        height: 42,
         color: _mushafPeach(context),
         alignment: Alignment.center,
         child: Text(
@@ -599,7 +620,7 @@ class _HexBadge extends StatelessWidget {
                 ? ThalabPalette.peach
                 : ThalabPalette.ember,
             fontWeight: FontWeight.w900,
-            fontSize: text.length > 2 ? 14 : 17,
+            fontSize: text.length > 2 ? 12.5 : 15,
           ),
         ),
       ),

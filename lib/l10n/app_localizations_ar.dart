@@ -6570,37 +6570,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafDownloadNow => 'تنزيل الآن';
 
   @override
-  String get mushafJumpQuickTitle => 'الانتقال السريع لصفحة';
-
-  @override
-  String get mushafJumpHint => 'أدخل رقم الصفحة (1 - 604)';
-
-  @override
-  String get mushafJumpAction => 'انتقال';
-
-  @override
-  String get mushafDisplaySettings => 'إعدادات عرض المصحف';
-
-  @override
-  String get mushafModeImage => 'المصور';
-
-  @override
-  String get mushafModeUthmani => 'العثماني';
-
-  @override
-  String get mushafModeImageDesc =>
-      'المصور: صفحات المصحف كما هي في المصحف المطبوع.';
-
-  @override
-  String get mushafModeUthmaniDesc =>
-      'العثماني: نص قابل للتحديد والنسخ، ويمكن تكبير حجمه.';
-
-  @override
-  String mushafUthmaniFontSize(int size) {
-    return 'حجم الخط العثماني: $size';
-  }
-
-  @override
   String get mushafPageAppearance => 'مظهر الصفحة';
 
   @override
@@ -6646,24 +6615,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mushafDisplaySettingsTooltip => 'إعدادات العرض (مصور / نصي)';
-
-  @override
   String mushafPageOf(int page) {
     return 'صفحة ⁦$page / 604⁩';
   }
 
   @override
   String get mushafPageImageError =>
-      'تعذر تحميل صورة الصفحة لعدم توفر اتصال بالإنترنت.\nيمكنك التبديل الفوري إلى النص العثماني (أميري) أو تنزيل الصفحات عند توفر الشبكة.';
-
-  @override
-  String get mushafSwitchUthmaniNow => 'التحويل للنص العثماني الآن';
-
-  @override
-  String mushafPageVersesTitle(int page) {
-    return 'آيات صفحة $page — اختر آية';
-  }
+      'تعذر تحميل صورة الصفحة لعدم توفر اتصال بالإنترنت.\nأعد المحاولة، أو نزّل صفحات المصحف المصوّر عند توفر الشبكة للقراءة بدون إنترنت.';
 
   @override
   String get mushafMakki => 'مكية';
@@ -6712,19 +6670,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mushafSurahsLabel => 'السور';
-
-  @override
-  String get mushafVersesLabel => 'الآيات';
-
-  @override
-  String get mushafSearchSearching => 'جاري البحث في المصحف...';
-
-  @override
   String get mushafVerseCopied => 'تم نسخ الآية';
-
-  @override
-  String get mushafSearchVerseHint => 'اضغط للفتح • اضغط مطولاً للنسخ';
 
   @override
   String mushafSearchNoResults(String query) {
@@ -6739,10 +6685,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafSearchIdleTitle => 'ابحث في القرآن الكريم';
 
   @override
-  String get mushafSearchIdleSubtitle =>
-      'اكتب اسم سورة، أو كلمة من آية، وستظهر النتائج فوراً.';
-
-  @override
   String get mushafSearchRecent => 'عمليات بحث أخيرة';
 
   @override
@@ -6754,9 +6696,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get mushafSearchTip =>
       'للبحث عن آية، اكتب كلمة واحدة من نصها، مثل «الصلاة» أو «النور». اضغط مطولاً على أي آية لنسخها.';
-
-  @override
-  String get mushafSearchFieldLabel => 'ابحث عن سورة أو كلمة...';
 
   @override
   String get mushafTitle => 'المصحف';
@@ -6889,18 +6828,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mushafKhatmaSetupSubtitle => 'حدد هدف قراءة القرآن والتذكير';
-
-  @override
-  String get mushafKhatmaGoal => 'هدف القراءة';
-
-  @override
-  String get mushafKhatmaDayTab => 'يوم';
-
-  @override
-  String get mushafKhatmaPagesTab => 'صفحات';
-
-  @override
   String mushafKhatmaDayUnit(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -6966,31 +6893,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mushafKhatmaStartPage => 'البدء من صفحة';
-
-  @override
-  String get mushafKhatmaStartPageHint => 'رقم الصفحة';
-
-  @override
-  String get mushafKhatmaAdjust => 'تعديل الختمة';
-
-  @override
-  String get mushafKhatmaContinue => 'متابعة';
-
-  @override
-  String mushafKhatmaJourney(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count يومًا',
-      few: '$count أيام',
-      two: 'يومين',
-      one: 'يوم واحد',
-    );
-    return 'رحلة $_temp0';
-  }
-
-  @override
   String mushafKhatmaRemainingDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7005,51 +6907,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String mushafKhatmaWardsDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count وردًا مكتملًا',
-      few: '$count أوراد مكتملة',
-      two: 'وردان مكتملان',
-      one: 'ورد واحد مكتمل',
-      zero: 'لا ورد مكتمل بعد',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String mushafKhatmaAge(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'منذ $count يومًا',
-      few: 'منذ $count أيام',
-      two: 'منذ يومين',
-      one: 'منذ يوم',
-      zero: 'بدأت اليوم',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String mushafKhatmaStartFrom(String name, int verse) {
-    return 'ابدأ من $name · $verse';
-  }
-
-  @override
-  String mushafKhatmaFinishAt(String name, int verse) {
-    return 'أكمل عند $name · $verse';
-  }
-
-  @override
   String get mushafKhatmaStartReading => 'ابدأ القراءة';
 
   @override
   String get mushafKhatmaCompleteWard => 'أتمم الورد';
-
-  @override
-  String get mushafKhatmaWardCompleted => 'أُتمّ ورد اليوم، بارك الله فيك';
 
   @override
   String get mushafKhatmaFinishedTitle => 'ختمة مكتملة';
@@ -7082,12 +6943,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafKhatmaReminderOff => 'أُوقف تذكير الورد اليومي';
-
-  @override
-  String get mushafKhatmaInvalidPage => 'اكتب رقم صفحة من 1 إلى 604';
-
-  @override
-  String get mushafReaderContents => 'فهرس السور والأجزاء';
 
   @override
   String mushafJuzOrdinal(String juz) {
@@ -12220,4 +12075,385 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get calendarConverterNote =>
       'التحويل بتقويم أم القرى، وقد يختلف يومًا بحسب رؤية الهلال في بلدك — اضبطه من تبويب المناسبات.';
+
+  @override
+  String mushafContinueReading(String name) {
+    return 'أكمل القراءة — سورة $name';
+  }
+
+  @override
+  String mushafContinueWard(int page, int done, int total) {
+    return 'صفحة $page • وردك اليوم $done من $total صفحة';
+  }
+
+  @override
+  String mushafContinuePageOnly(int page) {
+    return 'صفحة $page • اضغط للمتابعة من موضعك';
+  }
+
+  @override
+  String get mushafBookmarksTab => 'العلامات';
+
+  @override
+  String get mushafBookmarksFavoritesTitle => 'علاماتي والمفضلة';
+
+  @override
+  String get mushafSearchTitle => 'بحث في المصحف';
+
+  @override
+  String get mushafSearchScannedNote =>
+      'البحث بالسورة ورقم الصفحة فقط — القراءة من المصحف المصوّر، ونص الآية يظهر في كارتها عند الضغط على رقمها.';
+
+  @override
+  String get mushafSearchFieldScanned => 'ابحث باسم سورة أو رقم صفحة...';
+
+  @override
+  String mushafSearchPageResult(int page) {
+    return 'صفحة $page';
+  }
+
+  @override
+  String get mushafSearchNoResultsScannedHint =>
+      'جرّب اسم سورة أو رقم صفحة من ١ إلى ٦٠٤.';
+
+  @override
+  String get mushafSettingsTitle => 'إعدادات المصحف';
+
+  @override
+  String get mushafApprovedTitle => 'المصحف المعتمد';
+
+  @override
+  String get mushafScannedOnlyTitle => 'المصحف المصوّر فقط';
+
+  @override
+  String get mushafScannedOnlyBody =>
+      'القراءة من صفحات المصحف المصوّرة فقط — لا يوجد مصحف نصي للقراءة ولا بحث داخل الآيات. نص الآية يظهر في كارتها للنسخ والمشاركة عند الضغط على رقمها في شريط الآيات.';
+
+  @override
+  String get mushafKeepAwake => 'إبقاء الشاشة مضيئة أثناء القراءة';
+
+  @override
+  String get mushafShowPageNumber => 'إظهار رقم الصفحة';
+
+  @override
+  String get mushafPageVersesStrip => 'آيات الصفحة';
+
+  @override
+  String get mushafTapVerseNumber => 'اضغط رقم الآية لعرضها';
+
+  @override
+  String mushafVerseNumberTitle(int verse) {
+    return 'الآية $verse';
+  }
+
+  @override
+  String mushafVerseMeta(String name, int page, String juz) {
+    return 'سورة $name • صفحة $page • $juz';
+  }
+
+  @override
+  String get mushafCompletePage => 'إتمام الصفحة ✓';
+
+  @override
+  String mushafPageCompleted(int page) {
+    return 'أتممت الصفحة $page ✓';
+  }
+
+  @override
+  String get mushafWardCompletedToast => 'اكتمل ورد اليوم، بارك الله فيك ✓';
+
+  @override
+  String get mushafShareCardEdit => 'تحرير كارت المشاركة';
+
+  @override
+  String get mushafCardTemplate => 'قالب الكارت';
+
+  @override
+  String get mushafCardSize => 'مقاس الكارت';
+
+  @override
+  String get mushafCardFontSize => 'حجم خط الآية';
+
+  @override
+  String get mushafCardLineHeight => 'تباعد الأسطر';
+
+  @override
+  String get mushafCardPadding => 'حشوة الكارت';
+
+  @override
+  String get mushafCardAlign => 'محاذاة الآية';
+
+  @override
+  String get mushafAlignCenter => 'في النص';
+
+  @override
+  String get mushafAlignStart => 'يمين';
+
+  @override
+  String get mushafAlignJustify => 'مضبوطة';
+
+  @override
+  String get mushafCardGoldFrame => 'إطار ذهبي حول الكارت';
+
+  @override
+  String get mushafCardOrnament => 'زخرفة أعلى الكارت';
+
+  @override
+  String get mushafCardMedallion => 'ميدالية رقم الآية';
+
+  @override
+  String get mushafCardShowRef => 'إظهار مرجع الآية';
+
+  @override
+  String get mushafCardShowApp => 'إظهار اسم التطبيق «الثعلب»';
+
+  @override
+  String get mushafCardShare => 'مشاركة الكارت';
+
+  @override
+  String get mushafCardSaveImage => 'حفظ كصورة';
+
+  @override
+  String get mushafCardReset => 'إعادة ضبط التحرير';
+
+  @override
+  String get mushafCardSaved => 'اتحفظ الكارت كصورة ✓';
+
+  @override
+  String get mushafCardSaveFailed =>
+      'تعذّر حفظ الكارت، جرّب المشاركة بدلًا من الحفظ.';
+
+  @override
+  String get mushafTplGold => 'ذهبي';
+
+  @override
+  String get mushafTplGreen => 'أخضر';
+
+  @override
+  String get mushafTplNight => 'ليلي';
+
+  @override
+  String get mushafTplWhite => 'أبيض';
+
+  @override
+  String get mushafTplRose => 'وردي';
+
+  @override
+  String get mushafTplMint => 'نعناعي';
+
+  @override
+  String get mushafSizeSquare => 'مربع ١:١';
+
+  @override
+  String get mushafSizePost => 'منشور ٤:٥';
+
+  @override
+  String get mushafSizeStory => 'ستوري ٩:١٦';
+
+  @override
+  String get mushafSizeWide => 'عريض ١٦:٩';
+
+  @override
+  String get mushafKhatmaAddNew => '＋ ختمة جديدة';
+
+  @override
+  String get mushafKhatmaOfTotal => 'من الختمة';
+
+  @override
+  String mushafKhatmaWardRange(int start, int end) {
+    return 'ورد اليوم: الصفحات $start – $end';
+  }
+
+  @override
+  String mushafKhatmaWardSummary(int done, int total, String juz, int days) {
+    return 'أتممت $done من $total صفحة اليوم • أنت في $juz • باقي $days يومًا على خطتك';
+  }
+
+  @override
+  String mushafKhatmaContinueWard(int page) {
+    return 'أكمل ورد اليوم من صفحة $page';
+  }
+
+  @override
+  String get mushafKhatmaTasks => 'مهام اليوم';
+
+  @override
+  String mushafKhatmaTasksCount(int done, int total) {
+    return '$done من $total';
+  }
+
+  @override
+  String mushafTaskFirstPages(int count) {
+    return 'قراءة أول $count صفحات من الورد';
+  }
+
+  @override
+  String mushafTaskFirstPagesSub(int start, int end) {
+    return 'الصفحات $start – $end';
+  }
+
+  @override
+  String get mushafTaskDoneSub => 'تمت';
+
+  @override
+  String mushafTaskRemaining(int count) {
+    return 'إكمال $count صفحة متبقية';
+  }
+
+  @override
+  String mushafTaskRemainingSub(int start, int end) {
+    return 'الصفحات $start – $end • اضغط «إتمام الصفحة» في وضع الختمة';
+  }
+
+  @override
+  String get mushafTaskBookmark => 'وضع علامة عند موضع الوقوف';
+
+  @override
+  String get mushafTaskBookmarkSub => 'حتى تكمل غدًا من نفس الموضع';
+
+  @override
+  String mushafTaskFinishJuz(String juz) {
+    return 'إنهاء $juz';
+  }
+
+  @override
+  String mushafTaskFinishJuzSub(int page) {
+    return 'ينتهي عند صفحة $page • ضمن ورد اليوم';
+  }
+
+  @override
+  String get mushafKhatmaPlanDetails => 'تفاصيل الخطة';
+
+  @override
+  String mushafKhatmaDonePages(int count) {
+    return '$count صفحة';
+  }
+
+  @override
+  String mushafKhatmaDoneOf(int total, int percent) {
+    return 'منجزة من $total ($percent٪)';
+  }
+
+  @override
+  String mushafKhatmaRemainingPages(int count) {
+    return '$count صفحة';
+  }
+
+  @override
+  String get mushafKhatmaRemainingOf => 'متبقية على الإتمام';
+
+  @override
+  String mushafKhatmaDailyWard(int count) {
+    return '$count صفحة';
+  }
+
+  @override
+  String mushafKhatmaDailyWardSub(int days) {
+    return 'وردك اليومي في خطة $days يومًا';
+  }
+
+  @override
+  String mushafKhatmaDaysLeft(int count) {
+    return '$count يومًا';
+  }
+
+  @override
+  String mushafKhatmaDaysLeftSub(int age) {
+    return 'باقية • بدأت قبل $age يومًا';
+  }
+
+  @override
+  String mushafKhatmaWardsRatio(int done, int total) {
+    return '$done من $total';
+  }
+
+  @override
+  String get mushafKhatmaWardsRatioSub => 'أيام مكتملة الورد';
+
+  @override
+  String mushafKhatmaStreak(int count) {
+    return '$count أيام';
+  }
+
+  @override
+  String get mushafKhatmaStreakSub => 'أطول سلسلة إتمام متتالية';
+
+  @override
+  String get mushafKhatmaLastSeven => 'آخر ٧ أيام';
+
+  @override
+  String get mushafKhatmaCompensateNote =>
+      'أي ورد ناقص يتعوّض تلقائيًا بتوزيعه على الأيام التالية من غير ما يضيع تقدمك.';
+
+  @override
+  String get mushafKhatmaDuration => 'مدة الختمة';
+
+  @override
+  String get mushafKhatmaDurationNote =>
+      'تغيير المدة يعيد توزيع الورد ولا يمس تقدمك.';
+
+  @override
+  String get mushafKhatmaJuzGrid => 'الأجزاء الثلاثون';
+
+  @override
+  String get mushafKhatmaJuzLegend =>
+      'الأخضر تمّ • البرتقالي الحالي • الأبيض قادم — اضغط أي جزء للقراءة منه.';
+
+  @override
+  String get mushafKhatmaNewTitle => 'ختمة جديدة';
+
+  @override
+  String get mushafKhatmaNewNote =>
+      'ختمتك الحالية هتفضل زي ما هي بتقدمها ومهامها، والجديدة هتتضاف جنبها وتقدر تبدّل بينهم.';
+
+  @override
+  String get mushafKhatmaName => 'اسم الختمة';
+
+  @override
+  String get mushafKhatmaNameHint => 'مثال: ختمة رمضان';
+
+  @override
+  String get mushafKhatmaStartWhere => 'هتبدأ منين؟';
+
+  @override
+  String get mushafKhatmaStartFirst => 'من أول المصحف';
+
+  @override
+  String get mushafKhatmaStartFirstSub => 'سورة الفاتحة • صفحة ١';
+
+  @override
+  String get mushafKhatmaStartCurrent => 'من موضعي الحالي';
+
+  @override
+  String mushafKhatmaStartCurrentSub(String name, int page) {
+    return 'سورة $name • صفحة $page';
+  }
+
+  @override
+  String get mushafKhatmaStartJuz => 'من جزء أختاره';
+
+  @override
+  String get mushafKhatmaStartJuzSub => 'اختر الجزء عند بدء القراءة';
+
+  @override
+  String mushafKhatmaDailyComputed(int count) {
+    return 'وردك اليومي: $count صفحة';
+  }
+
+  @override
+  String mushafKhatmaDailyComputedSub(int days) {
+    return '٦٠٤ صفحات على $days يومًا • تقدر تغيّر المدة بعدين من غير ما يضيع تقدمك.';
+  }
+
+  @override
+  String get mushafKhatmaReminderDaily => 'ذكّرني كل يوم';
+
+  @override
+  String get mushafKhatmaCreateStart => 'إنشاء الختمة وبدء الورد';
+
+  @override
+  String get mushafKhatmaSaveChanges => 'حفظ التغييرات';
+
+  @override
+  String get mushafTodayLabel => 'اليوم';
 }

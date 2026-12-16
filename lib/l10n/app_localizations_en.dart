@@ -6721,37 +6721,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafDownloadNow => 'Download now';
 
   @override
-  String get mushafJumpQuickTitle => 'Jump to a page';
-
-  @override
-  String get mushafJumpHint => 'Enter a page number (1 - 604)';
-
-  @override
-  String get mushafJumpAction => 'Go';
-
-  @override
-  String get mushafDisplaySettings => 'Mushaf display settings';
-
-  @override
-  String get mushafModeImage => 'Imaged';
-
-  @override
-  String get mushafModeUthmani => 'Uthmani';
-
-  @override
-  String get mushafModeImageDesc =>
-      'Imaged: the mushaf pages as they appear in the printed mushaf.';
-
-  @override
-  String get mushafModeUthmaniDesc =>
-      'Uthmani: selectable, copyable text whose size you can enlarge.';
-
-  @override
-  String mushafUthmaniFontSize(int size) {
-    return 'Uthmani font size: $size';
-  }
-
-  @override
   String get mushafPageAppearance => 'Page appearance';
 
   @override
@@ -6797,24 +6766,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mushafDisplaySettingsTooltip => 'Display settings (imaged / text)';
-
-  @override
   String mushafPageOf(int page) {
     return 'Page ⁦$page / 604⁩';
   }
 
   @override
   String get mushafPageImageError =>
-      'Couldn\'t load the page image because there\'s no internet connection.\nYou can switch to the Uthmani text (Amiri) right away, or download the pages when the network is available.';
-
-  @override
-  String get mushafSwitchUthmaniNow => 'Switch to Uthmani text now';
-
-  @override
-  String mushafPageVersesTitle(int page) {
-    return 'Verses on page $page — pick a verse';
-  }
+      'Could not load the page image because there is no internet connection.\nRetry, or download the scanned Mushaf pages when a network is available to read offline.';
 
   @override
   String get mushafMakki => 'Makki';
@@ -6864,19 +6822,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mushafSurahsLabel => 'Surahs';
-
-  @override
-  String get mushafVersesLabel => 'Verses';
-
-  @override
-  String get mushafSearchSearching => 'Searching the mushaf...';
-
-  @override
   String get mushafVerseCopied => 'Verse copied';
-
-  @override
-  String get mushafSearchVerseHint => 'Tap to open • Long-press to copy';
 
   @override
   String mushafSearchNoResults(String query) {
@@ -6891,10 +6837,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafSearchIdleTitle => 'Search the Holy Quran';
 
   @override
-  String get mushafSearchIdleSubtitle =>
-      'Type a surah name, or a word from a verse, and results will appear instantly.';
-
-  @override
   String get mushafSearchRecent => 'Recent searches';
 
   @override
@@ -6906,9 +6848,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mushafSearchTip =>
       'To search for a verse, type one word from its text, such as «الصلاة» or «النور». Long-press any verse to copy it.';
-
-  @override
-  String get mushafSearchFieldLabel => 'Search for a surah or a word...';
 
   @override
   String get mushafTitle => 'Mushaf';
@@ -7042,19 +6981,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mushafKhatmaSetupSubtitle =>
-      'Set your Quran reading goal and reminder';
-
-  @override
-  String get mushafKhatmaGoal => 'Reading goal';
-
-  @override
-  String get mushafKhatmaDayTab => 'Days';
-
-  @override
-  String get mushafKhatmaPagesTab => 'Pages';
-
-  @override
   String mushafKhatmaDayUnit(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7110,29 +7036,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mushafKhatmaStartPage => 'Start from page';
-
-  @override
-  String get mushafKhatmaStartPageHint => 'Page number';
-
-  @override
-  String get mushafKhatmaAdjust => 'Adjust khatma';
-
-  @override
-  String get mushafKhatmaContinue => 'Continue';
-
-  @override
-  String mushafKhatmaJourney(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count-day journey',
-      one: '1-day journey',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String mushafKhatmaRemainingDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7145,47 +7048,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String mushafKhatmaWardsDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count wards completed',
-      one: '1 ward completed',
-      zero: 'No ward completed yet',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String mushafKhatmaAge(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Started $count days ago',
-      one: 'Started 1 day ago',
-      zero: 'Started today',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String mushafKhatmaStartFrom(String name, int verse) {
-    return 'Start at $name · $verse';
-  }
-
-  @override
-  String mushafKhatmaFinishAt(String name, int verse) {
-    return 'Finish at $name · $verse';
-  }
-
-  @override
   String get mushafKhatmaStartReading => 'Start reading';
 
   @override
   String get mushafKhatmaCompleteWard => 'Complete ward';
-
-  @override
-  String get mushafKhatmaWardCompleted => 'Today\'s ward is complete';
 
   @override
   String get mushafKhatmaFinishedTitle => 'Khatma complete';
@@ -7218,12 +7084,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafKhatmaReminderOff => 'Daily ward reminder turned off';
-
-  @override
-  String get mushafKhatmaInvalidPage => 'Enter a page number from 1 to 604';
-
-  @override
-  String get mushafReaderContents => 'Surah and juz index';
 
   @override
   String mushafJuzOrdinal(String juz) {
@@ -12371,4 +12231,388 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get calendarConverterNote =>
       'Conversion uses the Umm al-Qura calendar and may differ by a day depending on crescent sighting in your country — adjust it from the occasions tab.';
+
+  @override
+  String mushafContinueReading(String name) {
+    return 'Continue reading — Surah $name';
+  }
+
+  @override
+  String mushafContinueWard(int page, int done, int total) {
+    return 'Page $page • Today\'s wird $done of $total pages';
+  }
+
+  @override
+  String mushafContinuePageOnly(int page) {
+    return 'Page $page • Tap to continue where you left off';
+  }
+
+  @override
+  String get mushafBookmarksTab => 'Bookmarks';
+
+  @override
+  String get mushafBookmarksFavoritesTitle => 'My bookmarks & favorites';
+
+  @override
+  String get mushafSearchTitle => 'Search the Mushaf';
+
+  @override
+  String get mushafSearchScannedNote =>
+      'Search by surah and page number only — reading is from the scanned Mushaf, and a verse\'s text appears in its card when you tap its number.';
+
+  @override
+  String get mushafSearchFieldScanned =>
+      'Search by surah name or page number...';
+
+  @override
+  String mushafSearchPageResult(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get mushafSearchNoResultsScannedHint =>
+      'Try a surah name or a page number from 1 to 604.';
+
+  @override
+  String get mushafSettingsTitle => 'Mushaf settings';
+
+  @override
+  String get mushafApprovedTitle => 'The Mushaf used';
+
+  @override
+  String get mushafScannedOnlyTitle => 'Scanned Mushaf only';
+
+  @override
+  String get mushafScannedOnlyBody =>
+      'Reading is from the scanned Mushaf pages only — there is no text Mushaf for reading and no searching inside verses. A verse\'s text appears in its card for copying and sharing when you tap its number in the verse strip.';
+
+  @override
+  String get mushafKeepAwake => 'Keep the screen on while reading';
+
+  @override
+  String get mushafShowPageNumber => 'Show the page number';
+
+  @override
+  String get mushafPageVersesStrip => 'Verses on this page';
+
+  @override
+  String get mushafTapVerseNumber => 'Tap a verse number to view it';
+
+  @override
+  String mushafVerseNumberTitle(int verse) {
+    return 'Verse $verse';
+  }
+
+  @override
+  String mushafVerseMeta(String name, int page, String juz) {
+    return 'Surah $name • Page $page • $juz';
+  }
+
+  @override
+  String get mushafCompletePage => 'Complete page ✓';
+
+  @override
+  String mushafPageCompleted(int page) {
+    return 'Page $page completed ✓';
+  }
+
+  @override
+  String get mushafWardCompletedToast =>
+      'Today\'s wird is complete, may Allah bless you ✓';
+
+  @override
+  String get mushafShareCardEdit => 'Edit share card';
+
+  @override
+  String get mushafCardTemplate => 'Card template';
+
+  @override
+  String get mushafCardSize => 'Card size';
+
+  @override
+  String get mushafCardFontSize => 'Verse font size';
+
+  @override
+  String get mushafCardLineHeight => 'Line spacing';
+
+  @override
+  String get mushafCardPadding => 'Card padding';
+
+  @override
+  String get mushafCardAlign => 'Verse alignment';
+
+  @override
+  String get mushafAlignCenter => 'Center';
+
+  @override
+  String get mushafAlignStart => 'Right';
+
+  @override
+  String get mushafAlignJustify => 'Justified';
+
+  @override
+  String get mushafCardGoldFrame => 'Gold frame around the card';
+
+  @override
+  String get mushafCardOrnament => 'Ornament at the top of the card';
+
+  @override
+  String get mushafCardMedallion => 'Verse number medallion';
+
+  @override
+  String get mushafCardShowRef => 'Show verse reference';
+
+  @override
+  String get mushafCardShowApp => 'Show the app name “Thalab”';
+
+  @override
+  String get mushafCardShare => 'Share card';
+
+  @override
+  String get mushafCardSaveImage => 'Save as image';
+
+  @override
+  String get mushafCardReset => 'Reset edits';
+
+  @override
+  String get mushafCardSaved => 'Card saved as an image ✓';
+
+  @override
+  String get mushafCardSaveFailed =>
+      'Could not save the card; try sharing instead.';
+
+  @override
+  String get mushafTplGold => 'Gold';
+
+  @override
+  String get mushafTplGreen => 'Green';
+
+  @override
+  String get mushafTplNight => 'Night';
+
+  @override
+  String get mushafTplWhite => 'White';
+
+  @override
+  String get mushafTplRose => 'Rose';
+
+  @override
+  String get mushafTplMint => 'Mint';
+
+  @override
+  String get mushafSizeSquare => 'Square 1:1';
+
+  @override
+  String get mushafSizePost => 'Post 4:5';
+
+  @override
+  String get mushafSizeStory => 'Story 9:16';
+
+  @override
+  String get mushafSizeWide => 'Wide 16:9';
+
+  @override
+  String get mushafKhatmaAddNew => '+ New khatma';
+
+  @override
+  String get mushafKhatmaOfTotal => 'of the khatma';
+
+  @override
+  String mushafKhatmaWardRange(int start, int end) {
+    return 'Today\'s wird: pages $start – $end';
+  }
+
+  @override
+  String mushafKhatmaWardSummary(int done, int total, String juz, int days) {
+    return 'You completed $done of $total pages today • You are in $juz • $days days left in your plan';
+  }
+
+  @override
+  String mushafKhatmaContinueWard(int page) {
+    return 'Continue today\'s wird from page $page';
+  }
+
+  @override
+  String get mushafKhatmaTasks => 'Today\'s tasks';
+
+  @override
+  String mushafKhatmaTasksCount(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String mushafTaskFirstPages(int count) {
+    return 'Read the first $count pages of the wird';
+  }
+
+  @override
+  String mushafTaskFirstPagesSub(int start, int end) {
+    return 'Pages $start – $end';
+  }
+
+  @override
+  String get mushafTaskDoneSub => 'Done';
+
+  @override
+  String mushafTaskRemaining(int count) {
+    return 'Complete the remaining $count pages';
+  }
+
+  @override
+  String mushafTaskRemainingSub(int start, int end) {
+    return 'Pages $start – $end • Tap “Complete page” in khatma mode';
+  }
+
+  @override
+  String get mushafTaskBookmark => 'Bookmark where you stop';
+
+  @override
+  String get mushafTaskBookmarkSub =>
+      'So you can continue tomorrow from the same place';
+
+  @override
+  String mushafTaskFinishJuz(String juz) {
+    return 'Finish $juz';
+  }
+
+  @override
+  String mushafTaskFinishJuzSub(int page) {
+    return 'Ends at page $page • Within today\'s wird';
+  }
+
+  @override
+  String get mushafKhatmaPlanDetails => 'Plan details';
+
+  @override
+  String mushafKhatmaDonePages(int count) {
+    return '$count pages';
+  }
+
+  @override
+  String mushafKhatmaDoneOf(int total, int percent) {
+    return 'completed of $total ($percent%)';
+  }
+
+  @override
+  String mushafKhatmaRemainingPages(int count) {
+    return '$count pages';
+  }
+
+  @override
+  String get mushafKhatmaRemainingOf => 'left to finish';
+
+  @override
+  String mushafKhatmaDailyWard(int count) {
+    return '$count pages';
+  }
+
+  @override
+  String mushafKhatmaDailyWardSub(int days) {
+    return 'your daily wird in a $days-day plan';
+  }
+
+  @override
+  String mushafKhatmaDaysLeft(int count) {
+    return '$count days';
+  }
+
+  @override
+  String mushafKhatmaDaysLeftSub(int age) {
+    return 'left • started $age days ago';
+  }
+
+  @override
+  String mushafKhatmaWardsRatio(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get mushafKhatmaWardsRatioSub => 'days with a completed wird';
+
+  @override
+  String mushafKhatmaStreak(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get mushafKhatmaStreakSub => 'longest completion streak';
+
+  @override
+  String get mushafKhatmaLastSeven => 'Last 7 days';
+
+  @override
+  String get mushafKhatmaCompensateNote =>
+      'Any missed wird is made up automatically by spreading it over the following days without losing your progress.';
+
+  @override
+  String get mushafKhatmaDuration => 'Khatma duration';
+
+  @override
+  String get mushafKhatmaDurationNote =>
+      'Changing the duration redistributes the wird and does not touch your progress.';
+
+  @override
+  String get mushafKhatmaJuzGrid => 'The thirty ajzaa';
+
+  @override
+  String get mushafKhatmaJuzLegend =>
+      'Green is done • orange is current • white is upcoming — tap any juz to read from it.';
+
+  @override
+  String get mushafKhatmaNewTitle => 'New khatma';
+
+  @override
+  String get mushafKhatmaNewNote =>
+      'Your current khatma stays as it is with its progress and tasks; the new one is added beside it and you can switch between them.';
+
+  @override
+  String get mushafKhatmaName => 'Khatma name';
+
+  @override
+  String get mushafKhatmaNameHint => 'Example: Ramadan khatma';
+
+  @override
+  String get mushafKhatmaStartWhere => 'Where will you start?';
+
+  @override
+  String get mushafKhatmaStartFirst => 'From the start of the Mushaf';
+
+  @override
+  String get mushafKhatmaStartFirstSub => 'Surah Al-Fatiha • Page 1';
+
+  @override
+  String get mushafKhatmaStartCurrent => 'From my current place';
+
+  @override
+  String mushafKhatmaStartCurrentSub(String name, int page) {
+    return 'Surah $name • Page $page';
+  }
+
+  @override
+  String get mushafKhatmaStartJuz => 'From a juz I choose';
+
+  @override
+  String get mushafKhatmaStartJuzSub => 'Choose the juz when you start reading';
+
+  @override
+  String mushafKhatmaDailyComputed(int count) {
+    return 'Your daily wird: $count pages';
+  }
+
+  @override
+  String mushafKhatmaDailyComputedSub(int days) {
+    return '604 pages over $days days • You can change the duration later without losing progress.';
+  }
+
+  @override
+  String get mushafKhatmaReminderDaily => 'Remind me every day';
+
+  @override
+  String get mushafKhatmaCreateStart => 'Create the khatma and start the wird';
+
+  @override
+  String get mushafKhatmaSaveChanges => 'Save changes';
+
+  @override
+  String get mushafTodayLabel => 'Today';
 }

@@ -1,5 +1,6 @@
-// مصحف الفيديو الفاتح: رئيسية بأنشطة أخيرة وسورة/أجزاء، بحث،
-// مفضلة وعلامات، ختمة، وقارئ بلا ثعلب وشريط آية ثلاثي فقط.
+// المصحف بالمحاكاة المعتمدة: رئيسية مضغوطة، بحث سورة/صفحة فقط،
+// علامات/مفضلة بتبويبين، ختمة بمهام وتفاصيل وزر ختمة جديدة،
+// وقارئ مصوّر فقط بشريط أرقام آيات هادئ وكارت آية ومحرر مشاركة.
 
 import 'dart:convert';
 
@@ -19,8 +20,6 @@ void _seed(Map<String, Object> extra) {
     'mushaf_offline_downloaded': true,
     'mushaf_asked_offline_download': true,
     'mushaf_legacy_png_cleared': true,
-    'quran_is_image_mode': false,
-    'quran_font_size': 23.0,
     ...extra,
   });
 }
@@ -34,7 +33,7 @@ Future<void> _pump(WidgetTester tester, [int times = 5]) async {
 void main() {
   setUpAll(loadFonts);
 
-  testWidgets('الرئيسية: أخيرة وسورة/أجزاء وبيانات قديمة محفوظة',
+  testWidgets('الرئيسية: متابعة هادئة وسورة/أجزاء وبيانات قديمة محفوظة',
       (tester) async {
     final yusufPage = quran.getPageNumber(12, 53);
     _seed({
@@ -59,12 +58,12 @@ void main() {
     await renderScreen(tester, const QuranScreen());
     expect(find.text('القرآن'), findsOneWidget);
     expect(find.text('الأنشطة الأخيرة'), findsOneWidget);
-    expect(find.text('يوسف · ٥٣'), findsOneWidget);
-    expect(find.text('الختمة'), findsOneWidget);
+    expect(find.text('أكمل القراءة — سورة يوسف'), findsOneWidget);
     expect(find.text('سورة'), findsOneWidget);
     expect(find.text('الأجزاء'), findsOneWidget);
     expect(find.text('الفاتحة'), findsOneWidget);
     expect(find.byType(FoxMascot), findsNothing);
+    expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('الأجزاء'));
     await _pump(tester);
@@ -79,7 +78,7 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('المفضلة: سورة وآية وصفحة، وعلامة الآية لا تمس ملاحظتها',
+  testWidgets('العلامات والمفضلة بتبويبين، وعلامة الآية لا تمس ملاحظتها',
       (tester) async {
     _seed({
       'quran_last_page': 1,
@@ -91,15 +90,22 @@ void main() {
     });
 
     await renderScreen(tester, const QuranScreen());
-    await tester.tap(find.byTooltip('المفضلة'));
+    await tester.tap(find.byTooltip('علاماتي والمفضلة'));
     await _pump(tester);
-    expect(find.text('الكهف'), findsOneWidget);
+    expect(find.text('علاماتي والمفضلة'), findsOneWidget);
+    expect(find.text('العلامات'), findsOneWidget);
     expect(find.textContaining('علامة محفوظة'), findsOneWidget);
     expect(find.text('الصفحات المحفوظة'), findsOneWidget);
-    expect(find.byType(FoxMascot), findsNothing);
 
+    await tester.tap(find.text('المفضلة'));
+    await _pump(tester);
+    expect(find.text('الكهف'), findsOneWidget);
+
+    await tester.tap(find.text('العلامات'));
+    await _pump(tester);
     await tester.tap(find.textContaining('علامة محفوظة'));
-    await _pump(tester, 8);
+    await _pump(tester, 20);
+    expect(find.text('آيات الصفحة'), findsOneWidget);
     expect(find.text('نسخ'), findsOneWidget);
     expect(find.text('مشاركة'), findsOneWidget);
     expect(find.text('علامة'), findsOneWidget);
@@ -118,65 +124,109 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('الختمة: إعداد ٣٠ يومًا ثم تفاصيل وإتمام ورد وبدء قراءة',
+  testWidgets('الختمة: إضافة كاملة ثم مهام وتفاصيل وزر ختمة جديدة',
       (tester) async {
     _seed({'quran_last_page': 1});
 
     await renderScreen(tester, const QuranScreen());
     await tester.tap(find.byTooltip('الختمة'));
     await _pump(tester);
-    expect(find.text('هدف القراءة'), findsOneWidget);
-    expect(find.text('٣٠'), findsWidgets);
-    expect(find.text('متابعة'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('متابعة'));
-    await tester.tap(find.text('متابعة'));
+    expect(find.text('ختمة جديدة'), findsWidgets);
+    expect(find.text('اسم الختمة'), findsOneWidget);
+    expect(find.text('هتبدأ منين؟'), findsOneWidget);
+    expect(find.text('من أول المصحف'), findsOneWidget);
+    expect(find.textContaining('وردك اليومي:'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('إنشاء الختمة وبدء الورد'), 300,
+        scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('إنشاء الختمة وبدء الورد'));
     await _pump(tester, 8);
-    expect(find.text('الختمة ١'), findsOneWidget);
-    expect(find.text('رحلة ٣٠ يومًا'), findsOneWidget);
-    expect(find.text('ابدأ القراءة'), findsOneWidget);
-    expect(find.text('أتمم الورد'), findsOneWidget);
+    expect(find.text('＋ ختمة جديدة'), findsOneWidget);
+    expect(find.text('مهام اليوم'), findsOneWidget);
+    expect(find.text('تفاصيل الخطة'), findsOneWidget);
+    expect(find.textContaining('أكمل ورد اليوم من صفحة'), findsOneWidget);
+    expect(find.byIcon(Icons.settings_rounded), findsNothing);
 
-    await tester.tap(find.text('أتمم الورد'));
+    for (var i = 0;
+        i < 6 && find.text('الأجزاء الثلاثون').evaluate().isEmpty;
+        i++) {
+      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+      await _pump(tester, 2);
+    }
     await _pump(tester);
-    var prefs = await SharedPreferences.getInstance();
-    expect(prefs.getStringList('quran_completed_pages'), hasLength(21));
-    expect(prefs.getInt('khatmah_pages_read'), 21);
-    expect(prefs.getInt('khatmah_goal_days'), 30);
-
-    await tester.tap(find.text('ابدأ القراءة'));
-    await _pump(tester, 8);
-    expect(find.text('سورة البقرة'), findsOneWidget);
-    expect(find.text('٢٢'), findsOneWidget);
-    prefs = await SharedPreferences.getInstance();
-    expect(prefs.getInt('quran_last_page'), 22);
-    expect(prefs.getBool('quran_is_khatmah_entry'), isTrue);
+    expect(find.text('الأجزاء الثلاثون'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });
 
-  testWidgets('البحث في الآيات يفتح الآية وشريطها الثلاثي', (tester) async {
+  testWidgets('البحث بالسورة ورقم الصفحة فقط، لا داخل الآيات', (tester) async {
     _seed({'quran_last_page': 1});
 
     await renderScreen(tester, const QuranScreen());
-    await tester.tap(find.byTooltip('ابحث عن سورة أو كلمة...'));
+    await tester.tap(find.byTooltip('بحث في المصحف'));
     await _pump(tester);
-    await tester.enterText(find.byType(TextField), 'الحمد');
-    await tester.pump(const Duration(milliseconds: 300));
-    for (var i = 0; i < 20; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 250)),
-      );
-      await tester.pump(const Duration(seconds: 1));
-      if (find.text('الفاتحة · ٢').evaluate().isNotEmpty) break;
-    }
-    expect(find.text('الفاتحة · ٢'), findsOneWidget);
+    expect(
+        find.textContaining('البحث بالسورة ورقم الصفحة فقط'), findsOneWidget);
 
-    await tester.tap(find.text('الفاتحة · ٢'));
+    await tester.enterText(find.byType(TextField), 'الكهف');
+    await _pump(tester);
+    expect(find.text('الكهف'), findsWidgets);
+
+    await tester.enterText(find.byType(TextField), '50');
+    await _pump(tester);
+    expect(find.text('صفحة ٥٠'), findsOneWidget);
+    await unmountScreen(tester);
+  });
+
+  testWidgets('القراءة: شريط آيات هادئ وكارت آية ومحرر مشاركة كامل',
+      (tester) async {
+    _seed({'quran_last_page': 2});
+
+    await renderScreen(tester, const QuranScreen());
+    await tester.tap(find.text('البقرة').first);
     await _pump(tester, 8);
+    // صفحة ٢: سورة البقرة، الجزء الأول، شريط آيات الصفحة.
+    expect(find.text('سورة البقرة'), findsOneWidget);
+    expect(find.text('الجزء الأول'), findsOneWidget);
+    expect(find.text('آيات الصفحة'), findsOneWidget);
+    expect(find.text('اضغط رقم الآية لعرضها'), findsOneWidget);
+    expect(find.byType(FoxMascot), findsNothing);
+
+    // الثلاث نقط: إعدادات المصحف فقط.
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await _pump(tester);
+    expect(find.text('إعدادات المصحف'), findsOneWidget);
+    await tester.tap(find.text('إعدادات المصحف'));
+    await _pump(tester, 8);
+    expect(find.text('المصحف المصوّر فقط'), findsOneWidget);
+    expect(find.textContaining('لا يوجد مصحف نصي للقراءة'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await _pump(tester);
+
+    // ضغط رقم ٥ يفتح الآية نصية في كارتها.
+    await tester.tap(find.text('٥').last);
+    await _pump(tester, 8);
+    expect(find.text('الآية ٥'), findsOneWidget);
     expect(find.text('نسخ'), findsOneWidget);
     expect(find.text('مشاركة'), findsOneWidget);
     expect(find.text('علامة'), findsOneWidget);
-    expect(find.byType(FoxMascot), findsNothing);
+
+    await tester.tap(find.text('مشاركة'));
+    await _pump(tester, 8);
+    expect(find.text('تحرير كارت المشاركة'), findsOneWidget);
+    expect(find.text('قالب الكارت'), findsOneWidget);
+    expect(find.text('ذهبي'), findsOneWidget);
+    expect(find.text('نعناعي'), findsOneWidget);
+    for (var i = 0;
+        i < 8 && find.text('إظهار اسم التطبيق «الثعلب»').evaluate().isEmpty;
+        i++) {
+      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+      await _pump(tester, 2);
+    }
+    await _pump(tester);
+    expect(find.text('إظهار اسم التطبيق «الثعلب»'), findsOneWidget);
+    expect(find.text('حفظ كصورة'), findsOneWidget);
+    expect(find.text('إعادة ضبط التحرير'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });
 }

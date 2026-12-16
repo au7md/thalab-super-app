@@ -3,30 +3,24 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('شريط الآية العائم: نسخ ومشاركة وعلامة فقط في المصحف', () {
+  test('شريط أرقام الآيات وكارت الآية: نسخ ومشاركة وعلامة فقط', () {
     final src = File('lib/features/rafiq/quran_reader.dart').readAsStringSync();
-    expect(src, contains('_buildVerseToolbar'));
+    // شريط هادئ تحت الصفحة المصوّرة، وضغط الرقم يفتح كارت الآية.
+    expect(src, contains('_buildVerseStrip'));
+    expect(src, contains('_openVerseSheet'));
     expect(src, contains('verseToolbarCopy'));
     expect(src, contains('verseToolbarShare'));
     expect(src, contains('verseToolbarBookmark'));
-    // اختيار الآية يعرض الشريط في وضعي المصوّر والنص معًا لأنه
-    // overlay فوق PageView نفسه، لا داخل صفحة بعينها.
-    expect(src, contains('if (_selectedVerse != null)'));
-    // لا صورة/استماع/تفسير/إغلاق في الشريط؛ العلامة هي الفعل الثالث فقط.
+    // لا مصحف نصي للقراءة ولا إحداثيات/تظليل فوق الصورة.
     for (final gone in [
+      '_buildUthmaniTextPage',
+      'MushafVerseCoordinates',
+      '_selectedVerseHighlights',
       'VerseLibraryStore',
-      'VerseShareSheet',
-      'VerseContentSheet',
       'loadSelectedReciter',
     ]) {
       expect(src, isNot(contains(gone)), reason: gone);
     }
-    final toolbar = src.substring(
-      src.indexOf('Widget _buildVerseToolbar'),
-      src.indexOf('Widget _buildImageMushafPage'),
-    );
-    expect(toolbar, isNot(contains('commonCancel')));
-    expect(toolbar, isNot(contains('Icons.close')));
     for (final file in [
       'lib/features/rafiq/quran_screen.dart',
       'lib/features/rafiq/quran_reader.dart',
