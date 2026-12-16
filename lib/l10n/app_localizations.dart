@@ -1064,7 +1064,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasbihTitle.
   ///
   /// In ar, this message translates to:
-  /// **'السبحة الإلكترونية'**
+  /// **'السبحة'**
   String get tasbihTitle;
 
   /// No description provided for @tasbihVibrationOff.
@@ -1082,7 +1082,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasbihAddCustom.
   ///
   /// In ar, this message translates to:
-  /// **'إضافة ذكر مخصص'**
+  /// **'ذكر جديد'**
   String get tasbihAddCustom;
 
   /// No description provided for @tasbihEditCustom.
@@ -1094,7 +1094,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasbihCustomSheetTitle.
   ///
   /// In ar, this message translates to:
-  /// **'إضافة ذِكر أو ورد خاص للسبحة'**
+  /// **'إضافة ذكر'**
   String get tasbihCustomSheetTitle;
 
   /// No description provided for @tasbihCustomEditTitle.
@@ -1118,7 +1118,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasbihSaveAndStart.
   ///
   /// In ar, this message translates to:
-  /// **'حفظ وبدء التسبيح'**
+  /// **'حفظ الذكر'**
   String get tasbihSaveAndStart;
 
   /// No description provided for @tasbihSaveChanges.
@@ -1136,7 +1136,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasbihTargetSheetTitle.
   ///
   /// In ar, this message translates to:
-  /// **'تحديد عدد حبات الحلقة (الهدف)'**
+  /// **'هدف الجولة'**
   String get tasbihTargetSheetTitle;
 
   /// No description provided for @tasbihCurrentTarget.
@@ -1208,7 +1208,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasbihReset.
   ///
   /// In ar, this message translates to:
-  /// **'تصفير العداد'**
+  /// **'إعادة'**
   String get tasbihReset;
 
   /// No description provided for @tasbihGoalButton.
@@ -1220,7 +1220,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasbihTapToCount.
   ///
   /// In ar, this message translates to:
-  /// **'المس للتسبيح'**
+  /// **'المس الدائرة للتسبيح'**
   String get tasbihTapToCount;
 
   /// No description provided for @tasbihProgressLine.
@@ -19411,7 +19411,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasbihSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'ذكرك بهدوء، من غير زحمة'**
+  /// **'سبّح بهدوء، عدّة بعد عدّة'**
   String get tasbihSubtitle;
 
   /// No description provided for @tasbihFeelTap.
@@ -19539,6 +19539,156 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ذكرك الخاص'**
   String get tasbihCustomBadge;
+
+  /// No description provided for @tasbihNowLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكرك الآن'**
+  String get tasbihNowLabel;
+
+  /// No description provided for @tasbihMeaning0.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيه الله عن كل نقص'**
+  String get tasbihMeaning0;
+
+  /// No description provided for @tasbihMeaning1.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكر الله على نعمه'**
+  String get tasbihMeaning1;
+
+  /// No description provided for @tasbihMeaning2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الله أعظم من كل شيء'**
+  String get tasbihMeaning2;
+
+  /// No description provided for @tasbihMeaning3.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب مغفرة الله ورحمته'**
+  String get tasbihMeaning3;
+
+  /// No description provided for @tasbihMeaning4.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة التوحيد'**
+  String get tasbihMeaning4;
+
+  /// No description provided for @tasbihMeaning5.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة على النبي ﷺ'**
+  String get tasbihMeaning5;
+
+  /// No description provided for @tasbihMeaning6.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيه الله وحمده'**
+  String get tasbihMeaning6;
+
+  /// No description provided for @tasbihMeaning7.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستعانة بالله وحده'**
+  String get tasbihMeaning7;
+
+  /// No description provided for @tasbihOfTarget.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {target}'**
+  String tasbihOfTarget(int target);
+
+  /// No description provided for @tasbihRoundFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجولة الأولى'**
+  String get tasbihRoundFirst;
+
+  /// No description provided for @tasbihRoundLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجولة {round}'**
+  String tasbihRoundLabel(int round);
+
+  /// No description provided for @tasbihResetSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الصفر'**
+  String get tasbihResetSub;
+
+  /// No description provided for @tasbihGoalName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف'**
+  String get tasbihGoalName;
+
+  /// No description provided for @tasbihTimesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مرة'**
+  String tasbihTimesCount(int count);
+
+  /// No description provided for @tasbihAddSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف ذكرك'**
+  String get tasbihAddSub;
+
+  /// No description provided for @tasbihPhrasesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} أذكار'**
+  String tasbihPhrasesCount(int count);
+
+  /// No description provided for @tasbihFeelNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع العدّ: {mode} — اضغط الزر فوق للتبديل'**
+  String tasbihFeelNote(String mode);
+
+  /// No description provided for @tasbihGoalSheetDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر عدد كل جولة، وتتكرر الجولات بهدوء.'**
+  String get tasbihGoalSheetDesc;
+
+  /// No description provided for @tasbihSaveGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الهدف'**
+  String get tasbihSaveGoal;
+
+  /// No description provided for @tasbihAddDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ذكرك وهدفًا مقترحًا له.'**
+  String get tasbihAddDesc;
+
+  /// No description provided for @tasbihPhraseTextLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نص الذكر'**
+  String get tasbihPhraseTextLabel;
+
+  /// No description provided for @tasbihSuggestedGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف المقترح'**
+  String get tasbihSuggestedGoal;
+
+  /// No description provided for @tasbihMineDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط أي ذكر لبدئه. الأذكار الخاصة قابلة للحذف.'**
+  String get tasbihMineDesc;
+
+  /// No description provided for @tasbihStayHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'البقاء هنا'**
+  String get tasbihStayHere;
 
   /// No description provided for @qiblaSubtitle.
   ///

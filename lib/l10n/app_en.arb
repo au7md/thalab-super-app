@@ -161,19 +161,19 @@
   "galleryFilterClear": "Clear filters",
   "gallerySearchResults": "{count} results",
   "gallerySearchNoResults": "No matches — try another word or clear the filters",
-  "tasbihTitle": "Electronic tasbih",
+  "tasbihTitle": "Tasbih",
   "tasbihVibrationOff": "Turn vibration off",
   "tasbihVibrationOn": "Turn vibration on",
-  "tasbihAddCustom": "Add a custom dhikr",
+  "tasbihAddCustom": "New dhikr",
   "tasbihEditCustom": "Edit custom dhikr",
-  "tasbihCustomSheetTitle": "Add your own dhikr to the tasbih",
+  "tasbihCustomSheetTitle": "Add a dhikr",
   "tasbihCustomEditTitle": "Edit custom dhikr",
   "tasbihCustomHint": "Write your dhikr here…",
   "tasbihGoalForRound": "Goal for one round:",
-  "tasbihSaveAndStart": "Save and start",
+  "tasbihSaveAndStart": "Save dhikr",
   "tasbihSaveChanges": "Save changes",
   "tasbihDeleteCustom": "Delete custom dhikr",
-  "tasbihTargetSheetTitle": "Set the round goal",
+  "tasbihTargetSheetTitle": "Round goal",
   "tasbihCurrentTarget": "Current: {target}",
   "tasbihTargetCount": "{target} counts",
   "tasbihCustomTargetHint": "Or type a custom goal (e.g. 70)…",
@@ -185,9 +185,9 @@
   "tasbihLifetime": "All-time total",
   "tasbihStyleBeads": "Interactive bead tasbih",
   "tasbihStyleRing": "Digital ring counter",
-  "tasbihReset": "Reset counter",
+  "tasbihReset": "Reset",
   "tasbihGoalButton": "Goal: {target}",
-  "tasbihTapToCount": "Tap to count",
+  "tasbihTapToCount": "Tap the circle to count",
   "tasbihProgressLine": "{percent}% done — {remaining} left",
   "tasbihLast7Days": "Last 7 days",
   "tasbihWeekTotal": "Week total: {total}",
@@ -5853,7 +5853,7 @@
       }
     }
   },
-  "tasbihSubtitle": "Your dhikr, calmly and uncluttered",
+  "tasbihSubtitle": "Count calmly, one by one",
   "tasbihFeelTap": "Tap",
   "tasbihFeelVibrate": "Vibrate",
   "tasbihFeelSilent": "Silent",
@@ -5906,6 +5906,66 @@
   },
   "tasbihCurrentBadge": "Current",
   "tasbihCustomBadge": "Your own dhikr",
+  "tasbihNowLabel": "Your dhikr now",
+  "tasbihMeaning0": "Declaring Allah free of every imperfection",
+  "tasbihMeaning1": "Thanking Allah for His blessings",
+  "tasbihMeaning2": "Allah is greater than everything",
+  "tasbihMeaning3": "Seeking Allah's forgiveness and mercy",
+  "tasbihMeaning4": "The word of tawhid",
+  "tasbihMeaning5": "Sending blessings on the Prophet ﷺ",
+  "tasbihMeaning6": "Glorifying and praising Allah",
+  "tasbihMeaning7": "Seeking help from Allah alone",
+  "tasbihOfTarget": "of {target}",
+  "@tasbihOfTarget": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihRoundFirst": "First round",
+  "tasbihRoundLabel": "Round {round}",
+  "@tasbihRoundLabel": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihResetSub": "From zero",
+  "tasbihGoalName": "Goal",
+  "tasbihTimesCount": "{count} times",
+  "@tasbihTimesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihAddSub": "Add yours",
+  "tasbihPhrasesCount": "{count} adhkar",
+  "@tasbihPhrasesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihFeelNote": "Counting mode: {mode} — tap the button above to switch",
+  "@tasbihFeelNote": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "tasbihGoalSheetDesc": "Choose each round's count; rounds repeat calmly.",
+  "tasbihSaveGoal": "Save goal",
+  "tasbihAddDesc": "Write your dhikr and a suggested goal for it.",
+  "tasbihPhraseTextLabel": "Dhikr text",
+  "tasbihSuggestedGoal": "Suggested goal",
+  "tasbihMineDesc": "Tap any dhikr to start it. Your own adhkar can be deleted.",
+  "tasbihStayHere": "Stay here",
   "qiblaSubtitle": "Your direction to Makkah, calmly",
   "qiblaChangeLocation": "Change",
   "qiblaLocationSet": "Location set",

@@ -534,7 +534,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No matches — try another word or clear the filters';
 
   @override
-  String get tasbihTitle => 'Electronic tasbih';
+  String get tasbihTitle => 'Tasbih';
 
   @override
   String get tasbihVibrationOff => 'Turn vibration off';
@@ -543,13 +543,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasbihVibrationOn => 'Turn vibration on';
 
   @override
-  String get tasbihAddCustom => 'Add a custom dhikr';
+  String get tasbihAddCustom => 'New dhikr';
 
   @override
   String get tasbihEditCustom => 'Edit custom dhikr';
 
   @override
-  String get tasbihCustomSheetTitle => 'Add your own dhikr to the tasbih';
+  String get tasbihCustomSheetTitle => 'Add a dhikr';
 
   @override
   String get tasbihCustomEditTitle => 'Edit custom dhikr';
@@ -561,7 +561,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasbihGoalForRound => 'Goal for one round:';
 
   @override
-  String get tasbihSaveAndStart => 'Save and start';
+  String get tasbihSaveAndStart => 'Save dhikr';
 
   @override
   String get tasbihSaveChanges => 'Save changes';
@@ -570,7 +570,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasbihDeleteCustom => 'Delete custom dhikr';
 
   @override
-  String get tasbihTargetSheetTitle => 'Set the round goal';
+  String get tasbihTargetSheetTitle => 'Round goal';
 
   @override
   String tasbihCurrentTarget(String target) {
@@ -612,7 +612,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasbihStyleRing => 'Digital ring counter';
 
   @override
-  String get tasbihReset => 'Reset counter';
+  String get tasbihReset => 'Reset';
 
   @override
   String tasbihGoalButton(String target) {
@@ -620,7 +620,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tasbihTapToCount => 'Tap to count';
+  String get tasbihTapToCount => 'Tap the circle to count';
 
   @override
   String tasbihProgressLine(String percent, String remaining) {
@@ -11409,7 +11409,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tasbihSubtitle => 'Your dhikr, calmly and uncluttered';
+  String get tasbihSubtitle => 'Count calmly, one by one';
 
   @override
   String get tasbihFeelTap => 'Tap';
@@ -11484,6 +11484,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tasbihCustomBadge => 'Your own dhikr';
+
+  @override
+  String get tasbihNowLabel => 'Your dhikr now';
+
+  @override
+  String get tasbihMeaning0 => 'Declaring Allah free of every imperfection';
+
+  @override
+  String get tasbihMeaning1 => 'Thanking Allah for His blessings';
+
+  @override
+  String get tasbihMeaning2 => 'Allah is greater than everything';
+
+  @override
+  String get tasbihMeaning3 => 'Seeking Allah's forgiveness and mercy';
+
+  @override
+  String get tasbihMeaning4 => 'The word of tawhid';
+
+  @override
+  String get tasbihMeaning5 => 'Sending blessings on the Prophet ﷺ';
+
+  @override
+  String get tasbihMeaning6 => 'Glorifying and praising Allah';
+
+  @override
+  String get tasbihMeaning7 => 'Seeking help from Allah alone';
+
+  @override
+  String tasbihOfTarget(int target) => 'of $target';
+
+  @override
+  String get tasbihRoundFirst => 'First round';
+
+  @override
+  String tasbihRoundLabel(int round) => 'Round $round';
+
+  @override
+  String get tasbihResetSub => 'From zero';
+
+  @override
+  String get tasbihGoalName => 'Goal';
+
+  @override
+  String tasbihTimesCount(int count) => '$count times';
+
+  @override
+  String get tasbihAddSub => 'Add yours';
+
+  @override
+  String tasbihPhrasesCount(int count) => '$count adhkar';
+
+  @override
+  String tasbihFeelNote(String mode) => 'Counting mode: $mode — tap the button above to switch';
+
+  @override
+  String get tasbihGoalSheetDesc => 'Choose each round's count; rounds repeat calmly.';
+
+  @override
+  String get tasbihSaveGoal => 'Save goal';
+
+  @override
+  String get tasbihAddDesc => 'Write your dhikr and a suggested goal for it.';
+
+  @override
+  String get tasbihPhraseTextLabel => 'Dhikr text';
+
+  @override
+  String get tasbihSuggestedGoal => 'Suggested goal';
+
+  @override
+  String get tasbihMineDesc => 'Tap any dhikr to start it. Your own adhkar can be deleted.';
+
+  @override
+  String get tasbihStayHere => 'Stay here';
 
   @override
   String get qiblaSubtitle => 'Your direction to Makkah, calmly';

@@ -195,19 +195,19 @@
     }
   },
   "gallerySearchNoResults": "لا نتائج مطابقة — جرّب كلمة أخرى أو امسح الفلاتر",
-  "tasbihTitle": "السبحة الإلكترونية",
+  "tasbihTitle": "السبحة",
   "tasbihVibrationOff": "إيقاف الاهتزاز",
   "tasbihVibrationOn": "تفعيل الاهتزاز",
-  "tasbihAddCustom": "إضافة ذكر مخصص",
+  "tasbihAddCustom": "ذكر جديد",
   "tasbihEditCustom": "تحرير الذكر المخصص",
-  "tasbihCustomSheetTitle": "إضافة ذِكر أو ورد خاص للسبحة",
+  "tasbihCustomSheetTitle": "إضافة ذكر",
   "tasbihCustomEditTitle": "تحرير الذكر المخصص",
   "tasbihCustomHint": "اكتب الذكر هنا (مثال: رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ)...",
   "tasbihGoalForRound": "الهدف المطلوب للحلقة:",
-  "tasbihSaveAndStart": "حفظ وبدء التسبيح",
+  "tasbihSaveAndStart": "حفظ الذكر",
   "tasbihSaveChanges": "حفظ التعديل",
   "tasbihDeleteCustom": "حذف الذكر المخصص",
-  "tasbihTargetSheetTitle": "تحديد عدد حبات الحلقة (الهدف)",
+  "tasbihTargetSheetTitle": "هدف الجولة",
   "tasbihCurrentTarget": "الحالي: {target}",
   "@tasbihCurrentTarget": {
     "placeholders": {
@@ -240,7 +240,7 @@
   "tasbihLifetime": "الإجمالي العام",
   "tasbihStyleBeads": "سبحة الخرز التفاعلية",
   "tasbihStyleRing": "خاتم التسبيح الرقمي",
-  "tasbihReset": "تصفير العداد",
+  "tasbihReset": "إعادة",
   "tasbihGoalButton": "الهدف: {target}",
   "@tasbihGoalButton": {
     "placeholders": {
@@ -249,7 +249,7 @@
       }
     }
   },
-  "tasbihTapToCount": "المس للتسبيح",
+  "tasbihTapToCount": "المس الدائرة للتسبيح",
   "tasbihProgressLine": "أنجزت {percent}٪ — متبقٍّ {remaining}",
   "@tasbihProgressLine": {
     "placeholders": {
@@ -7310,7 +7310,7 @@
       }
     }
   },
-  "tasbihSubtitle": "ذكرك بهدوء، من غير زحمة",
+  "tasbihSubtitle": "سبّح بهدوء، عدّة بعد عدّة",
   "tasbihFeelTap": "نقر",
   "tasbihFeelVibrate": "اهتزاز",
   "tasbihFeelSilent": "صامت",
@@ -7363,6 +7363,66 @@
   },
   "tasbihCurrentBadge": "الحالي",
   "tasbihCustomBadge": "ذكرك الخاص",
+  "tasbihNowLabel": "ذكرك الآن",
+  "tasbihMeaning0": "تنزيه الله عن كل نقص",
+  "tasbihMeaning1": "شكر الله على نعمه",
+  "tasbihMeaning2": "الله أعظم من كل شيء",
+  "tasbihMeaning3": "طلب مغفرة الله ورحمته",
+  "tasbihMeaning4": "كلمة التوحيد",
+  "tasbihMeaning5": "الصلاة على النبي ﷺ",
+  "tasbihMeaning6": "تنزيه الله وحمده",
+  "tasbihMeaning7": "الاستعانة بالله وحده",
+  "tasbihOfTarget": "من {target}",
+  "@tasbihOfTarget": {
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihRoundFirst": "الجولة الأولى",
+  "tasbihRoundLabel": "الجولة {round}",
+  "@tasbihRoundLabel": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihResetSub": "من الصفر",
+  "tasbihGoalName": "الهدف",
+  "tasbihTimesCount": "{count} مرة",
+  "@tasbihTimesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihAddSub": "أضف ذكرك",
+  "tasbihPhrasesCount": "{count} أذكار",
+  "@tasbihPhrasesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tasbihFeelNote": "وضع العدّ: {mode} — اضغط الزر فوق للتبديل",
+  "@tasbihFeelNote": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "tasbihGoalSheetDesc": "اختر عدد كل جولة، وتتكرر الجولات بهدوء.",
+  "tasbihSaveGoal": "حفظ الهدف",
+  "tasbihAddDesc": "اكتب ذكرك وهدفًا مقترحًا له.",
+  "tasbihPhraseTextLabel": "نص الذكر",
+  "tasbihSuggestedGoal": "الهدف المقترح",
+  "tasbihMineDesc": "اضغط أي ذكر لبدئه. الأذكار الخاصة قابلة للحذف.",
+  "tasbihStayHere": "البقاء هنا",
   "qiblaSubtitle": "اتجاهك لمكة بهدوء",
   "qiblaChangeLocation": "تغيير",
   "qiblaLocationSet": "الموقع محدد",
