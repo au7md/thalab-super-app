@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thalab_app/core/rafiq_notifications_service.dart';
 import 'package:thalab_app/features/rafiq/ramadan_mode_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
@@ -123,8 +124,83 @@ void main() {
     });
   });
 
+  group('بوابة الانتظار والعدّ التنازلي', () {
+    test('قبل رمضان انتظار، ومن أول يوم بالضبط وضع كامل', () {
+      final shabanLen = HijriCalendar().getDaysInMonth(1447, 8);
+      expect(ramadanIsWaiting(hijriOf(1447, 8, shabanLen)), isTrue);
+      expect(ramadanIsWaiting(hijriOf(1447, 9, 1)), isFalse);
+      expect(ramadanIsWaiting(hijriOf(1447, 9, 30)), isFalse);
+      expect(ramadanIsWaiting(hijriOf(1447, 10, 1)), isTrue);
+    });
+
+    test('هدف البوابة منتصف ليل أول رمضان مع إزاحة الرؤية', () {
+      final today = hijriOf(1447, 8, 1);
+      expect(ramadanGateTarget(today, 0), gregorianOf(1447, 9, 1));
+      expect(ramadanGateTarget(today, 1),
+          gregorianOf(1447, 9, 1).subtract(const Duration(days: 1)));
+    });
+
+    test('أجزاء العدّ: يوم/ساعة/دقيقة/ثانية والسالب صفر', () {
+      final parts = ramadanCountdownParts(
+          const Duration(days: 54, hours: 3, minutes: 7, seconds: 9));
+      expect((parts.days, parts.hours, parts.minutes, parts.seconds),
+          (54, 3, 7, 9));
+      final neg = ramadanCountdownParts(const Duration(seconds: -5));
+      expect((neg.days, neg.hours, neg.minutes, neg.seconds), (0, 0, 0, 0));
+    });
+
+    test('محطة يوم الصائم الحالية من مواقيت اليوم', () {
+      int at(int h, [int m = 0]) => ramadanCurrentStation(
+            now: DateTime(2026, 2, 18, h, m),
+            fajr: DateTime(2026, 2, 18, 5),
+            sunrise: DateTime(2026, 2, 18, 6, 30),
+            asr: DateTime(2026, 2, 18, 15),
+            maghrib: DateTime(2026, 2, 18, 18),
+            isha: DateTime(2026, 2, 18, 19, 30),
+          );
+      expect(at(4), 0);
+      expect(at(5, 30), 1);
+      expect(at(10), 2);
+      expect(at(16), 3);
+      expect(at(18, 30), 4);
+      expect(at(19, 45), 5);
+      expect(at(22), 6);
+    });
+
+    test('تنبيها البوابة: قبلها بأسبوع وليلة الرؤية، لا داخل رمضان', () {
+      final start = gregorianOf(1447, 9, 1);
+      final plan = ramadanGateReminderPlan(
+          now: start.subtract(const Duration(days: 30)), hijriOffset: 0);
+      expect(plan.map((e) => e.$1), ['week', 'sighting']);
+      expect(plan[0].$2, DateTime(start.year, start.month, start.day - 7, 8));
+      expect(plan[1].$2, DateTime(start.year, start.month, start.day - 1, 20));
+      expect(
+          ramadanGateReminderPlan(now: gregorianOf(1447, 9, 2), hijriOffset: 0),
+          isEmpty);
+      expect(
+          ramadanGateReminderPlan(
+                  now: start.subtract(const Duration(days: 30)),
+                  hijriOffset: 0,
+                  weekBefore: false)
+              .map((e) => e.$1),
+          ['sighting']);
+    });
+
+    test('صدقة العشر: ٩ مساءً من ليلة ٢١ فقط', () {
+      final plan = ramadanSadaqaReminderPlan(
+          now: gregorianOf(1447, 9, 20), hijriOffset: 0, daysAhead: 14);
+      expect(plan.length, 10);
+      expect(plan.first.hour, 21);
+      expect(
+          ramadanSadaqaReminderPlan(
+              now: gregorianOf(1447, 9, 20), hijriOffset: 0, enabled: false),
+          isEmpty);
+    });
+  });
+
   group('الشاشة', () {
-    Future<void> pumpScreen(WidgetTester tester, Locale locale) async {
+    Future<void> pumpScreen(WidgetTester tester, Locale locale,
+        {DateTime? now}) async {
       SharedPreferences.setMockInitialValues({});
       await tester.pumpWidget(MaterialApp(
         locale: locale,
@@ -135,9 +211,9 @@ void main() {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const RamadanModeScreen(),
+        home: RamadanModeScreen(nowOverride: now),
       ));
-      // لا pumpAndSettle: حركة الثعلب ومؤقّت العدّاد لا يستقرّان أبدًا.
+      // لا pumpAndSettle: مؤقّت العدّ التنازلي كل ثانية لا يستقر أبدًا.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -147,60 +223,82 @@ void main() {
       await tester.pump();
     }
 
-    testWidgets('عربي: إمساكية ومصدر موثّق وتنبيه الموقع الافتراضي',
+    testWidgets('قبل رمضان: شاشة الانتظار فقط، بلا تبويبات ولا تكامل',
         (tester) async {
-      await pumpScreen(tester, const Locale('ar'));
-      expect(find.text('وضع رمضان'), findsOneWidget);
-      expect(find.text('الإمساكية'), findsOneWidget);
-      // المواصفة: ختمة وورد، بلا سجل صيام ولا أهداف/إحصاءات.
-      // scrollable صريح: شبكة أجزاء الختمة Scrollable ثانٍ في الشجرة،
-      // والافتراضي في scrollUntilVisible يشترط واحدًا فقط.
-      final scrollable = find.byType(Scrollable).first;
-      await tester.scrollUntilVisible(find.text('ختمة وورد'), 200,
-          scrollable: scrollable);
-      expect(find.text('ختمة وورد'), findsOneWidget);
-      expect(find.text('أهدافي في رمضان'), findsNothing);
-      // بلا موقع محفوظ يجب إعلان افتراض القاهرة لا إخفاؤه.
-      await tester.scrollUntilVisible(
-          find.textContaining('افتراضيًا على القاهرة'), 200,
-          scrollable: scrollable);
-      expect(find.textContaining('افتراضيًا على القاهرة'), findsOneWidget);
-      expect(find.textContaining('أم القرى الحسابي'), findsOneWidget);
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // آخر يوم في شعبان: غدًا أول رمضان.
+      final shabanLen = HijriCalendar().getDaysInMonth(1447, 8);
+      await pumpScreen(tester, const Locale('ar'),
+          now: gregorianOf(1447, 8, shabanLen));
+      expect(find.text('باقي على رمضان'), findsOneWidget);
+      expect(find.text('أهلًا بالشهر الكريم'), findsOneWidget);
+      expect(find.text('تنبيه قبلها بأسبوع'), findsOneWidget);
+      expect(find.text('تنبيه ليلة الرؤية'), findsOneWidget);
+      // لا تبويبات ولا ختمة ولا محطات قبل الشهر.
+      expect(find.text('يوم الصائم'), findsNothing);
+      expect(find.text('الختمة'), findsNothing);
+      expect(find.text('العشر الأواخر'), findsNothing);
+      expect(find.textContaining('✨'), findsNothing);
+      expect(tester.takeException(), isNull);
       await disposeScreen(tester);
     });
 
-    testWidgets('إمساكية الشهر كاملة تُفتح بعدد أيام الشهر التقديري',
+    testWidgets('أول يوم رمضان بالضبط: يفتح الوضع الكامل بتبويباته',
         (tester) async {
-      await pumpScreen(tester, const Locale('ar'));
-      // بطاقة الإمساكية الكاملة أسفل محطات اليوم والختمة والعشر
-      // الأواخر في التصميم المعتمد، فلا تُبنى قبل التمرير إليها.
-      final toggle = find.textContaining('عرض إمساكية الشهر كاملة');
-      await tester.scrollUntilVisible(toggle, 200,
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpScreen(tester, const Locale('ar'),
+          now: gregorianOf(1447, 9, 1).add(const Duration(hours: 10)));
+      expect(find.text('باقي على رمضان'), findsNothing);
+      expect(find.text('الهلال'), findsOneWidget);
+      expect(find.text('يوم الصائم'), findsWidgets);
+      expect(find.text('الختمة'), findsOneWidget);
+      expect(find.text('العشر الأواخر'), findsWidgets);
+      await tester.scrollUntilVisible(find.text('تنبيهات رمضان'), 200,
           scrollable: find.byType(Scrollable).first);
-      expect(toggle, findsOneWidget);
-      await tester.tap(toggle);
+      expect(find.text('تنبيهات رمضان'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // تبويب الختمة: شبكة الأجزاء وخطة الورد.
+      await tester.tap(find.text('الختمة'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      // أول صف ظاهر؛ وبقية الصفوف تُبنى في القائمة نفسها.
-      expect(find.textContaining('1 رمضان'), findsWidgets);
-      expect(find.text('إخفاء إمساكية الشهر'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('أجزاؤك الثلاثون'), -200,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.text('أجزاؤك الثلاثون'), findsOneWidget);
+      final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('خطة الورد'), 200,
+          scrollable: scrollable);
+      expect(find.text('خطة الورد'), findsOneWidget);
+      expect(find.text('أكمل ورد اليوم'), findsOneWidget);
+
+      // تبويب العشر: دعاء ليلة القدر بمصدره وبرنامج الليلة.
+      await tester.tap(find.text('العشر الأواخر').first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.scrollUntilVisible(find.text('ليالي العشر'), -200,
+          scrollable: find.byType(Scrollable).first);
+      expect(find.text('ليالي العشر'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('دعاء ليلة القدر'), 200,
+          scrollable: scrollable);
+      expect(find.textContaining('عفو تحب العفو'), findsOneWidget);
+      expect(find.textContaining('الترمذي وابن ماجه'), findsOneWidget);
+      expect(tester.takeException(), isNull);
       await disposeScreen(tester);
     });
 
-    testWidgets('English: localized title and source note', (tester) async {
-      await pumpScreen(tester, const Locale('en'));
-      expect(find.text('Ramadan mode'), findsOneWidget);
-      // المواصفة المعتمدة: ختمة وورد بدل الأهداف، بالإنجليزية أيضًا.
-      final scrollable = find.byType(Scrollable).first;
-      await tester.scrollUntilVisible(find.text('Khatma and wird'), 200,
-          scrollable: scrollable);
-      expect(find.text('Khatma and wird'), findsOneWidget);
-      expect(find.text('My Ramadan goals'), findsNothing);
-      await tester.scrollUntilVisible(
-          find.textContaining('Umm al-Qura calculated calendar'), 200,
-          scrollable: scrollable);
-      expect(find.textContaining('Umm al-Qura calculated calendar'),
-          findsOneWidget);
+    testWidgets('English: waiting gate before Ramadan', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpScreen(tester, const Locale('en'),
+          now: gregorianOf(1447, 8, 1));
+      expect(find.text('Until Ramadan'), findsOneWidget);
+      expect(find.text('Fasting day'), findsNothing);
+      expect(tester.takeException(), isNull);
       await disposeScreen(tester);
     });
   });

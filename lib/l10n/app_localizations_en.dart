@@ -11868,7 +11868,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The night on which the five prayers were prescribed.';
 
   @override
-  String get ramadanSubtitle => 'Month of the Quran and night prayer';
+  String get ramadanSubtitle => 'Month of the Quran and night prayer, calmly';
 
   @override
   String ramadanUntilStart(int days) {
@@ -12855,4 +12855,231 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifTapTimeChange => 'Tap the time to change it';
+
+  @override
+  String get ramadanGateTitle => 'Ramadan';
+
+  @override
+  String get ramadanWelcome => 'Welcome, blessed month';
+
+  @override
+  String get ramadanWaitingTitle => 'Until Ramadan';
+
+  @override
+  String get ramadanWaitingDua =>
+      'O Allah, let us reach Ramadan and help us fast and pray in it';
+
+  @override
+  String get ramadanCountDay => 'days';
+
+  @override
+  String get ramadanCountHour => 'hours';
+
+  @override
+  String get ramadanCountMinute => 'minutes';
+
+  @override
+  String get ramadanCountSecond => 'seconds';
+
+  @override
+  String ramadanStartDate(int year, String date) {
+    return '1 Ramadan $year AH • $date';
+  }
+
+  @override
+  String get ramadanAlertWeek => 'Alert a week before';
+
+  @override
+  String get ramadanAlertWeekSub => 'Prepare calmly';
+
+  @override
+  String get ramadanAlertSighting => 'Crescent-sighting night alert';
+
+  @override
+  String get ramadanAlertSightingSub => 'As soon as the crescent is confirmed';
+
+  @override
+  String get ramadanGateNote =>
+      'The month is calculated by your crescent-sighting setting';
+
+  @override
+  String get ramadanTabCrescent => 'Crescent';
+
+  @override
+  String get ramadanTabDay => 'Fasting day';
+
+  @override
+  String get ramadanTabKhatma => 'Khatma';
+
+  @override
+  String get ramadanTabLastTen => 'Last ten';
+
+  @override
+  String ramadanDayOfMonth(int day) {
+    return 'Day $day of Ramadan';
+  }
+
+  @override
+  String get ramadanHeroSub => 'Month of the Quran and night prayer, calmly';
+
+  @override
+  String get ramadanEntryDaySub => 'Your day stations, from suhur to Witr';
+
+  @override
+  String get ramadanEntryKhatma => 'Ramadan khatma';
+
+  @override
+  String get ramadanEntryTenSub => 'Seek Laylat al-Qadr in its odd nights';
+
+  @override
+  String get ramadanAlertsTitle => 'Ramadan alerts';
+
+  @override
+  String get ramadanAlertWeekFull => 'A week before Ramadan';
+
+  @override
+  String get ramadanAlertSightingFull => 'Crescent-sighting night';
+
+  @override
+  String get ramadanAlertSightingFullSub =>
+      'Announcement of the month\'s start';
+
+  @override
+  String get ramadanAlertSuhoor => 'Suhur';
+
+  @override
+  String get ramadanAlertSuhoorSub => 'Half an hour before Fajr';
+
+  @override
+  String get ramadanAlertIftar => 'Iftar';
+
+  @override
+  String get ramadanAlertIftarSub => 'At Maghrib adhan';
+
+  @override
+  String get ramadanAlertTaraweeh => 'Taraweeh';
+
+  @override
+  String get ramadanAlertTaraweehSub => 'After Isha';
+
+  @override
+  String get ramadanTimesNote =>
+      'Times are calculated from your location, calculation method and crescent setting.';
+
+  @override
+  String ramadanDayHeroSub(int day, String time) {
+    return 'Ramadan day $day • Maghrib $time';
+  }
+
+  @override
+  String get ramadanNowBadge => 'Now';
+
+  @override
+  String get ramadanDayNote =>
+      'Tap any station to open its place: adhkar, Mushaf, or tasbih. No fasting log, no statistics.';
+
+  @override
+  String ramadanKhatmaRemaining(int count) {
+    return '$count juz left';
+  }
+
+  @override
+  String ramadanKhatmaPercent(int percent) {
+    return '$percent% of the khatma';
+  }
+
+  @override
+  String get ramadanJuzGridTitle => 'Your thirty juz';
+
+  @override
+  String get ramadanPlanTitle => 'Wird plan';
+
+  @override
+  String ramadanPlanLine(String plan, int days) {
+    return '$plan — you finish in $days days';
+  }
+
+  @override
+  String get ramadanWirdReminder => 'Wird reminder after Fajr';
+
+  @override
+  String ramadanWirdReminderSub(String time) {
+    return '$time every day';
+  }
+
+  @override
+  String get ramadanCompleteWird => 'Complete today\'s wird';
+
+  @override
+  String get ramadanLastTenHeroSub => 'Begins on the night of Ramadan 21';
+
+  @override
+  String ramadanLastTenStartsIn(int days) {
+    return 'Begins on the night of Ramadan 21 • in $days days';
+  }
+
+  @override
+  String ramadanLastTenNow(int night) {
+    return 'You are in the last ten • night $night of Ramadan';
+  }
+
+  @override
+  String get ramadanNightsTitle => 'Nights of the ten';
+
+  @override
+  String ramadanNightLabel(int night) {
+    return 'Night $night';
+  }
+
+  @override
+  String get ramadanNightFirst => 'Night 21 — first of the last ten';
+
+  @override
+  String get ramadanNightOddDesc =>
+      'An odd night — Laylat al-Qadr is sought in it, without asserting a specific night.';
+
+  @override
+  String get ramadanNightEvenDesc =>
+      'An even night of the last ten — strive in prayer and dua.';
+
+  @override
+  String get ramadanQadrDuaTitle => 'Laylat al-Qadr dua';
+
+  @override
+  String get ramadanCopyDua => 'Copy the dua';
+
+  @override
+  String get ramadanDuaCopied => 'Dua copied';
+
+  @override
+  String get ramadanProgramDua => 'Dua and istighfar';
+
+  @override
+  String get ramadanSadaqaReminder => 'Charity reminder every night';
+
+  @override
+  String ramadanSadaqaReminderSub(String time) {
+    return '$time in the last ten';
+  }
+
+  @override
+  String get notifRamadanWeekTitle => 'One week until Ramadan 🌙';
+
+  @override
+  String get notifRamadanWeekBody =>
+      'Prepare calmly for the month of the Quran and night prayer.';
+
+  @override
+  String get notifRamadanSightingTitle => 'Ramadan crescent-sighting night 🌙';
+
+  @override
+  String get notifRamadanSightingBody =>
+      'Follow the announcement of the month\'s start. Ramadan Mubarak.';
+
+  @override
+  String get notifRamadanSadaqaTitle => 'Tonight\'s charity 🌙';
+
+  @override
+  String get notifRamadanSadaqaBody =>
+      'Charity, however small, in the last ten nights.';
 }
