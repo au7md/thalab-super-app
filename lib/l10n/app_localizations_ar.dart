@@ -12025,4 +12025,59 @@ class AppLocalizationsAr extends AppLocalizations {
   String notifCatalogChosen(String name) {
     return 'اخترت $name. اربطه بملف مستورد ليُشغَّل صوته فعلًا.';
   }
+
+
+
+
+
+
+
+  @override
+  String get adhkarChooseSection => 'اختر قسمك';
+
+  @override
+  String adhkarHubFooter(int verified, int total) {
+    return 'ورد اليوم يكتمل بهدوء • المصادر الموثقة $verified من $total';
+  }
+
+  @override
+  String get adhkarWirdProgress => 'تقدم الورد';
+
+  @override
+  String adhkarRemainingLine(int remaining, int count) {
+    return 'المتبقي $remaining من $count';
+  }
+
+  @override
+  String get adhkarBackToCurrent => 'العودة إلى الذكر الحالي';
+
+  @override
+  String get adhkarPrevDhikr => 'الذكر السابق';
+
+  @override
+  String get adhkarNextDhikr => 'الذكر التالي';
+
+  @override
+  String get adhkarSceneSabah => 'صباحك عطر بذكر الله 🌿';
+
+  @override
+  String get adhkarSceneMasaa => 'مساؤك سكينة بذكر الله 🌙';
+
+  @override
+  String get adhkarSceneSalah => 'تقبّل الله صلاتك وذكرك';
+
+  @override
+  String get adhkarSceneNawm => 'نم على ذكر الله وطمأنينته';
+
+  @override
+  String get adhkarSceneIstiqaz => 'يومك يبدأ بذكر الله';
+
+  @override
+  String get adhkarSceneRuqyah => 'حصّن نفسك بكلام الله';
+
+  @override
+  String get adhkarSceneAsma => 'تعرّف على أسمائه الحسنى';
+
+  @override
+  String get adhkarSceneFavorites => 'أذكارك المحفوظة قريبة من قلبك';
 }

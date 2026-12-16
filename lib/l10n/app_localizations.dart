@@ -20703,6 +20703,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اخترت {name}. اربطه بملف مستورد ليُشغَّل صوته فعلًا.'**
   String notifCatalogChosen(String name);
+
+
+
+
+
+
+
+  /// No description provided for @adhkarChooseSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر قسمك'**
+  String get adhkarChooseSection;
+
+  /// No description provided for @adhkarHubFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم يكتمل بهدوء • المصادر الموثقة {verified} من {total}'**
+  String adhkarHubFooter(int verified, int total);
+
+  /// No description provided for @adhkarWirdProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدم الورد'**
+  String get adhkarWirdProgress;
+
+  /// No description provided for @adhkarRemainingLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقي {remaining} من {count}'**
+  String adhkarRemainingLine(int remaining, int count);
+
+  /// No description provided for @adhkarBackToCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى الذكر الحالي'**
+  String get adhkarBackToCurrent;
+
+  /// No description provided for @adhkarPrevDhikr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر السابق'**
+  String get adhkarPrevDhikr;
+
+  /// No description provided for @adhkarNextDhikr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذكر التالي'**
+  String get adhkarNextDhikr;
+
+  /// No description provided for @adhkarSceneSabah.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحك عطر بذكر الله 🌿'**
+  String get adhkarSceneSabah;
+
+  /// No description provided for @adhkarSceneMasaa.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساؤك سكينة بذكر الله 🌙'**
+  String get adhkarSceneMasaa;
+
+  /// No description provided for @adhkarSceneSalah.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقبّل الله صلاتك وذكرك'**
+  String get adhkarSceneSalah;
+
+  /// No description provided for @adhkarSceneNawm.
+  ///
+  /// In ar, this message translates to:
+  /// **'نم على ذكر الله وطمأنينته'**
+  String get adhkarSceneNawm;
+
+  /// No description provided for @adhkarSceneIstiqaz.
+  ///
+  /// In ar, this message translates to:
+  /// **'يومك يبدأ بذكر الله'**
+  String get adhkarSceneIstiqaz;
+
+  /// No description provided for @adhkarSceneRuqyah.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصّن نفسك بكلام الله'**
+  String get adhkarSceneRuqyah;
+
+  /// No description provided for @adhkarSceneAsma.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعرّف على أسمائه الحسنى'**
+  String get adhkarSceneAsma;
+
+  /// No description provided for @adhkarSceneFavorites.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكارك المحفوظة قريبة من قلبك'**
+  String get adhkarSceneFavorites;
 }
 
 class _AppLocalizationsDelegate

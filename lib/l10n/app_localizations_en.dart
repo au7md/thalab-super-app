@@ -12173,4 +12173,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String notifCatalogChosen(String name) {
     return 'You picked $name. Link an imported file so his voice actually plays.';
   }
+
+
+
+
+
+
+
+  @override
+  String get adhkarChooseSection => 'Pick a section';
+
+  @override
+  String adhkarHubFooter(int verified, int total) {
+    return 'Your daily wird, completed calmly • documented sources $verified of $total';
+  }
+
+  @override
+  String get adhkarWirdProgress => 'Wird progress';
+
+  @override
+  String adhkarRemainingLine(int remaining, int count) {
+    return '$remaining of $count left';
+  }
+
+  @override
+  String get adhkarBackToCurrent => 'Back to current dhikr';
+
+  @override
+  String get adhkarPrevDhikr => 'Previous dhikr';
+
+  @override
+  String get adhkarNextDhikr => 'Next dhikr';
+
+  @override
+  String get adhkarSceneSabah =>
+      'May your morning be fragrant with remembrance 🌿';
+
+  @override
+  String get adhkarSceneMasaa =>
+      'May your evening be serene with remembrance 🌙';
+
+  @override
+  String get adhkarSceneSalah => 'May Allah accept your prayer and remembrance';
+
+  @override
+  String get adhkarSceneNawm => 'Sleep upon the remembrance of Allah';
+
+  @override
+  String get adhkarSceneIstiqaz => 'Your day begins with remembrance';
+
+  @override
+  String get adhkarSceneRuqyah => 'Protect yourself with the words of Allah';
+
+  @override
+  String get adhkarSceneAsma => 'Know Him by His beautiful names';
+
+  @override
+  String get adhkarSceneFavorites => 'Your saved adhkar, close to your heart';
 }

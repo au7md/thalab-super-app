@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/adhkar_data.dart';
@@ -10,11 +9,14 @@ import '../../core/adhkar_progress.dart';
 import '../../core/design/thalab_design.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
-import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
+import 'adhkar_scene.dart';
 
-/// قارئ الذكر: الذكر الحالي ذهبي، والمقروء بيطلع فوق بشكل متحرك، والتالي بيحل مكانه.
+/// قارئ الذكر (درجة أ المعتمدة): مشهد القسم فوق، بطاقة ذكر مرنة تملأ
+/// الشاشة، والاختصارات ثلاثة فقط — تصغير الخط وتكبيره والنسخ — دوائر
+/// صغيرة في سطر المصدر. لا ليلي ولا إعادة ولا مشاركة. إكمال الذكر
+/// ينقل للتالي على طول، والأسهم الجانبية تتنقل للعرض بلا تغيير التقدم.
 class AdhkarReaderScreen extends StatefulWidget {
   final String title;
   final String categoryKey;
@@ -33,22 +35,28 @@ class AdhkarReaderScreen extends StatefulWidget {
   State<AdhkarReaderScreen> createState() => _AdhkarReaderScreenState();
 }
 
-class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
-  static const Color _purple = Color(0xFFB83A18);
-  static const Color _purple2 = Color(0xFFF36B21);
+class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
+    with SingleTickerProviderStateMixin {
+  static const Color _ember = Color(0xFFB83A18);
+  static const Color _ember2 = Color(0xFFF36B21);
   static const Color _gold = Color(0xFFD59A2A);
-  static const Color _lavender = Color(0xFFFFE3CC);
+  static const Color _peach = Color(0xFFFFE3CC);
+  static const String _fontPrefsKey = 'adhkar_font_size';
 
-  bool get _isDark => _night || Theme.of(context).brightness == Brightness.dark;
-  Color get _ink => _isDark ? const Color(0xFFFFF3E6) : const Color(0xFF2B211B);
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  Color get _ink => _isDark ? const Color(0xFFFFF3E6) : const Color(0xFF33261A);
 
   bool _loaded = false;
   Set<String> _favoriteKeys = {};
   int _doneCount = 0;
   int _tap = 0;
-  double _font = 22;
-  bool _doneOpen = false;
-  bool _night = false;
+  double _font = 20;
+  int _viewIndex = 0;
+
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2200),
+  );
 
   String get _dateKey {
     final n = DateTime.now();
@@ -56,11 +64,31 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   }
 
   String get _storeKey => 'adhkar_v2_${widget.categoryKey}_$_dateKey';
+  bool get _finished => _loaded && _doneCount >= widget.items.length;
+  bool get _viewingCurrent => _viewIndex == _doneCount && !_finished;
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // نبض حلقة العدّ يقف مع تقليل حركة النظام.
+    if (ThalabMotion.reduced(context)) {
+      _pulse.stop();
+      _pulse.value = 0;
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -74,7 +102,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     if (!mounted) return;
     setState(() {
       _doneCount = v.clamp(0, widget.items.length);
+      _viewIndex = _doneCount.clamp(0, widget.items.length - 1);
       _favoriteKeys = favs;
+      _font = (p.getDouble(_fontPrefsKey) ?? 20).clamp(16, 36);
       _loaded = true;
     });
   }
@@ -99,8 +129,14 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     Clipboard.setData(ClipboardData(text: item.text));
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(AppLocalizations.of(context).adhkarCopied),
-      duration: Duration(seconds: 1),
+      duration: const Duration(seconds: 1),
     ));
+  }
+
+  Future<void> _setFont(double v) async {
+    setState(() => _font = v.clamp(16, 36));
+    final p = await SharedPreferences.getInstance();
+    await p.setDouble(_fontPrefsKey, _font);
   }
 
   Future<void> _save(int v) async {
@@ -114,7 +150,11 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
   }
 
   void _tapCurrent() {
-    if (_doneCount >= widget.items.length) return;
+    if (_finished) return;
+    if (!_viewingCurrent) {
+      setState(() => _viewIndex = _doneCount);
+      return;
+    }
     final item = widget.items[_doneCount];
     Haptics.selectionClick();
     var completed = false;
@@ -124,6 +164,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         completed = true;
         _tap = 0;
         _doneCount++;
+        // إكمال الذكر ينقل للتالي على طول.
+        _viewIndex = _doneCount.clamp(0, widget.items.length - 1);
       }
     });
     if (completed) {
@@ -136,21 +178,16 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     setState(() {
       _doneCount = 0;
       _tap = 0;
+      _viewIndex = 0;
     });
     _save(0);
   }
 
-  /// تراجع خطوة: عدّة داخل الذكر، أو رجوع للذكر السابق مكتملًا إلا عدّة.
-  void _undo() {
-    if (_tap > 0) {
-      setState(() => _tap--);
-    } else if (_doneCount > 0) {
-      setState(() {
-        _doneCount--;
-        _tap = (widget.items[_doneCount].count - 1).clamp(0, 1 << 30);
-      });
-      _save(_doneCount);
-    }
+  void _viewStep(int delta) {
+    final next = (_viewIndex + delta).clamp(0, widget.items.length - 1);
+    if (next == _viewIndex) return;
+    Haptics.selectionClick();
+    setState(() => _viewIndex = next);
   }
 
   /// يقسم نص الذكر على الفقرات (الآيات والسور المفصولة بسطر جديد).
@@ -162,212 +199,282 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
         .toList();
   }
 
+  String _sceneGreeting(AppLocalizations l10n) => switch (widget.categoryKey) {
+        'masaa' => l10n.adhkarSceneMasaa,
+        'salah' => l10n.adhkarSceneSalah,
+        'nawm' => l10n.adhkarSceneNawm,
+        'istiqaz' => l10n.adhkarSceneIstiqaz,
+        'ruqyah' => l10n.adhkarSceneRuqyah,
+        'asma' => l10n.adhkarSceneAsma,
+        'favorites' => l10n.adhkarSceneFavorites,
+        _ => l10n.adhkarSceneSabah,
+      };
+
+  String _sceneSubtitle(AppLocalizations l10n) => switch (widget.categoryKey) {
+        'masaa' => l10n.adhkarCatMasaaSubtitle,
+        'salah' => l10n.adhkarCatSalahSubtitle,
+        'nawm' => l10n.adhkarCatNawmSubtitle,
+        'istiqaz' => l10n.adhkarCatIstiqazSubtitle,
+        'ruqyah' => l10n.adhkarCatRuqyahSubtitle,
+        'asma' => l10n.adhkarCatAsmaSubtitle,
+        'favorites' => l10n.adhkarCatFavoritesSubtitle,
+        _ => l10n.adhkarCatSabahSubtitle,
+      };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final total = widget.items.length;
-    final finished = _loaded && _doneCount >= total;
+    final item = widget.items[_viewIndex];
+    final isFav = _favoriteKeys.contains(item.text.hashCode.toString());
     return Scaffold(
       backgroundColor:
-          _isDark ? const Color(0xFF211E1A) : const Color(0xFFFFF7ED),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(widget.title,
-            style: TextStyle(
-                color: _isDark ? _lavender : _purple,
-                fontWeight: FontWeight.w900)),
-        actions: [
-          IconButton(
-            tooltip: l10n.adhkarFontDecrease,
-            icon: const Icon(Icons.text_decrease_rounded),
-            onPressed: () => setState(() => _font = (_font - 2).clamp(16, 36)),
-          ),
-          IconButton(
-            tooltip: l10n.adhkarFontIncrease,
-            icon: const Icon(Icons.text_increase_rounded),
-            onPressed: () => setState(() => _font = (_font + 2).clamp(16, 36)),
-          ),
-          IconButton(
-            tooltip: l10n.adhkarNightMode,
-            icon: Icon(
-                _night ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
-            onPressed: () => setState(() => _night = !_night),
-          ),
-          IconButton(
-            tooltip: l10n.adhkarRestart,
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: _reset,
-          ),
-        ],
-      ),
-      body: !_loaded
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 130),
-              children: [
-                _progressHeader(total),
-                const SizedBox(height: 14),
-                // الذكر الحالي دايمًا في أول الشاشة، ويتبدّل بحركة لما يتقري
-                if (finished)
-                  _finishedCard()
-                else
-                  AnimatedSwitcher(
-                    duration:
-                        ThalabMotion.effective(context, ThalabMotion.entrance),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeIn,
-                    transitionBuilder: (child, anim) => FadeTransition(
-                      opacity: anim,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.18),
-                          end: Offset.zero,
-                        ).animate(anim),
-                        child: child,
-                      ),
+          _isDark ? const Color(0xFF211E1A) : const Color(0xFFFDF8EF),
+      body: SafeArea(
+        child: !_loaded
+            ? const Center(child: CircularProgressIndicator())
+            : Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: _isDark
+                                ? const Color(0xFF2A211B)
+                                : Colors.white,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: const Color(0xFFEFE0CB)
+                                    .withValues(alpha: _isDark ? 0.25 : 1)),
+                          ),
+                          child: const BackButton(color: Color(0xFF8A5A34)),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // العنوان كامل بلا قص.
+                              Text(
+                                widget.title,
+                                style: TextStyle(
+                                  fontSize: 19,
+                                  height: 1.2,
+                                  fontWeight: FontWeight.w900,
+                                  color: _isDark ? _peach : _ember,
+                                ),
+                              ),
+                              Text(
+                                '${l10n.adhkarItemOf(_viewIndex + 1, total)} • ${l10n.adhkarProgressDone(_doneCount, total)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: _ink.withValues(alpha: 0.62),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        _circleButton(
+                          tooltip:
+                              isFav ? l10n.mushafFavRemove : l10n.mushafFavAdd,
+                          onTap: () => _toggleFavorite(item),
+                          child: Icon(
+                            isFav
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            size: 20,
+                            color: isFav
+                                ? Colors.redAccent
+                                : const Color(0xFF8A5A34),
+                          ),
+                        ),
+                      ],
                     ),
-                    child: KeyedSubtree(
-                      key: ValueKey('current_$_doneCount'),
-                      child: _currentCard(
-                          _doneCount, widget.items[_doneCount], total),
+                    const SizedBox(height: 12),
+                    _sceneStrip(l10n),
+                    const SizedBox(height: 12),
+                    _progressCard(total),
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: _finished
+                          ? _finishedCard()
+                          : AnimatedSwitcher(
+                              duration: ThalabMotion.effective(
+                                  context, ThalabMotion.entrance),
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeIn,
+                              transitionBuilder: (child, anim) =>
+                                  FadeTransition(
+                                opacity: anim,
+                                child: SlideTransition(
+                                  position: Tween<Offset>(
+                                    begin: const Offset(0, 0.06),
+                                    end: Offset.zero,
+                                  ).animate(anim),
+                                  child: child,
+                                ),
+                              ),
+                              child: KeyedSubtree(
+                                key: ValueKey('dhikr_$_viewIndex'),
+                                child: _dhikrCard(_viewIndex, item, total),
+                              ),
+                            ),
                     ),
-                  ),
-                const SizedBox(height: 14),
-                for (var i = _doneCount + 1; i < total; i++)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: _upcomingCard(i, widget.items[i], total),
-                  ),
-                if (_doneCount > 0) _doneSection(),
-              ],
-            ),
-      bottomNavigationBar: (!_loaded || finished)
-          ? null
-          : SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: _counterBar(),
+                    const SizedBox(height: 12),
+                    _actionRow(total),
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 
-  /// الأذكار المقروءة: مطوية في سطر واحد، وتتفتح لو المستخدم عايز يراجعها.
-  Widget _doneSection() {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: Column(
+  /// زر دائري بمنطقة لمس ٤٨ حول دائرة ٤٢.
+  Widget _circleButton({
+    required String tooltip,
+    required VoidCallback onTap,
+    required Widget child,
+  }) {
+    return Semantics(
+      button: true,
+      label: tooltip,
+      onTap: onTap,
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: _isDark ? const Color(0xFF2A211B) : Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                      color: const Color(0xFFEFE0CB)
+                          .withValues(alpha: _isDark ? 0.25 : 1)),
+                  boxShadow: [
+                    BoxShadow(
+                        color: const Color(0xFF784614).withValues(alpha: 0.07),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4)),
+                  ],
+                ),
+                child: Center(child: child),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// شريط مشهد القسم مرسومًا داخل التطبيق، وعليه تحيته.
+  Widget _sceneStrip(AppLocalizations l10n) {
+    return Container(
+      height: 104,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+              color: const Color(0xFF785A14).withValues(alpha: 0.12),
+              blurRadius: 18,
+              offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Semantics(
-            button: true,
-            expanded: _doneOpen,
-            label: _doneOpen
-                ? l10n.adhkarHideDone(_doneCount)
-                : l10n.adhkarShowDone(_doneCount),
-            onTap: () => setState(() => _doneOpen = !_doneOpen),
-            child: ExcludeSemantics(
-              child: InkWell(
-                borderRadius: ThalabRadius.mdAll,
-                onTap: () => setState(() => _doneOpen = !_doneOpen),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: theme.cardColor,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                        color: widget.accent.withValues(alpha: 0.25)),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.check_circle_rounded,
-                          color: thalabColorOnSurface(
-                              widget.accent,
-                              Theme.of(context).brightness == Brightness.dark,
-                              3.2),
-                          size: 18),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          l10n.adhkarReadCount(_doneCount),
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w800, fontSize: 13),
-                        ),
-                      ),
-                      AnimatedRotation(
-                        turns: _doneOpen ? 0.5 : 0,
-                        duration: ThalabMotion.effective(
-                            context, ThalabMotion.navItem),
-                        child: Icon(Icons.expand_more_rounded,
-                            color: thalabColorOnSurface(
-                                widget.accent,
-                                Theme.of(context).brightness == Brightness.dark,
-                                3.2)),
-                      ),
+          AdhkarScene(categoryKey: widget.categoryKey),
+          PositionedDirectional(
+            start: 14,
+            bottom: 10,
+            end: 14,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _sceneGreeting(l10n),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    shadows: [
+                      Shadow(color: Color(0x59000000), blurRadius: 6),
                     ],
                   ),
                 ),
-              ),
-            ),
-          ),
-          AnimatedSize(
-            duration:
-                ThalabMotion.effective(context, ThalabMotion.navIndicator),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: _doneOpen
-                ? Column(
-                    children: [
-                      const SizedBox(height: 10),
-                      for (var i = 0; i < _doneCount; i++)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: _doneCard(i, widget.items[i]),
-                        ),
+                Text(
+                  _sceneSubtitle(l10n),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Colors.white,
+                    shadows: [
+                      Shadow(color: Color(0x59000000), blurRadius: 6),
                     ],
-                  )
-                : const SizedBox(width: double.infinity),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _progressHeader(int total) {
+  /// تقدم الورد مضغوط في سطر واحد وشريط.
+  Widget _progressCard(int total) {
     final l10n = AppLocalizations.of(context);
     final ratio = total == 0 ? 0.0 : (_doneCount / total).clamp(0.0, 1.0);
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(13, 9, 13, 11),
       decoration: BoxDecoration(
         color: _isDark ? const Color(0xFF2A211B) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _purple.withValues(alpha: 0.30)),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+            color:
+                const Color(0xFFF0E2CD).withValues(alpha: _isDark ? 0.22 : 1)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(
                 child: Text(
-                  l10n.adhkarProgressDone(_doneCount, total),
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w800, fontSize: 13.5),
+                  '${l10n.adhkarWirdProgress} • ${l10n.adhkarProgressDone(_doneCount, total)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 12, color: _ink.withValues(alpha: 0.66)),
                 ),
               ),
               Text(
                 '${(ratio * 100).round()}%',
-                style: TextStyle(
+                style: const TextStyle(
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w900,
-                    color: thalabColorOnSurface(widget.accent,
-                        Theme.of(context).brightness == Brightness.dark, 4.5)),
+                    color: Color(0xFFC2501A)),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 7),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: TweenAnimationBuilder<double>(
@@ -376,9 +483,9 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
               curve: Curves.easeOutCubic,
               builder: (_, v, __) => LinearProgressIndicator(
                 value: v,
-                minHeight: 7,
-                backgroundColor: widget.accent.withValues(alpha: 0.15),
-                valueColor: const AlwaysStoppedAnimation<Color>(_gold),
+                minHeight: 6,
+                backgroundColor: const Color(0xFFF1E4CF),
+                valueColor: const AlwaysStoppedAnimation<Color>(_ember2),
               ),
             ),
           ),
@@ -387,60 +494,30 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     );
   }
 
-  Widget _doneCard(int i, DhikrItem item) {
-    final l10n = AppLocalizations.of(context);
-    // بلا شفافية كلية/أبيض ثابت: كانت تهبط بالنص تحت AA داكنًا.
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: widget.accent.withValues(alpha: 0.25)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.check_circle_rounded,
-              color: thalabColorOnSurface(widget.accent,
-                  Theme.of(context).brightness == Brightness.dark, 3.2),
-              size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              l10n.adhkarItemDone(i + 1),
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-            ),
-          ),
-          Text(
-            item.reference.split(' — ').first,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11, color: thalabMuted(context)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _currentCard(int i, DhikrItem item, int total) {
+  /// بطاقة الذكر المرنة: النص يتمرّر داخلها إن طال، وسطر المصدر ثابت
+  /// تحتها وفيه الدوائر الثلاث فقط.
+  Widget _dhikrCard(int i, DhikrItem item, int total) {
     final l10n = AppLocalizations.of(context);
     final paras = _paragraphs(item.text);
     return Semantics(
       button: true,
-      label: l10n.adhkarCounterSemantic(i + 1, item.count - _tap, item.count),
+      label: l10n.adhkarCounterSemantic(
+          i + 1, item.count - (_viewingCurrent ? _tap : 0), item.count),
       onTap: _tapCurrent,
       child: GestureDetector(
         onTap: _tapCurrent,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
           decoration: BoxDecoration(
             color: _isDark ? const Color(0xFF2A211B) : Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border:
-                Border.all(color: _gold.withValues(alpha: 0.65), width: 1.4),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+                color: const Color(0xFFF0E2CD)
+                    .withValues(alpha: _isDark ? 0.22 : 1)),
             boxShadow: [
               BoxShadow(
-                  color: _purple.withValues(alpha: 0.14),
-                  blurRadius: 18,
+                  color: const Color(0xFF784614).withValues(alpha: 0.06),
+                  blurRadius: 20,
                   offset: const Offset(0, 8)),
             ],
           ),
@@ -453,105 +530,107 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                     child: Text(
                       l10n.adhkarItemOf(i + 1, total),
                       style: TextStyle(
-                          color: _ink,
+                          fontSize: 12,
                           fontWeight: FontWeight.w900,
-                          fontSize: 13),
+                          color: _ink.withValues(alpha: 0.66)),
                     ),
                   ),
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
                     decoration: BoxDecoration(
-                      color:
-                          _isDark ? _purple.withValues(alpha: 0.55) : _lavender,
-                      borderRadius: BorderRadius.circular(12),
+                      color: _isDark
+                          ? _ember.withValues(alpha: 0.55)
+                          : const Color(0xFFFDEEDD),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       l10n.adhkarRepeatCount(item.count),
                       style: TextStyle(
-                          color: _ink,
                           fontSize: 11.5,
-                          fontWeight: FontWeight.w800),
+                          fontWeight: FontWeight.w900,
+                          color: _isDark ? _peach : const Color(0xFFB84A12)),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-              for (var p = 0; p < paras.length; p++) ...[
-                if (p > 0) _ornament(),
-                _paragraphText(paras[p], _ink, bold: p == 0),
-              ],
-              const SizedBox(height: 14),
-              _referenceLine(item.reference, _ink.withValues(alpha: 0.75)),
-              _sourceLine(item, _ink.withValues(alpha: 0.75)),
-              const SizedBox(height: ThalabSpacing.md),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  IconButton(
-                    tooltip: l10n.adhkarUndo,
-                    icon: Icon(Icons.undo_rounded,
-                        size: 20, color: _ink.withValues(alpha: 0.7)),
-                    onPressed: (_tap == 0 && _doneCount == 0) ? null : _undo,
-                  ),
-                  IconButton(
-                    tooltip:
-                        _favoriteKeys.contains(item.text.hashCode.toString())
-                            ? l10n.mushafFavRemove
-                            : l10n.mushafFavAdd,
-                    icon: Icon(
-                      _favoriteKeys.contains(item.text.hashCode.toString())
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      size: 20,
-                      color:
-                          _favoriteKeys.contains(item.text.hashCode.toString())
-                              ? Colors.redAccent
-                              : _ink.withValues(alpha: 0.7),
-                    ),
-                    onPressed: () => _toggleFavorite(item),
-                  ),
-                  IconButton(
-                    tooltip: l10n.adhkarShareTooltip,
-                    icon: Icon(Icons.share_rounded,
-                        size: 19, color: _ink.withValues(alpha: 0.7)),
-                    onPressed: () => Share.share(l10n.adhkarShareText(
-                        item.text, item.reference, _shareSourceSuffix(item))),
-                  ),
-                  IconButton(
-                    tooltip: l10n.adhkarCopyTooltip,
-                    icon: Icon(Icons.copy_rounded,
-                        size: 19, color: _ink.withValues(alpha: 0.7)),
-                    onPressed: () => _copyItem(item),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(l10n.adhkarTapCardHint,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 11, color: _ink.withValues(alpha: 0.6))),
-              const SizedBox(height: 8),
-              // نقاط تقدم الأذكار: المنجز ذهبي والحالي برتقالي.
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 4,
-                runSpacing: 4,
-                children: [
-                  for (var d = 0; d < total; d++)
-                    Container(
-                      width: d == i ? 14 : 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: d < i
-                            ? _gold
-                            : d == i
-                                ? _purple2
-                                : _ink.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(99),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints:
+                          BoxConstraints(minHeight: constraints.maxHeight),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (var p = 0; p < paras.length; p++) ...[
+                                if (p > 0) _ornament(),
+                                _paragraphText(paras[p], bold: p == 0),
+                              ],
+                              if (item.reference.isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                Text(
+                                  item.reference,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: _ink.withValues(alpha: 0.66),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                ],
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.only(top: 10),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                        color: const Color(0xFFECDCC2)
+                            .withValues(alpha: _isDark ? 0.3 : 1)),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Flexible(child: _sourceBadge(item)),
+                    const SizedBox(width: 8),
+                    // الاختصارات ثلاثة فقط: تصغير، تكبير، نسخ.
+                    _shortcutCircle(
+                      tooltip: l10n.adhkarFontDecrease,
+                      onTap: () => _setFont(_font - 2),
+                      child: const Text('A−',
+                          style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF8A5A34))),
+                    ),
+                    _shortcutCircle(
+                      tooltip: l10n.adhkarFontIncrease,
+                      onTap: () => _setFont(_font + 2),
+                      child: const Text('A+',
+                          style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF8A5A34))),
+                    ),
+                    _shortcutCircle(
+                      tooltip: l10n.adhkarCopyTooltip,
+                      onTap: () => _copyItem(item),
+                      copy: true,
+                      child: const Icon(Icons.copy_rounded,
+                          size: 16, color: Color(0xFFB84A12)),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -560,42 +639,114 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     );
   }
 
-  Widget _upcomingCard(int i, DhikrItem item, int total) {
-    final l10n = AppLocalizations.of(context);
-    final paras = _paragraphs(item.text);
-    final theme = Theme.of(context);
-    final muted = thalabMuted(context);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: widget.accent.withValues(alpha: 0.18)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.adhkarItemOf(i + 1, total),
-            style: TextStyle(
-                color: muted, fontSize: 12, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 10),
-          if (paras.isNotEmpty)
-            Text(
-              paras.first,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.amiri(
-                  fontSize: _font * 0.85, height: 1.9, color: muted),
+  /// دائرة اختصار صغيرة ٣٨ بمنطقة لمس ٤٨ حولها.
+  Widget _shortcutCircle({
+    required String tooltip,
+    required VoidCallback onTap,
+    required Widget child,
+    bool copy = false,
+  }) {
+    return Semantics(
+      button: true,
+      label: tooltip,
+      onTap: onTap,
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Center(
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: copy
+                        ? const [Color(0xFFFFF7EC), Color(0xFFFDEEDD)]
+                        : const [Color(0xFFFFFDF8), Color(0xFFFDF3E2)],
+                  ),
+                  border: Border.all(
+                      color: copy
+                          ? const Color(0xFFF2CF9F)
+                          : const Color(0xFFECD9BA)),
+                  boxShadow: [
+                    BoxShadow(
+                        color: const Color(0xFF784614).withValues(alpha: 0.10),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3)),
+                  ],
+                ),
+                child: Center(child: child),
+              ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _paragraphText(String text, Color color, {bool bold = false}) {
+  /// شارة المصدر: الموثّق برقمه، وغير الموثّق يُقال صراحة بلا عزو مختلق.
+  Widget _sourceBadge(DhikrItem item) {
+    if (item.sourceStatus == DhikrSourceStatus.notApplicable) {
+      return const SizedBox.shrink();
+    }
+    final l10n = AppLocalizations.of(context);
+    final verified = item.hasVerifiedSource;
+    final value = verified ? item.source : l10n.adhkarSourceUnverified;
+    final label = '${l10n.adhkarSourceLabel}: $value';
+    return Semantics(
+      container: true,
+      label: label,
+      child: ExcludeSemantics(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: verified
+                ? const Color(0xFFF7ECD4).withValues(alpha: _isDark ? 0.25 : 1)
+                : _peach.withValues(alpha: _isDark ? 0.20 : 0.65),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                  verified
+                      ? Icons.verified_rounded
+                      : Icons.help_outline_rounded,
+                  size: 15,
+                  color: verified
+                      ? const Color(0xFF8A6420)
+                      : const Color(0xFFB84A12)),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w900,
+                    color: _isDark
+                        ? _peach
+                        : (verified
+                            ? const Color(0xFF8A6420)
+                            : const Color(0xFFB84A12)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _paragraphText(String text, {bool bold = false}) {
     final isBasmala = text.startsWith('بِسْمِ');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -607,7 +758,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
           fontSize: isBasmala ? _font * 0.9 : _font,
           height: 2.0,
           fontWeight: bold || isBasmala ? FontWeight.w700 : FontWeight.w400,
-          color: isBasmala ? _gold : color,
+          color: isBasmala ? _gold : _ink,
         ),
       ),
     );
@@ -633,96 +784,21 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     );
   }
 
-  Widget _referenceLine(String reference, Color color) {
-    return Text(
-      reference,
-      textAlign: TextAlign.end,
-      style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700),
-    );
-  }
-
-  /// سطر المصدر/التخريج: الموثّق برقمه، وغير الموثّق يُقال صراحة
-  /// «لم يُوثق مصدره بعد» بلا أي عزو مختلق. الأسماء الحسنى بلا سطر.
-  Widget _sourceLine(DhikrItem item, Color color) {
-    if (item.sourceStatus == DhikrSourceStatus.notApplicable) {
-      return const SizedBox.shrink();
-    }
-    final l10n = AppLocalizations.of(context);
-    final value =
-        item.hasVerifiedSource ? item.source : l10n.adhkarSourceUnverified;
-    final label = '${l10n.adhkarSourceLabel}: $value';
-    final verified = item.hasVerifiedSource;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Semantics(
-        container: true,
-        label: label,
-        child: ExcludeSemantics(
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: verified
-                    ? _gold.withValues(alpha: _isDark ? 0.22 : 0.16)
-                    : _lavender.withValues(alpha: _isDark ? 0.20 : 0.65),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                    color:
-                        (verified ? _gold : _purple2).withValues(alpha: 0.55)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                      verified
-                          ? Icons.verified_rounded
-                          : Icons.help_outline_rounded,
-                      size: 15,
-                      color: verified ? _gold : _purple2),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                          color: color,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _shareSourceSuffix(DhikrItem item) {
-    if (item.sourceStatus == DhikrSourceStatus.notApplicable) return '';
-    final l10n = AppLocalizations.of(context);
-    final value =
-        item.hasVerifiedSource ? item.source : l10n.adhkarSourceUnverified;
-    return '\n${l10n.adhkarSourceLabel}: $value';
-  }
-
   Widget _finishedCard() {
     final l10n = AppLocalizations.of(context);
     return FadeSlideIn(
       child: Container(
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          // تدرّج مُغمَّق حتى يبقى الأبيض ≥4.5:1 عند الطرفين
-          // (الخام E8793A يعطي 2.9:1 وطرف alpha أضعف).
           gradient: const LinearGradient(
-            colors: [Color(0xFFB83A18), Color(0xFFF18A3C)],
+            colors: [_ember, Color(0xFFF18A3C)],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(24),
         ),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -737,7 +813,8 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
             const SizedBox(height: 8),
             Text(
               l10n.adhkarFinishedTitle,
-              style: TextStyle(
+              textAlign: TextAlign.center,
+              style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w900),
@@ -754,49 +831,156 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
     );
   }
 
-  Widget _counterBar() {
+  /// زر «اضغط للتسبيح» الثابت تحت بحلقة عدّ نابضة وأسهم تنقّل جانبية.
+  Widget _actionRow(int total) {
     final l10n = AppLocalizations.of(context);
-    final item = widget.items[_doneCount];
-    final remaining = item.count - _tap;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return SizedBox(
+      height: 82,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: _counterBar(total)),
+          const SizedBox(width: 10),
+          Column(
+            children: [
+              Expanded(
+                child: _sideArrow(
+                  tooltip: l10n.adhkarPrevDhikr,
+                  icon: rtl
+                      ? Icons.chevron_right_rounded
+                      : Icons.chevron_left_rounded,
+                  enabled: _viewIndex > 0,
+                  onTap: () => _viewStep(-1),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: _sideArrow(
+                  tooltip: l10n.adhkarNextDhikr,
+                  icon: rtl
+                      ? Icons.chevron_left_rounded
+                      : Icons.chevron_right_rounded,
+                  enabled: _viewIndex < total - 1,
+                  onTap: () => _viewStep(1),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sideArrow({
+    required String tooltip,
+    required IconData icon,
+    required bool enabled,
+    required VoidCallback onTap,
+  }) {
     return Semantics(
       button: true,
-      label: l10n.adhkarCounterSemantic(_doneCount + 1, remaining, item.count),
-      onTap: _tapCurrent,
+      enabled: enabled,
+      label: tooltip,
+      onTap: enabled ? onTap : null,
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: enabled ? onTap : null,
+          child: Container(
+            width: 52,
+            decoration: BoxDecoration(
+              color: _isDark ? const Color(0xFF2A211B) : Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                  color: const Color(0xFFF0E2CD)
+                      .withValues(alpha: _isDark ? 0.22 : 1)),
+            ),
+            child: Icon(icon,
+                size: 22,
+                color: const Color(0xFF8A5A34)
+                    .withValues(alpha: enabled ? 1 : 0.35)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _counterBar(int total) {
+    final l10n = AppLocalizations.of(context);
+    final item = widget.items[_doneCount.clamp(0, total - 1)];
+    final remaining = _finished ? 0 : item.count - _tap;
+    return Semantics(
+      button: true,
+      label: _finished
+          ? l10n.adhkarFinishedTitle
+          : l10n.adhkarCounterSemantic(_doneCount + 1, remaining, item.count),
+      onTap: _finished ? null : _tapCurrent,
       child: ExcludeSemantics(
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             borderRadius: ThalabRadius.xxlAll,
-            onTap: _tapCurrent,
+            onTap: _finished ? null : _tapCurrent,
             child: Container(
-              height: 88,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              height: 82,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                    colors: [_purple, _purple2],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft),
-                borderRadius: BorderRadius.circular(24),
+                    colors: [Color(0xFFE86A17), _ember],
+                    begin: Alignment.centerRight,
+                    end: Alignment.centerLeft),
+                borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                      color: _purple.withValues(alpha: 0.35),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6)),
+                      color: _ember.withValues(alpha: 0.28),
+                      blurRadius: 22,
+                      offset: const Offset(0, 10)),
                 ],
               ),
               child: Row(
                 children: [
-                  TweenAnimationBuilder<double>(
-                    key: ValueKey('ring_$_tap'),
-                    tween: Tween(begin: 1.10, end: 1.0),
-                    duration: ThalabMotion.effective(
-                        context, const Duration(milliseconds: 260)),
-                    curve: Curves.easeOutBack,
-                    builder: (_, s, child) =>
-                        Transform.scale(scale: s, child: child),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _finished
+                              ? l10n.adhkarFinishedTitle
+                              : _viewingCurrent
+                                  ? l10n.adhkarTapToCount
+                                  : l10n.adhkarBackToCurrent,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w900),
+                        ),
+                        Text(
+                          l10n.adhkarRemainingLine(remaining, item.count),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.92),
+                              fontSize: 11.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  AnimatedBuilder(
+                    animation: _pulse,
+                    builder: (_, child) => Transform.scale(
+                      scale:
+                          1 + 0.06 * Curves.easeInOut.transform(_pulse.value),
+                      child: child,
+                    ),
                     child: SizedBox(
-                      width: 64,
-                      height: 64,
+                      width: 54,
+                      height: 54,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
@@ -811,11 +995,11 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                             curve: Curves.easeOutCubic,
                             builder: (_, v, __) => CircularProgressIndicator(
                               value: v,
-                              strokeWidth: 6,
+                              strokeWidth: 4,
                               backgroundColor:
-                                  Colors.white.withValues(alpha: 0.22),
-                              valueColor:
-                                  const AlwaysStoppedAnimation<Color>(_gold),
+                                  Colors.white.withValues(alpha: 0.45),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                  Colors.white),
                             ),
                           ),
                           Center(
@@ -829,31 +1013,6 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen> {
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.adhkarTapToCount,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900),
-                        ),
-                        Text(
-                          l10n.adhkarCounterLine(
-                              _doneCount + 1, remaining, item.count),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.85),
-                              fontSize: 11.5),
-                        ),
-                      ],
                     ),
                   ),
                 ],

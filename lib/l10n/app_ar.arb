@@ -7567,5 +7567,22 @@
   "notifCatalogSelected": "مختار",
   "notifCatalogPreviewUnavailable": "لا تسجيل لهذا المؤذن على جهازك بعد، فلا معاينة. استورد ملفه واربطه أولًا.",
   "notifCatalogChosen": "اخترت {name}. اربطه بملف مستورد ليُشغَّل صوته فعلًا.",
-  "@notifCatalogChosen": {"placeholders": {"name": {"type": "String"}}}
+  "@notifCatalogChosen": {"placeholders": {"name": {"type": "String"}}},
+  "adhkarChooseSection": "اختر قسمك",
+  "adhkarHubFooter": "ورد اليوم يكتمل بهدوء • المصادر الموثقة {verified} من {total}",
+  "@adhkarHubFooter": {"placeholders": {"verified": {"type": "int"}, "total": {"type": "int"}}},
+  "adhkarWirdProgress": "تقدم الورد",
+  "adhkarRemainingLine": "المتبقي {remaining} من {count}",
+  "@adhkarRemainingLine": {"placeholders": {"remaining": {"type": "int"}, "count": {"type": "int"}}},
+  "adhkarBackToCurrent": "العودة إلى الذكر الحالي",
+  "adhkarPrevDhikr": "الذكر السابق",
+  "adhkarNextDhikr": "الذكر التالي",
+  "adhkarSceneSabah": "صباحك عطر بذكر الله 🌿",
+  "adhkarSceneMasaa": "مساؤك سكينة بذكر الله 🌙",
+  "adhkarSceneSalah": "تقبّل الله صلاتك وذكرك",
+  "adhkarSceneNawm": "نم على ذكر الله وطمأنينته",
+  "adhkarSceneIstiqaz": "يومك يبدأ بذكر الله",
+  "adhkarSceneRuqyah": "حصّن نفسك بكلام الله",
+  "adhkarSceneAsma": "تعرّف على أسمائه الحسنى",
+  "adhkarSceneFavorites": "أذكارك المحفوظة قريبة من قلبك"
 }
