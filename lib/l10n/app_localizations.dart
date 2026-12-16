@@ -1796,7 +1796,7 @@ abstract class AppLocalizations {
   /// No description provided for @qiblaHint.
   ///
   /// In ar, this message translates to:
-  /// **'ضع الهاتف أفقياً بعيداً عن المعادن وأدِره حتى ينطبق رمز الكعبة مع المؤشر العلوي ويهتز الهاتف'**
+  /// **'امسك الهاتف مستويًا بعيدًا عن الحديد والمغناطيس.'**
   String get qiblaHint;
 
   /// No description provided for @qiblaNoCompassTitle.
@@ -19699,7 +19699,7 @@ abstract class AppLocalizations {
   /// No description provided for @qiblaSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'اتجاهك لمكة بهدوء'**
+  /// **'اتجاه الكعبة من مكانك، بهدوء'**
   String get qiblaSubtitle;
 
   /// No description provided for @qiblaChangeLocation.
@@ -19723,7 +19723,7 @@ abstract class AppLocalizations {
   /// No description provided for @qiblaDetailsSub.
   ///
   /// In ar, this message translates to:
-  /// **'الزاوية والمسافة وإعدادات الاهتزاز'**
+  /// **'الاهتزاز، الشاشة، وحدة المسافة'**
   String get qiblaDetailsSub;
 
   /// No description provided for @qiblaAngleFromTrueNorth.
@@ -19837,7 +19837,7 @@ abstract class AppLocalizations {
   /// No description provided for @qiblaCalibrateDone.
   ///
   /// In ar, this message translates to:
-  /// **'تمام، ارجع للقبلة'**
+  /// **'عملت المعايرة'**
   String get qiblaCalibrateDone;
 
   /// No description provided for @qiblaRetry.
@@ -19851,6 +19851,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'باقي {degrees}° لحد اتجاه القبلة'**
   String qiblaRemaining(int degrees);
+
+  /// No description provided for @qiblaTurnRightRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'لف يمين شوية — باقي {degrees}°'**
+  String qiblaTurnRightRemaining(int degrees);
+
+  /// No description provided for @qiblaTurnLeftRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'لف شمال شوية — باقي {degrees}°'**
+  String qiblaTurnLeftRemaining(int degrees);
+
+  /// No description provided for @qiblaLocationAccuracyGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة الموقع جيدة'**
+  String get qiblaLocationAccuracyGood;
+
+  /// No description provided for @qiblaLocationAccuracyMedium.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة الموقع متوسطة'**
+  String get qiblaLocationAccuracyMedium;
+
+  /// No description provided for @qiblaSearchCity.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن مدينة'**
+  String get qiblaSearchCity;
+
+  /// No description provided for @qiblaDontEnableLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش عايز أفعّل الموقع'**
+  String get qiblaDontEnableLocation;
+
+  /// No description provided for @qiblaCalibrateRowSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو الاتجاه بيتحرك أو مش ثابت'**
+  String get qiblaCalibrateRowSub;
+
+  /// No description provided for @qiblaAccuracyGood.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة جيدة'**
+  String get qiblaAccuracyGood;
+
+  /// No description provided for @qiblaAccuracyMedium.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة متوسطة'**
+  String get qiblaAccuracyMedium;
+
+  /// No description provided for @qiblaAccuracyLow.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة منخفضة'**
+  String get qiblaAccuracyLow;
+
+  /// No description provided for @qiblaAccuracyUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدقة غير معروفة'**
+  String get qiblaAccuracyUnknown;
+
+  /// No description provided for @qiblaCalibrateNowAccuracy.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة البوصلة دلوقتي: {level}. لو السهم لسه بيهتز، جرّب مكان تاني بعيد عن أي معدن.'**
+  String qiblaCalibrateNowAccuracy(String level);
+
+  /// No description provided for @qiblaNoCompassQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهاتف مفيهوش بوصلة؟'**
+  String get qiblaNoCompassQuestion;
+
+  /// No description provided for @qiblaDetailsSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الاتجاه وإعداداته'**
+  String get qiblaDetailsSettingsTitle;
+
+  /// No description provided for @qiblaKeepAwake.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشاشة تفضل منورة'**
+  String get qiblaKeepAwake;
+
+  /// No description provided for @qiblaKeepAwakeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أثناء شاشة القبلة بس'**
+  String get qiblaKeepAwakeSub;
+
+  /// No description provided for @qiblaLastCalibration.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر معايرة'**
+  String get qiblaLastCalibration;
+
+  /// No description provided for @qiblaNeverCalibrated.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه ما عملتش معايرة'**
+  String get qiblaNeverCalibrated;
+
+  /// No description provided for @qiblaCalibratedJustNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'منذ قليل'**
+  String get qiblaCalibratedJustNow;
+
+  /// No description provided for @qiblaCalibratedOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {date}'**
+  String qiblaCalibratedOn(String date);
+
+  /// No description provided for @qiblaCalibrateAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'معايرة'**
+  String get qiblaCalibrateAction;
+
+  /// No description provided for @qiblaKaabaMark.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكعبة'**
+  String get qiblaKaabaMark;
+
+  /// No description provided for @qiblaChangeLocationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الموقع'**
+  String get qiblaChangeLocationTitle;
+
+  /// No description provided for @qiblaLocationPrivacyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزاوية والمسافة يتحسبوا من موقعك على الجهاز نفسه، والموقع مش بيتبعت لحد.'**
+  String get qiblaLocationPrivacyBody;
 
   /// No description provided for @calendarTitle.
   ///

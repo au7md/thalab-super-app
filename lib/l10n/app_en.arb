@@ -297,7 +297,7 @@
   "qiblaDistanceKm": "{km} km",
   "qiblaLowAccuracy": "Magnetic sensor accuracy is low; move the phone in a figure-8 in the air to calibrate the compass.",
   "qiblaAccuracyLabel": "Compass accuracy ±{degrees}°",
-  "qiblaHint": "Hold the phone flat, away from metal, and turn until the Kaaba marker meets the top indicator and the phone vibrates",
+  "qiblaHint": "Hold the phone level, away from iron and magnets.",
   "qiblaNoCompassTitle": "No compass available",
   "qiblaNoCompassBody": "Your device is not sending a compass reading, so phone rotation cannot be tracked. The qibla from your location is {angle}° from north, toward {direction}. Find north with an external compass or a known landmark, then turn clockwise by that angle.",
   "qiblaCalibrateTitle": "Calibrate the compass",
@@ -5977,11 +5977,11 @@
   "tasbihSuggestedGoal": "Suggested goal",
   "tasbihMineDesc": "Tap any dhikr to start it. Your own adhkar can be deleted.",
   "tasbihStayHere": "Stay here",
-  "qiblaSubtitle": "Your direction to Makkah, calmly",
+  "qiblaSubtitle": "The Kaaba's direction from where you are, calmly",
   "qiblaChangeLocation": "Change",
   "qiblaLocationSet": "Location set",
   "qiblaDetails": "Direction details",
-  "qiblaDetailsSub": "Angle, distance and vibration settings",
+  "qiblaDetailsSub": "Vibration, screen, distance unit",
   "qiblaAngleFromTrueNorth": "from true north",
   "qiblaDistanceStraight": "approximately straight-line",
   "qiblaVibrateOnArrive": "Vibrate on arrival",
@@ -6007,7 +6007,7 @@
   "qiblaCalibrateStep1": "Hold the phone away from metal, magnets and headphones",
   "qiblaCalibrateStep2": "Move it in a figure-8, turning it in the air a few times calmly",
   "qiblaCalibrateStep3": "Return to the compass and turn until the Kaaba marker sits under the arrow",
-  "qiblaCalibrateDone": "Done, back to the qibla",
+  "qiblaCalibrateDone": "I've calibrated",
   "qiblaRetry": "Try again",
   "qiblaRemaining": "{degrees}° left to the qibla direction",
   "@qiblaRemaining": {
@@ -6017,6 +6017,58 @@
       }
     }
   },
+  "qiblaTurnRightRemaining": "Turn right a little — {degrees}° to go",
+  "@qiblaTurnRightRemaining": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "qiblaTurnLeftRemaining": "Turn left a little — {degrees}° to go",
+  "@qiblaTurnLeftRemaining": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      }
+    }
+  },
+  "qiblaLocationAccuracyGood": "Location accuracy is good",
+  "qiblaLocationAccuracyMedium": "Location accuracy is fair",
+  "qiblaSearchCity": "Search for a city",
+  "qiblaDontEnableLocation": "I don't want to enable location",
+  "qiblaCalibrateRowSub": "If the direction drifts or won't settle",
+  "qiblaAccuracyGood": "Good accuracy",
+  "qiblaAccuracyMedium": "Fair accuracy",
+  "qiblaAccuracyLow": "Low accuracy",
+  "qiblaAccuracyUnknown": "Accuracy unknown",
+  "qiblaCalibrateNowAccuracy": "Compass accuracy now: {level}. If the arrow still shakes, try another spot away from metal.",
+  "@qiblaCalibrateNowAccuracy": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaNoCompassQuestion": "No compass on this phone?",
+  "qiblaDetailsSettingsTitle": "Direction details and settings",
+  "qiblaKeepAwake": "Keep the screen on",
+  "qiblaKeepAwakeSub": "Only while the qibla screen is open",
+  "qiblaLastCalibration": "Last calibration",
+  "qiblaNeverCalibrated": "Not calibrated yet",
+  "qiblaCalibratedJustNow": "Just now",
+  "qiblaCalibratedOn": "On {date}",
+  "@qiblaCalibratedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaCalibrateAction": "Calibrate",
+  "qiblaKaabaMark": "Kaaba",
+  "qiblaChangeLocationTitle": "Change location",
+  "qiblaLocationPrivacyBody": "The angle and distance are calculated from your location on this device, and your location is not sent to anyone.",
   "calendarTitle": "Calendar",
   "calendarHijriMode": "Hijri",
   "calendarGregorianMode": "Gregorian",

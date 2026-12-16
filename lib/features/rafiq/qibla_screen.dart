@@ -38,6 +38,20 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   bool _vibrateOnArrive = true;
   bool _useMiles = false;
 
+  /// الشاشة تفضل منورة أثناء القبلة فقط (قابل للإقفال من التفاصيل).
+  bool _keepAwake = true;
+
+  /// آخر معايرة عملها المستخدم (epoch ms) ودقة GPS بالمتر إن وجدت.
+  int? _lastCalibrationMs;
+  double? _gpsAccuracyM;
+
+  /// هندسة محاكاة v2: رأس السهم البرتقالي يقف على بُعد 56 من المركز
+  /// ومركز علامة الكعبة على بُعد 88، فيبقى فراغ هادئ بينهما ولا
+  /// يغطي السهم الكعبة عند الوصول.
+  static const double _needleTipRadius = 56;
+  static const double _kaabaRadius = 88;
+  static const double _compassSize = 288;
+
   /// Smoothed compass heading; raw magnetometer readings jitter several
   /// degrees, which made the dial shake and the aligned state flicker.
   double? _smoothedHeading;
@@ -111,7 +125,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
     // للخلفية/غير نشط: أطفئ العلم حتى لا يبقى عالقًا خارج القبلة؛
     // وعند العودة للواجهة والشاشة ما زالت هي الحالية: أعد تشغيله.
     if (state == AppLifecycleState.resumed) {
-      if (ModalRoute.of(context)?.isCurrent ?? true) {
+      if (_keepAwake && (ModalRoute.of(context)?.isCurrent ?? true)) {
         ScreenAwake.apply(true);
       }
     } else if (state == AppLifecycleState.paused ||
@@ -134,19 +148,23 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
     final lat = prefs.getDouble('saved_lat');
     final lng = prefs.getDouble('saved_lng');
     final locName = prefs.getString('saved_loc_name');
-    _vibrateOnArrive = prefs.getBool('qibla_vibrate_on_arrive') ?? true;
-    _useMiles = prefs.getBool('qibla_use_miles') ?? false;
-
-    if (lat != null && lng != null && mounted) {
-      setState(() {
+    if (!mounted) return;
+    setState(() {
+      _vibrateOnArrive = prefs.getBool('qibla_vibrate_on_arrive') ?? true;
+      _useMiles = prefs.getBool('qibla_use_miles') ?? false;
+      _keepAwake = prefs.getBool('qibla_keep_awake') ?? true;
+      _lastCalibrationMs = prefs.getInt('qibla_last_calibration_ms');
+      _gpsAccuracyM = prefs.getDouble('qibla_gps_accuracy_m');
+      if (lat != null && lng != null) {
         _lat = lat;
         _lng = lng;
         _locationLabel =
             locName ?? AppLocalizations.of(context).qiblaSavedLocation;
-      });
-    } else {
-      _refreshLocation();
-    }
+      }
+    });
+    // الإعداد المحفوظ قد يقفل اليقظة؛ الافتراضي منوّرة في القبلة فقط.
+    if (!_keepAwake) ScreenAwake.apply(false);
+    if (lat == null || lng == null) _refreshLocation();
   }
 
   Future<void> _refreshLocation() async {
@@ -208,10 +226,12 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
             .qiblaCurrentLocation(coordsText),
       );
       await prefs.setString('saved_loc_mode', savedLocModeGps);
+      await prefs.setDouble('qibla_gps_accuracy_m', pos.accuracy);
 
       if (mounted) {
         setState(() {
           _permissionDenied = false;
+          _gpsAccuracyM = pos.accuracy;
           _lat = pos.latitude;
           _lng = pos.longitude;
           _locationLabel = lookupAppLocalizations(const Locale('ar'))
@@ -226,24 +246,189 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   }
 
   void _openCityPickerSheet() {
-    showModalBottomSheet(
+    final l10n = AppLocalizations.of(context);
+    var query = '';
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: _cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setSheet) {
+          final isEn = l10n.localeName.startsWith('en');
+          final cities = _quickCities
+              .where((c) =>
+                  query.isEmpty ||
+                  c.name.contains(query) ||
+                  c.nameEn.toLowerCase().contains(query.toLowerCase()))
+              .toList();
+          return ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.86,
+            ),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                18,
+                18,
+                18,
+                24 + MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    l10n.qiblaChangeLocationTitle,
+                    style: const TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w900),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.qiblaLocationPrivacyBody,
+                    style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.55,
+                        color: thalabMuted(context)),
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFB83A18),
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 48)),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _refreshLocation();
+                    },
+                    icon: _isUpdating
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Icon(Icons.my_location_rounded),
+                    label: Text(l10n.qiblaUseCurrentLocation),
+                  ),
+                  TextButton(
+                    onPressed: _openNoLocationSheet,
+                    child: Text(l10n.qiblaDontEnableLocation),
+                  ),
+                  TextField(
+                    onChanged: (v) => setSheet(() => query = v.trim()),
+                    decoration: InputDecoration(
+                      hintText: l10n.qiblaSearchCity,
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      filled: true,
+                      fillColor: _innerBg,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(l10n.qiblaQuickCities,
+                      style: const TextStyle(fontWeight: FontWeight.w900)),
+                  const SizedBox(height: 8),
+                  Flexible(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: cities.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 6),
+                      itemBuilder: (context, idx) {
+                        final c = cities[idx];
+                        final bearing =
+                            QiblaMath.qiblaBearing(c.lat, c.lng).round();
+                        return ListTile(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          tileColor: _innerBg,
+                          leading: const Icon(
+                            Icons.location_city_rounded,
+                            color: Color(0xFFB83A18),
+                          ),
+                          title: Text(
+                            isEn ? c.nameEn : c.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                          trailing: Text(
+                            '$bearing°',
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFFB83A18)),
+                          ),
+                          onTap: () async {
+                            final prefs = await SharedPreferences.getInstance();
+                            await prefs.setDouble('saved_lat', c.lat);
+                            await prefs.setDouble('saved_lng', c.lng);
+                            await prefs.setString('saved_loc_name', c.name);
+                            await prefs.setString(
+                              'saved_loc_mode',
+                              savedLocModeOffline,
+                            );
+                            await prefs.remove('qibla_gps_accuracy_m');
+                            if (mounted) {
+                              setState(() {
+                                _permissionDenied = false;
+                                _gpsAccuracyM = null;
+                                _lat = c.lat;
+                                _lng = c.lng;
+                                _locationLabel = c.name;
+                              });
+                            }
+                            if (ctx.mounted) Navigator.pop(ctx);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(l10n.qiblaPrivacyNote,
+                      style: TextStyle(
+                          fontSize: 12,
+                          height: 1.5,
+                          color: thalabMuted(context))),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// بديل «مش عايز أفعّل الموقع»: شرح الخصوصية (الحساب على الجهاز)
+  /// مع اختيار مدينة يدويًا بدل تفعيل الإذن.
+  void _openNoLocationSheet() {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              AppLocalizations.of(context).qiblaPickCityOfflineTitle,
-              style: TextStyle(fontSize: 16.5, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            FilledButton.icon(
+            Text(l10n.qiblaPermissionTitle,
+                style:
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 8),
+            Text(l10n.qiblaPermissionBody,
+                style: TextStyle(
+                    height: 1.65, color: thalabMuted(context), fontSize: 13)),
+            const SizedBox(height: 16),
+            FilledButton(
               style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFFB83A18),
                   foregroundColor: Colors.white,
@@ -252,69 +437,44 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                 Navigator.pop(ctx);
                 _refreshLocation();
               },
-              icon: const Icon(Icons.my_location_rounded),
-              label: Text(AppLocalizations.of(context).qiblaUseCurrentLocation),
+              child: Text(l10n.qiblaEnablePermission),
             ),
-            const SizedBox(height: 10),
-            Text(AppLocalizations.of(context).qiblaQuickCities,
-                style: const TextStyle(fontWeight: FontWeight.w900)),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 290,
-              child: ListView.separated(
-                itemCount: _quickCities.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 6),
-                itemBuilder: (context, idx) {
-                  final c = _quickCities[idx];
-                  final isEn =
-                      AppLocalizations.of(context).localeName.startsWith('en');
-                  return ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    tileColor: _innerBg,
-                    leading: Icon(
-                      Icons.location_city_rounded,
-                      color: const Color(0xFFB83A18),
-                    ),
-                    title: Text(
-                      isEn ? c.nameEn : c.name,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
-                    onTap: () async {
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.setDouble('saved_lat', c.lat);
-                      await prefs.setDouble('saved_lng', c.lng);
-                      await prefs.setString('saved_loc_name', c.name);
-                      await prefs.setString(
-                        'saved_loc_mode',
-                        savedLocModeOffline,
-                      );
-                      if (mounted) {
-                        setState(() {
-                          _permissionDenied = false;
-                          _lat = c.lat;
-                          _lng = c.lng;
-                          _locationLabel = c.name;
-                        });
-                      }
-                      if (ctx.mounted) Navigator.pop(ctx);
-                    },
-                  );
-                },
-              ),
+            TextButton(
+              // يرجع لقائمة المدن اللي تحتها لاختيار مدينة يدويًا.
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.qiblaPickManually),
             ),
-            const SizedBox(height: 12),
-            Text(AppLocalizations.of(context).qiblaPrivacyNote,
-                style: TextStyle(
-                    fontSize: 12, height: 1.5, color: thalabMuted(context))),
           ],
         ),
       ),
     );
+  }
+
+  String _accuracyLevel(AppLocalizations l10n, double? accuracy) {
+    if (accuracy == null) return l10n.qiblaAccuracyUnknown;
+    if (accuracy <= 15) return l10n.qiblaAccuracyGood;
+    if (accuracy <= 25) return l10n.qiblaAccuracyMedium;
+    return l10n.qiblaAccuracyLow;
+  }
+
+  String _locationAccuracyText(AppLocalizations l10n) {
+    final acc = _gpsAccuracyM;
+    if (acc == null) return l10n.qiblaLocationSet;
+    return acc <= 50
+        ? l10n.qiblaLocationAccuracyGood
+        : l10n.qiblaLocationAccuracyMedium;
+  }
+
+  String _lastCalibrationText(AppLocalizations l10n, double? accuracy) {
+    final ms = _lastCalibrationMs;
+    if (ms == null) return l10n.qiblaNeverCalibrated;
+    final when = DateTime.fromMillisecondsSinceEpoch(ms);
+    final base = DateTime.now().difference(when).inMinutes < 60
+        ? l10n.qiblaCalibratedJustNow
+        : l10n.qiblaCalibratedOn(
+            '${when.day}/${when.month}/${when.year}',
+          );
+    return '$base • ${_accuracyLevel(l10n, accuracy)}';
   }
 
   String _directionName(AppLocalizations l10n, double bearing) {
@@ -338,9 +498,112 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _openCalibrationSheet() {
+  void _openCalibrationSheet({
+    required double? accuracy,
+    required double angle,
+    required String direction,
+  }) {
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: _cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.compass_calibration_rounded,
+                    color: Color(0xFFB83A18),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    l10n.qiblaCalibrateTitle,
+                    style: const TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const Spacer(),
+                  _AccuracyBadge(text: _accuracyLevel(l10n, accuracy)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const Center(child: _FigureEight()),
+              const SizedBox(height: 8),
+              for (final (i, step) in [
+                l10n.qiblaCalibrateStep1,
+                l10n.qiblaCalibrateStep2,
+                l10n.qiblaCalibrateStep3,
+              ].indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CircleAvatar(
+                            radius: 13,
+                            backgroundColor: const Color(0xFFB83A18),
+                            child: Text('${i + 1}',
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w900))),
+                        const SizedBox(width: 10),
+                        Expanded(
+                            child: Text(step,
+                                style: const TextStyle(height: 1.55))),
+                      ]),
+                ),
+              Text(l10n.qiblaCalibrateBody,
+                  style: TextStyle(
+                      fontSize: 12.5,
+                      height: 1.6,
+                      color: thalabMuted(context))),
+              const SizedBox(height: 8),
+              Text(
+                l10n.qiblaCalibrateNowAccuracy(_accuracyLevel(l10n, accuracy)),
+                style: TextStyle(
+                    fontSize: 12.5, height: 1.6, color: thalabMuted(context)),
+              ),
+              const SizedBox(height: 14),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFB83A18),
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(0, 48)),
+                onPressed: () async {
+                  final now = DateTime.now().millisecondsSinceEpoch;
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setInt('qibla_last_calibration_ms', now);
+                  if (mounted) setState(() => _lastCalibrationMs = now);
+                  if (ctx.mounted) Navigator.pop(ctx);
+                },
+                child: Text(l10n.qiblaCalibrateDone),
+              ),
+              TextButton(
+                onPressed: () => _openNoCompassSheet(angle, direction),
+                child: Text(l10n.qiblaNoCompassQuestion),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// بديل «الهاتف مفيهوش بوصلة؟»: الزاوية مرجعًا ثابتًا من الشمال.
+  void _openNoCompassSheet(double angle, String direction) {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
@@ -354,60 +617,17 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.compass_calibration_rounded,
-                  color: const Color(0xFFB83A18),
-                ),
+                const Icon(Icons.explore_off_rounded, color: Color(0xFFB83A18)),
                 const SizedBox(width: 10),
-                Text(
-                  l10n.qiblaCalibrateTitle,
-                  style: const TextStyle(
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                Text(l10n.qiblaNoCompassTitle,
+                    style: const TextStyle(
+                        fontSize: 16.5, fontWeight: FontWeight.bold)),
               ],
             ),
-            const SizedBox(height: 14),
-            const Center(
-                child: Icon(Icons.all_inclusive_rounded,
-                    size: 54, color: Color(0xFFD59A2A))),
-            const SizedBox(height: 14),
-            for (final (i, step) in [
-              l10n.qiblaCalibrateStep1,
-              l10n.qiblaCalibrateStep2,
-              l10n.qiblaCalibrateStep3,
-            ].indexed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CircleAvatar(
-                          radius: 13,
-                          backgroundColor: const Color(0xFFB83A18),
-                          child: Text('${i + 1}',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w900))),
-                      const SizedBox(width: 10),
-                      Expanded(
-                          child:
-                              Text(step, style: const TextStyle(height: 1.55))),
-                    ]),
-              ),
-            Text(l10n.qiblaCalibrateBody,
-                style: TextStyle(
-                    fontSize: 12.5, height: 1.6, color: thalabMuted(context))),
-            const SizedBox(height: 14),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFB83A18),
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(0, 48)),
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.qiblaCalibrateDone),
+            const SizedBox(height: 12),
+            Text(
+              l10n.qiblaNoCompassBody(angle.toStringAsFixed(1), direction),
+              style: const TextStyle(height: 1.65, fontSize: 13),
             ),
           ],
         ),
@@ -415,10 +635,16 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _openDetailsSheet(double angle, double distanceKm, String direction) {
+  void _openDetailsSheet(
+    double angle,
+    double distanceKm,
+    String direction,
+    double? accuracy,
+  ) {
     final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: _cardBg,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
@@ -468,6 +694,22 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                     await prefs.setBool('qibla_vibrate_on_arrive', v);
                   },
                 ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.qiblaKeepAwake),
+                  subtitle: Text(l10n.qiblaKeepAwakeSub),
+                  value: _keepAwake,
+                  activeThumbColor: const Color(0xFFB83A18),
+                  onChanged: (v) async {
+                    setState(() => _keepAwake = v);
+                    setSheet(() {});
+                    // اليقظة للقبلة فقط: تشغيل/إطفاء فوري وأنت فيها،
+                    // وdispose والخلفية يطفئانها دائمًا.
+                    ScreenAwake.apply(v);
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool('qibla_keep_awake', v);
+                  },
+                ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.qiblaDistanceUnit),
@@ -491,12 +733,19 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.all_inclusive_rounded,
                       color: Color(0xFFB83A18)),
-                  title: Text(l10n.qiblaCalibrateTitle),
-                  trailing: const Icon(Icons.chevron_left_rounded),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _openCalibrationSheet();
-                  },
+                  title: Text(l10n.qiblaLastCalibration),
+                  subtitle: Text(_lastCalibrationText(l10n, accuracy)),
+                  trailing: TextButton(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      _openCalibrationSheet(
+                        accuracy: accuracy,
+                        angle: angle,
+                        direction: direction,
+                      );
+                    },
+                    child: Text(l10n.qiblaCalibrateAction),
+                  ),
                 ),
               ]),
         ),
@@ -516,42 +765,21 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
           ? const Color(0xFF211E1A)
           : const Color(0xFFFFF7ED),
       appBar: AppBar(
-        title: Text(l10n.qiblaTitle),
-        actions: [
-          IconButton(
-            tooltip: l10n.qiblaPickCityOffline,
-            icon: Icon(
-              Icons.edit_location_alt_rounded,
-              color: const Color(0xFFB83A18),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.qiblaTitle),
+            Text(
+              l10n.qiblaSubtitle,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: thalabMuted(context),
+              ),
             ),
-            onPressed: _openCityPickerSheet,
-          ),
-          IconButton(
-            tooltip: l10n.qiblaRefreshGps,
-            icon: _isUpdating
-                ? SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: const Color(0xFFB83A18),
-                    ),
-                  )
-                : Icon(
-                    Icons.my_location_rounded,
-                    color: const Color(0xFFB83A18),
-                  ),
-            onPressed: _refreshLocation,
-          ),
-          IconButton(
-            tooltip: l10n.qiblaCalibrateTitle,
-            icon: Icon(
-              Icons.compass_calibration_rounded,
-              color: const Color(0xFFB83A18),
-            ),
-            onPressed: _openCalibrationSheet,
-          ),
-        ],
+          ],
+        ),
       ),
       body: StreamBuilder<CompassEvent>(
         stream: FlutterCompass.events,
@@ -610,14 +838,15 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                         child: Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(12),
+                              width: 38,
+                              height: 38,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFB83A18)
-                                    .withValues(alpha: 0.12),
-                                shape: BoxShape.circle,
+                                color: const Color(0xFF2E7D4F)
+                                    .withValues(alpha: _isDark ? 0.22 : 0.12),
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              child: const Icon(Icons.explore_rounded,
-                                  color: Color(0xFFB83A18), size: 26),
+                              child: const Icon(Icons.my_location_rounded,
+                                  color: Color(0xFF2E7D4F), size: 20),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -644,7 +873,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                       const SizedBox(width: 4),
                                       Flexible(
                                         child: Text(
-                                          '${l10n.qiblaLocationSet} • ${l10n.qiblaChangeLocation}',
+                                          '${_locationAccuracyText(l10n)} • ${l10n.qiblaChangeLocation}',
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
@@ -658,24 +887,18 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                 ],
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFB83A18),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Text(
-                                '${qiblaDirection.toStringAsFixed(0)}°',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 14,
+                            if (_isUpdating)
+                              const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Color(0xFFB83A18),
                                 ),
-                              ),
-                            ),
+                              )
+                            else
+                              Icon(Icons.keyboard_arrow_down_rounded,
+                                  color: thalabMuted(context)),
                           ],
                         ),
                       ),
@@ -769,15 +992,11 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                   : isAligned
                                       ? l10n.qiblaAligned
                                       : normalizedDiff > 0
-                                          ? l10n.qiblaTurnRight(
-                                              normalizedDiff
-                                                  .abs()
-                                                  .toStringAsFixed(0),
+                                          ? l10n.qiblaTurnRightRemaining(
+                                              normalizedDiff.abs().round(),
                                             )
-                                          : l10n.qiblaTurnLeft(
-                                              normalizedDiff
-                                                  .abs()
-                                                  .toStringAsFixed(0),
+                                          : l10n.qiblaTurnLeftRemaining(
+                                              normalizedDiff.abs().round(),
                                             ),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
@@ -799,128 +1018,172 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                       directionName,
                     ),
                     child: ExcludeSemantics(
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Positioned(
-                            top: 0,
-                            child: Container(
-                              width: 4,
-                              height: 18,
-                              decoration: BoxDecoration(
-                                color: isAligned
-                                    ? const Color(0xFF78836A)
-                                    : _textColor,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                          ),
-                          Container(
-                            margin: const EdgeInsets.only(top: 10),
-                            width: 285,
-                            height: 285,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: _cardBg,
-                              border: Border.all(
-                                color: isAligned
-                                    ? const Color(0xFF78836A)
-                                    : const Color(0xFFB83A18),
-                                width: isAligned ? 6 : 4.5,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: (isAligned
-                                          ? const Color(0xFF78836A)
-                                          : const Color(0xFFB83A18))
-                                      .withValues(alpha: 0.16),
-                                  blurRadius: 24,
-                                  offset: const Offset(0, 8),
+                      child: SizedBox(
+                        width: _compassSize + 12,
+                        height: _compassSize + 26,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // سهم اتجاه الهاتف فوق، صغير وهادئ.
+                            Positioned(
+                              top: 0,
+                              child: Container(
+                                width: 4,
+                                height: 12,
+                                decoration: BoxDecoration(
+                                  color: isAligned
+                                      ? const Color(0xFF2E7D4F)
+                                      : _textColor,
+                                  borderRadius: BorderRadius.circular(4),
                                 ),
-                              ],
-                            ),
-                            child: CustomPaint(
-                              painter: _CompassDialPainter(
-                                labels: {
-                                  0: l10n.qiblaDialN,
-                                  90: l10n.qiblaDialE,
-                                  180: l10n.qiblaDialS,
-                                  270: l10n.qiblaDialW,
-                                },
-                                headingDeg: hasCompass ? heading : 0.0,
-                                activeColor: isAligned
-                                    ? const Color(0xFF78836A)
-                                    : const Color(0xFFB83A18),
-                                textColor: _textColor,
                               ),
                             ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 10),
-                            child: Transform.rotate(
-                              angle: angleDiff,
+                            // حلقة وصول خضراء هادئة حول البوصلة.
+                            AnimatedContainer(
+                              duration: ThalabMotion.effective(
+                                context,
+                                const Duration(milliseconds: 400),
+                              ),
+                              width: _compassSize + 10,
+                              height: _compassSize + 10,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isAligned
+                                      ? const Color(0xFFBFE6CD)
+                                      : Colors.transparent,
+                                  width: 5,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              width: _compassSize,
+                              height: _compassSize,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: RadialGradient(
+                                  center: const Alignment(0, -0.16),
+                                  colors: _isDark
+                                      ? [_cardBg, _innerBg]
+                                      : const [
+                                          Color(0xFFFFFEF9),
+                                          Color(0xFFFFF6E3),
+                                          Color(0xFFF7E8CF),
+                                        ],
+                                  stops: _isDark ? null : const [0, 0.7, 1],
+                                ),
+                                border: Border.all(
+                                  color: _isDark
+                                      ? ThalabTheme.darkBorder
+                                      : const Color(0xFFECD9B8),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: (isAligned
+                                            ? const Color(0xFF2E7D4F)
+                                            : const Color(0xFF784B14))
+                                        .withValues(alpha: 0.16),
+                                    blurRadius: 24,
+                                    offset: const Offset(0, 8),
+                                  ),
+                                ],
+                              ),
+                              child: CustomPaint(
+                                painter: _CompassDialPainter(
+                                  labels: {
+                                    0: l10n.qiblaDialN,
+                                    90: l10n.qiblaDialE,
+                                    180: l10n.qiblaDialS,
+                                    270: l10n.qiblaDialW,
+                                  },
+                                  headingDeg: hasCompass ? heading : 0.0,
+                                  textColor: _textColor,
+                                ),
+                              ),
+                            ),
+                            // علامة الكعبة عند زاوية القبلة: مركزها على
+                            // بُعد 88 من المركز، والسهم يقف قبلها.
+                            Positioned(
+                              left: (_compassSize + 12) / 2 +
+                                  _kaabaRadius * math.sin(angleDiff) -
+                                  22,
+                              top: (_compassSize + 26) / 2 -
+                                  _kaabaRadius * math.cos(angleDiff) -
+                                  17,
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.all(11),
+                                    width: 34,
+                                    height: 34,
                                     decoration: BoxDecoration(
-                                      color: isAligned
-                                          ? const Color(0xFF78836A)
-                                          : const Color(0xFF1E1E1E),
-                                      shape: BoxShape.circle,
+                                      color: const Color(0xFF2B2118),
+                                      borderRadius: BorderRadius.circular(7),
                                       border: Border.all(
-                                        color: const Color(0xFFD59A2A),
-                                        width: 2,
+                                          color: const Color(0xFF171310)),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black
+                                              .withValues(alpha: 0.28),
+                                          blurRadius: 14,
+                                          offset: const Offset(0, 6),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Align(
+                                      alignment: const Alignment(0, 0.35),
+                                      child: Container(
+                                        height: 4,
+                                        color: const Color(0xFFC9A24B),
                                       ),
                                     ),
-                                    child: const Icon(
-                                      Icons.mosque_rounded,
-                                      color: Color(0xFFD59A2A),
-                                      size: 28,
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    l10n.qiblaKaabaMark,
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF8A5A1D),
                                     ),
                                   ),
-                                  Container(
-                                    width: 6,
-                                    height: 86,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        begin: Alignment.topCenter,
-                                        end: Alignment.bottomCenter,
-                                        colors: [
-                                          isAligned
-                                              ? const Color(0xFF78836A)
-                                              : const Color(0xFFB83A18),
-                                          (isAligned
-                                                  ? const Color(0xFF78836A)
-                                                  : const Color(0xFFB83A18))
-                                              .withValues(alpha: 0.25),
-                                        ],
-                                      ),
-                                      borderRadius: BorderRadius.circular(4),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 82),
                                 ],
                               ),
                             ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 10),
-                            child: Container(
-                              width: 20,
-                              height: 20,
-                              decoration: BoxDecoration(
-                                color: _textColor,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white,
-                                  width: 3,
-                                ),
+                            // سهم القبلة البرتقالي الأصغر: رأسه على بُعد
+                            // 56 من المركز فلا يغطي الكعبة أبدًا.
+                            CustomPaint(
+                              size: const Size(_compassSize, _compassSize),
+                              painter: _QiblaNeedlePainter(
+                                angleRad: angleDiff,
+                                tipRadius: _needleTipRadius,
+                                color: isAligned
+                                    ? const Color(0xFF2E7D4F)
+                                    : const Color(0xFFE86A17),
                               ),
                             ),
-                          ),
-                        ],
+                            Container(
+                              width: 18,
+                              height: 18,
+                              decoration: BoxDecoration(
+                                color:
+                                    _isDark ? _cardBg : const Color(0xFFFFFDF7),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFFE86A17),
+                                  width: 3,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.18),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -931,7 +1194,9 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                         child: _QiblaInfoTile(
                           icon: Icons.explore_rounded,
                           label: l10n.qiblaAngleLabel,
-                          value: '${qiblaDirection.toStringAsFixed(1)}°',
+                          value: '${qiblaDirection.toStringAsFixed(0)}°',
+                          subtitle:
+                              '${l10n.qiblaAngleFromTrueNorth} • $directionName',
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -944,6 +1209,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                   (distanceKm * 0.621371).round())
                               : l10n.qiblaDistanceKm(
                                   distanceKm.toStringAsFixed(0)),
+                          subtitle: l10n.qiblaDistanceStraight,
                         ),
                       ),
                     ],
@@ -1038,18 +1304,23 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 16),
                   _QiblaActionRow(
-                    icon: Icons.info_outline_rounded,
-                    title: l10n.qiblaDetails,
-                    subtitle: l10n.qiblaDetailsSub,
-                    onTap: () => _openDetailsSheet(
-                        qiblaDirection, distanceKm, directionName),
+                    icon: Icons.all_inclusive_rounded,
+                    title: l10n.qiblaCalibrateTitle,
+                    subtitle: l10n.qiblaCalibrateRowSub,
+                    badge: _accuracyLevel(l10n, accuracy),
+                    onTap: () => _openCalibrationSheet(
+                      accuracy: accuracy,
+                      angle: qiblaDirection,
+                      direction: directionName,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   _QiblaActionRow(
-                    icon: Icons.all_inclusive_rounded,
-                    title: l10n.qiblaCalibrateTitle,
-                    subtitle: l10n.qiblaLowAccuracy,
-                    onTap: _openCalibrationSheet,
+                    icon: Icons.settings_rounded,
+                    title: l10n.qiblaDetailsSettingsTitle,
+                    subtitle: l10n.qiblaDetailsSub,
+                    onTap: () => _openDetailsSheet(
+                        qiblaDirection, distanceKm, directionName, accuracy),
                   ),
                 ],
               ),
@@ -1065,11 +1336,13 @@ class _QiblaActionRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+  final String? badge;
   final VoidCallback onTap;
   const _QiblaActionRow(
       {required this.icon,
       required this.title,
       required this.subtitle,
+      this.badge,
       required this.onTap});
   @override
   Widget build(BuildContext context) {
@@ -1086,7 +1359,16 @@ class _QiblaActionRow extends StatelessWidget {
         leading: Icon(icon, color: const Color(0xFFB83A18)),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
         subtitle: Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-        trailing: const Icon(Icons.chevron_left_rounded),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (badge != null) ...[
+              _AccuracyBadge(text: badge!),
+              const SizedBox(width: 4),
+            ],
+            const Icon(Icons.chevron_left_rounded),
+          ],
+        ),
         onTap: onTap,
       ),
     );
@@ -1097,11 +1379,13 @@ class _QiblaInfoTile extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
+  final String? subtitle;
 
   const _QiblaInfoTile({
     required this.icon,
     required this.label,
     required this.value,
+    this.subtitle,
   });
 
   @override
@@ -1143,6 +1427,16 @@ class _QiblaInfoTile extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: thalabMuted(context),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -1156,13 +1450,11 @@ class _QiblaInfoTile extends StatelessWidget {
 class _CompassDialPainter extends CustomPainter {
   final Map<int, String> labels;
   final double headingDeg;
-  final Color activeColor;
   final Color textColor;
 
   _CompassDialPainter({
     required this.labels,
     required this.headingDeg,
-    required this.activeColor,
     required this.textColor,
   });
 
@@ -1177,18 +1469,18 @@ class _CompassDialPainter extends CustomPainter {
 
     final tickPaint = Paint()..strokeCap = StrokeCap.round;
 
-    for (int deg = 0; deg < 360; deg += 15) {
+    for (int deg = 0; deg < 360; deg += 5) {
       final isMajor = deg % 90 == 0;
-      final isMid = deg % 45 == 0;
+      final isMid = deg % 30 == 0;
       tickPaint.color = deg == 0
-          ? Colors.redAccent
-          : isMajor
-              ? activeColor
-              : ThalabTheme.mutedSlate.withValues(alpha: 0.35);
-      tickPaint.strokeWidth = isMajor ? 2.6 : 1.3;
+          ? const Color(0xFFC0392B)
+          : isMid
+              ? const Color(0xFFB99C66)
+              : const Color(0xFFD9C49C);
+      tickPaint.strokeWidth = isMid ? 3 : 2;
 
-      final outerR = radius - 10;
-      final innerR = outerR - (isMajor ? 12 : (isMid ? 8 : 5));
+      final outerR = radius - 12;
+      final innerR = outerR - (isMajor ? 14 : (isMid ? 14 : 9));
       final rad = (deg - 90) * math.pi / 180;
 
       canvas.drawLine(
@@ -1200,14 +1492,16 @@ class _CompassDialPainter extends CustomPainter {
 
     labels.forEach((deg, text) {
       final rad = (deg - 90) * math.pi / 180;
-      final rText = radius - 34;
+      final rText = radius - 38;
       final tp = TextPainter(
         text: TextSpan(
           text: text,
           style: TextStyle(
-            color: deg == 0 ? Colors.redAccent : textColor,
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
+            color: deg == 0
+                ? const Color(0xFFC0392B)
+                : textColor.withValues(alpha: 0.72),
+            fontWeight: FontWeight.w800,
+            fontSize: 15,
           ),
         ),
         textDirection: TextDirection.rtl,
@@ -1227,6 +1521,162 @@ class _CompassDialPainter extends CustomPainter {
   bool shouldRepaint(covariant _CompassDialPainter oldDelegate) =>
       oldDelegate.labels != labels ||
       oldDelegate.headingDeg != headingDeg ||
-      oldDelegate.activeColor != activeColor ||
       oldDelegate.textColor != textColor;
+}
+
+/// شارة دقة هادئة (جيدة/متوسطة/منخفضة) لصف المعايرة وورقتها.
+class _AccuracyBadge extends StatelessWidget {
+  final String text;
+  const _AccuracyBadge({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFD59A2A).withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          color: Color(0xFF8A5A1D),
+        ),
+      ),
+    );
+  }
+}
+
+/// سهم القبلة الأصغر (v2): رأس مثلث يقف على بُعد [tipRadius] من
+/// المركز وساق قصيرة للمركز، فلا يغطي علامة الكعبة عند الوصول.
+class _QiblaNeedlePainter extends CustomPainter {
+  final double angleRad;
+  final double tipRadius;
+  final Color color;
+
+  _QiblaNeedlePainter({
+    required this.angleRad,
+    required this.tipRadius,
+    required this.color,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(angleRad);
+    // الساق: من المركز حتى قاعدة الرأس.
+    final shaft = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.bottomCenter,
+        end: Alignment.topCenter,
+        colors: [color.withValues(alpha: 0.45), color],
+      ).createShader(Rect.fromLTWH(-2, -tipRadius, 4, tipRadius))
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset.zero, Offset(0, -(tipRadius - 20)), shaft);
+    // الرأس: مثلث قمته عند tipRadius بالضبط.
+    final head = Path()
+      ..moveTo(0, -tipRadius)
+      ..lineTo(7, -(tipRadius - 22))
+      ..lineTo(-7, -(tipRadius - 22))
+      ..close();
+    canvas.drawPath(head, Paint()..color = color);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _QiblaNeedlePainter oldDelegate) =>
+      oldDelegate.angleRad != angleRad ||
+      oldDelegate.tipRadius != tipRadius ||
+      oldDelegate.color != color;
+}
+
+/// حركة ٨ متحركة لورقة المعايرة؛ ثابتة عند تقليل الحركة.
+class _FigureEight extends StatefulWidget {
+  const _FigureEight();
+
+  @override
+  State<_FigureEight> createState() => _FigureEightState();
+}
+
+class _FigureEightState extends State<_FigureEight>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ThalabMotion.reduced(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) => CustomPaint(
+        size: const Size(120, 64),
+        painter: _FigureEightPainter(progress: _controller.value),
+      ),
+    );
+  }
+}
+
+class _FigureEightPainter extends CustomPainter {
+  final double progress;
+  _FigureEightPainter({required this.progress});
+
+  Offset _point(Size size, double t) {
+    final a = t * 2 * math.pi;
+    return Offset(
+      size.width / 2 + math.sin(a) * size.width * 0.42,
+      size.height / 2 + math.sin(a) * math.cos(a) * size.height * 0.72,
+    );
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path();
+    for (var i = 0; i <= 72; i++) {
+      final pt = _point(size, i / 72);
+      if (i == 0) {
+        path.moveTo(pt.dx, pt.dy);
+      } else {
+        path.lineTo(pt.dx, pt.dy);
+      }
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFFD59A2A).withValues(alpha: 0.55),
+    );
+    canvas.drawCircle(
+      _point(size, progress),
+      6,
+      Paint()..color = const Color(0xFFE86A17),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _FigureEightPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }

@@ -938,8 +938,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get qiblaHint =>
-      'ضع الهاتف أفقياً بعيداً عن المعادن وأدِره حتى ينطبق رمز الكعبة مع المؤشر العلوي ويهتز الهاتف';
+  String get qiblaHint => 'امسك الهاتف مستويًا بعيدًا عن الحديد والمغناطيس.';
 
   @override
   String get qiblaNoCompassTitle => 'لا توجد بوصلة متاحة';
@@ -11370,13 +11369,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbihMeaning7 => 'الاستعانة بالله وحده';
 
   @override
-  String tasbihOfTarget(int target) => 'من $target';
+  String tasbihOfTarget(int target) {
+    return 'من $target';
+  }
 
   @override
   String get tasbihRoundFirst => 'الجولة الأولى';
 
   @override
-  String tasbihRoundLabel(int round) => 'الجولة $round';
+  String tasbihRoundLabel(int round) {
+    return 'الجولة $round';
+  }
 
   @override
   String get tasbihResetSub => 'من الصفر';
@@ -11385,19 +11388,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbihGoalName => 'الهدف';
 
   @override
-  String tasbihTimesCount(int count) => '$count مرة';
+  String tasbihTimesCount(int count) {
+    return '$count مرة';
+  }
 
   @override
   String get tasbihAddSub => 'أضف ذكرك';
 
   @override
-  String tasbihPhrasesCount(int count) => '$count أذكار';
+  String tasbihPhrasesCount(int count) {
+    return '$count أذكار';
+  }
 
   @override
-  String tasbihFeelNote(String mode) => 'وضع العدّ: $mode — اضغط الزر فوق للتبديل';
+  String tasbihFeelNote(String mode) {
+    return 'وضع العدّ: $mode — اضغط الزر فوق للتبديل';
+  }
 
   @override
-  String tasbihShortcutSemantics(String label, String sub) => '$label، $sub';
+  String tasbihShortcutSemantics(String label, String sub) {
+    return '$label، $sub';
+  }
 
   @override
   String get tasbihGoalSheetDesc => 'اختر عدد كل جولة، وتتكرر الجولات بهدوء.';
@@ -11421,7 +11432,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tasbihStayHere => 'البقاء هنا';
 
   @override
-  String get qiblaSubtitle => 'اتجاهك لمكة بهدوء';
+  String get qiblaSubtitle => 'اتجاه الكعبة من مكانك، بهدوء';
 
   @override
   String get qiblaChangeLocation => 'تغيير';
@@ -11433,7 +11444,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qiblaDetails => 'تفاصيل الاتجاه';
 
   @override
-  String get qiblaDetailsSub => 'الزاوية والمسافة وإعدادات الاهتزاز';
+  String get qiblaDetailsSub => 'الاهتزاز، الشاشة، وحدة المسافة';
 
   @override
   String get qiblaAngleFromTrueNorth => 'من الشمال الحقيقي';
@@ -11497,7 +11508,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'ارجع للبوصلة ولف لحد علامة الكعبة ما تقف تحت السهم';
 
   @override
-  String get qiblaCalibrateDone => 'تمام، ارجع للقبلة';
+  String get qiblaCalibrateDone => 'عملت المعايرة';
 
   @override
   String get qiblaRetry => 'جرّب تاني';
@@ -11506,6 +11517,87 @@ class AppLocalizationsAr extends AppLocalizations {
   String qiblaRemaining(int degrees) {
     return 'باقي $degrees° لحد اتجاه القبلة';
   }
+
+  @override
+  String qiblaTurnRightRemaining(int degrees) {
+    return 'لف يمين شوية — باقي $degrees°';
+  }
+
+  @override
+  String qiblaTurnLeftRemaining(int degrees) {
+    return 'لف شمال شوية — باقي $degrees°';
+  }
+
+  @override
+  String get qiblaLocationAccuracyGood => 'دقة الموقع جيدة';
+
+  @override
+  String get qiblaLocationAccuracyMedium => 'دقة الموقع متوسطة';
+
+  @override
+  String get qiblaSearchCity => 'ابحث عن مدينة';
+
+  @override
+  String get qiblaDontEnableLocation => 'مش عايز أفعّل الموقع';
+
+  @override
+  String get qiblaCalibrateRowSub => 'لو الاتجاه بيتحرك أو مش ثابت';
+
+  @override
+  String get qiblaAccuracyGood => 'دقة جيدة';
+
+  @override
+  String get qiblaAccuracyMedium => 'دقة متوسطة';
+
+  @override
+  String get qiblaAccuracyLow => 'دقة منخفضة';
+
+  @override
+  String get qiblaAccuracyUnknown => 'الدقة غير معروفة';
+
+  @override
+  String qiblaCalibrateNowAccuracy(String level) {
+    return 'دقة البوصلة دلوقتي: $level. لو السهم لسه بيهتز، جرّب مكان تاني بعيد عن أي معدن.';
+  }
+
+  @override
+  String get qiblaNoCompassQuestion => 'الهاتف مفيهوش بوصلة؟';
+
+  @override
+  String get qiblaDetailsSettingsTitle => 'تفاصيل الاتجاه وإعداداته';
+
+  @override
+  String get qiblaKeepAwake => 'الشاشة تفضل منورة';
+
+  @override
+  String get qiblaKeepAwakeSub => 'أثناء شاشة القبلة بس';
+
+  @override
+  String get qiblaLastCalibration => 'آخر معايرة';
+
+  @override
+  String get qiblaNeverCalibrated => 'لسه ما عملتش معايرة';
+
+  @override
+  String get qiblaCalibratedJustNow => 'منذ قليل';
+
+  @override
+  String qiblaCalibratedOn(String date) {
+    return 'يوم $date';
+  }
+
+  @override
+  String get qiblaCalibrateAction => 'معايرة';
+
+  @override
+  String get qiblaKaabaMark => 'الكعبة';
+
+  @override
+  String get qiblaChangeLocationTitle => 'تغيير الموقع';
+
+  @override
+  String get qiblaLocationPrivacyBody =>
+      'الزاوية والمسافة يتحسبوا من موقعك على الجهاز نفسه، والموقع مش بيتبعت لحد.';
 
   @override
   String get calendarTitle => 'التقويم';
