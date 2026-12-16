@@ -11308,6 +11308,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafiqHomeStateNow => 'Your state now';
 
   @override
+  String get rafiqHomeGreetingSub =>
+      'May your morning be fragrant with remembrance 🌿';
+
+  @override
+  String get rafiqHomeArkanak => 'Your corners';
+
+  @override
+  String get rafiqHomeArkanakSub => 'Each corner in its calm character';
+
+  @override
+  String get rafiqHomeContinueShort => 'Continue';
+
+  @override
+  String get rafiqHomeOpenShort => 'Open';
+
+  @override
+  String rafiqHomePageLabel(String page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get rafiqHomeYourDay => 'Your day';
+
+  @override
+  String get rafiqHomeTimelyMiddayShort => 'Midday adhkar';
+
+  @override
+  String rafiqHomeMushafSurahSub(String surah) {
+    return '$surah • Continue your wird';
+  }
+
+  @override
+  String rafiqHomeRamadanRemaining(int days) {
+    return '$days days left';
+  }
+
+  @override
   String get rafiqHomeNowTime => 'Its time is now';
 
   @override

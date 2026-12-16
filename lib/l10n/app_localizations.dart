@@ -19186,6 +19186,66 @@ abstract class AppLocalizations {
   /// **'حالتك الآن'**
   String get rafiqHomeStateNow;
 
+  /// No description provided for @rafiqHomeGreetingSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباحك عطر بذكر الله 🌿'**
+  String get rafiqHomeGreetingSub;
+
+  /// No description provided for @rafiqHomeArkanak.
+  ///
+  /// In ar, this message translates to:
+  /// **'أركانك'**
+  String get rafiqHomeArkanak;
+
+  /// No description provided for @rafiqHomeArkanakSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ركن بطابعه الهادئ'**
+  String get rafiqHomeArkanakSub;
+
+  /// No description provided for @rafiqHomeContinueShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل'**
+  String get rafiqHomeContinueShort;
+
+  /// No description provided for @rafiqHomeOpenShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح'**
+  String get rafiqHomeOpenShort;
+
+  /// No description provided for @rafiqHomePageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {page}'**
+  String rafiqHomePageLabel(String page);
+
+  /// No description provided for @rafiqHomeYourDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يومك'**
+  String get rafiqHomeYourDay;
+
+  /// No description provided for @rafiqHomeTimelyMiddayShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الظهيرة'**
+  String get rafiqHomeTimelyMiddayShort;
+
+  /// No description provided for @rafiqHomeMushafSurahSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'{surah} • أكمل وردك'**
+  String rafiqHomeMushafSurahSub(String surah);
+
+  /// No description provided for @rafiqHomeRamadanRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {days} يومًا'**
+  String rafiqHomeRamadanRemaining(int days);
+
   /// No description provided for @rafiqHomeNowTime.
   ///
   /// In ar, this message translates to:
