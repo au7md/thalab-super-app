@@ -257,10 +257,44 @@ void main() {
       // فالتمرير راجع لأعلى (delta سالبة) حتى بطاقة الظهر نفسها.
       await tester.scrollUntilVisible(find.text('الظهر'), -300);
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('أذان مسجدنا'), findsWidgets);
+      expect(find.textContaining('أذان مسجدنا'), findsWidgets);
 
       semantics.dispose();
       UserAdhanSounds.resetCacheForTest();
+      await unmount(tester);
+    });
+
+    testWidgets('بطاقات الصلوات مضغوطة بسطر ملخص واحد بلا تجاوز',
+        (tester) async {
+      // عرض هاتف ضيق كما في فيديو أحمد: البطاقة صف واحد صغير،
+      // لا عمود نص ضيق ولا شرائح مكررة تضخّمها.
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        theme: ThalabTheme.lightTheme,
+        locale: const Locale('ar', 'EG'),
+        supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: const NotificationsHubScreen(),
+      ));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      await tester.scrollUntilVisible(find.text('الظهر'), 200);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull);
+      // اسم الصلاة وسطر ملخصه في بطاقة لا تتجاوز 84 بكسل ارتفاعًا.
+      final card = find.ancestor(
+        of: find.text('الظهر'),
+        matching: find.byType(Container),
+      );
+      expect(tester.getSize(card.first).height, lessThanOrEqualTo(84));
       await unmount(tester);
     });
 
