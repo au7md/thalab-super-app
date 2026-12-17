@@ -7,6 +7,18 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
     if (_isSelectionMode) {
       final allSel =
           list.isNotEmpty && list.every((a) => _selected.containsKey(a.id));
+      // الشريط الأساسي: إغلاق/عنوان/تحديد الكل/مشاركة/حذف فقط؛
+      // بقية إجراءات التحديد في قائمة فائض بعناوينها حتى لا
+      // يفيض الشريط على الشاشات الضيقة.
+      Widget overflowItem(IconData icon, String label, {Color? iconColor}) =>
+          Row(children: [
+            Icon(icon,
+                size: 20,
+                color: iconColor ??
+                    GallerySunny.readable(context, GallerySunny.orange)),
+            const SizedBox(width: 10),
+            Text(label),
+          ]);
       return AppBar(
         backgroundColor: Colors.transparent,
         leading: IconButton(
@@ -23,77 +35,10 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                 color: GallerySunny.readable(context, GallerySunny.orange)),
             onPressed: () => _selectAll(list),
           ),
-          if (_onlyImagesSelected &&
-              _selected.length >= 2 &&
-              _selected.length <= 9)
-            IconButton(
-              tooltip: AppLocalizations.of(context).collageAction,
-              icon: Icon(Icons.dashboard_rounded,
-                  color: GallerySunny.readable(context, GallerySunny.orange)),
-              onPressed: () async {
-                final assets = _selected.values.toList();
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => GalleryCollageScreen(assets: assets),
-                  ),
-                );
-                if (mounted) _clearSelection();
-              },
-            ),
-          if (_onlyImagesSelected && _selected.length >= 2)
-            IconButton(
-              tooltip: l10n.galleryCompareAction,
-              icon: Icon(Icons.compare_rounded,
-                  color: GallerySunny.readable(context, GallerySunny.orange)),
-              onPressed: _openCompareCull,
-            ),
-          if (_onlyImagesSelected)
-            IconButton(
-              tooltip: l10n.galleryConvertToPdf,
-              icon: _isExportingPdf
-                  ? SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: GallerySunny.orange))
-                  : Icon(Icons.picture_as_pdf_rounded,
-                      color: GallerySunny.readable(context, GallerySunny.orange)),
-              onPressed: _isExportingPdf ? null : _exportSelectedImagesToPdf,
-            ),
-          IconButton(
-            tooltip: _allSelectedAreFav
-                  ? l10n.galleryViewerFavoriteRemove
-                  : l10n.galleryViewerFavoriteAdd,
-            icon: Icon(
-                _allSelectedAreFav
-                    ? Icons.favorite_border_rounded
-                    : Icons.favorite_rounded,
-                color: thalabDangerOnSurface(isDark: _isDark)),
-            onPressed: _toggleFavoriteSelected,
-          ),
-          if (_inPrivateCategory)
-            IconButton(
-              tooltip: l10n.privateAlbumUnhideAction,
-              icon: Icon(Icons.visibility_rounded,
-                  color: GallerySunny.readable(context, GallerySunny.orange)),
-              onPressed: _unhideSelected,
-            )
-          else
-            IconButton(
-              tooltip: l10n.privateAlbumHideAction,
-              icon: Icon(Icons.visibility_off_rounded,
-                  color: GallerySunny.readable(context, GallerySunny.orange)),
-              onPressed: _hideSelected,
-            ),
-          IconButton(
-            tooltip: AppLocalizations.of(context).galleryTagsAction,
-            icon: Icon(Icons.sell_rounded, color: GallerySunny.readable(context, GallerySunny.orange)),
-            onPressed: _showTagsSheet,
-          ),
           IconButton(
             tooltip: l10n.galleryShareSelected,
-            icon: Icon(Icons.share_rounded, color: GallerySunny.readable(context, GallerySunny.orange)),
+            icon: Icon(Icons.share_rounded,
+                color: GallerySunny.readable(context, GallerySunny.orange)),
             onPressed: _shareSelected,
           ),
           IconButton(
@@ -101,6 +46,102 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
             icon: Icon(Icons.delete_outline_rounded,
                 color: thalabDangerOnSurface(isDark: _isDark)),
             onPressed: _deleteSelected,
+          ),
+          PopupMenuButton<String>(
+            tooltip: l10n.galleryViewerMore,
+            icon: Icon(Icons.more_vert_rounded,
+                color: GallerySunny.readable(context, GallerySunny.orange)),
+            color: _cardBg,
+            onSelected: (v) async {
+              switch (v) {
+                case 'collage':
+                  final assets = _selected.values.toList();
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => GalleryCollageScreen(assets: assets),
+                    ),
+                  );
+                  if (mounted) _clearSelection();
+                case 'compare':
+                  _openCompareCull();
+                case 'pdf':
+                  _exportSelectedImagesToPdf();
+                case 'favorite':
+                  _toggleFavoriteSelected();
+                case 'hide':
+                  _hideSelected();
+                case 'unhide':
+                  _unhideSelected();
+                case 'tags':
+                  _showTagsSheet();
+              }
+            },
+            itemBuilder: (_) => [
+              if (_onlyImagesSelected &&
+                  _selected.length >= 2 &&
+                  _selected.length <= 9)
+                PopupMenuItem(
+                  value: 'collage',
+                  child:
+                      overflowItem(Icons.dashboard_rounded, l10n.collageAction),
+                ),
+              if (_onlyImagesSelected && _selected.length >= 2)
+                PopupMenuItem(
+                  value: 'compare',
+                  child: overflowItem(
+                      Icons.compare_rounded, l10n.galleryCompareAction),
+                ),
+              if (_onlyImagesSelected)
+                PopupMenuItem(
+                  value: 'pdf',
+                  enabled: !_isExportingPdf,
+                  child: Row(children: [
+                    if (_isExportingPdf)
+                      SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: GallerySunny.orange),
+                      )
+                    else
+                      Icon(Icons.picture_as_pdf_rounded,
+                          size: 20,
+                          color: GallerySunny.readable(
+                              context, GallerySunny.orange)),
+                    const SizedBox(width: 10),
+                    Text(l10n.galleryConvertToPdf),
+                  ]),
+                ),
+              PopupMenuItem(
+                value: 'favorite',
+                child: overflowItem(
+                  _allSelectedAreFav
+                      ? Icons.favorite_border_rounded
+                      : Icons.favorite_rounded,
+                  _allSelectedAreFav
+                      ? l10n.galleryViewerFavoriteRemove
+                      : l10n.galleryViewerFavoriteAdd,
+                  iconColor: thalabDangerOnSurface(isDark: _isDark),
+                ),
+              ),
+              if (_inPrivateCategory)
+                PopupMenuItem(
+                  value: 'unhide',
+                  child: overflowItem(
+                      Icons.visibility_rounded, l10n.privateAlbumUnhideAction),
+                )
+              else
+                PopupMenuItem(
+                  value: 'hide',
+                  child: overflowItem(Icons.visibility_off_rounded,
+                      l10n.privateAlbumHideAction),
+                ),
+              PopupMenuItem(
+                value: 'tags',
+                child: overflowItem(Icons.sell_rounded, l10n.galleryTagsAction),
+              ),
+            ],
           ),
         ],
       );
@@ -143,23 +184,21 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
 
     return AppBar(
       backgroundColor: Colors.transparent,
-      leading: (_inAlbumView || _inSmartAlbumView)
+      // العنوان عند حافة البداية لا منتصف الشريط، فلا ينزاح نحو الاختصارات.
+      centerTitle: false,
+      titleSpacing: _inAlbumView ? 0 : 16,
+      leading: _inAlbumView
           ? IconButton(
               tooltip: l10n.commonBack,
               icon: const Icon(Icons.arrow_back_rounded),
-              onPressed: () => _refresh(() {
-                _selectedAlbum = null;
-                _selectedSmartAlbumId = null;
-              }),
+              onPressed: () => _refresh(() => _selectedAlbum = null),
             )
           : null,
       title: Text(_inAlbumView
           ? galleryAlbumTitle(l10n, _selectedAlbum!)
-          : _inSmartAlbumView
-              ? _selectedSmartAlbum!.name
-              : _inPrivateCategory
-                  ? l10n.privateAlbumTitle
-                  : l10n.gallerySmartTitle),
+          : _inPrivateCategory
+              ? l10n.privateAlbumTitle
+              : l10n.gallerySmartTitle),
       actions: [
         if (_inAlbumView && !_selectedAlbum!.path.isAll)
           IconButton(
@@ -168,23 +207,29 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                 color: GallerySunny.readable(context, GallerySunny.orange)),
             onPressed: () => _hideAlbum(_selectedAlbum!),
           ),
-        if (!_inPrivateCategory || _privateUnlocked)
+        // قائمة الألبومات بلا بحث: الزر هناك كان بلا أثر.
+        if ((!_inPrivateCategory || _privateUnlocked) &&
+            !(_selectedCategory == 3 && _selectedAlbum == null))
           IconButton(
             tooltip: l10n.commonSearch,
-            icon: Icon(Icons.search_rounded, color: GallerySunny.readable(context, GallerySunny.orange)),
+            icon: Icon(Icons.search_rounded,
+                color: GallerySunny.readable(context, GallerySunny.orange)),
             onPressed: _startSearch,
           ),
         PopupMenuButton<GallerySort>(
           tooltip: l10n.gallerySortTooltip,
-          icon: Icon(Icons.sort_rounded, color: GallerySunny.readable(context, GallerySunny.orange)),
+          icon: Icon(Icons.sort_rounded,
+              color: GallerySunny.readable(context, GallerySunny.orange)),
           color: _cardBg,
           initialValue: _sortType,
           onSelected: (val) async {
             _refresh(() => _sortType = val);
             final prefs = await SharedPreferences.getInstance();
             await prefs.setInt('gallery_sort_type', val.index);
-            if (val != GallerySort.newest && val != GallerySort.oldest) {
-              _loadEverything(); // الترتيب غير الزمني يحتاج كل العناصر
+            if (val != GallerySort.newest) {
+              // «الأقدم» وغير الزمني يحتاجان كل العناصر، وإلا كان
+              // «الأقدم» أقدمَ أول صفحة محمّلة فقط.
+              _loadEverything();
             }
           },
           itemBuilder: (_) => [
@@ -207,7 +252,8 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
           ],
         ),
         PopupMenuButton<String>(
-          icon: Icon(Icons.more_vert_rounded, color: GallerySunny.readable(context, GallerySunny.orange)),
+          icon: Icon(Icons.more_vert_rounded,
+              color: GallerySunny.readable(context, GallerySunny.orange)),
           color: _cardBg,
           onSelected: (v) {
             if (v == 'cols') {
@@ -320,17 +366,12 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
     );
   }
 
-  Widget _buildBody(List<AssetEntity> list) {
+  Widget _buildBody(
+      List<AssetEntity> list, List<GalleryDuplicateGroup> dupGroups) {
     final showAlbums = _selectedCategory == 3 && _selectedAlbum == null;
-    final showSmartAlbums =
-        _selectedCategory == 10 && _selectedSmartAlbum == null;
     // لو المحتوى المفلتر (فيديوهات/بحث...) أقصر من الشاشة نكمّل التحميل تلقائيًا
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted ||
-          showAlbums ||
-          showSmartAlbums ||
-          _loadingMore ||
-          !_hasMoreToLoad) {
+      if (!mounted || showAlbums || _loadingMore || !_hasMoreToLoad) {
         return;
       }
       if (_scroll.hasClients && _scroll.position.maxScrollExtent < 700) {
@@ -339,7 +380,6 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
     });
     // التجميع الزمني لا معنى له مع ترتيب الاسم، ولا عند اختيار «بدون تجميع»
     final grouped = !showAlbums &&
-        !showSmartAlbums &&
         list.isNotEmpty &&
         !_flatSort &&
         _grouping != GalleryGrouping.none &&
@@ -347,7 +387,6 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
         _selectedCategory != 9;
     // أقسام الذكريات بالسنة / المكررات بالمجموعة (بلا بحث؛ البحث شبكة مسطحة)
     final sectioned = !showAlbums &&
-        !showSmartAlbums &&
         !_searching &&
         list.isNotEmpty &&
         (_selectedCategory == 8 || _selectedCategory == 9);
@@ -377,10 +416,7 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                 : const AlwaysScrollableScrollPhysics(),
             slivers: [
               if (_isLimited) SliverToBoxAdapter(child: _limitedBanner()),
-              if (!_inAlbumView &&
-                  !_inSmartAlbumView &&
-                  !_searching &&
-                  !_inPrivateCategory)
+              if (!_inAlbumView && !_searching && !_inPrivateCategory)
                 SliverToBoxAdapter(child: _statsCard()),
               SliverPersistentHeader(
                 pinned: true,
@@ -395,9 +431,8 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
               if (!_inAlbumView &&
                   !_searching &&
                   _selectedCategory >= 7 &&
-                  !_inPrivateCategory &&
-                  !showSmartAlbums)
-                SliverToBoxAdapter(child: _organizeHeader(list)),
+                  !_inPrivateCategory)
+                SliverToBoxAdapter(child: _organizeHeader(list, dupGroups)),
               if (_inPrivateCategory && _privateUnlocked && !_searching)
                 SliverToBoxAdapter(child: _privateHeader()),
               if (_inPrivateCategory && !_privateUnlocked)
@@ -407,14 +442,12 @@ extension _GalleryScreenAppBar on _GalleryScreenState {
                 )
               else if (showAlbums)
                 _albumsSliver()
-              else if (showSmartAlbums)
-                _smartAlbumsSliver()
               else if (list.isEmpty)
                 SliverFillRemaining(hasScrollBody: false, child: _emptyState())
               else if (sectioned)
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 120),
-                  sliver: _organizeSectionsSliver(list),
+                  sliver: _organizeSectionsSliver(list, dupGroups),
                 )
               else if (!grouped)
                 SliverPadding(

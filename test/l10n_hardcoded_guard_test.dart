@@ -143,14 +143,10 @@ const _extractedFiles = [
   'lib/features/media/media_file_info.dart',
   'lib/features/media/media_thumb_cache.dart',
   'lib/features/media/media_events.dart',
-  // G1: ورقة الألبومات الذكية وُلدت موطّنة من اليوم الأول.
-  'lib/features/media/gallery_smart_album_sheet.dart',
   // Mu4: محطة مكتبتي وُلدت موطّنة من اليوم الأول.
   'lib/features/music/library_radio.dart',
   'lib/features/music/library_radio_view.dart',
-  // G3 قصصي + Mu3 صانع النغمات: موطّنان من اليوم الأول.
-  'lib/features/media/photo_stories.dart',
-  'lib/features/media/photo_stories_screen.dart',
+  // Mu3 صانع النغمات: موطّن من اليوم الأول.
   'lib/features/music/ringtone_maker.dart',
   'lib/features/music/ringtone_maker_screen.dart',
   // Mu1+Mu5: استوديو التدريب ومكتب التفريغ موطّنان من اليوم الأول.

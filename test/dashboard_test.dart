@@ -4,7 +4,6 @@
 
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,8 +24,8 @@ void main() {
       expect(DashboardTiles.resolve(const []), DashboardTiles.defaultOrder);
       final resolved = DashboardTiles.resolve(['focus', 'habits', 'focus']);
       expect(resolved.take(2), [DashboardTileId.focus, DashboardTileId.habits]);
-      // معرّفات بلاطات محذوفة (صلاة/ورد/حفظ) تُتجاهل عرضًا.
-      expect(DashboardTiles.resolve(['prayer', 'wird', 'hifz']),
+      // معرّفات بلاطات محذوفة (صلاة/ورد/حفظ/ألبومات ذكية) تُتجاهل عرضًا.
+      expect(DashboardTiles.resolve(['prayer', 'wird', 'hifz', 'smartAlbums']),
           DashboardTiles.defaultOrder);
       expect(resolved.length, DashboardTileId.values.length);
       expect(resolved.toSet().length, resolved.length);
@@ -83,7 +82,7 @@ void main() {
       // العادات الافتراضية موجودة أصلًا في المركز: 0 من 3 بصدق.
       expect(find.textContaining('0 من 3'), findsOneWidget);
       expect(find.textContaining('لا أدوية مجدولة'), findsOneWidget);
-      expect(find.textContaining('لا ألبومات ذكية بعد'), findsOneWidget);
+      expect(find.textContaining('لا ألبومات ذكية بعد'), findsNothing);
       await unmountScreen(tester);
     });
 

@@ -23,41 +23,41 @@ class CollageLayout {
 
 /// الشبكات المتاحة لكل عدد صور؛ أولها الافتراضي.
 List<CollageLayout> collageLayoutsFor(int count) => switch (count) {
-  2 => const [
-    CollageLayout('2-side', [2]),
-    CollageLayout('2-stack', [1, 1]),
-  ],
-  3 => const [
-    CollageLayout('3-row', [3]),
-    CollageLayout('3-top', [1, 2]),
-    CollageLayout('3-bottom', [2, 1]),
-  ],
-  4 => const [
-    CollageLayout('4-grid', [2, 2]),
-    CollageLayout('4-row', [4]),
-    CollageLayout('4-top', [1, 3]),
-  ],
-  5 => const [
-    CollageLayout('5-top', [2, 3]),
-    CollageLayout('5-bottom', [3, 2]),
-  ],
-  6 => const [
-    CollageLayout('6-grid', [3, 3]),
-    CollageLayout('6-cols', [2, 2, 2]),
-  ],
-  7 => const [
-    CollageLayout('7-top', [3, 4]),
-    CollageLayout('7-bottom', [4, 3]),
-  ],
-  8 => const [
-    CollageLayout('8-grid', [4, 4]),
-    CollageLayout('8-cols', [2, 3, 3]),
-  ],
-  9 => const [
-    CollageLayout('9-grid', [3, 3, 3]),
-  ],
-  _ => const [],
-};
+      2 => const [
+          CollageLayout('2-side', [2]),
+          CollageLayout('2-stack', [1, 1]),
+        ],
+      3 => const [
+          CollageLayout('3-row', [3]),
+          CollageLayout('3-top', [1, 2]),
+          CollageLayout('3-bottom', [2, 1]),
+        ],
+      4 => const [
+          CollageLayout('4-grid', [2, 2]),
+          CollageLayout('4-row', [4]),
+          CollageLayout('4-top', [1, 3]),
+        ],
+      5 => const [
+          CollageLayout('5-top', [2, 3]),
+          CollageLayout('5-bottom', [3, 2]),
+        ],
+      6 => const [
+          CollageLayout('6-grid', [3, 3]),
+          CollageLayout('6-cols', [2, 2, 2]),
+        ],
+      7 => const [
+          CollageLayout('7-top', [3, 4]),
+          CollageLayout('7-bottom', [4, 3]),
+        ],
+      8 => const [
+          CollageLayout('8-grid', [4, 4]),
+          CollageLayout('8-cols', [2, 3, 3]),
+        ],
+      9 => const [
+          CollageLayout('9-grid', [3, 3, 3]),
+        ],
+      _ => const [],
+    };
 
 /// مستطيل خلية بنسب 0..1 من اللوحة، بترتيب الصور نفسه.
 typedef CollageCell = ({double x, double y, double w, double h});
@@ -74,7 +74,8 @@ List<CollageCell> collageCells(CollageLayout layout) {
   return cells;
 }
 
-/// تركيب اللوحة من بايتات الصور الأصلية وإعادة ترميزها JPEG.
+/// تركيب اللوحة من بايتات مصادر (مصغّرات نظام كبيرة من الشاشة،
+/// فتُفكّ HEIC وغيرها بلا خلية فارغة) وإعادة ترميزها JPEG.
 /// صورة لا تُفكّ تُستبدل بخلية بلون الخلفية وتُعدّ في [failed] —
 /// لا انهيار ولا ادعاء نجاح كامل. الناتج مربع [outputSize] افتراضيًا.
 ({Uint8List jpeg, int failed}) composeCollageJpeg({
@@ -106,7 +107,10 @@ List<CollageCell> collageCells(CollageLayout layout) {
     if (w <= 0 || h <= 0) continue;
     img.Image? decoded;
     try {
-      decoded = img.decodeImage(sources[i]);
+      final raw = img.decodeImage(sources[i]);
+      // اتجاه EXIF يُخبز في البكسلات قبل أي قص، وإلا ظهرت صور
+      // الهاتف مدوّرة في اللوحة خلاف معاينتها.
+      decoded = raw == null ? null : img.bakeOrientation(raw);
     } catch (_) {
       decoded = null;
     }
@@ -114,17 +118,33 @@ List<CollageCell> collageCells(CollageLayout layout) {
       failed++;
       continue;
     }
-    // قصّ غطاء (cover) لملء الخلية دون مطّ الصورة.
-    final scale = math.max(w / decoded.width, h / decoded.height);
-    final resized = img.copyResize(
+    // قصّ غطاء (cover) لملء الخلية دون مطّ الصورة: نقصّ من المصدر
+    // أولًا بنسبة الخلية ثم نُحجّم المقصوص وحده، فلا نُحجّم صورة
+    // كاملة ضخمة لنرمي معظمها.
+    final targetAspect = w / h;
+    final sourceAspect = decoded.width / decoded.height;
+    final int cropW;
+    final int cropH;
+    if (sourceAspect > targetAspect) {
+      cropH = decoded.height;
+      cropW = math.max(1, (cropH * targetAspect).round());
+    } else {
+      cropW = decoded.width;
+      cropH = math.max(1, (cropW / targetAspect).round());
+    }
+    final cropped = img.copyCrop(
       decoded,
-      width: math.max(w, (decoded.width * scale).ceil()),
-      height: math.max(h, (decoded.height * scale).ceil()),
+      x: ((decoded.width - cropW) / 2).floor(),
+      y: ((decoded.height - cropH) / 2).floor(),
+      width: math.min(cropW, decoded.width),
+      height: math.min(cropH, decoded.height),
+    );
+    final tile = img.copyResize(
+      cropped,
+      width: w,
+      height: h,
       interpolation: img.Interpolation.linear,
     );
-    final cropX = ((resized.width - w) / 2).floor();
-    final cropY = ((resized.height - h) / 2).floor();
-    final tile = img.copyCrop(resized, x: cropX, y: cropY, width: w, height: h);
     img.compositeImage(canvas, tile, dstX: x, dstY: y);
     // زوايا مستديرة: ما خارج ربع الدائرة يعود للون الخلفية.
     if (radius > 0) {

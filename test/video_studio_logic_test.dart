@@ -214,4 +214,25 @@ void main() {
       expect(ar.videoStudioTrimStartHandle, isNotEmpty);
     });
   });
+
+  group('نسخ/نقل الألبوم', () {
+    test('تفريد اسم متصادم', () {
+      expect(VideoStudioLogic.uniqueFileName('a.jpg', {}), 'a.jpg');
+      expect(VideoStudioLogic.uniqueFileName('a.jpg', {'a.jpg'}), 'a_2.jpg');
+      expect(VideoStudioLogic.uniqueFileName('a.jpg', {'a.jpg', 'a_2.jpg'}),
+          'a_3.jpg');
+    });
+    test('رفض أسماء ألبوم خطرة', () {
+      expect(VideoStudioLogic.sanitizeAlbumName('..'), isNull);
+      expect(VideoStudioLogic.sanitizeAlbumName('a/b'), isNull);
+      expect(VideoStudioLogic.sanitizeAlbumName(' سفر '), 'سفر');
+    });
+    test('تطبيع جذر الوجهة حسب النوع', () {
+      expect(VideoStudioLogic.normalizeAlbumDir('Pictures/x', isVideo: true),
+          'Movies/x');
+      expect(VideoStudioLogic.normalizeAlbumDir('DCIM/Camera', isVideo: true),
+          'DCIM/Camera');
+      expect(VideoStudioLogic.normalizeAlbumDir('../x', isVideo: false), 'x');
+    });
+  });
 }

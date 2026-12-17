@@ -8,44 +8,15 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 
 void main() {
   group('ترشيح العرض العام', () {
-    test('المخفي فرديًا أو بألبومه يخرج، والترتيب يبقى', () {
-      const ids = ['a', 'b', 'c', 'd'];
+    test('المخفي فرديًا أو بألبومه يُعرف، وغيره لا', () {
+      expect(isPrivateHidden('b', assetIds: {'b'}), isTrue);
       expect(
-        visibleAssetIds(
-          ids,
-          assetIds: {'b'},
-          albumMemberIds: {'d'},
-        ),
-        ['a', 'c'],
-      );
-      expect(visibleAssetIds(ids, assetIds: const {}), ids);
-      expect(
-        isPrivateHidden('b', assetIds: {'b'}),
+        isPrivateHidden('d', assetIds: const {}, albumMemberIds: {'d'}),
         isTrue,
       );
       expect(
         isPrivateHidden('a', assetIds: {'b'}, albumMemberIds: {'d'}),
         isFalse,
-      );
-    });
-
-    test('قرار المفضلة والبحث: نفس الترشيح يحكمهما', () {
-      // مفضلة ونتائج بحث المعرض تُبنى من القائمة المرشّحة نفسها
-      // في _displayedAssets؛ هنا يُختبَر قرار الترشيح ذاته:
-      // مفضّل مخفي لا يظهر، وإظهاره يعيده لمكانه في المفضلة.
-      const favorites = ['fav1', 'hiddenFav', 'fav2'];
-      expect(
-        visibleAssetIds(favorites, assetIds: {'hiddenFav'}),
-        ['fav1', 'fav2'],
-      );
-      expect(
-        visibleAssetIds(favorites, assetIds: const {}),
-        favorites,
-      );
-      const searchResults = ['hit1', 'hiddenHit'];
-      expect(
-        visibleAssetIds(searchResults, assetIds: {'hiddenHit'}),
-        ['hit1'],
       );
     });
 

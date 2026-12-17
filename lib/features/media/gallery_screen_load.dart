@@ -3,15 +3,16 @@ part of 'gallery_screen.dart';
 /// جزء منقسم من gallery_screen.dart — نقل حرفي بلا تغيير سلوك.
 extension _GalleryScreenLoad on _GalleryScreenState {
   Future<void> _loadAssets({bool silent = false}) async {
+    // كل تحميل تحديثٌ للمعرض (بما فيه السحب للتحديث الصامت): فشل
+    // المصغّرات يُمسح فتعيد البلاطات الفاشلة المحاولة فورًا.
+    ThumbCache.instance.clearFailed();
     if (!silent) {
-      ThumbCache.instance.clearFailed();
       _refresh(() => _isLoading = true);
     }
     final prefs = await SharedPreferences.getInstance();
-    final savedFavs = (prefs.getStringList(_GalleryScreenState._favKey) ?? []).toSet();
+    final savedFavs =
+        (prefs.getStringList(_GalleryScreenState._favKey) ?? []).toSet();
     final savedTags = GalleryTags.decode(prefs.getString(galleryTagsPrefsKey));
-    final savedSmartAlbums =
-        SmartAlbums.decode(prefs.getString(gallerySmartAlbumsPrefsKey));
     final savedPrivate = PrivateAlbumStore.decode(
       prefs.getStringList(PrivateAlbumStore.assetIdsKey),
       prefs.getStringList(PrivateAlbumStore.albumIdsKey),
@@ -32,7 +33,6 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       _refresh(() {
         _favoriteIds = savedFavs;
         _tags = savedTags;
-        _smartAlbums = savedSmartAlbums;
         _private = savedPrivate;
         _gridColumns = savedCols;
         _sortType = GallerySort
@@ -63,8 +63,9 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       List<AssetEntity> loaded = [];
       if (allPath != null) {
         total = await allPath.assetCountAsync;
-        final want =
-            silent ? math.max(_allAssets.length, _GalleryScreenState._pageSize) : _GalleryScreenState._pageSize;
+        final want = silent
+            ? math.max(_allAssets.length, _GalleryScreenState._pageSize)
+            : _GalleryScreenState._pageSize;
         final end = math.min(total, want);
         if (end > 0) {
           loaded = await allPath.getAssetListRange(start: 0, end: end);
@@ -100,7 +101,6 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       _refresh(() {
         _favoriteIds = savedFavs;
         _tags = savedTags;
-        _smartAlbums = savedSmartAlbums;
         _private = savedPrivate;
         _gridColumns = savedCols;
         _sortType = GallerySort
@@ -129,8 +129,7 @@ extension _GalleryScreenLoad on _GalleryScreenState {
         try {
           final count = await path.assetCountAsync;
           if (count > 0) {
-            final members =
-                await path.getAssetListRange(start: 0, end: count);
+            final members = await path.getAssetListRange(start: 0, end: count);
             privateMembers.addAll(members.map((a) => a.id));
           }
         } catch (e) {
@@ -173,16 +172,22 @@ extension _GalleryScreenLoad on _GalleryScreenState {
           _selectedAlbum = still.isEmpty ? null : still.first;
         }
       });
-      if (_selectedSmartAlbumId != null &&
-          _smartAlbums.byId(_selectedSmartAlbumId) == null) {
-        _selectedSmartAlbumId = null;
-      }
       if (_selectedAlbum != null) await _reloadAlbum(silent: true);
       await _loadFavAssets();
       await _loadPrivateAssets();
       // «ألبومي الخاص» يُحلّ بمعرّفاته فقط؛ تحميل المكتبة كلها
       // عنده بلا حاجة ويوسّع ما في الذاكرة بلا داعٍ.
       if (_selectedCategory >= 7 && !_inPrivateCategory) {
+        _loadEverything();
+      }
+      // ترتيب محفوظ غير «الأحدث» (ومنها «الأقدم») يحتاج المكتبة
+      // كلها، وإلا كان أقدمَ أول 240 فقط عند إعادة الفتح.
+      // المفضلة/الخاص تُحلّ بمعرّفاتها كاملة، وقائمة الألبومات
+      // لا شبكة فيها (الألبوم نفسه يُحمَّل كاملًا عند فتحه).
+      if (_sortType != GallerySort.newest &&
+          !_inPrivateCategory &&
+          _selectedCategory != 4 &&
+          !(_selectedCategory == 3 && _selectedAlbum == null)) {
         _loadEverything();
       }
     } catch (e) {
@@ -232,6 +237,8 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       _isLoading = true;
     });
     await _reloadAlbum();
+    // «الأقدم»/غير الزمني داخل ألبوم يحتاج الألبوم كله لا أول صفحة.
+    if (_sortType != GallerySort.newest) await _loadEverything();
     if (mounted) _refresh(() => _isLoading = false);
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
@@ -240,7 +247,9 @@ extension _GalleryScreenLoad on _GalleryScreenState {
     final meta = _selectedAlbum;
     if (meta == null) return;
     final total = await meta.path.assetCountAsync;
-    final want = silent ? math.max(_albumAssets.length, _GalleryScreenState._pageSize) : _GalleryScreenState._pageSize;
+    final want = silent
+        ? math.max(_albumAssets.length, _GalleryScreenState._pageSize)
+        : _GalleryScreenState._pageSize;
     final end = math.min(total, want);
     final list = end > 0
         ? await meta.path.getAssetListRange(start: 0, end: end)
@@ -256,7 +265,6 @@ extension _GalleryScreenLoad on _GalleryScreenState {
     final ids = _favoriteIds.toList();
     final byId = {for (final a in _allAssets) a.id: a};
     final out = <AssetEntity>[];
-    final missing = <String>[];
     for (final id in ids) {
       final a = byId[id];
       if (a != null) {
@@ -265,27 +273,22 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       }
       try {
         final fetched = await AssetEntity.fromId(id);
-        if (fetched != null) {
-          out.add(fetched);
-        } else {
-          missing.add(id); // الملف اتحذف من الجهاز
-        }
+        if (fetched != null) out.add(fetched);
+        // fromId فارغ لا يعني الحذف: وصول محدود، أو في السلة، أو
+        // فهرس لم يلحق بعد. المعرّف يبقى في المفضلة ولا يُقلم إلا
+        // بحذف نهائي صريح أو إلغاء مفضلة من المستخدم.
       } catch (_) {
-        missing.add(id);
+        // كما فوق: غياب مؤقت لا يمسح مفضلة المستخدم.
       }
     }
     if (!mounted) return;
-    if (missing.isNotEmpty) {
-      _favoriteIds.removeAll(missing);
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(_GalleryScreenState._favKey, _favoriteIds.toList());
-    }
     _refresh(() => _favAssets = out);
   }
 
   Future<void> _saveFavs() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList(_GalleryScreenState._favKey, _favoriteIds.toList());
+    await prefs.setStringList(
+        _GalleryScreenState._favKey, _favoriteIds.toList());
   }
 
   Future<void> _loadPrivateAssets() async {
@@ -296,7 +299,6 @@ extension _GalleryScreenLoad on _GalleryScreenState {
     }
     final byId = {for (final a in _allAssets) a.id: a};
     final out = <AssetEntity>[];
-    final missingIndividual = <String>[];
     for (final id in ids) {
       final a = byId[id];
       if (a != null) {
@@ -305,23 +307,16 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       }
       try {
         final fetched = await AssetEntity.fromId(id);
-        if (fetched != null) {
-          out.add(fetched);
-        } else if (_private.assetIds.contains(id)) {
-          missingIndividual.add(id);
-        }
+        if (fetched != null) out.add(fetched);
+        // fromId فارغ لا يلغي الإخفاء: وصول محدود أو سلة أو فهرس
+        // متأخر. إلغاء الإخفاء قرار صريح أو حذف نهائي فقط، وإلا
+        // ظهر مخفيٌّ في العرض العام بمجرد تعثّر حلّ معرّفه.
       } catch (_) {
-        if (_private.assetIds.contains(id)) missingIndividual.add(id);
+        // كما فوق.
       }
     }
     out.sort((a, b) => b.createDateTime.compareTo(a.createDateTime));
     if (!mounted) return;
-    if (missingIndividual.isNotEmpty) {
-      _private = _private.copyWith(
-        assetIds: {..._private.assetIds}..removeAll(missingIndividual),
-      );
-      await PrivateAlbumStore.save(_private);
-    }
-    if (mounted) _refresh(() => _privateAssets = out);
+    _refresh(() => _privateAssets = out);
   }
 }

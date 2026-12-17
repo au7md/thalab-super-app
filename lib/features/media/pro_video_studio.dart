@@ -8,7 +8,8 @@ class _ProVideoStudioScreen extends StatefulWidget {
   State<_ProVideoStudioScreen> createState() => _ProVideoStudioScreenState();
 }
 
-class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
+class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
+    with WidgetsBindingObserver {
   late VideoPlayerController _controller;
   bool _controllerCreated = false;
   bool _ready = false;
@@ -24,6 +25,10 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
   bool _flipVideoH = false;
 
   bool _exporting = false;
+  bool _userPaused = false;
+  bool _resumeOnForeground = false;
+  DateTime _lastTrimSeek = DateTime.fromMillisecondsSinceEpoch(0);
+  Timer? _trimSeekTimer;
   bool _cancelRequested = false;
   bool _loopSeeking = false;
   double _progress = 0;
@@ -35,6 +40,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _videoEditChannel.setMethodCallHandler((call) async {
       if (call.method == 'progress' && mounted && call.arguments is num) {
         setState(() => _progress = VideoStudioLogic.monotonicProgress(
@@ -42,6 +48,37 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       }
     });
     _init();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      if (_controllerCreated) {
+        _resumeOnForeground =
+            _controller.value.isPlaying && !_userPaused && !_exporting;
+        _controller.pause();
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      if (_resumeOnForeground && _controllerCreated && !_exporting) {
+        _controller.play();
+      }
+      _resumeOnForeground = false;
+    }
+  }
+
+  Future<void> _retryInit() async {
+    if (_controllerCreated) {
+      await _controller.dispose();
+      _controllerCreated = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _initFailed = false;
+      _ready = false;
+    });
+    await _init();
   }
 
   Future<void> _init() async {
@@ -54,6 +91,12 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       if (mounted) setState(() => _initFailed = true);
       return;
     }
+    if (!mounted) {
+      // يتيم: أُغلق الاستوديو أثناء التهيئة فلا تشغيل ولا تسريب.
+      await _controller.dispose();
+      _controllerCreated = false;
+      return;
+    }
     final secs = _controller.value.duration.inMilliseconds / 1000.0;
     if (!secs.isFinite || secs <= 0) {
       // مدة غير معروفة: لا نخترع مدة وهمية يقصّ على أساسها المستخدم.
@@ -61,7 +104,6 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       if (mounted) setState(() => _initFailed = true);
       return;
     }
-    await _controller.play();
     _controller.addListener(() {
       if (!mounted) return;
       final cur = _controller.value.position.inMilliseconds / 1000.0;
@@ -73,17 +115,19 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       }
       setState(() {});
     });
-    if (mounted) {
-      setState(() {
-        _totalSec = secs;
-        _endSec = secs;
-        _ready = true;
-      });
-    }
+    setState(() {
+      _totalSec = secs;
+      _endSec = secs;
+      _ready = true;
+    });
+    // التشغيل بعد الإسناد والجاهزية فقط.
+    if (!_userPaused) await _controller.play();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _trimSeekTimer?.cancel();
     if (_exporting) {
       // لا نترك تصديرًا يتيمًا يكمل ويحفظ بعد إغلاق الشاشة.
       _videoEditChannel.invokeMethod('cancel').catchError((_) => null);
@@ -133,18 +177,38 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
   void _applyAspect(int idx) {
     setState(() {
       _aspectIdx = idx;
-      final r = VideoStudioLogic.centeredCropRect(_normRatio);
-      _videoCropRect = Rect.fromLTRB(r.left, r.top, r.right, r.bottom);
+      // «حر» يبقي إطار المستخدم كما هو لا يعيده للكامل.
+      if (idx != 0) {
+        final r = VideoStudioLogic.centeredCropRect(_normRatio);
+        _videoCropRect = Rect.fromLTRB(r.left, r.top, r.right, r.bottom);
+      }
     });
   }
 
   void _rotate(int dir) {
+    // القص يتحوّل مع التدوير بدل أن يُمسح: المنطقة المرئية نفسها
+    // تدور مع المحتوى (CW: (x,y)->(1-y,x) ، CCW: (x,y)->(y,1-x)).
+    final wasFull = _cropIsFull;
     setState(() {
       _quarter = (_quarter + dir) % 4;
       if (_quarter < 0) _quarter += 4;
-      _videoCropRect = const Rect.fromLTWH(0, 0, 1, 1);
+      final r = _videoCropRect;
+      _videoCropRect = dir > 0
+          ? Rect.fromLTRB(1 - r.bottom, r.left, 1 - r.top, r.right)
+          : Rect.fromLTRB(r.top, 1 - r.right, r.bottom, 1 - r.left);
+      // نسبة مقيدة ثابتة (16:9 مثلًا) لا تعود مطابقة بعد دوران
+      // المنطقة: ننتقل لـ«حر» بدل إعادة تمركز تمسح قص المستخدم.
+      if (!wasFull && _aspectIdx != 0 && _aspectIdx != 1) _aspectIdx = 0;
     });
-    if (_aspectIdx != 0) _applyAspect(_aspectIdx);
+    if (wasFull && _aspectIdx != 0) _applyAspect(_aspectIdx);
+  }
+
+  void _toggleFlip() {
+    setState(() {
+      _flipVideoH = !_flipVideoH;
+      final r = _videoCropRect;
+      _videoCropRect = Rect.fromLTRB(1 - r.right, r.top, 1 - r.left, r.bottom);
+    });
   }
 
   bool get _cropIsFull => VideoStudioLogic.isFullCrop(
@@ -286,12 +350,17 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       final result = await _runNativeTrim(
           outputPath: '${dir.path}/$name', audioOnly: false);
       if (result.path != null) tmpFile = File(result.path!);
-      if (result.cancelled) {
+      if (result.cancelled || _cancelRequested) {
+        // إلغاء أثناء المعالجة: لا حفظ حتى لو رجع مسار جاهز.
         _showSnack(l10n.videoStudioExportCancelled);
         return;
       }
       if (!await _isRealOutput(result.path)) {
         if (result.path != null) _showSnack(l10n.videoStudioSaveFailed);
+        return;
+      }
+      if (_cancelRequested) {
+        _showSnack(l10n.videoStudioExportCancelled);
         return;
       }
       final saved = await PhotoManager.editor.saveVideo(
@@ -338,12 +407,16 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       // يحترم الجزء المحدد من الفيديو (البداية/النهاية)
       final result =
           await _runNativeTrim(outputPath: outFile.path, audioOnly: true);
-      if (result.cancelled) {
+      if (result.cancelled || _cancelRequested) {
         _showSnack(l10n.videoStudioExportCancelled);
         return;
       }
       if (!await _isRealOutput(result.path)) {
         if (result.path != null) _showSnack(l10n.videoStudioAudioFailed);
+        return;
+      }
+      if (_cancelRequested) {
+        _showSnack(l10n.videoStudioExportCancelled);
         return;
       }
       keepOutput = true;
@@ -373,6 +446,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
   }
 
   Future<bool> _confirmDiscard() async {
+    // أثناء التصدير لا حوار تجاهل أصلًا: الإلغاء من طبقة التصدير فقط.
+    if (_exporting) return false;
     final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
@@ -426,7 +501,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
       // حتى لا يظن المستخدم أنه ألغى بينما الحفظ يكمل خلفه.
       canPop: !_exporting && !_hasEdits,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
+        if (didPop || _exporting) return;
         if (await _confirmDiscard() && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
@@ -455,13 +530,52 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
           children: [
             _initFailed
                 ? Center(
-                    child: Text(l10n.videoStudioOpenFailed,
-                        style: const TextStyle(color: Colors.white70)))
+                    child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.videocam_off_outlined,
+                          color: Colors.white38, size: 52),
+                      const SizedBox(height: 12),
+                      Text(l10n.videoStudioOpenFailed,
+                          style: const TextStyle(color: Colors.white70)),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: _retryInit,
+                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                        label: Text(l10n.commonRetry),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: GallerySunny.orange,
+                          side: BorderSide(
+                              color:
+                                  GallerySunny.orange.withValues(alpha: 0.6)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14)),
+                        ),
+                      ),
+                    ],
+                  ))
                 : !_ready
                     ? Center(
                         child: CircularProgressIndicator(
                             color: GallerySunny.orange))
                     : _buildEditor(currentPosSec),
+            if (_ready && _controllerCreated && _controller.value.isBuffering)
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.62),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: SizedBox(
+                    width: 26,
+                    height: 26,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2.5, color: GallerySunny.orange),
+                  ),
+                ),
+              ),
             if (_exporting) _exportOverlay(),
           ],
         ),
@@ -593,9 +707,13 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                   size: 36,
                 ),
                 onPressed: () {
-                  _controller.value.isPlaying
-                      ? _controller.pause()
-                      : _controller.play();
+                  if (_controller.value.isPlaying) {
+                    _userPaused = true;
+                    _controller.pause();
+                  } else {
+                    _userPaused = false;
+                    _controller.play();
+                  }
                 },
               ),
               IconButton(
@@ -603,6 +721,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
                 icon: const Icon(Icons.replay_rounded,
                     color: Colors.white70, size: 22),
                 onPressed: () {
+                  _userPaused = false;
                   _controller.seekTo(
                       Duration(milliseconds: (_startSec * 1000).toInt()));
                   _controller.play();
@@ -682,12 +801,35 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
         startSeconds: _startSec,
         endSeconds: _endSec,
         currentSeconds: currentPosSec,
-        onChanged: (newStart, newEnd) {
+        onChanged: (newStart, newEnd, {bool endHandle = false}) {
           setState(() {
             _startSec = newStart;
             _endSec = newEnd;
           });
-          _controller.seekTo(Duration(milliseconds: (newStart * 1000).toInt()));
+          // مقبض النهاية يعاين إطار النهاية (مع إيقاف حتى لا يقفز
+          // التكرار للبداية)، ومقبض البداية يعاين البداية. البحث
+          // مخنوق 120ms مع بحث أخير مضمون عند توقف السحب.
+          if (endHandle && _controller.value.isPlaying) {
+            _userPaused = true;
+            _controller.pause();
+          }
+          final target =
+              endHandle ? (newEnd - 0.05).clamp(newStart, _totalSec) : newStart;
+          void seek() {
+            _lastTrimSeek = DateTime.now();
+            if (mounted && _controllerCreated) {
+              _controller
+                  .seekTo(Duration(milliseconds: (target * 1000).round()));
+            }
+          }
+
+          _trimSeekTimer?.cancel();
+          if (DateTime.now().difference(_lastTrimSeek) >=
+              const Duration(milliseconds: 120)) {
+            seek();
+          } else {
+            _trimSeekTimer = Timer(const Duration(milliseconds: 130), seek);
+          }
         },
       ),
       const SizedBox(height: 14),
@@ -746,7 +888,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen> {
               tooltip: l10n.videoStudioFlipHorizontal,
               icon: Icon(Icons.flip_rounded,
                   color: _flipVideoH ? GallerySunny.orange : Colors.white),
-              onPressed: () => setState(() => _flipVideoH = !_flipVideoH),
+              onPressed: _toggleFlip,
             ),
           ),
           IconButton(
@@ -794,7 +936,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
   final double startSeconds;
   final double endSeconds;
   final double currentSeconds;
-  final void Function(double start, double end) onChanged;
+  final void Function(double start, double end, {bool endHandle}) onChanged;
 
   const _FilmstripTimelineTrimmer({
     required this.startHandleLabel,
@@ -847,8 +989,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: GallerySunny.orange.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(12),
-                    border:
-                        Border.all(color: GallerySunny.orange, width: 2.5),
+                    border: Border.all(color: GallerySunny.orange, width: 2.5),
                   ),
                 ),
               ),
@@ -892,7 +1033,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                         end: endSeconds,
                         total: totalSeconds,
                         deltaSeconds: -1);
-                    onChanged(r.start, r.end);
+                    onChanged(r.start, r.end, endHandle: true);
                   },
                   child: GestureDetector(
                     onHorizontalDragUpdate: (d) {
@@ -932,7 +1073,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                         end: endSeconds,
                         total: totalSeconds,
                         deltaSeconds: 1);
-                    onChanged(r.start, r.end);
+                    onChanged(r.start, r.end, endHandle: true);
                   },
                   onDecrease: () {
                     final r = VideoStudioLogic.dragTrimEnd(
@@ -940,7 +1081,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                         end: endSeconds,
                         total: totalSeconds,
                         deltaSeconds: -1);
-                    onChanged(r.start, r.end);
+                    onChanged(r.start, r.end, endHandle: true);
                   },
                   child: GestureDetector(
                     onHorizontalDragUpdate: (d) {
@@ -950,7 +1091,7 @@ class _FilmstripTimelineTrimmer extends StatelessWidget {
                           end: endSeconds,
                           total: totalSeconds,
                           deltaSeconds: deltaSec);
-                      onChanged(r.start, r.end);
+                      onChanged(r.start, r.end, endHandle: true);
                     },
                     child: Container(
                       decoration: BoxDecoration(

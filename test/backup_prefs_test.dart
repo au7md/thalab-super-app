@@ -56,6 +56,9 @@ void main() {
       'dua_journal_v1',
       'verse_card_theme',
       'user_bio',
+      // ألبومات ذكية وقصصي المحذوفتان نهائيًا من المعرض.
+      'gallery_smart_albums_v1',
+      'gallery_photo_stories_v1',
     ]) {
       expect(isBackupSecretKey(key), isTrue, reason: key);
     }
@@ -79,6 +82,8 @@ void main() {
       'last_audio_path': '/storage/emulated/0/Music/track.mp3',
       'exact_alarm_asked_v1': true,
       'gallery_asset_tags_json': '{"42":["عائلة"]}',
+      'gallery_smart_albums_v1': '[{"name":"سفر"}]',
+      'gallery_photo_stories_v1': '[{"name":"ذكرى"}]',
     });
     final prefs = await SharedPreferences.getInstance();
     final snap = backupSnapshotPrefs(prefs);
@@ -101,6 +106,9 @@ void main() {
     expect(snap.containsKey('last_audio_path'), isFalse);
     expect(snap.containsKey('exact_alarm_asked_v1'), isFalse);
     expect(snap.containsKey('gallery_asset_tags_json'), isFalse);
+    // مفاتيح ركنين محذوفين لا تخرج في نسخة جديدة.
+    expect(snap.containsKey('gallery_smart_albums_v1'), isFalse);
+    expect(snap.containsKey('gallery_photo_stories_v1'), isFalse);
   });
 
   test('الاسترجاع بيرجّع القيم ويرفض المفاتيح السرّية', () async {
@@ -124,6 +132,9 @@ void main() {
       'exact_alarm_asked_v1': true,
       // وسوم جهاز آخر بمعرّفات لا معنى لها هنا: تتجاهل ولا تكتب فوق الحالي
       'gallery_asset_tags_json': '{"99":["غريب"]}',
+      // نسخة قديمة فيها ركنان محذوفان: لا يُزرعان من جديد.
+      'gallery_smart_albums_v1': '[{"name":"سفر"}]',
+      'gallery_photo_stories_v1': '[{"name":"ذكرى"}]',
     });
     expect(applied, 5);
     expect(prefs.getString('prayer_muezzin_isha'), 'default');
@@ -139,6 +150,8 @@ void main() {
     expect(prefs.getString('last_audio_path'), isNull);
     expect(prefs.getBool('exact_alarm_asked_v1'), isNull);
     expect(prefs.getString('gallery_asset_tags_json'), isNull);
+    expect(prefs.getString('gallery_smart_albums_v1'), isNull);
+    expect(prefs.getString('gallery_photo_stories_v1'), isNull);
   });
 
   test('دورة كاملة: تصدير ثم استرجاع بيرجّع نفس القيم', () async {

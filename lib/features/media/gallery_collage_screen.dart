@@ -47,9 +47,27 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
     final l10n = AppLocalizations.of(context);
     setState(() => _saving = true);
     try {
+      // مصغّرة نظام كبيرة (~1200) لا البايتات الأصلية: HEIC وغيرها
+      // يفكّها النظام فلا خلية فارغة، ولا نحمل أصولًا ضخمة للذاكرة
+      // من أجل لوحة 1600. الاتجاه مطبّق في مصغّرة النظام أصلًا،
+      // وcomposeCollageJpeg يخبز أي EXIF باقٍ احتياطًا.
       final sources = <Uint8List>[];
       for (final asset in widget.assets) {
-        sources.add(await asset.originBytes ?? Uint8List(0));
+        sources.add(
+          await asset.thumbnailDataWithSize(
+                const ThumbnailSize.square(1200),
+                quality: 90,
+              ) ??
+              Uint8List(0),
+        );
+      }
+      if (sources.every((b) => b.isEmpty)) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.collageSaveFailed)),
+          );
+        }
+        return;
       }
       final result = await compute(
         (args) => composeCollageJpeg(

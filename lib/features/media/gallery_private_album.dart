@@ -18,7 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// مستوردة على جهاز آخر. الثمن المعلن: جهاز جديد يبدأ بلا إخفاء.
 ///
 /// الإخفاء لا يمسّ المفضلة ولا الوسوم: العنصر المخفي المفضّل
-/// يختفي من «المفضلة» وبحث المعرض والألبومات الذكية والذكريات
+/// يختفي من «المفضلة» وبحث المعرض والذكريات
 /// والمكررات ما دام مخفيًا، ويعود لمكانه عند إظهاره.
 class PrivateAlbumData {
   /// معرّفات أصول أخفاها المستخدم فرديًا.
@@ -60,14 +60,6 @@ class PrivateAlbumStore {
     );
   }
 
-  static Future<PrivateAlbumData> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    return decode(
-      prefs.getStringList(assetIdsKey),
-      prefs.getStringList(albumIdsKey),
-    );
-  }
-
   static Future<void> save(PrivateAlbumData data) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(assetIdsKey, data.assetIds.toList()..sort());
@@ -81,24 +73,8 @@ bool isPrivateHidden(
   String assetId, {
   required Set<String> assetIds,
   Set<String> albumMemberIds = const <String>{},
-}) => assetIds.contains(assetId) || albumMemberIds.contains(assetId);
-
-/// ترشيح قائمة معرّفات للعرض العام: كل مخفي يخرج، والترتيب يبقى.
-/// هذا هو قرار البحث/المفضلة/الذكريات/المكررات/الألبومات الذكية:
-/// كلها تعرض من القائمة المرشّحة نفسها فلا يتسرب مخفي لأيٍّ منها.
-List<String> visibleAssetIds(
-  Iterable<String> ids, {
-  required Set<String> assetIds,
-  Set<String> albumMemberIds = const <String>{},
-}) => ids
-    .where(
-      (id) => !isPrivateHidden(
-        id,
-        assetIds: assetIds,
-        albumMemberIds: albumMemberIds,
-      ),
-    )
-    .toList();
+}) =>
+    assetIds.contains(assetId) || albumMemberIds.contains(assetId);
 
 /// هل بوابة الجهاز متاحة أصلًا (بصمة أو رمز/نمط جهاز)؟ بلا بوابة
 /// لا إخفاء ولا فتح: إخفاء بلا وسيلة فتح كان سيحبس صور المستخدم،

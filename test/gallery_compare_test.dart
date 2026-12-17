@@ -24,7 +24,7 @@ void main() {
       session = session.decide(CullDecision.keep);
       session = session.skip();
       expect(session.currentId, 'c');
-      expect(session.keepIds, ['a']);
+      expect(session.reviewedIds, ['a', 'b']); // قرار + تخطٍّ، وc لم تُراجَع
       session = session.decide(CullDecision.trash);
       expect(session.isDone, isTrue);
       expect(session.trashIds, ['c']);

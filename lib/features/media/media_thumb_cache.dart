@@ -103,8 +103,7 @@ class ThumbCache {
   final LinkedHashMap<String, int> _assetGeneration = LinkedHashMap();
   int _globalGeneration = 0;
 
-  Directory? _diskDir;
-  bool _diskDirResolved = false;
+  Future<Directory?>? _diskDirFuture;
   int _writesSincePrune = 0;
   final Set<Future<void>> _pendingDiskOps = {};
 
@@ -280,6 +279,17 @@ class ThumbCache {
   /// يمسح محاولات الفشل (عند التحديث اليدوي) لإعادة المحاولة فورًا.
   void clearFailed() => _failed.clear();
 
+  /// هل هذا الحجم في فترة فشل حالية؟ بلاطة فاشلة تعيد المحاولة عند
+  /// إعادة بنائها بعد [clearFailed] بدل بقائها مكسورة حتى انتهاء TTL.
+  bool isFailed(AssetEntity a, int size) => _isFailed(_keyFor(a, size));
+
+  /// بايتات وصلت لكنها لا تُفكّ صورة: إبطال الأصل كله وتسجيل فشل
+  /// هذا الحجم، فلا إعادة محاولة حتى تحديث يمسح الفشل صراحة.
+  void invalidateDecodeFailed(AssetEntity a, int size) {
+    invalidate(a.id);
+    _recordFailure(_keyFor(a, size));
+  }
+
   /// إبطال وسيط محذوف/معدّل: كل الأحجام من الذاكرة والفشل والقرص.
   void invalidate(String assetId) {
     _bumpGeneration(assetId);
@@ -302,15 +312,16 @@ class ThumbCache {
 
   // ---- القرص ----
 
-  Future<Directory?> _resolveDiskDir() async {
-    if (_diskDirResolved) return _diskDir;
-    _diskDirResolved = true;
-    try {
-      _diskDir = await _diskDirProvider();
-    } catch (_) {
-      _diskDir = null;
-    }
-    return _diskDir;
+  /// الـFuture نفسه يُحفظ: أول تحميلات متزامنة تنتظر الحلّ نفسه بدل
+  /// أن ترى علم «حُلّ» قبل اكتماله فتظن القرص غائبًا وتتجاوزه.
+  Future<Directory?> _resolveDiskDir() {
+    return _diskDirFuture ??= () async {
+      try {
+        return await _diskDirProvider();
+      } catch (_) {
+        return null;
+      }
+    }();
   }
 
   /// اسم ملف ثابت: بادئة بصمة الوسيط (لإبطال كل أحجامه بمسح بادئة) +
@@ -519,6 +530,7 @@ class _AssetThumbState extends State<AssetThumb> {
   Uint8List? _data;
   bool _fromCache = false;
   bool _failed = false;
+  bool _decodeErrorHandled = false;
   int _requestToken = 0;
 
   @override
@@ -535,6 +547,13 @@ class _AssetThumbState extends State<AssetThumb> {
         old.size != widget.size) {
       _data = null;
       _failed = false;
+      _decodeErrorHandled = false;
+      _resolve();
+    } else if (_failed &&
+        !ThumbCache.instance.isFailed(widget.asset, widget.size)) {
+      // تحديث مسح الفشل: إعادة محاولة فورية بدل انتظار TTL.
+      _failed = false;
+      _decodeErrorHandled = false;
       _resolve();
     }
   }
@@ -570,8 +589,26 @@ class _AssetThumbState extends State<AssetThumb> {
       gaplessPlayback: true,
       // فك الترميز بحجم العرض لا بحجم الملف: ذاكرة أقل في الشبكات الكبيرة.
       cacheWidth: widget.size,
-      errorBuilder: (context, error, stack) =>
-          _placeholder(context, failed: true),
+      errorBuilder: (context, error, stack) {
+        // بايتات لا تُفكّ لا تبقى في الكاش تعيد الخطأ كل مرة:
+        // إبطال الأصل (ذاكرة وقرص) مرة واحدة خارج البناء.
+        if (!_decodeErrorHandled) {
+          _decodeErrorHandled = true;
+          final asset = widget.asset;
+          final assetId = asset.id;
+          final size = widget.size;
+          Future.microtask(() {
+            ThumbCache.instance.invalidateDecodeFailed(asset, size);
+            if (mounted && widget.asset.id == assetId) {
+              setState(() {
+                _data = null;
+                _failed = true;
+              });
+            }
+          });
+        }
+        return _placeholder(context, failed: true);
+      },
     );
     if (_fromCache || ThalabMotion.reduced(context)) return img;
     return TweenAnimationBuilder<double>(

@@ -31,15 +31,12 @@ import 'gallery_compare_screen.dart';
 import 'gallery_dupes.dart';
 import 'gallery_organize.dart';
 import 'gallery_private_album.dart';
-import 'gallery_smart_album_sheet.dart';
-import 'gallery_smart_albums.dart';
 import 'media_file_info.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';
-import 'photo_stories_screen.dart';
 
-// تقسيم مرحلة 4 دفعة 2: حالات فارغة/إذن + ألبومات عادية وذكية +
+// تقسيم مرحلة 4 دفعة 2: حالات فارغة/إذن + ألبومات عادية +
 // شبكة الوسائط ورأس الشريط المثبّت وشريحة الإحصاء — نقل حرفي بلا
 // تغيير سلوك (part من نفس المكتبة، فالخصوصيات كما هي).
 part 'gallery_screen_sections.dart';
@@ -53,7 +50,7 @@ part 'gallery_screen_chrome.dart';
 
 class GalleryScreen extends StatefulWidget {
   final int
-      initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة, 12: ألبومي الخاص
+      initialCategoryIndex; // 0: الكل, 1: الصور, 2: الفيديوهات, 3: الألبومات, 4: المفضلة, 10: ألبومي الخاص
 
   /// حقن للاختبار: بديل مصادقة بوابة «ألبومي الخاص» الحقيقية.
   final Future<bool> Function()? privateAuthOverride;
@@ -69,7 +66,6 @@ class GalleryScreen extends StatefulWidget {
 
 class _GalleryScreenState extends State<GalleryScreen>
     with WidgetsBindingObserver {
-
   /// غلاف حول setState عشان أجزاء الملف (extension) تقدر تنادي إعادة البناء.
   void _refresh(VoidCallback fn) => setState(fn);
   static const int _pageSize = 240;
@@ -112,16 +108,10 @@ class _GalleryScreenState extends State<GalleryScreen>
   GalleryTags _tags = GalleryTags.empty;
   String? _selectedTag; // null = كل الموسوم
 
-  // الألبومات الذكية (G1): قواعد صريحة محفوظة، عضويتها تُحسب من
-  // المكتبة المحمّلة عند العرض. قرار النسخة الاحتياطية موثّق في
-  // gallery_smart_albums.dart (القواعد تدخل، الوسائط/المعرّفات لا).
-  SmartAlbums _smartAlbums = SmartAlbums.empty;
-  String? _selectedSmartAlbumId;
-
   // «ألبومي الخاص» (G5): إخفاء داخل التطبيق خلف بوابة بصمة/رمز
   // جهاز، لا تشفير — القرار والصدق في gallery_private_album.dart.
   // المخفي يخرج من كل عرض عام (شبكة/بحث/مفضلة/وسوم/ذكريات/
-  // مكررات/ألبومات ذكية/أغلفة) ولا يظهر إلا في فئته بعد الفتح،
+  // مكررات/أغلفة) ولا يظهر إلا في فئته بعد الفتح،
   // ويُقفل عند مغادرة الفئة أو خروج التطبيق للخلفية.
   PrivateAlbumData _private = PrivateAlbumData.empty;
   Set<String> _privateAlbumMembers = {};
@@ -130,7 +120,7 @@ class _GalleryScreenState extends State<GalleryScreen>
   bool _privateUnlocked = false;
   bool _privateAuthBusy = false;
 
-  bool get _inPrivateCategory => _selectedCategory == 12;
+  bool get _inPrivateCategory => _selectedCategory == 10;
   Set<String> get _hiddenIds => {..._private.assetIds, ..._privateAlbumMembers};
 
   // البحث
@@ -167,27 +157,24 @@ class _GalleryScreenState extends State<GalleryScreen>
   Color get _borderColor => GallerySunny.border(context);
   Color get _textColor => GallerySunny.text(context);
 
-  // عدد الفئات ثابت (0-6 أساسية، 7-10 وسوم/ذكريات/مكررات/ذكية،
-  // 11 قصصي G3 تفتح شاشتها ولا تفلتر الشبكة، 12 ألبومي الخاص G5
-  // المقفل ببوابة الجهاز)؛ أسماؤها من ARB.
-  static const int _categoryCount = 13;
+  // عدد الفئات ثابت (0-6 أساسية، 7-9 وسوم/ذكريات/مكررات،
+  // 10 ألبومي الخاص G5 المقفل ببوابة الجهاز)؛ أسماؤها من ARB.
+  static const int _categoryCount = 11;
   // getter لا static final: لونا التمييز يتبعان اختيار المستخدم
   // الحالي بدل تجميد أول قيمة قُرئت.
   static List<Color> get _categoryColors => [
-    GallerySunny.orange,
-    GallerySunny.sageDeep,
-    GallerySunny.ember,
-    GallerySunny.sageDeep,
-    GallerySunny.ember,
-    GallerySunny.sageDeep,
-    GallerySunny.orange,
-    GallerySunny.goldDeep,
-    GallerySunny.goldDeep,
-    GallerySunny.sageDeep,
-    GallerySunny.ember,
-    GallerySunny.goldDeep,
-    GallerySunny.sageDeep,
-  ];
+        GallerySunny.orange,
+        GallerySunny.sageDeep,
+        GallerySunny.ember,
+        GallerySunny.sageDeep,
+        GallerySunny.ember,
+        GallerySunny.sageDeep,
+        GallerySunny.orange,
+        GallerySunny.goldDeep,
+        GallerySunny.goldDeep,
+        GallerySunny.sageDeep,
+        GallerySunny.sageDeep,
+      ];
   static const List<IconData> _categoryIcons = [
     Icons.apps_rounded,
     Icons.photo_rounded,
@@ -199,11 +186,8 @@ class _GalleryScreenState extends State<GalleryScreen>
     Icons.sell_rounded,
     Icons.history_rounded,
     Icons.content_copy_rounded,
-    Icons.auto_awesome_rounded,
-    Icons.slideshow_rounded,
     Icons.lock_rounded,
   ];
-
 
   // ───────────────────────── دورة الحياة ─────────────────────────
 
@@ -260,17 +244,9 @@ class _GalleryScreenState extends State<GalleryScreen>
 
   /// إشعار داخلي من المحررين/العارض (حفظ، نقل، نسخ) — أسرع وأضمن من إشعارات النظام.
 
-
-
   // ───────────────────────── التحميل ─────────────────────────
 
-
-
   /// للبحث والترتيب بالاسم نحتاج كل العناصر في الذاكرة.
-
-
-
-
 
   // ───────────────────────── ألبومي الخاص (G5) ─────────────────────────
 
@@ -278,37 +254,10 @@ class _GalleryScreenState extends State<GalleryScreen>
   /// مخفية) وتنقية معرّفات ملفات حُذفت من الجهاز من القائمة
   /// الفردية، كتنقية المفضلة. لا تُعرض النتيجة إلا بعد الفتح.
 
-
-
   /// بوابة قبل أي إخفاء: بلا بصمة/رمز جهاز لا إخفاء، حتى لا
   /// يُحبس ما أُخفي بلا وسيلة فتح.
 
-
-
-
-
-
   /// ترجمة أصل لبيانات وصفية بلا موقع/مسار (الخصوصية بالبناء).
-
-
-  // ───────────────────────── الألبومات الذكية (G1) ─────────────────────────
-
-  SmartAlbumRule? get _selectedSmartAlbum =>
-      _selectedCategory == 10 ? _smartAlbums.byId(_selectedSmartAlbumId) : null;
-
-  bool get _inSmartAlbumView => _selectedSmartAlbum != null;
-
-  /// ترجمة أصل لقواعد الألبوم الذكي: وجود موقع فقط بلا إحداثيات.
-  /// أندرويد 10+ يحجب موقع MediaStore من القوائم أصلًا، فغيابه هناك
-  /// «غير معروف» لا «بدون موقع»؛ على iOS غيابه يعني فعلًا لا موقع.
-  /// لا نقرأ EXIF كل ملف لملء الفراغ: بطيء ويمس موقعًا لا نحتاجه.
-
-  /// أعضاء الألبوم الذكي بلا المخفي: غلافه وعدده من هذه القائمة،
-  /// فدخول مخفي فيها كان سيسرّب صورته وعددًا يشمله.
-
-
-
-
 
   /// ورقة وسوم التحديد: شرائح تبديل للوسوم الموجودة + إدخال جديد.
   /// التبديل فوري الحفظ؛ لا زر تأكيد يضيع عمل المستخدم إن أغلق الورقة.
@@ -321,8 +270,13 @@ class _GalleryScreenState extends State<GalleryScreen>
   bool get _flatSort =>
       _sortType != GallerySort.newest && _sortType != GallerySort.oldest;
 
+  /// مجموعات المكررات تُحسب مرة واحدة في build وتُمرَّر للعرض
+  /// والرأس والأقسام، بدل إعادة حسابها في كلٍّ منها.
+  List<GalleryDuplicateGroup> _duplicateGroups() => findGalleryDuplicates(
+        _allAssets.where((a) => !_isHidden(a.id)).map(_assetMetaOf).toList(),
+      );
 
-  List<AssetEntity> get _displayedAssets {
+  List<AssetEntity> _displayedAssets(List<GalleryDuplicateGroup> dupGroups) {
     List<AssetEntity> base;
     if (_inPrivateCategory) {
       // «ألبومي الخاص» مقفلًا لا يعرض شيئًا أبدًا، ومفتوحًا يعرض
@@ -376,27 +330,18 @@ class _GalleryScreenState extends State<GalleryScreen>
         case 9:
           // ترتيب المجموعات مقصود (الأكبر أولًا، وداخلها الأقدم أولًا)
           final byId = {for (final a in _allAssets) a.id: a};
-          base = findGalleryDuplicates(
-            _allAssets
-                .where((a) => !_isHidden(a.id))
-                .map(_assetMetaOf)
-                .toList(),
-          )
+          base = dupGroups
               .expand((g) => g.items)
               .map((m) => byId[m.id])
               .whereType<AssetEntity>()
               .toList();
-          break;
-        case 10:
-          final rule = _selectedSmartAlbum;
-          base = rule == null ? <AssetEntity>[] : _smartMembers(rule);
           break;
         default:
           base = List<AssetEntity>.from(_allAssets);
       }
     }
     // المخفي يخرج من كل عرض عام قبل البحث والترتيب والوسوم:
-    // شبكة وبحث ومفضلة ووسوم وذكريات ومكررات وألبومات ذكية
+    // شبكة وبحث ومفضلة ووسوم وذكريات ومكررات
     // وألبوم عادي — قرار واحد هنا يحكمها كلها.
     if (!_inPrivateCategory && _hiddenIds.isNotEmpty) {
       base = base.where((a) => !_isHidden(a.id)).toList();
@@ -418,19 +363,27 @@ class _GalleryScreenState extends State<GalleryScreen>
     if (!_searching || _query.trim().isEmpty) return result;
     final q = galleryTagKey(_query.trim());
     final seen = result.map((a) => a.id).toSet();
-    return [
-      ...result,
-      ...base.where((a) =>
-          !seen.contains(a.id) &&
-          _tags.tagsFor(a.id).any((t) => galleryTagKey(t).contains(q))),
-    ];
+    // مطابقة الوسم بديل عن مطابقة نص البحث فقط: تمر بنفس فلاتر
+    // النوع/الفترة/الاتجاه/المفضلة، وتندمج في نفس ترتيب الشبكة
+    // بدل إلحاقها في الآخر بلا فلترة ولا ترتيب.
+    final tagMatched = applyGallery(
+      base
+          .where((a) =>
+              !seen.contains(a.id) &&
+              _tags.tagsFor(a.id).any((t) => galleryTagKey(t).contains(q)))
+          .toList(),
+      _metaOf,
+      filter: _filter,
+      sort: _sortType,
+    );
+    final merged = [...result, ...tagMatched];
+    final metas = {for (final a in merged) a.id: _metaOf(a)};
+    merged
+        .sort((a, b) => compareGallery(_sortType, metas[a.id]!, metas[b.id]!));
+    return merged;
   }
 
   // ───────────────────────── التحديد والإجراءات ─────────────────────────
-
-
-
-
 
   bool get _onlyImagesSelected =>
       _selected.isNotEmpty &&
@@ -439,49 +392,33 @@ class _GalleryScreenState extends State<GalleryScreen>
   bool get _allSelectedAreFav =>
       _selected.isNotEmpty && _selected.keys.every(_favoriteIds.contains);
 
-
-
-
   /// حذف المحدد: نقل لسلة نظام أندرويد (قابل للاستعادة) أو حذف نهائي
   /// صريح. لا يُعلن نجاح إلا لما أعاده النظام فعلًا؛ الباقي يبقى محددًا
   /// ويُقال عدده، ورفض موافقة النظام لا يُقدَّم كحذف.
-
 
   /// «قارن وصفِّ» (G2) من التحديد المتعدد — ويعمل من فئة
   /// المكررات بنفس الطريق لأن تحديدها هو التحديد نفسه. النقل
   /// للسلة يمر بمسار المعرض القائم حصرًا.
 
-
   /// إزالة ما نجح فعلًا من القوائم والمفضلة والتحديد؛ الباقي يبقى محددًا
   /// ليقرر المستخدم إعادة المحاولة أو الإلغاء بنفسه.
 
-
-
   // ───────────────────────── البحث / الأعمدة ─────────────────────────
-
-
-
-
-
-
 
   /// عنوان مجموعة زمنية: النوع من منطق التجميع النقي، والنص كله
   /// من l10n (أسماء الشهور/الأيام من ARB المشترك).
-
-
-
-
 
   // ───────────────────────── البناء ─────────────────────────
 
   @override
   Widget build(BuildContext context) {
-    final list = ((_selectedCategory == 3 && _selectedAlbum == null) ||
-            (_selectedCategory == 10 && _selectedSmartAlbum == null))
+    final dupGroups = _selectedCategory == 9
+        ? _duplicateGroups()
+        : const <GalleryDuplicateGroup>[];
+    final list = (_selectedCategory == 3 && _selectedAlbum == null)
         ? <AssetEntity>[]
-        : _displayedAssets;
-    final canPopNow =
-        !(_isSelectionMode || _searching || _inAlbumView || _inSmartAlbumView);
+        : _displayedAssets(dupGroups);
+    final canPopNow = !(_isSelectionMode || _searching || _inAlbumView);
     TabBackGuard.mark(1, !canPopNow);
 
     return PopScope(
@@ -494,8 +431,6 @@ class _GalleryScreenState extends State<GalleryScreen>
           _stopSearch();
         } else if (_inAlbumView) {
           setState(() => _selectedAlbum = null);
-        } else if (_inSmartAlbumView) {
-          setState(() => _selectedSmartAlbumId = null);
         }
       },
       child: Scaffold(
@@ -506,12 +441,10 @@ class _GalleryScreenState extends State<GalleryScreen>
                 child: CircularProgressIndicator(color: GallerySunny.orange))
             : !_hasPermission
                 ? _buildPermissionPlaceholder()
-                : _buildBody(list),
+                : _buildBody(list, dupGroups),
       ),
     );
   }
-
-
 
   bool get _hasMoreToLoad {
     if (_selectedCategory == 4 || _inPrivateCategory) return false;
@@ -525,8 +458,6 @@ class _GalleryScreenState extends State<GalleryScreen>
 
   /// رأس أقسام التنظيم: شرائح الوسوم (7)، عنوان الذكريات (8)،
   /// عدد المكررات وحدود كشفها الصادقة (9).
-
-
 
   /// زر التحقق الاختياري + تقدمه وإلغاؤه + تقدير ما يتحرر.
   /// التحقق يقرأ المرشحات فقط وبضغطة صريحة؛ لا قراءة عند فتح القسم.
@@ -544,39 +475,24 @@ class _GalleryScreenState extends State<GalleryScreen>
   /// أقسام الذكريات (بالسنة) أو المكررات (بالمجموعة) فوق الشبكة نفسها:
   /// التحديد والعارض يعملان بمؤشرات القائمة المعروضة كما هما.
 
-
   /// رأس مجموعة مكررات: سبب الاشتباه، المقترح إبقاؤه وسببه، حكم
   /// التحقق إن وجد، وزر تحديد الزائد (معطّل عند ثبوت الاختلاف).
 
-
-
   void _goCategory(int idx) {
-    // قصصي (G3) شاشة مستقلة لا فلتر شبكة: تفتح فوق المعرض
-    // وتبقى الفئة الحالية كما هي عند الرجوع.
-    if (idx == 11) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const PhotoStoriesScreen()),
-      );
-      return;
-    }
     setState(() {
       // مغادرة «ألبومي الخاص» تقفله: العودة تحتاج بصمة/رمزًا.
-      if (idx != 12) _privateUnlocked = false;
+      if (idx != 10) _privateUnlocked = false;
       _selectedCategory = idx;
       _selectedAlbum = null;
-      if (idx == 10) _selectedSmartAlbumId = null;
       _isSelectionMode = false;
       _selected.clear();
     });
     if (_scroll.hasClients) _scroll.jumpTo(0);
     if (idx == 4) _loadFavAssets();
-    if (idx == 12) _loadPrivateAssets();
+    if (idx == 10) _loadPrivateAssets();
     // الوسوم/الذكريات/المكررات تحتاج المكتبة كلها لا أول صفحة فقط،
     // وإلا بدت النتائج ناقصة بصمت (نفس قرار البحث).
-    if (idx >= 7 && idx != 12) _loadEverything();
-    // عدّادات/أغلفة الألبومات الذكية بجانب العادية تحتاج المكتبة كلها،
-    // وإلا بدت ناقصة (الشارة «+» تبقى صادقة أثناء التحميل).
-    if (idx == 3 && !_smartAlbums.isEmpty) _loadEverything();
+    if (idx >= 7 && idx != 10) _loadEverything();
   }
 
   Widget _categoryBar() {
@@ -607,8 +523,7 @@ class _GalleryScreenState extends State<GalleryScreen>
               onTap: () => _goCategory(idx),
               child: AnimatedContainer(
                 duration: ThalabMotion.effective(context, ThalabMotion.press),
-                constraints:
-                    const BoxConstraints(minHeight: ThalabTouch.min),
+                constraints: const BoxConstraints(minHeight: ThalabTouch.min),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
                   color: selected ? color : _cardBg,
@@ -631,8 +546,7 @@ class _GalleryScreenState extends State<GalleryScreen>
                         size: 18,
                         color: selected
                             ? onSelected
-                            : thalabReadableOnSurface(color,
-                                isDark: _isDark)),
+                            : thalabReadableOnSurface(color, isDark: _isDark)),
                     const SizedBox(width: 6),
                     Text(
                       label,
@@ -770,5 +684,4 @@ class _GalleryScreenState extends State<GalleryScreen>
       ),
     );
   }
-
 }

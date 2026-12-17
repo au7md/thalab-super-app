@@ -1,7 +1,7 @@
 part of 'gallery_screen.dart';
 
 /// امتداد حالة المعرض: الحالات الفارغة/الإذن، بطاقات الألبومات
-/// العادية والذكية وشبكتها، وشبكة الوسائط. نقل حرفي من
+/// العادية وشبكتها، وشبكة الوسائط. نقل حرفي من
 /// gallery_screen.dart (تقسيم ملف كبير) بلا تغيير سلوك — الامتداد
 /// في نفس المكتبة فيصل للخصوصيات كما كانت داخل الصنف.
 extension _GalleryScreenSections on _GalleryScreenState {
@@ -24,12 +24,6 @@ extension _GalleryScreenSections on _GalleryScreenState {
       msg = AppLocalizations.of(context).galleryMemoriesEmpty;
     } else if (_selectedCategory == 9) {
       msg = AppLocalizations.of(context).galleryDuplicatesEmpty;
-    } else if (_selectedCategory == 10) {
-      final l10n = AppLocalizations.of(context);
-      final rule = _selectedSmartAlbum;
-      msg = rule == null
-          ? l10n.gallerySmartEmpty
-          : l10n.gallerySmartAlbumEmpty(rule.name);
     } else if (_inPrivateCategory) {
       msg = '${l10n.privateAlbumEmptyTitle}\n${l10n.privateAlbumEmptyBody}';
     } else {
@@ -84,216 +78,6 @@ extension _GalleryScreenSections on _GalleryScreenState {
         label: Text(l10n.galleryPermissionGrant,
             style: const TextStyle(fontWeight: FontWeight.bold)),
       ),
-    );
-  }
-
-  /// بطاقة ألبوم ذكي: غلاف أول عضو مطابق، شارة «ذكي»، عدد الأعضاء
-  /// في المحمّل (بـ«+» إن لم تكتمل المكتبة)، وملخص القواعد نفسه.
-  /// أزرار التحرير/الحذف خارج منطقة الفتح دلاليًا حتى يصلها قارئ
-  /// الشاشة زرًّا زرًّا.
-  Widget _smartAlbumCard(SmartAlbumRule rule, int index) {
-    final l10n = AppLocalizations.of(context);
-    final members = _smartMembers(rule);
-    final partial = _allAssets.length < _allTotal;
-    final countLabel = partial
-        ? l10n.gallerySmartCountPartial('${members.length}')
-        : galleryCountLabel(l10n, members.length);
-    final summary = smartAlbumRuleSummary(l10n, rule);
-    return FadeSlideIn(
-      delay: Duration(milliseconds: (index % 8) * 45),
-      child: Container(
-        decoration: BoxDecoration(
-          color: _cardBg,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: _borderColor),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: PressableScale(
-                semanticLabel: l10n.gallerySmartCardSemantic(
-                    rule.name, countLabel, summary),
-                onTap: () => _openSmartAlbum(rule),
-                onLongPress: () => _createOrEditSmartAlbum(rule),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(21)),
-                        child: members.isEmpty
-                            ? Container(
-                                color: _borderColor.withValues(alpha: 0.3),
-                                child: Icon(Icons.auto_awesome_rounded,
-                                    size: 42, color: GallerySunny.orange),
-                              )
-                            : AssetThumb(asset: members.first, size: 360),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  rule.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13.5),
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: GallerySunny.ember
-                                      .withValues(alpha: 0.14),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.auto_awesome_rounded,
-                                        size: 12,
-                                        color: thalabReadableOnSurface(
-                                            GallerySunny.ember,
-                                            isDark: _isDark)),
-                                    const SizedBox(width: 3),
-                                    Text(l10n.gallerySmartBadge,
-                                        style: TextStyle(
-                                            color: thalabReadableOnSurface(
-                                                GallerySunny.ember,
-                                                isDark: _isDark),
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w800)),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          Text(countLabel,
-                              style: TextStyle(
-                                  color: thalabReadableOnSurface(
-                                      GallerySunny.orange,
-                                      isDark: _isDark),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 3),
-                          Text(
-                            summary,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                color: thalabMuted(context),
-                                fontSize: 10.5,
-                                height: 1.4,
-                                fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: TextButton.icon(
-                    onPressed: () => _createOrEditSmartAlbum(rule),
-                    icon: const Icon(Icons.tune_rounded, size: 17),
-                    label: Text(l10n.gallerySmartEditAction(rule.name),
-                        maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.gallerySmartDeleteAction(rule.name),
-                  onPressed: () => _deleteSmartAlbum(rule),
-                  icon: Icon(Icons.delete_outline_rounded,
-                      color: thalabDangerOnSurface(isDark: _isDark)),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _smartAlbumsGridSliver() {
-    return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-      sliver: SliverGrid(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 0.72,
-        ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) =>
-              _smartAlbumCard(_smartAlbums.albums[index], index),
-          childCount: _smartAlbums.length,
-        ),
-      ),
-    );
-  }
-
-  /// فئة الألبومات الذكية: شرح صادق، زر إنشاء، وبطاقات الألبومات.
-  Widget _smartAlbumsSliver() {
-    final l10n = AppLocalizations.of(context);
-    return SliverMainAxisGroup(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-                ThalabSpacing.xxxl, ThalabSpacing.md, ThalabSpacing.xxxl, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(l10n.gallerySmartSectionTitle,
-                      style: const TextStyle(
-                          fontSize: ThalabType.bodyLg,
-                          fontWeight: ThalabType.heavy)),
-                ),
-                const SizedBox(height: ThalabSpacing.xs),
-                Text(l10n.gallerySmartHeaderNote,
-                    style: TextStyle(
-                        color: thalabMuted(context),
-                        fontSize: ThalabType.captionLg,
-                        height: 1.5)),
-                const SizedBox(height: ThalabSpacing.md),
-                FilledButton.icon(
-                  onPressed: () => _createOrEditSmartAlbum(),
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(l10n.gallerySmartCreate),
-                ),
-                if (_smartAlbums.isEmpty) ...[
-                  const SizedBox(height: ThalabSpacing.huge),
-                  Text(l10n.gallerySmartEmpty,
-                      style: TextStyle(
-                          color: thalabMuted(context),
-                          fontSize: ThalabType.body,
-                          height: 1.6,
-                          fontWeight: FontWeight.w600)),
-                ],
-              ],
-            ),
-          ),
-        ),
-        if (!_smartAlbums.isEmpty) _smartAlbumsGridSliver(),
-        const SliverToBoxAdapter(child: SizedBox(height: 112)),
-      ],
     );
   }
 
@@ -428,34 +212,12 @@ extension _GalleryScreenSections on _GalleryScreenState {
     );
   }
 
-  /// الألبومات العادية، وقبلها الألبومات الذكية بشارتها (G1: تظهر
-  /// بجانب الألبومات العادية لا في جزيرة منفصلة).
+  /// الألبومات العادية كما هي بتصميمها.
   Widget _albumsSliver() {
-    if (_albums.isEmpty && _smartAlbums.isEmpty) {
+    if (_albums.isEmpty) {
       return SliverFillRemaining(hasScrollBody: false, child: _emptyState());
     }
-    final l10n = AppLocalizations.of(context);
-    return SliverMainAxisGroup(
-      slivers: [
-        if (!_smartAlbums.isEmpty) ...[
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                  ThalabSpacing.xxxl, ThalabSpacing.md, ThalabSpacing.xxxl, 0),
-              child: Semantics(
-                header: true,
-                child: Text(l10n.gallerySmartSectionTitle,
-                    style: const TextStyle(
-                        fontSize: ThalabType.bodyLg,
-                        fontWeight: ThalabType.heavy)),
-              ),
-            ),
-          ),
-          _smartAlbumsGridSliver(),
-        ],
-        if (_albums.isNotEmpty) _regularAlbumsSliver(),
-      ],
-    );
+    return _regularAlbumsSliver();
   }
 
   Widget _regularAlbumsSliver() {
@@ -493,8 +255,7 @@ extension _GalleryScreenSections on _GalleryScreenState {
                   galleryCountLabel(AppLocalizations.of(context), meta.count),
                 ),
                 onTap: () => _openAlbum(meta),
-                onLongPress:
-                    meta.path.isAll ? null : () => _hideAlbum(meta),
+                onLongPress: meta.path.isAll ? null : () => _hideAlbum(meta),
                 child: Container(
                   decoration: BoxDecoration(
                     color: _cardBg,
@@ -544,8 +305,8 @@ extension _GalleryScreenSections on _GalleryScreenState {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 9, vertical: 3),
                               decoration: BoxDecoration(
-                                color: GallerySunny.orange
-                                    .withValues(alpha: 0.12),
+                                color:
+                                    GallerySunny.orange.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Text(
@@ -593,6 +354,11 @@ extension _GalleryScreenSections on _GalleryScreenState {
   }
 
   Widget _gridSliver(List<AssetEntity> list, List<int> indices) {
+    // مفتاح بالمعرّف: حالة البلاطة (مصغّرة/فشل) تتبع الأصل عند
+    // إعادة الترتيب أو الحذف، لا موضعها في الشبكة.
+    final positionById = {
+      for (var j = 0; j < indices.length; j++) list[indices[j]].id: j,
+    };
     return SliverGrid(
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: _gridColumns,
@@ -601,6 +367,7 @@ extension _GalleryScreenSections on _GalleryScreenState {
       ),
       delegate: SliverChildBuilderDelegate(
         (context, j) => GalleryMediaTile(
+          key: ValueKey(list[indices[j]].id),
           asset: list[indices[j]],
           isFav: _favoriteIds.contains(list[indices[j]].id),
           isSelected: _selected.containsKey(list[indices[j]].id),
@@ -610,6 +377,8 @@ extension _GalleryScreenSections on _GalleryScreenState {
           onOpen: () => _openViewer(list, indices[j]),
         ),
         childCount: indices.length,
+        findChildIndexCallback: (key) =>
+            key is ValueKey<String> ? positionById[key.value] : null,
       ),
     );
   }
@@ -671,24 +440,24 @@ class _MiniStatChip extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 16, color: GallerySunny.emberDeep),
-                const SizedBox(width: 4),
-                Text(count,
-                    style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        color: GallerySunny.ink)),
-              ],
-            ),
-            Text(label,
-                style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: GallerySunny.ink)),
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 16, color: GallerySunny.emberDeep),
+                  const SizedBox(width: 4),
+                  Text(count,
+                      style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          color: GallerySunny.ink)),
+                ],
+              ),
+              Text(label,
+                  style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: GallerySunny.ink)),
             ],
           ),
         ),

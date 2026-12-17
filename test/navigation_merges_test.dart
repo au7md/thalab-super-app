@@ -41,7 +41,6 @@ void main() {
 
   group('أركان مدمجة داخل مضيفها (parentId) وروابطها العميقة باقية', () {
     const expected = <String, String>{
-      'photo_stories': 'gallery',
       'collage': 'gallery',
       'practice_studio': 'voice_studio',
       'transcript_desk': 'voice_studio',
@@ -66,7 +65,7 @@ void main() {
 
     test('childrenOf تجمع أركان كل مضيف', () {
       expect(MoreRegistry.childrenOf('gallery').map((t) => t.id),
-          containsAll(['photo_stories', 'collage']));
+          containsAll(['collage']));
       expect(MoreRegistry.childrenOf('voice_studio').map((t) => t.id),
           containsAll(['practice_studio', 'transcript_desk']));
       expect(MoreRegistry.childrenOf('music_library').map((t) => t.id),
@@ -99,6 +98,9 @@ void main() {
         'hijri_personal',
         'prayer_journal',
         'travel',
+        // ألبومات ذكية وقصصي: حُذفا نهائيًا من المعرض والسجل.
+        'smart_albums',
+        'photo_stories',
       ]) {
         expect(MoreRegistry.byId(id), isNull, reason: id);
       }
@@ -107,7 +109,8 @@ void main() {
           .where((t) => t.category == MoreCategory.faith)
           .map((t) => t.id)
           .toSet();
-      expect(faith, {'adhkar', 'tasbih', 'qibla', 'quran', 'calendar', 'ramadan'});
+      expect(
+          faith, {'adhkar', 'tasbih', 'qibla', 'quran', 'calendar', 'ramadan'});
     });
   });
 

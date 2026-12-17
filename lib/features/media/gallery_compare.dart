@@ -37,9 +37,12 @@ class CullSession {
           if (decisions[id] == CullDecision.trash) id,
       ];
 
-  List<String> get keepIds => <String>[
-        for (final id in ids)
-          if (decisions[id] == CullDecision.keep) id,
+  /// ما راجعه المستخدم فعلًا: ما مرّ عليه المؤشر في الفرز (قرارًا أو
+  /// تخطيًا) وما قرّر فيه من شبكة المقارنة. ما عداه لم يُراجَع بعد،
+  /// فيبقى محددًا في المعرض عند الرجوع (جلسة فوق السقف مثلًا).
+  List<String> get reviewedIds => <String>[
+        for (var i = 0; i < ids.length; i++)
+          if (i < index || decisions.containsKey(ids[i])) ids[i],
       ];
 
   /// قرار على الصورة الحالية والتقدم للتالية. بعد النهاية لا شيء.
@@ -104,6 +107,14 @@ List<({double x, double y, double w, double h})> compareCells(int count) {
 
 /// هل يصلح العدد للمقارنة المتزامنة (2–4) أم للفرز فقط؟
 bool canCompare(int count) => count >= 2 && count <= 4;
+
+/// نتيجة رجوع شاشة المقارنة للمعرض: ما رُوجع (يُرفع تحديده) وما
+/// نُقل للسلة فعلًا. غير المراجَع يبقى محددًا كما كان.
+class CullReturn {
+  final List<String> reviewedIds;
+  final List<String> trashedIds;
+  const CullReturn({required this.reviewedIds, this.trashedIds = const []});
+}
 
 /// سقف جلسة الفرز: جلسة تصوير واحدة، لا مكتبة كاملة دفعة واحدة
 /// حتى يبقى القرار واعيًا صورةً صورة.

@@ -78,9 +78,7 @@ List<double> warmthMatrix(double w) {
   ];
 }
 
-/// عدد الفلاتر الجاهزة (0 = الأصلي). الأسماء في ملفات ARB.
-const int photoFilterCount = 8;
-
+/// الفلاتر الجاهزة (0 = الأصلي). الأسماء في ملفات ARB.
 List<double> filterMatrix(int idx) {
   switch (idx) {
     case 1:
@@ -121,8 +119,6 @@ List<double> filterMatrix(int idx) {
 // ───────────── حالة التعديل (لقطة غير قابلة للتغيير) ─────────────
 
 /// نسب القص الجاهزة: 0 حر، 1 أصلي، ثم 1:1، 4:3، 3:4، 16:9، 9:16.
-const int cropAspectCount = 7;
-
 // ───────────── التعليقات: رسم ونص وتمويه وإخفاء ─────────────
 
 /// نوع التعليق المرسوم فوق الصورة. «الإخفاء» خط معتم يغطي المحتوى
@@ -429,12 +425,6 @@ class PhotoEditState {
         annotations: annotations ?? this.annotations,
       );
 
-  bool get cropIsFull =>
-      crop.left <= 0.001 &&
-      crop.top <= 0.001 &&
-      crop.right >= 0.999 &&
-      crop.bottom >= 0.999;
-
   /// اختيار نسبة قص وحده لا يغيّر الصورة، فلا يجعلها «معدَّلة».
   bool get isDirty => copyWith(aspectIdx: 0) != initial;
 
@@ -511,7 +501,10 @@ class PhotoEditState {
     var q = (quarter + dir) % 4;
     if (q < 0) q += 4;
     // خطوة مع عقارب الساعة: (x,y) ← (1-y, x)؛ وعكسها: (x,y) ← (y, 1-x).
-    final steps = ((dir % 4) + 4) % 4;
+    // مع القلب النشط ينعكس اتجاه حركة المحتوى بصريًا، فيتحوّل القص
+    // والتعليقات بعكس اتجاه التدوير الربعي حتى يبقيا ملتصقين به.
+    final effectiveDir = flip ? -dir : dir;
+    final steps = ((effectiveDir % 4) + 4) % 4;
     var transposed = crop;
     for (var i = 0; i < steps; i++) {
       transposed = Rect.fromLTRB(
@@ -546,10 +539,12 @@ class PhotoEditState {
     return next.withAspect(aspectIdx, imageSize);
   }
 
-  /// قلب أفقي: الصورة تنعكس، والتعليقات تنعكس إحداثياتها لتبقى ملتصقة
-  /// بالمحتوى، أما النص نفسه فيبقى مقروءًا لا معكوسًا.
+  /// قلب أفقي: الصورة تنعكس، والقص والتعليقات تنعكس إحداثياتهما
+  /// لتبقى ملتصقة بالمحتوى، أما النص نفسه فيبقى مقروءًا لا معكوسًا.
   PhotoEditState flipped() => copyWith(
         flip: !flip,
+        crop:
+            Rect.fromLTRB(1 - crop.right, crop.top, 1 - crop.left, crop.bottom),
         annotations: [
           for (final a in annotations)
             a.transformed((p) => Offset(1 - p.dx, p.dy), 1),
@@ -697,6 +692,11 @@ Rect resizeCropRect(
   } else if (hx == 0) {
     w = h * ratio;
   } else {
+    // مقبض ركن: المحوران يقودان معًا؛ تجاهل العمودي كان يعلّق السحب
+    // الرأسي. للخارج يفوز الأكبر، وللداخل يفوز الأصغر.
+    final outward = hx * d.dx + hy * d.dy > 0;
+    final fromHeight = h * ratio;
+    w = outward ? math.max(w, fromHeight) : math.min(w, fromHeight);
     h = w / ratio;
   }
   // أكبر تصغير موحّد يُبقي المستطيل داخل الإطار حول مرساته.
@@ -719,7 +719,17 @@ Rect resizeCropRect(
   if (scale <= 0) return r;
   w *= scale;
   h *= scale;
-  if (w < minS || h < minS) return r;
+  // حد أدنى يحترم النسبة: يُثبَّت عنده بدل رفض السحب كليًا وعلوق
+  // المقبض عند الحجم القديم. إن ضاق المتاح عن الحد فالمتاح هو السقف.
+  final minW = math.max(minS, minS * ratio);
+  if (w < minW) {
+    w = math.min(minW, availW);
+    h = w / ratio;
+    if (h > availH) {
+      h = availH;
+      w = h * ratio;
+    }
+  }
   l = hx == -1 ? anchorX - w : (hx == 1 ? anchorX : anchorX - w / 2);
   t = hy == -1 ? anchorY - h : (hy == 1 ? anchorY : anchorY - h / 2);
   return Rect.fromLTRB(l, t, l + w, t + h);
@@ -762,9 +772,6 @@ class PhotoSavePlan {
     required this.needsNoChangeConfirm,
   });
 
-  /// إعادة الترميز تنزع البيانات الوصفية دائمًا.
-  bool get stripsMetadata => true;
-
   factory PhotoSavePlan.forSave({
     required String sourcePath,
     required bool dirty,
@@ -782,6 +789,21 @@ class PhotoSavePlan {
       needsNoChangeConfirm: !dirty,
     );
   }
+}
+
+/// أصغر تكبير موحّد يغطي الإطار كاملًا بعد تدوير دقيق بزاوية
+/// [angleDeg]، بلا زوايا فارغة: ركن الإطار بعد التدوير العكسي يجب
+/// أن يبقى داخل المستطيل المُكبَّر على المحورين معًا، فيلزم
+/// cos+(h/w)·sin وcos+(w/h)·sin، ويؤخذ الأكبر.
+double fineAngleCoverScale(Size frame, double angleDeg) {
+  if (frame.width <= 0 || frame.height <= 0) return 1;
+  final th = angleDeg.abs() * math.pi / 180.0;
+  final c = math.cos(th);
+  final sn = math.sin(th);
+  return math.max(
+    c + (frame.height / frame.width) * sn,
+    c + (frame.width / frame.height) * sn,
+  );
 }
 
 /// مستطيل القص ببكسل الإطار، مقربًا ومحصورًا داخله، وحجم الإخراج.

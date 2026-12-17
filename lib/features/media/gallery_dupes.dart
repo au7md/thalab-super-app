@@ -168,17 +168,20 @@ GalleryDupKeepPlan galleryDupKeepPlan(
   );
 }
 
-/// تقدير ما يتحرر لو نُقل الزائد المقترح كله للسلة — من أحجام
+/// تقدير ما يتحرر لو نُقل زائد المجموعات المتحقق منها للسلة —
+/// مجموعات [GalleryDupVerdict.sameSizeAndSample] فقط: المثبت اختلافها
+/// لا تدخل أصلًا، وغير المتحقق منها لا يُدّعى تحريرها. من أحجام
 /// معروفة فقط؛ أصل بلا حجم معروف لا يُخمَّن له رقم. يرجع null إن
 /// لم يُعرف حجم أي زائد، حتى تعرض الواجهة لا شيء بدل صفر كاذب.
 int? galleryDupReclaimableBytes(
-  List<GalleryDupKeepPlan> plans,
+  List<({GalleryDupKeepPlan plan, GalleryDupVerdict verdict})> groups,
   Map<String, GalleryDupEvidence> evidence,
 ) {
   var total = 0;
   var any = false;
-  for (final plan in plans) {
-    for (final id in plan.extraIds) {
+  for (final group in groups) {
+    if (group.verdict != GalleryDupVerdict.sameSizeAndSample) continue;
+    for (final id in group.plan.extraIds) {
       final e = evidence[id];
       if (e == null) continue;
       total += e.sizeBytes;

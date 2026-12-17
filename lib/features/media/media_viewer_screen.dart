@@ -7,6 +7,7 @@ import 'dart:io';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import '../../core/haptics.dart';
+import '../../core/screen_awake.dart';
 import 'package:flutter/services.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:video_player/video_player.dart';
@@ -50,7 +51,6 @@ class MediaViewerScreen extends StatefulWidget {
 }
 
 class _MediaViewerScreenState extends State<MediaViewerScreen> {
-
   /// غلاف حول setState عشان أجزاء الملف (extension) تقدر تنادي إعادة البناء.
   void _refresh(VoidCallback fn) => setState(fn);
   late PageController _pageController;
@@ -60,10 +60,46 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   bool _isScreenLocked = false;
   bool _photoZoomed = false;
 
+  /// عملية قائمة/فعل جارية: يمنع إعادة الدخول (نقر مزدوج يفتح
+  /// ورقتين أو نسختين) ويُظهر مؤشرًا فوريًا.
+  bool _busy = false;
+
+  /// عدّاد تعليق الفيديو: أي ورقة/حوار/شاشة فوق العارض توقف الصوت
+  /// حتى لا يتداخل مع الاستوديو أو تطبيق آخر، ثم يستأنف بنيّة المستخدم.
+  int _suspendCount = 0;
+  bool get _videoSuspended => _suspendCount > 0;
+
+  Future<T> _withVideoSuspended<T>(Future<T> Function() body) async {
+    if (mounted) _refresh(() => _suspendCount++);
+    try {
+      return await body();
+    } finally {
+      if (mounted && _suspendCount > 0) _refresh(() => _suspendCount--);
+    }
+  }
+
+  /// يشغّل فعلًا واحدًا في كل مرة مع مؤشر فوري، ويبتلع أي خطأ
+  /// برسالة موطّنة عامة بدل تسريب نص الاستثناء للمستخدم.
+  Future<void> _runGuarded(Future<void> Function() body) async {
+    if (_busy) return;
+    _refresh(() => _busy = true);
+    try {
+      await body();
+    } catch (e) {
+      debugPrint('viewer action: $e');
+      if (mounted) {
+        _toast(AppLocalizations.of(context).galleryViewerTransferFailed);
+      }
+    } finally {
+      if (mounted) _refresh(() => _busy = false);
+    }
+  }
+
   int _safeIndex(int i) {
     if (_items.isEmpty) return 0;
     return i.clamp(0, _items.length - 1).toInt();
   }
+
   Set<String> _favoriteIds = {};
 
   @override
@@ -82,6 +118,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       DeviceOrientation.portraitDown,
     ]);
     _slideTimer?.cancel();
+    if (_slideshow) ScreenAwake.apply(false);
     _pageController.dispose();
     super.dispose();
   }
@@ -95,6 +132,20 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     if (mounted) {
       setState(() => _favoriteIds = saved.toSet());
     }
+    // تنظيف معرّفات مفضلة ميتة (حُذف أصلها أو نُقل فتغيّر معرّفه):
+    // تبقى القائمة صادقة ولا تتراكم للأبد.
+    try {
+      final alive = <String>{};
+      for (final id in saved) {
+        if (await AssetEntity.fromId(id) != null) alive.add(id);
+      }
+      if (alive.length != saved.length) {
+        await prefs.setStringList('gallery_favorite_ids', alive.toList());
+        if (mounted) setState(() => _favoriteIds = alive);
+      }
+    } catch (e) {
+      debugPrint('viewer favorites prune: $e');
+    }
   }
 
   /// ورقة مشاركة بخيارين صريحين: الأصل كما هو (قد يحمل موقعًا
@@ -107,7 +158,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   /// للأصل صامتًا — فالمستخدم اختار الأمان تحديدًا.
 
   // ───────────────────────── أدوات مساعدة ─────────────────────────
-  static const MethodChannel _toolsChannel = MethodChannel('com.au7md.thalab_app/media_tools');
+  static const MethodChannel _toolsChannel =
+      MethodChannel('com.au7md.thalab_app/media_tools');
 
   bool _slideshow = false;
   Timer? _slideTimer;
@@ -149,12 +201,14 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                   key: ValueKey('${asset.id}_$_reloadToken'),
                   asset: asset,
                   isActivePage: index == _currentIndex,
+                  suspended: _videoSuspended || _slideshow,
                   chromeVisible: showChrome,
                   isLocked: _isScreenLocked,
                   hasPrevious: index > 0,
                   hasNext: index + 1 < _items.length,
                   onToggleChrome: _onPageTap,
-                  onToggleLock: () => setState(() => _isScreenLocked = !_isScreenLocked),
+                  onToggleLock: () =>
+                      setState(() => _isScreenLocked = !_isScreenLocked),
                   onPrevious: _goToPrevious,
                   onNext: _goToNext,
                   onOpenEditor: () => _openEditor(asset),
@@ -204,6 +258,28 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               ),
             ),
           ),
+          if (_busy)
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 12,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.72),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2.5, color: GallerySunny.orange),
+                  ),
+                ),
+              ),
+            ),
           if (_isScreenLocked)
             Positioned(
               top: MediaQuery.of(context).padding.top + 12,
@@ -246,7 +322,14 @@ class _AlbumChoice {
   final String name;
   final String dir;
   final int count;
-  const _AlbumChoice(this.name, this.dir, this.count);
+
+  /// ألبوم الملف الحالي نفسه: يُعرض معطّلًا لا وجهةً للنقل/النسخ.
+  final bool isCurrent;
+
+  /// كيان الألبوم لفحص تصادم أسماء الملفات قبل النسخ إليه.
+  final AssetPathEntity? path;
+  const _AlbumChoice(this.name, this.dir, this.count,
+      {this.isCurrent = false, this.path});
 }
 
 // =========================================================================
@@ -264,4 +347,3 @@ class _AlbumChoice {
 // =========================================================================
 // استوديو تحرير الفيديو المتكامل
 // =========================================================================
-
