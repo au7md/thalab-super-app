@@ -120,12 +120,10 @@ void main() {
       )));
       await tester.pump();
 
-      final musicLabel =
-          lookupAppLocalizations(const Locale('ar', 'EG')).navMusic;
-      final music = tester.getSemantics(find.text(musicLabel));
+      final music = tester.getSemantics(find.text('الصوتيات'));
       expect(music.hasFlag(SemanticsFlag.isButton), isTrue);
       expect(music.hasFlag(SemanticsFlag.isSelected), isTrue);
-      expect(music.label, musicLabel);
+      expect(music.label, 'الصوتيات');
       expect(music.hint, contains('مطوّلًا'));
       expect(music.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
       expect(music.getSemanticsData().hasAction(SemanticsAction.longPress),
@@ -186,12 +184,7 @@ void main() {
         locale: const Locale('en'),
       ));
       await tester.pump();
-      for (final label in [
-        'Rafiq',
-        'Gallery',
-        lookupAppLocalizations(const Locale('en')).navMusic,
-        'More'
-      ]) {
+      for (final label in ['Rafiq', 'Gallery', 'Audio', 'More']) {
         expect(find.text(label), findsOneWidget);
       }
       expect(tester.getSemantics(find.text('Gallery')).hint,
@@ -265,8 +258,7 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       // هدف لمس كل قسم لا يقل عن 48 ارتفاعًا.
-      final item = tester.getSize(
-          find.text(lookupAppLocalizations(const Locale('ar', 'EG')).navMusic));
+      final item = tester.getSize(find.text('الصوتيات'));
       expect(item.height, greaterThan(0));
       final bar = tester.getSize(find.byType(ThalabFloatingNavBar));
       expect(bar.height, greaterThanOrEqualTo(68));
