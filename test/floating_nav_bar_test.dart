@@ -1,4 +1,4 @@
-// شريط حلقة رفيعة: تباين النشط (AA)، حلقة منزلقة 44، اختصارات الضغط
+// شريط الدرج السفلي: تباين النشط (AA)، رقعة منزلقة ومقبض سحب، اختصارات الضغط
 // المطوّل، دلالات قارئ الشاشة/لوحة المفاتيح، تقليل الحركة، التوطين.
 
 import 'dart:math' as math;
@@ -54,31 +54,29 @@ Widget harness(
 }
 
 void main() {
-  group('تباين حلقة رفيعة ب متوازنة', () {
+  group('تباين الدرج السفلي', () {
     for (final preset in ThalabAccentPreset.values) {
-      test('${preset.name}: اسم النشط AA وأيقونته فوق تعبئة الحلقة', () {
+      test('${preset.name}: اسم النشط وأيقونته فوق رقعة الدرج', () {
         for (final isDark in [false, true]) {
-          expect(
-              contrastRatio(preset.primaryOnSurface(isDark),
-                  ThalabFloatingNavBar.baseColor(isDark)),
+          final patch = over(ThalabFloatingNavBar.patchColor(preset, isDark),
+              ThalabFloatingNavBar.drawerColor(isDark));
+          expect(contrastRatio(preset.primaryOnSurface(isDark), patch),
               greaterThanOrEqualTo(4.5),
-              reason: '${preset.name} isDark=$isDark');
-          final fill = over(ThalabFloatingNavBar.ringFill(preset, isDark),
-              ThalabFloatingNavBar.baseColor(isDark));
-          expect(contrastRatio(preset.primaryIconOnSurface(isDark), fill),
+              reason: 'اسم ${preset.name} isDark=$isDark');
+          expect(contrastRatio(preset.primaryIconOnSurface(isDark), patch),
               greaterThanOrEqualTo(3.0),
               reason: 'أيقونة ${preset.name} isDark=$isDark');
         }
       });
     }
 
-    test('غير النشط فوق تدرّج الشريط AA في الوضعين', () {
+    test('غير النشط فوق ورقة الدرج AA في الوضعين', () {
       for (final isDark in [false, true]) {
-        for (final stop in ThalabFloatingNavBar.barGradient(isDark)) {
-          final fg = over(ThalabFloatingNavBar.inactiveColor(isDark), stop);
-          expect(contrastRatio(fg, stop), greaterThanOrEqualTo(4.5),
-              reason: 'isDark=$isDark stop=$stop');
-        }
+        expect(
+            contrastRatio(ThalabFloatingNavBar.inactiveColor(isDark),
+                ThalabFloatingNavBar.drawerColor(isDark)),
+            greaterThanOrEqualTo(4.5),
+            reason: 'isDark=$isDark');
       }
     });
 
@@ -101,8 +99,14 @@ void main() {
           ThalabAccentPreset.foxOrange.primaryOnSurface(false));
       expect(find.byIcon(Icons.mosque_rounded), findsOneWidget);
       expect(find.byIcon(Icons.auto_awesome_rounded), findsNothing);
-      final ring = tester.getSize(find.byKey(const ValueKey('navRing')));
-      expect(ring, const Size(44, 44));
+      // رقعة النشط بعرض ربع منطقة الأقسام ومقبض السحب 46×5.
+      final patch = tester.getSize(find.byKey(const ValueKey('navPatch')));
+      final bar = tester.getSize(find.byType(ThalabFloatingNavBar));
+      expect(patch.width, closeTo((bar.width - 28) / 4, 0.5));
+      expect(patch.height, greaterThan(48));
+      expect(tester.getSize(find.byKey(const ValueKey('navHandle'))),
+          const Size(46, 5));
+      expect(find.byKey(const ValueKey('navRing')), findsNothing);
       expect(labelColor('المعرض'), ThalabFloatingNavBar.inactiveColor(false));
     });
   });
@@ -221,7 +225,7 @@ void main() {
               matching: find.byType(AnimatedScale)))
           .map((s) => s.scale);
       expect(scales.every((s) => s <= 1.0), isTrue,
-          reason: 'لا تكبير مع تقليل الحركة (نقطة غير النشط صفر)');
+          reason: 'لا تكبير مع تقليل الحركة');
       final styles = tester
           .widgetList<AnimatedDefaultTextStyle>(find.descendant(
               of: find.byType(ThalabFloatingNavBar),
