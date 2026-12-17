@@ -50,6 +50,23 @@ void main() {
       expect(s.isDirty, isFalse);
     });
 
+    test('التحسين التلقائي من إحصاءات الصورة لا إعداد ثابت', () {
+      final dark = autoEnhanceValues(
+        meanLuminance: 0.2,
+        luminanceStdDev: 0.08,
+        colorfulness: 0.1,
+      );
+      expect(dark.brightness, greaterThan(0));
+      expect(dark.contrast, greaterThan(1));
+      final bright = autoEnhanceValues(
+        meanLuminance: 0.85,
+        luminanceStdDev: 0.3,
+        colorfulness: 0.8,
+      );
+      expect(bright.brightness, lessThan(0));
+      expect(bright.saturation, lessThan(dark.saturation));
+    });
+
     test('التصاق المنزلق بمحايده', () {
       expect(snapNeutral(0.015, 0, 0.02), 0);
       expect(snapNeutral(0.05, 0, 0.02), 0.05);
@@ -70,6 +87,29 @@ void main() {
       final free = s.withAspect(0, const Size(400, 200));
       expect(free.crop, s.crop);
       expect(free.aspectIdx, 0);
+    });
+
+    test('تبديل نسبة القص يحفظ مركز القص الحالي لا يعيد توسيطه', () {
+      const s = PhotoEditState(
+        crop: Rect.fromLTWH(0.05, 0.1, 0.4, 0.4),
+      );
+      final next = s.withAspect(2, const Size(400, 400)); // 1:1
+      expect(next.crop.center.dx, closeTo(0.25, 1e-9));
+      expect(next.crop.center.dy, closeTo(0.3, 1e-9));
+      expect(next.crop.width, closeTo(next.crop.height, 1e-9));
+    });
+
+    test('شدة الفلتر تخلط بين الأصلي والفلتر الكامل', () {
+      const zero = PhotoEditState(filterIdx: 4, filterStrength: 0);
+      const full = PhotoEditState(filterIdx: 4, filterStrength: 1);
+      expect(zero.matrix, identityMatrix());
+      for (var i = 0; i < 20; i++) {
+        expect(full.matrix[i], closeTo(filterMatrix(4)[i], 1e-9));
+      }
+      expect(
+        const PhotoEditState(filterIdx: 4).filterStrength,
+        0.8,
+      );
     });
 
     test('التدوير الربعي يحافظ على منطقة القص', () {
@@ -253,7 +293,7 @@ void main() {
     });
   });
 
-  group('التعليقات: رسم ونص وتمويه وإخفاء', () {
+  group('التعليقات: رسم ونص وتمويه وممحاة', () {
     const stroke = PhotoAnnotation.stroke(
       points: [Offset(0.1, 0.2), Offset(0.5, 0.6)],
       colorValue: 0xFFFF7A1A,
@@ -446,6 +486,48 @@ void main() {
       expect(back.annotations.single.points[0].dy, closeTo(0.2, 1e-9));
     });
 
+    test('الممحاة تعليق صالح ونوعها مستقل عن الفرشاة', () {
+      const eraser = PhotoAnnotation.eraser(
+        points: [Offset(0.2, 0.2), Offset(0.4, 0.4)],
+        width: 0.03,
+      );
+      expect(eraser.kind, PhotoAnnotationKind.eraser);
+      expect(eraser.isValid, isTrue);
+      expect(
+        PhotoEditState.initial.withAnnotation(eraser).annotations,
+        [eraser],
+      );
+    });
+
+    test('نص مدوّر: الأسلوب في المساواة والإصابة والمقبض بالحدود', () {
+      const rotated = PhotoAnnotation.text(
+        text: 'صباح الخير',
+        center: Offset(0.5, 0.5),
+        colorValue: 0xFFFFFFFF,
+        fontSize: 0.08,
+        rotationDeg: 90,
+        align: PhotoTextAlign.right,
+        background: true,
+        border: true,
+        shadow: false,
+      );
+      expect(rotated.copyWith(background: false), isNot(rotated));
+      expect(rotated.copyWith(rotationDeg: 45), isNot(rotated));
+      // بعد تدوير 90 يمتد الصندوق رأسيًا: نقطة فوق المركز تصيبه.
+      expect(
+        hitRotatedTextAnnotation(
+          [rotated],
+          const Offset(0.5, 0.32),
+          const Size(400, 400),
+        ),
+        0,
+      );
+      final handle = textHandleNorm(rotated, const Size(400, 400));
+      expect(handle.dx, lessThan(0.5));
+      expect(handle.dy, greaterThan(0.5));
+      expect(normalizeTextRotation(270), -90);
+    });
+
     test('التعليقات خطوات في سجل التراجع والإعادة كأي تعديل', () {
       final h = PhotoEditHistory();
       h.commit(PhotoEditState.initial.withAnnotation(stroke));
@@ -537,7 +619,8 @@ void main() {
       await t.tap(find.text('رسم ونص'));
       await t.pumpAndSettle();
       expect(find.text('فرشاة'), findsOneWidget);
-      expect(find.text('إخفاء'), findsOneWidget);
+      expect(find.text('إخفاء'), findsNothing);
+      expect(find.text('ممحاة'), findsOneWidget);
       expect(find.text('تمويه'), findsOneWidget);
       IconButton btn(IconData icon) => t.widget<IconButton>(
             find.ancestor(
@@ -562,20 +645,22 @@ void main() {
       expect(btn(Icons.redo_rounded).onPressed, isNotNull);
     });
 
-    testWidgets('إضافة نص من اللوحة تظهر أدوات تعديله وحذفه', (t) async {
+    testWidgets('نص حي من اللوحة بلا حوار، و«تم» خطوة تراجع واحدة', (t) async {
       await pumpEditor(t);
       await t.tap(find.text('رسم ونص'));
       await t.pumpAndSettle();
       await t.tap(find.text('نص'));
       await t.pumpAndSettle();
-      await t.tap(find.text('إضافة نص'));
-      await t.pumpAndSettle();
-      expect(find.text('نص على الصورة'), findsOneWidget);
+      // لا حوار منفصل: الحقل داخل اللوحة والنص يظهر فورًا.
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('خلفية'), findsOneWidget);
+      expect(find.text('حدّ'), findsOneWidget);
+      expect(find.text('ظل'), findsOneWidget);
       await t.enterText(find.byType(TextField), 'أهلًا بالعالم');
-      await t.tap(find.text('إضافة نص').last);
+      await t.pump();
+      await t.tap(find.text('تم'));
       await t.pumpAndSettle();
-      expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
       final undo = t.widget<IconButton>(
         find.ancestor(
           of: find.byIcon(Icons.undo_rounded),
@@ -583,6 +668,15 @@ void main() {
         ),
       );
       expect(undo.onPressed, isNotNull);
+      await t.tap(find.byIcon(Icons.undo_rounded));
+      await t.pump();
+      final redo = t.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.redo_rounded),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(redo.onPressed, isNotNull);
     });
 
     testWidgets('الحفظ بلا تعديلات يطلب تأكيدًا صريحًا قبل إعادة الترميز',

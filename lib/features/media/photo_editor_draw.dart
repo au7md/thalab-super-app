@@ -1,39 +1,73 @@
 part of 'photo_editor_screen.dart';
 
-/// الرسم والتحرير المباشر على الصورة — اتقصّوا زي ما هم.
+/// الرسم والتحرير المباشر على الصورة: فرشاة/نص حي/تمويه/ممحاة.
+/// لا «إخفاء»: الخصوصية بالتمويه، والممحاة تمسح التعليقات فقط.
 extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
   void _setToolColor(int idx) {
+    if (_tool == _DrawTool.text) {
+      _refresh(() => _textColorIdx = idx);
+      _updateSelectedText(
+        (a) => a.copyWith(colorValue: annotationPalette[idx]),
+      );
+      return;
+    }
     _refresh(() {
-      switch (_tool) {
-        case _DrawTool.brush:
-          _brushColorIdx = idx;
-        case _DrawTool.cover:
-          _coverColorIdx = idx;
-        case _DrawTool.text:
-          _textColorIdx = idx;
-          final sel = _selectedText;
-          if (sel != null && sel < _state.annotations.length) {
-            _commit(
-              _state.replaceAnnotation(
-                sel,
-                _state.annotations[sel].copyWith(
-                  colorValue: annotationPalette[idx],
-                ),
-              ),
-            );
-          }
-        case _DrawTool.blur:
-          break;
-      }
+      if (_tool == _DrawTool.brush) _brushColorIdx = idx;
     });
   }
 
-  Offset _toFrameNorm(Offset local, Size disp) => clampNormPoint(
-        Offset(
-          _state.crop.left + local.dx / disp.width * _state.crop.width,
-          _state.crop.top + local.dy / disp.height * _state.crop.height,
-        ),
-      );
+  /// من نقطة عرض داخل المعاينة المقصوصة إلى إحداثيات الإطار
+  /// المُطبَّعة، مع عكس التدوير الدقيق حتى تلتصق اللمسة بالمحتوى.
+  Offset _toFrameNorm(Offset local, Size disp) {
+    final cropPoint = Offset(
+      _state.crop.left + local.dx / disp.width * _state.crop.width,
+      _state.crop.top + local.dy / disp.height * _state.crop.height,
+    );
+    if (_state.angleDeg == 0) return clampNormPoint(cropPoint);
+    final f = _state.frameSize(_imgSize);
+    final px = Offset(cropPoint.dx * f.width, cropPoint.dy * f.height);
+    final center = Offset(f.width / 2, f.height / 2);
+    final cover = fineAngleCoverScale(f, _state.angleDeg);
+    final d = (px - center) / cover;
+    final th = -_state.angleDeg * math.pi / 180;
+    final rotated = Offset(
+      d.dx * math.cos(th) - d.dy * math.sin(th),
+      d.dx * math.sin(th) + d.dy * math.cos(th),
+    );
+    final back = center + rotated;
+    return clampNormPoint(Offset(back.dx / f.width, back.dy / f.height));
+  }
+
+  int? _hitText(Offset p) {
+    final f = _state.frameSize(_imgSize);
+    return hitRotatedTextAnnotation(
+      _state.annotations,
+      p,
+      f,
+      fontFamily: Theme.of(context).textTheme.bodyLarge?.fontFamily,
+    );
+  }
+
+  bool _nearTextHandle(Offset p, Size disp) {
+    final a = _selectedTextAnnotation;
+    if (a == null) return false;
+    final f = _state.frameSize(_imgSize);
+    final handle = textHandleNorm(
+      a,
+      f,
+      fontFamily: Theme.of(context).textTheme.bodyLarge?.fontFamily,
+    );
+    // مسافة ببكسل العرض لا بالمُطبَّع حتى يبقى الهدف 44 تقريبًا.
+    final dx = (p.dx - handle.dx) *
+        f.width /
+        _state.crop.width *
+        (disp.width / f.width);
+    final dy = (p.dy - handle.dy) *
+        f.height /
+        _state.crop.height *
+        (disp.height / f.height);
+    return math.sqrt(dx * dx + dy * dy) <= 30;
+  }
 
   Widget _drawOverlay(Size disp) {
     final l10n = AppLocalizations.of(context);
@@ -44,53 +78,78 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
         onTapUp: (d) {
           if (_tool != _DrawTool.text) return;
           final p = _toFrameNorm(d.localPosition, disp);
-          final tol = math.max(
-            44 / disp.width * _state.crop.width,
-            44 / disp.height * _state.crop.height,
-          );
-          final hit = hitTextAnnotation(_state.annotations, p, tol);
+          final hit = _hitText(p);
+          Haptics.selectionClick();
           if (hit != null) {
-            Haptics.selectionClick();
-            _refresh(() {
-              _selectedText = hit;
-              _textFont = _state.annotations[hit].fontSize;
-              final ci = annotationPalette.indexOf(
-                _state.annotations[hit].colorValue,
-              );
-              if (ci >= 0) _textColorIdx = ci;
-            });
+            _beginTextEditing(index: hit);
           } else {
-            _editTextDialog(at: p);
+            _beginTextEditing(at: p);
           }
+        },
+        onDoubleTapDown: (d) {
+          if (_tool != _DrawTool.text) return;
+          final p = _toFrameNorm(d.localPosition, disp);
+          final hit = _hitText(p);
+          if (hit != null) _beginTextEditing(index: hit);
         },
         onPanStart: (d) {
           final p = _toFrameNorm(d.localPosition, disp);
           switch (_tool) {
             case _DrawTool.brush:
-            case _DrawTool.cover:
               _refresh(() {
                 _dragStart = p;
                 _draft = PhotoAnnotation.stroke(
                   points: [p],
-                  colorValue: annotationPalette[_toolColorIdx],
-                  width: _tool == _DrawTool.cover ? _coverWidth : _brushWidth,
-                  cover: _tool == _DrawTool.cover,
+                  colorValue: annotationPalette[_brushColorIdx],
+                  width: _brushWidth,
+                );
+              });
+            case _DrawTool.eraser:
+              _refresh(() {
+                _dragStart = p;
+                _draft = PhotoAnnotation.eraser(
+                  points: [p],
+                  width: _eraserWidth,
                 );
               });
             case _DrawTool.blur:
               _refresh(() {
                 _dragStart = p;
-                _draft = PhotoAnnotation.blur(rect: Rect.fromPoints(p, p));
+                _draft = PhotoAnnotation.blur(
+                  rect: Rect.fromPoints(p, p),
+                  strength: _blurStrength,
+                );
               });
             case _DrawTool.text:
-              final tol = math.max(
-                44 / disp.width * _state.crop.width,
-                44 / disp.height * _state.crop.height,
-              );
-              final hit = hitTextAnnotation(_state.annotations, p, tol);
+              if (_nearTextHandle(p, disp) && _selectedTextAnnotation != null) {
+                final a = _selectedTextAnnotation!;
+                final f = _state.frameSize(_imgSize);
+                final centerPx =
+                    Offset(a.center.dx * f.width, a.center.dy * f.height);
+                final pPx = Offset(p.dx * f.width, p.dy * f.height);
+                _refresh(() {
+                  _scalingText = true;
+                  _draggingText = false;
+                  _textScaleStartFont = a.fontSize;
+                  _textScaleStartRotation = a.rotationDeg;
+                  _textScaleStartDistance =
+                      math.max(1.0, (pPx - centerPx).distance);
+                  _textScaleStartAngle =
+                      math.atan2(pPx.dy - centerPx.dy, pPx.dx - centerPx.dx);
+                });
+                return;
+              }
+              final hit = _hitText(p);
               _refresh(() {
-                _selectedText = hit;
+                if (hit != null) {
+                  _selectedText = hit;
+                  _textEditing = true;
+                  _syncTextControls(hit);
+                  // إزاحة إمساك: النص لا يقفز تحت الإصبع.
+                  _textGrabOffset = _state.annotations[hit].center - p;
+                }
                 _draggingText = hit != null;
+                _scalingText = false;
               });
           }
         },
@@ -98,7 +157,7 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
           final p = _toFrameNorm(d.localPosition, disp);
           switch (_tool) {
             case _DrawTool.brush:
-            case _DrawTool.cover:
+            case _DrawTool.eraser:
               final draft = _draft;
               if (draft == null) return;
               _refresh(
@@ -109,21 +168,48 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
               if (start == null) return;
               _refresh(
                 () => _draft = PhotoAnnotation.blur(
-                  // أصغر من قصدٍ بعد: يُعرض كما هو ويُرمى عند النهاية
-                  // بفحص isValid، فلا يختفي المستطيل أثناء السحب.
                   rect:
                       normalizedBlurRect(start, p) ?? Rect.fromPoints(start, p),
+                  strength: _blurStrength,
                 ),
               );
             case _DrawTool.text:
               final sel = _selectedText;
-              if (!_draggingText || sel == null) return;
-              _live(
-                _state.replaceAnnotation(
-                  sel,
-                  _state.annotations[sel].copyWith(center: p),
-                ),
-              );
+              final current = _selectedTextAnnotation;
+              if (sel == null || current == null) return;
+              if (_scalingText) {
+                final f = _state.frameSize(_imgSize);
+                final centerPx = Offset(
+                  current.center.dx * f.width,
+                  current.center.dy * f.height,
+                );
+                final pPx = Offset(p.dx * f.width, p.dy * f.height);
+                final distance = math.max(1.0, (pPx - centerPx).distance);
+                final angle =
+                    math.atan2(pPx.dy - centerPx.dy, pPx.dx - centerPx.dx);
+                final font =
+                    (_textScaleStartFont * distance / _textScaleStartDistance)
+                        .clamp(annotationMinFont, annotationMaxFont)
+                        .toDouble();
+                final rotation = normalizeTextRotation(
+                  _textScaleStartRotation +
+                      (angle - _textScaleStartAngle) * 180 / math.pi,
+                );
+                _textFont = font;
+                _updateSelectedText(
+                  (a) => a.copyWith(fontSize: font, rotationDeg: rotation),
+                );
+              } else if (_draggingText) {
+                _textEditDirty = true;
+                _live(
+                  _state.replaceAnnotation(
+                    sel,
+                    current.copyWith(
+                      center: clampNormPoint(p + _textGrabOffset),
+                    ),
+                  ),
+                );
+              }
           }
         },
         onPanEnd: (_) => _finishDrawGesture(),
@@ -136,7 +222,7 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
   void _finishDrawGesture() {
     switch (_tool) {
       case _DrawTool.brush:
-      case _DrawTool.cover:
+      case _DrawTool.eraser:
         final draft = _draft;
         if (draft != null) {
           _commit(
@@ -151,47 +237,18 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
           _commit(_state.withAnnotation(draft));
         }
       case _DrawTool.text:
-        if (_draggingText) _commit();
+        if ((_draggingText || _scalingText) && _textEditDirty) {
+          // السحب/المقبض خطوة واحدة عند الإفلات، وبقية جلسة النص
+          // (كتابة/ألوان) تُثبَّت معها لأنها نفس التعديل الظاهر.
+          _commit();
+          _textEditDirty = false;
+        }
     }
     _refresh(() {
       _draft = null;
       _dragStart = null;
       _draggingText = false;
+      _scalingText = false;
     });
-  }
-
-  Future<void> _editTextDialog({int? index, Offset? at}) async {
-    final existing = index == null ? null : _state.annotations[index];
-    final result = await showDialog<String>(
-      context: context,
-      builder: (_) => _TextAnnotationDialog(
-        initial: existing?.text ?? '',
-        isNew: index == null,
-      ),
-    );
-    if (!mounted || result == null || result.trim().isEmpty) return;
-    final text = result.trim();
-    if (index != null && existing != null) {
-      _commit(_state.replaceAnnotation(index, existing.copyWith(text: text)));
-      _refresh(() => _selectedText = index);
-    } else {
-      final center = at ??
-          Offset(
-            _state.crop.left + _state.crop.width / 2,
-            _state.crop.top + _state.crop.height / 2,
-          );
-      final newIndex = _state.annotations.length;
-      _commit(
-        _state.withAnnotation(
-          PhotoAnnotation.text(
-            text: text,
-            center: clampNormPoint(center),
-            colorValue: annotationPalette[_textColorIdx],
-            fontSize: _textFont,
-          ),
-        ),
-      );
-      _refresh(() => _selectedText = newIndex);
-    }
   }
 }

@@ -1359,7 +1359,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryViewerEditVideo => 'Trim and edit video';
 
   @override
-  String get galleryViewerUnlock => 'Tap to unlock';
+  String get galleryViewerUnlock => 'Long-press to unlock';
 
   @override
   String get galleryViewerPlay => 'Play';
@@ -2366,7 +2366,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorCompare =>
-      'Compare with original (tap to toggle or long-press)';
+      'Compare — long-press to view the original in the same framing';
 
   @override
   String get editorLoadFailed => 'Couldn\'t open this photo for editing';
@@ -2512,9 +2512,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorToolBrush => 'Brush';
 
   @override
-  String get editorToolCover => 'Cover';
-
-  @override
   String get editorToolText => 'Text';
 
   @override
@@ -2578,16 +2575,66 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drag on the photo to draw. Every step works with undo and redo.';
 
   @override
-  String get editorCoverHint =>
-      'Drag over what you want to hide: an opaque stroke fully covers it in the saved copy.';
-
-  @override
   String get editorBlurHint =>
       'Drag a rectangle over what you want to blur. The blur is flattened into the saved copy.';
 
   @override
   String get editorTextToolHint =>
       'Tap the photo to add text, or drag existing text to move it.';
+
+  @override
+  String get editorToolEraser => 'Eraser';
+
+  @override
+  String get editorEraserHint =>
+      'The eraser removes only your drawing and text, never the photo.';
+
+  @override
+  String get editorBlurStrength => 'Blur strength';
+
+  @override
+  String get editorAutoEnhance => 'Auto enhance';
+
+  @override
+  String get editorResetSection => 'Reset';
+
+  @override
+  String get editorFilterStrength => 'Filter strength';
+
+  @override
+  String get editorCompareShort => 'Compare';
+
+  @override
+  String get editorSaveNoteShort =>
+      'Saving creates a new copy in the Thalab album and never touches the original';
+
+  @override
+  String get editorTextDone => 'Done';
+
+  @override
+  String get editorTextAlignCenter => 'Center';
+
+  @override
+  String get editorTextAlignRight => 'Right';
+
+  @override
+  String get editorTextAlignLeft => 'Left';
+
+  @override
+  String get editorTextBackground => 'Background';
+
+  @override
+  String get editorTextBorder => 'Border';
+
+  @override
+  String get editorTextShadow => 'Shadow';
+
+  @override
+  String get editorTextRotation => 'Text rotation';
+
+  @override
+  String get editorTextLiveHint =>
+      'Type and the text appears on the photo instantly. Drag it into place or use the handle to scale and rotate.';
 
   @override
   String get editorDrawCanvas =>
@@ -7249,6 +7296,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryViewerTouchLock => 'Touch lock';
+
+  @override
+  String get galleryViewerMenuOrganize => 'Organize';
+
+  @override
+  String get galleryViewerMenuPlaybackView => 'Playback & view';
+
+  @override
+  String get galleryViewerMenuImageOnly => 'Image only';
+
+  @override
+  String get galleryViewerMenuOther => 'Other';
+
+  @override
+  String get galleryViewerDeviceVolume => 'Device volume';
+
+  @override
+  String get galleryViewerDeviceVolumeSub =>
+      'Same as your device volume buttons';
+
+  @override
+  String get galleryViewerMuted => 'Muted';
 
   @override
   String get musicRadioTitle => 'My library radio';

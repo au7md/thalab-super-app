@@ -104,6 +104,8 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // أزرار صوت الجهاز تتحكم في وسائط التطبيق حتى والفيديو موقوف.
+        volumeControlStream = AudioManager.STREAM_MUSIC
         createNotificationChannels()
         initMediaSession()
         AdhanChannel.register(flutterEngine, this)
@@ -175,22 +177,48 @@ class MainActivity : FlutterFragmentActivity() {
             this, actionReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED
         )
 
+        // صوت وسائط الجهاز الفعلي بفهرسه: getState/setIndex يُرجعان
+        // الفهرس/الأقصى الحقيقيين بعد التطبيق، flags=0 بلا مؤشر نظام
+        // (المؤشر داخل العارض)، وتقريب لا اقتطاع في المسار النسبي.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/system_volume")
             .setMethodCallHandler { call, result ->
                 val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
                 val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-                when (call.method) {
-                    "getVolume" -> {
-                        val cur = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
-                        result.success(if (maxVol > 0) cur.toDouble() / maxVol.toDouble() else 0.5)
+                fun state(): Map<String, Int> = mapOf(
+                    "index" to audioManager.getStreamVolume(AudioManager.STREAM_MUSIC),
+                    "maxIndex" to maxVol
+                )
+                try {
+                    when (call.method) {
+                        "getState" -> result.success(state())
+                        "setIndex" -> {
+                            val target = (call.argument<Int>("index") ?: 0)
+                                .coerceIn(0, maxVol)
+                            audioManager.setStreamVolume(
+                                AudioManager.STREAM_MUSIC, target, 0
+                            )
+                            result.success(state())
+                        }
+                        "getVolume" -> {
+                            val cur = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+                            result.success(
+                                if (maxVol > 0) cur.toDouble() / maxVol.toDouble() else 0.5
+                            )
+                        }
+                        "setVolume" -> {
+                            val vol = (call.argument<Double>("volume") ?: 0.5)
+                                .coerceIn(0.0, 1.0)
+                            val target = kotlin.math.round(vol * maxVol).toInt()
+                                .coerceIn(0, maxVol)
+                            audioManager.setStreamVolume(
+                                AudioManager.STREAM_MUSIC, target, 0
+                            )
+                            result.success(state())
+                        }
+                        else -> result.notImplemented()
                     }
-                    "setVolume" -> {
-                        val vol = (call.argument<Double>("volume") ?: 0.5).coerceIn(0.0, 1.0)
-                        val target = (vol * maxVol).toInt().coerceIn(0, maxVol)
-                        audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
-                        result.success(null)
-                    }
-                    else -> result.notImplemented()
+                } catch (e: SecurityException) {
+                    result.error("volume_denied", e.message, null)
                 }
             }
 

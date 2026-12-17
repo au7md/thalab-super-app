@@ -12,10 +12,12 @@ class _CinematicVideoPage extends StatefulWidget {
   final bool hasPrevious;
   final bool hasNext;
   final VoidCallback onToggleChrome;
+  final VoidCallback onShowChrome;
+  final ValueChanged<bool> onPlayingChanged;
   final VoidCallback onToggleLock;
+  final ValueListenable<int> playbackOptionsRequest;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
-  final VoidCallback onOpenEditor;
 
   const _CinematicVideoPage({
     super.key, // <--- تم إضافة هذا السطر هنا لحل المشكلة
@@ -27,10 +29,12 @@ class _CinematicVideoPage extends StatefulWidget {
     required this.hasPrevious,
     required this.hasNext,
     required this.onToggleChrome,
+    required this.onShowChrome,
+    required this.onPlayingChanged,
     required this.onToggleLock,
+    required this.playbackOptionsRequest,
     required this.onPrevious,
     required this.onNext,
-    required this.onOpenEditor,
   });
 
   @override
@@ -47,7 +51,16 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   double _playbackSpeed = 1.0;
   bool _isLooping = false;
 
-  double _currentVolume = 0.5;
+  SystemVolumeState? _deviceVolume;
+  double? _volumeDragFractional;
+  bool _volumeDragActive = false;
+  bool _volumeAtLimitHaptic = false;
+  final CumulativeSeek _cumulativeSeek = CumulativeSeek();
+  Timer? _seekHudTimer;
+  Timer? _pendingTapTimer;
+  DateTime? _lastTapAt;
+  Offset? _lastTapPosition;
+  Timer? _volumeHudTimer;
 
   /// نيّة إيقاف صريحة من المستخدم: لا استئناف تلقائي بعدها عند
   /// التنقل بين الصفحات أو العودة من الخلفية أو إغلاق ورقة.
@@ -65,13 +78,29 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   SharedPreferences? _prefs;
   int _lastSavedMs = 0;
   bool _wasPlaying = false;
+  bool _reportedPlaying = false;
   bool _restored = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.playbackOptionsRequest.addListener(_onPlaybackOptionsRequest);
     _bootstrap();
+  }
+
+  void _onPlaybackOptionsRequest() {
+    if (mounted && widget.isActivePage && _isReady) _showPlayerOptions();
+  }
+
+  @override
+  void didChangeMetrics() {
+    final view = WidgetsBinding.instance.platformDispatcher.views.first;
+    final size = view.physicalSize / view.devicePixelRatio;
+    final landscape = size.width > size.height;
+    if (mounted && landscape != _isLandscape) {
+      setState(() => _isLandscape = landscape);
+    }
   }
 
   Future<void> _bootstrap() async {
@@ -80,8 +109,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     await _initVideo();
   }
 
-  /// إعدادات المشغل (سرعة/تكرار/ملء/مستوى صوت المشغل) محفوظة
-  /// وتُستعاد لكل فيديو، لا تُصفّر مع كل فتح.
+  /// إعدادات المشغل (سرعة/تكرار/ملء) محفوظة وتُستعاد لكل فيديو.
+  /// صوت الجهاز لا يُحفظ هنا إطلاقًا: هو صوت الجهاز نفسه.
   Future<void> _loadPrefs() async {
     try {
       _prefs = await SharedPreferences.getInstance();
@@ -90,8 +119,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
           (prefs.getDouble('video_player_speed') ?? 1.0).clamp(0.25, 3.0);
       _isLooping = prefs.getBool('video_player_loop') ?? false;
       _isZoomFill = prefs.getBool('video_player_fill') ?? false;
-      _currentVolume =
-          (prefs.getDouble('video_player_volume') ?? 0.5).clamp(0.0, 1.0);
+      // حذف كسب المشغل القديم حتى لا يعود بأي مسار.
+      await prefs.remove('video_player_volume');
     } catch (e) {
       debugPrint('video prefs: $e');
     }
@@ -104,7 +133,6 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
       await prefs.setDouble('video_player_speed', _playbackSpeed);
       await prefs.setBool('video_player_loop', _isLooping);
       await prefs.setBool('video_player_fill', _isZoomFill);
-      await prefs.setDouble('video_player_volume', _currentVolume);
     } catch (e) {
       debugPrint('video settings save: $e');
     }
@@ -198,6 +226,11 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   @override
   void didUpdateWidget(covariant _CinematicVideoPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.playbackOptionsRequest != widget.playbackOptionsRequest) {
+      oldWidget.playbackOptionsRequest
+          .removeListener(_onPlaybackOptionsRequest);
+      widget.playbackOptionsRequest.addListener(_onPlaybackOptionsRequest);
+    }
     if (_controller != null && _isReady) {
       final shouldPlay = widget.isActivePage &&
           !widget.suspended &&
@@ -243,7 +276,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     ctrl.addListener(_onControllerTick);
     await ctrl.setLooping(_isLooping);
     await ctrl.setPlaybackSpeed(_playbackSpeed);
-    await ctrl.setVolume(_currentVolume);
+    // كسب المشغل كامل دائمًا؛ التحكم الحقيقي في صوت الجهاز.
+    await ctrl.setVolume(1.0);
+    _deviceVolume = await SystemVolume.getState();
     await _restorePosition(ctrl);
     if (!mounted) return;
     setState(() {
@@ -274,8 +309,18 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     }
     if (v.hasError && !_failed) {
       _failed = true;
+      setState(() {});
     }
-    setState(() {});
+    // لا setState مع كل نبضة: شريط التقدم والتشغيل يستمعان للمتحكم
+    // مباشرة، وهنا آثار جانبية وانتقالات حالة فقط.
+    if (done || (!done && _completed == false && v.isPlaying)) {
+      // اكتمال/استئناف يغيّران زر الإعادة المركزي.
+      if (mounted) setState(() {});
+    }
+    if (_reportedPlaying != v.isPlaying) {
+      _reportedPlaying = v.isPlaying;
+      widget.onPlayingChanged(v.isPlaying);
+    }
     if (_wasPlaying && !v.isPlaying) _persistPosition();
     _wasPlaying = v.isPlaying;
     if (v.isPlaying &&
@@ -301,6 +346,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   Future<void> _togglePlay() async {
     final c = _controller;
     if (c == null || !_isReady) return;
+    widget.onShowChrome();
     if (c.value.isPlaying) {
       _userPaused = true;
       await c.pause();
@@ -321,30 +367,39 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.playbackOptionsRequest.removeListener(_onPlaybackOptionsRequest);
+    _seekHudTimer?.cancel();
+    _pendingTapTimer?.cancel();
+    _volumeHudTimer?.cancel();
+    if (_reportedPlaying) widget.onPlayingChanged(false);
     _persistPosition();
     _controller?.dispose();
     super.dispose();
   }
 
-  String _fmt(Duration d) {
-    final m = d.inMinutes.toString().padLeft(2, '0');
-    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
+  String _fmt(Duration d) => formatVideoClock(d);
 
   void _seekRelative(int seconds) {
     if (_controller == null || !_isReady) return;
-    final current = _controller!.value.position;
-    final total = _controller!.value.duration;
-    final targetMs = (current.inMilliseconds + seconds * 1000)
-        .clamp(0, total.inMilliseconds);
-    if (targetMs < total.inMilliseconds - 1000) _completed = false;
-    _controller!.seekTo(Duration(milliseconds: targetMs));
+    widget.onShowChrome();
+    final result = _cumulativeSeek.tap(
+      seconds: seconds,
+      positionMs: _controller!.value.position.inMilliseconds,
+      durationMs: _controller!.value.duration.inMilliseconds,
+      now: DateTime.now(),
+    );
+    if (result.targetMs < _controller!.value.duration.inMilliseconds - 1000) {
+      _completed = false;
+    }
+    _controller!.seekTo(Duration(milliseconds: result.targetMs));
+    final total = result.totalSeconds;
     setState(() {
-      _seekHudText = AppLocalizations.of(context)
-          .galleryViewerSeekSeconds(seconds > 0 ? '+$seconds' : '$seconds');
+      _seekHudText = AppLocalizations.of(context).galleryViewerSeekSeconds(
+        total > 0 ? '+$total' : '$total',
+      );
     });
-    Future.delayed(const Duration(milliseconds: 650), () {
+    _seekHudTimer?.cancel();
+    _seekHudTimer = Timer(const Duration(milliseconds: 900), () {
       if (mounted) setState(() => _seekHudText = '');
     });
   }
@@ -363,24 +418,88 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     }
   }
 
-  void _onVerticalDragUpdate(DragUpdateDetails details) {
-    if (widget.isLocked) return;
-    final screenH = MediaQuery.of(context).size.height;
-    final delta = -details.delta.dy / (screenH * 0.55);
-    final nextVol = (_currentVolume + delta).clamp(0.0, 1.0);
-    setState(() {
-      _currentVolume = nextVol;
-      _showVolumeHud = true;
+  Future<void> _ensureDeviceVolume() async {
+    _deviceVolume ??= await SystemVolume.getState();
+  }
+
+  void _showVolumeHudBriefly() {
+    _volumeHudTimer?.cancel();
+    if (!_showVolumeHud && mounted) setState(() => _showVolumeHud = true);
+    _volumeHudTimer = Timer(const Duration(milliseconds: 1100), () {
+      if (mounted) setState(() => _showVolumeHud = false);
     });
-    // مستوى صوت المشغل نفسه لا صوت النظام كله.
-    _controller?.setVolume(nextVol);
+  }
+
+  Future<void> _setDeviceVolumeIndex(int index) async {
+    final current = _deviceVolume;
+    if (current == null) return;
+    final target = index.clamp(0, current.maxIndex).toInt();
+    if (target == current.index) {
+      _showVolumeHudBriefly();
+      return;
+    }
+    // عرض متفائل بالفهرس المطلوب ثم تصحيح بالفعلي الراجع من النظام.
+    setState(() => _deviceVolume = current.copyWith(index: target));
+    _showVolumeHudBriefly();
+    final actual = await SystemVolume.setIndex(target);
+    if (!mounted) return;
+    if (actual != null) {
+      setState(() => _deviceVolume = actual);
+    }
+    if ((target == 0 || target == current.maxIndex) && !_volumeAtLimitHaptic) {
+      _volumeAtLimitHaptic = true;
+      Haptics.selectionClick();
+    } else if (target > 0 && target < current.maxIndex) {
+      _volumeAtLimitHaptic = false;
+    }
+  }
+
+  void _onVerticalDragStart(DragStartDetails details) {
+    if (widget.isLocked) return;
+    final w = MediaQuery.of(context).size.width;
+    // جانب الصوت هو يمين الشاشة فعليًا كما في المحاكاة، لا بداية RTL.
+    if (details.localPosition.dx < w * 0.55) return;
+    _volumeDragActive = true;
+    _ensureDeviceVolume().then((_) {
+      if (!mounted) return;
+      _volumeDragFractional = _deviceVolume?.index.toDouble();
+      _showVolumeHudBriefly();
+    });
+  }
+
+  void _onVerticalDragUpdate(DragUpdateDetails details) {
+    if (widget.isLocked || !_volumeDragActive) return;
+    final volume = _deviceVolume;
+    if (volume == null) {
+      _ensureDeviceVolume();
+      return;
+    }
+    _volumeDragFractional ??= volume.index.toDouble();
+    final screenH = MediaQuery.of(context).size.height;
+    // سحب بطول 55% من الشاشة يغطي مدى صوت الجهاز كاملًا.
+    _volumeDragFractional = (_volumeDragFractional! -
+            details.delta.dy / (screenH * 0.55) * volume.maxIndex)
+        .clamp(0.0, volume.maxIndex.toDouble())
+        .toDouble();
+    final target = systemVolumeIndexForDrag(
+      fractionalIndex: _volumeDragFractional!,
+      maxIndex: volume.maxIndex,
+    );
+    if (target != volume.index) _setDeviceVolumeIndex(target);
+    _showVolumeHudBriefly();
   }
 
   void _onVerticalDragEnd(DragEndDetails details) {
-    _persistSettings();
-    Future.delayed(const Duration(milliseconds: 700), () {
-      if (mounted) setState(() => _showVolumeHud = false);
-    });
+    _volumeDragActive = false;
+    _volumeDragFractional = null;
+    _showVolumeHudBriefly();
+  }
+
+  void _onVerticalDragCancel() {
+    _volumeDragActive = false;
+    _volumeDragFractional = null;
+    _volumeHudTimer?.cancel();
+    if (mounted) setState(() => _showVolumeHud = false);
   }
 
   @override
@@ -419,317 +538,370 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
       );
     }
 
-    final val = _controller!.value;
-    final maxMs =
-        val.duration.inMilliseconds.toDouble().clamp(1.0, double.infinity);
-    final posMs = val.position.inMilliseconds.toDouble().clamp(0.0, maxMs);
-
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () {
-        if (!widget.isLocked) widget.onToggleChrome();
-      },
-      onDoubleTapDown: (details) {
+      onTapUp: (details) {
         if (widget.isLocked) return;
-        final w = MediaQuery.of(context).size.width;
-        if (details.localPosition.dx < w * 0.45) {
-          _seekRelative(-10);
-        } else {
-          _seekRelative(10);
+        final size = MediaQuery.of(context).size;
+        final now = DateTime.now();
+        final lastAt = _lastTapAt;
+        final lastPos = _lastTapPosition;
+        final isDouble = lastAt != null &&
+            lastPos != null &&
+            now.difference(lastAt) <= const Duration(milliseconds: 320) &&
+            (details.localPosition - lastPos).distance < size.width * 0.35;
+        if (isDouble) {
+          _pendingTapTimer?.cancel();
+          _lastTapAt = null;
+          _lastTapPosition = null;
+          // منطقة وسطى ميتة للمزدوج حتى لا يتصارع مع التشغيل المركزي.
+          if (details.localPosition.dx < size.width * 0.4) {
+            _seekRelative(-10);
+          } else if (details.localPosition.dx > size.width * 0.6) {
+            _seekRelative(10);
+          }
+          return;
         }
+        _lastTapAt = now;
+        _lastTapPosition = details.localPosition;
+        _pendingTapTimer?.cancel();
+        _pendingTapTimer = Timer(const Duration(milliseconds: 280), () {
+          if (!mounted || widget.isLocked) return;
+          if (!widget.chromeVisible) {
+            widget.onShowChrome();
+            return;
+          }
+          final centerZone = details.localPosition.dx > size.width * 0.35 &&
+              details.localPosition.dx < size.width * 0.65 &&
+              details.localPosition.dy > size.height * 0.28 &&
+              details.localPosition.dy < size.height * 0.72;
+          if (centerZone) {
+            _togglePlay();
+          } else {
+            widget.onToggleChrome();
+          }
+        });
       },
+      onVerticalDragStart: _onVerticalDragStart,
       onVerticalDragUpdate: _onVerticalDragUpdate,
       onVerticalDragEnd: _onVerticalDragEnd,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          SizedBox.expand(
-            child: FittedBox(
-              fit: _isZoomFill ? BoxFit.cover : BoxFit.contain,
-              child: SizedBox(
-                width: val.size.width == 0 ? 1080 : val.size.width,
-                height: val.size.height == 0 ? 1920 : val.size.height,
-                child: VideoPlayer(_controller!),
-              ),
-            ),
-          ),
-          if (widget.chromeVisible && !widget.isLocked)
-            IgnorePointer(
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.45),
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.78),
-                    ],
-                    stops: const [0.0, 0.45, 1.0],
+      onVerticalDragCancel: _onVerticalDragCancel,
+      child: ValueListenableBuilder<VideoPlayerValue>(
+        valueListenable: _controller!,
+        builder: (context, val, _) {
+          final maxMs = val.duration.inMilliseconds
+              .toDouble()
+              .clamp(1.0, double.infinity);
+          final posMs =
+              val.position.inMilliseconds.toDouble().clamp(0.0, maxMs);
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox.expand(
+                child: FittedBox(
+                  fit: _isZoomFill ? BoxFit.cover : BoxFit.contain,
+                  child: SizedBox(
+                    width: val.size.width == 0 ? 1080 : val.size.width,
+                    height: val.size.height == 0 ? 1920 : val.size.height,
+                    child: VideoPlayer(_controller!),
                   ),
                 ),
               ),
-            ),
-          if (_showVolumeHud)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.75),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white24),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _currentVolume == 0
-                        ? Icons.volume_off_rounded
-                        : _currentVolume < 0.5
-                            ? Icons.volume_down_rounded
-                            : Icons.volume_up_rounded,
-                    color: GallerySunny.orange,
-                    size: 32,
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: 110,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: _currentVolume,
-                        minHeight: 6,
-                        backgroundColor: Colors.white24,
-                        valueColor: AlwaysStoppedAnimation(GallerySunny.orange),
+              if (widget.chromeVisible && !widget.isLocked)
+                IgnorePointer(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.45),
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.78),
+                        ],
+                        stops: const [0.0, 0.45, 1.0],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${(_currentVolume * 100).round()}%',
+                ),
+              if (_showVolumeHud && _deviceVolume != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.75),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white24),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _deviceVolume!.isMuted
+                            ? Icons.volume_off_rounded
+                            : _deviceVolume!.fraction < 0.5
+                                ? Icons.volume_down_rounded
+                                : Icons.volume_up_rounded,
+                        color: GallerySunny.orange,
+                        size: 32,
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: 110,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: LinearProgressIndicator(
+                            value: _deviceVolume!.fraction,
+                            minHeight: 6,
+                            backgroundColor: Colors.white24,
+                            valueColor:
+                                AlwaysStoppedAnimation(GallerySunny.orange),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        _deviceVolume!.isMuted
+                            ? AppLocalizations.of(context).galleryViewerMuted
+                            : '${AppLocalizations.of(context).galleryViewerDeviceVolume} ${_deviceVolume!.index}/${_deviceVolume!.maxIndex}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              if (_seekHudText.isNotEmpty)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.72),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Text(
+                    _seekHudText,
                     style: const TextStyle(
                       color: Colors.white,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      fontSize: 13,
                     ),
                   ),
-                ],
-              ),
-            ),
-          if (_seekHudText.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.72),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Text(
-                _seekHudText,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
                 ),
-              ),
-            ),
-          if (val.isBuffering)
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.62),
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white12),
-              ),
-              child: SizedBox(
-                width: 26,
-                height: 26,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2.5, color: GallerySunny.orange),
-              ),
-            ),
-          if (_completed && !val.isPlaying && !val.isBuffering)
-            Semantics(
-              button: true,
-              label: AppLocalizations.of(context).galleryViewerPlay,
-              child: GestureDetector(
-                onTap: _togglePlay,
-                child: Container(
-                  width: 72,
-                  height: 72,
+              if (val.isBuffering)
+                Container(
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.62),
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [GallerySunny.orange, GallerySunny.peach],
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: SizedBox(
+                    width: 26,
+                    height: 26,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2.5, color: GallerySunny.orange),
+                  ),
+                ),
+              if (_completed && !val.isPlaying && !val.isBuffering)
+                Semantics(
+                  button: true,
+                  label: AppLocalizations.of(context).galleryViewerPlay,
+                  child: GestureDetector(
+                    onTap: _togglePlay,
+                    child: Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [GallerySunny.orange, GallerySunny.peach],
+                        ),
+                      ),
+                      child: Icon(Icons.replay_rounded,
+                          color: GallerySunny.ink, size: 40),
                     ),
                   ),
-                  child: Icon(Icons.replay_rounded,
-                      color: GallerySunny.ink, size: 40),
                 ),
-              ),
-            ),
-          if (widget.chromeVisible && !widget.isLocked)
-            Positioned(
-              left: 18,
-              right: 18,
-              bottom: 96 + MediaQuery.of(context).padding.bottom,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
+              if (widget.chromeVisible && !widget.isLocked)
+                Positioned(
+                  left: 18,
+                  right: 18,
+                  bottom: 96 + MediaQuery.of(context).padding.bottom,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                          _fmt(_scrubMs == null
-                              ? val.position
-                              : Duration(milliseconds: _scrubMs!.toInt())),
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold)),
-                      Expanded(
-                        child: SliderTheme(
-                          data: SliderTheme.of(context).copyWith(
-                            trackHeight: 2.5,
-                            thumbShape: const RoundSliderThumbShape(
-                                enabledThumbRadius: 6.5),
-                            overlayShape: const RoundSliderOverlayShape(
-                                overlayRadius: 15),
-                            activeTrackColor: GallerySunny.orange,
-                            inactiveTrackColor: Colors.white24,
-                            thumbColor: Colors.white,
-                          ),
-                          child: Slider(
-                            value: (_scrubMs ?? posMs).clamp(0.0, maxMs),
-                            min: 0,
-                            max: maxMs,
-                            // قارئ الشاشة يسمع «1:23» لا رقم مللي ثانية.
-                            semanticFormatterCallback: (v) =>
-                                '${AppLocalizations.of(context).galleryViewerSeek} ${_fmt(Duration(milliseconds: v.toInt()))}',
-                            onChanged: (v) => setState(() => _scrubMs = v),
-                            onChangeEnd: (v) {
-                              setState(() => _scrubMs = null);
-                              if (v < maxMs - 1000) _completed = false;
-                              _controller!
-                                  .seekTo(Duration(milliseconds: v.toInt()));
-                            },
-                          ),
-                        ),
-                      ),
-                      Text(_fmt(val.duration),
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold)),
-                      const SizedBox(width: 2),
-                      IconButton(
-                        tooltip: _isLandscape
-                            ? AppLocalizations.of(context)
-                                .galleryViewerPortraitView
-                            : AppLocalizations.of(context)
-                                .galleryViewerRotateScreen,
-                        icon: Icon(
-                          _isLandscape
-                              ? Icons.stay_current_portrait_rounded
-                              : Icons.screen_rotation_rounded,
-                          color: Colors.white,
-                          size: 22,
-                        ),
-                        onPressed: _toggleOrientation,
-                      ),
-                      IconButton(
-                        tooltip: AppLocalizations.of(context)
-                            .galleryViewerPlaybackOptions,
-                        icon: const Icon(Icons.tune_rounded,
-                            color: Colors.white, size: 22),
-                        onPressed: _showPlayerOptions,
-                      ),
-                    ],
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        tooltip:
-                            AppLocalizations.of(context).galleryViewerPrevious,
-                        iconSize: 26,
-                        color:
-                            widget.hasPrevious ? Colors.white : Colors.white30,
-                        icon: const Icon(Icons.skip_previous_rounded),
-                        onPressed:
-                            widget.hasPrevious ? widget.onPrevious : null,
-                      ),
-                      IconButton(
-                        tooltip:
-                            AppLocalizations.of(context).galleryViewerRewind10,
-                        iconSize: 30,
-                        color: Colors.white,
-                        icon: const Icon(Icons.replay_10_rounded),
-                        onPressed: () => _seekRelative(-10),
-                      ),
-                      Semantics(
-                        button: true,
-                        label: val.isPlaying
-                            ? AppLocalizations.of(context).galleryViewerPause
-                            : AppLocalizations.of(context).galleryViewerPlay,
-                        child: GestureDetector(
-                          onTap: _togglePlay,
-                          child: Container(
-                            width: 60,
-                            height: 60,
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                // gradientEnd لا secondary: يبقى onAccent
-                                // فوق AA عند طرفي التدرّج معًا.
-                                colors: [
-                                  GallerySunny.orange,
-                                  GallerySunny.peach
-                                ],
+                      Row(
+                        children: [
+                          Text(
+                              _fmt(_scrubMs == null
+                                  ? val.position
+                                  : Duration(milliseconds: _scrubMs!.toInt())),
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold)),
+                          Expanded(
+                            child: SliderTheme(
+                              data: SliderTheme.of(context).copyWith(
+                                trackHeight: 2.5,
+                                thumbShape: const RoundSliderThumbShape(
+                                    enabledThumbRadius: 6.5),
+                                overlayShape: const RoundSliderOverlayShape(
+                                    overlayRadius: 15),
+                                activeTrackColor: GallerySunny.orange,
+                                inactiveTrackColor: Colors.white24,
+                                thumbColor: Colors.white,
+                              ),
+                              child: Slider(
+                                value: (_scrubMs ?? posMs).clamp(0.0, maxMs),
+                                min: 0,
+                                max: maxMs,
+                                // قارئ الشاشة يسمع «1:23» لا رقم مللي ثانية.
+                                semanticFormatterCallback: (v) =>
+                                    '${AppLocalizations.of(context).galleryViewerSeek} ${_fmt(Duration(milliseconds: v.toInt()))}',
+                                onChangeStart: (_) => widget.onShowChrome(),
+                                onChanged: (v) => setState(() => _scrubMs = v),
+                                onChangeEnd: (v) {
+                                  _cumulativeSeek.reset();
+                                  setState(() => _scrubMs = null);
+                                  if (v < maxMs - 1000) _completed = false;
+                                  _controller!.seekTo(
+                                      Duration(milliseconds: v.toInt()));
+                                },
                               ),
                             ),
-                            child: Icon(
-                              val.isPlaying
-                                  ? Icons.pause_rounded
-                                  : _completed
-                                      ? Icons.replay_rounded
-                                      : Icons.play_arrow_rounded,
-                              color: GallerySunny.ink,
-                              size: 36,
+                          ),
+                          Text(_fmt(val.duration),
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold)),
+                          const SizedBox(width: 2),
+                          IconButton(
+                            tooltip: _isLandscape
+                                ? AppLocalizations.of(context)
+                                    .galleryViewerPortraitView
+                                : AppLocalizations.of(context)
+                                    .galleryViewerRotateScreen,
+                            icon: Icon(
+                              _isLandscape
+                                  ? Icons.stay_current_portrait_rounded
+                                  : Icons.screen_rotation_rounded,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                            onPressed: _toggleOrientation,
+                          ),
+                          IconButton(
+                            tooltip: AppLocalizations.of(context)
+                                .galleryViewerPlaybackOptions,
+                            icon: const Icon(Icons.tune_rounded,
+                                color: Colors.white, size: 22),
+                            onPressed: _showPlayerOptions,
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          IconButton(
+                            tooltip: AppLocalizations.of(context)
+                                .galleryViewerPrevious,
+                            iconSize: 26,
+                            color: widget.hasPrevious
+                                ? Colors.white
+                                : Colors.white30,
+                            icon: const Icon(Icons.skip_previous_rounded),
+                            onPressed:
+                                widget.hasPrevious ? widget.onPrevious : null,
+                          ),
+                          IconButton(
+                            tooltip: AppLocalizations.of(context)
+                                .galleryViewerRewind10,
+                            iconSize: 30,
+                            color: Colors.white,
+                            icon: const Icon(Icons.replay_10_rounded),
+                            onPressed: () => _seekRelative(-10),
+                          ),
+                          Semantics(
+                            button: true,
+                            label: val.isPlaying
+                                ? AppLocalizations.of(context)
+                                    .galleryViewerPause
+                                : AppLocalizations.of(context)
+                                    .galleryViewerPlay,
+                            child: GestureDetector(
+                              onTap: _togglePlay,
+                              child: Container(
+                                width: 60,
+                                height: 60,
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 8),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    // gradientEnd لا secondary: يبقى onAccent
+                                    // فوق AA عند طرفي التدرّج معًا.
+                                    colors: [
+                                      GallerySunny.orange,
+                                      GallerySunny.peach
+                                    ],
+                                  ),
+                                ),
+                                child: Icon(
+                                  val.isPlaying
+                                      ? Icons.pause_rounded
+                                      : _completed
+                                          ? Icons.replay_rounded
+                                          : Icons.play_arrow_rounded,
+                                  color: GallerySunny.ink,
+                                  size: 36,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip:
-                            AppLocalizations.of(context).galleryViewerForward10,
-                        iconSize: 30,
-                        color: Colors.white,
-                        icon: const Icon(Icons.forward_10_rounded),
-                        onPressed: () => _seekRelative(10),
-                      ),
-                      IconButton(
-                        tooltip: AppLocalizations.of(context).commonNext,
-                        iconSize: 26,
-                        color: widget.hasNext ? Colors.white : Colors.white30,
-                        icon: const Icon(Icons.skip_next_rounded),
-                        onPressed: widget.hasNext ? widget.onNext : null,
+                          IconButton(
+                            tooltip: AppLocalizations.of(context)
+                                .galleryViewerForward10,
+                            iconSize: 30,
+                            color: Colors.white,
+                            icon: const Icon(Icons.forward_10_rounded),
+                            onPressed: () => _seekRelative(10),
+                          ),
+                          IconButton(
+                            tooltip: AppLocalizations.of(context).commonNext,
+                            iconSize: 26,
+                            color:
+                                widget.hasNext ? Colors.white : Colors.white30,
+                            icon: const Icon(Icons.skip_next_rounded),
+                            onPressed: widget.hasNext ? widget.onNext : null,
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-        ],
+                ),
+            ],
+          );
+        },
       ),
     );
   }
 
   Future<void> _showPlayerOptions() async {
     final l10n = AppLocalizations.of(context);
-    final wasPlaying = _controller?.value.isPlaying ?? false;
+    // قد تكون القائمة علّقت التشغيل قبل طلب الخيارات؛ النية ما زالت
+    // تشغيلًا ما لم يوقف المستخدم صراحة أو اكتمل الفيديو.
+    final wasPlaying = (_controller?.value.isPlaying ?? false) ||
+        (widget.suspended && !_userPaused && !_completed);
+    await _ensureDeviceVolume();
     await _controller?.pause();
     if (!mounted) return;
     await showModalBottomSheet<void>(
@@ -757,6 +929,51 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                           fontSize: 17,
                           fontWeight: FontWeight.bold)),
                   const SizedBox(height: 14),
+                  if (_deviceVolume != null) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l10n.galleryViewerDeviceVolume,
+                                  style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700)),
+                              Text(
+                                _deviceVolume!.isMuted
+                                    ? l10n.galleryViewerMuted
+                                    : '${_deviceVolume!.index}/${_deviceVolume!.maxIndex} — ${l10n.galleryViewerDeviceVolumeSub}',
+                                style: const TextStyle(
+                                    color: Colors.white54, fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          _deviceVolume!.isMuted
+                              ? Icons.volume_off_rounded
+                              : Icons.volume_up_rounded,
+                          color: GallerySunny.orange,
+                        ),
+                      ],
+                    ),
+                    Slider(
+                      value: _deviceVolume!.index.toDouble(),
+                      min: 0,
+                      max: _deviceVolume!.maxIndex.toDouble(),
+                      divisions: _deviceVolume!.maxIndex,
+                      activeColor: GallerySunny.orange,
+                      inactiveColor: Colors.white24,
+                      semanticFormatterCallback: (v) =>
+                          '${l10n.galleryViewerDeviceVolume} ${v.round()}/${_deviceVolume!.maxIndex}',
+                      onChanged: (v) async {
+                        await _setDeviceVolumeIndex(v.round());
+                        setSheet(() {});
+                      },
+                    ),
+                    const SizedBox(height: 6),
+                  ],
                   Text(l10n.galleryViewerPlaybackSpeed,
                       style: const TextStyle(
                           color: Colors.white60, fontSize: 12.5)),

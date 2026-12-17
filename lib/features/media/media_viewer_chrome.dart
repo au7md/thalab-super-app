@@ -28,41 +28,46 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
     );
   }
 
-  PopupMenuItem<String> _menuItem(String value, IconData icon, String text,
-      {Color? color, bool enabled = true, String? reason}) {
-    final fg = enabled ? (color ?? Colors.white) : Colors.white38;
+  PopupMenuItem<String> _menuItem(
+    String value,
+    IconData icon,
+    String text, {
+    Color? color,
+  }) {
     return PopupMenuItem<String>(
       value: value,
-      enabled: enabled,
-      // height حد أدنى في PopupMenuItem: النص الطويل أو سطر السبب
-      // يمدّ العنصر بدل أن يُقصّ.
       height: 50,
       child: Row(
         children: [
-          Icon(icon,
-              color: enabled ? (color ?? Colors.white70) : Colors.white38,
-              size: 21),
+          Icon(icon, color: color ?? Colors.white70, size: 21),
           const SizedBox(width: 14),
           Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(text,
-                    softWrap: true,
-                    style: TextStyle(
-                        color: fg,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w600)),
-                if (!enabled && reason != null)
-                  Text(reason,
-                      softWrap: true,
-                      style: const TextStyle(
-                          color: Colors.white38, fontSize: 11.5)),
-              ],
+            child: Text(
+              text,
+              softWrap: true,
+              style: TextStyle(
+                color: color ?? Colors.white,
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  PopupMenuItem<String> _menuGroup(String text) {
+    return PopupMenuItem<String>(
+      enabled: false,
+      height: 30,
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Color(0xFFC9AE8F),
+          fontSize: 11.5,
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }
@@ -71,36 +76,48 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
     // حارس إعادة دخول + مؤشر فوري عبر _runGuarded، وتعليق صوت
     // الفيديو طوال أي ورقة/حوار/تطبيق خارجي تفتحه القائمة.
     _runGuarded(() async {
-      switch (val) {
-        case 'copyAlbum':
-          await _withVideoSuspended(() => _transfer(a, move: false));
-          break;
-        case 'moveAlbum':
-          await _withVideoSuspended(() => _transfer(a, move: true));
-          break;
-        case 'pdf':
-          await _withVideoSuspended(() => _imageToPdf(a));
-          break;
-        case 'useAs':
-          await _withVideoSuspended(() => _useAs(a));
-          break;
-        case 'openWith':
-          await _withVideoSuspended(() => _openWith(a));
-          break;
-        case 'slideshow':
-          _startSlideshow();
-          break;
-        case 'copyName':
-          final name = a.title?.trim();
-          if (name == null || name.isEmpty) {
-            _toast(AppLocalizations.of(context).galleryViewerTransferFailed);
+      try {
+        switch (val) {
+          case 'copyAlbum':
+            await _withVideoSuspended(() => _transfer(a, move: false));
             break;
-          }
-          await Clipboard.setData(ClipboardData(text: name));
-          if (mounted) {
-            _toast(AppLocalizations.of(context).galleryViewerFileNameCopied);
-          }
-          break;
+          case 'moveAlbum':
+            await _withVideoSuspended(() => _transfer(a, move: true));
+            break;
+          case 'hidePrivate':
+            await _withVideoSuspended(() => _togglePrivateHidden(a));
+            break;
+          case 'playbackOptions':
+            // خيارات التشغيل داخل صفحة الفيديو نفسها؛ القائمة تطلبها
+            // عبر حدث داخلي بسيط حتى لا تتكرر الورقة في مكانين.
+            _playbackOptionsRequest.value++;
+            break;
+          case 'pdf':
+            await _withVideoSuspended(() => _imageToPdf(a));
+            break;
+          case 'useAs':
+            await _withVideoSuspended(() => _useAs(a));
+            break;
+          case 'openWith':
+            await _withVideoSuspended(() => _openWith(a));
+            break;
+          case 'slideshow':
+            _startSlideshow();
+            break;
+          case 'copyName':
+            final name = a.title?.trim();
+            if (name == null || name.isEmpty) {
+              _toast(AppLocalizations.of(context).galleryViewerTransferFailed);
+              break;
+            }
+            await Clipboard.setData(ClipboardData(text: name));
+            if (mounted) {
+              _toast(AppLocalizations.of(context).galleryViewerFileNameCopied);
+            }
+            break;
+        }
+      } finally {
+        _setMenuSuspendingVideo(false);
       }
     });
   }
@@ -152,6 +169,8 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             enabled: !_busy,
+            onOpened: () => _setMenuSuspendingVideo(true),
+            onCanceled: () => _setMenuSuspendingVideo(false),
             onSelected: (v) => _onMenu(v, a),
             child: Container(
               width: ThalabTouch.min,
@@ -164,24 +183,39 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
               child: const Icon(Icons.more_vert_rounded, color: Colors.white),
             ),
             itemBuilder: (_) => [
-              // مجموعات مفصولة: تنظيم / تحويل وعرض / خارجي ونسخ اسم.
+              _menuGroup(l10n.galleryViewerMenuOrganize),
               _menuItem('copyAlbum', Icons.folder_copy_outlined,
                   l10n.galleryViewerCopyToAlbum),
               _menuItem('moveAlbum', Icons.drive_file_move_outline,
                   l10n.galleryViewerMoveToAlbum),
-              const PopupMenuDivider(height: 1),
-              _menuItem('pdf', Icons.picture_as_pdf_outlined,
-                  l10n.galleryConvertToPdf,
-                  enabled: isImage, reason: l10n.galleryViewerInfoTypeImage),
               _menuItem(
-                  'useAs', Icons.wallpaper_rounded, l10n.galleryViewerUseAs,
-                  enabled: isImage, reason: l10n.galleryViewerInfoTypeImage),
-              // عرض الشرائح يعمل من أي ملف ويتخطى الفيديوهات.
+                'hidePrivate',
+                _privateAssetIds.contains(a.id)
+                    ? Icons.visibility_rounded
+                    : Icons.visibility_off_rounded,
+                _privateAssetIds.contains(a.id)
+                    ? l10n.privateAlbumUnhideAction
+                    : l10n.privateAlbumHideAction,
+              ),
+              const PopupMenuDivider(height: 1),
+              if (isImage) ...[
+                _menuGroup(l10n.galleryViewerMenuImageOnly),
+                _menuItem('pdf', Icons.picture_as_pdf_outlined,
+                    l10n.galleryConvertToPdf),
+                _menuItem(
+                    'useAs', Icons.wallpaper_rounded, l10n.galleryViewerUseAs),
+                const PopupMenuDivider(height: 1),
+              ],
+              _menuGroup(l10n.galleryViewerMenuPlaybackView),
+              if (!isImage)
+                _menuItem('playbackOptions', Icons.tune_rounded,
+                    l10n.galleryViewerPlaybackOptions),
               _menuItem('slideshow', Icons.slideshow_rounded,
                   l10n.galleryViewerSlideshow),
-              const PopupMenuDivider(height: 1),
               _menuItem('openWith', Icons.open_in_new_rounded,
                   l10n.galleryViewerOpenWith),
+              const PopupMenuDivider(height: 1),
+              _menuGroup(l10n.galleryViewerMenuOther),
               _menuItem('copyName', Icons.content_copy_rounded,
                   l10n.galleryViewerCopyFileName),
             ],
@@ -195,6 +229,7 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
     final l10n = AppLocalizations.of(context);
     final isVideo = a.type == AssetType.video;
     return Container(
+      key: const ValueKey('viewer-fixed-bottom-row'),
       padding: EdgeInsets.fromLTRB(
           16, 18, 16, 14 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(

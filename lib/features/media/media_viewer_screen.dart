@@ -14,7 +14,7 @@ import 'package:video_player/video_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show ValueListenable, compute;
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/locale_format.dart';
@@ -27,6 +27,8 @@ import '../music/music_controller.dart';
 import 'gallery_private_album.dart';
 import 'media_events.dart';
 import 'photo_editor_screen.dart';
+import 'system_volume.dart';
+import 'video_playback_logic.dart';
 import '../../core/design/thalab_design.dart';
 
 part 'pro_video_studio.dart';
@@ -57,6 +59,10 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   late List<AssetEntity> _items;
   late int _currentIndex;
   bool _chromeVisible = true;
+  Timer? _chromeTimer;
+  bool _videoPlaying = false;
+  bool _menuSuspendingVideo = false;
+  final ValueNotifier<int> _playbackOptionsRequest = ValueNotifier<int>(0);
   bool _isScreenLocked = false;
   bool _photoZoomed = false;
 
@@ -75,6 +81,46 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       return await body();
     } finally {
       if (mounted && _suspendCount > 0) _refresh(() => _suspendCount--);
+    }
+  }
+
+  /// إظهار الكروم العلوي وعناصر التشغيل فقط؛ الصف السفلي ثابت
+  /// دائمًا في الفيديو والصور ولا يدخل في الإخفاء التلقائي.
+  void _showChrome({bool scheduleHide = true}) {
+    _chromeTimer?.cancel();
+    if (!_chromeVisible && mounted) _refresh(() => _chromeVisible = true);
+    if (scheduleHide) _scheduleChromeHide();
+  }
+
+  void _scheduleChromeHide() {
+    _chromeTimer?.cancel();
+    if (!_videoPlaying || _isScreenLocked || _slideshow || _busy) return;
+    _chromeTimer = Timer(const Duration(milliseconds: 3500), () {
+      if (mounted && _videoPlaying && !_isScreenLocked && !_slideshow) {
+        _refresh(() => _chromeVisible = false);
+      }
+    });
+  }
+
+  void _onVideoPlayingChanged(bool playing) {
+    if (_videoPlaying == playing) return;
+    _videoPlaying = playing;
+    if (playing) {
+      _scheduleChromeHide();
+    } else {
+      _chromeTimer?.cancel();
+      if (!_chromeVisible && mounted) _refresh(() => _chromeVisible = true);
+    }
+  }
+
+  void _setMenuSuspendingVideo(bool suspend) {
+    if (_menuSuspendingVideo == suspend) return;
+    _menuSuspendingVideo = suspend;
+    _refresh(() => _suspendCount += suspend ? 1 : -1);
+    if (suspend) {
+      _chromeTimer?.cancel();
+    } else {
+      _scheduleChromeHide();
     }
   }
 
@@ -101,6 +147,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   }
 
   Set<String> _favoriteIds = {};
+  Set<String> _privateAssetIds = {};
 
   @override
   void initState() {
@@ -118,8 +165,10 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
       DeviceOrientation.portraitDown,
     ]);
     _slideTimer?.cancel();
+    _chromeTimer?.cancel();
     if (_slideshow) ScreenAwake.apply(false);
     _pageController.dispose();
+    _playbackOptionsRequest.dispose();
     super.dispose();
   }
 
@@ -129,6 +178,9 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   Future<void> _loadFavorites() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getStringList('gallery_favorite_ids') ?? [];
+    _privateAssetIds =
+        (prefs.getStringList(PrivateAlbumStore.assetIdsKey) ?? const [])
+            .toSet();
     if (mounted) {
       setState(() => _favoriteIds = saved.toSet());
     }
@@ -179,6 +231,9 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     final currentAsset = _items[_currentIndex];
     final isFav = _favoriteIds.contains(currentAsset.id);
     final showChrome = _chromeVisible && !_isScreenLocked && !_slideshow;
+    // ثابت أحمد: الصف السفلي كما هو في الفيديو والصور، لا يختفي
+    // مع الكروم؛ يختفي فقط مع قفل اللمس أو عرض الشرائح.
+    final showBottomBar = !_isScreenLocked && !_slideshow;
 
     return Scaffold(
       backgroundColor: GallerySunny.night,
@@ -190,10 +245,14 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                 ? const NeverScrollableScrollPhysics()
                 : const BouncingScrollPhysics(),
             itemCount: _items.length,
-            onPageChanged: (idx) => setState(() {
-              _currentIndex = idx;
-              _photoZoomed = false;
-            }),
+            onPageChanged: (idx) {
+              setState(() {
+                _currentIndex = idx;
+                _photoZoomed = false;
+                _videoPlaying = false;
+              });
+              _showChrome();
+            },
             itemBuilder: (context, index) {
               final asset = _items[index];
               if (asset.type == AssetType.video) {
@@ -207,11 +266,15 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                   hasPrevious: index > 0,
                   hasNext: index + 1 < _items.length,
                   onToggleChrome: _onPageTap,
-                  onToggleLock: () =>
-                      setState(() => _isScreenLocked = !_isScreenLocked),
+                  onShowChrome: _showChrome,
+                  onPlayingChanged: _onVideoPlayingChanged,
+                  onToggleLock: () => setState(() {
+                    _isScreenLocked = !_isScreenLocked;
+                    if (_isScreenLocked) _chromeTimer?.cancel();
+                  }),
+                  playbackOptionsRequest: _playbackOptionsRequest,
                   onPrevious: _goToPrevious,
                   onNext: _goToNext,
-                  onOpenEditor: () => _openEditor(asset),
                 );
               }
               return _ZoomablePhotoPage(
@@ -246,14 +309,14 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             left: 0,
             right: 0,
             child: IgnorePointer(
-              ignoring: !showChrome,
+              ignoring: !showBottomBar,
               child: AnimatedOpacity(
-                opacity: showChrome ? 1 : 0,
+                opacity: showBottomBar ? 1 : 0,
                 duration: ThalabMotion.effective(
                     context, const Duration(milliseconds: 220)),
                 curve: ThalabMotion.micro,
                 child: ExcludeSemantics(
-                    excluding: !showChrome,
+                    excluding: !showBottomBar,
                     child: _bottomBar(currentAsset, isFav)),
               ),
             ),
@@ -282,31 +345,38 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             ),
           if (_isScreenLocked)
             Positioned(
-              top: MediaQuery.of(context).padding.top + 12,
-              right: 18,
+              bottom: 104 + MediaQuery.of(context).padding.bottom,
+              left: 0,
+              right: 0,
               child: Semantics(
                 button: true,
                 label: AppLocalizations.of(context).galleryViewerUnlock,
                 child: GestureDetector(
-                  onTap: () => setState(() => _isScreenLocked = false),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.72),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: GallerySunny.orange),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.lock_rounded,
-                            color: GallerySunny.orange, size: 18),
-                        const SizedBox(width: 6),
-                        Text(AppLocalizations.of(context).galleryViewerUnlock,
-                            style: const TextStyle(
-                                color: Colors.white, fontSize: 12)),
-                      ],
+                  onLongPress: () {
+                    Haptics.selectionClick();
+                    setState(() => _isScreenLocked = false);
+                    _showChrome();
+                  },
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: GallerySunny.orange),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.lock_rounded,
+                              color: GallerySunny.orange, size: 18),
+                          const SizedBox(width: 6),
+                          Text(AppLocalizations.of(context).galleryViewerUnlock,
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 12)),
+                        ],
+                      ),
                     ),
                   ),
                 ),
