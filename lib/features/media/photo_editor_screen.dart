@@ -27,7 +27,7 @@ part 'photo_editor_tools.dart';
 
 // ═════════════════════════════════════════════════════════════════════
 // محرر الصور: قص حقيقي + تدوير + قلب + سطوع/تباين/تشبع/دفء + فلاتر
-// + رسم وإخفاء ونص وتمويه يُدمج عند الحفظ + تراجع/إعادة لكل خطوة.
+// + رسم ونص حي وتمويه وممحاة تُدمج عند الحفظ + تراجع/إعادة لكل خطوة.
 // كل شيء يُرسم من البكسلات الأصلية (نفس الدالة للمعاينة والحفظ) فالمعاينة = النتيجة.
 // الحفظ دائمًا نسخة جديدة في ألبوم Thalab؛ الأصل لا يُمسّ، والنسخة بلا
 // بيانات وصفية/موقع (إعادة الترميز تنزعها) — ويُقال ذلك للمستخدم صراحة.
@@ -79,23 +79,54 @@ void _paintAnnotations(
   if (annotations.isEmpty) return;
   final f = s.frameSize(Size(img.width.toDouble(), img.height.toDouble()));
   Offset px(Offset n) => Offset(n.dx * f.width, n.dy * f.height);
+
+  // التعليقات تلتصق بالمحتوى عند التدوير الدقيق: نفس تحويل الصورة
+  // (تدوير + تكبير تغطية) حول مركز الإطار.
+  c.save();
+  c.translate(f.width / 2, f.height / 2);
+  c.rotate(s.angleDeg * math.pi / 180.0);
+  final cover = fineAngleCoverScale(f, s.angleDeg);
+  c.scale(cover, cover);
+  c.translate(-f.width / 2, -f.height / 2);
+
+  // طبقة تعليقات مستقلة حتى تمسح الممحاة الرسم/النص فقط ولا تمسّ
+  // الصورة. التمويه يُركَّب على الأساس ثم تبدأ طبقة جديدة بعده،
+  // فيغطي ما قبله فعلًا ولا يمحو تعليقًا لاحقًا فوقه.
+  var layerOpen = false;
+  void openLayer() {
+    if (layerOpen) return;
+    c.saveLayer(Offset.zero & f, Paint());
+    layerOpen = true;
+  }
+
+  void closeLayer() {
+    if (!layerOpen) return;
+    c.restore();
+    layerOpen = false;
+  }
+
   for (var i = 0; i < annotations.length; i++) {
     final a = annotations[i];
     switch (a.kind) {
       case PhotoAnnotationKind.stroke:
-      case PhotoAnnotationKind.cover:
+      case PhotoAnnotationKind.eraser:
+        openLayer();
+        final erasing = a.kind == PhotoAnnotationKind.eraser;
         final paint = Paint()
           ..color = Color(a.colorValue)
           ..style = PaintingStyle.stroke
           ..strokeWidth = math.max(1.0, a.width * f.width)
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
-          ..isAntiAlias = true;
+          ..isAntiAlias = true
+          ..blendMode = erasing ? BlendMode.dstOut : BlendMode.srcOver;
         if (a.points.length == 1) {
           c.drawCircle(
             px(a.points.first),
             paint.strokeWidth / 2,
-            Paint()..color = Color(a.colorValue),
+            Paint()
+              ..color = Color(a.colorValue)
+              ..blendMode = erasing ? BlendMode.dstOut : BlendMode.srcOver,
           );
         } else {
           final path = Path()
@@ -106,6 +137,7 @@ void _paintAnnotations(
           c.drawPath(path, paint);
         }
       case PhotoAnnotationKind.blur:
+        closeLayer();
         final rect = Rect.fromLTRB(
           a.rect.left * f.width,
           a.rect.top * f.height,
@@ -113,10 +145,8 @@ void _paintAnnotations(
           a.rect.bottom * f.height,
         );
         if (rect.width <= 0 || rect.height <= 0) break;
-        // التمويه من بكسلات الصورة المعدّلة نفسها: نقصّ المستطيل ونعيد
-        // رسم التعديل داخله مموَّهًا. طبقة أوسع من المستطيل حتى لا
-        // تظهر حواف شفافة من خارج منطقة التمويه.
-        final sigma = math.max(6.0, f.width * 0.018);
+        final sigma =
+            math.max(2.0, f.width * 0.018 * a.blurStrength.clamp(0.25, 2.0));
         c.save();
         c.clipRect(rect);
         c.saveLayer(
@@ -124,10 +154,17 @@ void _paintAnnotations(
           Paint()
             ..imageFilter = ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
         );
+        // داخل تحويل التعليقات أصلًا؛ نعكس التحويل قبل رسم الصورة
+        // حتى لا تُدوَّر مرتين، فيبقى التمويه من بكسلات المعدّلة.
+        c.translate(f.width / 2, f.height / 2);
+        c.scale(1 / cover, 1 / cover);
+        c.rotate(-s.angleDeg * math.pi / 180.0);
+        c.translate(-f.width / 2, -f.height / 2);
         _paintEdit(c, img, s, quality);
         c.restore();
         c.restore();
       case PhotoAnnotationKind.text:
+        openLayer();
         final fontPx = math.max(8.0, a.fontSize * f.width);
         final tp = TextPainter(
           text: TextSpan(
@@ -138,35 +175,92 @@ void _paintAnnotations(
               fontWeight: FontWeight.w800,
               fontFamily: fontFamily,
               height: 1.25,
-              shadows: const [
-                Shadow(
-                    color: Colors.black54, blurRadius: 6, offset: Offset(0, 2)),
-              ],
+              shadows: a.shadow
+                  ? [
+                      Shadow(
+                        color: Colors.black54,
+                        blurRadius: fontPx * 0.12,
+                        offset: Offset(0, fontPx * 0.04),
+                      ),
+                    ]
+                  : null,
             ),
           ),
           textDirection: annotationTextIsRtl(a.text)
               ? TextDirection.rtl
               : TextDirection.ltr,
-          textAlign: TextAlign.center,
+          textAlign: switch (a.align) {
+            PhotoTextAlign.center => TextAlign.center,
+            PhotoTextAlign.right => TextAlign.right,
+            PhotoTextAlign.left => TextAlign.left,
+          },
         )..layout(maxWidth: f.width * 0.92);
-        final origin = px(a.center) - Offset(tp.width / 2, tp.height / 2);
-        tp.paint(c, origin);
-        if (i == selectedIndex) {
-          final box = (origin & tp.size).inflate(fontPx * 0.18);
+        final boxSize = Size(
+          tp.width + fontPx * 0.56,
+          tp.height + fontPx * 0.36,
+        );
+        c.save();
+        c.translate(px(a.center).dx, px(a.center).dy);
+        c.rotate(a.rotationDeg * math.pi / 180.0);
+        final box = Rect.fromCenter(
+          center: Offset.zero,
+          width: boxSize.width,
+          height: boxSize.height,
+        );
+        final rrect =
+            RRect.fromRectAndRadius(box, Radius.circular(fontPx * 0.22));
+        if (a.background) {
           c.drawRRect(
-            RRect.fromRectAndRadius(box, Radius.circular(fontPx * 0.2)),
+            rrect,
+            Paint()..color = Colors.black.withValues(alpha: 0.55),
+          );
+        }
+        if (a.border) {
+          c.drawRRect(
+            rrect,
+            Paint()
+              ..color = Color(a.colorValue)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = math.max(1.5, fontPx * 0.045),
+          );
+        }
+        tp.paint(
+          c,
+          Offset(-tp.width / 2, -tp.height / 2),
+        );
+        if (i == selectedIndex) {
+          c.drawRRect(
+            rrect.inflate(fontPx * 0.08),
             Paint()
               ..color = GallerySunny.orange
               ..style = PaintingStyle.stroke
               ..strokeWidth = math.max(1.5, f.width * 0.003),
           );
+          // مقبض التكبير/التدوير عند ركن الصندوق السفلي الأيمن.
+          final handle = Offset(box.right, box.bottom);
+          c.drawCircle(
+            handle,
+            math.max(10.0, fontPx * 0.24),
+            Paint()..color = GallerySunny.orange,
+          );
+          c.drawCircle(
+            handle,
+            math.max(10.0, fontPx * 0.24),
+            Paint()
+              ..color = Colors.white
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = math.max(1.5, fontPx * 0.04),
+          );
         }
+        c.restore();
         tp.dispose();
     }
   }
+  closeLayer();
+  c.restore();
 }
 
-enum _DrawTool { brush, cover, text, blur }
+enum _DrawTool { brush, text, blur, eraser }
 
 // ───────────── إطار القص (نسبة الأبعاد بالبكسل الحقيقي) ─────────────
 
@@ -207,15 +301,29 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
   // التعليق المكتمل وحده، خطوة واحدة لكل سحبة/نص.
   _DrawTool _tool = _DrawTool.brush;
   int _brushColorIdx = 2; // برتقالي الثعلب
-  int _coverColorIdx = 1; // أسود
   int _textColorIdx = 0; // أبيض
   double _brushWidth = 0.012;
-  double _coverWidth = 0.035;
+  double _eraserWidth = 0.035;
+  double _blurStrength = 1;
   double _textFont = 0.07;
   PhotoAnnotation? _draft;
   Offset? _dragStart;
   int? _selectedText;
   bool _draggingText = false;
+  bool _scalingText = false;
+  Offset _textGrabOffset = Offset.zero;
+  double _textScaleStartFont = 0.07;
+  double _textScaleStartAngle = 0;
+  double _textScaleStartDistance = 1;
+  double _textScaleStartRotation = 0;
+
+  /// تحرير نص حي داخل اللوحة (لا حوار منفصل): الحقل والخيارات
+  /// ينعكسان على الصورة فورًا، و«تم» خطوة سجل واحدة.
+  final TextEditingController _textController = TextEditingController();
+  final FocusNode _textFocus = FocusNode();
+  bool _textEditing = false;
+  bool _textEditDirty = false;
+  Offset? _pendingTextCenter;
 
   final PhotoEditHistory _history = PhotoEditHistory();
   PhotoEditState _state = PhotoEditState.initial;
@@ -233,6 +341,8 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
 
   @override
   void dispose() {
+    _textController.dispose();
+    _textFocus.dispose();
     _img?.dispose();
     super.dispose();
   }
@@ -293,6 +403,9 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         _state = s;
         _selectedText = null;
         _draft = null;
+        _textEditing = false;
+        _textEditDirty = false;
+        if (_tool == _DrawTool.text) _tool = _DrawTool.brush;
       });
     }
   }
@@ -306,6 +419,9 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         _state = s;
         _selectedText = null;
         _draft = null;
+        _textEditing = false;
+        _textEditDirty = false;
+        if (_tool == _DrawTool.text) _tool = _DrawTool.brush;
       });
     }
   }
@@ -333,8 +449,21 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         appBar: AppBar(
           backgroundColor: GallerySunny.night,
           iconTheme: const IconThemeData(color: Colors.white),
+          leading: IconButton(
+            tooltip: l10n.commonBack,
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: _saving
+                ? null
+                : () {
+                    if (_textEditing) {
+                      _finishTextEditing();
+                    } else {
+                      Navigator.maybePop(context);
+                    }
+                  },
+          ),
           title: Text(
-            l10n.editorTitle,
+            _textEditing ? l10n.editorTextDialogTitle : l10n.editorTitle,
             style: const TextStyle(color: Colors.white, fontSize: 16),
           ),
           actions: [
@@ -352,68 +481,44 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
               disabledColor: Colors.white24,
               onPressed: _history.canRedo && !_saving ? _redo : null,
             ),
-            Semantics(
-              button: true,
-              toggled: _compare,
-              label: l10n.editorCompare,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  if (_saving) return;
-                  Haptics.selectionClick();
-                  setState(() => _compare = !_compare);
-                },
-                onLongPressStart: (_) {
-                  if (_saving) return;
-                  Haptics.selectionClick();
-                  setState(() => _compare = true);
-                },
-                onLongPressEnd: (_) => setState(() => _compare = false),
-                onLongPressCancel: () => setState(() => _compare = false),
-                child: Tooltip(
-                  message: l10n.editorCompare,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Icon(
-                      _compare
-                          ? Icons.visibility_rounded
-                          : Icons.visibility_outlined,
-                      color: _compare ? GallerySunny.orange : Colors.white70,
-                    ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: FilledButton.icon(
+                onPressed: (_img == null || _saving)
+                    ? null
+                    : () {
+                        if (_textEditing) {
+                          _finishTextEditing();
+                        } else {
+                          _save();
+                        }
+                      },
+                style: FilledButton.styleFrom(
+                  backgroundColor: GallerySunny.orange,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(999),
                   ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 ),
-              ),
-            ),
-            IconButton(
-              tooltip: l10n.editorReset,
-              icon: const Icon(Icons.restore_rounded, color: Colors.white70),
-              // إعادة الضبط خطوة في السجل: التراجع يسترجع ما قبلها.
-              onPressed: _dirty && !_saving
-                  ? () {
-                      _selectedText = null;
-                      _draft = null;
-                      _commit(PhotoEditState.initial);
-                    }
-                  : null,
-            ),
-            TextButton.icon(
-              onPressed: (_img == null || _saving) ? null : _save,
-              icon: _saving
-                  ? SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: GallerySunny.orange,
-                      ),
-                    )
-                  : Icon(Icons.check_rounded, color: GallerySunny.orange),
-              label: Text(
-                _saving ? l10n.editorSaving : l10n.editorSave,
-                style: TextStyle(
-                  color: GallerySunny.orange,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
+                icon: _saving
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.check_rounded, size: 18),
+                label: Text(
+                  _saving
+                      ? l10n.editorSaving
+                      : _textEditing
+                          ? l10n.editorTextDone
+                          : l10n.editorSave,
+                  style: const TextStyle(fontWeight: FontWeight.w900),
                 ),
               ),
             ),
@@ -459,18 +564,10 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
 
   // ───── الرسم والنص والتمويه ─────
 
-  int get _toolColorIdx => switch (_tool) {
-        _DrawTool.brush => _brushColorIdx,
-        _DrawTool.cover => _coverColorIdx,
-        _DrawTool.text => _textColorIdx,
-        _DrawTool.blur => 0,
-      };
-
   /// من نقطة عرض داخل المعاينة (المقصوصة) إلى إحداثيات الإطار المُطبَّعة.
 
   /// نهاية السحبة خطوة سجل واحدة؛ المسودة غير الصالحة (تمويه ضئيل)
   /// تُرمى بصمت لأنها لمسة لا قصد، والتلميح في اللوحة يشرح الأداة.
 }
 
-/// حوار نص التعليق؛ يملك متحكم النص ويحرّره مع إغلاق الحوار نفسه،
-/// لا بعد عودة المستقبل مباشرة (حركة الخروج ما تزال تستخدمه).
+/// تحرير النص حي داخل لوحة المحرر؛ لا حوار منفصل.

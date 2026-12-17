@@ -119,12 +119,15 @@ List<double> filterMatrix(int idx) {
 // ───────────── حالة التعديل (لقطة غير قابلة للتغيير) ─────────────
 
 /// نسب القص الجاهزة: 0 حر، 1 أصلي، ثم 1:1، 4:3، 3:4، 16:9، 9:16.
-// ───────────── التعليقات: رسم ونص وتمويه وإخفاء ─────────────
+// ───────────── التعليقات: رسم ونص وتمويه وممحاة ─────────────
 
-/// نوع التعليق المرسوم فوق الصورة. «الإخفاء» خط معتم يغطي المحتوى
-/// كليًا (أقوى خصوصية من التمويه)، و«التمويه» مستطيل يُرسم مموَّهًا
-/// من بكسلات الصورة نفسها عند الحفظ والمعاينة معًا.
-enum PhotoAnnotationKind { stroke, cover, text, blur }
+/// نوع التعليق المرسوم فوق الصورة. «التمويه» مستطيل يُرسم مموَّهًا
+/// من بكسلات الصورة نفسها عند الحفظ والمعاينة معًا، و«الممحاة» خط
+/// يمسح طبقة التعليقات فقط ولا يمسّ بكسلات الصورة.
+enum PhotoAnnotationKind { stroke, eraser, text, blur }
+
+/// محاذاة النص داخل صندوقه.
+enum PhotoTextAlign { center, right, left }
 
 /// تعليق واحد بإحداثيات مُطبَّعة 0..1 على إطار ما بعد التدوير الربعي
 /// (نفس فضاء القص)، حتى يلتصق بالمحتوى عند القص، ويتحوّل مع التدوير
@@ -135,10 +138,10 @@ enum PhotoAnnotationKind { stroke, cover, text, blur }
 class PhotoAnnotation {
   final PhotoAnnotationKind kind;
 
-  /// نقاط الخط (stroke/cover) مُطبَّعة على الإطار.
+  /// نقاط الخط (stroke/eraser) مُطبَّعة على الإطار.
   final List<Offset> points;
 
-  /// لون الخط/النص/الإخفاء ARGB. التمويه لا لون له.
+  /// لون الخط/النص ARGB. التمويه لا لون له.
   final int colorValue;
 
   /// عرض الخط نسبةً لعرض الإطار.
@@ -156,6 +159,20 @@ class PhotoAnnotation {
   /// مستطيل التمويه مُطبَّعًا على الإطار.
   final Rect rect;
 
+  /// تدوير النص بالدرجات حول مركزه.
+  final double rotationDeg;
+
+  /// محاذاة النص داخل صندوقه.
+  final PhotoTextAlign align;
+
+  /// خلفية/حدّ/ظل النص؛ تُرسم بنفس الرسّام في المعاينة والحفظ.
+  final bool background;
+  final bool border;
+  final bool shadow;
+
+  /// قوة التمويه النسبية 0.25..2.
+  final double blurStrength;
+
   const PhotoAnnotation._({
     required this.kind,
     this.points = const [],
@@ -165,17 +182,31 @@ class PhotoAnnotation {
     this.center = const Offset(0.5, 0.5),
     this.fontSize = 0.07,
     this.rect = Rect.zero,
+    this.rotationDeg = 0,
+    this.align = PhotoTextAlign.center,
+    this.background = false,
+    this.border = false,
+    this.shadow = true,
+    this.blurStrength = 1,
   });
 
   const PhotoAnnotation.stroke({
     required List<Offset> points,
     required int colorValue,
     required double width,
-    bool cover = false,
   }) : this._(
-          kind: cover ? PhotoAnnotationKind.cover : PhotoAnnotationKind.stroke,
+          kind: PhotoAnnotationKind.stroke,
           points: points,
           colorValue: colorValue,
+          width: width,
+        );
+
+  const PhotoAnnotation.eraser({
+    required List<Offset> points,
+    required double width,
+  }) : this._(
+          kind: PhotoAnnotationKind.eraser,
+          points: points,
           width: width,
         );
 
@@ -184,23 +215,37 @@ class PhotoAnnotation {
     required Offset center,
     required int colorValue,
     required double fontSize,
+    double rotationDeg = 0,
+    PhotoTextAlign align = PhotoTextAlign.center,
+    bool background = false,
+    bool border = false,
+    bool shadow = true,
   }) : this._(
           kind: PhotoAnnotationKind.text,
           text: text,
           center: center,
           colorValue: colorValue,
           fontSize: fontSize,
+          rotationDeg: rotationDeg,
+          align: align,
+          background: background,
+          border: border,
+          shadow: shadow,
         );
 
-  const PhotoAnnotation.blur({required Rect rect})
-      : this._(kind: PhotoAnnotationKind.blur, rect: rect);
+  const PhotoAnnotation.blur({required Rect rect, double strength = 1})
+      : this._(
+          kind: PhotoAnnotationKind.blur,
+          rect: rect,
+          blurStrength: strength,
+        );
 
   /// أصغر ضلع لمستطيل تمويه مُطبَّعًا؛ الأصغر منه لمسة لا قصد.
   static const double minBlurSide = 0.03;
 
   bool get isValid => switch (kind) {
         PhotoAnnotationKind.stroke ||
-        PhotoAnnotationKind.cover =>
+        PhotoAnnotationKind.eraser =>
           points.isNotEmpty && width > 0,
         PhotoAnnotationKind.text => text.trim().isNotEmpty && fontSize > 0,
         PhotoAnnotationKind.blur =>
@@ -215,6 +260,12 @@ class PhotoAnnotation {
     Offset? center,
     double? fontSize,
     Rect? rect,
+    double? rotationDeg,
+    PhotoTextAlign? align,
+    bool? background,
+    bool? border,
+    bool? shadow,
+    double? blurStrength,
   }) =>
       PhotoAnnotation._(
         kind: kind,
@@ -225,14 +276,22 @@ class PhotoAnnotation {
         center: center ?? this.center,
         fontSize: fontSize ?? this.fontSize,
         rect: rect ?? this.rect,
+        rotationDeg: rotationDeg ?? this.rotationDeg,
+        align: align ?? this.align,
+        background: background ?? this.background,
+        border: border ?? this.border,
+        shadow: shadow ?? this.shadow,
+        blurStrength: blurStrength ?? this.blurStrength,
       );
 
   /// نقل كل الإحداثيات بدالة، وضرب الأحجام النسبية في [sizeScale]
   /// (عند تبدّل عرض الإطار بالتدوير الربعي يبقى الحجم بالبكسل ثابتًا).
   PhotoAnnotation transformed(
     Offset Function(Offset) map,
-    double sizeScale,
-  ) {
+    double sizeScale, {
+    double rotationDeltaDeg = 0,
+    bool mirrorRotation = false,
+  }) {
     final a = map(rect.topLeft);
     final b = map(rect.bottomRight);
     return copyWith(
@@ -246,6 +305,9 @@ class PhotoAnnotation {
       ),
       width: width * sizeScale,
       fontSize: fontSize * sizeScale,
+      rotationDeg: normalizeTextRotation(
+        (mirrorRotation ? -rotationDeg : rotationDeg) + rotationDeltaDeg,
+      ),
     );
   }
 
@@ -259,6 +321,12 @@ class PhotoAnnotation {
         other.center != center ||
         other.fontSize != fontSize ||
         other.rect != rect ||
+        other.rotationDeg != rotationDeg ||
+        other.align != align ||
+        other.background != background ||
+        other.border != border ||
+        other.shadow != shadow ||
+        other.blurStrength != blurStrength ||
         other.points.length != points.length) {
       return false;
     }
@@ -278,6 +346,12 @@ class PhotoAnnotation {
         center,
         fontSize,
         rect,
+        rotationDeg,
+        align,
+        background,
+        border,
+        shadow,
+        blurStrength,
       );
 }
 
@@ -369,6 +443,97 @@ int? hitTextAnnotation(
   return best;
 }
 
+double normalizeTextRotation(double deg) {
+  var d = deg % 360;
+  if (d > 180) d -= 360;
+  if (d < -180) d += 360;
+  return d;
+}
+
+/// حجم صندوق النص ببكسل إطار عرضه [frameWidth]، بنفس حدود الرسّام.
+Size textAnnotationSize(
+  PhotoAnnotation a,
+  double frameWidth, {
+  String? fontFamily,
+}) {
+  final fontPx = math.max(8.0, a.fontSize * frameWidth);
+  final tp = TextPainter(
+    text: TextSpan(
+      text: a.text,
+      style: TextStyle(
+        fontSize: fontPx,
+        fontWeight: FontWeight.w800,
+        fontFamily: fontFamily,
+        height: 1.25,
+      ),
+    ),
+    textDirection:
+        annotationTextIsRtl(a.text) ? TextDirection.rtl : TextDirection.ltr,
+    textAlign: switch (a.align) {
+      PhotoTextAlign.center => TextAlign.center,
+      PhotoTextAlign.right => TextAlign.right,
+      PhotoTextAlign.left => TextAlign.left,
+    },
+  )..layout(maxWidth: frameWidth * 0.92);
+  final size = Size(tp.width + fontPx * 0.56, tp.height + fontPx * 0.36);
+  tp.dispose();
+  return size;
+}
+
+/// إصابة نص بحدوده المدوّرة لا بمركزه فقط. [point] و[frameSize]
+/// بإحداثيات الإطار المُطبَّعة وحجمه بالبكسل على الترتيب.
+int? hitRotatedTextAnnotation(
+  List<PhotoAnnotation> annotations,
+  Offset point,
+  Size frameSize, {
+  double tolerancePx = 22,
+  String? fontFamily,
+}) {
+  final p = Offset(point.dx * frameSize.width, point.dy * frameSize.height);
+  for (var i = annotations.length - 1; i >= 0; i--) {
+    final a = annotations[i];
+    if (a.kind != PhotoAnnotationKind.text) continue;
+    final center = Offset(
+      a.center.dx * frameSize.width,
+      a.center.dy * frameSize.height,
+    );
+    final size = textAnnotationSize(a, frameSize.width, fontFamily: fontFamily);
+    final th = -a.rotationDeg * math.pi / 180;
+    final d = p - center;
+    final local = Offset(
+      d.dx * math.cos(th) - d.dy * math.sin(th),
+      d.dx * math.sin(th) + d.dy * math.cos(th),
+    );
+    if (local.dx.abs() <= size.width / 2 + tolerancePx &&
+        local.dy.abs() <= size.height / 2 + tolerancePx) {
+      return i;
+    }
+  }
+  return null;
+}
+
+/// موضع مقبض التكبير/التدوير مُطبَّعًا (ركن الصندوق السفلي الأيمن
+/// بعد تدوير النص)، حتى يتطابق ما يُرسم مع ما يُلمس.
+Offset textHandleNorm(
+  PhotoAnnotation a,
+  Size frameSize, {
+  String? fontFamily,
+}) {
+  final size = textAnnotationSize(a, frameSize.width, fontFamily: fontFamily);
+  final local = Offset(size.width / 2, size.height / 2);
+  final th = a.rotationDeg * math.pi / 180;
+  final rotated = Offset(
+    local.dx * math.cos(th) - local.dy * math.sin(th),
+    local.dx * math.sin(th) + local.dy * math.cos(th),
+  );
+  final center = Offset(
+    a.center.dx * frameSize.width,
+    a.center.dy * frameSize.height,
+  );
+  final px = center + rotated;
+  return Offset(px.dx / frameSize.width, px.dy / frameSize.height);
+}
+
 class PhotoEditState {
   final int quarter; // تدوير ربعي 0..3
   final double angleDeg; // تدوير دقيق -45..45
@@ -380,6 +545,7 @@ class PhotoEditState {
   final double saturation; // 0..1.8، المحايد 1
   final double warmth; // -1..1، المحايد 0
   final int filterIdx;
+  final double filterStrength; // 0..1، الافتراضي كما في المحاكاة 0.8
   final List<PhotoAnnotation> annotations; // رسم/نص/تمويه فوق الإطار
 
   const PhotoEditState({
@@ -393,6 +559,7 @@ class PhotoEditState {
     this.saturation = 1,
     this.warmth = 0,
     this.filterIdx = 0,
+    this.filterStrength = 0.8,
     this.annotations = const [],
   });
 
@@ -409,6 +576,7 @@ class PhotoEditState {
     double? saturation,
     double? warmth,
     int? filterIdx,
+    double? filterStrength,
     List<PhotoAnnotation>? annotations,
   }) =>
       PhotoEditState(
@@ -422,6 +590,8 @@ class PhotoEditState {
         saturation: saturation ?? this.saturation,
         warmth: warmth ?? this.warmth,
         filterIdx: filterIdx ?? this.filterIdx,
+        filterStrength:
+            (filterStrength ?? this.filterStrength).clamp(0.0, 1.0).toDouble(),
         annotations: annotations ?? this.annotations,
       );
 
@@ -439,7 +609,14 @@ class PhotoEditState {
     m = multiplyMatrix(contrastMatrix(contrast), m);
     m = multiplyMatrix(saturationMatrix(saturation), m);
     m = multiplyMatrix(warmthMatrix(warmth), m);
-    m = multiplyMatrix(filterMatrix(idx), m);
+    final f = filterMatrix(idx);
+    final identity = identityMatrix();
+    final strength = idx == 0 ? 0.0 : filterStrength.clamp(0.0, 1.0);
+    final blended = [
+      for (var i = 0; i < 20; i++)
+        identity[i] + (f[i] - identity[i]) * strength,
+    ];
+    m = multiplyMatrix(blended, m);
     return m;
   }
 
@@ -476,21 +653,19 @@ class PhotoEditState {
     final r = next.cropRatio(imageSize);
     if (r == null) return next;
     final f = next.frameSize(imageSize);
-    final fa = f.width / f.height;
-    final double nw, nh;
-    if (r > fa) {
-      nw = 1;
-      nh = fa / r;
-    } else {
-      nh = 1;
-      nw = r / fa;
-    }
+    // نحفظ مركز القص الحالي ومساحته قدر الإمكان بدل إعادة التوسيط
+    // ومحو موضع اختاره المستخدم. nh = nw * fw / (r * fh).
+    final maxNw = math.min(1.0, r * f.height / f.width);
+    final area = math.max(0.0001, crop.width * crop.height);
+    var nw = math.sqrt(area * r * f.height / f.width);
+    nw = nw.clamp(0.02, maxNw).toDouble();
+    final nh = nw * f.width / (r * f.height);
+    final center = Offset(
+      crop.center.dx.clamp(nw / 2, 1 - nw / 2).toDouble(),
+      crop.center.dy.clamp(nh / 2, 1 - nh / 2).toDouble(),
+    );
     return next.copyWith(
-      crop: Rect.fromCenter(
-        center: const Offset(0.5, 0.5),
-        width: nw,
-        height: nh,
-      ),
+      crop: Rect.fromCenter(center: center, width: nw, height: nh),
     );
   }
 
@@ -532,7 +707,12 @@ class PhotoEditState {
       quarter: q,
       crop: transposed,
       annotations: [
-        for (final a in annotations) a.transformed(rotatePoint, sizeScale),
+        for (final a in annotations)
+          a.transformed(
+            rotatePoint,
+            sizeScale,
+            rotationDeltaDeg: steps * 90,
+          ),
       ],
     );
     if (aspectIdx == 0) return next;
@@ -547,7 +727,11 @@ class PhotoEditState {
             Rect.fromLTRB(1 - crop.right, crop.top, 1 - crop.left, crop.bottom),
         annotations: [
           for (final a in annotations)
-            a.transformed((p) => Offset(1 - p.dx, p.dy), 1),
+            a.transformed(
+              (p) => Offset(1 - p.dx, p.dy),
+              1,
+              mirrorRotation: true,
+            ),
         ],
       );
 
@@ -583,6 +767,7 @@ class PhotoEditState {
       other.saturation == saturation &&
       other.warmth == warmth &&
       other.filterIdx == filterIdx &&
+      other.filterStrength == filterStrength &&
       _annotationsEqual(other.annotations, annotations);
 
   @override
@@ -597,6 +782,7 @@ class PhotoEditState {
         saturation,
         warmth,
         filterIdx,
+        filterStrength,
         Object.hashAll(annotations),
       );
 }
@@ -607,6 +793,26 @@ bool _annotationsEqual(List<PhotoAnnotation> a, List<PhotoAnnotation> b) {
     if (a[i] != b[i]) return false;
   }
   return true;
+}
+
+/// قيم تحسين تلقائي من إحصاءات الصورة الفعلية: متوسط الإضاءة
+/// وانحرافها وتلوّنها (0..1)، لا إعداد ثابت يُسمى تلقائيًا كذبًا.
+({double brightness, double contrast, double saturation}) autoEnhanceValues({
+  required double meanLuminance,
+  required double luminanceStdDev,
+  required double colorfulness,
+}) {
+  final brightness =
+      ((0.52 - meanLuminance) * 0.45).clamp(-0.18, 0.18).toDouble();
+  final contrast = luminanceStdDev <= 0.01
+      ? 1.12
+      : (0.24 / luminanceStdDev).clamp(0.88, 1.28).toDouble();
+  final saturation = (1.18 - colorfulness * 0.35).clamp(0.92, 1.22).toDouble();
+  return (
+    brightness: brightness,
+    contrast: contrast,
+    saturation: saturation,
+  );
 }
 
 /// التصاق المنزلق بمحايده قربَه، حتى يعود «غير معدَّل» فعلًا بدل

@@ -1346,7 +1346,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get galleryViewerEditVideo => 'قص وتحرير الفيديو';
 
   @override
-  String get galleryViewerUnlock => 'اضغط لفتح القفل';
+  String get galleryViewerUnlock => 'اضغط مطولًا لفتح القفل';
 
   @override
   String get galleryViewerPlay => 'تشغيل';
@@ -2349,7 +2349,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editorReset => 'إعادة ضبط';
 
   @override
-  String get editorCompare => 'مقارنة الأصل (اضغط للتبديل أو مطولًا)';
+  String get editorCompare => 'قارن — اضغط مطولًا لعرض الأصل بنفس التأطير';
 
   @override
   String get editorLoadFailed => 'تعذّر فتح الصورة للتحرير';
@@ -2495,9 +2495,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editorToolBrush => 'فرشاة';
 
   @override
-  String get editorToolCover => 'إخفاء';
-
-  @override
   String get editorToolText => 'نص';
 
   @override
@@ -2561,16 +2558,65 @@ class AppLocalizationsAr extends AppLocalizations {
       'اسحب على الصورة للرسم. كل خطوة تدخل التراجع والإعادة.';
 
   @override
-  String get editorCoverHint =>
-      'اسحب فوق ما تريد إخفاءه: خط معتم يغطي المحتوى كليًا عند الحفظ.';
-
-  @override
   String get editorBlurHint =>
       'اسحب مستطيلًا فوق ما تريد تمويهه. التمويه يُدمج في النسخة المحفوظة.';
 
   @override
   String get editorTextToolHint =>
       'انقر على الصورة لإضافة نص، واسحب نصًا موجودًا لتحريكه.';
+
+  @override
+  String get editorToolEraser => 'ممحاة';
+
+  @override
+  String get editorEraserHint => 'الممحاة تمسح رسمك ونصك فقط ولا تمسّ الصورة.';
+
+  @override
+  String get editorBlurStrength => 'قوة التمويه';
+
+  @override
+  String get editorAutoEnhance => 'تحسين تلقائي';
+
+  @override
+  String get editorResetSection => 'تصفير';
+
+  @override
+  String get editorFilterStrength => 'شدة الفلتر';
+
+  @override
+  String get editorCompareShort => 'قارن';
+
+  @override
+  String get editorSaveNoteShort =>
+      'الحفظ ينشئ نسخة جديدة في ألبوم Thalab ولا يمسّ الأصل';
+
+  @override
+  String get editorTextDone => 'تم';
+
+  @override
+  String get editorTextAlignCenter => 'وسط';
+
+  @override
+  String get editorTextAlignRight => 'يمين';
+
+  @override
+  String get editorTextAlignLeft => 'يسار';
+
+  @override
+  String get editorTextBackground => 'خلفية';
+
+  @override
+  String get editorTextBorder => 'حدّ';
+
+  @override
+  String get editorTextShadow => 'ظل';
+
+  @override
+  String get editorTextRotation => 'تدوير النص';
+
+  @override
+  String get editorTextLiveHint =>
+      'اكتب وسيظهر النص على الصورة فورًا. اسحبه لمكانه أو استخدم المقبض للتكبير والتدوير.';
 
   @override
   String get editorDrawCanvas =>
@@ -7135,6 +7181,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get galleryViewerTouchLock => 'قفل اللمس';
+
+  @override
+  String get galleryViewerMenuOrganize => 'تنظيم';
+
+  @override
+  String get galleryViewerMenuPlaybackView => 'تشغيل وعرض';
+
+  @override
+  String get galleryViewerMenuImageOnly => 'خاص بالصور';
+
+  @override
+  String get galleryViewerMenuOther => 'أخرى';
+
+  @override
+  String get galleryViewerDeviceVolume => 'صوت الجهاز';
+
+  @override
+  String get galleryViewerDeviceVolumeSub => 'نفس صوت أزرار الجهاز';
+
+  @override
+  String get galleryViewerMuted => 'كتم';
 
   @override
   String get musicRadioTitle => 'محطة مكتبتي';

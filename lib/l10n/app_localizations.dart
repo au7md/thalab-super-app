@@ -2516,7 +2516,7 @@ abstract class AppLocalizations {
   /// No description provided for @galleryViewerUnlock.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط لفتح القفل'**
+  /// **'اضغط مطولًا لفتح القفل'**
   String get galleryViewerUnlock;
 
   /// No description provided for @galleryViewerPlay.
@@ -4143,7 +4143,7 @@ abstract class AppLocalizations {
   /// No description provided for @editorCompare.
   ///
   /// In ar, this message translates to:
-  /// **'مقارنة الأصل (اضغط للتبديل أو مطولًا)'**
+  /// **'قارن — اضغط مطولًا لعرض الأصل بنفس التأطير'**
   String get editorCompare;
 
   /// No description provided for @editorLoadFailed.
@@ -4410,12 +4410,6 @@ abstract class AppLocalizations {
   /// **'فرشاة'**
   String get editorToolBrush;
 
-  /// No description provided for @editorToolCover.
-  ///
-  /// In ar, this message translates to:
-  /// **'إخفاء'**
-  String get editorToolCover;
-
   /// No description provided for @editorToolText.
   ///
   /// In ar, this message translates to:
@@ -4536,12 +4530,6 @@ abstract class AppLocalizations {
   /// **'اسحب على الصورة للرسم. كل خطوة تدخل التراجع والإعادة.'**
   String get editorDrawHint;
 
-  /// No description provided for @editorCoverHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسحب فوق ما تريد إخفاءه: خط معتم يغطي المحتوى كليًا عند الحفظ.'**
-  String get editorCoverHint;
-
   /// No description provided for @editorBlurHint.
   ///
   /// In ar, this message translates to:
@@ -4553,6 +4541,108 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'انقر على الصورة لإضافة نص، واسحب نصًا موجودًا لتحريكه.'**
   String get editorTextToolHint;
+
+  /// No description provided for @editorToolEraser.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممحاة'**
+  String get editorToolEraser;
+
+  /// No description provided for @editorEraserHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الممحاة تمسح رسمك ونصك فقط ولا تمسّ الصورة.'**
+  String get editorEraserHint;
+
+  /// No description provided for @editorBlurStrength.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوة التمويه'**
+  String get editorBlurStrength;
+
+  /// No description provided for @editorAutoEnhance.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحسين تلقائي'**
+  String get editorAutoEnhance;
+
+  /// No description provided for @editorResetSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفير'**
+  String get editorResetSection;
+
+  /// No description provided for @editorFilterStrength.
+  ///
+  /// In ar, this message translates to:
+  /// **'شدة الفلتر'**
+  String get editorFilterStrength;
+
+  /// No description provided for @editorCompareShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'قارن'**
+  String get editorCompareShort;
+
+  /// No description provided for @editorSaveNoteShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ ينشئ نسخة جديدة في ألبوم Thalab ولا يمسّ الأصل'**
+  String get editorSaveNoteShort;
+
+  /// No description provided for @editorTextDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get editorTextDone;
+
+  /// No description provided for @editorTextAlignCenter.
+  ///
+  /// In ar, this message translates to:
+  /// **'وسط'**
+  String get editorTextAlignCenter;
+
+  /// No description provided for @editorTextAlignRight.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمين'**
+  String get editorTextAlignRight;
+
+  /// No description provided for @editorTextAlignLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'يسار'**
+  String get editorTextAlignLeft;
+
+  /// No description provided for @editorTextBackground.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلفية'**
+  String get editorTextBackground;
+
+  /// No description provided for @editorTextBorder.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّ'**
+  String get editorTextBorder;
+
+  /// No description provided for @editorTextShadow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ظل'**
+  String get editorTextShadow;
+
+  /// No description provided for @editorTextRotation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدوير النص'**
+  String get editorTextRotation;
+
+  /// No description provided for @editorTextLiveHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب وسيظهر النص على الصورة فورًا. اسحبه لمكانه أو استخدم المقبض للتكبير والتدوير.'**
+  String get editorTextLiveHint;
 
   /// No description provided for @editorDrawCanvas.
   ///
@@ -12325,6 +12415,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قفل اللمس'**
   String get galleryViewerTouchLock;
+
+  /// No description provided for @galleryViewerMenuOrganize.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنظيم'**
+  String get galleryViewerMenuOrganize;
+
+  /// No description provided for @galleryViewerMenuPlaybackView.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل وعرض'**
+  String get galleryViewerMenuPlaybackView;
+
+  /// No description provided for @galleryViewerMenuImageOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'خاص بالصور'**
+  String get galleryViewerMenuImageOnly;
+
+  /// No description provided for @galleryViewerMenuOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get galleryViewerMenuOther;
+
+  /// No description provided for @galleryViewerDeviceVolume.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت الجهاز'**
+  String get galleryViewerDeviceVolume;
+
+  /// No description provided for @galleryViewerDeviceVolumeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس صوت أزرار الجهاز'**
+  String get galleryViewerDeviceVolumeSub;
+
+  /// No description provided for @galleryViewerMuted.
+  ///
+  /// In ar, this message translates to:
+  /// **'كتم'**
+  String get galleryViewerMuted;
 
   /// No description provided for @musicRadioTitle.
   ///

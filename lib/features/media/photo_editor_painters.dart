@@ -57,33 +57,40 @@ class _EditPainter extends CustomPainter {
       o.fontFamily != fontFamily ||
       o.selectedText != selectedText;
 }
+
 class _FilterThumbPainter extends CustomPainter {
   final ui.Image img;
-  final List<double> matrix;
-  _FilterThumbPainter(this.img, this.matrix);
+  final PhotoEditState state;
+  _FilterThumbPainter(this.img, this.state);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final side = math.min(img.width, img.height).toDouble();
-    final src = Rect.fromCenter(
-      center: Offset(img.width / 2, img.height / 2),
-      width: side,
-      height: side,
+    // المصغّرة من التأطير الحالي نفسه (قص/تدوير/قلب/زاوية وضبط)
+    // مع الفلتر المرشح، فتطابق النتيجة لا صورة مربعة من المنتصف.
+    final f = state.frameSize(
+      Size(img.width.toDouble(), img.height.toDouble()),
     );
-    canvas.drawImageRect(
-      img,
-      src,
-      Offset.zero & size,
-      Paint()
-        ..filterQuality = FilterQuality.low
-        ..colorFilter = ColorFilter.matrix(matrix),
+    final crop = Rect.fromLTRB(
+      state.crop.left * f.width,
+      state.crop.top * f.height,
+      state.crop.right * f.width,
+      state.crop.bottom * f.height,
     );
+    final scale = math.max(size.width / crop.width, size.height / crop.height);
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.scale(scale);
+    canvas.translate(-crop.center.dx, -crop.center.dy);
+    _paintEdit(canvas, img, state, FilterQuality.low);
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant _FilterThumbPainter o) =>
-      o.img != img || !listEquals(o.matrix, matrix);
+      o.img != img || o.state != state;
 }
+
 class _CropOverlay extends StatelessWidget {
   final Size size;
   final Rect norm;
@@ -185,6 +192,7 @@ class _CropOverlay extends StatelessWidget {
     );
   }
 }
+
 class _CropMaskPainter extends CustomPainter {
   final Rect crop;
   _CropMaskPainter(this.crop);
