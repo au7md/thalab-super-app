@@ -9317,12 +9317,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get practiceMetronomeStart => 'تشغيل المترونوم';
-
-  @override
-  String get practiceMetronomeStop => 'إيقاف المترونوم';
-
-  @override
   String get practiceSaveSegment => 'حفظ مقطع التدريب';
 
   @override

@@ -36,9 +36,9 @@ part 'music_controller_media.dart';
 /// العقل المركزي لقسم الموسيقى: مشغّل واحد للتطبيق كله (يكمل التشغيل بين الأقسام)،
 /// المكتبة، الطابور، المفضلة، القوائم، المؤقّت، الإحصاءات، واستكمال الاستماع.
 class MusicController extends ChangeNotifier {
-
   /// غلاف حول notifyListeners عشان أجزاء الملف (extension) تقدر تبلّغ التغيير.
   void _notify() => notifyListeners();
+
   /// نصوص رسائل/بيانات المتحكم بلغة الواجهة المحفوظة (بلا BuildContext).
   AppLocalizations get _l10n =>
       lookupAppLocalizations(LocaleController.instance.locale.value);
@@ -86,6 +86,8 @@ class MusicController extends ChangeNotifier {
   void _say(String m) => _msgs.add(m);
 
   bool _inited = false;
+  Future<void>? _initFuture;
+  int _playGen = 0;
   bool _bound = false;
 
   // ---------------- المكتبة ----------------
@@ -337,4 +339,3 @@ class MusicController extends ChangeNotifier {
   // إحصاءات المكتبة
   int get totalSeconds => tracks.fold<int>(0, (a, t) => a + t.durationSeconds);
 }
-

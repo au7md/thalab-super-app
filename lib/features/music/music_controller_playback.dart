@@ -46,6 +46,7 @@ extension MusicControllerPlayback on MusicController {
       {bool autoplay = true, Duration? startAt}) async {
     if (pos < 0 || pos >= _order.length) return;
     _orderPos = pos;
+    final gen = ++_playGen;
     final t = _queue[_order[pos]];
     _completionHandled = false;
     position.value = Duration.zero;
@@ -53,11 +54,14 @@ extension MusicControllerPlayback on MusicController {
     _notify();
     try {
       await player.setFilePath(t.path);
-      await player.setSpeed(speed);
+      if (gen != _playGen) return;
+      await player.setSpeed(speed.clamp(0.5, 2.5).toDouble());
+      if (gen != _playGen) return;
       await player.setVolume(_fadeVol);
       final resumeAt = startAt ?? _resumePositionFor(t);
       if (resumeAt != null) {
         await player.seek(resumeAt);
+        if (gen != _playGen) return;
         _say(_l10n.musicResumeFrom(fmtDurationShort(resumeAt)));
       }
       if (autoplay) player.play();
@@ -84,6 +88,7 @@ extension MusicControllerPlayback on MusicController {
       await player.pause();
     } else {
       if (player.processingState == ProcessingState.completed) {
+        _completionHandled = false;
         await player.seek(Duration.zero);
         final t = current;
         if (t != null) _beginSession(t);
@@ -134,8 +139,14 @@ extension MusicControllerPlayback on MusicController {
   }
 
   Future<void> seek(Duration d) async {
-    await player.seek(d);
-    position.value = d;
+    var target = d < Duration.zero ? Duration.zero : d;
+    final total = duration.value;
+    if (total > Duration.zero && target > total) target = total;
+    if (total == Duration.zero || target < total - const Duration(seconds: 1)) {
+      _completionHandled = false;
+    }
+    await player.seek(target);
+    position.value = target;
     _pushNotification();
   }
 
@@ -209,8 +220,9 @@ extension MusicControllerPlayback on MusicController {
   }
 
   Future<void> setSpeed(double s) async {
-    speed = s;
-    await player.setSpeed(s);
+    speed = s.isFinite ? s.clamp(0.5, 2.5).toDouble() : 1.0;
+    await player.setSpeed(speed);
+    _pushNotification();
     _savePlayModePrefs();
     _notify();
   }
@@ -227,6 +239,7 @@ extension MusicControllerPlayback on MusicController {
   }
 
   Future<void> stopAndClear() async {
+    _playGen++;
     activePracticeLoop.value = null;
     _endSession();
     cancelSleep();
@@ -237,6 +250,9 @@ extension MusicControllerPlayback on MusicController {
     position.value = Duration.zero;
     duration.value = Duration.zero;
     await _hub.invoke<bool>('hideMediaNotification');
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('last_audio_path');
+    await prefs.remove('last_audio_pos_ms');
     _notify();
   }
 }

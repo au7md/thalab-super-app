@@ -101,7 +101,7 @@ extension _MusicStudioData on _MusicStudioScreenState {
   }
 
   List<ThalabAudioTrack> _selectedTracks() =>
-      c.tracks.where((t) => _selected.contains(t.id)).toList();
+      _visibleTracks().where((t) => _selected.contains(t.id)).toList();
 
   Future<void> _openRecorder() async {
     await c.pause();

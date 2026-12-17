@@ -110,21 +110,6 @@ TrimProblem validateTrim({
 
 /// مقاطع البقية بعد حذف [start, end] بترتيب الدمج الصحيح:
 /// ما قبل التحديد أولًا ثم ما بعده، بلا مقاطع فارغة وبلا تداخل.
-/// قائمة فارغة تعني أن الحذف غير صالح أصلًا.
-List<(double, double)> cutMergeSegments({
-  required double total,
-  required double start,
-  required double end,
-}) {
-  if (validateTrim(total: total, start: start, end: end, mode: TrimMode.cut) !=
-      TrimProblem.none) {
-    return const <(double, double)>[];
-  }
-  return <(double, double)>[
-    if (start > 0) (0.0, start),
-    if (end < total) (end, total),
-  ];
-}
 
 /// أي مقبض يمسكه السحب عند [x]؟ الأقرب ضمن [threshold]، وعند
 /// تقارب المقبضين (تحديد ضيّق) يحسم جانب اللمس من منتصفهما حتى
@@ -210,4 +195,37 @@ String exportTitle({
       ? ' ${trimRangeStamp(rangeStart, rangeEnd)}'
       : '';
   return '$cleanBase - $suffix$range.$extension';
+}
+
+/// هامش أفقي داخل بطاقة الموجة حتى تظهر المقابض كاملة عند
+/// التحديد الكامل بدل قصّها عند زوايا البطاقة.
+const double trimWaveInset = 18;
+
+/// زمن إلى إحداثي داخل بطاقة موجة بعرض [width] مع الهامش الداخلي.
+double trimWaveX(double seconds,
+    {required double total, required double width}) {
+  if (!seconds.isFinite ||
+      !total.isFinite ||
+      total <= 0 ||
+      width <= trimWaveInset * 2) {
+    return trimWaveInset;
+  }
+  final f = (seconds / total).clamp(0.0, 1.0).toDouble();
+  return trimWaveInset + f * (width - trimWaveInset * 2);
+}
+
+/// إحداثي لمس إلى زمن، عكس [trimWaveX] تمامًا حتى لا ينفصل
+/// موضع الإصبع عن المقبض المرسوم.
+double trimWaveSeconds(double x,
+    {required double total, required double width}) {
+  if (!x.isFinite ||
+      !total.isFinite ||
+      total <= 0 ||
+      width <= trimWaveInset * 2) {
+    return 0;
+  }
+  final f = ((x - trimWaveInset) / (width - trimWaveInset * 2))
+      .clamp(0.0, 1.0)
+      .toDouble();
+  return f * total;
 }

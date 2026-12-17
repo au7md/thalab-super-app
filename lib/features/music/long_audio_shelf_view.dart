@@ -277,7 +277,9 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                   backgroundColor: MusicSunny.orange,
                   foregroundColor: MusicSunny.ink,
                 ),
-                onPressed: resolved == null ? null : () => _play(item),
+                onPressed: resolved == null
+                    ? null
+                    : () => _play(item, fromSeconds: item.finished ? 0 : null),
                 icon: const Icon(Icons.play_arrow_rounded),
                 label: Text(item.finished
                     ? l10n.musicShelfRestart

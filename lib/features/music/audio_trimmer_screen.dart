@@ -24,14 +24,14 @@ import '../../core/design/thalab_design.dart';
 /// لقطة من حالة التحرير للتراجع (Undo).
 class _EditSnapshot {
   final String path;
-  final double total;
   final double start;
   final double end;
+  final List<int> bookmarks;
   const _EditSnapshot({
     required this.path,
-    required this.total,
     required this.start,
     required this.end,
+    required this.bookmarks,
   });
 }
 
@@ -83,8 +83,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   bool get _hasEdits => _undo.isNotEmpty;
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _border =>
-      _isDark ? MusicSunny.borderDark : MusicSunny.borderLight;
+  Color get _border => _isDark ? MusicSunny.borderDark : MusicSunny.borderLight;
 
   @override
   void initState() {
@@ -109,7 +108,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           maxPeriod: const Duration(milliseconds: 50),
         )
         .listen(_onPosition);
-    _loadWorking(widget.filePath);
+    _loadWorking(_working, start: _start, end: _end);
     AudioStudioUtils.loadBookmarks(widget.filePath).then((b) {
       if (!mounted) return;
       setState(
@@ -144,7 +143,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   // ------------------------------------------------------------------
   // التحميل والموجة
   // ------------------------------------------------------------------
-  Future<void> _loadWorking(String path, {double? start, double? end}) async {
+  Future<bool> _loadWorking(String path, {double? start, double? end}) async {
     try {
       await _player.stop();
       final dur = await _player.setFilePath(path);
@@ -153,7 +152,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       final total = trimTotalFromMs((dur ?? _player.duration)?.inMilliseconds);
       if (total == null) throw StateError('unknown duration');
       final wave = await _fetchWave(path);
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() {
         _working = path;
         _total = total;
@@ -166,12 +165,14 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         _loadError = null;
       });
       await _player.seek(_ms(_start));
+      return true;
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() {
         _loadError = 'load';
         _ready = false;
       });
+      return false;
     }
   }
 
@@ -250,15 +251,16 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   void _onPanStart(DragStartDetails d, double w) {
     _drag = nearestTrimHandle(
           x: d.localPosition.dx,
-          startX: _start / _total * w,
-          endX: _end / _total * w,
+          startX: trimWaveX(_start, total: _total, width: w),
+          endX: trimWaveX(_end, total: _total, width: w),
         ) ??
         'seek';
+    setState(() {});
   }
 
   void _onPanUpdate(DragUpdateDetails d, double w) {
     if (w <= 0) return;
-    final t = (d.localPosition.dx / w).clamp(0.0, 1.0) * _total;
+    final t = trimWaveSeconds(d.localPosition.dx, total: _total, width: w);
     if (_drag == 'start') {
       _setStart(t);
     } else if (_drag == 'end') {
@@ -271,6 +273,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   void _onPanEnd() {
     final mode = _drag;
     _drag = null;
+    if (mounted) setState(() {});
     if (mode == 'start') {
       _seekTo(_start);
     } else if (mode == 'end') {
@@ -343,13 +346,21 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       _busy = true;
       _busyLabel = mode == 'keep' ? l10n.trimmerBusyKeep : l10n.trimmerBusyCut;
     });
+    final workingBeforeEdit = _working;
+    final startBeforeEdit = _start;
+    final endBeforeEdit = _end;
+    final bookmarksBeforeEdit = List<int>.from(_bookmarks);
     try {
       await _player.stop();
       final out = await _runEdit(_working, mode, _start, _end);
       if (out == null) throw Exception('edit failed');
+      final loaded = await _loadWorking(out);
+      if (!loaded) throw Exception('reload failed');
       _undo.add(_EditSnapshot(
-          path: _working, total: _total, start: _start, end: _end));
-      await _loadWorking(out);
+          path: workingBeforeEdit,
+          start: startBeforeEdit,
+          end: endBeforeEdit,
+          bookmarks: bookmarksBeforeEdit));
       Haptics.mediumImpact();
       _toast(mode == 'keep' ? l10n.trimmerKeepDone : l10n.trimmerCutDone);
     } on PlatformException catch (e) {
@@ -371,14 +382,21 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
 
   Future<void> _undoLast() async {
     if (_busy || _undo.isEmpty) return;
-    final snap = _undo.removeLast();
+    final snap = _undo.last;
     setState(() {
       _busy = true;
       _busyLabel = AppLocalizations.of(context).trimmerBusyUndo;
     });
-    await _loadWorking(snap.path, start: snap.start, end: snap.end);
+    final loaded =
+        await _loadWorking(snap.path, start: snap.start, end: snap.end);
+    if (loaded && mounted) {
+      setState(() {
+        _undo.removeLast();
+        _bookmarks = List<int>.from(snap.bookmarks);
+      });
+      Haptics.selectionClick();
+    }
     if (mounted) setState(() => _busy = false);
-    Haptics.selectionClick();
   }
 
   // ------------------------------------------------------------------
@@ -414,21 +432,22 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                     AudioStudioUtils.clock(_end - _start),
                     AudioStudioUtils.clock(_total),
                   ),
-                  style: TextStyle(color: MusicSunny.muted(ctx), fontSize: 12.5),
+                  style:
+                      TextStyle(color: MusicSunny.muted(ctx), fontSize: 12.5),
                 ),
                 const SizedBox(height: 12),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.content_cut_rounded,
-                      color: MusicSunny.orange),
+                  leading:
+                      Icon(Icons.content_cut_rounded, color: MusicSunny.orange),
                   title: Text(l10n.trimmerSaveSelectedOnly),
                   subtitle: Text(l10n.trimmerSaveSelectedOnlySub),
                   onTap: () => Navigator.pop(ctx, 'trim'),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.audio_file_rounded,
-                      color: MusicSunny.orange),
+                  leading:
+                      Icon(Icons.audio_file_rounded, color: MusicSunny.orange),
                   title: Text(l10n.trimmerSaveAsIs),
                   subtitle: Text(l10n.trimmerSaveAsIsSub),
                   onTap: () => Navigator.pop(ctx, 'asis'),
@@ -508,8 +527,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-                    backgroundColor: MusicSunny.ember,
-                    foregroundColor: MusicSunny.ivory),
+                backgroundColor: MusicSunny.ember,
+                foregroundColor: MusicSunny.ivory),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.trimmerDiscardExit),
           ),
@@ -530,9 +549,9 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return PopScope(
-      canPop: !_hasUnsaved,
+      canPop: !_busy && !_hasUnsaved,
       onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
+        if (didPop || _busy) return;
         final nav = Navigator.of(context);
         final discard = await _confirmDiscard();
         if (discard) nav.pop();
@@ -543,7 +562,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           leading: IconButton(
             tooltip: l10n.commonClose,
             icon: const Icon(Icons.close_rounded),
-            onPressed: () => Navigator.maybePop(context),
+            onPressed: _busy ? null : () => Navigator.maybePop(context),
           ),
           title: Text(l10n.trimmerTitle),
           actions: [
@@ -571,9 +590,10 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               tooltip: l10n.trimmerUndo,
               icon: Icon(
                 Icons.undo_rounded,
-                color: _hasEdits ? MusicSunny.orange : MusicSunny.muted(context),
+                color:
+                    _hasEdits ? MusicSunny.orange : MusicSunny.muted(context),
               ),
-              onPressed: _hasEdits ? _undoLast : null,
+              onPressed: (_hasEdits && !_busy) ? _undoLast : null,
             ),
             TextButton(
               onPressed: (_busy || !_ready) ? null : _save,
@@ -592,8 +612,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
             ? _buildLoadError(l10n)
             : !_ready
                 ? Center(
-                    child:
-                        CircularProgressIndicator(color: MusicSunny.orange))
+                    child: CircularProgressIndicator(color: MusicSunny.orange))
                 : Stack(
                     children: [
                       _buildContent(context),
@@ -624,7 +643,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               FilledButton.icon(
                 onPressed: () {
                   setState(() => _loadError = null);
-                  _loadWorking(widget.filePath);
+                  _loadWorking(_working, start: _start, end: _end);
                 },
                 icon: const Icon(Icons.refresh_rounded),
                 label: Text(l10n.trimmerRetry),
@@ -675,8 +694,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       children: [
         Row(
           children: [
-            Icon(Icons.graphic_eq_rounded,
-                color: MusicSunny.orange, size: 20),
+            Icon(Icons.graphic_eq_rounded, color: MusicSunny.orange, size: 20),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -813,7 +831,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               behavior: HitTestBehavior.opaque,
               onTapUp: (d) {
                 if (w > 0) {
-                  _seekTo((d.localPosition.dx / w).clamp(0.0, 1.0) * _total);
+                  _seekTo(trimWaveSeconds(d.localPosition.dx,
+                      total: _total, width: w));
                 }
               },
               onPanStart: (d) => _onPanStart(d, w),
@@ -823,8 +842,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
               child: Container(
                 height: 200,
                 decoration: BoxDecoration(
-                  color:
-                      _isDark ? MusicSunny.night : MusicSunny.ink,
+                  color: _isDark ? MusicSunny.night : MusicSunny.ink,
                   borderRadius: BorderRadius.circular(26),
                   border: Border.all(color: _border, width: 1.5),
                 ),
@@ -837,7 +855,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                       total: _total,
                       start: _start,
                       end: _end,
-                      bookmarks: _hasEdits ? const <int>[] : _bookmarks,
+                      bookmarks: _bookmarks,
                       playhead: _pos,
                     ),
                   ),
@@ -871,7 +889,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           ),
           IconButton(
             tooltip: l10n.trimmerBack3,
-            icon: const Icon(Icons.replay_5_rounded, size: 28),
+            icon: const Icon(Icons.rotate_left_rounded, size: 28),
             onPressed: () => _seekTo(_pos.value - 3),
           ),
           PressableScale(
@@ -900,7 +918,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           ),
           IconButton(
             tooltip: l10n.trimmerForward3,
-            icon: const Icon(Icons.forward_5_rounded, size: 28),
+            icon: const Icon(Icons.rotate_right_rounded, size: 28),
             onPressed: () => _seekTo(_pos.value + 3),
           ),
           Semantics(
@@ -1030,7 +1048,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         SizedBox(
           width: 58,
           child: Text(label,
-              style: TextStyle(color: MusicSunny.muted(context), fontSize: 12.5)),
+              style:
+                  TextStyle(color: MusicSunny.muted(context), fontSize: 12.5)),
         ),
         _miniButton('−0.1', onMinus),
         const SizedBox(width: 6),
@@ -1052,7 +1071,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           onTap();
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           decoration: BoxDecoration(
             color: accent
                 ? MusicSunny.orange.withValues(alpha: 0.12)
@@ -1190,13 +1209,14 @@ class _WavePainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final n = wave.length;
-    final slot = w / n;
+    final plotW = math.max(1.0, w - trimWaveInset * 2);
+    final slot = plotW / n;
     final barW = math.max(2.0, slot * 0.58);
     final midY = h / 2;
     final maxBar = h * 0.66;
 
-    final sx = start / total * w;
-    final ex = end / total * w;
+    final sx = trimWaveX(start, total: total, width: w);
+    final ex = trimWaveX(end, total: total, width: w);
 
     // تظليل التحديد
     canvas.drawRect(
@@ -1207,7 +1227,7 @@ class _WavePainter extends CustomPainter {
     final inPaint = Paint()..color = MusicSunny.orange;
     final outPaint = Paint()..color = Colors.white24;
     for (var i = 0; i < n; i++) {
-      final cx = (i + 0.5) * slot;
+      final cx = trimWaveInset + (i + 0.5) * slot;
       final t = (i + 0.5) / n * total;
       final inside = t >= start && t <= end;
       final bh = math.max(5.0, wave[i] * maxBar);
@@ -1221,7 +1241,7 @@ class _WavePainter extends CustomPainter {
     // العلامات المرجعية
     final flagPaint = Paint()..color = MusicSunny.gold;
     for (final s in bookmarks) {
-      final x = s / total * w;
+      final x = trimWaveX(s.toDouble(), total: total, width: w);
       if (x < 0 || x > w) continue;
       canvas.drawLine(
           Offset(x, 0),
@@ -1229,9 +1249,10 @@ class _WavePainter extends CustomPainter {
           Paint()
             ..color = MusicSunny.gold
             ..strokeWidth = 1.5);
+      final flagDir = x > w - trimWaveInset - 12 ? -1.0 : 1.0;
       final path = Path()
         ..moveTo(x, 0)
-        ..lineTo(x + 10, 4.5)
+        ..lineTo(x + 10 * flagDir, 4.5)
         ..lineTo(x, 9)
         ..close();
       canvas.drawPath(path, flagPaint);
@@ -1254,7 +1275,7 @@ class _WavePainter extends CustomPainter {
     canvas.drawCircle(Offset(ex, h - 16), 9, knobRing);
 
     // المؤشر
-    final px = (playhead.value / total).clamp(0.0, 1.0) * w;
+    final px = trimWaveX(playhead.value, total: total, width: w);
     canvas.drawLine(
       Offset(px, 0),
       Offset(px, h),
@@ -1360,7 +1381,8 @@ class _ActionButton extends StatelessWidget {
                     color: color, fontWeight: FontWeight.w900, fontSize: 13.5)),
             const SizedBox(height: 2),
             Text(hint,
-                style: TextStyle(color: MusicSunny.muted(context), fontSize: 10.5)),
+                style: TextStyle(
+                    color: MusicSunny.muted(context), fontSize: 10.5)),
           ],
         ),
       ),

@@ -206,7 +206,9 @@ M3uParseResult parseM3u(String raw, {int maxEntries = 10000}) {
   final firstToken = head.split(RegExp(r'\s+')).first;
   final seconds = double.tryParse(firstToken);
   return (
-    (seconds == null || seconds < 0) ? null : seconds.round(),
+    (seconds == null || !seconds.isFinite || seconds < 0)
+        ? null
+        : seconds.round(),
     (title == null || title.isEmpty) ? null : title,
   );
 }

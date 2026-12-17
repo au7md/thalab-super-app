@@ -84,6 +84,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
       ValueNotifier<Duration>(Duration.zero);
 
   bool _isRecording = false;
+  bool _recBusy = false;
+  int _recTab = 0;
+  String _recQuery = '';
+  String _recSort = 'new';
   bool _isPaused = false;
   int _qualityIdx = 1;
   final Stopwatch _stopwatch = Stopwatch();
@@ -219,7 +223,16 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
   // التسجيل
   // ------------------------------------------------------------------
   Future<void> _startRecording() async {
-    if (_isRecording) return;
+    if (_isRecording || _recBusy) return;
+    _recBusy = true;
+    try {
+      await _startRecordingInner();
+    } finally {
+      _recBusy = false;
+    }
+  }
+
+  Future<void> _startRecordingInner() async {
     if (_previewPlaying) await _preview.pause();
     final granted = await _hub.invoke<bool>('ensureRecordPermission') ?? false;
     if (!granted) {
@@ -258,7 +271,11 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
             'sampleRate': q.sampleRate,
           }) ??
           false;
-      if (!ok || !mounted) return;
+      if (!ok) {
+        _toast(l10n.recorderStartFailed(''));
+        return;
+      }
+      if (!mounted) return;
     } on PlatformException catch (e) {
       _toast(l10n.recorderStartFailed(e.message ?? ''));
       return;
@@ -302,21 +319,37 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
   }
 
   Future<void> _togglePause() async {
-    if (!_isRecording) return;
-    if (_isPaused) {
-      await _hub.invoke<bool>('resumeRecord');
-      _stopwatch.start();
-      if (mounted) setState(() => _isPaused = false);
-    } else {
-      await _hub.invoke<bool>('pauseRecord');
-      _stopwatch.stop();
-      if (mounted) setState(() => _isPaused = true);
+    if (!_isRecording || _recBusy) return;
+    _recBusy = true;
+    try {
+      if (_isPaused) {
+        final ok = await _hub.invoke<bool>('resumeRecord') ?? false;
+        if (!ok) return;
+        _stopwatch.start();
+        if (mounted) setState(() => _isPaused = false);
+      } else {
+        final ok = await _hub.invoke<bool>('pauseRecord') ?? false;
+        if (!ok) return;
+        _stopwatch.stop();
+        if (mounted) setState(() => _isPaused = true);
+      }
+    } finally {
+      _recBusy = false;
     }
     Haptics.selectionClick();
   }
 
   Future<void> _stopAndSave() async {
-    if (!_isRecording) return;
+    if (!_isRecording || _recBusy) return;
+    _recBusy = true;
+    try {
+      await _stopAndSaveInner();
+    } finally {
+      _recBusy = false;
+    }
+  }
+
+  Future<void> _stopAndSaveInner() async {
     _uiTimer?.cancel();
     _ampTimer?.cancel();
     _stopwatch.stop();
@@ -354,7 +387,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
   }
 
   Future<void> _discard() async {
-    if (!_isRecording) return;
+    if (!_isRecording || _recBusy) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -409,8 +442,12 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         _isRecording = false;
         _isPaused = false;
       });
-      if (path.isNotEmpty) AudioStudioUtils.saveBookmarks(path, marks);
-      _toast(l10n.recorderSavedCheck);
+      if (path.isNotEmpty) {
+        AudioStudioUtils.saveBookmarks(path, marks);
+        _toast(l10n.recorderSavedCheck);
+      } else {
+        _toast(l10n.recorderSaveFailed);
+      }
       _loadRecordings();
     } else if (action == 'cancelled') {
       _uiTimer?.cancel();
@@ -499,6 +536,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         ],
       ),
     );
+    ctrl.dispose();
     if (newName == null || newName.isEmpty) return;
     final map = Map<String, String>.from(_titles);
     map[r.id] = newName;
@@ -553,6 +591,14 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         debugPrint(
             'voice_recorder_screen.dart: delete device recording failed: $e');
       }
+    }
+    if (done && !r.isPrivate) {
+      try {
+        final dir = await getApplicationDocumentsDirectory();
+        final twin =
+            File('${dir.path}/voice_recordings/${r.path.split('/').last}');
+        if (await twin.exists()) await twin.delete();
+      } catch (_) {}
     }
     if (done) await AudioStudioUtils.removeBookmarks(r.path);
     _toast(done ? l10n.recorderDeleted : l10n.recorderDeleteFailed);
@@ -760,43 +806,106 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 40),
           children: [
-            _buildRecorderCard(),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Icon(Icons.folder_special_rounded,
-                    size: 19, color: MusicSunny.orange),
-                const SizedBox(width: 7),
-                Text(l10n.recorderMyRecordings(_recs.length),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w900, fontSize: 15)),
+            SegmentedButton<int>(
+              segments: [
+                ButtonSegment(
+                    value: 0,
+                    icon: const Icon(Icons.mic_rounded),
+                    label: Text(l10n.recorderStartRecording)),
+                ButtonSegment(
+                    value: 1,
+                    icon: const Icon(Icons.folder_special_rounded),
+                    label: Text(l10n.recorderMyRecordings(_recs.length))),
               ],
+              selected: {_recTab},
+              onSelectionChanged: (v) => setState(() => _recTab = v.first),
             ),
-            const SizedBox(height: 3),
-            Text(l10n.recorderAutoSaveNote,
-                style: TextStyle(
-                    color: MusicSunny.muted(context), fontSize: 11.5)),
-            const SizedBox(height: 10),
-            if (_loading)
-              Padding(
-                padding: const EdgeInsets.all(30),
-                child: ThalabLoading(label: l10n.recorderLoading),
-              )
-            else if (_recs.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: FoxEmptyState(
-                  mood: FoxMood.listening,
-                  title: l10n.recorderEmpty,
-                  subtitle: l10n.recorderAutoSaveNote,
+            const SizedBox(height: 14),
+            if (_recTab == 0) _buildRecorderCard(),
+            if (_recTab == 1) ...[
+              TextField(
+                onChanged: (v) =>
+                    setState(() => _recQuery = v.trim().toLowerCase()),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText: l10n.commonSearch,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16)),
                 ),
-              )
-            else
-              ..._recs.map(_buildRecTile),
+              ),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, children: [
+                for (final e in [
+                  ('new', l10n.musicSortNewest),
+                  ('old', l10n.musicSortOldest),
+                  ('name', l10n.musicSortName),
+                  ('long', l10n.musicSortLongest)
+                ])
+                  ChoiceChip(
+                      label: Text(e.$2),
+                      selected: _recSort == e.$1,
+                      onSelected: (_) => setState(() => _recSort = e.$1)),
+              ]),
+              const SizedBox(height: 10),
+            ],
+            if (_recTab == 1) ...[
+              Row(
+                children: [
+                  Icon(Icons.folder_special_rounded,
+                      size: 19, color: MusicSunny.orange),
+                  const SizedBox(width: 7),
+                  Text(l10n.recorderMyRecordings(_recs.length),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w900, fontSize: 15)),
+                ],
+              ),
+              const SizedBox(height: 3),
+              Text(l10n.recorderAutoSaveNote,
+                  style: TextStyle(
+                      color: MusicSunny.muted(context), fontSize: 11.5)),
+              const SizedBox(height: 10),
+              if (_loading)
+                Padding(
+                  padding: const EdgeInsets.all(30),
+                  child: ThalabLoading(label: l10n.recorderLoading),
+                )
+              else if (_recs.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: FoxEmptyState(
+                    mood: FoxMood.listening,
+                    title: l10n.recorderEmpty,
+                    subtitle: l10n.recorderAutoSaveNote,
+                  ),
+                )
+              else
+                ..._visibleRecs().map(_buildRecTile),
+            ],
           ],
         ),
       ),
     );
+  }
+
+  List<_Rec> _visibleRecs() {
+    final list = _recs
+        .where((r) =>
+            _recQuery.isEmpty || _titleOf(r).toLowerCase().contains(_recQuery))
+        .toList();
+    switch (_recSort) {
+      case 'old':
+        list.sort((a, b) => a.dateMs.compareTo(b.dateMs));
+        break;
+      case 'name':
+        list.sort((a, b) => _titleOf(a).compareTo(_titleOf(b)));
+        break;
+      case 'long':
+        list.sort((a, b) => b.durationSec.compareTo(a.durationSec));
+        break;
+      default:
+        list.sort((a, b) => b.dateMs.compareTo(a.dateMs));
+    }
+    return list;
   }
 
   Widget _buildRecorderCard() {
@@ -848,8 +957,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
           ),
           if (!_isRecording) ...[
             const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
               children: List<Widget>.generate(_qualities.length, (i) {
                 final sel = i == _qualityIdx;
                 final preset = ThemeController.instance.accent.value;
@@ -857,7 +968,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: ChoiceChip(
                     label: Text(
-                        '${_qualities[i].labelFor(AppLocalizations.of(context))} • ${_qualities[i].bitrate ~/ 1000}k',
+                        '${_qualities[i].labelFor(AppLocalizations.of(context))} • ${_qualities[i].bitrate ~/ 1000}k • ${(_qualities[i].bitrate * 60 / 8 / 1000000).toStringAsFixed(2)} MB/min',
                         style: TextStyle(
                           fontSize: ThalabType.captionLg,
                           fontWeight: FontWeight.w800,
@@ -953,7 +1064,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
                   onPressed: () {
                     HapticFeedback.selectionClick();
                     final sec = _stopwatch.elapsed.inSeconds;
-                    if (_bookmarksSec.contains(sec)) {
+                    if (_bookmarksSec.length >= 200 ||
+                        _bookmarksSec.contains(sec)) {
                       _toast(
                           AppLocalizations.of(context).recorderChapterExists);
                       return;
@@ -1201,6 +1313,28 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen> {
               padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
               child: Row(
                 children: [
+                  IconButton(
+                    tooltip: l10n.recorderChapterAt(''),
+                    onPressed: _chaptersOf(r).isEmpty
+                        ? null
+                        : () {
+                            final t = previousChapterSec(
+                                _chaptersOf(r), _prevPos.value.inSeconds);
+                            if (t != null) _seekToChapter(r, t);
+                          },
+                    icon: const Icon(Icons.skip_previous_rounded),
+                  ),
+                  IconButton(
+                    tooltip: l10n.recorderChapterAt(''),
+                    onPressed: _chaptersOf(r).isEmpty
+                        ? null
+                        : () {
+                            final t = nextChapterSec(
+                                _chaptersOf(r), _prevPos.value.inSeconds);
+                            if (t != null) _seekToChapter(r, t);
+                          },
+                    icon: const Icon(Icons.skip_next_rounded),
+                  ),
                   TextButton.icon(
                     style: TextButton.styleFrom(
                         minimumSize: const Size(0, ThalabTouch.min)),
