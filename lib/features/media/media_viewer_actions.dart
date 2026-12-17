@@ -4,7 +4,16 @@ part of 'media_viewer_screen.dart';
 extension _MediaViewerActions on _MediaViewerScreenState {
   Future<void> _toggleFavorite(AssetEntity asset) async {
     Haptics.selectionClick();
-    final prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs;
+    try {
+      prefs = await SharedPreferences.getInstance();
+    } catch (e) {
+      debugPrint('viewer favorite: $e');
+      if (mounted) {
+        _toast(AppLocalizations.of(context).galleryViewerTransferFailed);
+      }
+      return;
+    }
     if (!mounted) return;
     _refresh(() {
       if (_favoriteIds.contains(asset.id)) {
@@ -64,8 +73,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
                       ? GallerySunny.orange
                       : GallerySunny.nightCard,
                   child: Icon(Icons.shield_outlined,
-                      color:
-                          safeAvailable ? GallerySunny.ink : Colors.white54),
+                      color: safeAvailable ? GallerySunny.ink : Colors.white54),
                 ),
                 title: Text(l10n.galleryViewerShareSafe,
                     style: TextStyle(
@@ -94,11 +102,20 @@ extension _MediaViewerActions on _MediaViewerScreenState {
   }
 
   Future<void> _shareOriginal(AssetEntity asset) async {
-    final file = await asset.originFile ?? await asset.file;
-    if (file != null) {
+    try {
+      final file = await asset.originFile ?? await asset.file;
+      if (file == null) {
+        if (mounted) {
+          _toast(AppLocalizations.of(context).galleryViewerShareFailed);
+        }
+        return;
+      }
       await Share.shareXFiles([XFile(file.path)]);
-    } else if (mounted) {
-      _toast(AppLocalizations.of(context).galleryViewerShareFailed);
+    } catch (e) {
+      debugPrint('viewer share original: $e');
+      if (mounted) {
+        _toast(AppLocalizations.of(context).galleryViewerShareFailed);
+      }
     }
   }
 
@@ -246,12 +263,17 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     final modified = asset.modifiedDateTime;
     final album = asset.relativePath?.trim();
 
-    void copyValue(String value) {
-      Clipboard.setData(ClipboardData(text: value));
-      _toast(l10n.galleryViewerInfoCopied);
+    Future<void> copyValue(String value) async {
+      try {
+        await Clipboard.setData(ClipboardData(text: value));
+        _toast(l10n.galleryViewerInfoCopied);
+      } catch (e) {
+        debugPrint('viewer info copy: $e');
+        _toast(l10n.galleryViewerTransferFailed);
+      }
     }
 
-    showModalBottomSheet(
+    await showModalBottomSheet<void>(
       context: context,
       backgroundColor: GallerySunny.card(context),
       isScrollControlled: true,
@@ -356,34 +378,49 @@ extension _MediaViewerActions on _MediaViewerScreenState {
   }
 
   Future<void> _openEditor(AssetEntity asset) async {
-    final file = await asset.file;
-    if (file == null || !mounted) return;
-
-    if (asset.type == AssetType.image) {
-      final saved = await Navigator.push<AssetEntity?>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => ProPhotoEditorScreen(imageFile: file),
-        ),
-      );
-      // النسخة المعدّلة تظهر فورًا في مكان الصورة، والأصل يبقى بجانبها
-      if (saved != null && mounted) {
-        _refresh(() => _items.insert(_currentIndex, saved));
+    final l10n = AppLocalizations.of(context);
+    try {
+      final file = await asset.originFile ?? await asset.file;
+      if (!mounted) return;
+      if (file == null) {
+        _toast(asset.type == AssetType.video
+            ? l10n.videoStudioOpenFailed
+            : l10n.editorLoadFailed);
+        return;
       }
-      return;
-    } else if (asset.type == AssetType.video) {
-      final saved = await Navigator.push<AssetEntity?>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => _ProVideoStudioScreen(videoFile: file),
-        ),
-      );
-      if (saved != null && mounted) {
-        _refresh(() => _items.insert(_currentIndex, saved));
+      if (asset.type == AssetType.image) {
+        final saved = await Navigator.push<AssetEntity?>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ProPhotoEditorScreen(imageFile: file),
+          ),
+        );
+        // النسخة المعدّلة تظهر فورًا في مكان الصورة، والأصل يبقى بجانبها
+        if (saved != null && mounted) {
+          _refresh(() => _items.insert(_currentIndex, saved));
+        }
+        return;
+      } else if (asset.type == AssetType.video) {
+        final saved = await Navigator.push<AssetEntity?>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => _ProVideoStudioScreen(videoFile: file),
+          ),
+        );
+        if (saved != null && mounted) {
+          _refresh(() => _items.insert(_currentIndex, saved));
+        }
+        return;
       }
-      return;
+      if (mounted) _refresh(() => _reloadToken++);
+    } catch (e) {
+      debugPrint('viewer open editor: $e');
+      if (mounted) {
+        _toast(asset.type == AssetType.video
+            ? l10n.videoStudioOpenFailed
+            : l10n.editorLoadFailed);
+      }
     }
-    if (mounted) _refresh(() => _reloadToken++);
   }
 
   String _dateLabel(DateTime d) =>
@@ -426,37 +463,69 @@ extension _MediaViewerActions on _MediaViewerScreenState {
 
   void _startSlideshow() {
     _slideTimer?.cancel();
+    // لا صور أصلًا: لا نبدأ عرضًا فارغًا.
+    if (!_items.any((a) => a.type == AssetType.image)) {
+      _toast(AppLocalizations.of(context).galleryViewerTransferFailed);
+      return;
+    }
     _refresh(() {
       _slideshow = true;
       _chromeVisible = false;
     });
+    ScreenAwake.apply(true);
     _toast(AppLocalizations.of(context).galleryViewerSlideshowRunning);
     _slideTimer = Timer.periodic(const Duration(seconds: 3), (_) {
-      if (!mounted) return;
-      final cur = _items[_currentIndex];
-      if (cur.type == AssetType.video || _currentIndex + 1 >= _items.length) {
-        _stopSlideshow();
+      if (!mounted || _items.isEmpty) {
+        _stopSlideshow(announce: true);
         return;
       }
-      _goToNext();
+      // الصورة التالية مع تخطي الفيديوهات، والدوران لبداية القائمة
+      // بدل التوقف عند آخر عنصر.
+      for (var step = 1; step <= _items.length; step++) {
+        final idx = (_currentIndex + step) % _items.length;
+        if (_items[idx].type == AssetType.image) {
+          if (idx == _currentIndex) {
+            // صورة وحيدة: العرض انتهى فعليًا.
+            _stopSlideshow(announce: true);
+          } else {
+            _pageController.animateToPage(
+              idx,
+              duration: ThalabMotion.effective(
+                  context, const Duration(milliseconds: 280)),
+              curve: ThalabMotion.enter,
+            );
+          }
+          return;
+        }
+      }
+      _stopSlideshow(announce: true);
     });
   }
 
-  void _stopSlideshow() {
+  void _stopSlideshow({bool announce = false}) {
     _slideTimer?.cancel();
+    ScreenAwake.apply(false);
     if (!mounted) return;
+    final wasRunning = _slideshow;
     _refresh(() {
       _slideshow = false;
       _chromeVisible = true;
     });
+    if (announce && wasRunning) {
+      // لا مفتاح «انتهى العرض» في ARB: نعيد رسالة العرض نفسها
+      // كإشارة إغلاق بدل اختراع نص غير موطّن.
+      _toast(AppLocalizations.of(context).galleryViewerSlideshow);
+    }
   }
 
   Future<void> _useAs(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
     try {
-      await _MediaViewerScreenState._toolsChannel.invokeMethod('useAs', {'id': asset.id, 'video': false});
-    } on PlatformException catch (e) {
-      _toast(e.message ?? l10n.galleryViewerUseAsFailed);
+      await _MediaViewerScreenState._toolsChannel
+          .invokeMethod('useAs', {'id': asset.id, 'video': false});
+    } catch (e) {
+      debugPrint('viewer useAs: $e');
+      _toast(l10n.galleryViewerUseAsFailed);
     }
   }
 
@@ -465,8 +534,9 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     try {
       await _MediaViewerScreenState._toolsChannel.invokeMethod(
           'openWith', {'id': asset.id, 'video': asset.type == AssetType.video});
-    } on PlatformException catch (e) {
-      _toast(e.message ?? l10n.galleryViewerOpenWithFailed);
+    } catch (e) {
+      debugPrint('viewer openWith: $e');
+      _toast(l10n.galleryViewerOpenWithFailed);
     }
   }
 
@@ -477,6 +547,10 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       const maxSide = 2000;
       final w = asset.orientatedWidth;
       final h = asset.orientatedHeight;
+      if (w <= 0 || h <= 0) {
+        _toast(l10n.galleryViewerPdfReadFailed);
+        return;
+      }
       final longest = w > h ? w : h;
       final scale = longest > maxSide ? maxSide / longest : 1.0;
       final bytes = await asset.thumbnailDataWithSize(
@@ -491,7 +565,9 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       final pdf = pw.Document();
       final image = pw.MemoryImage(bytes);
       pdf.addPage(pw.Page(
-        pageFormat: PdfPageFormat.a4,
+        // اتجاه الصفحة يتبع الصورة: العريضة على A4 أفقي لا مضغوطة
+        // في عمودي.
+        pageFormat: w > h ? PdfPageFormat.a4.landscape : PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(16),
         build: (_) => pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
       ));
@@ -514,36 +590,47 @@ extension _MediaViewerActions on _MediaViewerScreenState {
           ),
         ));
     } catch (e) {
-      _toast(l10n.galleryViewerPdfCreateFailed('$e'));
+      debugPrint('viewer pdf: $e');
+      _toast(l10n.galleryViewerTransferFailed);
     }
   }
 
-  Future<String?> _pickAlbumDir(AssetEntity asset) async {
+  Future<_AlbumChoice?> _pickAlbumDir(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
     final isVideo = asset.type == AssetType.video;
     // ألبوم مخفي كاملًا لا يظهر حتى كوجهة نقل/نسخ باسمه وعدده.
     final prefs = await SharedPreferences.getInstance();
     final privateAlbumIds =
-        (prefs.getStringList(PrivateAlbumStore.albumIdsKey) ??
-                const <String>[])
+        (prefs.getStringList(PrivateAlbumStore.albumIdsKey) ?? const <String>[])
             .toSet();
-    final paths = (await PhotoManager.getAssetPathList(type: RequestType.common))
-        .where((p) => !p.isAll && !privateAlbumIds.contains(p.id))
-        .toList();
+    final paths =
+        (await PhotoManager.getAssetPathList(type: RequestType.common))
+            .where((p) => !p.isAll && !privateAlbumIds.contains(p.id))
+            .toList();
+    final currentDir = asset.relativePath == null
+        ? null
+        : VideoStudioLogic.normalizeAlbumDir(asset.relativePath!,
+            isVideo: isVideo);
     final choices = <_AlbumChoice>[];
     for (final p in paths) {
       try {
         final c = await p.assetCountAsync;
-        if (c == 0) continue;
-        final first = await p.getAssetListRange(start: 0, end: 1);
-        var dir = first.isEmpty ? null : first.first.relativePath;
+        // الألبومات الفارغة وجهات مشروعة: تظهر بعدد 0 لا تُخفى.
+        String? dir;
+        if (c > 0) {
+          final first = await p.getAssetListRange(start: 0, end: 1);
+          dir = first.isEmpty ? null : first.first.relativePath;
+        }
         dir ??= '${isVideo ? 'Movies' : 'Pictures'}/${p.name}';
-        if (dir.endsWith('/')) dir = dir.substring(0, dir.length - 1);
-        choices.add(_AlbumChoice(p.name, dir, c));
-      } catch (e) { debugPrint('media_viewer_screen.dart: enumerate albums failed: $e'); }
+        dir = VideoStudioLogic.normalizeAlbumDir(dir, isVideo: isVideo);
+        choices.add(_AlbumChoice(p.name, dir, c,
+            isCurrent: currentDir != null && dir == currentDir, path: p));
+      } catch (e) {
+        debugPrint('media_viewer_screen.dart: enumerate albums failed: $e');
+      }
     }
     if (!mounted) return null;
-    final picked = await showModalBottomSheet<String>(
+    final picked = await showModalBottomSheet<Object>(
       context: context,
       backgroundColor: GallerySunny.night,
       isScrollControlled: true,
@@ -551,7 +638,8 @@ extension _MediaViewerActions on _MediaViewerScreenState {
           borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
       builder: (ctx) => SafeArea(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
+          constraints:
+              BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.7),
           child: ListView(
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(8, 14, 8, 14),
@@ -576,85 +664,136 @@ extension _MediaViewerActions on _MediaViewerScreenState {
               ),
               for (final c in choices)
                 ListTile(
-                  leading: const CircleAvatar(
+                  // ألبوم الملف الحالي معطّل: النقل/النسخ إليه لا معنى له.
+                  enabled: !c.isCurrent,
+                  leading: CircleAvatar(
                     backgroundColor: GallerySunny.nightSoft,
-                    child: Icon(Icons.photo_album_rounded, color: Colors.white70),
+                    child: Icon(Icons.photo_album_rounded,
+                        color: c.isCurrent ? Colors.white38 : Colors.white70),
                   ),
-                  title: Text(c.name, style: const TextStyle(color: Colors.white)),
-                  subtitle: Text('${c.count}', style: const TextStyle(color: Colors.white54)),
-                  onTap: () => Navigator.pop(ctx, c.dir),
+                  title: Text(c.name,
+                      style: TextStyle(
+                          color: c.isCurrent ? Colors.white38 : Colors.white)),
+                  // مسار الوجهة الفعلي + العدد (يشمل 0 للفارغ).
+                  subtitle: Text('${c.dir} • ${c.count}',
+                      style: const TextStyle(color: Colors.white54)),
+                  trailing: c.isCurrent
+                      ? const Icon(Icons.check_rounded,
+                          color: Colors.white38, size: 20)
+                      : null,
+                  onTap: c.isCurrent ? null : () => Navigator.pop(ctx, c),
                 ),
             ],
           ),
         ),
       ),
     );
-    if (picked != '__new__') return picked;
+    if (picked is _AlbumChoice) return picked;
+    if (picked != '__new__') return null;
     if (!mounted) return null;
     final ctrl = TextEditingController();
     String? name;
     try {
       name = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: GallerySunny.night,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text(l10n.galleryViewerNewAlbumName,
-            style: const TextStyle(color: Colors.white)),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(hintText: l10n.galleryViewerNewAlbumHint),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(l10n.commonCancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: Text(l10n.galleryViewerCreate,
-                style: const TextStyle(fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
+        context: context,
+        builder: (ctx) {
+          String? error;
+          return StatefulBuilder(
+            builder: (ctx, setDlg) => AlertDialog(
+              backgroundColor: GallerySunny.night,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22)),
+              title: Text(l10n.galleryViewerNewAlbumName,
+                  style: const TextStyle(color: Colors.white)),
+              content: TextField(
+                controller: ctrl,
+                autofocus: true,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                    hintText: l10n.galleryViewerNewAlbumHint, errorText: error),
+                onChanged: (_) {
+                  if (error != null) setDlg(() => error = null);
+                },
+              ),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(l10n.commonCancel)),
+                TextButton(
+                  onPressed: () {
+                    // رفض ../. وفواصل المسارات صراحة داخل الحوار.
+                    final safe = VideoStudioLogic.sanitizeAlbumName(ctrl.text);
+                    if (safe == null) {
+                      setDlg(() => error = l10n.galleryViewerTransferFailed);
+                      return;
+                    }
+                    Navigator.pop(ctx, safe);
+                  },
+                  child: Text(l10n.galleryViewerCreate,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ],
+            ),
+          );
+        },
       );
     } finally {
       ctrl.dispose();
     }
     if (name == null || name.isEmpty) return null;
-    final safe = name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
-    return '${isVideo ? 'Movies' : 'Pictures'}/$safe';
+    final dir = VideoStudioLogic.normalizeAlbumDir(
+        '${isVideo ? 'Movies' : 'Pictures'}/$name',
+        isVideo: isVideo);
+    return _AlbumChoice(name, dir, 0);
   }
 
-  Future<bool> _copyToDir(AssetEntity a, String dir) async {
+  /// ينسخ ملفًا لمجلد وجهة ويعيد الكيان الجديد (لنقل المفضلة إليه).
+  /// الصور الكبيرة تُنسخ ملفًا لملف لا بايتات في الذاكرة، والفيديو
+  /// يرجع لنسخة الكاش إن غاب الأصل. اسم متصادم في الوجهة يُفرّد.
+  Future<AssetEntity?> _copyToDir(AssetEntity a, _AlbumChoice dest) async {
     try {
       final isVideo = a.type == AssetType.video;
       var name = a.title ?? 'Thalab_${DateTime.now().millisecondsSinceEpoch}';
       if (!name.contains('.')) name += isVideo ? '.mp4' : '.jpg';
-      if (isVideo) {
-        final f = await a.originFile;
-        if (f == null) return false;
-        await PhotoManager.editor.saveVideo(f, title: name, relativePath: dir);
-      } else {
-        final bytes = await a.originBytes;
-        if (bytes == null) return false;
-        await PhotoManager.editor.saveImage(bytes, filename: name, title: name, relativePath: dir);
+      final path = dest.path;
+      if (path != null && dest.count > 0) {
+        try {
+          final existing =
+              await path.getAssetListRange(start: 0, end: dest.count);
+          name = VideoStudioLogic.uniqueFileName(
+              name, existing.map((e) => e.title).whereType<String>().toSet());
+        } catch (e) {
+          debugPrint('copyToDir collision check: $e');
+        }
       }
-      return true;
+      if (isVideo) {
+        final f = await a.originFile ?? await a.file;
+        if (f == null) return null;
+        return await PhotoManager.editor
+            .saveVideo(f, title: name, relativePath: dest.dir);
+      }
+      final f = await a.originFile ?? await a.file;
+      if (f != null) {
+        return await PhotoManager.editor
+            .saveImageWithPath(f.path, title: name, relativePath: dest.dir);
+      }
+      final bytes = await a.originBytes;
+      if (bytes == null) return null;
+      return await PhotoManager.editor.saveImage(bytes,
+          filename: name, title: name, relativePath: dest.dir);
     } catch (e) {
       debugPrint('copyToDir: $e');
-      return false;
+      return null;
     }
   }
 
   Future<void> _transfer(AssetEntity asset, {required bool move}) async {
     final l10n = AppLocalizations.of(context);
-    final dir = await _pickAlbumDir(asset);
-    if (dir == null || !mounted) return;
+    final dest = await _pickAlbumDir(asset);
+    if (dest == null || !mounted) return;
     _toast(move ? l10n.galleryViewerMoving : l10n.galleryViewerCopying);
-    final ok = await _copyToDir(asset, dir);
-    if (!ok) {
+    final saved = await _copyToDir(asset, dest);
+    if (saved == null) {
       _toast(l10n.galleryViewerTransferFailed);
       return;
     }
@@ -662,15 +801,31 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       List<String> deleted = [];
       try {
         deleted = await PhotoManager.editor.deleteWithIds([asset.id]);
-      } catch (e) { debugPrint('media_viewer_screen.dart: delete photo failed: $e'); }
+      } catch (e) {
+        debugPrint('media_viewer_screen.dart: delete photo failed: $e');
+      }
       if (deleted.isNotEmpty) {
+        // المفضلة تنتقل للمعرّف الجديد، والقديم الميت يُنظّف.
+        if (_favoriteIds.contains(asset.id)) {
+          _refresh(() {
+            _favoriteIds.remove(asset.id);
+            _favoriteIds.add(saved.id);
+          });
+          try {
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setStringList(
+                'gallery_favorite_ids', _favoriteIds.toList());
+          } catch (e) {
+            debugPrint('viewer move favorite: $e');
+          }
+        }
         _removeItem(asset.id);
-        _toast(l10n.galleryViewerMovedTo(dir.split('/').last));
+        _toast(l10n.galleryViewerMovedTo(dest.dir.split('/').last));
       } else {
         _toast(l10n.galleryViewerCopiedOriginalKept);
       }
     } else {
-      _toast(l10n.galleryViewerCopiedTo(dir.split('/').last));
+      _toast(l10n.galleryViewerCopiedTo(dest.dir.split('/').last));
     }
     MediaEvents.bump();
   }

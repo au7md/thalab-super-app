@@ -17,6 +17,7 @@ class _InteractiveCropFrame extends StatefulWidget {
   @override
   State<_InteractiveCropFrame> createState() => _InteractiveCropFrameState();
 }
+
 class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
   static const double _minSpan = 0.14;
 
@@ -26,29 +27,78 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
     double dRight = 0,
     double dBottom = 0,
   }) {
-    Rect r = widget.normalizedRect;
-    double l = (r.left + dLeft).clamp(0.0, r.right - _minSpan);
-    double t = (r.top + dTop).clamp(0.0, r.bottom - _minSpan);
-    double ri = (r.right + dRight).clamp(l + _minSpan, 1.0);
-    double b = (r.bottom + dBottom).clamp(t + _minSpan, 1.0);
-
-    if (widget.lockedAspectRatio != null) {
-      final target = widget.lockedAspectRatio!;
-      double w = ri - l;
-      double h = w / target;
-      if (t + h > 1.0) {
-        h = 1.0 - t;
-        w = h * target;
-      }
-      if (l + w > 1.0) {
-        w = 1.0 - l;
-        h = w / target;
-      }
-      ri = (l + w).clamp(l + _minSpan, 1.0);
-      b = (t + h).clamp(t + _minSpan, 1.0);
+    final r = widget.normalizedRect;
+    final target = widget.lockedAspectRatio;
+    if (target == null || !target.isFinite || target <= 0) {
+      final l = (r.left + dLeft).clamp(0.0, r.right - _minSpan);
+      final t = (r.top + dTop).clamp(0.0, r.bottom - _minSpan);
+      final ri = (r.right + dRight).clamp(l + _minSpan, 1.0);
+      final b = (r.bottom + dBottom).clamp(t + _minSpan, 1.0);
+      widget.onRectChanged(Rect.fromLTRB(l, t, ri, b));
+      return;
     }
 
-    widget.onRectChanged(Rect.fromLTRB(l, t, ri, b));
+    // نسبة مقيدة: الطرف المقابل للمسحوب مرساة ثابتة، والبعد الآخر
+    // يُشتق من البعد المسحوب — كل المقابض الثمانية حية، لا الأركان
+    // اليمنى/السفلية فقط كما كان (المقابض اليسرى/العلوية كانت ميتة
+    // لأن الاشتقاق كان يعيد كتابتها من l/t الثابتين).
+    final dragL = dLeft != 0, dragR = dRight != 0;
+    final dragT = dTop != 0, dragB = dBottom != 0;
+    final minW = _minSpan > _minSpan * target ? _minSpan : _minSpan * target;
+
+    // العرض المرشح من السحب الأفقي، أو من العمودي عبر النسبة.
+    double candW;
+    if ((dragL || dragR) && (dragT || dragB)) {
+      // ركن: البعد الأكبر حركةً يقود، والآخر يتبعه.
+      final wFromH = r.width + dRight - dLeft;
+      final wFromV = (r.height + dBottom - dTop) * target;
+      candW =
+          (dRight - dLeft).abs() >= (dBottom - dTop).abs() ? wFromH : wFromV;
+    } else if (dragL || dragR) {
+      candW = r.width + dRight - dLeft;
+    } else {
+      candW = (r.height + dBottom - dTop) * target;
+    }
+
+    // حدود العرض بحسب المساحة المتاحة من المرساة لاتجاه السحب.
+    final availW = dragL
+        ? r.right
+        : dragR
+            ? 1.0 - r.left
+            : 1.0;
+    final availH = dragT
+        ? r.bottom
+        : dragB
+            ? 1.0 - r.top
+            : 1.0;
+    var maxW = availW < availH * target ? availW : availH * target;
+    if (maxW < minW) maxW = minW;
+    final w = candW.clamp(minW, maxW);
+    final h = w / target;
+
+    // الموضع: مرساة مقابلة للركن/الحافة، وتمركز في البعد غير المسحوب.
+    final double l;
+    if (dragL) {
+      l = r.right - w;
+    } else if (dragR) {
+      l = r.left;
+    } else {
+      l = (r.center.dx - w / 2).clamp(0.0, 1.0 - w);
+    }
+    final double t;
+    if (dragT) {
+      t = r.bottom - h;
+    } else if (dragB) {
+      t = r.top;
+    } else {
+      t = (r.center.dy - h / 2).clamp(0.0, 1.0 - h);
+    }
+    widget.onRectChanged(Rect.fromLTWH(
+      l.clamp(0.0, 1.0 - w),
+      t.clamp(0.0, 1.0 - h),
+      w,
+      h,
+    ));
   }
 
   @override
@@ -91,14 +141,22 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
                 child: Container(color: Colors.transparent),
               ),
             ),
-            _buildHandle(rect.left, rect.top, (d) => _updateEdge(dLeft: d.dx / w, dTop: d.dy / h)),
-            _buildHandle(rect.right, rect.top, (d) => _updateEdge(dRight: d.dx / w, dTop: d.dy / h)),
-            _buildHandle(rect.left, rect.bottom, (d) => _updateEdge(dLeft: d.dx / w, dBottom: d.dy / h)),
-            _buildHandle(rect.right, rect.bottom, (d) => _updateEdge(dRight: d.dx / w, dBottom: d.dy / h)),
-            _buildHandle(rect.center.dx, rect.top, (d) => _updateEdge(dTop: d.dy / h)),
-            _buildHandle(rect.center.dx, rect.bottom, (d) => _updateEdge(dBottom: d.dy / h)),
-            _buildHandle(rect.left, rect.center.dy, (d) => _updateEdge(dLeft: d.dx / w)),
-            _buildHandle(rect.right, rect.center.dy, (d) => _updateEdge(dRight: d.dx / w)),
+            _buildHandle(rect.left, rect.top,
+                (d) => _updateEdge(dLeft: d.dx / w, dTop: d.dy / h)),
+            _buildHandle(rect.right, rect.top,
+                (d) => _updateEdge(dRight: d.dx / w, dTop: d.dy / h)),
+            _buildHandle(rect.left, rect.bottom,
+                (d) => _updateEdge(dLeft: d.dx / w, dBottom: d.dy / h)),
+            _buildHandle(rect.right, rect.bottom,
+                (d) => _updateEdge(dRight: d.dx / w, dBottom: d.dy / h)),
+            _buildHandle(
+                rect.center.dx, rect.top, (d) => _updateEdge(dTop: d.dy / h)),
+            _buildHandle(rect.center.dx, rect.bottom,
+                (d) => _updateEdge(dBottom: d.dy / h)),
+            _buildHandle(
+                rect.left, rect.center.dy, (d) => _updateEdge(dLeft: d.dx / w)),
+            _buildHandle(rect.right, rect.center.dy,
+                (d) => _updateEdge(dRight: d.dx / w)),
           ],
         );
       },
@@ -121,7 +179,9 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
               color: Colors.white,
               shape: BoxShape.circle,
               border: Border.all(color: GallerySunny.orange, width: 2.5),
-              boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 4)],
+              boxShadow: const [
+                BoxShadow(color: Colors.black54, blurRadius: 4)
+              ],
             ),
           ),
         ),
@@ -129,6 +189,7 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
     );
   }
 }
+
 class _CropMaskPainter extends CustomPainter {
   final Rect cropRect;
   _CropMaskPainter({required this.cropRect});

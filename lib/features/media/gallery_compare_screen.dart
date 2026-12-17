@@ -102,64 +102,96 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
     );
     if (confirmed != true || !mounted) return;
     setState(() => _applying = true);
-    final trashed = await widget.onTrash?.call(items) ?? <String>[];
-    if (!mounted) return;
-    Navigator.pop(context, trashed);
+    try {
+      final trashed = await widget.onTrash?.call(items) ?? <String>[];
+      if (!mounted) return;
+      // ما فشل نقله يبقى محددًا في المعرض لإعادة المحاولة، لا يُرفع
+      // تحديده مع المراجَع الناجح.
+      final failed = trashIds.difference(trashed.toSet());
+      Navigator.pop(
+        context,
+        CullReturn(
+          reviewedIds:
+              _session.reviewedIds.where((id) => !failed.contains(id)).toList(),
+          trashedIds: trashed,
+        ),
+      );
+    } catch (e) {
+      debugPrint('compare apply trash: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.galleryTrashedNone)));
+      }
+    } finally {
+      if (mounted) setState(() => _applying = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final assets = _assets;
-    return Scaffold(
-      backgroundColor: GallerySunny.background(context),
-      appBar: AppBar(
-        title: Text(
-            '${l10n.galleryCompareTitle} • ${l10n.galleryCompareProgress(_session.decidedCount, assets.length)}'),
-      ),
-      body: Column(
-        children: [
-          if (canCompare(assets.length))
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 4),
-              child: SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment(
-                    value: true,
-                    icon: const Icon(Icons.compare_rounded),
-                    label: Text(l10n.galleryCompareModeCompare),
-                  ),
-                  ButtonSegment(
-                    value: false,
-                    icon: const Icon(Icons.swipe_rounded),
-                    label: Text(l10n.galleryCompareModeCull),
-                  ),
-                ],
-                selected: {_compareMode},
-                onSelectionChanged: (selection) =>
-                    setState(() => _compareMode = selection.first),
+    return PopScope<CullReturn>(
+      // الرجوع بلا تنفيذ يرجّع المراجَع فقط، فيبقى غير المراجَع
+      // (ما فوق سقف الجلسة أو ما لم يصل إليه الفرز) محددًا في المعرض.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || _applying) return;
+        Navigator.pop(
+          context,
+          CullReturn(reviewedIds: _session.reviewedIds),
+        );
+      },
+      child: Scaffold(
+        backgroundColor: GallerySunny.background(context),
+        appBar: AppBar(
+          title: Text(
+              '${l10n.galleryCompareTitle} • ${l10n.galleryCompareProgress(_session.decidedCount, assets.length)}'),
+        ),
+        body: Column(
+          children: [
+            if (canCompare(assets.length))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 4),
+                child: SegmentedButton<bool>(
+                  segments: [
+                    ButtonSegment(
+                      value: true,
+                      icon: const Icon(Icons.compare_rounded),
+                      label: Text(l10n.galleryCompareModeCompare),
+                    ),
+                    ButtonSegment(
+                      value: false,
+                      icon: const Icon(Icons.swipe_rounded),
+                      label: Text(l10n.galleryCompareModeCull),
+                    ),
+                  ],
+                  selected: {_compareMode},
+                  onSelectionChanged: (selection) =>
+                      setState(() => _compareMode = selection.first),
+                ),
               ),
+            if (_compareMode && canCompare(assets.length))
+              SwitchListTile(
+                title: Text(l10n.galleryCompareSyncZoom),
+                subtitle: Text(l10n.galleryCompareSyncZoomSub),
+                value: _syncZoom,
+                onChanged: (value) => setState(() {
+                  _syncZoom = value;
+                  _sharedZoom.value = Matrix4.identity();
+                  for (final controller in _ownZoom) {
+                    controller.value = Matrix4.identity();
+                  }
+                }),
+              ),
+            Expanded(
+              child: _compareMode && canCompare(assets.length)
+                  ? _compareGrid(l10n, assets)
+                  : _cullView(l10n, assets),
             ),
-          if (_compareMode && canCompare(assets.length))
-            SwitchListTile(
-              title: Text(l10n.galleryCompareSyncZoom),
-              subtitle: Text(l10n.galleryCompareSyncZoomSub),
-              value: _syncZoom,
-              onChanged: (value) => setState(() {
-                _syncZoom = value;
-                _sharedZoom.value = Matrix4.identity();
-                for (final controller in _ownZoom) {
-                  controller.value = Matrix4.identity();
-                }
-              }),
-            ),
-          Expanded(
-            child: _compareMode && canCompare(assets.length)
-                ? _compareGrid(l10n, assets)
-                : _cullView(l10n, assets),
-          ),
-          _summaryBar(l10n),
-        ],
+            _summaryBar(l10n),
+          ],
+        ),
       ),
     );
   }
@@ -346,8 +378,7 @@ class _GalleryCompareScreenState extends State<GalleryCompareScreen> {
                 child: LinearProgressIndicator(
                   value: assets.isEmpty ? 0 : index / assets.length,
                   color: GallerySunny.orange,
-                  backgroundColor:
-                      GallerySunny.orange.withValues(alpha: 0.15),
+                  backgroundColor: GallerySunny.orange.withValues(alpha: 0.15),
                 ),
               ),
               const SizedBox(width: 12),

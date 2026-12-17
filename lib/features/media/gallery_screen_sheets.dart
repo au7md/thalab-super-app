@@ -6,8 +6,8 @@ extension _GalleryScreenSheets on _GalleryScreenState {
     if (_privateAuthBusy) return;
     final l10n = AppLocalizations.of(context);
     _privateAuthBusy = true;
-    final available = widget.privateAuthOverride != null ||
-        await privateAlbumGateAvailable();
+    final available =
+        widget.privateAuthOverride != null || await privateAlbumGateAvailable();
     if (!available) {
       _privateAuthBusy = false;
       if (mounted) _snack(l10n.privateAlbumGateUnavailable);
@@ -38,10 +38,23 @@ extension _GalleryScreenSheets on _GalleryScreenState {
   }
 
   Future<bool> _privateGateReady() async {
+    final l10n = AppLocalizations.of(context);
+    // الإخفاء الأول لا يكفيه وجود قدرة بوابة في الجهاز: عتاد بصمة بلا
+    // بصمة مسجلة وبلا رمز جهاز كان سيحبس الصور بلا وسيلة فتح. مصادقة
+    // ناجحة واحدة قبل أول إخفاء تثبت أن الفتح ممكن فعلًا. بعدها
+    // (قائمة إخفاء غير فارغة أو قسم مفتوح أصلًا في الجلسة) تكفي القدرة.
+    if (_private.isEmpty && !_privateUnlocked) {
+      final ok = await authenticatePrivateAlbum(
+        reason: l10n.privateAlbumAuthReason,
+        override: widget.privateAuthOverride,
+      );
+      if (!ok && mounted) _snack(l10n.privateAlbumUnlockFailed);
+      return ok && mounted;
+    }
     if (widget.privateAuthOverride != null) return true;
     if (await privateAlbumGateAvailable()) return true;
     if (mounted) {
-      _snack(AppLocalizations.of(context).privateAlbumGateUnavailable);
+      _snack(l10n.privateAlbumGateUnavailable);
     }
     return false;
   }
@@ -137,77 +150,6 @@ extension _GalleryScreenSheets on _GalleryScreenState {
     if (!mounted) return;
     await _loadAssets(silent: true);
     if (mounted) _snack(l10n.privateAlbumAlbumUnhidden(name));
-  }
-
-  Future<void> _createOrEditSmartAlbum([SmartAlbumRule? existing]) async {
-    // المعاينة والعضوية يحتاجان المكتبة كلها لا أول صفحة.
-    await _loadEverything();
-    if (!mounted) return;
-    // بيانات المعاينة تُبنى مرة واحدة؛ كل ضغطة في الورقة تعيد
-    // المطابقة فقط لا ترجمة المكتبة كلها من جديد.
-    final metas = _allAssets.map(_smartMetaOf).toList();
-    final saved = await showSmartAlbumEditor(
-      context,
-      existing: existing,
-      loadedCount: metas.length,
-      countMatches: (draft) => smartAlbumMembers(draft, metas, (m) => m).length,
-    );
-    if (saved == null || !mounted) return;
-    final next = _smartAlbums.upsert(saved);
-    if (identical(next, _smartAlbums) && existing == null) return;
-    _refresh(() {
-      _smartAlbums = next;
-      _selectedCategory = 10;
-      _selectedSmartAlbumId = saved.id;
-      _selectedAlbum = null;
-      _isSelectionMode = false;
-      _selected.clear();
-    });
-    await _saveSmartAlbums();
-    if (mounted) _snack(AppLocalizations.of(context).gallerySmartSaved);
-  }
-
-  Future<void> _deleteSmartAlbum(SmartAlbumRule rule) async {
-    final l10n = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: _cardBg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text(l10n.gallerySmartDeleteTitle,
-            style: const TextStyle(fontWeight: FontWeight.w900)),
-        content: Text(l10n.gallerySmartDeleteBody(rule.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.commonDelete),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
-    _refresh(() {
-      _smartAlbums = _smartAlbums.remove(rule.id);
-      if (_selectedSmartAlbumId == rule.id) _selectedSmartAlbumId = null;
-    });
-    await _saveSmartAlbums();
-    _snack(l10n.gallerySmartDeleted(rule.name));
-  }
-
-  void _openSmartAlbum(SmartAlbumRule rule) {
-    _refresh(() {
-      _selectedCategory = 10;
-      _selectedSmartAlbumId = rule.id;
-      _selectedAlbum = null;
-      _isSelectionMode = false;
-      _selected.clear();
-    });
-    if (_scroll.hasClients) _scroll.jumpTo(0);
-    _loadEverything();
   }
 
   Future<void> _showTagsSheet() async {

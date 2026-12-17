@@ -115,6 +115,8 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
       final outcome = bulkOutcome(targets.map((r) => r.id).toList(), deleted);
       if (outcome.done > 0) {
         _records = await _store.removeIds(outcome.doneIds);
+        // الحذف النهائي وحده ينسى الوسوم والمفضلة والإخفاء والمصغّرات.
+        await cleanupDeletedForever(outcome.doneIds);
         MediaEvents.bump();
       }
       if (!mounted) return;
@@ -177,8 +179,7 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
               tooltip: l10n.galleryTrashDeleteForever,
               icon: Icon(Icons.delete_forever_rounded,
                   color: thalabDangerOnSurface(
-                      isDark:
-                          Theme.of(context).brightness == Brightness.dark)),
+                      isDark: Theme.of(context).brightness == Brightness.dark)),
               onPressed: _busy ? null : () => _deleteForever(_records),
             ),
           ],
@@ -192,17 +193,25 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
                   title: l10n.galleryTrashEmptyTitle,
                   subtitle: l10n.galleryTrashEmptySubtitle,
                 )
-              : ListView(
+              : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                  children: [
-                    _noteCard(l10n),
-                    const SizedBox(height: 12),
-                    for (var i = 0; i < _records.length; i++)
-                      FadeSlideIn(
-                        delay: ThalabMotion.stagger * (i % 6),
-                        child: _recordTile(l10n, _records[i]),
-                      ),
-                  ],
+                  itemCount: _records.length + 1,
+                  itemBuilder: (context, i) {
+                    if (i == 0) {
+                      return Column(
+                        children: [
+                          _noteCard(l10n),
+                          const SizedBox(height: 12),
+                        ],
+                      );
+                    }
+                    final record = _records[i - 1];
+                    return FadeSlideIn(
+                      key: ValueKey(record.id),
+                      delay: ThalabMotion.stagger * ((i - 1) % 6),
+                      child: _recordTile(l10n, record),
+                    );
+                  },
                 ),
     );
   }
@@ -213,8 +222,7 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
       decoration: BoxDecoration(
         color: GallerySunny.orange.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(18),
-        border:
-            Border.all(color: GallerySunny.orange.withValues(alpha: 0.30)),
+        border: Border.all(color: GallerySunny.orange.withValues(alpha: 0.30)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

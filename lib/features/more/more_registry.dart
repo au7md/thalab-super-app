@@ -11,7 +11,6 @@ import '../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../media/gallery_screen.dart';
-import '../media/photo_stories_screen.dart';
 import '../music/practice_transcript_screens.dart';
 import '../music/ringtone_maker_screen.dart';
 import '../music/music_studio_screen.dart';
@@ -122,14 +121,12 @@ class MoreTool {
         'tasbih' => l10n.moreToolTasbihTitle,
         'qibla' => l10n.moreToolQiblaTitle,
         'quran' => l10n.moreToolQuranTitle,
-        'smart_albums' => l10n.moreToolSmartAlbumsTitle,
         'calendar' => l10n.moreToolCalendarTitle,
         'ramadan' => l10n.moreToolRamadanTitle,
         'collage' => l10n.moreToolCollageTitle,
         'long_shelf' => l10n.moreToolLongShelfTitle,
         'compare_cull' => l10n.moreToolCompareCullTitle,
         'medications' => l10n.moreToolMedicationsTitle,
-        'photo_stories' => l10n.moreToolPhotoStoriesTitle,
         'ringtone_maker' => l10n.moreToolRingtoneMakerTitle,
         'practice_studio' => l10n.moreToolPracticeStudioTitle,
         'transcript_desk' => l10n.moreToolTranscriptDeskTitle,
@@ -172,14 +169,12 @@ class MoreTool {
         'tasbih' => l10n.moreToolTasbihSubtitle,
         'qibla' => l10n.moreToolQiblaSubtitle,
         'quran' => l10n.moreToolQuranSubtitle,
-        'smart_albums' => l10n.moreToolSmartAlbumsSubtitle,
         'calendar' => l10n.moreToolCalendarSubtitle,
         'ramadan' => l10n.moreToolRamadanSubtitle,
         'collage' => l10n.moreToolCollageSubtitle,
         'long_shelf' => l10n.moreToolLongShelfSubtitle,
         'compare_cull' => l10n.moreToolCompareCullSubtitle,
         'medications' => l10n.moreToolMedicationsSubtitle,
-        'photo_stories' => l10n.moreToolPhotoStoriesSubtitle,
         'ringtone_maker' => l10n.moreToolRingtoneMakerSubtitle,
         'practice_studio' => l10n.moreToolPracticeStudioSubtitle,
         'transcript_desk' => l10n.moreToolTranscriptDeskSubtitle,
@@ -673,29 +668,6 @@ class MoreRegistry {
       ],
       open: (c) => AppRoutes.push(c, AppRoute.quran),
     ),
-    // ألبومات المعرض الذكية (G1): ركن معرض، لكنه يدخل السجل مثل
-    // أركان رفيق أعلاه فيصل للبحث الشامل والمفضلة/الأخيرة، ويفتح
-    // المعرض على فئته مباشرة.
-    MoreTool(
-      id: 'smart_albums',
-      icon: Icons.auto_awesome_rounded,
-      color: MoreSunny.ember,
-      category: MoreCategory.tools,
-      keywords: const [
-        'ألبوم',
-        'ألبومات ذكية',
-        'معرض',
-        'صور',
-        'قواعد',
-        'وسوم',
-        'smart album',
-        'smart albums',
-        'gallery',
-        'rules',
-        'tags',
-      ],
-      open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 10)),
-    ),
     // «التقويم»: المناسبات الهجرية العامة والشهر الهجري؛
     // الشخصي داخل شاشة التقويم، ومدخله في السجل رابط عميق (parentId).
     MoreTool(
@@ -809,26 +781,6 @@ class MoreRegistry {
         'measurement',
       ],
       open: (c) => _push(c, const MedicationsScreen()),
-    ),
-    // قصصي (G3): ركن معرض يدخل السجل فيصل للبحث الشامل
-    // والمفضلة/الأخيرة، ويفتح شاشته مباشرة.
-    MoreTool(
-      id: 'photo_stories',
-      icon: Icons.slideshow_rounded,
-      color: MoreSunny.ember,
-      category: MoreCategory.tools,
-      parentId: 'gallery',
-      keywords: const [
-        'قصصي',
-        'عرض شرائح',
-        'صور بموسيقى',
-        'ذكريات',
-        'photo stories',
-        'slideshow',
-        'photos with music',
-        'memories show',
-      ],
-      open: (c) => _push(c, const PhotoStoriesScreen()),
     ),
     // صانع النغمات (Mu3): ركن موسيقى يدخل السجل كذلك.
     MoreTool(
@@ -957,7 +909,7 @@ class MoreRegistry {
         'hide photos',
         'photo vault',
       ],
-      open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 12)),
+      open: (c) => _push(c, const GalleryScreen(initialCategoryIndex: 10)),
     ),
     // «ماسح المستندات» (Mo2): قص يدوي بأركان ومنظور وتحسين
     // تباين وحفظ PDF، بحزم قائمة وبلا OCR/كشف حواف مُدّعى.

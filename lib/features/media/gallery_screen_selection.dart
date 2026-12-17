@@ -212,9 +212,9 @@ extension _GalleryScreenSelection on _GalleryScreenState {
     for (final id in outcome.doneIds) {
       ThumbCache.instance.invalidate(id);
     }
-    _tags = _tags.forgetAssets(outcome.doneIds);
-    await _saveTags();
-    _applyRemovedFromGallery(outcome);
+    // الوسوم والمفضلة والإخفاء تبقى حتى الحذف النهائي: الاستعادة من
+    // السلة يجب أن تعيد العنصر كما كان، لا مجردًا من تنظيمه.
+    _applyRemovedFromGallery(outcome, forever: false);
     _snack(outcome.allDone
         ? l10n.galleryTrashedDone(outcome.done)
         : l10n.galleryTrashedPartial(outcome.done, outcome.remaining));
@@ -224,14 +224,13 @@ extension _GalleryScreenSelection on _GalleryScreenState {
 
   Future<void> _openCompareCull() async {
     final l10n = AppLocalizations.of(context);
-    final assets = _selected.values
-        .where((a) => a.type == AssetType.image)
-        .toList();
+    final assets =
+        _selected.values.where((a) => a.type == AssetType.image).toList();
     if (assets.length < 2) return;
     if (assets.length > cullSessionCap) {
       _snack(l10n.galleryCompareTooMany(cullSessionCap));
     }
-    await Navigator.push<List<String>>(
+    final result = await Navigator.push<CullReturn>(
       context,
       MaterialPageRoute(
         builder: (_) => GalleryCompareScreen(
@@ -240,7 +239,14 @@ extension _GalleryScreenSelection on _GalleryScreenState {
         ),
       ),
     );
-    if (mounted) _clearSelection();
+    if (!mounted) return;
+    // المراجَع وحده يُرفع تحديده؛ ما فوق سقف الجلسة وما لم يصل إليه
+    // الفرز يبقى محددًا لجلسة تالية بدل ضياع التحديد كله.
+    final reviewed = result?.reviewedIds.toSet() ?? const <String>{};
+    _refresh(() {
+      _selected.removeWhere((id, _) => reviewed.contains(id));
+      if (_selected.isEmpty) _isSelectionMode = false;
+    });
   }
 
   Future<void> _deleteSelectedForever(List<AssetEntity> items) async {
@@ -259,25 +265,36 @@ extension _GalleryScreenSelection on _GalleryScreenState {
       _snack(l10n.galleryDeletedNone);
       return;
     }
-    _applyRemovedFromGallery(outcome);
+    // تنظيف مشترك مع شاشة السلة: مصغّرات ووسوم ومفضلة وإخفاء.
+    await cleanupDeletedForever(outcome.doneIds);
+    if (!mounted) return;
+    _tags = _tags.forgetAssets(outcome.doneIds);
+    _private = _private.copyWith(
+      assetIds: {..._private.assetIds}..removeAll(outcome.doneIds),
+    );
+    _applyRemovedFromGallery(outcome, forever: true);
     _snack(outcome.allDone
         ? l10n.galleryDeletedDone(outcome.done)
         : l10n.galleryDeletedPartial(outcome.done, outcome.remaining));
     _loadAssets(silent: true);
   }
 
-  void _applyRemovedFromGallery(BulkOutcome outcome) {
+  /// إزالة من قوائم العرض بعد نقل للسلة أو حذف نهائي. المفضلة
+  /// (معرّفاتها) لا تُنسى إلا في الحذف النهائي [forever]؛ النقل
+  /// للسلة يخفي من العرض فقط حتى تعود الاستعادة بكل شيء.
+  void _applyRemovedFromGallery(BulkOutcome outcome, {required bool forever}) {
     final done = outcome.doneIds.toSet();
     _refresh(() {
       _allAssets.removeWhere((a) => done.contains(a.id));
       _albumAssets.removeWhere((a) => done.contains(a.id));
       _favAssets.removeWhere((a) => done.contains(a.id));
-      _favoriteIds.removeAll(done);
+      _privateAssets.removeWhere((a) => done.contains(a.id));
+      if (forever) _favoriteIds.removeAll(done);
       _allTotal = math.max(0, _allTotal - outcome.done);
       _selected.removeWhere((id, _) => done.contains(id));
       if (_selected.isEmpty) _isSelectionMode = false;
     });
-    _saveFavs();
+    if (forever) _saveFavs();
   }
 
   Future<void> _exportSelectedImagesToPdf() async {
@@ -297,29 +314,41 @@ extension _GalleryScreenSelection on _GalleryScreenState {
     _refresh(() => _isExportingPdf = true);
     try {
       final pdf = pw.Document();
+      var added = 0;
       for (final asset in selected) {
-        const maxSide = 2000;
-        final w = asset.orientatedWidth;
-        final h = asset.orientatedHeight;
-        final longest = w > h ? w : h;
-        final scale = longest > maxSide ? maxSide / longest : 1.0;
-        final tw = (w * scale).round().clamp(1, maxSide).toInt();
-        final th = (h * scale).round().clamp(1, maxSide).toInt();
-        final bytes = await asset.thumbnailDataWithSize(ThumbnailSize(tw, th),
-            quality: 85);
-        if (bytes != null) {
-          final image = pw.MemoryImage(bytes);
-          pdf.addPage(
-            pw.Page(
-              pageFormat: PdfPageFormat.a4,
-              margin: const pw.EdgeInsets.all(16),
-              build: (_) =>
-                  pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
-            ),
-          );
+        // فشل صورة واحدة يتخطاها وحدها ولا يوقع التصدير كله.
+        try {
+          const maxSide = 2000;
+          final w = asset.orientatedWidth;
+          final h = asset.orientatedHeight;
+          final longest = w > h ? w : h;
+          final scale = longest > maxSide ? maxSide / longest : 1.0;
+          final tw = (w * scale).round().clamp(1, maxSide).toInt();
+          final th = (h * scale).round().clamp(1, maxSide).toInt();
+          final bytes = await asset.thumbnailDataWithSize(ThumbnailSize(tw, th),
+              quality: 85);
+          if (bytes != null && bytes.isNotEmpty) {
+            added++;
+            final image = pw.MemoryImage(bytes);
+            pdf.addPage(
+              pw.Page(
+                pageFormat: PdfPageFormat.a4,
+                margin: const pw.EdgeInsets.all(16),
+                build: (_) =>
+                    pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
+              ),
+            );
+          }
+        } catch (e) {
+          debugPrint('pdf skip ${asset.id}: $e');
         }
       }
 
+      // كل الصور فشلت: لا ملف فارغ ولا ادعاء نجاح، والتحديد يبقى.
+      if (added == 0) {
+        _snack(l10n.galleryViewerPdfReadFailed);
+        return;
+      }
       final saved = await savePdfToDevice(
         'Thalab_Images_${DateTime.now().millisecondsSinceEpoch}.pdf',
         await pdf.save(),
@@ -327,11 +356,13 @@ extension _GalleryScreenSelection on _GalleryScreenState {
       final file = saved.file;
 
       if (mounted) {
-        _clearSelection();
+        // نجاح جزئي يُقال بعدده ويبقى التحديد لإعادة محاولة الباقي.
+        if (added == selected.length) _clearSelection();
         _snack(
-          saved.inDownloads
-              ? l10n.galleryPdfSavedTo(file.path)
-              : l10n.galleryPdfSavedAppFolder,
+          (saved.inDownloads
+                  ? l10n.galleryPdfSavedTo(file.path)
+                  : l10n.galleryPdfSavedAppFolder) +
+              (added < selected.length ? ' ($added/${selected.length})' : ''),
           action: SnackBarAction(
             label: l10n.commonShare,
             textColor: GallerySunny.orange,

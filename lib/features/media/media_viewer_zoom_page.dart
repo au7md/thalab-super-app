@@ -16,6 +16,7 @@ class _ZoomablePhotoPage extends StatefulWidget {
   @override
   State<_ZoomablePhotoPage> createState() => _ZoomablePhotoPageState();
 }
+
 class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
     with SingleTickerProviderStateMixin {
   final TransformationController _tc = TransformationController();
@@ -24,11 +25,13 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
   Offset _doubleTapPos = Offset.zero;
   bool _zoomed = false;
   File? _file;
+  bool _failed = false;
 
   @override
   void initState() {
     super.initState();
-    _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 260))
+    _anim = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 260))
       ..addListener(() {
         if (_tween != null) _tc.value = _tween!.value;
       });
@@ -36,8 +39,18 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
   }
 
   Future<void> _load() async {
-    final f = await widget.asset.originFile;
-    if (mounted) setState(() => _file = f);
+    File? f;
+    try {
+      f = await widget.asset.originFile ?? await widget.asset.file;
+    } catch (e) {
+      debugPrint('viewer photo load: $e');
+    }
+    if (!mounted) return;
+    // ملف غائب حالة فشل مع إعادة محاولة، لا دوّار للأبد.
+    setState(() {
+      _file = f;
+      _failed = f == null;
+    });
   }
 
   @override
@@ -96,6 +109,37 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
 
   @override
   Widget build(BuildContext context) {
+    if (_failed) {
+      final l10n = AppLocalizations.of(context);
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.broken_image_outlined,
+                color: Colors.white38, size: 52),
+            const SizedBox(height: 12),
+            Text(l10n.galleryViewerPdfReadFailed,
+                style: const TextStyle(color: Colors.white70)),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () {
+                setState(() => _failed = false);
+                _load();
+              },
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(l10n.commonRetry),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: GallerySunny.orange,
+                side: BorderSide(
+                    color: GallerySunny.orange.withValues(alpha: 0.6)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     if (_file == null) {
       return Center(
         child: CircularProgressIndicator(color: GallerySunny.orange),
@@ -130,10 +174,28 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
               fit: BoxFit.contain,
               filterQuality: FilterQuality.high,
               gaplessPlayback: true,
-              errorBuilder: (_, __, ___) => const Icon(
-                Icons.broken_image_outlined,
-                color: Colors.white38,
-                size: 64,
+              errorBuilder: (_, __, ___) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.broken_image_outlined,
+                      color: Colors.white38, size: 64),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      setState(() => _file = null);
+                      _load();
+                    },
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: Text(AppLocalizations.of(context).commonRetry),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: GallerySunny.orange,
+                      side: BorderSide(
+                          color: GallerySunny.orange.withValues(alpha: 0.6)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

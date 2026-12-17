@@ -175,16 +175,26 @@ void main() {
   });
 
   group('تقدير ما يتحرر', () {
-    test('يجمع أحجام الزائد المعروفة فقط، وnull بلا أي حجم معروف', () {
-      final plans = [
-        const GalleryDupKeepPlan('k1', false, ['x', 'y']),
-        const GalleryDupKeepPlan('k2', false, ['z']),
+    test('المتحقق منها فقط: المثبت اختلافها وغير المتحقق لا تدخل', () {
+      final groups = [
+        (
+          plan: const GalleryDupKeepPlan('k1', false, ['x', 'y']),
+          verdict: GalleryDupVerdict.sameSizeAndSample,
+        ),
+        (
+          plan: const GalleryDupKeepPlan('k2', false, ['z']),
+          verdict: GalleryDupVerdict.differentSample,
+        ),
+        (
+          plan: const GalleryDupKeepPlan('k3', false, ['w']),
+          verdict: GalleryDupVerdict.unverified,
+        ),
       ];
       expect(
           galleryDupReclaimableBytes(
-              plans, {'x': ev(100, 'a'), 'z': ev(50, 'b')}),
-          150);
-      expect(galleryDupReclaimableBytes(plans, {}), isNull);
+              groups, {'x': ev(100, 'a'), 'z': ev(50, 'b'), 'w': ev(70, 'c')}),
+          100);
+      expect(galleryDupReclaimableBytes(groups, {}), isNull);
       expect(galleryDupReclaimableBytes(const [], {'x': ev(1, 'a')}), isNull);
     });
   });

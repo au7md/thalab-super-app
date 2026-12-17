@@ -109,12 +109,10 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
               if (start == null) return;
               _refresh(
                 () => _draft = PhotoAnnotation.blur(
-                  rect: Rect.fromLTRB(
-                    math.min(start.dx, p.dx),
-                    math.min(start.dy, p.dy),
-                    math.max(start.dx, p.dx),
-                    math.max(start.dy, p.dy),
-                  ),
+                  // أصغر من قصدٍ بعد: يُعرض كما هو ويُرمى عند النهاية
+                  // بفحص isValid، فلا يختفي المستطيل أثناء السحب.
+                  rect:
+                      normalizedBlurRect(start, p) ?? Rect.fromPoints(start, p),
                 ),
               );
             case _DrawTool.text:

@@ -28,45 +28,81 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
     );
   }
 
-  PopupMenuItem<String> _menuItem(String value, IconData icon, String text, {Color? color}) {
+  PopupMenuItem<String> _menuItem(String value, IconData icon, String text,
+      {Color? color, bool enabled = true, String? reason}) {
+    final fg = enabled ? (color ?? Colors.white) : Colors.white38;
     return PopupMenuItem<String>(
       value: value,
+      enabled: enabled,
+      // height حد أدنى في PopupMenuItem: النص الطويل أو سطر السبب
+      // يمدّ العنصر بدل أن يُقصّ.
       height: 50,
       child: Row(
         children: [
-          Icon(icon, color: color ?? Colors.white70, size: 21),
+          Icon(icon,
+              color: enabled ? (color ?? Colors.white70) : Colors.white38,
+              size: 21),
           const SizedBox(width: 14),
-          Text(text, style: TextStyle(color: color ?? Colors.white, fontSize: 14.5, fontWeight: FontWeight.w600)),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(text,
+                    softWrap: true,
+                    style: TextStyle(
+                        color: fg,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600)),
+                if (!enabled && reason != null)
+                  Text(reason,
+                      softWrap: true,
+                      style: const TextStyle(
+                          color: Colors.white38, fontSize: 11.5)),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
   void _onMenu(String val, AssetEntity a) {
-    switch (val) {
-      case 'copyAlbum':
-        _transfer(a, move: false);
-        break;
-      case 'moveAlbum':
-        _transfer(a, move: true);
-        break;
-      case 'pdf':
-        _imageToPdf(a);
-        break;
-      case 'useAs':
-        _useAs(a);
-        break;
-      case 'openWith':
-        _openWith(a);
-        break;
-      case 'slideshow':
-        _startSlideshow();
-        break;
-      case 'copyName':
-        Clipboard.setData(ClipboardData(text: a.title ?? ''));
-        _toast(AppLocalizations.of(context).galleryViewerFileNameCopied);
-        break;
-    }
+    // حارس إعادة دخول + مؤشر فوري عبر _runGuarded، وتعليق صوت
+    // الفيديو طوال أي ورقة/حوار/تطبيق خارجي تفتحه القائمة.
+    _runGuarded(() async {
+      switch (val) {
+        case 'copyAlbum':
+          await _withVideoSuspended(() => _transfer(a, move: false));
+          break;
+        case 'moveAlbum':
+          await _withVideoSuspended(() => _transfer(a, move: true));
+          break;
+        case 'pdf':
+          await _withVideoSuspended(() => _imageToPdf(a));
+          break;
+        case 'useAs':
+          await _withVideoSuspended(() => _useAs(a));
+          break;
+        case 'openWith':
+          await _withVideoSuspended(() => _openWith(a));
+          break;
+        case 'slideshow':
+          _startSlideshow();
+          break;
+        case 'copyName':
+          final name = a.title?.trim();
+          if (name == null || name.isEmpty) {
+            _toast(AppLocalizations.of(context).galleryViewerTransferFailed);
+            break;
+          }
+          await Clipboard.setData(ClipboardData(text: name));
+          if (mounted) {
+            _toast(AppLocalizations.of(context).galleryViewerFileNameCopied);
+          }
+          break;
+      }
+    });
   }
 
   Widget _topBar(AssetEntity a) {
@@ -74,7 +110,8 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
     final dt = a.createDateTime;
     final isImage = a.type == AssetType.image;
     return Container(
-      padding: EdgeInsets.fromLTRB(14, MediaQuery.of(context).padding.top + 8, 14, 22),
+      padding: EdgeInsets.fromLTRB(
+          14, MediaQuery.of(context).padding.top + 8, 14, 22),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -84,7 +121,8 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
       ),
       child: Row(
         children: [
-          _circleBtn(Icons.arrow_back_rounded, () => Navigator.maybePop(context),
+          _circleBtn(
+              Icons.arrow_back_rounded, () => Navigator.maybePop(context),
               label: l10n.commonBack, size: 44),
           const SizedBox(width: 12),
           Expanded(
@@ -93,10 +131,17 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(_dateLabel(dt),
-                    style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800)),
                 const SizedBox(height: 2),
-                Text('${_timeLabel(dt)}  •  ${l10n.galleryViewerCounter(_safeIndex(_currentIndex) + 1, _items.length)}',
-                    style: const TextStyle(color: Colors.white60, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                Text(
+                    '${_timeLabel(dt)}  •  ${l10n.galleryViewerCounter(_safeIndex(_currentIndex) + 1, _items.length)}',
+                    style: const TextStyle(
+                        color: Colors.white60,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -104,7 +149,9 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
             tooltip: l10n.galleryViewerMore,
             offset: const Offset(0, 52),
             color: GallerySunny.nightCard,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            enabled: !_busy,
             onSelected: (v) => _onMenu(v, a),
             child: Container(
               width: ThalabTouch.min,
@@ -117,14 +164,26 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
               child: const Icon(Icons.more_vert_rounded, color: Colors.white),
             ),
             itemBuilder: (_) => [
-              _menuItem('copyAlbum', Icons.copy_rounded, l10n.galleryViewerCopyToAlbum),
-              _menuItem('moveAlbum', Icons.drive_file_move_outline, l10n.galleryViewerMoveToAlbum),
+              // مجموعات مفصولة: تنظيم / تحويل وعرض / خارجي ونسخ اسم.
+              _menuItem('copyAlbum', Icons.folder_copy_outlined,
+                  l10n.galleryViewerCopyToAlbum),
+              _menuItem('moveAlbum', Icons.drive_file_move_outline,
+                  l10n.galleryViewerMoveToAlbum),
               const PopupMenuDivider(height: 1),
-              if (isImage) _menuItem('pdf', Icons.picture_as_pdf_outlined, l10n.galleryConvertToPdf),
-              if (isImage) _menuItem('useAs', Icons.wallpaper_rounded, l10n.galleryViewerUseAs),
-              if (isImage) _menuItem('slideshow', Icons.slideshow_rounded, l10n.galleryViewerSlideshow),
-              _menuItem('openWith', Icons.open_in_new_rounded, l10n.galleryViewerOpenWith),
-              _menuItem('copyName', Icons.drive_file_rename_outline_rounded, l10n.galleryViewerCopyFileName),
+              _menuItem('pdf', Icons.picture_as_pdf_outlined,
+                  l10n.galleryConvertToPdf,
+                  enabled: isImage, reason: l10n.galleryViewerInfoTypeImage),
+              _menuItem(
+                  'useAs', Icons.wallpaper_rounded, l10n.galleryViewerUseAs,
+                  enabled: isImage, reason: l10n.galleryViewerInfoTypeImage),
+              // عرض الشرائح يعمل من أي ملف ويتخطى الفيديوهات.
+              _menuItem('slideshow', Icons.slideshow_rounded,
+                  l10n.galleryViewerSlideshow),
+              const PopupMenuDivider(height: 1),
+              _menuItem('openWith', Icons.open_in_new_rounded,
+                  l10n.galleryViewerOpenWith),
+              _menuItem('copyName', Icons.content_copy_rounded,
+                  l10n.galleryViewerCopyFileName),
             ],
           ),
         ],
@@ -136,19 +195,29 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
     final l10n = AppLocalizations.of(context);
     final isVideo = a.type == AssetType.video;
     return Container(
-      padding: EdgeInsets.fromLTRB(16, 18, 16, 14 + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(
+          16, 18, 16, 14 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Colors.transparent, Colors.black.withValues(alpha: isVideo ? 0.0 : 0.72)],
+          colors: [
+            Colors.transparent,
+            Colors.black.withValues(alpha: isVideo ? 0.0 : 0.72)
+          ],
         ),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _circleBtn(Icons.share_outlined, () => _shareCurrent(a),
-              label: l10n.galleryViewerShare, size: 52),
+          _circleBtn(
+              Icons.share_outlined,
+              _busy
+                  ? null
+                  : () => _runGuarded(
+                      () => _withVideoSuspended(() => _shareCurrent(a))),
+              label: l10n.galleryViewerShare,
+              size: 52),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8),
             decoration: BoxDecoration(
@@ -164,7 +233,10 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
                   tooltip: isFav
                       ? l10n.galleryViewerFavoriteRemove
                       : l10n.galleryViewerFavoriteAdd,
-                  icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  icon: Icon(
+                      isFav
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
                       color: isFav ? GallerySunny.ember : Colors.white),
                   onPressed: () => _toggleFavorite(a),
                 ),
@@ -174,21 +246,36 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
                   tooltip: isVideo
                       ? l10n.galleryViewerEditVideo
                       : l10n.galleryViewerEditPhoto,
-                  icon: Icon(isVideo ? Icons.content_cut_rounded : Icons.edit_outlined, color: Colors.white),
-                  onPressed: () => _openEditor(a),
+                  icon: Icon(
+                      isVideo ? Icons.content_cut_rounded : Icons.edit_outlined,
+                      color: Colors.white),
+                  onPressed: _busy
+                      ? null
+                      : () => _runGuarded(
+                          () => _withVideoSuspended(() => _openEditor(a))),
                 ),
                 const SizedBox(width: 4),
                 IconButton(
                   iconSize: 25,
                   tooltip: l10n.commonDelete,
-                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.white),
-                  onPressed: () => _deleteCurrent(a),
+                  icon: const Icon(Icons.delete_outline_rounded,
+                      color: Colors.white),
+                  onPressed: _busy
+                      ? null
+                      : () => _runGuarded(
+                          () => _withVideoSuspended(() => _deleteCurrent(a))),
                 ),
               ],
             ),
           ),
-          _circleBtn(Icons.info_outline_rounded, () => _showMediaDetails(a),
-              label: l10n.galleryViewerInfoTitle, size: 52),
+          _circleBtn(
+              Icons.info_outline_rounded,
+              _busy
+                  ? null
+                  : () => _runGuarded(
+                      () => _withVideoSuspended(() => _showMediaDetails(a))),
+              label: l10n.galleryViewerInfoTitle,
+              size: 52),
         ],
       ),
     );

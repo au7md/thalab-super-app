@@ -1836,168 +1836,6 @@
   "galleryDupSizeEach": "Size: {size} each",
   "galleryDupReclaimable": "Moving all suggested extras to trash would free about {size} (estimate from sizes read)",
   "galleryDupGroupSemantic": "{title}. {reason}. {keep}",
-  "gallerySmartCategory": "Smart albums",
-  "gallerySmartBadge": "Smart",
-  "gallerySmartCreate": "New smart album",
-  "gallerySmartEditTitle": "Edit smart album",
-  "gallerySmartNameLabel": "Album name",
-  "gallerySmartNameHint": "e.g. Travel videos",
-  "gallerySmartRulesTitle": "Rules — every enabled rule must match",
-  "gallerySmartTypeLabel": "Type",
-  "gallerySmartTagsLabel": "Tags an item must have",
-  "gallerySmartTagsHint": "tag, another tag…",
-  "gallerySmartMatchAllTags": "All tags together",
-  "gallerySmartMatchAnyTag": "Any of the tags",
-  "gallerySmartFolderLabel": "Folder contains",
-  "gallerySmartFolderHint": "e.g. Camera or WhatsApp",
-  "gallerySmartNameContainsLabel": "File name contains",
-  "gallerySmartDateLabel": "Date created",
-  "gallerySmartDateFrom": "From {date}",
-  "@gallerySmartDateFrom": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartDateTo": "Until {date}",
-  "@gallerySmartDateTo": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartDatePickFrom": "Pick start date",
-  "gallerySmartDatePickTo": "Pick end date",
-  "gallerySmartDateClear": "Clear dates",
-  "gallerySmartOrientationLabel": "Orientation",
-  "gallerySmartMinDurationLabel": "Video duration at least",
-  "gallerySmartDurationAny": "Any duration",
-  "gallerySmartDurationSeconds": "{seconds} seconds",
-  "@gallerySmartDurationSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartDurationMinutes": "{minutes} minutes",
-  "@gallerySmartDurationMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartMinSizeLabel": "Image resolution at least",
-  "gallerySmartSizeAny": "Any resolution",
-  "gallerySmartSizeMp": "{mp} megapixels",
-  "@gallerySmartSizeMp": {
-    "placeholders": {
-      "mp": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartLocationLabel": "Location in item metadata",
-  "gallerySmartLocationAny": "Does not matter",
-  "gallerySmartLocationWith": "Has a location",
-  "gallerySmartLocationWithout": "No location",
-  "gallerySmartLocationNote": "Only whether a location exists, as reported by the system — never coordinates. The system may hide it, in which case an item matches neither option.",
-  "gallerySmartSourceLabel": "Source",
-  "gallerySmartSourceAny": "Any source",
-  "gallerySmartSourceScreenshot": "Screenshots",
-  "gallerySmartSourceThalab": "Thalab edits",
-  "gallerySmartPreview": "Matches {count} of {loaded} loaded items",
-  "@gallerySmartPreview": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      },
-      "loaded": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartNameRequired": "Give the album a name",
-  "gallerySmartRuleRequired": "Enable at least one rule, otherwise the album would match everything",
-  "gallerySmartBackupNote": "The rules (including the name and their text) are saved in backups so they return on a new device; media, their IDs, and any coordinates never are.",
-  "gallerySmartSaved": "Smart album saved",
-  "gallerySmartDeleted": "Deleted the smart album “{name}” — the media itself was untouched",
-  "@gallerySmartDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartDeleteTitle": "Delete this smart album?",
-  "gallerySmartDeleteBody": "Only the definition and rules of “{name}” will be deleted. Photos and videos stay as they are.",
-  "@gallerySmartDeleteBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartEmpty": "No smart albums yet.\nCreate one with your own rules — a tag, a type, a period — and it updates itself as matching media arrives.",
-  "gallerySmartAlbumEmpty": "No loaded items match the rules of “{name}” yet. The rules stay, and any new matching item will appear automatically.",
-  "@gallerySmartAlbumEmpty": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartCardSemantic": "Smart album {name}, {count}, {rules}",
-  "@gallerySmartCardSemantic": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      },
-      "rules": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartRulesCount": "{count} rules",
-  "@gallerySmartRulesCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartEditAction": "Edit rules of {name}",
-  "@gallerySmartEditAction": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartDeleteAction": "Delete {name}",
-  "@gallerySmartDeleteAction": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartSectionTitle": "Your smart albums",
-  "gallerySmartCountPartial": "{count}+ in loaded media",
-  "@gallerySmartCountPartial": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartHeaderNote": "An album built from your explicit rules, updated automatically — no automatic content classification.",
   "navRafiq": "Rafiq",
   "navGallery": "Gallery",
   "navMusic": "Music",
@@ -2065,7 +1903,6 @@
   "musicM3uAndMore": "… and {count} more",
   "musicM3uOpenPlaylist": "Open playlist",
   "musicM3uDefaultName": "Imported playlist",
-  "galleryMemoryYearsAgo": "{years} years ago",
   "musicLyrics": "Lyrics",
   "musicLyricsAttach": "Attach lyrics",
   "musicLyricsReplace": "Replace lyrics",
@@ -2282,8 +2119,6 @@
   "moreToolQiblaSubtitle": "A compass for the qibla direction",
   "moreToolQuranTitle": "Quran wird",
   "moreToolQuranSubtitle": "The Mushaf and the khatmah",
-  "moreToolSmartAlbumsTitle": "Smart albums",
-  "moreToolSmartAlbumsSubtitle": "Gallery albums by your rules: tag, type, period, favorites",
   "moreHubSettingsTooltip": "Settings, personalization, and backup",
   "moreHubThemeLightTooltip": "Light mode",
   "moreHubThemeDarkTooltip": "Dark mode",
@@ -4887,113 +4722,8 @@
   "notifMedMissedGenericTitle": "Missed a dose?",
   "notifChannelCareName": "My Medications",
   "notifChannelCareDesc": "Medication and measurement dose reminders and missed-dose alerts",
-  "moreToolPhotoStoriesTitle": "Photo Stories",
-  "moreToolPhotoStoriesSubtitle": "Slideshow of your photos with your music",
   "moreToolRingtoneMakerTitle": "Ringtone Maker",
   "moreToolRingtoneMakerSubtitle": "Trim a clip into a ringtone, alarm or notification sound",
-  "storiesTitle": "Photo Stories",
-  "storiesEntrySub": "Slideshow from an album, tag or memory with music from your library",
-  "storiesIntro": "A story is a saved recipe (photo source + track + pace) played inside the app. No video export yet — you can share any frame as a photo.",
-  "storiesNew": "New story",
-  "storiesEmptyTitle": "No stories yet",
-  "storiesEmptySub": "Make your first story from an album, tag or memory, and pick a track from your library.",
-  "storiesPermissionTitle": "Photo permission needed",
-  "storiesPermissionSub": "Photo Stories only shows photos from your device and uploads nothing.",
-  "storiesGrantPermission": "Grant permission",
-  "storiesSourceAlbum": "Album",
-  "storiesSourceTag": "Tag",
-  "storiesSourceMemory": "On this day",
-  "storiesSourceFavorites": "Favorites",
-  "storiesPickSource": "Choose photo source",
-  "storiesNoAlbums": "No photo albums on this device yet",
-  "storiesNoTags": "No tags yet — tag photos in the gallery first",
-  "storiesPickTrack": "Music track",
-  "storiesNoTrack": "No music",
-  "storiesNoTracks": "No tracks in your music library yet",
-  "storiesFromPlaylist": "From playlist: {name}",
-  "@storiesFromPlaylist": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "storiesInterval": "{seconds} seconds per photo",
-  "@storiesInterval": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "storiesShuffle": "Shuffled order",
-  "storiesNameLabel": "Story name",
-  "storiesSave": "Save story",
-  "storiesSaved": "Story saved",
-  "storiesCapReached": "Saved-story limit reached — delete an old story first",
-  "storiesDeleteTitle": "Delete story?",
-  "storiesDeleteBody": "Only the recipe is deleted; your photos and music are untouched.",
-  "storiesDeleted": "Story deleted",
-  "storiesPlay": "Play story",
-  "storiesSourceMissing": "Photo source “{name}” is not on this device yet",
-  "@storiesSourceMissing": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "storiesTrackMissing": "Track “{name}” is not in this device's library — the story will play without music",
-  "@storiesTrackMissing": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "storiesNoPhotos": "No photos in this source right now",
-  "storiesPhotosCount": "{count} photos",
-  "@storiesPhotosCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "storiesTruncated": "Only the first {count} photos play in one show",
-  "@storiesTruncated": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "storiesPause": "Pause",
-  "storiesResume": "Resume show",
-  "storiesNext": "Next photo",
-  "storiesPrevious": "Previous photo",
-  "storiesShareFrame": "Share this frame as a photo",
-  "storiesShareFailed": "Could not share the frame",
-  "storiesSlideSemantic": "Photo {index} of {count}",
-  "@storiesSlideSemantic": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "storiesNowPlaying": "Now playing: {name}",
-  "@storiesNowPlaying": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "storiesMusicPausedOnExit": "Story music stops when you close the show",
   "ringtoneTitle": "Ringtone Maker",
   "ringtoneEntrySub": "Trim a clip into a ringtone, alarm or notification sound",
   "ringtoneIntro": "Pick a track and select a part (1 to 40 seconds), then set it as a tone. Setting it needs the modify-system-settings permission; without it, the file is saved to the tones folder as an explicit fallback.",
@@ -5204,9 +4934,6 @@
   "dashboardMedicationValue": "{name} • {time}",
   "dashboardMedicationTomorrow": "{name} • tomorrow {time}",
   "dashboardMedicationEmpty": "No scheduled medications",
-  "dashboardSmartAlbumsTitle": "My smart albums",
-  "dashboardSmartAlbumsValue": "{count} albums by your rules",
-  "dashboardSmartAlbumsEmpty": "No smart albums yet",
   "dashboardListeningTitle": "My listening",
   "dashboardListeningValue": "{hours}h {minutes}m in total",
   "dashboardListeningMinutes": "{minutes} minutes in total",

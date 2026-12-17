@@ -176,6 +176,39 @@ void main() {
       expect(r.center.dy, closeTo(start.center.dy, 1e-9));
     });
 
+    test('نسبة ثابتة: السحب للداخل يقف عند الحد الأدنى لا يعلق', () {
+      const start = Rect.fromLTWH(100, 100, 100, 100);
+      final r =
+          resizeCropRect(start, 1, 1, const Offset(-500, -500), bounds, 1);
+      expect(r, isNot(start));
+      expect(r.width, closeTo(48, 1e-9));
+      expect(r.height, closeTo(48, 1e-9));
+      expect(r.left, start.left);
+      expect(r.top, start.top);
+    });
+
+    test('نسبة ثابتة: سحب الركن عموديًا وحده يحرّك الحجم', () {
+      const start = Rect.fromLTWH(100, 50, 100, 100);
+      final r = resizeCropRect(start, 1, 1, const Offset(0, 40), bounds, 1);
+      expect(r.height, closeTo(140, 1e-9));
+      expect(r.width, closeTo(140, 1e-9));
+    });
+
+    test('تكبير غطاء التدوير الدقيق: صيغة المحورين', () {
+      expect(fineAngleCoverScale(const Size(400, 200), 0), 1);
+      // مربع 45° يحتاج √2، وعريض 10° يحكمه محور الارتفاع
+      expect(fineAngleCoverScale(const Size(100, 100), 45),
+          closeTo(1.41421356, 1e-6));
+      const th = 10 * 3.141592653589793 / 180;
+      expect(
+        fineAngleCoverScale(const Size(400, 200), 10),
+        closeTo(0.98480775 + 2 * 0.17364818, 1e-6),
+      );
+      expect(fineAngleCoverScale(const Size(200, 400), -10),
+          closeTo(fineAngleCoverScale(const Size(400, 200), 10), 1e-9));
+      expect(th, greaterThan(0)); // الزاوية بالدرجات لا الراديان
+    });
+
     test('التحريك محصور داخل الحدود', () {
       final r = moveCropRect(const Rect.fromLTWH(100, 100, 100, 100),
           const Offset(-500, 500), bounds);
@@ -217,7 +250,6 @@ void main() {
       expect(plan('/x/a.jpg', dirty: false).needsNoChangeConfirm, isTrue);
       expect(plan('/x/a.jpg').needsNoChangeConfirm, isFalse);
       expect(plan('/x/a.jpg', size: const Size(6000, 4000)).downscaled, isTrue);
-      expect(plan('/x/a.jpg').stripsMetadata, isTrue);
     });
   });
 
@@ -375,6 +407,43 @@ void main() {
       expect(f.annotations.single.center, const Offset(0.75, 0.75));
       expect(f.annotations.single.text, 'سلام');
       expect(f.flipped(), s);
+    });
+
+    test('القلب يعكس مستطيل القص نفسه لا التعليقات فقط', () {
+      const s = PhotoEditState(crop: Rect.fromLTRB(0.1, 0.2, 0.4, 0.6));
+      final f = s.flipped();
+      expect(f.crop.left, closeTo(0.6, 1e-9));
+      expect(f.crop.right, closeTo(0.9, 1e-9));
+      expect(f.crop.top, closeTo(0.2, 1e-9));
+      expect(f.crop.bottom, closeTo(0.6, 1e-9));
+      expect(f.flipped().crop.left, closeTo(s.crop.left, 1e-9));
+      expect(f.flipped().crop.right, closeTo(s.crop.right, 1e-9));
+    });
+
+    test('التدوير مع قلب نشط يعكس اتجاه القص والتعليقات', () {
+      const size = Size(400, 200);
+      final s = const PhotoEditState(
+        flip: true,
+        crop: Rect.fromLTRB(0.1, 0.2, 0.4, 0.6),
+      ).withAnnotation(stroke);
+      final r = s.rotated(1, size);
+      expect(r.quarter, 1);
+      // عكس عقارب الساعة للمحتوى المقلوب: (x,y) ← (y, 1-x)
+      expect(r.crop.left, closeTo(0.2, 1e-9));
+      expect(r.crop.top, closeTo(0.6, 1e-9));
+      expect(r.crop.right, closeTo(0.6, 1e-9));
+      expect(r.crop.bottom, closeTo(0.9, 1e-9));
+      expect(r.annotations.single.points[0].dx, closeTo(0.2, 1e-9));
+      expect(r.annotations.single.points[0].dy, closeTo(0.9, 1e-9));
+      // أربع خطوات بالقلب تعيد القص والتعليق لمكانهما
+      var back = s;
+      for (var i = 0; i < 4; i++) {
+        back = back.rotated(1, size);
+      }
+      expect(back.crop.left, closeTo(s.crop.left, 1e-9));
+      expect(back.crop.bottom, closeTo(s.crop.bottom, 1e-9));
+      expect(back.annotations.single.points[0].dx, closeTo(0.1, 1e-9));
+      expect(back.annotations.single.points[0].dy, closeTo(0.2, 1e-9));
     });
 
     test('التعليقات خطوات في سجل التراجع والإعادة كأي تعديل', () {

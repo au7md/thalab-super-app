@@ -39,11 +39,6 @@ extension _GalleryScreenData on _GalleryScreenState {
     await prefs.setString(galleryTagsPrefsKey, _tags.encode());
   }
 
-  Future<void> _saveSmartAlbums() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(gallerySmartAlbumsPrefsKey, _smartAlbums.encode());
-  }
-
   bool _isHidden(String id) => isPrivateHidden(
         id,
         assetIds: _private.assetIds,
@@ -60,9 +55,7 @@ extension _GalleryScreenData on _GalleryScreenState {
         7 => l10n.galleryTagsCategory,
         8 => l10n.galleryMemoriesCategory,
         9 => l10n.galleryDuplicatesCategory,
-        10 => l10n.gallerySmartCategory,
-        11 => l10n.storiesTitle,
-        12 => l10n.privateAlbumTitle,
+        10 => l10n.privateAlbumTitle,
         _ => l10n.commonAll,
       };
 
@@ -74,29 +67,6 @@ extension _GalleryScreenData on _GalleryScreenState {
         width: a.orientatedWidth,
         height: a.orientatedHeight,
         durationSeconds: a.type == AssetType.video ? a.duration : 0,
-      );
-
-  SmartAlbumAssetMeta _smartMetaOf(AssetEntity a) => SmartAlbumAssetMeta(
-        media: GalleryMediaMeta(
-          title: a.title ?? '',
-          folder: a.relativePath ?? '',
-          isVideo: a.type == AssetType.video,
-          created: a.createDateTime,
-          width: a.orientatedWidth,
-          height: a.orientatedHeight,
-          durationSeconds: a.duration,
-          isFavorite: _favoriteIds.contains(a.id),
-        ),
-        tags: _tags.tagsFor(a.id),
-        hasLocation: a.latLng != null
-            ? true
-            : (Platform.isIOS || Platform.isMacOS ? false : null),
-      );
-
-  List<AssetEntity> _smartMembers(SmartAlbumRule rule) => smartAlbumMembers(
-        rule,
-        _allAssets.where((a) => !_isHidden(a.id)).toList(),
-        _smartMetaOf,
       );
 
   GalleryMediaMeta _metaOf(AssetEntity a) => GalleryMediaMeta(

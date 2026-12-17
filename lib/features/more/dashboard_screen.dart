@@ -12,8 +12,6 @@ import '../../core/medications.dart';
 import '../../core/thalab_hub_service.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
-import '../media/gallery_screen.dart';
-import '../media/gallery_smart_albums.dart';
 import '../music/listening_stats.dart';
 import '../music/music_studio_screen.dart';
 import 'medications_screen.dart';
@@ -77,7 +75,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
         DashboardTileId.medication: _medicationTile(l10n, meds, now),
-        DashboardTileId.smartAlbums: _smartAlbumsTile(l10n, prefs),
         DashboardTileId.listening: _listeningTile(l10n, prefs),
       };
       _loading = false;
@@ -120,16 +117,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return _TileData(l10n.dashboardMedicationEmpty, hasData: false);
   }
 
-  _TileData _smartAlbumsTile(AppLocalizations l10n, SharedPreferences prefs) {
-    final albums = SmartAlbums.decode(
-      prefs.getString(gallerySmartAlbumsPrefsKey),
-    );
-    if (albums.isEmpty) {
-      return _TileData(l10n.dashboardSmartAlbumsEmpty, hasData: false);
-    }
-    return _TileData(l10n.dashboardSmartAlbumsValue(albums.length));
-  }
-
   _TileData _listeningTile(AppLocalizations l10n, SharedPreferences prefs) {
     final stats = decodeListeningStats(prefs.getString(listeningStatsPrefsKey));
     final totalMinutes =
@@ -149,7 +136,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         DashboardTileId.habits => l10n.dashboardHabitsTitle,
         DashboardTileId.focus => l10n.dashboardFocusTitle,
         DashboardTileId.medication => l10n.dashboardMedicationTitle,
-        DashboardTileId.smartAlbums => l10n.dashboardSmartAlbumsTitle,
         DashboardTileId.listening => l10n.dashboardListeningTitle,
       };
 
@@ -157,7 +143,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         DashboardTileId.habits => Icons.checklist_rounded,
         DashboardTileId.focus => Icons.timer_rounded,
         DashboardTileId.medication => Icons.medication_rounded,
-        DashboardTileId.smartAlbums => Icons.auto_awesome_rounded,
         DashboardTileId.listening => Icons.headphones_rounded,
       };
 
@@ -172,13 +157,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
         await Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const MedicationsScreen()),
-        );
-      case DashboardTileId.smartAlbums:
-        await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const GalleryScreen(initialCategoryIndex: 10),
-          ),
         );
       case DashboardTileId.listening:
         await Navigator.push(

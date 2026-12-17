@@ -45,9 +45,8 @@ void _paintEdit(
   final imgSize = Size(img.width.toDouble(), img.height.toDouble());
   final f = s.frameSize(imgSize);
   final th = s.angleDeg * math.pi / 180.0;
-  final ar = math.max(f.width / f.height, f.height / f.width);
   // أصغر تكبير يغطي الإطار بالكامل بعد التدوير الدقيق (بدون زوايا فارغة)
-  final cover = math.cos(th.abs()) + math.sin(th.abs()) * ar;
+  final cover = fineAngleCoverScale(f, s.angleDeg);
 
   final paint = Paint()
     ..filterQuality = quality
@@ -193,7 +192,6 @@ class ProPhotoEditorScreen extends StatefulWidget {
 }
 
 class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
-
   /// غلاف حول setState عشان أجزاء الملف (extension) تقدر تنادي إعادة البناء.
   void _refresh(VoidCallback fn) => setState(fn);
   static const int _maxSide = 4096;
@@ -274,15 +272,20 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
   // ───── حالة وسجل ─────
   /// تعديل حي أثناء السحب: يظهر فورًا ولا يدخل السجل إلا عند النهاية،
   /// حتى يكون التراجع خطوة واحدة لكل سحبة لا لكل بكسل.
-  void _live(PhotoEditState next) => setState(() => _state = next);
+  void _live(PhotoEditState next) {
+    if (_saving) return; // الأدوات مقفلة أثناء الحفظ
+    setState(() => _state = next);
+  }
 
   void _commit([PhotoEditState? next]) {
+    if (_saving) return;
     final target = next ?? _state;
     _history.commit(target);
     setState(() => _state = _history.current);
   }
 
   void _undo() {
+    if (_saving) return;
     final s = _history.undo();
     if (s != null) {
       Haptics.selectionClick();
@@ -295,6 +298,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
   }
 
   void _redo() {
+    if (_saving) return;
     final s = _history.redo();
     if (s != null) {
       Haptics.selectionClick();
@@ -355,10 +359,12 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
+                  if (_saving) return;
                   Haptics.selectionClick();
                   setState(() => _compare = !_compare);
                 },
                 onLongPressStart: (_) {
+                  if (_saving) return;
                   Haptics.selectionClick();
                   setState(() => _compare = true);
                 },
@@ -436,11 +442,16 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                     child:
                         CircularProgressIndicator(color: GallerySunny.orange),
                   )
-                : Column(
-                    children: [
-                      Expanded(child: _buildPreview(_img!)),
-                      _buildPanel(_img!),
-                    ],
+                : IgnorePointer(
+                    // أثناء الحفظ لا لمس للمعاينة ولا للأدوات: الحالة
+                    // التي تُحفظ هي التي يراها المستخدم حتى النهاية.
+                    ignoring: _saving,
+                    child: Column(
+                      children: [
+                        Expanded(child: _buildPreview(_img!)),
+                        _buildPanel(_img!),
+                      ],
+                    ),
                   ),
       ),
     );
@@ -459,9 +470,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
 
   /// نهاية السحبة خطوة سجل واحدة؛ المسودة غير الصالحة (تمويه ضئيل)
   /// تُرمى بصمت لأنها لمسة لا قصد، والتلميح في اللوحة يشرح الأداة.
-
 }
 
 /// حوار نص التعليق؛ يملك متحكم النص ويحرّره مع إغلاق الحوار نفسه،
 /// لا بعد عودة المستقبل مباشرة (حركة الخروج ما تزال تستخدمه).
-

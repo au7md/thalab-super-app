@@ -153,4 +153,51 @@ abstract final class VideoStudioLogic {
     required double bottom,
   }) =>
       left <= 0.001 && top <= 0.001 && right >= 0.999 && bottom >= 0.999;
+
+  /// اسم ملف غير متصادم: عند وجود الاسم يُضاف _2، _3... قبل الامتداد
+  /// بدل الكتابة فوق ملف قائم في ألبوم الوجهة.
+  static String uniqueFileName(String name, Set<String> taken) {
+    if (!taken.contains(name)) return name;
+    final dot = name.lastIndexOf('.');
+    final base = dot > 0 ? name.substring(0, dot) : name;
+    final ext = dot > 0 ? name.substring(dot) : '';
+    var n = 2;
+    var candidate = '${base}_$n$ext';
+    while (taken.contains(candidate)) {
+      n++;
+      candidate = '${base}_$n$ext';
+    }
+    return candidate;
+  }
+
+  /// اسم ألبوم جديد آمن أو null إن كان مرفوضًا: فواصل مسارات أو
+  /// «.»/«..» أو اسم يبدأ بنقطة (مخفي/اجتياز) تُرفض صراحة بدل
+  /// تحويلها صامتًا لمجلد آخر غير ما قصده المستخدم.
+  static String? sanitizeAlbumName(String raw) {
+    final name = raw.trim();
+    if (name.isEmpty) return null;
+    if (name.contains('/') || name.contains('\\')) return null;
+    if (name == '.' || name == '..' || name.startsWith('.')) return null;
+    final safe = name.replaceAll(RegExp(r'[:*?"<>|]'), '_').trim();
+    if (safe.isEmpty || safe == '.' || safe == '..') return null;
+    return safe;
+  }
+
+  /// يطبّع مجلد وجهة نسبيًا: يزيل الشرطات الطرفية ومقاطع «.»/«..»،
+  /// ويبدّل جذر Pictures/Movies بما يناسب نوع الوسائط (فيديو لا
+  /// يذهب لمجلد صور والعكس)، ويبقي جذورًا أخرى (DCIM مثلًا) كما هي
+  /// حتى لا ننشئ ألبومًا مختلفًا عن المقصود.
+  static String normalizeAlbumDir(String dir, {required bool isVideo}) {
+    final parts = dir
+        .split('/')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty && e != '.' && e != '..')
+        .toList();
+    if (parts.isEmpty) return isVideo ? 'Movies' : 'Pictures';
+    final root = parts.first.toLowerCase();
+    if (root == 'pictures' || root == 'movies') {
+      parts[0] = isVideo ? 'Movies' : 'Pictures';
+    }
+    return parts.join('/');
+  }
 }

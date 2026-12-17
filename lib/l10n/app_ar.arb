@@ -2916,168 +2916,6 @@
       }
     }
   },
-  "gallerySmartCategory": "ألبومات ذكية",
-  "gallerySmartBadge": "ذكي",
-  "gallerySmartCreate": "ألبوم ذكي جديد",
-  "gallerySmartEditTitle": "تعديل الألبوم الذكي",
-  "gallerySmartNameLabel": "اسم الألبوم",
-  "gallerySmartNameHint": "مثال: فيديوهات السفر",
-  "gallerySmartRulesTitle": "القواعد — كل قاعدة مفعّلة يجب أن تطابق",
-  "gallerySmartTypeLabel": "النوع",
-  "gallerySmartTagsLabel": "وسوم يجب أن يحملها العنصر",
-  "gallerySmartTagsHint": "وسم، وسم آخر…",
-  "gallerySmartMatchAllTags": "كل الوسوم معًا",
-  "gallerySmartMatchAnyTag": "أي وسم منها",
-  "gallerySmartFolderLabel": "المجلد يحتوي على",
-  "gallerySmartFolderHint": "مثال: Camera أو WhatsApp",
-  "gallerySmartNameContainsLabel": "اسم الملف يحتوي على",
-  "gallerySmartDateLabel": "تاريخ الإنشاء",
-  "gallerySmartDateFrom": "من {date}",
-  "@gallerySmartDateFrom": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartDateTo": "إلى {date}",
-  "@gallerySmartDateTo": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartDatePickFrom": "اختر تاريخ البداية",
-  "gallerySmartDatePickTo": "اختر تاريخ النهاية",
-  "gallerySmartDateClear": "مسح التواريخ",
-  "gallerySmartOrientationLabel": "الاتجاه",
-  "gallerySmartMinDurationLabel": "مدة الفيديو على الأقل",
-  "gallerySmartDurationAny": "أي مدة",
-  "gallerySmartDurationSeconds": "{seconds} ثانية",
-  "@gallerySmartDurationSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartDurationMinutes": "{minutes} دقيقة",
-  "@gallerySmartDurationMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartMinSizeLabel": "دقة الصورة على الأقل",
-  "gallerySmartSizeAny": "أي دقة",
-  "gallerySmartSizeMp": "{mp} ميجابكسل",
-  "@gallerySmartSizeMp": {
-    "placeholders": {
-      "mp": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartLocationLabel": "الموقع في بيانات العنصر",
-  "gallerySmartLocationAny": "لا يهم",
-  "gallerySmartLocationWith": "فيه موقع",
-  "gallerySmartLocationWithout": "بدون موقع",
-  "gallerySmartLocationNote": "وجود الموقع فقط كما يبلّغه النظام، بلا إحداثيات أبدًا؛ وقد يحجب النظام الموقع فلا يطابق العنصر أيًّا من الخيارين.",
-  "gallerySmartSourceLabel": "المصدر",
-  "gallerySmartSourceAny": "أي مصدر",
-  "gallerySmartSourceScreenshot": "لقطات الشاشة",
-  "gallerySmartSourceThalab": "تعديلات الثعلب",
-  "gallerySmartPreview": "يطابق {count} من {loaded} عنصر محمّل",
-  "@gallerySmartPreview": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      },
-      "loaded": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartNameRequired": "اكتب اسمًا للألبوم",
-  "gallerySmartRuleRequired": "فعّل قاعدة واحدة على الأقل، وإلا طابق الألبوم كل شيء",
-  "gallerySmartBackupNote": "تُحفظ القواعد (ومنها الاسم ونصوصها) في النسخة الاحتياطية لتعود على جهاز جديد؛ لا تدخل الوسائط ولا معرّفاتها ولا أي إحداثيات.",
-  "gallerySmartSaved": "حُفظ الألبوم الذكي",
-  "gallerySmartDeleted": "حُذف الألبوم الذكي «{name}» — الوسائط نفسها لم تُمس",
-  "@gallerySmartDeleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartDeleteTitle": "حذف الألبوم الذكي؟",
-  "gallerySmartDeleteBody": "سيُحذف تعريف «{name}» وقواعده فقط. الصور والفيديوهات تبقى كما هي.",
-  "@gallerySmartDeleteBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartEmpty": "لا ألبومات ذكية بعد.\nأنشئ ألبومًا بقواعدك — وسم ونوع وفترة مثلًا — وسيتحدّث وحده كلما أضفت وسائط تطابقه.",
-  "gallerySmartAlbumEmpty": "لا عناصر تطابق قواعد «{name}» ضمن المحمّل بعد. القواعد باقية، وسيظهر أي عنصر جديد يطابقها تلقائيًا.",
-  "@gallerySmartAlbumEmpty": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartCardSemantic": "ألبوم ذكي {name}، {count}، {rules}",
-  "@gallerySmartCardSemantic": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "count": {
-        "type": "String"
-      },
-      "rules": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartRulesCount": "{count} قاعدة",
-  "@gallerySmartRulesCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartEditAction": "تعديل قواعد {name}",
-  "@gallerySmartEditAction": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartDeleteAction": "حذف {name}",
-  "@gallerySmartDeleteAction": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartSectionTitle": "ألبوماتك الذكية",
-  "gallerySmartCountPartial": "{count}+ ضمن المحمّل",
-  "@gallerySmartCountPartial": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "gallerySmartHeaderNote": "ألبوم بقواعد صريحة منك، يتحدّث تلقائيًا — لا تصنيف تلقائي للمحتوى.",
   "navRafiq": "رفيق",
   "navGallery": "المعرض",
   "navMusic": "الموسيقى",
@@ -3224,14 +3062,6 @@
   },
   "musicM3uOpenPlaylist": "فتح القائمة",
   "musicM3uDefaultName": "قائمة مستوردة",
-  "galleryMemoryYearsAgo": "قبل {years} سنة",
-  "@galleryMemoryYearsAgo": {
-    "placeholders": {
-      "years": {
-        "type": "String"
-      }
-    }
-  },
   "musicLyrics": "الكلمات",
   "musicLyricsAttach": "إرفاق كلمات",
   "musicLyricsReplace": "استبدال الكلمات",
@@ -3448,8 +3278,6 @@
   "moreToolQiblaSubtitle": "بوصلة اتجاه القبلة",
   "moreToolQuranTitle": "ورد القرآن",
   "moreToolQuranSubtitle": "المصحف والختمة",
-  "moreToolSmartAlbumsTitle": "ألبومات ذكية",
-  "moreToolSmartAlbumsSubtitle": "ألبومات معرض بقواعدك: وسم ونوع وفترة ومفضلة",
   "moreHubSettingsTooltip": "الإعدادات والتخصيص والنسخ الاحتياطي",
   "moreHubThemeLightTooltip": "الوضع الفاتح",
   "moreHubThemeDarkTooltip": "الوضع الليلي",
@@ -6053,113 +5881,8 @@
   "notifMedMissedGenericTitle": "فات موعد جرعة؟",
   "notifChannelCareName": "أدويتي",
   "notifChannelCareDesc": "تذكيرات جرعات الأدوية والقياسات وتنبيه فواتها",
-  "moreToolPhotoStoriesTitle": "قصصي",
-  "moreToolPhotoStoriesSubtitle": "عرض شرائح من صورك بموسيقى مكتبتك",
   "moreToolRingtoneMakerTitle": "صانع النغمات",
   "moreToolRingtoneMakerSubtitle": "قصّ مقطع واجعله نغمة رنين أو منبّه أو إشعار",
-  "storiesTitle": "قصصي",
-  "storiesEntrySub": "عرض شرائح من ألبوم أو وسم أو ذكرى بموسيقى من مكتبتك",
-  "storiesIntro": "القصة وصفة محفوظة (مصدر صور + مقطع + إيقاع) تُعرض داخل التطبيق. لا تصدير فيديو بعد — يمكنك مشاركة أي إطار كصورة.",
-  "storiesNew": "قصة جديدة",
-  "storiesEmptyTitle": "لا قصص بعد",
-  "storiesEmptySub": "اصنع أول قصة من ألبوم أو وسم أو ذكرى، واختر لها مقطعًا من مكتبتك.",
-  "storiesPermissionTitle": "نحتاج إذن الصور",
-  "storiesPermissionSub": "قصصي يعرض صورك من جهازك فقط، ولا يرفع شيئًا لأي مكان.",
-  "storiesGrantPermission": "منح الإذن",
-  "storiesSourceAlbum": "ألبوم",
-  "storiesSourceTag": "وسم",
-  "storiesSourceMemory": "ذكرى اليوم",
-  "storiesSourceFavorites": "المفضلة",
-  "storiesPickSource": "اختر مصدر الصور",
-  "storiesNoAlbums": "لا ألبومات صور على الجهاز بعد",
-  "storiesNoTags": "لا وسوم بعد — وسّم صورًا من المعرض أولًا",
-  "storiesPickTrack": "مقطع الموسيقى",
-  "storiesNoTrack": "بلا موسيقى",
-  "storiesNoTracks": "لا مقاطع في مكتبة الموسيقى بعد",
-  "storiesFromPlaylist": "من قائمة: {name}",
-  "@storiesFromPlaylist": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "storiesInterval": "كل صورة {seconds} ثوانٍ",
-  "@storiesInterval": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "storiesShuffle": "ترتيب مخلوط",
-  "storiesNameLabel": "اسم القصة",
-  "storiesSave": "حفظ القصة",
-  "storiesSaved": "حُفظت القصة",
-  "storiesCapReached": "وصلت لحد القصص المحفوظة — احذف قصة قديمة أولًا",
-  "storiesDeleteTitle": "حذف القصة؟",
-  "storiesDeleteBody": "تُحذف الوصفة فقط؛ صورك وموسيقاك لا تُمسّ.",
-  "storiesDeleted": "حُذفت القصة",
-  "storiesPlay": "تشغيل القصة",
-  "storiesSourceMissing": "مصدر الصور «{name}» غير موجود على هذا الجهاز بعد",
-  "@storiesSourceMissing": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "storiesTrackMissing": "المقطع «{name}» غير موجود في مكتبة هذا الجهاز — ستُعرض القصة بلا موسيقى",
-  "@storiesTrackMissing": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "storiesNoPhotos": "لا صور في هذا المصدر الآن",
-  "storiesPhotosCount": "{count} صورة",
-  "@storiesPhotosCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "storiesTruncated": "يُعرض أول {count} صورة فقط في العرض الواحد",
-  "@storiesTruncated": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "storiesPause": "إيقاف مؤقت",
-  "storiesResume": "استئناف العرض",
-  "storiesNext": "الصورة التالية",
-  "storiesPrevious": "الصورة السابقة",
-  "storiesShareFrame": "مشاركة هذا الإطار كصورة",
-  "storiesShareFailed": "تعذّرت مشاركة الإطار",
-  "storiesSlideSemantic": "صورة {index} من {count}",
-  "@storiesSlideSemantic": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "storiesNowPlaying": "يُعزف الآن: {name}",
-  "@storiesNowPlaying": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "storiesMusicPausedOnExit": "تتوقف موسيقى القصة عند إغلاق العرض",
   "ringtoneTitle": "صانع النغمات",
   "ringtoneEntrySub": "قصّ مقطع واجعله نغمة رنين أو منبّه أو إشعار",
   "ringtoneIntro": "اختر مقطعًا وحدّد الجزء (من ثانية إلى 40 ثانية)، ثم عيّنه نغمة. التعيين يحتاج إذن تعديل إعدادات النظام؛ إن لم تمنحه يُحفظ الملف في مجلد النغمات كبديل صريح.",
@@ -6400,16 +6123,6 @@
     }
   },
   "dashboardMedicationEmpty": "لا أدوية مجدولة",
-  "dashboardSmartAlbumsTitle": "ألبوماتي الذكية",
-  "dashboardSmartAlbumsValue": "{count} ألبوم بقواعدك",
-  "@dashboardSmartAlbumsValue": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "dashboardSmartAlbumsEmpty": "لا ألبومات ذكية بعد",
   "dashboardListeningTitle": "استماعي",
   "dashboardListeningValue": "{hours} ساعة و{minutes} دقيقة إجمالًا",
   "@dashboardListeningValue": {
