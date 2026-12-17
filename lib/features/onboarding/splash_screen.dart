@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/thalab_design.dart';
+import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
@@ -68,7 +69,7 @@ class _SplashScreenState extends State<SplashScreen>
     if (!_precached) {
       _precached = true;
       precacheImage(
-        const AssetImage('assets/images/fox_icon.png'),
+        const AssetImage(foxTransparentAsset),
         context,
       ).catchError((_) {});
     }
@@ -192,7 +193,7 @@ class _SplashScreenState extends State<SplashScreen>
                               ),
                             ),
                             child: Image.asset(
-                              'assets/images/fox_icon.png',
+                              foxTransparentAsset,
                               width: 150,
                               height: 150,
                               excludeFromSemantics: true,

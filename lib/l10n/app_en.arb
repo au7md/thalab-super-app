@@ -5603,6 +5603,47 @@
   "prayerManualAdjust": "Manual minute adjustment — if your mosque differs",
   "prayerLocationPrivacy": "If you deny location permission, pick your city manually and everything still works. Your location never leaves your device.",
   "prayerSaveApply": "Save & apply",
+  "prayerSettingsLocation": "Location",
+  "prayerSettingsMethod": "Calculation method",
+  "prayerSettingsMadhab": "Madhab — Asr calculation",
+  "prayerSettingsCrescent": "Crescent sighting — Hijri date",
+  "prayerMadhabMajorityShort": "Shafi'i, Maliki & Hanbali",
+  "prayerMadhabHanafiShort": "Hanafi",
+  "prayerMadhabEffect": "Affects Asr only: shadow ×1 for the majority, shadow ×2 for Hanafis.",
+  "prayerManualAdjustHint": "Fine-tune to match your mosque or city calendar — from −30 to +30 minutes per prayer.",
+  "prayerCrescentHint": "If crescent sighting in your country differs from the calculation, shift the Hijri date forward or back.",
+  "prayerQuickCities": "Quick cities",
+  "prayerChangeCity": "Change city manually",
+  "prayerMethodAutoCurrent": "Current: {method}",
+  "@prayerMethodAutoCurrent": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerSettingsSummary": "{location} • {method} • {madhab}",
+  "@prayerSettingsSummary": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      },
+      "madhab": {
+        "type": "String"
+      }
+    }
+  },
+  "prayerOffsetMinutes": "{minutes} min",
+  "@prayerOffsetMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "prayerRestOfDay": "The rest of your day after {name}",
   "@prayerRestOfDay": {
     "placeholders": {
@@ -6076,6 +6117,69 @@
   },
   "adhkarRestartWird": "Restart the wird",
   "adhkarBackToHub": "Back to adhkar",
+  "adhkarPositionPill": "{index} of {total}",
+  "@adhkarPositionPill": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarStatusDone": "Completed {done} of {total} adhkar",
+  "@adhkarStatusDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarRepeatLine": "{count, plural, =1{Said once} other{Said {count} times}}",
+  "@adhkarRepeatLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarCounterOfLine": "of {count} • tap to count",
+  "@adhkarCounterOfLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarCounterDoneLine": "Done, praise be to Allah • tap to recount",
+  "adhkarReturnToCurrentAt": "Back to current dhikr ({index} of {total})",
+  "@adhkarReturnToCurrentAt": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "adhkarRestartAll": "Restart adhkar from the beginning",
+  "adhkarFinish": "Finish adhkar",
+  "adhkarCompletedAll": "May Allah accept it — you completed {title}",
+  "@adhkarCompletedAll": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "adhkarStillIncomplete": "One dhikr is still incomplete — back to it",
+  "adhkarRecountStarted": "Counting restarted",
+  "adhkarCopyFailed": "Copy isn't available here — try again",
   "rafiqHomeScrollDown": "Scroll down ↓",
   "rafiqHomeAfter": "in",
   "rafiqHomeContinueReading": "Continue reading",
@@ -6108,7 +6212,6 @@
   "rafiqHomeTodayWirdSub": "A calm summary of your day",
   "rafiqHomeTasbihCountLabel": "Tasbih count",
   "rafiqHomeEndTitle": "May Allah accept it from you, Ahmed",
-  "rafiqHomeEndSub": "That's the end — scroll back up whenever you like ↑",
   "calendarGregorianMonthYear": "{month} {year}",
   "@calendarGregorianMonthYear": {
     "placeholders": {
@@ -6198,8 +6301,8 @@
   "mushafBookmarksTab": "Bookmarks",
   "mushafBookmarksFavoritesTitle": "My bookmarks & favorites",
   "mushafSearchTitle": "Search the Mushaf",
-  "mushafSearchScannedNote": "Search by surah and page number only — reading is from the scanned Mushaf, and a verse's text appears in its card when you tap its number.",
-  "mushafSearchFieldScanned": "Search by surah name or page number...",
+  "mushafSearchScannedNote": "Search by surah, page, or a word from a verse — reading is from the scanned Mushaf, and tapping a result opens its scanned page with the verse card.",
+  "mushafSearchFieldScanned": "Search by surah, page, or a word from a verse...",
   "mushafSearchPageResult": "Page {page}",
   "@mushafSearchPageResult": {
     "placeholders": {
@@ -6209,10 +6312,18 @@
     }
   },
   "mushafSearchNoResultsScannedHint": "Try a surah name or a page number from 1 to 604.",
+  "mushafSearchTabPage": "Page",
+  "mushafSearchTabWord": "Word or verse",
+  "mushafSearchWordEmpty": "Type a word from the verse and matches appear instantly — offline",
+  "mushafSearchExamplesLabel": "Try:",
+  "mushafSearchExamples": "الصبر|نور|الرحمن|تطمئن القلوب",
+  "mushafSearchWordNoResultsHint": "Try one word from the verse text without diacritics, or a short phrase from it.",
+  "mushafSearchOfflineNote": "Search works offline from the verse text already kept for the verse card and sharing; highlighting is on the result snippet only, and tapping a result opens its scanned page with the verse card.",
+  "mushafSearchQuickPages": "Quick pages",
   "mushafSettingsTitle": "Mushaf settings",
   "mushafApprovedTitle": "The Mushaf used",
   "mushafScannedOnlyTitle": "Scanned Mushaf only",
-  "mushafScannedOnlyBody": "Reading is from the scanned Mushaf pages only — there is no text Mushaf for reading and no searching inside verses. A verse's text appears in its card for copying and sharing when you tap its number in the verse strip.",
+  "mushafScannedOnlyBody": "Reading is from the scanned Mushaf pages only — there is no text Mushaf for reading. Word search takes you to the verse's scanned page with its card for copying and sharing.",
   "mushafKeepAwake": "Keep the screen on while reading",
   "mushafShowPageNumber": "Show the page number",
   "mushafPageVersesStrip": "Verses on this page",
@@ -6267,10 +6378,11 @@
   "mushafAlignStart": "Right",
   "mushafAlignJustify": "Justified",
   "mushafCardGoldFrame": "Gold frame around the card",
-  "mushafCardOrnament": "Ornament at the top of the card",
   "mushafCardMedallion": "Verse number medallion",
   "mushafCardShowRef": "Show verse reference",
   "mushafCardShowApp": "Show the app name “Thalab”",
+  "mushafCardTextGroup": "Text",
+  "mushafCardElementsGroup": "Elements",
   "mushafCardShare": "Share card",
   "mushafCardSaveImage": "Save as image",
   "mushafCardReset": "Reset edits",

@@ -10742,6 +10742,57 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerSaveApply => 'حفظ وتطبيق';
 
   @override
+  String get prayerSettingsLocation => 'الموقع';
+
+  @override
+  String get prayerSettingsMethod => 'طريقة الحساب';
+
+  @override
+  String get prayerSettingsMadhab => 'المذهب — حساب العصر';
+
+  @override
+  String get prayerSettingsCrescent => 'رؤية الهلال — التاريخ الهجري';
+
+  @override
+  String get prayerMadhabMajorityShort => 'شافعي ومالكي وحنبلي';
+
+  @override
+  String get prayerMadhabHanafiShort => 'حنفي';
+
+  @override
+  String get prayerMadhabEffect =>
+      'يؤثر في وقت العصر فقط: ظل المثل عند الجمهور، وظل المثلين عند الحنفية.';
+
+  @override
+  String get prayerManualAdjustHint =>
+      'لضبط دقيق يطابق مسجدك أو تقويم مدينتك — من −٣٠ إلى +٣٠ دقيقة لكل صلاة.';
+
+  @override
+  String get prayerCrescentHint =>
+      'لو اختلفت رؤية الهلال في بلدك عن الحساب، قدّم التاريخ الهجري أو أخّره.';
+
+  @override
+  String get prayerQuickCities => 'مدن سريعة';
+
+  @override
+  String get prayerChangeCity => 'تغيير المدينة يدويًّا';
+
+  @override
+  String prayerMethodAutoCurrent(String method) {
+    return 'الحالية: $method';
+  }
+
+  @override
+  String prayerSettingsSummary(String location, String method, String madhab) {
+    return '$location • $method • $madhab';
+  }
+
+  @override
+  String prayerOffsetMinutes(String minutes) {
+    return '$minutes د';
+  }
+
+  @override
   String prayerRestOfDay(String name) {
     return 'باقي يومك بعد $name';
   }
@@ -11512,6 +11563,63 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarBackToHub => 'رجوع لواجهة الأذكار';
 
   @override
+  String adhkarPositionPill(int index, int total) {
+    return '$index من $total';
+  }
+
+  @override
+  String adhkarStatusDone(int done, int total) {
+    return 'أتممت $done من $total أذكار';
+  }
+
+  @override
+  String adhkarRepeatLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يُقال $count مرة',
+      many: 'يُقال $count مرة',
+      few: 'يُقال $count مرات',
+      two: 'يُقال مرتين',
+      one: 'يُقال مرة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adhkarCounterOfLine(int count) {
+    return 'من $count • اضغط للعدّ';
+  }
+
+  @override
+  String get adhkarCounterDoneLine => 'تم بحمد الله • اضغط للإعادة';
+
+  @override
+  String adhkarReturnToCurrentAt(int index, int total) {
+    return 'عودة للذكر الحالي ($index من $total)';
+  }
+
+  @override
+  String get adhkarRestartAll => 'إعادة الأذكار من البداية';
+
+  @override
+  String get adhkarFinish => 'إنهاء الأذكار';
+
+  @override
+  String adhkarCompletedAll(String title) {
+    return 'تقبل الله — أتممت $title';
+  }
+
+  @override
+  String get adhkarStillIncomplete => 'بقي ذكر لم يكتمل — عدنا بك إليه';
+
+  @override
+  String get adhkarRecountStarted => 'بدأت العدّ من جديد';
+
+  @override
+  String get adhkarCopyFailed => 'النسخ غير متاح هنا — جرّب مرة أخرى';
+
+  @override
   String get rafiqHomeScrollDown => 'مرّر لتحت ↓';
 
   @override
@@ -11549,9 +11657,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rafiqHomeEndTitle => 'تقبل الله منك يا أحمد';
-
-  @override
-  String get rafiqHomeEndSub => 'ده آخر الصفحة — ارجع لفوق وقت ما تحب ↑';
 
   @override
   String calendarGregorianMonthYear(String month, int year) {
@@ -11654,10 +11759,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafSearchScannedNote =>
-      'البحث بالسورة ورقم الصفحة فقط — القراءة من المصحف المصوّر، ونص الآية يظهر في كارتها عند الضغط على رقمها.';
+      'ابحث بالسورة أو الصفحة أو كلمة من الآية — القراءة من المصحف المصوّر، والضغط على نتيجة يفتح صفحتها المصوّرة مع بطاقة الآية.';
 
   @override
-  String get mushafSearchFieldScanned => 'ابحث باسم سورة أو رقم صفحة...';
+  String get mushafSearchFieldScanned => 'ابحث بسورة أو صفحة أو كلمة من آية...';
 
   @override
   String mushafSearchPageResult(int page) {
@@ -11667,6 +11772,33 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get mushafSearchNoResultsScannedHint =>
       'جرّب اسم سورة أو رقم صفحة من ١ إلى ٦٠٤.';
+
+  @override
+  String get mushafSearchTabPage => 'صفحة';
+
+  @override
+  String get mushafSearchTabWord => 'كلمة أو آية';
+
+  @override
+  String get mushafSearchWordEmpty =>
+      'اكتب كلمة من الآية وستظهر الآيات فورًا — دون إنترنت';
+
+  @override
+  String get mushafSearchExamplesLabel => 'جرّب:';
+
+  @override
+  String get mushafSearchExamples => 'الصبر|نور|الرحمن|تطمئن القلوب';
+
+  @override
+  String get mushafSearchWordNoResultsHint =>
+      'جرّب كلمة واحدة من نص الآية بلا تشكيل، أو عبارة قصيرة منها.';
+
+  @override
+  String get mushafSearchOfflineNote =>
+      'البحث دون إنترنت من نص الآيات المحفوظ لبطاقة الآية والمشاركة، والتظليل على مقتطف النتيجة فقط؛ والضغط عليها يفتح صفحتها المصوّرة مع بطاقة الآية.';
+
+  @override
+  String get mushafSearchQuickPages => 'صفحات سريعة';
 
   @override
   String get mushafSettingsTitle => 'إعدادات المصحف';
@@ -11679,7 +11811,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafScannedOnlyBody =>
-      'القراءة من صفحات المصحف المصوّرة فقط — لا يوجد مصحف نصي للقراءة ولا بحث داخل الآيات. نص الآية يظهر في كارتها للنسخ والمشاركة عند الضغط على رقمها في شريط الآيات.';
+      'القراءة من صفحات المصحف المصوّرة فقط — لا يوجد مصحف نصي للقراءة. البحث بالكلمة يوصلك لصفحة الآية المصوّرة مع بطاقتها للنسخ والمشاركة.';
 
   @override
   String get mushafKeepAwake => 'إبقاء الشاشة مضيئة أثناء القراءة';
@@ -11769,9 +11901,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafCardGoldFrame => 'إطار ذهبي حول الكارت';
 
   @override
-  String get mushafCardOrnament => 'زخرفة أعلى الكارت';
-
-  @override
   String get mushafCardMedallion => 'ميدالية رقم الآية';
 
   @override
@@ -11779,6 +11908,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafCardShowApp => 'إظهار اسم التطبيق «الثعلب»';
+
+  @override
+  String get mushafCardTextGroup => 'النص';
+
+  @override
+  String get mushafCardElementsGroup => 'العناصر';
 
   @override
   String get mushafCardShare => 'مشاركة الكارت';

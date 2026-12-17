@@ -6,6 +6,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'theme.dart';
 
+/// أصل الثعلب الشفاف داخل التطبيق: قصّة شفافة تمامًا بلا قرص أو
+/// مربع أسود/أبيض خلفها، تندمج مع أي خلفية شاشة. الخلفية السوداء
+/// لأيقونة التطبيق الخارجية (اللانشر) فقط، ولا تُستخدم هنا أبدًا.
+const String foxTransparentAsset = 'assets/images/fox_icon.png';
+
 /// حالات الثعلب: كل حالة لها حركة وشارة تعبيرية مختلفة.
 enum FoxMood { idle, happy, sleepy, praying, listening, studying, camera }
 
@@ -135,7 +140,7 @@ class _FoxMascotState extends State<FoxMascot>
                       Opacity(
                         opacity: sleepy ? 0.86 : 1.0,
                         child: Image.asset(
-                          'assets/images/fox_icon.png',
+                          foxTransparentAsset,
                           width: s,
                           height: s,
                           fit: BoxFit.contain,

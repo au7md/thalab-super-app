@@ -264,8 +264,8 @@ void main() {
         await t.pump(const Duration(milliseconds: 200));
       }
       expect(find.byTooltip('Decrease font size'), findsOneWidget);
-      expect(find.textContaining('Dhikr 1 of'), findsWidgets);
-      expect(find.text('Tap to count'), findsOneWidget);
+      expect(find.textContaining('1 of'), findsWidgets);
+      expect(find.textContaining('tap to count'), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });

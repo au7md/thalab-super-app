@@ -158,14 +158,14 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('البحث بالسورة ورقم الصفحة فقط، لا داخل الآيات', (tester) async {
+  testWidgets('البحث بالسورة والصفحة وكلمة من الآية', (tester) async {
     _seed({'quran_last_page': 1});
 
     await renderScreen(tester, const QuranScreen());
     await tester.tap(find.byTooltip('بحث في المصحف'));
     await _pump(tester);
-    expect(
-        find.textContaining('البحث بالسورة ورقم الصفحة فقط'), findsOneWidget);
+    expect(find.textContaining('ابحث بالسورة أو الصفحة أو كلمة من الآية'),
+        findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'الكهف');
     await _pump(tester);
@@ -219,9 +219,27 @@ void main() {
     final ref = tester.getCenter(find.textContaining('• آية ٥'));
     expect(brand.dx, lessThan(ref.dx));
     expect((brand.dy - ref.dy).abs(), lessThan(4));
+    // لا نجوم/معيّنات فوق رقم الآية، والآية فوق ميداليتها.
+    expect(find.text('✦ ✦ ✦'), findsNothing);
+    // نص الآية هو النص الوحيد بحجم خط البطاقة الافتراضي ٢٥.
+    final verseDy = tester
+        .getCenter(
+            find.byWidgetPredicate((w) => w is Text && w.style?.fontSize == 25))
+        .dy;
+    final medallionDy = tester.getCenter(find.text('٥').last).dy;
+    expect(verseDy, lessThan(medallionDy));
     expect(find.text('قالب الكارت'), findsOneWidget);
     expect(find.text('ذهبي'), findsOneWidget);
     expect(find.text('نعناعي'), findsOneWidget);
+    // التخصيص ٤ مجموعات قابلة للطي: المقاس/النص/العناصر مطوية.
+    expect(find.text('مقاس الكارت'), findsOneWidget);
+    expect(find.text('النص'), findsOneWidget);
+    expect(find.text('العناصر'), findsOneWidget);
+    expect(find.text('إظهار اسم التطبيق «الثعلب»'), findsNothing);
+    await tester.ensureVisible(find.text('العناصر'));
+    await _pump(tester, 2);
+    await tester.tap(find.text('العناصر'));
+    await _pump(tester, 3);
     for (var i = 0;
         i < 8 && find.text('إظهار اسم التطبيق «الثعلب»').evaluate().isEmpty;
         i++) {
@@ -230,6 +248,10 @@ void main() {
     }
     await _pump(tester);
     expect(find.text('إظهار اسم التطبيق «الثعلب»'), findsOneWidget);
+    for (var i = 0; i < 8 && find.text('حفظ كصورة').evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+      await _pump(tester, 2);
+    }
     expect(find.text('حفظ كصورة'), findsOneWidget);
     expect(find.text('إعادة ضبط التحرير'), findsOneWidget);
     expect(tester.takeException(), isNull);
