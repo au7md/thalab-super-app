@@ -121,6 +121,10 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    // scrollUntilVisible يقف عند بناء العنصر في ذاكرة القائمة قبل
+    // ظهوره فعليًا؛ ensureVisible يجلبه داخل الشاشة قبل النقر.
+    await t.ensureVisible(find.text('English'));
+    await t.pumpAndSettle();
     await t.tap(find.text('English'));
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
@@ -132,6 +136,8 @@ void main() {
       -300,
       scrollable: find.byType(Scrollable).first,
     );
+    await t.ensureVisible(find.text('Settings & customization'));
+    await t.pumpAndSettle();
     expect(find.text('Settings & customization'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('app_locale'), 'en');
