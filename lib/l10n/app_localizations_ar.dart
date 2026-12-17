@@ -5637,7 +5637,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get verseToolbarCopy => 'نسخ';
 
   @override
-  String get verseToolbarShare => 'مشاركة';
+  String get verseToolbarShare => 'تحرير للمشاركة';
 
   @override
   String get verseCopiedToast => 'نُسخت الآية';
@@ -6840,6 +6840,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhkarCatFavoritesSubtitle => 'أذكارك المحفوظة';
+
+  @override
+  String get adhkarCatSafarTitle => 'أذكار السفر';
+
+  @override
+  String get adhkarCatSafarSubtitle => 'عند الركوب والانطلاق والوصول';
+
+  @override
+  String get adhkarCatManzilTitle => 'أذكار المنزل';
+
+  @override
+  String get adhkarCatManzilSubtitle => 'عند الدخول والخروج والنزول';
+
+  @override
+  String get adhkarCatTaamTitle => 'أذكار الطعام';
+
+  @override
+  String get adhkarCatTaamSubtitle => 'قبل الأكل وبعده وعند الشرب';
+
+  @override
+  String get adhkarCatHammTitle => 'أذكار الهم والحزن';
+
+  @override
+  String get adhkarCatHammSubtitle => 'للكرب والضيق وثقل القلب';
+
+  @override
+  String get adhkarCatIstighfarTitle => 'الاستغفار والتوبة';
+
+  @override
+  String get adhkarCatIstighfarSubtitle => 'سيد الاستغفار وأدعية التوبة';
+
+  @override
+  String get adhkarCatQuraniTitle => 'أدعية قرآنية';
+
+  @override
+  String get adhkarCatQuraniSubtitle => 'من دعاء الأنبياء في القرآن';
+
+  @override
+  String get adhkarDiverseTitle => 'أذكار متنوعة';
+
+  @override
+  String get adhkarDiverseNewBadge => 'جديد';
+
+  @override
+  String get adhkarDiverseSubtitle =>
+      'أبواب من روح «حصن المسلم» بأسلوب التطبيق، وكل ذكر موثّق بمصدره';
+
+  @override
+  String adhkarDiverseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count أذكار',
+      one: '$count ذكر',
+    );
+    return '$_temp0';
+  }
 
   @override
   String adhkarOpenSemantic(String title, int done, int total) {
@@ -10577,6 +10634,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rafiqHomeGreetingSub => 'صباحك عطر بذكر الله 🌿';
 
   @override
+  String get rafiqHomeGreetingFajr => 'فجرك نور وبركة 🌅';
+
+  @override
+  String get rafiqHomeGreetingNoon => 'ظهرك طمأنينة ورضا ☀️';
+
+  @override
+  String get rafiqHomeGreetingAsr => 'عصرك سكينة وقبول 🌤️';
+
+  @override
+  String get rafiqHomeGreetingEvening => 'مساؤك سكينة وطمأنينة 🌆';
+
+  @override
+  String get rafiqHomeGreetingNight => 'ليلك هدوء وراحة بال 🌙';
+
+  @override
   String get rafiqHomeArkanak => 'أركانك';
 
   @override
@@ -11393,6 +11465,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarSceneFavorites => 'أذكارك المحفوظة قريبة من قلبك';
 
   @override
+  String get adhkarSceneSafar => 'في حفظ الله في حلك وترحالك';
+
+  @override
+  String get adhkarSceneManzil => 'بيتك عامر بذكر الله';
+
+  @override
+  String get adhkarSceneTaam => 'بارك الله لك فيما رزقك';
+
+  @override
+  String get adhkarSceneHamm => 'فرّج الله همك وشرح صدرك';
+
+  @override
+  String get adhkarSceneIstighfar => 'باب التوبة مفتوح فاستغفر';
+
+  @override
+  String get adhkarSceneQurani => 'ادعُ بكلام الله كما دعا أنبياؤه';
+
+  @override
   String get adhkarReaderSubtitle =>
       'وردك بهدوء • إتمام الذكر ينقلك للتالي على طول';
 
@@ -11617,6 +11707,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafCompletePage => 'إتمام الصفحة ✓';
 
   @override
+  String get mushafCompleteWard => 'إتمام الورد ✓';
+
+  @override
+  String get mushafGoToPageTitle => 'الانتقال لصفحة';
+
+  @override
+  String get mushafGoToPageHint => 'اكتب رقم الصفحة من ١ إلى ٦٠٤';
+
+  @override
+  String get mushafGoToPageLabel => 'رقم الصفحة';
+
+  @override
+  String get mushafGoToPageAction => 'انتقال';
+
+  @override
+  String get mushafGoToPageError => 'اكتب رقمًا من ١ إلى ٦٠٤';
+
+  @override
   String mushafPageCompleted(int page) {
     return 'أتممت الصفحة $page ✓';
   }
@@ -11626,6 +11734,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafShareCardEdit => 'تحرير كارت المشاركة';
+
+  @override
+  String get mushafShareCardBrand => 'الثعلب ـ رفيق';
 
   @override
   String get mushafCardTemplate => 'قالب الكارت';

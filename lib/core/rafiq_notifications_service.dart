@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart' hide Priority;
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -395,8 +398,18 @@ class RafiqNotificationsService {
         _ => 'rafiqi',
       };
 
-  /// طابور لمنع تداخل عمليات المزامنة (cancelAll + schedule) المتزامنة.
-  Future<void> _queue = Future<void>.value();
+  /// حالة تجميع المزامنة: مزامنة واحدة جارية كحد أقصى، وأي طلبات
+  /// أثناءها تتحول لعلم «متّسخ» واحد يعيد التشغيل مرة واحدة
+  /// بأحدث وسائط، بدل طابور مزامنات كاملة متتالية (كل واحدة
+  /// إلغاء + مئات الجدولات) تتنافس مع الواجهة عند كل حفظ/خروج.
+  bool _syncRunning = false;
+  bool _syncDirty = false;
+  ({double lat, double lng, CalculationParameters params})? _pendingSync;
+  Completer<void>? _syncDone;
+  bool _backgroundSyncScheduled = false;
+
+  /// نتيجة فحص المنبّه الدقيق لمزامنة جارية، تُقرأ مرة في أولها.
+  bool? _exactAlarmsThisSync;
 
   /// خيارات صوت الأذان: تنبيه النظام افتراضيًا؛ المؤذنون المدمجون
   /// والمستوردون يُعرضون في منتقي الواجهة بحسب الصلاة (الفجر
@@ -465,7 +478,7 @@ class RafiqNotificationsService {
   Future<bool> requestPermissionsFromUi() async {
     await init();
     final granted = (await _android?.requestNotificationsPermission()) ?? false;
-    if (granted) await resyncFromSavedLocation();
+    if (granted) requestResyncFromSavedLocation();
     return granted;
   }
 
@@ -491,6 +504,30 @@ class RafiqNotificationsService {
         prefs.getDouble('prayer_lng') ??
         31.2357;
     await syncAllScheduledNotifications(
+      lat: lat,
+      lng: lng,
+      params: prayerParamsFor(lat, lng),
+    );
+  }
+
+  /// طلب إعادة جدولة في الخلفية بعد تغيير فعلي من الواجهة: يرجع
+  /// فورًا فلا يعلّق حفظًا ولا إغلاق ورقة ولا تنقّلًا، والمزامنة
+  /// نفسها مجمّعة (طلبات متكررة سريعة = مزامنة واحدة بأحدث
+  /// الإعدادات المحفوظة). النتيجة المجدولة كما هي تمامًا؛ الذي
+  /// تغيّر هو التوقيت فقط، بتأجيل قصير يترك حركة الواجهة تنتهي.
+  void requestResyncFromSavedLocation() {
+    unawaited(_requestResyncFromSavedLocation());
+  }
+
+  Future<void> _requestResyncFromSavedLocation() async {
+    final prefs = await SharedPreferences.getInstance();
+    final lat = prefs.getDouble('saved_lat') ??
+        prefs.getDouble('prayer_lat') ??
+        30.0444;
+    final lng = prefs.getDouble('saved_lng') ??
+        prefs.getDouble('prayer_lng') ??
+        31.2357;
+    requestSyncInBackground(
       lat: lat,
       lng: lng,
       params: prayerParamsFor(lat, lng),
@@ -610,7 +647,11 @@ class RafiqNotificationsService {
             presentAlert: true, presentSound: true),
       );
 
-      final mode = (await canScheduleExactAlarms())
+      // داخل مزامنة كاملة تُقرأ الصلاحية مرة واحدة في أولها
+      // (_exactAlarmsThisSync) بدل رحلة قناة منصّة لكل إشعار من
+      // مئات الإشعارات؛ خارجها تُقرأ مباشرة كما كانت.
+      final exact = _exactAlarmsThisSync ?? await canScheduleExactAlarms();
+      final mode = exact
           ? AndroidScheduleMode.exactAllowWhileIdle
           : AndroidScheduleMode.inexactAllowWhileIdle;
 
@@ -726,24 +767,84 @@ class RafiqNotificationsService {
   }
 
   // ---------------------------------------------------------------------------
-  // المزامنة الكاملة — تُستدعى من الواجهة، وتُنفَّذ بالتسلسل عبر الطابور
+  // المزامنة الكاملة — مجمّعة: جارية واحدة + إعادة تشغيل واحدة كحد أقصى
   // ---------------------------------------------------------------------------
 
+  /// مزامنة فورية قابلة للانتظار (زر إعادة الجدولة اليدوي، منح
+  /// إذن، استعادة نسخة): تلغي أي طلب خلفي مؤجل وتشغّل الآن،
+  /// وإن كانت مزامنة جارية تنتظر إعادة التشغيل التي تغطي هذا
+  /// الطلب. الطلبات المتكررة لا تتراكم: أحدث وسائط تفوز.
   Future<void> syncAllScheduledNotifications({
     required double lat,
     required double lng,
     required CalculationParameters params,
   }) {
-    _queue = _queue
-        .then((_) => _doSync(lat, lng, params))
-        .catchError((Object e) => debugPrint('Sync error: $e'));
-    return _queue;
+    _pendingSync = (lat: lat, lng: lng, params: params);
+    _syncDirty = true;
+    return _startSyncDrain();
+  }
+
+  /// طلب مزامنة خلفية بعد تغيير فعلي: يرجع فورًا، ويبدأ بعد
+  /// إطار الواجهة الحالي حتى يظهر الحفظ/الإغلاق/التنقل أولًا،
+  /// وتندمج الطلبات المتقاربة في مزامنة واحدة (وأثناء جارية،
+  /// في إعادة تشغيل واحدة بأحدث الإعدادات).
+  void requestSyncInBackground({
+    required double lat,
+    required double lng,
+    required CalculationParameters params,
+  }) {
+    _pendingSync = (lat: lat, lng: lng, params: params);
+    _syncDirty = true;
+    if (_syncRunning) return; // إعادة تشغيل واحدة بعد الجارية تكفي
+    if (_backgroundSyncScheduled) return;
+    _backgroundSyncScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _backgroundSyncScheduled = false;
+      unawaited(_startSyncDrain());
+    });
+    SchedulerBinding.instance.scheduleFrame();
+  }
+
+  Future<void> _startSyncDrain() {
+    if (_syncRunning) return _syncDone!.future;
+    _syncRunning = true;
+    final done = Completer<void>();
+    _syncDone = done;
+    unawaited(_drainSync(done));
+    return done.future;
+  }
+
+  Future<void> _drainSync(Completer<void> done) async {
+    try {
+      while (_syncDirty) {
+        _syncDirty = false;
+        final args = _pendingSync!;
+        try {
+          await _doSync(args.lat, args.lng, args.params);
+        } catch (e) {
+          debugPrint('Sync error: $e');
+        }
+      }
+    } finally {
+      _syncRunning = false;
+      if (!done.isCompleted) done.complete();
+    }
   }
 
   Future<void> _doSync(
       double lat, double lng, CalculationParameters params) async {
     _syncHadError = false;
     await init();
+    _exactAlarmsThisSync = await canScheduleExactAlarms();
+    try {
+      await _doSyncBody(lat, lng, params);
+    } finally {
+      _exactAlarmsThisSync = null;
+    }
+  }
+
+  Future<void> _doSyncBody(
+      double lat, double lng, CalculationParameters params) async {
     if (!_initialized) return;
     // المنطقة الزمنية تُقرأ من جديد عند كل مزامنة: init() يضبطها مرة
     // واحدة، فالسفر أو تغيير توقيت الجهاز والتطبيق حيّ كان يترك

@@ -14,7 +14,7 @@ void main() {
 
   test('كل ذكر في المستودع له حالة مصدر صريحة ومتسقة', () {
     final all = AdhkarRepository.allAdhkar;
-    expect(all.length, 72); // بعد حذف مختارات الحصن
+    expect(all.length, 118); // 72 أصلية + 46 أذكار متنوعة موثقة
     for (final d in all) {
       expect(d.sourceStatus, isNot(DhikrSourceStatus.notApplicable),
           reason: d.text);
@@ -27,7 +27,7 @@ void main() {
             reason: 'غير الموثّق لا يحمل عزوًا: ${d.text}');
       }
     }
-    expect(AdhkarRepository.verifiedSourceCount, 43);
+    expect(AdhkarRepository.verifiedSourceCount, 89);
     expect(AdhkarRepository.unverifiedSourceCount, 29);
     expect(
       AdhkarRepository.verifiedSourceCount +
@@ -63,7 +63,8 @@ void main() {
         accent: const Color(0xFFD97706),
       ),
     );
-    expect(find.text('المصدر: صحيح مسلم 2723'), findsOneWidget);
+    expect(find.text('المصدر:'), findsOneWidget);
+    expect(find.text('صحيح مسلم 2723'), findsOneWidget);
     expect(find.bySemanticsLabel('المصدر: صحيح مسلم 2723'), findsOneWidget);
     await unmountScreen(t);
   });
@@ -81,7 +82,8 @@ void main() {
         accent: const Color(0xFFD97706),
       ),
     );
-    expect(find.text('المصدر: لم يُوثق مصدره بعد'), findsOneWidget);
+    expect(find.text('المصدر:'), findsOneWidget);
+    expect(find.text('لم يُوثق مصدره بعد'), findsOneWidget);
     expect(find.bySemanticsLabel('المصدر: لم يُوثق مصدره بعد'), findsOneWidget);
     await unmountScreen(t);
   });

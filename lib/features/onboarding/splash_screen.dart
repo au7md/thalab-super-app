@@ -105,7 +105,8 @@ class _SplashScreenState extends State<SplashScreen>
     if (!bootFinished) {
       boot
           .then(
-            (_) => RafiqNotificationsService.instance.resyncFromSavedLocation(),
+            (_) => RafiqNotificationsService.instance
+                .requestResyncFromSavedLocation(),
           )
           .catchError((_) {});
     }

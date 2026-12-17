@@ -2,15 +2,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/adhkar_data.dart';
 import 'package:thalab_app/core/adhkar_progress.dart';
-import 'package:flutter/widgets.dart';
 import 'package:thalab_app/features/rafiq/adhkar_hub_screen.dart';
-import 'package:thalab_app/l10n/app_localizations.dart';
 
 void main() {
   test('مركز الأذكار بأقسامه فقط بلا مختارات حصن', () {
     final cats = adhkarCategories();
-    expect(cats.map((c) => c.key),
-        ['sabah', 'masaa', 'istiqaz', 'nawm', 'salah', 'asma', 'ruqyah']);
+    expect(cats.map((c) => c.key), [
+      'sabah',
+      'masaa',
+      'istiqaz',
+      'nawm',
+      'salah',
+      'asma',
+      'ruqyah',
+      'safar',
+      'manzil',
+      'taam',
+      'hamm',
+      'istighfar',
+      'qurani'
+    ]);
     expect(AdhkarProgress.categoryKeys, isNot(contains('hisn')));
   });
 

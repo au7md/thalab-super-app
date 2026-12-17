@@ -3553,7 +3553,7 @@
   "vaultOrphanDeleteBody": "سيُحذف فهرس المحتوى المشفّر الذي لا مفتاح له، ولا يمكن التراجع. لن يمس هذا الخزنة القديمة. بعد الحذف يمكنك إنشاء خزنة جديدة.",
   "vaultOrphanDeleted": "حُذف الفهرس اليتيم. يمكنك الآن إنشاء خزنة جديدة.",
   "verseToolbarCopy": "نسخ",
-  "verseToolbarShare": "مشاركة",
+  "verseToolbarShare": "تحرير للمشاركة",
   "verseCopiedToast": "نُسخت الآية",
   "vaultSetupFailed": "تعذّر تجهيز الخزنة، حاول مرة أخرى",
   "vaultCreated": "تم إنشاء الخزنة ✓",
@@ -4391,6 +4391,29 @@
   "adhkarCatRuqyahSubtitle": "استشفِ بكتابه",
   "adhkarCatFavoritesTitle": "المفضلة",
   "adhkarCatFavoritesSubtitle": "أذكارك المحفوظة",
+  "adhkarCatSafarTitle": "أذكار السفر",
+  "adhkarCatSafarSubtitle": "عند الركوب والانطلاق والوصول",
+  "adhkarCatManzilTitle": "أذكار المنزل",
+  "adhkarCatManzilSubtitle": "عند الدخول والخروج والنزول",
+  "adhkarCatTaamTitle": "أذكار الطعام",
+  "adhkarCatTaamSubtitle": "قبل الأكل وبعده وعند الشرب",
+  "adhkarCatHammTitle": "أذكار الهم والحزن",
+  "adhkarCatHammSubtitle": "للكرب والضيق وثقل القلب",
+  "adhkarCatIstighfarTitle": "الاستغفار والتوبة",
+  "adhkarCatIstighfarSubtitle": "سيد الاستغفار وأدعية التوبة",
+  "adhkarCatQuraniTitle": "أدعية قرآنية",
+  "adhkarCatQuraniSubtitle": "من دعاء الأنبياء في القرآن",
+  "adhkarDiverseTitle": "أذكار متنوعة",
+  "adhkarDiverseNewBadge": "جديد",
+  "adhkarDiverseSubtitle": "أبواب من روح «حصن المسلم» بأسلوب التطبيق، وكل ذكر موثّق بمصدره",
+  "adhkarDiverseCount": "{count, plural, =1{{count} ذكر} other{{count} أذكار}}",
+  "@adhkarDiverseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adhkarOpenSemantic": "فتح {title}، أُنجز {done} من {total}",
   "@adhkarOpenSemantic": {
     "placeholders": {
@@ -6813,6 +6836,11 @@
   "moreToolRamadanSubtitle": "الإفطار والسحور والعدّاد",
   "profileGoalTitle": "هدفك اليومي",
   "rafiqHomeGreetingSub": "صباحك عطر بذكر الله 🌿",
+  "rafiqHomeGreetingFajr": "فجرك نور وبركة 🌅",
+  "rafiqHomeGreetingNoon": "ظهرك طمأنينة ورضا ☀️",
+  "rafiqHomeGreetingAsr": "عصرك سكينة وقبول 🌤️",
+  "rafiqHomeGreetingEvening": "مساؤك سكينة وطمأنينة 🌆",
+  "rafiqHomeGreetingNight": "ليلك هدوء وراحة بال 🌙",
   "rafiqHomeArkanak": "أركانك",
   "rafiqHomePageLabel": "صفحة {page}",
   "@rafiqHomePageLabel": {
@@ -7316,6 +7344,12 @@
   "adhkarSceneRuqyah": "حصّن نفسك بكلام الله",
   "adhkarSceneAsma": "تعرّف على أسمائه الحسنى",
   "adhkarSceneFavorites": "أذكارك المحفوظة قريبة من قلبك",
+  "adhkarSceneSafar": "في حفظ الله في حلك وترحالك",
+  "adhkarSceneManzil": "بيتك عامر بذكر الله",
+  "adhkarSceneTaam": "بارك الله لك فيما رزقك",
+  "adhkarSceneHamm": "فرّج الله همك وشرح صدرك",
+  "adhkarSceneIstighfar": "باب التوبة مفتوح فاستغفر",
+  "adhkarSceneQurani": "ادعُ بكلام الله كما دعا أنبياؤه",
   "adhkarReaderSubtitle": "وردك بهدوء • إتمام الذكر ينقلك للتالي على طول",
   "adhkarCountOnce": "مرة واحدة ويكتمل الذكر",
   "adhkarNextPeek": "التالي: {text}",
@@ -7502,6 +7536,12 @@
     }
   },
   "mushafCompletePage": "إتمام الصفحة ✓",
+  "mushafCompleteWard": "إتمام الورد ✓",
+  "mushafGoToPageTitle": "الانتقال لصفحة",
+  "mushafGoToPageHint": "اكتب رقم الصفحة من ١ إلى ٦٠٤",
+  "mushafGoToPageLabel": "رقم الصفحة",
+  "mushafGoToPageAction": "انتقال",
+  "mushafGoToPageError": "اكتب رقمًا من ١ إلى ٦٠٤",
   "mushafPageCompleted": "أتممت الصفحة {page} ✓",
   "@mushafPageCompleted": {
     "placeholders": {
@@ -7512,6 +7552,7 @@
   },
   "mushafWardCompletedToast": "اكتمل ورد اليوم، بارك الله فيك ✓",
   "mushafShareCardEdit": "تحرير كارت المشاركة",
+  "mushafShareCardBrand": "الثعلب ـ رفيق",
   "mushafCardTemplate": "قالب الكارت",
   "mushafCardSize": "مقاس الكارت",
   "mushafCardFontSize": "حجم خط الآية",

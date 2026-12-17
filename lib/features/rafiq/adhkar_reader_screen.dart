@@ -105,7 +105,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
       _doneCount = v.clamp(0, widget.items.length);
       _viewIndex = _doneCount.clamp(0, widget.items.length - 1);
       _favoriteKeys = favs;
-      _font = (p.getDouble(_fontPrefsKey) ?? 20).clamp(16, 36);
+      _font = (p.getDouble(_fontPrefsKey) ?? 20).clamp(17, 30);
       _loaded = true;
     });
   }
@@ -135,7 +135,7 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
   }
 
   Future<void> _setFont(double v) async {
-    setState(() => _font = v.clamp(16, 36));
+    setState(() => _font = v.clamp(17, 30));
     final p = await SharedPreferences.getInstance();
     await p.setDouble(_fontPrefsKey, _font);
   }
@@ -220,6 +220,12 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
         'ruqyah' => l10n.adhkarSceneRuqyah,
         'asma' => l10n.adhkarSceneAsma,
         'favorites' => l10n.adhkarSceneFavorites,
+        'safar' => l10n.adhkarSceneSafar,
+        'manzil' => l10n.adhkarSceneManzil,
+        'taam' => l10n.adhkarSceneTaam,
+        'hamm' => l10n.adhkarSceneHamm,
+        'istighfar' => l10n.adhkarSceneIstighfar,
+        'qurani' => l10n.adhkarSceneQurani,
         _ => l10n.adhkarSceneSabah,
       };
 
@@ -284,12 +290,14 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
                                   color: _isDark ? _peach : _ember,
                                 ),
                               ),
+                              // العنوان الفرعي يلتفّ كاملًا بلا قصّ.
                               Text(
                                 l10n.adhkarReaderSubtitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
+                                softWrap: true,
                                 style: TextStyle(
                                   fontSize: 11.5,
+                                  height: 1.4,
                                   color: _ink.withValues(alpha: 0.62),
                                 ),
                               ),
@@ -367,6 +375,27 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
                     ),
                     const SizedBox(height: 14),
                     _actionRow(total),
+                    // زر العودة يظهر فقط عند التنقّل بعيدًا عن
+                    // الذكر الحالي غير المكتمل.
+                    if (!_finished && !_viewingCurrent) ...[
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            setState(() => _viewIndex = _doneCount),
+                        icon: const Icon(Icons.my_location_rounded, size: 17),
+                        label: Text(l10n.adhkarBackToCurrent,
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w900)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFB84A12),
+                          side: const BorderSide(color: Color(0xFFF2CF9F)),
+                          backgroundColor: _isDark ? null : Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(999)),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -584,35 +613,43 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
                             .withValues(alpha: _isDark ? 0.3 : 1)),
                   ),
                 ),
-                child: Row(
+                // سطر للمصدر بعرض البطاقة حتى لا تنكسر كلمته ولا
+                // يفيض، وسطر تحته للاختصارات الثلاثة فقط.
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Flexible(child: _sourceBadge(item)),
-                    const SizedBox(width: 8),
-                    // الاختصارات ثلاثة فقط: تصغير، تكبير، نسخ.
-                    _shortcutCircle(
-                      tooltip: l10n.adhkarFontDecrease,
-                      onTap: () => _setFont(_font - 2),
-                      child: const Text('A−',
-                          style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF8A5A34))),
-                    ),
-                    _shortcutCircle(
-                      tooltip: l10n.adhkarFontIncrease,
-                      onTap: () => _setFont(_font + 2),
-                      child: const Text('A+',
-                          style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF8A5A34))),
-                    ),
-                    _shortcutCircle(
-                      tooltip: l10n.adhkarCopyTooltip,
-                      onTap: () => _copyItem(item),
-                      copy: true,
-                      child: const Icon(Icons.copy_rounded,
-                          size: 16, color: Color(0xFFB84A12)),
+                    _sourceBadge(item),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Spacer(),
+                        // الاختصارات ثلاثة فقط: تصغير، تكبير، نسخ.
+                        _shortcutCircle(
+                          tooltip: l10n.adhkarFontDecrease,
+                          onTap: () => _setFont(_font - 2),
+                          child: const Text('A−',
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFF8A5A34))),
+                        ),
+                        _shortcutCircle(
+                          tooltip: l10n.adhkarFontIncrease,
+                          onTap: () => _setFont(_font + 2),
+                          child: const Text('A+',
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFF8A5A34))),
+                        ),
+                        _shortcutCircle(
+                          tooltip: l10n.adhkarCopyTooltip,
+                          onTap: () => _copyItem(item),
+                          copy: true,
+                          child: const Icon(Icons.copy_rounded,
+                              size: 16, color: Color(0xFFB84A12)),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -685,47 +722,93 @@ class _AdhkarReaderScreenState extends State<AdhkarReaderScreen>
     final verified = item.hasVerifiedSource;
     final value = verified ? item.source : l10n.adhkarSourceUnverified;
     final label = '${l10n.adhkarSourceLabel}: $value';
+    final ink = _isDark
+        ? _peach
+        : (verified ? const Color(0xFF5F7A45) : const Color(0xFFB84A12));
     return Semantics(
       container: true,
       label: label,
       child: ExcludeSemantics(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-          decoration: BoxDecoration(
-            color: verified
-                ? const Color(0xFFEEF4E2).withValues(alpha: _isDark ? 0.25 : 1)
-                : _peach.withValues(alpha: _isDark ? 0.20 : 0.65),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                  verified
-                      ? Icons.verified_rounded
-                      : Icons.help_outline_rounded,
-                  size: 15,
-                  color: verified
-                      ? const Color(0xFF5F7A45)
-                      : const Color(0xFFB84A12)),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 2,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w900,
-                    color: _isDark
-                        ? _peach
-                        : (verified
-                            ? const Color(0xFF5F7A45)
-                            : const Color(0xFFB84A12)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+              decoration: BoxDecoration(
+                color: verified
+                    ? const Color(0xFFEEF4E2)
+                        .withValues(alpha: _isDark ? 0.25 : 1)
+                    : _peach.withValues(alpha: _isDark ? 0.20 : 0.65),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                // يملأ المساحة المتاحة فيلتفّ نص المصدر بدل الفيض،
+                // وتبقى كلمة «المصدر» وحدها بلا انكسار.
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  Icon(
+                      verified
+                          ? Icons.verified_rounded
+                          : Icons.help_outline_rounded,
+                      size: 15,
+                      color: verified
+                          ? const Color(0xFF5F7A45)
+                          : const Color(0xFFB84A12)),
+                  const SizedBox(width: 6),
+                  // «المصدر» كلمة واحدة على سطر واحد دائمًا،
+                  // لا تنكسر أبدًا (إصلاح عيب الم/صد).
+                  Text(
+                    '${l10n.adhkarSourceLabel}:',
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w900,
+                      color: ink,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      value,
+                      maxLines: 2,
+                      softWrap: true,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w900,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (item.count > 1) ...[
+              const SizedBox(height: 5),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: _peach.withValues(alpha: _isDark ? 0.20 : 0.65),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    l10n.adhkarRepeatCount(item.count),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFFB84A12),
+                    ),
                   ),
                 ),
               ),
             ],
-          ),
+          ],
         ),
       ),
     );

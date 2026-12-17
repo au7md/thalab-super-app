@@ -90,14 +90,14 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('notif_master_enabled', v);
     setState(() => _notifMaster = v);
-    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
   }
 
   Future<void> _setFollowRinger(bool v) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('adhan_follow_ringer', v);
     setState(() => _followRinger = v);
-    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
   }
 
   Future<void> _setVaultSecure(bool v) async {
@@ -193,8 +193,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                         .setLocale(LocaleController.arabic);
                     // نصوص الإشعارات تُخبز وقت الجدولة: إعادة جدولة
                     // حتى تصل باللغة الجديدة لا القديمة.
-                    await RafiqNotificationsService.instance
-                        .resyncFromSavedLocation();
+                    RafiqNotificationsService.instance
+                        .requestResyncFromSavedLocation();
                   },
                 ),
               ),
@@ -208,8 +208,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                         .setLocale(LocaleController.english);
                     // نصوص الإشعارات تُخبز وقت الجدولة: إعادة جدولة
                     // حتى تصل باللغة الجديدة لا القديمة.
-                    await RafiqNotificationsService.instance
-                        .resyncFromSavedLocation();
+                    RafiqNotificationsService.instance
+                        .requestResyncFromSavedLocation();
                   },
                 ),
               ),
@@ -311,14 +311,14 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     if (!mounted) return;
     setState(() {});
     // المواقيت المجدولة لازم تتحدّث فورًا بعد أي تعديل.
-    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
   }
 
   Future<void> _changeMethod(String method) async {
     await PrayerSettings.setMethod(method);
     if (!mounted) return;
     setState(() {});
-    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
   }
 
   Future<void> _changeAsrMadhab(String value) async {
@@ -326,7 +326,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     if (!mounted) return;
     setState(() {});
     // وقت العصر المجدول (أذان/ويدجت) لازم يتحدّث فورًا.
-    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
   }
 
   String _asrMadhabLabel(AppLocalizations l10n, String value) =>
@@ -408,8 +408,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                   await PrayerSettings.resetAll();
                   if (!mounted) return;
                   setState(() {});
-                  await RafiqNotificationsService.instance
-                      .resyncFromSavedLocation();
+                  RafiqNotificationsService.instance
+                      .requestResyncFromSavedLocation();
                 }
               : null,
           icon: const Icon(Icons.restart_alt_rounded, size: 18),

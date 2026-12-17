@@ -35,6 +35,12 @@ class AdhkarCategory {
         'salah' => l10n.adhkarCatSalahTitle,
         'asma' => l10n.adhkarCatAsmaTitle,
         'ruqyah' => l10n.adhkarCatRuqyahTitle,
+        'safar' => l10n.adhkarCatSafarTitle,
+        'manzil' => l10n.adhkarCatManzilTitle,
+        'taam' => l10n.adhkarCatTaamTitle,
+        'hamm' => l10n.adhkarCatHammTitle,
+        'istighfar' => l10n.adhkarCatIstighfarTitle,
+        'qurani' => l10n.adhkarCatQuraniTitle,
         _ => l10n.adhkarCatFavoritesTitle,
       };
 
@@ -46,6 +52,12 @@ class AdhkarCategory {
         'salah' => l10n.adhkarCatSalahSubtitle,
         'asma' => l10n.adhkarCatAsmaSubtitle,
         'ruqyah' => l10n.adhkarCatRuqyahSubtitle,
+        'safar' => l10n.adhkarCatSafarSubtitle,
+        'manzil' => l10n.adhkarCatManzilSubtitle,
+        'taam' => l10n.adhkarCatTaamSubtitle,
+        'hamm' => l10n.adhkarCatHammSubtitle,
+        'istighfar' => l10n.adhkarCatIstighfarSubtitle,
+        'qurani' => l10n.adhkarCatQuraniSubtitle,
         _ => l10n.adhkarCatFavoritesSubtitle,
       };
 }
@@ -66,6 +78,7 @@ List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
     ...AdhkarRepository.sleepAdhkar,
     ...AdhkarRepository.wakingUpAdhkar,
     ...AdhkarRepository.ruqyahAdhkar,
+    ...AdhkarRepository.diverseAdhkar,
     for (final a in AdhkarRepository.namesOfAllah)
       DhikrItem(
         text: '${a.name}\n${a.meaning}',
@@ -86,12 +99,31 @@ List<DhikrItem> favoriteAdhkarItems(Set<String> favoriteKeys) {
 /// كل الأقسام. الأسماء الحسنى بتتحوّل لنفس شكل الذكر عشان تتقري بنفس الشاشة.
 /// قسم المفضلة يُضاف فقط عند تمرير [favoriteItems] (مركز الأذكار) حتى لا
 /// يظهر بجانب أقسامه الأصلية داخل مركز الأذكار.
+/// ذاكرة الأقسام الأساسية بحسب اللغة: بناؤها يحوّل ٩٩ اسمًا
+/// ويركّب ١٣ قسمًا، وكان يتكرر في كل build للبانر والشبكة
+/// وكل فتح للمركز. المفضلة وحدها تُركَّب طازجة كل مرة.
+String? _adhkarCategoriesLocale;
+List<AdhkarCategory>? _adhkarCategoriesCache;
+
 List<AdhkarCategory> adhkarCategories(
     {List<DhikrItem>? favoriteItems, AppLocalizations? l10n}) {
   // مرجع «الاسم N» وتصنيف الأسماء الحسنى إطار واجهة حول محتوى
   // ديني يبقى عربيًا؛ بلا l10n صريح نأخذ لغة الواجهة الحالية.
   final strings =
       l10n ?? lookupAppLocalizations(LocaleController.instance.locale.value);
+  final cached = _adhkarCategoriesCache;
+  if (cached != null && _adhkarCategoriesLocale == strings.localeName) {
+    return [
+      ...cached,
+      if (favoriteItems != null)
+        AdhkarCategory(
+          key: 'favorites',
+          icon: Icons.favorite_rounded,
+          color: const Color(0xFFB83A18),
+          items: favoriteItems,
+        ),
+    ];
+  }
   final names = AdhkarRepository.namesOfAllah
       .map((a) => DhikrItem(
             text: '${a.name}\n${a.meaning}',
@@ -101,7 +133,7 @@ List<AdhkarCategory> adhkarCategories(
             sourceStatus: DhikrSourceStatus.notApplicable,
           ))
       .toList();
-  return [
+  final base = <AdhkarCategory>[
     AdhkarCategory(
       key: 'sabah',
       icon: Icons.wb_sunny_rounded,
@@ -144,6 +176,48 @@ List<AdhkarCategory> adhkarCategories(
       color: const Color(0xFF5F6B52),
       items: AdhkarRepository.ruqyahAdhkar,
     ),
+    // أبواب «أذكار متنوعة» بعد الأسماء الحسنى في الواجهة.
+    AdhkarCategory(
+      key: 'safar',
+      icon: Icons.flight_takeoff_rounded,
+      color: const Color(0xFF2E7D8C),
+      items: AdhkarRepository.travelAdhkar,
+    ),
+    AdhkarCategory(
+      key: 'manzil',
+      icon: Icons.home_rounded,
+      color: const Color(0xFFB07A2A),
+      items: AdhkarRepository.homeAdhkar,
+    ),
+    AdhkarCategory(
+      key: 'taam',
+      icon: Icons.restaurant_rounded,
+      color: const Color(0xFFC65B3C),
+      items: AdhkarRepository.foodAdhkar,
+    ),
+    AdhkarCategory(
+      key: 'hamm',
+      icon: Icons.cloud_rounded,
+      color: const Color(0xFF5D5A8E),
+      items: AdhkarRepository.distressAdhkar,
+    ),
+    AdhkarCategory(
+      key: 'istighfar',
+      icon: Icons.water_drop_rounded,
+      color: const Color(0xFF3F7A5C),
+      items: AdhkarRepository.istighfarAdhkar,
+    ),
+    AdhkarCategory(
+      key: 'qurani',
+      icon: Icons.menu_book_rounded,
+      color: const Color(0xFF7A4410),
+      items: AdhkarRepository.quranicDuas,
+    ),
+  ];
+  _adhkarCategoriesLocale = strings.localeName;
+  _adhkarCategoriesCache = base;
+  return [
+    ...base,
     if (favoriteItems != null)
       AdhkarCategory(
         key: 'favorites',
@@ -268,6 +342,16 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     'ruqyah'
   ];
 
+  /// أبواب «أذكار متنوعة» الستة بعد الأسماء الحسنى.
+  static const _diverseKeys = [
+    'safar',
+    'manzil',
+    'taam',
+    'hamm',
+    'istighfar',
+    'qurani'
+  ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -283,9 +367,11 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
       items: _favoriteItems,
     );
     final banner = _bannerCategory(l10n);
-    final total = grid.fold<int>(0, (s, c) => s + c.items.length);
+    final diverse = [for (final k in _diverseKeys) byKey[k]!];
+    final counted = [...grid, ...diverse];
+    final total = counted.fold<int>(0, (s, c) => s + c.items.length);
     final verified =
-        grid.expand((c) => c.items).where((d) => d.hasVerifiedSource).length;
+        counted.expand((c) => c.items).where((d) => d.hasVerifiedSource).length;
     final q = _query.trim();
     final isDark = theme.brightness == Brightness.dark;
 
@@ -517,6 +603,8 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                         _grid(grid),
                         const SizedBox(height: 11),
                         _asmaStrip(asma),
+                        const SizedBox(height: 18),
+                        _diverseSection(diverse),
                         const SizedBox(height: 13),
                         Text(
                           l10n.adhkarHubFooter(verified, total),
@@ -788,6 +876,171 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 size: 20,
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// قسم «أذكار متنوعة» بعد الأسماء الحسنى: ستة أبواب بأسلوب
+  /// التطبيق، وعدد كل باب هو عدد أذكاره الفعلي.
+  Widget _diverseSection(List<AdhkarCategory> diverse) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(l10n.adhkarDiverseTitle,
+                  maxLines: 1,
+                  style: const TextStyle(
+                      fontSize: 16.5, fontWeight: FontWeight.w900)),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF36B21),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(l10n.adhkarDiverseNewBadge,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: const TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          l10n.adhkarDiverseSubtitle,
+          maxLines: 2,
+          style: TextStyle(
+            fontSize: 11.5,
+            height: 1.6,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.58),
+          ),
+        ),
+        const SizedBox(height: 10),
+        for (var r = 0; r < 3; r++) ...[
+          if (r > 0) const SizedBox(height: 10),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _doorCard(diverse[r * 2], r * 2)),
+                const SizedBox(width: 10),
+                Expanded(child: _doorCard(diverse[r * 2 + 1], r * 2 + 1)),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// بطاقة باب من أبواب «أذكار متنوعة»: أيقونة ووصف وعدد فعلي
+  /// وشريط تقدم، وتفتح قارئ الذكر نفسه.
+  Widget _doorCard(AdhkarCategory c, int index) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final done = _done[c.key] ?? 0;
+    final ratio =
+        c.items.isEmpty ? 0.0 : (done / c.items.length).clamp(0.0, 1.0);
+    return FadeSlideIn(
+      delay: Duration(milliseconds: 55 * index),
+      child: PressableScale(
+        onTap: () => _open(c),
+        semanticLabel:
+            l10n.adhkarOpenSemantic(c.titleFor(l10n), done, c.items.length),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: BorderRadius.circular(19),
+            border: Border.all(
+                color: const Color(0xFFF0E2CD)
+                    .withValues(alpha: isDark ? 0.22 : 1)),
+            boxShadow: [
+              BoxShadow(
+                  color: const Color(0xFF784614).withValues(alpha: 0.06),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6)),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: c.color.withValues(alpha: isDark ? 0.28 : 0.14),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(c.icon, size: 20, color: c.color),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF3E2)
+                          .withValues(alpha: isDark ? 0.25 : 1),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      l10n.adhkarDiverseCount(c.items.length),
+                      maxLines: 1,
+                      softWrap: false,
+                      style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFFA34D16)),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 9),
+              Text(
+                c.titleFor(l10n),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 14.5, fontWeight: FontWeight.w900),
+              ),
+              Text(
+                c.subtitleFor(l10n),
+                maxLines: 2,
+                style: TextStyle(
+                    fontSize: 10.8,
+                    height: 1.5,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.58)),
+              ),
+              const SizedBox(height: 7),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(5),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: ratio),
+                  duration: ThalabMotion.effective(
+                      context, const Duration(milliseconds: 650)),
+                  curve: Curves.easeOutCubic,
+                  builder: (_, v, __) => LinearProgressIndicator(
+                    value: v,
+                    minHeight: 5,
+                    backgroundColor: const Color(0xFFF1E4CF),
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(Color(0xFFD96A16)),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

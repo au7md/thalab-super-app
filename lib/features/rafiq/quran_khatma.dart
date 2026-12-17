@@ -499,7 +499,9 @@ class _KhatmaSetupScreenState extends State<_KhatmaSetupScreen> {
     await prefs.setBool('notif_quran_wird', _reminder);
     await prefs.setInt('notif_wird_hour', _reminderTime.hour);
     await prefs.setInt('notif_wird_min', _reminderTime.minute);
-    unawaited(RafiqNotificationsService.instance.resyncFromSavedLocation());
+    // إنشاء الختمة يرجع فورًا للتنقّل؛ الجدولة مؤجلة مجمّعة
+    // في الخلفية فلا تنافس حركة فتح تفاصيل الختمة.
+    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
   }
 
   Future<void> _create() async {

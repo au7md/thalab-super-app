@@ -265,6 +265,85 @@ class _AdhkarScenePainter extends CustomPainter {
         crescent(
             0.5, 0.42, 0.2, const Color(0xFFE8C98A), const Color(0xFF2E4A4A));
         hills(const Color(0xFF24403E), const Color(0xFF1B3230));
+      case 'safar':
+        sky(const Color(0xFFBFE3EA));
+        sun(0.8, 0.28, 0.14, const Color(0xFFFFF3CF));
+        hills(const Color(0xFF7FA8A0), const Color(0xFF5C8A7E));
+        canvas.drawPath(
+            Path()
+              ..moveTo(x(0.08), h)
+              ..quadraticBezierTo(x(0.4), y(0.72), x(0.72), y(0.6)),
+            Paint()
+              ..color = const Color(0xFFFDF3DD)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = math.max(3, h * 0.06)
+              ..strokeCap = StrokeCap.round);
+      case 'manzil':
+        sky(const Color(0xFFF7DDB8));
+        sun(0.18, 0.26, 0.13, const Color(0xFFFFF3CF));
+        hills(const Color(0xFFC9A86A), const Color(0xFFA8844E));
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                Rect.fromLTWH(x(0.38), y(0.52), x(0.26), y(0.34)),
+                const Radius.circular(3)),
+            fill(const Color(0xFFFFFAF0)));
+        canvas.drawPath(
+            Path()
+              ..moveTo(x(0.35), y(0.54))
+              ..lineTo(x(0.51), y(0.36))
+              ..lineTo(x(0.67), y(0.54))
+              ..close(),
+            fill(const Color(0xFFB84A12)));
+        canvas.drawRRect(
+            RRect.fromRectAndRadius(
+                Rect.fromLTWH(x(0.47), y(0.64), x(0.08), y(0.22)),
+                const Radius.circular(2)),
+            fill(const Color(0xFF7A4410)));
+      case 'taam':
+        sky(const Color(0xFFFBE3C2));
+        sun(0.5, 0.34, 0.17, const Color(0xFFFFF3CF));
+        hills(const Color(0xFFE0B27A), const Color(0xFFC98A4E));
+        canvas.drawOval(
+            Rect.fromCenter(
+                center: Offset(x(0.5), y(0.82)),
+                width: x(0.44),
+                height: y(0.2)),
+            fill(const Color(0xFFFFFAF0)));
+        canvas.drawOval(
+            Rect.fromCenter(
+                center: Offset(x(0.5), y(0.8)), width: x(0.3), height: y(0.13)),
+            fill(const Color(0xFFF3C98B)));
+      case 'hamm':
+        sky(const Color(0xFF8E8AB8));
+        crescent(
+            0.76, 0.3, 0.14, const Color(0xFFF6DFAE), const Color(0xFF8E8AB8));
+        hills(const Color(0xFF5D5A8E), const Color(0xFF454270));
+        mosque(0.4, 0.8, 0.9, const Color(0xFF33305A));
+      case 'istighfar':
+        sky(const Color(0xFFCFE8D8));
+        sun(0.5, 0.55, 0.18, const Color(0xFFFFF7DC));
+        hills(const Color(0xFF8FAE8D), const Color(0xFF6F9448));
+        mosque(0.5, 0.82, 0.85, const Color(0xFF4F7A5C));
+      case 'qurani':
+        sky(const Color(0xFF2E4A4A));
+        stars(const [
+          (0.16, 0.2, 0.02),
+          (0.82, 0.24, 0.018),
+        ]);
+        final book = Path()
+          ..moveTo(x(0.3), y(0.68))
+          ..quadraticBezierTo(x(0.5), y(0.56), x(0.7), y(0.68))
+          ..lineTo(x(0.7), y(0.88))
+          ..quadraticBezierTo(x(0.5), y(0.76), x(0.3), y(0.88))
+          ..close();
+        canvas.drawPath(book, fill(const Color(0xFFFDF6E3)));
+        canvas.drawLine(
+            Offset(x(0.5), y(0.62)),
+            Offset(x(0.5), y(0.82)),
+            Paint()
+              ..color = const Color(0xFFC9A24B)
+              ..strokeWidth = math.max(2, h * 0.03));
+        hills(const Color(0xFF24403E), const Color(0xFF1B3230));
       case 'favorites':
         sky(const Color(0xFFF6D9B8));
         sun(0.8, 0.26, 0.13, const Color(0xFFFFF3CF));

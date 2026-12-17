@@ -50,7 +50,19 @@ void main() {
     await _pump(t);
     expect(t.takeException(), isNull);
     expect(find.text('أركانك'), findsOneWidget);
-    expect(find.text('صباحك عطر بذكر الله 🌿'), findsOneWidget);
+    // التحية ديناميكية حسب وقت اليوم: واحدة من عبارات الفترات الست،
+    // و«صباحك عطر بذكر الله» للصباح فقط.
+    final greetings = [
+      'فجرك نور وبركة 🌅',
+      'صباحك عطر بذكر الله 🌿',
+      'ظهرك طمأنينة ورضا ☀️',
+      'عصرك سكينة وقبول 🌤️',
+      'مساؤك سكينة وطمأنينة 🌆',
+      'ليلك هدوء وراحة بال 🌙',
+    ];
+    final shown =
+        greetings.where((g) => find.text(g).evaluate().isNotEmpty).toList();
+    expect(shown, hasLength(1), reason: 'تحية واحدة حسب الوقت: $shown');
     expect(find.text('اختصارات حيّة'), findsNothing);
     expect(find.text('حالتك الآن'), findsNothing);
     for (final title in [
@@ -109,11 +121,11 @@ void main() {
     expect(find.text('أركانك'), findsOneWidget);
     expect(find.text('السلام عليكم ورحمة الله وبركاته'), findsOneWidget);
     expect(find.text('مرّر لتحت ↓'), findsOneWidget);
-    // الثعلب يمين بخلفية بيضاء متناسقة، والإشعارات يسارًا.
+    // الثعلب يمين بخلفية شفافة مندمجًا مع الخلفية، والإشعارات يسارًا.
     final fox = t.getCenter(find.byType(FoxMascot));
     final bell = t.getCenter(find.byIcon(Icons.notifications_none_rounded));
     expect(fox.dx, greaterThan(bell.dx));
-    expect(find.byKey(const ValueKey('fox-white-background')), findsOneWidget);
+    expect(find.byKey(const ValueKey('fox-white-background')), findsNothing);
     // المحتوى أطول من الشاشة عمدًا: رفيقي والملخص تحت،
     // ويظهران بالتمرير بلا قصّ من الجنب.
     expect(t.getTopLeft(find.text('وردك اليوم')).dy, greaterThan(800));

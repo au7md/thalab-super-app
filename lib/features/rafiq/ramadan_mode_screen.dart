@@ -346,7 +346,7 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(key, value);
     // الجدولة الفعلية في خدمة الإشعارات، لا مجرد حفظ المفتاح.
-    await RafiqNotificationsService.instance.resyncFromSavedLocation();
+    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
   }
 
   @override
@@ -1567,8 +1567,8 @@ class _RamadanModeScreenState extends State<RamadanModeScreen> {
                 await prefs.setBool('notif_quran_wird', v);
                 // لا نكتب فوق وقت ورد اختاره المستخدم في مركز
                 // الإشعارات؛ التفعيل هنا يبدّل المفتاح فقط.
-                await RafiqNotificationsService.instance
-                    .resyncFromSavedLocation();
+                RafiqNotificationsService.instance
+                    .requestResyncFromSavedLocation();
               },
               divider: false,
             ),

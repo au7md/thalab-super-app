@@ -7,7 +7,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/thalab_design.dart';
-import '../../core/haptics.dart';
 import '../../core/motion.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/tasbih_stats.dart';
@@ -16,8 +15,8 @@ import '../../l10n/app_localizations.dart';
 
 /// السبحة بمحاكاة v2 المعتمدة: بطاقة ذكر بسهمين ونقاط ومعنى، دائرة
 /// خرز 272، وشريط اختصارات واحد منظم (إعادة/الهدف/ذكر جديد/أذكاري)
-/// كل خلية بأيقونة واسم ووصف. بلا خط تقدّم وبلا إحصاءات وبلا أصوات؛
-/// وضع العدّ نقر/اهتزاز/صامت من كبسولة واضحة فوق.
+/// كل خلية بأيقونة واسم ووصف. دائرة الخرز الحالية كما هي باعتماد
+/// أحمد. وضع العدّ حقيقي: نقر مسموع/اهتزاز محسوس/صامت من كبسولة فوق.
 class TasbihScreen extends StatefulWidget {
   const TasbihScreen({super.key});
 
@@ -131,7 +130,9 @@ class _TasbihScreenState extends State<TasbihScreen>
     });
   }
 
-  Future<void> _persist() async {
+  /// حفظ خفيف لكل عدّة: الأعداد فقط، بلا إعادة كتابة الترتيب
+  /// والأذكار المخصصة والخيارات مع كل ضغطة.
+  Future<void> _persistCount() async {
     final prefs = await SharedPreferences.getInstance();
     // بعد منتصف الليل لا يُكتب مجموع الأمس تحت مفتاح اليوم.
     final todayKey = TasbihStats.dayKey(DateTime.now());
@@ -144,6 +145,11 @@ class _TasbihScreenState extends State<TasbihScreen>
     await prefs.setInt('tasbih_current', _count);
     await prefs.setInt('tasbih_rounds', _rounds);
     await prefs.setInt('tasbih_lifetime', _lifetime);
+  }
+
+  Future<void> _persist() async {
+    final prefs = await SharedPreferences.getInstance();
+    await _persistCount();
     await prefs.setInt('tasbih_phrase_idx', _selected);
     await prefs.setInt('tasbih_custom_target', _target);
     await prefs.setBool('tasbih_open_target', _openTarget);
@@ -157,14 +163,28 @@ class _TasbihScreenState extends State<TasbihScreen>
             .toList());
   }
 
+  /// وضع العدّ حقيقي كما اختاره أحمد صراحة في السبحة، ويتجاوز
+  /// مفتاح الاهتزاز العام في الإعدادات: اهتزاز = اهتزاز محسوس
+  /// مباشر، نقر = صوت نقرة مسموع، صامت = لا شيء. الإتمام أقوى:
+  /// اهتزاز مزدوج أو نقرتان.
   void _feelPulse({bool strong = false}) {
-    if (_feel == 2) return;
-    if (strong) {
-      Haptics.heavyImpact();
-    } else if (_feel == 0) {
-      Haptics.selectionClick();
-    } else {
-      Haptics.lightImpact();
+    switch (_feel) {
+      case 0: // نقر مسموع
+        SystemSound.play(SystemSoundType.click);
+        if (strong) {
+          Future<void>.delayed(const Duration(milliseconds: 110),
+              () => SystemSound.play(SystemSoundType.click));
+        }
+      case 1: // اهتزاز محسوس
+        if (strong) {
+          HapticFeedback.heavyImpact();
+          Future<void>.delayed(const Duration(milliseconds: 140),
+              () => HapticFeedback.mediumImpact());
+        } else {
+          HapticFeedback.mediumImpact();
+        }
+      default: // صامت
+        break;
     }
   }
 
@@ -175,11 +195,11 @@ class _TasbihScreenState extends State<TasbihScreen>
     } else {
       _beadAnim.forward(from: 0);
     }
-    _feelPulse();
     final completedPhrase = _phrases[_selected];
     final step = _openTarget
         ? const TasbihStep(count: 0, roundCompleted: false)
         : TasbihStats.step(_count, _target);
+    _feelPulse(strong: step.roundCompleted);
     var showCompletion = false;
     setState(() {
       _lifetime++;
@@ -202,14 +222,13 @@ class _TasbihScreenState extends State<TasbihScreen>
       }
     });
     if (step.roundCompleted) {
-      _feelPulse(strong: true);
       if (_autoNext && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(AppLocalizations.of(context)
                 .tasbihCompletedNext(_phrases[_selected].text))));
       }
     }
-    await _persist();
+    unawaited(_persistCount());
     // هدف السبحة اليومي (100): إشعار مرة واحدة عند بلوغه إن فعّله.
     // «>=» لا «==»: عدّ مستعاد فوق الهدف بلا إشعار اليوم لا يفوته.
     if (_today >= 100) {
@@ -460,11 +479,24 @@ class _TasbihScreenState extends State<TasbihScreen>
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 34),
                 child: Column(children: [
-                  Text(l10n.tasbihNowLabel,
-                      style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFFA07A45))),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE8A33D)
+                          .withValues(alpha: dark ? 0.18 : 0.16),
+                      borderRadius: ThalabRadius.pillAll,
+                    ),
+                    child: Text(l10n.tasbihNowLabel,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFA07A45))),
+                  ),
+                  // مسافة واضحة حتى لا يركب نص الذكر فوق الشارة.
+                  const SizedBox(height: 16),
                   AnimatedSwitcher(
                     duration:
                         ThalabMotion.effective(context, ThalabMotion.navItem),
@@ -477,6 +509,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                             height: 1.5,
                             color: _text)),
                   ),
+                  const SizedBox(height: 6),
                   Text(_meaning(l10n, phrase),
                       textAlign: TextAlign.center,
                       style:

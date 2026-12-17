@@ -20,6 +20,13 @@ abstract final class AdhkarProgress {
     'salah',
     'asma',
     'ruqyah',
+    // أبواب «أذكار متنوعة» الستة تُحتسب كأي قسم.
+    'safar',
+    'manzil',
+    'taam',
+    'hamm',
+    'istighfar',
+    'qurani',
     // المفضلة قسم في المركز الموحّد؛ قراءتها تُحتسب كأي قسم (كما كانت
     // تُحتسب من تبويب المفضلة في الشاشة القديمة).
     'favorites',
