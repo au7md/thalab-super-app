@@ -1,4 +1,4 @@
-// شريط التنقل العائم: تباين النشط فوق التدرّج (AA)، اختصارات الضغط
+// شريط حلقة رفيعة: تباين النشط (AA)، حلقة منزلقة 44، اختصارات الضغط
 // المطوّل، دلالات قارئ الشاشة/لوحة المفاتيح، تقليل الحركة، التوطين.
 
 import 'dart:math' as math;
@@ -54,14 +54,21 @@ Widget harness(
 }
 
 void main() {
-  group('تباين التبويب النشط فوق التدرّج', () {
+  group('تباين حلقة رفيعة ب متوازنة', () {
     for (final preset in ThalabAccentPreset.values) {
-      test('${preset.name}: onAccent فوق طرفي التدرّج AA على الأقل', () {
-        expect(contrastRatio(preset.onAccent, preset.primary),
-            greaterThanOrEqualTo(4.5));
-        expect(contrastRatio(preset.onAccent, preset.gradientEnd),
-            greaterThanOrEqualTo(4.5),
-            reason: 'الطرف الثاني للتدرّج يجب ألا يُسقط المقدمة تحت AA');
+      test('${preset.name}: اسم النشط AA وأيقونته فوق تعبئة الحلقة', () {
+        for (final isDark in [false, true]) {
+          expect(
+              contrastRatio(preset.primaryOnSurface(isDark),
+                  ThalabFloatingNavBar.baseColor(isDark)),
+              greaterThanOrEqualTo(4.5),
+              reason: '${preset.name} isDark=$isDark');
+          final fill = over(ThalabFloatingNavBar.ringFill(preset, isDark),
+              ThalabFloatingNavBar.baseColor(isDark));
+          expect(contrastRatio(preset.primaryIconOnSurface(isDark), fill),
+              greaterThanOrEqualTo(3.0),
+              reason: 'أيقونة ${preset.name} isDark=$isDark');
+        }
       });
     }
 
@@ -75,13 +82,13 @@ void main() {
       }
     });
 
-    testWidgets('النشط يُرسم بمقدمة onAccent لا بالأبيض الثابت',
+    testWidgets('النشط يُرسم بلون التمييز على السطح ورفيق قبة مسجد',
         (tester) async {
       ThemeController.instance.accent.value = ThalabAccentPreset.foxOrange;
-      addTearDown(() => ThemeController.instance.accent.value =
-          ThalabAccentPreset.foxOrange);
-      await tester.pumpWidget(harness(
-          ThalabFloatingNavBar(currentIndex: 0, onTap: (_) {})));
+      addTearDown(() =>
+          ThemeController.instance.accent.value = ThalabAccentPreset.foxOrange);
+      await tester.pumpWidget(
+          harness(ThalabFloatingNavBar(currentIndex: 0, onTap: (_) {})));
       await tester.pump();
       Color labelColor(String text) => tester
           .widgetList<AnimatedDefaultTextStyle>(find.ancestor(
@@ -90,9 +97,13 @@ void main() {
           .first
           .style
           .color!;
-      expect(labelColor('رفيق'), ThalabAccentPreset.foxOrange.onAccent);
-      expect(labelColor('المعرض'),
-          ThalabFloatingNavBar.inactiveColor(false));
+      expect(labelColor('رفيق'),
+          ThalabAccentPreset.foxOrange.primaryOnSurface(false));
+      expect(find.byIcon(Icons.mosque_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.auto_awesome_rounded), findsNothing);
+      final ring = tester.getSize(find.byKey(const ValueKey('navRing')));
+      expect(ring, const Size(44, 44));
+      expect(labelColor('المعرض'), ThalabFloatingNavBar.inactiveColor(false));
     });
   });
 
@@ -109,13 +120,16 @@ void main() {
       )));
       await tester.pump();
 
-      final music = tester.getSemantics(find.text('الموسيقى'));
+      final musicLabel =
+          lookupAppLocalizations(const Locale('ar', 'EG')).navMusic;
+      final music = tester.getSemantics(find.text(musicLabel));
       expect(music.hasFlag(SemanticsFlag.isButton), isTrue);
       expect(music.hasFlag(SemanticsFlag.isSelected), isTrue);
-      expect(music.label, 'الموسيقى');
+      expect(music.label, musicLabel);
       expect(music.hint, contains('مطوّلًا'));
       expect(music.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-      expect(music.getSemanticsData().hasAction(SemanticsAction.longPress), isTrue);
+      expect(music.getSemanticsData().hasAction(SemanticsAction.longPress),
+          isTrue);
 
       final gallery = tester.getSemantics(find.text('المعرض'));
       expect(gallery.hasFlag(SemanticsFlag.isSelected), isFalse);
@@ -144,8 +158,7 @@ void main() {
       expect(longs, [1]);
     });
 
-    testWidgets('لوحة المفاتيح: تركيز ثم Enter يفعّل القسم',
-        (tester) async {
+    testWidgets('لوحة المفاتيح: تركيز ثم Enter يفعّل القسم', (tester) async {
       final taps = <int>[];
       await tester.pumpWidget(harness(ThalabFloatingNavBar(
         currentIndex: 0,
@@ -165,15 +178,20 @@ void main() {
   });
 
   group('توطين', () {
-    testWidgets('إنجليزي: أسماء الأقسام والتلميح بالإنجليزية',
-        (tester) async {
+    testWidgets('إنجليزي: أسماء الأقسام والتلميح بالإنجليزية', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(harness(
-        ThalabFloatingNavBar(currentIndex: 1, onTap: (_) {}, onLongPress: (_) {}),
+        ThalabFloatingNavBar(
+            currentIndex: 1, onTap: (_) {}, onLongPress: (_) {}),
         locale: const Locale('en'),
       ));
       await tester.pump();
-      for (final label in ['Rafiq', 'Gallery', 'Music', 'More']) {
+      for (final label in [
+        'Rafiq',
+        'Gallery',
+        lookupAppLocalizations(const Locale('en')).navMusic,
+        'More'
+      ]) {
         expect(find.text(label), findsOneWidget);
       }
       expect(tester.getSemantics(find.text('Gallery')).hint,
@@ -200,12 +218,17 @@ void main() {
         disableAnimations: true,
       ));
       await tester.pump();
-      final align = tester.widget<AnimatedAlign>(find.descendant(of: find.byType(ThalabFloatingNavBar), matching: find.byType(AnimatedAlign)));
+      final align = tester.widget<AnimatedAlign>(find.descendant(
+          of: find.byType(ThalabFloatingNavBar),
+          matching: find.byType(AnimatedAlign)));
       expect(align.duration, Duration.zero);
       final scales = tester
-          .widgetList<AnimatedScale>(find.descendant(of: find.byType(ThalabFloatingNavBar), matching: find.byType(AnimatedScale)))
+          .widgetList<AnimatedScale>(find.descendant(
+              of: find.byType(ThalabFloatingNavBar),
+              matching: find.byType(AnimatedScale)))
           .map((s) => s.scale);
-      expect(scales.every((s) => s == 1.0), isTrue);
+      expect(scales.every((s) => s <= 1.0), isTrue,
+          reason: 'لا تكبير مع تقليل الحركة (نقطة غير النشط صفر)');
       final styles = tester
           .widgetList<AnimatedDefaultTextStyle>(find.descendant(
               of: find.byType(ThalabFloatingNavBar),
@@ -218,12 +241,16 @@ void main() {
       await tester.pumpWidget(
           harness(ThalabFloatingNavBar(currentIndex: 0, onTap: (_) {})));
       await tester.pump();
-      final align = tester.widget<AnimatedAlign>(find.descendant(of: find.byType(ThalabFloatingNavBar), matching: find.byType(AnimatedAlign)));
+      final align = tester.widget<AnimatedAlign>(find.descendant(
+          of: find.byType(ThalabFloatingNavBar),
+          matching: find.byType(AnimatedAlign)));
       expect(align.duration, greaterThan(Duration.zero));
       final scales = tester
-          .widgetList<AnimatedScale>(find.descendant(of: find.byType(ThalabFloatingNavBar), matching: find.byType(AnimatedScale)))
+          .widgetList<AnimatedScale>(find.descendant(
+              of: find.byType(ThalabFloatingNavBar),
+              matching: find.byType(AnimatedScale)))
           .map((s) => s.scale);
-      expect(scales, contains(1.12));
+      expect(scales, contains(1.08));
     });
 
     testWidgets('تكبير نص ×2 وشاشة ضيقة: بلا فيض', (tester) async {
@@ -231,13 +258,15 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(harness(
-        ThalabFloatingNavBar(currentIndex: 2, onTap: (_) {}, onLongPress: (_) {}),
+        ThalabFloatingNavBar(
+            currentIndex: 2, onTap: (_) {}, onLongPress: (_) {}),
         textScale: 2.0,
       ));
       await tester.pump();
       expect(tester.takeException(), isNull);
       // هدف لمس كل قسم لا يقل عن 48 ارتفاعًا.
-      final item = tester.getSize(find.text('الموسيقى'));
+      final item = tester.getSize(
+          find.text(lookupAppLocalizations(const Locale('ar', 'EG')).navMusic));
       expect(item.height, greaterThan(0));
       final bar = tester.getSize(find.byType(ThalabFloatingNavBar));
       expect(bar.height, greaterThanOrEqualTo(68));
@@ -247,17 +276,24 @@ void main() {
   group('ورقة الاختصارات', () {
     test('ألوان أيقونات الاختصارات فوق خلفيتها ≥ 3:1 في الوضعين', () {
       const colors = [
-        Color(0xFF1E7E6C), Color(0xFF0F766E), Color(0xFFF59E0B),
-        Color(0xFFF36B21), Color(0xFF2563EB), Color(0xFF0369A1),
-        Color(0xFFE11D48), Color(0xFF7C3AED), Color(0xFF0D9488),
-        Color(0xFF6D28D9), Color(0xFF64748B), Color(0xFFDB2777),
+        Color(0xFF1E7E6C),
+        Color(0xFF0F766E),
+        Color(0xFFF59E0B),
+        Color(0xFFF36B21),
+        Color(0xFF2563EB),
+        Color(0xFF0369A1),
+        Color(0xFFE11D48),
+        Color(0xFF7C3AED),
+        Color(0xFF0D9488),
+        Color(0xFF6D28D9),
+        Color(0xFF64748B),
+        Color(0xFFDB2777),
       ];
       for (final c in colors) {
         for (final isDark in [false, true]) {
           final card = isDark ? const Color(0xFF1C1E22) : Colors.white;
           final bg = over(c.withValues(alpha: 0.12), card);
-          expect(
-              contrastRatio(QuickActionsSheet.iconColor(c, isDark), bg),
+          expect(contrastRatio(QuickActionsSheet.iconColor(c, isDark), bg),
               greaterThanOrEqualTo(3.0),
               reason: '$c isDark=$isDark');
         }
