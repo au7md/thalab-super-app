@@ -46,7 +46,7 @@ void main() {
       expect(english['app_name'], 'الثعلب');
       expect(arabic['widget_prayer_label'], 'الصلاة القادمة');
       expect(arabic['widget_prayer_day_label'], 'مواقيت اليوم');
-      expect(arabic.containsKey('widget_verse_label'), isFalse);
+      expect(arabic['widget_verse_label'], 'آية اليوم');
       expect(arabic['widget_remaining'], 'يتبقى');
     });
 
@@ -62,7 +62,7 @@ void main() {
         manifest,
         contains('android:label="@string/widget_prayer_day_label"'),
       );
-      expect(manifest, isNot(contains('ThalabVerseWidgetReceiver')));
+      expect(manifest, contains('ThalabVerseWidgetReceiver'));
 
       for (final layout in [
         'widget_prayer_small.xml',
@@ -102,10 +102,37 @@ void main() {
       for (final entity in dir.listSync().whereType<File>()) {
         if (!entity.path.endsWith('.kt')) continue;
         final lines = entity.readAsLinesSync();
+        // نداء pick قد يمتد أسطرًا (نص عربي طويل + مقابل إنجليزي):
+        // الحارس يتتبع قوس النداء حتى إغلاقه، فالعربية مسموحة
+        // داخل نطاق pick فقط لا خارجه.
+        final pickLines = <int>{};
+        var depth = 0;
+        var inPick = false;
+        for (var i = 0; i < lines.length; i++) {
+          final line = lines[i];
+          if (!inPick && line.contains('ThalabLocale.pick(')) {
+            inPick = true;
+            depth = 0;
+          }
+          if (inPick) {
+            pickLines.add(i);
+            var inString = false;
+            for (var j = 0; j < line.length; j++) {
+              final ch = line[j];
+              if (ch == '"' && (j == 0 || line[j - 1] != r'\')) {
+                inString = !inString;
+              }
+              if (inString) continue;
+              if (ch == '(') depth++;
+              if (ch == ')') depth--;
+            }
+            if (depth <= 0) inPick = false;
+          }
+        }
         for (var i = 0; i < lines.length; i++) {
           final line = lines[i];
           pickCount += 'ThalabLocale.pick('.allMatches(line).length;
-          if (line.contains('ThalabLocale.pick(')) continue;
+          if (pickLines.contains(i)) continue;
           final trimmed = line.trimLeft();
           // Quoted Arabic inside Kotlin comments documents behaviour;
           // it is not a user-facing literal.

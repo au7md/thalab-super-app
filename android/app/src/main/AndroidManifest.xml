@@ -119,6 +119,70 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_day_info" />
         </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabAdhkarWidgetReceiver" android:exported="true" android:label="@string/widget_adhkar_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_adhkar_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabWirdWidgetReceiver" android:exported="true" android:label="@string/widget_wird_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_wird_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabTasbihWidgetReceiver" android:exported="true" android:label="@string/widget_tasbih_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tasbih_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabQiblaWidgetReceiver" android:exported="true" android:label="@string/widget_qibla_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_qibla_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabHijriWidgetReceiver" android:exported="true" android:label="@string/widget_hijri_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_hijri_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabRamadanWidgetReceiver" android:exported="true" android:label="@string/widget_ramadan_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ramadan_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabMemoryWidgetReceiver" android:exported="true" android:label="@string/widget_memory_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_memory_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabMusicWidgetReceiver" android:exported="true" android:label="@string/widget_music_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_music_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabFocusWidgetReceiver" android:exported="true" android:label="@string/widget_focus_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_focus_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabPocketWidgetReceiver" android:exported="true" android:label="@string/widget_pocket_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_pocket_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabShortcutsWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_shortcuts_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabStudentsWidgetReceiver" android:exported="true" android:label="@string/widget_students_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_students_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabVerseWidgetReceiver" android:exported="true" android:label="@string/widget_verse_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_verse_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabBackupWidgetReceiver" android:exported="true" android:label="@string/widget_backup_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_backup_info" />
+        </receiver>
+        <receiver android:name="com.au7md.thalab_app.ThalabRafiqiWidgetReceiver" android:exported="true" android:label="@string/widget_rafiqi_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_rafiqi_info" />
+        </receiver>
+        <!-- أفعال داخل الويدجت: عدّ سبحة، التالي، كتم مرة، تشغيل، مهام -->
+        <receiver android:name="com.au7md.thalab_app.ThalabWidgetActionReceiver" android:exported="false">
+            <intent-filter><action android:name="com.au7md.thalab_app.WIDGET_ACTION" /></intent-filter>
+        </receiver>
         <receiver android:name="com.au7md.thalab_app.ThalabWidgetRefreshReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="com.au7md.thalab_app.WIDGET_REFRESH" />

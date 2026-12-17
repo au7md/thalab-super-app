@@ -5,4 +5,19 @@
     <string name="widget_prayer_day_label">مواقيت اليوم</string>
     <string name="widget_remaining">يتبقى</string>
     <string name="share_inbox_label">حفظ في صندوق وارد الثعلب</string>
+    <string name="widget_adhkar_label">ذكر وقتك</string>
+    <string name="widget_wird_label">ورد اليوم والختمة</string>
+    <string name="widget_tasbih_label">سبحة سريعة</string>
+    <string name="widget_qibla_label">القبلة</string>
+    <string name="widget_hijri_label">التقويم الهجري</string>
+    <string name="widget_ramadan_label">عدّاد رمضان</string>
+    <string name="widget_memory_label">ذكرى من المعرض</string>
+    <string name="widget_music_label">الصوتيات</string>
+    <string name="widget_focus_label">واحة التركيز</string>
+    <string name="widget_pocket_label">جيب الثعلب السري</string>
+    <string name="widget_shortcuts_label">اختصارات سريعة</string>
+    <string name="widget_students_label">ركن الطلاب</string>
+    <string name="widget_verse_label">آية اليوم</string>
+    <string name="widget_backup_label">النسخ الاحتياطي</string>
+    <string name="widget_rafiqi_label">رفيقي اليوم</string>
 </resources>

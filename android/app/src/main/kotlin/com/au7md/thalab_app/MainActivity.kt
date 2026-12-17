@@ -250,6 +250,7 @@ class MainActivity : FlutterFragmentActivity() {
                     val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                     nm.cancel(9092)
                     mediaSession?.isActive = false
+                    ThalabWidgetStore.setMediaAlive(this, false)
                     AudioForegroundService.stop(this, AudioForegroundService.MODE_PLAY)
                     result.success(true)
                 }
@@ -1092,7 +1093,21 @@ class MainActivity : FlutterFragmentActivity() {
     private fun captureOpenPayload(intent: Intent?) {
         val payload = intent?.getStringExtra("thalab_payload") ?: return
         intent.removeExtra("thalab_payload")
-        if (payload != "prayer") return
+        // قائمة ويدجت/أذان مغلقة، تطابق isWidgetPayload في Dart:
+        // وجهات ثابتة + أذكار بقسم معروف + آية بسورة/آية صالحتين.
+        val fixed = setOf(
+            "prayer", "mushaf", "wird", "khatma", "tasbih", "qibla",
+            "calendar", "ramadan", "gallery:memories", "music",
+            "music:play", "music:ff", "pomodoro", "pomodoro:start",
+            "pocket", "qr", "students", "backup", "rafiqi"
+        )
+        val adhkarOk = payload.startsWith("adhkar:") &&
+            payload.substring(7) in setOf("sabah", "masaa", "istiqaz", "nawm")
+        val verseParts = payload.split(":")
+        val verseOk = verseParts.size == 3 && verseParts[0] == "verse" &&
+            (verseParts[1].toIntOrNull() ?: 0) in 1..114 &&
+            (verseParts[2].toIntOrNull() ?: 0) in 1..286
+        if (payload !in fixed && !adhkarOk && !verseOk) return
         val channel = openPayloadChannel
         if (channel != null && openPayloadDartReady) {
             channel.invokeMethod("onPayload", payload)

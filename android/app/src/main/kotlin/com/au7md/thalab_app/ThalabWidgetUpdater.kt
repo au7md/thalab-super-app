@@ -11,13 +11,17 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.widget.RemoteViews
+import java.util.Calendar
 
 // =============================================================================
-// معمارية واحدة لكل الودجات: قاعدة مشتركة + مُحدِّث مركزي + منبّه واحد
-// بيصحّى عند وقت الصلاة القادمة فتتغيّر الصلاة واللون من غير ما حد يفتح التطبيق.
+// معمارية واحدة لكل الويدجت الـ17: قاعدة مشتركة + مُحدِّث مركزي.
+// التحديث: عند وقت الصلاة القادمة بالضبط (منبّه دقيق كما كان)،
+// وكل دقيقة بمنبّه غير دقيق لنصوص «بعد كذا دقيقة» وذكر الوقت —
+// لا تحديث كل ثانية مكلف للبطارية، والعدّادات الحية Chronometer
+// من النظام نفسه. منتصف الليل يدخل في نبضة الدقيقة نفسها.
 // =============================================================================
 
-/** القاعدة: أي ودجة جديدة ترسم RemoteViews وخلاص؛ التحديث والجدولة هنا. */
+/** القاعدة: أي ويدجت ترسم RemoteViews وخلاص؛ التحديث والجدولة هنا. */
 abstract class ThalabWidgetBase : AppWidgetProvider() {
     abstract fun build(context: Context, appWidgetId: Int, manager: AppWidgetManager): RemoteViews
 
@@ -48,28 +52,65 @@ abstract class ThalabWidgetBase : AppWidgetProvider() {
 
 object ThalabWidgetUpdater {
     const val ACTION_REFRESH = "com.au7md.thalab_app.WIDGET_REFRESH"
+    const val ACTION_WIDGET = "com.au7md.thalab_app.WIDGET_ACTION"
     private const val REQ_REFRESH = 4242
+    private const val REQ_MINUTE = 4243
 
-    fun openApp(context: Context): PendingIntent {
+    /** كل مستقبلات الويدجت الـ17 (2 صلاة قائمة + 15 جديدة). */
+    val providers: List<Class<out ThalabWidgetBase>> = listOf(
+        ThalabPrayerDayWidgetReceiver::class.java,
+        ThalabPrayerWidgetReceiver::class.java,
+        ThalabAdhkarWidgetReceiver::class.java,
+        ThalabWirdWidgetReceiver::class.java,
+        ThalabTasbihWidgetReceiver::class.java,
+        ThalabQiblaWidgetReceiver::class.java,
+        ThalabHijriWidgetReceiver::class.java,
+        ThalabRamadanWidgetReceiver::class.java,
+        ThalabMemoryWidgetReceiver::class.java,
+        ThalabMusicWidgetReceiver::class.java,
+        ThalabFocusWidgetReceiver::class.java,
+        ThalabPocketWidgetReceiver::class.java,
+        ThalabShortcutsWidgetReceiver::class.java,
+        ThalabStudentsWidgetReceiver::class.java,
+        ThalabVerseWidgetReceiver::class.java,
+        ThalabBackupWidgetReceiver::class.java,
+        ThalabRafiqiWidgetReceiver::class.java
+    )
+
+    /**
+     * فتح التطبيق على وجهة بعينها. الحمولة من قائمة مغلقة يفحصها
+     * MainActivity وDart معًا، فلا وجهة غريبة من خارج الثعلب.
+     */
+    fun openApp(context: Context, payload: String = "prayer"): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            // ضغطة ودجت المواقيت تفتح المواقيت نفسها عبر حمولة
-            // يلتقطها MainActivity ويمررها لـDart.
-            putExtra("thalab_payload", "prayer")
+            putExtra("thalab_payload", payload)
+            // نية مختلفة لكل وجهة حتى لا يدمج النظام PendingIntents.
+            data = android.net.Uri.parse("thalab://widget/" + payload)
         }
         return PendingIntent.getActivity(
-            context, 4100, intent,
+            context, 4100 + payload.hashCode().mod(500), intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 
-    /** يحدّث كل الودجات الموجودة على الشاشة، ثم يعيد جدولة المنبّه. */
+    /** فعل داخل الويدجت (عدّ، التالي، كتم، تشغيل...) لمستقبل الأفعال. */
+    fun action(context: Context, name: String, extra: String = ""): PendingIntent {
+        val intent = Intent(context, ThalabWidgetActionReceiver::class.java).apply {
+            action = ACTION_WIDGET
+            putExtra("widget_action", name)
+            putExtra("widget_extra", extra)
+            data = android.net.Uri.parse("thalab://widget-action/$name/$extra")
+        }
+        return PendingIntent.getBroadcast(
+            context, 4300 + (name + extra).hashCode().mod(500), intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    /** يحدّث كل الويدجت الموجودة على الشاشة، ثم يعيد جدولة المنبّهين. */
     fun updateAll(context: Context) {
         val manager = AppWidgetManager.getInstance(context)
-        val providers = listOf(
-            ThalabPrayerWidgetReceiver::class.java,
-            ThalabPrayerDayWidgetReceiver::class.java
-        )
         for (cls in providers) {
             val ids = manager.getAppWidgetIds(ComponentName(context, cls))
             if (ids.isEmpty()) continue
@@ -82,24 +123,44 @@ object ThalabWidgetUpdater {
                 try {
                     manager.updateAppWidget(id, provider.build(context, id, manager))
                 } catch (e: Exception) {
-                    // ودجة واحدة بايظة ما توقفش الباقي
+                    // ويدجت واحدة بايظة ما توقفش الباقي
                 }
             }
         }
         scheduleNextRefresh(context)
     }
 
-    /** ينبّهنا عند وقت الصلاة القادمة بالظبط لتتغيّر الودجة لحظيًا. */
+    private fun refreshPending(context: Context, request: Int): PendingIntent =
+        PendingIntent.getBroadcast(
+            context, request,
+            Intent(context, ThalabWidgetRefreshReceiver::class.java)
+                .setAction(ACTION_REFRESH),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+    /** منبّه دقيق عند الصلاة القادمة + نبضة دقيقة غير دقيقة. */
     fun scheduleNextRefresh(context: Context) {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+            ?: return
+        // نبضة الدقيقة: أقرب بداية دقيقة قادمة، غير دقيقة وغير
+        // موقظة من النوم العميق (الشاشة الرئيسية ظاهرة أصلًا).
+        try {
+            val cal = Calendar.getInstance().apply {
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+                add(Calendar.MINUTE, 1)
+            }
+            am.setAndAllowWhileIdle(
+                AlarmManager.RTC, cal.timeInMillis,
+                refreshPending(context, REQ_MINUTE)
+            )
+        } catch (e: Exception) {
+            // نبضة فائتة تلحقها التالية أو فتح التطبيق
+        }
         val next = ThalabWidgetStore.nextSlot(context) ?: return
         val at = next.atMs + 2000L
         if (at <= System.currentTimeMillis()) return
-        val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        val pi = PendingIntent.getBroadcast(
-            context, REQ_REFRESH,
-            Intent(context, ThalabWidgetRefreshReceiver::class.java).setAction(ACTION_REFRESH),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+        val pi = refreshPending(context, REQ_REFRESH)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
                 am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)

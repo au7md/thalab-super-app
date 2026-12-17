@@ -55,13 +55,23 @@ String _verseDigits(BuildContext context, int verse) =>
         : '$verse';
 
 class QuranScreen extends StatefulWidget {
-  const QuranScreen({super.key, this.initialPage, this.openKhatma = false});
+  const QuranScreen({
+    super.key,
+    this.initialPage,
+    this.openKhatma = false,
+    this.initialSurah,
+    this.initialVerse,
+  });
 
   /// صفحة تُفتح مباشرة في القارئ (ورد رفيقي/الكهف/محطة الضحى مثلًا).
   final int? initialPage;
 
   /// فتح شاشة الختمة مباشرة فوق رئيسية المصحف.
   final bool openKhatma;
+
+  /// آية بعينها تُركَّز عند فتح [initialPage] (ويدجت آية اليوم).
+  final int? initialSurah;
+  final int? initialVerse;
 
   @override
   State<QuranScreen> createState() => _QuranScreenState();
@@ -141,7 +151,12 @@ class _QuranScreenState extends State<QuranScreen>
       if (widget.openKhatma) {
         await _openKhatma();
       } else if (widget.initialPage != null) {
-        await _openPage(widget.initialPage!);
+        await _openPage(
+          widget.initialPage!,
+          surah: widget.initialSurah,
+          verse: widget.initialVerse,
+          focusVerse: widget.initialVerse != null,
+        );
       }
     }
   }

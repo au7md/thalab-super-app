@@ -5,4 +5,19 @@
     <string name="widget_prayer_day_label">Today\'s prayer times</string>
     <string name="widget_remaining">Remaining</string>
     <string name="share_inbox_label">Save to Thalab inbox</string>
+    <string name="widget_adhkar_label">Dhikr of your time</string>
+    <string name="widget_wird_label">Daily wird &amp; khatma</string>
+    <string name="widget_tasbih_label">Quick tasbih</string>
+    <string name="widget_qibla_label">Qibla</string>
+    <string name="widget_hijri_label">Hijri calendar</string>
+    <string name="widget_ramadan_label">Ramadan countdown</string>
+    <string name="widget_memory_label">Gallery memory</string>
+    <string name="widget_music_label">Audio</string>
+    <string name="widget_focus_label">Focus oasis</string>
+    <string name="widget_pocket_label">Fox secret pocket</string>
+    <string name="widget_shortcuts_label">Quick shortcuts</string>
+    <string name="widget_students_label">Student hub</string>
+    <string name="widget_verse_label">Verse of the day</string>
+    <string name="widget_backup_label">Backup</string>
+    <string name="widget_rafiqi_label">My companion today</string>
 </resources>

@@ -11,6 +11,38 @@ class _StudyScheduleTab extends StatefulWidget {
 
 class _StudyScheduleTabState extends State<_StudyScheduleTab> {
   final _hub = ThalabHubService.instance;
+
+  /// مهام اليوم المُنجزة (نفس مفتاح ويدجت ركن الطلاب): إنجاز
+  /// يوم بعينه لا يحذف المهمة الأسبوعية المتكررة.
+  Set<String> _doneToday = {};
+
+  String get _doneKey {
+    final n = DateTime.now();
+    return 'student_tasks_done_${n.year}-'
+        '${n.month.toString().padLeft(2, '0')}-'
+        '${n.day.toString().padLeft(2, '0')}';
+  }
+
+  bool get _isToday =>
+      _selectedDay == scheduleDayCodeForWeekday(DateTime.now().weekday);
+
+  Future<void> _loadDone() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(
+      () => _doneToday = (prefs.getStringList(_doneKey) ?? const []).toSet(),
+    );
+  }
+
+  Future<void> _toggleDone(String task) async {
+    final next = {..._doneToday};
+    if (!next.remove(task)) next.add(task);
+    setState(() => _doneToday = next);
+    Haptics.selectionClick();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_doneKey, next.toList()..sort());
+  }
+
   String _selectedDay = scheduleDayCodeForWeekday(DateTime.now().weekday);
   final TextEditingController _taskCtrl = TextEditingController();
 
@@ -18,6 +50,12 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
   void dispose() {
     _taskCtrl.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDone();
   }
 
   void _addTask() {
@@ -129,17 +167,36 @@ class _StudyScheduleTabState extends State<_StudyScheduleTab> {
                         ),
                         child: Row(
                           children: [
-                            Icon(
-                              Icons.menu_book_rounded,
-                              color: primary,
-                              size: 20,
-                            ),
+                            if (_isToday)
+                              IconButton(
+                                tooltip: _doneToday.contains(dayTasks[i])
+                                    ? l10n.studentsMarkTaskUndone
+                                    : l10n.studentsMarkTaskDone,
+                                icon: Icon(
+                                  _doneToday.contains(dayTasks[i])
+                                      ? Icons.check_circle_rounded
+                                      : Icons.radio_button_unchecked_rounded,
+                                  color: primary,
+                                  size: 22,
+                                ),
+                                onPressed: () => _toggleDone(dayTasks[i]),
+                              )
+                            else
+                              Icon(
+                                Icons.menu_book_rounded,
+                                color: primary,
+                                size: 20,
+                              ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
                                 dayTasks[i],
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.bold,
+                                  decoration: _isToday &&
+                                          _doneToday.contains(dayTasks[i])
+                                      ? TextDecoration.lineThrough
+                                      : null,
                                 ),
                               ),
                             ),
