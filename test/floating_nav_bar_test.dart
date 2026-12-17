@@ -1,4 +1,4 @@
-// شريط التنقل العائم: تباين النشط فوق التدرّج (AA)، اختصارات الضغط
+// شريط حلقة رفيعة: تباين النشط (AA)، حلقة منزلقة 44، اختصارات الضغط
 // المطوّل، دلالات قارئ الشاشة/لوحة المفاتيح، تقليل الحركة، التوطين.
 
 import 'dart:math' as math;
@@ -54,14 +54,21 @@ Widget harness(
 }
 
 void main() {
-  group('تباين التبويب النشط فوق التدرّج', () {
+  group('تباين حلقة رفيعة ب متوازنة', () {
     for (final preset in ThalabAccentPreset.values) {
-      test('${preset.name}: onAccent فوق طرفي التدرّج AA على الأقل', () {
-        expect(contrastRatio(preset.onAccent, preset.primary),
-            greaterThanOrEqualTo(4.5));
-        expect(contrastRatio(preset.onAccent, preset.gradientEnd),
-            greaterThanOrEqualTo(4.5),
-            reason: 'الطرف الثاني للتدرّج يجب ألا يُسقط المقدمة تحت AA');
+      test('${preset.name}: اسم النشط AA وأيقونته فوق تعبئة الحلقة', () {
+        for (final isDark in [false, true]) {
+          expect(
+              contrastRatio(preset.primaryOnSurface(isDark),
+                  ThalabFloatingNavBar.baseColor(isDark)),
+              greaterThanOrEqualTo(4.5),
+              reason: '${preset.name} isDark=$isDark');
+          final fill = over(ThalabFloatingNavBar.ringFill(preset, isDark),
+              ThalabFloatingNavBar.baseColor(isDark));
+          expect(contrastRatio(preset.primaryIconOnSurface(isDark), fill),
+              greaterThanOrEqualTo(3.0),
+              reason: 'أيقونة ${preset.name} isDark=$isDark');
+        }
       });
     }
 
@@ -75,7 +82,7 @@ void main() {
       }
     });
 
-    testWidgets('النشط يُرسم بمقدمة onAccent لا بالأبيض الثابت',
+    testWidgets('النشط يُرسم بلون التمييز على السطح ورفيق قبة مسجد',
         (tester) async {
       ThemeController.instance.accent.value = ThalabAccentPreset.foxOrange;
       addTearDown(() =>
@@ -90,7 +97,12 @@ void main() {
           .first
           .style
           .color!;
-      expect(labelColor('رفيق'), ThalabAccentPreset.foxOrange.onAccent);
+      expect(labelColor('رفيق'),
+          ThalabAccentPreset.foxOrange.primaryOnSurface(false));
+      expect(find.byIcon(Icons.mosque_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.auto_awesome_rounded), findsNothing);
+      final ring = tester.getSize(find.byKey(const ValueKey('navRing')));
+      expect(ring, const Size(44, 44));
       expect(labelColor('المعرض'), ThalabFloatingNavBar.inactiveColor(false));
     });
   });
@@ -208,7 +220,8 @@ void main() {
               of: find.byType(ThalabFloatingNavBar),
               matching: find.byType(AnimatedScale)))
           .map((s) => s.scale);
-      expect(scales.every((s) => s == 1.0), isTrue);
+      expect(scales.every((s) => s <= 1.0), isTrue,
+          reason: 'لا تكبير مع تقليل الحركة (نقطة غير النشط صفر)');
       final styles = tester
           .widgetList<AnimatedDefaultTextStyle>(find.descendant(
               of: find.byType(ThalabFloatingNavBar),
@@ -230,7 +243,7 @@ void main() {
               of: find.byType(ThalabFloatingNavBar),
               matching: find.byType(AnimatedScale)))
           .map((s) => s.scale);
-      expect(scales, contains(1.12));
+      expect(scales, contains(1.08));
     });
 
     testWidgets('تكبير نص ×2 وشاشة ضيقة: بلا فيض', (tester) async {
